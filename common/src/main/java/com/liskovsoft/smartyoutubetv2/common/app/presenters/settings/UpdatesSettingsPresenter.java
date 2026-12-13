@@ -110,7 +110,7 @@ public class UpdatesSettingsPresenter extends BasePresenter<Void> {
      * Which of the update sources (see update_urls) the check asks first: GitHub, or the proxy for a network that can't reach it. The
      * other is still tried after it (see AppVersionChecker). The proxy picked, the APK is downloaded through it first too: the manifest
      * it serves lists its own APK links after GitHub's, and the links of the source's host go first (see
-     * AppUpdateChecker#processDownloadUrls). Not shown with one source (the beta flavor has none).<br/>
+     * AppUpdateChecker#processDownloadUrls). Not shown with one source (the beta flavor has one).<br/>
      * Nothing is saved till one is picked, as the settings search reads these rows too (see SettingsCatalog): till then the first, GitHub,
      * is the one checked, and the order is the array's.
      */

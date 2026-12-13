@@ -1,6 +1,6 @@
 #!/bin/bash
 
-GITHUB_REPO="cygnusx-1-org/electriceel"
+GITHUB_REPO="campsite1191/electriceel"
 
 BUILD_GRADLE_FILENAME="smarttubetv/build.gradle"
 
@@ -14,16 +14,15 @@ fi
 APK_DIR="smarttubetv/build/outputs/apk/ststable/release"
 ASSEMBLE_TASK=":smarttubetv:assembleStstableRelease"
 
-# Only these two go on the release; scripts/update-manifest.py points the in-app updater at them.
-# The x86 and universal APKs built next to them, and older versions' APKs, stay behind.
+# Only this one goes on the release; the other APKs built next to it, and older
+# versions' APKs, stay behind.
 APKS=(
-  "${APK_DIR}/ElectricEel_stable_${VERSION_NAME}_arm64-v8a.apk"
   "${APK_DIR}/ElectricEel_stable_${VERSION_NAME}_armeabi-v7a.apk"
 )
 
-# The same two APKs are also copied, under names without the version, onto the release tagged
+# The same APK is also copied, under a name without the version, onto the release tagged
 # "latest", so a link or Downloader code always gets the current build, e.g.
-#   https://github.com/cygnusx-1-org/electriceel/releases/download/latest/ElectricEel_stable_arm64-v8a.apk
+#   https://github.com/campsite1191/electriceel/releases/download/latest/ElectricEel_stable_armeabi-v7a.apk
 LATEST_TAG="latest"
 
 # electriceel and the sibling repos its build reads (settings.gradle), all tagged by
