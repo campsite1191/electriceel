@@ -210,8 +210,22 @@ public class TrackErrorFixer extends DefaultMediaSourceEventListener {
 
         MediaTrack nextTrack = null;
 
+        // A video swaps to the next below the playing track in the policy ranking (the list's order, see
+        // TrackSelectorManager's comparator): never back up to a higher one, whose codec may be the failed one.
+        // Audio keeps the first other-codec track anywhere, as before.
+        boolean afterCurrent = isAudio;
+
         for (MediaTrack track : tracks) {
             if (track.format == null) {
+                continue;
+            }
+
+            if (track == currentTrack) {
+                afterCurrent = true;
+                continue;
+            }
+
+            if (!afterCurrent) {
                 continue;
             }
 

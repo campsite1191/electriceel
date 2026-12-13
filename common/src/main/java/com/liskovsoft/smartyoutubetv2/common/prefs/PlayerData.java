@@ -66,10 +66,6 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     private static final FormatItem VIDEO_QHD_VP9_60 = ExoFormatItem.fromVideoSpec("2560,1440,60,vp9", false);
     private static final FormatItem VIDEO_HD_VP9_60 = ExoFormatItem.fromVideoSpec("1280,720,60,vp9", false);
     private static final FormatItem VIDEO_HD_AVC_60 = ExoFormatItem.fromVideoSpec("1280,720,60,avc", false);
-    /**
-     * The longest sides of the displays a default is capped at (see capToSize)
-     */
-    private static final int[] CAP_SIZES = {2560, 1920, 1280};
     public static final int OK_ONLY_UI = 0;
     public static final int OK_UI_AND_PAUSE = 1;
     public static final int OK_ONLY_PAUSE = 2;
@@ -123,7 +119,6 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     private FormatItem mSubtitleFormat;
     private int mVideoBufferType;
     private final List<SubtitleStyle> mSubtitleStyles = new ArrayList<>();
-    private final Map<String, FormatItem> mDefaultVideoFormats = new HashMap<>();
     private int mSubtitleStyleIndex;
     private int mResizeMode;
     private int mZoomPercents;
@@ -172,7 +167,6 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     private long mAfrSwitchTimeMs;
     private List<String> mLastAudioLanguages;
     private final PendingSave mPersistStateInt = new PendingSave(this::persistStateInt);
-    private final Runnable mReplaceHiddenHdrPreset = this::replaceHiddenHdrPreset;
     private boolean mIsLegacyCodecsForced;
     private boolean mIsAudioDelayEnabled;
 
@@ -206,28 +200,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mPrefs = AppPrefs.instance(context);
         mPrefs.addListener(this);
         initSubtitleStyles();
-        initDefaultFormats();
         restoreState();
-        replaceHiddenHdrPreset();
-    }
-
-    /**
-     * A saved HDR preset the device can't play in HDR (e.g. vp9+hdr on a Shield, saved before such presets were hidden, see
-     * Utils#isHdrUndecodable) becomes the SDR one of its size and frame rate: the one it plays, now shown checked among the
-     * presets. Saved with the next change, as the legacy sound off is (see restoreState): a save unasked would write the values
-     * never saved too, and the storage sync would take them for changes (see PendingSave). Each time the saved one is read again
-     * (see onProfileChanged, onProfileDataSynced).
-     */
-    private void replaceHiddenHdrPreset() {
-        if (PlayerTweaksData.instance(mPrefs.getContext()).isAllFormatsUnlocked()) {
-            return;
-        }
-
-        FormatItem sdrPreset = Utils.getSdrPreset(mVideoFormat);
-
-        if (sdrPreset != null) {
-            mVideoFormat = sdrPreset;
-        }
     }
 
     public static PlayerData instance(Context context) {
@@ -1086,96 +1059,6 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         return DeviceHelpers.isVP9ResolutionSupported(2160) ? FormatItem.AUDIO_51_AC3 : FormatItem.AUDIO_HQ_MP4A;
     }
 
-    /**
-     * The device's (see getDeviceDefaultVideoFormat), not above the display's largest mode (see DeviceCapabilities#getLargestModeSize):
-     * a box with a 1080p-only panel defaulted to 4K60, 22 of its 23 4K starts were slow, and both its frame drops and both its stalls
-     * were 4K (X1VT1GQG, MN33MSW2). The user's pick isn't capped: it's not the default.
-     */
-    public FormatItem getDefaultVideoFormat() {
-        return capToSize(getDeviceDefaultVideoFormat(), DeviceCapabilities.getLargestModeSize(mPrefs.getContext()));
-    }
-
-    /**
-     * The one of the same codec and frame rate at the size (a display's longest side, e.g. 1920 for 1080p), when the format is larger.
-     * As it is for a size not known (-1), or a format without a smaller one.
-     */
-    private static FormatItem capToSize(FormatItem format, int size) {
-        if (size <= 0 || format == null || Math.max(format.getWidth(), format.getHeight()) <= size) {
-            return format;
-        }
-
-        if (size >= 2560) {
-            return FormatItem.VIDEO_4K_VP9_60.equals(format) ? VIDEO_QHD_VP9_60 : format;
-        }
-
-        if (size >= 1920) {
-            return FormatItem.VIDEO_4K_VP9_60.equals(format) ? FormatItem.VIDEO_FHD_VP9_60 : format;
-        }
-
-        if (size >= 1280) {
-            if (FormatItem.VIDEO_4K_VP9_60.equals(format) || FormatItem.VIDEO_FHD_VP9_60.equals(format)) {
-                return VIDEO_HD_VP9_60;
-            }
-
-            if (FormatItem.VIDEO_FHD_AVC_60.equals(format)) {
-                return VIDEO_HD_AVC_60;
-            }
-
-            if (FormatItem.VIDEO_FHD_AVC_30.equals(format)) {
-                return FormatItem.VIDEO_HD_AVC_30;
-            }
-        }
-
-        return format;
-    }
-
-    /**
-     * The device's default, saved with the other values (e.g. before the default was capped, or capped at another display): the user
-     * never picked one
-     */
-    private boolean isDeviceDefaultVideoFormat(FormatItem format) {
-        if (format.getFormatId() != null) {
-            // A track the user picked in the player (it has an itag). The defaults have none, and a VP9 track ("vp9") of the same
-            // size and fps would otherwise equal one.
-            return false;
-        }
-
-        FormatItem deviceDefault = getDeviceDefaultVideoFormat();
-
-        if (deviceDefault.equals(format)) {
-            return true;
-        }
-
-        for (int size : CAP_SIZES) {
-            if (capToSize(deviceDefault, size).equals(format)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /**
-     * Of the device, whatever its display (see getDefaultVideoFormat)
-     */
-    private FormatItem getDeviceDefaultVideoFormat() {
-        FormatItem formatItem = mDefaultVideoFormats.get(Build.MODEL);
-
-        if (formatItem == null) {
-            if (VERSION.SDK_INT <= 19) { // Android 4 playback crash fix (memory leak?)
-                formatItem = FormatItem.VIDEO_SD_AVC_30;
-            } else if (VERSION.SDK_INT <= 23 && DeviceHelpers.isVP9ResolutionSupported(1080)) {
-                formatItem = FormatItem.VIDEO_FHD_VP9_60;
-            } else if (DeviceHelpers.isVP9ResolutionSupported(2160)) {
-                formatItem = FormatItem.VIDEO_4K_VP9_60;
-            } else if (DeviceHelpers.isVP9ResolutionSupported(1080)) {
-                formatItem = FormatItem.VIDEO_FHD_VP9_60;
-            }
-        }
-
-        return formatItem != null ? formatItem : FormatItem.VIDEO_HD_AVC_30;
-    }
-
     public FormatItem getDefaultSubtitleFormat() {
         return FormatItem.SUBTITLE_NONE;
     }
@@ -1210,16 +1093,6 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         }
     }
 
-    /**
-     * Overrides for auto detected values
-     */
-    private void initDefaultFormats() {
-        mDefaultVideoFormats.put("SHIELD Android TV", FormatItem.VIDEO_4K_VP9_60);
-        mDefaultVideoFormats.put("AFTMM", FormatItem.VIDEO_4K_VP9_60); // Stick 4K 2018
-        mDefaultVideoFormats.put("AFTKA", FormatItem.VIDEO_4K_VP9_60); // Stick 4K Max 2021
-        mDefaultVideoFormats.put("P1", FormatItem.VIDEO_FHD_AVC_60); // Chinese projector (see annoying emails)
-    }
-
     private void restoreState() {
         String data = mPrefs.getProfileData(VIDEO_PLAYER_DATA);
 
@@ -1235,19 +1108,15 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mIsRemainingTimeEnabled = Helpers.parseBoolean(split, 6, true);
         mBackgroundMode = Helpers.parseInt(split, 7, PlayerEngine.BACKGROUND_MODE_DEFAULT);
         // afrData was there
-        FormatItem savedVideoFormat = ExoFormatItem.from(Helpers.parseStr(split, 9));
-        // Never picked: the device's default saved with the other values is the default as it is now, capped at the display (see
-        // getDefaultVideoFormat). The default 4K60 of a box with a 1080p panel was saved as if picked (X1VT1GQG, MN33MSW2).
-        mVideoFormat = savedVideoFormat == null || isDeviceDefaultVideoFormat(savedVideoFormat)
-                ? getDefaultVideoFormat() : savedVideoFormat;
+        // The saved video format (slot 9) is ignored: nothing persists across videos, the policy ranking
+        // applies instead (see VideoTrack#compareByPolicy). The slot stays so the indexes after it don't move.
         // No video was saved as the video format (Disabled in the video formats of the player)
-        boolean isLegacyVideoOff = mVideoFormat.isDefault();
-        if (isLegacyVideoOff) {
-            mVideoFormat = getDefaultVideoFormat();
-        }
+        final var savedVideoFormat = ExoFormatItem.from(Helpers.parseStr(split, 9));
+        final boolean isLegacyVideoOff = savedVideoFormat != null && savedVideoFormat.isDefault();
+        mVideoFormat = FormatItem.NO_VIDEO;
         mAudioFormat = Helpers.firstNonNull(ExoFormatItem.from(Helpers.parseStr(split, 10)), getDefaultAudioFormat());
         // Sound off was saved as the audio format
-        boolean isLegacySoundOff = mAudioFormat.isDefault();
+        final boolean isLegacySoundOff = mAudioFormat.isDefault();
         if (isLegacySoundOff) {
             mAudioFormat = getDefaultAudioFormat();
         }
@@ -1364,8 +1233,6 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
 
         restoreState();
         clearKeptModeIfOff();
-        // Once every listener has read the new profile: PlayerTweaksData, and its unlock, may come after this one
-        Utils.post(mReplaceHiddenHdrPreset);
     }
 
     /**
@@ -1397,8 +1264,6 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         if (keys.contains(VIDEO_PLAYER_DATA)) {
             mPersistStateInt.cancel();
             restoreState();
-            // The same profile, its unlock already read (and not synced, see SyncedSettings)
-            replaceHiddenHdrPreset();
             onDataChange();
         }
     }

@@ -457,7 +457,8 @@ public class ExoPlayerController implements Player.EventListener {
         PlayerData playerData = PlayerData.instance(mContext);
 
         if (isEmbed && playerData.isVideoOff()) {
-            mTrackSelectorManager.selectTrack(FormatItem.toMediaTrack(playerData.getSavedVideoFormat()));
+            // A preview shows its video (by the policy ranking) even with audio only on
+            mTrackSelectorManager.selectVideoByPolicy();
         }
     }
 
@@ -484,8 +485,6 @@ public class ExoPlayerController implements Player.EventListener {
         mMediaSourceFactory.setStreamsRefreshListener(mEventListener::onStreamsRefreshed);
 
         applyShield720pFix();
-        VideoTrack.sIsAltPresetsEnabled = playerTweaksData.isAltPresetsEnabled();
-        MediaTrack.setAvcOverVp9Preferred(playerTweaksData.isAvcOverVp9Preferred());
         TrackSelectorUtil.setVoiceBoostMark(context.getString(R.string.audio_voice_boost));
     }
 
@@ -1085,7 +1084,12 @@ public class ExoPlayerController implements Player.EventListener {
 
     private void applyShield720pFix() {
         PlayerData playerData = PlayerData.instance(mContext);
-        mTrackSelectorManager.selectTrack(FormatItem.toMediaTrack(playerData.getFormat(FormatItem.TYPE_VIDEO)));
+        // No saved video format: the policy ranking unless the video is off (audio only)
+        if (playerData.isVideoOff()) {
+            mTrackSelectorManager.selectTrack(FormatItem.toMediaTrack(FormatItem.NO_VIDEO));
+        } else {
+            mTrackSelectorManager.selectVideoByPolicy();
+        }
         mTrackSelectorManager.selectTrack(FormatItem.toMediaTrack(playerData.getFormat(FormatItem.TYPE_AUDIO)));
         mTrackSelectorManager.selectTrack(FormatItem.toMediaTrack(playerData.getFormat(FormatItem.TYPE_SUBTITLE)));
     }
@@ -1698,8 +1702,10 @@ public class ExoPlayerController implements Player.EventListener {
         }
     }
     
-    public void setVideo(Video video) {
+    public void setVideo(final Video video) {
         mVideo = new WeakReference<>(video);
+        // A dialog pick of another video is gone (nothing persists across videos)
+        mTrackSelectorManager.setCurrentVideoId(video != null ? video.videoId : null);
     }
     
     public Video getVideo() {
@@ -1722,6 +1728,11 @@ public class ExoPlayerController implements Player.EventListener {
         return ExoFormatItem.from(mTrackSelectorManager.getSubtitleTracks());
     }
     
+    public void selectVideoByPolicy() {
+        mTrackSelectorManager.selectVideoByPolicy();
+        mHealth.onFormatSwitched(true);
+    }
+
     public void selectFormat(FormatItem formatItem) {
         if (formatItem != null && formatItem.getTrack() != null) {
             FormatItem selectedFormatItem = getSelectedFormat(formatItem.getTrack().rendererIndex);

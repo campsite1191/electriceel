@@ -12,9 +12,6 @@ public abstract class MediaTrack {
     private static final int VP9_WEIGHT = 31;
     private static final int AVC_WEIGHT = 28;
     private static final int AV1_WEIGHT = 14;
-    private static int sVP9Weight = VP9_WEIGHT;
-    private static int sAVCWeight = AVC_WEIGHT;
-    private static int sAV1Weight = AV1_WEIGHT;
     public Format format;
     public int groupIndex = -1;
     public int trackIndex = -1;
@@ -140,13 +137,8 @@ public abstract class MediaTrack {
         return getCodecWeight(track.format.codecs);
     }
 
-    public static int getCodecWeight(String codec) {
-        return isVP9Codec(codec) ? sVP9Weight : isAVCCodec(codec) ? sAVCWeight : isAV1Codec(codec) ? sAV1Weight : 0;
-    }
-
-    public static void setAvcOverVp9Preferred(boolean prefer) {
-        sAVCWeight = prefer ? VP9_WEIGHT : AVC_WEIGHT;
-        sVP9Weight = prefer ? AVC_WEIGHT : VP9_WEIGHT;
+    public static int getCodecWeight(final String codec) {
+        return isVP9Codec(codec) ? VP9_WEIGHT : isAVCCodec(codec) ? AVC_WEIGHT : isAV1Codec(codec) ? AV1_WEIGHT : 0;
     }
 
     public static boolean preferByCodec(MediaTrack prevTrack, MediaTrack nextTrack) {

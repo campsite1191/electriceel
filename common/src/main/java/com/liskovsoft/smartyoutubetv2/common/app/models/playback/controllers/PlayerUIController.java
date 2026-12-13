@@ -1540,7 +1540,12 @@ public class PlayerUIController extends BasePlayerController {
             getPlayerData().setVideoOff(false);
 
             FormatItem tempFormat = getPlayerData().getTempVideoFormat();
-            getPlayer().setFormat(tempFormat != null ? tempFormat : getPlayerData().getFormat(FormatItem.TYPE_VIDEO));
+
+            if (tempFormat != null) {
+                getPlayer().setFormat(tempFormat);
+            } else {
+                getPlayer().selectVideoByPolicy();
+            }
             // The display wasn't matched to a video loaded with no video track (see AutoFrameRateController#skipAfr). FIX: once the video
             // track is back (see AutoFrameRateController#onTrackChanged): applied here, there was none yet, and it stayed so.
         }

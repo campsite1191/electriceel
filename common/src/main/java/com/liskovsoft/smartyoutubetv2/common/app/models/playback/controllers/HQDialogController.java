@@ -56,7 +56,6 @@ public class HQDialogController extends BasePlayerController {
 
         addQualityCategories();
         addAudioLanguage();
-        addPresetsCategory();
         addVideoZoomCategory();
         addNetworkEngine();
         addClientCategory();
@@ -117,11 +116,6 @@ public class HQDialogController extends BasePlayerController {
             onVideoFormatPicked();
         }
 
-        if (getPlayerData().getFormat(formatItem.getType()).isPreset()) {
-            // Preset currently active. Show warning about format reset.
-            MessageHelpers.showMessage(getContext(), R.string.video_preset_enabled);
-        }
-
         if (!getPlayer().containsMedia()) {
             getPlayer().reloadPlayback();
         }
@@ -145,15 +139,14 @@ public class HQDialogController extends BasePlayerController {
         }
     }
 
-    private void persistFormat(FormatItem formatItem) {
+    private void persistFormat(final FormatItem formatItem) {
         if (formatItem.getType() == FormatItem.TYPE_VIDEO) {
             if (formatItem.isDefault()) {
-                // Disabled: audio only for every video, as the audio only button, the preset or the format chosen stays
+                // Disabled: audio only for every video, as the audio only button
                 getPlayerData().setVideoOff(true);
-            } else if (!getPlayerData().getSavedVideoFormat().isPreset()) {
-                // The video on again
-                getPlayerData().setFormat(formatItem);
+                getPlayerData().setTempVideoFormat(null);
             } else {
+                // For this video only: nothing persists across videos (the policy ranking applies otherwise)
                 getPlayerData().setVideoOff(false);
                 getPlayerData().setTempVideoFormat(formatItem);
             }
@@ -278,27 +271,6 @@ public class HQDialogController extends BasePlayerController {
     //
     //    addCategoryInt(category);
     //}
-
-    private void addPresetsCategory() {
-        addCategoryInt(AppDialogUtil.createVideoPresetsCategory(
-                getContext(), () -> {
-                    if (getPlayer() == null) {
-                        return;
-                    }
-
-                    FormatItem format = getPlayerData().getFormat(FormatItem.TYPE_VIDEO);
-                    getPlayer().setFormat(format);
-                    onVideoFormatPicked();
-
-                    if (!getPlayer().containsMedia()) {
-                        getPlayer().reloadPlayback();
-                    }
-
-                    // Make result easily be spotted by the user
-                    getPlayer().showOverlay(false);
-                }
-        ));
-    }
 
     private void addVideoZoomCategory() {
         if (getPlayer() == null) {

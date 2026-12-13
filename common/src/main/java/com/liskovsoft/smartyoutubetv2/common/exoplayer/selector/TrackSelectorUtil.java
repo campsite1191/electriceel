@@ -7,6 +7,7 @@ import android.util.Pair;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
+import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.Format;
 import com.google.android.exoplayer2.Player;
 import com.google.android.exoplayer2.mediacodec.MediaCodecInfo;
@@ -31,14 +32,28 @@ public class TrackSelectorUtil {
     private static final String CODEC_SUFFIX_AV1_HDR = "10.0.110.09.18.09.0";
     private static final String CODEC_SUFFIX_AV1_HDR2 = "10.0.110.09.16.09.0";
     private static final String CODEC_SHORT_AV1 = "av1";
+    private static final String CODEC_PREFIX_HEVC_1 = "hvc1";
+    private static final String CODEC_PREFIX_HEVC_2 = "hev1";
+    private static final String CODEC_SHORT_HEVC = "hevc";
+    private static final String CODEC_SHORT_DV = "dv";
     private static final String HDR_PROFILE_ENDING = "hdr";
+    // Video codec kinds for the policy ranking (see VideoTrack#compareByPolicy)
+    public static final int VIDEO_CODEC_AV1 = 0;
+    public static final int VIDEO_CODEC_VP9 = 1;
+    public static final int VIDEO_CODEC_HEVC = 2;
+    public static final int VIDEO_CODEC_AVC = 3;
+    public static final int VIDEO_CODEC_OTHER = 4;
     // The profiles YouTube's HDR formats are in (see isHdrFormat), with the HDR flags or without, as CodecProfileLevel has them:
     // VP9Profile2, VP9Profile2HDR, VP9Profile2HDR10Plus and AV1ProfileMain10, AV1ProfileMain10HDR10, AV1ProfileMain10HDR10Plus
     // (the numbers: the constants are Android 7's and 10's)
     private static final int[] VP9_HDR_PROFILES = {0x4, 0x1000, 0x4000};
     private static final int[] AV1_HDR_PROFILES = {0x2, 0x1000, 0x2000};
+    // HEVCProfileMain10, the profile of YouTube's HDR in HEVC
+    private static final int[] HEVC_HDR_PROFILES = {0x2};
+    private static final int[] HEVC_PROFILES = {0x1, 0x2}; // Main, Main10
     private static Boolean sIsVP9HdrDecodable;
     private static Boolean sIsAV1HdrDecodable;
+    private static Boolean sIsHevcHdrDecodable;
     private static final String SEPARATOR = ", ";
     private static final HashMap<Integer, Integer> mResolutionMap = new HashMap<>();
     // Unicode chars: https://symbl.cc/en/search/?q=mark
@@ -192,6 +207,112 @@ public class TrackSelectorUtil {
         return id != null ? isHdrFormat(id) : isHdrCodec(codecs);
     }
 
+    public static boolean isDolbyVision(final Format format) {
+        return format != null && (MimeTypes.VIDEO_DOLBY_VISION.equals(format.sampleMimeType)
+                || isDvCodec(format.codecs));
+    }
+
+    private static boolean isDvCodec(final String codecs) {
+        if (codecs == null) {
+            return false;
+        }
+
+        final var codec = codecs.toLowerCase();
+
+        return codec.startsWith("dvh1") || codec.startsWith("dvhe") || codec.startsWith("dvav");
+    }
+
+    /**
+     * The HDR tier of the policy ranking (see VideoTrack#compareByPolicy): Dolby Vision over HDR (PQ/HLG) over SDR.
+     * Formats carry no HDR10 vs HDR10+ distinction here (both are PQ), so DV is the only sub-tier above HDR.
+     */
+    public static int getHdrTier(final Format format) {
+        if (format == null) {
+            return 0;
+        }
+
+        if (isDolbyVision(format)) {
+            return 3;
+        }
+
+        if (isHdrFormat(format)) {
+            return 2;
+        }
+
+        if (format.colorInfo != null && (format.colorInfo.colorTransfer == C.COLOR_TRANSFER_ST2084
+                || format.colorInfo.colorTransfer == C.COLOR_TRANSFER_HLG)) {
+            return 2;
+        }
+
+        return 0;
+    }
+
+    /**
+     * The video codec kind for the policy ranking (see VideoTrack#compareByPolicy). Dolby Vision rides on an HEVC
+     * base layer (or AV1, for dvav), so it kinds as its base codec.
+     */
+    public static int getVideoCodecKind(final Format format) {
+        if (format == null || format.codecs == null) {
+            return VIDEO_CODEC_OTHER;
+        }
+
+        final var codec = format.codecs.toLowerCase();
+
+        if (codec.contains(CODEC_PREFIX_AV1) || codec.startsWith("dvav")) {
+            return VIDEO_CODEC_AV1;
+        }
+
+        if (codec.contains(CODEC_PREFIX_VP9) || codec.contains(CODEC_PREFIX_VP09)) {
+            return VIDEO_CODEC_VP9;
+        }
+
+        if (codec.contains(CODEC_PREFIX_HEVC_1) || codec.contains(CODEC_PREFIX_HEVC_2)
+                || codec.startsWith("dvh1") || codec.startsWith("dvhe")) {
+            return VIDEO_CODEC_HEVC;
+        }
+
+        if (codec.contains(CODEC_PREFIX_AVC)) {
+            return VIDEO_CODEC_AVC;
+        }
+
+        return VIDEO_CODEC_OTHER;
+    }
+
+    /**
+     * The policy ranking's codec groups: AV1/VP9 over HEVC over AVC over anything else.
+     */
+    public static int getVideoCodecGroupRank(final Format format) {
+        switch (getVideoCodecKind(format)) {
+            case VIDEO_CODEC_AV1:
+            case VIDEO_CODEC_VP9:
+                return 2;
+            case VIDEO_CODEC_HEVC:
+                return 1;
+            case VIDEO_CODEC_AVC:
+                return 0;
+            default:
+                return -1;
+        }
+    }
+
+    /**
+     * Compression efficiency, for the policy ranking's exact-bitrate ties only: AV1 over HEVC over VP9 over AVC.
+     */
+    public static int getVideoCodecEfficiencyRank(final Format format) {
+        switch (getVideoCodecKind(format)) {
+            case VIDEO_CODEC_AV1:
+                return 4;
+            case VIDEO_CODEC_HEVC:
+                return 3;
+            case VIDEO_CODEC_VP9:
+                return 2;
+            case VIDEO_CODEC_AVC:
+                return 1;
+            default:
+                return 0;
+        }
+    }
+
     private static boolean isHdrCodec(String codec) {
         if (codec == null) {
             return false;
@@ -226,14 +347,18 @@ public class TrackSelectorUtil {
         return format.bitrate == Format.NO_VALUE || bitrateMB == 0 ? "" : Helpers.formatFloat(bitrateMB);
     }
 
-    public static String codecNameShort(String codecNameFull) {
+    public static String codecNameShort(final String codecNameFull) {
         if (codecNameFull == null) {
             return null;
         }
 
-        String codec = codecNameFull.toLowerCase();
+        final var codec = codecNameFull.toLowerCase();
 
-        String[] codecNames = {CODEC_PREFIX_AV1, CODEC_PREFIX_AVC, CODEC_PREFIX_VP9, CODEC_PREFIX_VP09, CODEC_PREFIX_MP4A, CODEC_PREFIX_VORBIS};
+        if (isDvCodec(codec)) {
+            return CODEC_SHORT_DV;
+        }
+
+        String[] codecNames = {CODEC_PREFIX_AV1, CODEC_PREFIX_AVC, CODEC_PREFIX_VP9, CODEC_PREFIX_VP09, CODEC_PREFIX_HEVC_1, CODEC_PREFIX_HEVC_2, CODEC_PREFIX_MP4A, CODEC_PREFIX_VORBIS};
 
         for (String codecName : codecNames) {
             if (codec.contains(codecName)) {
@@ -254,6 +379,9 @@ public class TrackSelectorUtil {
                 return CODEC_SHORT_AV1;
             case CODEC_PREFIX_VP09:
                 return CODEC_PREFIX_VP9;
+            case CODEC_PREFIX_HEVC_1:
+            case CODEC_PREFIX_HEVC_2:
+                return CODEC_SHORT_HEVC;
         }
 
         return shortCodecName;
@@ -559,6 +687,29 @@ public class TrackSelectorUtil {
     @VisibleForTesting
     static boolean isAV1HdrDecodable(@Nullable List<MediaCodecInfo> decoders) {
         return hasHardwareDecoder(decoders, AV1_HDR_PROFILES);
+    }
+
+    /**
+     * A hardware HEVC decoder takes Main10, the profile of YouTube's HDR in HEVC (see isVP9HdrDecodable)
+     */
+    public static boolean isHevcHdrDecodable() {
+        if (sIsHevcHdrDecodable == null) {
+            sIsHevcHdrDecodable = isHevcHdrDecodable(getDecoderInfos(MimeTypes.VIDEO_H265));
+        }
+
+        return sIsHevcHdrDecodable;
+    }
+
+    @VisibleForTesting
+    static boolean isHevcHdrDecodable(@Nullable List<MediaCodecInfo> decoders) {
+        return hasHardwareDecoder(decoders, HEVC_HDR_PROFILES);
+    }
+
+    /**
+     * A hardware HEVC decoder at all (Main or Main10): what a Dolby Vision format plays through (see hasNoDecoder)
+     */
+    public static boolean isHevcDecodable() {
+        return hasHardwareDecoder(getDecoderInfos(MimeTypes.VIDEO_H265), HEVC_PROFILES);
     }
 
     /**

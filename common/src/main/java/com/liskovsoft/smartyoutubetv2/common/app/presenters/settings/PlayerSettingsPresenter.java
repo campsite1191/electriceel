@@ -200,7 +200,6 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
      * The rows of the panel showVideo shows (see SettingsPanel)
      */
     public void appendVideoRows(SettingsRows settingsPresenter) {
-        appendVideoPresetsCategory(settingsPresenter);
         appendVideoBufferCategory(settingsPresenter);
         appendMinVideoHeightCategory(settingsPresenter);
         appendVideoZoomCategory(settingsPresenter);
@@ -642,11 +641,6 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         settingsPresenter.appendCategory(AppDialogUtil.createMinVideoHeightCategory(getContext()));
     }
 
-    private void appendVideoPresetsCategory(SettingsRows settingsPresenter) {
-        OptionCategory category = AppDialogUtil.createVideoPresetsCategory(getContext());
-        settingsPresenter.appendCategory(category);
-    }
-
     private void appendVideoZoomCategory(SettingsRows settingsPresenter) {
         OptionCategory category = AppDialogUtil.createVideoZoomCategory(getContext());
         settingsPresenter.appendCategory(category);
@@ -1077,16 +1071,6 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 getContext().getString(R.string.force_legacy_codecs_desc),
                 option -> mPlayerData.setLegacyCodecsForced(option.isSelected()),
                 mPlayerData.isLegacyCodecsForced()));
-
-        options.add(UiOptionItem.from(getContext().getString(R.string.alt_presets_behavior),
-                getContext().getString(R.string.alt_presets_behavior_desc),
-                option -> mPlayerTweaksData.setAltPresetsEnabled(option.isSelected()),
-                mPlayerTweaksData.isAltPresetsEnabled()));
-
-        options.add(UiOptionItem.from(getContext().getString(R.string.prefer_avc_over_vp9),
-                getContext().getString(R.string.prefer_avc_over_vp9_desc),
-                option -> mPlayerTweaksData.setAvcOverVp9Preferred(option.isSelected()),
-                mPlayerTweaksData.isAvcOverVp9Preferred()));
 
         // On, but suspended on the device after it froze the picture in two runs (see TunnelingFallback): said, and set again, tried again
         // till it freezes once more (see TunnelingFallback#reset, which keeps when)

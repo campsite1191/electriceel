@@ -356,6 +356,8 @@ public class DiagnosticsReportTest {
 
         try {
             playerData.setFormat(ExoFormatItem.fromVideoSpec("1920,1080,60,av01", false));
+            // A pick for this video (the temp format): not the policy default (see DiagnosticsReport)
+            playerData.setTempVideoFormat(playerData.getFormat(FormatItem.TYPE_VIDEO));
             playerData.setFormat(FormatItem.AUDIO_51_EC3);
             JSONObject settings = build(null, 0, Collections.emptyList()).getJSONObject("app").getJSONObject("settings");
 
@@ -364,16 +366,20 @@ public class DiagnosticsReportTest {
             assertEquals("ec-3", settings.getJSONObject("audio").getString("requestedFormat"));
             assertFalse(settings.getJSONObject("audio").getBoolean("requestedFormatDefault"));
 
-            playerData.setFormat(playerData.getDefaultVideoFormat());
+            // No pick for this video: the policy ranking's top is asked for
+            playerData.setTempVideoFormat(null);
             playerData.setFormat(playerData.getDefaultAudioFormat());
             settings = build(null, 0, Collections.emptyList()).getJSONObject("app").getJSONObject("settings");
 
-            assertEquals(PlayerFailure.describeVideo(playerData.getDefaultVideoFormat()),
-                    settings.getJSONObject("video").getString("requestedFormat"));
             assertTrue(settings.getJSONObject("video").getBoolean("requestedFormatDefault"));
             assertTrue(settings.getJSONObject("audio").getBoolean("requestedFormatDefault"));
         } finally {
-            playerData.setFormat(savedVideo);
+            if (savedVideo != null && !savedVideo.isDefault()) {
+                playerData.setFormat(savedVideo);
+            } else {
+                playerData.setVideoOff(false);
+            }
+            playerData.setTempVideoFormat(null);
             playerData.setFormat(savedAudio);
         }
     }

@@ -62,6 +62,10 @@ public interface PlayerEngine extends PlayerConstants {
     List<FormatItem> getAudioFormats();
     List<FormatItem> getSubtitleFormats();
     void setFormat(FormatItem option);
+    /**
+     * Selects the video by the policy ranking (see VideoTrack#compareByPolicy), dropping any pick for this video
+     */
+    void selectVideoByPolicy();
     FormatItem getVideoFormat();
     FormatItem getAudioFormat();
     FormatItem getSubtitleFormat();
