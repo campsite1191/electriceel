@@ -5,10 +5,7 @@ The checker (SharedModules/appupdatechecker2, AppVersionChecker.triggerFromJson)
 raw.githubusercontent.com on master (common/src/st<flavor>/res/values/update_urls.xml), then:
   - offers an update only when the newest entry's versionName is higher than the installed one; versionCode
     is only passed on, so versions may share one (the script writes build.gradle's versionCode as is);
-  - downloads the APK listed for the device's primary ABI (downloadUrlList_<abi>), else downloadUrlList, trying its URLs in order:
-    GitHub's, then the same asset through our Cloudflare Worker (opentofu cloudflare, worker/github-proxy.js), for when GitHub
-    can't be reached (5VMCHHND #1-#2: the manifest read from raw.githubusercontent.com in China, the APK from github.com timed
-    out twice). The Worker adds that twin to the manifest it serves itself, but not to GitHub's;
+  - downloads the APK listed for the device's primary ABI (downloadUrlList_<abi>), else downloadUrlList, from GitHub;
   - shows the changelog of every entry newer than the installed version, so older entries are kept.
 
 The version comes from smarttubetv/build.gradle, the APKs from the GitHub release tagged with it.
@@ -19,9 +16,12 @@ The changelog is the first of:
   - the commit subjects since the previous version tag.
 
 Usage:
-  scripts/update-manifest.py                      # stable, changelog from the override file or git log
+  scripts/update-manifest.py                      # stable fork manifest, changelog from the override file or git log
   scripts/update-manifest.py -m "Fixed X" -m "Added Y"
+  scripts/update-manifest.py --path updates/other.json
   scripts/update-manifest.py --flavor beta --dry-run
+  scripts/update-manifest.py --flavor beta --version 32.80.9.5.63 \
+      --url-template 'https://github.com/campsite1191/electriceel/releases/download/beta/ElectricEel_beta_{abi}.apk'
 """
 import argparse
 import json
@@ -33,11 +33,10 @@ import urllib.error
 import urllib.request
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-REPO = "cygnusx-1-org/electriceel"
-# The Worker that serves the release assets for clients that can't reach GitHub (see the docstring)
-PROXY = "https://updates.electric-eel.org"
-# The ABIs uploaded to each release; the first 32-bit one is the fallback for every other device
-ABIS = ["arm64-v8a", "armeabi-v7a"]
+REPO = "campsite1191/electriceel"
+# The ABI uploaded to each release: this fork publishes the 32-bit build only, which is
+# also the fallback for every other device (see downloadUrlList below)
+ABIS = ["armeabi-v7a"]
 FALLBACK_ABI = "armeabi-v7a"
 VERSION_TAG = re.compile(r"^\d+(\.\d+)*$")
 CHANGELOG_OVERRIDE = os.path.join(ROOT, "changelog_override.txt")
@@ -106,10 +105,6 @@ def apk_url(version, flavor, abi):
     return f"https://github.com/{REPO}/releases/download/{version}/ElectricEel_{flavor}_{version}_{abi}.apk"
 
 
-def proxy_apk_url(version, flavor, abi):
-    return f"{PROXY}/releases/download/{version}/ElectricEel_{flavor}_{version}_{abi}.apk"
-
-
 def url_exists(url):
     request = urllib.request.Request(url, method="HEAD")
     try:
@@ -122,11 +117,15 @@ def url_exists(url):
 def main():
     parser = argparse.ArgumentParser(description="Write updates/electriceel_<flavor>.json for the in-app update checker.")
     parser.add_argument("--flavor", choices=["stable", "beta"], default="stable")
+    parser.add_argument("--path", help="manifest to write (default: updates/electriceel_stable_fork.json "
+                                         "for stable, updates/electriceel_beta.json for beta)")
     parser.add_argument("--version", help="versionName (default: smarttubetv/build.gradle)")
     parser.add_argument("--code", type=int, help="versionCode (default: smarttubetv/build.gradle)")
     parser.add_argument("-m", "--changelog", action="append", metavar="LINE",
                         help="a changelog line, repeatable (default: changelog_override.txt, "
                              "else the commit subjects since the previous version tag)")
+    parser.add_argument("--url-template", metavar="URL",
+                        help="APK URL template with {abi}, for assets not named after the version (e.g. a rolling beta release)")
     parser.add_argument("--no-check", action="store_true", help="don't check that the release has the APKs")
     parser.add_argument("--dry-run", action="store_true", help="print the manifest instead of writing it")
     args = parser.parse_args()
@@ -138,7 +137,10 @@ def main():
     if not VERSION_TAG.match(version):
         fail(f"{version!r} isn't a version like 32.56.2")
 
-    path = os.path.join(ROOT, "updates", f"electriceel_{args.flavor}.json")
+    default_manifest = "electriceel_stable_fork.json" if args.flavor == "stable" else f"electriceel_{args.flavor}.json"
+    path = args.path or os.path.join("updates", default_manifest)
+    if not os.path.isabs(path):
+        path = os.path.join(ROOT, path)
 
     manifest = {}
     if os.path.isfile(path):
@@ -161,7 +163,8 @@ def main():
 
     print(f"Changelog from {source}", file=sys.stderr)
 
-    urls = {abi: apk_url(version, args.flavor, abi) for abi in ABIS}
+    urls = ({abi: args.url_template.format(abi=abi) for abi in ABIS} if args.url_template
+            else {abi: apk_url(version, args.flavor, abi) for abi in ABIS})
 
     if not args.no_check:
         missing = [url for url in urls.values() if not url_exists(url)]
@@ -169,9 +172,9 @@ def main():
             fail("the release doesn't have:\n  " + "\n  ".join(missing) +
                  "\nupload the APKs first, or pass --no-check")
 
-    # GitHub's first, the Worker's after (see the docstring)
-    package = {f"downloadUrlList_{abi}": [url, proxy_apk_url(version, args.flavor, abi)] for abi, url in urls.items()}
-    package["downloadUrlList"] = [urls[FALLBACK_ABI], proxy_apk_url(version, args.flavor, FALLBACK_ABI)]
+    # GitHub only: the ElectricEel Worker's twins serve upstream-signed APKs, not this fork's
+    package = {f"downloadUrlList_{abi}": [url] for abi, url in urls.items()}
+    package["downloadUrlList"] = [urls[FALLBACK_ABI]]
 
     # Newest first, like the file reads
     result = {"package": package, version: {"versionCode": code, "changelog": changelog}}
