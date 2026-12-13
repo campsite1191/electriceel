@@ -956,8 +956,14 @@ public class Utils {
     /**
      * A format in HDR no hardware decoder of its codec plays in HDR (see TrackSelectorUtil#isVP9HdrDecodable)
      */
-    public static boolean isHdrUndecodable(MediaTrack mediaTrack) {
-        if (!TrackSelectorUtil.isHdrFormat(mediaTrack.format)) {
+    public static boolean isHdrUndecodable(final MediaTrack mediaTrack) {
+        // Dolby Vision plays through an HEVC decoder (its base layer): without one it has no path at all
+        if (TrackSelectorUtil.isDolbyVision(mediaTrack.format)) {
+            return !TrackSelectorUtil.isHevcDecodable();
+        }
+
+        if (!TrackSelectorUtil.isHdrFormat(mediaTrack.format)
+                && TrackSelectorUtil.getHdrTier(mediaTrack.format) == 0) {
             return false;
         }
 
@@ -967,6 +973,10 @@ public class Utils {
 
         if (mediaTrack.isAV1Codec()) {
             return !TrackSelectorUtil.isAV1HdrDecodable();
+        }
+
+        if (TrackSelectorUtil.getVideoCodecKind(mediaTrack.format) == TrackSelectorUtil.VIDEO_CODEC_HEVC) {
+            return !TrackSelectorUtil.isHevcHdrDecodable();
         }
 
         return false;

@@ -443,6 +443,13 @@ public class EmbedPlayerView extends PlayerView implements PlaybackView {
     }
 
     @Override
+    public void selectVideoByPolicy() {
+        if (mExoPlayerController != null) {
+            mExoPlayerController.selectVideoByPolicy();
+        }
+    }
+
+    @Override
     public FormatItem getVideoFormat() {
         return mExoPlayerController.getVideoFormat();
     }

@@ -1705,6 +1705,12 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     }
 
     @Override
+    public void selectVideoByPolicy() {
+        setSurfaceVisible(true);
+        mExoPlayerController.selectVideoByPolicy();
+    }
+
+    @Override
     public FormatItem getVideoFormat() {
         return mExoPlayerController.getVideoFormat();
     }

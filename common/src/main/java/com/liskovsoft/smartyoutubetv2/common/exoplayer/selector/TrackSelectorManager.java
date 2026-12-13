@@ -54,6 +54,16 @@ public class TrackSelectorManager implements TrackSelectorCallback {
     private final MediaTrack[] mSelectedTracks = new MediaTrack[3];
     private boolean mIsMergedSource;
 
+    // Video selection modes: nothing persists across videos. The policy ranking (see VideoTrack#compareByPolicy)
+    // applies unless the user picked a track in the dialog for this video, or the video is off (audio only).
+    private static final int VIDEO_MODE_OFF = 0;
+    private static final int VIDEO_MODE_POLICY = 1;
+    private static final int VIDEO_MODE_PICK = 2;
+    private int mVideoMode = VIDEO_MODE_POLICY;
+    private MediaTrack mVideoDialogPick;
+    private String mVideoDialogPickVideoId;
+    private String mCurrentVideoId;
+
     public TrackSelectorManager(Context context) {
         mContext = context.getApplicationContext();
     }
@@ -402,19 +412,24 @@ public class TrackSelectorManager implements TrackSelectorCallback {
             return null;
         }
 
-        if (mSelectedTracks[rendererIndex] == null) {
+        // Video: the effective origin (dialog pick of this video, else the policy, else off), not whatever a
+        // previous video left in mSelectedTracks (see getVideoOrigin)
+        final MediaTrack origin = rendererIndex == RENDERER_INDEX_VIDEO
+                ? getVideoOrigin() : mSelectedTracks[rendererIndex];
+
+        if (origin == null) {
             return null;
         }
 
         initRenderer(rendererIndex, groups, params);
         Renderer renderer = mRenderers[rendererIndex];
-        Pair<Definition, MediaTrack> selection = createSelection(groups, mSelectedTracks[rendererIndex]);
+        Pair<Definition, MediaTrack> selection = createSelection(groups, origin);
 
         // The main thread dropped or rebuilt the renderer meanwhile (see #findBestMatch): made again for these groups and matched once
         // more. No selection disables the renderer (see RestoreTrackSelector#selectVideoTrack), and nothing may select again after.
         if (selection == null && (renderer == null || renderer.mediaTracks == null || mRenderers[rendererIndex] != renderer)) {
             initRenderer(rendererIndex, groups, params);
-            selection = createSelection(groups, mSelectedTracks[rendererIndex]);
+            selection = createSelection(groups, origin);
         }
 
         return selection;
@@ -477,11 +492,37 @@ public class TrackSelectorManager implements TrackSelectorCallback {
     }
 
     public void selectTrack(MediaTrack track) {
+        selectTrackInternal(track, true);
+    }
+
+    /**
+     * Back to the policy ranking for the video (see VideoTrack#compareByPolicy), dropping any dialog pick.
+     */
+    public void selectVideoByPolicy() {
+        mVideoMode = VIDEO_MODE_POLICY;
+        clearVideoDialogPick();
+        selectTrackInternal(MediaTrack.forRendererIndex(RENDERER_INDEX_VIDEO), false);
+    }
+
+    private void selectTrackInternal(final MediaTrack track, final boolean updateVideoMode) {
         if (track == null) {
             return;
         }
 
         int rendererIndex = track.rendererIndex;
+
+        if (updateVideoMode && rendererIndex == RENDERER_INDEX_VIDEO) {
+            // A real track: the dialog's pick for this video only (kept in memory, never persisted).
+            // A plain fake track: the video is off (audio only).
+            if (track.format != null) {
+                mVideoMode = VIDEO_MODE_PICK;
+                mVideoDialogPick = track;
+                mVideoDialogPickVideoId = mCurrentVideoId;
+            } else {
+                mVideoMode = VIDEO_MODE_OFF;
+                clearVideoDialogPick();
+            }
+        }
 
         initRenderer(rendererIndex);
 
@@ -520,9 +561,50 @@ public class TrackSelectorManager implements TrackSelectorCallback {
 
             if (!hasSelection(track.rendererIndex)) {
                 Log.e(TAG, "Oops. Track %s isn't selected before. Fixing...", track.rendererIndex);
-                selectTrack(track);
+
+                // Video: the effective origin, so a previous video's pick in mSelectedTracks isn't resurrected
+                if (track.rendererIndex == RENDERER_INDEX_VIDEO && mVideoMode == VIDEO_MODE_POLICY) {
+                    selectVideoByPolicy();
+                } else {
+                    selectTrack(track.rendererIndex == RENDERER_INDEX_VIDEO ? getVideoOrigin() : track);
+                }
             }
         }
+    }
+
+    /**
+     * The video now playing: a dialog pick of another video is gone (nothing persists across videos)
+     */
+    public void setCurrentVideoId(final String videoId) {
+        mCurrentVideoId = videoId;
+
+        if (mVideoMode == VIDEO_MODE_PICK && !Helpers.equals(mVideoDialogPickVideoId, videoId)) {
+            clearVideoDialogPick();
+            mVideoMode = VIDEO_MODE_POLICY;
+        }
+    }
+
+    private void clearVideoDialogPick() {
+        mVideoDialogPick = null;
+        mVideoDialogPickVideoId = null;
+    }
+
+    /**
+     * What a video selection is made from: this video's dialog pick, else a plain fake track (the mode decides
+     * what it means: the policy ranking, or nothing when the video is off).
+     */
+    private MediaTrack getVideoOrigin() {
+        if (mVideoMode == VIDEO_MODE_PICK && mVideoDialogPick != null
+                && Helpers.equals(mVideoDialogPickVideoId, mCurrentVideoId)) {
+            return mVideoDialogPick;
+        }
+
+        if (mVideoMode == VIDEO_MODE_PICK) { // a pick of another video
+            clearVideoDialogPick();
+            mVideoMode = VIDEO_MODE_POLICY;
+        }
+
+        return MediaTrack.forRendererIndex(RENDERER_INDEX_VIDEO);
     }
 
     public void setTrackSelector(DefaultTrackSelector selector) {
@@ -550,6 +632,102 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         mIsMergedSource = mergedSource;
     }
 
+    /**
+     * The video match: the policy ranking's top (see VideoTrack#compareByPolicy) in policy mode, nothing
+     * for a plain fake track (the video is off), and for a dialog pick of this video (or a temp/error-fix track
+     * with a format) the exact rendition by id, else the next in policy order at or below the pick.
+     */
+    private MediaTrack findBestVideoMatch(final MediaTrack originTrack, final Renderer renderer) {
+        final var candidates = new ArrayList<MediaTrack>();
+
+        for (final var trackGroup : renderer.mediaTracks) {
+            if (trackGroup == null) {
+                continue;
+            }
+
+            for (final var mediaTrack : trackGroup) {
+                if (mediaTrack != null && mediaTrack.format != null) {
+                    candidates.add(mediaTrack);
+                }
+            }
+        }
+
+        if (candidates.isEmpty()) {
+            return createAutoSelection(RENDERER_INDEX_VIDEO);
+        }
+
+        if (originTrack.format == null) {
+            return mVideoMode == VIDEO_MODE_POLICY ? bestByPolicy(candidates)
+                    : createAutoSelection(RENDERER_INDEX_VIDEO);
+        }
+
+        final var exact = findExactById(candidates, originTrack);
+
+        if (exact != null) {
+            return exact;
+        }
+
+        // Next in policy order at or below the pick (the lowest of those above it, if none is)
+        final var sorted = new ArrayList<>(candidates);
+        sorted.sort((track1, track2) -> VideoTrack.compareByPolicy(track2, track1));
+
+        for (final var candidate : sorted) {
+            if (VideoTrack.compareByPolicy(candidate, originTrack) <= 0) {
+                return candidate;
+            }
+        }
+
+        return sorted.get(sorted.size() - 1);
+    }
+
+    private MediaTrack findExactById(final List<MediaTrack> candidates, final MediaTrack originTrack) {
+        if (originTrack.format.id == null) {
+            return null;
+        }
+
+        MediaTrack result = null;
+
+        for (final var candidate : candidates) {
+            if (!Helpers.equals(candidate.format.id, originTrack.format.id)) {
+                continue;
+            }
+
+            if (result == null
+                    || (MediaTrack.bitrateEquals(originTrack, candidate)
+                            && !MediaTrack.bitrateEquals(originTrack, result))
+                    || (MediaTrack.bitrateEquals(originTrack, candidate)
+                            == MediaTrack.bitrateEquals(originTrack, result)
+                            && VideoTrack.compareByPolicy(candidate, result) > 0)) {
+                result = candidate;
+            }
+        }
+
+        return result;
+    }
+
+    private MediaTrack bestByPolicy(final List<MediaTrack> candidates) {
+        // Unlocking all formats adds the device's unsupported ones to the dialog only: the auto pick stays playable
+        final boolean skipUnsupported = PlayerTweaksData.instance(mContext).isAllFormatsUnlocked();
+        MediaTrack result = null;
+        MediaTrack best = null;
+
+        for (final var candidate : candidates) {
+            if (best == null || VideoTrack.compareByPolicy(candidate, best) > 0) {
+                best = candidate;
+            }
+
+            if (skipUnsupported && !Utils.isFormatSupported(candidate)) {
+                continue;
+            }
+
+            if (result == null || VideoTrack.compareByPolicy(candidate, result) > 0) {
+                result = candidate;
+            }
+        }
+
+        return result != null ? result : (best != null ? best : createAutoSelection(RENDERER_INDEX_VIDEO));
+    }
+
     private MediaTrack findBestMatch(MediaTrack originTrack) {
         Log.d(TAG, "findBestMatch: Starting: " + originTrack.format);
 
@@ -562,6 +740,12 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         if (renderer == null || renderer.mediaTracks == null) {
             Log.e(TAG, "findBestMatch: the renderer was released or is being rebuilt");
             return null;
+        }
+
+        if (originTrack instanceof VideoTrack) {
+            MediaTrack videoResult = findBestVideoMatch(originTrack, renderer);
+            Log.d(TAG, "findBestMatch: Found: " + videoResult.format);
+            return videoResult;
         }
 
         if (originTrack.format != null) { // not auto selection
@@ -929,6 +1113,13 @@ public class TrackSelectorManager implements TrackSelectorCallback {
 
             if (format2 == null) { // assume it's auto option
                 return 1;
+            }
+
+            // sort video tracks by the policy ranking (the order picks and fallbacks walk, see findBestVideoMatch)
+            if (mediaTrack1.rendererIndex == RENDERER_INDEX_VIDEO
+                    && mediaTrack2.rendererIndex == RENDERER_INDEX_VIDEO) {
+                int policy = VideoTrack.compareByPolicy(mediaTrack2, mediaTrack1);
+                return policy == 0 ? 1 : policy; // NOTE: don't return 0 or track will be removed
             }
 
             // sort subtitles/audio tracks by language code

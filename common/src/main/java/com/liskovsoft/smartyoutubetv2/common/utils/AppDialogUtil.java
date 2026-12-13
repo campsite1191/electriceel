@@ -82,7 +82,6 @@ public class AppDialogUtil {
     private static final String TAG = AppDialogUtil.class.getSimpleName();
     private static final int VIDEO_BUFFER_ID = 134;
     private static final int BACKGROUND_PLAYBACK_ID = 135;
-    private static final int VIDEO_PRESETS_ID = 136;
     private static final int AUDIO_DELAY_ID = 137;
     private static final int AUDIO_LANGUAGE_ID = 138;
     private static final int PLAYER_SCREEN_TIMEOUT_ID = 139;
@@ -276,70 +275,8 @@ public class AppDialogUtil {
         return OptionCategory.from(BACKGROUND_PLAYBACK_ID, OptionCategory.TYPE_RADIO_LIST, categoryTitle, options);
     }
 
-    public static OptionCategory createVideoPresetsCategory(Context context) {
-        return createVideoPresetsCategory(context, () -> {});
-    }
-
-    public static OptionCategory createVideoPresetsCategory(Context context, Runnable onFormatSelected) {
-        return OptionCategory.from(
-                VIDEO_PRESETS_ID,
-                OptionCategory.TYPE_RADIO_LIST,
-                context.getString(R.string.title_video_presets),
-                fromPresets(
-                        context,
-                        AppDataSourceManager.instance().getVideoPresets(),
-                        onFormatSelected
-                )
-        );
-    }
-
-    private static List<OptionItem> fromPresets(Context context, VideoPreset[] presets, Runnable onFormatSelected) {
-        List<OptionItem> result = new ArrayList<>();
-
-        PlayerData playerData = PlayerData.instance(context);
-        PlayerTweaksData playerTweaksData = PlayerTweaksData.instance(context);
-        // The one chosen, with the video off too (audio only, see PlayerData#setVideoOff): picked, it turns the video on again
-        FormatItem selectedFormat = playerData.getSavedVideoFormat();
-        boolean isPresetSelection = selectedFormat != null && selectedFormat.isPreset();
-        boolean isAllFormatsUnlocked = playerTweaksData.isAllFormatsUnlocked();
-        boolean isHdrHidden = false;
-        boolean isHdrShown = false;
-
-        for (VideoPreset preset : presets) {
-            if (!isAllFormatsUnlocked && !Utils.isPresetSupported(preset)) {
-                isHdrHidden |= Utils.isHdrUndecodable(preset);
-                continue;
-            }
-
-            isHdrShown |= preset.isHdrPreset();
-
-            result.add(0, UiOptionItem.from(preset.name,
-                    option -> setFormat(preset.format, playerData, onFormatSelected),
-                    isPresetSelection && preset.format.equals(selectedFormat)));
-        }
-
-        //FormatItem noVideo = ExoFormatItem.from(MediaTrack.forRendererIndex(TrackSelectorManager.RENDERER_INDEX_VIDEO), true);
-        //result.add(0, UiOptionItem.from(
-        //        context.getString(R.string.video_disabled),
-        //        optionItem ->
-        //                setFormat(noVideo, playerData, onFormatSelected),
-        //        isPresetSelection && Helpers.equals(noVideo, selectedFormat)));
-
-        result.add(0, UiOptionItem.from(
-                context.getString(R.string.option_disabled),
-                optionItem -> setFormat(playerData.getDefaultVideoFormat(), playerData, onFormatSelected),
-                !isPresetSelection));
-
-        // Not with some HDR left: e.g. vp9+hdr shown and av01+hdr hidden on a device without an AV1 decoder
-        if (isHdrHidden && !isHdrShown) {
-            result.add(0, createHdrNotDecodableNote(context));
-        }
-
-        return result;
-    }
-
     /**
-     * The line above the presets or the formats when their HDR ones are hidden and none is left, so HDR not working on e.g. a
+     * The line above the formats when their HDR ones are hidden and none is left, so HDR not working on e.g. a
      * Shield isn't taken for a bug (see TrackSelectorUtil#isVP9HdrDecodable). It can't be focused or chosen.
      */
     public static OptionItem createHdrNotDecodableNote(Context context) {
@@ -350,14 +287,6 @@ public class AppDialogUtil {
 
     public static OptionCategory createVideoBufferCategory(Context context) {
         return createVideoBufferCategory(context, () -> {});
-    }
-
-    private static void setFormat(FormatItem formatItem, PlayerData playerData, Runnable onFormatSelected) {
-        if (playerData.isLegacyCodecsForced()) {
-            playerData.setLegacyCodecsForced(false);
-        }
-        playerData.setFormat(formatItem);
-        onFormatSelected.run();
     }
 
     /**
