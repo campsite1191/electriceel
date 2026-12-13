@@ -1,0 +1,130 @@
+name: Sync Upstream
+
+# Keeps all three forks rebased on cygnusx upstream in build order:
+# MediaServiceCore, SharedModules, then ElectricEel. Every rebase runs before
+# any push, so a conflict stops the job without moving a fork. SYNC_TOKEN must
+# be a PAT with write access to all three forks: the default GITHUB_TOKEN only
+# sees this repository and its pushes do not trigger CI. Afterwards the newest
+# upstream version tag is moved to the rebased HEAD (or CI is dispatched on it
+# when it already points there), rebuilding the same release in place.
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+env:
+  SYNC_TOKEN: ${{ secrets.SYNC_TOKEN }}
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Sync Token
+        run: |
+          if [ -z "${SYNC_TOKEN}" ]; then
+            echo "SYNC_TOKEN is required: it pushes all three forks and triggers CI."
+            exit 1
+          fi
+
+      - name: Checkout ElectricEel
+        uses: actions/checkout@v6
+        with:
+          ref: master
+          fetch-depth: 0
+          token: ${{ secrets.SYNC_TOKEN }}
+          path: ElectricEel
+
+      - name: Checkout MediaServiceCore
+        uses: actions/checkout@v6
+        with:
+          repository: campsite1191/MediaServiceCore
+          ref: master
+          fetch-depth: 0
+          token: ${{ secrets.SYNC_TOKEN }}
+          path: MediaServiceCore
+
+      - name: Checkout SharedModules
+        uses: actions/checkout@v6
+        with:
+          repository: campsite1191/SharedModules
+          ref: master
+          fetch-depth: 0
+          token: ${{ secrets.SYNC_TOKEN }}
+          path: SharedModules
+
+      - name: Configure Git Identity
+        run: |
+          git config --global user.name "campsite1191"
+          git config --global user.email "149508438+campsite1191@users.noreply.github.com"
+
+      # All three rebases run before the first push: a conflict leaves every
+      # fork where it was and fails the job for manual resolution.
+      - name: Rebase MediaServiceCore
+        working-directory: MediaServiceCore
+        run: |
+          git remote add upstream https://github.com/cygnusx-1-org/MediaServiceCore.git
+          git fetch upstream master
+          git rebase upstream/master
+
+      - name: Rebase SharedModules
+        working-directory: SharedModules
+        run: |
+          git remote add upstream https://github.com/cygnusx-1-org/SharedModules.git
+          git fetch upstream master
+          git rebase upstream/master
+
+      - name: Rebase ElectricEel
+        working-directory: ElectricEel
+        run: |
+          git remote add upstream https://github.com/cygnusx-1-org/electriceel.git
+          git fetch upstream master
+          git rebase upstream/master
+
+      # Siblings first: ElectricEel's build reads both, so they must be pushed
+      # before the release below is built.
+      - name: Push MediaServiceCore
+        working-directory: MediaServiceCore
+        run: git push --force-with-lease origin master
+
+      - name: Push SharedModules
+        working-directory: SharedModules
+        run: git push --force-with-lease origin master
+
+      - name: Push ElectricEel
+        working-directory: ElectricEel
+        run: git push --force-with-lease origin master
+
+      # Rebuild the same version after every sync. Point the newest matching
+      # upstream tag at the rebased HEAD; the tag push triggers CI.yml, which
+      # replaces the existing release's APK in place. The app only offers an
+      # update for a higher versionName, so reusing the version prompts nobody.
+      - name: Refresh Release Tag
+        working-directory: ElectricEel
+        env:
+          GH_TOKEN: ${{ secrets.SYNC_TOKEN }}
+        run: |
+          # ls-remote, not fetch --tags: same-named fork tags point at rebased
+          # commits, so fetching upstream's would be rejected as clobbering.
+          UPSTREAM_TAG=$(git ls-remote upstream 'refs/tags/[0-9]*' | awk -F/ '{print $NF}' | grep -E '^[0-9]+(\.[0-9]+)*$' | sort -V | tail -n 1)
+          VERSION_NAME=$(grep '^[[:space:]]*versionName[[:space:]]*"' smarttubetv/build.gradle | head -n 1 | awk '{ print $2 }' | tr -d '"')
+          if [ -z "${UPSTREAM_TAG}" ] || [ "${UPSTREAM_TAG}" != "${VERSION_NAME}" ]; then
+            echo "Newest upstream tag '${UPSTREAM_TAG}' does not match versionName '${VERSION_NAME}'; skipping."
+            exit 0
+          fi
+          if [ "$(git rev-parse "${VERSION_NAME}^{commit}" 2>/dev/null)" != "$(git rev-parse HEAD)" ]; then
+            echo "Moving tag ${VERSION_NAME} to HEAD; this triggers the release build."
+            git tag -f "${VERSION_NAME}"
+            git push --force origin "refs/tags/${VERSION_NAME}"
+          else
+            echo "Tag ${VERSION_NAME} already points at HEAD; dispatching the release build."
+            # Name the fork: gh can resolve the upstream remote and dispatch there.
+            gh workflow run CI.yml --repo campsite1191/electriceel --ref "${VERSION_NAME}"
+          fi
