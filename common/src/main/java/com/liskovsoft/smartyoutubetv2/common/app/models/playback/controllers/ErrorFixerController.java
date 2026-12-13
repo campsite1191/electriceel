@@ -4807,9 +4807,6 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
                 // Told, not turned off without a word: EQ82C19S's subtitles came back 86 s, 4 min and 13 s after each of three, most likely
                 // the user's CC button, and the 429s with them
                 tellSubtitlesOff(getVideo());
-            } else if (isGeneralError && getPlayerTweaksData().isHighBitrateFormatsEnabled()) {
-                failure.action("disable_high_bitrate");
-                getPlayerTweaksData().setHighBitrateFormatsEnabled(false); // Response code: 429
             } else if (applyServerErrorClientPick(error, failure)) {
                 // Response code: 503
                 Log.d(TAG, "Server error of the video's stream: the next client for it only");
