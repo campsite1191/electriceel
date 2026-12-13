@@ -2,7 +2,6 @@ package com.liskovsoft.smartyoutubetv2.common.prefs;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.view.Display;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem;
@@ -18,11 +17,6 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
-import org.robolectric.shadows.ShadowBuild;
-import org.robolectric.shadows.ShadowDisplayManager;
-import org.robolectric.shadows.ShadowLooper;
-import org.robolectric.util.ReflectionHelpers;
-import org.robolectric.util.ReflectionHelpers.ClassParameter;
 
 import java.lang.reflect.Field;
 import java.util.Map;
@@ -32,29 +26,19 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * The default video format is capped at the display's largest mode, and a track picked in the player is the user's even when it looks
- * like a default. The subtitles the error fixer turned off for a video stay off for it (see PlayerData#setSubtitlesOffFor).
+ * A format stored by an older version is ignored on restore: nothing persists across videos, the policy ranking
+ * applies instead (see VideoTrack#compareByPolicy). The subtitles the error fixer turned off for a video stay off for
+ * it (see PlayerData#setSubtitlesOffFor).
  *
- * Each test has a PlayerData and settings of its own, on its own application: the display a default is capped at is read through the
- * settings' context (see DeviceCapabilities#getLargestModeSize), and the shared settings keep the context of the test that made them,
- * whose display isn't this test's. The shared ones are put back after it.
+ * Each test has a PlayerData and settings of its own, on its own application, and the shared ones are put back after it.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
 public class PlayerDataDefaultFormatTest {
     /**
-     * A box with a default of its own, 4K60 VP9, whatever its decoders (see PlayerData#initDefaultFormats)
-     */
-    private static final String MODEL_4K = "SHIELD Android TV";
-    /**
-     * One whose default is 1080p60 AVC
-     */
-    private static final String MODEL_FHD_AVC = "P1";
-    /**
-     * Tracks picked in the player: VP9's ("vp9"), with their itag, of the size and frame rate of a default
+     * A track picked in the player: VP9's ("vp9"), with its itag
      */
     private static final FormatItem VP9_2160P60 = videoTrack("315", 3840, 2160);
-    private static final FormatItem VP9_1080P60 = videoTrack("303", 1920, 1080);
     /**
      * See PlayerData#SUBTITLES_OFF_PREFS
      */
@@ -68,7 +52,6 @@ public class PlayerDataDefaultFormatTest {
         PlayerTweaksData.instance(getContext());
         mSharedPrefs = (AppPrefs) swapInstance(AppPrefs.class, null);
         mSharedData = (PlayerData) swapInstance(PlayerData.class, null);
-        ShadowBuild.setModel(MODEL_4K);
     }
 
     @After
@@ -88,105 +71,37 @@ public class PlayerDataDefaultFormatTest {
     }
 
     /**
-     * X1VT1GQG, MN33MSW2: a box with a 1080p-only panel defaulted to 4K60; 22 of its 23 4K starts were slow, both its frame drops and
-     * both its stalls were 4K. Its default is capped at the display's largest mode, not the one in use: a 4K TV in a 1080p mode can
-     * switch to 4K.
+     * Nothing persists across videos: a stored video format (a preset or a track picked in the player) is ignored on
+     * restore, the policy ranking applies instead (see VideoTrack#compareByPolicy)
      */
     @Test
-    public void theDefaultIsCappedAtTheDisplaysLargestMode() {
-        setDisplayModes(mode(1920, 1080), mode(1280, 720));
-
-        assertEquals(FormatItem.VIDEO_FHD_VP9_60, getData().getDefaultVideoFormat());
-        // Never picked: the default
-        assertEquals(FormatItem.VIDEO_FHD_VP9_60, getData().getFormat(FormatItem.TYPE_VIDEO));
-
-        setDisplayModes(mode(1920, 1080), mode(3840, 2160));
-
-        assertEquals(FormatItem.VIDEO_4K_VP9_60, getData().getDefaultVideoFormat());
-    }
-
-    /**
-     * Of the same codec and frame rate, at the display's size. One with no smaller one is as it is.
-     */
-    @Test
-    public void eachDisplayGetsTheDefaultOfItsSize() {
-        setDisplayModes(mode(2560, 1440));
-
-        assertEquals(ExoFormatItem.fromVideoSpec("2560,1440,60,vp9", false), getData().getDefaultVideoFormat());
-
-        setDisplayModes(mode(1280, 720));
-
-        assertEquals(ExoFormatItem.fromVideoSpec("1280,720,60,vp9", false), getData().getDefaultVideoFormat());
-
-        ShadowBuild.setModel(MODEL_FHD_AVC);
-
-        assertEquals(ExoFormatItem.fromVideoSpec("1280,720,60,avc", false), getData().getDefaultVideoFormat());
-
-        setDisplayModes(mode(1024, 576));
-
-        assertEquals(FormatItem.VIDEO_FHD_AVC_60, getData().getDefaultVideoFormat());
-    }
-
-    /**
-     * The default saved with the other values (4K60, saved before it was capped) was never picked: it's the default as it is now
-     */
-    @Test
-    public void theDefaultSavedBeforeIsCappedToo() {
-        setDisplayModes(mode(1920, 1080));
+    public void storedVideoFormatIsIgnored() {
         saveVideoFormat(FormatItem.VIDEO_4K_VP9_60);
 
         getData().onProfileChanged();
 
-        assertEquals(FormatItem.VIDEO_FHD_VP9_60, getData().getFormat(FormatItem.TYPE_VIDEO));
+        assertTrue(getData().getFormat(FormatItem.TYPE_VIDEO).isDefault());
+        assertFalse(getData().isVideoOff());
     }
 
-    /**
-     * Capped at another display (a 1080p TV) and saved: on a 4K one, the default is 4K again
-     */
     @Test
-    public void aDefaultCappedAtAnotherDisplayIsTheDefaultAgain() {
-        setDisplayModes(mode(3840, 2160));
-        saveVideoFormat(FormatItem.VIDEO_FHD_VP9_60);
+    public void storedPickedTrackIsIgnoredToo() {
+        saveVideoFormat(VP9_2160P60);
 
         getData().onProfileChanged();
 
-        assertEquals(FormatItem.VIDEO_4K_VP9_60, getData().getFormat(FormatItem.TYPE_VIDEO));
+        assertTrue(getData().getFormat(FormatItem.TYPE_VIDEO).isDefault());
+        assertFalse(getData().isVideoOff());
     }
 
-    /**
-     * A VP9 track picked in the player ("vp9", itag 315) has the codec, size and frame rate of the 4K default: it's the user's, and the
-     * next start keeps it
-     */
     @Test
-    public void aTrackPickedLikeTheDefaultIsKept() {
-        setDisplayModes(mode(3840, 2160));
-        getData().setFormat(VP9_2160P60);
+    public void storedAudioFormatIsIgnored() {
+        saveAudioFormat(FormatItem.AUDIO_51_EC3);
 
-        ShadowLooper.shadowMainLooper().idle(); // saved
-        getData().onProfileChanged(); // restored
-
-        assertEquals("315", getData().getFormat(FormatItem.TYPE_VIDEO).getFormatId());
-    }
-
-    /**
-     * On a 1080p display: a 1080p60 VP9 track looks like the capped default, a 4K one is above the cap. Picked, each is kept as it is.
-     */
-    @Test
-    public void aTrackPickedIsntTakenForTheCappedDefaultNorCapped() {
-        setDisplayModes(mode(1920, 1080));
-        getData().setFormat(VP9_1080P60);
-        ShadowLooper.shadowMainLooper().idle();
         getData().onProfileChanged();
 
-        assertEquals("303", getData().getFormat(FormatItem.TYPE_VIDEO).getFormatId());
-
-        getData().setFormat(VP9_2160P60);
-        ShadowLooper.shadowMainLooper().idle();
-        getData().onProfileChanged();
-        FormatItem restored = getData().getFormat(FormatItem.TYPE_VIDEO);
-
-        assertEquals("315", restored.getFormatId());
-        assertEquals(3840, restored.getWidth());
+        assertTrue(getData().getFormat(FormatItem.TYPE_AUDIO).isDefault());
+        assertFalse(getData().isSoundOff());
     }
 
     /**
@@ -305,29 +220,10 @@ public class PlayerDataDefaultFormatTest {
         AppPrefs.instance(getContext()).setProfileData(PlayerData.VIDEO_PLAYER_DATA, Helpers.mergeData((Object[]) data));
     }
 
-    /**
-     * The display's modes, e.g. a 1080p TV's. The first is the one in use: its id is the display's mode's (0), which Display#getMode
-     * looks for.
-     */
-    private static void setDisplayModes(int[]... sizes) {
-        Display.Mode[] modes = new Display.Mode[sizes.length];
-
-        for (int i = 0; i < sizes.length; i++) {
-            modes[i] = ReflectionHelpers.callConstructor(Display.Mode.class,
-                    ClassParameter.from(int.class, i),
-                    ClassParameter.from(int.class, sizes[i][0]),
-                    ClassParameter.from(int.class, sizes[i][1]),
-                    ClassParameter.from(float.class, 60f));
-        }
-
-        ShadowDisplayManager.setSupportedModes(Display.DEFAULT_DISPLAY, modes);
-    }
-
-    /**
-     * {width, height}
-     */
-    private static int[] mode(int width, int height) {
-        return new int[]{width, height};
+    private static void saveAudioFormat(FormatItem format) {
+        String[] data = new String[11];
+        data[10] = format.toString();
+        AppPrefs.instance(getContext()).setProfileData(PlayerData.VIDEO_PLAYER_DATA, Helpers.mergeData((Object[]) data));
     }
 
     /**

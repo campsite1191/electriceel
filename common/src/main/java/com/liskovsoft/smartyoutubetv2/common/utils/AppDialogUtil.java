@@ -84,7 +84,6 @@ public class AppDialogUtil {
     private static final String TAG = AppDialogUtil.class.getSimpleName();
     private static final int VIDEO_BUFFER_ID = 134;
     private static final int BACKGROUND_PLAYBACK_ID = 135;
-    private static final int VIDEO_PRESETS_ID = 136;
     private static final int AUDIO_DELAY_ID = 137;
     private static final int AUDIO_LANGUAGE_ID = 138;
     private static final int PLAYER_SCREEN_TIMEOUT_ID = 139;
@@ -98,7 +97,6 @@ public class AppDialogUtil {
     private static final int PLAYER_ENGINE_ID = 147;
     private static final int IGNORE_DURATION_ID = 148;
     private static final int SLEEP_TIMER_ID = 149;
-    private static final int AUDIO_FORMATS_ID = 150;
     private static final int MIN_VIDEO_HEIGHT_ID = 154;
     private static final int SUBTITLE_STYLES_ID = 45;
     private static final int SUBTITLE_SIZE_ID = 46;
@@ -278,70 +276,8 @@ public class AppDialogUtil {
         return OptionCategory.from(BACKGROUND_PLAYBACK_ID, OptionCategory.TYPE_RADIO_LIST, categoryTitle, options);
     }
 
-    public static OptionCategory createVideoPresetsCategory(Context context) {
-        return createVideoPresetsCategory(context, () -> {});
-    }
-
-    public static OptionCategory createVideoPresetsCategory(Context context, Runnable onFormatSelected) {
-        return OptionCategory.from(
-                VIDEO_PRESETS_ID,
-                OptionCategory.TYPE_RADIO_LIST,
-                context.getString(R.string.title_video_presets),
-                fromPresets(
-                        context,
-                        AppDataSourceManager.instance().getVideoPresets(),
-                        onFormatSelected
-                )
-        );
-    }
-
-    private static List<OptionItem> fromPresets(Context context, VideoPreset[] presets, Runnable onFormatSelected) {
-        List<OptionItem> result = new ArrayList<>();
-
-        PlayerData playerData = PlayerData.instance(context);
-        PlayerTweaksData playerTweaksData = PlayerTweaksData.instance(context);
-        // The one chosen, with the video off too (audio only, see PlayerData#setVideoOff): picked, it turns the video on again
-        FormatItem selectedFormat = playerData.getSavedVideoFormat();
-        boolean isPresetSelection = selectedFormat != null && selectedFormat.isPreset();
-        boolean isAllFormatsUnlocked = playerTweaksData.isAllFormatsUnlocked();
-        boolean isHdrHidden = false;
-        boolean isHdrShown = false;
-
-        for (VideoPreset preset : presets) {
-            if (!isAllFormatsUnlocked && !Utils.isPresetSupported(preset)) {
-                isHdrHidden |= Utils.isHdrUndecodable(preset);
-                continue;
-            }
-
-            isHdrShown |= preset.isHdrPreset();
-
-            result.add(0, UiOptionItem.from(preset.name,
-                    option -> setFormat(preset.format, playerData, onFormatSelected),
-                    isPresetSelection && preset.format.equals(selectedFormat)));
-        }
-
-        //FormatItem noVideo = ExoFormatItem.from(MediaTrack.forRendererIndex(TrackSelectorManager.RENDERER_INDEX_VIDEO), true);
-        //result.add(0, UiOptionItem.from(
-        //        context.getString(R.string.video_disabled),
-        //        optionItem ->
-        //                setFormat(noVideo, playerData, onFormatSelected),
-        //        isPresetSelection && Helpers.equals(noVideo, selectedFormat)));
-
-        result.add(0, UiOptionItem.from(
-                context.getString(R.string.option_disabled),
-                optionItem -> setFormat(playerData.getDefaultVideoFormat(), playerData, onFormatSelected),
-                !isPresetSelection));
-
-        // Not with some HDR left: e.g. vp9+hdr shown and av01+hdr hidden on a device without an AV1 decoder
-        if (isHdrHidden && !isHdrShown) {
-            result.add(0, createHdrNotDecodableNote(context));
-        }
-
-        return result;
-    }
-
     /**
-     * The line above the presets or the formats when their HDR ones are hidden and none is left, so HDR not working on e.g. a
+     * The line above the formats when their HDR ones are hidden and none is left, so HDR not working on e.g. a
      * Shield isn't taken for a bug (see TrackSelectorUtil#isVP9HdrDecodable). It can't be focused or chosen.
      */
     public static OptionItem createHdrNotDecodableNote(Context context) {
@@ -352,63 +288,6 @@ public class AppDialogUtil {
 
     public static OptionCategory createVideoBufferCategory(Context context) {
         return createVideoBufferCategory(context, () -> {});
-    }
-
-    private static void setFormat(FormatItem formatItem, PlayerData playerData, Runnable onFormatSelected) {
-        if (playerData.isLegacyCodecsForced()) {
-            playerData.setLegacyCodecsForced(false);
-        }
-        playerData.setFormat(formatItem);
-        onFormatSelected.run();
-    }
-
-    /**
-     * The audio format of every video. A format picked in the player is for that video only.
-     */
-    public static OptionCategory createAudioFormatsCategory(Context context) {
-        PlayerData playerData = PlayerData.instance(context);
-        FormatItem savedFormat = playerData.getSavedAudioFormat();
-        FormatItem defaultFormat = playerData.getDefaultAudioFormat();
-        List<OptionItem> options = new ArrayList<>();
-
-        // Set by the player, the settings may be opened before it
-        TrackSelectorUtil.setVoiceBoostMark(context.getString(R.string.audio_voice_boost));
-
-        boolean isDefault = isSameAudioFormat(defaultFormat, savedFormat);
-        boolean isFound = isDefault;
-
-        options.add(UiOptionItem.from(context.getString(R.string.audio_format_default),
-                option -> playerData.setFormat(defaultFormat), isDefault));
-
-        for (FormatItem format : AppDataSourceManager.instance().getAudioFormats()) {
-            boolean isSelected = !isFound && isSameAudioFormat(format, savedFormat);
-            isFound |= isSelected;
-            options.add(UiOptionItem.from(TrackSelectorUtil.buildAudioFormatName(format.getTrack().format),
-                    option -> playerData.setFormat(format), isSelected));
-        }
-
-        // Saved by an older version (picked in the player) or by an error fix
-        if (!isFound && savedFormat != null && savedFormat.getTrack() != null && savedFormat.getTrack().format != null) {
-            options.add(1, UiOptionItem.from(TrackSelectorUtil.buildAudioFormatName(savedFormat.getTrack().format),
-                    option -> playerData.setFormat(savedFormat), true));
-        }
-
-        return OptionCategory.from(AUDIO_FORMATS_ID, OptionCategory.TYPE_RADIO_LIST, context.getString(R.string.audio_formats), options);
-    }
-
-    /**
-     * Same itag and copy (original, DRC, voice boost), whatever the bitrate and the language
-     */
-    private static boolean isSameAudioFormat(FormatItem format1, FormatItem format2) {
-        Format first = format1 != null && format1.getTrack() != null ? format1.getTrack().format : null;
-        Format second = format2 != null && format2.getTrack() != null ? format2.getTrack().format : null;
-
-        if (first == null || second == null) {
-            return false;
-        }
-
-        return TrackSelectorUtil.isSameITag(first, second) && TrackSelectorUtil.isSameVariant(first, second)
-                && Helpers.equals(TrackSelectorUtil.codecNameShort(first.codecs), TrackSelectorUtil.codecNameShort(second.codecs));
     }
 
     public static OptionCategory createVideoBufferCategory(Context context, Runnable onBufferSelected) {

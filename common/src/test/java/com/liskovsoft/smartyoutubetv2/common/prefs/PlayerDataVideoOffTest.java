@@ -63,7 +63,8 @@ public class PlayerDataVideoOffTest {
         data.onProfileChanged(); // restored
 
         assertTrue(data.isVideoOff());
-        assertEquals(AV1_FHD, data.getSavedVideoFormat());
+        // The format itself isn't restored (nothing persists across videos): no format at all
+        assertTrue(data.getSavedVideoFormat().isDefault());
     }
 
     /**
@@ -107,11 +108,12 @@ public class PlayerDataVideoOffTest {
 
         assertTrue(data.isVideoOff());
         assertTrue(data.getFormat(FormatItem.TYPE_VIDEO).isDefault());
-        assertEquals(data.getDefaultVideoFormat(), data.getSavedVideoFormat());
+        // The stored format is ignored (nothing persists across videos): the saved one is no format at all
+        assertTrue(data.getSavedVideoFormat().isDefault());
     }
 
     @Test
-    public void legacyFormat_isKept() {
+    public void legacyFormat_isIgnored() {
         PlayerData data = getData();
         String[] legacy = new String[10];
         legacy[9] = AV1_FHD.toString();
@@ -119,14 +121,15 @@ public class PlayerDataVideoOffTest {
 
         data.onProfileChanged();
 
+        // Stored or not, the format itself is ignored on restore (see PlayerData#restoreState)
         assertFalse(data.isVideoOff());
-        assertEquals(AV1_FHD, data.getFormat(FormatItem.TYPE_VIDEO));
+        assertTrue(data.getFormat(FormatItem.TYPE_VIDEO).isDefault());
     }
 
     private static void reset() {
         PlayerData data = getData();
         data.setVideoOff(false);
-        data.setFormat(data.getDefaultVideoFormat());
+        data.setFormat(FormatItem.VIDEO_HD_AVC_30);
         data.setTempVideoFormat(null);
     }
 

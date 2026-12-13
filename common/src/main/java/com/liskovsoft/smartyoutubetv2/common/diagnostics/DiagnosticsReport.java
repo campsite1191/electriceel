@@ -369,7 +369,8 @@ public final class DiagnosticsReport {
         FormatItem videoFormat = playerData.getFormat(FormatItem.TYPE_VIDEO);
         // Off with audio only, as the audio's with the sound off
         video.put("requestedFormat", playerData.isVideoOff() ? "off" : describeRequested(PlayerFailure.describeVideo(videoFormat)));
-        video.put("requestedFormatDefault", videoFormat != null && videoFormat.equals(playerData.getDefaultVideoFormat()));
+        // No pick for this video: the policy ranking's top is what's asked for (see VideoStateController#restoreVideoFormat)
+        video.put("requestedFormatDefault", playerData.getTempVideoFormat() == null);
         settings.put("video", video);
 
         JSONObject audio = new JSONObject();
@@ -385,7 +386,8 @@ public final class DiagnosticsReport {
         // As the video's: off with the sound off
         FormatItem audioFormat = playerData.getFormat(FormatItem.TYPE_AUDIO);
         audio.put("requestedFormat", playerData.isSoundOff() ? "off" : describeRequested(PlayerFailure.describeAudio(audioFormat)));
-        audio.put("requestedFormatDefault", audioFormat != null && audioFormat.equals(playerData.getDefaultAudioFormat()));
+        // No pick for this video: the policy ranking's top is what's asked for (see VideoStateController#restoreAudioFormat)
+        audio.put("requestedFormatDefault", playerData.getTempAudioFormat() == null);
         settings.put("audio", audio);
 
         JSONObject autoFrameRate = new JSONObject();
