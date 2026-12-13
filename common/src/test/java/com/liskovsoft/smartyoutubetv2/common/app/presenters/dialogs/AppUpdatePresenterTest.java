@@ -78,7 +78,7 @@ public class AppUpdatePresenterTest {
         assertNull(ShadowToast.getTextOfLatestToast());
         // As the checker fails it: the manifest's URL tried, and why
         mPresenter.onUpdateError(new UpdateCheckException(UpdateCheckException.STAGE_MANIFEST, "can't download the manifest",
-                Collections.singletonList(new UpdateCheckException.Try("https://github.com/cygnusx-1-org/electriceel/releases/manifest.json",
+                Collections.singletonList(new UpdateCheckException.Try("https://github.com/campsite1191/electriceel/releases/manifest.json",
                         5_000, -1, null, -1, null, new UnknownHostException("github.com"))), null));
 
         idle(60_000);

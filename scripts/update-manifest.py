@@ -5,10 +5,7 @@ The checker (SharedModules/appupdatechecker2, AppVersionChecker.triggerFromJson)
 raw.githubusercontent.com on master (common/src/st<flavor>/res/values/update_urls.xml), then:
   - offers an update only when the newest entry's versionName is higher than the installed one; versionCode
     is only passed on, so versions may share one (the script writes build.gradle's versionCode as is);
-  - downloads the APK listed for the device's primary ABI (downloadUrlList_<abi>), else downloadUrlList, trying its URLs in order:
-    GitHub's, then the same asset through our Cloudflare Worker (opentofu cloudflare, worker/github-proxy.js), for when GitHub
-    can't be reached (5VMCHHND #1-#2: the manifest read from raw.githubusercontent.com in China, the APK from github.com timed
-    out twice). The Worker adds that twin to the manifest it serves itself, but not to GitHub's;
+  - downloads the APK listed for the device's primary ABI (downloadUrlList_<abi>), else downloadUrlList, from GitHub;
   - shows the changelog of every entry newer than the installed version, so older entries are kept.
 
 The version comes from smarttubetv/build.gradle, the APKs from the GitHub release tagged with it.
@@ -33,11 +30,10 @@ import urllib.error
 import urllib.request
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-REPO = "cygnusx-1-org/electriceel"
-# The Worker that serves the release assets for clients that can't reach GitHub (see the docstring)
-PROXY = "https://updates.electric-eel.org"
-# The ABIs uploaded to each release; the first 32-bit one is the fallback for every other device
-ABIS = ["arm64-v8a", "armeabi-v7a"]
+REPO = "campsite1191/electriceel"
+# The ABI uploaded to each release: this fork publishes the 32-bit build only, which is
+# also the fallback for every other device (see downloadUrlList below)
+ABIS = ["armeabi-v7a"]
 FALLBACK_ABI = "armeabi-v7a"
 VERSION_TAG = re.compile(r"^\d+(\.\d+)*$")
 CHANGELOG_OVERRIDE = os.path.join(ROOT, "changelog_override.txt")
@@ -106,10 +102,6 @@ def apk_url(version, flavor, abi):
     return f"https://github.com/{REPO}/releases/download/{version}/ElectricEel_{flavor}_{version}_{abi}.apk"
 
 
-def proxy_apk_url(version, flavor, abi):
-    return f"{PROXY}/releases/download/{version}/ElectricEel_{flavor}_{version}_{abi}.apk"
-
-
 def url_exists(url):
     request = urllib.request.Request(url, method="HEAD")
     try:
@@ -169,9 +161,9 @@ def main():
             fail("the release doesn't have:\n  " + "\n  ".join(missing) +
                  "\nupload the APKs first, or pass --no-check")
 
-    # GitHub's first, the Worker's after (see the docstring)
-    package = {f"downloadUrlList_{abi}": [url, proxy_apk_url(version, args.flavor, abi)] for abi, url in urls.items()}
-    package["downloadUrlList"] = [urls[FALLBACK_ABI], proxy_apk_url(version, args.flavor, FALLBACK_ABI)]
+    # GitHub only: the ElectricEel Worker's twins serve upstream-signed APKs, not this fork's
+    package = {f"downloadUrlList_{abi}": [url] for abi, url in urls.items()}
+    package["downloadUrlList"] = [urls[FALLBACK_ABI]]
 
     # Newest first, like the file reads
     result = {"package": package, version: {"versionCode": code, "changelog": changelog}}

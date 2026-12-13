@@ -44,7 +44,7 @@ import static org.junit.Assert.assertTrue;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
 public class UpdateErrorsTest {
-    private static final String MANIFEST_URL = "https://raw.githubusercontent.com/cygnusx-1-org/electriceel/master/updates/electriceel_stable.json";
+    private static final String MANIFEST_URL = "https://raw.githubusercontent.com/campsite1191/electriceel/master/updates/electriceel_stable.json";
     @Rule
     public TemporaryFolder mFolder = new TemporaryFolder();
     private int mSavedEngine;

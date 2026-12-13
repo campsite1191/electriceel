@@ -3,6 +3,9 @@ name: Build Debug APK
 on:
   push:
     branches: [ "**" ]
+    # A version tag (the versionName in smarttubetv/build.gradle) publishes a release
+    # after the build: see "Create releases" below
+    tags: [ "[0-9]*" ]
   workflow_dispatch:
 
 # A newer push to the same branch replaces the build of the older one
@@ -20,6 +23,8 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     env:
       HAS_SIGNING_KEY: ${{ secrets.SIGNING_KEY != '' }}
       HAS_VT_KEY: ${{ secrets.VIRUS_TOTAL_API_KEY != '' }}
@@ -57,7 +62,10 @@ jobs:
         id: get_version
         run: |
           # Keep the original code to make the nightly and original builds interchangeable
-          sed -i "s/versionName \"\(.*\)\"/versionName \"\1-nightly-${{ github.run_number }}\"/" smarttubetv/build.gradle
+          # (a release tag keeps the plain versionName: it must match the tag, see below)
+          if [ "${{ github.ref_type }}" != "tag" ]; then
+            sed -i "s/versionName \"\(.*\)\"/versionName \"\1-nightly-${{ github.run_number }}\"/" smarttubetv/build.gradle
+          fi
           echo "VERSION_NAME=$(grep "versionName" smarttubetv/build.gradle | head -n 1 | awk -F'"' '{print $2}')" >> $GITHUB_OUTPUT
 
       - name: Configure Build Signing
@@ -87,9 +95,51 @@ jobs:
       # Without the signing key a release APK is unsigned and doesn't install: the debug one is signed with the key of the build
       - name: Build with Gradle
         run: |
-          if [ "$HAS_SIGNING_KEY" = "true" ]; then VARIANT=Release; else VARIANT=Debug; fi
-          ./gradlew assembleStbeta$VARIANT
-          echo "APK_DIR=electriceel/smarttubetv/build/outputs/apk/stbeta/${VARIANT,,}" >> $GITHUB_ENV
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            ./gradlew assembleStstableRelease
+            echo "APK_DIR=electriceel/smarttubetv/build/outputs/apk/ststable/release" >> $GITHUB_ENV
+          else
+            if [ "$HAS_SIGNING_KEY" = "true" ]; then VARIANT=Release; else VARIANT=Debug; fi
+            ./gradlew assembleStbeta$VARIANT
+            echo "APK_DIR=electriceel/smarttubetv/build/outputs/apk/stbeta/${VARIANT,,}" >> $GITHUB_ENV
+          fi
+
+      - name: Check Release Prerequisites
+        if: github.ref_type == 'tag'
+        run: |
+          if [ "$HAS_SIGNING_KEY" != "true" ]; then
+            echo "SIGNING_KEY secret is not set; refusing to publish an unsigned release."
+            exit 1
+          fi
+          if [ "${{ steps.get_version.outputs.VERSION_NAME }}" != "${GITHUB_REF_NAME}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match versionName ${{ steps.get_version.outputs.VERSION_NAME }} in smarttubetv/build.gradle."
+            exit 1
+          fi
+
+      - name: Create Releases
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
+          VERSION_NAME: ${{ steps.get_version.outputs.VERSION_NAME }}
+        run: |
+          APK_DIR="smarttubetv/build/outputs/apk/ststable/release"
+          # This fork publishes the 32-bit build only (64-bit devices fall back to it via
+          # downloadUrlList in the manifest, see scripts/update-manifest.py)
+          APK32="${APK_DIR}/ElectricEel_stable_${VERSION_NAME}_armeabi-v7a.apk"
+          test -f "${APK32}"
+
+          # The "latest" release (versionless asset names) is created first and stays
+          # older than every versioned release by publish date (see scripts/release-github.sh)
+          if ! gh release view latest >/dev/null 2>&1; then
+            gh release create latest --latest=false --title "Latest release" \
+              --notes "The newest APKs under names without the version, for links and Downloader codes that always get the current build. The release notes are on the versioned releases."
+          fi
+          LATEST_DIR=$(mktemp -d)
+          cp "${APK32}" "${LATEST_DIR}/ElectricEel_stable_armeabi-v7a.apk"
+          gh release upload latest "${LATEST_DIR}"/*.apk --clobber
+
+          gh release create "${VERSION_NAME}" "${APK32}" \
+            --title "${VERSION_NAME}" --generate-notes --verify-tag
 
       - name: VirusTotal Scan
         if: ${{ env.HAS_VT_KEY == 'true' }}
