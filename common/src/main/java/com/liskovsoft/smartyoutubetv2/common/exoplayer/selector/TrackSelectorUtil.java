@@ -99,8 +99,22 @@ public class TrackSelectorUtil {
         return isHighBitrateFormat(format) ? HIGH_BITRATE_MARK : "";
     }
 
-    public static boolean isHighBitrateFormat(Format format) {
-        return format != null && Helpers.equalsAny(format.id, "15");
+    public static boolean isHighBitrateFormat(final Format format) {
+        if (format == null) {
+            return false;
+        }
+
+        // Native Premium itags over DASH/SABR, and the qualityLabel a SABR format keeps as
+        // its label ("1080p Premium")
+        return isHighBitrateITag(format.id)
+                || (format.label != null && format.label.contains("Premium"));
+    }
+
+    /**
+     * Premium (enhanced bitrate) itags: 356 VP9, 712/721 AV1
+     */
+    public static boolean isHighBitrateITag(final String itag) {
+        return Helpers.equalsAny(getITag(itag), "356", "712", "721");
     }
 
     public static boolean isHlsFormat(Format format) {

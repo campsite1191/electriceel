@@ -850,12 +850,11 @@ public class PlayerTweaksData implements ProfileChangeListener {
         persistData();
     }
 
+    /**
+     * Always enabled: no opt-in setting (see restoreData, which keeps the upstream flag on)
+     */
     public boolean isHighBitrateFormatsEnabled() {
-        return MediaServiceData.instance().isFormatEnabled(MediaServiceData.FORMATS_EXTENDED_HLS);
-    }
-
-    public void setHighBitrateFormatsEnabled(boolean enable) {
-        MediaServiceData.instance().setFormatEnabled(MediaServiceData.FORMATS_EXTENDED_HLS, enable);
+        return true;
     }
 
     public int getPreferredDnsType() {
@@ -1035,6 +1034,13 @@ public class PlayerTweaksData implements ProfileChangeListener {
 
         updateDefaultValues();
         addNewDefaultButtons();
+
+        // High-bitrate formats have no opt-in setting anymore: always unlocked (the legacy
+        // iOS HLS fetch in MediaServiceCore keys off this flag)
+        final MediaServiceData mediaServiceData = MediaServiceData.instance();
+        if (!mediaServiceData.isFormatEnabled(MediaServiceData.FORMATS_EXTENDED_HLS)) {
+            mediaServiceData.setFormatEnabled(MediaServiceData.FORMATS_EXTENDED_HLS, true);
+        }
     }
 
     public void persistNow() {
