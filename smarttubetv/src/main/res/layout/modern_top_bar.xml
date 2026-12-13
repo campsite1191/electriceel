@@ -84,35 +84,13 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <!-- Time over date, like the classic clock -->
-        <LinearLayout
+        <!-- Time over date, like the classic clock (Compose, see TitleClocks) -->
+        <androidx.compose.ui.platform.ComposeView
+            android:id="@+id/modern_top_bar_clock"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="@dimen/modern_clock_logo_gap"
-            android:gravity="center_horizontal"
-            android:orientation="vertical">
-
-            <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.DateTimeView
-                android:id="@+id/modern_top_bar_clock"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:includeFontPadding="false"
-                android:textColor="?attr/modernTextPrimary"
-                android:textSize="@dimen/modern_clock_time_text"
-                android:textStyle="bold"
-                android:visibility="gone" />
-
-            <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.DateTimeView
-                android:id="@+id/modern_top_bar_date"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/modern_clock_date_gap"
-                android:includeFontPadding="false"
-                android:textColor="?attr/modernTextPrimary"
-                android:textSize="@dimen/modern_clock_date_text"
-                android:textStyle="bold"
-                android:visibility="gone" />
-        </LinearLayout>
+            android:visibility="gone" />
 
         <ImageView
             android:id="@+id/modern_top_bar_logo"

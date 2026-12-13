@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.TextUtils;
+import android.util.TypedValue;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -18,6 +19,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.compose.ui.platform.ComposeView;
 import androidx.core.content.ContextCompat;
 import androidx.core.widget.TextViewCompat;
 import androidx.fragment.app.Fragment;
@@ -74,7 +76,9 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.modern.search.ModernVoiceMic;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.search.ModernVoiceSearch;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernCardPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernNavRail;
-import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.DateTimeView;
+import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.browse.NavigateTitleView;
+import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.CornerClocksKt;
+import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.CornerClocksUpdater;
 
 import java.util.List;
 
@@ -89,6 +93,7 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
     private ModernNavRail mRail;
     private FrameLayout mContent;
     private View mTopBar;
+    private CornerClocksUpdater mClockUpdater;
     private View mProgress;
     private ModernSection mSection;
     private View mErrorView;
@@ -153,10 +158,9 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
         mTopBar = frame.findViewById(R.id.modern_browse_top_bar);
         mProgress = frame.findViewById(R.id.modern_browse_progress);
         ModernSpinner.apply((ProgressBar) mProgress);
-        ((DateTimeView) mTopBar.findViewById(R.id.modern_top_bar_clock)).showDate(false);
-        DateTimeView date = mTopBar.findViewById(R.id.modern_top_bar_date);
-        date.showTime(false);
-        date.showDate(true);
+        ComposeView clock = mTopBar.findViewById(R.id.modern_top_bar_clock);
+        mClockUpdater = new CornerClocksUpdater(requireContext());
+        CornerClocksKt.setTitleClocksContent(clock, mClockUpdater, resolveModernTextPrimary(clock));
         updateBadge();
 
         mRail = new ModernNavRail(requireContext());
@@ -298,6 +302,10 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+
+        if (mClockUpdater != null) {
+            mClockUpdater.setEnabled(false);
+        }
         MediaServiceManager.instance().removeAccountListener(this);
         mHandler.removeCallbacksAndMessages(null);
     }
@@ -1047,6 +1055,13 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
      * Same options as the classic title bar: top buttons (search, language, account),
      * the global clock and the way back to a video playing in the background.
      */
+    private int resolveModernTextPrimary(final View view) {
+        final var out = new TypedValue();
+
+        return view.getContext().getTheme().resolveAttribute(R.attr.modernTextPrimary, out, true)
+                ? out.data : android.graphics.Color.WHITE;
+    }
+
     private void updateTopBar() {
         if (mTopBar == null || getContext() == null) {
             return;
@@ -1062,9 +1077,14 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
         mRail.setAccountVisible(!isChildMode() && mainUIData.isTopButtonEnabled(MainUIData.TOP_BUTTON_BROWSE_ACCOUNTS));
         updateQuickToggle();
 
-        int clock = GeneralData.instance(getContext()).isGlobalClockEnabled() ? View.VISIBLE : View.GONE;
-        mTopBar.findViewById(R.id.modern_top_bar_clock).setVisibility(clock);
-        mTopBar.findViewById(R.id.modern_top_bar_date).setVisibility(clock);
+        boolean clockEnabled = GeneralData.instance(getContext()).isGlobalClockEnabled();
+        mTopBar.findViewById(R.id.modern_top_bar_clock).setVisibility(clockEnabled ? View.VISIBLE : View.GONE);
+
+        if (mClockUpdater != null) {
+            mClockUpdater.setShowClock(clockEnabled);
+            mClockUpdater.setShowDate(clockEnabled);
+            mClockUpdater.setEnabled(clockEnabled);
+        }
 
         TextView backgroundVideo = mTopBar.findViewById(R.id.modern_top_bar_background_video);
         PlaybackPresenter playback = PlaybackPresenter.instance(getContext());

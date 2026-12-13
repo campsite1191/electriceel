@@ -24,6 +24,8 @@ buildscript {
         classpath 'com.android.tools.build:gradle-kotlin:9.3.0'
         // It brings Kotlin 2.2.10; this raises the compiler to kotlinVersion, the forced kotlin-stdlib below.
         classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:' + kotlinVersion
+        // Compose compiler plugin (org.jetbrains.kotlin.plugin.compose), applied in smarttubetv
+        classpath 'org.jetbrains.kotlin:compose-compiler-gradle-plugin:' + kotlinVersion
 
         // NOTE: Do not place your application dependencies here; they belong
         // in the individual module build.gradle files
