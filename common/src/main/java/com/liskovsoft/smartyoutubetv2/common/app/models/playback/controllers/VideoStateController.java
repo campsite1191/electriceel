@@ -70,6 +70,8 @@ public class VideoStateController extends BasePlayerController {
     private boolean mIsPlayStatePending;
     private int mTickleCount;
     private boolean mIncognito;
+    /** The video the temp (dialog-picked) video format was restored for: a pick is for that video only */
+    private String mTempVideoFormatVideoId;
     private final Runnable mUpdateHistory = this::saveState;
     private long mNewVideoTimeMs;
     @Nullable
@@ -570,11 +572,23 @@ public class VideoStateController extends BasePlayerController {
             return;
         }
 
+        // A pick in the dialog is for this video only: another video's temp format is gone
+        final var video = getPlayer().getVideo();
+        final var videoId = video != null ? video.videoId : null;
+
+        if (!Helpers.equals(videoId, mTempVideoFormatVideoId)) {
+            getPlayerData().setTempVideoFormat(null);
+            mTempVideoFormatVideoId = videoId;
+        }
+
         // Audio only (see PlayerData#setVideoOff): over the format picked for this video
         if (getPlayerData().getTempVideoFormat() != null && !getPlayerData().isVideoOff()) {
             getPlayer().setFormat(getPlayerData().getTempVideoFormat());
+        } else if (getPlayerData().isVideoOff()) {
+            getPlayer().setFormat(FormatItem.NO_VIDEO);
         } else {
-            getPlayer().setFormat(getPlayerData().getFormat(FormatItem.TYPE_VIDEO));
+            // Nothing persists across videos: the policy ranking (see VideoTrack#compareByPolicy)
+            getPlayer().selectVideoByPolicy();
         }
     }
 
@@ -583,10 +597,14 @@ public class VideoStateController extends BasePlayerController {
             return;
         }
 
+        // The temp format is cleared per video in onNewVideo (a pick is for that video only)
         if (getPlayerData().getTempAudioFormat() != null && !getPlayerData().isSoundOff()) {
             getPlayer().setFormat(getPlayerData().getTempAudioFormat());
+        } else if (getPlayerData().isSoundOff()) {
+            getPlayer().setFormat(FormatItem.NO_AUDIO);
         } else {
-            getPlayer().setFormat(getPlayerData().getFormat(FormatItem.TYPE_AUDIO));
+            // Nothing persists across videos: the policy ranking (see AudioTrack#compareByPolicy)
+            getPlayer().selectAudioByPolicy();
         }
     }
 

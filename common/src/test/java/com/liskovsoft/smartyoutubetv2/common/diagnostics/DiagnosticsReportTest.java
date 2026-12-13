@@ -356,7 +356,10 @@ public class DiagnosticsReportTest {
 
         try {
             playerData.setFormat(ExoFormatItem.fromVideoSpec("1920,1080,60,av01", false));
+            // A pick for this video (the temp formats): not the policy defaults (see DiagnosticsReport)
+            playerData.setTempVideoFormat(playerData.getFormat(FormatItem.TYPE_VIDEO));
             playerData.setFormat(FormatItem.AUDIO_51_EC3);
+            playerData.setTempAudioFormat(playerData.getFormat(FormatItem.TYPE_AUDIO));
             JSONObject settings = build(null, 0, Collections.emptyList()).getJSONObject("app").getJSONObject("settings");
 
             assertEquals("1920x1080 av01 60fps", settings.getJSONObject("video").getString("requestedFormat"));
@@ -364,16 +367,20 @@ public class DiagnosticsReportTest {
             assertEquals("ec-3", settings.getJSONObject("audio").getString("requestedFormat"));
             assertFalse(settings.getJSONObject("audio").getBoolean("requestedFormatDefault"));
 
-            playerData.setFormat(playerData.getDefaultVideoFormat());
-            playerData.setFormat(playerData.getDefaultAudioFormat());
+            // No pick for this video: the policy ranking's top is asked for
+            playerData.setTempVideoFormat(null);
+            playerData.setTempAudioFormat(null);
             settings = build(null, 0, Collections.emptyList()).getJSONObject("app").getJSONObject("settings");
 
-            assertEquals(PlayerFailure.describeVideo(playerData.getDefaultVideoFormat()),
-                    settings.getJSONObject("video").getString("requestedFormat"));
             assertTrue(settings.getJSONObject("video").getBoolean("requestedFormatDefault"));
             assertTrue(settings.getJSONObject("audio").getBoolean("requestedFormatDefault"));
         } finally {
-            playerData.setFormat(savedVideo);
+            if (savedVideo != null && !savedVideo.isDefault()) {
+                playerData.setFormat(savedVideo);
+            } else {
+                playerData.setVideoOff(false);
+            }
+            playerData.setTempVideoFormat(null);
             playerData.setFormat(savedAudio);
         }
     }

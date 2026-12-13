@@ -64,7 +64,8 @@ public class PlayerDataSoundOffTest {
         data.onProfileChanged(); // restored
 
         assertTrue(data.isSoundOff());
-        assertEquals(OPUS_DRC, data.getSavedAudioFormat());
+        // The format itself isn't restored (nothing persists across videos): no format at all
+        assertTrue(data.getSavedAudioFormat().isDefault());
     }
 
     /**
@@ -81,11 +82,12 @@ public class PlayerDataSoundOffTest {
 
         assertTrue(data.isSoundOff());
         assertTrue(data.getFormat(FormatItem.TYPE_AUDIO).isDefault());
-        assertEquals(data.getDefaultAudioFormat(), data.getSavedAudioFormat());
+        // The stored format is ignored (nothing persists across videos): the saved one is no format at all
+        assertTrue(data.getSavedAudioFormat().isDefault());
     }
 
     @Test
-    public void legacyFormat_isKept() {
+    public void legacyFormat_isIgnored() {
         PlayerData data = getData();
         String[] legacy = new String[11];
         legacy[10] = OPUS_DRC.toString();
@@ -93,14 +95,15 @@ public class PlayerDataSoundOffTest {
 
         data.onProfileChanged();
 
+        // Stored or not, the format itself is ignored on restore (see PlayerData#restoreState)
         assertFalse(data.isSoundOff());
-        assertEquals(OPUS_DRC, data.getFormat(FormatItem.TYPE_AUDIO));
+        assertTrue(data.getFormat(FormatItem.TYPE_AUDIO).isDefault());
     }
 
     private static void reset() {
         PlayerData data = getData();
         data.setSoundOff(false);
-        data.setFormat(data.getDefaultAudioFormat());
+        data.setFormat(FormatItem.AUDIO_51_EC3);
         data.setTempAudioFormat(null);
     }
 

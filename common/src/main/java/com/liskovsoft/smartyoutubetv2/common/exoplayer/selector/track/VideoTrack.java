@@ -12,8 +12,6 @@ public class VideoTrack extends MediaTrack {
     private static final int COMPARE_TYPE_IN_BOUNDS_PRESET = 1;
     private static final int COMPARE_TYPE_IN_BOUNDS_PRESET_NO_FPS = 3;
     private static final int COMPARE_TYPE_NORMAL = 2;
-    private static final int MAX_ALT_PRESET_BITRATE = 120_000_000; // 120 Mbit
-    public static boolean sIsAltPresetsEnabled;
 
     public VideoTrack(int rendererIndex) {
         super(rendererIndex);
@@ -99,15 +97,8 @@ public class VideoTrack extends MediaTrack {
         boolean isPreset = format.id == null;
 
         if (isPreset) {
-            if (sIsAltPresetsEnabled && track2.format != null && track2.format.bitrate > MAX_ALT_PRESET_BITRATE) {
-                return -1;
-            }
             // Overcome non-standard aspect ratio by getting resolution label
-            //boolean respectPresetsFps = !sIsNoFpsPresetsEnabled ||
-            //        sizeEquals(format.height, TrackSelectorUtil.getOriginHeight(track2.format.height));
-            boolean respectPresetsFps = !sIsAltPresetsEnabled ||
-                    sizeEquals(TrackSelectorUtil.getRealHeight(format), TrackSelectorUtil.getRealHeight(track2.format));
-            return compare(track2, isMultiFpsFormat || respectPresetsFps ? COMPARE_TYPE_IN_BOUNDS_PRESET : COMPARE_TYPE_IN_BOUNDS_PRESET_NO_FPS);
+            return compare(track2, COMPARE_TYPE_IN_BOUNDS_PRESET);
         } else {
             return compare(track2, isMultiFpsFormat ? COMPARE_TYPE_IN_BOUNDS : COMPARE_TYPE_IN_BOUNDS_NO_FPS);
         }
@@ -116,6 +107,63 @@ public class VideoTrack extends MediaTrack {
     @Override
     public int compare(MediaTrack track2) {
         return compare(track2, COMPARE_TYPE_NORMAL);
+    }
+
+    /**
+     * The video selection policy, as a ranking: positive when {@code track1} ranks above {@code track2}.
+     * Lexicographic tiers, each consulted only on a tie above: real height, frame rate, HDR format
+     * (Dolby Vision over HDR over SDR, see TrackSelectorUtil#getHdrTier), Premium (enhanced bitrate) flag,
+     * codec group ([AV1/VP9] over HEVC over AVC), bitrate (strictly highest — this also decides AV1 vs VP9),
+     * codec efficiency (exact-bitrate ties only). Callers keep the first-seen track on a full tie.
+     */
+    public static int compareByPolicy(final MediaTrack track1, final MediaTrack track2) {
+        final var format1 = track1 != null ? track1.format : null;
+        final var format2 = track2 != null ? track2.format : null;
+
+        if (format1 == null || format2 == null) {
+            return format1 == format2 ? 0 : (format1 == null ? -1 : 1);
+        }
+
+        int result = Integer.compare(Math.max(0, TrackSelectorUtil.getRealHeight(format1)),
+                Math.max(0, TrackSelectorUtil.getRealHeight(format2)));
+        if (result != 0) {
+            return result;
+        }
+
+        result = Float.compare(effectiveFrameRate(format1), effectiveFrameRate(format2));
+        if (result != 0) {
+            return result;
+        }
+
+        result = Integer.compare(TrackSelectorUtil.getHdrTier(format1), TrackSelectorUtil.getHdrTier(format2));
+        if (result != 0) {
+            return result;
+        }
+
+        result = Boolean.compare(TrackSelectorUtil.isHighBitrateFormat(format1),
+                TrackSelectorUtil.isHighBitrateFormat(format2));
+        if (result != 0) {
+            return result;
+        }
+
+        result = Integer.compare(TrackSelectorUtil.getVideoCodecGroupRank(format1),
+                TrackSelectorUtil.getVideoCodecGroupRank(format2));
+        if (result != 0) {
+            return result;
+        }
+
+        result = Integer.compare(Math.max(0, format1.bitrate), Math.max(0, format2.bitrate));
+        if (result != 0) {
+            return result;
+        }
+
+        return Integer.compare(TrackSelectorUtil.getVideoCodecEfficiencyRank(format1),
+                TrackSelectorUtil.getVideoCodecEfficiencyRank(format2));
+    }
+
+    private static float effectiveFrameRate(final Format format) {
+        // Unknown (live) and implausibly low frame rates count as 30, as in compare below
+        return format.frameRate < LOW_FPS_THRESHOLD ? 30 : format.frameRate;
     }
 
     private int compare(MediaTrack track2, int type) {

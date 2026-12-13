@@ -67,15 +67,15 @@ public class AudioOnlyButtonTest {
     }
 
     @Test
-    public void secondClick_playsTheSavedFormatAgain() {
-        getData().setFormat(AV1_FHD);
+    public void secondClick_selectsByPolicyAgain() {
         TestController controller = new TestController();
 
         controller.onButtonClicked(R.id.action_audio_only, PlayerUI.BUTTON_OFF);
         controller.onButtonClicked(R.id.action_audio_only, PlayerUI.BUTTON_ON);
 
         assertFalse(getData().isVideoOff());
-        assertEquals(AV1_FHD, controller.player.lastFormat());
+        // No format picked for this video: the policy ranking applies (see PlayerUIController#applyAudioOnly)
+        assertTrue(controller.player.policySelected);
         assertEquals(PlayerUI.BUTTON_OFF, (int) controller.player.buttonStates.get(R.id.action_audio_only));
     }
 
@@ -158,7 +158,7 @@ public class AudioOnlyButtonTest {
         PlayerData data = getData();
         data.setAfrEnabled(false);
         data.setVideoOff(false);
-        data.setFormat(data.getDefaultVideoFormat());
+        data.setFormat(FormatItem.VIDEO_HD_AVC_30);
         data.setTempVideoFormat(null);
     }
 
@@ -203,10 +203,13 @@ public class AudioOnlyButtonTest {
     private static class RecordingPlayer {
         private final List<FormatItem> formats = new ArrayList<>();
         private final Map<Integer, Integer> buttonStates = new HashMap<>();
+        private boolean policySelected;
         private final PlaybackView view = (PlaybackView) Proxy.newProxyInstance(PlaybackView.class.getClassLoader(),
                 new Class<?>[]{PlaybackView.class}, (proxy, method, args) -> {
                     if ("setFormat".equals(method.getName())) {
                         formats.add((FormatItem) args[0]);
+                    } else if ("selectVideoByPolicy".equals(method.getName())) {
+                        policySelected = true;
                     } else if ("setButtonState".equals(method.getName())) {
                         buttonStates.put((Integer) args[0], (Integer) args[1]);
                     }

@@ -112,13 +112,12 @@ public class PerVideoAudioFormatTest {
     }
 
     @Test
-    public void nothingPicked_playsTheSavedFormat() {
-        getPlayerData().setFormat(AAC);
+    public void nothingPicked_selectsByPolicy() {
         TestStateController controller = new TestStateController(video("dQw4w9WgXcQ"));
 
         controller.onSourceChanged(controller.getVideo());
 
-        assertEquals(AAC, controller.player.audioFormat);
+        assertTrue(controller.player.policySelected);
     }
 
     private static FormatItem audio(String id, String codecs, int bitrate, boolean isDrc) {
@@ -135,7 +134,7 @@ public class PerVideoAudioFormatTest {
     private static void reset() {
         PlayerData data = getPlayerData();
         data.setSoundOff(false);
-        data.setFormat(data.getDefaultAudioFormat());
+        data.setFormat(FormatItem.AUDIO_51_EC3);
         data.setTempAudioFormat(null);
     }
 
@@ -192,11 +191,14 @@ public class PerVideoAudioFormatTest {
     private static class RecordingPlayer {
         private FormatItem audioFormat;
         private Video video;
+        private boolean policySelected;
         private final PlaybackView view = (PlaybackView) Proxy.newProxyInstance(PlaybackView.class.getClassLoader(),
                 new Class<?>[]{PlaybackView.class}, (proxy, method, args) -> {
                     if ("setFormat".equals(method.getName()) && args[0] instanceof FormatItem
                             && ((FormatItem) args[0]).getType() == FormatItem.TYPE_AUDIO) {
                         audioFormat = (FormatItem) args[0];
+                    } else if ("selectAudioByPolicy".equals(method.getName())) {
+                        policySelected = true;
                     } else if ("getVideo".equals(method.getName())) {
                         return video;
                     }
