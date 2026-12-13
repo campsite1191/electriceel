@@ -10,6 +10,7 @@ import android.view.View;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.compose.ui.platform.ComposeView;
 import androidx.core.content.ContextCompat;
 import androidx.leanback.widget.SearchOrbView;
 import androidx.leanback.widget.SearchOrbView.Colors;
@@ -44,10 +45,12 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.OpenedVideosData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.StreamedData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.WatchLaterData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
+
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tooltips.TooltipCompatHandler;
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.search.LongClickSearchOrbView;
-import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.DateTimeView;
+import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.CornerClocksKt;
+import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.CornerClocksUpdater;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
 import java.util.Locale;
@@ -74,8 +77,8 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
     private TextView mPipTitle;
     private int mSearchVisibility = View.INVISIBLE;
     private int mBrandingVisibility = View.INVISIBLE;
-    private DateTimeView mGlobalClock;
-    private DateTimeView mGlobalDate;
+    private ComposeView mGlobalClock;
+    private CornerClocksUpdater mClockUpdater;
     private SearchOrbView mSearchOrbView;
     private boolean mInitDone;
     private int mFlags = FULL_VIEW_VISIBLE;
@@ -194,10 +197,6 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         if (mIsGlobalClockEnabled) {
             mGlobalClock.setVisibility(mBrandingVisibility);
         }
-
-        if (mIsGlobalClockEnabled) {
-            mGlobalDate.setVisibility(mBrandingVisibility);
-        }
     }
 
     private void init() {
@@ -266,14 +265,27 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         ViewUtil.setTextScrollSpeed(mPipTitle, mainUIData.getCardTextScrollSpeed());
         TooltipCompatHandler.setTooltipText(mExitPip, getContext().getString(R.string.return_to_background_video));
 
-        mGlobalClock = findViewById(R.id.global_time);
-        mGlobalClock.showDate(false);
-
-        mGlobalDate = findViewById(R.id.global_date);
-        mGlobalDate.showTime(false);
-        mGlobalDate.showDate(true);
+        mGlobalClock = findViewById(R.id.global_clock);
+        mClockUpdater = new CornerClocksUpdater(getContext());
+        CornerClocksKt.setTitleClocksContent(mGlobalClock, mClockUpdater, android.graphics.Color.WHITE);
 
         updateButtonsVisibility();
+    }
+
+    private void updateGlobalClock() {
+        mGlobalClock.setVisibility(mIsGlobalClockEnabled ? View.VISIBLE : View.GONE);
+        mClockUpdater.setShowClock(mIsGlobalClockEnabled);
+        mClockUpdater.setShowDate(mIsGlobalClockEnabled);
+        mClockUpdater.setEnabled(mIsGlobalClockEnabled);
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        super.onDetachedFromWindow();
+
+        if (mClockUpdater != null) {
+            mClockUpdater.setEnabled(false);
+        }
     }
 
     private void updateButtonsVisibility() {
@@ -290,8 +302,7 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         mAccountView.setVisibility(mIsAccountViewEnabled ? View.VISIBLE : View.GONE);
         mQuickToggleView.setVisibility(mIsQuickToggleViewEnabled ? View.VISIBLE : View.GONE);
         mLanguageView.setVisibility(mIsLanguageViewEnabled ? View.VISIBLE : View.GONE);
-        mGlobalClock.setVisibility(mIsGlobalClockEnabled ? View.VISIBLE : View.GONE);
-        mGlobalDate.setVisibility(mIsGlobalClockEnabled ? View.VISIBLE : View.GONE);
+        updateGlobalClock();
 
         Utils.postDelayed(this::updateAccountIcon, 1_000); // give a time to engine to fetch an updated icon url
         //updateAccountIcon();
