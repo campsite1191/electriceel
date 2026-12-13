@@ -141,7 +141,6 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         final TextView mCurrentTime;
         final TextView mEndingTime;
         final TextView mQualityInfo;
-        final TextView mDateTime;
         final ViewGroup mAdditionalInfo;
         final ViewGroup mTimeInfo;
         final ViewGroup mTopEdge;
@@ -495,14 +494,12 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
             mSeparateTime = rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.separate_time);
             mLiveText = rootView.getContext().getString(com.liskovsoft.smartyoutubetv2.tv.R.string.badge_live);
             mQualityInfo = (TextView) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.quality_info);
-            mDateTime = (TextView) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.date_time);
             mEndingTime = (TextView) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.ending_time);
             mEndingTimeFormat = rootView.getContext().getString(com.liskovsoft.smartyoutubetv2.tv.R.string.player_ending_time);
             mRemainingTimeFormat = rootView.getContext().getString(com.liskovsoft.smartyoutubetv2.tv.R.string.player_remaining_time);
             mAdditionalInfo = (ViewGroup) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.additional_info);
-            // No quality info (resolution, fps, codec) or date and time lines in the controls, in every skin
+            // No quality info line in the controls, in every skin
             mQualityInfo.setVisibility(View.GONE);
-            mDateTime.setVisibility(View.GONE);
             mTimeInfo = (ViewGroup) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.time_info);
             mTopEdge = (ViewGroup) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.top_edge);
             mTopEdge.setOnFocusChangeListener((v, hasFocus) -> {
@@ -996,13 +993,6 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
          */
         void setQualityInfo(String content) {
             mQualityInfo.setVisibility(View.GONE);
-        }
-
-        /**
-         * The controls show no date and time line: it stays hidden
-         */
-        void setDateVisibility(boolean isVisible) {
-            mDateTime.setVisibility(View.GONE);
         }
 
         void setSeekPreviewTitle(String title) {

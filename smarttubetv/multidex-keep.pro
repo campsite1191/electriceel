@@ -94,11 +94,6 @@
     android.view.ViewGroup mProgressContainer;
     android.widget.FrameLayout mPreviewContainer;
 }
--keepclassmembers class com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.DateTimeView {
-    <init>(...);
-    boolean mIsDateEnabled;
-    boolean mIsTimeEnabled;
-}
 -keepclassmembers class com.liskovsoft.sharedutils.helpers.Helpers {
     java.lang.String ARRAY_DELIM;
     java.lang.String DATA_DELIM;

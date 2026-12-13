@@ -16,9 +16,11 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewStub;
+import android.view.animation.AnimationUtils;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.compose.ui.platform.ComposeView;
 import androidx.media.MediaSessionManager;
 import androidx.core.content.ContextCompat;
 import androidx.leanback.media.PlayerAdapter;
@@ -110,8 +112,8 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.chat.LiveChatView;
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.endscreen.EndScreenView;
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.infocard.InfoCardView;
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.startgraph.StartGraphView;
-import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.DateTimeView;
-import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.EndingTimeView;
+import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.CornerClocksKt;
+import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.CornerClocksUpdater;
 import com.liskovsoft.smartyoutubetv2.tv.util.RowContinuation;
 import com.liskovsoft.googlecommon.common.helpers.YouTubeHelper;
 
@@ -175,6 +177,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
      * The alpha the corner clocks were last set to (see updateCornerClocks), -1 for none yet: set at once, not faded
      */
     private float mCornerClocksAlpha = -1;
+    private CornerClocksUpdater mCornerClocksUpdater;
     private boolean mIsEngineBlocked;
     private MediaSessionCompat mMediaSession;
     private MediaSessionConnector mMediaSessionConnector;
@@ -825,23 +828,49 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         }
     }
 
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+
+        if (mCornerClocksUpdater != null) {
+            mCornerClocksUpdater.setEnabled(false);
+        }
+    }
+
     private void initializeGlobalClock() {
         if (getView() == null) {
             return;
         }
 
-        DateTimeView clock = getView().findViewById(R.id.global_time);
-        clock.showDate(false);
-        clock.setVisibility(getPlayerData().isGlobalClockEnabled() ? View.VISIBLE : View.GONE);
-    }
+        ComposeView clocks = getView().findViewById(R.id.player_corner_clocks);
 
-    private void initializeGlobalEndingTime() {
-        if (getView() == null) {
+        if (clocks == null) {
             return;
         }
 
-        EndingTimeView endingTime = getView().findViewById(R.id.global_ending_time);
-        endingTime.setVisibility(getPlayerData().isGlobalEndingTimeEnabled() ? View.VISIBLE : View.GONE);
+        if (mCornerClocksUpdater == null) {
+            mCornerClocksUpdater = new CornerClocksUpdater(getContext());
+            CornerClocksKt.setCornerClocksContent(clocks, mCornerClocksUpdater);
+        }
+
+        mCornerClocksUpdater.setShowClock(getPlayerData().isGlobalClockEnabled());
+        updateCornerClocksUpdater();
+    }
+
+    private void initializeGlobalEndingTime() {
+        if (mCornerClocksUpdater == null) {
+            return;
+        }
+
+        mCornerClocksUpdater.setShowEnding(getPlayerData().isGlobalEndingTimeEnabled());
+        updateCornerClocksUpdater();
+    }
+
+    private void updateCornerClocksUpdater() {
+        if (mCornerClocksUpdater != null) {
+            mCornerClocksUpdater.setEnabled(mCornerClocksUpdater.getShowClock()
+                    || getPlayerData().isGlobalEndingTimeEnabled());
+        }
     }
 
     private void initializeCornerClocks() {
@@ -889,7 +918,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         if (fade) {
             int durationMs = getResources().getInteger(shown
                     ? R.integer.lb_playback_controls_fade_in_ms : R.integer.lb_playback_controls_fade_out_ms);
-            corner.animate().alpha(alpha).setDuration(durationMs).start();
+            corner.animate().alpha(alpha).setDuration(durationMs)
+                    .setInterpolator(AnimationUtils.loadInterpolator(getContext(), shown
+                            ? R.interpolator.m3_sys_motion_easing_emphasized_decelerate
+                            : R.interpolator.m3_sys_motion_easing_emphasized_accelerate))
+                    .start();
         } else {
             corner.setAlpha(alpha);
         }
@@ -1508,9 +1541,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
     @Override
     public void updateEndingTime() {
-        if (getView() != null) {
-            EndingTimeView endingTime = getView().findViewById(R.id.global_ending_time);
-            endingTime.update();
+        if (mCornerClocksUpdater != null) {
+            mCornerClocksUpdater.update();
         }
     }
 

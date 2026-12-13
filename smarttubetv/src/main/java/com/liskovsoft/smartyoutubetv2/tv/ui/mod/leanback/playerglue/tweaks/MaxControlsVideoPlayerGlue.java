@@ -103,7 +103,6 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
                 viewHolder.setSeekUiListener(MaxControlsVideoPlayerGlue.this);
                 viewHolder.setLiveClickListener(MaxControlsVideoPlayerGlue.this);
                 viewHolder.setQualityInfo(mQualityInfo);
-                viewHolder.setDateVisibility(isControlsVisible());
                 viewHolder.setPlayerPlaying(isPlaying());
                 viewHolder.setLiveState(getLiveState());
                 // Don't uncomment
@@ -120,15 +119,6 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
         };
         rowPresenter.setDescriptionPresenter(detailsPresenter);
         return rowPresenter;
-    }
-
-    @Override
-    public void setControlsVisibility(boolean show) {
-        super.setControlsVisibility(show);
-
-        if (getTransportViewHolder() != null) {
-            getTransportViewHolder().setDateVisibility(show);
-        }
     }
 
     @Override
