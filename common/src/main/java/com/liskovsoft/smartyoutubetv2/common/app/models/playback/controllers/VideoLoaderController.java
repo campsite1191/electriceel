@@ -36,6 +36,7 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.Plays;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.RunClient;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStart;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUtil;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MusicAutoplayManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.VideoCategoryManager;
@@ -1042,7 +1043,7 @@ public class VideoLoaderController extends BasePlayerController {
         } else if (acceptAdaptiveFormats(formatInfo) && formatInfo.containsDashFormats()) {
             Log.d(TAG, "Loading regular video in dash format...");
 
-            if (getPlayerTweaksData().isHighBitrateFormatsEnabled() && formatInfo.hasExtendedHlsFormats() && isHlsMergeAllowed()) {
+            if (formatInfo.hasExtendedHlsFormats() && isHlsMergeAllowed() && !hasNativePremiumFormats(formatInfo)) {
                 mFormatProtocol = PlayerFailure.PROTOCOL_DASH + "+" + PlayerFailure.PROTOCOL_HLS;
                 player.openMerged(formatInfo, formatInfo.getHlsManifestUrl());
             } else {
@@ -1164,6 +1165,26 @@ public class VideoLoaderController extends BasePlayerController {
 
         // Since when and how it is the run's: its failure is found by them
         return failed.isEmpty() ? "the run's client" + RunClient.describe() : "after " + TextUtils.join(", ", failed);
+    }
+
+    /**
+     * The answer carries the Premium itags itself (a signed-in Premium account's DASH/SABR
+     * formats): nothing for the legacy HLS merge to add then
+     */
+    private boolean hasNativePremiumFormats(final MediaItemFormatInfo formatInfo) {
+        final List<MediaFormat> adaptiveFormats = formatInfo.getAdaptiveFormats();
+
+        if (adaptiveFormats == null) {
+            return false;
+        }
+
+        for (final MediaFormat format : adaptiveFormats) {
+            if (TrackSelectorUtil.isHighBitrateITag(format.getITag())) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
