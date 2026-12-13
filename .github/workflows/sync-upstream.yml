@@ -1,0 +1,53 @@
+name: Sync Upstream
+
+# Keeps this fork rebased on cygnusx-1-org/electriceel master. A conflict fails the job
+# before anything is pushed, for manual resolution. Uses a PAT (SYNC_TOKEN) when set so
+# the rebased push also triggers CI; the default GITHUB_TOKEN does not. Also mirrors each
+# new upstream release tag at the rebased HEAD (see the last step).
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rebase:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.SYNC_TOKEN || github.token }}
+
+      - name: Rebase onto Upstream
+        run: |
+          git remote add upstream https://github.com/cygnusx-1-org/electriceel.git
+          git fetch upstream master
+          git rebase upstream/master
+          git push --force-with-lease origin master
+
+      # Follow upstream releases (no releases of our own on commits): when upstream's
+      # newest version tag matches the versionName at the rebased HEAD and this fork
+      # has no such tag yet, mirror it here — the tag push triggers the release build
+      # in CI.yml. If upstream has already moved past that version, this skips; tag
+      # manually at the matching rebased commit in that case.
+      - name: Mirror Upstream Release Tag
+        run: |
+          # ls-remote, not fetch --tags: this fork's same-named tags point at rebased commits, so fetching
+          # upstream's would be rejected as clobbering (and fail the job after a successful rebase)
+          UPSTREAM_TAG=$(git ls-remote upstream 'refs/tags/[0-9]*' | awk -F/ '{print $NF}' | grep -E '^[0-9]+(\.[0-9]+)*$' | sort -V | tail -n 1)
+          VERSION_NAME=$(grep '^[[:space:]]*versionName[[:space:]]*"' smarttubetv/build.gradle | head -n 1 | awk '{ print $2 }' | tr -d '"')
+          if [ -z "${UPSTREAM_TAG}" ] || [ "${UPSTREAM_TAG}" != "${VERSION_NAME}" ]; then
+            echo "Newest upstream tag '${UPSTREAM_TAG}' does not match versionName '${VERSION_NAME}'; skipping."
+            exit 0
+          fi
+          if git ls-remote --exit-code origin "refs/tags/${UPSTREAM_TAG}" >/dev/null 2>&1; then
+            echo "Fork already has tag ${UPSTREAM_TAG}; skipping."
+            exit 0
+          fi
+          echo "Mirroring upstream release tag ${UPSTREAM_TAG} at HEAD; this triggers the release build."
+          git tag "${UPSTREAM_TAG}"
+          git push origin "${UPSTREAM_TAG}"
