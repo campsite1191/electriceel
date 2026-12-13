@@ -13,6 +13,8 @@ concurrency:
 env:
   # settings.gradle builds against MediaServiceCore and SharedModules cloned next to this repo (see Build in README.md)
   SIBLINGS_OWNER: cygnusx-1-org
+  # SharedModules comes from this fork (materialVersion pin lives there, see constants.gradle)
+  SHARED_MODULES_OWNER: campsite1191
 
 jobs:
   build:
@@ -39,7 +41,7 @@ jobs:
       - name: Checkout SharedModules
         uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
-          repository: ${{ env.SIBLINGS_OWNER }}/SharedModules
+          repository: ${{ env.SHARED_MODULES_OWNER }}/SharedModules
           path: SharedModules
 
       # Java 24 sources (e.g. commons-io), and Gradle 9.6 doesn't run on a newer one than 25
