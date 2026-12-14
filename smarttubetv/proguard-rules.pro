@@ -34,5 +34,9 @@
 -dontwarn com.jayway.jsonpath.**
 -dontwarn retrofit2.**
 -dontwarn org.slf4j.**
+# dnsjava's Java-only resolvers (Windows, JNDI) and its lombok annotations
+-dontwarn com.sun.jna.**
+-dontwarn javax.naming.**
+-dontwarn lombok.**
 
 # End Enable minification
