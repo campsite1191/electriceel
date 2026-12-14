@@ -403,6 +403,10 @@ public class ModernVideoCard extends LinearLayout {
         }
     }
 
+    public int getThumbWidth() {
+        return mThumbFrame.getLayoutParams().width;
+    }
+
     public int getThumbHeight() {
         return mThumbFrame.getLayoutParams().height;
     }
