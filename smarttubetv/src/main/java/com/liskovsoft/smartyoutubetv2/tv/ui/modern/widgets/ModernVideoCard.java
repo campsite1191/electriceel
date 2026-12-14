@@ -113,6 +113,15 @@ public class ModernVideoCard extends LinearLayout implements ScreensaverManager.
     private EmbedPlayerView mPreviewPlayer;
     private final Runnable mStartPreview = this::startPreview;
     private final Runnable mPrefetch = this::prefetch;
+    private OnThumbSizeChangedListener mThumbSizeListener;
+
+    /**
+     * The host sizes the card (see ModernRowsView/ModernGridView): its image is to be loaded at the new size, e.g. the bigger
+     * one of a shelf that takes the focus.
+     */
+    public interface OnThumbSizeChangedListener {
+        void onThumbSizeChanged();
+    }
 
     public ModernVideoCard(Context context) {
         super(context);
@@ -340,11 +349,26 @@ public class ModernVideoCard extends LinearLayout implements ScreensaverManager.
             height = mTabHeight;
         }
 
+        boolean changed = mThumbFrame.getLayoutParams().width != width ||
+                mThumbFrame.getLayoutParams().height != height;
+
         setSize(mThumbFrame, width, height);
         setSize(mTitle, width, -1);
         setSize(mLine1, width, -1);
         setSize(mLine2Container, width, -1);
         updateResumeProgress();
+
+        if (changed && mThumbSizeListener != null) {
+            mThumbSizeListener.onThumbSizeChanged();
+        }
+    }
+
+    public void setOnThumbSizeChangedListener(OnThumbSizeChangedListener listener) {
+        mThumbSizeListener = listener;
+    }
+
+    public Video getVideo() {
+        return mVideo;
     }
 
     private int titleLines() {
@@ -403,6 +427,10 @@ public class ModernVideoCard extends LinearLayout implements ScreensaverManager.
             mTitle.setEllipsize(TextUtils.TruncateAt.END);
             mTitle.setMinHeight(0);
         }
+    }
+
+    public int getThumbWidth() {
+        return mThumbFrame.getLayoutParams().width;
     }
 
     public int getThumbHeight() {

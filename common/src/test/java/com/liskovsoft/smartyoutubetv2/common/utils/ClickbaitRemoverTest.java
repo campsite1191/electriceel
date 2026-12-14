@@ -18,6 +18,8 @@ public class ClickbaitRemoverTest {
                 ClickbaitRemover.updateThumbnail("https://i.ytimg.com/vi/fHY0sjAejcA/sddefault.jpg" + QUERY, ClickbaitRemover.THUMB_QUALITY_START));
         assertEquals("https://i.ytimg.com/vi/fHY0sjAejcA/hq3.jpg",
                 ClickbaitRemover.updateThumbnail("https://i.ytimg.com/vi/fHY0sjAejcA/hqdefault.jpg", ClickbaitRemover.THUMB_QUALITY_END));
+        assertEquals("https://i.ytimg.com/vi/fHY0sjAejcA/hq1.jpg",
+                ClickbaitRemover.updateThumbnail("https://i.ytimg.com/vi/fHY0sjAejcA/maxresdefault.jpg", ClickbaitRemover.THUMB_QUALITY_START));
     }
 
     /**
