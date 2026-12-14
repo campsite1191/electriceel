@@ -1052,13 +1052,6 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         persistState();
     }
 
-    public FormatItem getDefaultAudioFormat() {
-        // Android 4 (probably some others) doesn't support opus (ac3 will be reverted to opus)
-        // Note, 5.1 mp4a doesn't work in 5.1 mode
-        // Use opus (ac3 fallback) on modern devices. vp9 and opus should be supported at the same time?
-        return DeviceHelpers.isVP9ResolutionSupported(2160) ? FormatItem.AUDIO_51_AC3 : FormatItem.AUDIO_HQ_MP4A;
-    }
-
     public FormatItem getDefaultSubtitleFormat() {
         return FormatItem.SUBTITLE_NONE;
     }
@@ -1114,12 +1107,11 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         final var savedVideoFormat = ExoFormatItem.from(Helpers.parseStr(split, 9));
         final boolean isLegacyVideoOff = savedVideoFormat != null && savedVideoFormat.isDefault();
         mVideoFormat = FormatItem.NO_VIDEO;
-        mAudioFormat = Helpers.firstNonNull(ExoFormatItem.from(Helpers.parseStr(split, 10)), getDefaultAudioFormat());
-        // Sound off was saved as the audio format
-        final boolean isLegacySoundOff = mAudioFormat.isDefault();
-        if (isLegacySoundOff) {
-            mAudioFormat = getDefaultAudioFormat();
-        }
+        // The saved audio format (slot 10) is ignored, like the video one: the policy ranking applies instead
+        // (see AudioTrack#compareByPolicy). Sound off was saved as the audio format
+        final var savedAudioFormat = ExoFormatItem.from(Helpers.parseStr(split, 10));
+        final boolean isLegacySoundOff = savedAudioFormat != null && savedAudioFormat.isDefault();
+        mAudioFormat = FormatItem.NO_AUDIO;
         mSubtitleFormat = Helpers.firstNonNull(ExoFormatItem.from(Helpers.parseStr(split, 11)), getDefaultSubtitleFormat());
         mVideoBufferType = Helpers.parseInt(split, 12, PlayerEngine.BUFFER_MEDIUM);
         mSubtitleStyleIndex = Helpers.parseInt(split, 13, yellowOnSemiBgSubIdx);

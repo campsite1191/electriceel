@@ -26,7 +26,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * A video format stored by an older version is ignored on restore: nothing persists across videos, the policy ranking
+ * A format stored by an older version is ignored on restore: nothing persists across videos, the policy ranking
  * applies instead (see VideoTrack#compareByPolicy). The subtitles the error fixer turned off for a video stay off for
  * it (see PlayerData#setSubtitlesOffFor).
  *
@@ -92,6 +92,16 @@ public class PlayerDataDefaultFormatTest {
 
         assertTrue(getData().getFormat(FormatItem.TYPE_VIDEO).isDefault());
         assertFalse(getData().isVideoOff());
+    }
+
+    @Test
+    public void storedAudioFormatIsIgnored() {
+        saveAudioFormat(FormatItem.AUDIO_51_EC3);
+
+        getData().onProfileChanged();
+
+        assertTrue(getData().getFormat(FormatItem.TYPE_AUDIO).isDefault());
+        assertFalse(getData().isSoundOff());
     }
 
     /**
@@ -207,6 +217,12 @@ public class PlayerDataDefaultFormatTest {
     private static void saveVideoFormat(FormatItem format) {
         String[] data = new String[10];
         data[9] = format.toString();
+        AppPrefs.instance(getContext()).setProfileData(PlayerData.VIDEO_PLAYER_DATA, Helpers.mergeData((Object[]) data));
+    }
+
+    private static void saveAudioFormat(FormatItem format) {
+        String[] data = new String[11];
+        data[10] = format.toString();
         AppPrefs.instance(getContext()).setProfileData(PlayerData.VIDEO_PLAYER_DATA, Helpers.mergeData((Object[]) data));
     }
 

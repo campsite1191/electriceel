@@ -54,14 +54,18 @@ public class TrackSelectorManager implements TrackSelectorCallback {
     private final MediaTrack[] mSelectedTracks = new MediaTrack[3];
     private boolean mIsMergedSource;
 
-    // Video selection modes: nothing persists across videos. The policy ranking (see VideoTrack#compareByPolicy)
-    // applies unless the user picked a track in the dialog for this video, or the video is off (audio only).
-    private static final int VIDEO_MODE_OFF = 0;
-    private static final int VIDEO_MODE_POLICY = 1;
-    private static final int VIDEO_MODE_PICK = 2;
-    private int mVideoMode = VIDEO_MODE_POLICY;
+    // Selection modes: nothing persists across videos. The policy ranking (see VideoTrack#compareByPolicy,
+    // AudioTrack#compareByPolicy) applies unless the user picked a track in the dialog for this video,
+    // or the track is off (audio only / sound off).
+    private static final int SELECTION_MODE_OFF = 0;
+    private static final int SELECTION_MODE_POLICY = 1;
+    private static final int SELECTION_MODE_PICK = 2;
+    private int mVideoMode = SELECTION_MODE_POLICY;
     private MediaTrack mVideoDialogPick;
     private String mVideoDialogPickVideoId;
+    private int mAudioMode = SELECTION_MODE_POLICY;
+    private MediaTrack mAudioDialogPick;
+    private String mAudioDialogPickVideoId;
     private String mCurrentVideoId;
 
     public TrackSelectorManager(Context context) {
@@ -412,10 +416,11 @@ public class TrackSelectorManager implements TrackSelectorCallback {
             return null;
         }
 
-        // Video: the effective origin (dialog pick of this video, else the policy, else off), not whatever a
-        // previous video left in mSelectedTracks (see getVideoOrigin)
-        final MediaTrack origin = rendererIndex == RENDERER_INDEX_VIDEO
-                ? getVideoOrigin() : mSelectedTracks[rendererIndex];
+        // The effective origin (dialog pick of this video, else the policy, else off), not whatever a
+        // previous video left in mSelectedTracks (see getVideoOrigin / getAudioOrigin)
+        final MediaTrack origin = rendererIndex == RENDERER_INDEX_VIDEO ? getVideoOrigin()
+                : rendererIndex == RENDERER_INDEX_AUDIO ? getAudioOrigin()
+                : mSelectedTracks[rendererIndex];
 
         if (origin == null) {
             return null;
@@ -499,28 +504,48 @@ public class TrackSelectorManager implements TrackSelectorCallback {
      * Back to the policy ranking for the video (see VideoTrack#compareByPolicy), dropping any dialog pick.
      */
     public void selectVideoByPolicy() {
-        mVideoMode = VIDEO_MODE_POLICY;
+        mVideoMode = SELECTION_MODE_POLICY;
         clearVideoDialogPick();
         selectTrackInternal(MediaTrack.forRendererIndex(RENDERER_INDEX_VIDEO), false);
     }
 
-    private void selectTrackInternal(final MediaTrack track, final boolean updateVideoMode) {
+    /**
+     * Back to the policy ranking for the audio (see AudioTrack#compareByPolicy), dropping any dialog pick.
+     */
+    public void selectAudioByPolicy() {
+        mAudioMode = SELECTION_MODE_POLICY;
+        clearAudioDialogPick();
+        selectTrackInternal(MediaTrack.forRendererIndex(RENDERER_INDEX_AUDIO), false);
+    }
+
+    private void selectTrackInternal(final MediaTrack track, final boolean updateMode) {
         if (track == null) {
             return;
         }
 
         int rendererIndex = track.rendererIndex;
 
-        if (updateVideoMode && rendererIndex == RENDERER_INDEX_VIDEO) {
+        if (updateMode && rendererIndex == RENDERER_INDEX_VIDEO) {
             // A real track: the dialog's pick for this video only (kept in memory, never persisted).
             // A plain fake track: the video is off (audio only).
             if (track.format != null) {
-                mVideoMode = VIDEO_MODE_PICK;
+                mVideoMode = SELECTION_MODE_PICK;
                 mVideoDialogPick = track;
                 mVideoDialogPickVideoId = mCurrentVideoId;
             } else {
-                mVideoMode = VIDEO_MODE_OFF;
+                mVideoMode = SELECTION_MODE_OFF;
                 clearVideoDialogPick();
+            }
+        }
+
+        if (updateMode && rendererIndex == RENDERER_INDEX_AUDIO) {
+            if (track.format != null) {
+                mAudioMode = SELECTION_MODE_PICK;
+                mAudioDialogPick = track;
+                mAudioDialogPickVideoId = mCurrentVideoId;
+            } else {
+                mAudioMode = SELECTION_MODE_OFF;
+                clearAudioDialogPick();
             }
         }
 
@@ -562,11 +587,14 @@ public class TrackSelectorManager implements TrackSelectorCallback {
             if (!hasSelection(track.rendererIndex)) {
                 Log.e(TAG, "Oops. Track %s isn't selected before. Fixing...", track.rendererIndex);
 
-                // Video: the effective origin, so a previous video's pick in mSelectedTracks isn't resurrected
-                if (track.rendererIndex == RENDERER_INDEX_VIDEO && mVideoMode == VIDEO_MODE_POLICY) {
+                // The effective origin, so a previous video's pick in mSelectedTracks isn't resurrected
+                if (track.rendererIndex == RENDERER_INDEX_VIDEO && mVideoMode == SELECTION_MODE_POLICY) {
                     selectVideoByPolicy();
+                } else if (track.rendererIndex == RENDERER_INDEX_AUDIO && mAudioMode == SELECTION_MODE_POLICY) {
+                    selectAudioByPolicy();
                 } else {
-                    selectTrack(track.rendererIndex == RENDERER_INDEX_VIDEO ? getVideoOrigin() : track);
+                    selectTrack(track.rendererIndex == RENDERER_INDEX_VIDEO ? getVideoOrigin()
+                            : track.rendererIndex == RENDERER_INDEX_AUDIO ? getAudioOrigin() : track);
                 }
             }
         }
@@ -578,9 +606,14 @@ public class TrackSelectorManager implements TrackSelectorCallback {
     public void setCurrentVideoId(final String videoId) {
         mCurrentVideoId = videoId;
 
-        if (mVideoMode == VIDEO_MODE_PICK && !Helpers.equals(mVideoDialogPickVideoId, videoId)) {
+        if (mVideoMode == SELECTION_MODE_PICK && !Helpers.equals(mVideoDialogPickVideoId, videoId)) {
             clearVideoDialogPick();
-            mVideoMode = VIDEO_MODE_POLICY;
+            mVideoMode = SELECTION_MODE_POLICY;
+        }
+
+        if (mAudioMode == SELECTION_MODE_PICK && !Helpers.equals(mAudioDialogPickVideoId, videoId)) {
+            clearAudioDialogPick();
+            mAudioMode = SELECTION_MODE_POLICY;
         }
     }
 
@@ -589,22 +622,45 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         mVideoDialogPickVideoId = null;
     }
 
+    private void clearAudioDialogPick() {
+        mAudioDialogPick = null;
+        mAudioDialogPickVideoId = null;
+    }
+
     /**
      * What a video selection is made from: this video's dialog pick, else a plain fake track (the mode decides
      * what it means: the policy ranking, or nothing when the video is off).
      */
     private MediaTrack getVideoOrigin() {
-        if (mVideoMode == VIDEO_MODE_PICK && mVideoDialogPick != null
+        if (mVideoMode == SELECTION_MODE_PICK && mVideoDialogPick != null
                 && Helpers.equals(mVideoDialogPickVideoId, mCurrentVideoId)) {
             return mVideoDialogPick;
         }
 
-        if (mVideoMode == VIDEO_MODE_PICK) { // a pick of another video
+        if (mVideoMode == SELECTION_MODE_PICK) { // a pick of another video
             clearVideoDialogPick();
-            mVideoMode = VIDEO_MODE_POLICY;
+            mVideoMode = SELECTION_MODE_POLICY;
         }
 
         return MediaTrack.forRendererIndex(RENDERER_INDEX_VIDEO);
+    }
+
+    /**
+     * What an audio selection is made from: this video's dialog pick, else a plain fake track (the mode decides
+     * what it means: the policy ranking, or nothing when the sound is off).
+     */
+    private MediaTrack getAudioOrigin() {
+        if (mAudioMode == SELECTION_MODE_PICK && mAudioDialogPick != null
+                && Helpers.equals(mAudioDialogPickVideoId, mCurrentVideoId)) {
+            return mAudioDialogPick;
+        }
+
+        if (mAudioMode == SELECTION_MODE_PICK) { // a pick of another video
+            clearAudioDialogPick();
+            mAudioMode = SELECTION_MODE_POLICY;
+        }
+
+        return MediaTrack.forRendererIndex(RENDERER_INDEX_AUDIO);
     }
 
     public void setTrackSelector(DefaultTrackSelector selector) {
@@ -657,11 +713,11 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         }
 
         if (originTrack.format == null) {
-            return mVideoMode == VIDEO_MODE_POLICY ? bestByPolicy(candidates)
+            return mVideoMode == SELECTION_MODE_POLICY ? bestByVideoPolicy(candidates)
                     : createAutoSelection(RENDERER_INDEX_VIDEO);
         }
 
-        final var exact = findExactById(candidates, originTrack);
+        final var exact = findExactVideoById(candidates, originTrack);
 
         if (exact != null) {
             return exact;
@@ -680,7 +736,7 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         return sorted.get(sorted.size() - 1);
     }
 
-    private MediaTrack findExactById(final List<MediaTrack> candidates, final MediaTrack originTrack) {
+    private MediaTrack findExactVideoById(final List<MediaTrack> candidates, final MediaTrack originTrack) {
         if (originTrack.format.id == null) {
             return null;
         }
@@ -705,7 +761,7 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         return result;
     }
 
-    private MediaTrack bestByPolicy(final List<MediaTrack> candidates) {
+    private MediaTrack bestByVideoPolicy(final List<MediaTrack> candidates) {
         // Unlocking all formats adds the device's unsupported ones to the dialog only: the auto pick stays playable
         final boolean skipUnsupported = PlayerTweaksData.instance(mContext).isAllFormatsUnlocked();
         MediaTrack result = null;
@@ -728,6 +784,298 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         return result != null ? result : (best != null ? best : createAutoSelection(RENDERER_INDEX_VIDEO));
     }
 
+    /**
+     * The audio match: in policy mode the policy ranking's top (see AudioTrack#compareByPolicy) within the
+     * language tiers, nothing when the sound is off, and for a dialog pick of this video the exact rendition
+     * (same itag and variant), else the next in policy order at or below the pick.
+     */
+    private MediaTrack findBestAudioMatch(final MediaTrack originTrack, final Renderer renderer) {
+        final var candidates = flattenTracks(renderer.mediaTracks);
+
+        if (candidates.isEmpty()) {
+            return createAutoSelection(RENDERER_INDEX_AUDIO);
+        }
+
+        if (originTrack.format == null) {
+            if (mAudioMode != SELECTION_MODE_POLICY) {
+                return createAutoSelection(RENDERER_INDEX_AUDIO);
+            }
+
+            return bestByAudioPolicy(withoutDrcAndVoiceBoost(flattenTracks(filterByLanguageForPolicy(renderer.mediaTracks)),
+                    candidates));
+        }
+
+        final var exact = findExactAudio(candidates, originTrack);
+
+        if (exact != null) {
+            return exact;
+        }
+
+        // The pick's copy isn't in this video: the original of the same itag, whatever its bitrate
+        final var copy = findAudioCopy(candidates, originTrack);
+
+        if (copy != null) {
+            return copy;
+        }
+
+        final var pool = pickPool(candidates, originTrack);
+        final var sorted = new ArrayList<>(pool);
+        sorted.sort((track1, track2) -> AudioTrack.compareByPolicy(track2, track1));
+
+        for (final var candidate : sorted) {
+            if (AudioTrack.compareByPolicy(candidate, originTrack) <= 0) {
+                return candidate;
+            }
+        }
+
+        return sorted.get(sorted.size() - 1);
+    }
+
+    private static List<MediaTrack> flattenTracks(final MediaTrack[][] trackGroups) {
+        final var result = new ArrayList<MediaTrack>();
+
+        for (final var trackGroup : trackGroups) {
+            if (trackGroup == null) {
+                continue;
+            }
+
+            for (final var mediaTrack : trackGroup) {
+                if (mediaTrack != null && mediaTrack.format != null) {
+                    result.add(mediaTrack);
+                }
+            }
+        }
+
+        return result;
+    }
+
+    /**
+     * Policy candidates without the DRC/voice-boost variants (explicit picks only): the filtered ones, else
+     * every candidate, so something always plays.
+     */
+    private static List<MediaTrack> withoutDrcAndVoiceBoost(final List<MediaTrack> filtered, final List<MediaTrack> candidates) {
+        final var result = new ArrayList<MediaTrack>();
+
+        for (final var candidate : filtered) {
+            if (!TrackSelectorUtil.isDrc(candidate.format) && !TrackSelectorUtil.isVb(candidate.format)) {
+                result.add(candidate);
+            }
+        }
+
+        return result.isEmpty() ? candidates : result;
+    }
+
+    private MediaTrack findExactAudio(final List<MediaTrack> candidates, final MediaTrack originTrack) {
+        if (originTrack.format.id == null) {
+            return null;
+        }
+
+        MediaTrack result = null;
+
+        for (final var candidate : candidates) {
+            // Same itag in another language is a different track: the pick's language has to match too
+            if (!Helpers.equals(candidate.format.id, originTrack.format.id)
+                    || !Helpers.equals(candidate.format.language, originTrack.format.language)
+                    || !TrackSelectorUtil.isSameVariant(originTrack.format, candidate.format)) {
+                continue;
+            }
+
+            if (result == null
+                    || (MediaTrack.bitrateEquals(originTrack, candidate)
+                            && !MediaTrack.bitrateEquals(originTrack, result))
+                    || (MediaTrack.bitrateEquals(originTrack, candidate)
+                            == MediaTrack.bitrateEquals(originTrack, result)
+                            && AudioTrack.compareByPolicy(candidate, result) > 0)) {
+                result = candidate;
+            }
+        }
+
+        return result;
+    }
+
+    /**
+     * The original copy of the pick's itag (same language first): a DRC/voice-boost pick on a video without
+     * that copy plays the original, whatever its bitrate (see AudioCopyFallbackTest). Null when no copy exists.
+     */
+    private MediaTrack findAudioCopy(final List<MediaTrack> candidates, final MediaTrack originTrack) {
+        if (originTrack.format.id == null) {
+            return null;
+        }
+
+        final var sameLanguage = new ArrayList<MediaTrack>();
+        final var sameBase = new ArrayList<MediaTrack>();
+        final var anyCopy = new ArrayList<MediaTrack>();
+
+        for (final var candidate : candidates) {
+            if (!TrackSelectorUtil.isSameITag(originTrack.format, candidate.format)) {
+                continue;
+            }
+
+            anyCopy.add(candidate);
+
+            if (Helpers.equals(candidate.format.language, originTrack.format.language)) {
+                sameLanguage.add(candidate);
+            } else if (Helpers.equals(TrackSelectorUtil.languageBase(candidate.format.language),
+                    TrackSelectorUtil.languageBase(originTrack.format.language))) {
+                sameBase.add(candidate);
+            }
+        }
+
+        var pool = !sameLanguage.isEmpty() ? sameLanguage : !sameBase.isEmpty() ? sameBase : anyCopy;
+
+        // Voice boost is opt-in: never a copy fallback for a plain origin (another codec's plain track or the
+        // next-below fallback below wins instead)
+        if (!TrackSelectorUtil.isVb(originTrack.format)) {
+            final var nonVoiceBoost = new ArrayList<MediaTrack>();
+
+            for (final var candidate : pool) {
+                if (!TrackSelectorUtil.isVb(candidate.format)) {
+                    nonVoiceBoost.add(candidate);
+                }
+            }
+
+            pool = nonVoiceBoost;
+        }
+
+        if (pool.isEmpty()) {
+            return null;
+        }
+
+        final var plain = new ArrayList<MediaTrack>();
+
+        for (final var candidate : pool) {
+            if (!TrackSelectorUtil.isDrc(candidate.format) && !TrackSelectorUtil.isVb(candidate.format)) {
+                plain.add(candidate);
+            }
+        }
+
+        return bestByAudioPolicy(plain.isEmpty() ? pool : plain);
+    }
+
+    /**
+     * The pool a dialog pick falls back within: same language, same variant first.
+     */
+    private List<MediaTrack> pickPool(final List<MediaTrack> candidates, final MediaTrack originTrack) {
+        var pool = new ArrayList<MediaTrack>();
+
+        for (final var candidate : candidates) {
+            if (Helpers.equals(candidate.format.language, originTrack.format.language)) {
+                pool.add(candidate);
+            }
+        }
+
+        if (pool.isEmpty()) {
+            final var base = TrackSelectorUtil.languageBase(originTrack.format.language);
+
+            for (final var candidate : candidates) {
+                if (Helpers.equals(TrackSelectorUtil.languageBase(candidate.format.language), base)) {
+                    pool.add(candidate);
+                }
+            }
+        }
+
+        if (pool.isEmpty()) {
+            pool = new ArrayList<>(candidates);
+        }
+
+        final var sameVariant = new ArrayList<MediaTrack>();
+
+        for (final var candidate : pool) {
+            if (TrackSelectorUtil.isSameVariant(originTrack.format, candidate.format)) {
+                sameVariant.add(candidate);
+            }
+        }
+
+        if (!sameVariant.isEmpty()) {
+            return sameVariant;
+        }
+
+        final var plain = new ArrayList<MediaTrack>();
+
+        for (final var candidate : pool) {
+            if (!TrackSelectorUtil.isDrc(candidate.format) && !TrackSelectorUtil.isVb(candidate.format)) {
+                plain.add(candidate);
+            }
+        }
+
+        return plain.isEmpty() ? pool : plain;
+    }
+
+    private MediaTrack bestByAudioPolicy(final List<MediaTrack> candidates) {
+        MediaTrack result = null;
+
+        for (final var candidate : candidates) {
+            if (result == null || AudioTrack.compareByPolicy(candidate, result) > 0) {
+                result = candidate;
+            }
+        }
+
+        return result != null ? result : createAutoSelection(RENDERER_INDEX_AUDIO);
+    }
+
+    /**
+     * The language tiers for the policy: original over the preferred language (human dub over auto-dub);
+     * descriptive tracks never by policy. The first tier with a track wins.
+     */
+    private MediaTrack[][] filterByLanguageForPolicy(final MediaTrack[][] trackGroups) {
+        if (trackGroups.length <= 1) {
+            return trackGroups;
+        }
+
+        final var preferredLanguage = fixLangCode(PlayerData.instance(mContext).getAudioLanguage());
+        final var hasPreferred = preferredLanguage != null && !preferredLanguage.isEmpty();
+
+        final var original = new ArrayList<MediaTrack[]>();
+        final var preferredHuman = new ArrayList<MediaTrack[]>();
+        final var preferredAutoDub = new ArrayList<MediaTrack[]>();
+        final var nonDescriptive = new ArrayList<MediaTrack[]>();
+
+        for (final var trackGroup : trackGroups) {
+            final var language = groupLanguage(trackGroup);
+            final var isDescriptive = Helpers.contains(language, DESCRIPTIVE_LANGUAGE);
+            final var isAutoDub = Helpers.contains(language, AUTO_DUBBED_LANGUAGE);
+
+            if (!isDescriptive && Helpers.contains(language, DEFAULT_LANGUAGE)) {
+                original.add(trackGroup);
+            } else if (!isDescriptive && !isAutoDub && hasPreferred
+                    && Helpers.startsWith(language, preferredLanguage)) {
+                preferredHuman.add(trackGroup);
+            } else if (!isDescriptive && hasPreferred && Helpers.startsWith(language, preferredLanguage)) {
+                preferredAutoDub.add(trackGroup);
+            }
+
+            if (!isDescriptive) {
+                nonDescriptive.add(trackGroup);
+            }
+        }
+
+        if (!original.isEmpty()) {
+            return original.toArray(new MediaTrack[0][]);
+        }
+
+        if (!preferredHuman.isEmpty()) {
+            return preferredHuman.toArray(new MediaTrack[0][]);
+        }
+
+        if (!preferredAutoDub.isEmpty()) {
+            return preferredAutoDub.toArray(new MediaTrack[0][]);
+        }
+
+        return nonDescriptive.isEmpty() ? trackGroups : nonDescriptive.toArray(new MediaTrack[0][]);
+    }
+
+    private static String groupLanguage(final MediaTrack[] trackGroup) {
+        if (trackGroup != null) {
+            for (final var mediaTrack : trackGroup) {
+                if (mediaTrack != null && mediaTrack.format != null && mediaTrack.format.language != null) {
+                    return mediaTrack.format.language;
+                }
+            }
+        }
+
+        return null;
+    }
+
     private MediaTrack findBestMatch(MediaTrack originTrack) {
         Log.d(TAG, "findBestMatch: Starting: " + originTrack.format);
 
@@ -743,9 +1091,15 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         }
 
         if (originTrack instanceof VideoTrack) {
-            MediaTrack videoResult = findBestVideoMatch(originTrack, renderer);
+            final var videoResult = findBestVideoMatch(originTrack, renderer);
             Log.d(TAG, "findBestMatch: Found: " + videoResult.format);
             return videoResult;
+        }
+
+        if (originTrack instanceof AudioTrack) {
+            final var audioResult = findBestAudioMatch(originTrack, renderer);
+            Log.d(TAG, "findBestMatch: Found: " + audioResult.format);
+            return audioResult;
         }
 
         if (originTrack.format != null) { // not auto selection

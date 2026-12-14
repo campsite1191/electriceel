@@ -360,7 +360,8 @@ public final class DiagnosticsReport {
         // As the video's: off with the sound off
         FormatItem audioFormat = playerData.getFormat(FormatItem.TYPE_AUDIO);
         audio.put("requestedFormat", playerData.isSoundOff() ? "off" : describeRequested(PlayerFailure.describeAudio(audioFormat)));
-        audio.put("requestedFormatDefault", audioFormat != null && audioFormat.equals(playerData.getDefaultAudioFormat()));
+        // No pick for this video: the policy ranking's top is what's asked for (see VideoStateController#restoreAudioFormat)
+        audio.put("requestedFormatDefault", playerData.getTempAudioFormat() == null);
         settings.put("audio", audio);
 
         JSONObject autoFrameRate = new JSONObject();
