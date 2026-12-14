@@ -188,6 +188,8 @@ public class ModernCardPresenter extends LongClickPresenter {
             request = Glide.with(context)
                     .load(url)
                     .placeholder(shownImage)
+                    // Decode at display size: maxres sources are 1280px wide for ~500px cards
+                    .override(card.getThumbWidth(), card.getThumbHeight())
                     .transform(shape)
                     .transition(transition)
                     .diskCacheStrategy(DiskCacheStrategy.ALL)
