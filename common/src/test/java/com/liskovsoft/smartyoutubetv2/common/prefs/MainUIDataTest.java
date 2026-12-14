@@ -97,7 +97,8 @@ public class MainUIDataTest {
 
         prefs.onAccountChanged(SECOND_ACCOUNT);
 
-        assertEquals(defaultId, data.getColorScheme().id);
+        // A new account: the default of new users, not the shared settings
+        assertEquals(MainUIData.COLOR_SCHEME_DARK_GREY_OLED, data.getColorScheme().id);
 
         // Copied to the account's own: a later change of the shared ones doesn't reach it
         prefs.setData(DATA_KEY, sharedSettings(getOtherScheme(data, defaultId, picked.id)));
@@ -154,32 +155,32 @@ public class MainUIDataTest {
     }
 
     /**
-     * New users (a new profile, no settings saved) get the hybrid skin, saved at once: it stays once the profile is used
+     * New users (a new profile, no settings saved) get the modern skin, saved at once: it stays once the profile is used
      */
     @Test
-    public void newUsersGetTheHybridSkin() {
-        assertEquals(MainUIData.SKIN_HYBRID, getData().getSkinId());
+    public void newUsersGetTheModernSkin() {
+        assertEquals(MainUIData.SKIN_MODERN, getData().getSkinId());
 
         ShadowLooper.shadowMainLooper().idle();
         setUsed();
         MainUIData.resetInstanceForTesting();
 
-        assertEquals(MainUIData.SKIN_HYBRID, getData().getSkinId());
+        assertEquals(MainUIData.SKIN_MODERN, getData().getSkinId());
     }
 
     /**
-     * New users (hybrid skin) get Electric Blue Gradient, saved at once: it stays once the profile is used
+     * The hybrid skin gets the default color scheme, saved at once: it stays once the profile is used
      */
     @Test
-    public void newUsersGetElectricBlueGradient() {
+    public void hybridSkinGetsTheDefaultColorScheme() {
         setAppliedSkin(MainUIData.SKIN_HYBRID);
-        assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT, getData().getColorScheme().id);
+        assertEquals(MainUIData.COLOR_SCHEME_DARK_GREY_OLED, getData().getColorScheme().id);
 
         ShadowLooper.shadowMainLooper().idle();
         setUsed();
         MainUIData.resetInstanceForTesting();
 
-        assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT, getData().getColorScheme().id);
+        assertEquals(MainUIData.COLOR_SCHEME_DARK_GREY_OLED, getData().getColorScheme().id);
     }
 
     /**
@@ -233,6 +234,7 @@ public class MainUIDataTest {
     public void classicSkinShowsElectricBlueGradientAsElectricBlue() {
         setAppliedSkin(MainUIData.SKIN_HYBRID);
         MainUIData data = getData();
+        setColorScheme(data, MainUIData.COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT);
         assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT, data.getColorScheme().id);
 
         data.setSkinId(MainUIData.SKIN_CLASSIC);
@@ -376,7 +378,7 @@ public class MainUIDataTest {
         prefs.onAccountChanged(SECOND_ACCOUNT);
 
         // A new account: the skin of new users
-        assertEquals(MainUIData.SKIN_HYBRID, data.getSkinId());
+        assertEquals(MainUIData.SKIN_MODERN, data.getSkinId());
 
         prefs.onAccountChanged(FIRST_ACCOUNT);
 
@@ -423,7 +425,8 @@ public class MainUIDataTest {
 
         prefs.copyProfileData(FIRST_ACCOUNT);
 
-        assertEquals(defaultId, data.getColorScheme().id);
+        // The defaults of an account that had settings of its own: the classic look
+        assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE, data.getColorScheme().id);
     }
 
     @Test
@@ -468,37 +471,31 @@ public class MainUIDataTest {
     }
 
     @Test
-    public void shareQrLinkIsInTheMenuByDefault() {
-        assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SHARE_QR_LINK));
-    }
-
-    /**
-     * It was in the menu settings before it was on by default: one turned off stays off
-     */
-    @Test
-    public void shareQrLinkTurnedOffStaysOff() {
-        getData().setMenuItemDisabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SHARE_QR_LINK);
-        ShadowLooper.shadowMainLooper().idle();
-        MainUIData.resetInstanceForTesting();
-
+    public void shareQrLinkIsNotInTheMenuByDefault() {
         assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SHARE_QR_LINK));
     }
 
     @Test
-    public void markAsWatchedIsInTheMenuByDefault() {
-        assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_MARK_AS_WATCHED));
-    }
-
-    /**
-     * It was in the menu settings before it was on by default: one turned off stays off
-     */
-    @Test
-    public void markAsWatchedTurnedOffStaysOff() {
-        getData().setMenuItemDisabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_MARK_AS_WATCHED);
+    public void shareQrLinkTurnedOnStaysOn() {
+        getData().setMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SHARE_QR_LINK);
         ShadowLooper.shadowMainLooper().idle();
         MainUIData.resetInstanceForTesting();
 
+        assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SHARE_QR_LINK));
+    }
+
+    @Test
+    public void markAsWatchedIsNotInTheMenuByDefault() {
         assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_MARK_AS_WATCHED));
+    }
+
+    @Test
+    public void markAsWatchedTurnedOnStaysOn() {
+        getData().setMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_MARK_AS_WATCHED);
+        ShadowLooper.shadowMainLooper().idle();
+        MainUIData.resetInstanceForTesting();
+
+        assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_MARK_AS_WATCHED));
     }
 
     @Test
@@ -581,16 +578,16 @@ public class MainUIDataTest {
     }
 
     /**
-     * In the menu of every card: a channel's hidden videos have none, any other card of it does
+     * In the menu of every card, off: a channel's hidden videos have none, any other card of it does
      */
     @Test
-    public void excludeChannelFromHidingIsInEveryCardMenuByDefault() {
+    public void excludeChannelFromHidingIsOffInEveryCardMenuByDefault() {
         MainUIData data = getData();
 
-        assertTrue(data.isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_EXCLUDE_CHANNEL_FROM_HIDING));
-        assertTrue(data.isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_EXCLUDE_CHANNEL_FROM_HIDING));
-        assertTrue(data.isMenuItemEnabled(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_EXCLUDE_CHANNEL_FROM_HIDING));
-        assertTrue(data.isMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_EXCLUDE_CHANNEL_FROM_HIDING));
+        for (int menu : CARD_MENUS) {
+            assertFalse("menu " + menu, data.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_EXCLUDE_CHANNEL_FROM_HIDING));
+        }
+
         assertFalse(data.isMenuItemEnabled(MainUIData.MENU_SIDEBAR, MainUIData.MENU_ITEM_EXCLUDE_CHANNEL_FROM_HIDING));
     }
 
@@ -603,12 +600,12 @@ public class MainUIDataTest {
     }
 
     @Test
-    public void excludeChannelFromHidingTurnedOffStaysOff() {
-        getData().setMenuItemDisabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_EXCLUDE_CHANNEL_FROM_HIDING);
+    public void excludeChannelFromHidingTurnedOnStaysOn() {
+        getData().setMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_EXCLUDE_CHANNEL_FROM_HIDING);
         ShadowLooper.shadowMainLooper().idle();
         MainUIData.resetInstanceForTesting();
 
-        assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_EXCLUDE_CHANNEL_FROM_HIDING));
+        assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_EXCLUDE_CHANNEL_FROM_HIDING));
     }
 
     /**
@@ -678,8 +675,8 @@ public class MainUIDataTest {
      * Of a playlist kept on this device, in the Playlists section only, like Copy to YouTube
      */
     @Test
-    public void mergePlaylistIsInThePlaylistsMenuByDefault() {
-        assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_MERGE_PLAYLIST));
+    public void mergePlaylistIsNotInThePlaylistsMenuByDefault() {
+        assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_MERGE_PLAYLIST));
         assertMenus(MainUIData.MENU_ITEM_MERGE_PLAYLIST, MainUIData.MENU_PLAYLISTS);
     }
 
@@ -709,26 +706,28 @@ public class MainUIDataTest {
     }
 
     @Test
-    public void mergePlaylistTurnedOffStaysOff() {
-        getData().setMenuItemDisabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_MERGE_PLAYLIST);
+    public void mergePlaylistTurnedOnStaysOn() {
+        getData().setMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_MERGE_PLAYLIST);
         ShadowLooper.shadowMainLooper().idle();
         MainUIData.resetInstanceForTesting();
 
-        assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_MERGE_PLAYLIST));
+        assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_MERGE_PLAYLIST));
     }
 
     /**
-     * Of a card of a playlist, in each card menu (#156), right after Open playlist, which opens the same playlist. Not of a sidebar
-     * section.
+     * Of a card of a playlist, in each card menu but Videos (#156), right after Open playlist, which opens the same playlist. Not of
+     * a sidebar section.
      */
     @Test
-    public void searchPlaylistIsInEveryCardMenuAfterOpenPlaylist() {
+    public void searchPlaylistIsInTheCardMenusAfterOpenPlaylist() {
         MainUIData data = getData();
 
         assertMenus(MainUIData.MENU_ITEM_SEARCH_PLAYLIST, MainUIData.MENU_VIDEOS, MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_HISTORY,
                 MainUIData.MENU_PLAYLISTS);
 
-        for (int menu : new int[] {MainUIData.MENU_VIDEOS, MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_HISTORY, MainUIData.MENU_PLAYLISTS}) {
+        assertFalse(data.isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST));
+
+        for (int menu : new int[] {MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_HISTORY, MainUIData.MENU_PLAYLISTS}) {
             assertTrue("menu " + menu, data.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_SEARCH_PLAYLIST));
             assertEquals("menu " + menu, data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_OPEN_PLAYLIST) + 1,
                     data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_SEARCH_PLAYLIST));
@@ -760,12 +759,12 @@ public class MainUIDataTest {
 
     @Test
     public void searchPlaylistTurnedOffStaysOff() {
-        getData().setMenuItemDisabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST);
+        getData().setMenuItemDisabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST);
         ShadowLooper.shadowMainLooper().idle();
         MainUIData.resetInstanceForTesting();
 
-        assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST));
-        assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST));
+        assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST));
+        assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST));
     }
 
     /**
@@ -812,15 +811,15 @@ public class MainUIDataTest {
     }
 
     /**
-     * Of a card of the Subscriptions section: in the Subscriptions card menu only, on, right after Search in playlist (Search history
+     * Of a card of the Subscriptions section: in the Subscriptions card menu only, off, right after Search in playlist (Search history
      * is between them in the default order, not in that menu)
      */
     @Test
-    public void searchSubscriptionsIsInTheSubscriptionsMenuAfterSearchPlaylist() {
+    public void searchSubscriptionsIsOffInTheSubscriptionsMenuByDefault() {
         MainUIData data = getData();
 
         assertMenus(MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS, MainUIData.MENU_SUBSCRIPTIONS);
-        assertTrue(data.isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS));
+        assertFalse(data.isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS));
         assertEquals(data.getMenuItemIndex(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST) + 1,
                 data.getMenuItemIndex(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS));
     }
@@ -847,24 +846,24 @@ public class MainUIDataTest {
     }
 
     @Test
-    public void searchSubscriptionsTurnedOffStaysOff() {
-        getData().setMenuItemDisabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS);
+    public void searchSubscriptionsTurnedOnStaysOn() {
+        getData().setMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS);
         ShadowLooper.shadowMainLooper().idle();
         MainUIData.resetInstanceForTesting();
 
-        assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS));
+        assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS));
     }
 
     /**
-     * Of a card of the My videos section (#197), whose cards have the Videos menu: in that menu only, on, right after Search in playlist
-     * (Search history and Search subscriptions are between them in the default order, not in that menu)
+     * Of a card of the My videos section (#197), whose cards have the Videos menu: in that menu only, off, right after Search in
+     * playlist (Search history and Search subscriptions are between them in the default order, not in that menu)
      */
     @Test
-    public void searchMyVideosIsInTheVideosMenuAfterSearchPlaylist() {
+    public void searchMyVideosIsOffInTheVideosMenuByDefault() {
         MainUIData data = getData();
 
         assertMenus(MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS, MainUIData.MENU_VIDEOS);
-        assertTrue(data.isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS));
+        assertFalse(data.isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS));
         assertEquals(data.getMenuItemIndex(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST) + 1,
                 data.getMenuItemIndex(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS));
     }
@@ -891,12 +890,12 @@ public class MainUIDataTest {
     }
 
     @Test
-    public void searchMyVideosTurnedOffStaysOff() {
-        getData().setMenuItemDisabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS);
+    public void searchMyVideosTurnedOnStaysOn() {
+        getData().setMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS);
         ShadowLooper.shadowMainLooper().idle();
         MainUIData.resetInstanceForTesting();
 
-        assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS));
+        assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS));
     }
 
     @Test
@@ -912,11 +911,11 @@ public class MainUIDataTest {
     }
 
     @Test
-    public void subscriptionGroupIsAboveTheSidebarOneInEveryCardMenuByDefault() {
+    public void subscriptionGroupIsOffAboveTheSidebarOneInEveryCardMenuByDefault() {
         MainUIData data = getData();
 
         for (int menu : CARD_MENUS) {
-            assertTrue("menu " + menu, data.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_SUBSCRIPTION_GROUP));
+            assertFalse("menu " + menu, data.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_SUBSCRIPTION_GROUP));
             assertAboveTheSidebarOne(data, menu);
         }
     }
@@ -1142,12 +1141,12 @@ public class MainUIDataTest {
     public void eachMenuHasItsOwnItemsOn() {
         MainUIData data = getData();
 
-        data.setMenuItemDisabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SHARE_QR_LINK);
+        data.setMenuItemDisabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_OPEN_PLAYLIST);
 
-        assertFalse(data.isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SHARE_QR_LINK));
-        assertTrue(data.isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SHARE_QR_LINK));
-        assertTrue(data.isMenuItemEnabled(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_SHARE_QR_LINK));
-        assertTrue(data.isMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_SHARE_QR_LINK));
+        assertFalse(data.isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_OPEN_PLAYLIST));
+        assertTrue(data.isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_OPEN_PLAYLIST));
+        assertTrue(data.isMenuItemEnabled(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_OPEN_PLAYLIST));
+        assertTrue(data.isMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_OPEN_PLAYLIST));
     }
 
     @Test
@@ -1351,7 +1350,7 @@ public class MainUIDataTest {
         data.setDefaultMenuItemsEnabled();
 
         assertTrue(data.isMenuItemEnabled(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_REMOVE_FROM_HISTORY));
-        assertTrue(data.isMenuItemEnabled(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_SUBSCRIPTION_GROUP));
+        assertFalse(data.isMenuItemEnabled(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_SUBSCRIPTION_GROUP));
         assertTrue(data.isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_NOT_INTERESTED));
         assertFalse(data.isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_NOT_INTERESTED));
     }
@@ -1503,6 +1502,17 @@ public class MainUIDataTest {
                 return false;
             }
         });
+    }
+
+    private static void setColorScheme(MainUIData data, int id) {
+        for (ColorScheme scheme : data.getColorSchemes()) {
+            if (scheme.id == id) {
+                data.setColorScheme(scheme);
+                return;
+            }
+        }
+
+        throw new AssertionError("No color scheme " + id);
     }
 
     private static ColorScheme getOtherScheme(MainUIData data, int... ids) {

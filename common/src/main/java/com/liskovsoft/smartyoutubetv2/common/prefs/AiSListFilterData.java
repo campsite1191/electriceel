@@ -6,7 +6,8 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.common.DataSaverBase;
 
 /**
  * Where to hide videos from channels listed by AiSList, and how channels are reported to it.<br/>
- * Each list has its own set of sections. Everything is off by default. Each account has its own.
+ * Each list has its own set of sections. Everything is on and the lists mark everywhere by default (they don't hide). Each account
+ * has its own.
  */
 public class AiSListFilterData extends DataSaverBase {
     public static final int LIST_BLOCKLIST = 0;
@@ -99,7 +100,7 @@ public class AiSListFilterData extends DataSaverBase {
      * The list applies to every section
      */
     public boolean isEverythingEnabled(int list) {
-        return getBoolean(EVERYTHING_INDEX + list);
+        return getBoolean(EVERYTHING_INDEX + list, true);
     }
 
     public void setEverythingEnabled(int list, boolean enable) {
@@ -110,21 +111,11 @@ public class AiSListFilterData extends DataSaverBase {
      * Where listed videos get a label: {@link #MARK_MODE_OFF}, {@link #MARK_MODE_MARK_ONLY_SECTIONS} or {@link #MARK_MODE_ALL}
      */
     public int getMarkMode(int list) {
-        // Until set, follows the old switch: on meant mark everywhere
-        return getInt(MARK_MODE_INDEX + list, isOldMarkEnabled(list) ? MARK_MODE_ALL : MARK_MODE_OFF);
+        return getInt(MARK_MODE_INDEX + list, MARK_MODE_ALL);
     }
 
     public void setMarkMode(int list, int mode) {
         setInt(MARK_MODE_INDEX + list, mode);
-    }
-
-    private boolean isOldMarkEnabled(int list) {
-        if (list == LIST_WARNLIST) {
-            // Until set, followed the old switch that was shared by both lists
-            return getBoolean(WARNLIST_MARK_INDEX, getBoolean(MARK_INDEX));
-        }
-
-        return getBoolean(MARK_INDEX);
     }
 
     /**

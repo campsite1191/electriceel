@@ -121,7 +121,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     public static final int TOP_BUTTON_BROWSE_ACCOUNTS = 1;
     public static final int TOP_BUTTON_CHANGE_LANGUAGE = 1 << 1;
     public static final int TOP_BUTTON_SEARCH = 1 << 2;
-    public static final int TOP_BUTTON_DEFAULT = TOP_BUTTON_SEARCH | TOP_BUTTON_BROWSE_ACCOUNTS;
+    public static final int TOP_BUTTON_DEFAULT = TOP_BUTTON_SEARCH;
     public static final long UI_TWEAK_ROUNDED_CORNERS = 1;
     public static final long MENU_ITEM_DEFAULT = MENU_ITEM_PIN_TO_SIDEBAR | MENU_ITEM_NOT_INTERESTED | MENU_ITEM_NOT_RECOMMEND_CHANNEL
             | MENU_ITEM_REMOVE_FROM_HISTORY | MENU_ITEM_BLOCK_CHANNEL | MENU_ITEM_MOVE_SECTION_UP | MENU_ITEM_MOVE_SECTION_DOWN
@@ -133,6 +133,23 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
             | MENU_ITEM_SHARE_QR_LINK | MENU_ITEM_MARK_AS_WATCHED | MENU_ITEM_EXCLUDE_CHANNEL_FROM_HIDING | MENU_ITEM_SUBSCRIPTION_GROUP
             | MENU_ITEM_REFRESH_SECTION | MENU_ITEM_MERGE_PLAYLIST | MENU_ITEM_SEARCH_PLAYLIST | MENU_ITEM_SEARCH_HISTORY
             | MENU_ITEM_SEARCH_SUBSCRIPTIONS | MENU_ITEM_SEARCH_MY_VIDEOS;
+    /**
+     * The items on in each menu of a fresh install, the rest off until turned on in the settings (see getFreshMenuItems). Of the
+     * app's own they are the ones used most: Like, Share and Mark as watched are off.
+     */
+    private static final long MENU_VIDEOS_DEFAULT = MENU_ITEM_REFRESH_SECTION | MENU_ITEM_ADD_TO_WATCH_LATER | MENU_ITEM_BLOCK_CHANNEL
+            | MENU_ITEM_PLAY_FROM_START | MENU_ITEM_NOT_RECOMMEND_CHANNEL | MENU_ITEM_OPEN_PLAYLIST | MENU_ITEM_PLAY_VIDEO_INCOGNITO
+            | MENU_ITEM_HIDE | MENU_ITEM_OPEN_CHANNEL | MENU_ITEM_NOT_INTERESTED;
+    private static final long MENU_SUBSCRIPTIONS_DEFAULT = MENU_ITEM_REFRESH_SECTION | MENU_ITEM_SEARCH_PLAYLIST
+            | MENU_ITEM_OPEN_PLAYLIST | MENU_ITEM_OPEN_CHANNEL | MENU_ITEM_SUBSCRIBE | MENU_ITEM_PIN_TO_SIDEBAR;
+    private static final long MENU_HISTORY_DEFAULT = MENU_ITEM_REFRESH_SECTION | MENU_ITEM_SEARCH_PLAYLIST | MENU_ITEM_SEARCH_HISTORY
+            | MENU_ITEM_OPEN_PLAYLIST | MENU_ITEM_EXCLUDE_FROM_CONTENT_BLOCK | MENU_ITEM_HIDE | MENU_ITEM_OPEN_CHANNEL
+            | MENU_ITEM_CLEAR_HISTORY | MENU_ITEM_SUBSCRIBE | MENU_ITEM_REMOVE_FROM_HISTORY;
+    private static final long MENU_PLAYLISTS_DEFAULT = MENU_ITEM_REFRESH_SECTION | MENU_ITEM_SEARCH_PLAYLIST | MENU_ITEM_PLAY_FROM_START
+            | MENU_ITEM_OPEN_PLAYLIST | MENU_ITEM_PLAY_VIDEO_INCOGNITO | MENU_ITEM_OPEN_CHANNEL | MENU_ITEM_PLAYLIST_ORDER
+            | MENU_ITEM_SUBSCRIBE | MENU_ITEM_PLAY_VIDEO;
+    private static final long MENU_SIDEBAR_DEFAULT = MENU_ITEM_ADD_TO_HOME_ROWS | MENU_ITEM_ADD_TO_HOME_SCREEN
+            | MENU_ITEM_MOVE_SECTION_DOWN | MENU_ITEM_MOVE_SECTION_UP | MENU_ITEM_PIN_TO_SIDEBAR;
     // Refresh section is the second item of each card menu (see CARD_MENU_ITEMS): Return to background video isn't one of theirs
     private static final Long[] MENU_ITEM_DEFAULT_ORDER = {
             MENU_ITEM_EXIT_FROM_PIP, MENU_ITEM_PLAY_VIDEO, MENU_ITEM_REFRESH_SECTION, MENU_ITEM_PLAY_VIDEO_INCOGNITO, MENU_ITEM_PLAY_FROM_START,
@@ -179,11 +196,16 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     public static final int SKIN_HYBRID = 2;
     public static final int SKIN_HYBRID_CLASSIC_PLAYER = 3;
     /**
-     * The default color scheme of the classic skin, and Electric Blue Gradient's there (see getColorScheme)
+     * The default color scheme of the classic skin before Dark Grey OLED was: still what Electric Blue Gradient is shown as
+     * there (see getColorScheme)
      */
     public static final int COLOR_SCHEME_ELECTRIC_BLUE = 8;
     /**
-     * Electric Blue's colors as a gradient (GradientThemes): the default color scheme of the modern and hybrid skins
+     * The default color scheme of every skin
+     */
+    public static final int COLOR_SCHEME_DARK_GREY_OLED = 3;
+    /**
+     * Electric Blue's colors as a gradient (GradientThemes)
      */
     public static final int COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT = 46;
     @SuppressLint("StaticFieldLeak")
@@ -503,11 +525,11 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     }
 
     /**
-     * The ones each menu has on by default (see getDefaultMenuItems)
+     * The ones each menu has on by default (see getFreshMenuItems)
      */
     public void setDefaultMenuItemsEnabled() {
         for (int menu = 0; menu < MENU_COUNT; menu++) {
-            mMenuItemsByMenu[menu] |= getDefaultMenuItems(menu) & getMenuItems(menu);
+            mMenuItemsByMenu[menu] |= getFreshMenuItems(menu) & getMenuItems(menu);
         }
         persistState();
     }
@@ -732,8 +754,8 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mUIScale = Helpers.parseFloat(split, 2, 1.0f);
         // 3: below, its default is the skin's
         mIsCardMultilineTitleEnabled = Helpers.parseBoolean(split, 4, true);
-        mChannelCategorySorting = Helpers.parseInt(split, 5, CHANNEL_SORTING_LAST_VIEWED);
-        mPlaylistsStyle = Helpers.parseInt(split, 6, PLAYLISTS_STYLE_GRID);
+        mChannelCategorySorting = Helpers.parseInt(split, 5, CHANNEL_SORTING_NEW_CONTENT);
+        mPlaylistsStyle = Helpers.parseInt(split, 6, PLAYLISTS_STYLE_ROWS);
         mCardTitleLinesNum = Helpers.parseInt(split, 7, 1);
         mIsCardTextAutoScrollEnabled = Helpers.parseBoolean(split, 8, true);
         mIsUploadsOldLookEnabled = Helpers.parseBoolean(split, 9, false);
@@ -748,21 +770,21 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mIsChannelsFilterEnabled = Helpers.parseBoolean(split, 18, true);
         mIsChannelSearchBarEnabled = Helpers.parseBoolean(split, 19, true);
         mIsPinnedChannelRowsEnabled = Helpers.parseBoolean(split, 20, true);
-        mCardPreviewType = Helpers.parseInt(split, 21, CARD_PREVIEW_DISABLED);
+        mCardPreviewType = Helpers.parseInt(split, 21, CARD_PREVIEW_MUTED);
         mIsUnlocalizedTitlesEnabled = Helpers.parseBoolean(split, 22, false);
         mUiTweaks = Helpers.parseLong(split, 23, UI_TWEAK_DEFAULT);
-        mIsShortsDateEnabled = Helpers.parseBoolean(split, 24, false);
+        mIsShortsDateEnabled = Helpers.parseBoolean(split, 24, true);
         // 25 - 31: restoreMenus
-        // New users get the hybrid skin: a new account, or a first start, without settings of its own (saved at once below, so an
+        // New users get the modern skin: a new account, or a first start, without settings of its own (saved at once below, so an
         // update keeps it). An existing account keeps its look: classic for settings saved before there were skins and for the
         // ones never saved (the defaults of an account that changed none). An account signed in from None has None's look
         // (see AppPrefs.isNewProfile).
         boolean isNewUser = TextUtils.isEmpty(data) && mPrefs.isNewProfile();
-        mSkinId = Helpers.parseInt(split, 32, isNewUser ? SKIN_HYBRID : SKIN_CLASSIC);
-        mColorSchemeId = Helpers.parseInt(split, 3, getDefaultColorSchemeId(mSkinId));
+        mSkinId = Helpers.parseInt(split, 32, isNewUser ? SKIN_MODERN : SKIN_CLASSIC);
+        mColorSchemeId = Helpers.parseInt(split, 3, isNewUser ? COLOR_SCHEME_DARK_GREY_OLED : getDefaultColorSchemeId(mSkinId));
         // 33: restoreMenus
-        mAddToPlaylistSorting = Helpers.parseInt(split, 34, ADD_TO_PLAYLIST_SORTING_NAME);
-        mPlaylistsSorting = Helpers.parseInt(split, 35, PLAYLISTS_SORTING_NAME);
+        mAddToPlaylistSorting = Helpers.parseInt(split, 34, isNewUser ? ADD_TO_PLAYLIST_SORTING_LAST_EDITED : ADD_TO_PLAYLIST_SORTING_NAME);
+        mPlaylistsSorting = Helpers.parseInt(split, 35, isNewUser ? PLAYLISTS_SORTING_LAST_EDITED : PLAYLISTS_SORTING_NAME);
         String savedCustomTheme = Helpers.parseStr(split, 36);
         CustomTheme decodedCustomTheme = CustomTheme.decode(savedCustomTheme);
         mHasCustomTheme = decodedCustomTheme != null;
@@ -795,13 +817,21 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
 
         restoreMenus(split);
 
+        // A fresh install: each menu has the items picked for it as its defaults (see getFreshMenuItems)
+        if (TextUtils.isEmpty(data)) {
+            for (int menu = 0; menu < MENU_COUNT; menu++) {
+                mMenuItemsByMenu[menu] = getFreshMenuItems(menu) & getMenuItems(menu);
+            }
+        }
+
         if (isNewUser) {
             mPersistStateInt.post();
         }
     }
 
     /**
-     * Of an account that never saved one: Electric Blue Gradient in the modern and hybrid skins, Electric Blue in the classic one
+     * Of an account that never saved one before skins had a default of their own: Electric Blue Gradient in the modern and hybrid
+     * skins, Electric Blue in the classic one
      */
     private static int getDefaultColorSchemeId(int skinId) {
         return skinId == SKIN_CLASSIC ? COLOR_SCHEME_ELECTRIC_BLUE : COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT;
@@ -945,8 +975,31 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         return result;
     }
 
+    /**
+     * The ones new to a menu of settings saved before it had them: the app's old defaults, the same for every menu
+     */
     private static long getDefaultMenuItems(int menu) {
         return menu == MENU_SUBSCRIPTIONS ? MENU_ITEM_DEFAULT & ~MENU_ITEM_NOT_INTERESTED : MENU_ITEM_DEFAULT;
+    }
+
+    /**
+     * The ones each menu has on in a fresh install, or when the defaults are put back (see setDefaultMenuItemsEnabled)
+     */
+    private static long getFreshMenuItems(int menu) {
+        switch (menu) {
+            case MENU_VIDEOS:
+                return MENU_VIDEOS_DEFAULT;
+            case MENU_SUBSCRIPTIONS:
+                return MENU_SUBSCRIPTIONS_DEFAULT;
+            case MENU_HISTORY:
+                return MENU_HISTORY_DEFAULT;
+            case MENU_PLAYLISTS:
+                return MENU_PLAYLISTS_DEFAULT;
+            case MENU_SIDEBAR:
+                return MENU_SIDEBAR_DEFAULT;
+            default:
+                return 0;
+        }
     }
 
     private static int getProviderMenuType(int menu) {

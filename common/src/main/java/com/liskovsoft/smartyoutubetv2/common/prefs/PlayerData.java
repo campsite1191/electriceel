@@ -83,7 +83,11 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     /**
      * The lowest quality the app lowers a video to by itself (see getMinVideoHeight), unless the user sets another
      */
-    public static final int MIN_VIDEO_HEIGHT_DEFAULT = 720;
+    public static final int MIN_VIDEO_HEIGHT_DEFAULT = 360;
+    /**
+     * The lowest quality of settings saved before there was the setting
+     */
+    private static final int MIN_VIDEO_HEIGHT_SAVED_BEFORE = 720;
     /**
      * The minimum qualities offered (see getMinVideoHeight): 360p is the lowest a lowering for the line's speed went to before there
      * was a setting
@@ -1092,10 +1096,10 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         String[] split = Helpers.splitData(data);
 
         int yellowOnSemiBgSubIdx = 4;
-        mOKButtonBehavior = Helpers.parseInt(split, 0, OK_ONLY_UI);
-        mUiHideTimeoutSec = Helpers.parseInt(split, 1, 3);
+        mOKButtonBehavior = Helpers.parseInt(split, 0, OK_UI_AND_PAUSE);
+        mUiHideTimeoutSec = Helpers.parseInt(split, 1, 5);
         // mIsAbsoluteDateEnabled
-        mSeekPreviewMode = Helpers.parseInt(split, 3, SEEK_PREVIEW_SINGLE);
+        mSeekPreviewMode = Helpers.parseInt(split, 3, SEEK_PREVIEW_CAROUSEL_FAST);
         mIsSeekConfirmPauseEnabled = Helpers.parseBoolean(split, 4, false);
         mIsClockEnabled = Helpers.parseBoolean(split, 5, true);
         mIsRemainingTimeEnabled = Helpers.parseBoolean(split, 6, true);
@@ -1114,7 +1118,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mAudioFormat = FormatItem.NO_AUDIO;
         mSubtitleFormat = Helpers.firstNonNull(ExoFormatItem.from(Helpers.parseStr(split, 11)), getDefaultSubtitleFormat());
         mVideoBufferType = Helpers.parseInt(split, 12, PlayerEngine.BUFFER_MEDIUM);
-        mSubtitleStyleIndex = Helpers.parseInt(split, 13, yellowOnSemiBgSubIdx);
+        mSubtitleStyleIndex = Helpers.parseInt(split, 13, 0);
         mResizeMode = Helpers.parseInt(split, 14, PlayerEngine.RESIZE_MODE_DEFAULT);
         mSpeed = Helpers.parseFloat(split, 15, 1.0f);
         mIsAfrEnabled = Helpers.parseBoolean(split, 16, false);
@@ -1141,9 +1145,9 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         // old subs size px
         mSubtitleScale = Helpers.parseFloat(split, 39, 1.0f);
         mPlayerVolume = Helpers.parseFloat(split, 40, 1.0f);
-        mIsTooltipsEnabled = Helpers.parseBoolean(split, 41, true);
+        mIsTooltipsEnabled = Helpers.parseBoolean(split, 41, false);
         mSubtitlePosition = Helpers.parseFloat(split, 42, 0.1f);
-        mIsNumberKeySeekEnabled = Helpers.parseBoolean(split, 43, true);
+        mIsNumberKeySeekEnabled = Helpers.parseBoolean(split, 43, false);
         mIsSkip24RateEnabled = Helpers.parseBoolean(split, 44, false);
         mAfrPauseMs = Helpers.parseInt(split, 45, 0);
         mIsLiveChatEnabled = Helpers.parseBoolean(split, 46, false);
@@ -1152,7 +1156,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mRotationAngle = Helpers.parseInt(split, 49, 0);
         mZoomPercents = Helpers.parseInt(split, 50, -1);
         mPlaybackMode = Helpers.parseInt(split, 51, PlayerConstants.PLAYBACK_MODE_ALL);
-        mAudioLanguage = Helpers.parseStr(split, 52, LocaleUtility.getCurrentLanguage(mPrefs.getContext()));
+        mAudioLanguage = Helpers.parseStr(split, 52, "");
         mSubtitleLanguage = Helpers.parseStr(split, 53, LocaleUtility.getCurrentLanguage(mPrefs.getContext()));
         mEnabledSubtitlesPerChannel = Helpers.parseStrList(split, 54);
         mIsSubtitlesPerChannelEnabled = Helpers.parseBoolean(split, 55, true);
@@ -1166,7 +1170,8 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mIsSoundOff = Helpers.parseBoolean(split, 63, isLegacySoundOff);
         mIsVideoOff = Helpers.parseBoolean(split, 64, isLegacyVideoOff);
         mSeekUiHideTimeoutMs = Helpers.parseInt(split, 65, SEEK_UI_HIDE_SAME_AS_CONTROLS);
-        mMinVideoHeight = Helpers.parseInt(split, 66, MIN_VIDEO_HEIGHT_DEFAULT);
+        // Settings saved before there was the setting keep the lowest quality of then
+        mMinVideoHeight = Helpers.parseInt(split, 66, split == null || split.length == 0 ? MIN_VIDEO_HEIGHT_DEFAULT : MIN_VIDEO_HEIGHT_SAVED_BEFORE);
         String[] keepMode = Helpers.splitData(mPrefs.getProfileData(AFR_KEEP_MODE_DATA));
         mIsAfrKeepModeEnabled = Helpers.parseBoolean(keepMode, 0, false);
         mAfrKeepModeMinRate = Helpers.parseInt(keepMode, 1, 0);

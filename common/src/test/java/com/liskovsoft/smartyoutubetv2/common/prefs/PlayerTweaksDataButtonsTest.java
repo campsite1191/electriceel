@@ -22,8 +22,8 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * The Timestamps and Video links buttons are on by default: for the buttons saved before they came too, but only once. Video links
- * is in the second field of the buttons.
+ * The Timestamps button is on by default, and so is Video links for buttons saved before it could be turned off (settings that never
+ * saved the second field): it's in that field of the buttons.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
@@ -131,8 +131,8 @@ public class PlayerTweaksDataButtonsTest {
     }
 
     @Test
-    public void videoLinksOnForANewUser() {
-        assertTrue(getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS));
+    public void videoLinksOffForANewUser() {
+        assertFalse(getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS));
         // Only the defaults: nothing to save
         assertTrue(TextUtils.isEmpty(getPrefs().getProfileData(PlayerTweaksData.PLAYER_BUTTONS2_DATA)));
     }
@@ -179,8 +179,8 @@ public class PlayerTweaksDataButtonsTest {
         PlayerTweaksData data = getData();
 
         assertTrue(data.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_CLOCKS));
-        assertTrue(data.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS));
-        assertEquals(String.valueOf((PlayerTweaksData.PLAYER_BUTTON_CLOCKS | PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS) >>> 32),
+        assertFalse(data.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS));
+        assertEquals(String.valueOf(PlayerTweaksData.PLAYER_BUTTON_CLOCKS >>> 32),
                 getPrefs().getProfileData(PlayerTweaksData.PLAYER_BUTTONS2_DATA));
     }
 
@@ -191,6 +191,7 @@ public class PlayerTweaksDataButtonsTest {
     public void fieldsApart() {
         PlayerTweaksData data = getData();
 
+        data.setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS);
         data.setPlayerButtonDisabled(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS);
 
         assertTrue(data.isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS));

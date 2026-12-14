@@ -15,7 +15,7 @@ import java.util.List;
  * The colors, stops and angles are the dark and light themes of Discord's client themes (plus its limited-time one, here
  * Synthwave, and Memory Lane), the names that are Discord's own renamed (see gen_gradients.py). Ours follow: Moon, a picture
  * of a lunar surface instead of a gradient (see GradientTheme#imageResId), and Electric Blue Gradient, Electric Blue's colors
- * as a gradient (the default of the modern and hybrid skins, see MainUIData).
+ * as a gradient.
  * Generated, see gen_gradients.py.
  */
 public final class GradientThemes {

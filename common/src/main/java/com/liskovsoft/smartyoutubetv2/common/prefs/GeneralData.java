@@ -678,7 +678,7 @@ public class GeneralData implements ProfileChangeListener {
         mBackupZipName = Helpers.parseStr(split, 0);
         //mBootSectionId = Helpers.parseInt(split, 1, MediaGroup.TYPE_HOME);
         //mIsSettingsSectionEnabled = Helpers.parseBoolean(split, 2, true);
-        mAppExitShortcut = Helpers.parseInt(split, 3, EXIT_DOUBLE_BACK);
+        mAppExitShortcut = Helpers.parseInt(split, 3, EXIT_SINGLE_BACK);
         mIsReturnToLauncherEnabled = Helpers.parseBoolean(split, 4, false);
         mBackgroundShortcut = Helpers.parseInt(split, 5, BACKGROUND_PLAYBACK_SHORTCUT_HOME_BACK);
         mOldPinnedItems = Helpers.parseList(split, 6, Video::fromString);
@@ -712,11 +712,11 @@ public class GeneralData implements ProfileChangeListener {
         mSettingsPassword = Helpers.parseStr(split, 33);
         mIsChildModeEnabled = Helpers.parseBoolean(split, 34, false);
         mIsHistoryEnabled = Helpers.parseBoolean(split, 35, true);
-        mScreensaverTimeoutMs = Helpers.parseInt(split, 36, 60 * 1_000);
+        mScreensaverTimeoutMs = Helpers.parseInt(split, 36, SCREENSAVER_TIMEOUT_NEVER);
         // ScreensaverMode was here
         mIsAltAppIconEnabled = Helpers.parseBoolean(split, 38, false);
         mVersionCode = Helpers.parseInt(split, 39, -1);
-        mIsSelectChannelSectionEnabled = Helpers.parseBoolean(split, 40, true);
+        mIsSelectChannelSectionEnabled = Helpers.parseBoolean(split, 40, false);
         mMasterPassword = Helpers.parseStr(split, 41);
         // StackOverflow on old devices?
         //mIsOldHomeLookEnabled = Helpers.parseBoolean(split, 42, Build.VERSION.SDK_INT <= 19);
@@ -725,7 +725,7 @@ public class GeneralData implements ProfileChangeListener {
         mNextPreviousAction = Helpers.parseInt(split, 45, ACTION_UNDEFINED);
         mIsRemapPlayToOKEnabled = Helpers.parseBoolean(split, 46, false);
         mHistoryState = Helpers.parseInt(split, 47, HISTORY_AUTO);
-        mIsRememberSubscriptionsPositionEnabled = Helpers.parseBoolean(split, 48, false);
+        mIsRememberSubscriptionsPositionEnabled = Helpers.parseBoolean(split, 48, true);
         // mSelectedSubscriptionsItem was here
         mIsRemapNumbersToSpeedEnabled = Helpers.parseBoolean(split, 50, false);
         mDpadUpDownAction = Helpers.parseInt(split, 51, ACTION_UNDEFINED);
@@ -740,7 +740,7 @@ public class GeneralData implements ProfileChangeListener {
         //mIsOldChannelLookEnabled = Helpers.parseBoolean(split, 59, Build.VERSION.SDK_INT <= 19);
         mIsFullscreenModeEnabled = Helpers.parseBoolean(split, 60, true);
         //mIsHideWatchedFromWatchLaterEnabled = Helpers.parseBoolean(split, 61, false);
-        mIsRememberPinnedPositionEnabled = Helpers.parseBoolean(split, 62, false);
+        mIsRememberPinnedPositionEnabled = Helpers.parseBoolean(split, 62, true);
         mSelectedItems = Helpers.parseMap(split, 63, Helpers::parseInt, Video::fromString);
         mIsFirstUseTooltipEnabled = Helpers.parseBoolean(split, 64, true);
         mIsDeviceSpecificBackupEnabled = Helpers.parseBoolean(split, 65, false);

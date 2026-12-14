@@ -36,6 +36,9 @@ public class HomeRowsDataTest {
     public void setUp() {
         getPrefs().onAccountChanged(null); // the anonymous account
         TestAccounts.clearSaved(getPrefs(), HomeRowsData.HOME_ROWS_DATA);
+        // YouTube's rows only, as the tests of the order and the added rows expect. The fresh install defaults are in their test.
+        getPrefs().setProfileData(HomeRowsData.HOME_ROWS_DATA,
+                Helpers.mergeData(Helpers.mergeList(Collections.singletonList(Row.youTube()))));
         HomeRowsData.resetInstanceForTesting();
     }
 
@@ -57,6 +60,22 @@ public class HomeRowsDataTest {
         assertFalse(data.isSubscriptionsAdded());
         assertFalse(data.isChannelAdded("UCfirst"));
         assertFalse(data.isChannelAdded(null));
+    }
+
+    /**
+     * The rows picked for a fresh install: the Subscriptions feed above YouTube's rows, top channels hidden
+     */
+    @Test
+    public void freshInstallHasSubscriptionsAboveYouTubeAndTopChannelsHidden() {
+        TestAccounts.clearSaved(getPrefs(), HomeRowsData.HOME_ROWS_DATA);
+        HomeRowsData.resetInstanceForTesting();
+
+        HomeRowsData data = getData();
+
+        assertEquals(Arrays.asList(Row.subscriptions(), Row.youTube()), data.getRows());
+        assertEquals(Collections.singleton(MediaGroup.ROW_KIND_TOP_CHANNELS), data.getHiddenKinds());
+        assertTrue(data.isSubscriptionsAdded());
+        assertFalse(data.isDefault());
     }
 
     /**
@@ -310,11 +329,12 @@ public class HomeRowsDataTest {
         data.addChannel("UCfirst", "First");
 
         prefs.onAccountChanged(TestAccounts.SECOND);
-        assertTrue(data.isDefault());
-        data.setSubscriptionsAdded(true);
+        // A fresh account: the Subscriptions feed is added by default
+        assertFalse(data.isDefault());
+        assertTrue(data.isSubscriptionsAdded());
 
         prefs.onAccountChanged(TestAccounts.FIRST);
-        assertEquals(Arrays.asList(Row.channel("UCfirst", null), Row.youTube()), data.getRows());
+        assertEquals(Arrays.asList(Row.subscriptions(), Row.channel("UCfirst", null), Row.youTube()), data.getRows());
 
         prefs.onAccountChanged(TestAccounts.SECOND);
         assertEquals(Arrays.asList(Row.subscriptions(), Row.youTube()), data.getRows());

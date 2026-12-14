@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.common.prefs;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -446,10 +447,19 @@ public class HomeRowsData implements ProfileChangeListener {
     }
 
     private synchronized void restoreState() {
-        String[] split = Helpers.splitData(mPrefs.getProfileData(HOME_ROWS_DATA));
+        String data = mPrefs.getProfileData(HOME_ROWS_DATA);
+        String[] split = Helpers.splitData(data);
 
         mRows.clear();
         mHiddenKinds.clear();
+
+        // A fresh install: the Subscriptions feed above YouTube's rows, top channels hidden
+        if (TextUtils.isEmpty(data)) {
+            mRows.add(Row.subscriptions());
+            mRows.add(Row.youTube());
+            mHiddenKinds.add(MediaGroup.ROW_KIND_TOP_CHANNELS);
+            return;
+        }
 
         for (Row row : Helpers.parseList(split, 0, Row::fromString)) {
             if (!mRows.contains(row)) {
