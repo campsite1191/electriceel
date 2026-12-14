@@ -258,9 +258,9 @@ public class SponsorBlockData implements ProfileChangeListener {
         // colorMarkers: index 4
         String actions = Helpers.parseStr(split, 6);
         String colorCategories = Helpers.parseStr(split, 7);
-        mIsDontSkipSegmentAgainEnabled = Helpers.parseBoolean(split, 8, false);
+        mIsDontSkipSegmentAgainEnabled = Helpers.parseBoolean(split, 8, true);
         String excludedChannels = Helpers.parseStr(split, 9);
-        mIsPaidContentNotificationEnabled = Helpers.parseBoolean(split, 10, false);
+        mIsPaidContentNotificationEnabled = Helpers.parseBoolean(split, 10, true);
         mIgnoredDurationMs = Helpers.parseLong(split, 11, 5_000);
 
         if (colorCategories != null) {
@@ -299,14 +299,25 @@ public class SponsorBlockData implements ProfileChangeListener {
         // Easy add new segments
         for (String segmentCategory : mAllCategories) {
             if (getAction(segmentCategory) == ACTION_UNDEFINED) {
-                // Disable filler category by default
-                // This category is very extreme and is recommended to be disabled by default because of that.
-                if (SponsorSegment.CATEGORY_FILLER.equals(segmentCategory)) {
-                    mActions.add(SegmentAction.from(segmentCategory, ACTION_DO_NOTHING));
-                } else {
-                    mActions.add(SegmentAction.from(segmentCategory, ACTION_SKIP_WITH_TOAST));
-                }
+                mActions.add(SegmentAction.from(segmentCategory, getDefaultAction(segmentCategory)));
             }
+        }
+    }
+
+    /**
+     * The action of a category the settings never had: a dialog for the ones the user picks to skip, skipping for the rest.
+     * Filler does nothing: it's very extreme and recommended to be left off.
+     */
+    private static int getDefaultAction(String segmentCategory) {
+        switch (segmentCategory) {
+            case SponsorSegment.CATEGORY_INTRO:
+            case SponsorSegment.CATEGORY_PREVIEW_RECAP:
+            case SponsorSegment.CATEGORY_POI_HIGHLIGHT:
+                return ACTION_SHOW_DIALOG;
+            case SponsorSegment.CATEGORY_FILLER:
+                return ACTION_DO_NOTHING;
+            default:
+                return ACTION_SKIP_WITH_TOAST;
         }
     }
 

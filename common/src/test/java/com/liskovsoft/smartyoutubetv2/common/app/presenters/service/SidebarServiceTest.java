@@ -40,14 +40,13 @@ public class SidebarServiceTest {
     }
 
     /**
-     * A new sidebar starts with Home: Notifications is after Watch later
+     * A new sidebar: the sections picked for a fresh install, Settings last
      */
     @Test
-    public void newSidebarHasNotificationsAfterWatchLater() {
-        List<Integer> ids = getSectionIds();
-
-        assertEquals(MediaGroup.TYPE_HOME, (int) ids.get(0));
-        assertEquals(ids.indexOf(MediaGroup.TYPE_WATCH_LATER) + 1, ids.indexOf(MediaGroup.TYPE_NOTIFICATIONS));
+    public void newSidebarHasThePickedSections() {
+        assertEquals(Arrays.asList(MediaGroup.TYPE_HOME, MediaGroup.TYPE_HISTORY, MediaGroup.TYPE_SUBSCRIPTIONS,
+                MediaGroup.TYPE_USER_PLAYLISTS, MediaGroup.TYPE_WATCH_LATER, MediaGroup.TYPE_NEWS, MediaGroup.TYPE_SETTINGS),
+                getSectionIds());
     }
 
     /**

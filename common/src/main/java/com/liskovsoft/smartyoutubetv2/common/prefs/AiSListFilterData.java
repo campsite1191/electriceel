@@ -6,7 +6,9 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.common.DataSaverBase;
 
 /**
  * Where to hide videos from channels listed by AiSList, and how channels are reported to it.<br/>
- * Each list has its own set of sections. Everything is off by default. Each account has its own.
+ * Each list has its own set of sections. Every section but Search is on and the lists mark in them by default (they don't hide).
+ * Search is off because its cards carry no channel handles: each new channel would have to be looked up before it could be
+ * marked (see AiSListManager.resolveHandles), which holds the results back. Each account has its own.
  */
 public class AiSListFilterData extends DataSaverBase {
     public static final int LIST_BLOCKLIST = 0;
@@ -85,10 +87,10 @@ public class AiSListFilterData extends DataSaverBase {
     }
 
     /**
-     * The section's own switch, regardless of Everything
+     * The section's own switch, regardless of Everything. On by default, except in Search (see the class)
      */
     public boolean isSectionChecked(int list, int section) {
-        return getBoolean(getIndex(list, section));
+        return getBoolean(getIndex(list, section), section != SECTION_SEARCH);
     }
 
     public void setHideEnabled(int list, int section, boolean enable) {
@@ -110,21 +112,11 @@ public class AiSListFilterData extends DataSaverBase {
      * Where listed videos get a label: {@link #MARK_MODE_OFF}, {@link #MARK_MODE_MARK_ONLY_SECTIONS} or {@link #MARK_MODE_ALL}
      */
     public int getMarkMode(int list) {
-        // Until set, follows the old switch: on meant mark everywhere
-        return getInt(MARK_MODE_INDEX + list, isOldMarkEnabled(list) ? MARK_MODE_ALL : MARK_MODE_OFF);
+        return getInt(MARK_MODE_INDEX + list, MARK_MODE_ALL);
     }
 
     public void setMarkMode(int list, int mode) {
         setInt(MARK_MODE_INDEX + list, mode);
-    }
-
-    private boolean isOldMarkEnabled(int list) {
-        if (list == LIST_WARNLIST) {
-            // Until set, followed the old switch that was shared by both lists
-            return getBoolean(WARNLIST_MARK_INDEX, getBoolean(MARK_INDEX));
-        }
-
-        return getBoolean(MARK_INDEX);
     }
 
     /**
