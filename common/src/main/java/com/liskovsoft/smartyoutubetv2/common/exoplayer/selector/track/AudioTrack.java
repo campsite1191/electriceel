@@ -8,6 +8,35 @@ public class AudioTrack extends MediaTrack {
         super(rendererIndex);
     }
 
+    /**
+     * The audio selection policy within one language: positive when {@code track1} ranks above {@code track2}.
+     * Channel tier (Atmos/JOC over 8 over 6 over stereo), then strict highest bitrate, then codec tie-break.
+     */
+    public static int compareByPolicy(final MediaTrack track1, final MediaTrack track2) {
+        final var format1 = track1 != null ? track1.format : null;
+        final var format2 = track2 != null ? track2.format : null;
+
+        if (format1 == null || format2 == null) {
+            return format1 == format2 ? 0 : (format1 == null ? -1 : 1);
+        }
+
+        int result = Integer.compare(TrackSelectorUtil.getAudioChannelTier(format1),
+                TrackSelectorUtil.getAudioChannelTier(format2));
+
+        if (result != 0) {
+            return result;
+        }
+
+        result = Integer.compare(Math.max(0, format1.bitrate), Math.max(0, format2.bitrate));
+
+        if (result != 0) {
+            return result;
+        }
+
+        return Integer.compare(TrackSelectorUtil.getAudioCodecTieRank(format1),
+                TrackSelectorUtil.getAudioCodecTieRank(format2));
+    }
+
     //@Override
     //public int inBounds(MediaTrack track2) {
     //    int result = compare(track2);

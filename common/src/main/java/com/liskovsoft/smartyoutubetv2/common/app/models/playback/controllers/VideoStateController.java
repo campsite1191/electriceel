@@ -597,10 +597,14 @@ public class VideoStateController extends BasePlayerController {
             return;
         }
 
+        // The temp format is cleared per video in onNewVideo (a pick is for that video only)
         if (getPlayerData().getTempAudioFormat() != null && !getPlayerData().isSoundOff()) {
             getPlayer().setFormat(getPlayerData().getTempAudioFormat());
+        } else if (getPlayerData().isSoundOff()) {
+            getPlayer().setFormat(FormatItem.NO_AUDIO);
         } else {
-            getPlayer().setFormat(getPlayerData().getFormat(FormatItem.TYPE_AUDIO));
+            // Nothing persists across videos: the policy ranking (see AudioTrack#compareByPolicy)
+            getPlayer().selectAudioByPolicy();
         }
     }
 

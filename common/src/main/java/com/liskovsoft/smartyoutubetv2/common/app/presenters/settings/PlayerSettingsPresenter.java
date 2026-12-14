@@ -218,7 +218,6 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
      * The rows of the panel showAudio shows (see SettingsPanel)
      */
     public void appendAudioRows(SettingsRows settingsPresenter) {
-        appendAudioFormatsCategory(settingsPresenter);
         appendAudioLanguageCategory(settingsPresenter);
         appendAudioDelayCategory(settingsPresenter);
         appendMasterVolumeCategory(settingsPresenter);
@@ -643,11 +642,6 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
 
     private void appendVideoZoomCategory(SettingsRows settingsPresenter) {
         OptionCategory category = AppDialogUtil.createVideoZoomCategory(getContext());
-        settingsPresenter.appendCategory(category);
-    }
-
-    private void appendAudioFormatsCategory(SettingsRows settingsPresenter) {
-        OptionCategory category = AppDialogUtil.createAudioFormatsCategory(getContext());
         settingsPresenter.appendCategory(category);
     }
 

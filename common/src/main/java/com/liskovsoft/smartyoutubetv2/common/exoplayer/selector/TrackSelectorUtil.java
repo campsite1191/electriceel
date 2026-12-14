@@ -295,6 +295,70 @@ public class TrackSelectorUtil {
         }
     }
 
+    public static boolean isAtmosJoc(final Format format) {
+        return format != null && (MimeTypes.AUDIO_E_AC3_JOC.equals(format.sampleMimeType)
+                || (format.codecs != null && format.codecs.toLowerCase().contains("joc")));
+    }
+
+    /**
+     * The language code of a track label without its suffix (e.g. "en" of "en (dubbed-auto)"), "" when unknown.
+     */
+    public static String languageBase(final String language) {
+        if (language == null) {
+            return "";
+        }
+
+        final var end = language.indexOf(' ');
+
+        return end >= 0 ? language.substring(0, end) : language;
+    }
+
+    /**
+     * The audio policy's channel tier: Atmos/JOC over 8 channels over 6 over stereo (unknown counts as stereo).
+     */
+    public static int getAudioChannelTier(final Format format) {
+        if (format == null) {
+            return 0;
+        }
+
+        if (isAtmosJoc(format)) {
+            return 3;
+        }
+
+        final int channels = format.channelCount;
+
+        if (channels >= 8) {
+            return 2;
+        }
+
+        return channels > 2 ? 1 : 0;
+    }
+
+    /**
+     * Exact-bitrate tie-break for audio: EC3 over AC3 over Opus over MP4A.
+     */
+    public static int getAudioCodecTieRank(final Format format) {
+        if (format == null || format.codecs == null) {
+            return 0;
+        }
+
+        final var codec = format.codecs.toLowerCase();
+
+        if (codec.contains("ec-3") || codec.contains("eac3") || codec.contains("ec3")) {
+            return 4;
+        }
+
+        if (codec.contains("ac-3") || codec.contains("ac3")) {
+            return 3;
+        }
+
+        if (codec.contains("opus")) {
+            return 2;
+        }
+
+        return codec.contains("mp4a") ? 1 : 0;
+    }
+
     /**
      * Compression efficiency, for the policy ranking's exact-bitrate ties only: AV1 over HEVC over VP9 over AVC.
      */

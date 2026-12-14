@@ -1489,7 +1489,7 @@ public class PlayerUIController extends BasePlayerController {
             getPlayer().setFormat(FormatItem.NO_AUDIO);
             getPlayerData().setSoundOff(true);
         } else if (getPlayerData().isSoundOff() || isNoAudio(getPlayer().getAudioFormat())) {
-            // The audio format isn't saved here: it's the one of the settings, or the one picked for this video
+            // The audio format isn't saved here: it's the policy ranking's, or the one picked for this video
             getPlayerData().setSoundOff(false);
 
             FormatItem tempFormat = getPlayerData().getTempAudioFormat();
@@ -1500,7 +1500,11 @@ public class PlayerUIController extends BasePlayerController {
                 tempFormat = null;
             }
 
-            getPlayer().setFormat(tempFormat != null ? tempFormat : getPlayerData().getFormat(FormatItem.TYPE_AUDIO));
+            if (tempFormat != null) {
+                getPlayer().setFormat(tempFormat);
+            } else {
+                getPlayer().selectAudioByPolicy();
+            }
         }
 
         getPlayer().setButtonState(R.id.action_sound_off, buttonState == PlayerUI.BUTTON_OFF ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);

@@ -95,7 +95,6 @@ public class AppDialogUtil {
     private static final int PLAYER_ENGINE_ID = 147;
     private static final int IGNORE_DURATION_ID = 148;
     private static final int SLEEP_TIMER_ID = 149;
-    private static final int AUDIO_FORMATS_ID = 150;
     private static final int MIN_VIDEO_HEIGHT_ID = 154;
     private static final int SUBTITLE_STYLES_ID = 45;
     private static final int SUBTITLE_SIZE_ID = 46;
@@ -287,55 +286,6 @@ public class AppDialogUtil {
 
     public static OptionCategory createVideoBufferCategory(Context context) {
         return createVideoBufferCategory(context, () -> {});
-    }
-
-    /**
-     * The audio format of every video. A format picked in the player is for that video only.
-     */
-    public static OptionCategory createAudioFormatsCategory(Context context) {
-        PlayerData playerData = PlayerData.instance(context);
-        FormatItem savedFormat = playerData.getSavedAudioFormat();
-        FormatItem defaultFormat = playerData.getDefaultAudioFormat();
-        List<OptionItem> options = new ArrayList<>();
-
-        // Set by the player, the settings may be opened before it
-        TrackSelectorUtil.setVoiceBoostMark(context.getString(R.string.audio_voice_boost));
-
-        boolean isDefault = isSameAudioFormat(defaultFormat, savedFormat);
-        boolean isFound = isDefault;
-
-        options.add(UiOptionItem.from(context.getString(R.string.audio_format_default),
-                option -> playerData.setFormat(defaultFormat), isDefault));
-
-        for (FormatItem format : AppDataSourceManager.instance().getAudioFormats()) {
-            boolean isSelected = !isFound && isSameAudioFormat(format, savedFormat);
-            isFound |= isSelected;
-            options.add(UiOptionItem.from(TrackSelectorUtil.buildAudioFormatName(format.getTrack().format),
-                    option -> playerData.setFormat(format), isSelected));
-        }
-
-        // Saved by an older version (picked in the player) or by an error fix
-        if (!isFound && savedFormat != null && savedFormat.getTrack() != null && savedFormat.getTrack().format != null) {
-            options.add(1, UiOptionItem.from(TrackSelectorUtil.buildAudioFormatName(savedFormat.getTrack().format),
-                    option -> playerData.setFormat(savedFormat), true));
-        }
-
-        return OptionCategory.from(AUDIO_FORMATS_ID, OptionCategory.TYPE_RADIO_LIST, context.getString(R.string.audio_formats), options);
-    }
-
-    /**
-     * Same itag and copy (original, DRC, voice boost), whatever the bitrate and the language
-     */
-    private static boolean isSameAudioFormat(FormatItem format1, FormatItem format2) {
-        Format first = format1 != null && format1.getTrack() != null ? format1.getTrack().format : null;
-        Format second = format2 != null && format2.getTrack() != null ? format2.getTrack().format : null;
-
-        if (first == null || second == null) {
-            return false;
-        }
-
-        return TrackSelectorUtil.isSameITag(first, second) && TrackSelectorUtil.isSameVariant(first, second)
-                && Helpers.equals(TrackSelectorUtil.codecNameShort(first.codecs), TrackSelectorUtil.codecNameShort(second.codecs));
     }
 
     public static OptionCategory createVideoBufferCategory(Context context, Runnable onBufferSelected) {

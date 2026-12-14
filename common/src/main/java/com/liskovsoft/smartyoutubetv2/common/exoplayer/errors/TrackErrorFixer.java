@@ -17,10 +17,13 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.FormatAttempts;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailure;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorManager;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUtil;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.AudioTrack;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
@@ -191,7 +194,7 @@ public class TrackErrorFixer extends DefaultMediaSourceEventListener {
     //    return false;
     //}
 
-    private boolean selectDifferentCodec(boolean isAudio) {
+    private boolean selectDifferentCodec(final boolean isAudio) {
         if (System.currentTimeMillis() - mSelectionTimeMs < BLACKLIST_CLEAR_MS) {
             return false;
         }
@@ -210,12 +213,18 @@ public class TrackErrorFixer extends DefaultMediaSourceEventListener {
 
         MediaTrack nextTrack = null;
 
-        // A video swaps to the next below the playing track in the policy ranking (the list's order, see
-        // TrackSelectorManager's comparator): never back up to a higher one, whose codec may be the failed one.
-        // Audio keeps the first other-codec track anywhere, as before.
-        boolean afterCurrent = isAudio;
+        // A swap goes to the next below the playing track in the policy ranking: never back up to a higher
+        // one, whose codec may be the failed one. The video list is already in policy order; the audio list
+        // is sorted by it here (its dialog order is by language).
+        final List<MediaTrack> orderedTracks = new ArrayList<>(tracks);
 
-        for (MediaTrack track : tracks) {
+        if (isAudio) {
+            orderedTracks.sort((track1, track2) -> AudioTrack.compareByPolicy(track2, track1));
+        }
+
+        boolean afterCurrent = false;
+
+        for (final var track : orderedTracks) {
             if (track.format == null) {
                 continue;
             }
@@ -232,7 +241,10 @@ public class TrackErrorFixer extends DefaultMediaSourceEventListener {
             // Voice boost is opt-in. The new track becomes the origin for later matches. Not a codec its server failed lately (see
             // #rememberFailedCodec): every one did, it's left to the loader's retries. RFH1606Q #53-#67: a live HLS stream's audio 503'd
             // about once a minute, and the swaps went back and forth between its two AAC renditions, 6 times with a ~0.8 s rebuffer each.
+            // Audio also stays within the playing track's language.
             if (isOtherCodec(currentTrack.format, track.format, isAudio)
+                    && (!isAudio || Helpers.equals(TrackSelectorUtil.languageBase(track.format.language),
+                            TrackSelectorUtil.languageBase(currentTrack.format.language)))
                     && !TrackSelectorUtil.isUnwantedVb(currentTrack.format, track.format) && !isFailedLately(track.format, isAudio)) {
                 nextTrack = track;
                 break;

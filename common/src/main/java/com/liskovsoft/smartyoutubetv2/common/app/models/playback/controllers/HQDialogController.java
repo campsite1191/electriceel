@@ -110,7 +110,7 @@ public class HQDialogController extends BasePlayerController {
         FormatAttempts.onSelected(FormatAttempts.REASON_USER_SELECTED);
         PlayerCommands.onFormat(PlayerCommands.SOURCE_APP, getPlayer().getPositionMs());
         getPlayer().setFormat(formatItem);
-        persistFormat(formatItem);
+        applyPickedFormat(formatItem);
 
         if (formatItem.getType() == FormatItem.TYPE_VIDEO) {
             onVideoFormatPicked();
@@ -139,7 +139,7 @@ public class HQDialogController extends BasePlayerController {
         }
     }
 
-    private void persistFormat(final FormatItem formatItem) {
+    private void applyPickedFormat(final FormatItem formatItem) {
         if (formatItem.getType() == FormatItem.TYPE_VIDEO) {
             if (formatItem.isDefault()) {
                 // Disabled: audio only for every video, as the audio only button

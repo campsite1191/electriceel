@@ -1090,7 +1090,12 @@ public class ExoPlayerController implements Player.EventListener {
         } else {
             mTrackSelectorManager.selectVideoByPolicy();
         }
-        mTrackSelectorManager.selectTrack(FormatItem.toMediaTrack(playerData.getFormat(FormatItem.TYPE_AUDIO)));
+        // No saved audio format either: the policy ranking unless the sound is off
+        if (playerData.isSoundOff()) {
+            mTrackSelectorManager.selectTrack(FormatItem.toMediaTrack(FormatItem.NO_AUDIO));
+        } else {
+            mTrackSelectorManager.selectAudioByPolicy();
+        }
         mTrackSelectorManager.selectTrack(FormatItem.toMediaTrack(playerData.getFormat(FormatItem.TYPE_SUBTITLE)));
     }
 
@@ -1731,6 +1736,11 @@ public class ExoPlayerController implements Player.EventListener {
     public void selectVideoByPolicy() {
         mTrackSelectorManager.selectVideoByPolicy();
         mHealth.onFormatSwitched(true);
+    }
+
+    public void selectAudioByPolicy() {
+        mTrackSelectorManager.selectAudioByPolicy();
+        mHealth.onFormatSwitched(false);
     }
 
     public void selectFormat(FormatItem formatItem) {
