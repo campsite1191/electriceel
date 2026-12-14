@@ -37,27 +37,27 @@ public class DeArrowDataTest {
 
         prefs.onAccountChanged(TestAccounts.FIRST);
         data.setDeArrowEnabled(true);
-        data.setReplaceTitlesEnabled(true);
+        data.setReplaceTitlesEnabled(false);
         ShadowLooper.shadowMainLooper().idle(); // saved before the account changes
 
         prefs.onAccountChanged(TestAccounts.SECOND);
 
         // Starts from the defaults, not the other account's
         assertFalse(data.isDeArrowEnabled());
-        assertFalse(data.isReplaceTitlesEnabled());
+        assertTrue(data.isReplaceTitlesEnabled());
 
-        data.setReplaceThumbnailsEnabled(true);
+        data.setReplaceThumbnailsEnabled(false);
         ShadowLooper.shadowMainLooper().idle();
 
         prefs.onAccountChanged(TestAccounts.FIRST);
 
         assertTrue(data.isDeArrowEnabled());
-        assertTrue(data.isReplaceTitlesEnabled());
-        assertFalse(data.isReplaceThumbnailsEnabled());
+        assertFalse(data.isReplaceTitlesEnabled());
+        assertTrue(data.isReplaceThumbnailsEnabled());
 
         prefs.onAccountChanged(TestAccounts.SECOND);
 
-        assertTrue(data.isReplaceThumbnailsEnabled());
+        assertFalse(data.isReplaceThumbnailsEnabled());
     }
 
     private static void clearSaved() {

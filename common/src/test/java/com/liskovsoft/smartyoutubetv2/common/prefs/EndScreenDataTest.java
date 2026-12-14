@@ -36,8 +36,8 @@ public class EndScreenDataTest {
     }
 
     @Test
-    public void onByDefault() {
-        assertTrue(getData().isShowEnabled());
+    public void offByDefault() {
+        assertFalse(getData().isShowEnabled());
     }
 
     @Test
@@ -56,17 +56,17 @@ public class EndScreenDataTest {
         EndScreenData data = getData();
 
         prefs.onAccountChanged(FIRST_ACCOUNT);
-        data.setShowEnabled(false);
+        data.setShowEnabled(true);
         ShadowLooper.shadowMainLooper().idle(); // saved before the account changes
 
         prefs.onAccountChanged(SECOND_ACCOUNT);
 
         // Starts from the default, not the other account's value
-        assertTrue(data.isShowEnabled());
+        assertFalse(data.isShowEnabled());
 
         prefs.onAccountChanged(FIRST_ACCOUNT);
 
-        assertFalse(data.isShowEnabled());
+        assertTrue(data.isShowEnabled());
     }
 
     /**

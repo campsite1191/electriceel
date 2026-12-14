@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import com.liskovsoft.smartyoutubetv2.common.prefs.common.PendingSave;
 import android.content.Context;
 import android.os.Build.VERSION;
+import android.text.TextUtils;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
@@ -64,11 +65,9 @@ public class PlayerTweaksData implements ProfileChangeListener {
      * default.
      */
     public static final long PLAYER_BUTTON_AUDIO_ONLY = 1L << 34;
-    public static final long PLAYER_BUTTON_DEFAULT = PLAYER_BUTTON_SEARCH | PLAYER_BUTTON_PIP | PLAYER_BUTTON_SCREEN_DIMMING | PLAYER_BUTTON_VIDEO_SPEED |
-            PLAYER_BUTTON_VIDEO_STATS | PLAYER_BUTTON_OPEN_CHANNEL | PLAYER_BUTTON_SUBTITLES | PLAYER_BUTTON_SUBSCRIBE |
-            PLAYER_BUTTON_LIKE | PLAYER_BUTTON_DISLIKE | PLAYER_BUTTON_ADD_TO_PLAYLIST | PLAYER_BUTTON_PLAY_PAUSE |
-            PLAYER_BUTTON_REPEAT_MODE | PLAYER_BUTTON_NEXT | PLAYER_BUTTON_PREVIOUS | PLAYER_BUTTON_HIGH_QUALITY |
-            PLAYER_BUTTON_VIDEO_INFO | PLAYER_BUTTON_CHAT | PLAYER_BUTTON_CONTENT_BLOCK | PLAYER_BUTTON_TIMESTAMPS | PLAYER_BUTTON_VIDEO_LINKS;
+    public static final long PLAYER_BUTTON_DEFAULT = PLAYER_BUTTON_SEARCH | PLAYER_BUTTON_VIDEO_SPEED | PLAYER_BUTTON_VIDEO_STATS
+            | PLAYER_BUTTON_OPEN_CHANNEL | PLAYER_BUTTON_SUBTITLES | PLAYER_BUTTON_PLAY_PAUSE | PLAYER_BUTTON_HIGH_QUALITY
+            | PLAYER_BUTTON_VIDEO_INFO | PLAYER_BUTTON_CHAT | PLAYER_BUTTON_TIMESTAMPS;
     /**
      * The buttons on by default that came after the buttons were first saved: the saved ones don't have them (see addNewDefaultButtons).
      * Not Video links: the second field came with it, so a saved one has it already (turned off, if it's off). Its mark isn't synced,
@@ -995,13 +994,13 @@ public class PlayerTweaksData implements ProfileChangeListener {
         mIsSectionPlaylistEnabled = Helpers.parseBoolean(split, 31, Utils.isEnoughRam());
         mIsScreenOffTimeoutEnabled = Helpers.parseBoolean(split, 32, false);
         mScreenOffTimeoutSec = Helpers.parseInt(split, 33, 0);
-        mIsUIAnimationsEnabled = Helpers.parseBoolean(split, 34, false);
+        mIsUIAnimationsEnabled = Helpers.parseBoolean(split, 34, true);
         mIsLikesCounterEnabled = Helpers.parseBoolean(split, 35, true);
-        mIsChapterNotificationEnabled = Helpers.parseBoolean(split, 36, false);
+        mIsChapterNotificationEnabled = Helpers.parseBoolean(split, 36, true);
         mScreenOffDimmingPercents = Helpers.parseInt(split, 37, 100);
         mIsBootScreenOffEnabled = Helpers.parseBoolean(split, 38, false);
-        mIsPlayerUiOnNextEnabled = Helpers.parseBoolean(split, 39, false);
-        mIsPlayerAutoVolumeEnabled = Helpers.parseBoolean(split, 40, false);
+        mIsPlayerUiOnNextEnabled = Helpers.parseBoolean(split, 39, true);
+        mIsPlayerAutoVolumeEnabled = Helpers.parseBoolean(split, 40, true);
         mIsSyncRowButtonIndexEnabled = Helpers.parseBoolean(split, 41, true);
         mIsUnsafeAudioFormatsEnabled = Helpers.parseBoolean(split, 42, true);
         //mIsHighBitrateFormatsEnabled = Helpers.parseBoolean(split, 43, false);
@@ -1014,10 +1013,10 @@ public class PlayerTweaksData implements ProfileChangeListener {
         // mPlayerDataSource = Helpers.parseInt(split, 48, PLAYER_DATA_SOURCE_DEFAULT);
         mIsExtraLongSpeedListEnabled = Helpers.parseBoolean(split, 49, false);
         mIsQuickSkipVideosEnabled = Helpers.parseBoolean(split, 50, false);
-        mIsNetworkErrorFixingDisabled = Helpers.parseBoolean(split, 51, false);
+        mIsNetworkErrorFixingDisabled = Helpers.parseBoolean(split, 51, true);
         mIsCommentsPlacedLeft = Helpers.parseBoolean(split, 52, false);
         //mIsPersistentAntiBotFixEnabled = Helpers.parseBoolean(split, 53, false);
-        mIsAudioFocusEnabled = Helpers.parseBoolean(split, 54, true);
+        mIsAudioFocusEnabled = Helpers.parseBoolean(split, 54, false);
         mIsDontResizeVideoToFitDialogEnabled = Helpers.parseBoolean(split, 55, false);
         mIsSuggestionsHorizontallyScrolled = Helpers.parseBoolean(split, 56, false);
         mIsQuickSkipShortsAltEnabled = Helpers.parseBoolean(split, 57, false);
@@ -1027,8 +1026,10 @@ public class PlayerTweaksData implements ProfileChangeListener {
         // 61 and 62 are SmartTube's (SABR live, Keep up with live): this one is where it keeps it too
         mIsQuickSkipChaptersEnabled = Helpers.parseBoolean(split, 63, false);
 
+        // Video links was on by default before the second field was stored: settings that never saved it keep it on. A profile with
+        // no settings yet gets the default of the player buttons.
         mPlayerButtons2 = Helpers.parseInt(Helpers.splitData(mPrefs.getProfileData(PLAYER_BUTTONS2_DATA)), 0,
-                (int) (PLAYER_BUTTON_DEFAULT >>> 32));
+                (int) ((TextUtils.isEmpty(data) ? PLAYER_BUTTON_DEFAULT : PLAYER_BUTTON_VIDEO_LINKS) >>> 32));
         // Before anything is saved (addNewDefaultButtons): saving saves it too
         restorePlayerButtonsOrder();
 

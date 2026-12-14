@@ -181,7 +181,7 @@ public class SearchData implements ProfileChangeListener {
         // WARN: Don't enable Instant Voice Search
         // Serious bug on Nvidia Shield. Can't type anything with soft keyboard.
         // Other devices probably affected too.
-        mIsInstantVoiceSearchEnabled = Helpers.parseBoolean(split, 0, false);
+        mIsInstantVoiceSearchEnabled = Helpers.parseBoolean(split, 0, true);
         mSearchOptions = Helpers.parseInt(split, 1, 0);
         mIsFocusOnResultsEnabled = Helpers.parseBoolean(split, 2, true);
         mIsKeyboardAutoShowEnabled = Helpers.parseBoolean(split, 3, true);

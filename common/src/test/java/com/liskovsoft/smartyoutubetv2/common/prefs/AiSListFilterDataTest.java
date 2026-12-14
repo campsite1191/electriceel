@@ -43,8 +43,11 @@ public class AiSListFilterDataTest {
 
         prefs.onAccountChanged(TestAccounts.SECOND);
 
-        // Starts from the defaults, not the other account's
-        assertFalse(data.isHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HOME));
+        // Starts from the defaults, not the other account's: every section but Search is on and the lists mark everywhere
+        assertTrue(data.isHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HOME));
+        assertFalse(data.isHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_SEARCH));
+        assertFalse(data.isEverythingEnabled(AiSListFilterData.LIST_BLOCKLIST));
+        assertEquals(AiSListFilterData.MARK_MODE_ALL, data.getMarkMode(AiSListFilterData.LIST_BLOCKLIST));
         assertEquals(AiSListFilterData.MARK_COLOR_OFF, data.getMarkColor(AiSListFilterData.LIST_WARNLIST));
 
         data.setReportAs(AiSListFilterData.REPORT_AS_ACCOUNT_NAME);
@@ -122,6 +125,18 @@ public class AiSListFilterDataTest {
     public void setToHideNeedsAListThatHidesSomewhere() {
         AiSListFilterData data = getData();
 
+        // The lists mark everywhere by default: nothing is set to hide then
+        data.setMarkMode(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.MARK_MODE_OFF);
+        data.setMarkMode(AiSListFilterData.LIST_WARNLIST, AiSListFilterData.MARK_MODE_OFF);
+        data.setEverythingEnabled(AiSListFilterData.LIST_BLOCKLIST, false);
+        data.setEverythingEnabled(AiSListFilterData.LIST_WARNLIST, false);
+
+        for (int list : new int[] {AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.LIST_WARNLIST}) {
+            for (int section = 0; section < AiSListFilterData.SECTION_COUNT; section++) {
+                data.setHideEnabled(list, section, false);
+            }
+        }
+
         assertFalse(data.isSetToHide());
 
         // Only marks in the mark only sections
@@ -145,6 +160,21 @@ public class AiSListFilterDataTest {
         assertTrue(data.isSetToHide());
     }
 
+    @Test
+    public void everySectionButSearchIsOnByDefault() {
+        AiSListFilterData data = getData();
+
+        for (int list : new int[] {AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.LIST_WARNLIST}) {
+            assertFalse(data.isEverythingEnabled(list));
+
+            for (int section = 0; section < AiSListFilterData.SECTION_COUNT; section++) {
+                assertEquals(section != AiSListFilterData.SECTION_SEARCH, data.isSectionChecked(list, section));
+            }
+
+            assertFalse(data.isHideEnabled(list, AiSListFilterData.SECTION_SEARCH));
+        }
+    }
+
     /**
      * The subscription groups section came after the values saved by index: it moves none of them
      */
@@ -152,6 +182,15 @@ public class AiSListFilterDataTest {
     public void eachSectionOfEachListHasItsOwnSwitch() {
         AiSListFilterData data = getData();
         int[] lists = {AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.LIST_WARNLIST};
+
+        // The sections of their own are what this tests: not Everything, all off to start with
+        for (int list : lists) {
+            data.setEverythingEnabled(list, false);
+
+            for (int section = 0; section < AiSListFilterData.SECTION_COUNT; section++) {
+                data.setHideEnabled(list, section, false);
+            }
+        }
 
         for (int list : lists) {
             for (int section = 0; section < AiSListFilterData.SECTION_COUNT; section++) {
@@ -181,6 +220,7 @@ public class AiSListFilterDataTest {
         assertTrue(AiSListFilterData.isMarkOnly(AiSListFilterData.SECTION_CHANNEL_GROUPS));
 
         data.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_CHANNEL_GROUPS, true);
+        data.setHideEnabled(AiSListFilterData.LIST_WARNLIST, AiSListFilterData.SECTION_CHANNEL_GROUPS, false);
         assertFalse(data.isSetToHide());
         assertTrue(data.isHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_CHANNEL_GROUPS));
 

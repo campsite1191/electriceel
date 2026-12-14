@@ -339,14 +339,15 @@ public class SidebarService implements ProfileChangeListener {
     }
 
     private void initPinnedItems() {
-        for (int sectionId : mDefaultSections.values()) {
-            // Hidden sections
-            enableSection(sectionId, !Helpers.equalsAny(sectionId, new int[] {
-                    MediaGroup.TYPE_PLAYBACK_QUEUE,
-                    MediaGroup.TYPE_BLOCKED_CHANNELS,
-                    MediaGroup.TYPE_BLOCKED_AI_CHANNELS,
-                    MediaGroup.TYPE_HIDDEN_VIDEOS
-            }));
+        // A new sidebar, in this order: Home, History, Subscriptions, Playlists, Watch later, News, Settings. The other sections
+        // are turned on in the settings.
+        for (int sectionId : new int[] {
+                MediaGroup.TYPE_HOME, MediaGroup.TYPE_HISTORY, MediaGroup.TYPE_SUBSCRIPTIONS, MediaGroup.TYPE_USER_PLAYLISTS,
+                MediaGroup.TYPE_WATCH_LATER, MediaGroup.TYPE_NEWS, MediaGroup.TYPE_SETTINGS
+        }) {
+            Video item = new Video();
+            item.sectionId = sectionId;
+            mPinnedItems.add(item);
         }
     }
 

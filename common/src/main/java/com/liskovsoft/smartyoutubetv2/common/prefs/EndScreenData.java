@@ -5,7 +5,7 @@ import android.content.Context;
 import com.liskovsoft.smartyoutubetv2.common.prefs.common.DataSaverBase;
 
 /**
- * Shows the end screen the creator put over the last seconds of a video (see EndScreenController). On by default.<br/>
+ * Shows the end screen the creator put over the last seconds of a video (see EndScreenController). Off by default.<br/>
  * Each account has its own value.
  */
 public class EndScreenData extends DataSaverBase {
@@ -27,7 +27,7 @@ public class EndScreenData extends DataSaverBase {
     }
 
     public boolean isShowEnabled() {
-        return getBoolean(SHOW_INDEX, true);
+        return getBoolean(SHOW_INDEX, false);
     }
 
     public void setShowEnabled(boolean enable) {
