@@ -682,6 +682,8 @@ public class TrackSelectorUtil {
      * and not 2160p60 (J7VJY9TH, a HiSilicon Hi3798MV200: 4K60 dropped 215 frames and stalled 11.4 s, then 1080p60 played clean).
      * Not when no decoder declares the size: the height checks cover that, and some TVs declare their screen's only (see
      * DeviceHelpers#isVP9ResolutionSupported). The decoders' list is ExoPlayer's, read once (see MediaCodecUtil#getDecoderInfos).
+     * Dolby Vision's plays on its HEVC base layer's decoders, checked too: most devices list no video/dolby-vision decoder of their
+     * own (see #hasNoDecoder).
      */
     public static boolean isFrameRateBeyondDecoder(@Nullable Format format) {
         if (format == null || !MimeTypes.isVideo(format.sampleMimeType) || format.width <= 0 || format.height <= 0
@@ -690,20 +692,47 @@ public class TrackSelectorUtil {
         }
 
         try {
-            boolean isSizeSupported = false;
+            final List<MediaCodecInfo> decoders = MediaCodecUtil.getDecoderInfos(format.sampleMimeType, false, false);
+            final List<MediaCodecInfo> baseLayerDecoders = MimeTypes.VIDEO_DOLBY_VISION.equals(format.sampleMimeType)
+                    ? MediaCodecUtil.getDecoderInfos(MimeTypes.VIDEO_H265, false, false)
+                    : null;
 
-            for (MediaCodecInfo decoder : MediaCodecUtil.getDecoderInfos(format.sampleMimeType, false, false)) {
-                if (decoder.isVideoSizeAndRateSupportedV21(format.width, format.height, format.frameRate)) {
-                    return false;
-                }
-
-                isSizeSupported |= decoder.isVideoSizeAndRateSupportedV21(format.width, format.height, Format.NO_VALUE);
+            if (hasSizeAndRate(format, decoders) || hasSizeAndRate(format, baseLayerDecoders)) {
+                return false;
             }
 
-            return isSizeSupported;
+            return hasSize(format, decoders) || hasSize(format, baseLayerDecoders);
         } catch (DecoderQueryException e) {
             return false;
         }
+    }
+
+    private static boolean hasSizeAndRate(final Format format, @Nullable final List<MediaCodecInfo> decoders) {
+        if (decoders == null) {
+            return false;
+        }
+
+        for (final var decoder : decoders) {
+            if (decoder.isVideoSizeAndRateSupportedV21(format.width, format.height, format.frameRate)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static boolean hasSize(final Format format, @Nullable final List<MediaCodecInfo> decoders) {
+        if (decoders == null) {
+            return false;
+        }
+
+        for (final var decoder : decoders) {
+            if (decoder.isVideoSizeAndRateSupportedV21(format.width, format.height, Format.NO_VALUE)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
