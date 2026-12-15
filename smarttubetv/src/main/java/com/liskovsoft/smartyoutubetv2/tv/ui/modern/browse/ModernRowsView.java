@@ -92,8 +92,9 @@ public class ModernRowsView extends FrameLayout implements ModernSection, ShelfL
         mTabRingRoom = (int) Math.ceil(res.getDimension(R.dimen.modern_focus_ring_inset));
         mShortsWidth = ModernTiles.shortsWidth(context);
         mShortsHeight = ModernTiles.shortsHeight(context);
+        // The headers keep the primary color without the focus: only the ring and the row growth show it
         mHeaderFocusedColor = ModernColorScheme.textPrimary(context);
-        mHeaderColor = ModernColorScheme.textHeaderUnfocused(context);
+        mHeaderColor = mHeaderFocusedColor;
 
         mCardPool.setMaxRecycledViews(0, 30);
         mShelvesView = new VerticalGridView(context);
