@@ -16,9 +16,12 @@ The changelog is the first of:
   - the commit subjects since the previous version tag.
 
 Usage:
-  scripts/update-manifest.py                      # stable, changelog from the override file or git log
+  scripts/update-manifest.py                      # stable fork manifest, changelog from the override file or git log
   scripts/update-manifest.py -m "Fixed X" -m "Added Y"
+  scripts/update-manifest.py --path updates/other.json
   scripts/update-manifest.py --flavor beta --dry-run
+  scripts/update-manifest.py --flavor beta --version 32.80.9.5.63 \
+      --url-template 'https://github.com/campsite1191/electriceel/releases/download/beta/ElectricEel_beta_{abi}.apk'
 """
 import argparse
 import json
@@ -114,11 +117,15 @@ def url_exists(url):
 def main():
     parser = argparse.ArgumentParser(description="Write updates/electriceel_<flavor>.json for the in-app update checker.")
     parser.add_argument("--flavor", choices=["stable", "beta"], default="stable")
+    parser.add_argument("--path", help="manifest to write (default: updates/electriceel_stable_fork.json "
+                                         "for stable, updates/electriceel_beta.json for beta)")
     parser.add_argument("--version", help="versionName (default: smarttubetv/build.gradle)")
     parser.add_argument("--code", type=int, help="versionCode (default: smarttubetv/build.gradle)")
     parser.add_argument("-m", "--changelog", action="append", metavar="LINE",
                         help="a changelog line, repeatable (default: changelog_override.txt, "
                              "else the commit subjects since the previous version tag)")
+    parser.add_argument("--url-template", metavar="URL",
+                        help="APK URL template with {abi}, for assets not named after the version (e.g. a rolling beta release)")
     parser.add_argument("--no-check", action="store_true", help="don't check that the release has the APKs")
     parser.add_argument("--dry-run", action="store_true", help="print the manifest instead of writing it")
     args = parser.parse_args()
@@ -130,7 +137,10 @@ def main():
     if not VERSION_TAG.match(version):
         fail(f"{version!r} isn't a version like 32.56.2")
 
-    path = os.path.join(ROOT, "updates", f"electriceel_{args.flavor}.json")
+    default_manifest = "electriceel_stable_fork.json" if args.flavor == "stable" else f"electriceel_{args.flavor}.json"
+    path = args.path or os.path.join("updates", default_manifest)
+    if not os.path.isabs(path):
+        path = os.path.join(ROOT, path)
 
     manifest = {}
     if os.path.isfile(path):
@@ -153,7 +163,8 @@ def main():
 
     print(f"Changelog from {source}", file=sys.stderr)
 
-    urls = {abi: apk_url(version, args.flavor, abi) for abi in ABIS}
+    urls = ({abi: args.url_template.format(abi=abi) for abi in ABIS} if args.url_template
+            else {abi: apk_url(version, args.flavor, abi) for abi in ABIS})
 
     if not args.no_check:
         missing = [url for url in urls.values() if not url_exists(url)]

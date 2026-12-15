@@ -29,8 +29,9 @@ require_clean() {
   fi
 }
 
-# The in-app update checker reads this manifest from master; scripts/update-manifest.py writes it
-MANIFEST_FILENAME="updates/electriceel_stable.json"
+# The in-app update checker reads the fork's manifest from master. Upstream's
+# updates/electriceel_stable.json is left untouched, so its version bumps don't conflict.
+MANIFEST_FILENAME="updates/electriceel_stable_fork.json"
 
 CHANGELOG_OVERRIDE_FILENAME="changelog_override.txt"
 
@@ -120,7 +121,7 @@ require_changelog() {
   scripts/release-github.sh "${RELEASE_NOTES}" || exit 1
 
   # The manifest checks that the release has the APKs, so it can only be written after the upload
-  scripts/update-manifest.py "${MANIFEST_CHANGELOG_ARGS[@]}" || exit 1
+  scripts/update-manifest.py --path "${MANIFEST_FILENAME}" "${MANIFEST_CHANGELOG_ARGS[@]}" || exit 1
 
   git commit -m "Updated ${MANIFEST_FILENAME} to ${VERSION_NAME}" -- "${MANIFEST_FILENAME}" || exit 1
 
