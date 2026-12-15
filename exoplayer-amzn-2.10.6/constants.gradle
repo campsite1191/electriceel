@@ -33,7 +33,7 @@ project.ext {
     checkerframeworkVersion = '2.5.0'
     // MOD: use versions from sharedutils
     // androidXTestVersion = '1.1.0'
-    protobufVersion = '4.36.2'
+    protobufVersion = '4.37.0'
     //protobufVersion = '3.17.3' // the latest for Android 4
     androidXTestVersion = project.properties.testXSupportVersion
     androidXTestExtJunitVersion = project.properties.testXExtJunitVersion
