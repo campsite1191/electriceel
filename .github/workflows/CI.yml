@@ -94,6 +94,10 @@ jobs:
           path: '**/build/reports/lint-results-*.html'
           if-no-files-found: warn
 
+      - name: Unit Tests with Gradle
+        if: github.ref == 'refs/heads/master'
+        run: ./gradlew :common:testStbetaDebugUnitTest :smarttubetv:testStbetaDebugUnitTest
+
       # Without the signing key a release APK is unsigned and doesn't install: the debug one is signed with the key of the build
       - name: Build with Gradle
         run: |
