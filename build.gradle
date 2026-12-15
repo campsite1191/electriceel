@@ -66,8 +66,8 @@ allprojects {
         resolutionStrategy.force 'androidx.core:core-ktx:' + kotlinCoreXVersion
         resolutionStrategy.force 'androidx.core:core:' + coreXVersion
         resolutionStrategy.force 'androidx.annotation:annotation:' + annotationXVersion
-        // Match cronet-embedded (cronet-okhttp asks for an older cronet-api)
-        resolutionStrategy.force 'org.chromium.net:cronet-api:' + cronetApiVersion
+        // Match the bundled Cronet (cronet-okhttp asks for an older cronet-api)
+        resolutionStrategy.force 'org.chromium.net:cronet:' + cronetApiVersion
         resolutionStrategy.force 'androidx.multidex:multidex:' + multiDexVersion
 
         // Replace with modded library (leanback-1.0.0)
