@@ -8,7 +8,7 @@
     android:clipChildren="false"
     android:clipToPadding="false">
 
-    <!-- Title and metadata, top start, up to the quality and date info (width set by the row) -->
+    <!-- Title and metadata, top start (width set by the row) -->
     <LinearLayout
         android:id="@+id/controls_card"
         android:layout_width="wrap_content"
@@ -32,26 +32,6 @@
             android:layout_height="wrap_content"
             android:clipToPadding="false" />
     </LinearLayout>
-
-    <!-- Clock and quality info (SmartTube extras), top end -->
-    <RelativeLayout
-        android:id="@+id/additional_info"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="top|end"
-        android:layout_marginTop="@dimen/modern_player_margin"
-        android:layout_marginEnd="@dimen/modern_player_margin"
-        android:focusable="false"
-        android:layoutDirection="ltr">
-
-        <TextView
-            android:id="@+id/quality_info"
-            style="@style/Modern.Player.Info"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_alignParentEnd="true" />
-
-    </RelativeLayout>
 
     <!-- Storyboard thumbnails while seeking -->
     <LinearLayout
@@ -98,8 +78,8 @@
             android:focusable="true"
             android:orientation="horizontal" />
 
-        <!-- Current time start, total time end. clipChildren: the focus of the live indicator is drawn past its label (see
-             LiveFocusDrawable) -->
+        <!-- Current time start; speed, quality and total time end. clipChildren: the focus of the live indicator is drawn
+             past its label (see LiveFocusDrawable) -->
         <RelativeLayout
             android:id="@+id/time_info"
             android:layout_width="match_parent"
@@ -115,29 +95,67 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_alignParentLeft="true"
-                android:textColor="@color/modern_icon_inactive" />
+                android:layout_centerVertical="true" />
 
-            <TextView
-                android:id="@+id/ending_time"
-                style="@style/Modern.Player.Time"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_toLeftOf="@+id/total_time"
-                android:layout_toRightOf="@id/current_time"
-                android:layout_marginEnd="@dimen/modern_player_group_gap"
-                android:ellipsize="start"
-                android:gravity="right"
-                android:singleLine="true" />
-
-            <!-- On a live stream the live indicator, a button to the live position (#135) -->
-            <TextView
-                android:id="@+id/total_time"
-                style="@style/Modern.Player.Time"
+            <!-- Speed, video and audio quality, then the remaining or ending time, then the duration: one end-aligned group,
+                 the quality line cut first when the row runs out of room. The dots show only between two labels -->
+            <LinearLayout
+                android:id="@+id/end_time_info"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_alignParentRight="true"
-                android:background="@drawable/modern_player_live_focus"
-                android:textColor="@color/modern_player_live_text" />
+                android:layout_centerVertical="true"
+                android:layout_toRightOf="@id/current_time"
+                android:gravity="right"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/quality_info"
+                    style="@style/Modern.Player.Time"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:singleLine="true"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/quality_separator"
+                    style="@style/Modern.Player.Separator"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/modern_player_separator_gap"
+                    android:layout_marginEnd="@dimen/modern_player_separator_gap"
+                    android:importantForAccessibility="no"
+                    android:text="@string/modern_player_separator"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/ending_time"
+                    style="@style/Modern.Player.Time"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:singleLine="true" />
+
+                <TextView
+                    android:id="@+id/time_separator"
+                    style="@style/Modern.Player.Separator"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/modern_player_separator_gap"
+                    android:layout_marginEnd="@dimen/modern_player_separator_gap"
+                    android:importantForAccessibility="no"
+                    android:text="@string/modern_player_separator"
+                    android:visibility="gone" />
+
+                <!-- On a live stream the live indicator, a button to the live position (#135) -->
+                <TextView
+                    android:id="@+id/total_time"
+                    style="@style/Modern.Player.Time"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/modern_player_live_focus"
+                    android:textColor="@color/modern_player_live_text" />
+            </LinearLayout>
         </RelativeLayout>
 
         <com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.misc.SeekBar

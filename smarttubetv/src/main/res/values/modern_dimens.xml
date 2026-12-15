@@ -119,13 +119,11 @@
     <dimen name="modern_player_margin">48dp</dimen>
     <dimen name="modern_player_row_height">448.5dp</dimen>
     <dimen name="modern_player_title_size">21sp</dimen>
-    <!-- Between the end of the title and metadata and the quality and date info -->
-    <dimen name="modern_player_title_info_gap">24dp</dimen>
     <dimen name="modern_player_suggestions_top">220.5dp</dimen>
-    <dimen name="modern_player_meta_size">12sp</dimen>
+    <dimen name="modern_player_meta_size">13sp</dimen>
     <dimen name="modern_player_meta_top">8dp</dimen>
-    <dimen name="modern_player_time_size">10.5sp</dimen>
-    <dimen name="modern_player_time_height">15dp</dimen>
+    <dimen name="modern_player_time_size">13sp</dimen>
+    <dimen name="modern_player_time_height">16dp</dimen>
     <dimen name="modern_player_bar_height">3dp</dimen>
     <dimen name="modern_player_bar_active_height">6dp</dimen>
     <dimen name="modern_player_knob_radius">9dp</dimen>
@@ -137,6 +135,7 @@
     <dimen name="modern_player_button_compact">30dp</dimen>
     <dimen name="modern_player_button_icon">20dp</dimen>
     <dimen name="modern_player_group_gap">6dp</dimen>
+    <dimen name="modern_player_separator_gap">4dp</dimen>
     <dimen name="modern_player_center_gap">9dp</dimen>
     <!-- Smallest space between the transport buttons and the start / end groups -->
     <dimen name="modern_player_transport_min_gap">18dp</dimen>
@@ -223,6 +222,7 @@
     <dimen name="modern_panel_icon_gap">13.5dp</dimen>
     <dimen name="modern_panel_text_padding">12dp</dimen>
     <dimen name="modern_panel_summary_top">2dp</dimen>
+    <dimen name="modern_panel_summary_size">10.5sp</dimen>
     <dimen name="modern_panel_category_top">12dp</dimen>
 
     <!-- Subscriptions. The title is below the search group of the top bar (modern_top_bar), whose mic and box search the

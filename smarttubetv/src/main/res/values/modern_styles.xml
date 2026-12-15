@@ -102,13 +102,15 @@
     <style name="Modern.Player.RowHeader" parent="Widget.Leanback.Row.Header">
         <item name="android:textSize">@dimen/modern_shelf_header_size</item>
         <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="android:textColor">@color/modern_text_header_unfocused</item>
+        <!-- Primary also unfocused, as the shelf headers of the home feed -->
+        <item name="android:textColor">@color/modern_text_primary</item>
     </style>
 
     <style name="Modern.Player.Title" parent="">
         <item name="android:textSize">@dimen/modern_player_title_size</item>
         <item name="android:textColor">@color/modern_text_primary</item>
-        <item name="android:fontFamily">sans-serif-black</item>
+        <!-- As the titles of the home feed -->
+        <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
         <item name="android:includeFontPadding">false</item>
@@ -116,7 +118,7 @@
 
     <style name="Modern.Player.Meta" parent="">
         <item name="android:textSize">@dimen/modern_player_meta_size</item>
-        <item name="android:textColor">@color/modern_text_primary</item>
+        <item name="android:textColor">@color/modern_text_secondary</item>
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
         <item name="android:layout_marginTop">@dimen/modern_player_meta_top</item>
@@ -124,15 +126,14 @@
 
     <style name="Modern.Player.Time" parent="">
         <item name="android:textSize">@dimen/modern_player_time_size</item>
-        <item name="android:textColor">@color/modern_text_secondary</item>
+        <item name="android:textColor">@color/modern_text_primary</item>
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:includeFontPadding">false</item>
     </style>
 
-    <!-- Clock and quality info on top of the video: same size and color as the metadata line under the title -->
-    <style name="Modern.Player.Info" parent="Modern.Player.Time">
-        <item name="android:textSize">@dimen/modern_tile_meta_size</item>
-        <item name="android:textColor">@color/modern_text_primary</item>
+    <!-- The dot between the quality line, the remaining or ending time and the duration -->
+    <style name="Modern.Player.Separator" parent="Modern.Player.Time">
+        <item name="android:textColor">@color/modern_text_secondary</item>
     </style>
 
     <!-- Dialogs as side panels -->

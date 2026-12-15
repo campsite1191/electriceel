@@ -533,51 +533,6 @@ public class ModernPlaybackFragment extends PlaybackFragment {
         styleRowsGrid(root);
         styleDescription(root);
         styleProgress(root);
-        placeAdditionalInfo(root);
-    }
-
-    /**
-     * The corner clock of the fork (global clock and ending time, top end of the screen) is shown over the player: the quality
-     * and date info, at the top end of the controls, goes below it rather than under it
-     */
-    private void placeAdditionalInfo(View root) {
-        View info = root.findViewById(R.id.additional_info);
-        View corner = root.findViewById(R.id.player_overlay_wrapper);
-
-        if (info == null || corner == null) {
-            return;
-        }
-
-        float shift = 0;
-
-        if (corner.getVisibility() == View.VISIBLE && corner.getHeight() > 0 && hasVisibleChild(corner)) {
-            int[] location = new int[2];
-            corner.getLocationOnScreen(location);
-            int cornerBottom = location[1] + corner.getHeight();
-            info.getLocationOnScreen(location);
-            int infoTop = location[1] - Math.round(info.getTranslationY());
-            shift = Math.max(0, cornerBottom - infoTop);
-        }
-
-        if (info.getTranslationY() != shift) {
-            info.setTranslationY(shift);
-        }
-    }
-
-    private static boolean hasVisibleChild(View view) {
-        if (!(view instanceof ViewGroup)) {
-            return true;
-        }
-
-        ViewGroup group = (ViewGroup) view;
-
-        for (int i = 0; i < group.getChildCount(); i++) {
-            if (group.getChildAt(i).getVisibility() == View.VISIBLE) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /**
@@ -636,7 +591,7 @@ public class ModernPlaybackFragment extends PlaybackFragment {
 
         float alpha = selectedPosition <= 0 ? 1f : 0f;
 
-        for (int id : new int[] {R.id.controls_card, R.id.transport_row, R.id.additional_info}) {
+        for (int id : new int[] {R.id.controls_card, R.id.transport_row}) {
             View view = root.findViewById(id);
             // Self-correcting (also called on layout): only start an animation when the target changes
             if (view != null && view.getAlpha() != alpha && !Float.valueOf(alpha).equals(view.getTag(R.id.modern_action_group))) {
