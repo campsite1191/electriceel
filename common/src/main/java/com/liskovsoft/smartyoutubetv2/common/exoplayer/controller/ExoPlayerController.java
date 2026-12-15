@@ -1881,6 +1881,8 @@ public class ExoPlayerController implements Player.EventListener {
 
         notifyOnVideoLoad();
 
+        mTrackFormatter.resetFormats();
+
         for (TrackSelection selection : trackSelections.getAll()) {
             if (selection != null) {
                 // EXO: 2.12.1

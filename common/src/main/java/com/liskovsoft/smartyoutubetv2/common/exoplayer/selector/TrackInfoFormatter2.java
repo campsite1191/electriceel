@@ -1,16 +1,21 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.selector;
 
 import com.google.android.exoplayer2.Format;
+import com.liskovsoft.sharedutils.helpers.Helpers;
 
+/**
+ * The quality line of the modern player: the speed, the video quality and the audio quality.
+ */
 public class TrackInfoFormatter2 {
     private String mResolutionStr;
     private String mFpsStr;
-    private String mCodecStr;
     private String mBitrateStr;
     private String mHdrStr;
     private String mSpeedStr;
     private String mChannelsStr;
     private String mHighBitrateStr;
+    private String mAudioCodecStr;
+    private String mAudioBitrateStr;
     private boolean mEnableBitrate;
     private String mDrcStr;
     private String mVbStr;
@@ -33,12 +38,11 @@ public class TrackInfoFormatter2 {
         int fpsNum = extractFps(format);
         mFpsStr = fpsNum == 0 ? "" : String.valueOf(fpsNum);
 
-        String codec = TrackSelectorUtil.extractCodec(format);
-        mCodecStr = codec != null ? codec.toUpperCase() : "";
-
         if (mEnableBitrate) {
             String bitrate = TrackSelectorUtil.extractBitrate(format, 0);
             mBitrateStr = bitrate.isEmpty() ? "" : bitrate.toUpperCase() + "Mb";
+        } else {
+            mBitrateStr = "";
         }
 
         mHdrStr = TrackSelectorUtil.buildHDRString(format);
@@ -51,6 +55,8 @@ public class TrackInfoFormatter2 {
             return;
         }
 
+        mAudioCodecStr = buildAudioCodec(format);
+        mAudioBitrateStr = buildAudioBitrate(format);
         mChannelsStr = TrackSelectorUtil.buildChannels(format);
 
         mDrcStr = TrackSelectorUtil.buildDrcMark(format);
@@ -58,32 +64,88 @@ public class TrackInfoFormatter2 {
     }
 
     public void setSpeed(float speed) {
-        mSpeedStr = speed != 1.0f ? speed + "x" : "";
+        mSpeedStr = speed != 1.0f ? Helpers.formatFloat(speed) + "x" : "";
     }
 
+    /**
+     * A new video's tracks: no label of the previous one, e.g. its audio when this one has none
+     */
+    public void resetFormats() {
+        mResolutionStr = null;
+        mFpsStr = null;
+        mBitrateStr = null;
+        mHdrStr = null;
+        mHighBitrateStr = null;
+        mAudioCodecStr = null;
+        mAudioBitrateStr = null;
+        mChannelsStr = null;
+        mDrcStr = null;
+        mVbStr = null;
+    }
+
+    /**
+     * Speed, video quality and audio quality, e.g. {@code 1.25x · 1080p60 HDR · Opus 128kbps}.
+     */
     public String getQualityLabel() {
-        return combine(mResolutionStr, mFpsStr, mCodecStr, mBitrateStr, mHdrStr, mChannelsStr, mSpeedStr, mHighBitrateStr, mDrcStr, mVbStr);
+        return join(" · ", mSpeedStr, buildVideoLabel(), buildAudioLabel());
     }
 
-    private static String combine(String... items) {
-        String separator = "/";
+    private String buildVideoLabel() {
+        String resolution = mResolutionStr != null ? mResolutionStr : "";
+        String video = resolution + (mFpsStr != null ? mFpsStr : "");
+
+        return join(" ", video, mHdrStr, mBitrateStr, mHighBitrateStr);
+    }
+
+    private String buildAudioLabel() {
+        return join(" ", mAudioCodecStr, mAudioBitrateStr, mChannelsStr, mDrcStr, mVbStr);
+    }
+
+    private static String buildAudioCodec(Format format) {
+        String codec = TrackSelectorUtil.extractCodec(format);
+
+        if (codec == null || codec.isEmpty()) {
+            return "";
+        }
+
+        switch (codec.toLowerCase()) {
+            case "mp4a":
+                return "AAC";
+            case "opus":
+                return "Opus";
+            case "ec-3":
+            case "eac3":
+                return "E-AC3";
+            case "ac-3":
+                return "AC3";
+            case "vorbis":
+                return "Vorbis";
+            default:
+                return codec.toUpperCase();
+        }
+    }
+
+    private static String buildAudioBitrate(Format format) {
+        if (format.bitrate == Format.NO_VALUE || format.bitrate <= 0) {
+            return "";
+        }
+
+        return Math.round(format.bitrate / 1000f) + "kbps";
+    }
+
+    private static String join(String separator, String... items) {
         StringBuilder result = new StringBuilder();
 
-        if (items != null && items.length != 0) {
-            int index = 0;
-
-            for (String item : items) {
-                if (item == null || item.isEmpty()) {
-                    continue;
-                }
-
-                if (index != 0) {
-                    result.append(separator);
-                }
-
-                result.append(item);
-                index++;
+        for (String item : items) {
+            if (item == null || item.isEmpty()) {
+                continue;
             }
+
+            if (result.length() != 0) {
+                result.append(separator);
+            }
+
+            result.append(item);
         }
 
         return result.toString();

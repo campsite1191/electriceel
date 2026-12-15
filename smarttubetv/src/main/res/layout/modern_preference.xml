@@ -61,7 +61,7 @@
             android:ellipsize="end"
             android:maxLines="2"
             android:textColor="@color/modern_pref_summary"
-            android:textSize="@dimen/modern_player_time_size" />
+            android:textSize="@dimen/modern_panel_summary_size" />
     </LinearLayout>
 
     <LinearLayout

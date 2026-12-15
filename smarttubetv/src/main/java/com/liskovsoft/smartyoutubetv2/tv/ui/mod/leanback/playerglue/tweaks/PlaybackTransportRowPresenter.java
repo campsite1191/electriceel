@@ -22,6 +22,9 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.SystemClock;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.util.TypedValue;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
@@ -141,8 +144,17 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         final TextView mCurrentTime;
         final TextView mEndingTime;
         final TextView mQualityInfo;
+        /**
+         * The dots between the quality line, the ending time and the duration (modern row only)
+         */
+        final TextView mQualitySeparator;
+        final TextView mTimeSeparator;
         final ViewGroup mAdditionalInfo;
         final ViewGroup mTimeInfo;
+        /**
+         * The modern row shows the quality info in the time row, before the ending time. The classic row keeps it hidden.
+         */
+        final boolean mShowsQualityInfo;
         final ViewGroup mTopEdge;
         final SeekBar mProgressBar;
         final ThumbsBar mThumbsBar;
@@ -498,9 +510,14 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
             mEndingTimeFormat = rootView.getContext().getString(com.liskovsoft.smartyoutubetv2.tv.R.string.player_ending_time);
             mRemainingTimeFormat = rootView.getContext().getString(com.liskovsoft.smartyoutubetv2.tv.R.string.player_remaining_time);
             mAdditionalInfo = (ViewGroup) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.additional_info);
-            // No quality info line in the controls, in every skin
-            mQualityInfo.setVisibility(View.GONE);
             mTimeInfo = (ViewGroup) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.time_info);
+            mQualitySeparator = (TextView) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.quality_separator);
+            mTimeSeparator = (TextView) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.time_separator);
+            mShowsQualityInfo = mQualityInfo != null && mTimeInfo != null
+                    && mTimeInfo.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.quality_info) != null;
+            if (!mShowsQualityInfo && mQualityInfo != null) {
+                mQualityInfo.setVisibility(View.GONE);
+            }
             mTopEdge = (ViewGroup) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.top_edge);
             mTopEdge.setOnFocusChangeListener((v, hasFocus) -> {
                 if (hasFocus) {
@@ -718,7 +735,9 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
                     mControlsVh.view.setVisibility(View.VISIBLE);
                     mSecondaryControlsVh.view.setVisibility(View.VISIBLE);
                     mDescriptionViewHolder.view.setVisibility(View.VISIBLE);
-                    mAdditionalInfo.setVisibility(View.VISIBLE);
+                    if (mAdditionalInfo != null) {
+                        mAdditionalInfo.setVisibility(View.VISIBLE);
+                    }
                     //mTimeInfo.setVisibility(View.VISIBLE);
                     // Don't set to GONE or carousel will crash (can't properly calculate length)
                     mThumbsBarWrapper.setVisibility(View.INVISIBLE);
@@ -730,7 +749,9 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
                     // MOD: use GONE to move previews closer to seek bar
                     mSecondaryControlsVh.view.setVisibility(View.GONE);
                     mDescriptionViewHolder.view.setVisibility(View.GONE);
-                    mAdditionalInfo.setVisibility(View.GONE);
+                    if (mAdditionalInfo != null) {
+                        mAdditionalInfo.setVisibility(View.GONE);
+                    }
                     //mTimeInfo.setVisibility(View.GONE);
                     mThumbsBarWrapper.setVisibility(View.VISIBLE);
                     break;
@@ -986,13 +1007,54 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
                     mEndingTime.setVisibility(View.GONE);
                 }
             }
+
+            updateTimeSeparators();
         }
 
         /**
-         * The controls show no quality info (resolution, fps, codec): the line stays hidden
+         * A dot only between two labels: after the quality line when it's shown, after the ending time when it's shown
+         */
+        private void updateTimeSeparators() {
+            if (mQualitySeparator != null) {
+                mQualitySeparator.setVisibility(mShowsQualityInfo && mQualityInfo != null
+                        && mQualityInfo.getVisibility() == View.VISIBLE ? View.VISIBLE : View.GONE);
+            }
+
+            if (mTimeSeparator != null) {
+                mTimeSeparator.setVisibility(mEndingTime != null
+                        && mEndingTime.getVisibility() == View.VISIBLE ? View.VISIBLE : View.GONE);
+            }
+        }
+
+        /**
+         * Speed, video quality and audio quality, before the ending time (modern row only)
          */
         void setQualityInfo(String content) {
-            mQualityInfo.setVisibility(View.GONE);
+            if (!mShowsQualityInfo) {
+                return;
+            }
+
+            mQualityInfo.setText(separatorSpans(content));
+            mQualityInfo.setVisibility(content == null || content.isEmpty() ? View.GONE : View.VISIBLE);
+            updateTimeSeparators();
+        }
+
+        /**
+         * The dots inside the quality line (speed, video, audio) take the look of the row's dots
+         */
+        private CharSequence separatorSpans(String content) {
+            if (content == null || mQualitySeparator == null) {
+                return content;
+            }
+
+            SpannableString text = new SpannableString(content);
+            int color = mQualitySeparator.getCurrentTextColor();
+
+            for (int i = content.indexOf('·'); i >= 0; i = content.indexOf('·', i + 1)) {
+                text.setSpan(new ForegroundColorSpan(color), i, i + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }
+
+            return text;
         }
 
         void setSeekPreviewTitle(String title) {
