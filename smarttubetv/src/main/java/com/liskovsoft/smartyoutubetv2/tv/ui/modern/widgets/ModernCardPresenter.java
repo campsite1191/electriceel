@@ -212,8 +212,9 @@ public class ModernCardPresenter extends LongClickPresenter {
         // The card clips the thumbnail with its outline (API 21+): no costly bitmap rounding per image
         // Electric Eel's min SDK is 24: the outline is always there
         Transformation<Bitmap> shape = new CenterCrop();
-        int width = card.getThumbWidth() > 0 ? card.getThumbWidth() : Target.SIZE_ORIGINAL;
-        int height = card.getThumbHeight() > 0 ? card.getThumbHeight() : Target.SIZE_ORIGINAL;
+        int[] size = bucketSize(card.getThumbWidth(), card.getThumbHeight());
+        int width = size[0];
+        int height = size[1];
 
         // As the classic cards: each failed url falls back to the next one (a dead one is skipped from then on), the last to none
         List<String> urls = VideoCardPresenter.getImageUrls().get(imageUrl, video.cardImageUrl, video.videoId);
@@ -232,7 +233,7 @@ public class ModernCardPresenter extends LongClickPresenter {
             request = Glide.with(context)
                     .load(url)
                     .placeholder(shownImage)
-                    // Decode at display size: maxres sources are 1280px wide for ~500px cards
+                    // Decode at a bucket size (see bucketSize): maxres sources are 1280px wide for ~500px cards
                     .override(width, height)
                     .transform(shape)
                     .transition(transition)
@@ -250,6 +251,28 @@ public class ModernCardPresenter extends LongClickPresenter {
         }
 
         request.into(card.getThumbView());
+    }
+
+    // The widths thumbnails are decoded at, rounded up to: one cached copy per image instead of one per card size
+    private static final int[] SIZE_BUCKETS = {360, 720, 1080, 1440, 1920, 2560};
+
+    /**
+     * The size a thumbnail is decoded at: the card's size rounded up to a bucket (its shape kept), so a shelf
+     * growing on focus (528px to 720px) reuses the shown image instead of writing a second cached copy
+     * of it to flash. Wider than the largest bucket: the card's own size.
+     */
+    private static int[] bucketSize(int width, int height) {
+        if (width <= 0 || height <= 0) {
+            return new int[]{Target.SIZE_ORIGINAL, Target.SIZE_ORIGINAL};
+        }
+
+        for (int bucket : SIZE_BUCKETS) {
+            if (width <= bucket) {
+                return new int[]{bucket, Math.max(1, Math.round(bucket * (float) height / width))};
+            }
+        }
+
+        return new int[]{width, height};
     }
 
     /**
