@@ -22,7 +22,7 @@ import static org.junit.Assert.assertTrue;
  * media session six times in 13 minutes, and 6EZTNXBF's five plays ended 10 to 381 s in with nothing recorded
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class PlaysTest {
     private static final long WALL_OFFSET_MS = 1_795_125_600_000L;
     private static final long START_TS = WALL_OFFSET_MS + 47_000;

@@ -30,7 +30,7 @@ import static org.junit.Assert.assertEquals;
  * go by MediaServiceData.isContentHidden, the subscription groups and the opened videos are the app's own.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class VideoGroupWatchedQuickToggleTest {
     private static final long DURATION_MS = 600_000;
     private MediaServiceData mMediaServiceData;

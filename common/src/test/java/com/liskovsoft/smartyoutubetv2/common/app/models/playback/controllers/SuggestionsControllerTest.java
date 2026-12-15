@@ -18,6 +18,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.Plays;
 import com.liskovsoft.smartyoutubetv2.common.misc.BrowseProcessorManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.PlaylistSearch;
+import com.liskovsoft.smartyoutubetv2.common.prefs.AiSListFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.WatchLaterData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.data.YouTubeMediaGroup;
@@ -29,6 +30,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.LooperMode;
 import org.robolectric.shadows.ShadowToast;
 
 import io.reactivex.Observable;
@@ -52,9 +54,13 @@ import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
+// The synchronous looper these tests were written against: posted tasks run at once, as on API 28
+@LooperMode(LooperMode.Mode.LEGACY)
 public class SuggestionsControllerTest {
     private int mShortsWatchLaterMode;
+    private boolean[] mAiSListEverything;
+    private boolean[][] mAiSListSections;
 
     @Before
     public void setUp() {
@@ -65,10 +71,34 @@ public class SuggestionsControllerTest {
         WatchLaterData watchLater = WatchLaterData.instance(RuntimeEnvironment.getApplication());
         mShortsWatchLaterMode = watchLater.getMode(MediaGroup.TYPE_SHORTS);
         watchLater.setMode(MediaGroup.TYPE_SHORTS, WatchLaterData.MODE_SHOW);
+        // On in every section by default too: the page would wait for AiSList's first load, which never ends here (see HiddenVideoResolver)
+        AiSListFilterData aiSList = AiSListFilterData.instance(RuntimeEnvironment.getApplication());
+        mAiSListEverything = new boolean[2];
+        mAiSListSections = new boolean[2][AiSListFilterData.SECTION_COUNT];
+
+        for (int list = 0; list < 2; list++) {
+            mAiSListEverything[list] = aiSList.isEverythingEnabled(list);
+            aiSList.setEverythingEnabled(list, false);
+
+            for (int section = 0; section < AiSListFilterData.SECTION_COUNT; section++) {
+                mAiSListSections[list][section] = aiSList.isSectionChecked(list, section);
+                aiSList.setHideEnabled(list, section, false);
+            }
+        }
     }
 
     @After
     public void tearDown() {
+        AiSListFilterData aiSList = AiSListFilterData.instance(RuntimeEnvironment.getApplication());
+
+        for (int list = 0; list < 2; list++) {
+            aiSList.setEverythingEnabled(list, mAiSListEverything[list]);
+
+            for (int section = 0; section < AiSListFilterData.SECTION_COUNT; section++) {
+                aiSList.setHideEnabled(list, section, mAiSListSections[list][section]);
+            }
+        }
+
         Playlist.instance().clear();
         WatchLaterData.instance(RuntimeEnvironment.getApplication()).setMode(MediaGroup.TYPE_SHORTS, mShortsWatchLaterMode);
         // A load of the metadata asked again (see SuggestionsController#METADATA_RETRY_MS)
@@ -186,7 +216,7 @@ public class SuggestionsControllerTest {
      * Down on the last card: the group's next page is loaded, the Short says it waits, and the next Short opens once the page has it
      */
     @Test
-    public void theNextShortOpensOnceTheGroupsNextPageHasIt() {
+    public void theNextShortOpensOnceTheGroupsNextPageHasIt() throws Exception {
         VideoGroup group = shortsGroup(MediaGroup.TYPE_SHORTS, "page2", "s1", "s2");
         ShortsController controller = new ShortsController(group.get(1));
         PublishSubject<MediaGroup> page = PublishSubject.create();
@@ -202,6 +232,7 @@ public class SuggestionsControllerTest {
 
         page.onNext(page("page3", "s3", "s4"));
         page.onComplete();
+        pumpUntil(() -> runs[0] == 1);
 
         assertEquals(1, runs[0]);
         assertEquals(4, group.getSize());
@@ -235,13 +266,14 @@ public class SuggestionsControllerTest {
      * A page without a Short to play: the Short stays, and says the page had none to load
      */
     @Test
-    public void aPageWithoutANextShortKeepsTheShort() {
+    public void aPageWithoutANextShortKeepsTheShort() throws Exception {
         VideoGroup group = shortsGroup(MediaGroup.TYPE_SHORTS, "page2", "s1", "s2");
         ShortsController controller = new ShortsController(group.get(1));
         controller.mPage = Observable.just(page("page3"));
         int[] runs = {0};
 
         controller.loadNextShort(() -> runs[0]++);
+        pumpUntil(() -> "Couldn't load more Shorts".equals(ShadowToast.getTextOfLatestToast()));
 
         assertEquals(0, runs[0]);
         assertEquals("Couldn't load more Shorts", ShadowToast.getTextOfLatestToast());
@@ -268,7 +300,7 @@ public class SuggestionsControllerTest {
      * Another video opened meanwhile: the page is added to the group, the callback doesn't run
      */
     @Test
-    public void thePageOfAShortThatNoLongerPlaysDoesntOpenItsNext() {
+    public void thePageOfAShortThatNoLongerPlaysDoesntOpenItsNext() throws Exception {
         VideoGroup group = shortsGroup(MediaGroup.TYPE_SHORTS, "page2", "s1", "s2");
         ShortsController controller = new ShortsController(group.get(1));
         PublishSubject<MediaGroup> page = PublishSubject.create();
@@ -279,6 +311,7 @@ public class SuggestionsControllerTest {
         controller.mVideo = video("another", null);
         page.onNext(page("page3", "s3"));
         page.onComplete();
+        pumpUntil(() -> group.getSize() == 3);
 
         assertEquals(0, runs[0]);
         assertEquals(3, group.getSize());
@@ -288,7 +321,7 @@ public class SuggestionsControllerTest {
      * Asked again while the page loads: one load, and the last callback runs only
      */
     @Test
-    public void askedAgainWhileThePageLoadsTheLastCallbackRuns() {
+    public void askedAgainWhileThePageLoadsTheLastCallbackRuns() throws Exception {
         VideoGroup group = shortsGroup(MediaGroup.TYPE_SHORTS, "page2", "s1", "s2");
         ShortsController controller = new ShortsController(group.get(1));
         PublishSubject<MediaGroup> page = PublishSubject.create();
@@ -299,6 +332,7 @@ public class SuggestionsControllerTest {
         controller.loadNextShort(() -> runs.add("second"));
         page.onNext(page("page3", "s3"));
         page.onComplete();
+        pumpUntil(() -> runs.size() == 1);
 
         assertEquals(1, controller.mLoads);
         assertEquals(1, runs.size());
@@ -489,6 +523,19 @@ public class SuggestionsControllerTest {
 
     private static void idle(long ms) {
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms));
+    }
+
+    /**
+     * The page lands through HiddenVideoResolver's lookups, whose restores post to the main thread: run what's posted to it,
+     * giving the loaders' threads time to post, until the page is in (or the wait runs out and the assert says so)
+     */
+    private static void pumpUntil(java.util.function.BooleanSupplier done) throws InterruptedException {
+        for (int i = 0; i < 100 && !done.getAsBoolean(); i++) {
+            shadowOf(Looper.getMainLooper()).idle();
+            Thread.sleep(10);
+        }
+
+        shadowOf(Looper.getMainLooper()).idle();
     }
 
     /**

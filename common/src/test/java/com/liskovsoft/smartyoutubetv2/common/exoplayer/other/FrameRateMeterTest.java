@@ -22,7 +22,7 @@ import java.util.Random;
 import static org.junit.Assert.assertEquals;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class FrameRateMeterTest {
     private static final float NTSC_60 = 60_000f / 1_001f;
     private static final float NTSC_30 = 30_000f / 1_001f;

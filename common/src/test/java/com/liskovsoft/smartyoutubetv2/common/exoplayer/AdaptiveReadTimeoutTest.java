@@ -27,7 +27,7 @@ import static org.junit.Assert.fail;
  * next ones came at 3.8-4.0 s.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class AdaptiveReadTimeoutTest {
     private static final DataSpec SPEC = new DataSpec(Uri.parse("https://rr1---sn-test.googlevideo.com/videoplayback"));
     private final long[] mNow = {1_000_000};

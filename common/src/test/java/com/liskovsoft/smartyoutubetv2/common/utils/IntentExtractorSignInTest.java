@@ -18,7 +18,7 @@ import static org.junit.Assert.assertTrue;
  * video ID: 11 characters, as one is. A sign-in page isn't a video.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class IntentExtractorSignInTest {
     @Test
     public void theSignInQrCodeIsntAVideo() {

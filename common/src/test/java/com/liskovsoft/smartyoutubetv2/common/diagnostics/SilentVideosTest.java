@@ -20,7 +20,7 @@ import static org.junit.Assert.assertTrue;
  * ExoPlayerController#checkSilentVideo).
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class SilentVideosTest {
     private static final long T0 = 1_792_000_000_000L;
     private final long[] mNow = {T0};

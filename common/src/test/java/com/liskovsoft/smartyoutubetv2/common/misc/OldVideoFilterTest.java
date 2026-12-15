@@ -25,7 +25,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class OldVideoFilterTest {
     private static final String OLD_INFO = "Some Channel • 1.2M views • 2 years ago";
     private static final String NEW_INFO = "Some Channel • 5K views • 3 weeks ago";

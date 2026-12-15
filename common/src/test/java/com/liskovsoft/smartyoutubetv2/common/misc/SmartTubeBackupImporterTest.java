@@ -28,7 +28,7 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class SmartTubeBackupImporterTest {
     private static final String ST_ROOT = "data/org.smarttube.stable/Backup/";
     private static final String EE_ROOT = "data/org.cygnusx1.electriceel.stable/Backup/";

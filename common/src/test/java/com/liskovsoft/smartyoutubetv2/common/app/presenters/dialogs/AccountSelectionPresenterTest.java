@@ -19,7 +19,7 @@ import static org.junit.Assert.assertSame;
  * hidden (User interface > Skins)
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class AccountSelectionPresenterTest {
     private static final Account FIRST = account("First", false);
     private static final Account SECOND = account("Second", false);

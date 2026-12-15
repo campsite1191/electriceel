@@ -28,7 +28,7 @@ import static org.robolectric.Shadows.shadowOf;
  * The mic of the voice search: in the accent and throbbing while it listens, at exactly its size when it stops
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28, application = Application.class)
+@Config(sdk = 31, application = Application.class)
 // The app's Conscrypt has no native library here, and no TLS is used
 @ConscryptMode(ConscryptMode.Mode.OFF)
 public class ModernVoiceMicTest {

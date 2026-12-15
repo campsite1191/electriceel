@@ -15,7 +15,7 @@ import static org.junit.Assert.assertNull;
  * Links other apps and browsers open the app with: vnd.youtube videos and the tabs of a channel's @handle page
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class IntentExtractorLinksTest {
     /**
      * The form other apps hand YouTube's videos over in (e.g. trailers): no host, the id is all there is

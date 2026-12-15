@@ -28,7 +28,7 @@ import okhttp3.Request;
  * cancel(). Before, it waited until the server answered or the read timed out (1.6-5 s for a rewind at a live stream's head).
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class CancelableCallsTest {
     private static final Request REQUEST = new Request.Builder().url("https://rr1---sn-test.googlevideo.com/videoplayback").build();
 

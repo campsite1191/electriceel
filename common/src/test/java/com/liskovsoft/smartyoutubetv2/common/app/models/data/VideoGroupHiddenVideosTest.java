@@ -30,7 +30,7 @@ import static org.junit.Assert.assertTrue;
  * playlists (see HiddenVideosData)
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class VideoGroupHiddenVideosTest {
     private static final BrowseSection HOME = new BrowseSection(MediaGroup.TYPE_HOME, "Home", BrowseSection.TYPE_ROW, 0);
     private HiddenVideosData mData;

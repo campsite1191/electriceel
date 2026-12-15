@@ -16,7 +16,7 @@ import static org.junit.Assert.assertTrue;
  * a SABR format keeps as its label (see TrackSelectorUtil#isHighBitrateFormat).
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class HighBitrateFormatTest {
     @Test
     public void nativePremiumItags_marked() {

@@ -35,7 +35,7 @@ import static org.junit.Assert.assertTrue;
  * SABR copies of an itag share the id: original, DRC and voice boost differ only by their flags.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class VoiceBoostSelectionTest {
     private static final Format OPUS = opus(false, false);
     private static final Format OPUS_DRC = opus(true, false);

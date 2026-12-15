@@ -14,7 +14,7 @@ import static org.junit.Assert.assertNull;
  * ZEWM787N, 671PQG5E: an open's first lookup took 0.7-2.75 s, and nothing told whether the name had been looked up before
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class HostRecencyTest {
     private final long[] mNow = {1_800_000_000_000L};
 

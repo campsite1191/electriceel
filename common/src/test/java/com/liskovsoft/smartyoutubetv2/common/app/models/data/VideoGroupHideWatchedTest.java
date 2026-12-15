@@ -31,7 +31,7 @@ import static org.junit.Assert.assertTrue;
  * end in the app as barely watched.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class VideoGroupHideWatchedTest {
     private static final BrowseSection HOME = new BrowseSection(MediaGroup.TYPE_HOME, "Home", BrowseSection.TYPE_ROW, 0);
     private static final long DURATION_MS = 600_000;

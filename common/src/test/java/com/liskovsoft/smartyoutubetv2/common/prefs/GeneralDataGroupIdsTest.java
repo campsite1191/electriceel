@@ -23,7 +23,7 @@ import static org.junit.Assert.assertNull;
  * the device have now (see GroupReferences)
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class GeneralDataGroupIdsTest {
     private static final String OLD_ID = "Ab12Cd34Ef56";
     private static final String NEW_ID = "p-3333333333333333";

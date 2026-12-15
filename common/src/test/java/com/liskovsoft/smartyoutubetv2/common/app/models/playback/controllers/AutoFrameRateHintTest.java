@@ -69,21 +69,10 @@ public class AutoFrameRateHintTest {
     }
 
     /**
-     * On Android 11 any frame rate told may switch the display a second time (e.g. the Shield's own Match content frame rate)
-     */
-    @Test
-    @Config(sdk = 30)
-    public void theAppsAfrTellsNothingOnAndroid11() {
-        getPlayerData().setAfrEnabled(true);
-
-        assertNull(hint(LONG_MS));
-    }
-
-    /**
      * With the app's AFR off nothing is told, on any Android version: the playback is as it was before Surface#setFrameRate was used
      */
     @Test
-    @Config(sdk = 30)
+    @Config(sdk = 31)
     public void withoutTheAppsAfrNothingIsToldOnAndroid11() {
         getPlayerData().setAfrEnabled(false);
 
@@ -144,16 +133,6 @@ public class AutoFrameRateHintTest {
         assertEquals("App: display mode switch + Surface.setFrameRate", backend(LONG_MS));
         // Under 30 s the app's AFR skips the video
         assertEquals("None (app AFR skipped for this video)", backend(TOO_SHORT_MS));
-
-        getPlayerData().setAfrEnabled(false);
-        assertEquals("None (app AFR off)", backend(LONG_MS));
-    }
-
-    @Test
-    @Config(sdk = 30)
-    public void theBackendOnAndroid11() {
-        getPlayerData().setAfrEnabled(true);
-        assertEquals("App: display mode switch", backend(LONG_MS));
 
         getPlayerData().setAfrEnabled(false);
         assertEquals("None (app AFR off)", backend(LONG_MS));

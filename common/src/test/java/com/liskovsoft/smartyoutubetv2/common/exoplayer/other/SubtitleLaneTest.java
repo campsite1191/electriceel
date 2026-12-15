@@ -19,7 +19,7 @@ import static org.junit.Assert.assertEquals;
  * StyledCaptions#withUnder)
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class SubtitleLaneTest {
     /**
      * The second track's events send the first's cues again: the repeated lines fix taken twice cut the line out of itself

@@ -19,7 +19,7 @@ import static org.junit.Assert.assertNull;
  * 8GM3WZN2: a frame drop's record had the main thread's holds only. The playback thread's longest hold in the drops' window is told too.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class PlaybackThreadHoldsTest {
     private final long[] mNow = {100_000};
     private int mSavedEngine;

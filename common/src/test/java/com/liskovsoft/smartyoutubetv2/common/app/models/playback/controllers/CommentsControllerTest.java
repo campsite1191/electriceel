@@ -25,7 +25,7 @@ import static org.junit.Assert.assertEquals;
  * What the comments button does between a new video and its metadata
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class CommentsControllerTest {
     private Activity mActivity;
 

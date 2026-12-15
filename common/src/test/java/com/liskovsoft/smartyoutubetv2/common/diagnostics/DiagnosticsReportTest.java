@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.common.diagnostics;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.Build;
 
 import com.liskovsoft.googlecommon.common.locale.LocaleManager;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
@@ -46,7 +47,7 @@ import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class DiagnosticsReportTest {
     private static final long NOW = 1_792_000_000_000L;
     private int mSavedEngine;
@@ -221,7 +222,7 @@ public class DiagnosticsReportTest {
         assertEquals(0, accounts.getInt("active"));
 
         JSONObject system = report.getJSONObject("system");
-        assertEquals(28, system.getInt("sdkInt"));
+        assertEquals(Build.VERSION.SDK_INT, system.getInt("sdkInt"));
         for (String field : Arrays.asList("androidVersion", "make", "brand", "model", "modelNumber", "product", "hardware", "sku")) {
             assertTrue(field, system.has(field));
         }

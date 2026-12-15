@@ -26,7 +26,7 @@ import static org.junit.Assert.assertSame;
  * Every format here has the same bitrate, so without the language filter the first group wins.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class OriginalAudioSelectionTest {
     private TrackSelectorManager mManager;
 

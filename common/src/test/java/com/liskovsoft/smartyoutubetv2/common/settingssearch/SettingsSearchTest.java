@@ -23,7 +23,7 @@ import static org.junit.Assert.assertTrue;
  * The search on settings made here: the words in any order, typos, the place, English names
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class SettingsSearchTest {
     @Test
     public void words_anyOrder_eachOneNeeded() {

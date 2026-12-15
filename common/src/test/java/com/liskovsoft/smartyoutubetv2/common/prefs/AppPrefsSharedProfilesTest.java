@@ -23,7 +23,7 @@ import static org.junit.Assert.assertTrue;
  * The accounts with the same name shared the profile named after them: each has its own now (see Account.getProfileName)
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class AppPrefsSharedProfilesTest {
     private static final String FIRST_PROFILE = "Nathan_Grennan";
     private static final String SECOND_PROFILE = "Nathan_Grennan#2";

@@ -26,7 +26,7 @@ import static org.junit.Assert.assertNull;
  * The name a channel is added to a group under: its own, not the "X and Y" of the collaboration it's added from
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class ChannelGroupMenuProviderTest {
     private static final String COLLABORATION = "Forgotten Weapons and Jackson Crawford";
     private final Context mContext = RuntimeEnvironment.getApplication();

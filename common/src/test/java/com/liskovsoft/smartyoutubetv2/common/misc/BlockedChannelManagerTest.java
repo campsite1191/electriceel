@@ -33,7 +33,7 @@ import static org.junit.Assert.assertTrue;
  * The cards of Home have the channel name alone: the channel is found by the name, then by the video (see BlockedChannelManager)
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class BlockedChannelManagerTest {
     private static final String NEWS_ID = "UCaaaaaaaaaaaaaaaaaaaaaa";
     private static final String FAKE_NEWS_ID = "UCbbbbbbbbbbbbbbbbbbbbbb"; // another channel named "News"

@@ -39,7 +39,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class AiSListManagerTest {
     private static final String AI_HANDLE = "@AiSlopChannel";
     private static final String WARN_HANDLE = "@MaybeAi";

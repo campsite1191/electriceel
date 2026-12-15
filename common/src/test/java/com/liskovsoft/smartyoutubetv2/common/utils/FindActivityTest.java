@@ -19,7 +19,7 @@ import static org.junit.Assert.assertSame;
  * Utils#findActivity: the activity of a view's context, also when a theme wraps it, and none for a context without one
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class FindActivityTest {
     private Activity mActivity;
 

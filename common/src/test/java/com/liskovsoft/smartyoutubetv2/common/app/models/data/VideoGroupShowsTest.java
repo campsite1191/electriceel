@@ -26,7 +26,7 @@ import static org.junit.Assert.assertTrue;
  * The Shows setting in the groups of the sections (see ShowsData)
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class VideoGroupShowsTest {
     private ShowsData mData;
 

@@ -29,7 +29,7 @@ import static org.junit.Assert.assertSame;
  * their channel's name
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class PlaylistSearchTest {
     private static final String PLAYLIST_ID = "PLtest";
 

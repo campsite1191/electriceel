@@ -32,7 +32,7 @@ import static org.junit.Assert.fail;
  * for a 3 KB init chunk the retry got in 95-298 ms). See HedgedDataSource.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class HedgedDataSourceTest {
     private static final long HEDGE_MS = 50;
     private static final DataSpec INIT = new DataSpec(Uri.parse("https://rr1---sn-test.googlevideo.com/videoplayback"), 0, 3_000, null,

@@ -56,7 +56,7 @@ import static org.robolectric.Shadows.shadowOf;
  * A live stream a client answered OK for with nothing to play it from (e.g. TV's for some music channels, SmartTube #6393)
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class VideoLoaderControllerTest {
     @Rule
     public TemporaryFolder mFolder = new TemporaryFolder();

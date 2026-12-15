@@ -26,7 +26,7 @@ import static org.junit.Assert.assertTrue;
  * The Member videos setting in the groups (see MembersData): hidden by default, also where no section is (the player's suggestions)
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class VideoGroupMembersTest {
     private Context mContext;
     private MembersData mData;

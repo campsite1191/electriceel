@@ -19,7 +19,7 @@ import static org.junit.Assert.assertEquals;
  * Where a tunneled decoder is at against the position, as a failure's details
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class TunneledFramesTest {
     private int mSavedEngine;
 

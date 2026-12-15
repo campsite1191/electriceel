@@ -31,7 +31,7 @@ import static org.junit.Assert.assertTrue;
  * The audio format picked in the player is for that video only. The other videos play the one of the settings.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class PerVideoAudioFormatTest {
     private static final FormatItem OPUS_DRC = audio("251", "opus", 160_000, true);
     private static final FormatItem AAC = audio("140", "mp4a.40.2", 128_000, false);

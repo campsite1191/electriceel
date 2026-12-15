@@ -26,7 +26,7 @@ import static org.junit.Assert.assertNull;
  * selected one takes the backup's settings, the ones of no account
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class RestoredAccountsTest {
     private static final String ACCOUNTS = "the accounts signed in here";
     private static final String MARKER = "restored_settings_profile_name"; // see AppPrefs

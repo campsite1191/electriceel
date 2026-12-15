@@ -36,7 +36,7 @@ import static org.junit.Assert.assertNull;
  * The track is the load's.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class TrackErrorFixerTrackTest {
     private static final String SABR_URL = "https://rr3---sn-abc.googlevideo.com/videoplayback?sabr=1&rn=3";
     private static final String TIMEDTEXT_URL = "https://www.youtube.com/api/timedtext?v=x&lang=en&tlang=ar";

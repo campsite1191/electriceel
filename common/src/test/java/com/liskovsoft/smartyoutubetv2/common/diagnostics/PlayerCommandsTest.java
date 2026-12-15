@@ -30,7 +30,7 @@ import static org.junit.Assert.assertNull;
  * stall check reloaded it from 0:00
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class PlayerCommandsTest {
     @Rule
     public TemporaryFolder mFolder = new TemporaryFolder();

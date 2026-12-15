@@ -27,7 +27,7 @@ import static org.junit.Assert.assertTrue;
  * with Hide watched videos from Home. A row left with its "More music" card only isn't shown (see BrowsePresenter).
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class VideoGroupFilteredVideosTest {
     @Before
     public void setUp() {

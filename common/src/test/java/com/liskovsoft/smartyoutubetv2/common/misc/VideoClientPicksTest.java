@@ -20,7 +20,7 @@ import static org.junit.Assert.assertNull;
  * TV in four runs, relearned each time)
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class VideoClientPicksTest {
     private final AtomicLong mNow = new AtomicLong(1_000_000);
 

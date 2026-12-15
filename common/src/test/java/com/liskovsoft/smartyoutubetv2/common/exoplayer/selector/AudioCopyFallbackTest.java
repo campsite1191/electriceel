@@ -24,7 +24,7 @@ import static org.junit.Assert.assertSame;
  * A DRC or voice boost copy chosen, a video without it: the original of the same itag, whatever its bitrate (#57)
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class AudioCopyFallbackTest {
     // The bitrate of an itag differs between the videos
     private static final Format OPUS_249 = audio("249", MimeTypes.AUDIO_OPUS, "opus", 50_000, false, false);

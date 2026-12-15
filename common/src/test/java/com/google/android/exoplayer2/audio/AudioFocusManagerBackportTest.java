@@ -23,7 +23,7 @@ import static org.junit.Assert.assertEquals;
  * tests don't compile. In ExoPlayer's package: the focus listener is package-private.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class AudioFocusManagerBackportTest {
     private static final AudioAttributes MEDIA = new AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).build();
 

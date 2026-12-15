@@ -20,7 +20,7 @@ import static org.junit.Assert.assertEquals;
  * StyledCaptions#together).
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class SubtitleViewTest {
     private static final Cue TOP = new Cue("Kare ga itta kotoba", null, 0f, Cue.LINE_TYPE_FRACTION, Cue.ANCHOR_TYPE_START,
             Cue.DIMEN_UNSET, Cue.TYPE_UNSET, Cue.DIMEN_UNSET);

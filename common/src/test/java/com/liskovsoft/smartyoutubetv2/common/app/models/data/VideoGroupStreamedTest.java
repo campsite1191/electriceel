@@ -26,7 +26,7 @@ import static org.junit.Assert.assertTrue;
  * The Streamed or Live setting in the groups of the sections (see StreamedData)
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class VideoGroupStreamedTest {
     private StreamedData mData;
     private FilterExclusionData mExclusions;

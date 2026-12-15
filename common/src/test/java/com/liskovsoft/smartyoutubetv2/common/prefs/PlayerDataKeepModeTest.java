@@ -24,7 +24,7 @@ import static org.junit.Assert.assertTrue;
  * The mode kept after the player is the app's, the AFR and the keep option the account's (see PlayerData#clearKeptModeIfOff)
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class PlayerDataKeepModeTest {
     private static final Mode MODE_24HZ = new Mode(3, 3840, 2160, 24f);
     private boolean mSavedAfrEnabled;

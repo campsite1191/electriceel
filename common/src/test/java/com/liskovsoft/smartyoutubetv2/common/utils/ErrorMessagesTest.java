@@ -34,7 +34,7 @@ import static org.junit.Assert.assertTrue;
  * YouTube's /next; N888ND4C: www.google.com) looked like the app's fault
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class ErrorMessagesTest {
     private static final String GOOGLEVIDEO = "rr3---sn-4g5e6nzl.googlevideo.com";
 

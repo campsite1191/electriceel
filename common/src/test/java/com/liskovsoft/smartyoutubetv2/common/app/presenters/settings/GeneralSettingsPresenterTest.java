@@ -31,7 +31,7 @@ import static org.junit.Assert.assertTrue;
  * buttons of its protocol
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class GeneralSettingsPresenterTest {
     private PlayerTweaksData mData;
     private int mSavedType;

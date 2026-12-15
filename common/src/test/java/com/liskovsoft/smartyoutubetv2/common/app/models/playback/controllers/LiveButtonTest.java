@@ -24,7 +24,7 @@ import static org.junit.Assert.assertEquals;
  * it was left ("Remember live stream position"). At the live position it stays where it is (Next would open the next video).
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class LiveButtonTest {
     /**
      * Two hours of the stream since it began: the end of its window

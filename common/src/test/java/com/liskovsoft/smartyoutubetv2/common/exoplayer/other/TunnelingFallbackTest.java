@@ -19,7 +19,7 @@ import static org.junit.Assert.assertTrue;
  * user sets the setting again (Z55WD4E0, 0J159Z0Z: the same freeze 14 minutes apart, an app restart between them)
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class TunnelingFallbackTest {
     @Before
     public void setUp() {

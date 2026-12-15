@@ -20,7 +20,7 @@ import static org.junit.Assert.assertNull;
  * The changelog the in-app updater saved is shown with the version it's of only (see Settings - About)
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class GeneralDataChangelogTest {
     private static final List<String> CHANGES = Arrays.asList("Fixed one thing", "Added another");
 

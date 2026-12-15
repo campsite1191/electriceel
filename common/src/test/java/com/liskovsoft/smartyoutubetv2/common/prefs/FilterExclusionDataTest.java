@@ -22,7 +22,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class FilterExclusionDataTest {
     private static final String DATA_KEY = "filter_exclusion_data";
     private static final int STREAMED = FilterExclusionData.FILTER_STREAMED;

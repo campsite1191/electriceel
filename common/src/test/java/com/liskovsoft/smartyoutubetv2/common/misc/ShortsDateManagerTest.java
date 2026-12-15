@@ -43,7 +43,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class ShortsDateManagerTest {
     private static final String SHELF_INFO = "Some Channel • @somechannel"; // a TV shelf of shorts gives the channel and the handle
     private static final long HOUR_MS = 60 * 60 * 1_000;

@@ -39,7 +39,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class CollaborationManagerTest {
     private static final String COLLABORATION = "Sidemen and Jesser";
     private static final String DUO = "Dan and Phil"; // one channel

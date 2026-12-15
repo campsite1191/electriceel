@@ -16,7 +16,7 @@ import static org.junit.Assert.assertTrue;
  * direction stayed on the same step. Rounded by the stream's volume alone, a press on a stream of 40 to 80 steps could go the other way.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class VolumeKeyStepsTest {
     private static final int[] STEP_COUNTS = {15, 25, 40, 60, 64, 70, 100};
 

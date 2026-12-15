@@ -36,7 +36,7 @@ import static org.junit.Assert.assertTrue;
  * to Home go by the sections they come from: the Subscriptions row, the rows of the subscription groups.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class VideoGroupSubscriptionGroupSectionsTest {
     private static final BrowseSection HOME = new BrowseSection(MediaGroup.TYPE_HOME, "Home", BrowseSection.TYPE_ROW, 0);
     private static final BrowseSection SUBSCRIPTIONS = new BrowseSection(MediaGroup.TYPE_SUBSCRIPTIONS, "Subscriptions", BrowseSection.TYPE_GRID, 0);

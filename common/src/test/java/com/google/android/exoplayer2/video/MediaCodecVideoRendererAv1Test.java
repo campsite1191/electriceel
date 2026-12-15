@@ -18,7 +18,7 @@ import static org.junit.Assert.assertEquals;
  * tests don't compile. In ExoPlayer's package: getCodecMaxValues is protected.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class MediaCodecVideoRendererAv1Test {
     /**
      * Sized like VP8, a min compression of 2 over 4:2:0 frames, not left to the decoder's default

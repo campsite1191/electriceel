@@ -12,7 +12,7 @@ import static org.junit.Assert.assertEquals;
  * 5YFMM1P1: two starts on VISIONOS as "the run's client", the settings saying TV, and nothing told what had switched it
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class RunClientTest {
     private final long[] mNow = {1_000_000};
 

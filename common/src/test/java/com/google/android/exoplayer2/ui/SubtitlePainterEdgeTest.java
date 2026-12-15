@@ -19,7 +19,7 @@ import static org.junit.Assert.assertSame;
  * A text's outline is drawn in the edge color: a color of the text's own (e.g. a speaker's, issue #95) would paint over it
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class SubtitlePainterEdgeTest {
     @Test
     public void colorsOfTheText_areLeftOutOfItsOutline() {

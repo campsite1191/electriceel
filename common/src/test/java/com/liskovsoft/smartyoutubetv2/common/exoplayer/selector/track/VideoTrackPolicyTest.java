@@ -15,7 +15,7 @@ import static org.junit.Assert.assertTrue;
  * Premium flag, codec group ([AV1/VP9] over HEVC over AVC), bitrate, codec efficiency.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class VideoTrackPolicyTest {
     @Test
     public void resolutionBeatsFpsAndBitrate() {

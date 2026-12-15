@@ -24,7 +24,7 @@ import static org.junit.Assert.assertTrue;
  * https://github.com/yuliskov/SmartTube/issues/6166
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class PlayFromStartTest {
     private static final long DURATION_MS = 2 * 60 * 60 * 1_000; // two hours of the stream kept
     private static final String LIVE_ID = "jfKfPfyJRdk";

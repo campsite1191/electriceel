@@ -22,7 +22,7 @@ import static org.junit.Assert.assertTrue;
  * When the end screen cards show, which can be shown, what a click opens and where a card goes on the screen
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class EndScreenControllerTest {
     // A 20:42 video with cards over its last 20 s, as YouTube gives them (endMs about the media's end)
     private static final long DURATION_MS = 2_067_400;

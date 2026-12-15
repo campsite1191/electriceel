@@ -23,7 +23,7 @@ import static org.junit.Assert.assertNull;
  * frames decoded to get there, never runs
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class DebugInfoMediaCodecVideoRendererTest {
     private static final Format FORMAT = Format.createVideoSampleFormat(
             null, MimeTypes.VIDEO_VP9, null, Format.NO_VALUE, Format.NO_VALUE, 1920, 1080, 60, null, null);

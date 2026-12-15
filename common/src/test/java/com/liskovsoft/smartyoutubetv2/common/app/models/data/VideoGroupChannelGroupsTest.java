@@ -35,7 +35,7 @@ import static org.junit.Assert.assertTrue;
  * The channels in the subscription groups, hidden from the areas picked for them (see ChannelGroupFilterData)
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class VideoGroupChannelGroupsTest {
     private static final BrowseSection HOME = createSection(MediaGroup.TYPE_HOME);
     private static final BrowseSection GAMING = createSection(MediaGroup.TYPE_GAMING);

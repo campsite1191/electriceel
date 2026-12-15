@@ -28,7 +28,7 @@ import static org.junit.Assert.assertTrue;
  * The surface's frame rate hint is sent to the playback thread once a change: the same hint again (e.g. the AFR applied again) isn't
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class FrameRateHintSendTest {
     private static final int SEAMLESS = VideoFrameRateHint.CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS;
     private final AtomicInteger mHints = new AtomicInteger();

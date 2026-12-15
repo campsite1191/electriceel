@@ -23,7 +23,7 @@ import static org.junit.Assert.assertTrue;
  * Sound off is saved on its own: the audio format chosen in the settings stays
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class PlayerDataSoundOffTest {
     private static final FormatItem OPUS_DRC = ExoFormatItem.from(FormatItem.TYPE_AUDIO, TrackSelectorManager.RENDERER_INDEX_AUDIO,
             "251", "opus", -1, -1, -1, null, false, 160_000, true, false);

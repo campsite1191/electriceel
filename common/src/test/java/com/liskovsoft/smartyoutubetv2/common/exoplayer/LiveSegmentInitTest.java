@@ -29,7 +29,7 @@ import static org.junit.Assert.assertNull;
  * segment played (E3RZYG50: 3.2 MB and 1.7 s of a 4K start). Its segments start with their init.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class LiveSegmentInitTest {
     private static final String LIVE_URL = "https://rr1---sn-test.googlevideo.com/videoplayback?source=yt_live_broadcast&live=1&itag=";
 

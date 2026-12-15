@@ -21,7 +21,7 @@ import static org.junit.Assert.assertTrue;
  * of no account, become the account's own when the app starts again (see RestoredAccounts)
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class AppPrefsRestoredSettingsTest {
     private static final String[] KEYS = {
             GeneralData.GENERAL_DATA, AppPrefs.SIDEBAR_DATA, "state_updater_data", KeywordFilterData.KEYWORD_FILTER_DATA,

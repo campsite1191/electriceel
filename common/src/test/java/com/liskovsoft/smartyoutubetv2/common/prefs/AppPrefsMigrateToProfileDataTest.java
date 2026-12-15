@@ -20,7 +20,7 @@ import static org.junit.Assert.assertTrue;
  * Settings that were for all the accounts become each account's own (see AppPrefs.migrateToProfileData)
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class AppPrefsMigrateToProfileDataTest {
     private static final String KEY = AiSListFilterData.class.getSimpleName();
     private static final String SIDEBAR_DATA = "sidebar_data"; // see AppPrefs

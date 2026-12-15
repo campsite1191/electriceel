@@ -23,7 +23,7 @@ import static org.junit.Assert.assertTrue;
  * Audio only (the video off) is saved on its own: the video format chosen in the settings stays
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class PlayerDataVideoOffTest {
     private static final FormatItem AV1_FHD = ExoFormatItem.fromVideoSpec("1920,1080,60,av01", false);
 

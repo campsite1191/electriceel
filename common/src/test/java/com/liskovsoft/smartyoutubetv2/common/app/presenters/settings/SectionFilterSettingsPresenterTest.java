@@ -35,7 +35,7 @@ import static org.junit.Assert.assertTrue;
  * A row per section, each with the mode picked for it (Show, Mark or Hide), and a single mode for a filter of one section
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class SectionFilterSettingsPresenterTest {
     private Application mApp;
     private CollaborationsData mData;

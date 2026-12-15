@@ -24,7 +24,7 @@ import static org.junit.Assert.assertTrue;
  * TrackSelectorUtil#isVP9HdrDecodable). The decoders are shield2's (a darcy on Android 11, dumpsys media.player).
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class HdrDecodableTest {
     private static final int VP9_LEVEL_5 = 0x100;
     private static final int VP9_LEVEL_51 = 0x200;

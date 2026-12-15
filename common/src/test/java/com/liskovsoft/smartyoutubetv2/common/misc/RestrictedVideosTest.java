@@ -23,7 +23,7 @@ import static org.junit.Assert.assertTrue;
  * isn't played (see MediaServiceManager#getFormatInfoObserve). The fetch itself isn't run: the observable is only made.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class RestrictedVideosTest {
     private GeneralData mGeneralData;
 

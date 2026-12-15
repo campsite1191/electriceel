@@ -22,7 +22,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class QrCodeEncoderTest {
     private static final String SHARE_URL = "https://youtu.be/dQw4w9WgXcQ?t=42";

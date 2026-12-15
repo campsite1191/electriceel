@@ -46,7 +46,7 @@ import static org.robolectric.Shadows.shadowOf;
  * it's picked, and the whole page is in its tone, the search bar too (#165)
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28, application = Application.class, qualifiers = "w960dp-h540dp-mdpi")
+@Config(sdk = 31, application = Application.class, qualifiers = "w960dp-h540dp-mdpi")
 // The app's Conscrypt has no native library here, and no TLS is used
 @ConscryptMode(ConscryptMode.Mode.OFF)
 public class ModernDialogPageViewTest {

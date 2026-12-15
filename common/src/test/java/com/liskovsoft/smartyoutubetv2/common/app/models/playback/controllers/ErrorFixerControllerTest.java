@@ -114,7 +114,7 @@ import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class ErrorFixerControllerTest {
     private static final String HOST = "rr1---sn-test.googlevideo.com";
     private static final List<FormatItem> QUALITIES = Arrays.asList(
@@ -138,12 +138,14 @@ public class ErrorFixerControllerTest {
     private int mSavedDns;
     private boolean mSavedDnsFix;
     private boolean mSavedIpv6Test;
+    private boolean mSavedNetworkErrorFixingDisabled;
     private int mSavedMinVideoHeight;
 
     @Before
     public void setUp() throws Exception {
         mSavedMinVideoHeight = getPlayerData().getMinVideoHeight();
-        getPlayerData().setMinVideoHeight(PlayerData.MIN_VIDEO_HEIGHT_DEFAULT);
+        // The minimum these tests were written around: 720p (the fresh-install default is 360p now, see PlayerData)
+        getPlayerData().setMinVideoHeight(720);
         mLog = PlayerFailureLog.useForTesting(mFolder.getRoot());
         // Cronet can't load under Robolectric
         mSavedEngine = getTweaks().getPlayerDataSource();
@@ -151,6 +153,9 @@ public class ErrorFixerControllerTest {
         mSavedDns = getTweaks().getPreferredDnsType();
         mSavedDnsFix = getTweaks().isDnsFixEnabled();
         getTweaks().setDnsFixEnabled(true);
+        // The fixer is off by default now (see PlayerTweaksData): these tests exercise it on
+        mSavedNetworkErrorFixingDisabled = getTweaks().isNetworkErrorFixingDisabled();
+        getTweaks().setNetworkErrorFixingDisabled(false);
         mSavedIpv6Test = getGlobalPrefs().isIpv6TestEnabled();
         setTvPotRejected(false);
         setIpv6Working(null);
@@ -177,6 +182,7 @@ public class ErrorFixerControllerTest {
         getTweaks().setPlayerDataSource(mSavedEngine);
         getTweaks().setPreferredDnsType(mSavedDns);
         getTweaks().setDnsFixEnabled(mSavedDnsFix);
+        getTweaks().setNetworkErrorFixingDisabled(mSavedNetworkErrorFixingDisabled);
         getGlobalPrefs().setIpv6TestEnabled(mSavedIpv6Test);
         Utils.sHandler.removeCallbacksAndMessages(null);
         setTvPotRejected(false);
@@ -4634,8 +4640,8 @@ public class ErrorFixerControllerTest {
     }
 
     /**
-     * A 4K video went to 360p at its first stall, and played at 4K with no stall once the user put it back. The minimum, 720p by
-     * default: never lower than it, the smallest of it when the line keeps up with none.
+     * A 4K video went to 360p at its first stall, and played at 4K with no stall once the user put it back. The minimum, 720p
+     * here (see setUp): never lower than it, the smallest of it when the line keeps up with none.
      */
     @Test
     public void healthStallsLowerNoLowerThanTheMinimum() throws Exception {
@@ -4677,7 +4683,7 @@ public class ErrorFixerControllerTest {
 
         // At the minimum's lowest frame rate already: nothing lower
         mLog = PlayerFailureLog.useForTesting(mFolder.newFolder());
-        getPlayerData().setMinVideoHeight(PlayerData.MIN_VIDEO_HEIGHT_DEFAULT);
+        getPlayerData().setMinVideoHeight(720);
         getPlayerData().setTempVideoFormat(null);
 
         try {

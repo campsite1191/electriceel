@@ -17,7 +17,7 @@ import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class CompactInfoTest {
     private static final long NOW_MS = getTimeMs(2026, Calendar.OCTOBER, 7, 12, 0); // Wed Oct 7 2026, noon
 

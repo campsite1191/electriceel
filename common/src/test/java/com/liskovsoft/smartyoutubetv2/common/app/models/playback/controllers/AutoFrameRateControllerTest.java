@@ -47,7 +47,7 @@ import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class AutoFrameRateControllerTest {
     private static final Mode MODE_50HZ = new Mode(2, 3840, 2160, 50f);
     private static final Mode MODE_60HZ = new Mode(1, 3840, 2160, 60f);

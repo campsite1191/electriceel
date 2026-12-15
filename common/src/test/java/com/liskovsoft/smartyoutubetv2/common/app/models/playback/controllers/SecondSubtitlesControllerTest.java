@@ -27,7 +27,7 @@ import static org.junit.Assert.assertTrue;
  * them (see CaptionTrack, TranslatedCaptionTrack): a track's name ends with "*" for automatic captions and translations.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class SecondSubtitlesControllerTest {
     private static final String BASE = "https://www.youtube.com/api/timedtext?v=dQw4w9WgXcQ&caps=asr&xoaf=5&expire=1765000000";
     private static final String VTT = "text/vtt";

@@ -25,7 +25,7 @@ import static org.junit.Assert.assertTrue;
  * vendored ExoPlayer: that module's tests don't compile.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class TextRendererDecodeErrorTest {
     private final List<FakeDecoder> mDecoders = new ArrayList<>();
     private TextRenderer mRenderer;
