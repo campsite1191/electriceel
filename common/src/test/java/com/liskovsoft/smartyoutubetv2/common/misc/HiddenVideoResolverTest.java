@@ -25,6 +25,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.LooperMode;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -44,7 +45,9 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
+// The synchronous looper these tests were written against: posted tasks run at once, as on API 28
+@LooperMode(LooperMode.Mode.LEGACY)
 public class HiddenVideoResolverTest {
     private static final String COLLABORATION = "Sidemen and Jesser";
     private static final String DUO = "Dan and Phil"; // one channel

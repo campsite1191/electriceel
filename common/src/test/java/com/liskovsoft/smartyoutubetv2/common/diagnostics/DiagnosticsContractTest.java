@@ -52,7 +52,7 @@ import static org.junit.Assume.assumeTrue;
  * added here and not there fails.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class DiagnosticsContractTest {
     private static final FormatItem VP9_4K = ExoFormatItem.fromVideoSpec("3840,2160,60,vp9", false);
     private static final FormatItem AVC_FHD = ExoFormatItem.fromVideoSpec("1920,1080,30,avc", false);

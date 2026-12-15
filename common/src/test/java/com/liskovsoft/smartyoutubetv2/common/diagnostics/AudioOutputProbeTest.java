@@ -22,7 +22,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class AudioOutputProbeTest {
     /**
      * Android 11's, of one refused attempt (see AudioTrack.cpp, android_media_AudioTrack.cpp, AudioTrack.java)

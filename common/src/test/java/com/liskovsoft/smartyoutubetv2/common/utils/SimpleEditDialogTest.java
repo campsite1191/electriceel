@@ -15,7 +15,7 @@ import static org.junit.Assert.assertEquals;
  * An IPv4 address's field: the keyboard's number pad, and an address typed on it whole. A pasted text in one line.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class SimpleEditDialogTest {
     private EditText mField;
 

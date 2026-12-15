@@ -19,7 +19,7 @@ import java.util.List;
 import static org.junit.Assert.assertEquals;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class SettingsCardsPresenterTest {
     private SettingsCardsPresenter mPresenter;
     private FakeView mView;

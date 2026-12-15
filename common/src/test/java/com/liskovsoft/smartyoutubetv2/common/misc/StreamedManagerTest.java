@@ -45,7 +45,7 @@ import static org.junit.Assert.assertTrue;
  * The live streams that ended among the History cards, which come without the date (see StreamedManager)
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class StreamedManagerTest {
     private static final String HISTORY_INFO = "World Climbing • 161K views"; // TV History gives no date
     private final Context mContext = RuntimeEnvironment.getApplication();

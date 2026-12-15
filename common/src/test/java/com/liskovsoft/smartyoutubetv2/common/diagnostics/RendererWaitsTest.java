@@ -21,7 +21,7 @@ import static org.junit.Assert.assertTrue;
  * and nothing told whether the sound or the picture held it
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class RendererWaitsTest {
     private final AtomicLong mNow = new AtomicLong(1_000);
 

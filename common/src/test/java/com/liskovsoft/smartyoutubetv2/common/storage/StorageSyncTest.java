@@ -47,7 +47,7 @@ import static org.junit.Assert.fail;
  * revoked device stops.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class StorageSyncTest {
     private static final String SCOPE = "account:" + AccountKeys.SIGNED_OUT;
     private Context mContext;

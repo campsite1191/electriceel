@@ -60,7 +60,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class ConnectionsTest {
     private static final String HOST = "rr1---sn-example.googlevideo.com";
     private static final InetAddress IPV4 = address(new byte[] {(byte) 142, (byte) 250, 1, 1});

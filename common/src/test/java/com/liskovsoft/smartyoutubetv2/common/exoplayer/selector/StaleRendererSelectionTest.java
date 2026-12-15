@@ -26,7 +26,7 @@ import static org.junit.Assert.assertSame;
  * new one's one group: ArrayIndexOutOfBoundsException, length=1, index=1. The tracks are the new groups'.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class StaleRendererSelectionTest {
     private TrackSelectorManager mManager;
 

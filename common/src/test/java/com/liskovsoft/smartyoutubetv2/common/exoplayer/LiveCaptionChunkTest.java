@@ -43,7 +43,7 @@ import static org.junit.Assert.assertNotNull;
  * here as YouTube serves it, minus the emsg.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class LiveCaptionChunkTest {
     private static final Charset UTF_8 = Charset.forName("UTF-8");
     private static final int TIMESCALE = 90_000;

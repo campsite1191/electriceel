@@ -34,7 +34,7 @@ import static org.junit.Assert.assertTrue;
  * The subscribed channels of the signed-in account, read before the first cards that need them are shown (see SubscriptionsManager)
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class SubscriptionsManagerTest {
     private static final String ACCOUNT = "one@example.com";
     private static final String OTHER_ACCOUNT = "two@example.com";

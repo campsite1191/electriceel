@@ -20,7 +20,7 @@ import static org.junit.Assert.assertTrue;
  * learn it again. Kept across runs, by codec, size and the rate it's decoded at (the video's times the speed: none dropped at 1x).
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class FrameDropCodecsTest {
     private static final String AV1_1080P50 = FrameDropCodecs.kindOf("av1", 1080, 50, 1);
     private final long[] mNow = {1_800_000_000_000L};

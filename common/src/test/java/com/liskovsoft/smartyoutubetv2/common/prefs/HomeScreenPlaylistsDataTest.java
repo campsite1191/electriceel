@@ -27,7 +27,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class HomeScreenPlaylistsDataTest {
     private static final String DATA_KEY = "home_screen_playlists_data"; // see AppPrefs
     private static final String CHANNELS_KEY = "home_screen_channels_data"; // see AppPrefs

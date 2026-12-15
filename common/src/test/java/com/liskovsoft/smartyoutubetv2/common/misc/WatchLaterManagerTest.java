@@ -35,7 +35,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class WatchLaterManagerTest {
     private static final String ACCOUNT = "one@example.com";
     private static final String OTHER_ACCOUNT = "two@example.com";

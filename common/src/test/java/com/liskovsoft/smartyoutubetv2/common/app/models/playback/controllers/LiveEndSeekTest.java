@@ -26,7 +26,7 @@ import static org.junit.Assert.assertEquals;
  * live starts with 2-3 each)
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class LiveEndSeekTest {
     /**
      * 9:25 of the stream since it began: the end of its window, as a SABR live stream's is by the clock (PlaybackFragment#getDurationMs)

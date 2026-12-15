@@ -44,7 +44,7 @@ import static org.robolectric.Shadows.shadowOf;
  * The formats of the video the end opens by itself are fetched about 20 s before it (see VideoLoaderController#prefetchNextIfNeeded)
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class NextVideoPrefetchTest {
     private static final String MUSIC_ID = "prefetchMusic";
     private static final String MUSIC_NEXT_ID = "prefetchMusicNext";

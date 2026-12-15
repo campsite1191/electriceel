@@ -33,7 +33,7 @@ import static org.junit.Assert.assertTrue;
  * A second subtitle track shown under the first (issue yuliskov/SmartTube#6635): one subtitle of both, the second's cues marked
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class SecondSubtitlesTest {
     private static final String ENGLISH =
             "WEBVTT\n\n"

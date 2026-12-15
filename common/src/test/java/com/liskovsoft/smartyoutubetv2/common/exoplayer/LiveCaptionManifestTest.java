@@ -32,7 +32,7 @@ import static org.junit.Assert.assertTrue;
  * A live stream's captions are text/mp4 formats beside its audio and video (issue yuliskov/SmartTube#5681)
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class LiveCaptionManifestTest {
     private static final String LIVE_URL = "https://rr1---sn-test.googlevideo.com/videoplayback?source=yt_live_broadcast&live=1&itag=";
     private static final int START_SEGMENT_NUM = 9092;

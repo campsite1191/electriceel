@@ -24,7 +24,7 @@ import static org.junit.Assert.assertTrue;
  * The channel of a card of the Channels section, told by the videos of its row of uploads (see ChannelUploadsResolver)
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class ChannelUploadsResolverTest {
     private static final String CHANNEL = "World of Drives";
     private static final String OTHER = "World of Drives Europe";

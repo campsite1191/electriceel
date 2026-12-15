@@ -34,7 +34,7 @@ import static org.junit.Assert.assertTrue;
  * Which quick toggles the button has: it's shown with one, toggles it alone, opens the panel with more
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class QuickTogglePresenterTest {
     @Before
     public void setUp() {
@@ -210,6 +210,9 @@ public class QuickTogglePresenterTest {
         data.setMode(MediaGroup.TYPE_SUBSCRIPTIONS, SectionFilterData.MODE_HIDE);
 
         try {
+            // A fresh install starts with the Subscriptions row (see HomeRowsData): the not-added case is set up here
+            homeRows.setSubscriptionsAdded(false);
+
             assertTrue(getPresenter().appliesTo(QuickTogglePresenter.TOGGLE_COLLABORATIONS, subscriptions));
             assertFalse(getPresenter().appliesTo(QuickTogglePresenter.TOGGLE_COLLABORATIONS, home));
 

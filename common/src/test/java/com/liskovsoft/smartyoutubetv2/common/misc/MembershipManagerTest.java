@@ -37,7 +37,7 @@ import static org.junit.Assert.assertTrue;
  * The account's memberships, read before the first members' cards are shown (see MembershipManager, MembersData.onMembershipsRead)
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class MembershipManagerTest {
     private static final String ACCOUNT = "one@example.com";
     private static final String OTHER_ACCOUNT = "two@example.com";

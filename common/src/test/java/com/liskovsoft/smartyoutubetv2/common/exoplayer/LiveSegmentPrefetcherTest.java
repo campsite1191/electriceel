@@ -41,7 +41,7 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class LiveSegmentPrefetcherTest {
     private static final String AUDIO = "https://rr1---sn-example.googlevideo.com/videoplayback?itag=140&live=1&hang=1";
     private static final String VIDEO = "https://rr1---sn-example.googlevideo.com/videoplayback?itag=299&live=1&hang=1";

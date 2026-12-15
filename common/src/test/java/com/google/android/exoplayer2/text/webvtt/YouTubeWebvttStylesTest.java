@@ -26,7 +26,7 @@ import static org.junit.Assert.assertTrue;
  * them on 2026-11-19.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class YouTubeWebvttStylesTest {
     private static final String HEADER =
             "WEBVTT\nKind: captions\nLanguage: en\nStyle:\n"

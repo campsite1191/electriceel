@@ -19,7 +19,7 @@ import static org.junit.Assert.assertSame;
  * A search field with the keyboard's corrections off
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class TypingCorrectionTest {
     private EditText mField;
 

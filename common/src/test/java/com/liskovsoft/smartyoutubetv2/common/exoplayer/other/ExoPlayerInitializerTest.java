@@ -25,7 +25,7 @@ import static org.junit.Assert.assertTrue;
  * The buffer's limits by the user's buffer size (see ExoPlayerInitializer#createLoadControl)
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class ExoPlayerInitializerTest {
     private int mSavedBufferType;
 

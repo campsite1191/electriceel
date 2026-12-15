@@ -17,7 +17,7 @@ import static org.junit.Assert.assertEquals;
  * device are kept across runs.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class SoundCodecsTest {
     private static final String OPUS = "audio/opus";
     private final long[] mNow = {1_800_000_000_000L};

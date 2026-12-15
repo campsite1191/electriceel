@@ -28,7 +28,7 @@ import static org.junit.Assert.assertTrue;
  * The playlists of Add/Remove from playlist in the order picked in Sort options
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class PlaylistOptionsTest {
     private static final String SEPARATOR = "";
     // As YouTube gives them: Watch later, then the latest edited first

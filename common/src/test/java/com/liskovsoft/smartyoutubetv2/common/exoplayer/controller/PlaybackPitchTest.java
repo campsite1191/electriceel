@@ -12,7 +12,7 @@ import static org.junit.Assert.assertEquals;
  * the effect on top of it (see ExoPlayerController#setSpeed)
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class PlaybackPitchTest {
     private static final float DELTA = 0.0001f;
 

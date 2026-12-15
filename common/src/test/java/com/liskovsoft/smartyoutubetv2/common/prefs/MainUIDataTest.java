@@ -31,7 +31,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class MainUIDataTest {
     private static final String DATA_KEY = "main_ui_data2";
     private static final Account FIRST_ACCOUNT = TestAccounts.FIRST;

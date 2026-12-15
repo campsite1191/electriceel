@@ -31,7 +31,7 @@ import static org.junit.Assert.assertTrue;
  * name, as a playlist's are (see PlaylistSearchTest)
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class SectionSearchTest {
     @Before
     public void setUp() {

@@ -15,7 +15,7 @@ import static org.junit.Assert.assertTrue;
  * over stereo channels, then strict highest bitrate, then codec tie-break (EC3 over AC3 over Opus over MP4A).
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class AudioTrackPolicyTest {
     @Test
     public void channelTierBeatsBitrate() {

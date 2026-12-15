@@ -20,7 +20,7 @@ import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class DisplaySyncHelperTest {
     // As displays report them: calculated, e.g. 48000/1001
     private static final Mode MODE_23_976 = mode(1, 24_000f / 1_001f);

@@ -23,7 +23,7 @@ import static org.junit.Assert.assertTrue;
  * it's switched (issue #95)
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class CaptionStylesDataTest {
     @Before
     public void setUp() {

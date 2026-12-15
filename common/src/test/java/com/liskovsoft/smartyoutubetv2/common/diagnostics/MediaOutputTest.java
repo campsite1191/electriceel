@@ -28,7 +28,7 @@ import static org.robolectric.Shadows.shadowOf;
 @RunWith(RobolectricTestRunner.class)
 public class MediaOutputTest {
     @Test
-    @Config(sdk = 30)
+    @Config(sdk = 31)
     public void aConnectedBluetoothOutputTakesIt() {
         AudioManager audioManager = getAudioManager();
         shadowOf(audioManager).setOutputDevices(Arrays.asList(output(AudioDeviceInfo.TYPE_BUILTIN_SPEAKER),
@@ -38,7 +38,7 @@ public class MediaOutputTest {
     }
 
     @Test
-    @Config(sdk = 30)
+    @Config(sdk = 31)
     public void withoutOneHdmiTakesIt() {
         AudioManager audioManager = getAudioManager();
         shadowOf(audioManager).setOutputDevices(Arrays.asList(output(AudioDeviceInfo.TYPE_BUILTIN_SPEAKER),
@@ -48,7 +48,7 @@ public class MediaOutputTest {
     }
 
     @Test
-    @Config(sdk = 30)
+    @Config(sdk = 31)
     public void withoutOutputsItsUnknown() {
         AudioManager audioManager = getAudioManager();
         shadowOf(audioManager).setOutputDevices(Collections.emptyList());

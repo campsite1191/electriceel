@@ -22,7 +22,7 @@ import static org.junit.Assert.assertTrue;
  * device, with the other account settings.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class AccountsDataTest {
     private static final String ACCOUNTS_DATA = "accounts_data";
 

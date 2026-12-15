@@ -27,7 +27,7 @@ import static org.junit.Assert.assertEquals;
  * Hide videos you've opened (see OpenedVideosData): every video with progress on it, in the feeds. Not search or channels.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class VideoGroupOpenedVideosTest {
     private static final long DURATION_MS = 600_000;
     private OpenedVideosData mData;

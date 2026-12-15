@@ -29,7 +29,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class ScreensaverManagerTest {
     private static final long DIM_TIMEOUT_MS = 1_000L;
     private static final long SCREEN_OFF_TIMEOUT_MS = 5_000L;
@@ -212,7 +212,7 @@ public class ScreensaverManagerTest {
     public void pausedInstanceDoesNotAffectActiveInstanceOrStrandRegistryLock() throws Exception {
         ActivityController<BrowseHostActivity> browseController =
                 Robolectric.buildActivity(BrowseHostActivity.class);
-        BrowseHostActivity browse = browseController.create().start().resume().get();
+        BrowseHostActivity browse = browseController.setup().get();
         configurePrefs(browse);
         ScreensaverManager browseManager = browse.getScreensaverManager();
         drainImmediateTasks();
@@ -223,7 +223,7 @@ public class ScreensaverManagerTest {
 
         ActivityController<PlayerHostActivity> playerController =
                 Robolectric.buildActivity(PlayerHostActivity.class);
-        PlayerHostActivity player = playerController.create().start().resume().get();
+        PlayerHostActivity player = playerController.setup().get();
         configurePrefs(player);
         ScreensaverManager playerManager = player.getScreensaverManager();
         drainImmediateTasks();
@@ -294,7 +294,7 @@ public class ScreensaverManagerTest {
     public void motherActivityPauseReleasesSuppression() {
         ActivityController<BrowseHostActivity> controller =
                 Robolectric.buildActivity(BrowseHostActivity.class);
-        BrowseHostActivity activity = controller.create().start().resume().get();
+        BrowseHostActivity activity = controller.setup().get();
         configurePrefs(activity);
         ScreensaverManager manager = activity.getScreensaverManager();
         assertNotNull(manager);
@@ -315,7 +315,7 @@ public class ScreensaverManagerTest {
     public void motherActivityDestroyCleansUpEvenWhenBlocked() {
         ActivityController<BrowseHostActivity> controller =
                 Robolectric.buildActivity(BrowseHostActivity.class);
-        BrowseHostActivity activity = controller.create().start().resume().get();
+        BrowseHostActivity activity = controller.setup().get();
         configurePrefs(activity);
         ScreensaverManager manager = activity.getScreensaverManager();
 

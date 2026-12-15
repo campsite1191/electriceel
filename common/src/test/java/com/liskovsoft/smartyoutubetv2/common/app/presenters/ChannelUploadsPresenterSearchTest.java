@@ -47,7 +47,7 @@ import static org.junit.Assert.assertTrue;
  * Search inside the playlist shown (#156): its results in place of its cards, Back brings them back. The playlist is read whole once.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class ChannelUploadsPresenterSearchTest {
     private static final String PLAYLIST_ID = "PLtest";
     private FakeView mView;

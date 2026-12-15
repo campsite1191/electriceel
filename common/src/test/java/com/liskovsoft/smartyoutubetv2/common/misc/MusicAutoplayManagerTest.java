@@ -25,7 +25,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class MusicAutoplayManagerTest {
     private static final String MUSIC_ID = "autoplayMusic";
     private static final String MUSIC_MIX_ID = "autoplayMusicMix"; // People & Blogs, YouTube's topics say music

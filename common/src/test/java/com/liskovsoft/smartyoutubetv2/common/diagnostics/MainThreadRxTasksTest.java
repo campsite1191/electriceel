@@ -16,7 +16,7 @@ import static org.junit.Assert.assertTrue;
  * SVSS1QSG #1-#2: main-thread holds of 2.1-2.4 s named only "HandlerScheduler$ScheduledRunnable". The task is told by what it delivers to.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class MainThreadRxTasksTest {
     @Test
     public void anRxObserverIsToldByItsSubscribersCallback() {

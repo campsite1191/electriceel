@@ -36,7 +36,7 @@ import static org.junit.Assert.assertTrue;
  * Child mode keeps to the subscribed channels (#6310)
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class ChildModeManagerTest {
     private static final String ACCOUNT = "one@example.com";
     private static final String OTHER_ACCOUNT = "two@example.com";

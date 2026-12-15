@@ -23,7 +23,7 @@ import static org.junit.Assert.assertTrue;
  * The ones in use are in MediaServiceData, each account has its own copy
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class HideContentDataTest {
     private static final String SIDEBAR_DATA = "sidebar_data"; // see AppPrefs
     private static final String PREFS_DIR = "app_prefs"; // see AppPrefs
@@ -67,7 +67,8 @@ public class HideContentDataTest {
 
         prefs.onAccountChanged(TestAccounts.SECOND);
 
-        assertFalse(media.isContentHiddenInSettings(MediaServiceData.CONTENT_MIXES));
+        // Mixes are hidden by default now (see MediaServiceData#CONTENT_HIDDEN_DEFAULT), in every account
+        assertTrue(media.isContentHiddenInSettings(MediaServiceData.CONTENT_MIXES));
         assertTrue(media.isContentHiddenInSettings(MediaServiceData.CONTENT_SHORTS_HOME));
     }
 

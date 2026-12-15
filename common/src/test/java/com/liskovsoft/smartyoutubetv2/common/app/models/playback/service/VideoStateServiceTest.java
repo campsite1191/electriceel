@@ -24,7 +24,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class VideoStateServiceTest {
     private static final String DELIM = "&si;"; // VideoStateService.DELIM
     private static final long DURATION_MS = 60_000;

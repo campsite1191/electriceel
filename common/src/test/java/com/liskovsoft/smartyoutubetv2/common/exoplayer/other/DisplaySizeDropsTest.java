@@ -19,7 +19,7 @@ import static org.junit.Assert.assertNull;
  * each run learning it again. Kept across runs, for the display it was told on.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class DisplaySizeDropsTest {
     private final long[] mNow = {1_800_000_000_000L};
 

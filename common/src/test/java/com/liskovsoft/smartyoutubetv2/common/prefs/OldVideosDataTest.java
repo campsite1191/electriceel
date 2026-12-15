@@ -19,7 +19,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class OldVideosDataTest {
     private static final Account FIRST_ACCOUNT = TestAccounts.FIRST;
     private static final Account SECOND_ACCOUNT = TestAccounts.SECOND;

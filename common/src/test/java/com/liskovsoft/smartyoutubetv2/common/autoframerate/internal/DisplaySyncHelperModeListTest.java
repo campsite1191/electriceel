@@ -30,7 +30,7 @@ import java.util.function.Predicate;
  * Modes the display doesn't list (any more), and switches it lists but doesn't make
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class DisplaySyncHelperModeListTest {
     private static final Mode UHD_60 = new Mode(1, 3840, 2160, 60f);
     private static final Mode UHD_24 = new Mode(2, 3840, 2160, 24f);

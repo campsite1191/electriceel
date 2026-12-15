@@ -43,7 +43,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * and its body held 8 s ("then 8.0 s for 0 KB") on Cronet's HTTP/3, and the try that cut short only an open that hung waited it out.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class SabrInitRetryDataSourceTest {
     private static final byte[] BODY = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
     private static final DataSpec INIT = new DataSpec(Uri.parse("https://rr1---sn-test.googlevideo.com/videoplayback"),

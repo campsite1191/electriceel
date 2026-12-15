@@ -25,7 +25,7 @@ import static org.junit.Assert.fail;
  * #4352 and #5887, backported to the vendored 2.10.6). Here, not with the vendored ExoPlayer: that module's tests don't compile.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class PlaybackThreadTimeoutTest {
     private final CountDownLatch mUnblock = new CountDownLatch(1);
     private SimpleExoPlayer mPlayer;

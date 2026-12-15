@@ -24,7 +24,7 @@ import static org.junit.Assert.assertTrue;
  * The shared behavior of SectionFilterData is covered by CollaborationsDataTest
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class MembersDataTest {
     /**
      * No section: e.g. a playlist page (see VideoGroup.getFilterSectionId)

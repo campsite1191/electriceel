@@ -28,7 +28,7 @@ import static org.junit.Assert.assertTrue;
  * The Explore more topics setting in the rows of the sections (see ExploreTopicsData)
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class VideoGroupExploreTopicsTest {
     private ExploreTopicsData mData;
 

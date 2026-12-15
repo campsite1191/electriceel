@@ -35,7 +35,7 @@ import java.util.List;
 import java.util.Map;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class GoogleVideoFallbackDataSourceTest {
     private static final String GIVEN = "https://rr1---sn-given.googlevideo.com/videoplayback?itag=137&mn=sn-given%2Csn-second&fvip=3&sig=AB";
     private static final String GIVEN_HOST = "rr1---sn-given.googlevideo.com";

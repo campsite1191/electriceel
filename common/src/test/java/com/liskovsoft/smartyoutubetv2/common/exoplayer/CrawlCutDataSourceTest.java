@@ -47,7 +47,7 @@ import java.util.Map;
  * ended where it got to, as a read that times out, for the rest to be asked for again.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class CrawlCutDataSourceTest {
     private static final String HOST = "rr3---sn-test.googlevideo.com";
     private static final Uri URI = Uri.parse("https://" + HOST + "/videoplayback");

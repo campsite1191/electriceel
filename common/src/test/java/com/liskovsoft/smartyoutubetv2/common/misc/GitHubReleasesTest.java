@@ -13,7 +13,7 @@ import java.util.List;
 import static org.junit.Assert.assertEquals;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class GitHubReleasesTest {
     @Test
     public void parse_keepsTheOrderOfGitHub() throws IOException {

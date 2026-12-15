@@ -18,7 +18,7 @@ import static org.junit.Assert.assertEquals;
  * The lowest quality the app lowers a video to by itself (see PlayerData#getMinVideoHeight)
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class PlayerDataMinVideoHeightTest {
     @After
     public void tearDown() {

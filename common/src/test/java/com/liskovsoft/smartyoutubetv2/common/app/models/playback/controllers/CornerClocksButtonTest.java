@@ -28,7 +28,7 @@ import static org.junit.Assert.assertTrue;
  * video starts with the setting again, the same one reloaded keeps the choice.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class CornerClocksButtonTest {
     @After
     public void tearDown() {

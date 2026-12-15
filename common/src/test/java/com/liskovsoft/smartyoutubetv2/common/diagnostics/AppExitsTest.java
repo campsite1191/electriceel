@@ -40,7 +40,7 @@ import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class AppExitsTest {
     @Rule
     public TemporaryFolder mFolder = new TemporaryFolder();
@@ -94,7 +94,7 @@ public class AppExitsTest {
      * saved, with how long before now.
      */
     @Test
-    @Config(sdk = 30)
+    @Config(sdk = 31)
     public void theProcessBeforesExitIsKeptForTheRunsFirstStart() throws Exception {
         long now = System.currentTimeMillis();
         LastState.sPid = () -> 4242;
@@ -124,7 +124,7 @@ public class AppExitsTest {
      * The pid of the process before may be another's since: an exit of it before its last state was saved isn't its
      */
     @Test
-    @Config(sdk = 30)
+    @Config(sdk = 31)
     public void anExitBeforeTheLastStateWasSavedIsAnotherProcesss() throws Exception {
         long now = System.currentTimeMillis();
         LastState.sPid = () -> 4242;
@@ -141,11 +141,12 @@ public class AppExitsTest {
     }
 
     /**
-     * Before Android 11 no exit is kept: said so, with the last state the process before saved, how long ago and how long it had run
-     * (SVSS1QSG: a heap at 250 of 256 MB, and nothing told how its process ended). With none before this one, nothing.
+     * Android kept no exit of the process before: the last state it saved is all there is said, how long ago and how long it had
+     * run, with no reason told (SVSS1QSG: a heap at 250 of 256 MB, and nothing told how its process ended). With none before this
+     * one, nothing.
      */
     @Test
-    public void beforeAndroid11ThePreviousExitIsTheLastStateSaved() throws Exception {
+    public void theLastStateSavedIsThePreviousExitWhenAndroidKeptNone() throws Exception {
         long now = System.currentTimeMillis();
         LastState.sPid = () -> 4242;
         LastState.sWallClock = () -> now - 13_000;
@@ -161,7 +162,7 @@ public class AppExitsTest {
         AppExits.recordNew(getContext());
         JSONObject previous = AppExits.describePreviousExit(getContext());
 
-        assertEquals(AppExits.REASON_NOT_TOLD, previous.getString("reason"));
+        assertFalse(previous.has("reason"));
         assertTrue(previous.getJSONObject("lastState").getBoolean("playing"));
         assertAgo(13_000, previous.getJSONObject("lastState").getLong("savedAgoMs"));
         assertTrue(previous.getJSONObject("lastState").getLong("upMs") >= 0);
@@ -172,7 +173,7 @@ public class AppExitsTest {
      * RenderThread's own stack wasn't kept
      */
     @Test
-    @Config(sdk = 30)
+    @Config(sdk = 31)
     public void anAnrKeepsTheRenderThread() throws Exception {
         String traces = "----- pid 4242 at 2026-12-06 07:27:05 -----\n"
                 + "\"main\" prio=5 tid=1 Native\n"
@@ -207,7 +208,7 @@ public class AppExitsTest {
      * MZX5291X #105: an ANR with no main thread told, and why not known. It says whether Android kept no traces at all.
      */
     @Test
-    @Config(sdk = 30)
+    @Config(sdk = 31)
     public void anAnrWithoutTracesSaysWhy() throws Exception {
         ActivityManager activityManager = (ActivityManager) getContext().getSystemService(Context.ACTIVITY_SERVICE);
         shadowOf(activityManager).addApplicationExitInfo(ApplicationExitInfoBuilder.newBuilder()
@@ -329,7 +330,7 @@ public class AppExitsTest {
      * process was, the signal, and whether the device reports them
      */
     @Test
-    @Config(sdk = 30)
+    @Config(sdk = 31)
     public void aSignaledExitHasItsImportanceAndSignal() throws Exception {
         long now = System.currentTimeMillis();
         // Used then: a video loaded (an idle one is taken back unrecorded, see aLowMemoryKillWhileIdleIsNotRecorded)
@@ -360,7 +361,7 @@ public class AppExitsTest {
      * The WebView's process, killed with the app's: one exit
      */
     @Test
-    @Config(sdk = 30)
+    @Config(sdk = 31)
     public void aSandboxedProcessThatWentWithTheAppIsNotRecordedToo() throws Exception {
         long now = System.currentTimeMillis() - 120_000;
         addExit("com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0", now);
@@ -377,7 +378,7 @@ public class AppExitsTest {
      * Alone, the WebView's renderer failed
      */
     @Test
-    @Config(sdk = 30)
+    @Config(sdk = 31)
     public void aSandboxedProcessThatWentAloneIsRecorded() throws Exception {
         long now = System.currentTimeMillis() - 120_000;
         String sandbox = "com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0";
@@ -406,7 +407,7 @@ public class AppExitsTest {
      * Android closing it to make room: not a failure
      */
     @Test
-    @Config(sdk = 30)
+    @Config(sdk = 31)
     public void aCachedAppKilledIsNotRecorded() throws Exception {
         ActivityManager activityManager = (ActivityManager) getContext().getSystemService(Context.ACTIVITY_SERVICE);
         shadowOf(activityManager).addApplicationExitInfo(ApplicationExitInfoBuilder.newBuilder()
@@ -426,7 +427,7 @@ public class AppExitsTest {
      * Where the low memory killer reports its kills, they're low_memory ones: of a cached app, the same as a signaled one
      */
     @Test
-    @Config(sdk = 30)
+    @Config(sdk = 31)
     public void aCachedAppTheLowMemoryKillerKilledIsNotRecorded() throws Exception {
         ActivityManager activityManager = (ActivityManager) getContext().getSystemService(Context.ACTIVITY_SERVICE);
         shadowOf(activityManager).addApplicationExitInfo(ApplicationExitInfoBuilder.newBuilder()
@@ -445,7 +446,7 @@ public class AppExitsTest {
      * MZX5291X: 94 low_memory kills at importance 230, no player, activity or service, about 4 a day: taken back while idle, not failures
      */
     @Test
-    @Config(sdk = 30)
+    @Config(sdk = 31)
     public void aLowMemoryKillWhileIdleIsNotRecorded() throws Exception {
         ActivityManager activityManager = (ActivityManager) getContext().getSystemService(Context.ACTIVITY_SERVICE);
         shadowOf(activityManager).addApplicationExitInfo(ApplicationExitInfoBuilder.newBuilder()
@@ -461,7 +462,7 @@ public class AppExitsTest {
     }
 
     @Test
-    @Config(sdk = 30)
+    @Config(sdk = 31)
     public void anIdleExitIsOneWithNothingGoingOn() throws Exception {
         int lowMemory = ApplicationExitInfo.REASON_LOW_MEMORY;
         int perceptible = RunningAppProcessInfo.IMPORTANCE_PERCEPTIBLE;
@@ -486,7 +487,7 @@ public class AppExitsTest {
      * Killed for memory while it was used (e.g. playing in the background): a failure
      */
     @Test
-    @Config(sdk = 30)
+    @Config(sdk = 31)
     public void aLowMemoryKillWhileUsedIsRecorded() throws Exception {
         ActivityManager activityManager = (ActivityManager) getContext().getSystemService(Context.ACTIVITY_SERVICE);
         shadowOf(activityManager).addApplicationExitInfo(ApplicationExitInfoBuilder.newBuilder()
@@ -505,7 +506,7 @@ public class AppExitsTest {
      * Killed while the remote control's service ran: what it was doing comes with it, Android doesn't say
      */
     @Test
-    @Config(sdk = 30)
+    @Config(sdk = 31)
     public void anExitHasWhatItsProcessWasDoing() throws Exception {
         long now = System.currentTimeMillis();
         LastState.sPid = () -> 4242;
@@ -533,7 +534,7 @@ public class AppExitsTest {
      * whose main thread hung never saved it, and the next one recorded the same ANR again.
      */
     @Test
-    @Config(sdk = 30)
+    @Config(sdk = 31)
     public void anExitIsRecordedOnceAcrossStarts() throws Exception {
         addExit(getContext().getPackageName(), System.currentTimeMillis() - 60_000);
 
@@ -550,7 +551,7 @@ public class AppExitsTest {
      * Until its own file has one, the exit seen DebuggingData kept: an update records nothing twice
      */
     @Test
-    @Config(sdk = 30)
+    @Config(sdk = 31)
     public void theExitSeenBeforeIsStillSeen() throws Exception {
         long exitTs = System.currentTimeMillis() - 60_000;
         addExit(getContext().getPackageName(), exitTs);
@@ -565,7 +566,7 @@ public class AppExitsTest {
      * What the new process told the player isn't what the one that exited did
      */
     @Test
-    @Config(sdk = 30)
+    @Config(sdk = 31)
     public void anExitHasNoCommandsOfThisProcess() throws Exception {
         PlayerCommands.onNewVideo("this process's");
         PlayerCommands.onSeek(PlayerCommands.SOURCE_APP, 0);

@@ -27,7 +27,7 @@ import static org.junit.Assert.assertTrue;
  * The Top channels you watch setting in the rows of the sections (see TopChannelsData)
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class VideoGroupTopChannelsTest {
     private TopChannelsData mData;
 

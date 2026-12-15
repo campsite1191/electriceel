@@ -26,7 +26,7 @@ import static org.junit.Assert.assertTrue;
  * A channel is matched by its channel id, by its name only when the card or the entry has none (yuliskov/SmartTube#6311)
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class BlockedChannelDataTest {
     private static final String NEWS_ID = "UCaaaaaaaaaaaaaaaaaaaaaa";
     private static final String OTHER_NEWS_ID = "UCbbbbbbbbbbbbbbbbbbbbbb";

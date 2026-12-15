@@ -23,7 +23,7 @@ import static org.junit.Assert.assertTrue;
  * redirected from it, and nothing told whether it was the same network each time
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class MediaNetworksTest {
     private static final String HOST = "rr1---sn-4gxb5u-qo3l.googlevideo.com";
     private static final String URL = "https://" + HOST + "/videoplayback?mn=sn-4gxb5u-qo3l%2Csn-3c27sn7y&fvip=8";

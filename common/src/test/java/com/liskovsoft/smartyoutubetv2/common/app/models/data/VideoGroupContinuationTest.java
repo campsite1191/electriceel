@@ -19,7 +19,7 @@ import static org.junit.Assert.assertTrue;
  * (see MultipleRowsFragment#update).
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class VideoGroupContinuationTest {
     @Test
     public void rowWithTheContinuationButtonOnlyIsEmpty() {

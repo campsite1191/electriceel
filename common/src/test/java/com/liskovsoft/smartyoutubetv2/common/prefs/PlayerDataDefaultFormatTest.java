@@ -33,7 +33,7 @@ import static org.junit.Assert.assertTrue;
  * Each test has a PlayerData and settings of its own, on its own application, and the shared ones are put back after it.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class PlayerDataDefaultFormatTest {
     /**
      * A track picked in the player: VP9's ("vp9"), with its itag

@@ -37,7 +37,7 @@ import static org.junit.Assert.assertTrue;
  * 2026-11-19 (see YouTubeWebvttStylesTest).
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class StyledCaptionsTest {
     private static final String STYLED =
             "WEBVTT\nKind: captions\nLanguage: en\nStyle:\n::cue(c.green) { color: green; }\n::cue(c.yellow) { color: yellow; }\n##\n\n"

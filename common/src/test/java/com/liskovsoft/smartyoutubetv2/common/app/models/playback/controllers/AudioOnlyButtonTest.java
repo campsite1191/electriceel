@@ -33,7 +33,7 @@ import static org.junit.Assert.assertTrue;
  * settings stays, and is the one the video plays in again.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class AudioOnlyButtonTest {
     private static final FormatItem AV1_FHD = ExoFormatItem.fromVideoSpec("1920,1080,60,av01", false);
 

@@ -26,7 +26,7 @@ import static org.junit.Assert.assertFalse;
  * (9lKpEOEbr0U, stalled at its end over DASH and reloaded)
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class ReloadPositionTest {
     private static final long DURATION_MS = 1_972_000;
     private static final String VIDEO_ID = "9lKpEOEbr0U";

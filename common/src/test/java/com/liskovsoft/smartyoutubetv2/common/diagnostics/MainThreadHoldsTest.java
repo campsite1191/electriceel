@@ -22,7 +22,7 @@ import static org.robolectric.Shadows.shadowOf;
  * thread. The longest message since the source's prepare is told with a health failure.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class MainThreadHoldsTest {
     private final long[] mNow = {1_000_000};
     private int mSavedEngine;

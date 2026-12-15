@@ -17,7 +17,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class ChannelGroupFilterDataTest {
     private static final int SUBSCRIPTIONS_ROW = ChannelGroupFilterData.AREA_HOME_SUBSCRIPTIONS_ROW;
     private static final int[] SUPPORTED_AREAS = {

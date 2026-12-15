@@ -34,7 +34,7 @@ import static org.junit.Assert.assertTrue;
  * is asked for them, "Subtitles disabled" tentative till it has answered, and the video loaded again with the ones found
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class SubtitlesLookupControllerTest {
     private static final String VIDEO_ID = "UyZ2OXwtpI0";
 

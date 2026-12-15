@@ -26,7 +26,7 @@ import static org.junit.Assert.assertTrue;
  * "Not interested" and "Don't recommend channel" in every row (see VideoGroup#isNotInterested)
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class NotInterestedManagerTest {
     private static final String ACCOUNT = "one@example.com";
     private static final String OTHER_ACCOUNT = "two@example.com";

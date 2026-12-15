@@ -44,7 +44,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class UpdateErrorsTest {
     private static final String MANIFEST_URL = "https://raw.githubusercontent.com/cygnusx-1-org/electriceel/master/updates/electriceel_stable.json";
     private static final long MIB = 1024 * 1024;

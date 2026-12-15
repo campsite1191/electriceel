@@ -23,7 +23,7 @@ import static org.junit.Assert.assertTrue;
  * The shared behavior of SectionFilterData is covered by CollaborationsDataTest
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class CategoryFilterDataTest {
     private static final String[] KEYS = {
             CategoryFilterData.MUSIC_KEY, CategoryFilterData.GAMING_KEY, CategoryFilterData.SPORTS_KEY,

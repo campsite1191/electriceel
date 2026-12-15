@@ -41,7 +41,7 @@ import static org.junit.Assert.assertTrue;
  * written under its key is the class's value once it reads the data again
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class SyncedSettingsTest {
     private Context mContext;
     private AppPrefs mPrefs;

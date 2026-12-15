@@ -12,7 +12,7 @@ import java.util.Collections;
 import static org.junit.Assert.assertEquals;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class StartGraphTextTest {
     @After
     public void tearDown() {

@@ -12,7 +12,7 @@ import static org.junit.Assert.assertNull;
  * The audio delay typed in its dialog (see AppDialogUtil#createAudioDelayCategory)
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class AudioDelayInputTest {
     /**
      * The keyboards of many languages type a comma as the decimal separator: it was refused without a word

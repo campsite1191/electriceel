@@ -31,7 +31,7 @@ import static org.junit.Assert.assertTrue;
  * and left out of the rows below and of the pages a row gets later
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class VideoGroupDuplicatesTest {
     private static final BrowseSection HOME = new BrowseSection(MediaGroup.TYPE_HOME, "Home", BrowseSection.TYPE_ROW, 0);
     private final DuplicateFilter mFilter = new DuplicateFilter();

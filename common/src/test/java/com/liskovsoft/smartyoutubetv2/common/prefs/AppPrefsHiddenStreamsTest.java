@@ -24,7 +24,7 @@ import static org.junit.Assert.assertTrue;
  * Hide streams from Subscriptions of Hide content is part of Streamed or Live now (see AppPrefs.migrateHiddenStreams)
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class AppPrefsHiddenStreamsTest {
     private static final String STREAMED_KEY = StreamedData.class.getSimpleName();
     private static final int HIDDEN = MediaServiceData.CONTENT_MIXES | MediaServiceData.CONTENT_STREAMS_SUBSCRIPTIONS;

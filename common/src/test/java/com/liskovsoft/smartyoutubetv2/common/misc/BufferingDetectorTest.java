@@ -19,7 +19,7 @@ import static org.robolectric.Shadows.shadowOf;
  * The long stall: 20 s of buffering in all within a minute (see BufferingDetector)
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class BufferingDetectorTest {
     private int mStalls;
     private final BufferingDetector mDetector = new BufferingDetector(() -> mStalls++);

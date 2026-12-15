@@ -21,7 +21,7 @@ import static org.junit.Assert.assertTrue;
  * An account picked from another account starts from the default one.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class AppPrefsNoneSidebarTest {
     @Before
     public void setUp() {

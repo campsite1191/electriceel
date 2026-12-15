@@ -18,7 +18,7 @@ import static org.junit.Assert.assertTrue;
  * A failed /next answer's body is kept as its text: what the server said (NBFFQG45's 403s had none of it)
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class NextRequestsTest {
     private static final long WALL_TS = 1_795_125_600_000L;
 

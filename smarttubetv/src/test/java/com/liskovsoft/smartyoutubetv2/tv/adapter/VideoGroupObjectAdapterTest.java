@@ -27,7 +27,7 @@ import static org.junit.Assert.assertNull;
  * added, and the ones taken out of the grid don't come back with it
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28, application = Application.class)
+@Config(sdk = 31, application = Application.class)
 // The app's Conscrypt has no native library here, and no TLS is used
 @ConscryptMode(ConscryptMode.Mode.OFF)
 public class VideoGroupObjectAdapterTest {

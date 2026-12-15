@@ -36,7 +36,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class VideoCategoryManagerTest {
     private static final String MUSIC_ID = "music";
     private static final String GAMING_ID = "gaming";

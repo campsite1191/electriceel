@@ -24,7 +24,7 @@ import static org.junit.Assert.assertSame;
  * while it checks
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class UpdatesSettingsPresenterTest {
     @After
     public void tearDown() {

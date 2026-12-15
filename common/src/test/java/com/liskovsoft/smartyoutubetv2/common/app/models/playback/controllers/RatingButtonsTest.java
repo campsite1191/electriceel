@@ -24,7 +24,7 @@ import static org.junit.Assert.assertFalse;
  * PlayerKeyTranslator).
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class RatingButtonsTest {
     @After
     public void tearDown() {

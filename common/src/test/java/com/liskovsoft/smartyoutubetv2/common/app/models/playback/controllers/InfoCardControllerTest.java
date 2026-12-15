@@ -21,7 +21,7 @@ import static org.junit.Assert.assertTrue;
  * When an info card's teaser shows, which cards can be shown, and what a click opens
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class InfoCardControllerTest {
     // As YouTube gives them: 2:34.878 in, a teaser of 6 s, no end
     private static final long START_MS = 154_878;

@@ -23,7 +23,7 @@ import static org.junit.Assert.assertTrue;
  * HYWXH932 #1-#3: an AV1 720p30 preset on a box with no video/av01 failed at decoder init 9 times.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class NoDecoderTest {
     private static final MediaCodecInfo ALLWINNER_AVC = decoder("OMX.allwinner.video.decoder.avc", MimeTypes.VIDEO_H264);
     private static final MediaCodecInfo ALLWINNER_VP9 = decoder("OMX.allwinner.video.decoder.vp9", MimeTypes.VIDEO_VP9);

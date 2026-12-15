@@ -33,7 +33,7 @@ import static org.junit.Assert.assertTrue;
  * content, Hide or mark content, AiSList) and Home rows: there a checkbox picks where or what, and only the quick toggles are switches.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class SettingsTogglesTest {
     /**
      * Menus open menus: the rows of Hide content's Shorts, of Hide or mark content's Collaborations and their Sections
