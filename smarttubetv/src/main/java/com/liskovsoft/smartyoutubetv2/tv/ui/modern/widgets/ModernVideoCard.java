@@ -394,6 +394,8 @@ public class ModernVideoCard extends LinearLayout implements ScreensaverManager.
                 mTitle.setSelected(false);
                 mTitle.setSingleLine(false);
                 mTitle.setMaxLines(titleLines());
+                // A one-line title keeps the two-line height: the metadata of every card sits on the same baseline
+                mTitle.setMinLines(titleLines());
                 mTitle.setEllipsize(TextUtils.TruncateAt.END);
             }
 
@@ -591,19 +593,20 @@ public class ModernVideoCard extends LinearLayout implements ScreensaverManager.
 
     /**
      * The text colors of the classic cards on the box (light on the dark box, dark on the light box of the focused card), the
-     * markers in their shade for it
+     * markers in their shade for it. Outside the box the titles keep the primary color without the focus: only the ring and
+     * the row growth show it. The metadata stays secondary.
      */
     private void applyTextState(boolean focused, boolean bound) {
         boolean box = hasTextBox();
         boolean lightBox = box && ColorUtils.calculateLuminance(focused ? mBoxFocusedColor : mBoxColor) >= 0.5;
         int textColor = box ? (focused ? mBoxFocusedTextColor : mBoxTextColor) : mSecondaryColor;
-        mTitle.setTextColor(box ? textColor : focused ? mPrimaryColor : mSecondaryColor);
+        mTitle.setTextColor(box ? textColor : mPrimaryColor);
         mLine1.setTextColor(textColor);
         mLine2.setTextColor(textColor);
         mLabel.setTextColor(textColor);
         mLabel.setBackgroundResource(lightBox ? R.drawable.modern_badge_bg_on_light : R.drawable.modern_badge_bg);
         // A tab: its name and its icon as the title of the other tiles
-        int tabColor = focused ? mPrimaryColor : mSecondaryColor;
+        int tabColor = mPrimaryColor;
         mTabTitle.setTextColor(tabColor);
         mTabIcon.setImageTintList(ColorStateList.valueOf(tabColor));
 

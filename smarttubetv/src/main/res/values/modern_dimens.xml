@@ -44,8 +44,8 @@
     <!-- Space after the last column of a grid -->
     <dimen name="modern_grid_end_margin">36dp</dimen>
     <dimen name="modern_first_shelf_y">81dp</dimen>
-    <dimen name="modern_shelf_header_size">15sp</dimen>
-    <dimen name="modern_shelf_header_line_height">21dp</dimen>
+    <dimen name="modern_shelf_header_size">18sp</dimen>
+    <dimen name="modern_shelf_header_line_height">24dp</dimen>
     <dimen name="modern_shelf_spacing">18dp</dimen>
     <dimen name="modern_shelf_header_top">6dp</dimen>
     <dimen name="modern_shelf_header_bottom">4.5dp</dimen>
@@ -67,19 +67,19 @@
     <dimen name="modern_focus_ring_width">4.5dp</dimen>
     <dimen name="modern_focus_ring_inset">4.2dp</dimen>
     <dimen name="modern_focus_ring_radius">13.2dp</dimen>
-    <dimen name="modern_tile_title_top">12dp</dimen>
-    <dimen name="modern_tile_title_size">18sp</dimen>
-    <dimen name="modern_tile_title_line_height">24dp</dimen>
+    <dimen name="modern_tile_title_top">10dp</dimen>
+    <dimen name="modern_tile_title_size">16sp</dimen>
+    <dimen name="modern_tile_title_line_height">22dp</dimen>
     <!-- Hybrid skin: the classic card title size (lb_basic_card_title_text_size), the line height scaled by 16/18 -->
     <dimen name="modern_tile_title_size_hybrid">16sp</dimen>
     <dimen name="modern_tile_title_line_height_hybrid">21.33dp</dimen>
     <dimen name="modern_tile_title_bottom">3dp</dimen>
-    <dimen name="modern_tile_meta_size">12sp</dimen>
-    <dimen name="modern_tile_meta_line_height">16.5dp</dimen>
-    <dimen name="modern_tile_meta_line_gap">2.25dp</dimen>
+    <dimen name="modern_tile_meta_size">13sp</dimen>
+    <dimen name="modern_tile_meta_line_height">17dp</dimen>
+    <dimen name="modern_tile_meta_line_gap">2dp</dimen>
     <dimen name="modern_badge_radius">3dp</dimen>
     <dimen name="modern_badge_padding_h">3dp</dimen>
-    <dimen name="modern_badge_height">16.5dp</dimen>
+    <dimen name="modern_badge_height">17dp</dimen>
     <dimen name="modern_duration_margin">6dp</dimen>
     <dimen name="modern_resume_bar_height">3dp</dimen>
     <dimen name="modern_channel_tile_size">148.5dp</dimen>
