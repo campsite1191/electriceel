@@ -183,7 +183,7 @@ class DefaultSabrChunkSourceLiveTest {
 
     @Test
     fun theWaitEndsWhenTheLoadIsCanceled() {
-        val dataSource = DefaultSabrChunkSource.DelayedOpenDataSource(
+        val dataSource = DelayedOpenDataSource(
             FailingDataSource(), SystemClock.elapsedRealtime() + 60_000
         )
         Thread.currentThread().interrupt() // as the loader does when it cancels

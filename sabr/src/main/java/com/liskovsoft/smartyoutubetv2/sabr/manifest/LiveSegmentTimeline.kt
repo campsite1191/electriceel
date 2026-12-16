@@ -1,0 +1,21 @@
+package com.liskovsoft.smartyoutubetv2.sabr.manifest
+
+import com.liskovsoft.smartyoutubetv2.sabr.manifest.SegmentBase.SegmentTimelineElement
+
+internal class LiveSegmentTimeline(
+    private val startTime: Long,
+    private val duration: Long,
+    private val count: Int
+) : AbstractList<SegmentTimelineElement>(), RandomAccess {
+    override fun get(index: Int): SegmentTimelineElement {
+        if (index < 0 || index >= count) {
+            throw IndexOutOfBoundsException("Index: $index, size: $count")
+        }
+
+        return SegmentTimelineElement(startTime + index * duration, duration)
+    }
+
+    override val size: Int
+        get() = count
+}
+

@@ -117,7 +117,7 @@ open class SabrManifestBuilder {
      * A video's: its media's, to the ms (see MediaItemFormatInfo#getMediaDurationMs()). Its whole seconds (lengthSeconds) are
      * rounded: past the end, or short of it. A live stream's: the 48 hours its timeline spans from the start segment, as the DASH
      * live manifest's segments do (see parseSegmentTemplate). Unset, the player had no duration: SABR representations have no index
-     * to take it from (see SabrMediaSource.PeriodSeekInfo), and the app's live position is the player's duration less a buffer.
+     * to take it from (see PeriodSeekInfo), and the app's live position is the player's duration less a buffer.
      */
     private fun getDurationMs(formatInfo: MediaItemFormatInfo): Long {
         if (formatInfo.isLive()) {
@@ -362,23 +362,6 @@ open class SabrManifestBuilder {
     /**
      * Element i starts at the first one's start + i × the duration, as the elements added one after another did
      */
-    private class LiveSegmentTimeline(
-        private val startTime: Long,
-        private val duration: Long,
-        private val count: Int
-    ) : AbstractList<SegmentTimelineElement>(), RandomAccess {
-        override fun get(index: Int): SegmentTimelineElement {
-            if (index < 0 || index >= count) {
-                throw IndexOutOfBoundsException("Index: $index, size: $count")
-            }
-
-            return SegmentTimelineElement(startTime + index * duration, duration)
-        }
-
-        override val size: Int
-            get() = count
-    }
-
     private fun parseSegmentUrl(format: MediaFormat): MutableList<RangedUri> {
         val segments = ArrayList<RangedUri>()
 
