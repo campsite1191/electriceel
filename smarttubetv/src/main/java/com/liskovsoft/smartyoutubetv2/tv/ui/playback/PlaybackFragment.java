@@ -43,6 +43,11 @@ import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.ui.leanback.LeanbackPlayerAdapter;
 import androidx.media3.common.MediaMetadata;
 import androidx.media3.session.MediaSession;
+import androidx.media3.session.SessionCommand;
+import androidx.media3.session.SessionResult;
+import com.google.common.util.concurrent.Futures;
+import com.google.common.util.concurrent.ListenableFuture;
+import com.liskovsoft.smartyoutubetv2.tv.service.PlaybackMediaSessionService;
 import androidx.media3.extractor.text.Subtitle;
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector;
 import androidx.media3.common.util.Util;
@@ -170,7 +175,9 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     private float mCornerClocksAlpha = -1;
     private CornerClocksUpdater mCornerClocksUpdater;
     private boolean mIsEngineBlocked;
-    private MediaSession mMediaSession;
+    // The callback the media session service forwards to (see #createMediaSession), kept to be cleared with the player
+    @Nullable
+    private MediaSession.Callback mMediaSessionCallback;
     /**
      * A command of the media session this soon after a media key it was given came from that key (see #getMediaSessionSender)
      */
@@ -629,9 +636,10 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             mRowsSupportFragment.getBridgeAdapter().getPresenterMapper().clear();
             mRowsSupportFragment = null;
         }
-        if (mMediaSession != null) {
-            mMediaSession.release();
-            mMediaSession = null;
+        if (mMediaSessionCallback != null) {
+            // The session itself lives in the service (see PlaybackMediaSessionService): only the callback is this fragment's
+            PlaybackMediaSessionService.clearCallback(mMediaSessionCallback);
+            mMediaSessionCallback = null;
         }
         if (mPlayerGlue != null) {
             ((PlaybackTransportRowPresenter) mPlayerGlue.getPlaybackRowPresenter()).setOnActionLongClickedListener(null);
@@ -964,8 +972,12 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             return;
         }
 
-        mMediaSession = new MediaSession.Builder(getContext().getApplicationContext(), mPlayer)
-                .setCallback(new MediaSession.Callback() {
+        // The session lives in the service (see PlaybackMediaSessionService): system controls connect there even while
+        // this fragment is stopped. Started here, while in the foreground.
+        Context appContext = getContext().getApplicationContext();
+        appContext.startService(new Intent(appContext, PlaybackMediaSessionService.class));
+
+        mMediaSessionCallback = new MediaSession.Callback() {
                     // Next and previous are the app's queue, not the player's timeline's (a single item): taken here.
                     // A play or pause in the AFR window is refused (see below), the rest told for a failure (see PlayerCommands).
                     @Override
@@ -1020,8 +1032,26 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
                         return event != null && togglePlayInDialog(session.getPlayer(), event);
                     }
-                })
-                .build();
+
+                    // The custom layout's Next/Previous buttons (see PlaybackMediaSessionService): the app's queue, as the
+                    // seek-to-next/previous commands above are taken.
+                    @Override
+                    public ListenableFuture<SessionResult> onCustomCommand(MediaSession session, MediaSession.ControllerInfo controller,
+                                                                           SessionCommand command, Bundle args) {
+                        if (PlaybackMediaSessionService.COMMAND_NEXT.equals(command)) {
+                            mPlaybackPresenter.onNextClicked();
+                            return Futures.immediateFuture(new SessionResult(SessionResult.RESULT_SUCCESS));
+                        } else if (PlaybackMediaSessionService.COMMAND_PREVIOUS.equals(command)) {
+                            mPlaybackPresenter.onPreviousClicked();
+                            return Futures.immediateFuture(new SessionResult(SessionResult.RESULT_SUCCESS));
+                        }
+
+                        return MediaSession.Callback.super.onCustomCommand(session, controller, command, args);
+                    }
+                };
+
+        PlaybackMediaSessionService.setCallback(mMediaSessionCallback);
+        PlaybackMediaSessionService.setPlayer(mPlayer);
 
         updateMediaSessionMetadata();
     }
@@ -1091,7 +1121,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         String sender = null;
 
         try {
-            MediaSession.ControllerInfo info = mMediaSession != null ? mMediaSession.getControllerForCurrentRequest() : null;
+            MediaSession session = PlaybackMediaSessionService.getSessionInstance();
+            MediaSession.ControllerInfo info = session != null ? session.getControllerForCurrentRequest() : null;
             sender = info != null ? info.getPackageName() : null;
         } catch (RuntimeException e) {
             // Not in a callback of the session: nobody to name
