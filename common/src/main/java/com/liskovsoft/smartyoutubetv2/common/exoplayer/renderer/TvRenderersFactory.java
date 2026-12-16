@@ -43,6 +43,9 @@ public class TvRenderersFactory extends DefaultRenderersFactory {
         // Speed and pitch through the AudioTrack's own playback params where the device allows, instead of resampling:
         // Media3's audio sink falls back to its resampler when a track can't (see DefaultAudioSink).
         setEnableAudioOutputPlaybackParameters(true);
+        // A codec that can't be started falls back to the next one for the format, instead of failing the playback:
+        // the device's software decoder takes what its hardware decoder won't.
+        setEnableDecoderFallback(true);
 
         if (mPlayerTweaksData.isSWDecoderForced()) {
             setMediaCodecSelector(new BlacklistMediaCodecSelector());
