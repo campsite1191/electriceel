@@ -1,7 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.sabr
 
 import android.net.Uri
-import androidx.annotation.Nullable
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.datasource.DataSource
@@ -18,7 +17,7 @@ internal class SessionWaitChunk(
     dataSource: DataSource,
     trackFormat: Format,
     trackSelectionReason: Int,
-    @Nullable trackSelectionData: Any?,
+    trackSelectionData: Any?,
     private val manifest: SabrManifest
 ) : Chunk(
     dataSource, DataSpec(Uri.EMPTY), C.DATA_TYPE_UNKNOWN, trackFormat, trackSelectionReason, trackSelectionData,

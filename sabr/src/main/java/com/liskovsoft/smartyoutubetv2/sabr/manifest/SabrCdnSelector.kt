@@ -1,6 +1,5 @@
 package com.liskovsoft.smartyoutubetv2.sabr.manifest
 
-import androidx.annotation.Nullable
 import com.liskovsoft.smartyoutubetv2.sabr.GoogleVideoHosts
 import java.util.ArrayList
 
@@ -8,7 +7,7 @@ import java.util.ArrayList
  * Selects the host of a signed SABR URL: the one given, then the fallback host the YouTube app switches to
  * (see GoogleVideoHosts#toFallbackUrl). Never the redirector: SABR requests are POSTs, which a redirect turns into GETs.
  */
-internal class SabrCdnSelector(@Nullable initialUrl: String?) {
+internal class SabrCdnSelector(initialUrl: String?) {
     private val candidateUrls: MutableList<String> = ArrayList()
     private var selectedIndex = 0
 
@@ -27,7 +26,6 @@ internal class SabrCdnSelector(@Nullable initialUrl: String?) {
     }
 
     @Synchronized
-    @Nullable
     fun getCurrentUrl(): String? {
         return if (candidateUrls.isEmpty()) null else candidateUrls[selectedIndex]
     }
@@ -37,7 +35,7 @@ internal class SabrCdnSelector(@Nullable initialUrl: String?) {
      * advanced, a stale failure from an earlier network remains retryable.
      */
     @Synchronized
-    fun maybeAdvance(@Nullable failedUrl: String?): Boolean {
+    fun maybeAdvance(failedUrl: String?): Boolean {
         val failedIndex = findCandidateIndex(failedUrl)
 
         if (failedIndex < 0 || failedIndex > selectedIndex) {
@@ -92,7 +90,7 @@ internal class SabrCdnSelector(@Nullable initialUrl: String?) {
         return true
     }
 
-    private fun findCandidateIndex(@Nullable url: String?): Int {
+    private fun findCandidateIndex(url: String?): Int {
         val failedHost = GoogleVideoHosts.getHost(url)
 
         if (failedHost == null) {

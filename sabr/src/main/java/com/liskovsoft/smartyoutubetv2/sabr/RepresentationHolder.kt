@@ -1,7 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.sabr
 
 import androidx.annotation.CheckResult
-import androidx.annotation.Nullable
 import androidx.media3.common.MimeTypes
 import androidx.media3.extractor.Extractor
 import com.liskovsoft.smartyoutubetv2.sabr.chunk.ChunkExtractorWrapper
@@ -51,7 +50,6 @@ class RepresentationHolder internal constructor(
             return containerMimeType != null && !mimeTypeIsRawText(containerMimeType)
         }
 
-        @Nullable
         private fun createExtractorWrapper(
             trackType: Int,
             representation: Representation,

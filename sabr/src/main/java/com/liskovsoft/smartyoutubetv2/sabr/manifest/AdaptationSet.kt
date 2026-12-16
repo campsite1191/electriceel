@@ -1,7 +1,5 @@
 package com.liskovsoft.smartyoutubetv2.sabr.manifest
 
-import java.util.Collections
-
 /**
  * Represents a set of interchangeable encoded versions of a media content component.
  */
@@ -25,7 +23,7 @@ open class AdaptationSet(
      * {@link Representation}s in the adaptation set.
      */
     @JvmField
-    val representations: List<Representation> = Collections.unmodifiableList(representations)
+    val representations: List<Representation> = representations.toList()
 
     companion object {
         /**

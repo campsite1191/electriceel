@@ -1,7 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.sabr
 
 import android.util.SparseIntArray
-import androidx.annotation.Nullable
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.TrackGroup
@@ -24,7 +23,6 @@ import androidx.media3.exoplayer.upstream.Allocator
 import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import androidx.media3.exoplayer.upstream.LoaderErrorThrower
 import com.liskovsoft.smartyoutubetv2.sabr.manifest.AdaptationSet
-import com.liskovsoft.smartyoutubetv2.sabr.manifest.Representation
 import com.liskovsoft.smartyoutubetv2.sabr.manifest.SabrManifest
 import java.io.IOException
 
@@ -33,7 +31,7 @@ internal class SabrMediaPeriod(
     manifest: SabrManifest,
     periodIndex: Int,
     private val chunkSourceFactory: SabrChunkSource.Factory,
-    @Nullable private val transferListener: TransferListener?,
+    private val transferListener: TransferListener?,
     private val loadErrorHandlingPolicy: LoadErrorHandlingPolicy,
     private val eventDispatcher: EventDispatcher,
     private val elapsedRealtimeOffsetMs: Long,

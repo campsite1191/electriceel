@@ -1,6 +1,5 @@
 package com.liskovsoft.smartyoutubetv2.sabr
 
-import androidx.annotation.Nullable
 import androidx.annotation.VisibleForTesting
 import java.util.LinkedHashMap
 
@@ -24,7 +23,7 @@ object SabrSegmentTimes {
      */
     @JvmStatic
     @Synchronized
-    internal fun put(@Nullable requestUrl: String?, startMs: Long) {
+    internal fun put(requestUrl: String?, startMs: Long) {
         if (requestUrl == null || startMs < 0) {
             return
         }
@@ -44,7 +43,7 @@ object SabrSegmentTimes {
      */
     @JvmStatic
     @Synchronized
-    fun take(@Nullable requestUrl: String?): Long {
+    fun take(requestUrl: String?): Long {
         val startMs = if (requestUrl != null) sStartMs.remove(requestUrl) else null
 
         return startMs ?: -1

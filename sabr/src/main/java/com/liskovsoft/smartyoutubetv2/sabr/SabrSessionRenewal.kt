@@ -1,6 +1,5 @@
 package com.liskovsoft.smartyoutubetv2.sabr
 
-import androidx.annotation.Nullable
 
 /**
  * Asks for a new session of a SABR stream whose requests crawl on host after host (see SabrManifest#requestSessionRenewal), and tells
@@ -34,6 +33,6 @@ interface SabrSessionRenewal {
         /**
          * @param renewal of the stream whose requests it makes, null for none (e.g. a live stream's)
          */
-        fun setSessionRenewal(@Nullable renewal: SabrSessionRenewal?)
+        fun setSessionRenewal(renewal: SabrSessionRenewal?)
     }
 }

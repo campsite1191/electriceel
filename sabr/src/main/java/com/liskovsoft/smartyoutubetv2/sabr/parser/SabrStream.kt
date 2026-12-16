@@ -1,7 +1,5 @@
 package com.liskovsoft.smartyoutubetv2.sabr.parser
 
-import androidx.annotation.NonNull
-import androidx.annotation.Nullable
 import androidx.media3.datasource.HttpDataSource.HttpDataSourceException
 import androidx.media3.extractor.ExtractorInput
 import com.google.protobuf.InvalidProtocolBufferException
@@ -52,15 +50,15 @@ import java.net.SocketTimeoutException
 import java.util.HashSet
 
 class SabrStream(
-    @NonNull serverAbrStreamingUrl: String,
-    @NonNull videoPlaybackUstreamerConfig: String,
-    @NonNull clientInfo: ClientInfo,
+    serverAbrStreamingUrl: String,
+    videoPlaybackUstreamerConfig: String,
+    clientInfo: ClientInfo,
     liveSegmentTargetDurationSec: Int,
     liveSegmentTargetDurationToleranceMs: Int,
     startTimeMs: Long,
-    @Nullable `poToken`: String?,
+    `poToken`: String?,
     postLive: Boolean,
-    @Nullable videoId: String?,
+    videoId: String?,
     durationMs: Long
 ) {
     private val decoder = UMPDecoder()
@@ -139,7 +137,7 @@ class SabrStream(
      * a stream's first status, then each change. On the loader's thread.
      */
     fun interface ProtectionStatusListener {
-        fun onProtectionStatus(@Nullable videoId: String?, status: PoTokenStatus)
+        fun onProtectionStatus(videoId: String?, status: PoTokenStatus)
     }
 
     /**
@@ -150,7 +148,7 @@ class SabrStream(
         /**
          * @param fromUrl the stream's URL before, null for none
          */
-        fun onRedirect(@Nullable fromUrl: String?, toUrl: String)
+        fun onRedirect(fromUrl: String?, toUrl: String)
     }
 
     private class NoSegmentsTracker {
@@ -181,7 +179,6 @@ class SabrStream(
     /**
      * The track's last request (see describeRequest), null for none yet
      */
-    @Nullable
     private val videoId: String?
 
     /**
@@ -199,7 +196,6 @@ class SabrStream(
     @Volatile
     private var isInitRequest = false
 
-    @Nullable
     @Volatile
     private var responseError: IOException? = null
 
@@ -280,7 +276,6 @@ class SabrStream(
     /**
      * The connection error that ended a response early since the last call, null if none did.
      */
-    @Nullable
     fun pollResponseError(): IOException? {
         val error = responseError
         responseError = null
@@ -323,7 +318,6 @@ class SabrStream(
      * 22:1": each part's id and size, a media header with its segment's itag and number ("init" for an init segment), and the media parts
      * in a row as their count and bytes. Null for another request's response.
      */
-    @Nullable
     fun getInitResponseParts(): String? {
         val parts = initResponseParts
 
@@ -402,7 +396,7 @@ class SabrStream(
     /**
      * Of the streams fetched again (see SabrManifest#refreshSession, #requestSessionRefresh): the requests from now on send it
      */
-    fun setPoToken(@Nullable `poToken`: String?) {
+    fun setPoToken(`poToken`: String?) {
         processor.setPoToken(poToken)
     }
 
@@ -480,7 +474,6 @@ class SabrStream(
     /**
      * See SabrProcessor#getResponseFirstHeader
      */
-    @Nullable
     fun getResponseFirstHeader(iTag: Int): MediaHeader? {
         return processor.getResponseFirstHeader(iTag)
     }
@@ -498,7 +491,6 @@ class SabrStream(
     /**
      * See SabrProcessor#getNewestLiveHeader
      */
-    @Nullable
     fun getNewestLiveHeader(iTag: Int): MediaHeader? {
         return processor.getNewestLiveHeader(iTag)
     }
@@ -667,7 +659,6 @@ class SabrStream(
      * @return the poToken's status when the server withholds the media for it: pending, with no media in the last
      * MAX_PENDING_RESPONSES_WITHOUT_MEDIA responses. Null otherwise.
      */
-    @Nullable
     fun onResponseEnd(hasMedia: Boolean): PoTokenStatus? {
         val status = protectionStatus
         val isPending = status == PoTokenStatus.PENDING || status == PoTokenStatus.PENDING_MISSING
@@ -832,7 +823,7 @@ class SabrStream(
         return processor.processSabrSeek(sabrSeek).seekSabrParts
     }
 
-    private fun nextKnownUMPPart(@NonNull extractorInput: ExtractorInput): UMPPart? {
+    private fun nextKnownUMPPart(extractorInput: ExtractorInput): UMPPart? {
         while (true) {
             val part = decoder.decode(extractorInput)
 
@@ -906,7 +897,7 @@ class SabrStream(
     /**
      * Whether the stream can go on at the URL: not a live stream's of another broadcast, which it would have to start again at
      */
-    fun acceptsUrl(@Nullable url: String?): Boolean {
+    fun acceptsUrl(url: String?): Boolean {
         if (!processor.isLive() || this.url == null) {
             return true
         }
@@ -983,7 +974,7 @@ class SabrStream(
         private var backoffListener: BackoffListener? = null
 
         @JvmStatic
-        fun setBackoffListener(@Nullable listener: BackoffListener?) {
+        fun setBackoffListener(listener: BackoffListener?) {
             backoffListener = listener
         }
 
@@ -991,7 +982,7 @@ class SabrStream(
         private var protectionStatusListener: ProtectionStatusListener? = null
 
         @JvmStatic
-        fun setProtectionStatusListener(@Nullable listener: ProtectionStatusListener?) {
+        fun setProtectionStatusListener(listener: ProtectionStatusListener?) {
             protectionStatusListener = listener
         }
 
@@ -999,7 +990,7 @@ class SabrStream(
         private var redirectListener: RedirectListener? = null
 
         @JvmStatic
-        fun setRedirectListener(@Nullable listener: RedirectListener?) {
+        fun setRedirectListener(listener: RedirectListener?) {
             redirectListener = listener
         }
 
@@ -1008,7 +999,6 @@ class SabrStream(
          * has none, and an interrupted read is a canceled load. SABR wraps it in an IllegalStateException (see UMPDecoder).
          */
         @JvmStatic
-        @Nullable
         fun getConnectionError(error: Throwable?): IOException? {
             var cause = error
             while (cause != null) {
@@ -1023,7 +1013,7 @@ class SabrStream(
             return null
         }
 
-        private fun getStartMs(@Nullable header: MediaHeader?): Long {
+        private fun getStartMs(header: MediaHeader?): Long {
             if (header == null) {
                 return -1
             }

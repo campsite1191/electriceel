@@ -1,7 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.sabr
 
 import android.util.Base64
-import androidx.annotation.Nullable
 import com.google.protobuf.ByteString
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.liskovsoft.smartyoutubetv2.sabr.manifest.SabrManifestBuilder
@@ -37,8 +36,8 @@ object SabrLiveHeadProtocol {
      * What a response said: the head, or the URL the server sends the stream to, or neither (an error, the media came first)
      */
     class Result(
-        @Nullable @JvmField val head: SabrLiveHead?,
-        @Nullable @JvmField val redirectUrl: String?
+        @JvmField val head: SabrLiveHead?,
+        @JvmField val redirectUrl: String?
     )
 
     /**

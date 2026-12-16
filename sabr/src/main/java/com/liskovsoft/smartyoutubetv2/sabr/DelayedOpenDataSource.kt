@@ -2,7 +2,6 @@ package com.liskovsoft.smartyoutubetv2.sabr
 
 import android.net.Uri
 import android.os.SystemClock
-import androidx.annotation.Nullable
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.TransferListener
@@ -43,7 +42,6 @@ internal class DelayedOpenDataSource(
         return upstream.read(buffer, offset, readLength)
     }
 
-    @Nullable
     override fun getUri(): Uri? {
         return upstream.getUri()
     }

@@ -1,6 +1,5 @@
 package com.liskovsoft.smartyoutubetv2.sabr.parser.exceptions
 
-import androidx.annotation.Nullable
 import com.liskovsoft.smartyoutubetv2.sabr.protos.videostreaming.SabrError
 
 /**
@@ -12,7 +11,6 @@ open class SabrProtocolError : SabrStreamError {
     /**
      * E.g. sabr.malformed_config, null when the server sent none
      */
-    @Nullable
     @JvmField
     val type: String?
     /**
@@ -29,7 +27,6 @@ open class SabrProtocolError : SabrStreamError {
     /**
      * What the refused request asked for (see SabrManifest#describeRequest), null when not known
      */
-    @Nullable
     private var request: String? = null
     /**
      * How long before the refusal the session it was made with was swapped in (see SabrManifest#requestSessionRefresh), UNSET for the
@@ -43,7 +40,7 @@ open class SabrProtocolError : SabrStreamError {
         if (sabrError.hasError() && sabrError.getError().hasStatusCode()) sabrError.getError().getStatusCode() else UNSET
     )
 
-    constructor(@Nullable type: String?, action: Int, statusCode: Int) : super(getMessage(type, action, statusCode)) {
+    constructor(type: String?, action: Int, statusCode: Int) : super(getMessage(type, action, statusCode)) {
         this.type = type
         this.action = action
         this.statusCode = statusCode
@@ -55,7 +52,7 @@ open class SabrProtocolError : SabrStreamError {
      *
      * @param sessionAgeMs see {@link #getSessionAgeMs()}
      */
-    fun setRequest(@Nullable request: String?, sessionAgeMs: Long) {
+    fun setRequest(request: String?, sessionAgeMs: Long) {
         this.request = request
         this.sessionAgeMs = sessionAgeMs
     }
@@ -63,7 +60,6 @@ open class SabrProtocolError : SabrStreamError {
     /**
      * E.g. "init, video 248:xtags, audio 251, selected none, session 2", null when not known
      */
-    @Nullable
     fun getRequest(): String? {
         return request
     }
@@ -82,7 +78,7 @@ open class SabrProtocolError : SabrStreamError {
         /**
          * One line, for the player's message and the diagnostics, e.g. "SABR Protocol Error: sabr.malformed_config, action 2"
          */
-        private fun getMessage(@Nullable type: String?, action: Int, statusCode: Int): String {
+        private fun getMessage(type: String?, action: Int, statusCode: Int): String {
             val message = StringBuilder("SABR Protocol Error: ").append(if (type != null) type else "unknown")
 
             if (action != UNSET) {

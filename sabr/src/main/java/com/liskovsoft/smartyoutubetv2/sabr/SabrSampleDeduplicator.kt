@@ -1,7 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.sabr
 
 import android.util.SparseArray
-import androidx.annotation.Nullable
 import androidx.media3.common.DataReader
 import androidx.media3.common.Format
 import androidx.media3.common.util.Log
@@ -29,7 +28,6 @@ internal class SabrSampleDeduplicator(private val sabrStream: SabrStream) {
         var sequenceNumber: Long = -1
         /** The chunk that queued each sample of the segment, by sample time */
         val queuedSamples: MutableMap<Long, Chunk> = HashMap()
-        @Nullable
         var resentBy: Chunk? = null
     }
 
@@ -126,7 +124,7 @@ internal class SabrSampleDeduplicator(private val sabrStream: SabrStream) {
             flags: Int,
             size: Int,
             offset: Int,
-            @Nullable cryptoData: TrackOutput.CryptoData?
+            cryptoData: TrackOutput.CryptoData?
         ) {
             // The data of a dropped sample stays in the queue unreferenced, and the offset of the next sample
             // skips it. SampleQueue does the same while it waits for a keyframe.

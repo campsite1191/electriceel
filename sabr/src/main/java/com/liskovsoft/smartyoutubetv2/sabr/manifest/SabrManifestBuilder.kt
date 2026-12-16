@@ -1,8 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.sabr.manifest
 
 import android.text.TextUtils
-import androidx.annotation.NonNull
-import androidx.annotation.Nullable
 import androidx.media3.common.C
 import androidx.media3.common.DrmInitData
 import androidx.media3.common.DrmInitData.SchemeData
@@ -23,13 +21,10 @@ import com.liskovsoft.smartyoutubetv2.sabr.protos.videostreaming.StreamerContext
 import com.liskovsoft.youtubeapi.formatbuilders.mpdbuilder.MediaFormatComparator
 import com.liskovsoft.youtubeapi.formatbuilders.utils.ITagUtils
 import com.liskovsoft.youtubeapi.formatbuilders.utils.MediaFormatUtils
-import java.util.AbstractList
 import java.util.ArrayList
-import java.util.Collections
 import java.util.HashMap
 import java.util.HashSet
 import java.util.Locale
-import java.util.RandomAccess
 import java.util.TreeSet
 
 /**
@@ -44,7 +39,7 @@ open class SabrManifestBuilder {
     private lateinit var webmAudios: MutableMap<String, MutableSet<MediaFormat>>
     private lateinit var subs: MutableList<MediaSubtitle>
 
-    fun build(@NonNull formatInfo: MediaItemFormatInfo): SabrManifest {
+    fun build(formatInfo: MediaItemFormatInfo): SabrManifest {
         this.formatInfo = formatInfo
         val comp = MediaFormatComparator()
         mp4Videos = TreeSet(comp)
@@ -166,7 +161,7 @@ open class SabrManifestBuilder {
         }
 
         for (subtitle in subs) {
-            adaptationSets.add(parseAdaptationSet(Collections.singletonList(subtitle)))
+            adaptationSets.add(parseAdaptationSet(listOf(subtitle)))
         }
 
         return Pair(Period(id, startMs, adaptationSets), durationMs)
@@ -733,7 +728,7 @@ open class SabrManifestBuilder {
          * Each audio and video format of the manifest is one of them: the same itag, last modified time and tags. The requests name the
          * formats they're for by these.
          */
-        private fun hasFormats(manifest: SabrManifest, @Nullable formats: List<MediaFormat>?): Boolean {
+        private fun hasFormats(manifest: SabrManifest, formats: List<MediaFormat>?): Boolean {
             if (formats == null) {
                 return false
             }
@@ -766,11 +761,10 @@ open class SabrManifestBuilder {
             return true
         }
 
-        private fun getFormatKey(@Nullable itag: String?, lastModified: Long, @Nullable xtags: String?): String {
+        private fun getFormatKey(itag: String?, lastModified: Long, xtags: String?): String {
             return itag.toString() + "/" + lastModified + "/" + (xtags ?: "")
         }
 
-        @Nullable
         private fun getXtags(format: Format): String? {
             if (format.metadata == null) {
                 return null
@@ -883,8 +877,7 @@ open class SabrManifestBuilder {
          * Of the formats fetched again for a new session (see SabrManifest#requestSessionRefresh): null when they have no SABR stream
          */
         @JvmStatic
-        @Nullable
-        fun parseSession(@Nullable formatInfo: MediaItemFormatInfo?): SabrSession? {
+        fun parseSession(formatInfo: MediaItemFormatInfo?): SabrSession? {
             if (formatInfo == null || formatInfo.getServerAbrStreamingUrl() == null || formatInfo.getVideoPlaybackUstreamerConfig() == null ||
                 formatInfo.getClientInfo() == null || formatInfo.getAdaptiveFormats() == null
             ) {

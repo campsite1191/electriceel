@@ -1,6 +1,5 @@
 package com.liskovsoft.smartyoutubetv2.sabr.parser.exceptions
 
-import androidx.annotation.Nullable
 
 /**
  * The bytes of a SABR response don't read as what they should: a part whose id or size no part has, or one that isn't the protobuf
@@ -11,9 +10,7 @@ import androidx.annotation.Nullable
  * and an engine's from another's.
  */
 open class BrokenResponseError : IllegalStateException {
-    @Nullable
     private var response: String? = null
-    @Nullable
     private var partTrail: String? = null
 
     constructor(msg: String) : super(msg)
@@ -28,7 +25,7 @@ open class BrokenResponseError : IllegalStateException {
      * @param contentLength   -1 when not known
      * @param bytesLoaded     what the data source delivered of the response, against what the parts read of it (their position)
      */
-    fun setResponse(@Nullable contentType: String?, @Nullable contentEncoding: String?, contentLength: Long, bytesLoaded: Long) {
+    fun setResponse(contentType: String?, contentEncoding: String?, contentLength: Long, bytesLoaded: Long) {
         val text = StringBuilder()
 
         if (contentType != null) {
@@ -53,7 +50,7 @@ open class BrokenResponseError : IllegalStateException {
     /**
      * The parts read before it, oldest first, as "id:size", e.g. "35:12 20:1500 21:13": see SabrStream#getPartTrail
      */
-    fun setPartTrail(@Nullable partTrail: String?) {
+    fun setPartTrail(partTrail: String?) {
         this.partTrail = partTrail
     }
 

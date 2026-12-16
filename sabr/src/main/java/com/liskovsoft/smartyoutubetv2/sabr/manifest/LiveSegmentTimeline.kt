@@ -1,6 +1,8 @@
 package com.liskovsoft.smartyoutubetv2.sabr.manifest
 
 import com.liskovsoft.smartyoutubetv2.sabr.manifest.SegmentBase.SegmentTimelineElement
+import java.util.AbstractList
+import java.util.RandomAccess
 
 internal class LiveSegmentTimeline(
     private val startTime: Long,

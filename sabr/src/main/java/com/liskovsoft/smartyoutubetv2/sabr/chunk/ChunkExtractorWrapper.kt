@@ -1,7 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.sabr.chunk
 
 import android.util.SparseArray
-import androidx.annotation.Nullable
 import androidx.media3.common.C
 import androidx.media3.common.DataReader
 import androidx.media3.common.DrmInitData
@@ -29,7 +28,7 @@ import java.io.IOException
 class ChunkExtractorWrapper(
     @JvmField val extractor: Extractor,
     private val primaryTrackType: Int,
-    @Nullable private val primaryTrackManifestFormat: Format?
+    private val primaryTrackManifestFormat: Format?
 ) : ChunkExtractor, ExtractorOutput {
     private val bindingTrackOutputs = SparseArray<BindingTrackOutput>()
     private val positionHolder = PositionHolder()
@@ -222,7 +221,7 @@ class ChunkExtractorWrapper(
             flags: Int,
             size: Int,
             offset: Int,
-            @Nullable cryptoData: TrackOutput.CryptoData?
+            cryptoData: TrackOutput.CryptoData?
         ) {
             var flags = flags
             var size = size
@@ -273,7 +272,7 @@ class ChunkExtractorWrapper(
             flags: Int,
             size: Int,
             offset: Int,
-            @Nullable cryptoData: TrackOutput.CryptoData?
+            cryptoData: TrackOutput.CryptoData?
         ) {
             // Do nothing
         }

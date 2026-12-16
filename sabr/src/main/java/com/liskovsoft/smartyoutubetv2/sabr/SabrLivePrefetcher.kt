@@ -2,7 +2,6 @@ package com.liskovsoft.smartyoutubetv2.sabr
 
 import android.net.Uri
 import android.os.SystemClock
-import androidx.annotation.Nullable
 import androidx.annotation.VisibleForTesting
 import androidx.media3.common.C
 import androidx.media3.common.util.Log
@@ -33,7 +32,7 @@ import java.util.concurrent.atomic.AtomicInteger
  */
 internal class SabrLivePrefetcher(
     private val dataSourceFactory: DataSource.Factory,
-    @Nullable private val transferListener: TransferListener?
+    private val transferListener: TransferListener?
 ) {
     /**
      * Of the format asked for ahead, by the sequence number of the segment each response is for
@@ -126,11 +125,9 @@ internal class SabrLivePrefetcher(
         private val done = CountDownLatch(1)
 
         @Volatile
-        @Nullable
         private var data: ByteArray? = null
 
         @Volatile
-        @Nullable
         private var error: IOException? = null
 
         /**
@@ -185,7 +182,6 @@ internal class SabrLivePrefetcher(
         /**
          * @return the response, null when it failed or didn't come in time
          */
-        @Nullable
         @Throws(InterruptedIOException::class)
         fun await(timeoutMs: Long): ByteArray? {
             try {
@@ -201,7 +197,7 @@ internal class SabrLivePrefetcher(
         }
 
         @VisibleForTesting
-        fun complete(@Nullable data: ByteArray?, @Nullable error: IOException?) {
+        fun complete(data: ByteArray?, error: IOException?) {
             this.data = data
             this.error = error
             done.countDown()
@@ -245,7 +241,6 @@ internal class SabrLivePrefetcher(
             return upstream.read(buffer, offset, readLength)
         }
 
-        @Nullable
         override fun getUri(): Uri? {
             return upstream.getUri()
         }
@@ -268,12 +263,10 @@ internal class SabrLivePrefetcher(
         private val fetch: Fetch,
         private val upstream: DataSource
     ) : DataSource {
-        @Nullable
         private var data: ByteArray? = null
         private var position = 0
         private var isUpstream = false
 
-        @Nullable
         private var uri: Uri? = null
 
         override fun addTransferListener(transferListener: TransferListener) {
@@ -312,7 +305,6 @@ internal class SabrLivePrefetcher(
             return length
         }
 
-        @Nullable
         override fun getUri(): Uri? {
             return if (isUpstream) upstream.getUri() else uri
         }

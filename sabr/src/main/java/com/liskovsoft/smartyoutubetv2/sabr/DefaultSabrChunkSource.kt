@@ -3,11 +3,8 @@ package com.liskovsoft.smartyoutubetv2.sabr
 import android.annotation.SuppressLint
 import android.net.Uri
 import android.os.SystemClock
-import androidx.annotation.CheckResult
-import androidx.annotation.Nullable
 import androidx.media3.common.C
 import androidx.media3.common.Format
-import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.Assertions
 import androidx.media3.common.util.Log
 import androidx.media3.common.util.Util
@@ -31,10 +28,6 @@ import androidx.media3.exoplayer.trackselection.ExoTrackSelection
 import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy.LoadErrorInfo
 import androidx.media3.exoplayer.upstream.LoaderErrorThrower
-import androidx.media3.extractor.Extractor
-import androidx.media3.extractor.TrackOutput
-import com.liskovsoft.smartyoutubetv2.sabr.chunk.ChunkExtractorWrapper
-import com.liskovsoft.smartyoutubetv2.sabr.chunk.RawCcExtractor
 import com.liskovsoft.smartyoutubetv2.sabr.manifest.RangedUri
 import com.liskovsoft.smartyoutubetv2.sabr.manifest.Representation
 import com.liskovsoft.smartyoutubetv2.sabr.manifest.SabrManifest
@@ -47,13 +40,9 @@ import com.liskovsoft.smartyoutubetv2.sabr.parser.exceptions.SabrBackoffError
 import com.liskovsoft.smartyoutubetv2.sabr.parser.exceptions.SabrProtocolError
 import com.liskovsoft.smartyoutubetv2.sabr.parser.exceptions.SabrReloadPlayerError
 import com.liskovsoft.smartyoutubetv2.sabr.parser.exceptions.SabrStreamError
-import com.liskovsoft.smartyoutubetv2.sabr.parser.models.AudioSelector
-import com.liskovsoft.smartyoutubetv2.sabr.parser.models.CaptionSelector
 import com.liskovsoft.smartyoutubetv2.sabr.parser.models.FormatSelector
-import com.liskovsoft.smartyoutubetv2.sabr.parser.models.VideoSelector
 import com.liskovsoft.smartyoutubetv2.sabr.protos.videostreaming.MediaHeader
 import java.io.IOException
-import java.io.InterruptedIOException
 import java.net.SocketTimeoutException
 import java.util.ArrayList
 import java.util.HashMap
@@ -120,7 +109,7 @@ open class DefaultSabrChunkSource(
      * By format, the media header whose segment start was last recorded (see recordSegmentStart)
      */
     private val recordedSegmentHeaders: MutableMap<Int, MediaHeader> = HashMap()
-    @Nullable private val sampleDeduplicator: SabrSampleDeduplicator?
+    private val sampleDeduplicator: SabrSampleDeduplicator?
     private val sabrHeaders: MutableMap<String, String>
     private var nexChunkIdx = -1
     private var pendingSeekTimeUs = C.TIME_UNSET
@@ -144,7 +133,7 @@ open class DefaultSabrChunkSource(
     /**
      * Of a live stream with short segments (see SabrLivePrefetcher), null otherwise
      */
-    @Nullable private var livePrefetcher: SabrLivePrefetcher? = null
+    private var livePrefetcher: SabrLivePrefetcher? = null
     /**
      * How many segments of the format the last response held (see maybePrefetch): 1 till one says, and after a seek
      */
@@ -243,7 +232,7 @@ open class DefaultSabrChunkSource(
     /**
      * Of a live stream with segments of up to 2 s: the next ones are asked for while the player loads one (see SabrLivePrefetcher)
      */
-    /* package */ internal open fun enableLivePrefetch(dataSourceFactory: DataSource.Factory, @Nullable transferListener: TransferListener?) {
+    /* package */ internal open fun enableLivePrefetch(dataSourceFactory: DataSource.Factory, transferListener: TransferListener?) {
         if (sabrStream != null && manifest.isLive() && manifest.liveSegmentTargetDurationSec <= SabrLivePrefetcher.MAX_SEGMENT_DURATION_SEC) {
             livePrefetcher = SabrLivePrefetcher(dataSourceFactory, transferListener)
         }
@@ -743,10 +732,10 @@ open class DefaultSabrChunkSource(
          * (see SabrExtractorInput#MIN_SWALLOW_BACKOFF_MS)
          */
         private const val MAX_INIT_WAIT_MS = 15_000L
-        @Nullable @Volatile private var liveHeadWaitListener: LiveHeadWaitListener? = null
+        @Volatile private var liveHeadWaitListener: LiveHeadWaitListener? = null
 
         @JvmStatic
-        fun setLiveHeadWaitListener(@Nullable listener: LiveHeadWaitListener?) {
+        fun setLiveHeadWaitListener(listener: LiveHeadWaitListener?) {
             liveHeadWaitListener = listener
         }
         private fun isEndpointConnectionFailure(chunk: Chunk, error: Exception): Boolean {
@@ -763,7 +752,6 @@ open class DefaultSabrChunkSource(
          * Of the chunk's response, e.g. "application/vnd.yt-ump" for "Content-Type": null when it had none. The name in any case (OkHttp
          * tells it in lower case).
          */
-        @Nullable
         private fun getResponseHeader(chunk: Chunk, name: String): String? {
             val headers = chunk.responseHeaders ?: return null
 
@@ -780,7 +768,7 @@ open class DefaultSabrChunkSource(
         /**
          * -1 for none, or what isn't a number
          */
-        private fun parseLength(@Nullable contentLength: String?): Long {
+        private fun parseLength(contentLength: String?): Long {
             if (contentLength == null) {
                 return -1
             }
@@ -971,7 +959,6 @@ open class DefaultSabrChunkSource(
      *
      * @return its URL on the host the stream moved to, null for none
      */
-    @Nullable
     private fun moveToNextHost(unansweredUrl: String): String? {
         val manifest = this.manifest
 
@@ -1009,7 +996,7 @@ open class DefaultSabrChunkSource(
     }
     //private long getSegmentNum(
     //        RepresentationHolder representationHolder,
-    //        @Nullable MediaChunk previousChunk,
+    //        MediaChunk previousChunk,
     //        long loadPositionUs,
     //        long firstAvailableSegmentNum,
     //        long lastAvailableSegmentNum) {

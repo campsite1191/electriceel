@@ -1,6 +1,5 @@
 package com.liskovsoft.smartyoutubetv2.sabr
 
-import androidx.annotation.Nullable
 import java.util.function.BooleanSupplier
 
 /**
@@ -13,7 +12,7 @@ object ValidatedNetwork {
     private var sSupplier: BooleanSupplier? = null
 
     @JvmStatic
-    fun setSupplier(@Nullable supplier: BooleanSupplier?) {
+    fun setSupplier(supplier: BooleanSupplier?) {
         sSupplier = supplier
     }
 

@@ -1,6 +1,5 @@
 package com.liskovsoft.smartyoutubetv2.sabr
 
-import androidx.annotation.Nullable
 import androidx.annotation.VisibleForTesting
 import java.io.UnsupportedEncodingException
 import java.net.URI
@@ -33,7 +32,6 @@ object GoogleVideoHosts {
     /**
      * Keeps the networks marked failed across runs (see #setStore), null for none. Under sFailedNetworks' lock.
      */
-    @Nullable
     private var sStore: Store? = null
 
     /**
@@ -64,8 +62,7 @@ object GoogleVideoHosts {
      * `fallback_count=1`. Null when the URL doesn't name one (no fvip or a single network) or is already on it.
      */
     @JvmStatic
-    @Nullable
-    fun toFallbackUrl(@Nullable url: String?): String? {
+    fun toFallbackUrl(url: String?): String? {
         val uri = parse(url)
         val host = uri?.host
 
@@ -103,8 +100,7 @@ object GoogleVideoHosts {
      * query (e.g. a manifest, or a live segment's path-style URL), or is on the redirector already.
      */
     @JvmStatic
-    @Nullable
-    fun toRedirectorUrl(@Nullable url: String?): String? {
+    fun toRedirectorUrl(url: String?): String? {
         val uri = parse(url)
         val host = uri?.host
 
@@ -128,7 +124,7 @@ object GoogleVideoHosts {
      * parameters (e.g. the request number or the segment) don't count.
      */
     @JvmStatic
-    fun isSameMedia(@Nullable url: String?, @Nullable other: String?): Boolean {
+    fun isSameMedia(url: String?, other: String?): Boolean {
         val uri = parse(url)
         val otherUri = parse(other)
 
@@ -144,8 +140,7 @@ object GoogleVideoHosts {
     }
 
     @JvmStatic
-    @Nullable
-    fun getHost(@Nullable url: String?): String? {
+    fun getHost(url: String?): String? {
         val uri = parse(url)
 
         return uri?.host
@@ -155,7 +150,7 @@ object GoogleVideoHosts {
      * Skips the media network of this URL's host for a while (see FAILED_NETWORK_TTL_MS)
      */
     @JvmStatic
-    fun markNetworkFailed(@Nullable url: String?) {
+    fun markNetworkFailed(url: String?) {
         val network = extractNetwork(getHost(url))
 
         if (network == null) {
@@ -180,7 +175,7 @@ object GoogleVideoHosts {
      * check. Null for none.
      */
     @JvmStatic
-    fun setStore(@Nullable store: Store?) {
+    fun setStore(store: Store?) {
         synchronized(sFailedNetworks) {
             sStore = store
             sIsRestored = false
@@ -214,13 +209,12 @@ object GoogleVideoHosts {
      * The media network of the host, e.g. sn-4gxb5u-qo3l of rr1---sn-4gxb5u-qo3l.googlevideo.com; null for another host
      */
     @JvmStatic
-    @Nullable
-    fun getNetwork(@Nullable host: String?): String? {
+    fun getNetwork(host: String?): String? {
         return extractNetwork(host)
     }
 
     @JvmStatic
-    fun isNetworkFailed(@Nullable url: String?): Boolean {
+    fun isNetworkFailed(url: String?): Boolean {
         val network = extractNetwork(getHost(url))
 
         if (network == null) {
@@ -248,7 +242,7 @@ object GoogleVideoHosts {
      * Not skipped anymore: e.g. every host of a URL failed, and the first is tried again (see SabrCdnSelector)
      */
     @JvmStatic
-    fun clearNetworkFailed(@Nullable url: String?) {
+    fun clearNetworkFailed(url: String?) {
         val network = extractNetwork(getHost(url))
 
         if (network == null) {
@@ -278,8 +272,7 @@ object GoogleVideoHosts {
     /**
      * The media network of a host: sn-4gxb5u-qo3l of rr1---sn-4gxb5u-qo3l.googlevideo.com
      */
-    @Nullable
-    private fun extractNetwork(@Nullable host: String?): String? {
+    private fun extractNetwork(host: String?): String? {
         if (host == null || !host.endsWith(GOOGLEVIDEO_SUFFIX)) {
             return null
         }
@@ -294,12 +287,11 @@ object GoogleVideoHosts {
         return host.substring(networkStart + 3, networkEnd).lowercase()
     }
 
-    private fun isHostLabel(@Nullable value: String?): Boolean {
+    private fun isHostLabel(value: String?): Boolean {
         return value != null && value.matches(Regex("[A-Za-z0-9-]+"))
     }
 
-    @Nullable
-    private fun parse(@Nullable url: String?): URI? {
+    private fun parse(url: String?): URI? {
         if (url == null) {
             return null
         }
@@ -311,8 +303,7 @@ object GoogleVideoHosts {
         }
     }
 
-    @Nullable
-    private fun getQueryParameter(@Nullable rawQuery: String?, key: String): String? {
+    private fun getQueryParameter(rawQuery: String?, key: String): String? {
         if (rawQuery == null) {
             return null
         }
@@ -356,7 +347,6 @@ object GoogleVideoHosts {
         }
     }
 
-    @Nullable
     private fun replaceHost(url: String, uri: URI, host: String): String? {
         val oldAuthority = uri.rawAuthority
 
@@ -376,11 +366,11 @@ object GoogleVideoHosts {
         return url.substring(0, authorityStart) + newAuthority + url.substring(authorityStart + oldAuthority.length)
     }
 
-    private fun equals(@Nullable a: String?, @Nullable b: String?): Boolean {
+    private fun equals(a: String?, b: String?): Boolean {
         return if (a == null) b == null else a == b
     }
 
-    private fun equalsIgnoreCase(@Nullable a: String?, @Nullable b: String?): Boolean {
+    private fun equalsIgnoreCase(a: String?, b: String?): Boolean {
         return if (a == null) b == null else a.equals(b, ignoreCase = true)
     }
 }

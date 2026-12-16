@@ -1,6 +1,5 @@
 package com.liskovsoft.smartyoutubetv2.sabr
 
-import androidx.annotation.Nullable
 import androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException
 import java.util.ArrayDeque
 
@@ -15,7 +14,7 @@ class SabrRefusedRequest private constructor(
     /**
      * What it asked for (see SabrManifest#describeRequest), null when not known
      */
-    @Nullable @JvmField val request: String?,
+    @JvmField val request: String?,
     /**
      * How long before the session in use had been swapped in (see SabrManifest#getSessionAgeMs), -1 for the stream's first one
      */
@@ -34,7 +33,7 @@ class SabrRefusedRequest private constructor(
          */
         @JvmName("onLoadError")
         @JvmStatic
-        internal fun onLoadError(error: Throwable?, @Nullable request: String?, sessionAgeMs: Long) {
+        internal fun onLoadError(error: Throwable?, request: String?, sessionAgeMs: Long) {
             val refusal = findRefusal(error)
 
             if (refusal != null) {
@@ -51,9 +50,8 @@ class SabrRefusedRequest private constructor(
         /**
          * Of the refusal the error is, or came from: null when it's none, or none of the last ones kept
          */
-        @Nullable
         @JvmStatic
-        fun of(@Nullable error: Throwable?): SabrRefusedRequest? {
+        fun of(error: Throwable?): SabrRefusedRequest? {
             val kept: List<SabrRefusedRequest>
 
             synchronized(sKept) {
@@ -78,7 +76,6 @@ class SabrRefusedRequest private constructor(
             return null
         }
 
-        @Nullable
         private fun findRefusal(error: Throwable?): InvalidResponseCodeException? {
             var cause = error
             while (cause != null) {

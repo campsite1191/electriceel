@@ -1,8 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.sabr.parser
 
 import android.util.Base64
-import androidx.annotation.NonNull
-import androidx.annotation.Nullable
 import androidx.media3.extractor.ExtractorInput
 import com.google.protobuf.ByteString
 import com.liskovsoft.sharedutils.helpers.Helpers
@@ -44,14 +42,14 @@ import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 
 class SabrProcessor(
-    @NonNull videoPlaybackUstreamerConfig: String,
-    @NonNull clientInfo: ClientInfo,
+    videoPlaybackUstreamerConfig: String,
+    clientInfo: ClientInfo,
     liveSegmentTargetDurationSec: Int,
     liveSegmentTargetDurationToleranceMs: Int,
     playerTimeMs: Long,
-    @Nullable `poToken`: String?,
+    `poToken`: String?,
     postLive: Boolean,
-    @Nullable videoId: String?,
+    videoId: String?,
     durationMs: Long
 ) {
     private val videoPlaybackUstreamerConfig: String = videoPlaybackUstreamerConfig
@@ -680,7 +678,7 @@ class SabrProcessor(
     /**
      * Of the streams fetched again (see SabrManifest#refreshSession, #requestSessionRefresh): the requests from now on send it
      */
-    fun setPoToken(@Nullable `poToken`: String?) {
+    fun setPoToken(`poToken`: String?) {
         attestation = poToken
     }
 
@@ -787,7 +785,6 @@ class SabrProcessor(
         return emptySelector
     }
 
-    @NonNull
     fun getFormatSelector(): FormatSelector {
         return formatSelector!!
     }
@@ -797,7 +794,6 @@ class SabrProcessor(
         initializeFormatSelector()
     }
 
-    @NonNull
     fun getInitializedFormats(): MutableMap<Int, MediaHeader> {
         return initializedFormats
     }
@@ -806,7 +802,6 @@ class SabrProcessor(
      * Of a live stream, the newest media segment's header read for the format since the last reset, its media maybe still to come;
      * null for none
      */
-    @Nullable
     fun getNewestLiveHeader(iTag: Int): MediaHeader? {
         return newestLiveHeaders[iTag]
     }
@@ -814,7 +809,6 @@ class SabrProcessor(
     /**
      * Of the response being read (or the last one read), the first media segment's header of the format that ended in it; null for none
      */
-    @Nullable
     fun getResponseFirstHeader(iTag: Int): MediaHeader? {
         return responseFirstHeaders[iTag]
     }

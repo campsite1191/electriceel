@@ -2,8 +2,6 @@ package com.liskovsoft.smartyoutubetv2.sabr.manifest
 
 import android.os.SystemClock
 import android.util.Base64
-import androidx.annotation.NonNull
-import androidx.annotation.Nullable
 import androidx.annotation.VisibleForTesting
 import androidx.media3.common.C
 import androidx.media3.common.StreamKey
@@ -65,11 +63,11 @@ open class SabrManifest(
     @JvmField val publishTimeMs: Long,
     @JvmField val periods: List<Period>,
     serverAbrStreamingUrl: String,
-    @Nullable videoPlaybackUstreamerConfig: String?,
-    @Nullable `poToken`: String?,
+    videoPlaybackUstreamerConfig: String?,
+    `poToken`: String?,
     @JvmField val videoId: String,
     @JvmField val clientInfo: ClientInfo,
-    @Nullable @JvmField val visitorCookie: String?,
+    @JvmField val visitorCookie: String?,
     /**
      * A live stream's segment length (see SabrManifestBuilder), [NOT_LIVE] for a video or a finished stream
      */
@@ -94,7 +92,6 @@ open class SabrManifest(
     private var sabrRequestNumber = -1
     private val emptySelector = FormatSelector("ignored", true)
 
-    @Nullable
     private var sessionRefresher: SessionRefresher? = null
 
     /**
@@ -118,7 +115,6 @@ open class SabrManifest(
     /**
      * Of the session being asked for (see requestSessionRefresh)
      */
-    @Nullable
     private var pendingSessionOrigin: String? = null
 
     /**
@@ -156,8 +152,8 @@ open class SabrManifest(
         publishTimeMs: Long,
         periods: List<Period>,
         serverAbrStreamingUrl: String,
-        @Nullable videoPlaybackUstreamerConfig: String?,
-        @Nullable `poToken`: String?,
+        videoPlaybackUstreamerConfig: String?,
+        `poToken`: String?,
         videoId: String,
         clientInfo: ClientInfo
     ) : this(
@@ -178,11 +174,11 @@ open class SabrManifest(
         publishTimeMs: Long,
         periods: List<Period>,
         serverAbrStreamingUrl: String,
-        @Nullable videoPlaybackUstreamerConfig: String?,
-        @Nullable `poToken`: String?,
+        videoPlaybackUstreamerConfig: String?,
+        `poToken`: String?,
         videoId: String,
         clientInfo: ClientInfo,
-        @Nullable visitorCookie: String?
+        visitorCookie: String?
     ) : this(
         availabilityStartTimeMs, durationMs, minBufferTimeMs, dynamic, minUpdatePeriodMs,
         timeShiftBufferDepthMs, suggestedPresentationDelayMs, publishTimeMs, periods,
@@ -201,11 +197,11 @@ open class SabrManifest(
         publishTimeMs: Long,
         periods: List<Period>,
         serverAbrStreamingUrl: String,
-        @Nullable videoPlaybackUstreamerConfig: String?,
-        @Nullable `poToken`: String?,
+        videoPlaybackUstreamerConfig: String?,
+        `poToken`: String?,
         videoId: String,
         clientInfo: ClientInfo,
-        @Nullable visitorCookie: String?,
+        visitorCookie: String?,
         liveSegmentTargetDurationSec: Int
     ) : this(
         availabilityStartTimeMs, durationMs, minBufferTimeMs, dynamic, minUpdatePeriodMs,
@@ -311,7 +307,7 @@ open class SabrManifest(
     }
 
     @Synchronized
-    fun setSessionRefresher(@Nullable refresher: SessionRefresher?) {
+    fun setSessionRefresher(refresher: SessionRefresher?) {
         sessionRefresher = refresher
     }
 
@@ -334,7 +330,7 @@ open class SabrManifest(
      * @return whether the requests wait for the new session, or are made with one already in: false when there's no new one to
      * have here (no refresher, or one failed or didn't help), and the stream fails as before
      */
-    fun requestSessionRefresh(requestSessionId: Int, @Nullable reloadPlaybackToken: String?): Boolean {
+    fun requestSessionRefresh(requestSessionId: Int, reloadPlaybackToken: String?): Boolean {
         val refresher: SessionRefresher
         val refreshedSessionId: Int
 
@@ -407,7 +403,7 @@ open class SabrManifest(
      * @return whether the session was swapped in
      */
     @Synchronized
-    private fun onSessionRefreshed(refreshedSessionId: Int, @Nullable session: SabrSession?): Boolean {
+    private fun onSessionRefreshed(refreshedSessionId: Int, session: SabrSession?): Boolean {
         if (refreshedSessionId != sessionId || sessionRefreshStartMs == -1L) {
             Log.w(TAG, "A new session came after the ask for it timed out, or after another one was swapped in")
             return false
@@ -482,7 +478,7 @@ open class SabrManifest(
      * @return whether the session was swapped in
      */
     @Synchronized
-    private fun onSessionRenewed(renewedSessionId: Int, @Nullable session: SabrSession?): Boolean {
+    private fun onSessionRenewed(renewedSessionId: Int, session: SabrSession?): Boolean {
         sessionRenewalStartMs = -1
 
         if (renewedSessionId != sessionId) {
@@ -506,7 +502,6 @@ open class SabrManifest(
     /**
      * @return why the streams can't go on with the session, null when they can
      */
-    @Nullable
     private fun getRejection(session: SabrSession): String? {
         if (session.clientInfo.clientName != clientInfo.clientName) {
             return String.format("of the client %s, not %s", session.clientInfo.clientName, clientInfo.clientName)
@@ -534,7 +529,7 @@ open class SabrManifest(
      * What the server said of the streams so far (e.g. the playback cookie, the formats initialized) stays.
      */
     @Synchronized
-    fun refreshSession(serverAbrStreamingUrl: String, videoPlaybackUstreamerConfig: String, @Nullable poToken: String?) {
+    fun refreshSession(serverAbrStreamingUrl: String, videoPlaybackUstreamerConfig: String, poToken: String?) {
         cdnSelector = SabrCdnSelector(serverAbrStreamingUrl)
         this.videoPlaybackUstreamerConfig = videoPlaybackUstreamerConfig
         this.poToken = poToken
@@ -597,7 +592,7 @@ open class SabrManifest(
         trackType: Int,
         isInit: Boolean,
         seekTimeUs: Long,
-        @Nullable lastSegment: MediaHeader?
+        lastSegment: MediaHeader?
     ): VideoPlaybackAbrRequest {
         val activeStream = sabrStreams[trackType]
             ?: throw IllegalStateException("Active SabrStream not found for track type $trackType")
@@ -687,7 +682,6 @@ open class SabrManifest(
     /**
      * The track's last request (see describeRequest), null for none yet
      */
-    @Nullable
     fun getLastRequest(trackType: Int): String? {
         return lastRequests[trackType]
     }
@@ -724,7 +718,7 @@ open class SabrManifest(
      */
     private fun addBufferingInfoToAbrRequest(
         trackType: Int,
-        @Nullable lastSegment: MediaHeader?
+        lastSegment: MediaHeader?
     ): Pair<List<BufferedRange>, FormatId?> {
         if (!sabrStreams.containsKey(trackType)) {
             throw IllegalStateException("Active SabrStream not found for track type $trackType")
@@ -762,7 +756,6 @@ open class SabrManifest(
         return Pair(bufferedRanges, formatToDiscard)
     }
 
-    @Nullable
     private fun getInitializedFormat(iTag: Int): MediaHeader? {
         var initializedFormat: MediaHeader? = null
 
@@ -778,7 +771,6 @@ open class SabrManifest(
         return initializedFormat
     }
 
-    @NonNull
     private fun getFormatSelector(trackType: Int): FormatSelector {
         val sabrStream = sabrStreams[trackType]
 
@@ -791,7 +783,7 @@ open class SabrManifest(
      * @param format - The format to create a full buffer range for.
      * @return A BufferedRange object indicating the entire format is buffered.
      */
-    private fun createFullBufferRange(@NonNull format: FormatId): BufferedRange {
+    private fun createFullBufferRange(format: FormatId): BufferedRange {
         // FIX: of a live stream, every segment from the first. [MAX, MAX] covered none: its server goes by the segment numbers and
         // sent the other track's segment to each request, which threw it away and never got its own (see yt-dlp's consumed range of a
         // discarded format: sequence numbers 0 to max). A video's keeps [MAX, MAX]: with [0, MAX] its server sent the other
@@ -890,7 +882,7 @@ open class SabrManifest(
          *
          * @param reloadPlaybackToken the server's, for the player request (see ReloadPlayerResponse), null if it gave none
          */
-        fun refresh(@Nullable `reloadPlaybackToken`: String?, callback: SessionCallback)
+        fun refresh(`reloadPlaybackToken`: String?, callback: SessionCallback)
     }
 
     fun interface SessionCallback {
@@ -900,7 +892,7 @@ open class SabrManifest(
          * @param session null when there's none (e.g. the fetch failed)
          * @return whether it was swapped in: not one of another client, without the stream's formats, or late
          */
-        fun onSession(@Nullable session: SabrSession?): Boolean
+        fun onSession(session: SabrSession?): Boolean
     }
 
     companion object {

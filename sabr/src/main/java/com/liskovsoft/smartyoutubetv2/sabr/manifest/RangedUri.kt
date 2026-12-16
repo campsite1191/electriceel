@@ -16,7 +16,6 @@
 package com.liskovsoft.smartyoutubetv2.sabr.manifest
 
 import android.net.Uri
-import androidx.annotation.Nullable
 import androidx.media3.common.C
 import androidx.media3.common.util.UriUtil
 
@@ -24,7 +23,7 @@ import androidx.media3.common.util.UriUtil
  * Defines a range of data located at a reference uri.
  */
 class RangedUri(
-    @Nullable referenceUri: String?,
+    referenceUri: String?,
     /**
      * The (zero based) index of the first byte of the range.
      */
@@ -70,7 +69,7 @@ class RangedUri(
      * @param baseUri The optional base Uri.
      * @return The merged [RangedUri] if the merge was successful. Null otherwise.
      */
-    fun attemptMerge(@Nullable other: RangedUri?, baseUri: String): RangedUri? {
+    fun attemptMerge(other: RangedUri?, baseUri: String): RangedUri? {
         val resolvedUri = resolveUriString(baseUri)
 
         if (other == null || resolvedUri != other.resolveUriString(baseUri)) {
@@ -101,7 +100,7 @@ class RangedUri(
         return hashCodeValue
     }
 
-    override fun equals(@Nullable obj: Any?): Boolean {
+    override fun equals(obj: Any?): Boolean {
         if (this === obj) {
             return true
         }

@@ -1,6 +1,5 @@
 package com.liskovsoft.smartyoutubetv2.sabr
 
-import androidx.annotation.Nullable
 import androidx.annotation.VisibleForTesting
 import java.util.LinkedHashMap
 
@@ -20,7 +19,7 @@ object SabrInitParts {
 
     @JvmStatic
     @Synchronized
-    internal fun put(@Nullable requestUrl: String?, @Nullable parts: String?) {
+    internal fun put(requestUrl: String?, parts: String?) {
         if (requestUrl == null || parts == null || parts.isEmpty()) {
             return
         }
@@ -40,8 +39,7 @@ object SabrInitParts {
      */
     @JvmStatic
     @Synchronized
-    @Nullable
-    fun take(@Nullable requestUrl: String?): String? {
+    fun take(requestUrl: String?): String? {
         return if (requestUrl != null) sParts.remove(requestUrl) else null
     }
 

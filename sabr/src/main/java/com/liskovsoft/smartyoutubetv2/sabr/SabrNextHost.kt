@@ -1,6 +1,5 @@
 package com.liskovsoft.smartyoutubetv2.sabr
 
-import androidx.annotation.Nullable
 
 /**
  * Moves a SABR stream to its next host (see SabrManifest#maybeUseNextCdn) for a request of it that had no answer, not even its headers,
@@ -15,7 +14,6 @@ interface SabrNextHost {
      * @return the request's URL on the host the stream moved to; null when it didn't move (no validated network, no other host, a URL
      * the stream doesn't know): it's sent again where it was
      */
-    @Nullable
     fun moveToNextHost(unansweredUrl: String): String?
 
     /**
@@ -25,6 +23,6 @@ interface SabrNextHost {
         /**
          * @param nextHost of the stream whose requests it makes, null for none: sent again where they were
          */
-        fun setNextHost(@Nullable nextHost: SabrNextHost?)
+        fun setNextHost(nextHost: SabrNextHost?)
     }
 }

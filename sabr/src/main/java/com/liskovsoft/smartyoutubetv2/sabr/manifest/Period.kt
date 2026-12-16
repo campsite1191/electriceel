@@ -1,8 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.sabr.manifest
 
-import androidx.annotation.Nullable
 import androidx.media3.common.C
-import java.util.Collections
 
 /**
  * Encapsulates media content components over a contiguous period of time.
@@ -11,7 +9,7 @@ open class Period(
     /**
      * The period identifier, if one exists.
      */
-    @Nullable @JvmField val id: String?,
+    @JvmField val id: String?,
     /**
      * The start time of the period in milliseconds.
      */
@@ -25,7 +23,7 @@ open class Period(
      * The adaptation sets belonging to the period.
      */
     @JvmField
-    val adaptationSets: List<AdaptationSet> = Collections.unmodifiableList(adaptationSets)
+    val adaptationSets: List<AdaptationSet> = adaptationSets.toList()
 
     /**
      * Returns the index of the first adaptation set of a given type, or {@link C#INDEX_UNSET} if no
