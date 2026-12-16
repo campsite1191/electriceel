@@ -478,7 +478,7 @@ open class SabrManifestBuilder {
         val roleFlags = C.ROLE_FLAG_SUBTITLE or (if (sub.isOriginal()) C.ROLE_FLAG_MAIN else 0) or (if (sub.isOriginalAuto()) C.ROLE_FLAG_ALTERNATE else 0) or
                 (if (sub.isAutoDub()) C.ROLE_FLAG_DUB else 0)
         val selectionFlags = 0
-        // keep mId incrementing, but use vssId as id to make it unique and more meaningful
+        // The counter still increments, but the vssId is the id: unique and more meaningful
         idCounter++
         val bandwidth = 268
         val mimeType = sub.getMimeType()
