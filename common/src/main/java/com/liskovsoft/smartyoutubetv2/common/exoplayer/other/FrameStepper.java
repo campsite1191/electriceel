@@ -9,7 +9,7 @@ import androidx.media3.common.Player;
 import androidx.media3.exoplayer.SeekParameters;
 import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.common.Timeline;
-import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.renderer.DebugInfoMediaCodecVideoRenderer;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.renderer.DebugInfoMediaCodecVideoRenderer;
 
 /**
  * Steps a paused video forward one frame at a time, by an exact seek to the next frame's time

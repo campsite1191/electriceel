@@ -1,4 +1,4 @@
-package com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.renderer;
+package com.liskovsoft.smartyoutubetv2.common.exoplayer.renderer;
 
 import android.annotation.TargetApi;
 import android.content.Context;

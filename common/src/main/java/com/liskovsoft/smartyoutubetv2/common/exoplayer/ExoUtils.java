@@ -1,4 +1,4 @@
-package com.liskovsoft.smartyoutubetv2.common.exoplayer.versions;
+package com.liskovsoft.smartyoutubetv2.common.exoplayer;
 
 import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.common.Player;

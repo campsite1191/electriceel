@@ -6,7 +6,7 @@ import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector;
 import com.google.android.exoplayer2.video.VideoFrameRateHint;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.listener.PlayerEventListener;
-import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.renderer.DebugInfoMediaCodecVideoRenderer;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.renderer.DebugInfoMediaCodecVideoRenderer;
 
 import org.junit.After;
 import org.junit.Test;

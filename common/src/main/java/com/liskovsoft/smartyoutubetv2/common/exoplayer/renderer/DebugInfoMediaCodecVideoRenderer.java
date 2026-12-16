@@ -1,4 +1,4 @@
-package com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.renderer;
+package com.liskovsoft.smartyoutubetv2.common.exoplayer.renderer;
 
 import android.content.Context;
 import android.media.MediaCodec;
@@ -23,7 +23,7 @@ import androidx.media3.exoplayer.video.VideoRendererEventListener;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.TunneledFrames;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.KeyframeResume;
-import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.ExoUtils;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.ExoUtils;
 
 import java.nio.ByteBuffer;
 import java.util.Collections;
