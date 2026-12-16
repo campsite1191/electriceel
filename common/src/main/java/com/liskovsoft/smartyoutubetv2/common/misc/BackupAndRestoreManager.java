@@ -184,27 +184,6 @@ public class BackupAndRestoreManager implements MotherActivity.OnPermissions {
             return;
         }
 
-        //if (hasAccessOnlyToAppFolders()) {
-        //    File mediaDir = FileHelpers.getExternalMediaDirectory(mContext);
-        //    File dataDir = new File(mediaDir, "data");
-        //    FileHelpers.delete(dataDir);
-        //} else if (currentBackup.isDirectory()) { // plain sdcard storage
-        //    // remove old backup <app_id>/Backup
-        //    FileHelpers.delete(currentBackup);
-        //}
-        //
-        //if (mSharedPrefsDir.isDirectory() && !FileHelpers.isEmpty(mSharedPrefsDir)) {
-        //    File destination = new File(currentBackup, mSharedPrefsDir.getName());
-        //    FileHelpers.copy(mSharedPrefsDir, destination, fileName -> Helpers.endsWithAny(fileName.toString(), Utils.BACKUP_PATTERNS), null);
-        //
-        //    // Don't store unique id
-        //    FileHelpers.delete(new File(destination, HiddenPrefs.SHARED_PREFERENCES_NAME + ".xml"));
-        //}
-        //
-        //if (mFilesDir.isDirectory() && !FileHelpers.isEmpty(mFilesDir)) {
-        //    File destination = new File(currentBackup, mFilesDir.getName());
-        //    FileHelpers.copy(mFilesDir, destination, null, fileName -> Helpers.endsWithAny(fileName.toString(), Utils.BACKUP_DIR_PATTERNS));
-        //}
 
         backupToDir(currentBackup);
 

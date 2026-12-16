@@ -257,35 +257,6 @@ public class VideoTrack extends MediaTrack {
         return 1;
     }
 
-    //private int inBoundsPreset(String id1, String id2, int size1, int size2, float frameRate1, float frameRate2, String codecs1, String codecs2) {
-    //    int result = -1;
-    //
-    //    if (Helpers.equals(id1, id2)) {
-    //        result = 0;
-    //    } else if (sizeEquals(size1, size2)) {
-    //        if (fpsEquals(frameRate2, frameRate1)) {
-    //            if (TrackSelectorUtil.isHdrCodec(codecs1) == TrackSelectorUtil.isHdrCodec(codecs2)) {
-    //                result = 0;
-    //            } else if (TrackSelectorUtil.isHdrCodec(codecs1)) {
-    //                result = 1;
-    //            }
-    //        } else if (fpsLessOrEquals(frameRate2, frameRate1)) {
-    //            if (TrackSelectorUtil.isHdrCodec(codecs1) == TrackSelectorUtil.isHdrCodec(codecs2)) {
-    //                result = 1;
-    //            } else if (TrackSelectorUtil.isHdrCodec(codecs1)) {
-    //                result = 1;
-    //            }
-    //        }
-    //    } else if (sizeLessOrEquals(size2, size1) && fpsLessOrEquals(frameRate2, frameRate1)) {
-    //        if (TrackSelectorUtil.isHdrCodec(codecs1) == TrackSelectorUtil.isHdrCodec(codecs2)) {
-    //            result = 1;
-    //        } else if (TrackSelectorUtil.isHdrCodec(codecs1)) {
-    //            result = 1;
-    //        }
-    //    }
-    //
-    //    return result;
-    //}
 
     private int compare(String id1, String id2, int size1, int size2, float frameRate1, float frameRate2, String codecs1, String codecs2, int bitrate1, int bitrate2) {
         if (Helpers.equals(id1, id2)) {
@@ -317,25 +288,6 @@ public class VideoTrack extends MediaTrack {
         return result == 0 && TrackSelectorUtil.codecNameShort(codecs1).equals(TrackSelectorUtil.codecNameShort(codecs2)) ? bitrate1 - bitrate2 : result;
     }
 
-    //private int compare(String id1, String id2, int size1, int size2, float frameRate1, float frameRate2, String codecs1, String codecs2) {
-    //    int result = -1;
-    //
-    //    if (Helpers.equals(id1, id2)) {
-    //        result = 0;
-    //    } else if (sizeLessOrEquals(size2, size1)) {
-    //        if (fpsLessOrEquals(frameRate2, frameRate1)) {
-    //            if (TrackSelectorUtil.isHdrCodec(codecs1) == TrackSelectorUtil.isHdrCodec(codecs2)) {
-    //                result = 0;
-    //            } else if (TrackSelectorUtil.isHdrCodec(codecs2)) {
-    //                result = -1;
-    //            } else {
-    //                result = 1;
-    //            }
-    //        }
-    //    }
-    //
-    //    return result;
-    //}
 
     // Shorts fix
     private boolean exceedHeightLimit(Format format) {

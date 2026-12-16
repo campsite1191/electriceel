@@ -1083,27 +1083,6 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.screen_dimming_timeout), options);
     }
 
-    //private void appendTimeFormatCategory(SettingsRows settingsPresenter) {
-    //    List<OptionItem> options = new ArrayList<>();
-    //
-    //    options.add(UiOptionItem.from(
-    //            getContext().getString(R.string.time_format_24),
-    //            option -> {
-    //                mGeneralData.setTimeFormat(GeneralData.TIME_FORMAT_24);
-    //                mRestartApp = true;
-    //            },
-    //            mGeneralData.getTimeFormat() == GeneralData.TIME_FORMAT_24));
-    //
-    //    options.add(UiOptionItem.from(
-    //            getContext().getString(R.string.time_format_12),
-    //            option -> {
-    //                mGeneralData.setTimeFormat(GeneralData.TIME_FORMAT_12);
-    //                mRestartApp = true;
-    //            },
-    //            mGeneralData.getTimeFormat() == GeneralData.TIME_FORMAT_12));
-    //
-    //    settingsPresenter.appendRadioCategory(getContext().getString(R.string.time_format), options);
-    //}
 
     private void appendHistoryCategory(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();

@@ -192,25 +192,6 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         sortedTracks.add(noMediaTrack);
         renderer.selectedTrack = noMediaTrack;
 
-        //if (rendererIndex == RENDERER_INDEX_SUBTITLE) {
-        //    // AUTO OPTION: add disable subs option
-        //    MediaTrack noSubsTrack = MediaTrack.forRendererIndex(rendererIndex);
-        //    // Temporal selection.
-        //    // Real selection will be override later on setSelection() routine.
-        //    noSubsTrack.isSelected = true;
-        //    sortedTracks.add(noSubsTrack);
-        //    renderer.selectedTrack = noSubsTrack;
-        //} else if (rendererIndex == RENDERER_INDEX_AUDIO) {
-        //    MediaTrack noAudioTrack = MediaTrack.forRendererIndex(rendererIndex);
-        //    noAudioTrack.isSelected = true;
-        //    sortedTracks.add(noAudioTrack);
-        //    renderer.selectedTrack = noAudioTrack;
-        //} else if (rendererIndex == RENDERER_INDEX_VIDEO) {
-        //    MediaTrack noVideoTrack = MediaTrack.forRendererIndex(rendererIndex);
-        //    noVideoTrack.isSelected = true;
-        //    sortedTracks.add(noVideoTrack);
-        //    renderer.selectedTrack = noVideoTrack;
-        //}
 
         for (int groupIndex = 0; groupIndex < renderer.trackGroups.length; groupIndex++) {
             TrackGroup group = renderer.trackGroups.get(groupIndex);
@@ -301,22 +282,6 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         renderer.isDisabled = renderer.selectedTrack == null;
         renderer.selectedTrack = renderer.selectedTrack == null ? noMediaTrack : renderer.selectedTrack;
 
-        //// Special handling for tracks with auto option
-        //if (rendererIndex == RENDERER_INDEX_SUBTITLE && renderer.selectedTrack == null) { // no subs selected
-        //    MediaTrack noSubsTrack = renderer.sortedTracks.first();
-        //    noSubsTrack.isSelected = true;
-        //    renderer.selectedTrack = noSubsTrack;
-        //} else if (rendererIndex == RENDERER_INDEX_AUDIO && renderer.selectedTrack == null) { // no audio selected
-        //    MediaTrack noAudioTrack = renderer.sortedTracks.first();
-        //    noAudioTrack.isSelected = true;
-        //    renderer.selectedTrack = noAudioTrack;
-        //    renderer.isDisabled = true;
-        //} else if (rendererIndex == RENDERER_INDEX_VIDEO && renderer.selectedTrack == null) { // no video selected
-        //    MediaTrack noVideoTrack = renderer.sortedTracks.first();
-        //    noVideoTrack.isSelected = true;
-        //    renderer.selectedTrack = noVideoTrack;
-        //    renderer.isDisabled = true;
-        //}
     }
 
     private void enableAutoSelection(int rendererIndex) {
@@ -1143,15 +1108,6 @@ public class TrackSelectorManager implements TrackSelectorCallback {
                     if (bounds >= 0) {
                         int compare = mediaTrack.compare(result);
 
-                        //if (compare == 0) {
-                        //    if (MediaTrack.codecEquals(mediaTrack, originTrack)) {
-                        //        result = mediaTrack;
-                        //    }
-                        //} else if (compare > 0) {
-                        //    if (!MediaTrack.preferByCodec(result, mediaTrack)) {
-                        //        result = mediaTrack;
-                        //    }
-                        //}
 
                         if (compare == 0 && MediaTrack.preferByVariant(originTrack, result, mediaTrack)) {
                             if (MediaTrack.codecEquals(mediaTrack, originTrack)) {
@@ -1251,42 +1207,6 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         List<MediaTrack[]> originTracks = null;
         List<MediaTrack[]> resultTracksFallback = null;
 
-        //// Tracks are grouped by the language/formats
-        //for (MediaTrack[] trackGroup : trackGroupList) {
-        //    if (trackGroup != null && trackGroup.length >= 1) {
-        //        MediaTrack mediaTrack = null;
-        //
-        //        // All tracks in the group have same language. Pick up first non empty.
-        //        for (MediaTrack track : trackGroup) {
-        //            if (track != null) {
-        //                mediaTrack = track;
-        //                break;
-        //            }
-        //        }
-        //
-        //        if (mediaTrack != null && mediaTrack.format != null) {
-        //            if (resultLanguage != null && Helpers.startsWith(mediaTrack.format.language, resultLanguage)) { // en-us
-        //                if (resultTracks == null) {
-        //                    resultTracks = new ArrayList<>();
-        //                }
-        //
-        //                resultTracks.add(trackGroup);
-        //            } else if (originLanguage != null && Helpers.startsWith(mediaTrack.format.language, originLanguage)) {
-        //                if (originTracks == null) {
-        //                    originTracks = new ArrayList<>();
-        //                }
-        //
-        //                originTracks.add(trackGroup);
-        //            } else if (Helpers.contains(mediaTrack.format.language, DEFAULT_LANGUAGE)) { // original, descriptive, dubbed, secondary
-        //                if (resultTracksFallback == null) {
-        //                    resultTracksFallback = new ArrayList<>();
-        //                }
-        //
-        //                resultTracksFallback.add(trackGroup);
-        //            }
-        //        }
-        //    }
-        //}
 
         // Tracks are grouped by the language/formats
         for (MediaTrack[] trackGroup : trackGroupList) {

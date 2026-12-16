@@ -28,30 +28,6 @@ public class BlacklistMediaCodecSelector implements MediaCodecSelector {
             "OMX.MS.", "c2.qti.", "c2.mtk.", "c2.rk.", "c2.amlogic."
     };
 
-    // Ver. 2.9.6
-    //@Override
-    //public List<MediaCodecInfo> getDecoderInfos(String mimeType, boolean requiresSecureDecoder) throws MediaCodecUtil.DecoderQueryException {
-    //
-    //    List<MediaCodecInfo> codecInfos = MediaCodecUtil.getDecoderInfos(
-    //            mimeType, requiresSecureDecoder);
-    //    // filter codecs based on blacklist template
-    //    List<MediaCodecInfo> filteredCodecInfos = new ArrayList<>();
-    //    for (MediaCodecInfo codecInfo: codecInfos) {
-    //        Log.d(TAG, "Checking codec: " + codecInfo);
-    //        boolean blacklisted = false;
-    //        for (String blackListedCodec: BLACKLISTEDCODECS) {
-    //            if (codecInfo != null && codecInfo.name.toLowerCase().contains(blackListedCodec.toLowerCase())) {
-    //                Log.d(TAG, "Blacklisting codec: " + blackListedCodec);
-    //                blacklisted = true;
-    //                break;
-    //            }
-    //        }
-    //        if (!blacklisted) {
-    //            filteredCodecInfos.add(codecInfo);
-    //        }
-    //    }
-    //    return filteredCodecInfos;
-    //}
 
     // Exo 2.10 and up
     @Override

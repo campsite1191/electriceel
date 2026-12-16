@@ -117,26 +117,12 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
     private volatile long mHeldFrameEarlyUs = C.TIME_UNSET;
     private volatile long mHeldFrameAtMs = -1;
 
-    // Exo 2.9
-    //public DebugInfoMediaCodecVideoRenderer(Context context, MediaCodecSelector mediaCodecSelector, long allowedJoiningTimeMs,
-    //                                     @Nullable DrmSessionManager<FrameworkMediaCrypto> drmSessionManager, boolean playClearSamplesWithoutKeys,
-    //                                     @Nullable Handler eventHandler, @Nullable VideoRendererEventListener eventListener,
-    //                                     int maxDroppedFramesToNotify) {
-    //    super(context, mediaCodecSelector, allowedJoiningTimeMs, drmSessionManager, playClearSamplesWithoutKeys, eventHandler, eventListener,
-    //            maxDroppedFramesToNotify);
-    //}
 
     public DebugInfoMediaCodecVideoRenderer(Context context, MediaCodecSelector mediaCodecSelector, long allowedJoiningTimeMs,
                                             boolean enableDecoderFallback, @Nullable Handler eventHandler, @Nullable VideoRendererEventListener eventListener, int maxDroppedFramesToNotify) {
         super(context, mediaCodecSelector, allowedJoiningTimeMs, enableDecoderFallback, eventHandler, eventListener, maxDroppedFramesToNotify);
     }
 
-    // Exo 2.12, 2.13
-    //public DebugInfoMediaCodecVideoRenderer(Context context, MediaCodecSelector mediaCodecSelector, long allowedJoiningTimeMs,
-    //                                     boolean enableDecoderFallback, @Nullable Handler eventHandler,
-    //                                     @Nullable VideoRendererEventListener eventListener, int maxDroppedFramesToNotify) {
-    //    super(context, mediaCodecSelector, allowedJoiningTimeMs, enableDecoderFallback, eventHandler, eventListener, maxDroppedFramesToNotify);
-    //}
 
     @Override
     protected CodecMaxValues getCodecMaxValues(
@@ -183,23 +169,6 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
         }
     }
 
-    // Measure real fps.
-    // Note, that you can't accurate measure frame rate because actual frame rate is the average frame rate for the whole video track!
-    // 29.97fps test: https://www.youtube.com/watch?v=LXb3EKWsInQ (Costa Rica)
-    // More info: https://github.com/google/ExoPlayer/issues/4088
-    //@Override
-    //protected void renderOutputBuffer(MediaCodec codec, int index, long presentationTimeUs) {
-    //    super.renderOutputBuffer(codec, index, presentationTimeUs);
-    //}
-    //
-    //@Override
-    //protected void renderOutputBufferV21(MediaCodec codec, int index, long presentationTimeUs, long releaseTimeNs) {
-    //    super.renderOutputBufferV21(codec, index, presentationTimeUs, releaseTimeNs);
-    //
-    //    mFrameIndex++;
-    //
-    //    Log.d(TAG, "Real fps: %s", 1_000_000f / (presentationTimeUs / mFrameIndex));
-    //}
 
     @Override
     protected boolean codecNeedsSetOutputSurfaceWorkaround(String name) {
