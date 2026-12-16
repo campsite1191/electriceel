@@ -92,48 +92,15 @@ open class SabrManifest(
     private var sabrRequestNumber = -1
     private val emptySelector = FormatSelector("ignored", true)
 
-    private var sessionRefresher: SessionRefresher? = null
+    private val sessionCoordinator = SabrSessionCoordinator(
+        this,
+        videoId,
+        clientInfo,
+        { sabrStreams.values },
+        { isLive() },
+        { session -> refreshSession(session.serverAbrStreamingUrl, session.videoPlaybackUstreamerConfig, session.poToken) }
+    )
 
-    /**
-     * Of the session in use: the next one's is one more (see getSessionId)
-     */
-    private var sessionId = 0
-
-    /**
-     * When the session in use was swapped in (SystemClock#elapsedRealtime), -1 for the first one
-     */
-    private var sessionStartMs = -1L
-
-    /**
-     * How the session in use came, one of the SESSION_ constants (see describeRequest). A refusal 38-95 ms into a new session
-     * (0CW972QK, H8ZP1GPV) didn't come again with sessions the app asked for in a burst of seeks on the emulator (2026-11-23): the
-     * server's asks, with their reload token, were the difference left.
-     */
-    @Volatile
-    private var sessionOrigin = SESSION_FIRST
-
-    /**
-     * Of the session being asked for (see requestSessionRefresh)
-     */
-    private var pendingSessionOrigin: String? = null
-
-    /**
-     * When the new session being asked for was (SystemClock#elapsedRealtime), -1 for none
-     */
-    private var sessionRefreshStartMs = -1L
-
-    /**
-     * When the renewal under way for crawling requests was asked for (see requestSessionRenewal), -1 for none; when the last one was, -1
-     * for none yet
-     */
-    private var sessionRenewalStartMs = -1L
-    private var lastRenewalAskMs = -1L
-
-    /**
-     * A new session was asked for and not had, or didn't help: the next ask for one fails the stream, which the app reloads with the
-     * video. Not after another one was swapped in (see refreshSession).
-     */
-    private var isSessionRefreshFailed = false
 
     /**
      * Of each track, its last request (see describeRequest): what one the server refused asked for (see SabrProtocolError#setRequest).
@@ -306,222 +273,6 @@ open class SabrManifest(
         return true
     }
 
-    @Synchronized
-    fun setSessionRefresher(refresher: SessionRefresher?) {
-        sessionRefresher = refresher
-    }
-
-    /**
-     * Of the session the requests are made with now: a request answered with an ask for a new one tells which it was made with (see
-     * requestSessionRefresh)
-     */
-    @Synchronized
-    fun getSessionId(): Int {
-        return sessionId
-    }
-
-    /**
-     * The server asked for the player response again (see ReloadPlayerResponse): it sends no media with this session. A new one is
-     * asked for (see SessionRefresher), and swapped in while the player plays what it buffered. Before, the player was failed and
-     * the app reloaded the video with it: the playback stopped for about 3 s, and the audio output was closed and opened again
-     * (SmartTube #6478, about 6 h into a long video).
-     *
-     * @param requestSessionId of the session the request was made with (see getSessionId)
-     * @return whether the requests wait for the new session, or are made with one already in: false when there's no new one to
-     * have here (no refresher, or one failed or didn't help), and the stream fails as before
-     */
-    fun requestSessionRefresh(requestSessionId: Int, reloadPlaybackToken: String?): Boolean {
-        val refresher: SessionRefresher
-        val refreshedSessionId: Int
-
-        synchronized(this) {
-            if (requestSessionId != sessionId) {
-                // Made with the session before: the next request has the new one
-                return true
-            }
-
-            if (isSessionRefreshPending()) {
-                return true // the other track asked for it
-            }
-
-            if (sessionRefresher == null || isSessionRefreshFailed) {
-                return false
-            }
-
-            val nowMs = SystemClock.elapsedRealtime()
-
-            // Not one renewed for crawling requests (see requestSessionRenewal): it was fetched with no reload token, which the server may
-            // ask for in its own words, and its ask then isn't a sign a session it asked for didn't help
-            if (sessionStartMs != -1L && SESSION_RENEWED != sessionOrigin && nowMs - sessionStartMs < MIN_SESSION_LIFETIME_MS) {
-                Log.e(TAG, "Asked for a new session %s ms after the last one: it didn't help", nowMs - sessionStartMs)
-                isSessionRefreshFailed = true
-                return false
-            }
-
-            Log.d(TAG, "Asking for a new session of %s", videoId)
-            sessionRefreshStartMs = nowMs
-            pendingSessionOrigin = if (reloadPlaybackToken != null && !reloadPlaybackToken.isEmpty()) SESSION_ASKED_WITH_TOKEN else SESSION_ASKED
-            refresher = sessionRefresher!!
-            refreshedSessionId = sessionId
-        }
-
-        // Not holding the lock: the callback may come at once
-        try {
-            refresher.refresh(reloadPlaybackToken) { session -> onSessionRefreshed(refreshedSessionId, session) }
-        } catch (e: RuntimeException) {
-            Log.e(TAG, "Session refresh failed to start: %s", e.message)
-            onSessionRefreshed(refreshedSessionId, null)
-        }
-
-        synchronized(this) {
-            return !isSessionRefreshFailed
-        }
-    }
-
-    /**
-     * A new session is asked for and not given yet (see requestSessionRefresh): the requests wait for it. One not given in
-     * SESSION_REFRESH_TIMEOUT_MS failed.
-     */
-    @Synchronized
-    fun isSessionRefreshPending(): Boolean {
-        if (sessionRefreshStartMs == -1L) {
-            return false
-        }
-
-        if (SystemClock.elapsedRealtime() - sessionRefreshStartMs >= SESSION_REFRESH_TIMEOUT_MS) {
-            Log.e(TAG, "No new session in %s ms", SESSION_REFRESH_TIMEOUT_MS)
-            sessionRefreshStartMs = -1
-            isSessionRefreshFailed = true
-            return false
-        }
-
-        return true
-    }
-
-    /**
-     * @param refreshedSessionId of the session in use when the new one was asked for
-     * @return whether the session was swapped in
-     */
-    @Synchronized
-    private fun onSessionRefreshed(refreshedSessionId: Int, session: SabrSession?): Boolean {
-        if (refreshedSessionId != sessionId || sessionRefreshStartMs == -1L) {
-            Log.w(TAG, "A new session came after the ask for it timed out, or after another one was swapped in")
-            return false
-        }
-
-        sessionRefreshStartMs = -1
-        val rejection = if (session != null) getRejection(session) else "none came"
-
-        if (rejection != null) {
-            Log.e(TAG, "No new session: %s", rejection)
-            isSessionRefreshFailed = true
-            return false
-        }
-
-        refreshSession(session!!.serverAbrStreamingUrl, session.videoPlaybackUstreamerConfig, session.poToken)
-        sessionOrigin = pendingSessionOrigin ?: SESSION_ASKED
-
-        return true
-    }
-
-    /**
-     * The stream's requests crawl on host after host (see the app's CrawlCutDataSource): a new session is asked for before the buffer
-     * runs out, and swapped in when it comes while the player plays what it buffered, as a server's ask's is (see requestSessionRefresh).
-     * Unlike that one, the requests aren't held for it: this session still answers, slowly. KQTV8EAX #2: 4K60 at 48 Mbps for 3m32s, then
-     * a video response crawled at 5.5 Mbps on server 1, the next host's at 1.85 Mbps, and the next one at 280 kbps for 29 s; the buffer
-     * ran out, and the reload 26 s into the stall, on other servers, played at once. Once a session, not while a new one is asked for,
-     * and not within MIN_RENEWAL_INTERVAL_MS of the last ask.
-     *
-     * @param requestSessionId of the session the crawling request was made with (see getSessionId)
-     * @return whether one was asked for
-     */
-    fun requestSessionRenewal(requestSessionId: Int): Boolean {
-        val refresher: SessionRefresher
-        val renewedSessionId: Int
-
-        synchronized(this) {
-            val nowMs = SystemClock.elapsedRealtime()
-
-            // Made with the session before (one came meanwhile), no refresher, or one asked for already
-            if (requestSessionId != sessionId || sessionRefresher == null || isLive() || isSessionRefreshPending() ||
-                sessionRenewalStartMs != -1L && nowMs - sessionRenewalStartMs < SESSION_REFRESH_TIMEOUT_MS
-            ) {
-                return false
-            }
-
-            if (lastRenewalAskMs != -1L && nowMs - lastRenewalAskMs < MIN_RENEWAL_INTERVAL_MS) {
-                Log.d(TAG, "Crawling again %s ms after the last renewal: not asked again", nowMs - lastRenewalAskMs)
-                return false
-            }
-
-            Log.d(TAG, "The requests of %s crawl on its hosts: asking for a new session", videoId)
-            sessionRenewalStartMs = nowMs
-            lastRenewalAskMs = nowMs
-            refresher = sessionRefresher!!
-            renewedSessionId = sessionId
-        }
-
-        // Not holding the lock: the callback may come at once
-        try {
-            refresher.refresh(null) { session -> onSessionRenewed(renewedSessionId, session) }
-        } catch (e: RuntimeException) {
-            Log.e(TAG, "Session renewal failed to start: %s", e.message)
-            onSessionRenewed(renewedSessionId, null)
-            return false
-        }
-
-        return true
-    }
-
-    /**
-     * @param renewedSessionId of the session in use when the renewal was asked for
-     * @return whether the session was swapped in
-     */
-    @Synchronized
-    private fun onSessionRenewed(renewedSessionId: Int, session: SabrSession?): Boolean {
-        sessionRenewalStartMs = -1
-
-        if (renewedSessionId != sessionId) {
-            Log.w(TAG, "A renewed session came after another one was swapped in")
-            return false
-        }
-
-        val rejection = if (session != null) getRejection(session) else "none came"
-
-        if (rejection != null) {
-            Log.e(TAG, "No renewed session: %s", rejection)
-            return false
-        }
-
-        refreshSession(session!!.serverAbrStreamingUrl, session.videoPlaybackUstreamerConfig, session.poToken)
-        sessionOrigin = SESSION_RENEWED
-
-        return true
-    }
-
-    /**
-     * @return why the streams can't go on with the session, null when they can
-     */
-    private fun getRejection(session: SabrSession): String? {
-        if (session.clientInfo.clientName != clientInfo.clientName) {
-            return String.format("of the client %s, not %s", session.clientInfo.clientName, clientInfo.clientName)
-        }
-
-        for (sabrStream in sabrStreams.values) {
-            if (!sabrStream.acceptsUrl(session.serverAbrStreamingUrl)) {
-                return "of another broadcast"
-            }
-
-            for (formatId in sabrStream.getFormatSelector().formatIds) {
-                if (!session.itags.contains(formatId.itag)) {
-                    return String.format("without the format %s", formatId.itag)
-                }
-            }
-        }
-
-        return null
-    }
-
     /**
      * The streams fetched again: before they expire (see SabrManifestBuilder#refresh), or as the server asked (see
      * requestSessionRefresh). The next request of each track goes to their URL with their config and poToken, while the media buffered
@@ -540,15 +291,61 @@ open class SabrManifest(
             sabrStream.setPoToken(poToken)
         }
 
-        sessionId++
-        sessionStartMs = SystemClock.elapsedRealtime()
-        // Asked for by the server, it's set after this (see onSessionRefreshed)
-        sessionOrigin = SESSION_REFETCHED
-        // The requests waiting for a new session (see requestSessionRefresh) go on with this one: the one asked for is dropped when it
-        // comes (see onSessionRefreshed)
-        sessionRefreshStartMs = -1
-        isSessionRefreshFailed = false
+
+        sessionCoordinator.onSessionSwappedIn()
         Log.d(TAG, "New session swapped in: %s", url)
+    }
+
+    @Synchronized
+    fun setSessionRefresher(refresher: SessionRefresher?) {
+        sessionCoordinator.setRefresher(refresher)
+    }
+
+    /**
+     * Of the session the requests are made with now: a request answered with an ask for a new one tells which it was made with (see
+     * requestSessionRefresh)
+     */
+    @Synchronized
+    fun getSessionId(): Int {
+        return sessionCoordinator.getSessionId()
+    }
+
+    /**
+     * The server asked for the player response again (see ReloadPlayerResponse): the requests wait for a new session (see
+     * SabrSessionCoordinator).
+     */
+    fun requestSessionRefresh(requestSessionId: Int, reloadPlaybackToken: String?): Boolean {
+        return sessionCoordinator.requestSessionRefresh(requestSessionId, reloadPlaybackToken)
+    }
+
+    /**
+     * A new session is asked for and not given yet (see requestSessionRefresh): the requests wait for it.
+     */
+    @Synchronized
+    fun isSessionRefreshPending(): Boolean {
+        return sessionCoordinator.isSessionRefreshPending()
+    }
+
+    /**
+     * The stream's requests crawl on host after host: a new session is asked for (see SabrSessionCoordinator).
+     */
+    fun requestSessionRenewal(requestSessionId: Int): Boolean {
+        return sessionCoordinator.requestSessionRenewal(requestSessionId)
+    }
+
+    /**
+     * How long ago the session in use was swapped in (see refreshSession), -1 for the stream's first one
+     */
+    @Synchronized
+    fun getSessionAgeMs(): Long {
+        return sessionCoordinator.getSessionAgeMs()
+    }
+
+    /**
+     * How the session in use came: first, server-asked (with a token or not), or refetched (see describeRequest)
+     */
+    fun getSessionOrigin(): String {
+        return sessionCoordinator.getSessionOrigin()
     }
 
     fun getClientInfo(): ClientInfo {
@@ -674,7 +471,7 @@ open class SabrManifest(
             .setStreamerContext(createStreamerContext(trackType))
             .build()
 
-        lastRequests[trackType] = describeRequest(request, isInit, getSessionId(), sessionOrigin)
+        lastRequests[trackType] = describeRequest(request, isInit, getSessionId(), getSessionOrigin())
 
         return request
     }
@@ -686,20 +483,6 @@ open class SabrManifest(
         return lastRequests[trackType]
     }
 
-    /**
-     * How long ago the session in use was swapped in (see refreshSession), -1 for the stream's first one
-     */
-    @Synchronized
-    fun getSessionAgeMs(): Long {
-        return if (sessionStartMs == -1L) -1 else SystemClock.elapsedRealtime() - sessionStartMs
-    }
-
-    /**
-     * How the session in use came: first, server-asked (with a token or not), or refetched (see describeRequest)
-     */
-    fun getSessionOrigin(): String {
-        return sessionOrigin
-    }
 
     /**
      * Adds buffering information to the ABR request for all active formats.<br></br><br></br>
