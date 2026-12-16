@@ -2,7 +2,8 @@ package com.google.android.exoplayer2.source.sabr;
 
 import androidx.annotation.Nullable;
 
-import com.google.android.exoplayer2.upstream.HttpDataSource.InvalidResponseCodeException;
+import androidx.media3.datasource.HttpDataSource;
+import androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;

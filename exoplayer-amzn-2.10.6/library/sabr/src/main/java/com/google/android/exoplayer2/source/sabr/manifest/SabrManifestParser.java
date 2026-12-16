@@ -6,11 +6,11 @@ import android.util.Pair;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.drm.DrmInitData;
-import com.google.android.exoplayer2.drm.DrmInitData.SchemeData;
-import com.google.android.exoplayer2.metadata.Metadata;
+import androidx.media3.common.C;
+import androidx.media3.common.Format;
+import androidx.media3.common.DrmInitData;
+import androidx.media3.common.DrmInitData.SchemeData;
+import androidx.media3.common.Metadata;
 import com.google.android.exoplayer2.source.sabr.manifest.SegmentBase.SegmentList;
 import com.google.android.exoplayer2.source.sabr.manifest.SegmentBase.SegmentTemplate;
 import com.google.android.exoplayer2.source.sabr.manifest.SegmentBase.SegmentTimelineElement;
@@ -18,7 +18,7 @@ import com.google.android.exoplayer2.source.sabr.manifest.SegmentBase.SingleSegm
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.StreamerContext.ClientInfo;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.StreamerContext.ClientName;
 import com.google.android.exoplayer2.source.sabr.parser.models.SabrFormatMetadata;
-import com.google.android.exoplayer2.util.MimeTypes;
+import androidx.media3.common.MimeTypes;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaFormat;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaSubtitle;
@@ -99,7 +99,10 @@ public class SabrManifestParser {
                 for (Representation representation : adaptationSet.representations) {
                     Format format = representation.format;
 
-                    if (!keys.contains(getFormatKey(format.id, format.lastModified, getXtags(format)))) {
+                    SabrFormatMetadata sabrMetadata = SabrFormatMetadata.from(format);
+                    long lastModified = sabrMetadata != null ? sabrMetadata.lastModified : Format.NO_VALUE;
+
+                    if (!keys.contains(getFormatKey(format.id, lastModified, getXtags(format)))) {
                         return false;
                     }
                 }
@@ -546,9 +549,15 @@ public class SabrManifestParser {
 
         if (!TextUtils.isEmpty(mediaFormat.getXtags())
                 || !TextUtils.isEmpty(mediaFormat.getAudioTrackId())) {
-            format = format.copyWithMetadata(
+            SabrFormatMetadata sabrMetadata = SabrFormatMetadata.from(format);
+
+            format = format.buildUpon().setMetadata(
                     new Metadata(new SabrFormatMetadata(
-                            mediaFormat.getXtags(), mediaFormat.getAudioTrackId())));
+                            mediaFormat.getXtags(),
+                            mediaFormat.getAudioTrackId(),
+                            sabrMetadata != null ? sabrMetadata.lastModified : Format.NO_VALUE,
+                            sabrMetadata != null && sabrMetadata.isDrc,
+                            sabrMetadata != null && sabrMetadata.isVb))).build();
         }
 
         SegmentBase segmentBase = null;
@@ -629,7 +638,7 @@ public class SabrManifestParser {
             ArrayList<SchemeData> extraDrmSchemeDatas) {
         Format format = representationInfo.format;
         if (label != null) {
-            format = format.copyWithLabel(label);
+            format = format.buildUpon().setLabel(label).build();
         }
         String drmSchemeType = representationInfo.drmSchemeType != null
                 ? representationInfo.drmSchemeType : extraDrmSchemeType;
@@ -638,7 +647,7 @@ public class SabrManifestParser {
         if (!drmSchemeDatas.isEmpty()) {
             filterRedundantIncompleteSchemeDatas(drmSchemeDatas);
             DrmInitData drmInitData = new DrmInitData(drmSchemeType, drmSchemeDatas);
-            format = format.copyWithDrmInitData(drmInitData);
+            format = format.buildUpon().setDrmInitData(drmInitData).build();
         }
         return Representation.newInstance(
                 representationInfo.revisionId,
@@ -667,63 +676,71 @@ public class SabrManifestParser {
         String sampleMimeType = getSampleMimeType(containerMimeType, codecs);
         if (sampleMimeType != null) {
             if (MimeTypes.isVideo(sampleMimeType)) {
-                return Format.createVideoContainerFormat(
-                        id,
-                        label,
-                        containerMimeType,
-                        sampleMimeType,
-                        codecs,
-                        /* metadata= */ null,
-                        bitrate,
-                        width,
-                        height,
-                        frameRate,
-                        /* initializationData= */ null,
-                        selectionFlags,
-                        roleFlags,
-                        lastModified);
+                return withSabrFlags(
+                        new Format.Builder()
+                                .setId(id)
+                                .setLabel(label)
+                                .setContainerMimeType(containerMimeType)
+                                .setSampleMimeType(sampleMimeType)
+                                .setCodecs(codecs)
+                                .setAverageBitrate(bitrate)
+                                .setWidth(width)
+                                .setHeight(height)
+                                .setFrameRate(frameRate)
+                                .setSelectionFlags(selectionFlags)
+                                .setRoleFlags(roleFlags)
+                                .build(),
+                        isDrc, isVb, lastModified);
             } else if (MimeTypes.isAudio(sampleMimeType)) {
-                return Format.createAudioContainerFormat(
-                        id,
-                        label,
-                        containerMimeType,
-                        sampleMimeType,
-                        codecs,
-                        /* metadata= */ null,
-                        bitrate,
-                        audioChannels,
-                        audioSamplingRate,
-                        /* initializationData= */ null,
-                        selectionFlags,
-                        roleFlags,
-                        language,
-                        isDrc,
-                        isVb,
-                        lastModified);
+                return withSabrFlags(
+                        new Format.Builder()
+                                .setId(id)
+                                .setLabel(label)
+                                .setContainerMimeType(containerMimeType)
+                                .setSampleMimeType(sampleMimeType)
+                                .setCodecs(codecs)
+                                .setAverageBitrate(bitrate)
+                                .setChannelCount(audioChannels)
+                                .setSampleRate(audioSamplingRate)
+                                .setSelectionFlags(selectionFlags)
+                                .setRoleFlags(roleFlags)
+                                .setLanguage(language)
+                                .build(),
+                        isDrc, isVb, lastModified);
             } else if (mimeTypeIsRawText(sampleMimeType)) {
-                return Format.createTextContainerFormat(
-                        id,
-                        label,
-                        containerMimeType,
-                        sampleMimeType,
-                        codecs,
-                        bitrate,
-                        selectionFlags,
-                        roleFlags,
-                        language,
-                        Format.NO_VALUE);
+                return new Format.Builder()
+                        .setId(id)
+                        .setLabel(label)
+                        .setContainerMimeType(containerMimeType)
+                        .setSampleMimeType(sampleMimeType)
+                        .setCodecs(codecs)
+                        .setAverageBitrate(bitrate)
+                        .setSelectionFlags(selectionFlags)
+                        .setRoleFlags(roleFlags)
+                        .setLanguage(language)
+                        .build();
             }
         }
-        return Format.createContainerFormat(
-                id,
-                label,
-                containerMimeType,
-                sampleMimeType,
-                codecs,
-                bitrate,
-                selectionFlags,
-                roleFlags,
-                language);
+        return new Format.Builder()
+                .setId(id)
+                .setLabel(label)
+                .setContainerMimeType(containerMimeType)
+                .setSampleMimeType(sampleMimeType)
+                .setCodecs(codecs)
+                .setAverageBitrate(bitrate)
+                .setSelectionFlags(selectionFlags)
+                .setRoleFlags(roleFlags)
+                .setLanguage(language)
+                .build();
+    }
+
+    /** The SABR-only flags ride on the format's metadata (see SabrFormatMetadata): Media3's Format has no fields for them. */
+    private static Format withSabrFlags(Format format, boolean isDrc, boolean isVb, long lastModified) {
+        if (!isDrc && !isVb && lastModified <= 0) {
+            return format;
+        }
+
+        return format.buildUpon().setMetadata(new Metadata(new SabrFormatMetadata(null, null, lastModified, isDrc, isVb))).build();
     }
 
     /**

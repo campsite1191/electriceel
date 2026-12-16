@@ -20,7 +20,7 @@ public class AdaptationSet {
     public final int id;
 
     /**
-     * The type of the adaptation set. One of the {@link com.google.android.exoplayer2.C}
+     * The type of the adaptation set. One of the {@link androidx.media3.common.C}
      * {@code TRACK_TYPE_*} constants.
      */
     public final int type;
@@ -33,7 +33,7 @@ public class AdaptationSet {
     /**
      * @param id A non-negative identifier for the adaptation set that's unique in the scope of its
      *     containing period, or {@link #ID_UNSET} if not specified.
-     * @param type The type of the adaptation set. One of the {@link com.google.android.exoplayer2.C}
+     * @param type The type of the adaptation set. One of the {@link androidx.media3.common.C}
      *     {@code TRACK_TYPE_*} constants.
      * @param representations {@link Representation}s in the adaptation set.
      */

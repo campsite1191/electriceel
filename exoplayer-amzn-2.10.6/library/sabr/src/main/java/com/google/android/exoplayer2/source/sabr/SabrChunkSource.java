@@ -19,13 +19,14 @@ import android.os.SystemClock;
 
 import androidx.annotation.Nullable;
 
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.source.chunk.ChunkSource;
+import androidx.media3.common.Format;
+import androidx.media3.exoplayer.source.chunk.ChunkSource;
 import com.google.android.exoplayer2.source.sabr.PlayerEmsgHandler.PlayerTrackEmsgHandler;
 import com.google.android.exoplayer2.source.sabr.manifest.SabrManifest;
-import com.google.android.exoplayer2.trackselection.TrackSelection;
-import com.google.android.exoplayer2.upstream.LoaderErrorThrower;
-import com.google.android.exoplayer2.upstream.TransferListener;
+import androidx.media3.exoplayer.trackselection.ExoTrackSelection;
+import androidx.media3.exoplayer.trackselection.TrackSelection;
+import androidx.media3.exoplayer.upstream.LoaderErrorThrower;
+import androidx.media3.datasource.TransferListener;
 
 import java.util.List;
 
@@ -33,6 +34,18 @@ import java.util.List;
  * An {@link ChunkSource} for DASH streams.
  */
 public interface SabrChunkSource extends ChunkSource {
+
+  /** {@link androidx.media3.datasource.DataSpec} flag of a SABR init request (Media3 dropped ExoPlayer 2's). */
+  int FLAG_INITIALIZATION = 1 << 16;
+
+  /** {@link androidx.media3.datasource.DataSpec} flag of a media request right after a seek (see FLAG_INITIALIZATION). */
+  int FLAG_AFTER_SEEK = 1 << 17;
+
+  /**
+   * {@link androidx.media3.datasource.DataSpec} flag of a non-live media request, to be watched for crawling (see
+   * FLAG_INITIALIZATION). Media3's DASH chunk source sets no such flag, so only SABR's requests are watched.
+   */
+  int FLAG_MEDIA_AT_LINE_SPEED = 1 << 18;
 
   /** Factory for {@link SabrChunkSource}s. */
   interface Factory {
@@ -57,7 +70,7 @@ public interface SabrChunkSource extends ChunkSource {
         SabrManifest manifest,
         int periodIndex,
         int[] adaptationSetIndices,
-        TrackSelection trackSelection,
+        ExoTrackSelection trackSelection,
         int type,
         long elapsedRealtimeOffsetMs,
         boolean enableEventMessageTrack,
@@ -78,5 +91,5 @@ public interface SabrChunkSource extends ChunkSource {
    *
    * @param trackSelection The new track selection instance. Must be equivalent to the previous one.
    */
-  void updateTrackSelection(TrackSelection trackSelection);
+  void updateTrackSelection(ExoTrackSelection trackSelection);
 }

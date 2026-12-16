@@ -12,18 +12,18 @@ import static org.mockito.Mockito.verify;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.FormatHolder;
-import com.google.android.exoplayer2.decoder.DecoderInputBuffer;
-import com.google.android.exoplayer2.source.SampleQueue;
-import com.google.android.exoplayer2.source.TrackGroup;
-import com.google.android.exoplayer2.source.chunk.BaseMediaChunkOutput;
-import com.google.android.exoplayer2.source.chunk.ChunkHolder;
-import com.google.android.exoplayer2.source.chunk.ContainerMediaChunk;
-import com.google.android.exoplayer2.source.chunk.InitializationChunk;
-import com.google.android.exoplayer2.source.chunk.MediaChunk;
-import com.google.android.exoplayer2.source.chunk.SingleSampleMediaChunk;
+import androidx.media3.common.C;
+import androidx.media3.common.Format;
+import androidx.media3.exoplayer.FormatHolder;
+import androidx.media3.decoder.DecoderInputBuffer;
+import androidx.media3.exoplayer.source.SampleQueue;
+import androidx.media3.common.TrackGroup;
+import androidx.media3.exoplayer.source.chunk.BaseMediaChunkOutput;
+import androidx.media3.exoplayer.source.chunk.ChunkHolder;
+import androidx.media3.exoplayer.source.chunk.ContainerMediaChunk;
+import androidx.media3.exoplayer.source.chunk.InitializationChunk;
+import androidx.media3.exoplayer.source.chunk.MediaChunk;
+import androidx.media3.exoplayer.source.chunk.SingleSampleMediaChunk;
 import com.google.android.exoplayer2.source.sabr.manifest.AdaptationSet;
 import com.google.android.exoplayer2.source.sabr.manifest.Period;
 import com.google.android.exoplayer2.source.sabr.manifest.RangedUri;
@@ -31,13 +31,13 @@ import com.google.android.exoplayer2.source.sabr.manifest.Representation;
 import com.google.android.exoplayer2.source.sabr.manifest.SabrManifest;
 import com.google.android.exoplayer2.source.sabr.manifest.SegmentBase.SingleSegmentBase;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.StreamerContext.ClientInfo;
-import com.google.android.exoplayer2.trackselection.FixedTrackSelection;
-import com.google.android.exoplayer2.upstream.ByteArrayDataSource;
-import com.google.android.exoplayer2.upstream.DataSpec;
-import com.google.android.exoplayer2.upstream.DefaultAllocator;
-import com.google.android.exoplayer2.upstream.LoaderErrorThrower;
-import com.google.android.exoplayer2.util.MimeTypes;
-import com.google.android.exoplayer2.util.Util;
+import androidx.media3.exoplayer.trackselection.FixedTrackSelection;
+import androidx.media3.datasource.ByteArrayDataSource;
+import androidx.media3.datasource.DataSpec;
+import androidx.media3.exoplayer.upstream.DefaultAllocator;
+import androidx.media3.exoplayer.upstream.LoaderErrorThrower;
+import androidx.media3.common.MimeTypes;
+import androidx.media3.common.util.Util;
 
 import java.io.IOException;
 import java.util.Arrays;
@@ -48,7 +48,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.annotation.Config;
 
 @RunWith(AndroidJUnit4.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class DefaultSabrChunkSourceTest {
     private static final String CAPTION_URL =
             "https://www.youtube.com/api/timedtext?v=test&lang=en&fmt=vtt";
@@ -80,7 +80,7 @@ public class DefaultSabrChunkSourceTest {
         DefaultSabrChunkSource source = createSource(manifest);
         ChunkHolder out = new ChunkHolder();
 
-        source.getNextChunk(30_000_000, 30_000_000, Collections.emptyList(), out);
+        source.getNextChunk(new androidx.media3.exoplayer.LoadingInfo.Builder().setPlaybackPositionUs(30_000_000).build(), 30_000_000, Collections.emptyList(), out);
 
         assertTrue(out.chunk instanceof SingleSampleMediaChunk);
         assertEquals(0, out.chunk.startTimeUs);
@@ -92,11 +92,11 @@ public class DefaultSabrChunkSourceTest {
         SabrManifest manifest = createManifest(createTextFormat(MimeTypes.TEXT_VTT), C.TIME_UNSET);
         DefaultSabrChunkSource source = createSource(manifest);
         ChunkHolder out = new ChunkHolder();
-        source.getNextChunk(0, 0, Collections.emptyList(), out);
+        source.getNextChunk(new androidx.media3.exoplayer.LoadingInfo.Builder().setPlaybackPositionUs(0).build(), 0, Collections.emptyList(), out);
         MediaChunk captionChunk = (MediaChunk) out.chunk;
         out.clear();
 
-        source.getNextChunk(0, C.TIME_UNSET, Collections.singletonList(captionChunk), out);
+        source.getNextChunk(new androidx.media3.exoplayer.LoadingInfo.Builder().setPlaybackPositionUs(0).build(), C.TIME_UNSET, Collections.singletonList(captionChunk), out);
 
         assertTrue(out.endOfStream);
         assertNull(out.chunk);
@@ -107,10 +107,10 @@ public class DefaultSabrChunkSourceTest {
         SabrManifest manifest = createManifest(createTextFormat(MimeTypes.TEXT_VTT), DURATION_MS);
         DefaultSabrChunkSource source = createSource(manifest);
         ChunkHolder out = new ChunkHolder();
-        source.getNextChunk(30_000_000, 30_000_000, Collections.emptyList(), out);
+        source.getNextChunk(new androidx.media3.exoplayer.LoadingInfo.Builder().setPlaybackPositionUs(30_000_000).build(), 30_000_000, Collections.emptyList(), out);
         out.clear();
 
-        source.getNextChunk(5_000_000, 5_000_000, Collections.emptyList(), out);
+        source.getNextChunk(new androidx.media3.exoplayer.LoadingInfo.Builder().setPlaybackPositionUs(5_000_000).build(), 5_000_000, Collections.emptyList(), out);
 
         assertTrue(out.chunk instanceof SingleSampleMediaChunk);
         assertEquals(CAPTION_URL, out.chunk.dataSpec.uri.toString());
@@ -123,10 +123,10 @@ public class DefaultSabrChunkSourceTest {
         Format format = createTextFormat(MimeTypes.TEXT_VTT);
         DefaultSabrChunkSource source = createSource(createManifest(format, DURATION_MS));
         ChunkHolder out = new ChunkHolder();
-        source.getNextChunk(0, 0, Collections.emptyList(), out);
+        source.getNextChunk(new androidx.media3.exoplayer.LoadingInfo.Builder().setPlaybackPositionUs(0).build(), 0, Collections.emptyList(), out);
         assertTrue(out.chunk instanceof SingleSampleMediaChunk);
         SingleSampleMediaChunk chunk = (SingleSampleMediaChunk) out.chunk;
-        SampleQueue sampleQueue = new SampleQueue(new DefaultAllocator(true, 1024));
+        SampleQueue sampleQueue = SampleQueue.createWithoutDrm(new DefaultAllocator(true, 1024));
         chunk.init(new BaseMediaChunkOutput(
                 new int[] {C.TRACK_TYPE_TEXT}, new SampleQueue[] {sampleQueue}));
 
@@ -138,16 +138,16 @@ public class DefaultSabrChunkSourceTest {
         FormatHolder formatHolder = new FormatHolder();
         DecoderInputBuffer buffer =
                 new DecoderInputBuffer(DecoderInputBuffer.BUFFER_REPLACEMENT_MODE_NORMAL);
-        assertEquals(C.RESULT_FORMAT_READ, sampleQueue.read(formatHolder, buffer, true, true, 0));
+        assertEquals(C.RESULT_FORMAT_READ, sampleQueue.read(formatHolder, buffer, androidx.media3.exoplayer.source.SampleStream.FLAG_REQUIRE_FORMAT | androidx.media3.exoplayer.source.SampleStream.FLAG_PEEK, false));
         assertEquals(MimeTypes.TEXT_VTT, formatHolder.format.sampleMimeType);
-        assertEquals(C.RESULT_BUFFER_READ, sampleQueue.read(formatHolder, buffer, false, true, 0));
+        assertEquals(C.RESULT_BUFFER_READ, sampleQueue.read(formatHolder, buffer, androidx.media3.exoplayer.source.SampleStream.FLAG_PEEK, false));
         assertEquals(0, buffer.timeUs);
         buffer.flip();
         byte[] actual = new byte[buffer.data.remaining()];
         buffer.data.get(actual);
         assertArrayEquals(CAPTIONS, actual);
         out.clear();
-        source.getNextChunk(0, chunk.endTimeUs, Collections.singletonList(chunk), out);
+        source.getNextChunk(new androidx.media3.exoplayer.LoadingInfo.Builder().setPlaybackPositionUs(0).build(), chunk.endTimeUs, Collections.singletonList(chunk), out);
         assertTrue(out.endOfStream);
         assertNull(out.chunk);
         sampleQueue.reset();
@@ -160,7 +160,7 @@ public class DefaultSabrChunkSourceTest {
                 createAdaptationSet(createTextFormat(MimeTypes.TEXT_VTT), C.TRACK_TYPE_TEXT));
         ChunkHolder out = new ChunkHolder();
 
-        createSource(manifest).getNextChunk(0, 0, Collections.emptyList(), out);
+        createSource(manifest).getNextChunk(new androidx.media3.exoplayer.LoadingInfo.Builder().setPlaybackPositionUs(0).build(), 0, Collections.emptyList(), out);
 
         assertEquals(Collections.singletonMap("Cookie", "VISITOR_INFO1_LIVE=test"),
                 out.chunk.dataSpec.httpRequestHeaders);
@@ -178,7 +178,7 @@ public class DefaultSabrChunkSourceTest {
         createSource(manifest, 1);
         ChunkHolder out = new ChunkHolder();
 
-        videoSource.getNextChunk(0, 0, Collections.emptyList(), out);
+        videoSource.getNextChunk(new androidx.media3.exoplayer.LoadingInfo.Builder().setPlaybackPositionUs(0).build(), 0, Collections.emptyList(), out);
 
         assertTrue(out.chunk instanceof ContainerMediaChunk);
         assertEquals(0, manifest.createVideoPlaybackAbrRequest(C.TRACK_TYPE_VIDEO, true)
@@ -192,10 +192,14 @@ public class DefaultSabrChunkSourceTest {
         SabrManifest manifest = spy(createManifest(createTextFormat(MimeTypes.TEXT_VTT), DURATION_MS));
         DefaultSabrChunkSource source = createSource(manifest);
         ChunkHolder out = new ChunkHolder();
-        source.getNextChunk(0, 0, Collections.emptyList(), out);
+        source.getNextChunk(new androidx.media3.exoplayer.LoadingInfo.Builder().setPlaybackPositionUs(0).build(), 0, Collections.emptyList(), out);
 
         boolean handled = source.onChunkLoadError(
-                out.chunk, true, new IOException("caption connection failed"), C.TIME_UNSET);
+                out.chunk, true,
+                new androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy.LoadErrorInfo(
+                        new androidx.media3.exoplayer.source.LoadEventInfo(0, out.chunk.dataSpec, out.chunk.dataSpec.uri, null, 0, 0, 0),
+                        null, new IOException("caption connection failed"), 1),
+                new androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy());
 
         assertFalse(handled);
         verify(manifest, never()).maybeUseNextCdn(anyString());
@@ -208,9 +212,7 @@ public class DefaultSabrChunkSourceTest {
 
     @Test
     public void audioStillUsesSabrContainerPost() {
-        Format audio = Format.createAudioContainerFormat(
-                "140", null, MimeTypes.AUDIO_MP4, MimeTypes.AUDIO_AAC, null, null,
-                128_000, 2, 44_100, null, 0, 0, "en");
+        Format audio = new Format.Builder().setId("140").setLabel(null).setContainerMimeType(MimeTypes.AUDIO_MP4).setSampleMimeType(MimeTypes.AUDIO_AAC).setCodecs(null).setAverageBitrate(128_000).setChannelCount(2).setSampleRate(44_100).setSelectionFlags(0).setRoleFlags(0).setLanguage("en").build();
         assertSabrRequest(audio, C.TRACK_TYPE_AUDIO);
     }
 
@@ -224,7 +226,7 @@ public class DefaultSabrChunkSourceTest {
                 new AdaptationSet(0, C.TRACK_TYPE_VIDEO, Collections.singletonList(representation)));
         ChunkHolder out = new ChunkHolder();
 
-        createSource(manifest).getNextChunk(0, 0, Collections.emptyList(), out);
+        createSource(manifest).getNextChunk(new androidx.media3.exoplayer.LoadingInfo.Builder().setPlaybackPositionUs(0).build(), 0, Collections.emptyList(), out);
 
         assertTrue(out.chunk instanceof InitializationChunk);
         assertEquals(DataSpec.HTTP_METHOD_POST, out.chunk.dataSpec.httpMethod);
@@ -236,7 +238,7 @@ public class DefaultSabrChunkSourceTest {
                 DURATION_MS, "VISITOR_INFO1_LIVE=test", createAdaptationSet(format, trackType));
         ChunkHolder out = new ChunkHolder();
 
-        createSource(manifest).getNextChunk(0, 0, Collections.emptyList(), out);
+        createSource(manifest).getNextChunk(new androidx.media3.exoplayer.LoadingInfo.Builder().setPlaybackPositionUs(0).build(), 0, Collections.emptyList(), out);
 
         assertTrue(out.chunk instanceof ContainerMediaChunk);
         assertEquals(DataSpec.HTTP_METHOD_POST, out.chunk.dataSpec.httpMethod);
@@ -251,7 +253,7 @@ public class DefaultSabrChunkSourceTest {
         DefaultSabrChunkSource source = createSource(manifest);
         ChunkHolder out = new ChunkHolder();
 
-        source.getNextChunk(0, 0, Collections.emptyList(), out);
+        source.getNextChunk(new androidx.media3.exoplayer.LoadingInfo.Builder().setPlaybackPositionUs(0).build(), 0, Collections.emptyList(), out);
 
         assertTrue(out.chunk instanceof SingleSampleMediaChunk);
         assertEquals(CAPTION_URL, out.chunk.dataSpec.uri.toString());
@@ -262,10 +264,7 @@ public class DefaultSabrChunkSourceTest {
     }
 
     private static Format createTextFormat(String containerMimeType) {
-        return Format.createTextContainerFormat(
-                "en", null, containerMimeType,
-                containerMimeType == null ? MimeTypes.TEXT_VTT : containerMimeType,
-                null, Format.NO_VALUE, 0, C.ROLE_FLAG_SUBTITLE, "en");
+        return new Format.Builder().setId("en").setLabel(null).setContainerMimeType(containerMimeType).setSampleMimeType(containerMimeType == null ? MimeTypes.TEXT_VTT : containerMimeType).setCodecs(null).setAverageBitrate(Format.NO_VALUE).setSelectionFlags(0).setRoleFlags(C.ROLE_FLAG_SUBTITLE).setLanguage("en").build();
     }
 
     private static SabrManifest createManifest(Format format, long durationMs) {
@@ -273,9 +272,7 @@ public class DefaultSabrChunkSourceTest {
     }
 
     private static Format createVideoFormat() {
-        return Format.createVideoContainerFormat(
-                "137", null, MimeTypes.VIDEO_MP4, MimeTypes.VIDEO_H264, null, null,
-                1_000_000, 1920, 1080, 30, null, 0, 0);
+        return new Format.Builder().setId("137").setLabel(null).setContainerMimeType(MimeTypes.VIDEO_MP4).setSampleMimeType(MimeTypes.VIDEO_H264).setCodecs(null).setAverageBitrate(1_000_000).setWidth(1920).setHeight(1080).setFrameRate(30).setSelectionFlags(0).setRoleFlags(0).build();
     }
 
     private static AdaptationSet createAdaptationSet(Format format, int trackType) {
@@ -304,7 +301,7 @@ public class DefaultSabrChunkSourceTest {
         AdaptationSet adaptationSet = manifest.getPeriod(0).adaptationSets.get(adaptationSetIndex);
         Format format = adaptationSet.representations.get(0).format;
         return new DefaultSabrChunkSource(
-                new LoaderErrorThrower.Dummy(), manifest, 0, new int[] {adaptationSetIndex},
+                new LoaderErrorThrower() { @Override public void maybeThrowError() { } @Override public void maybeThrowError(int errorCode) { } }, manifest, 0, new int[] {adaptationSetIndex},
                 new FixedTrackSelection(new TrackGroup(format), 0), adaptationSet.type,
                 new ByteArrayDataSource(CAPTIONS), 0, 1, false, Collections.emptyList(), null);
     }

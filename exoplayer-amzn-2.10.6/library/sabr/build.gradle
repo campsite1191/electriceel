@@ -42,6 +42,12 @@ android {
 
     testOptions.unitTests.includeAndroidResources = true
 
+    lintOptions {
+        // This module is a fork of ExoPlayer's internals on Media3's unstable APIs: annotating every use would touch
+        // every file for no runtime difference (see common's lintOptions).
+        disable 'UnsafeOptInUsageError'
+    }
+
     // gradle 4.6 migration: disable dimensions mechanism
     // more: https://proandroiddev.com/advanced-android-flavors-part-4-a-new-version-fc2ad80c01bb
     flavorDimensions "default"
@@ -54,15 +60,17 @@ android {
 }
 
 dependencies {
-    implementation project(modulePrefix + 'library-core')
+    implementation 'androidx.media3:media3-exoplayer:' + media3Version
+    implementation 'androidx.media3:media3-exoplayer-dash:' + media3Version
+    implementation 'androidx.media3:media3-exoplayer-hls:' + media3Version
     implementation project(':mediaserviceinterfaces')
     implementation project(':sharedutils')
     implementation project(':youtubeapi')
     compileOnly 'org.checkerframework:checker-qual:' + checkerframeworkVersion
     implementation 'androidx.annotation:annotation:1.1.0'
     implementation 'com.google.protobuf:protobuf-javalite:' + protobufVersion
-    testImplementation project(modulePrefix + 'testutils-robolectric')
-    testImplementation project(modulePrefix + 'library-sabr')
+    testImplementation 'androidx.media3:media3-test-utils:' + media3Version
+    testImplementation 'org.robolectric:robolectric:' + robolectricVersion
 }
 
 protobuf {

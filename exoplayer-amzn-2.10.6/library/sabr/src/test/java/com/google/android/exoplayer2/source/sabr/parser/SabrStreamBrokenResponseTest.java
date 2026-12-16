@@ -6,7 +6,7 @@ import static org.junit.Assert.fail;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
-import com.google.android.exoplayer2.C;
+import androidx.media3.common.C;
 import com.google.android.exoplayer2.source.sabr.parser.exceptions.BrokenPartError;
 import com.google.android.exoplayer2.source.sabr.parser.exceptions.BrokenResponseError;
 import com.google.android.exoplayer2.source.sabr.parser.exceptions.UnknownPartError;
@@ -17,7 +17,7 @@ import com.google.android.exoplayer2.source.sabr.parser.ump.UMPPartId;
 import com.google.android.exoplayer2.source.sabr.protos.misc.FormatId;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.FormatInitializationMetadata;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.StreamerContext.ClientInfo;
-import com.google.android.exoplayer2.testutil.FakeExtractorInput;
+import androidx.media3.test.utils.FakeExtractorInput;
 
 import java.io.ByteArrayOutputStream;
 
@@ -30,7 +30,7 @@ import org.robolectric.annotation.Config;
  * payload that isn't the protobuf its id says is one of them, not a failure of the connection
  */
 @RunWith(AndroidJUnit4.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class SabrStreamBrokenResponseTest {
     private static final int ITAG = 140;
     private static final int UNKNOWN_PART_ID = 120;

@@ -1,6 +1,6 @@
 package com.google.android.exoplayer2.source.sabr.parser.ump;
 
-import com.google.android.exoplayer2.extractor.ExtractorInput;
+import androidx.media3.extractor.ExtractorInput;
 import com.google.android.exoplayer2.source.sabr.parser.exceptions.BrokenPartError;
 
 public class UMPPart {

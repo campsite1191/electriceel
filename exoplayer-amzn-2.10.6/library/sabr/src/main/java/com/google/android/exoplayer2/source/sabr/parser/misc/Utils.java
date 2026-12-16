@@ -1,6 +1,6 @@
 package com.google.android.exoplayer2.source.sabr.parser.misc;
 
-import com.google.android.exoplayer2.extractor.ExtractorInput;
+import androidx.media3.extractor.ExtractorInput;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 
 import java.io.ByteArrayInputStream;

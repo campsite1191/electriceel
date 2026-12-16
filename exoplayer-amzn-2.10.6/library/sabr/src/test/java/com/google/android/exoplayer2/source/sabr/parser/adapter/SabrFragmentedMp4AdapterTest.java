@@ -1,5 +1,7 @@
 package com.google.android.exoplayer2.source.sabr.parser.adapter;
 
+import androidx.media3.datasource.HttpDataSource.HttpDataSourceException;
+import androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
@@ -14,19 +16,19 @@ import android.net.Uri;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
-import com.google.android.exoplayer2.ParserException;
-import com.google.android.exoplayer2.extractor.Extractor;
-import com.google.android.exoplayer2.extractor.ExtractorInput;
-import com.google.android.exoplayer2.extractor.ExtractorOutput;
-import com.google.android.exoplayer2.extractor.PositionHolder;
+import androidx.media3.common.ParserException;
+import androidx.media3.extractor.Extractor;
+import androidx.media3.extractor.ExtractorInput;
+import androidx.media3.extractor.ExtractorOutput;
+import androidx.media3.extractor.PositionHolder;
 import com.google.android.exoplayer2.source.sabr.parser.SabrStream;
 import com.google.android.exoplayer2.source.sabr.parser.exceptions.SabrProtocolError;
 import com.google.android.exoplayer2.source.sabr.parser.misc.SabrExtractorInputTest;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.StreamerContext.ClientInfo;
-import com.google.android.exoplayer2.testutil.FakeExtractorInput;
-import com.google.android.exoplayer2.upstream.DataSpec;
-import com.google.android.exoplayer2.upstream.HttpDataSource.HttpDataSourceException;
-import com.google.android.exoplayer2.upstream.HttpDataSource.InvalidResponseCodeException;
+import androidx.media3.test.utils.FakeExtractorInput;
+import androidx.media3.datasource.DataSpec;
+import androidx.media3.datasource.HttpDataSource;
+import androidx.media3.datasource.HttpDataSource;
 
 import java.io.IOException;
 import java.io.InterruptedIOException;
@@ -39,7 +41,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.annotation.Config;
 
 @RunWith(AndroidJUnit4.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class SabrFragmentedMp4AdapterTest {
     private static final DataSpec DATA_SPEC = new DataSpec(Uri.parse("https://rr1---sn-primary.googlevideo.com/videoplayback"));
 
@@ -66,7 +68,7 @@ public class SabrFragmentedMp4AdapterTest {
     @Test
     public void propagatesAnAnswerOfTheServer() throws Exception {
         InvalidResponseCodeException error = new InvalidResponseCodeException(
-                403, Collections.emptyMap(), DATA_SPEC);
+                403, null, null, Collections.emptyMap(), DATA_SPEC, null);
 
         assertReadFails(error);
     }
@@ -81,7 +83,7 @@ public class SabrFragmentedMp4AdapterTest {
 
     @Test
     public void propagatesAParserError() throws Exception {
-        assertReadFails(new ParserException("broken part"));
+        assertReadFails(ParserException.createForMalformedContainer("broken part", null));
     }
 
     /**

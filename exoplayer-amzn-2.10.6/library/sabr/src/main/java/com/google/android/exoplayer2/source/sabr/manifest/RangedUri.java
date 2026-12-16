@@ -19,8 +19,8 @@ import android.net.Uri;
 
 import androidx.annotation.Nullable;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.util.UriUtil;
+import androidx.media3.common.C;
+import androidx.media3.common.util.UriUtil;
 
 /**
  * Defines a range of data located at a reference uri.

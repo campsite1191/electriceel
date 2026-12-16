@@ -11,12 +11,12 @@ import android.net.Uri;
 import androidx.annotation.Nullable;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.source.TrackGroup;
-import com.google.android.exoplayer2.source.chunk.Chunk;
-import com.google.android.exoplayer2.source.chunk.ChunkHolder;
-import com.google.android.exoplayer2.source.chunk.MediaChunk;
+import androidx.media3.common.C;
+import androidx.media3.common.Format;
+import androidx.media3.common.TrackGroup;
+import androidx.media3.exoplayer.source.chunk.Chunk;
+import androidx.media3.exoplayer.source.chunk.ChunkHolder;
+import androidx.media3.exoplayer.source.chunk.MediaChunk;
 import com.google.android.exoplayer2.source.sabr.manifest.AdaptationSet;
 import com.google.android.exoplayer2.source.sabr.manifest.Period;
 import com.google.android.exoplayer2.source.sabr.manifest.Representation;
@@ -31,13 +31,13 @@ import com.google.android.exoplayer2.source.sabr.protos.videostreaming.LiveMetad
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.MediaHeader;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.StreamerContext.ClientInfo;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.VideoPlaybackAbrRequest;
-import com.google.android.exoplayer2.testutil.FakeExtractorInput;
-import com.google.android.exoplayer2.trackselection.FixedTrackSelection;
-import com.google.android.exoplayer2.upstream.DataSource;
-import com.google.android.exoplayer2.upstream.DataSpec;
-import com.google.android.exoplayer2.upstream.LoaderErrorThrower;
-import com.google.android.exoplayer2.upstream.TransferListener;
-import com.google.android.exoplayer2.util.MimeTypes;
+import androidx.media3.test.utils.FakeExtractorInput;
+import androidx.media3.exoplayer.trackselection.FixedTrackSelection;
+import androidx.media3.datasource.DataSource;
+import androidx.media3.datasource.DataSpec;
+import androidx.media3.exoplayer.upstream.LoaderErrorThrower;
+import androidx.media3.datasource.TransferListener;
+import androidx.media3.common.MimeTypes;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -56,7 +56,7 @@ import org.robolectric.annotation.Config;
  * asked for while the player loads one, and their responses are what the player's requests get
  */
 @RunWith(AndroidJUnit4.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class SabrLivePrefetcherTest {
     private static final String SABR_URL = "https://rr1---sn-primary.googlevideo.com/videoplayback?source=yt_live_broadcast";
     private static final int ITAG = 140;
@@ -147,7 +147,7 @@ public class SabrLivePrefetcherTest {
         receive(manifest.getSabrStream(C.TRACK_TYPE_AUDIO), SEQUENCE + 3);
         ChunkHolder out = new ChunkHolder();
 
-        source.getNextChunk(0, 0, Collections.singletonList(previous), out);
+        source.getNextChunk(new androidx.media3.exoplayer.LoadingInfo.Builder().setPlaybackPositionUs(0).build(), 0, Collections.singletonList(previous), out);
 
         assertEquals(2, factory.sources.size()); // SEQUENCE + 2 and + 3: + 4 is past the head
         VideoPlaybackAbrRequest first = VideoPlaybackAbrRequest.parseFrom(opened(factory.sources.get(0)).httpBody);
@@ -172,11 +172,11 @@ public class SabrLivePrefetcherTest {
         MediaChunk seek = firstChunk(source); // its response: 3 segments
         receive(sabrStream, SEQUENCE + 100, SEQUENCE, 3);
         ChunkHolder out = new ChunkHolder();
-        source.getNextChunk(0, 0, Collections.singletonList(seek), out); // a seek's response says nothing: one by one
+        source.getNextChunk(new androidx.media3.exoplayer.LoadingInfo.Builder().setPlaybackPositionUs(0).build(), 0, Collections.singletonList(seek), out); // a seek's response says nothing: one by one
         assertEquals(3, factory.sources.size());
         receive(sabrStream, SEQUENCE + 100, SEQUENCE + 3, 3);
 
-        source.getNextChunk(0, 0, Arrays.asList(seek, (MediaChunk) out.chunk), new ChunkHolder());
+        source.getNextChunk(new androidx.media3.exoplayer.LoadingInfo.Builder().setPlaybackPositionUs(0).build(), 0, Arrays.asList(seek, (MediaChunk) out.chunk), new ChunkHolder());
 
         assertEquals(6, factory.sources.size());
         for (int i = 0; i < 3; i++) { // the newest received is SEQUENCE + 5: SEQUENCE + 9, + 12 and + 15, each as if after the one before it
@@ -194,7 +194,7 @@ public class SabrLivePrefetcherTest {
         MediaChunk previous = firstChunk(source);
         receive(manifest.getSabrStream(C.TRACK_TYPE_AUDIO), SEQUENCE + 10);
 
-        source.getNextChunk(0, 0, Collections.singletonList(previous), new ChunkHolder());
+        source.getNextChunk(new androidx.media3.exoplayer.LoadingInfo.Builder().setPlaybackPositionUs(0).build(), 0, Collections.singletonList(previous), new ChunkHolder());
 
         assertTrue(factory.sources.isEmpty());
     }
@@ -207,11 +207,11 @@ public class SabrLivePrefetcherTest {
         source.enableLivePrefetch(factory, null);
         MediaChunk previous = firstChunk(source);
         receive(manifest.getSabrStream(C.TRACK_TYPE_AUDIO), SEQUENCE + 10);
-        source.getNextChunk(0, 0, Collections.singletonList(previous), new ChunkHolder());
+        source.getNextChunk(new androidx.media3.exoplayer.LoadingInfo.Builder().setPlaybackPositionUs(0).build(), 0, Collections.singletonList(previous), new ChunkHolder());
         assertEquals(3, factory.sources.size());
 
         ChunkHolder out = new ChunkHolder();
-        source.getNextChunk(0, 0, Collections.emptyList(), out);
+        source.getNextChunk(new androidx.media3.exoplayer.LoadingInfo.Builder().setPlaybackPositionUs(0).build(), 0, Collections.emptyList(), out);
 
         assertFalse(out.chunk == null);
         assertEquals(3, factory.sources.size()); // no more asked for: the stream is reset by the seek
@@ -245,7 +245,7 @@ public class SabrLivePrefetcherTest {
         }
 
         // The player's next request gets the one asked for ahead, and one more is asked for
-        source.getNextChunk(0, 0, Collections.singletonList(seek), new ChunkHolder());
+        source.getNextChunk(new androidx.media3.exoplayer.LoadingInfo.Builder().setPlaybackPositionUs(0).build(), 0, Collections.singletonList(seek), new ChunkHolder());
         assertEquals(4, factory.sources.size());
     }
 
@@ -270,7 +270,7 @@ public class SabrLivePrefetcherTest {
 
     private static MediaChunk firstChunk(DefaultSabrChunkSource source) {
         ChunkHolder out = new ChunkHolder();
-        source.getNextChunk(0, 0, Collections.emptyList(), out);
+        source.getNextChunk(new androidx.media3.exoplayer.LoadingInfo.Builder().setPlaybackPositionUs(0).build(), 0, Collections.emptyList(), out);
         return (MediaChunk) out.chunk;
     }
 
@@ -314,9 +314,7 @@ public class SabrLivePrefetcherTest {
     }
 
     private static SabrManifest liveManifest(int targetDurationSec) {
-        Format audio = Format.createAudioContainerFormat(
-                String.valueOf(ITAG), null, MimeTypes.AUDIO_MP4, MimeTypes.AUDIO_AAC, null, null,
-                144_000, 2, 44_100, null, 0, 0, "en");
+        Format audio = new Format.Builder().setId(String.valueOf(ITAG)).setLabel(null).setContainerMimeType(MimeTypes.AUDIO_MP4).setSampleMimeType(MimeTypes.AUDIO_AAC).setCodecs(null).setAverageBitrate(144_000).setChannelCount(2).setSampleRate(44_100).setSelectionFlags(0).setRoleFlags(0).setLanguage("en").build();
         Representation representation = Representation.newInstance(audio, SABR_URL,
                 new SegmentTemplate(null, 1_000_000, 0, 0, C.INDEX_UNSET, targetDurationSec * 1_000_000L, null, null, null));
         Period period = new Period("test", 0,
@@ -331,7 +329,7 @@ public class SabrLivePrefetcherTest {
     private static DefaultSabrChunkSource source(SabrManifest manifest) {
         AdaptationSet adaptationSet = manifest.getPeriod(0).adaptationSets.get(0);
         return new DefaultSabrChunkSource(
-                new LoaderErrorThrower.Dummy(), manifest, 0, new int[] {0},
+                new LoaderErrorThrower() { @Override public void maybeThrowError() { } @Override public void maybeThrowError(int errorCode) { } }, manifest, 0, new int[] {0},
                 new FixedTrackSelection(new TrackGroup(adaptationSet.representations.get(0).format), 0), C.TRACK_TYPE_AUDIO,
                 new RecordingDataSource(new byte[0]), 0, 1, false, Collections.emptyList(), null);
     }

@@ -10,12 +10,12 @@ import android.os.SystemClock;
 import androidx.annotation.Nullable;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.source.TrackGroup;
-import com.google.android.exoplayer2.source.chunk.ChunkHolder;
-import com.google.android.exoplayer2.source.chunk.ContainerMediaChunk;
-import com.google.android.exoplayer2.source.chunk.MediaChunk;
+import androidx.media3.common.C;
+import androidx.media3.common.Format;
+import androidx.media3.common.TrackGroup;
+import androidx.media3.exoplayer.source.chunk.ChunkHolder;
+import androidx.media3.exoplayer.source.chunk.ContainerMediaChunk;
+import androidx.media3.exoplayer.source.chunk.MediaChunk;
 import com.google.android.exoplayer2.source.sabr.manifest.AdaptationSet;
 import com.google.android.exoplayer2.source.sabr.manifest.Period;
 import com.google.android.exoplayer2.source.sabr.manifest.Representation;
@@ -25,12 +25,12 @@ import com.google.android.exoplayer2.source.sabr.manifest.SegmentBase.SegmentTem
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.BufferedRange;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.StreamerContext.ClientInfo;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.VideoPlaybackAbrRequest;
-import com.google.android.exoplayer2.trackselection.FixedTrackSelection;
-import com.google.android.exoplayer2.upstream.DataSource;
-import com.google.android.exoplayer2.upstream.DataSpec;
-import com.google.android.exoplayer2.upstream.LoaderErrorThrower;
-import com.google.android.exoplayer2.upstream.TransferListener;
-import com.google.android.exoplayer2.util.MimeTypes;
+import androidx.media3.exoplayer.trackselection.FixedTrackSelection;
+import androidx.media3.datasource.DataSource;
+import androidx.media3.datasource.DataSpec;
+import androidx.media3.exoplayer.upstream.LoaderErrorThrower;
+import androidx.media3.datasource.TransferListener;
+import androidx.media3.common.MimeTypes;
 
 import java.io.IOException;
 import java.io.InterruptedIOException;
@@ -46,7 +46,7 @@ import org.robolectric.annotation.Config;
  * next request waits instead of looping
  */
 @RunWith(AndroidJUnit4.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class DefaultSabrChunkSourceLiveTest {
     private static final String SABR_URL = "https://rr1---sn-primary.googlevideo.com/videoplayback?source=yt_live_broadcast";
     /**
@@ -61,7 +61,7 @@ public class DefaultSabrChunkSourceLiveTest {
         SabrManifest manifest = liveManifest(5, audio());
         ChunkHolder out = new ChunkHolder();
 
-        source(manifest, 0, new FailingDataSource()).getNextChunk(LIVE_POSITION_US, LIVE_POSITION_US, Collections.emptyList(), out);
+        source(manifest, 0, new FailingDataSource()).getNextChunk(new androidx.media3.exoplayer.LoadingInfo.Builder().setPlaybackPositionUs(LIVE_POSITION_US).build(), LIVE_POSITION_US, Collections.emptyList(), out);
 
         assertTrue(out.chunk instanceof ContainerMediaChunk);
         VideoPlaybackAbrRequest request = VideoPlaybackAbrRequest.parseFrom(out.chunk.dataSpec.httpBody);
@@ -82,7 +82,7 @@ public class DefaultSabrChunkSourceLiveTest {
         ChunkHolder out = new ChunkHolder();
 
         source(liveManifest(2, audio()), 0, new FailingDataSource())
-                .getNextChunk(LIVE_POSITION_US, LIVE_POSITION_US, Collections.emptyList(), out);
+                .getNextChunk(new androidx.media3.exoplayer.LoadingInfo.Builder().setPlaybackPositionUs(LIVE_POSITION_US).build(), LIVE_POSITION_US, Collections.emptyList(), out);
 
         assertTrue(out.chunk instanceof ContainerMediaChunk);
         assertEquals(2_000_000, ((MediaChunk) out.chunk).getDurationUs());
@@ -93,7 +93,7 @@ public class DefaultSabrChunkSourceLiveTest {
         SabrManifest manifest = manifest(SabrManifest.NOT_LIVE, 0, audio());
         ChunkHolder out = new ChunkHolder();
 
-        source(manifest, 0, new FailingDataSource()).getNextChunk(30_000_000, 30_000_000, Collections.emptyList(), out);
+        source(manifest, 0, new FailingDataSource()).getNextChunk(new androidx.media3.exoplayer.LoadingInfo.Builder().setPlaybackPositionUs(30_000_000).build(), 30_000_000, Collections.emptyList(), out);
 
         assertEquals(30_000, VideoPlaybackAbrRequest.parseFrom(out.chunk.dataSpec.httpBody).getClientAbrState().getPlayerTimeMs());
     }
@@ -107,12 +107,12 @@ public class DefaultSabrChunkSourceLiveTest {
         FailingDataSource upstream = new FailingDataSource();
         DefaultSabrChunkSource source = source(liveManifest(1, audio()), 0, upstream);
         ChunkHolder out = new ChunkHolder();
-        source.getNextChunk(LIVE_POSITION_US, LIVE_POSITION_US, Collections.emptyList(), out);
+        source.getNextChunk(new androidx.media3.exoplayer.LoadingInfo.Builder().setPlaybackPositionUs(LIVE_POSITION_US).build(), LIVE_POSITION_US, Collections.emptyList(), out);
         MediaChunk seek = (MediaChunk) out.chunk;
 
         source.onChunkLoadCompleted(seek); // no segment came
         out.clear();
-        source.getNextChunk(LIVE_POSITION_US, LIVE_POSITION_US, Collections.singletonList(seek), out);
+        source.getNextChunk(new androidx.media3.exoplayer.LoadingInfo.Builder().setPlaybackPositionUs(LIVE_POSITION_US).build(), LIVE_POSITION_US, Collections.singletonList(seek), out);
 
         long waitedMs = msUntilOpened(out.chunk, upstream);
         assertTrue("waited " + waitedMs + " ms", waitedMs >= 200);
@@ -132,7 +132,7 @@ public class DefaultSabrChunkSourceLiveTest {
         try {
             DefaultSabrChunkSource source = source(liveManifest(4, audio()), 0, new FailingDataSource());
             ChunkHolder out = new ChunkHolder();
-            source.getNextChunk(LIVE_POSITION_US, LIVE_POSITION_US, Collections.emptyList(), out);
+            source.getNextChunk(new androidx.media3.exoplayer.LoadingInfo.Builder().setPlaybackPositionUs(LIVE_POSITION_US).build(), LIVE_POSITION_US, Collections.emptyList(), out);
 
             source.onChunkLoadCompleted(out.chunk); // no segment came
 
@@ -148,11 +148,11 @@ public class DefaultSabrChunkSourceLiveTest {
         FailingDataSource upstream = new FailingDataSource();
         DefaultSabrChunkSource source = source(liveManifest(1, audio()), 0, upstream);
         ChunkHolder out = new ChunkHolder();
-        source.getNextChunk(LIVE_POSITION_US, LIVE_POSITION_US, Collections.emptyList(), out);
+        source.getNextChunk(new androidx.media3.exoplayer.LoadingInfo.Builder().setPlaybackPositionUs(LIVE_POSITION_US).build(), LIVE_POSITION_US, Collections.emptyList(), out);
         source.onChunkLoadCompleted(out.chunk);
         out.clear();
 
-        source.getNextChunk(LIVE_POSITION_US - 10_000_000, LIVE_POSITION_US - 10_000_000, Collections.emptyList(), out);
+        source.getNextChunk(new androidx.media3.exoplayer.LoadingInfo.Builder().setPlaybackPositionUs(LIVE_POSITION_US - 10_000_000).build(), LIVE_POSITION_US - 10_000_000, Collections.emptyList(), out);
 
         long waitedMs = msUntilOpened(out.chunk, upstream);
         assertTrue("waited " + waitedMs + " ms", waitedMs < 150);
@@ -163,12 +163,12 @@ public class DefaultSabrChunkSourceLiveTest {
         FailingDataSource upstream = new FailingDataSource();
         DefaultSabrChunkSource source = source(manifest(SabrManifest.NOT_LIVE, 0, audio()), 0, upstream);
         ChunkHolder out = new ChunkHolder();
-        source.getNextChunk(0, 0, Collections.emptyList(), out);
+        source.getNextChunk(new androidx.media3.exoplayer.LoadingInfo.Builder().setPlaybackPositionUs(0).build(), 0, Collections.emptyList(), out);
         MediaChunk first = (MediaChunk) out.chunk;
         source.onChunkLoadCompleted(first);
         out.clear();
 
-        source.getNextChunk(0, 0, Collections.singletonList(first), out);
+        source.getNextChunk(new androidx.media3.exoplayer.LoadingInfo.Builder().setPlaybackPositionUs(0).build(), 0, Collections.singletonList(first), out);
 
         long waitedMs = msUntilOpened(out.chunk, upstream);
         assertTrue("waited " + waitedMs + " ms", waitedMs < 150);
@@ -214,6 +214,13 @@ public class DefaultSabrChunkSourceLiveTest {
      */
     private static long msUntilOpened(@Nullable Object chunk, FailingDataSource upstream) throws Exception {
         assertTrue(chunk instanceof ContainerMediaChunk);
+        // Media3's chunk load asks for its output before opening anything: a dummy one is enough, the upstream fails at open
+        ContainerMediaChunk mediaChunk = (ContainerMediaChunk) chunk;
+        int trackType = androidx.media3.common.MimeTypes.getTrackType(mediaChunk.trackFormat.sampleMimeType);
+        mediaChunk.init(new androidx.media3.exoplayer.source.chunk.BaseMediaChunkOutput(new int[] {trackType},
+                new androidx.media3.exoplayer.source.SampleQueue[] {
+                        androidx.media3.exoplayer.source.SampleQueue.createWithoutDrm(
+                                new androidx.media3.exoplayer.upstream.DefaultAllocator(true, 1024))}));
         long startNs = System.nanoTime();
 
         try {
@@ -227,15 +234,11 @@ public class DefaultSabrChunkSourceLiveTest {
     }
 
     private static Format audio() {
-        return Format.createAudioContainerFormat(
-                "140", null, MimeTypes.AUDIO_MP4, MimeTypes.AUDIO_AAC, null, null,
-                144_000, 2, 44_100, null, 0, 0, "en");
+        return new Format.Builder().setId("140").setLabel(null).setContainerMimeType(MimeTypes.AUDIO_MP4).setSampleMimeType(MimeTypes.AUDIO_AAC).setCodecs(null).setAverageBitrate(144_000).setChannelCount(2).setSampleRate(44_100).setSelectionFlags(0).setRoleFlags(0).setLanguage("en").build();
     }
 
     private static Format video() {
-        return Format.createVideoContainerFormat(
-                "248", null, MimeTypes.VIDEO_WEBM, MimeTypes.VIDEO_VP9, null, null,
-                2_900_000, 1920, 1080, 30, null, 0, 0);
+        return new Format.Builder().setId("248").setLabel(null).setContainerMimeType(MimeTypes.VIDEO_WEBM).setSampleMimeType(MimeTypes.VIDEO_VP9).setCodecs(null).setAverageBitrate(2_900_000).setWidth(1920).setHeight(1080).setFrameRate(30).setSelectionFlags(0).setRoleFlags(0).build();
     }
 
     private static SabrManifest liveManifest(int targetDurationSec, Format... formats) {
@@ -268,7 +271,7 @@ public class DefaultSabrChunkSourceLiveTest {
         AdaptationSet adaptationSet = manifest.getPeriod(0).adaptationSets.get(adaptationSetIndex);
         Format format = adaptationSet.representations.get(0).format;
         return new DefaultSabrChunkSource(
-                new LoaderErrorThrower.Dummy(), manifest, 0, new int[] {adaptationSetIndex},
+                new LoaderErrorThrower() { @Override public void maybeThrowError() { } @Override public void maybeThrowError(int errorCode) { } }, manifest, 0, new int[] {adaptationSetIndex},
                 new FixedTrackSelection(new TrackGroup(format), 0), adaptationSet.type,
                 dataSource, 0, 1, false, Collections.emptyList(), null);
     }

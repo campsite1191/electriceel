@@ -4,7 +4,7 @@ import static org.junit.Assert.assertEquals;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
-import com.google.android.exoplayer2.C;
+import androidx.media3.common.C;
 import com.google.android.exoplayer2.source.sabr.parser.misc.SabrExtractorInput;
 import com.google.android.exoplayer2.source.sabr.parser.models.AudioSelector;
 import com.google.android.exoplayer2.source.sabr.parser.ump.UMPPartId;
@@ -12,7 +12,7 @@ import com.google.android.exoplayer2.source.sabr.protos.misc.FormatId;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.FormatInitializationMetadata;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.MediaHeader;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.StreamerContext.ClientInfo;
-import com.google.android.exoplayer2.testutil.FakeExtractorInput;
+import androidx.media3.test.utils.FakeExtractorInput;
 
 import java.io.ByteArrayOutputStream;
 
@@ -26,7 +26,7 @@ import org.robolectric.annotation.Config;
  * start of a response that brought several.
  */
 @RunWith(AndroidJUnit4.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class SabrStreamSegmentStartTest {
     private static final int ITAG = 140;
     private static final byte[] MEDIA_DATA = {5, 6, 7, 8};

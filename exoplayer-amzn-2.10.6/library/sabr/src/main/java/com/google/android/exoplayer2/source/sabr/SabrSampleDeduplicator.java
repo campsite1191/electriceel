@@ -4,14 +4,14 @@ import android.util.SparseArray;
 
 import androidx.annotation.Nullable;
 
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.extractor.ExtractorInput;
-import com.google.android.exoplayer2.extractor.TrackOutput;
-import com.google.android.exoplayer2.source.chunk.Chunk;
-import com.google.android.exoplayer2.source.chunk.ChunkExtractorWrapper.TrackOutputProvider;
+import androidx.media3.common.Format;
+import androidx.media3.extractor.ExtractorInput;
+import androidx.media3.extractor.TrackOutput;
+import androidx.media3.exoplayer.source.chunk.Chunk;
+import androidx.media3.exoplayer.source.chunk.ChunkExtractor.TrackOutputProvider;
 import com.google.android.exoplayer2.source.sabr.parser.SabrStream;
-import com.google.android.exoplayer2.util.Log;
-import com.google.android.exoplayer2.util.ParsableByteArray;
+import androidx.media3.common.util.Log;
+import androidx.media3.common.util.ParsableByteArray;
 
 import java.io.IOException;
 import java.util.HashMap;
@@ -120,9 +120,14 @@ import java.util.Map;
         }
 
         @Override
-        public int sampleData(ExtractorInput input, int length, boolean allowEndOfInput)
-                throws IOException, InterruptedException {
-            return output.sampleData(input, length, allowEndOfInput);
+        public int sampleData(androidx.media3.common.DataReader input, int length, boolean allowEndOfInput,
+                int sampleDataPart) throws IOException {
+            return output.sampleData(input, length, allowEndOfInput, sampleDataPart);
+        }
+
+        @Override
+        public void sampleData(ParsableByteArray data, int length, int sampleLength) {
+            output.sampleData(data, length, sampleLength);
         }
 
         @Override

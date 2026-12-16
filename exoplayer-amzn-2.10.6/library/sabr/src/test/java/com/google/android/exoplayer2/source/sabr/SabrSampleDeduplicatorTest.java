@@ -7,18 +7,18 @@ import static org.mockito.Mockito.mock;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.FormatHolder;
-import com.google.android.exoplayer2.decoder.DecoderInputBuffer;
-import com.google.android.exoplayer2.extractor.TrackOutput;
-import com.google.android.exoplayer2.source.SampleQueue;
-import com.google.android.exoplayer2.source.chunk.Chunk;
+import androidx.media3.common.C;
+import androidx.media3.common.Format;
+import androidx.media3.exoplayer.FormatHolder;
+import androidx.media3.decoder.DecoderInputBuffer;
+import androidx.media3.extractor.TrackOutput;
+import androidx.media3.exoplayer.source.SampleQueue;
+import androidx.media3.exoplayer.source.chunk.Chunk;
 import com.google.android.exoplayer2.source.sabr.parser.SabrStream;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.StreamerContext.ClientInfo;
-import com.google.android.exoplayer2.upstream.DefaultAllocator;
-import com.google.android.exoplayer2.util.MimeTypes;
-import com.google.android.exoplayer2.util.ParsableByteArray;
+import androidx.media3.exoplayer.upstream.DefaultAllocator;
+import androidx.media3.common.MimeTypes;
+import androidx.media3.common.util.ParsableByteArray;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -29,7 +29,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.annotation.Config;
 
 @RunWith(AndroidJUnit4.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class SabrSampleDeduplicatorTest {
     private static final int TRACK_ID = 1;
     private static final int ITAG = 248;
@@ -103,9 +103,9 @@ public class SabrSampleDeduplicatorTest {
     @Test
     public void droppedSampleDataIsSkippedInTheQueue() {
         // The stream has not read any segment, so every sample belongs to the same one
-        SampleQueue sampleQueue = new SampleQueue(new DefaultAllocator(true, 16));
+        SampleQueue sampleQueue = SampleQueue.createWithoutDrm(new DefaultAllocator(true, 16));
         TrackOutput first = deduplicator.wrap(firstChunk, (id, type) -> sampleQueue).track(TRACK_ID, C.TRACK_TYPE_VIDEO);
-        first.format(Format.createSampleFormat(null, MimeTypes.VIDEO_VP9, 0));
+        first.format(new Format.Builder().setId(null).setSampleMimeType(MimeTypes.VIDEO_VP9).setSubsampleOffsetUs(0).build());
         writeSample(first, 0, 1, C.BUFFER_FLAG_KEY_FRAME);
         writeSample(first, 33_000, 2, 0);
         // A response that ended in the middle of the segment leaves part of a sample
@@ -136,7 +136,7 @@ public class SabrSampleDeduplicatorTest {
 
         while (true) {
             buffer.clear();
-            int result = sampleQueue.read(formatHolder, buffer, false, false, 0);
+            int result = sampleQueue.read(formatHolder, buffer, 0, false);
 
             if (result == C.RESULT_NOTHING_READ) {
                 return samples;

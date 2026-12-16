@@ -15,9 +15,9 @@
  */
 package com.google.android.exoplayer2.source.sabr.manifest;
 
-import com.google.android.exoplayer2.C;
+import androidx.media3.common.C;
 import com.google.android.exoplayer2.source.sabr.SabrSegmentIndex;
-import com.google.android.exoplayer2.util.Util;
+import androidx.media3.common.util.Util;
 
 import java.util.List;
 

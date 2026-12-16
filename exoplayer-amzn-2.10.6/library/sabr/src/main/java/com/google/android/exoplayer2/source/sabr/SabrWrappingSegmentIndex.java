@@ -15,7 +15,7 @@
  */
 package com.google.android.exoplayer2.source.sabr;
 
-import com.google.android.exoplayer2.extractor.ChunkIndex;
+import androidx.media3.extractor.ChunkIndex;
 import com.google.android.exoplayer2.source.sabr.manifest.RangedUri;
 
 /**

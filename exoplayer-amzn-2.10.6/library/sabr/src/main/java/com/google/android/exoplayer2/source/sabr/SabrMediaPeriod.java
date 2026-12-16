@@ -6,19 +6,24 @@ import android.util.SparseIntArray;
 import androidx.annotation.IntDef;
 import androidx.annotation.Nullable;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.SeekParameters;
-import com.google.android.exoplayer2.source.CompositeSequenceableLoaderFactory;
-import com.google.android.exoplayer2.source.EmptySampleStream;
-import com.google.android.exoplayer2.source.MediaPeriod;
-import com.google.android.exoplayer2.source.MediaSourceEventListener.EventDispatcher;
-import com.google.android.exoplayer2.source.SampleStream;
-import com.google.android.exoplayer2.source.SequenceableLoader;
-import com.google.android.exoplayer2.source.TrackGroup;
-import com.google.android.exoplayer2.source.TrackGroupArray;
-import com.google.android.exoplayer2.source.chunk.ChunkSampleStream;
-import com.google.android.exoplayer2.source.chunk.ChunkSampleStream.EmbeddedSampleStream;
+import androidx.media3.common.C;
+import androidx.media3.common.Format;
+import androidx.media3.exoplayer.SeekParameters;
+import androidx.media3.exoplayer.source.CompositeSequenceableLoaderFactory;
+import androidx.media3.exoplayer.source.EmptySampleStream;
+import androidx.media3.exoplayer.source.MediaPeriod;
+import androidx.media3.exoplayer.source.MediaSource;
+import androidx.media3.exoplayer.source.MediaSourceEventListener;
+import androidx.media3.exoplayer.source.MediaSourceEventListener.EventDispatcher;
+import androidx.media3.exoplayer.source.SampleStream;
+import androidx.media3.exoplayer.source.SequenceableLoader;
+import androidx.media3.common.TrackGroup;
+import androidx.media3.exoplayer.source.TrackGroupArray;
+import androidx.media3.exoplayer.LoadingInfo;
+import androidx.media3.exoplayer.drm.DrmSessionEventListener;
+import androidx.media3.exoplayer.source.chunk.ChunkSampleStream;
+import androidx.media3.exoplayer.source.chunk.ChunkSampleStream.EmbeddedSampleStream;
+import androidx.media3.exoplayer.trackselection.ExoTrackSelection;
 import com.google.android.exoplayer2.source.sabr.PlayerEmsgHandler.PlayerEmsgCallback;
 import com.google.android.exoplayer2.source.sabr.PlayerEmsgHandler.PlayerTrackEmsgHandler;
 import com.google.android.exoplayer2.source.sabr.SabrChunkSource.Factory;
@@ -27,13 +32,13 @@ import com.google.android.exoplayer2.source.sabr.manifest.EventStream;
 import com.google.android.exoplayer2.source.sabr.manifest.Period;
 import com.google.android.exoplayer2.source.sabr.manifest.Representation;
 import com.google.android.exoplayer2.source.sabr.manifest.SabrManifest;
-import com.google.android.exoplayer2.trackselection.TrackSelection;
-import com.google.android.exoplayer2.upstream.Allocator;
-import com.google.android.exoplayer2.upstream.LoadErrorHandlingPolicy;
-import com.google.android.exoplayer2.upstream.LoaderErrorThrower;
-import com.google.android.exoplayer2.upstream.TransferListener;
-import com.google.android.exoplayer2.util.MimeTypes;
-import com.google.android.exoplayer2.util.Util;
+import androidx.media3.exoplayer.trackselection.TrackSelection;
+import androidx.media3.exoplayer.upstream.Allocator;
+import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy;
+import androidx.media3.exoplayer.upstream.LoaderErrorThrower;
+import androidx.media3.datasource.TransferListener;
+import androidx.media3.common.MimeTypes;
+import androidx.media3.common.util.Util;
 
 import java.io.IOException;
 import java.lang.annotation.Documented;
@@ -55,6 +60,7 @@ final class SabrMediaPeriod
     private final TransferListener transferListener;
     private final LoadErrorHandlingPolicy loadErrorHandlingPolicy;
     private final EventDispatcher eventDispatcher;
+    private final DrmSessionEventListener.EventDispatcher drmEventDispatcher;
     private final long elapsedRealtimeOffsetMs;
     private final LoaderErrorThrower manifestLoaderErrorThrower;
     private final TrackGroupArray trackGroups;
@@ -72,7 +78,6 @@ final class SabrMediaPeriod
     private SabrManifest manifest;
     private int periodIndex;
     private List<EventStream> eventStreams;
-    private boolean notifiedReadingStarted;
 
     public SabrMediaPeriod(
             int id,
@@ -94,6 +99,9 @@ final class SabrMediaPeriod
         this.transferListener = transferListener;
         this.loadErrorHandlingPolicy = loadErrorHandlingPolicy;
         this.eventDispatcher = eventDispatcher;
+        // SABR streams are not encrypted: no DRM session manager, dispatcher only tags SampleQueue events.
+        drmEventDispatcher = new DrmSessionEventListener.EventDispatcher()
+                .withParameters(periodIndex, new MediaSource.MediaPeriodId(new Object()));
         this.elapsedRealtimeOffsetMs = elapsedRealtimeOffsetMs;
         this.manifestLoaderErrorThrower = manifestLoaderErrorThrower;
         this.allocator = allocator;
@@ -128,7 +136,7 @@ final class SabrMediaPeriod
 
     @Override
     public long selectTracks(
-            @Nullable TrackSelection[] selections,
+            @Nullable ExoTrackSelection[] selections,
             boolean[] mayRetainStreamFlags,
             @Nullable SampleStream[] streams,
             boolean[] streamResetFlags,
@@ -170,10 +178,6 @@ final class SabrMediaPeriod
 
     @Override
     public long readDiscontinuity() {
-        if (!notifiedReadingStarted) {
-            eventDispatcher.readingStarted();
-            notifiedReadingStarted = true;
-        }
         return C.TIME_UNSET;
     }
 
@@ -209,8 +213,13 @@ final class SabrMediaPeriod
     }
 
     @Override
-    public boolean continueLoading(long positionUs) {
-        return compositeSequenceableLoader.continueLoading(positionUs);
+    public boolean continueLoading(LoadingInfo loadingInfo) {
+        return compositeSequenceableLoader.continueLoading(loadingInfo);
+    }
+
+    @Override
+    public boolean isLoading() {
+        return compositeSequenceableLoader.isLoading();
     }
 
     @Override
@@ -256,7 +265,6 @@ final class SabrMediaPeriod
             sampleStream.release(this);
         }
         callback = null;
-        eventDispatcher.mediaPeriodReleased();
     }
 
     @SuppressWarnings("unchecked")
@@ -386,8 +394,10 @@ final class SabrMediaPeriod
                             eventMessageTrackGroupIndex,
                             cea608TrackGroupIndex);
             if (eventMessageTrackGroupIndex != C.INDEX_UNSET) {
-                Format format = Format.createSampleFormat(firstAdaptationSet.id + ":emsg",
-                        MimeTypes.APPLICATION_EMSG, null, Format.NO_VALUE, null);
+                Format format = new Format.Builder()
+                        .setId(firstAdaptationSet.id + ":emsg")
+                        .setSampleMimeType(MimeTypes.APPLICATION_EMSG)
+                        .build();
                 trackGroups[eventMessageTrackGroupIndex] = new TrackGroup(format);
                 trackGroupInfos[eventMessageTrackGroupIndex] =
                         TrackGroupInfo.embeddedEmsgTrack(adaptationSetIndices, primaryTrackGroupIndex);
@@ -406,7 +416,7 @@ final class SabrMediaPeriod
         return new Format[0];
     }
 
-    private int[] getStreamIndexToTrackGroupIndex(TrackSelection[] selections) {
+    private int[] getStreamIndexToTrackGroupIndex(ExoTrackSelection[] selections) {
         int[] streamIndexToTrackGroupIndex = new int[selections.length];
         for (int i = 0; i < selections.length; i++) {
             if (selections[i] != null) {
@@ -419,7 +429,7 @@ final class SabrMediaPeriod
     }
 
     private void releaseDisabledStreams(
-            TrackSelection[] selections, boolean[] mayRetainStreamFlags, SampleStream[] streams) {
+            ExoTrackSelection[] selections, boolean[] mayRetainStreamFlags, SampleStream[] streams) {
         for (int i = 0; i < selections.length; i++) {
             if (selections[i] == null || !mayRetainStreamFlags[i]) {
                 if (streams[i] instanceof ChunkSampleStream) {
@@ -436,7 +446,7 @@ final class SabrMediaPeriod
     }
 
     private void releaseOrphanEmbeddedStreams(
-            TrackSelection[] selections, SampleStream[] streams, int[] streamIndexToTrackGroupIndex) {
+            ExoTrackSelection[] selections, SampleStream[] streams, int[] streamIndexToTrackGroupIndex) {
         for (int i = 0; i < selections.length; i++) {
             if (streams[i] instanceof EmptySampleStream || streams[i] instanceof EmbeddedSampleStream) {
                 // We need to release an embedded stream if the corresponding primary stream is released.
@@ -481,14 +491,14 @@ final class SabrMediaPeriod
     }
 
     private void selectNewStreams(
-            TrackSelection[] selections,
+            ExoTrackSelection[] selections,
             SampleStream[] streams,
             boolean[] streamResetFlags,
             long positionUs,
             int[] streamIndexToTrackGroupIndex) {
         // Create newly selected primary and event streams.
         for (int i = 0; i < selections.length; i++) {
-            TrackSelection selection = selections[i];
+            ExoTrackSelection selection = selections[i];
             if (selection == null) {
                 continue;
             }
@@ -535,7 +545,7 @@ final class SabrMediaPeriod
     }
 
     private ChunkSampleStream<SabrChunkSource> buildSampleStream(TrackGroupInfo trackGroupInfo,
-                                                                 TrackSelection selection, long positionUs) {
+                                                                 ExoTrackSelection selection, long positionUs) {
         int embeddedTrackCount = 0;
         boolean enableEventMessageTrack =
                 trackGroupInfo.embeddedEventMessageTrackGroupIndex != C.INDEX_UNSET;
@@ -596,8 +606,14 @@ final class SabrMediaPeriod
                         this,
                         allocator,
                         positionUs,
+                        // No DRM on SABR: Media3's ChunkSampleStream requires a manager (its sample queue checks it non-null)
+                        androidx.media3.exoplayer.drm.DrmSessionManager.DRM_UNSUPPORTED,
+                        drmEventDispatcher,
                         loadErrorHandlingPolicy,
-                        eventDispatcher);
+                        eventDispatcher,
+                        false,
+                        positionUs,
+                        null);
         synchronized (this) {
             // The map is also accessed on the loading thread so synchronize access.
             trackEmsgHandlerBySampleStream.put(stream, trackPlayerEmsgHandler);

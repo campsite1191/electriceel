@@ -2,8 +2,8 @@ package com.google.android.exoplayer2.source.sabr.parser.models;
 
 import androidx.annotation.Nullable;
 
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.metadata.Metadata;
+import androidx.media3.common.Format;
+import androidx.media3.common.Metadata;
 import com.google.android.exoplayer2.source.sabr.protos.misc.FormatId;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 
@@ -68,25 +68,17 @@ public class FormatSelector {
         FormatId.Builder builder = FormatId.newBuilder()
                 .setItag(Helpers.parseInt(format.id));
 
+        SabrFormatMetadata sabrMetadata = SabrFormatMetadata.from(format);
+
         // ExoPlayer uses -1 for an unset last-modified value. Encoding that
         // sentinel produces an invalid SABR format tuple; protobuf's omitted/0
         // default is what GoogleVideo uses when YouTube does not provide LMT.
-        if (format.lastModified > 0) {
-            builder.setLastModified(format.lastModified);
+        if (sabrMetadata != null && sabrMetadata.lastModified > 0) {
+            builder.setLastModified(sabrMetadata.lastModified);
         }
 
-        if (format.metadata != null) {
-            for (int i = 0; i < format.metadata.length(); i++) {
-                Metadata.Entry entry = format.metadata.get(i);
-
-                if (entry instanceof SabrFormatMetadata) {
-                    String xTags = ((SabrFormatMetadata) entry).xTags;
-
-                    if (xTags != null && !xTags.isEmpty()) {
-                        builder.setXtags(xTags);
-                    }
-                }
-            }
+        if (sabrMetadata != null && sabrMetadata.xTags != null && !sabrMetadata.xTags.isEmpty()) {
+            builder.setXtags(sabrMetadata.xTags);
         }
 
         return builder.build();

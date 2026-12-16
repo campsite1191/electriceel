@@ -2,16 +2,16 @@ package com.google.android.exoplayer2.source.sabr.parser.adapter;
 
 import androidx.annotation.Nullable;
 
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.drm.DrmInitData;
-import com.google.android.exoplayer2.extractor.ExtractorInput;
-import com.google.android.exoplayer2.extractor.PositionHolder;
-import com.google.android.exoplayer2.extractor.TrackOutput;
-import com.google.android.exoplayer2.extractor.mp4.FragmentedMp4Extractor;
-import com.google.android.exoplayer2.extractor.mp4.Track;
+import androidx.media3.common.Format;
+import androidx.media3.common.DrmInitData;
+import androidx.media3.extractor.ExtractorInput;
+import androidx.media3.extractor.PositionHolder;
+import androidx.media3.extractor.TrackOutput;
+import androidx.media3.extractor.mp4.FragmentedMp4Extractor;
+import androidx.media3.extractor.mp4.Track;
 import com.google.android.exoplayer2.source.sabr.parser.SabrStream;
 import com.google.android.exoplayer2.source.sabr.parser.misc.SabrExtractorInput;
-import com.google.android.exoplayer2.util.TimestampAdjuster;
+import androidx.media3.common.util.TimestampAdjuster;
 import com.liskovsoft.sharedutils.mylogger.Log;
 
 import java.io.IOException;
@@ -48,7 +48,8 @@ public class SabrFragmentedMp4Adapter extends FragmentedMp4Extractor {
             @Nullable Track sideloadedTrack,
             @Nullable DrmInitData sideloadedDrmInitData,
             SabrStream sabrStream) {
-        super(flags, timestampAdjuster, sideloadedTrack, sideloadedDrmInitData);
+        // Media3's FragmentedMp4Extractor takes no sideloaded DRM data.
+        super(flags, timestampAdjuster, sideloadedTrack);
         this.sabrStream = sabrStream;
         this.extractorInput = new SabrExtractorInput(sabrStream);
     }
@@ -60,7 +61,7 @@ public class SabrFragmentedMp4Adapter extends FragmentedMp4Extractor {
             @Nullable DrmInitData sideloadedDrmInitData,
             List<Format> closedCaptionFormats,
             SabrStream sabrStream) {
-        super(flags, timestampAdjuster, sideloadedTrack, sideloadedDrmInitData, closedCaptionFormats);
+        super(flags, timestampAdjuster, sideloadedTrack, closedCaptionFormats);
         this.sabrStream = sabrStream;
         this.extractorInput = new SabrExtractorInput(sabrStream);
     }
@@ -73,14 +74,14 @@ public class SabrFragmentedMp4Adapter extends FragmentedMp4Extractor {
             List<Format> closedCaptionFormats,
             @Nullable TrackOutput additionalEmsgTrackOutput,
             SabrStream sabrStream) {
-        super(flags, timestampAdjuster, sideloadedTrack, sideloadedDrmInitData, closedCaptionFormats, additionalEmsgTrackOutput);
+        super(flags, timestampAdjuster, sideloadedTrack, closedCaptionFormats, additionalEmsgTrackOutput);
         this.sabrStream = sabrStream;
         this.extractorInput = new SabrExtractorInput(sabrStream);
     }
 
     @Override
     public int read(ExtractorInput input, PositionHolder seekPosition)
-            throws IOException, InterruptedException {
+            throws IOException {
         int result = RESULT_END_OF_INPUT;
 
         try {

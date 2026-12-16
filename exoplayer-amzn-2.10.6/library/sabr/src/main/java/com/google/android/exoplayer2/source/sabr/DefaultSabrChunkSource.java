@@ -1,27 +1,28 @@
 package com.google.android.exoplayer2.source.sabr;
 
+import android.annotation.SuppressLint;
 import android.net.Uri;
 import android.os.SystemClock;
 
 import androidx.annotation.CheckResult;
 import androidx.annotation.Nullable;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.SeekParameters;
-import com.google.android.exoplayer2.extractor.Extractor;
-import com.google.android.exoplayer2.extractor.TrackOutput;
-import com.google.android.exoplayer2.extractor.rawcc.RawCcExtractor;
-import com.google.android.exoplayer2.source.BehindLiveWindowException;
-import com.google.android.exoplayer2.source.chunk.BaseMediaChunkOutput;
-import com.google.android.exoplayer2.source.chunk.Chunk;
-import com.google.android.exoplayer2.source.chunk.ChunkExtractorWrapper;
-import com.google.android.exoplayer2.source.chunk.ChunkHolder;
-import com.google.android.exoplayer2.source.chunk.ContainerMediaChunk;
-import com.google.android.exoplayer2.source.chunk.InitializationChunk;
-import com.google.android.exoplayer2.source.chunk.MediaChunk;
-import com.google.android.exoplayer2.source.chunk.MediaChunkIterator;
-import com.google.android.exoplayer2.source.chunk.SingleSampleMediaChunk;
+import androidx.media3.common.C;
+import androidx.media3.common.Format;
+import androidx.media3.exoplayer.SeekParameters;
+import androidx.media3.extractor.Extractor;
+import androidx.media3.extractor.TrackOutput;
+import com.google.android.exoplayer2.source.sabr.chunk.RawCcExtractor;
+import androidx.media3.exoplayer.source.BehindLiveWindowException;
+import androidx.media3.exoplayer.source.chunk.BaseMediaChunkOutput;
+import androidx.media3.exoplayer.source.chunk.Chunk;
+import com.google.android.exoplayer2.source.sabr.chunk.ChunkExtractorWrapper;
+import androidx.media3.exoplayer.source.chunk.ChunkHolder;
+import androidx.media3.exoplayer.source.chunk.ContainerMediaChunk;
+import androidx.media3.exoplayer.source.chunk.InitializationChunk;
+import androidx.media3.exoplayer.source.chunk.MediaChunk;
+import androidx.media3.exoplayer.source.chunk.MediaChunkIterator;
+import androidx.media3.exoplayer.source.chunk.SingleSampleMediaChunk;
 import com.google.android.exoplayer2.source.sabr.PlayerEmsgHandler.PlayerTrackEmsgHandler;
 import com.google.android.exoplayer2.source.sabr.manifest.AdaptationSet;
 import com.google.android.exoplayer2.source.sabr.manifest.RangedUri;
@@ -42,15 +43,21 @@ import com.google.android.exoplayer2.source.sabr.parser.models.FormatSelector;
 import com.google.android.exoplayer2.source.sabr.parser.models.VideoSelector;
 import com.google.android.exoplayer2.source.sabr.protos.misc.FormatId;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.MediaHeader;
-import com.google.android.exoplayer2.trackselection.TrackSelection;
-import com.google.android.exoplayer2.upstream.DataSource;
-import com.google.android.exoplayer2.upstream.DataSpec;
-import com.google.android.exoplayer2.upstream.HttpDataSource.InvalidResponseCodeException;
-import com.google.android.exoplayer2.upstream.LoaderErrorThrower;
-import com.google.android.exoplayer2.upstream.TransferListener;
-import com.google.android.exoplayer2.util.Assertions;
-import com.google.android.exoplayer2.util.Log;
-import com.google.android.exoplayer2.util.MimeTypes;
+import androidx.media3.exoplayer.trackselection.ExoTrackSelection;
+import androidx.media3.exoplayer.trackselection.TrackSelection;
+import androidx.media3.datasource.DataSource;
+import androidx.media3.datasource.DataSpec;
+import androidx.media3.datasource.HttpDataSource;
+import androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException;
+import androidx.media3.exoplayer.LoadingInfo;
+import androidx.media3.exoplayer.source.chunk.ChunkExtractor;
+import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy;
+import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy.LoadErrorInfo;
+import androidx.media3.exoplayer.upstream.LoaderErrorThrower;
+import androidx.media3.datasource.TransferListener;
+import androidx.media3.common.util.Assertions;
+import androidx.media3.common.util.Log;
+import androidx.media3.common.MimeTypes;
 
 import java.io.IOException;
 import java.io.InterruptedIOException;
@@ -82,7 +89,7 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
                 SabrManifest manifest,
                 int periodIndex,
                 int[] adaptationSetIndices,
-                TrackSelection trackSelection,
+                ExoTrackSelection trackSelection,
                 int trackType,
                 long elapsedRealtimeOffsetMs,
                 boolean enableEventMessageTrack,
@@ -140,7 +147,7 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
 
     protected final RepresentationHolder[] representationHolders;
 
-    private TrackSelection trackSelection;
+    private ExoTrackSelection trackSelection;
     private FormatSelector formatSelector;
     private SabrManifest manifest;
     private int periodIndex;
@@ -216,7 +223,7 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
             SabrManifest manifest,
             int periodIndex,
             int[] adaptationSetIndices,
-            TrackSelection trackSelection,
+            ExoTrackSelection trackSelection,
             int trackType,
             DataSource dataSource,
             long elapsedRealtimeOffsetMs,
@@ -321,7 +328,7 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
     }
 
     @Override
-    public void updateTrackSelection(TrackSelection trackSelection) {
+    public void updateTrackSelection(ExoTrackSelection trackSelection) {
         this.trackSelection = trackSelection;
         this.formatSelector = createFormatSelector(trackType, trackSelection);
     }
@@ -379,7 +386,22 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
     }
 
     @Override
-    public void getNextChunk(long playbackPositionUs, long loadPositionUs, List<? extends MediaChunk> queue, ChunkHolder out) {
+    public boolean shouldCancelLoad(long positionUs, Chunk chunk, List<? extends MediaChunk> queue) {
+        return false;
+    }
+
+    @Override
+    public void release() {
+        for (RepresentationHolder representationHolder : representationHolders) {
+            if (representationHolder.extractorWrapper != null) {
+                representationHolder.extractorWrapper.release();
+            }
+        }
+    }
+
+    @Override
+    public void getNextChunk(LoadingInfo loadingInfo, long loadPositionUs, List<? extends MediaChunk> queue, ChunkHolder out) {
+        long playbackPositionUs = loadingInfo.playbackPositionUs;
         if (fatalError != null) {
             return;
         }
@@ -655,7 +677,10 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
     }
 
     @Override
-    public boolean onChunkLoadError(Chunk chunk, boolean cancelable, Exception e, long blacklistDurationMs) {
+    public boolean onChunkLoadError(Chunk chunk, boolean cancelable, LoadErrorInfo loadErrorInfo,
+            LoadErrorHandlingPolicy loadErrorHandlingPolicy) {
+        Exception e = loadErrorInfo.exception;
+        long blacklistDurationMs = loadErrorHandlingPolicy.getRetryDelayMsFor(loadErrorInfo);
         Throwable cause = e.getCause();
 
         if (cause instanceof BrokenResponseError) {
@@ -741,7 +766,7 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
         //    }
         //}
         boolean blacklisted = blacklistDurationMs != C.TIME_UNSET
-                && trackSelection.blacklist(trackSelection.indexOf(chunk.trackFormat), blacklistDurationMs);
+                && trackSelection.excludeTrack(trackSelection.indexOf(chunk.trackFormat), blacklistDurationMs);
         if (blacklisted) {
             resetSampleDeduplicator(); // the chunk is discarded with its samples
         }
@@ -928,11 +953,12 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
                     .setSequenceNumber((int) (sequenceNumber - 1))
                     .setStartMs(last.getStartMs() + offset * targetDurationMs)
                     .build();
-            DataSpec dataSpec = new DataSpec(
-                    Uri.parse(manifest.getRequestUrl(trackType)),
-                    DataSpec.HTTP_METHOD_POST,
-                    manifest.createLiveRequestAfter(trackType, before).toByteArray(),
-                    0, 0, C.LENGTH_UNSET, null, 0, sabrHeaders);
+            DataSpec dataSpec = new DataSpec.Builder()
+                    .setUri(Uri.parse(manifest.getRequestUrl(trackType)))
+                    .setHttpMethod(DataSpec.HTTP_METHOD_POST)
+                    .setHttpBody(manifest.createLiveRequestAfter(trackType, before).toByteArray())
+                    .setHttpRequestHeaders(sabrHeaders)
+                    .build();
             prefetcher.prefetch(iTag, sequenceNumber, dataSpec, maxPrefetchBytes);
         }
     }
@@ -1085,6 +1111,7 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
     //            ? representationHolder.getSegmentEndTimeUs(lastAvailableSegmentNum) : C.TIME_UNSET;
     //}
 
+    @SuppressLint("WrongConstant") // Our own flags (see SabrChunkSource): lint only knows Media3's DataSpec flags
     protected Chunk newInitializationChunk(
             RepresentationHolder representationHolder,
             DataSource dataSource,
@@ -1111,20 +1138,15 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
         //DataSpec dataSpec = new DataSpec(requestUri.resolveUri(baseUrl), requestUri.start,
         //        requestUri.length, representationHolder.representation.getCacheKey());
         chunkSessionId = manifest.getSessionId(); // before the request is made: one swapped in meanwhile is the next one's
-        DataSpec dataSpec = new DataSpec(
-                //Uri.parse(sabrStream.getRequestUrl()),
-                Uri.parse(manifest.getRequestUrl(trackType)),
-                DataSpec.HTTP_METHOD_POST,
-                //sabrStream.createVideoPlaybackAbrRequest(trackType, true).toByteArray(),
-                manifest.createVideoPlaybackAbrRequest(trackType, true).toByteArray(),
-                0, 0, C.LENGTH_UNSET,
-                //requestUri.start,
-                //requestUri.start,
-                //requestUri.length,
-                representationHolder.representation.getCacheKey(),
+        DataSpec dataSpec = new DataSpec.Builder()
+                .setUri(Uri.parse(manifest.getRequestUrl(trackType)))
+                .setHttpMethod(DataSpec.HTTP_METHOD_POST)
+                .setHttpBody(manifest.createVideoPlaybackAbrRequest(trackType, true).toByteArray())
+                .setKey(representationHolder.representation.getCacheKey())
                 // An init request (e.g. for the app's data source that sends one again when its first try doesn't answer)
-                DataSpec.FLAG_INITIALIZATION,
-                sabrHeaders);
+                .setFlags(FLAG_INITIALIZATION)
+                .setHttpRequestHeaders(sabrHeaders)
+                .build();
         Log.e(TAG, "Load init chunk: track=" + trackType + ", rn=" + manifest.getSabrRequestNumber());
 
         if (sabrStream != null) {
@@ -1143,6 +1165,7 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
                 trackSelectionReason, trackSelectionData, representationHolder.extractorWrapper);
     }
 
+    @SuppressLint("WrongConstant")
     protected Chunk newMediaChunk(
             RepresentationHolder representationHolder,
             DataSource dataSource,
@@ -1155,12 +1178,14 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
             long seekTimeUs) {
         Representation representation = representationHolder.representation;
         if (representationHolder.extractorWrapper == null) {
-            DataSpec dataSpec = new DataSpec(
-                    Uri.parse(representation.baseUrl), DataSpec.HTTP_METHOD_GET, null,
-                    0, 0, C.LENGTH_UNSET, representation.getCacheKey(), 0,
-                    manifest.visitorCookie != null
+            DataSpec dataSpec = new DataSpec.Builder()
+                    .setUri(Uri.parse(representation.baseUrl))
+                    .setHttpMethod(DataSpec.HTTP_METHOD_GET)
+                    .setKey(representation.getCacheKey())
+                    .setHttpRequestHeaders(manifest.visitorCookie != null
                             ? Collections.singletonMap("Cookie", manifest.visitorCookie)
-                            : Collections.emptyMap());
+                            : Collections.emptyMap())
+                    .build();
             return new SingleSampleMediaChunk(
                     dataSource, dataSpec, trackFormat, trackSelectionReason, trackSelectionData,
                     0, representationHolder.periodDurationUs, 0, trackType, trackFormat);
@@ -1248,26 +1273,20 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
             nextLiveLoadTimeMs = C.TIME_UNSET;
         }
 
-        DataSpec dataSpec = new DataSpec(
-                //Uri.parse(sabrStream.getRequestUrl()),
-                Uri.parse(manifest.getRequestUrl(trackType)),
-                //segmentUri.resolveUri(baseUrl),
-                DataSpec.HTTP_METHOD_POST,
-                //sabrStream.createVideoPlaybackAbrRequest(trackType, false).toByteArray(),
-                manifest.createVideoPlaybackAbrRequest(trackType, false,
-                        seekTimeUs != C.TIME_UNSET ? seekTimeUs + presentationTimeOffsetUs : C.TIME_UNSET).toByteArray(),
-                0, 0, C.LENGTH_UNSET,
-                //segmentUri.start,
-                //segmentUri.start,
-                //segmentUri.length,
-                representation.getCacheKey(),
+        DataSpec dataSpec = new DataSpec.Builder()
+                .setUri(Uri.parse(manifest.getRequestUrl(trackType)))
+                .setHttpMethod(DataSpec.HTTP_METHOD_POST)
+                .setHttpBody(manifest.createVideoPlaybackAbrRequest(trackType, false,
+                        seekTimeUs != C.TIME_UNSET ? seekTimeUs + presentationTimeOffsetUs : C.TIME_UNSET).toByteArray())
+                .setKey(representation.getCacheKey())
                 // The first after a seek, which the playback waits for: sent again when it isn't answered soon, as an init request is
                 // (see the app's SabrInitRetryDataSource). Q3MW53RV #1: both loads after a seek stayed unopened for 6.8 s and 9.6 s,
                 // and the stall was called 21 s in. Not a live stream's: its server may hold a request at its head till the segment
                 // exists (see maybeWaitForLiveSegment), which isn't a host that doesn't answer. A video's comes as fast as the
                 // connection goes, and one that crawls may be ended where it got to (see the app's CrawlCutDataSource).
-                manifest.isLive() ? 0 : DataSpec.FLAG_MEDIA_AT_LINE_SPEED | (isSeek ? DataSpec.FLAG_AFTER_SEEK : 0),
-                sabrHeaders);
+                .setFlags(manifest.isLive() ? 0 : FLAG_MEDIA_AT_LINE_SPEED | (isSeek ? FLAG_AFTER_SEEK : 0))
+                .setHttpRequestHeaders(sabrHeaders)
+                .build();
         if (manifest.isLive()) {
             liveRequestItag = iTag;
             liveRequestSequenceNumber = !isSeek && sabrStream.hasSegmentStartTime(iTag) ? getLastSequenceNumber(iTag) : -1;
@@ -1291,7 +1310,7 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
                 sampleOffsetUs,
                 representationHolder.extractorWrapper) {
             @Override
-            protected ChunkExtractorWrapper.TrackOutputProvider getTrackOutputProvider(BaseMediaChunkOutput output) {
+            protected ChunkExtractor.TrackOutputProvider getTrackOutputProvider(BaseMediaChunkOutput output) {
                 // FIX: a response that ends mid-segment makes the server send that segment again
                 return sampleDeduplicator != null ? sampleDeduplicator.wrap(this, output) : output;
             }
@@ -1355,7 +1374,7 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
         //}
     }
 
-    private static AudioSelector createAudioSelection(int trackType, TrackSelection trackSelection) {
+    private static AudioSelector createAudioSelection(int trackType, ExoTrackSelection trackSelection) {
         if (trackType != C.TRACK_TYPE_AUDIO) {
             return null;
         }
@@ -1365,7 +1384,7 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
         return new AudioSelector("selected_audio", false, selectedFormat);
     }
 
-    private static VideoSelector createVideoSelection(int trackType, TrackSelection trackSelection) {
+    private static VideoSelector createVideoSelection(int trackType, ExoTrackSelection trackSelection) {
         if (trackType != C.TRACK_TYPE_VIDEO) {
             return null;
         }
@@ -1375,7 +1394,7 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
         return new VideoSelector("selected_video", false, selectedFormat);
     }
 
-    private static CaptionSelector createCaptionSelection(int trackType, TrackSelection trackSelection) {
+    private static CaptionSelector createCaptionSelection(int trackType, ExoTrackSelection trackSelection) {
         if (trackType != C.TRACK_TYPE_TEXT) {
             return null;
         }
@@ -1385,7 +1404,7 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
         return new CaptionSelector("selected_caption", false, selectedFormat);
     }
 
-    private static FormatSelector createFormatSelector(int trackType, TrackSelection trackSelection) {
+    private static FormatSelector createFormatSelector(int trackType, ExoTrackSelection trackSelection) {
         Format selectedFormat = trackSelection.getSelectedFormat();
 
         switch (trackType) {
@@ -1456,7 +1475,7 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
         SessionWaitChunk(DataSource dataSource, Format trackFormat, int trackSelectionReason, @Nullable Object trackSelectionData,
                          SabrManifest manifest) {
             super(dataSource, new DataSpec(Uri.EMPTY), C.DATA_TYPE_UNKNOWN, trackFormat, trackSelectionReason, trackSelectionData,
-                    C.TIME_UNSET, C.TIME_UNSET);
+                    C.TIME_UNSET, C.TIME_UNSET, null);
             this.manifest = manifest;
         }
 
@@ -1465,14 +1484,16 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
             canceled = true;
         }
 
-        /**
-         * @throws InterruptedException canceled (the loader interrupts its thread), e.g. by a seek
-         */
         @Override
-        public void load() throws InterruptedException {
+        public void load() {
             // It times out (see SabrManifest#isSessionRefreshPending)
-            while (!canceled && manifest.isSessionRefreshPending()) {
-                Thread.sleep(POLL_MS);
+            try {
+                while (!canceled && manifest.isSessionRefreshPending()) {
+                    Thread.sleep(POLL_MS);
+                }
+            } catch (InterruptedException e) {
+                // Canceled (the loader interrupts its thread), e.g. by a seek
+                Thread.currentThread().interrupt();
             }
         }
     }

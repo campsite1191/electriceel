@@ -2,7 +2,7 @@ package com.google.android.exoplayer2.source.sabr.parser.ump;
 
 import androidx.annotation.NonNull;
 
-import com.google.android.exoplayer2.extractor.ExtractorInput;
+import androidx.media3.extractor.ExtractorInput;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 
 import java.io.ByteArrayInputStream;

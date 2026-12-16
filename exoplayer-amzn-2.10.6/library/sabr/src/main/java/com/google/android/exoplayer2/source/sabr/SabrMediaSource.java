@@ -7,27 +7,28 @@ import android.util.SparseArray;
 
 import androidx.annotation.Nullable;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.Timeline;
-import com.google.android.exoplayer2.source.BaseMediaSource;
-import com.google.android.exoplayer2.source.CompositeSequenceableLoaderFactory;
-import com.google.android.exoplayer2.source.DefaultCompositeSequenceableLoaderFactory;
-import com.google.android.exoplayer2.source.MediaPeriod;
-import com.google.android.exoplayer2.source.MediaSource;
-import com.google.android.exoplayer2.source.MediaSourceEventListener;
-import com.google.android.exoplayer2.source.MediaSourceEventListener.EventDispatcher;
-import com.google.android.exoplayer2.source.ads.AdsMediaSource;
+import androidx.media3.common.C;
+import androidx.media3.common.MediaItem;
+import androidx.media3.common.Timeline;
+import androidx.media3.exoplayer.drm.DrmSessionManagerProvider;
+import androidx.media3.exoplayer.source.BaseMediaSource;
+import androidx.media3.exoplayer.source.CompositeSequenceableLoaderFactory;
+import androidx.media3.exoplayer.source.DefaultCompositeSequenceableLoaderFactory;
+import androidx.media3.exoplayer.source.MediaPeriod;
+import androidx.media3.exoplayer.source.MediaSource;
+import androidx.media3.exoplayer.source.MediaSourceEventListener;
+import androidx.media3.exoplayer.source.MediaSourceEventListener.EventDispatcher;
 import com.google.android.exoplayer2.source.sabr.PlayerEmsgHandler.PlayerEmsgCallback;
 import com.google.android.exoplayer2.source.sabr.manifest.AdaptationSet;
 import com.google.android.exoplayer2.source.sabr.manifest.SabrManifest;
-import com.google.android.exoplayer2.upstream.Allocator;
-import com.google.android.exoplayer2.upstream.DataSource;
-import com.google.android.exoplayer2.upstream.DefaultLoadErrorHandlingPolicy;
-import com.google.android.exoplayer2.upstream.LoadErrorHandlingPolicy;
-import com.google.android.exoplayer2.upstream.Loader;
-import com.google.android.exoplayer2.upstream.LoaderErrorThrower;
-import com.google.android.exoplayer2.upstream.TransferListener;
-import com.google.android.exoplayer2.util.Assertions;
+import androidx.media3.exoplayer.upstream.Allocator;
+import androidx.media3.datasource.DataSource;
+import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy;
+import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy;
+import androidx.media3.exoplayer.upstream.Loader;
+import androidx.media3.exoplayer.upstream.LoaderErrorThrower;
+import androidx.media3.datasource.TransferListener;
+import androidx.media3.common.util.Assertions;
 
 import java.io.IOException;
 
@@ -43,6 +44,7 @@ public final class SabrMediaSource extends BaseMediaSource {
      */
     private static final long MIN_LIVE_DEFAULT_START_POSITION_US = 5000000;
     private final SabrManifest manifest;
+    private final MediaItem mediaItem = MediaItem.EMPTY;
     private final SabrChunkSource.Factory chunkSourceFactory;
     private final CompositeSequenceableLoaderFactory compositeSequenceableLoaderFactory;
     private final LoadErrorHandlingPolicy loadErrorHandlingPolicy;
@@ -90,6 +92,11 @@ public final class SabrMediaSource extends BaseMediaSource {
      */
     public SabrManifest getManifest() {
         return manifest;
+    }
+
+    @Override
+    public MediaItem getMediaItem() {
+        return mediaItem;
     }
 
     @Override
@@ -222,7 +229,7 @@ public final class SabrMediaSource extends BaseMediaSource {
                         windowDefaultStartPositionUs,
                         manifest,
                         tag);
-        refreshSourceInfo(timeline, manifest);
+        refreshSourceInfo(timeline);
     }
 
     private long getNowUnixTimeUs() {
@@ -233,7 +240,7 @@ public final class SabrMediaSource extends BaseMediaSource {
         }
     }
 
-    public static final class Factory implements AdsMediaSource.MediaSourceFactory {
+    public static final class Factory implements MediaSource.Factory {
         private final SabrChunkSource.Factory chunkSourceFactory;
         @Nullable private final DataSource.Factory manifestDataSourceFactory;
         private LoadErrorHandlingPolicy loadErrorHandlingPolicy;
@@ -263,8 +270,23 @@ public final class SabrMediaSource extends BaseMediaSource {
         }
 
         @Override
-        public MediaSource createMediaSource(Uri uri) {
-            return null;
+        public SabrMediaSource createMediaSource(MediaItem mediaItem) {
+            // SABR sources are created from sideloaded manifests (see createMediaSource(SabrManifest)):
+            // a MediaItem carries one only as its tag.
+            Object tag = mediaItem.localConfiguration != null ? mediaItem.localConfiguration.tag : null;
+
+            if (tag instanceof SabrManifest manifest) {
+                return createMediaSource(manifest);
+            }
+
+            throw new IllegalStateException(
+                    "SabrMediaSource needs a sideloaded SabrManifest (in the MediaItem tag)");
+        }
+
+        @Override
+        public Factory setDrmSessionManagerProvider(DrmSessionManagerProvider drmSessionManagerProvider) {
+            // SABR streams are not encrypted: no DRM session manager is passed to periods.
+            return this;
         }
 
         /**
@@ -345,8 +367,8 @@ public final class SabrMediaSource extends BaseMediaSource {
 
         /**
          * Sets a tag for the media source which will be published in the {@link
-         * com.google.android.exoplayer2.Timeline} of the source as {@link
-         * com.google.android.exoplayer2.Timeline.Window#tag}.
+         * androidx.media3.common.Timeline} of the source as {@link
+         * androidx.media3.common.Timeline#tag}.
          *
          * @param tag A tag for the media source.
          * @return This factory, for convenience.
@@ -471,21 +493,26 @@ public final class SabrMediaSource extends BaseMediaSource {
 
         @Override
         public Window getWindow(
-                int windowIndex, Window window, boolean setTag, long defaultPositionProjectionUs) {
+                int windowIndex, Window window, long defaultPositionProjectionUs) {
             Assertions.checkIndex(windowIndex, 0, 1);
             long windowDefaultStartPositionUs = getAdjustedWindowDefaultStartPositionUs(
                     defaultPositionProjectionUs);
-            Object tag = setTag ? windowTag : null;
             boolean isDynamic =
                     manifest.dynamic
                             && manifest.minUpdatePeriodMs != C.TIME_UNSET
                             && manifest.durationMs == C.TIME_UNSET;
+            MediaItem mediaItem = new MediaItem.Builder().setTag(windowTag).build();
+            Object uid = windowTag != null ? windowTag : manifest;
             return window.set(
-                    tag,
+                    uid,
+                    mediaItem,
+                    manifest,
                     presentationStartTimeMs,
                     windowStartTimeMs,
+                    0,
                     /* isSeekable= */ true,
                     isDynamic,
+                    null,
                     windowDefaultStartPositionUs,
                     windowDurationUs,
                     /* firstPeriodIndex= */ 0,

@@ -2,7 +2,7 @@ package com.google.android.exoplayer2.source.sabr.manifest;
 
 import androidx.annotation.Nullable;
 
-import com.google.android.exoplayer2.C;
+import androidx.media3.common.C;
 
 import java.util.Collections;
 import java.util.List;

@@ -1,6 +1,6 @@
 package com.google.android.exoplayer2.source.sabr.parser.frames;
 
-import com.google.android.exoplayer2.extractor.TrackOutput;
+import androidx.media3.extractor.TrackOutput;
 
 public class OpusFrameExtractor extends BaseFrameExtractor {
     public OpusFrameExtractor(TrackOutput trackOutput, long startTimeUs, long frameDurationUs) {

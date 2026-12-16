@@ -1,9 +1,9 @@
 package com.google.android.exoplayer2.source.sabr.parser.frames;
 
-import com.google.android.exoplayer2.extractor.ExtractorInput;
-import com.google.android.exoplayer2.extractor.TrackOutput;
-import com.google.android.exoplayer2.util.ParsableByteArray;
-import com.google.android.exoplayer2.C;
+import androidx.media3.extractor.ExtractorInput;
+import androidx.media3.extractor.TrackOutput;
+import androidx.media3.common.util.ParsableByteArray;
+import androidx.media3.common.C;
 import java.io.IOException;
 
 /**
@@ -27,7 +27,7 @@ public abstract class BaseFrameExtractor {
      * Read data from ExtractorInput and emit complete frames zero-copy.
      */
     public void readFromInput(ExtractorInput input, int maxLength) throws IOException, InterruptedException {
-        int bytesRead = input.read(buffer.data, buffer.limit(), maxLength);
+        int bytesRead = input.read(buffer.getData(), buffer.limit(), maxLength);
         if (bytesRead <= 0) return;
 
         buffer.setLimit(buffer.limit() + bytesRead);
@@ -56,7 +56,7 @@ public abstract class BaseFrameExtractor {
             // Shift remaining data to the beginning of the buffer
             int remaining = buffer.limit() - frameEnd;
             if (remaining > 0) {
-                System.arraycopy(buffer.data, frameEnd, buffer.data, 0, remaining);
+                System.arraycopy(buffer.getData(), frameEnd, buffer.getData(), 0, remaining);
             }
             buffer.setPosition(0);
             buffer.setLimit(remaining);

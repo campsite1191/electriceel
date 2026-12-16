@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
-import com.google.android.exoplayer2.C;
+import androidx.media3.common.C;
 import com.google.android.exoplayer2.source.sabr.parser.misc.SabrExtractorInput;
 import com.google.android.exoplayer2.source.sabr.parser.models.AudioSelector;
 import com.google.android.exoplayer2.source.sabr.parser.ump.UMPPartId;
@@ -17,7 +17,7 @@ import com.google.android.exoplayer2.source.sabr.protos.videostreaming.MediaHead
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.SabrSeek;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.StreamerContext.ClientInfo;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.TimeRange;
-import com.google.android.exoplayer2.testutil.FakeExtractorInput;
+import androidx.media3.test.utils.FakeExtractorInput;
 
 import java.io.ByteArrayOutputStream;
 
@@ -29,7 +29,7 @@ import org.robolectric.annotation.Config;
  * A live stream's response: its live metadata and seek parts, and media headers with a start but no duration (seen 2026-11-15)
  */
 @RunWith(AndroidJUnit4.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class SabrStreamLiveTest {
     private static final int ITAG = 140;
     private static final int SEQUENCE = 3_621;

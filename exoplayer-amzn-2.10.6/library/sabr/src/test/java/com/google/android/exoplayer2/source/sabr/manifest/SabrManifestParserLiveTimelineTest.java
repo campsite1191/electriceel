@@ -30,7 +30,7 @@ import org.robolectric.annotation.Config;
  * they're the same elements, in the same order, as the list built before (see SabrManifestParser#parseSegmentTimeline).
  */
 @RunWith(AndroidJUnit4.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class SabrManifestParserLiveTimelineTest {
     private static final long LIVE_WINDOW_MS = 48 * 60 * 60 * 1_000L;
     /**

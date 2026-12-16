@@ -3,7 +3,9 @@ package com.google.android.exoplayer2.source.sabr.parser.models;
 import android.os.Parcel;
 import android.os.Parcelable;
 
-import com.google.android.exoplayer2.metadata.Metadata;
+import androidx.annotation.Nullable;
+import androidx.media3.common.Format;
+import androidx.media3.common.Metadata;
 
 import java.util.Objects;
 
@@ -11,38 +13,74 @@ import java.util.Objects;
 public final class SabrFormatMetadata implements Metadata.Entry {
     public final String xTags;
     public final String audioTrackId;
+    public final long lastModified;
+    public final boolean isDrc;
+    public final boolean isVb;
 
     public SabrFormatMetadata(String xTags, String audioTrackId) {
+        this(xTags, audioTrackId, Format.NO_VALUE, false, false);
+    }
+
+    public SabrFormatMetadata(String xTags, String audioTrackId, long lastModified, boolean isDrc, boolean isVb) {
         this.xTags = xTags;
         this.audioTrackId = audioTrackId;
+        this.lastModified = lastModified;
+        this.isDrc = isDrc;
+        this.isVb = isVb;
     }
 
     private SabrFormatMetadata(Parcel in) {
         this.xTags = in.readString();
         this.audioTrackId = in.readString();
+        this.lastModified = in.readLong();
+        this.isDrc = in.readInt() != 0;
+        this.isVb = in.readInt() != 0;
     }
 
-    @Override
+    /** The SABR metadata of a format, or null when it carries none. */
+    @Nullable
+    public static SabrFormatMetadata from(Format format) {
+        if (format.metadata == null) {
+            return null;
+        }
+
+        for (int i = 0; i < format.metadata.length(); i++) {
+            Metadata.Entry entry = format.metadata.get(i);
+
+            if (entry instanceof SabrFormatMetadata sabrMetadata) {
+                return sabrMetadata;
+            }
+        }
+
+        return null;
+    }
+
+    // Parcelable (Media3's Metadata.Entry no longer extends it, but Format's bundle round-trip uses it)
     public void writeToParcel(Parcel dest, int flags) {
         dest.writeString(xTags);
         dest.writeString(audioTrackId);
+        dest.writeLong(lastModified);
+        dest.writeInt(isDrc ? 1 : 0);
+        dest.writeInt(isVb ? 1 : 0);
     }
 
-    @Override
     public int describeContents() {
         return 0;
     }
 
     @Override
     public boolean equals(Object obj) {
-        return this == obj || obj instanceof SabrFormatMetadata
-                && Objects.equals(xTags, ((SabrFormatMetadata) obj).xTags)
-                && Objects.equals(audioTrackId, ((SabrFormatMetadata) obj).audioTrackId);
+        return this == obj || obj instanceof SabrFormatMetadata sabrMetadata
+                && Objects.equals(xTags, sabrMetadata.xTags)
+                && Objects.equals(audioTrackId, sabrMetadata.audioTrackId)
+                && lastModified == sabrMetadata.lastModified
+                && isDrc == sabrMetadata.isDrc
+                && isVb == sabrMetadata.isVb;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(xTags, audioTrackId);
+        return Objects.hash(xTags, audioTrackId, lastModified, isDrc, isVb);
     }
 
     public static final Parcelable.Creator<SabrFormatMetadata> CREATOR =

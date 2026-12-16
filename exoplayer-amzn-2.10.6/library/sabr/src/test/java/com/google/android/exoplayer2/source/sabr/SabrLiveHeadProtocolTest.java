@@ -32,7 +32,7 @@ import org.robolectric.annotation.Config;
  * starts with
  */
 @RunWith(AndroidJUnit4.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class SabrLiveHeadProtocolTest {
     private static final String PO_TOKEN = "dG9rZW4";
     private static final String USTREAMER_CONFIG = "CgQIARAB";

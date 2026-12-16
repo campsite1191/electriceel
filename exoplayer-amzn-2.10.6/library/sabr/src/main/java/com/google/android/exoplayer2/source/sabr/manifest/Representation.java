@@ -2,8 +2,8 @@ package com.google.android.exoplayer2.source.sabr.manifest;
 
 import android.net.Uri;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.Format;
+import androidx.media3.common.C;
+import androidx.media3.common.Format;
 import com.google.android.exoplayer2.source.sabr.SabrSegmentIndex;
 import com.google.android.exoplayer2.source.sabr.manifest.SegmentBase.MultiSegmentBase;
 import com.google.android.exoplayer2.source.sabr.manifest.SegmentBase.SingleSegmentBase;

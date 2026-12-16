@@ -1,14 +1,16 @@
 package com.google.android.exoplayer2.source.sabr;
 
+import androidx.media3.exoplayer.upstream.Loader.UnexpectedLoaderException;
+import androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 
 import android.net.Uri;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
-import com.google.android.exoplayer2.upstream.DataSpec;
-import com.google.android.exoplayer2.upstream.HttpDataSource.InvalidResponseCodeException;
-import com.google.android.exoplayer2.upstream.Loader.UnexpectedLoaderException;
+import androidx.media3.datasource.DataSpec;
+import androidx.media3.datasource.HttpDataSource;
+import androidx.media3.exoplayer.upstream.Loader;
 import java.util.Collections;
 import org.junit.After;
 import org.junit.Test;
@@ -20,7 +22,7 @@ import org.robolectric.annotation.Config;
  * session's age)
  */
 @RunWith(AndroidJUnit4.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class SabrRefusedRequestTest {
     @After
     public void tearDown() {
@@ -81,7 +83,6 @@ public class SabrRefusedRequestTest {
     }
 
     private static InvalidResponseCodeException refusal(int code) {
-        return new InvalidResponseCodeException(code, null, Collections.emptyMap(),
-                new DataSpec(Uri.parse("https://rr1---sn-test.googlevideo.com/videoplayback")));
+        return new InvalidResponseCodeException(code, null, null, Collections.emptyMap(), new DataSpec(Uri.parse("https://rr1---sn-test.googlevideo.com/videoplayback")), null);
     }
 }

@@ -1,26 +1,30 @@
 package com.google.android.exoplayer2.source.sabr;
 
 import android.os.Handler;
+import android.os.Looper;
 import android.os.Message;
 
 import androidx.annotation.Nullable;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.FormatHolder;
-import com.google.android.exoplayer2.ParserException;
-import com.google.android.exoplayer2.extractor.ExtractorInput;
-import com.google.android.exoplayer2.extractor.TrackOutput;
-import com.google.android.exoplayer2.metadata.Metadata;
-import com.google.android.exoplayer2.metadata.MetadataInputBuffer;
-import com.google.android.exoplayer2.metadata.emsg.EventMessage;
-import com.google.android.exoplayer2.metadata.emsg.EventMessageDecoder;
-import com.google.android.exoplayer2.source.SampleQueue;
-import com.google.android.exoplayer2.source.chunk.Chunk;
+import androidx.media3.common.C;
+import androidx.media3.common.DataReader;
+import androidx.media3.common.Format;
+import androidx.media3.exoplayer.FormatHolder;
+import androidx.media3.common.ParserException;
+import androidx.media3.exoplayer.drm.DrmSessionEventListener;
+import androidx.media3.exoplayer.drm.DrmSessionManager;
+import androidx.media3.extractor.TrackOutput;
+import androidx.media3.extractor.TrackOutput.CryptoData;
+import androidx.media3.common.Metadata;
+import androidx.media3.extractor.metadata.MetadataInputBuffer;
+import androidx.media3.extractor.metadata.emsg.EventMessage;
+import androidx.media3.extractor.metadata.emsg.EventMessageDecoder;
+import androidx.media3.exoplayer.source.SampleQueue;
+import androidx.media3.exoplayer.source.chunk.Chunk;
 import com.google.android.exoplayer2.source.sabr.manifest.SabrManifest;
-import com.google.android.exoplayer2.upstream.Allocator;
-import com.google.android.exoplayer2.util.ParsableByteArray;
-import com.google.android.exoplayer2.util.Util;
+import androidx.media3.exoplayer.upstream.Allocator;
+import androidx.media3.common.util.ParsableByteArray;
+import androidx.media3.common.util.Util;
 
 import java.io.IOException;
 import java.util.Iterator;
@@ -44,6 +48,7 @@ public final class PlayerEmsgHandler implements Handler.Callback {
     }
 
     private final Allocator allocator;
+    private final DrmSessionEventListener.EventDispatcher drmEventDispatcher;
     private final PlayerEmsgCallback playerEmsgCallback;
     private final EventMessageDecoder decoder;
     private SabrManifest manifest;
@@ -69,7 +74,11 @@ public final class PlayerEmsgHandler implements Handler.Callback {
         this.allocator = allocator;
 
         manifestPublishTimeToExpiryTimeUs = new TreeMap<>();
-        handler = Util.createHandler(/* callback= */ this);
+        handler = Util.createHandler(Looper.getMainLooper(), /* callback= */ this);
+        // SABR streams are not encrypted: the DRM events SampleQueue reports to go nowhere.
+        drmEventDispatcher = new DrmSessionEventListener.EventDispatcher()
+                .withParameters(0, new androidx.media3.exoplayer.source.MediaSource.MediaPeriodId(new Object()));
+        drmEventDispatcher.addEventListener(handler, new DrmSessionEventListener() {});
         decoder = new EventMessageDecoder();
     }
 
@@ -182,7 +191,8 @@ public final class PlayerEmsgHandler implements Handler.Callback {
 
     /** Returns a {@link TrackOutput} that emsg messages could be written to. */
     public PlayerTrackEmsgHandler newPlayerTrackEmsgHandler() {
-        return new PlayerTrackEmsgHandler(new SampleQueue(allocator));
+        // SABR periods have no DRM session manager: null, as Media3's DASH emsg handler allows.
+        return new PlayerTrackEmsgHandler(allocator, null, drmEventDispatcher);
     }
 
     /** Release this emsg handler. It should not be reused after this call. */
@@ -208,36 +218,21 @@ public final class PlayerEmsgHandler implements Handler.Callback {
     }
 
     /** Handles emsg messages for a specific track for the player. */
-    public final class PlayerTrackEmsgHandler implements TrackOutput {
-        private final SampleQueue sampleQueue;
+    public final class PlayerTrackEmsgHandler extends SampleQueue {
         private final FormatHolder formatHolder;
         private final MetadataInputBuffer buffer;
 
-        public PlayerTrackEmsgHandler(SampleQueue sampleQueue) {
-            this.sampleQueue = sampleQueue;
+        public PlayerTrackEmsgHandler(Allocator allocator, @Nullable DrmSessionManager drmSessionManager,
+                DrmSessionEventListener.EventDispatcher eventDispatcher) {
+            super(allocator, drmSessionManager, eventDispatcher);
 
             formatHolder = new FormatHolder();
             buffer = new MetadataInputBuffer();
         }
 
         @Override
-        public void format(Format format) {
-            sampleQueue.format(format);
-        }
-
-        @Override
-        public int sampleData(ExtractorInput input, int length, boolean allowEndOfInput) throws IOException, InterruptedException {
-            return sampleQueue.sampleData(input, length, allowEndOfInput);
-        }
-
-        @Override
-        public void sampleData(ParsableByteArray data, int length) {
-            sampleQueue.sampleData(data, length);
-        }
-
-        @Override
         public void sampleMetadata(long timeUs, int flags, int size, int offset, @Nullable CryptoData encryptionData) {
-            sampleQueue.sampleMetadata(timeUs, flags, size, offset, encryptionData);
+            super.sampleMetadata(timeUs, flags, size, offset, encryptionData);
             parseAndDiscardSamples();
         }
 
@@ -276,15 +271,14 @@ public final class PlayerEmsgHandler implements Handler.Callback {
 
         /** Release this track emsg handler. It should not be reused after this call. */
         public void release() {
-            sampleQueue.reset();
+            reset();
+            super.release();
         }
 
         private void parseAndDiscardSamples() {
-            while (sampleQueue.hasNextSample()) {
-                MetadataInputBuffer inputBuffer = dequeueSample();
-                if (inputBuffer == null) {
-                    continue;
-                }
+            MetadataInputBuffer inputBuffer;
+
+            while ((inputBuffer = dequeueSample()) != null) {
                 long eventTimeUs = inputBuffer.timeUs;
                 Metadata metadata = decoder.decode(inputBuffer);
                 if (metadata == null) {
@@ -295,7 +289,7 @@ public final class PlayerEmsgHandler implements Handler.Callback {
                     parsePlayerEmsgEvent(eventTimeUs, eventMessage);
                 }
             }
-            sampleQueue.discardToRead();
+            discardToRead();
         }
 
         private void parsePlayerEmsgEvent(long eventTimeUs, EventMessage eventMessage) {
@@ -305,7 +299,7 @@ public final class PlayerEmsgHandler implements Handler.Callback {
         @Nullable
         private MetadataInputBuffer dequeueSample() {
             buffer.clear();
-            int result = sampleQueue.read(formatHolder, buffer, false, false, 0);
+            int result = read(formatHolder, buffer, 0, false);
             if (result == C.RESULT_BUFFER_READ) {
                 buffer.flip();
                 return buffer;

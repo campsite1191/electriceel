@@ -1,6 +1,6 @@
 package com.google.android.exoplayer2.source.sabr.parser.frames;
 
-import com.google.android.exoplayer2.extractor.ExtractorInput;
+import androidx.media3.extractor.ExtractorInput;
 import java.io.IOException;
 
 public interface FrameExtractor {

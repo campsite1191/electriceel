@@ -20,7 +20,7 @@ import org.robolectric.annotation.Config;
  * H8ZP1GPV) didn't come again with sessions the app asked for, and the server's asks, with their reload token, were the difference left
  */
 @RunWith(AndroidJUnit4.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class SabrManifestSessionTest {
     @Test
     public void eachSessionSaysHowItCame() {

@@ -22,7 +22,7 @@ import java.util.Collections;
  * from its answer (see SabrManifest#isPinnedToLiveEdge), and the app makes no seek back on it.
  */
 @RunWith(AndroidJUnit4.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class SabrManifestPinnedLiveTest {
     @Test
     public void aLiveStreamWithItsDvrOffIsPinned() {

@@ -4,8 +4,8 @@ import static org.junit.Assert.assertEquals;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
-import com.google.android.exoplayer2.extractor.Extractor;
-import com.google.android.exoplayer2.extractor.PositionHolder;
+import androidx.media3.extractor.Extractor;
+import androidx.media3.extractor.PositionHolder;
 import com.google.android.exoplayer2.source.sabr.parser.SabrStream;
 import com.google.android.exoplayer2.source.sabr.parser.models.VideoSelector;
 import com.google.android.exoplayer2.source.sabr.parser.ump.UMPPartId;
@@ -14,9 +14,9 @@ import com.google.android.exoplayer2.source.sabr.protos.videostreaming.FormatIni
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.MediaHeader;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.StreamerContext.ClientInfo;
 import com.google.android.exoplayer2.source.sabr.protos.videostreaming.TimeRange;
-import com.google.android.exoplayer2.testutil.FakeExtractorInput;
-import com.google.android.exoplayer2.testutil.FakeExtractorOutput;
-import com.google.android.exoplayer2.testutil.FakeTrackOutput;
+import androidx.media3.test.utils.FakeExtractorInput;
+import androidx.media3.test.utils.FakeExtractorOutput;
+import androidx.media3.test.utils.FakeTrackOutput;
 
 import java.io.ByteArrayOutputStream;
 
@@ -30,7 +30,7 @@ import org.robolectric.annotation.Config;
  * segment, and the rest of the response was thrown away, then asked for again (~3 MB per response for a 4K stream, 2026-11-15).
  */
 @RunWith(AndroidJUnit4.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class SabrMatroskaAdapterLiveTest {
     private static final int ITAG = 248;
     private static final int SEQUENCE = 466_988;

@@ -8,10 +8,10 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.offline.FilterableManifest;
-import com.google.android.exoplayer2.offline.StreamKey;
+import androidx.media3.common.C;
+import androidx.media3.common.Format;
+import androidx.media3.exoplayer.offline.FilterableManifest;
+import androidx.media3.common.StreamKey;
 import com.google.android.exoplayer2.source.sabr.parser.SabrStream;
 import com.google.android.exoplayer2.source.sabr.parser.misc.EnabledTrackTypes;
 import com.google.android.exoplayer2.source.sabr.parser.misc.Utils;
@@ -711,7 +711,9 @@ public class SabrManifest implements FilterableManifest<SabrManifest> {
         }
 
         // Voice boost is opt-in. Tell the server when the user has picked it.
-        if (selectedAudioFormat != null && selectedAudioFormat.isVb) {
+        SabrFormatMetadata selectedAudioMetadata = selectedAudioFormat != null ? SabrFormatMetadata.from(selectedAudioFormat) : null;
+
+        if (selectedAudioMetadata != null && selectedAudioMetadata.isVb) {
             clientAbrStateBuilder.setEnableVoiceBoost(true);
         }
 
