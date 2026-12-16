@@ -1,78 +1,15 @@
 package com.liskovsoft.smartyoutubetv2.sabr.parser.adapter
 
-import androidx.annotation.Nullable
-import androidx.media3.common.DrmInitData
-import androidx.media3.common.Format
-import androidx.media3.common.util.TimestampAdjuster
 import androidx.media3.extractor.ExtractorInput
 import androidx.media3.extractor.PositionHolder
-import androidx.media3.extractor.TrackOutput
 import androidx.media3.extractor.mp4.FragmentedMp4Extractor
-import androidx.media3.extractor.mp4.Track
 import com.liskovsoft.smartyoutubetv2.sabr.parser.SabrStream
 import com.liskovsoft.smartyoutubetv2.sabr.parser.misc.SabrExtractorInput
 import com.liskovsoft.sharedutils.mylogger.Log
 import java.io.IOException
 
-class SabrFragmentedMp4Adapter : FragmentedMp4Extractor {
-    private val sabrStream: SabrStream
-    private val extractorInput: SabrExtractorInput
-
-    constructor(sabrStream: SabrStream) : super() {
-        this.sabrStream = sabrStream
-        this.extractorInput = SabrExtractorInput(sabrStream)
-    }
-
-    constructor(flags: Int, sabrStream: SabrStream) : super(flags) {
-        this.sabrStream = sabrStream
-        this.extractorInput = SabrExtractorInput(sabrStream)
-    }
-
-    constructor(
-        flags: Int,
-        @Nullable timestampAdjuster: TimestampAdjuster?,
-        sabrStream: SabrStream
-    ) : super(flags, timestampAdjuster) {
-        this.sabrStream = sabrStream
-        this.extractorInput = SabrExtractorInput(sabrStream)
-    }
-
-    constructor(
-        flags: Int,
-        @Nullable timestampAdjuster: TimestampAdjuster?,
-        @Nullable sideloadedTrack: Track?,
-        @Nullable sideloadedDrmInitData: DrmInitData?,
-        sabrStream: SabrStream
-    ) : super(flags, timestampAdjuster, sideloadedTrack) {
-        // Media3's FragmentedMp4Extractor takes no sideloaded DRM data.
-        this.sabrStream = sabrStream
-        this.extractorInput = SabrExtractorInput(sabrStream)
-    }
-
-    constructor(
-        flags: Int,
-        @Nullable timestampAdjuster: TimestampAdjuster?,
-        @Nullable sideloadedTrack: Track?,
-        @Nullable sideloadedDrmInitData: DrmInitData?,
-        closedCaptionFormats: List<Format>,
-        sabrStream: SabrStream
-    ) : super(flags, timestampAdjuster, sideloadedTrack, closedCaptionFormats) {
-        this.sabrStream = sabrStream
-        this.extractorInput = SabrExtractorInput(sabrStream)
-    }
-
-    constructor(
-        flags: Int,
-        @Nullable timestampAdjuster: TimestampAdjuster?,
-        @Nullable sideloadedTrack: Track?,
-        @Nullable sideloadedDrmInitData: DrmInitData?,
-        closedCaptionFormats: List<Format>,
-        @Nullable additionalEmsgTrackOutput: TrackOutput?,
-        sabrStream: SabrStream
-    ) : super(flags, timestampAdjuster, sideloadedTrack, closedCaptionFormats, additionalEmsgTrackOutput) {
-        this.sabrStream = sabrStream
-        this.extractorInput = SabrExtractorInput(sabrStream)
-    }
+class SabrFragmentedMp4Adapter(private val sabrStream: SabrStream) : FragmentedMp4Extractor() {
+    private val extractorInput: SabrExtractorInput = SabrExtractorInput(sabrStream)
 
     @Throws(IOException::class)
     override fun read(input: ExtractorInput, seekPosition: PositionHolder): Int {

@@ -19,7 +19,6 @@ import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
 import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import androidx.media3.exoplayer.upstream.Loader
 import androidx.media3.exoplayer.upstream.LoaderErrorThrower
-import com.liskovsoft.smartyoutubetv2.sabr.PlayerEmsgHandler.PlayerEmsgCallback
 import com.liskovsoft.smartyoutubetv2.sabr.manifest.SabrManifest
 import java.io.IOException
 
@@ -35,7 +34,6 @@ class SabrMediaSource private constructor(
     private val mediaItem: MediaItem = MediaItem.EMPTY
     private var mediaTransferListener: TransferListener? = null
     private val manifestLoadErrorThrower: LoaderErrorThrower = ManifestLoadErrorThrower()
-    private val playerEmsgCallback: PlayerEmsgCallback = DefaultPlayerEmsgCallback()
     private var loader: Loader? = null
     private var manifestFatalError: IOException? = null
     private val periodsById = SparseArray<SabrMediaPeriod>()
@@ -91,8 +89,7 @@ class SabrMediaSource private constructor(
             elapsedRealtimeOffsetMs,
             manifestLoadErrorThrower,
             allocator,
-            compositeSequenceableLoaderFactory,
-            playerEmsgCallback
+            compositeSequenceableLoaderFactory
         )
         periodsById.put(mediaPeriod.id, mediaPeriod)
         return mediaPeriod
@@ -324,16 +321,6 @@ class SabrMediaSource private constructor(
         @Throws(IOException::class)
         private fun maybeThrowManifestError() {
             manifestFatalError?.let { throw it }
-        }
-    }
-
-    private class DefaultPlayerEmsgCallback : PlayerEmsgCallback {
-        override fun onDashManifestRefreshRequested() {
-            //SabrMediaSource.this.onDashManifestRefreshRequested();
-        }
-
-        override fun onDashManifestPublishTimeExpired(expiredManifestPublishTimeUs: Long) {
-            //SabrMediaSource.this.onDashManifestPublishTimeExpired(expiredManifestPublishTimeUs);
         }
     }
 

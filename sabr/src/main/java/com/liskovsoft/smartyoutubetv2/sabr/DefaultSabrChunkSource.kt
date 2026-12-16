@@ -33,8 +33,6 @@ import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy.LoadErrorInfo
 import androidx.media3.exoplayer.upstream.LoaderErrorThrower
 import androidx.media3.extractor.Extractor
 import androidx.media3.extractor.TrackOutput
-import androidx.media3.extractor.mp4.FragmentedMp4Extractor
-import com.liskovsoft.smartyoutubetv2.sabr.PlayerEmsgHandler.PlayerTrackEmsgHandler
 import com.liskovsoft.smartyoutubetv2.sabr.chunk.ChunkExtractorWrapper
 import com.liskovsoft.smartyoutubetv2.sabr.chunk.RawCcExtractor
 import com.liskovsoft.smartyoutubetv2.sabr.manifest.RangedUri
@@ -69,10 +67,7 @@ open class DefaultSabrChunkSource(
     private val trackType: Int,
     private val dataSource: DataSource,
     private val elapsedRealtimeOffsetMs: Long,
-    private val maxSegmentsPerLoad: Int,
-    enableEventMessageTrack: Boolean,
-    closedCaptionFormats: List<Format>,
-    @Nullable private val playerTrackEmsgHandler: PlayerTrackEmsgHandler?
+    private val maxSegmentsPerLoad: Int
 ) : SabrChunkSource {
     class Factory(
         private val dataSourceFactory: DataSource.Factory,
@@ -89,9 +84,6 @@ open class DefaultSabrChunkSource(
             trackSelection: ExoTrackSelection,
             type: Int,
             elapsedRealtimeOffsetMs: Long,
-            enableEventMessageTrack: Boolean,
-            closedCaptionFormats: List<Format>,
-            playerEmsgHandler: PlayerTrackEmsgHandler?,
             transferListener: TransferListener?
         ): SabrChunkSource {
             val dataSource = dataSourceFactory.createDataSource()
@@ -107,10 +99,7 @@ open class DefaultSabrChunkSource(
                 type,
                 dataSource,
                 elapsedRealtimeOffsetMs,
-                maxSegmentsPerLoad,
-                enableEventMessageTrack,
-                closedCaptionFormats,
-                playerEmsgHandler
+                maxSegmentsPerLoad
             )
             source.enableLivePrefetch(dataSourceFactory, transferListener)
             return source
@@ -187,10 +176,6 @@ open class DefaultSabrChunkSource(
      * @param maxSegmentsPerLoad The maximum number of segments to combine into a single request. Note
      *     that segments will only be combined if their {@link Uri}s are the same and if their data
      *     ranges are adjacent.
-     * @param enableEventMessageTrack Whether to output an event message track.
-     * @param closedCaptionFormats The {@link Format Formats} of closed caption tracks to be output.
-     * @param playerTrackEmsgHandler The {@link PlayerTrackEmsgHandler} instance to handle emsg
-     *     messages targeting the player. Maybe null if this is not necessary.
      */
     init {
         this.manifest = manifest
@@ -219,9 +204,6 @@ open class DefaultSabrChunkSource(
                     periodDurationUs,
                     trackType,
                     representation,
-                    enableEventMessageTrack,
-                    closedCaptionFormats,
-                    playerTrackEmsgHandler,
                     stream
                 )
             )
@@ -356,14 +338,6 @@ open class DefaultSabrChunkSource(
             Util.msToUs(manifest.availabilityStartTimeMs) +
                     Util.msToUs(manifest.getPeriod(periodIndex).startMs) +
                     loadPositionUs
-
-        if (playerTrackEmsgHandler != null
-            && playerTrackEmsgHandler.maybeRefreshManifestBeforeLoadingNextChunk(
-                presentationPositionUs
-            )
-        ) {
-            return
-        }
 
         val nowUnixTimeUs = getNowUnixTimeUs()
         val previous = if (queue.isEmpty()) null else queue[queue.size - 1]
@@ -538,7 +512,6 @@ open class DefaultSabrChunkSource(
                 SabrInitParts.put(chunk.dataSpec.uri.toString(), sabrStream.getInitResponseParts())
             }
         }
-        playerTrackEmsgHandler?.onChunkLoadCompleted(chunk)
         recordSegmentStart(chunk)
         maybeWaitForLiveSegment(chunk)
         // FIX: the connection broke in the middle of the response, which ended the chunk early (see
@@ -665,27 +638,6 @@ open class DefaultSabrChunkSource(
             // blacklist qualities when the endpoint itself is unreachable.
             return false
         }
-        if (playerTrackEmsgHandler != null
-            && playerTrackEmsgHandler.maybeRefreshManifestOnLoadingError(chunk)
-        ) {
-            resetSampleDeduplicator() // the chunk is discarded with its samples
-            return true
-        }
-        // Workaround for missing segment at the end of the period
-        //if (!manifest.dynamic && chunk instanceof MediaChunk
-        //        && e instanceof InvalidResponseCodeException
-        //        && ((InvalidResponseCodeException) e).responseCode == 404) {
-        //    RepresentationHolder representationHolder =
-        //            representationHolders[trackSelection.indexOf(chunk.trackFormat)];
-        //    int segmentCount = representationHolder.getSegmentCount();
-        //    if (segmentCount != SabrSegmentIndex.INDEX_UNBOUNDED && segmentCount != 0) {
-        //        long lastAvailableSegmentNum = representationHolder.getFirstSegmentNum() + segmentCount - 1;
-        //        if (((MediaChunk) chunk).getNextChunkIndex() > lastAvailableSegmentNum) {
-        //            missingLastSegment = true;
-        //            return true;
-        //        }
-        //    }
-        //}
         val blacklisted = blacklistDurationMs != C.TIME_UNSET
                 && trackSelection.excludeTrack(trackSelection.indexOf(chunk.trackFormat), blacklistDurationMs)
         if (blacklisted) {
@@ -1390,41 +1342,25 @@ open class DefaultSabrChunkSource(
     protected class RepresentationHolder internal constructor(
         internal val periodDurationUs: Long,
         @JvmField val representation: Representation,
-        @JvmField internal val extractorWrapper: ChunkExtractorWrapper?,
-        private val segmentNumShift: Long
-        //@Nullable SabrSegmentIndex segmentIndex
+        @JvmField internal val extractorWrapper: ChunkExtractorWrapper?
     ) {
 
         /* package */ internal constructor(
             periodDurationUs: Long,
             trackType: Int,
             representation: Representation,
-            enableEventMessageTrack: Boolean,
-            closedCaptionFormats: List<Format>,
-            playerEmsgTrackOutput: TrackOutput?,
             sabrStream: SabrStream?
         ) : this(
             periodDurationUs,
             representation,
-            createExtractorWrapper(
-                trackType,
-                representation,
-                enableEventMessageTrack,
-                closedCaptionFormats,
-                playerEmsgTrackOutput,
-                sabrStream
-            ),
-            /* segmentNumShift= */ 0
-            //representation.getIndex()
+            createExtractorWrapper(trackType, representation, sabrStream)
         )
 
         @CheckResult
         /* package */ internal open fun copyWithNewRepresentation(
             newPeriodDurationUs: Long, newRepresentation: Representation
         ): RepresentationHolder {
-            return RepresentationHolder(
-                newPeriodDurationUs, newRepresentation, extractorWrapper, segmentNumShift
-            )
+            return RepresentationHolder(newPeriodDurationUs, newRepresentation, extractorWrapper)
         }
 
         companion object {
@@ -1446,9 +1382,6 @@ open class DefaultSabrChunkSource(
             private fun createExtractorWrapper(
                 trackType: Int,
                 representation: Representation,
-                enableEventMessageTrack: Boolean,
-                closedCaptionFormats: List<Format>,
-                playerEmsgTrackOutput: TrackOutput?,
                 sabrStream: SabrStream?
             ): ChunkExtractorWrapper? {
                 val containerMimeType = representation.format.containerMimeType
@@ -1462,14 +1395,7 @@ open class DefaultSabrChunkSource(
                 } else if (mimeTypeIsWebm(containerMimeType!!)) {
                     extractor = SabrMatroskaAdapter(SabrMatroskaAdapter.FLAG_DISABLE_SEEK_FOR_CUES, sabrStream!!)
                 } else {
-                    var flags = 0
-                    if (enableEventMessageTrack) {
-                        flags = flags or FragmentedMp4Extractor.FLAG_ENABLE_EMSG_TRACK
-                    }
-                    extractor =
-                        SabrFragmentedMp4Adapter(
-                            flags, null, null, null, closedCaptionFormats, playerEmsgTrackOutput, sabrStream!!
-                        )
+                    extractor = SabrFragmentedMp4Adapter(sabrStream!!)
                 }
 
                 // Prefer drmInitData obtained from the manifest over drmInitData obtained from the stream,

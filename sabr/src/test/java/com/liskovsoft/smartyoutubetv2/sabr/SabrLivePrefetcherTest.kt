@@ -342,7 +342,7 @@ class SabrLivePrefetcherTest {
                 override fun maybeThrowError(errorCode: Int) {}
             }, manifest, 0, intArrayOf(0),
             FixedTrackSelection(TrackGroup(adaptationSet.representations[0].format), 0), C.TRACK_TYPE_AUDIO,
-            RecordingDataSource(ByteArray(0)), 0, 1, false, emptyList(), null
+            RecordingDataSource(ByteArray(0)), 0, 1
         )
     }
 

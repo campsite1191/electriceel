@@ -16,12 +16,10 @@
 package com.liskovsoft.smartyoutubetv2.sabr
 
 import android.os.SystemClock
-import androidx.media3.common.Format
 import androidx.media3.datasource.TransferListener
 import androidx.media3.exoplayer.source.chunk.ChunkSource
 import androidx.media3.exoplayer.trackselection.ExoTrackSelection
 import androidx.media3.exoplayer.upstream.LoaderErrorThrower
-import com.liskovsoft.smartyoutubetv2.sabr.PlayerEmsgHandler.PlayerTrackEmsgHandler
 import com.liskovsoft.smartyoutubetv2.sabr.manifest.SabrManifest
 
 /**
@@ -39,8 +37,6 @@ interface SabrChunkSource : ChunkSource {
          * @param elapsedRealtimeOffsetMs If known, an estimate of the instantaneous difference between
          *     server-side unix time and {@link SystemClock#elapsedRealtime()} in milliseconds,
          *     specified as the server's unix time minus the local elapsed time. If unknown, set to 0.
-         * @param enableEventMessageTrack Whether to output an event message track.
-         * @param closedCaptionFormats The {@link Format Formats} of closed caption tracks to be output.
          * @param transferListener The transfer listener which should be informed of any data transfers.
          *     May be null if no listener is available.
          * @return The created {@link SabrChunkSource}.
@@ -53,9 +49,6 @@ interface SabrChunkSource : ChunkSource {
             trackSelection: ExoTrackSelection,
             type: Int,
             elapsedRealtimeOffsetMs: Long,
-            enableEventMessageTrack: Boolean,
-            closedCaptionFormats: List<Format>,
-            playerEmsgHandler: PlayerTrackEmsgHandler?,
             transferListener: TransferListener?
         ): SabrChunkSource
     }
