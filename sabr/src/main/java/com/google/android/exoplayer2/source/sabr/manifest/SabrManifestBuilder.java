@@ -39,8 +39,11 @@ import java.util.RandomAccess;
 import java.util.Set;
 import java.util.TreeSet;
 
-public class SabrManifestParser {
-    private static final String TAG = SabrManifestParser.class.getSimpleName();
+/**
+ * Builds a SABR manifest from the formats the media service fetched (see com.google.android.exoplayer2.source.sabr.SabrMediaSource).
+ */
+public class SabrManifestBuilder {
+    private static final String TAG = SabrManifestBuilder.class.getSimpleName();
     private int mId;
     private static final String NULL_INDEX_RANGE = "0-0";
     private static final String NULL_CONTENT_LENGTH = "0";
@@ -131,7 +134,7 @@ public class SabrManifestParser {
         return null;
     }
 
-    public SabrManifest parse(@NonNull MediaItemFormatInfo formatInfo) {
+    public SabrManifest build(@NonNull MediaItemFormatInfo formatInfo) {
         mFormatInfo = formatInfo;
         MediaFormatComparator comp = new MediaFormatComparator();
         mMP4Videos = new TreeSet<>(comp);
@@ -344,7 +347,7 @@ public class SabrManifestParser {
         //long segmentCount = (long) lengthSeconds / targetDurationSec * 10000 / 9999;
         //int segmentCount = (int)(lengthSeconds * (long) unitsPerSecond / segmentDurationUnits);
         int segmentCount = (int) Math.ceil(lengthSeconds * (double) unitsPerSecond / segmentDurationUnits);
-        // The start segment's media time, as the DASH live manifest's (see DashManifestParser2): the server's times (requests, media
+        // The start segment's media time, as the DASH live manifest's (see YouTubeDashManifestFactory): the server's times (requests, media
         // headers, samples) less it are the timeline's, so a live stream plays at the same positions over SABR as over DASH. Not the
         // number × the average duration, which is seconds off on a stream with millions of segments (see
         // MediaItemFormatInfo#getStartSegmentTimeUs). The units are microseconds: not scaled, the product overflows on a long stream.
@@ -579,7 +582,7 @@ public class SabrManifestParser {
 
     private RepresentationInfo parseRepresentation(MediaSubtitle sub) {
         // In the language the video was made in: the main role, the alternate one for the auto-generated subtitles, as
-        // DashManifestParser2's (see MediaSubtitle#isOriginal, MediaSubtitle#isOriginalAuto). Not a default selection: ExoPlayer would
+        // YouTubeDashManifestFactory's (see MediaSubtitle#isOriginal, MediaSubtitle#isOriginalAuto). Not a default selection: ExoPlayer would
         // show it by itself when the app selects none. An auto-dub's transcript: the dub role (see MediaSubtitle#isAutoDub).
         int roleFlags = C.ROLE_FLAG_SUBTITLE | (sub.isOriginal() ? C.ROLE_FLAG_MAIN : 0) | (sub.isOriginalAuto() ? C.ROLE_FLAG_ALTERNATE : 0)
                 | (sub.isAutoDub() ? C.ROLE_FLAG_DUB : 0);

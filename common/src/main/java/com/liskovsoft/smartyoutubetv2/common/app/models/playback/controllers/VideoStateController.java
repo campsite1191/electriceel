@@ -772,7 +772,7 @@ public class VideoStateController extends BasePlayerController {
 
     /**
      * How long the segments of the live stream are on its timeline: one begins every segment duration from its start, as the manifest made
-     * of its formats has them (see SabrManifestParser#parseSegmentTemplate, DashManifestParser2#parseSegmentTemplate), anchored at the
+     * of its formats has them (see SabrManifestBuilder#parseSegmentTemplate, YouTubeDashManifestFactory#parseSegmentTemplate), anchored at the
      * server's head (see MediaItemFormatInfo#getStartSegmentTimeUs). Told with its formats (see VideoLoaderController#processFormatInfo).
      *
      * @param segmentDurationUs -1 when not known (e.g. a DASH or HLS URL's manifest)

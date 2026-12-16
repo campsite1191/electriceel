@@ -4,7 +4,7 @@ import android.util.Base64;
 
 import androidx.annotation.Nullable;
 
-import com.google.android.exoplayer2.source.sabr.manifest.SabrManifestParser;
+import com.google.android.exoplayer2.source.sabr.manifest.SabrManifestBuilder;
 import com.google.android.exoplayer2.source.sabr.parser.misc.EnabledTrackTypes;
 import com.google.android.exoplayer2.source.sabr.parser.ump.UMPPartId;
 import com.google.android.exoplayer2.source.sabr.protos.misc.FormatId;
@@ -59,7 +59,7 @@ public final class SabrLiveHeadProtocol {
                                            MediaItemFormatInfo.ClientInfo clientInfo, SabrLiveHead.Format audio,
                                            @Nullable SabrLiveHead.Format video) {
         StreamerContext.Builder streamerContext = StreamerContext.newBuilder()
-                .setClientInfo(SabrManifestParser.createClientInfo(clientInfo));
+                .setClientInfo(SabrManifestBuilder.createClientInfo(clientInfo));
 
         if (poToken != null && !poToken.isEmpty()) {
             streamerContext.setPoToken(ByteString.copyFrom(Base64.decode(poToken, Base64.URL_SAFE)));

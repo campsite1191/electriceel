@@ -4,7 +4,7 @@ import androidx.media3.common.C;
 import androidx.media3.exoplayer.dash.DashSegmentIndex;
 import androidx.media3.exoplayer.dash.manifest.AdaptationSet;
 import androidx.media3.exoplayer.dash.manifest.DashManifest;
-import com.google.android.exoplayer2.source.dash.manifest.DashManifestParser2;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.dash.YouTubeDashManifestFactory;
 import androidx.media3.exoplayer.dash.manifest.Representation;
 import androidx.media3.common.MimeTypes;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaFormat;
@@ -107,7 +107,7 @@ public class LiveCaptionManifestTest {
     }
 
     private static DashManifest parse(MediaItemFormatInfo formatInfo) {
-        return new DashManifestParser2().parse(formatInfo);
+        return new YouTubeDashManifestFactory().create(formatInfo);
     }
 
     private static List<AdaptationSet> setsOfType(DashManifest manifest, int type) {

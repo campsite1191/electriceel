@@ -165,7 +165,7 @@ public class TrackSelectorUtil {
 
     /**
      * A subtitle track's name as YouTube gives it, e.g. "German (Germany)", "Russian (auto-generated)": its label (see
-     * DashManifestParser2, SabrManifestParser), as its language is kept in lower case (see Util#normalizeLanguageCode). The language
+     * YouTubeDashManifestFactory, SabrManifestBuilder), as its language is kept in lower case (see Util#normalizeLanguageCode). The language
      * when it has none. Capitalized.
      */
     private static String buildSubtitleName(Format format) {

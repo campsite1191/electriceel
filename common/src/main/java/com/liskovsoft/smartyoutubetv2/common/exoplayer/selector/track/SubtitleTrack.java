@@ -147,7 +147,7 @@ public class SubtitleTrack extends MediaTrack {
 
     /**
      * The video's subtitles in the language it was made in, the uploaded ones first (see MediaSubtitle#isOriginal): of the main role
-     * (see DashManifestParser2, SabrManifestParser, YouTubeMPDBuilder). One of a video's at most.
+     * (see YouTubeDashManifestFactory, SabrManifestBuilder, YouTubeMPDBuilder). One of a video's at most.
      */
     public static boolean isOriginal(@Nullable Format format) {
         return format != null && (format.roleFlags & C.ROLE_FLAG_MAIN) != 0;
@@ -155,15 +155,15 @@ public class SubtitleTrack extends MediaTrack {
 
     /**
      * The video's subtitles in the language it was made in, the auto-generated ones first (see MediaSubtitle#isOriginalAuto): of the
-     * alternate role (see DashManifestParser2, SabrManifestParser, YouTubeMPDBuilder). One of a video's at most.
+     * alternate role (see YouTubeDashManifestFactory, SabrManifestBuilder, YouTubeMPDBuilder). One of a video's at most.
      */
     public static boolean isOriginalAuto(@Nullable Format format) {
         return format != null && (format.roleFlags & C.ROLE_FLAG_ALTERNATE) != 0;
     }
 
     /**
-     * The transcript of an auto-dubbed audio track (see MediaSubtitle#isAutoDub): of the dub role (see DashManifestParser2,
-     * SabrManifestParser, YouTubeMPDBuilder)
+     * The transcript of an auto-dubbed audio track (see MediaSubtitle#isAutoDub): of the dub role (see YouTubeDashManifestFactory,
+     * SabrManifestBuilder, YouTubeMPDBuilder)
      */
     public static boolean isAutoDub(@Nullable Format format) {
         return format != null && (format.roleFlags & C.ROLE_FLAG_DUB) != 0;

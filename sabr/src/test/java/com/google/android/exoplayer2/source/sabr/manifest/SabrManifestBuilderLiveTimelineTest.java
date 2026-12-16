@@ -27,11 +27,11 @@ import org.robolectric.annotation.Config;
 /**
  * A live stream's segments over its 48 h window: one element built per segment was ~86k per format at 2 s segments, built in the open
  * stage on the main thread ("media source" 76-461 ms on live joins: 4A6ZHHRE iWrLeJy02tk, X1VT1GQG/MN33MSW2). Made when asked for now,
- * they're the same elements, in the same order, as the list built before (see SabrManifestParser#parseSegmentTimeline).
+ * they're the same elements, in the same order, as the list built before (see SabrManifestBuilder#parseSegmentTimeline).
  */
 @RunWith(AndroidJUnit4.class)
 @Config(sdk = 31)
-public class SabrManifestParserLiveTimelineTest {
+public class SabrManifestBuilderLiveTimelineTest {
     private static final long LIVE_WINDOW_MS = 48 * 60 * 60 * 1_000L;
     /**
      * Of a 23-day stream (ROboUHfPUrU, 2026-11-15): its start segment's media time, and the average segment duration of its head
@@ -41,7 +41,7 @@ public class SabrManifestParserLiveTimelineTest {
 
     @Test
     public void aLiveTimelineIsMadeWhenAskedWithTheSameElements() throws Exception {
-        List<SegmentTimelineElement> timeline = timeline(new SabrManifestParser().parse(liveFormatInfo("0")));
+        List<SegmentTimelineElement> timeline = timeline(new SabrManifestBuilder().build(liveFormatInfo("0")));
         List<SegmentTimelineElement> built = builtTimeline(START_SEGMENT_TIME_US, SEGMENT_DURATION_US, segmentCount());
 
         // Not one element per segment held in a list: made when asked for, by index
@@ -70,7 +70,7 @@ public class SabrManifestParserLiveTimelineTest {
      */
     @Test
     public void aLiveStreamWithoutALengthSpansTheWindow() throws Exception {
-        SabrManifest manifest = new SabrManifestParser().parse(liveFormatInfo(null));
+        SabrManifest manifest = new SabrManifestBuilder().build(liveFormatInfo(null));
 
         assertEquals(LIVE_WINDOW_MS, manifest.durationMs);
         assertEquals(1 + segmentCount(), timeline(manifest).size());
@@ -78,14 +78,14 @@ public class SabrManifestParserLiveTimelineTest {
 
     @Test
     public void aLiveStreamWithALengthThatIsntANumberSpansTheWindow() throws Exception {
-        SabrManifest manifest = new SabrManifestParser().parse(liveFormatInfo(""));
+        SabrManifest manifest = new SabrManifestBuilder().build(liveFormatInfo(""));
 
         assertEquals(LIVE_WINDOW_MS, manifest.durationMs);
         assertEquals(1 + segmentCount(), timeline(manifest).size());
     }
 
     /**
-     * Of the 48 h window, as SabrManifestParser#parseSegmentTemplate counts them
+     * Of the 48 h window, as SabrManifestBuilder#parseSegmentTemplate counts them
      */
     private static int segmentCount() {
         return (int) Math.ceil(LIVE_WINDOW_MS / 1_000 * 1_000_000d / SEGMENT_DURATION_US);
@@ -128,7 +128,7 @@ public class SabrManifestParserLiveTimelineTest {
 
     /**
      * A live stream whose head the dash info told, its audio format as TV answers it (no URL, no index range): see
-     * SabrManifestParserTest#aLiveStreamsTimelineStartsAtItsStartSegment
+     * SabrManifestBuilderTest#aLiveStreamsTimelineStartsAtItsStartSegment
      */
     private static MediaItemFormatInfo liveFormatInfo(String lengthSeconds) {
         MediaFormat format = mock(MediaFormat.class);

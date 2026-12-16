@@ -1597,7 +1597,7 @@ public final class FormatAttempts {
 
     /**
      * The formats the player's stream is made of (e.g. the adaptive ones of SABR or DASH), null for none: their average bitrates, by
-     * itag. A format's id in the stream is its itag (see SabrManifestParser, YouTubeMPDBuilder#createRepresentationId).
+     * itag. A format's id in the stream is its itag (see SabrManifestBuilder, YouTubeMPDBuilder#createRepresentationId).
      */
     public static void onFormats(@Nullable List<MediaFormat> formats) {
         sAverageKbps.clear();

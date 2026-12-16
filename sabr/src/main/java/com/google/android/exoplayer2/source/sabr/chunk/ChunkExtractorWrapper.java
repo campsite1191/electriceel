@@ -233,7 +233,7 @@ public final class ChunkExtractorWrapper implements ChunkExtractor, ExtractorOut
             sampleTruncated = false;
             sampleFormat = manifestFormat != null ? mergeManifestFormatInfo(format, manifestFormat)
                     : format;
-            // A YouTube live stream's captions (see DashManifestParser2) say tx3g in their mp4, but
+            // A YouTube live stream's captions (see YouTubeDashManifestFactory) say tx3g in their mp4, but
             // each sample is a WebVTT document. The manifest's mime type is kept, the sample-relative
             // cue times (subsampleOffsetUs) are the mp4's.
             if (manifestFormat != null
@@ -279,7 +279,7 @@ public final class ChunkExtractorWrapper implements ChunkExtractor, ExtractorOut
 
         @Override
         public void sampleMetadata(long timeUs, int flags, int size, int offset, CryptoData cryptoData) {
-            // A text sample stands on its own. A YouTube live stream's caption ones (see DashManifestParser2) say they aren't
+            // A text sample stands on its own. A YouTube live stream's caption ones (see YouTubeDashManifestFactory) say they aren't
             // sync samples, and a sample queue drops every sample before the first sync one: none of the captions would show.
             // (The vendored ExoPlayer's FragmentedMp4Extractor forced this in its sync table; Media3's has no such hook.)
             if (type == C.TRACK_TYPE_TEXT) {

@@ -421,7 +421,7 @@ public class SecondSubtitlesController extends BasePlayerController implements O
     }
 
     /**
-     * The one the player shows: its track has its name (see YouTubeMPDBuilder, SabrManifestParser)
+     * The one the player shows: its track has its name (see YouTubeMPDBuilder, SabrManifestBuilder)
      */
     @Nullable
     private static MediaSubtitle findFirst(List<MediaSubtitle> subtitles, String firstLanguage) {

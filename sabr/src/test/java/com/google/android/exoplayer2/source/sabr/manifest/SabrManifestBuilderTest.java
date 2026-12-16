@@ -30,7 +30,7 @@ import org.robolectric.annotation.Config;
 
 @RunWith(AndroidJUnit4.class)
 @Config(sdk = 31)
-public class SabrManifestParserTest {
+public class SabrManifestBuilderTest {
     @Test
     public void preservesVisitorCookieAndExternalCaptionUrl() {
         MediaItemFormatInfo formatInfo = mock(MediaItemFormatInfo.class);
@@ -55,7 +55,7 @@ public class SabrManifestParserTest {
         when(subtitle.getBaseUrl()).thenReturn("https://www.youtube.com/api/timedtext?lang=en");
         when(formatInfo.getSubtitles()).thenReturn(Collections.singletonList(subtitle));
 
-        SabrManifest manifest = new SabrManifestParser().parse(formatInfo);
+        SabrManifest manifest = new SabrManifestBuilder().build(formatInfo);
 
         assertEquals("VISITOR_INFO1_LIVE=test", manifest.visitorCookie);
         assertEquals(60_000, manifest.durationMs);
@@ -83,7 +83,7 @@ public class SabrManifestParserTest {
         try {
             Locale.setDefault(Locale.forLanguageTag("tr-TR"));
 
-            assertEquals(ClientName.IOS, SabrManifestParser.createClientInfo(clientInfo).getClientName());
+            assertEquals(ClientName.IOS, SabrManifestBuilder.createClientInfo(clientInfo).getClientName());
         } finally {
             Locale.setDefault(defaultLocale);
         }
@@ -97,7 +97,7 @@ public class SabrManifestParserTest {
     public void aVideoLastsAsLongAsItsLongestFormat() {
         MediaItemFormatInfo formatInfo = videoFormatInfo("1972", false, format(1_971_719), format(1_971_792), format(1_971_741));
 
-        SabrManifest manifest = new SabrManifestParser().parse(formatInfo);
+        SabrManifest manifest = new SabrManifestBuilder().build(formatInfo);
 
         assertEquals(1_971_792, manifest.durationMs);
     }
@@ -109,7 +109,7 @@ public class SabrManifestParserTest {
     public void aVideoWithoutFormatLengthsLastsItsWholeSeconds() {
         MediaItemFormatInfo formatInfo = videoFormatInfo("1972", false, format(0), format(-1));
 
-        assertEquals(1_972_000, new SabrManifestParser().parse(formatInfo).durationMs);
+        assertEquals(1_972_000, new SabrManifestBuilder().build(formatInfo).durationMs);
     }
 
     /**
@@ -120,7 +120,7 @@ public class SabrManifestParserTest {
     public void aLiveStreamSpansTheDashLiveWindow() {
         MediaItemFormatInfo formatInfo = videoFormatInfo("0", true, format(1_971_792));
 
-        SabrManifest manifest = new SabrManifestParser().parse(formatInfo);
+        SabrManifest manifest = new SabrManifestBuilder().build(formatInfo);
 
         assertEquals(LIVE_WINDOW_MS, manifest.durationMs);
         assertTrue(manifest.isLive());
@@ -136,7 +136,7 @@ public class SabrManifestParserTest {
         when(formatInfo.getStartSegmentNum()).thenReturn(391_522);
         when(formatInfo.getSegmentDurationUs()).thenReturn(4_999_839);
 
-        SabrManifest manifest = new SabrManifestParser().parse(formatInfo);
+        SabrManifest manifest = new SabrManifestBuilder().build(formatInfo);
 
         Representation audio = manifest.getPeriod(0).adaptationSets.get(0).representations.get(0);
         assertEquals(START_SEGMENT_TIME_US, audio.presentationTimeOffsetUs);
@@ -147,10 +147,10 @@ public class SabrManifestParserTest {
     public void aLiveSegmentsTargetIsTheFormatsElseTheHeadsAverage() {
         MediaItemFormatInfo average = videoFormatInfo("0", true, liveAudio(0));
         when(average.getSegmentDurationUs()).thenReturn(999_986);
-        assertEquals(1, new SabrManifestParser().parse(average).liveSegmentTargetDurationSec);
+        assertEquals(1, new SabrManifestBuilder().build(average).liveSegmentTargetDurationSec);
 
         MediaItemFormatInfo none = videoFormatInfo("0", true, liveAudio(0));
-        assertEquals(5, new SabrManifestParser().parse(none).liveSegmentTargetDurationSec);
+        assertEquals(5, new SabrManifestBuilder().build(none).liveSegmentTargetDurationSec);
     }
 
     /**
@@ -160,7 +160,7 @@ public class SabrManifestParserTest {
     public void aFinishedStreamIsAVideo() {
         MediaItemFormatInfo formatInfo = videoFormatInfo("2031", false, format(2_030_910));
 
-        SabrManifest manifest = new SabrManifestParser().parse(formatInfo);
+        SabrManifest manifest = new SabrManifestBuilder().build(formatInfo);
 
         assertEquals(2_030_910, manifest.durationMs);
         assertEquals(SabrManifest.NOT_LIVE, manifest.liveSegmentTargetDurationSec);
@@ -172,11 +172,11 @@ public class SabrManifestParserTest {
      */
     @Test
     public void streamsFetchedAgainWithTheSameFormatsArePlayedOnWith() {
-        SabrManifest manifest = new SabrManifestParser().parse(
+        SabrManifest manifest = new SabrManifestBuilder().build(
                 sabrFormatInfo("https://rr1---sn-old.googlevideo.com/videoplayback", "b2xk", "b2xk", "WEB", audio("1700000000000000")));
         SabrStream stream = manifest.getSabrStream(C.TRACK_TYPE_AUDIO);
 
-        assertTrue(SabrManifestParser.refresh(manifest,
+        assertTrue(SabrManifestBuilder.refresh(manifest,
                 sabrFormatInfo("https://rr2---sn-new.googlevideo.com/videoplayback", "bmV3", "cG90", "WEB", audio("1700000000000000"))));
 
         assertTrue(stream.getUrl().startsWith("https://rr2---sn-new.googlevideo.com/"));
@@ -192,7 +192,7 @@ public class SabrManifestParserTest {
      */
     @Test
     public void streamsFetchedAgainThatDontFitAreNotPlayedOnWith() {
-        SabrManifest manifest = new SabrManifestParser().parse(
+        SabrManifest manifest = new SabrManifestBuilder().build(
                 sabrFormatInfo("https://rr1---sn-old.googlevideo.com/videoplayback", "b2xk", "b2xk", "WEB", audio("1700000000000000")));
         SabrStream stream = manifest.getSabrStream(C.TRACK_TYPE_AUDIO);
         MediaItemFormatInfo otherVideo = sabrFormatInfo("https://rr2---sn-new.googlevideo.com/videoplayback", "bmV3", "cG90", "WEB",
@@ -202,12 +202,12 @@ public class SabrManifestParserTest {
                 audio("1700000000000000"));
         when(live.isLive()).thenReturn(true);
 
-        assertFalse(SabrManifestParser.refresh(manifest,
+        assertFalse(SabrManifestBuilder.refresh(manifest,
                 sabrFormatInfo("https://rr2---sn-new.googlevideo.com/videoplayback", "bmV3", "cG90", "WEB", audio("1800000000000000"))));
-        assertFalse(SabrManifestParser.refresh(manifest,
+        assertFalse(SabrManifestBuilder.refresh(manifest,
                 sabrFormatInfo("https://rr2---sn-new.googlevideo.com/videoplayback", "bmV3", "cG90", "TVHTML5", audio("1700000000000000"))));
-        assertFalse(SabrManifestParser.refresh(manifest, otherVideo));
-        assertFalse(SabrManifestParser.refresh(manifest, live));
+        assertFalse(SabrManifestBuilder.refresh(manifest, otherVideo));
+        assertFalse(SabrManifestBuilder.refresh(manifest, live));
 
         assertTrue(stream.getUrl().startsWith("https://rr1---sn-old.googlevideo.com/"));
         assertEquals(bytes("b2xk"), manifest.createVideoPlaybackAbrRequest(C.TRACK_TYPE_AUDIO, false).getVideoPlaybackUstreamerConfig());

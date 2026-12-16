@@ -95,7 +95,7 @@ public class SabrManifest implements FilterableManifest<SabrManifest> {
     public static final int NOT_LIVE = -1;
 
     /**
-     * A live stream's segment length (see SabrManifestParser), {@link #NOT_LIVE} for a video or a finished stream
+     * A live stream's segment length (see SabrManifestBuilder), {@link #NOT_LIVE} for a video or a finished stream
      */
     public final int liveSegmentTargetDurationSec;
     /**
@@ -612,7 +612,7 @@ public class SabrManifest implements FilterableManifest<SabrManifest> {
     }
 
     /**
-     * The streams fetched again: before they expire (see SabrManifestParser#refresh), or as the server asked (see
+     * The streams fetched again: before they expire (see SabrManifestBuilder#refresh), or as the server asked (see
      * requestSessionRefresh). The next request of each track goes to their URL with their config and poToken, while the media buffered
      * plays on. A request under way keeps the old ones, and one answered with an ask for a new session is made again with this one.
      * What the server said of the streams so far (e.g. the playback cookie, the formats initialized) stays.

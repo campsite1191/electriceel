@@ -3,7 +3,7 @@ package com.liskovsoft.smartyoutubetv2.common.exoplayer.other;
 import androidx.annotation.Nullable;
 
 import com.google.android.exoplayer2.source.sabr.manifest.SabrManifest;
-import com.google.android.exoplayer2.source.sabr.manifest.SabrManifestParser;
+import com.google.android.exoplayer2.source.sabr.manifest.SabrManifestBuilder;
 import com.google.android.exoplayer2.source.sabr.manifest.SabrSession;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.sharedutils.mylogger.Log;
@@ -59,7 +59,7 @@ public final class SabrSessionRefresher implements SabrManifest.SessionRefresher
 
     private void onFormatInfo(MediaItemFormatInfo formatInfo, SabrManifest.SessionCallback callback) {
         SabrSession session = !formatInfo.isUnplayable() && formatInfo.containsSabrFormats()
-                ? SabrManifestParser.parseSession(formatInfo) : null;
+                ? SabrManifestBuilder.parseSession(formatInfo) : null;
 
         if (callback.onSession(session) && mListener != null) {
             mListener.onStreamsRefreshed(formatInfo);

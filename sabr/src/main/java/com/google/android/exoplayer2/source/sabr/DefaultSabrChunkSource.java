@@ -671,7 +671,7 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
             return;
         }
 
-        // In the player's time: a live stream's timeline starts at its start segment's (see SabrManifestParser)
+        // In the player's time: a live stream's timeline starts at its start segment's (see SabrManifestBuilder)
         long offsetMs = representationHolders[trackIndex].representation.presentationTimeOffsetUs / 1_000;
         SabrSegmentTimes.put(chunk.dataSpec.uri.toString(), startMs - offsetMs);
     }
@@ -1231,7 +1231,7 @@ public class DefaultSabrChunkSource implements SabrChunkSource {
 
         boolean isSabrTimeSet = startTimeMs >= 0 && durationMs > 0;
 
-        // The server's times are the media's: a live stream's timeline starts at its start segment's (see SabrManifestParser), a
+        // The server's times are the media's: a live stream's timeline starts at its start segment's (see SabrManifestBuilder), a
         // video's at 0
         long presentationTimeOffsetUs = representation.presentationTimeOffsetUs;
         long startTimeUs = isSabrTimeSet ? startTimeMs * 1_000L - presentationTimeOffsetUs : C.TIME_UNSET;

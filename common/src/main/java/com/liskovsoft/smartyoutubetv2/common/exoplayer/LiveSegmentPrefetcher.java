@@ -107,7 +107,7 @@ public final class LiveSegmentPrefetcher implements DataSource.Factory {
 
     /**
      * Of a stream that ended and isn't processed yet (post-live DVR): its formats are still asked for by segment number (see
-     * DashManifestParser2#parseSegmentTemplate). Null for the others, and for one whose segments are long enough to keep up (see
+     * YouTubeDashManifestFactory#parseSegmentTemplate). Null for the others, and for one whose segments are long enough to keep up (see
      * #isNeeded).
      */
     @Nullable
@@ -131,7 +131,7 @@ public final class LiveSegmentPrefetcher implements DataSource.Factory {
 
     /**
      * Of a stream that ended and is asked for by segment number: its segments' duration, as its manifest's (see
-     * DashManifestParser2#parseSegmentTemplate). Not live, its segment duration is unknown (see MediaItemFormatInfo#getSegmentDurationUs)
+     * YouTubeDashManifestFactory#parseSegmentTemplate). Not live, its segment duration is unknown (see MediaItemFormatInfo#getSegmentDurationUs)
      * and its formats' target duration is used. 0 for a live stream and for a video.
      */
     @VisibleForTesting

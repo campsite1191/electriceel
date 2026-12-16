@@ -73,6 +73,6 @@ public class SabrManifestPinnedLiveTest {
         when(formatInfo.getStartSegmentNum()).thenReturn(72_217);
         when(formatInfo.getSegmentDurationUs()).thenReturn(5_000_092);
 
-        return new SabrManifestParser().parse(formatInfo);
+        return new SabrManifestBuilder().build(formatInfo);
     }
 }

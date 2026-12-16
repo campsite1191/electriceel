@@ -31,7 +31,7 @@ import com.google.android.exoplayer2.source.sabr.SabrInitParts;
 import com.google.android.exoplayer2.source.sabr.SabrMediaSource;
 import com.google.android.exoplayer2.source.sabr.SabrSegmentTimes;
 import com.google.android.exoplayer2.source.sabr.manifest.SabrManifest;
-import com.google.android.exoplayer2.source.sabr.manifest.SabrManifestParser;
+import com.google.android.exoplayer2.source.sabr.manifest.SabrManifestBuilder;
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector;
 import androidx.media3.common.Tracks;
 import androidx.media3.common.PlaybackException;
@@ -1113,14 +1113,14 @@ public class ExoPlayerController implements Player.Listener {
 
     /**
      * The streams of the SABR video playing, fetched again before they expire: the source goes on with them (see
-     * SabrManifestParser#refresh), its buffer plays on
+     * SabrManifestBuilder#refresh), its buffer plays on
      *
      * @return whether they were put in use: not when another source plays, or they don't fit it (e.g. other formats)
      */
     public boolean refreshSabr(MediaItemFormatInfo formatInfo) {
         SabrManifest manifest = mSabrManifest;
 
-        return mPlayer != null && manifest != null && SabrManifestParser.refresh(manifest, formatInfo);
+        return mPlayer != null && manifest != null && SabrManifestBuilder.refresh(manifest, formatInfo);
     }
 
     public void openDash(MediaItemFormatInfo formatInfo) {

@@ -88,7 +88,7 @@ public final class SabrMediaSource extends BaseMediaSource {
     }
 
     /**
-     * What it plays, e.g. for its streams to be fetched again (see SabrManifestParser#refresh)
+     * What it plays, e.g. for its streams to be fetched again (see SabrManifestBuilder#refresh)
      */
     public SabrManifest getManifest() {
         return manifest;

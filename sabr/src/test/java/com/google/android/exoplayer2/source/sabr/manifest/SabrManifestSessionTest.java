@@ -24,7 +24,7 @@ import org.robolectric.annotation.Config;
 public class SabrManifestSessionTest {
     @Test
     public void eachSessionSaysHowItCame() {
-        SabrManifest manifest = new SabrManifestParser().parse(formatInfo());
+        SabrManifest manifest = new SabrManifestBuilder().build(formatInfo());
         manifest.setSessionRefresher((token, callback) -> callback.onSession(new SabrSession("https://media.example/videoplayback?n=2",
                 "Cg==", null, manifest.getClientInfo(), Collections.emptySet())));
 
@@ -35,7 +35,7 @@ public class SabrManifestSessionTest {
         assertEquals(1, manifest.getSessionId());
         assertEquals(SabrManifest.SESSION_ASKED_WITH_TOKEN, manifest.getSessionOrigin());
 
-        // Fetched again before they expire (see SabrManifestParser#refresh)
+        // Fetched again before they expire (see SabrManifestBuilder#refresh)
         manifest.refreshSession("https://media.example/videoplayback?n=3", "Cg==", null);
 
         assertEquals(SabrManifest.SESSION_REFETCHED, manifest.getSessionOrigin());
@@ -47,7 +47,7 @@ public class SabrManifestSessionTest {
      */
     @Test
     public void aRenewalForCrawlingRequestsSwapsInANewSession() {
-        SabrManifest manifest = new SabrManifestParser().parse(formatInfo());
+        SabrManifest manifest = new SabrManifestBuilder().build(formatInfo());
         manifest.setSessionRefresher((token, callback) -> callback.onSession(new SabrSession("https://media.example/videoplayback?n=2",
                 "Cg==", null, manifest.getClientInfo(), Collections.emptySet())));
 
@@ -72,7 +72,7 @@ public class SabrManifestSessionTest {
      */
     @Test
     public void aServersAskSoonAfterARenewalGetsANewSession() {
-        SabrManifest manifest = new SabrManifestParser().parse(formatInfo());
+        SabrManifest manifest = new SabrManifestBuilder().build(formatInfo());
         manifest.setSessionRefresher((token, callback) -> callback.onSession(new SabrSession("https://media.example/videoplayback?n=2",
                 "Cg==", null, manifest.getClientInfo(), Collections.emptySet())));
         manifest.requestSessionRenewal(0);
@@ -87,7 +87,7 @@ public class SabrManifestSessionTest {
      */
     @Test
     public void aRenewalWithNoSessionKeepsTheOneInUse() {
-        SabrManifest manifest = new SabrManifestParser().parse(formatInfo());
+        SabrManifest manifest = new SabrManifestBuilder().build(formatInfo());
         manifest.setSessionRefresher((token, callback) -> callback.onSession(token != null
                 ? new SabrSession("https://media.example/videoplayback?n=2", "Cg==", null, manifest.getClientInfo(), Collections.emptySet())
                 : null));

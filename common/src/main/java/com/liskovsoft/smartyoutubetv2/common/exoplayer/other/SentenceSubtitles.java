@@ -203,7 +203,7 @@ public final class SentenceSubtitles implements SubtitleDecoderFactory, OnDataCh
     }
 
     /**
-     * A video's subtitles, a WebVTT or TTML file (see YouTubeMPDBuilder, DashManifestParser2). A live stream's are mp4 segments.
+     * A video's subtitles, a WebVTT or TTML file (see YouTubeMPDBuilder, YouTubeDashManifestFactory). A live stream's are mp4 segments.
      */
     private static boolean isWholeFile(Format format) {
         return MimeTypes.TEXT_VTT.equals(format.containerMimeType) || MimeTypes.APPLICATION_TTML.equals(format.containerMimeType);

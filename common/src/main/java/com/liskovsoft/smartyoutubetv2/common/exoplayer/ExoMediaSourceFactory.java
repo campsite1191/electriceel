@@ -19,7 +19,6 @@ import androidx.media3.exoplayer.dash.DashMediaSource;
 import androidx.media3.exoplayer.dash.DefaultDashChunkSource;
 import androidx.media3.exoplayer.dash.manifest.DashManifest;
 import androidx.media3.exoplayer.dash.manifest.DashManifestParser;
-import com.google.android.exoplayer2.source.dash.manifest.DashManifestParser2;
 import androidx.media3.exoplayer.dash.manifest.Period;
 import androidx.media3.exoplayer.dash.manifest.ProgramInformation;
 import androidx.media3.exoplayer.dash.manifest.UtcTimingElement;
@@ -29,7 +28,7 @@ import com.google.android.exoplayer2.source.sabr.SabrChunkSource;
 import com.google.android.exoplayer2.source.sabr.SabrMediaSource;
 import com.google.android.exoplayer2.source.sabr.parser.misc.SabrExtractorInput;
 import com.google.android.exoplayer2.source.sabr.manifest.SabrManifest;
-import com.google.android.exoplayer2.source.sabr.manifest.SabrManifestParser;
+import com.google.android.exoplayer2.source.sabr.manifest.SabrManifestBuilder;
 import androidx.media3.exoplayer.smoothstreaming.DefaultSsChunkSource;
 import androidx.media3.exoplayer.smoothstreaming.SsMediaSource;
 import androidx.media3.datasource.DataSource;
@@ -39,6 +38,7 @@ import androidx.media3.datasource.DefaultHttpDataSource;
 import androidx.media3.datasource.HttpDataSource;
 import androidx.media3.common.util.Util;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.dash.YouTubeDashManifestFactory;
 import com.liskovsoft.sharedutils.cronet.CronetManager;
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
@@ -390,13 +390,13 @@ public class ExoMediaSourceFactory {
     }
 
     private SabrManifest getSabrManifest(MediaItemFormatInfo formatInfo) {
-        SabrManifestParser parser = new SabrManifestParser();
-        return parser.parse(formatInfo);
+        SabrManifestBuilder builder = new SabrManifestBuilder();
+        return builder.build(formatInfo);
     }
 
     private DashManifest getManifest(MediaItemFormatInfo formatInfo) {
-        DashManifestParser2 parser = new DashManifestParser2();
-        return parser.parse(formatInfo);
+        YouTubeDashManifestFactory factory = new YouTubeDashManifestFactory();
+        return factory.create(formatInfo);
     }
 
     private DashManifest getManifest(Uri uri, InputStream mpdContent) {

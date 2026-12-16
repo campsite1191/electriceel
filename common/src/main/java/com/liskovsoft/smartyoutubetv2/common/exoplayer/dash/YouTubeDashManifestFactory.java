@@ -1,4 +1,4 @@
-package com.google.android.exoplayer2.source.dash.manifest;
+package com.liskovsoft.smartyoutubetv2.common.exoplayer.dash;
 
 import android.text.TextUtils;
 import android.util.Pair;
@@ -41,8 +41,12 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
-public class DashManifestParser2 {
-    private static final String TAG = DashManifestParser2.class.getSimpleName();
+/**
+ * Builds the DASH manifest of a YouTube video from the formats the media service fetched: there is
+ * no XML to parse (see [com.liskovsoft.smartyoutubetv2.common.exoplayer.ExoMediaSourceFactory]).
+ */
+public class YouTubeDashManifestFactory {
+    private static final String TAG = YouTubeDashManifestFactory.class.getSimpleName();
     private int mId;
     private static final String NULL_INDEX_RANGE = "0-0";
     private static final String NULL_CONTENT_LENGTH = "0";
@@ -60,7 +64,7 @@ public class DashManifestParser2 {
     private List<MediaSubtitle> mSubs;
     private List<MediaFormat> mLiveCaptions;
 
-    public DashManifest parse(@NonNull MediaItemFormatInfo formatInfo) {
+    public DashManifest create(@NonNull MediaItemFormatInfo formatInfo) {
         mFormatInfo = formatInfo;
         MediaFormatComparator comp = new MediaFormatComparator();
         mMP4Videos = new TreeSet<>(comp);
@@ -69,10 +73,10 @@ public class DashManifestParser2 {
         mWEBMAudios = new HashMap<>();
         mSubs = new ArrayList<>();
         mLiveCaptions = new ArrayList<>();
-        return parseDashManifest(formatInfo);
+        return buildManifest(formatInfo);
     }
 
-    private DashManifest parseDashManifest(MediaItemFormatInfo formatInfo) {
+    private DashManifest buildManifest(MediaItemFormatInfo formatInfo) {
         long availabilityStartTime = C.TIME_UNSET;
         long durationMs = getDurationMs(formatInfo);
         long minBufferTimeMs = 1500; // "PT1.500S"
@@ -477,7 +481,7 @@ public class DashManifestParser2 {
 
     private RepresentationInfo parseRepresentation(MediaSubtitle sub) {
         // In the language the video was made in: the main role, the alternate one for the auto-generated subtitles, as
-        // SabrManifestParser's (see MediaSubtitle#isOriginal, MediaSubtitle#isOriginalAuto). Not a default selection: ExoPlayer would
+        // SabrManifestBuilder's (see MediaSubtitle#isOriginal, MediaSubtitle#isOriginalAuto). Not a default selection: ExoPlayer would
         // show it by itself when the app selects none. An auto-dub's transcript: the dub role (see MediaSubtitle#isAutoDub).
         int roleFlags = C.ROLE_FLAG_SUBTITLE | (sub.isOriginal() ? C.ROLE_FLAG_MAIN : 0) | (sub.isOriginalAuto() ? C.ROLE_FLAG_ALTERNATE : 0)
                 | (sub.isAutoDub() ? C.ROLE_FLAG_DUB : 0);
