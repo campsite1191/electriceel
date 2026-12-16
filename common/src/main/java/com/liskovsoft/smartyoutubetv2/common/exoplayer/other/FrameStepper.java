@@ -4,25 +4,22 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import androidx.annotation.Nullable;
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.Player;
-import com.google.android.exoplayer2.SeekParameters;
-import com.google.android.exoplayer2.SimpleExoPlayer;
-import com.google.android.exoplayer2.Timeline;
+import androidx.media3.common.C;
+import androidx.media3.common.Player;
+import androidx.media3.exoplayer.SeekParameters;
+import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.common.Timeline;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.renderer.DebugInfoMediaCodecVideoRenderer;
 
 /**
- * Steps a paused video forward one frame at a time.<br/>
- * The renderer shows the next frame the decoder already holds, so a step costs one frame of decoding instead of a seek
- * (which would decode everything from the previous keyframe).<br/>
- * The player's clock stays where playback paused. A while after stepping stops, or when playback resumes, it moves to the shown
- * frame with everything but the video (see {@link SimpleExoPlayer#setPositionKeepingVideo(long)}), so the video decoder doesn't
- * start over from the keyframe. Where that's not possible it's an exact seek, which lands on the frame already on screen.
+ * Steps a paused video forward one frame at a time, by an exact seek to the next frame's time
+ * (Media3 has no renderer frame-step message: each step decodes from the previous keyframe).
+ * The player's clock moves with the step, so no sync is needed after.
  */
 public class FrameStepper {
     private static final long WAKE_INTERVAL_MS = 10;
-    // How long a step may go without a new frame before it's given up on (e.g. at the end of the video). Longer while buffering:
-    // a sync that falls back to a seek decodes from the keyframe first, which takes seconds for 4K.
+    // How long a step may go without landing before it's given up on (e.g. at the end of the video). Longer while buffering:
+    // a seek decodes from the keyframe first, which takes seconds for 4K.
     private static final long STEP_TIMEOUT_MS = 1_000;
     private static final long STEP_TIMEOUT_BUFFERING_MS = 10_000;
     // A sync that falls back to a seek delays a step made meanwhile, so it waits for a real pause, not the gap between clicks
@@ -35,12 +32,12 @@ public class FrameStepper {
     private final Runnable mWaitForStep = this::waitForStep;
     private final Runnable mSync = this::sync;
     private final Listener mListener;
-    private SimpleExoPlayer mPlayer;
+    private ExoPlayer mPlayer;
     private DebugInfoMediaCodecVideoRenderer mRenderer;
     private int mLastRequest;
+    private int mCollectedRequest;
     private int mLastClearedRequest;
     private long mLastProgressTimeMs;
-    private int mFrameStepCount;
     private long mFramePresentationTimeUs = C.TIME_UNSET;
 
     public interface Listener {
@@ -54,18 +51,19 @@ public class FrameStepper {
         mListener = listener;
     }
 
-    public void setPlayer(@Nullable SimpleExoPlayer player, @Nullable DebugInfoMediaCodecVideoRenderer renderer) {
+    public void setPlayer(@Nullable ExoPlayer player, @Nullable DebugInfoMediaCodecVideoRenderer renderer) {
         reset();
         mPlayer = player;
         mRenderer = renderer;
-        mFrameStepCount = renderer != null ? renderer.getFrameStepCount() : 0;
     }
 
     /**
      * Pauses (if playing) and shows the next frame.
      */
     public void stepForward() {
-        if (mPlayer == null || mRenderer == null ||
+        float frameRate = mRenderer != null ? mRenderer.getStreamFrameRate() : 0;
+
+        if (mPlayer == null || mRenderer == null || frameRate <= 0 ||
                 (mPlayer.getPlaybackState() != Player.STATE_READY && mPlayer.getPlaybackState() != Player.STATE_BUFFERING)) {
             return;
         }
@@ -76,9 +74,16 @@ public class FrameStepper {
             mPlayer.setPlayWhenReady(false);
         }
 
+        long frameDurationUs = Math.round(1_000_000f / frameRate);
+        long targetWindowUs = mPlayer.getCurrentPosition() * 1000 + frameDurationUs;
+        mFramePresentationTimeUs = targetWindowUs - getPeriodPositionInWindowUs();
         mLastRequest++;
         mLastProgressTimeMs = SystemClock.uptimeMillis();
-        mPlayer.createMessage(mRenderer).setType(DebugInfoMediaCodecVideoRenderer.MSG_FRAME_STEP).setPayload(mLastRequest).send();
+
+        SeekParameters seekParameters = mPlayer.getSeekParameters();
+        mPlayer.setSeekParameters(SeekParameters.EXACT);
+        mPlayer.seekTo(targetWindowUs / 1000);
+        mPlayer.setSeekParameters(seekParameters);
 
         mHandler.removeCallbacks(mWaitForStep);
         mHandler.postDelayed(mWaitForStep, WAKE_INTERVAL_MS);
@@ -125,21 +130,18 @@ public class FrameStepper {
             return;
         }
 
-        // Before collecting: once done, the frame collected is the last one
-        boolean isStepDone = mRenderer.getLastFrameStepRequest() == mLastRequest && !mRenderer.hasPendingFrameSteps();
-
         if (collectSteppedFrame()) {
             mLastProgressTimeMs = SystemClock.uptimeMillis();
             mListener.onFramePositionChanged(getPositionMs());
         }
 
-        if (!isStepDone) {
+        // Done once the seek landed on the stepped frame and it was collected
+        if (mCollectedRequest != mLastRequest) {
             long timeoutMs = mPlayer.getPlaybackState() == Player.STATE_BUFFERING ? STEP_TIMEOUT_BUFFERING_MS : STEP_TIMEOUT_MS;
 
             if (SystemClock.uptimeMillis() - mLastProgressTimeMs < timeoutMs) {
-                // The next frame is still being decoded. Paused, the player would only look again in a second.
+                // The seek's decode is still going. Paused, the player would only look again in a second.
                 // No sync meanwhile: one that falls back to a seek would drop the steps still to show.
-                mPlayer.createMessage(mRenderer).setType(DebugInfoMediaCodecVideoRenderer.MSG_FRAME_STEP_WAKE).send();
                 mHandler.postDelayed(mWaitForStep, WAKE_INTERVAL_MS);
                 return;
             }
@@ -156,21 +158,23 @@ public class FrameStepper {
     }
 
     /**
-     * @return true if the renderer has shown a new frame since the last call
+     * @return true if the seek landed on the stepped frame since the last call
      */
     private boolean collectSteppedFrame() {
-        if (mRenderer == null || mRenderer.getFrameStepCount() == mFrameStepCount) {
+        if (mRenderer == null || mCollectedRequest == mLastRequest || mFramePresentationTimeUs == C.TIME_UNSET) {
             return false;
         }
-
-        mFrameStepCount = mRenderer.getFrameStepCount();
 
         // Requested before a seek or another reset, so it shows a frame from before it
-        if (mRenderer.getFrameStepRequest() <= mLastClearedRequest) {
+        if (mLastRequest <= mLastClearedRequest) {
             return false;
         }
 
-        mFramePresentationTimeUs = mRenderer.getFrameStepPresentationTimeUs();
+        if (getPositionMs() < 0 || mPlayer.getCurrentPosition() < getPositionMs()) {
+            return false;
+        }
+
+        mCollectedRequest = mLastRequest;
 
         return true;
     }
@@ -178,18 +182,7 @@ public class FrameStepper {
     private void sync() {
         mHandler.removeCallbacks(mSync);
 
-        if (mFramePresentationTimeUs == C.TIME_UNSET || mPlayer == null) {
-            return;
-        }
-
-        SeekParameters seekParameters = mPlayer.getSeekParameters();
-
-        // Exact in case it falls back to a seek, even if seeks normally snap to keyframes (TextureView tweak)
-        mPlayer.setSeekParameters(SeekParameters.EXACT);
-        mPlayer.setPositionKeepingVideo(mFramePresentationTimeUs);
-        mPlayer.setSeekParameters(seekParameters);
-
-        // After the call, so the player already reports the new position
+        // The stepping seek already moved the player's clock to the stepped frame: nothing to sync.
         clearSteppedFrame();
     }
 
@@ -211,10 +204,13 @@ public class FrameStepper {
         }
 
         // The renderer works in period time, the player's position is window time
-        Timeline timeline = mPlayer.getCurrentTimeline();
-        long periodPositionInWindowUs = timeline.isEmpty() ? 0 :
-                timeline.getPeriod(mPlayer.getCurrentPeriodIndex(), mPeriod).getPositionInWindowUs();
+        return Math.max(0, mFramePresentationTimeUs + getPeriodPositionInWindowUs());
+    }
 
-        return Math.max(0, mFramePresentationTimeUs + periodPositionInWindowUs);
+    private long getPeriodPositionInWindowUs() {
+        Timeline timeline = mPlayer.getCurrentTimeline();
+
+        return timeline.isEmpty() ? 0 :
+                timeline.getPeriod(mPlayer.getCurrentPeriodIndex(), mPeriod).getPositionInWindowUs();
     }
 }

@@ -6,10 +6,11 @@ import android.os.SystemClock;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
-import com.google.android.exoplayer2.upstream.DataSource;
-import com.google.android.exoplayer2.upstream.DataSpec;
-import com.google.android.exoplayer2.upstream.Loader;
-import com.google.android.exoplayer2.upstream.TransferListener;
+import androidx.media3.datasource.DataSource;
+import androidx.media3.datasource.DataSpec;
+import androidx.media3.exoplayer.upstream.Loader;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.CurrentLoad;
+import androidx.media3.datasource.TransferListener;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -148,8 +149,9 @@ public final class LoadsInFlight {
         @Override
         public long open(DataSpec dataSpec) throws IOException {
             end();
-            Loader.Loadable loadable = Loader.getCurrentLoadable();
-            Load load = loadable != null && isNetwork(dataSpec) ? new Load(sClock.now(), Connections.describeLoad(loadable)) : null;
+            // Media3's loader tells no loadable: the load is still recorded, unnamed (see CurrentLoad)
+            Loader.Loadable loadable = CurrentLoad.getCurrentLoadable();
+            Load load = isNetwork(dataSpec) ? new Load(sClock.now(), Connections.describeLoad(loadable)) : null;
 
             if (load != null) {
                 mLoad = load;

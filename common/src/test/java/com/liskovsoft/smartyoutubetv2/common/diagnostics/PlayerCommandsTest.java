@@ -2,7 +2,7 @@ package com.liskovsoft.smartyoutubetv2.common.diagnostics;
 
 import android.content.Context;
 
-import com.google.android.exoplayer2.Player;
+import androidx.media3.common.Player;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 

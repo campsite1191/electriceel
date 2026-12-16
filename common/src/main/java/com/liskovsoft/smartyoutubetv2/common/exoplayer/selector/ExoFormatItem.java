@@ -4,8 +4,10 @@ import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.util.MimeTypes;
+import androidx.media3.common.Format;
+import androidx.media3.common.Metadata;
+import com.google.android.exoplayer2.source.sabr.parser.models.SabrFormatMetadata;
+import androidx.media3.common.MimeTypes;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.SubtitleTrack;
@@ -94,7 +96,8 @@ public class ExoFormatItem implements FormatItem {
             if (format.id != null) {
                 formatItem.mId = format.id.hashCode();
                 formatItem.mFormatId = format.id;
-                formatItem.mIsDrc = format.isDrc;
+                SabrFormatMetadata sabrMetadata = SabrFormatMetadata.from(format);
+                formatItem.mIsDrc = sabrMetadata != null && sabrMetadata.isDrc;
                 formatItem.mIsVb = TrackSelectorUtil.isVb(format);
             }
         } else {
@@ -137,7 +140,8 @@ public class ExoFormatItem implements FormatItem {
                 frameRate = format.frameRate;
                 language = format.language;
                 bitrate = format.bitrate;
-                isDrc = format.isDrc;
+                SabrFormatMetadata sabrMetadata = SabrFormatMetadata.from(format);
+                isDrc = sabrMetadata != null && sabrMetadata.isDrc;
                 isVb = TrackSelectorUtil.isVb(format);
             }
         }
@@ -207,18 +211,34 @@ public class ExoFormatItem implements FormatItem {
         // NOTE: Create fake format. It's used in app internal comparison routine.
         switch (type) {
             case TYPE_VIDEO:
-                mediaTrack.format = Format.createVideoSampleFormat(
-                        id, null, codecs, -1, -1, width, height,
-                        frameRate, null, null);
+                mediaTrack.format = new Format.Builder()
+                        .setId(id)
+                        .setCodecs(codecs)
+                        .setWidth(width)
+                        .setHeight(height)
+                        .setFrameRate(frameRate)
+                        .build();
                 break;
             case TYPE_AUDIO:
-                mediaTrack.format = Format.createAudioSampleFormat(
-                        id, null, codecs, bitrate, -1,0, 0,
-                        null, null, 0, language, isDrc, isVb);
+                mediaTrack.format = new Format.Builder()
+                        .setId(id)
+                        .setCodecs(codecs)
+                        .setAverageBitrate(bitrate)
+                        .setChannelCount(0)
+                        .setSampleRate(0)
+                        .setLanguage(language)
+                        .build();
+                if (isDrc || isVb) {
+                    mediaTrack.format = mediaTrack.format.buildUpon()
+                            .setMetadata(new Metadata(new SabrFormatMetadata(null, null, Format.NO_VALUE, isDrc, isVb)))
+                            .build();
+                }
                 break;
             case TYPE_SUBTITLE:
-                mediaTrack.format = Format.createTextSampleFormat(
-                        id, null, -1, language);
+                mediaTrack.format = new Format.Builder()
+                        .setId(id)
+                        .setLanguage(language)
+                        .build();
                 break;
         }
 
@@ -330,8 +350,12 @@ public class ExoFormatItem implements FormatItem {
         }
 
         // Fake format. It's used in app internal comparison routine.
-        mediaTrack.format = Format.createVideoSampleFormat(
-                null, null, codec, -1, -1, width, height, fps, null, null);
+        mediaTrack.format = new Format.Builder()
+                .setCodecs(codec)
+                .setWidth(width)
+                .setHeight(height)
+                .setFrameRate(fps)
+                .build();
 
         return formatItem;
     }
@@ -352,8 +376,11 @@ public class ExoFormatItem implements FormatItem {
         }
 
         // Fake format. It's used in app internal comparison routine.
-        mediaTrack.format = Format.createAudioSampleFormat(
-                null, null, codec, -1, -1,0, 0, null, null, 0, null);
+        mediaTrack.format = new Format.Builder()
+                .setCodecs(codec)
+                .setChannelCount(0)
+                .setSampleRate(0)
+                .build();
 
         return formatItem;
     }
@@ -393,7 +420,7 @@ public class ExoFormatItem implements FormatItem {
         formatItem.mLanguage = langCode;
         formatItem.mIsDefault = langCode == null;
 
-        mediaTrack.format = Format.createTextSampleFormat(null, null, -1, langCode);
+        mediaTrack.format = new Format.Builder().setLanguage(langCode).build();
 
         return formatItem;
     }
@@ -412,7 +439,7 @@ public class ExoFormatItem implements FormatItem {
         formatItem.mLanguage = original;
         formatItem.mFormatId = original;
 
-        mediaTrack.format = Format.createTextSampleFormat(original, null, -1, original);
+        mediaTrack.format = new Format.Builder().setId(original).setLanguage(original).build();
 
         return formatItem;
     }

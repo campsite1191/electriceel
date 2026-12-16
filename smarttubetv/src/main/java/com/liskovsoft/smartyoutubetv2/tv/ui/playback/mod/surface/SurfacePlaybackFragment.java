@@ -9,9 +9,9 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import androidx.leanback.app.PlaybackSupportFragment;
-import com.google.android.exoplayer2.ui.AspectRatioFrameLayout;
-import com.google.android.exoplayer2.ui.AspectRatioFrameLayout.ResizeMode;
-import com.google.android.exoplayer2.ui.SubtitleView;
+import androidx.media3.ui.AspectRatioFrameLayout;
+import androidx.media3.ui.AspectRatioFrameLayout.ResizeMode;
+import androidx.media3.ui.SubtitleView;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerEngine;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
@@ -25,6 +25,11 @@ import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 public class SurfacePlaybackFragment extends PlaybackSupportFragment {
     private SurfaceWrapper mVideoSurfaceWrapper;
     private AspectRatioFrameLayout mVideoSurfaceRoot;
+    /**
+     * The video zoom in percents, 100 for none: Media3's AspectRatioFrameLayout is final and has no zoom, so the zoom is the
+     * surface root's scale instead (its center is the pivot).
+     */
+    private int mZoomPercents = 100;
     private SubtitleView mLeanbackSubtitles;
     private int mSubtitlesPadding;
     private int mBackgroundResId;
@@ -104,7 +109,10 @@ public class SurfacePlaybackFragment extends PlaybackSupportFragment {
     }
 
     protected void setZoom(int percents) {
-        mVideoSurfaceRoot.setZoom(percents);
+        mZoomPercents = percents;
+        float scale = percents > 0 ? percents / 100f : 1f;
+        mVideoSurfaceRoot.setScaleX(scale);
+        mVideoSurfaceRoot.setScaleY(scale);
     }
 
     protected void setAspect(float aspectRatio) {
@@ -235,7 +243,7 @@ public class SurfacePlaybackFragment extends PlaybackSupportFragment {
     private int calculateZoom() {
         View parent = (View) mLeanbackSubtitles.getParent();
         int widthRatio = mVideoSurfaceRoot.getWidth() * 100 / parent.getWidth();
-        return mVideoSurfaceRoot.getZoom() * widthRatio / 100;
+        return mZoomPercents * widthRatio / 100;
     }
 
     private float calculateAspectRatio() {

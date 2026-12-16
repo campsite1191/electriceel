@@ -13,10 +13,11 @@ import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 import androidx.annotation.VisibleForTesting;
 import androidx.core.content.ContextCompat;
-import com.google.android.exoplayer2.text.CaptionStyleCompat;
-import com.google.android.exoplayer2.text.Cue;
-import com.google.android.exoplayer2.text.TextOutput;
-import com.google.android.exoplayer2.ui.SubtitleView;
+import androidx.media3.ui.CaptionStyleCompat;
+import androidx.media3.common.text.Cue;
+import androidx.media3.common.text.CueGroup;
+import androidx.media3.exoplayer.text.TextOutput;
+import androidx.media3.ui.SubtitleView;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
@@ -78,7 +79,9 @@ public class SubtitleManager implements TextOutput, OnDataChange {
     }
 
     @Override
-    public void onCues(List<Cue> cues) {
+    public void onCues(CueGroup cueGroup) {
+        List<Cue> cues = cueGroup.cues;
+
         if (mSubtitleView == null) {
             return;
         }
@@ -165,7 +168,7 @@ public class SubtitleManager implements TextOutput, OnDataChange {
             List<String> keys = new ArrayList<>(cues.size());
 
             for (Cue cue : cues) {
-                keys.add((cue instanceof Sentences.SentenceCue ? "s:" : "c:") + cue.text);
+                keys.add((Sentences.isSentenceCue(cue) ? "s:" : "c:") + cue.text);
             }
 
             return keys;
@@ -181,7 +184,7 @@ public class SubtitleManager implements TextOutput, OnDataChange {
                 }
 
                 // Already one sentence of the text as said, centered (see Sentences)
-                if (cue instanceof Sentences.SentenceCue) {
+                if (Sentences.isSentenceCue(cue)) {
                     result.add(cue);
                     mBuffer = null;
                     continue;
@@ -200,13 +203,13 @@ public class SubtitleManager implements TextOutput, OnDataChange {
                         text = textStr;
                     }
 
-                    result.add(new Cue(text)); // sub centered by default
+                    result.add(new Cue.Builder().setText(text).build()); // sub centered by default
 
                     String[] split = textStr.split("\n");
                     mBuffer = split.length == 2 ? split[1] : textStr;
                 } else {
                     CharSequence text = mBuffer != null ? textStr.replace(mBuffer, "") : textStr;
-                    result.add(new Cue(text)); // sub centered by default
+                    result.add(new Cue.Builder().setText(text).build()); // sub centered by default
                     mBuffer = text;
                 }
             }

@@ -1,7 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track;
 
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.util.MimeTypes;
+import androidx.media3.common.Format;
+import androidx.media3.common.MimeTypes;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -80,7 +80,6 @@ public class AudioTrackPolicyTest {
     }
 
     private static Format audio(final String id, final String mimeType, final String codecs, final int bitrate, final int channels) {
-        return Format.createAudioSampleFormat(id, mimeType, codecs, bitrate, Format.NO_VALUE,
-                channels, 48_000, null, null, 0, null);
+        return new Format.Builder().setId(id).setSampleMimeType(mimeType).setCodecs(codecs).setAverageBitrate(bitrate).setMaxInputSize(Format.NO_VALUE).setChannelCount(channels).setSampleRate(48_000).setSelectionFlags(0).setLanguage(null).build();
     }
 }

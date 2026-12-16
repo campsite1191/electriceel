@@ -2,10 +2,10 @@ package com.liskovsoft.smartyoutubetv2.common.utils;
 
 import android.net.Uri;
 
-import com.google.android.exoplayer2.ExoPlaybackException;
+import androidx.media3.exoplayer.ExoPlaybackException;
 import com.google.android.exoplayer2.source.sabr.parser.exceptions.SabrBackoffError;
-import com.google.android.exoplayer2.upstream.DataSpec;
-import com.google.android.exoplayer2.upstream.HttpDataSource;
+import androidx.media3.datasource.DataSpec;
+import androidx.media3.datasource.HttpDataSource;
 import com.liskovsoft.googlecommon.common.helpers.NoAnswerException;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 
@@ -84,12 +84,12 @@ public class ErrorMessagesTest {
     public void thePlayersRequestIsTheCodeOrTheConnectionAndTheMediaServer() {
         DataSpec dataSpec = new DataSpec(Uri.parse("https://" + GOOGLEVIDEO + "/videoplayback?sig=secret&expire=1"));
         HttpDataSource.InvalidResponseCodeException refused =
-                new HttpDataSource.InvalidResponseCodeException(403, "Forbidden", Collections.emptyMap(), dataSpec);
+                new HttpDataSource.InvalidResponseCodeException(403, "Forbidden", null, Collections.emptyMap(), dataSpec, null);
         HttpDataSource.HttpDataSourceException timedOut = new HttpDataSource.HttpDataSourceException(
                 "Unable to connect to " + dataSpec.uri, new SocketTimeoutException("timeout"), dataSpec,
                 HttpDataSource.HttpDataSourceException.TYPE_OPEN);
 
-        assertEquals("HTTP 403 (" + GOOGLEVIDEO + ")", ErrorMessages.describe(ExoPlaybackException.createForSource(refused)));
+        assertEquals("HTTP 403 (" + GOOGLEVIDEO + ")", ErrorMessages.describe(ExoPlaybackException.createForSource(refused, androidx.media3.common.PlaybackException.ERROR_CODE_IO_UNSPECIFIED)));
         assertEquals("timed out (" + GOOGLEVIDEO + ")", ErrorMessages.describe(timedOut));
     }
 
@@ -105,7 +105,7 @@ public class ErrorMessagesTest {
         backoff.setHost(GOOGLEVIDEO);
 
         assertEquals("Server asked to back off for 20000 ms (" + GOOGLEVIDEO + ")",
-                ErrorMessages.describe(ExoPlaybackException.createForSource(new IOException(backoff))));
+                ErrorMessages.describe(ExoPlaybackException.createForSource(new IOException(backoff), androidx.media3.common.PlaybackException.ERROR_CODE_IO_UNSPECIFIED)));
     }
 
     /**

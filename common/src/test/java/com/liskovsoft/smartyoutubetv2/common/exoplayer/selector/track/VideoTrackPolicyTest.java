@@ -1,7 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track;
 
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.util.MimeTypes;
+import androidx.media3.common.Format;
+import androidx.media3.common.MimeTypes;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -111,7 +111,6 @@ public class VideoTrackPolicyTest {
     }
 
     private static Format video(final String id, final String mimeType, final String codecs, final int bitrate, final int width, final int height, final int frameRate) {
-        return Format.createVideoSampleFormat(id, mimeType, codecs, bitrate, Format.NO_VALUE,
-                width, height, frameRate, null, null);
+        return new Format.Builder().setId(id).setSampleMimeType(mimeType).setCodecs(codecs).setAverageBitrate(bitrate).setMaxInputSize(Format.NO_VALUE).setWidth(width).setHeight(height).setFrameRate(frameRate).build();
     }
 }

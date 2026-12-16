@@ -1,6 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.other;
 
-import com.google.android.exoplayer2.text.Cue;
+import androidx.media3.common.text.Cue;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -27,7 +27,7 @@ public class SubtitleLaneTest {
     @Test
     public void theSameCuesAgain_showTheSameLines() {
         SubtitleManager.Lane lane = new SubtitleManager.Lane();
-        List<Cue> line = Collections.singletonList(new Cue("I thought that carrying a giant"));
+        List<Cue> line = Collections.singletonList(new Cue.Builder().setText("I thought that carrying a giant").build());
 
         assertEquals(Arrays.asList("I thought that carrying a giant"), textsOf(lane.align(line)));
         assertEquals(Arrays.asList("I thought that carrying a giant"), textsOf(lane.align(line)));
@@ -39,8 +39,8 @@ public class SubtitleLaneTest {
     @Test
     public void rollingLines_againShowTheNewLine() {
         SubtitleManager.Lane lane = new SubtitleManager.Lane();
-        lane.align(Collections.singletonList(new Cue("so we went\nto the shop")));
-        List<Cue> next = Collections.singletonList(new Cue("to the shop\nand bought bread"));
+        lane.align(Collections.singletonList(new Cue.Builder().setText("so we went\nto the shop").build()));
+        List<Cue> next = Collections.singletonList(new Cue.Builder().setText("to the shop\nand bought bread").build());
 
         assertEquals(Arrays.asList("and bought bread"), textsOf(lane.align(next)));
         assertEquals(Arrays.asList("and bought bread"), textsOf(lane.align(next)));
@@ -49,19 +49,18 @@ public class SubtitleLaneTest {
     @Test
     public void reset_takesTheCuesAsNew() {
         SubtitleManager.Lane lane = new SubtitleManager.Lane();
-        lane.align(Collections.singletonList(new Cue("so we went\nto the shop")));
+        lane.align(Collections.singletonList(new Cue.Builder().setText("so we went\nto the shop").build()));
         lane.reset();
 
         assertEquals(Arrays.asList("to the shop\nand bought bread"),
-                textsOf(lane.align(Collections.singletonList(new Cue("to the shop\nand bought bread")))));
+                textsOf(lane.align(Collections.singletonList(new Cue.Builder().setText("to the shop\nand bought bread").build()))));
     }
 
     @Test
     public void under_goesUnderTheBottomOne() {
-        Cue top = new Cue("Hello Stonehenge!", null, 0.14f, Cue.LINE_TYPE_FRACTION, Cue.ANCHOR_TYPE_START, Cue.DIMEN_UNSET,
-                Cue.TYPE_UNSET, Cue.DIMEN_UNSET);
-        List<Cue> placed = Arrays.asList(top, new Cue("and that's actually part of the problem."));
-        List<Cue> result = StyledCaptions.withUnder(placed, Collections.singletonList(new Cue("und das ist eigentlich Teil des Problems.")));
+        Cue top = new Cue.Builder().setText("Hello Stonehenge!").setLine(0.14f, Cue.LINE_TYPE_FRACTION).setLineAnchor(Cue.ANCHOR_TYPE_START).build();
+        List<Cue> placed = Arrays.asList(top, new Cue.Builder().setText("and that's actually part of the problem.").build());
+        List<Cue> result = StyledCaptions.withUnder(placed, Collections.singletonList(new Cue.Builder().setText("und das ist eigentlich Teil des Problems.").build()));
 
         assertEquals(2, result.size());
         assertEquals(top, result.get(0));
@@ -70,9 +69,8 @@ public class SubtitleLaneTest {
 
     @Test
     public void under_aloneAtTheBottom_withOnlyOneAtTheTop() {
-        Cue top = new Cue("Hello Stonehenge!", null, 0.14f, Cue.LINE_TYPE_FRACTION, Cue.ANCHOR_TYPE_START, Cue.DIMEN_UNSET,
-                Cue.TYPE_UNSET, Cue.DIMEN_UNSET);
-        List<Cue> result = StyledCaptions.withUnder(Collections.singletonList(top), Collections.singletonList(new Cue("Hallo Stonehenge!")));
+        Cue top = new Cue.Builder().setText("Hello Stonehenge!").setLine(0.14f, Cue.LINE_TYPE_FRACTION).setLineAnchor(Cue.ANCHOR_TYPE_START).build();
+        List<Cue> result = StyledCaptions.withUnder(Collections.singletonList(top), Collections.singletonList(new Cue.Builder().setText("Hallo Stonehenge!").build()));
 
         assertEquals(2, result.size());
         assertEquals(top, result.get(0));
@@ -82,7 +80,7 @@ public class SubtitleLaneTest {
 
     @Test
     public void nothingUnder_leavesThemAsPlaced() {
-        List<Cue> placed = Collections.singletonList(new Cue("And it was."));
+        List<Cue> placed = Collections.singletonList(new Cue.Builder().setText("And it was.").build());
 
         assertEquals(placed, StyledCaptions.withUnder(placed, Collections.emptyList()));
     }

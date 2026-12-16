@@ -1,15 +1,17 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.other;
 
-import com.google.android.exoplayer2.LoadControl;
-import com.google.android.exoplayer2.Renderer;
-import com.google.android.exoplayer2.source.TrackGroupArray;
-import com.google.android.exoplayer2.trackselection.TrackSelectionArray;
-import com.google.android.exoplayer2.upstream.Allocator;
+import androidx.media3.exoplayer.LoadControl;
+import androidx.media3.exoplayer.analytics.PlayerId;
+import androidx.media3.exoplayer.source.TrackGroupArray;
+import androidx.media3.exoplayer.trackselection.ExoTrackSelection;
+import androidx.media3.exoplayer.upstream.Allocator;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.LoadHolds;
 
 /**
  * The player's load control, whose decisions not to load are told to the timing of video starts (see LoadHolds). A source that loads to
  * be prepared always loads till its tracks are selected (see #shouldContinueLoading).
+ * On Media3's LoadControl: the player calls the PlayerId/Parameters forms, whose interface defaults delegate to the deprecated
+ * no-arg ones and throw there, so they are the ones overridden here.
  */
 final class TimedLoadControl implements LoadControl {
     private final LoadControl mLoadControl;
@@ -24,48 +26,49 @@ final class TimedLoadControl implements LoadControl {
     }
 
     @Override
-    public void onPrepared() {
+    public void onPrepared(PlayerId playerId) {
         mIsTracksSelected = false;
-        mLoadControl.onPrepared();
+        mLoadControl.onPrepared(playerId);
         LoadHolds.onPrepared();
     }
 
     @Override
-    public void onTracksSelected(Renderer[] renderers, TrackGroupArray trackGroups, TrackSelectionArray trackSelections) {
-        mLoadControl.onTracksSelected(renderers, trackGroups, trackSelections);
+    public void onTracksSelected(Parameters parameters, TrackGroupArray trackGroups, ExoTrackSelection[] trackSelections) {
+        mLoadControl.onTracksSelected(parameters, trackGroups, trackSelections);
         mIsTracksSelected = true;
     }
 
     @Override
-    public void onStopped() {
+    public void onStopped(PlayerId playerId) {
         mIsTracksSelected = false;
-        mLoadControl.onStopped();
+        mLoadControl.onStopped(playerId);
     }
 
     @Override
-    public void onReleased() {
+    public void onReleased(PlayerId playerId) {
         mIsTracksSelected = false;
-        mLoadControl.onReleased();
+        mLoadControl.onReleased(playerId);
     }
 
     @Override
-    public Allocator getAllocator() {
-        return mLoadControl.getAllocator();
+    public Allocator getAllocator(PlayerId playerId) {
+        return mLoadControl.getAllocator(playerId);
     }
 
     @Override
-    public long getBackBufferDurationUs() {
-        return mLoadControl.getBackBufferDurationUs();
+    public long getBackBufferDurationUs(PlayerId playerId) {
+        return mLoadControl.getBackBufferDurationUs(playerId);
     }
 
     @Override
-    public boolean retainBackBufferFromKeyframe() {
-        return mLoadControl.retainBackBufferFromKeyframe();
+    public boolean retainBackBufferFromKeyframe(PlayerId playerId) {
+        return mLoadControl.retainBackBufferFromKeyframe(playerId);
     }
 
     @Override
-    public boolean shouldContinueLoading(long bufferedDurationUs, float playbackSpeed) {
-        boolean isLoading = mLoadControl.shouldContinueLoading(bufferedDurationUs, playbackSpeed);
+    public boolean shouldContinueLoading(Parameters parameters) {
+        boolean isLoading = mLoadControl.shouldContinueLoading(parameters);
+        long bufferedDurationUs = parameters.bufferedDurationUs;
 
         // Asked before the tracks are selected, the source still preparing: DefaultLoadControl's byte target is 0 till they are (see
         // DefaultLoadControl#reset), reached at 0 bytes, and the high buffers put the bytes before the time (see
@@ -75,13 +78,13 @@ final class TimedLoadControl implements LoadControl {
         if (!isLoading && !mIsTracksSelected) {
             isLoading = true;
         }
-        LoadHolds.onDecision(isLoading, bufferedDurationUs, mLoadControl.getAllocator().getTotalBytesAllocated());
+        LoadHolds.onDecision(isLoading, bufferedDurationUs, mLoadControl.getAllocator(parameters.playerId).getTotalBytesAllocated());
 
         return isLoading;
     }
 
     @Override
-    public boolean shouldStartPlayback(long bufferedDurationUs, float playbackSpeed, boolean rebuffering) {
-        return mLoadControl.shouldStartPlayback(bufferedDurationUs, playbackSpeed, rebuffering);
+    public boolean shouldStartPlayback(Parameters parameters) {
+        return mLoadControl.shouldStartPlayback(parameters);
     }
 }

@@ -1,6 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.diagnostics;
 
-import com.google.android.exoplayer2.C;
+import androidx.media3.common.C;
 import com.liskovsoft.youtubeapi.videoinfo.V2.WarmUps;
 
 import org.json.JSONObject;
@@ -1818,7 +1818,7 @@ public class VideoStartsTest {
         assertEquals("VideoPlayerGlue.fastForward", VideoStarts.describeSeekCaller(new StackTraceElement[]{
                 frame("diagnostics.VideoStarts", "onSeek"),
                 new StackTraceElement("com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackFragment$3", "dispatchSeekTo", null, 1),
-                new StackTraceElement("com.google.android.exoplayer2.ext.leanback.LeanbackPlayerAdapter", "seekTo", null, 1),
+                new StackTraceElement("androidx.media3.ui.leanback.LeanbackPlayerAdapter", "seekTo", null, 1),
                 new StackTraceElement("com.liskovsoft.smartyoutubetv2.tv.ui.playback.other.VideoPlayerGlue", "fastForward", null, 1)}));
     }
 
@@ -1942,7 +1942,7 @@ public class VideoStartsTest {
         assertEquals("to 26:25, live end 4:00:00, window end 19m48s ago", VideoStarts.describeSeek(1_585_000, -1, 14_400_000,
                 (19 * 60 + 48) * 1_000));
         assertEquals("to 26:25, live end 4:00:00, window end in 2s", VideoStarts.describeSeek(1_585_000, -1, 14_400_000, -2_000));
-        assertEquals("to 0:30", VideoStarts.describeSeek(30_000, -1, -1, com.google.android.exoplayer2.C.TIME_UNSET));
+        assertEquals("to 0:30", VideoStarts.describeSeek(30_000, -1, -1, androidx.media3.common.C.TIME_UNSET));
     }
 
     /**

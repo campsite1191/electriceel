@@ -4,8 +4,8 @@ import android.media.MediaCodecInfo.CodecCapabilities;
 import android.media.MediaCodecInfo.CodecProfileLevel;
 import android.media.MediaFormat;
 
-import com.google.android.exoplayer2.mediacodec.MediaCodecInfo;
-import com.google.android.exoplayer2.util.MimeTypes;
+import androidx.media3.exoplayer.mediacodec.MediaCodecInfo;
+import androidx.media3.common.MimeTypes;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -89,7 +89,7 @@ public class HdrDecodableTest {
                 .setProfileLevels(profileLevels)
                 .build();
 
-        return MediaCodecInfo.newInstance(name, mimeType, mimeType, capabilities, false, false);
+        return MediaCodecInfo.newInstance(name, mimeType, mimeType, capabilities, false, false, false, false, false);
     }
 
     private static CodecProfileLevel profile(int profile, int level) {

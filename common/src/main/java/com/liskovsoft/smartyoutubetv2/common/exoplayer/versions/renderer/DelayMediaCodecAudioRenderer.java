@@ -3,13 +3,11 @@ package com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.renderer;
 import android.content.Context;
 import android.os.Handler;
 import androidx.annotation.Nullable;
-import com.google.android.exoplayer2.audio.AudioRendererEventListener;
-import com.google.android.exoplayer2.audio.AudioSink;
-import com.google.android.exoplayer2.audio.DefaultAudioSink;
-import com.google.android.exoplayer2.audio.MediaCodecAudioRenderer;
-import com.google.android.exoplayer2.drm.DrmSessionManager;
-import com.google.android.exoplayer2.drm.FrameworkMediaCrypto;
-import com.google.android.exoplayer2.mediacodec.MediaCodecSelector;
+import androidx.media3.exoplayer.audio.AudioRendererEventListener;
+import androidx.media3.exoplayer.audio.AudioSink;
+import androidx.media3.exoplayer.audio.DefaultAudioSink;
+import androidx.media3.exoplayer.audio.MediaCodecAudioRenderer;
+import androidx.media3.exoplayer.mediacodec.MediaCodecSelector;
 
 public class DelayMediaCodecAudioRenderer extends MediaCodecAudioRenderer {
     private static final String TAG = DelayMediaCodecAudioRenderer.class.getSimpleName();
@@ -25,12 +23,10 @@ public class DelayMediaCodecAudioRenderer extends MediaCodecAudioRenderer {
     //    super(context, mediaCodecSelector, drmSessionManager, playClearSamplesWithoutKeys, eventHandler, eventListener, audioSink);
     //}
 
-    // Exo 2.10, 2.11
     public DelayMediaCodecAudioRenderer(Context context, MediaCodecSelector mediaCodecSelector,
-                                        @Nullable DrmSessionManager<FrameworkMediaCrypto> drmSessionManager,
-                                        boolean playClearSamplesWithoutKeys, boolean enableDecoderFallback, @Nullable Handler eventHandler,
+                                        boolean enableDecoderFallback, @Nullable Handler eventHandler,
                                         @Nullable AudioRendererEventListener eventListener, AudioSink audioSink) {
-        super(context, mediaCodecSelector, drmSessionManager, playClearSamplesWithoutKeys, enableDecoderFallback, eventHandler, eventListener, audioSink);
+        super(context, mediaCodecSelector, enableDecoderFallback, eventHandler, eventListener, audioSink);
         mAudioSink = audioSink;
     }
 
@@ -61,9 +57,7 @@ public class DelayMediaCodecAudioRenderer extends MediaCodecAudioRenderer {
     public void enableAudioSyncFix(boolean enable) {
         mIsAudioSyncFixEnabled = enable;
 
-        if (mAudioSink instanceof DefaultAudioSink) {
-            ((DefaultAudioSink) mAudioSink).setAudioTimestampsDisabled(enable);
-        }
+        // Media3's DefaultAudioSink has no setAudioTimestampsDisabled: the fix no longer applies, the flag is kept for callers
     }
 
     public boolean isAudioSyncFixEnabled() {

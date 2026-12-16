@@ -1,13 +1,14 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.errors;
 
+import androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException;
 import android.net.Uri;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.source.MediaSourceEventListener.MediaLoadData;
-import com.google.android.exoplayer2.upstream.DataSpec;
-import com.google.android.exoplayer2.upstream.HttpDataSource.InvalidResponseCodeException;
-import com.google.android.exoplayer2.util.MimeTypes;
+import androidx.media3.common.C;
+import androidx.media3.common.Format;
+import androidx.media3.exoplayer.source.MediaLoadData;
+import androidx.media3.datasource.DataSpec;
+import androidx.media3.datasource.HttpDataSource;
+import androidx.media3.common.MimeTypes;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.FormatAttempts;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailure;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailureLog;
@@ -57,7 +58,7 @@ public class TrackErrorFixerTrackTest {
      */
     @Test
     public void aLoadOfNoTrackTypeIsOfItsFormats() {
-        Format vtt = Format.createTextSampleFormat(null, MimeTypes.TEXT_VTT, 0, "ar");
+        Format vtt = new Format.Builder().setId(null).setSampleMimeType(MimeTypes.TEXT_VTT).setSelectionFlags(0).setLanguage("ar").build();
 
         assertEquals(PlayerFailure.TRACK_TEXT, TrackErrorFixer.trackOf(load(C.TRACK_TYPE_UNKNOWN, vtt), TIMEDTEXT_URL));
     }
@@ -97,11 +98,9 @@ public class TrackErrorFixerTrackTest {
      */
     @Test
     public void anotherAudioCodecIsAnotherCodecString() {
-        Format aac = Format.createAudioSampleFormat("140", MimeTypes.AUDIO_AAC, "mp4a.40.2", 128_000, Format.NO_VALUE, 2, 44_100, null,
-                null, 0, "en");
+        Format aac = new Format.Builder().setId("140").setSampleMimeType(MimeTypes.AUDIO_AAC).setCodecs("mp4a.40.2").setAverageBitrate(128_000).setMaxInputSize(Format.NO_VALUE).setChannelCount(2).setSampleRate(44_100).setSelectionFlags(0).setLanguage("en").build();
 
-        assertTrue(TrackErrorFixer.isOtherCodec(aac, Format.createAudioSampleFormat("139", MimeTypes.AUDIO_AAC, "mp4a.40.5", 48_000,
-                Format.NO_VALUE, 2, 22_050, null, null, 0, "en"), true));
+        assertTrue(TrackErrorFixer.isOtherCodec(aac, new Format.Builder().setId("139").setSampleMimeType(MimeTypes.AUDIO_AAC).setCodecs("mp4a.40.5").setAverageBitrate(48_000).setMaxInputSize(Format.NO_VALUE).setChannelCount(2).setSampleRate(22_050).setSelectionFlags(0).setLanguage("en").build(), true));
         assertFalse(TrackErrorFixer.isOtherCodec(aac, aac, true));
     }
 
@@ -220,13 +219,11 @@ public class TrackErrorFixerTrackTest {
     }
 
     private static Format video(String codecs, int width, int height) {
-        return Format.createVideoSampleFormat(null, MimeTypes.VIDEO_VP9, codecs, Format.NO_VALUE, Format.NO_VALUE, width, height, 30, null,
-                null);
+        return new Format.Builder().setId(null).setSampleMimeType(MimeTypes.VIDEO_VP9).setCodecs(codecs).setAverageBitrate(Format.NO_VALUE).setMaxInputSize(Format.NO_VALUE).setWidth(width).setHeight(height).setFrameRate(30).build();
     }
 
     private static InvalidResponseCodeException httpError(int code) {
-        return new InvalidResponseCodeException(code, null, Collections.emptyMap(),
-                new DataSpec(Uri.parse("https://rr3---sn-abc.googlevideo.com/videoplayback?mime=video%2Fwebm")));
+        return new InvalidResponseCodeException(code, null, null, Collections.emptyMap(), new DataSpec(Uri.parse("https://rr3---sn-abc.googlevideo.com/videoplayback?mime=video%2Fwebm")), null);
     }
 
     /**

@@ -1,6 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.listener;
 
-import com.google.android.exoplayer2.ExoPlaybackException;
+import androidx.media3.exoplayer.ExoPlaybackException;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailure;
@@ -25,9 +25,10 @@ public interface PlayerEngineEventListener {
      */
     int ERROR_TYPE_REMOTE = ExoPlaybackException.TYPE_REMOTE;
     /**
-     * The error was an {@link OutOfMemoryError}.
+     * The error was an {@link OutOfMemoryError}. Media3 has no such ExoPlaybackException type (its types end at returncode remote):
+     * kept as a distinct value of this listener's own, unused by the player as the type isn't sent any more.
      */
-    int ERROR_TYPE_OUT_OF_MEMORY = ExoPlaybackException.TYPE_OUT_OF_MEMORY;
+    int ERROR_TYPE_OUT_OF_MEMORY = 4;
     int RENDERER_INDEX_UNKNOWN = TrackSelectorManager.RENDERER_INDEX_UNKNOWN;
     int RENDERER_INDEX_VIDEO = TrackSelectorManager.RENDERER_INDEX_VIDEO;
     int RENDERER_INDEX_AUDIO = TrackSelectorManager.RENDERER_INDEX_AUDIO;

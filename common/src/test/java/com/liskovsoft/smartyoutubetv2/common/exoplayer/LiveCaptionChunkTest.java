@@ -3,24 +3,24 @@ package com.liskovsoft.smartyoutubetv2.common.exoplayer;
 import android.net.Uri;
 import androidx.annotation.Nullable;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.extractor.DefaultExtractorInput;
-import com.google.android.exoplayer2.extractor.Extractor;
-import com.google.android.exoplayer2.extractor.ExtractorInput;
-import com.google.android.exoplayer2.extractor.PositionHolder;
-import com.google.android.exoplayer2.extractor.TrackOutput;
-import com.google.android.exoplayer2.extractor.mp4.FragmentedMp4Extractor;
-import com.google.android.exoplayer2.source.chunk.ChunkExtractorWrapper;
-import com.google.android.exoplayer2.text.Cue;
-import com.google.android.exoplayer2.text.SubtitleDecoder;
-import com.google.android.exoplayer2.text.SubtitleDecoderFactory;
-import com.google.android.exoplayer2.text.SubtitleInputBuffer;
-import com.google.android.exoplayer2.text.SubtitleOutputBuffer;
-import com.google.android.exoplayer2.upstream.ByteArrayDataSource;
-import com.google.android.exoplayer2.upstream.DataSpec;
-import com.google.android.exoplayer2.util.MimeTypes;
-import com.google.android.exoplayer2.util.ParsableByteArray;
+import androidx.media3.common.C;
+import androidx.media3.common.Format;
+import androidx.media3.extractor.DefaultExtractorInput;
+import androidx.media3.extractor.Extractor;
+import androidx.media3.extractor.ExtractorInput;
+import androidx.media3.extractor.PositionHolder;
+import androidx.media3.extractor.TrackOutput;
+import androidx.media3.extractor.mp4.FragmentedMp4Extractor;
+import com.google.android.exoplayer2.source.sabr.chunk.ChunkExtractorWrapper;
+import androidx.media3.common.text.Cue;
+import androidx.media3.extractor.text.SubtitleDecoder;
+import androidx.media3.exoplayer.text.SubtitleDecoderFactory;
+import androidx.media3.extractor.text.SubtitleInputBuffer;
+import androidx.media3.extractor.text.SubtitleOutputBuffer;
+import androidx.media3.datasource.ByteArrayDataSource;
+import androidx.media3.datasource.DataSpec;
+import androidx.media3.common.MimeTypes;
+import androidx.media3.common.util.ParsableByteArray;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -83,13 +83,18 @@ public class LiveCaptionChunkTest {
     }
 
     private static Format textManifestFormat(String sampleMimeType) {
-        return Format.createTextContainerFormat(".en.eEY6OEpapPo", null, MimeTypes.APPLICATION_MP4, sampleMimeType, null,
-                Format.NO_VALUE, 0, C.ROLE_FLAG_SUBTITLE, "English", Format.NO_VALUE);
+        return new Format.Builder()
+                .setId(".en.eEY6OEpapPo")
+                .setContainerMimeType(MimeTypes.APPLICATION_MP4)
+                .setSampleMimeType(sampleMimeType)
+                .setRoleFlags(C.ROLE_FLAG_SUBTITLE)
+                .setLanguage("English")
+                .build();
     }
 
     private static Output extract(@Nullable Format manifestFormat) throws IOException, InterruptedException {
         byte[] segment = captionSegment();
-        Extractor extractor = new FragmentedMp4Extractor(0, null, null, null, new ArrayList<>(), null);
+        Extractor extractor = new FragmentedMp4Extractor(0);
         ChunkExtractorWrapper wrapper = new ChunkExtractorWrapper(extractor, C.TRACK_TYPE_TEXT, manifestFormat);
         Output output = new Output();
         wrapper.init((id, type) -> output, C.TIME_UNSET, C.TIME_UNSET);
@@ -252,7 +257,8 @@ public class LiveCaptionChunkTest {
         }
 
         @Override
-        public int sampleData(ExtractorInput input, int length, boolean allowEndOfInput) throws IOException, InterruptedException {
+        public int sampleData(androidx.media3.common.DataReader input, int length, boolean allowEndOfInput, int sampleDataPart)
+                throws IOException {
             byte[] buffer = new byte[length];
             int read = input.read(buffer, 0, length);
 
@@ -270,7 +276,12 @@ public class LiveCaptionChunkTest {
         }
 
         @Override
-        public void sampleData(ParsableByteArray data, int length) {
+        public void sampleData(ParsableByteArray data, int length, int sampleDataPart) {
+            if (sampleDataPart != TrackOutput.SAMPLE_DATA_PART_MAIN) {
+                data.skipBytes(length);
+                return;
+            }
+
             byte[] buffer = new byte[length];
             data.readBytes(buffer, 0, length);
             pending.write(buffer, 0, length);

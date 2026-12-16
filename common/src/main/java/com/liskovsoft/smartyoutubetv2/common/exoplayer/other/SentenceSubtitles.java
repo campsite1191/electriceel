@@ -6,17 +6,20 @@ import android.os.Looper;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.google.android.exoplayer2.ExoPlayer;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.text.Cue;
-import com.google.android.exoplayer2.text.SimpleSubtitleDecoder;
-import com.google.android.exoplayer2.text.Subtitle;
-import com.google.android.exoplayer2.text.SubtitleDecoder;
-import com.google.android.exoplayer2.text.SubtitleDecoderFactory;
-import com.google.android.exoplayer2.text.SubtitleTransformer;
-import com.google.android.exoplayer2.text.TextOutput;
-import com.google.android.exoplayer2.text.TextRenderer;
-import com.google.android.exoplayer2.util.MimeTypes;
+import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.common.Format;
+import androidx.media3.common.text.Cue;
+import androidx.media3.extractor.text.SimpleSubtitleDecoder;
+import androidx.media3.extractor.text.Subtitle;
+import androidx.media3.extractor.text.SubtitleDecoder;
+import androidx.media3.exoplayer.text.SubtitleDecoderFactory;
+import androidx.media3.exoplayer.text.TextOutput;
+import androidx.media3.extractor.text.SubtitleInputBuffer;
+import androidx.media3.extractor.text.SubtitleOutputBuffer;
+import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
+import androidx.media3.exoplayer.text.TextRenderer;
+import androidx.media3.common.MimeTypes;
+import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SentenceSubtitlesData;
@@ -69,6 +72,9 @@ public final class SentenceSubtitles implements SubtitleDecoderFactory, OnDataCh
      */
     public TextRenderer createRenderer(TextOutput output, @Nullable Looper outputLooper) {
         mRenderer = new TextRenderer(output, outputLooper, this);
+        // Media3's text renderer only takes its own cue samples unless the legacy decoder flow is enabled: without it, a
+        // WebVTT or TTML file's format is refused at enable (see TextRenderer#assertLegacyDecodingEnabledIfRequired)
+        mRenderer.experimentalSetLegacyDecodingEnabled(true);
         return mRenderer;
     }
 
@@ -123,11 +129,11 @@ public final class SentenceSubtitles implements SubtitleDecoderFactory, OnDataCh
 
         boolean enabled = mIsEnabledSent;
 
-        // A released player drops it
-        mPlayer.createMessage(mRenderer)
-                .setType(TextRenderer.MSG_REFRESH)
-                .setPayload((Runnable) () -> mIsEnabled = enabled)
-                .send();
+        // Told on the main thread (the player's looper): between two of the renderer's looks at the subtitle.
+        Utils.post(() -> {
+            mIsEnabled = enabled;
+            refreshRenderer();
+        });
     }
 
     /**
@@ -161,11 +167,21 @@ public final class SentenceSubtitles implements SubtitleDecoderFactory, OnDataCh
             return;
         }
 
-        // A released player drops it
-        mPlayer.createMessage(mRenderer)
-                .setType(TextRenderer.MSG_REFRESH)
-                .setPayload((Runnable) () -> mSecond = second)
-                .send();
+        Utils.post(() -> {
+            mSecond = second;
+            refreshRenderer();
+        });
+    }
+
+    /**
+     * Media3's text renderer indexes the decoded subtitle's events and has no refresh message (ExoPlayer 2's did): a changed
+     * setting (sentences on/off, a second track) changes the events under that index, so the current subtitle standing is
+     * wrong until the file is decoded again. Seeking to the position is what makes it decode it again.
+     */
+    private void refreshRenderer() {
+        if (mPlayer != null && mPlayer.getCurrentPosition() >= 0) {
+            mPlayer.seekTo(mPlayer.getCurrentPosition());
+        }
     }
 
     @Override
@@ -179,7 +195,7 @@ public final class SentenceSubtitles implements SubtitleDecoderFactory, OnDataCh
         StyledCaptions.onTrackChanged();
 
         if (decoder instanceof SimpleSubtitleDecoder && isWholeFile(format)) {
-            ((SimpleSubtitleDecoder) decoder).setTransformer(new Transformer());
+            return new TransformingDecoder(decoder, MimeTypes.TEXT_VTT.equals(format.sampleMimeType));
         }
 
         return decoder;
@@ -195,8 +211,7 @@ public final class SentenceSubtitles implements SubtitleDecoderFactory, OnDataCh
     /**
      * A decoder's. The file is decoded again after each seek: its sentences are kept for that.
      */
-    private final class Transformer extends Sentencer implements SubtitleTransformer {
-        @Override
+    private final class Transformer extends Sentencer {
         public Subtitle transform(Subtitle subtitle) {
             StyledCaptions.onFileDecoded(subtitle);
             Switch result = new Switch(subtitle, this);
@@ -209,6 +224,88 @@ public final class SentenceSubtitles implements SubtitleDecoderFactory, OnDataCh
             mLastSwitch = result;
 
             return new Dual(result, () -> mSecond);
+        }
+    }
+
+    /**
+     * A decoder that transforms whole decoded files (see Transformer): Media3's SimpleSubtitleDecoder
+     * has no transformer hook, so the transform happens on its output here.
+     */
+    private final class TransformingDecoder implements SubtitleDecoder {
+        private final SubtitleDecoder mDelegate;
+        private final Transformer mTransformer = new Transformer();
+        private final boolean mIsWebVtt;
+
+        TransformingDecoder(SubtitleDecoder delegate, boolean isWebVtt) {
+            mDelegate = delegate;
+            mIsWebVtt = isWebVtt;
+        }
+
+        @Override
+        public String getName() {
+            return mDelegate.getName();
+        }
+
+        @Override
+        public void setOutputStartTimeUs(long outputStartTimeUs) {
+            mDelegate.setOutputStartTimeUs(outputStartTimeUs);
+        }
+
+        @Override
+        public SubtitleInputBuffer dequeueInputBuffer() throws androidx.media3.extractor.text.SubtitleDecoderException {
+            return mDelegate.dequeueInputBuffer();
+        }
+
+        @Override
+        public void queueInputBuffer(SubtitleInputBuffer inputBuffer) throws androidx.media3.extractor.text.SubtitleDecoderException {
+            if (mIsWebVtt && inputBuffer.data != null) {
+                // YouTube's "Style:" block, in the form Media3's parser reads (see SecondSubtitles)
+                java.nio.ByteBuffer data = inputBuffer.data.duplicate();
+                byte[] bytes = new byte[data.remaining()];
+                data.get(bytes);
+                byte[] normalized = SecondSubtitles.normalizeWebVttStyleBlock(bytes);
+
+                if (normalized != bytes) {
+                    inputBuffer.ensureSpaceForWrite(normalized.length);
+                    inputBuffer.data.clear();
+                    inputBuffer.data.put(normalized);
+                    inputBuffer.flip();
+                }
+            }
+
+            mDelegate.queueInputBuffer(inputBuffer);
+        }
+
+        @Override
+        public SubtitleOutputBuffer dequeueOutputBuffer() throws androidx.media3.extractor.text.SubtitleDecoderException {
+            SubtitleOutputBuffer outputBuffer = mDelegate.dequeueOutputBuffer();
+
+            if (outputBuffer != null) {
+                // The decoded subtitle itself, not the buffer: the buffer's content becomes the transform of it, which
+                // may hand the original back (see Switch) - itself as its own content would loop.
+                Subtitle decoded = (Subtitle) Helpers.getField(outputBuffer, "subtitle");
+
+                if (decoded != null) {
+                    outputBuffer.setContent(outputBuffer.timeUs, mTransformer.transform(decoded), 0);
+                }
+            }
+
+            return outputBuffer;
+        }
+
+        @Override
+        public void flush() {
+            mDelegate.flush();
+        }
+
+        @Override
+        public void release() {
+            mDelegate.release();
+        }
+
+        @Override
+        public void setPositionUs(long positionUs) {
+            mDelegate.setPositionUs(positionUs);
         }
     }
 

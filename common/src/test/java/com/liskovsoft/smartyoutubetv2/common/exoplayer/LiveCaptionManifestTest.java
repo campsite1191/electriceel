@@ -1,12 +1,12 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.source.dash.DashSegmentIndex;
-import com.google.android.exoplayer2.source.dash.manifest.AdaptationSet;
-import com.google.android.exoplayer2.source.dash.manifest.DashManifest;
+import androidx.media3.common.C;
+import androidx.media3.exoplayer.dash.DashSegmentIndex;
+import androidx.media3.exoplayer.dash.manifest.AdaptationSet;
+import androidx.media3.exoplayer.dash.manifest.DashManifest;
 import com.google.android.exoplayer2.source.dash.manifest.DashManifestParser2;
-import com.google.android.exoplayer2.source.dash.manifest.Representation;
-import com.google.android.exoplayer2.util.MimeTypes;
+import androidx.media3.exoplayer.dash.manifest.Representation;
+import androidx.media3.common.MimeTypes;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaFormat;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaSubtitle;
@@ -56,7 +56,7 @@ public class LiveCaptionManifestTest {
         DashSegmentIndex index = representation.getIndex();
         assertNotNull(index);
         assertEquals(START_SEGMENT_NUM, index.getFirstSegmentNum());
-        String url = index.getSegmentUrl(START_SEGMENT_NUM).resolveUriString(representation.baseUrl);
+        String url = index.getSegmentUrl(START_SEGMENT_NUM).resolveUriString(representation.baseUrls.get(0).url);
         assertTrue(url, url.startsWith(LIVE_URL + "387"));
         assertTrue(url, url.endsWith("&sq=" + START_SEGMENT_NUM));
 

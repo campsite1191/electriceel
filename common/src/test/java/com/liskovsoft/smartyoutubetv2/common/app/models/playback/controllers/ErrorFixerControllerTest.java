@@ -1,20 +1,23 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
+import androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException;
+import androidx.media3.datasource.HttpDataSource.HttpDataSourceException;
+import androidx.media3.exoplayer.upstream.Loader.UnexpectedLoaderException;
 import android.net.Uri;
 import android.os.Looper;
 import android.os.SystemClock;
 
-import com.google.android.exoplayer2.C;
+import androidx.media3.common.C;
 import androidx.annotation.Nullable;
-import com.google.android.exoplayer2.source.chunk.Chunk;
-import com.google.android.exoplayer2.upstream.DataSource;
-import com.google.android.exoplayer2.upstream.Loader;
-import com.google.android.exoplayer2.upstream.TransferListener;
-import com.google.android.exoplayer2.util.MimeTypes;
+import androidx.media3.exoplayer.source.chunk.Chunk;
+import androidx.media3.datasource.DataSource;
+import androidx.media3.exoplayer.upstream.Loader;
+import androidx.media3.datasource.TransferListener;
+import androidx.media3.common.MimeTypes;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.LoadsInFlight;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.audio.AudioSink;
-import com.google.android.exoplayer2.ext.cronet.CronetDataSource;
+import androidx.media3.common.Format;
+import androidx.media3.exoplayer.audio.AudioSink;
+import androidx.media3.datasource.cronet.CronetDataSource;
 import com.google.android.exoplayer2.source.sabr.SabrRefusedRequest;
 import com.google.android.exoplayer2.source.sabr.parser.exceptions.BrokenPartError;
 import com.google.android.exoplayer2.source.sabr.parser.exceptions.PoTokenError;
@@ -22,10 +25,10 @@ import com.google.android.exoplayer2.source.sabr.parser.exceptions.SabrProtocolE
 import com.google.android.exoplayer2.source.sabr.parser.exceptions.SabrReloadPlayerError;
 import com.google.android.exoplayer2.source.sabr.parser.exceptions.UnknownPartError;
 import com.google.android.exoplayer2.source.sabr.parser.parts.PoTokenStatusSabrPart.PoTokenStatus;
-import com.google.android.exoplayer2.upstream.DataSpec;
-import com.google.android.exoplayer2.upstream.HttpDataSource.HttpDataSourceException;
-import com.google.android.exoplayer2.upstream.HttpDataSource.InvalidResponseCodeException;
-import com.google.android.exoplayer2.upstream.Loader.UnexpectedLoaderException;
+import androidx.media3.datasource.DataSpec;
+import androidx.media3.datasource.HttpDataSource;
+import androidx.media3.datasource.HttpDataSource;
+import androidx.media3.exoplayer.upstream.Loader;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
@@ -1367,7 +1370,7 @@ public class ErrorFixerControllerTest {
         controller.onPlay();
 
         controller.onEngineError(PlayerEventListener.ERROR_TYPE_SOURCE, PlayerEventListener.RENDERER_INDEX_UNKNOWN,
-                new InvalidResponseCodeException(403, "Forbidden", Collections.emptyMap(), dataSpec()));
+                new InvalidResponseCodeException(403, "Forbidden", null, Collections.emptyMap(), dataSpec(), null));
 
         assertEquals(Arrays.asList("switch_next_client:WEB", "reload_video"), getActions(mLog.readAll().get(0)));
     }
@@ -1553,7 +1556,7 @@ public class ErrorFixerControllerTest {
         controller.onPlay();
 
         controller.onEngineError(PlayerEventListener.ERROR_TYPE_SOURCE, PlayerEventListener.RENDERER_INDEX_UNKNOWN,
-                new InvalidResponseCodeException(403, "Forbidden", Collections.emptyMap(), dataSpec()));
+                new InvalidResponseCodeException(403, "Forbidden", null, Collections.emptyMap(), dataSpec(), null));
 
         assertEquals(Arrays.asList("drop_client_pick:VISIONOS", "reload_video"), getActions(getLastEvent()));
         assertEquals(0, controller.mSwitches);
@@ -2292,7 +2295,7 @@ public class ErrorFixerControllerTest {
         controller.onPlay();
 
         controller.onEngineError(PlayerEventListener.ERROR_TYPE_SOURCE, PlayerEventListener.RENDERER_INDEX_UNKNOWN,
-                new InvalidResponseCodeException(503, "Service Unavailable", Collections.emptyMap(), dataSpec()));
+                new InvalidResponseCodeException(503, "Service Unavailable", null, Collections.emptyMap(), dataSpec(), null));
 
         assertEquals(Arrays.asList("client_for_video:VISIONOS", "reload_video"), getActions(mLog.readAll().get(0)));
     }
@@ -2306,8 +2309,7 @@ public class ErrorFixerControllerTest {
         controller.mNextClient = "WEB";
 
         controller.onEngineError(PlayerEventListener.ERROR_TYPE_SOURCE, PlayerEventListener.RENDERER_INDEX_UNKNOWN,
-                new UnexpectedLoaderException(new InvalidResponseCodeException(503, "Service Unavailable", Collections.emptyMap(),
-                        dataSpec())));
+                new UnexpectedLoaderException(new InvalidResponseCodeException(503, "Service Unavailable", null, Collections.emptyMap(), dataSpec(), null)));
 
         assertEquals(Arrays.asList("client_for_video:WEB", "reload_video"), getActions(mLog.readAll().get(0)));
     }
@@ -2321,18 +2323,17 @@ public class ErrorFixerControllerTest {
         controller.onPlay();
 
         controller.onEngineError(PlayerEventListener.ERROR_TYPE_SOURCE, PlayerEventListener.RENDERER_INDEX_UNKNOWN,
-                new InvalidResponseCodeException(503, "Service Unavailable", Collections.emptyMap(), dataSpec()));
+                new InvalidResponseCodeException(503, "Service Unavailable", null, Collections.emptyMap(), dataSpec(), null));
 
         assertEquals(Arrays.asList("switch_next_client:WEB", "reload_video"), getActions(mLog.readAll().get(0)));
     }
 
     @Test
     public void aServerErrorIsAnHttp5xx() {
-        assertTrue(ErrorFixerController.isServerError(new InvalidResponseCodeException(500, null, Collections.emptyMap(), dataSpec())));
-        assertTrue(ErrorFixerController.isServerError(new IOException(new InvalidResponseCodeException(503, null, Collections.emptyMap(),
-                dataSpec()))));
-        assertFalse(ErrorFixerController.isServerError(new InvalidResponseCodeException(403, null, Collections.emptyMap(), dataSpec())));
-        assertFalse(ErrorFixerController.isServerError(new InvalidResponseCodeException(429, null, Collections.emptyMap(), dataSpec())));
+        assertTrue(ErrorFixerController.isServerError(new InvalidResponseCodeException(500, null, null, Collections.emptyMap(), dataSpec(), null)));
+        assertTrue(ErrorFixerController.isServerError(new IOException(new InvalidResponseCodeException(503, null, null, Collections.emptyMap(), dataSpec(), null))));
+        assertFalse(ErrorFixerController.isServerError(new InvalidResponseCodeException(403, null, null, Collections.emptyMap(), dataSpec(), null)));
+        assertFalse(ErrorFixerController.isServerError(new InvalidResponseCodeException(429, null, null, Collections.emptyMap(), dataSpec(), null)));
         assertFalse(ErrorFixerController.isServerError(new IOException("Response code: 503")));
         assertFalse(ErrorFixerController.isServerError(null));
     }
@@ -3343,8 +3344,7 @@ public class ErrorFixerControllerTest {
     private static void playingAt(int bitrate, long throughputKbps) {
         FormatAttempts.onNewVideo(RuntimeEnvironment.getApplication(), "0N4ujc0HJus");
         MediaTrack track = MediaTrack.forRendererIndex(TrackSelectorManager.RENDERER_INDEX_VIDEO);
-        track.format = Format.createVideoSampleFormat("313", "video/x-vnd.on2.vp9", "vp9", bitrate, Format.NO_VALUE, 3840, 2160, 25,
-                null, null);
+        track.format = new Format.Builder().setId("313").setSampleMimeType("video/x-vnd.on2.vp9").setCodecs("vp9").setAverageBitrate(bitrate).setMaxInputSize(Format.NO_VALUE).setWidth(3840).setHeight(2160).setFrameRate(25).build();
         FormatAttempts.onTracks(ExoFormatItem.from(track), FormatItem.AUDIO_HQ_MP4A);
         FormatAttempts.onLoad(throughputKbps * 1_000 / 8, 1_000);
     }
@@ -3597,7 +3597,7 @@ public class ErrorFixerControllerTest {
 
         for (int i = 0; i < 8; i++) {
             controller.onEngineError(PlayerEventListener.ERROR_TYPE_RENDERER, PlayerEventListener.RENDERER_INDEX_AUDIO,
-                    new AudioSink.InitializationException(0, 44_100, 12, 56_720));
+                    new AudioSink.InitializationException("AudioTrack init failed", 0, new androidx.media3.common.Format.Builder().setSampleRate(44_100).setChannelCount(2).build(), false, null));
         }
 
         assertEquals(Collections.singletonList(1_000), controller.mReloads);
@@ -3620,9 +3620,9 @@ public class ErrorFixerControllerTest {
         TestController controller = new TestController(video("zI9VYkPvXQc"));
 
         controller.onEngineError(PlayerEventListener.ERROR_TYPE_RENDERER, PlayerEventListener.RENDERER_INDEX_AUDIO,
-                new AudioSink.WriteException(-6));
+                new AudioSink.WriteException(-6, null, false));
         controller.onEngineError(PlayerEventListener.ERROR_TYPE_RENDERER, PlayerEventListener.RENDERER_INDEX_AUDIO,
-                new AudioSink.WriteException(-32));
+                new AudioSink.WriteException(-32, null, false));
 
         List<JSONObject> events = mLog.readAll();
         assertEquals(Arrays.asList("audio_reload", "reload_video"), getActions(events.get(0)));
@@ -3641,7 +3641,7 @@ public class ErrorFixerControllerTest {
         TestController controller = new TestController(video("W1PJ6SBRac3"));
 
         controller.onEngineError(PlayerEventListener.ERROR_TYPE_RENDERER, PlayerEventListener.RENDERER_INDEX_AUDIO,
-                new AudioSink.WriteException(-3));
+                new AudioSink.WriteException(-3, null, false));
 
         assertEquals(Arrays.asList("audio_hq_mp4a", "reload_video"), getActions(mLog.readAll().get(0)));
         assertEquals(saved, getPlayerData().getFormat(FormatItem.TYPE_AUDIO));
@@ -3658,9 +3658,9 @@ public class ErrorFixerControllerTest {
 
         for (int i = 0; i < 3; i++) {
             first.onEngineError(PlayerEventListener.ERROR_TYPE_RENDERER, PlayerEventListener.RENDERER_INDEX_AUDIO,
-                    new AudioSink.InitializationException(0, 44_100, 12, 56_720));
+                    new AudioSink.InitializationException("AudioTrack init failed", 0, new androidx.media3.common.Format.Builder().setSampleRate(44_100).setChannelCount(2).build(), false, null));
             controller.onEngineError(PlayerEventListener.ERROR_TYPE_RENDERER, PlayerEventListener.RENDERER_INDEX_AUDIO,
-                    new AudioSink.InitializationException(0, 44_100, 12, 56_720));
+                    new AudioSink.InitializationException("AudioTrack init failed", 0, new androidx.media3.common.Format.Builder().setSampleRate(44_100).setChannelCount(2).build(), false, null));
         }
 
         assertEquals(Arrays.asList(2_000, 4_000), first.mRestarts);
@@ -4383,7 +4383,7 @@ public class ErrorFixerControllerTest {
             TestController controller = new TestController(video("dQw4w9WgXcQ"), "TV");
             controller.mProtocol = PlayerFailure.PROTOCOL_SABR;
             controller.mSwitchedTo = null;
-            InvalidResponseCodeException refusal = new InvalidResponseCodeException(403, "Forbidden", Collections.emptyMap(), dataSpec());
+            InvalidResponseCodeException refusal = new InvalidResponseCodeException(403, "Forbidden", null, Collections.emptyMap(), dataSpec(), null);
             Method onLoadError = SabrRefusedRequest.class.getDeclaredMethod("onLoadError", Throwable.class, String.class, long.class);
             onLoadError.setAccessible(true);
             onLoadError.invoke(null, refusal, "media, video 313, audio 251, selected 313, session 0 (first)", 87_000L);
@@ -4392,7 +4392,7 @@ public class ErrorFixerControllerTest {
             controller.onEngineError(PlayerEventListener.ERROR_TYPE_SOURCE, PlayerEventListener.RENDERER_INDEX_UNKNOWN, refusal);
             controller.onPlay();
             controller.onEngineError(PlayerEventListener.ERROR_TYPE_SOURCE, PlayerEventListener.RENDERER_INDEX_UNKNOWN,
-                    new InvalidResponseCodeException(403, "Forbidden", Collections.emptyMap(), dataSpec()));
+                    new InvalidResponseCodeException(403, "Forbidden", null, Collections.emptyMap(), dataSpec(), null));
 
             List<JSONObject> events = mLog.readAll();
             assertEquals(Arrays.asList("refetch_player", "reload_video"), getActions(events.get(0)));
@@ -4488,8 +4488,7 @@ public class ErrorFixerControllerTest {
         assertEquals("temp_video_avc", getActions(getLastEvent()).get(0));
 
         MediaTrack track = MediaTrack.forRendererIndex(TrackSelectorManager.RENDERER_INDEX_VIDEO);
-        track.format = Format.createVideoSampleFormat("137", MimeTypes.VIDEO_H264, "avc1.640028", 4_000_000, Format.NO_VALUE, 1920, 1080,
-                30, null, null);
+        track.format = new Format.Builder().setId("137").setSampleMimeType(MimeTypes.VIDEO_H264).setCodecs("avc1.640028").setAverageBitrate(4_000_000).setMaxInputSize(Format.NO_VALUE).setWidth(1920).setHeight(1080).setFrameRate(30).build();
         FormatItem avc = ExoFormatItem.from(track);
         TestController controller = new TestController(video("91zgVGZj06o"), Collections.singletonList(avc), avc);
         Exception avcError = new IllegalStateException("Decoder init failed: c2.amlogic.avc.decoder",
@@ -4900,8 +4899,7 @@ public class ErrorFixerControllerTest {
 
     private static FormatItem videoFormat(String codecs, String mimeType, int bitrate, int width, int height, float frameRate) {
         MediaTrack track = MediaTrack.forRendererIndex(TrackSelectorManager.RENDERER_INDEX_VIDEO);
-        track.format = Format.createVideoSampleFormat(null, mimeType, codecs, bitrate, Format.NO_VALUE, width, height, frameRate, null,
-                null);
+        track.format = new Format.Builder().setId(null).setSampleMimeType(mimeType).setCodecs(codecs).setAverageBitrate(bitrate).setMaxInputSize(Format.NO_VALUE).setWidth(width).setHeight(height).setFrameRate(frameRate).build();
 
         return ExoFormatItem.from(track);
     }
@@ -4917,8 +4915,7 @@ public class ErrorFixerControllerTest {
     @Test
     public void aSilentStartOfACodecHeardBeforeIsLeftAlone() throws Exception {
         MediaTrack track = MediaTrack.forRendererIndex(TrackSelectorManager.RENDERER_INDEX_AUDIO);
-        track.format = Format.createAudioSampleFormat("251", "audio/opus", "opus", 146_000, Format.NO_VALUE, 2, 48_000, null, null, 0,
-                "en");
+        track.format = new Format.Builder().setId("251").setSampleMimeType("audio/opus").setCodecs("opus").setAverageBitrate(146_000).setMaxInputSize(Format.NO_VALUE).setChannelCount(2).setSampleRate(48_000).setSelectionFlags(0).setLanguage("en").build();
         TestController controller = new TestController(video("j1LaXgDlqZs"), null,
                 playerStub(Collections.<String, Object>singletonMap("getAudioFormat", ExoFormatItem.from(track))));
         SoundCodecs.onSound(RuntimeEnvironment.getApplication(), "audio/opus");
@@ -4941,8 +4938,7 @@ public class ErrorFixerControllerTest {
     @Test
     public void aSilentStartOfACodecNotHeardPlaysAac() throws Exception {
         MediaTrack track = MediaTrack.forRendererIndex(TrackSelectorManager.RENDERER_INDEX_AUDIO);
-        track.format = Format.createAudioSampleFormat("251", "audio/opus", "opus", 146_000, Format.NO_VALUE, 2, 48_000, null, null, 0,
-                "en");
+        track.format = new Format.Builder().setId("251").setSampleMimeType("audio/opus").setCodecs("opus").setAverageBitrate(146_000).setMaxInputSize(Format.NO_VALUE).setChannelCount(2).setSampleRate(48_000).setSelectionFlags(0).setLanguage("en").build();
         TestController controller = new TestController(video("j1LaXgDlqZs"), null,
                 playerStub(Collections.<String, Object>singletonMap("getAudioFormat", ExoFormatItem.from(track))));
         SoundCodecs.onSound(RuntimeEnvironment.getApplication(), "audio/mp4a-latm");
@@ -5222,7 +5218,7 @@ public class ErrorFixerControllerTest {
     private static DataSource openSubtitleLoad() throws IOException {
         DataSpec spec = new DataSpec(Uri.parse("https://www.youtube.com/api/timedtext"));
         Chunk chunk = new Chunk(new BlankDataSource(), spec, C.DATA_TYPE_MEDIA,
-                Format.createTextSampleFormat("en", MimeTypes.TEXT_VTT, 0, "en"), C.SELECTION_REASON_UNKNOWN, null, 0, 5_000_000) {
+                new Format.Builder().setId("en").setSampleMimeType(MimeTypes.TEXT_VTT).setSelectionFlags(0).setLanguage("en").build(), C.SELECTION_REASON_UNKNOWN, null, 0, 5_000_000, null) {
             @Override
             public void cancelLoad() {
             }
@@ -5232,12 +5228,12 @@ public class ErrorFixerControllerTest {
             }
         };
         DataSource source = LoadsInFlight.track(new BlankDataSource());
-        Loader.setCurrentLoad(chunk, Thread.currentThread());
+        com.liskovsoft.smartyoutubetv2.common.exoplayer.other.CurrentLoad.setCurrentLoad(chunk, Thread.currentThread());
 
         try {
             source.open(spec);
         } finally {
-            Loader.setCurrentLoad(null, null);
+            com.liskovsoft.smartyoutubetv2.common.exoplayer.other.CurrentLoad.setCurrentLoad(null, null);
         }
 
         return source;
@@ -5749,7 +5745,7 @@ public class ErrorFixerControllerTest {
             TestController controller = new TestController(video("QQQQmXXTm1g"));
 
             controller.onEngineError(PlayerEventListener.ERROR_TYPE_RENDERER, PlayerEventListener.RENDERER_INDEX_AUDIO,
-                    new AudioSink.InitializationException(0, 44_100, 12, 56_720));
+                    new AudioSink.InitializationException("AudioTrack init failed", 0, new androidx.media3.common.Format.Builder().setSampleRate(44_100).setChannelCount(2).build(), false, null));
 
             JSONObject event = mLog.readAll().get(0);
             assertEquals(Arrays.asList("device_audio_refused", "restart_engine_2s"), getActions(event));
@@ -5920,8 +5916,7 @@ public class ErrorFixerControllerTest {
     @Test
     public void aRendererErrorReleasesTheDecoders() throws Exception {
         MediaTrack track = MediaTrack.forRendererIndex(TrackSelectorManager.RENDERER_INDEX_VIDEO);
-        track.format = Format.createVideoSampleFormat("248", "video/x-vnd.on2.vp9", "vp9", 2_600_000, Format.NO_VALUE, 1920, 1080, 30,
-                null, null);
+        track.format = new Format.Builder().setId("248").setSampleMimeType("video/x-vnd.on2.vp9").setCodecs("vp9").setAverageBitrate(2_600_000).setMaxInputSize(Format.NO_VALUE).setWidth(1920).setHeight(1080).setFrameRate(30).build();
         FormatItem vp9 = ExoFormatItem.from(track);
         TestController controller = new TestController(video("Qc7_zRjH808"));
         FormatAttempts.onNewVideo(RuntimeEnvironment.getApplication(), "Qc7_zRjH808");

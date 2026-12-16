@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer;
 
+import androidx.media3.datasource.HttpDataSource.HttpDataSourceException;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
@@ -12,18 +13,19 @@ import android.os.SystemClock;
 
 import androidx.annotation.Nullable;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.source.chunk.Chunk;
+import androidx.media3.common.C;
+import androidx.media3.common.Format;
+import androidx.media3.exoplayer.source.chunk.Chunk;
 import com.google.android.exoplayer2.source.sabr.SabrNextHost;
 import com.google.android.exoplayer2.source.sabr.SabrSessionRenewal;
 import com.google.android.exoplayer2.source.sabr.parser.SabrStream;
-import com.google.android.exoplayer2.upstream.DataSource;
-import com.google.android.exoplayer2.upstream.DataSpec;
-import com.google.android.exoplayer2.upstream.HttpDataSource.HttpDataSourceException;
-import com.google.android.exoplayer2.upstream.Loader;
-import com.google.android.exoplayer2.upstream.TransferListener;
-import com.google.android.exoplayer2.util.MimeTypes;
+import androidx.media3.datasource.DataSource;
+import androidx.media3.datasource.DataSpec;
+import androidx.media3.datasource.HttpDataSource;
+import androidx.media3.exoplayer.upstream.Loader;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.CurrentLoad;
+import androidx.media3.datasource.TransferListener;
+import androidx.media3.common.MimeTypes;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.FormatAttempts;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlaybackSpeed;
 
@@ -51,18 +53,16 @@ import java.util.Map;
 public class CrawlCutDataSourceTest {
     private static final String HOST = "rr3---sn-test.googlevideo.com";
     private static final Uri URI = Uri.parse("https://" + HOST + "/videoplayback");
-    private static final DataSpec MEDIA = new DataSpec(URI, DataSpec.HTTP_METHOD_POST, new byte[] {0}, 0, 0, C.LENGTH_UNSET, null,
-            DataSpec.FLAG_MEDIA_AT_LINE_SPEED);
+    private static final DataSpec MEDIA = new DataSpec.Builder().setUri(URI).setHttpMethod(DataSpec.HTTP_METHOD_POST).setHttpBody(new byte[] {0}).setPosition(0).setLength(C.LENGTH_UNSET).setFlags(com.google.android.exoplayer2.source.sabr.SabrChunkSource.FLAG_MEDIA_AT_LINE_SPEED).build();
     /**
      * A live stream's: its server may hold it at its head
      */
-    private static final DataSpec LIVE_MEDIA = new DataSpec(URI, DataSpec.HTTP_METHOD_POST, new byte[] {0}, 0, 0, C.LENGTH_UNSET, null, 0);
+    private static final DataSpec LIVE_MEDIA = new DataSpec.Builder().setUri(URI).setHttpMethod(DataSpec.HTTP_METHOD_POST).setHttpBody(new byte[] {0}).setPosition(0).setLength(C.LENGTH_UNSET).setFlags(0).build();
     /**
      * The 4K VP9's average, P7RH14PQ's videoAverageBitrateKbps
      */
     private static final int AVERAGE_KBPS = 5_976;
-    private static final Format VIDEO = Format.createVideoContainerFormat("313", null, MimeTypes.VIDEO_WEBM, MimeTypes.VIDEO_VP9,
-            "vp9", null, 18_614_000, 3840, 2160, 30, null, 0, 0);
+    private static final Format VIDEO = new Format.Builder().setId("313").setLabel(null).setContainerMimeType(MimeTypes.VIDEO_WEBM).setSampleMimeType(MimeTypes.VIDEO_VP9).setCodecs("vp9").setAverageBitrate(18_614_000).setWidth(3840).setHeight(2160).setFrameRate(30).setSelectionFlags(0).setRoleFlags(0).build();
     private long mNow = 1_000_000;
     private FakeUpstream mUpstream;
     private DataSource mSource;
@@ -73,14 +73,14 @@ public class CrawlCutDataSourceTest {
         CrawlCutDataSource.sAverageBitrates = id -> "313".equals(id) ? AVERAGE_KBPS : -1;
         mUpstream = new FakeUpstream();
         mSource = CrawlCutDataSource.create(mUpstream);
-        Loader.setCurrentLoad(chunk(VIDEO), Thread.currentThread());
+        CurrentLoad.setCurrentLoad(chunk(VIDEO), Thread.currentThread());
     }
 
     @After
     public void tearDown() {
         CrawlCutDataSource.sClock = SystemClock::elapsedRealtime;
         CrawlCutDataSource.sAverageBitrates = FormatAttempts::getFormatAverageKbps;
-        Loader.setCurrentLoad(null, null);
+        CurrentLoad.setCurrentLoad(null, null);
         PlaybackSpeed.onChanged(1f);
     }
 
@@ -318,7 +318,7 @@ public class CrawlCutDataSourceTest {
     }
 
     private Chunk chunk(Format format) {
-        return new Chunk(new FakeUpstream(), new DataSpec(URI), C.DATA_TYPE_MEDIA, format, 0, null, 0, 1_000_000) {
+        return new Chunk(new FakeUpstream(), new DataSpec(URI), C.DATA_TYPE_MEDIA, format, 0, null, 0, 1_000_000, null) {
             @Override
             public void cancelLoad() {
             }

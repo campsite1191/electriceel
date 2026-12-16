@@ -3,14 +3,14 @@ package com.liskovsoft.smartyoutubetv2.common.diagnostics;
 import android.content.Context;
 import android.net.Uri;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.source.chunk.Chunk;
-import com.google.android.exoplayer2.upstream.DataSource;
-import com.google.android.exoplayer2.upstream.DataSpec;
-import com.google.android.exoplayer2.upstream.Loader;
-import com.google.android.exoplayer2.upstream.TransferListener;
-import com.google.android.exoplayer2.util.MimeTypes;
+import androidx.media3.common.C;
+import androidx.media3.common.Format;
+import androidx.media3.exoplayer.source.chunk.Chunk;
+import androidx.media3.datasource.DataSource;
+import androidx.media3.datasource.DataSpec;
+import androidx.media3.exoplayer.upstream.Loader;
+import androidx.media3.datasource.TransferListener;
+import androidx.media3.common.MimeTypes;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
@@ -132,8 +132,14 @@ public class FormatAttemptsTest {
         FormatAttempts.onNewVideo(getContext(), "video");
         FormatAttempts.onTracks(null, FormatItem.AUDIO_HQ_MP4A);
 
-        FormatAttempts.onVideoFormat(com.google.android.exoplayer2.Format.createVideoSampleFormat(null, "video/x-vnd.on2.vp9", "vp9",
-                1_400_000, -1, 1280, 720, 60f, null, null));
+        FormatAttempts.onVideoFormat(new Format.Builder()
+                .setSampleMimeType("video/x-vnd.on2.vp9")
+                .setCodecs("vp9")
+                .setAverageBitrate(1_400_000)
+                .setWidth(1280)
+                .setHeight(720)
+                .setFrameRate(60f)
+                .build());
         FormatAttempts.onTracks(null, FormatItem.AUDIO_HQ_MP4A);
 
         failure("video").record();
@@ -1123,12 +1129,11 @@ public class FormatAttemptsTest {
         DataSource video = null;
 
         try {
-            subtitle = openInFlight(Format.createTextSampleFormat(null, MimeTypes.TEXT_VTT, 0, "en"));
+            subtitle = openInFlight(new Format.Builder().setId(null).setSampleMimeType(MimeTypes.TEXT_VTT).setSelectionFlags(0).setLanguage("en").build());
             now[0] += 4_000;
             assertFalse(FormatAttempts.isLoadStopped());
 
-            video = openInFlight(Format.createVideoSampleFormat(null, MimeTypes.VIDEO_VP9, "vp9", Format.NO_VALUE, Format.NO_VALUE,
-                    3840, 2160, 60f, null, null));
+            video = openInFlight(new Format.Builder().setId(null).setSampleMimeType(MimeTypes.VIDEO_VP9).setCodecs("vp9").setAverageBitrate(Format.NO_VALUE).setMaxInputSize(Format.NO_VALUE).setWidth(3840).setHeight(2160).setFrameRate(60f).build());
             now[0] += FormatAttempts.STOPPED_LOAD_MS - 1;
             assertFalse(FormatAttempts.isLoadStopped());
 
@@ -1164,8 +1169,7 @@ public class FormatAttemptsTest {
         FormatAttempts.onTracks(videoOfBitrate(28_000_000), FormatItem.AUDIO_HQ_MP4A);
         FormatAttempts.onPlaying(true);
         FormatAttempts.onBuffering();
-        Format format = Format.createVideoSampleFormat(null, MimeTypes.VIDEO_VP9, "vp9", Format.NO_VALUE, Format.NO_VALUE, 3840, 2160,
-                30f, null, null);
+        Format format = new Format.Builder().setId(null).setSampleMimeType(MimeTypes.VIDEO_VP9).setCodecs("vp9").setAverageBitrate(Format.NO_VALUE).setMaxInputSize(Format.NO_VALUE).setWidth(3840).setHeight(2160).setFrameRate(30f).build();
         DataSource video = null;
 
         try {
@@ -1450,8 +1454,7 @@ public class FormatAttemptsTest {
     @Test
     public void anAttemptHasItsVideosBitrate() throws Exception {
         MediaTrack track = MediaTrack.forRendererIndex(TrackSelectorManager.RENDERER_INDEX_VIDEO);
-        track.format = Format.createVideoSampleFormat("313", MimeTypes.VIDEO_VP9, "vp9", 18_000_000, Format.NO_VALUE, 3840, 2160, 30f,
-                null, null);
+        track.format = new Format.Builder().setId("313").setSampleMimeType(MimeTypes.VIDEO_VP9).setCodecs("vp9").setAverageBitrate(18_000_000).setMaxInputSize(Format.NO_VALUE).setWidth(3840).setHeight(2160).setFrameRate(30f).build();
         FormatAttempts.onNewVideo(getContext(), "video");
         FormatAttempts.onTracks(ExoFormatItem.from(track), FormatItem.AUDIO_HQ_MP4A);
 
@@ -1508,8 +1511,7 @@ public class FormatAttemptsTest {
      */
     private static FormatItem videoOfBitrate(int bitrate) {
         MediaTrack track = MediaTrack.forRendererIndex(TrackSelectorManager.RENDERER_INDEX_VIDEO);
-        track.format = Format.createVideoSampleFormat(null, MimeTypes.VIDEO_VP9, "vp9", bitrate, Format.NO_VALUE, 3840, 2160, 30f, null,
-                null);
+        track.format = new Format.Builder().setId(null).setSampleMimeType(MimeTypes.VIDEO_VP9).setCodecs("vp9").setAverageBitrate(bitrate).setMaxInputSize(Format.NO_VALUE).setWidth(3840).setHeight(2160).setFrameRate(30f).build();
 
         return ExoFormatItem.from(track);
     }
@@ -1523,12 +1525,12 @@ public class FormatAttemptsTest {
 
     private static DataSource openInFlight(Format format, DataSource source) throws Exception {
         DataSource request = LoadsInFlight.track(source);
-        Loader.setCurrentLoad(new InFlightChunk(format), Thread.currentThread());
+        com.liskovsoft.smartyoutubetv2.common.exoplayer.other.CurrentLoad.setCurrentLoad(new InFlightChunk(format), Thread.currentThread());
 
         try {
             request.open(new DataSpec(Uri.parse("https://rr1---sn-a.googlevideo.com/videoplayback")));
         } finally {
-            Loader.setCurrentLoad(null, null);
+            com.liskovsoft.smartyoutubetv2.common.exoplayer.other.CurrentLoad.setCurrentLoad(null, null);
         }
 
         return request;
@@ -1537,7 +1539,7 @@ public class FormatAttemptsTest {
     private static final class InFlightChunk extends Chunk {
         InFlightChunk(Format format) {
             super(new NoBytes(), new DataSpec(Uri.parse("https://rr1---sn-a.googlevideo.com/videoplayback")), C.DATA_TYPE_MEDIA, format,
-                    C.SELECTION_REASON_UNKNOWN, null, 0, 5_000_000);
+                    C.SELECTION_REASON_UNKNOWN, null, 0, 5_000_000, null);
         }
 
         @Override

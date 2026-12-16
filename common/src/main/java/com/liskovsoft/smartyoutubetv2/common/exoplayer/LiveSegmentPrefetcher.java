@@ -6,10 +6,10 @@ import android.os.SystemClock;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.upstream.DataSource;
-import com.google.android.exoplayer2.upstream.DataSpec;
-import com.google.android.exoplayer2.upstream.TransferListener;
+import androidx.media3.common.C;
+import androidx.media3.datasource.DataSource;
+import androidx.media3.datasource.DataSpec;
+import androidx.media3.datasource.TransferListener;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaFormat;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.youtubeapi.formatbuilders.utils.MediaFormatUtils;
@@ -255,7 +255,7 @@ public final class LiveSegmentPrefetcher implements DataSource.Factory {
         }
 
         try {
-            source.open(new DataSpec(segment.id.uri, segment.id.flags));
+            source.open(new DataSpec.Builder().setUri(segment.id.uri).setFlags(segment.id.flags).build());
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             byte[] buffer = new byte[READ_BUFFER_BYTES];
             int read;

@@ -1,10 +1,11 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.errors;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.ParserException;
-import com.google.android.exoplayer2.upstream.DefaultLoadErrorHandlingPolicy;
-import com.google.android.exoplayer2.upstream.HttpDataSource.InvalidResponseCodeException;
-import com.google.android.exoplayer2.upstream.Loader.UnexpectedLoaderException;
+import androidx.media3.common.C;
+import androidx.media3.common.ParserException;
+import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy;
+import androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException;
+import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy;
+import androidx.media3.exoplayer.upstream.Loader.UnexpectedLoaderException;
 
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -14,22 +15,28 @@ public class DashDefaultLoadErrorHandlingPolicy extends DefaultLoadErrorHandling
      * Copied from the parent class!
      */
     @Override
-    public long getBlacklistDurationMsFor(int dataType, long loadDurationMs, IOException exception, int errorCount) {
+    public FallbackSelection getFallbackSelectionFor(FallbackOptions fallbackOptions, LoadErrorInfo loadErrorInfo) {
+        IOException exception = loadErrorInfo.exception;
+
         if (exception instanceof InvalidResponseCodeException) {
             int responseCode = ((InvalidResponseCodeException) exception).responseCode;
-            return responseCode == 404 // HTTP 404 Not Found.
-                    || responseCode == 410 // HTTP 410 Gone.
-                    ? DEFAULT_TRACK_BLACKLIST_MS
-                    : C.TIME_UNSET;
+
+            if (responseCode == 404 // HTTP 404 Not Found.
+                    || responseCode == 410) { // HTTP 410 Gone.
+                return new FallbackSelection(FALLBACK_TYPE_TRACK, DEFAULT_TRACK_BLACKLIST_MS);
+            }
         }
-        return C.TIME_UNSET;
+
+        return super.getFallbackSelectionFor(fallbackOptions, loadErrorInfo);
     }
 
     /**
      * Copied from the parent class!
      */
     @Override
-    public long getRetryDelayMsFor(int dataType, long loadDurationMs, IOException exception, int errorCount) {
+    public long getRetryDelayMsFor(LoadErrorInfo loadErrorInfo) {
+        IOException exception = loadErrorInfo.exception;
+        int errorCount = loadErrorInfo.errorCount;
         // The media server refused the request (HTTP 401 or 403): sent again, it's refused again, as SABR's is (see
         // SabrDefaultLoadErrorHandlingPolicy). The retries at 0, 1 and 2 s only held the start: a refusing DASH client cost 3.4-5 s
         // before the next one played (RFH1606Q #47, #89-#91; N888ND4C #9-#15). The host fallback doesn't take an HTTP error either

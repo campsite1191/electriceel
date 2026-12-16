@@ -1,20 +1,21 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer;
 
 import android.net.Uri;
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.source.dash.DashSegmentIndex;
-import com.google.android.exoplayer2.source.dash.manifest.AdaptationSet;
-import com.google.android.exoplayer2.source.dash.manifest.DashManifest;
-import com.google.android.exoplayer2.source.dash.manifest.DashManifestParser;
-import com.google.android.exoplayer2.source.dash.manifest.Descriptor;
-import com.google.android.exoplayer2.source.dash.manifest.Period;
-import com.google.android.exoplayer2.source.dash.manifest.RangedUri;
-import com.google.android.exoplayer2.source.dash.manifest.Representation;
-import com.google.android.exoplayer2.source.dash.manifest.Representation.MultiSegmentRepresentation;
-import com.google.android.exoplayer2.source.dash.manifest.SegmentBase.MultiSegmentBase;
-import com.google.android.exoplayer2.source.dash.manifest.SegmentBase.SegmentList;
-import com.google.android.exoplayer2.source.dash.manifest.SegmentBase.SegmentTimelineElement;
+import androidx.media3.common.C;
+import androidx.media3.common.Format;
+import androidx.media3.exoplayer.dash.DashSegmentIndex;
+import androidx.media3.exoplayer.dash.manifest.AdaptationSet;
+import androidx.media3.exoplayer.dash.manifest.DashManifest;
+import androidx.media3.exoplayer.dash.manifest.DashManifestParser;
+import androidx.media3.exoplayer.dash.manifest.Descriptor;
+import androidx.media3.exoplayer.dash.manifest.Period;
+import androidx.media3.exoplayer.dash.manifest.RangedUri;
+import androidx.media3.exoplayer.dash.manifest.Representation;
+import androidx.media3.exoplayer.dash.manifest.Representation.MultiSegmentRepresentation;
+import androidx.media3.exoplayer.dash.manifest.SegmentBase;
+import androidx.media3.exoplayer.dash.manifest.SegmentBase.MultiSegmentBase;
+import androidx.media3.exoplayer.dash.manifest.SegmentBase.SegmentList;
+import androidx.media3.exoplayer.dash.manifest.SegmentBase.SegmentTimelineElement;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.querystringparser.UrlQueryString;
@@ -319,7 +320,7 @@ public class LiveDashManifestParser extends DashManifestParser {
         private boolean mInitDone;
 
         public MultiSegmentRepresentationWrapper(MultiSegmentRepresentation origin, long segmentCount, long minUpdatePeriodMs) {
-            this(origin.revisionId, origin.format, origin.baseUrl, (SegmentList) Helpers.getField(origin, "segmentBase"), origin.inbandEventStreams);
+            this(origin.revisionId, origin.format, origin.baseUrls, (MultiSegmentBase) Helpers.getField(origin, "segmentBase"), origin.inbandEventStreams, origin.essentialProperties, origin.supplementalProperties);
             mSegmentCount = segmentCount;
             mMinUpdatePeriodMs = minUpdatePeriodMs;
         }
@@ -327,10 +328,12 @@ public class LiveDashManifestParser extends DashManifestParser {
         public MultiSegmentRepresentationWrapper(
                 long revisionId,
                 Format format,
-                String baseUrl,
+                List<androidx.media3.exoplayer.dash.manifest.BaseUrl> baseUrls,
                 MultiSegmentBase segmentBase,
-                List<Descriptor> inbandEventStreams) {
-            super(revisionId, format, baseUrl, segmentBase, inbandEventStreams);
+                List<Descriptor> inbandEventStreams,
+                List<Descriptor> essentialProperties,
+                List<Descriptor> supplementalProperties) {
+            super(revisionId, format, baseUrls, segmentBase, inbandEventStreams, essentialProperties, supplementalProperties);
         }
 
         // DashSegmentIndex implementation.
@@ -366,7 +369,7 @@ public class LiveDashManifestParser extends DashManifestParser {
         }
 
         @Override
-        public int getSegmentCount(long periodDurationUs) {
+        public long getSegmentCount(long periodDurationUs) {
             init();
             return super.getSegmentCount(periodDurationUs);
         }

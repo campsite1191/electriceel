@@ -22,7 +22,7 @@ import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import java.util.HashSet;
 import java.util.Set;
 
-import javax.annotation.Nullable;
+import androidx.annotation.Nullable;
 
 public class VideoStateController extends BasePlayerController {
     /**

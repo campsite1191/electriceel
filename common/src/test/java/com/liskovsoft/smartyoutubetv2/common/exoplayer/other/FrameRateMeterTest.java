@@ -1,11 +1,11 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.other;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.source.SampleQueue;
-import com.google.android.exoplayer2.upstream.DefaultAllocator;
-import com.google.android.exoplayer2.util.MimeTypes;
-import com.google.android.exoplayer2.util.ParsableByteArray;
+import androidx.media3.common.C;
+import androidx.media3.common.Format;
+import androidx.media3.exoplayer.source.SampleQueue;
+import androidx.media3.exoplayer.upstream.DefaultAllocator;
+import androidx.media3.common.MimeTypes;
+import androidx.media3.common.util.ParsableByteArray;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import org.junit.After;
@@ -241,36 +241,6 @@ public class FrameRateMeterTest {
     }
 
     /**
-     * The seam the meter is told by: each sample queued, of its format, not one the queue drops (before a keyframe), and each reset or
-     * samples let go
-     */
-    @Test
-    public void theSampleQueueTellsEachSampleQueuedAndEachReset() {
-        List<String> told = new ArrayList<>();
-        SampleQueue queue = new SampleQueue(new DefaultAllocator(true, 1024));
-        queue.setSampleListener(new SampleQueue.SampleListener() {
-            @Override
-            public void onSampleQueued(long timeUs, int flags, Format format) {
-                told.add(timeUs + " " + flags + " " + format.id);
-            }
-
-            @Override
-            public void onReset() {
-                told.add("reset");
-            }
-        });
-        queue.format(FORMAT_60);
-
-        queueSample(queue, 0, 0); // dropped: before a keyframe
-        queueSample(queue, 1_000, C.BUFFER_FLAG_KEY_FRAME);
-        queueSample(queue, 2_000, 0);
-        queue.discardUpstreamSamples(1);
-        queue.reset();
-
-        assertEquals(java.util.Arrays.asList("1000 1 299", "2000 0 299", "reset", "reset"), told);
-    }
-
-    /**
      * Queues frames from..until (not it) of the rate, a keyframe every GOP of them
      *
      * @param wholeMs the times in whole ms, as a WebM's
@@ -293,13 +263,8 @@ public class FrameRateMeterTest {
         }
     }
 
-    private static void queueSample(SampleQueue queue, long timeUs, int flags) {
-        queue.sampleData(new ParsableByteArray(4), 4);
-        queue.sampleMetadata(timeUs, flags, 4, 0, null);
-    }
 
     private static Format videoFormat(String id, float frameRate) {
-        return Format.createVideoSampleFormat(id, MimeTypes.VIDEO_H264, null, Format.NO_VALUE, Format.NO_VALUE, 1920, 1080, frameRate,
-                null, null);
+        return new Format.Builder().setId(id).setSampleMimeType(MimeTypes.VIDEO_H264).setCodecs(null).setAverageBitrate(Format.NO_VALUE).setMaxInputSize(Format.NO_VALUE).setWidth(1920).setHeight(1080).setFrameRate(frameRate).build();
     }
 }

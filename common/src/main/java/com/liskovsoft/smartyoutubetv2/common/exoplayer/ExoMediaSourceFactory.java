@@ -6,37 +6,38 @@ import android.net.Uri;
 import android.text.TextUtils;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.ext.cronet.CronetDataSourceFactory;
-import com.google.android.exoplayer2.ext.cronet.CronetEngineWrapper;
-import com.google.android.exoplayer2.ext.okhttp.OkHttpDataSourceFactory;
-import com.google.android.exoplayer2.extractor.DefaultExtractorsFactory;
-import com.google.android.exoplayer2.source.ExtractorMediaSource;
-import com.google.android.exoplayer2.source.MediaSource;
-import com.google.android.exoplayer2.source.dash.DashChunkSource;
-import com.google.android.exoplayer2.source.dash.DashMediaSource;
-import com.google.android.exoplayer2.source.dash.DefaultDashChunkSource;
-import com.google.android.exoplayer2.source.dash.manifest.DashManifest;
-import com.google.android.exoplayer2.source.dash.manifest.DashManifestParser;
+import androidx.media3.common.C;
+import androidx.media3.datasource.cronet.CronetDataSource;
+import androidx.media3.datasource.cronet.CronetEngineWrapper;
+import androidx.media3.datasource.okhttp.OkHttpDataSource;
+import androidx.media3.extractor.DefaultExtractorsFactory;
+import androidx.media3.common.MediaItem;
+import androidx.media3.exoplayer.source.ProgressiveMediaSource;
+import androidx.media3.exoplayer.source.MediaSource;
+import androidx.media3.exoplayer.dash.DashChunkSource;
+import androidx.media3.exoplayer.dash.DashMediaSource;
+import androidx.media3.exoplayer.dash.DefaultDashChunkSource;
+import androidx.media3.exoplayer.dash.manifest.DashManifest;
+import androidx.media3.exoplayer.dash.manifest.DashManifestParser;
 import com.google.android.exoplayer2.source.dash.manifest.DashManifestParser2;
-import com.google.android.exoplayer2.source.dash.manifest.Period;
-import com.google.android.exoplayer2.source.dash.manifest.ProgramInformation;
-import com.google.android.exoplayer2.source.dash.manifest.UtcTimingElement;
-import com.google.android.exoplayer2.source.hls.HlsMediaSource;
+import androidx.media3.exoplayer.dash.manifest.Period;
+import androidx.media3.exoplayer.dash.manifest.ProgramInformation;
+import androidx.media3.exoplayer.dash.manifest.UtcTimingElement;
+import androidx.media3.exoplayer.hls.HlsMediaSource;
 import com.google.android.exoplayer2.source.sabr.DefaultSabrChunkSource;
 import com.google.android.exoplayer2.source.sabr.SabrChunkSource;
 import com.google.android.exoplayer2.source.sabr.SabrMediaSource;
 import com.google.android.exoplayer2.source.sabr.parser.misc.SabrExtractorInput;
 import com.google.android.exoplayer2.source.sabr.manifest.SabrManifest;
 import com.google.android.exoplayer2.source.sabr.manifest.SabrManifestParser;
-import com.google.android.exoplayer2.source.smoothstreaming.DefaultSsChunkSource;
-import com.google.android.exoplayer2.source.smoothstreaming.SsMediaSource;
-import com.google.android.exoplayer2.upstream.DataSource;
-import com.google.android.exoplayer2.upstream.DefaultBandwidthMeter;
-import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory;
-import com.google.android.exoplayer2.upstream.DefaultHttpDataSourceFactory;
-import com.google.android.exoplayer2.upstream.HttpDataSource;
-import com.google.android.exoplayer2.util.Util;
+import androidx.media3.exoplayer.smoothstreaming.DefaultSsChunkSource;
+import androidx.media3.exoplayer.smoothstreaming.SsMediaSource;
+import androidx.media3.datasource.DataSource;
+import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter;
+import androidx.media3.datasource.DefaultDataSource;
+import androidx.media3.datasource.DefaultHttpDataSource;
+import androidx.media3.datasource.HttpDataSource;
+import androidx.media3.common.util.Util;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.sharedutils.cronet.CronetManager;
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
@@ -75,8 +76,17 @@ public class ExoMediaSourceFactory {
      */
     private static final int DASH_READ_TIMEOUT_MS = SABR_READ_TIMEOUT_MS;
     private static final String USER_AGENT = DefaultHeaders.APP_USER_AGENT;
+    // Media3 builds its bandwidth meter for a context (see DefaultBandwidthMeter#getSingletonInstance): made on first use
     @SuppressLint("StaticFieldLeak")
-    private static final DefaultBandwidthMeter BANDWIDTH_METER = new DefaultBandwidthMeter();
+    private static DefaultBandwidthMeter sBandwidthMeter;
+
+    private DefaultBandwidthMeter getBandwidthMeter() {
+        if (sBandwidthMeter == null) {
+            sBandwidthMeter = DefaultBandwidthMeter.getSingletonInstance(mContext);
+        }
+
+        return sBandwidthMeter;
+    }
     private final Context mContext;
     private static final Uri DASH_MANIFEST_URI = Uri.parse("https://example.com/test.mpd");
     private static final String DASH_MANIFEST_EXTENSION = "mpd";
@@ -154,7 +164,7 @@ public class ExoMediaSourceFactory {
     /**
      * Returns a new DataSource factory.
      *
-     * @param useBandwidthMeter Whether to set {@link #BANDWIDTH_METER} as a listener to the new
+     * @param useBandwidthMeter Whether to set the bandwidth meter as a listener to the new
      *                          DataSource factory.
      * @return A new DataSource factory.
      */
@@ -163,18 +173,22 @@ public class ExoMediaSourceFactory {
     }
 
     private DataSource.Factory buildDataSourceFactory(boolean useBandwidthMeter, int readTimeoutMs) {
-        DefaultBandwidthMeter bandwidthMeter = useBandwidthMeter ? BANDWIDTH_METER : null;
+        DefaultBandwidthMeter bandwidthMeter = useBandwidthMeter ? getBandwidthMeter() : null;
         HttpDataSource.Factory httpFactory = buildHttpDataSourceFactory(useBandwidthMeter, readTimeoutMs);
-        DataSource.Factory factory = new DefaultDataSourceFactory(mContext, bandwidthMeter, httpFactory);
+        DefaultDataSource.Factory factory = new DefaultDataSource.Factory(mContext, httpFactory);
+
+        if (bandwidthMeter != null) {
+            factory.setTransferListener(bandwidthMeter);
+        }
 
         // How far each request got while it's loaded, for a stall to tell (see LoadsInFlight). OkHttp's client times connections and
         // responses itself (see Connections#LISTENER).
-        if (httpFactory instanceof OkHttpDataSourceFactory) {
+        if (httpFactory instanceof OkHttpDataSource.Factory) {
             return () -> LoadsInFlight.track(factory.createDataSource());
         }
 
         // The default engine tells nothing of a request's DNS and connect: its lookup is timed apart (see Connections#timeOpeningsWithLookup)
-        if (httpFactory instanceof DefaultHttpDataSourceFactory) {
+        if (httpFactory instanceof DefaultHttpDataSource.Factory) {
             return () -> LoadsInFlight.track(Connections.timeOpeningsWithLookup(factory.createDataSource()));
         }
 
@@ -213,14 +227,14 @@ public class ExoMediaSourceFactory {
     /**
      * Returns a new HttpDataSource factory.
      *
-     * @param useBandwidthMeter Whether to set {@link #BANDWIDTH_METER} as a listener to the new
+     * @param useBandwidthMeter Whether to set the bandwidth meter as a listener to the new
      *                          DataSource factory.
      * @return A new HttpDataSource factory.
      */
     private HttpDataSource.Factory buildHttpDataSourceFactory(boolean useBandwidthMeter, int readTimeoutMs) {
         int source = getDataSource();
         mBuiltDataSource = source;
-        DefaultBandwidthMeter bandwidthMeter = useBandwidthMeter ? BANDWIDTH_METER : null;
+        DefaultBandwidthMeter bandwidthMeter = useBandwidthMeter ? getBandwidthMeter() : null;
 
         if (source == PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP) {
             mBuiltEngine = Utils.NETWORK_ENGINE_OKHTTP;
@@ -259,7 +273,7 @@ public class ExoMediaSourceFactory {
                                 getSsChunkSourceFactory(),
                                 getMediaDataSourceFactory()
                         )
-                                .createMediaSource(uri);
+                                .createMediaSource(MediaItem.fromUri(uri));
                 if (mTrackErrorFixer != null) {
                     ssSource.addEventListener(Utils.sHandler, mTrackErrorFixer);
                 }
@@ -272,21 +286,21 @@ public class ExoMediaSourceFactory {
                         )
                                 .setManifestParser(new LiveDashManifestParser()) // Don't make static! Need state reset for each live source.
                                 .setLoadErrorHandlingPolicy(new DashDefaultLoadErrorHandlingPolicy())
-                                .createMediaSource(uri);
+                                .createMediaSource(MediaItem.fromUri(uri));
                 if (mTrackErrorFixer != null) {
                     dashSource.addEventListener(Utils.sHandler, mTrackErrorFixer);
                 }
                 return dashSource;
             case C.TYPE_HLS:
-                HlsMediaSource hlsSource = new HlsMediaSource.Factory(getMediaDataSourceFactory()).createMediaSource(uri);
+                HlsMediaSource hlsSource = new HlsMediaSource.Factory(getMediaDataSourceFactory()).createMediaSource(MediaItem.fromUri(uri));
                 if (mTrackErrorFixer != null) {
                     hlsSource.addEventListener(Utils.sHandler, mTrackErrorFixer);
                 }
                 return hlsSource;
             case C.TYPE_OTHER:
-                ExtractorMediaSource extractorSource = new ExtractorMediaSource.Factory(getMediaDataSourceFactory())
-                        .setExtractorsFactory(new DefaultExtractorsFactory())
-                        .createMediaSource(uri);
+                ProgressiveMediaSource extractorSource = new ProgressiveMediaSource.Factory(
+                        getMediaDataSourceFactory(), new DefaultExtractorsFactory())
+                        .createMediaSource(MediaItem.fromUri(uri));
                 if (mTrackErrorFixer != null) {
                     extractorSource.addEventListener(Utils.sHandler, mTrackErrorFixer);
                 }
@@ -418,8 +432,13 @@ public class ExoMediaSourceFactory {
                 .readTimeout(readTimeoutMs, TimeUnit.MILLISECONDS)
                 .eventListenerFactory(Connections.LISTENER)
                 .build();
-        OkHttpDataSourceFactory dataSourceFactory = new OkHttpDataSourceFactory(new CancelableCalls(client), USER_AGENT,
-                bandwidthMeter);
+        OkHttpDataSource.Factory dataSourceFactory = new OkHttpDataSource.Factory(new CancelableCalls(client))
+                .setUserAgent(USER_AGENT);
+
+        if (bandwidthMeter != null) {
+            dataSourceFactory.setTransferListener(bandwidthMeter);
+        }
+
         addCommonHeaders(dataSourceFactory);
         return dataSourceFactory;
     }
@@ -432,16 +451,29 @@ public class ExoMediaSourceFactory {
      */
     private HttpDataSource.Factory buildCronetDataSourceFactory(DefaultBandwidthMeter bandwidthMeter, int readTimeoutMs) {
         int connectTimeoutMs = (int) OkHttpManager.getConnectTimeoutMs();
-        CronetDataSourceFactory dataSourceFactory =
-                new CronetDataSourceFactory(
+        DefaultHttpDataSource.Factory fallbackFactory = new DefaultHttpDataSource.Factory()
+                .setUserAgent(USER_AGENT)
+                .setConnectTimeoutMs(connectTimeoutMs)
+                .setReadTimeoutMs(readTimeoutMs)
+                .setAllowCrossProtocolRedirects(true);
+
+        if (bandwidthMeter != null) {
+            fallbackFactory.setTransferListener(bandwidthMeter);
+        }
+
+        CronetDataSource.Factory dataSourceFactory =
+                new CronetDataSource.Factory(
                         new CronetEngineWrapper(CronetManager.getEngine(mContext)),
-                        Executors.newSingleThreadExecutor(),
-                        null,
-                        bandwidthMeter,
-                        CronetDataSourceFactory.DEFAULT_CONNECT_TIMEOUT_MILLIS,
-                        readTimeoutMs,
-                        true,
-                        new DefaultHttpDataSourceFactory(USER_AGENT, bandwidthMeter, connectTimeoutMs, readTimeoutMs, true));
+                        Executors.newSingleThreadExecutor())
+                        .setConnectionTimeoutMs(CronetDataSource.DEFAULT_CONNECT_TIMEOUT_MILLIS)
+                        .setReadTimeoutMs(readTimeoutMs)
+                        .setUserAgent(USER_AGENT)
+                        .setFallbackFactory(fallbackFactory);
+
+        if (bandwidthMeter != null) {
+            dataSourceFactory.setTransferListener(bandwidthMeter);
+        }
+
         addCommonHeaders(dataSourceFactory);
         return dataSourceFactory;
     }
@@ -450,9 +482,15 @@ public class ExoMediaSourceFactory {
      * Use built-in component for networking
      */
     private HttpDataSource.Factory buildDefaultHttpDataSourceFactory(DefaultBandwidthMeter bandwidthMeter, int readTimeoutMs) {
-        DefaultHttpDataSourceFactory dataSourceFactory = new DefaultHttpDataSourceFactory(
-                USER_AGENT, bandwidthMeter, (int) OkHttpManager.getConnectTimeoutMs(),
-                readTimeoutMs, true); // allowCrossProtocolRedirects = true
+        DefaultHttpDataSource.Factory dataSourceFactory = new DefaultHttpDataSource.Factory()
+                .setUserAgent(USER_AGENT)
+                .setConnectTimeoutMs((int) OkHttpManager.getConnectTimeoutMs())
+                .setReadTimeoutMs(readTimeoutMs)
+                .setAllowCrossProtocolRedirects(true); // allowCrossProtocolRedirects = true
+
+        if (bandwidthMeter != null) {
+            dataSourceFactory.setTransferListener(bandwidthMeter);
+        }
 
         addCommonHeaders(dataSourceFactory); // cause troubles for some users
         return dataSourceFactory;
@@ -605,7 +643,6 @@ public class ExoMediaSourceFactory {
         return mMediaDataSourceFactory;
     }
 
-    // EXO: 2.10 - 2.12
     private static class StaticDashManifestParser extends DashManifestParser {
         @Override
         protected DashManifest buildMediaPresentationDescription(
@@ -619,6 +656,7 @@ public class ExoMediaSourceFactory {
                 long publishTimeMs,
                 ProgramInformation programInformation,
                 UtcTimingElement utcTiming,
+                androidx.media3.exoplayer.dash.manifest.ServiceDescriptionElement serviceDescription,
                 Uri location,
                 List<Period> periods) {
             return new DashManifest(
@@ -632,6 +670,7 @@ public class ExoMediaSourceFactory {
                     publishTimeMs,
                     programInformation,
                     utcTiming,
+                    serviceDescription,
                     location,
                     periods);
         }

@@ -2,12 +2,12 @@ package com.liskovsoft.smartyoutubetv2.common.exoplayer.selector;
 
 import android.util.Pair;
 
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.source.TrackGroup;
-import com.google.android.exoplayer2.source.TrackGroupArray;
-import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
-import com.google.android.exoplayer2.trackselection.TrackSelection.Definition;
-import com.google.android.exoplayer2.util.MimeTypes;
+import androidx.media3.common.Format;
+import androidx.media3.common.TrackGroup;
+import androidx.media3.exoplayer.source.TrackGroupArray;
+import androidx.media3.exoplayer.trackselection.DefaultTrackSelector;
+import androidx.media3.exoplayer.trackselection.ExoTrackSelection.Definition;
+import androidx.media3.common.MimeTypes;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
 import com.liskovsoft.smartyoutubetv2.common.misc.AppDataSourceManager;
 
@@ -127,7 +127,6 @@ public class AudioCopyFallbackTest {
     }
 
     private static Format audio(String id, String mimeType, String codecs, int bitrate, boolean isDrc, boolean isVb) {
-        return Format.createAudioSampleFormat(id, mimeType, codecs, bitrate, Format.NO_VALUE, 2, 48_000,
-                null, null, 0, "en", isDrc, isVb);
+        return new Format.Builder().setId(id).setSampleMimeType(mimeType).setCodecs(codecs).setAverageBitrate(bitrate).setMaxInputSize(Format.NO_VALUE).setChannelCount(2).setSampleRate(48_000).setSelectionFlags(0).setLanguage("en").setMetadata(new androidx.media3.common.Metadata(new com.google.android.exoplayer2.source.sabr.parser.models.SabrFormatMetadata(null, null, 0, isDrc, isVb))).build();
     }
 }

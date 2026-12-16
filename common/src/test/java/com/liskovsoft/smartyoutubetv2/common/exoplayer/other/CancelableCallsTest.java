@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 
 import androidx.annotation.NonNull;
 
-import com.google.android.exoplayer2.upstream.Loader;
+import androidx.media3.exoplayer.upstream.Loader;
 
 import org.junit.After;
 import org.junit.Test;
@@ -32,10 +32,6 @@ import okhttp3.Request;
 public class CancelableCallsTest {
     private static final Request REQUEST = new Request.Builder().url("https://rr1---sn-test.googlevideo.com/videoplayback").build();
 
-    @After
-    public void tearDown() {
-        Loader.setCancelListener(null);
-    }
 
     @Test
     public void aCanceledLoadCancelsItsCall() throws Exception {
@@ -91,7 +87,8 @@ public class CancelableCallsTest {
                     try {
                         call.canceled.await(10, TimeUnit.MILLISECONDS);
                     } catch (InterruptedException e) {
-                        // a socket read ignores it
+                        // a socket read ignores it (and keeps the flag Media3's loader set, which the watcher polls)
+                        Thread.currentThread().interrupt();
                     }
                 }
 

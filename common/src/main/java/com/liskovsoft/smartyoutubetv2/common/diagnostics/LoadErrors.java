@@ -5,8 +5,9 @@ import android.os.SystemClock;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.upstream.HttpDataSource.InvalidResponseCodeException;
+import androidx.media3.common.C;
+import androidx.media3.datasource.HttpDataSource;
+import androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException;
 import com.liskovsoft.googlecommon.common.helpers.ConnectionErrors;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.CrawlCutException;
 import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;

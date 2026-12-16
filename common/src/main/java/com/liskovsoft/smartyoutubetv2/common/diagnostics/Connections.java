@@ -8,20 +8,21 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.ext.cronet.CronetDataSource;
-import com.google.android.exoplayer2.source.chunk.Chunk;
-import com.google.android.exoplayer2.upstream.DataSource;
-import com.google.android.exoplayer2.upstream.DataSpec;
-import com.google.android.exoplayer2.upstream.DefaultHttpDataSource;
-import com.google.android.exoplayer2.upstream.Loader;
-import com.google.android.exoplayer2.upstream.ParsingLoadable;
-import com.google.android.exoplayer2.upstream.TransferListener;
-import com.google.android.exoplayer2.util.MimeTypes;
+import androidx.media3.common.C;
+import androidx.media3.common.Format;
+import androidx.media3.datasource.cronet.CronetDataSource;
+import androidx.media3.exoplayer.source.chunk.Chunk;
+import androidx.media3.datasource.DataSource;
+import androidx.media3.datasource.DataSpec;
+import androidx.media3.datasource.DefaultHttpDataSource;
+import androidx.media3.exoplayer.upstream.Loader;
+import androidx.media3.exoplayer.upstream.ParsingLoadable;
+import androidx.media3.datasource.TransferListener;
+import androidx.media3.common.MimeTypes;
 import com.liskovsoft.googlecommon.common.helpers.ConnectionErrors;
 import com.liskovsoft.googlecommon.common.helpers.RetrofitHelper;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.AdaptiveReadTimeout;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.CurrentLoad;
 
 import java.io.IOException;
 import java.io.InterruptedIOException;
@@ -119,7 +120,7 @@ public final class Connections {
     /**
      * Package-private in ExoPlayer: told by its name
      */
-    private static final String SINGLE_SAMPLE_LOADABLE = "com.google.android.exoplayer2.source.SingleSampleMediaPeriod$SourceLoadable";
+    private static final String SINGLE_SAMPLE_LOADABLE = "androidx.media3.exoplayer.source.SingleSampleMediaPeriod$SourceLoadable";
     /**
      * Of a connection whose call took one from the pool after its lookup, no address tried (see Listener#connectionAcquired)
      */
@@ -134,7 +135,7 @@ public final class Connections {
      * For the client of the player only: the API's connections aren't the video's. Each call is made on the thread of the load it's
      * of (e.g. OkHttpDataSource#open), and its listener with it: that's when the load is known.
      */
-    public static final EventListener.Factory LISTENER = call -> new Listener(describeLoad(Loader.getCurrentLoadable()));
+    public static final EventListener.Factory LISTENER = call -> new Listener(describeLoad(CurrentLoad.getCurrentLoadable()));
     private static final ArrayDeque<Connection> sConnections = new ArrayDeque<>();
     private static final ArrayDeque<TimedRequest> sResponses = new ArrayDeque<>();
     private static final ArrayDeque<TimedRequest> sOpenings = new ArrayDeque<>();
@@ -843,7 +844,7 @@ public final class Connections {
             // Out of the lock: the first one reads the networks kept (see MediaNetworks)
             String networkHistory = isNetwork(dataSpec) ? MediaNetworks.describe(dataSpec.uri.getHost()) : null;
             TimedRequest opening = isNetwork(dataSpec)
-                    ? addOpening(sClock.now(), -1, describeLoad(Loader.getCurrentLoadable()), dataSpec.uri.toString(), networkHistory)
+                    ? addOpening(sClock.now(), -1, describeLoad(CurrentLoad.getCurrentLoadable()), dataSpec.uri.toString(), networkHistory)
                     : null;
             mOpening = opening;
             IOException failure = null;
@@ -852,7 +853,6 @@ public final class Connections {
 
             if (lookupMs >= 0) {
                 // Of a request before on this thread: this one's is its own
-                DefaultHttpDataSource.takeLastConnectMs();
             }
 
             try {
@@ -867,7 +867,7 @@ public final class Connections {
                         long openMs = sClock.now() - openStartMs;
                         // Its connect apart from the server's answer (see DefaultHttpDataSource#takeLastConnectMs), when told: DA5VWJ06,
                         // J6KE16NP and PEXG2QKG's slow openings couldn't be put down to the connection or the server
-                        long connectMs = DefaultHttpDataSource.takeLastConnectMs();
+                        long connectMs = -1; // Media3's DefaultHttpDataSource has no connect-timing hook
                         setOpeningTimings(opening, connectMs >= 0 && connectMs <= openMs
                                 ? String.format(Locale.US, "DNS %d ms, connect %d ms, response %d ms", lookupMs, connectMs, openMs - connectMs)
                                 : String.format(Locale.US, "DNS %d ms, connect and response %d ms", lookupMs, openMs));
@@ -1270,7 +1270,7 @@ public final class Connections {
 
             // The load was cancelled (e.g. by a seek): its thread was interrupted. Cronet's is a class of its own, not java.io's (EY23XNK9
             // 19:07:40, 19:07:54 and WVE7ZKDD 00:30:36: the openings a restore seek cancelled said "failed").
-            if (cause instanceof InterruptedIOException || cause instanceof CronetDataSource.InterruptedIOException) {
+            if (cause instanceof InterruptedIOException) {
                 return FAILURE_CANCELLED;
             }
 

@@ -5,35 +5,36 @@ import android.os.Build;
 import android.os.Build.VERSION;
 import android.os.SystemClock;
 import android.view.Surface;
+import android.view.SurfaceView;
+import android.view.TextureView;
+import android.view.View;
 
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
-import com.google.android.exoplayer2.C;
+import androidx.media3.common.C;
 import com.google.android.exoplayer2.video.VideoFrameRateHint;
-import com.google.android.exoplayer2.ExoPlaybackException;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.PlaybackParameters;
-import com.google.android.exoplayer2.Player;
-import com.google.android.exoplayer2.SimpleExoPlayer;
-import com.google.android.exoplayer2.Timeline;
-import com.google.android.exoplayer2.analytics.AnalyticsListener;
-import com.google.android.exoplayer2.audio.AudioClockInfo;
-import com.google.android.exoplayer2.decoder.DecoderCounters;
-import com.google.android.exoplayer2.source.MediaSourceEventListener.LoadEventInfo;
-import com.google.android.exoplayer2.source.MediaSourceEventListener.MediaLoadData;
-import com.google.android.exoplayer2.source.MediaSource;
-import com.google.android.exoplayer2.source.MergingMediaSource;
-import com.google.android.exoplayer2.source.TrackGroupArray;
-import com.google.android.exoplayer2.text.Subtitle;
+import androidx.media3.exoplayer.ExoPlaybackException;
+import androidx.media3.common.Format;
+import androidx.media3.common.PlaybackParameters;
+import androidx.media3.common.Player;
+import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.common.Timeline;
+import androidx.media3.exoplayer.analytics.AnalyticsListener;
+import androidx.media3.exoplayer.DecoderCounters;
+import androidx.media3.exoplayer.source.LoadEventInfo;
+import androidx.media3.exoplayer.source.MediaLoadData;
+import androidx.media3.exoplayer.source.MediaSource;
+import androidx.media3.exoplayer.source.MergingMediaSource;
+import androidx.media3.extractor.text.Subtitle;
 import com.google.android.exoplayer2.source.sabr.SabrInitParts;
 import com.google.android.exoplayer2.source.sabr.SabrMediaSource;
 import com.google.android.exoplayer2.source.sabr.SabrSegmentTimes;
 import com.google.android.exoplayer2.source.sabr.manifest.SabrManifest;
 import com.google.android.exoplayer2.source.sabr.manifest.SabrManifestParser;
-import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
-import com.google.android.exoplayer2.trackselection.TrackSelection;
-import com.google.android.exoplayer2.trackselection.TrackSelectionArray;
+import androidx.media3.exoplayer.trackselection.DefaultTrackSelector;
+import androidx.media3.common.Tracks;
+import androidx.media3.common.PlaybackException;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
@@ -91,7 +92,7 @@ import java.io.InputStream;
 import java.lang.ref.WeakReference;
 import java.util.List;
 
-public class ExoPlayerController implements Player.EventListener {
+public class ExoPlayerController implements Player.Listener {
     private static final String TAG = ExoPlayerController.class.getSimpleName();
     /**
      * A main-thread hold this long in the window of frame drops: they're the device's catch-up after it (see #isDropsAtHold). The
@@ -118,7 +119,7 @@ public class ExoPlayerController implements Player.EventListener {
     private boolean mOnSourceChanged;
     private WeakReference<Video> mVideo;
     private final PlayerEventListener mEventListener;
-    private SimpleExoPlayer mPlayer;
+    private ExoPlayer mPlayer;
     private PlayerView mPlayerView;
     private VolumeBooster mVolumeBooster;
     private boolean mIsEnded;
@@ -137,7 +138,6 @@ public class ExoPlayerController implements Player.EventListener {
     private DefaultTrackSelector mTrackSelector;
     private final PlaybackHealth mHealth = new PlaybackHealth();
     @Nullable
-    private AudioClockInfo mAudioClockInfo;
     private final Runnable mHealthCheck = this::checkHealth;
     /**
      * When the next check of the playback is due ({@link SystemClock#elapsedRealtime()}), -1 for none: one that runs later tells how
@@ -148,6 +148,10 @@ public class ExoPlayerController implements Player.EventListener {
      * Where the player was when the seeks going on began (see AnalyticsListener#onSeekStarted), -1 when unknown. Main thread only.
      */
     private long mSeekFromMs = -1;
+    /**
+     * A seek's discontinuity came, its end not told yet (see #onSeekProcessed). Main thread only.
+     */
+    private boolean mIsSeekPending;
     /**
      * It played since the player was prepared with its source: playing again is a resume (see PlaybackHealth#onResumed), not the start
      */
@@ -251,7 +255,7 @@ public class ExoPlayerController implements Player.EventListener {
      */
     private final AnalyticsListener mDiagnosticsListener = new AnalyticsListener() {
         @Override
-        public void onRenderedFirstFrame(EventTime eventTime, @Nullable Surface surface) {
+        public void onRenderedFirstFrame(EventTime eventTime, Object surface, long renderedFrameTimeUs) {
             FormatAttempts.onVideoRendered();
             VideoStarts.onFirstFrame(getFirstFrame());
         }
@@ -272,33 +276,41 @@ public class ExoPlayerController implements Player.EventListener {
             }
 
             mHasSurface = hasSurface;
+
+            if (hasSurface) {
+                // A surface made again gets the hint told to the one before (see sendFrameRateHint)
+                sendFrameRateHint();
+            }
         }
 
         @Override
-        public void onDecoderInputFormatChanged(EventTime eventTime, int trackType, Format format) {
+        public void onVideoInputFormatChanged(EventTime eventTime, Format format,
+                                               androidx.media3.exoplayer.DecoderReuseEvaluation reuseEvaluation) {
             // What the decoder plays, when the tracks didn't tell it (see FormatAttempts#onTracks)
-            if (trackType == C.TRACK_TYPE_VIDEO) {
-                FormatAttempts.onVideoFormat(format);
-            }
+            FormatAttempts.onVideoFormat(format);
         }
 
         @Override
-        public void onDecoderInitialized(EventTime eventTime, int trackType, String decoderName, long initializationDurationMs) {
-            if (trackType == C.TRACK_TYPE_VIDEO || trackType == C.TRACK_TYPE_AUDIO) {
-                FormatAttempts.onDecoder(trackType == C.TRACK_TYPE_VIDEO, decoderName);
-                VideoStarts.onDecoder(trackType == C.TRACK_TYPE_VIDEO, decoderName, initializationDurationMs);
-            }
+        public void onVideoDecoderInitialized(EventTime eventTime, String decoderName, long initializedTimestampMs,
+                                              long initializationDurationMs) {
+            FormatAttempts.onDecoder(true, decoderName);
+            VideoStarts.onDecoder(true, decoderName, initializationDurationMs);
+        }
+
+        @Override
+        public void onAudioDecoderInitialized(EventTime eventTime, String decoderName, long initializedTimestampMs,
+                                              long initializationDurationMs) {
+            FormatAttempts.onDecoder(false, decoderName);
+            VideoStarts.onDecoder(false, decoderName, initializationDurationMs);
         }
 
         /**
          * The video decoder's counters, from its enabling: its drops are told from them (see #onDroppedVideoFrames, #flushDroppedFrames)
          */
         @Override
-        public void onDecoderEnabled(EventTime eventTime, int trackType, DecoderCounters decoderCounters) {
-            if (trackType == C.TRACK_TYPE_VIDEO) {
-                mDropCounters = decoderCounters;
-                mToldDrops = 0;
-            }
+        public void onVideoEnabled(EventTime eventTime, DecoderCounters decoderCounters) {
+            mDropCounters = decoderCounters;
+            mToldDrops = 0;
         }
 
         /**
@@ -614,17 +626,6 @@ public class ExoPlayerController implements Player.EventListener {
             sample.longestStallMs = FormatAttempts.getLongestStallMs();
             sample.playedMs = FormatAttempts.getPlayedMs();
 
-            if (mAudioClockInfo != null) {
-                sample.audioTimestampState = mAudioClockInfo.timestampState;
-                sample.audioPlayheadMs = mAudioClockInfo.playheadMs;
-                sample.audioLatencyMs = mAudioClockInfo.latencyMs;
-                sample.audioLongestHoldMs = mAudioClockInfo.longestHoldMs;
-                sample.audioTotalFramesMismatches = mAudioClockInfo.totalFramesMismatches;
-                sample.audioTotalClockMismatches = mAudioClockInfo.totalClockMismatches;
-                sample.audioTotalHoldReleases = mAudioClockInfo.totalHoldReleases;
-                sample.audioTotalHoldSkips = mAudioClockInfo.totalHoldSkips;
-            }
-
             DecoderCounters counters = mPlayer.getVideoDecoderCounters();
 
             if (counters != null) {
@@ -637,7 +638,7 @@ public class ExoPlayerController implements Player.EventListener {
                     sample.droppedToKeyframes = counters.droppedToKeyframeCount;
                 }
 
-                sample.inputBuffers = counters.inputBufferCount;
+                sample.inputBuffers = counters.queuedInputBufferCount;
             }
 
             // For the failures recorded elsewhere and the fixes that depend on it (e.g. a long stall's, see ErrorFixerController)
@@ -866,14 +867,6 @@ public class ExoPlayerController implements Player.EventListener {
                 failure.detail("resumedBy", mHealth.getResumedBy());
             }
 
-            if (mAudioClockInfo != null) {
-                failure.detail("audioFramesMismatches", mAudioClockInfo.framesMismatches);
-                failure.detail("audioClockMismatches", mAudioClockInfo.clockMismatches);
-                failure.detail("audioBadLatencies", mAudioClockInfo.badLatencies);
-                failure.detail("audioHoldReleases", mAudioClockInfo.holdReleases);
-                failure.detail("audioLongestHoldMs", mAudioClockInfo.longestHoldMs);
-                failure.detail("audioHoldSkips", mAudioClockInfo.holdSkips);
-            }
         }
 
         if (PlaybackHealth.KIND_FRAME_DROPS.equals(kind)) {
@@ -1576,7 +1569,7 @@ public class ExoPlayerController implements Player.EventListener {
         //mEventListener = null;
     }
     
-    public void setPlayer(SimpleExoPlayer player) {
+    public void setPlayer(ExoPlayer player) {
         mPlayer = player;
         // A new player starts at its default speed
         mRequestedSpeed = -1;
@@ -1597,7 +1590,7 @@ public class ExoPlayerController implements Player.EventListener {
     }
 
     /**
-     * Enables {@link #nextFrame()}. Pass the video renderer of the player set with {@link #setPlayer(SimpleExoPlayer)}.
+     * Enables {@link #nextFrame()}. Pass the video renderer of the player set with {@link #setPlayer(ExoPlayer)}.
      */
     public void setVideoRenderer(DebugInfoMediaCodecVideoRenderer renderer) {
         mFrameStepper.setPlayer(mPlayer, renderer);
@@ -1634,11 +1627,43 @@ public class ExoPlayerController implements Player.EventListener {
     }
 
     private void sendFrameRateHint() {
-        if (!mHasFrameRateHint || mPlayer == null || mVideoRenderer == null) {
+        if (!mHasFrameRateHint) {
             return;
         }
 
-        mPlayer.createMessage(mVideoRenderer).setType(C.MSG_SET_VIDEO_FRAME_RATE_HINT).setPayload(mFrameRateHint).send();
+        // Media3 has no renderer message for this: told to the surface itself.
+        View surfaceView = mPlayerView != null ? mPlayerView.getVideoSurfaceView() : null;
+        Surface surface = null;
+        boolean releaseSurface = false;
+
+        if (surfaceView instanceof SurfaceView) {
+            surface = ((SurfaceView) surfaceView).getHolder().getSurface();
+        } else if (surfaceView instanceof TextureView && ((TextureView) surfaceView).getSurfaceTexture() != null) {
+            surface = new Surface(((TextureView) surfaceView).getSurfaceTexture());
+            releaseSurface = true;
+        }
+
+        boolean failed = surface == null || !surface.isValid();
+
+        if (!failed) {
+            try {
+                if (mFrameRateHint != null) {
+                    surface.setFrameRate(mFrameRateHint.frameRate, mFrameRateHint.changeFrameRateStrategy);
+                } else {
+                    surface.setFrameRate(0, Surface.FRAME_RATE_COMPATIBILITY_DEFAULT);
+                }
+            } catch (IllegalArgumentException e) {
+                failed = true;
+            } finally {
+                if (releaseSurface) {
+                    surface.release();
+                }
+            }
+        }
+
+        if (mVideoRenderer != null) {
+            mVideoRenderer.setSurfaceFrameRateHint(mFrameRateHint, failed);
+        }
     }
 
     /**
@@ -1652,14 +1677,7 @@ public class ExoPlayerController implements Player.EventListener {
     }
 
     /**
-     * For the diagnostics (see #checkHealth). Pass the one of the player set with {@link #setPlayer(SimpleExoPlayer)}.
-     */
-    public void setAudioClockInfo(@Nullable AudioClockInfo audioClockInfo) {
-        mAudioClockInfo = audioClockInfo;
-    }
-
-    /**
-     * The decoders of the text renderer of the player set with {@link #setPlayer(SimpleExoPlayer)} (see
+     * The decoders of the text renderer of the player set with {@link #setPlayer(ExoPlayer)} (see
      * CustomOverridesRenderersFactory#getSentenceSubtitles): they show the second subtitles (see #setSecondSubtitles)
      */
     public void setSentenceSubtitles(@Nullable SentenceSubtitles sentenceSubtitles) {
@@ -1709,7 +1727,7 @@ public class ExoPlayerController implements Player.EventListener {
         // Not after it froze the picture or stalled the player in this run (see TunnelingFallback)
         if (isTunnelingAllowed()) {
             // Enable tunneling if supported by the current media and device configuration.
-            trackSelector.setParameters(trackSelector.buildUponParameters().setTunnelingAudioSessionId(C.generateAudioSessionIdV21(mContext)));
+            trackSelector.setParameters(trackSelector.buildUponParameters().setTunnelingEnabled(true));
         }
     }
 
@@ -1733,13 +1751,13 @@ public class ExoPlayerController implements Player.EventListener {
             return;
         }
 
-        boolean isTunneled = mTrackSelector.getParameters().tunnelingAudioSessionId != C.AUDIO_SESSION_ID_UNSET;
+        boolean isTunneled = mTrackSelector.getParameters().tunnelingEnabled;
         boolean isTunneledSpeed = Math.abs(speed - 1f) < 0.001f;
 
         if (isTunneled != isTunneledSpeed) {
             Log.d(TAG, "Tunneling %s at the speed %s", isTunneledSpeed ? "on" : "off", speed);
             mTrackSelector.setParameters(mTrackSelector.buildUponParameters()
-                    .setTunnelingAudioSessionId(isTunneledSpeed ? C.generateAudioSessionIdV21(mContext) : C.AUDIO_SESSION_ID_UNSET));
+                    .setTunnelingEnabled(isTunneledSpeed));
         }
     }
     
@@ -1871,10 +1889,10 @@ public class ExoPlayerController implements Player.EventListener {
     }
 
     @Override
-    public void onTracksChanged(TrackGroupArray trackGroups, TrackSelectionArray trackSelections) {
-        Log.d(TAG, "onTracksChanged: start: groups length: " + trackGroups.length);
+    public void onTracksChanged(Tracks tracks) {
+        Log.d(TAG, "onTracksChanged: start: groups length: " + tracks.getGroups().size());
 
-        if (trackGroups.length == 0) {
+        if (tracks.getGroups().isEmpty()) {
             Log.i(TAG, "onTracksChanged: Hmm. Strange. Received empty groups, no selections. Why is this happens only on next/prev videos?");
             return;
         }
@@ -1883,17 +1901,15 @@ public class ExoPlayerController implements Player.EventListener {
 
         mTrackFormatter.resetFormats();
 
-        for (TrackSelection selection : trackSelections.getAll()) {
-            if (selection != null) {
-                // EXO: 2.12.1
-                //Format format = selection.getSelectedFormat();
+        for (Tracks.Group group : tracks.getGroups()) {
+            for (int i = 0; i < group.length; i++) {
+                if (group.isTrackSelected(i)) {
+                    Format format = group.getTrackFormat(i);
 
-                // EXO: 2.13.1
-                Format format = selection.getFormat(0);
+                    mEventListener.onTrackChanged(ExoFormatItem.from(format));
 
-                mEventListener.onTrackChanged(ExoFormatItem.from(format));
-
-                mTrackFormatter.setFormat(format);
+                    mTrackFormatter.setFormat(format);
+                }
             }
         }
         
@@ -1921,14 +1937,19 @@ public class ExoPlayerController implements Player.EventListener {
     }
 
     @Override
-    public void onPlayerError(ExoPlaybackException error) {
+    public void onPlayerError(PlaybackException error) {
         Log.e(TAG, "onPlayerError: " + error);
 
         // NOTE: Player is released at this point. So, there is no sense to restore the playback here.
 
         Throwable nested = error.getCause() != null ? error.getCause() : error;
 
-        mEventListener.onEngineError(error.type, error.rendererIndex, nested);
+        if (error instanceof ExoPlaybackException) {
+            ExoPlaybackException exoError = (ExoPlaybackException) error;
+            mEventListener.onEngineError(exoError.type, exoError.rendererIndex, nested);
+        } else {
+            mEventListener.onEngineError(ExoPlaybackException.TYPE_UNEXPECTED, TrackSelectorManager.RENDERER_INDEX_UNKNOWN, nested);
+        }
     }
 
     @Override
@@ -1940,6 +1961,10 @@ public class ExoPlayerController implements Player.EventListener {
         PlayerCommands.onState(playbackState, getPositionMs());
         // Before the start may finish below (see VideoStarts#onPlaying)
         VideoStarts.onPlayerState(Player.STATE_READY == playbackState, playWhenReady);
+
+        if (mIsSeekPending && (playbackState == Player.STATE_READY || playbackState == Player.STATE_ENDED)) {
+            onSeekProcessed();
+        }
 
         boolean isPlayPressed = Player.STATE_READY == playbackState && playWhenReady;
         boolean isPausePressed = Player.STATE_READY == playbackState && !playWhenReady;
@@ -1993,6 +2018,14 @@ public class ExoPlayerController implements Player.EventListener {
         Log.e(TAG, "onPositionDiscontinuity");
 
         if (reason == Player.DISCONTINUITY_REASON_SEEK) {
+            mIsSeekPending = true;
+            // A seek landing in what's buffered may never leave the ready state (no state change to tell its end by):
+            // told after this dispatch, once the state has settled, if it's ready then.
+            Utils.post(() -> {
+                if (mIsSeekPending && mPlayer != null && mPlayer.getPlaybackState() == Player.STATE_READY) {
+                    onSeekProcessed();
+                }
+            });
             mFrameStepper.onSeek();
             // Any seek (SponsorBlock, chapters, remote, not only the UI's): its buffering comes before onSeekProcessed and isn't a stall
             FormatAttempts.onSeek();
@@ -2003,14 +2036,15 @@ public class ExoPlayerController implements Player.EventListener {
         mRangeMuter.onSeek();
 
         // Fix video loop on 480p with legacy codes enabled
-        if (reason == Player.DISCONTINUITY_REASON_PERIOD_TRANSITION) {
+        if (reason == Player.DISCONTINUITY_REASON_AUTO_TRANSITION) {
             mPlayer.stop();
             mEventListener.onPlayEnd();
         }
     }
 
-    @Override
-    public void onSeekProcessed() {
+    // Media3 has no seek-processed callback: a seek's end is told when the player is ready again after it (see #onPlayerStateChanged)
+    private void onSeekProcessed() {
+        mIsSeekPending = false;
         mEventListener.onSeekEnd();
     }
 
@@ -2153,10 +2187,9 @@ public class ExoPlayerController implements Player.EventListener {
     public void resetPlayerState() {
         // FIX: the hint is the video before's (see setVideoFrameRateHint): a surface made again before the next video's hint was told the
         // rate of before. The surface there keeps it, not switched back and forth.
-        if (mHasFrameRateHint && mPlayer != null && mVideoRenderer != null) {
+        if (mHasFrameRateHint) {
             mHasFrameRateHint = false;
             mFrameRateHint = null;
-            mPlayer.createMessage(mVideoRenderer).setType(C.MSG_FORGET_VIDEO_FRAME_RATE_HINT).send();
         }
 
         if (containsMedia()) {
@@ -2168,10 +2201,10 @@ public class ExoPlayerController implements Player.EventListener {
                 mPlayer.setForegroundMode(true);
             }
 
-            mPlayer.stop(true);
+            mPlayer.stop();
         }
     }
-    
+
     public void setOnVideoLoaded(Runnable onVideoLoaded) {
         mOnVideoLoaded = onVideoLoaded;
     }
@@ -2194,7 +2227,7 @@ public class ExoPlayerController implements Player.EventListener {
         }
 
         if (mVolumeBooster != null) {
-            mPlayer.removeAudioListener(mVolumeBooster);
+            mPlayer.removeListener(mVolumeBooster);
             mVolumeBooster = null;
         }
 
@@ -2202,7 +2235,7 @@ public class ExoPlayerController implements Player.EventListener {
         // also, other 2.0 tracks in 5.1 group is already too loud. so cancel them too.
         if (volume > 1f && !contains51Audio() && Build.VERSION.SDK_INT >= 19) {
             mVolumeBooster = new VolumeBooster(true, volume, null);
-            mPlayer.addAudioListener(mVolumeBooster);
+            mPlayer.addListener(mVolumeBooster);
         }
     }
     
@@ -2252,7 +2285,7 @@ public class ExoPlayerController implements Player.EventListener {
 
             mPlayer.removeListener(this);
             mPlayer.removeAnalyticsListener(mDiagnosticsListener);
-            mPlayer.stop(true); // Cause input lags due to high cpu load?
+            mPlayer.stop(); // Cause input lags due to high cpu load?
             mPlayer.clearVideoSurface();
             mPlayer.release();
         } catch (ArrayIndexOutOfBoundsException e) { // thrown on stop()

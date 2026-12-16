@@ -1,6 +1,7 @@
 package com.google.android.exoplayer2.ui;
 
-import com.google.android.exoplayer2.text.Cue;
+import androidx.media3.common.text.Cue;
+import androidx.media3.ui.SubtitleView;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -22,9 +23,12 @@ import static org.junit.Assert.assertEquals;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 31)
 public class SubtitleViewTest {
-    private static final Cue TOP = new Cue("Kare ga itta kotoba", null, 0f, Cue.LINE_TYPE_FRACTION, Cue.ANCHOR_TYPE_START,
-            Cue.DIMEN_UNSET, Cue.TYPE_UNSET, Cue.DIMEN_UNSET);
-    private static final Cue BOTTOM = new Cue("Those words he said,");
+    private static final Cue TOP = new Cue.Builder()
+            .setText("Kare ga itta kotoba")
+            .setLine(0f, Cue.LINE_TYPE_FRACTION)
+            .setLineAnchor(Cue.ANCHOR_TYPE_START)
+            .build();
+    private static final Cue BOTTOM = new Cue.Builder().setText("Those words he said,").build();
 
     @Test
     public void cues_areAllDrawn() throws Exception {

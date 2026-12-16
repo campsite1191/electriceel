@@ -1,11 +1,13 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.errors;
 
-import com.google.android.exoplayer2.C;
+import androidx.media3.common.C;
 import com.google.android.exoplayer2.source.sabr.parser.exceptions.PoTokenError;
 import com.google.android.exoplayer2.source.sabr.parser.exceptions.SabrBackoffError;
 import com.google.android.exoplayer2.source.sabr.parser.exceptions.SabrProtocolError;
 import com.google.android.exoplayer2.source.sabr.parser.exceptions.SabrReloadPlayerError;
-import com.google.android.exoplayer2.upstream.HttpDataSource.InvalidResponseCodeException;
+import androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException;
+import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy.FallbackOptions;
+import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy.LoadErrorInfo;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 
@@ -15,12 +17,14 @@ public class SabrDefaultLoadErrorHandlingPolicy extends DashDefaultLoadErrorHand
     private static final String TAG = SabrDefaultLoadErrorHandlingPolicy.class.getSimpleName();
 
     @Override
-    public long getBlacklistDurationMsFor(int dataType, long loadDurationMs, IOException exception, int errorCount) {
-        return super.getBlacklistDurationMsFor(dataType, loadDurationMs, exception, errorCount);
+    public FallbackSelection getFallbackSelectionFor(FallbackOptions fallbackOptions, LoadErrorInfo loadErrorInfo) {
+        return super.getFallbackSelectionFor(fallbackOptions, loadErrorInfo);
     }
-    
+
     @Override
-    public long getRetryDelayMsFor(int dataType, long loadDurationMs, IOException exception, int errorCount) {
+    public long getRetryDelayMsFor(LoadErrorInfo loadErrorInfo) {
+        IOException exception = loadErrorInfo.exception;
+        int errorCount = loadErrorInfo.errorCount;
         if (Helpers.contains(exception.getMessage(), "Wait 5 sec")) {
             return 5_000;
         }
@@ -65,7 +69,7 @@ public class SabrDefaultLoadErrorHandlingPolicy extends DashDefaultLoadErrorHand
             return C.TIME_UNSET; // fatal, no retry. Propagate to ErrorFixerController
         }
 
-        return super.getRetryDelayMsFor(dataType, loadDurationMs, exception, errorCount);
+        return super.getRetryDelayMsFor(loadErrorInfo);
     }
 
     /**

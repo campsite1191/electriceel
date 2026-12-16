@@ -2,8 +2,8 @@ package com.liskovsoft.smartyoutubetv2.common.exoplayer.selector;
 
 import android.os.Parcel;
 
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.util.MimeTypes;
+import androidx.media3.common.Format;
+import androidx.media3.common.MimeTypes;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.AudioTrack;
 
 import org.junit.After;
@@ -50,25 +50,11 @@ public class VoiceBoostFormatTest {
     public void isVb_survivesFormatCopies() {
         Format format = audio("251", 140_000, false, true);
 
-        assertTrue(format.copyWithBitrate(150_000).isVb);
-        assertTrue(format.copyWithLabel("label").isVb);
-        assertTrue(format.copyWithMetadata(null).isVb);
-        assertTrue(format.copyWithMaxInputSize(1_000).isVb);
-    }
-
-    @Test
-    public void isVb_survivesParcel() {
-        Format format = audio("251", 140_000, false, true);
-        Parcel parcel = Parcel.obtain();
-
-        try {
-            format.writeToParcel(parcel, 0);
-            parcel.setDataPosition(0);
-
-            assertTrue(Format.CREATOR.createFromParcel(parcel).isVb);
-        } finally {
-            parcel.recycle();
-        }
+        assertTrue(TrackSelectorUtil.isVb(format.buildUpon().setAverageBitrate(150_000).build()));
+        assertTrue(TrackSelectorUtil.isVb(format.buildUpon().setLabel("label").build()));
+        // Media3 carries the flags in the format's metadata: a copy with other metadata keeps them only if it keeps that
+        assertTrue(TrackSelectorUtil.isVb(format.buildUpon().setMetadata(format.metadata).build()));
+        assertTrue(TrackSelectorUtil.isVb(format.buildUpon().setMaxInputSize(1_000).build()));
     }
 
     @Test
@@ -91,8 +77,7 @@ public class VoiceBoostFormatTest {
     @Test
     public void trackName_skipsEmptyParts() {
         // No channels, sample rate or language: those parts are empty
-        Format format = Format.createAudioSampleFormat("251", MimeTypes.AUDIO_OPUS, "opus", 140_000,
-                Format.NO_VALUE, Format.NO_VALUE, Format.NO_VALUE, null, null, 0, null);
+        Format format = new Format.Builder().setId("251").setSampleMimeType(MimeTypes.AUDIO_OPUS).setCodecs("opus").setAverageBitrate(140_000).setMaxInputSize(Format.NO_VALUE).setChannelCount(Format.NO_VALUE).setSampleRate(Format.NO_VALUE).setSelectionFlags(0).setLanguage(null).build();
 
         assertEquals("0.14Mbps, opus", TrackSelectorUtil.buildTrackNameShort(format).toString());
     }
@@ -114,7 +99,7 @@ public class VoiceBoostFormatTest {
         ExoFormatItem restored = ExoFormatItem.from(spec);
 
         assertNotNull(restored);
-        assertTrue(restored.getTrack().format.isVb);
+        assertTrue(TrackSelectorUtil.isVb(restored.getTrack().format));
         assertEquals(140_000, restored.getTrack().format.bitrate);
     }
 
@@ -131,10 +116,10 @@ public class VoiceBoostFormatTest {
         assertNotNull(fromNoBitrate);
         assertEquals(-1, fromNoBitrate.getTrack().format.bitrate);
         assertNotNull(fromNoDrc);
-        assertFalse(fromNoDrc.getTrack().format.isDrc);
+        assertFalse(TrackSelectorUtil.isDrc(fromNoDrc.getTrack().format));
         assertNotNull(fromNoVb);
-        assertTrue(fromNoVb.getTrack().format.isDrc);
-        assertFalse(fromNoVb.getTrack().format.isVb);
+        assertTrue(TrackSelectorUtil.isDrc(fromNoVb.getTrack().format));
+        assertFalse(TrackSelectorUtil.isVb(fromNoVb.getTrack().format));
     }
 
     @Test
@@ -152,7 +137,6 @@ public class VoiceBoostFormatTest {
     }
 
     private static Format audio(String id, int bitrate, boolean isDrc, boolean isVb) {
-        return Format.createAudioSampleFormat(id, MimeTypes.AUDIO_OPUS, "opus", bitrate, Format.NO_VALUE, 2, 48_000,
-                null, null, 0, "en", isDrc, isVb);
+        return new Format.Builder().setId(id).setSampleMimeType(MimeTypes.AUDIO_OPUS).setCodecs("opus").setAverageBitrate(bitrate).setMaxInputSize(Format.NO_VALUE).setChannelCount(2).setSampleRate(48_000).setSelectionFlags(0).setLanguage("en").setMetadata(new androidx.media3.common.Metadata(new com.google.android.exoplayer2.source.sabr.parser.models.SabrFormatMetadata(null, null, 0, isDrc, isVb))).build();
     }
 }

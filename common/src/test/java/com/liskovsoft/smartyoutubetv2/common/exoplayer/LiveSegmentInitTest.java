@@ -1,10 +1,10 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer;
 
-import com.google.android.exoplayer2.source.dash.manifest.AdaptationSet;
-import com.google.android.exoplayer2.source.dash.manifest.DashManifest;
+import androidx.media3.exoplayer.dash.manifest.AdaptationSet;
+import androidx.media3.exoplayer.dash.manifest.DashManifest;
 import com.google.android.exoplayer2.source.dash.manifest.DashManifestParser2;
-import com.google.android.exoplayer2.source.dash.manifest.RangedUri;
-import com.google.android.exoplayer2.source.dash.manifest.Representation;
+import androidx.media3.exoplayer.dash.manifest.RangedUri;
+import androidx.media3.exoplayer.dash.manifest.Representation;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaFormat;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 
@@ -54,7 +54,7 @@ public class LiveSegmentInitTest {
         assertNotNull(init);
         assertEquals(0, init.start);
         assertEquals(632, init.length);
-        assertEquals(LIVE_URL + "140", init.resolveUriString(representation.baseUrl));
+        assertEquals(LIVE_URL + "140", init.resolveUriString(representation.baseUrls.get(0).url));
     }
 
     private static DashManifest parse(MediaFormat... formats) {

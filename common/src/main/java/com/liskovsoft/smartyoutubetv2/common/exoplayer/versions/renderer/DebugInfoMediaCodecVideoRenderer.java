@@ -7,18 +7,19 @@ import android.os.Handler;
 import android.os.SystemClock;
 import android.view.Surface;
 import androidx.annotation.Nullable;
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.ExoPlaybackException;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.decoder.DecoderInputBuffer;
-import com.google.android.exoplayer2.drm.DrmSessionManager;
-import com.google.android.exoplayer2.drm.FrameworkMediaCrypto;
-import com.google.android.exoplayer2.mediacodec.MediaCodecInfo;
-import com.google.android.exoplayer2.mediacodec.MediaCodecSelector;
-import com.google.android.exoplayer2.source.SampleStream;
-import com.google.android.exoplayer2.source.chunk.ChunkSampleStream;
-import com.google.android.exoplayer2.video.MediaCodecVideoRenderer;
-import com.google.android.exoplayer2.video.VideoRendererEventListener;
+import androidx.media3.common.C;
+import androidx.media3.exoplayer.ExoPlaybackException;
+import androidx.media3.common.Format;
+import androidx.media3.decoder.DecoderInputBuffer;
+import androidx.media3.exoplayer.mediacodec.MediaCodecAdapter;
+import androidx.media3.exoplayer.source.MediaSource.MediaPeriodId;
+import com.google.android.exoplayer2.video.VideoFrameRateHint;
+import androidx.media3.exoplayer.mediacodec.MediaCodecInfo;
+import androidx.media3.exoplayer.mediacodec.MediaCodecSelector;
+import androidx.media3.exoplayer.source.SampleStream;
+import androidx.media3.exoplayer.source.chunk.ChunkSampleStream;
+import androidx.media3.exoplayer.video.MediaCodecVideoRenderer;
+import androidx.media3.exoplayer.video.VideoRendererEventListener;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.TunneledFrames;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.KeyframeResume;
@@ -45,28 +46,16 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
     private volatile KeyframeListener mKeyframeListener;
     private static final String TAG = DebugInfoMediaCodecVideoRenderer.class.getSimpleName();
     /**
-     * Shows the next decoded frame while paused. Payload: the request number, see {@link #getLastFrameStepRequest()}.
-     */
-    public static final int MSG_FRAME_STEP = C.MSG_CUSTOM_BASE + 1;
-    /**
-     * Does nothing, but wakes the paused playback loop, which otherwise renders once a second.
-     */
-    public static final int MSG_FRAME_STEP_WAKE = C.MSG_CUSTOM_BASE + 2;
-    /**
      * The tunneled decoders that reported a frame past the first (see {@link #isRenderedCountKnown()})
      */
     private static final Set<String> sFrameReportingDecoders = Collections.synchronizedSet(new HashSet<>());
     private int mFrameIndex;
     private boolean mIsSetOutputSurfaceWorkaroundEnabled;
-    // Playback thread only
-    private int mPendingFrameSteps;
     // Read by the main thread
-    private volatile boolean mHasPendingFrameSteps;
-    private volatile int mLastFrameStepRequest;
-    private volatile long mFrameStepPresentationTimeUs = C.TIME_UNSET;
-    private volatile int mFrameStepRequest;
-    private volatile int mFrameStepCount;
-    private volatile boolean mIsFrameStepSupported;
+    private volatile float mSurfaceFrameRate;
+    private volatile int mSurfaceFrameRateStrategy;
+    private volatile boolean mIsSurfaceFrameRateFailed;
+    private volatile float mStreamFrameRate;
     /**
      * Of the frames decoded only to reach the position (e.g. a resume's, from the keyframe before it), since the renderer was enabled
      * or its position reset: how many, and when the first was ({@link SystemClock#elapsedRealtime()}, -1 for none). Read by the main
@@ -137,10 +126,9 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
     //            maxDroppedFramesToNotify);
     //}
 
-    // Exo 2.10, 2.11
     public DebugInfoMediaCodecVideoRenderer(Context context, MediaCodecSelector mediaCodecSelector, long allowedJoiningTimeMs,
-                                            @Nullable DrmSessionManager<FrameworkMediaCrypto> drmSessionManager, boolean playClearSamplesWithoutKeys, boolean enableDecoderFallback, @Nullable Handler eventHandler, @Nullable VideoRendererEventListener eventListener, int maxDroppedFramesToNotify) {
-        super(context, mediaCodecSelector, allowedJoiningTimeMs, drmSessionManager, playClearSamplesWithoutKeys, enableDecoderFallback, eventHandler, eventListener, maxDroppedFramesToNotify);
+                                            boolean enableDecoderFallback, @Nullable Handler eventHandler, @Nullable VideoRendererEventListener eventListener, int maxDroppedFramesToNotify) {
+        super(context, mediaCodecSelector, allowedJoiningTimeMs, enableDecoderFallback, eventHandler, eventListener, maxDroppedFramesToNotify);
     }
 
     // Exo 2.12, 2.13
@@ -231,24 +219,10 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
     }
 
     @Override
-    public void handleMessage(int messageType, @Nullable Object message) throws ExoPlaybackException {
-        if (messageType == MSG_FRAME_STEP) {
-            if (mIsFrameStepSupported) {
-                setPendingFrameSteps(mPendingFrameSteps + 1);
-            }
-            mLastFrameStepRequest = (Integer) message;
-        } else if (messageType != MSG_FRAME_STEP_WAKE) {
-            super.handleMessage(messageType, message);
-        }
-    }
+    protected void onEnabled(boolean joining, boolean mayRenderStartOfStream) throws ExoPlaybackException {
+        super.onEnabled(joining, mayRenderStartOfStream);
 
-    @Override
-    protected void onEnabled(boolean joining) throws ExoPlaybackException {
-        super.onEnabled(joining);
-
-        mIsTunneling = getConfiguration().tunnelingAudioSessionId != C.AUDIO_SESSION_ID_UNSET;
-        // Tunneled frames go straight from the decoder to the display, so there's no decoded frame to hold back and release
-        mIsFrameStepSupported = !mIsTunneling;
+        mIsTunneling = getConfiguration().tunneling;
         mIsRenderedCountKnown = !mIsTunneling;
         resetSkippedToPosition();
         mPositionUs = C.TIME_UNSET;
@@ -260,9 +234,11 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
     }
 
     @Override
-    protected void onStreamChanged(Format[] formats, long offsetUs) throws ExoPlaybackException {
-        super.onStreamChanged(formats, offsetUs);
+    protected void onStreamChanged(Format[] formats, long startPositionUs, long offsetUs,
+                                   MediaPeriodId mediaPeriodId) throws ExoPlaybackException {
+        super.onStreamChanged(formats, startPositionUs, offsetUs, mediaPeriodId);
         mStreamOffsetUs = offsetUs;
+        mStreamFrameRate = formats.length > 0 && formats[0].frameRate > 0 ? formats[0].frameRate : 0;
     }
 
     @Override
@@ -305,15 +281,11 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
      * no more than that past the position, the rest stays in the queue: the renderer is ready as an untunneled one is, and loading goes
      * on as the position nears what's buffered. At usual frame rates the decoder's own input buffers run out well before.
      */
-    @Override
-    protected boolean shouldFeedInput(long positionUs) {
-        long queuedUs = mLastQueuedUs;
-
-        return !mIsTunneling || queuedUs == C.TIME_UNSET || queuedUs - positionUs < TUNNELED_FEED_AHEAD_US;
-    }
+    // Media3's MediaCodecRenderer has no shouldFeedInput hook: the tunneled feed-ahead limit above no longer applies
+    // (the queue tracking in onQueueInputBuffer is kept for the keyframe-behind tell).
 
     @Override
-    protected void onQueueInputBuffer(DecoderInputBuffer buffer) {
+    protected void onQueueInputBuffer(DecoderInputBuffer buffer) throws ExoPlaybackException {
         super.onQueueInputBuffer(buffer);
 
         if (mIsTunneling) {
@@ -342,26 +314,16 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
     }
 
     @Override
-    protected boolean flushOrReleaseCodec() {
-        try {
-            return super.flushOrReleaseCodec();
-        } finally {
-            mLastQueuedUs = C.TIME_UNSET;
-            mHeldFrameEarlyUs = C.TIME_UNSET;
-        mHeldFrameEarlyUs = C.TIME_UNSET;
-        }
-    }
-
-    @Override
-    protected void onCodecInitialized(String name, long initializedTimestampMs, long initializationDurationMs) {
-        super.onCodecInitialized(name, initializedTimestampMs, initializationDurationMs);
+    protected void onCodecInitialized(String name, androidx.media3.exoplayer.mediacodec.MediaCodecAdapter.Configuration configuration,
+                                      long initializedTimestampMs, long initializationDurationMs) {
+        super.onCodecInitialized(name, configuration, initializedTimestampMs, initializationDurationMs);
 
         mDecoderName = name;
         mIsRenderedCountKnown = !mIsTunneling || sFrameReportingDecoders.contains(name);
     }
 
     @Override
-    protected void onProcessedTunneledBuffer(long presentationTimeUs) {
+    protected void onProcessedTunneledBuffer(long presentationTimeUs) throws ExoPlaybackException {
         super.onProcessedTunneledBuffer(presentationTimeUs);
         mLastShownUs = presentationTimeUs;
         mLastShownAtMs = SystemClock.elapsedRealtime();
@@ -379,13 +341,11 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
     @Override
     protected void onStarted() {
         super.onStarted();
-        setPendingFrameSteps(0); // a step is only for the frame on screen right now
     }
 
     @Override
-    protected void onPositionReset(long positionUs, boolean joining) throws ExoPlaybackException {
-        super.onPositionReset(positionUs, joining);
-        setPendingFrameSteps(0);
+    protected void onPositionReset(long positionUs, boolean joining, boolean sampleStreamIsResetToKeyFrame) throws ExoPlaybackException {
+        super.onPositionReset(positionUs, joining, sampleStreamIsResetToKeyFrame);
         resetSkippedToPosition();
         // The codec was flushed: what it was given is gone
         mLastQueuedUs = C.TIME_UNSET;
@@ -397,7 +357,6 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
     @Override
     protected void onDisabled() {
         super.onDisabled();
-        setPendingFrameSteps(0);
         mPositionUs = C.TIME_UNSET;
         mLastQueuedUs = C.TIME_UNSET;
         mHeldFrameEarlyUs = C.TIME_UNSET;
@@ -407,8 +366,8 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
     }
 
     @Override
-    protected boolean processOutputBuffer(long positionUs, long elapsedRealtimeUs, MediaCodec codec, ByteBuffer buffer, int bufferIndex,
-                                          int bufferFlags, long bufferPresentationTimeUs, boolean isDecodeOnlyBuffer, boolean isLastBuffer,
+    protected boolean processOutputBuffer(long positionUs, long elapsedRealtimeUs, MediaCodecAdapter codec, ByteBuffer buffer, int bufferIndex,
+                                          int bufferFlags, int sampleCount, long bufferPresentationTimeUs, boolean isDecodeOnlyBuffer, boolean isLastBuffer,
                                           Format format) throws ExoPlaybackException {
         // Skipped by the renderer at once: decoded only to get to the position
         if (isDecodeOnlyBuffer && !isLastBuffer) {
@@ -434,7 +393,7 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
             mHasReachedPosition = true;
         }
 
-        if (super.processOutputBuffer(positionUs, elapsedRealtimeUs, codec, buffer, bufferIndex, bufferFlags, bufferPresentationTimeUs,
+        if (super.processOutputBuffer(positionUs, elapsedRealtimeUs, codec, buffer, bufferIndex, bufferFlags, sampleCount, bufferPresentationTimeUs,
                 isDecodeOnlyBuffer, isLastBuffer, format)) {
             mHeldFrameEarlyUs = C.TIME_UNSET;
             return true;
@@ -446,19 +405,7 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
             mHeldFrameAtMs = SystemClock.elapsedRealtime();
         }
 
-        if (mPendingFrameSteps == 0 || isDecodeOnlyBuffer || getState() == STATE_STARTED) {
-            return false;
-        }
-
-        // Paused, so this decoded frame would wait for playback to reach it. Show it now: a step that needs no seek.
-        long presentationTimeUs = bufferPresentationTimeUs - getOutputStreamOffsetUs();
-        renderOutputBufferV21(codec, bufferIndex, presentationTimeUs, System.nanoTime());
-        mFrameStepPresentationTimeUs = presentationTimeUs;
-        mFrameStepRequest = mLastFrameStepRequest;
-        mFrameStepCount++;
-        setPendingFrameSteps(mPendingFrameSteps - 1);
-
-        return true;
+        return false;
     }
 
     /**
@@ -568,37 +515,25 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
         mHasReachedPosition = false;
     }
 
-    public boolean hasPendingFrameSteps() {
-        return mHasPendingFrameSteps;
+    public float getStreamFrameRate() {
+        return mStreamFrameRate;
     }
 
-    public int getLastFrameStepRequest() {
-        return mLastFrameStepRequest;
+    public void setSurfaceFrameRateHint(@Nullable VideoFrameRateHint hint, boolean failed) {
+        mSurfaceFrameRate = hint != null ? hint.frameRate : 0;
+        mSurfaceFrameRateStrategy = hint != null ? hint.changeFrameRateStrategy : VideoFrameRateHint.CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS;
+        mIsSurfaceFrameRateFailed = failed;
     }
 
-    /**
-     * Presentation time (period time) of the frame the last step showed.
-     */
-    public long getFrameStepPresentationTimeUs() {
-        return mFrameStepPresentationTimeUs;
+    public float getSurfaceFrameRate() {
+        return mSurfaceFrameRate;
     }
 
-    /**
-     * The last request received before the frame the last step showed.
-     */
-    public int getFrameStepRequest() {
-        return mFrameStepRequest;
+    public int getSurfaceFrameRateStrategy() {
+        return mSurfaceFrameRateStrategy;
     }
 
-    /**
-     * Number of frames shown by steps so far. Bumped after the other frame step values are updated.
-     */
-    public int getFrameStepCount() {
-        return mFrameStepCount;
-    }
-
-    private void setPendingFrameSteps(int count) {
-        mPendingFrameSteps = count;
-        mHasPendingFrameSteps = count > 0;
+    public boolean isSurfaceFrameRateFailed() {
+        return mIsSurfaceFrameRateFailed;
     }
 }

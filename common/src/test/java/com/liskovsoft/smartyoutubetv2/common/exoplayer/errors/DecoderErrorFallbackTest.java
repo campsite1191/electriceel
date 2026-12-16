@@ -1,7 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.errors;
 
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.util.MimeTypes;
+import androidx.media3.common.Format;
+import androidx.media3.common.MimeTypes;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 
 import org.junit.Test;
@@ -105,10 +105,10 @@ public class DecoderErrorFallbackTest {
     }
 
     private static Format video(String mimeType, String codecs, int width, int height) {
-        return Format.createVideoSampleFormat("id", mimeType, codecs, Format.NO_VALUE, Format.NO_VALUE, width, height, 60, null, null);
+        return new Format.Builder().setId("id").setSampleMimeType(mimeType).setCodecs(codecs).setAverageBitrate(Format.NO_VALUE).setMaxInputSize(Format.NO_VALUE).setWidth(width).setHeight(height).setFrameRate(60).build();
     }
 
     private static Format audio(String mimeType, String codecs) {
-        return Format.createAudioSampleFormat("id", mimeType, codecs, Format.NO_VALUE, Format.NO_VALUE, 2, 48_000, null, null, 0, "en");
+        return new Format.Builder().setId("id").setSampleMimeType(mimeType).setCodecs(codecs).setAverageBitrate(Format.NO_VALUE).setMaxInputSize(Format.NO_VALUE).setChannelCount(2).setSampleRate(48_000).setSelectionFlags(0).setLanguage("en").build();
     }
 }

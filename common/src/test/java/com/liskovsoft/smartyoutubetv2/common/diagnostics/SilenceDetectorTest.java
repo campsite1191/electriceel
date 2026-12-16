@@ -1,6 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.diagnostics;
 
-import com.google.android.exoplayer2.C;
+import androidx.media3.common.C;
 
 import org.junit.Test;
 
@@ -64,13 +64,13 @@ public class SilenceDetectorTest {
      * The detector the processor feeds
      */
     private static final class TeeSink {
-        private final com.google.android.exoplayer2.audio.TeeAudioProcessor.AudioBufferSink mSink;
+        private final SilenceDetector mSink;
 
         TeeSink() {
             try {
                 java.lang.reflect.Field field = SilenceDetector.class.getDeclaredField("sInstance");
                 field.setAccessible(true);
-                mSink = (com.google.android.exoplayer2.audio.TeeAudioProcessor.AudioBufferSink) field.get(null);
+                mSink = (SilenceDetector) field.get(null);
             } catch (ReflectiveOperationException e) {
                 throw new IllegalStateException(e);
             }

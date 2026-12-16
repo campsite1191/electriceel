@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.playback.mod.surface;
 
 import android.view.SurfaceHolder;
+import android.view.View;
 import androidx.leanback.app.PlaybackSupportFragmentGlueHost;
 import androidx.leanback.media.PlaybackGlue;
 import androidx.leanback.media.PlaybackGlueHost;
@@ -28,6 +29,13 @@ public class SurfacePlaybackFragmentGlueHost extends PlaybackSupportFragmentGlue
     @Override
     public void setSurfaceHolderCallback(SurfaceHolder.Callback callback) {
         mFragment.setSurfaceHolderCallback(callback);
+    }
+
+    /**
+     * The view the video is shown on, live (the surface view may be replaced, e.g. for a texture view).
+     */
+    public View getSurfaceView() {
+        return mFragment.getSurfaceView();
     }
 
 }

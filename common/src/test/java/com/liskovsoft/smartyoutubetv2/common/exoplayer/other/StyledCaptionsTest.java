@@ -4,16 +4,16 @@ import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.StyleSpan;
 
-import com.google.android.exoplayer2.text.Cue;
-import com.google.android.exoplayer2.text.SimpleSubtitleDecoder;
-import com.google.android.exoplayer2.text.Subtitle;
-import com.google.android.exoplayer2.text.SubtitleDecoder;
-import com.google.android.exoplayer2.text.SubtitleDecoderFactory;
-import com.google.android.exoplayer2.text.SubtitleInputBuffer;
-import com.google.android.exoplayer2.text.SubtitleOutputBuffer;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.util.MimeTypes;
-import com.google.android.exoplayer2.util.Util;
+import androidx.media3.common.text.Cue;
+import androidx.media3.extractor.text.SimpleSubtitleDecoder;
+import androidx.media3.extractor.text.Subtitle;
+import androidx.media3.extractor.text.SubtitleDecoder;
+import androidx.media3.exoplayer.text.SubtitleDecoderFactory;
+import androidx.media3.extractor.text.SubtitleInputBuffer;
+import androidx.media3.extractor.text.SubtitleOutputBuffer;
+import androidx.media3.common.Format;
+import androidx.media3.common.MimeTypes;
+import androidx.media3.common.util.Util;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -24,9 +24,6 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import static com.google.android.exoplayer2.text.webvtt.YouTubeWebvttStylesTest.KARAOKE_BOTTOM;
-import static com.google.android.exoplayer2.text.webvtt.YouTubeWebvttStylesTest.KARAOKE_HEADER;
-import static com.google.android.exoplayer2.text.webvtt.YouTubeWebvttStylesTest.KARAOKE_TOP;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertSame;
@@ -34,11 +31,25 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * Captions in the colors, italics and places their author gave them (issue #95). The cues are YouTube's, as it served them on
- * 2026-11-19 (see YouTubeWebvttStylesTest).
+ * 2026-11-19 (as served then).
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 31)
 public class StyledCaptionsTest {
+    // Styled captions (srv3) of Blue Box's "Farewell" opening (UyZ2OXwtpI0), as YouTube served them on 2026-12-08: every cue is
+    // there twice, once per edge effect, in the same window (were in YouTubeWebvttStylesTest, for ExoPlayer 2's WebVTT parser)
+    private static final String KARAOKE_HEADER =
+            "WEBVTT\nKind: captions\nLanguage: en\nStyle:\n"
+                    + "::cue(c.color56AAEE) { color: rgb(86,170,238);\n }\n"
+                    + "::cue(c.colorA0AAB4) { color: rgb(160,170,180);\n }\n"
+                    + "::cue(c.colorFEFEFE) { color: rgb(254,254,254);\n }\n"
+                    + "##\n\n";
+    private static final String KARAOKE_TOP =
+            "00:00:01.018 --> 00:00:01.752 line:0%\n<c.colorA0AAB4>\u200B\u200B</c><c.colorFEFEFE>\u200B \u200BMou </c>"
+                    + "<c.color56AAEE>suteyou ka\u200B \u200B</c><c.colorA0AAB4>\u200B</c>\n\n";
+    private static final String KARAOKE_BOTTOM =
+            "00:00:01.018 --> 00:00:04.188\n<c.colorA0AAB4>\u200B\u200B</c><c.colorFEFEFE>\u200B \u200BShould I throw it away"
+                    + "\u200B \u200B</c><c.colorA0AAB4>\u200B</c>\n\n";
     private static final String STYLED =
             "WEBVTT\nKind: captions\nLanguage: en\nStyle:\n::cue(c.green) { color: green; }\n::cue(c.yellow) { color: yellow; }\n##\n\n"
                     + "00:00:04.200 --> 00:00:05.000 line:85%\nAnd it was.\n\n"
@@ -152,9 +163,9 @@ public class StyledCaptionsTest {
         assertEquals(1, countOf(placed.get(0).text, "Mou suteyou ka"));
         assertEquals(1, countOf(placed.get(1).text, "Should I throw it away"));
 
-        // Without the styles too
-        List<Cue> plain = StyledCaptions.withJoinedLines(cues);
-        assertEquals(1, countOf(plain.get(1).text, "Should I throw it away"));
+        // Without the styles too: put together, the copies are drawn once there as well
+        List<Cue> plain = StyledCaptions.together(StyledCaptions.withJoinedLines(cues));
+        assertEquals(1, countOf(plain.get(0).text, "Should I throw it away"));
     }
 
     @Test
@@ -179,7 +190,7 @@ public class StyledCaptionsTest {
     public void cuesInOnePlace_areTogether_oneUnderTheOther() throws Exception {
         List<Cue> cues = decode(KARAOKE_HEADER + KARAOKE_TOP + KARAOKE_BOTTOM).getCues(1_500_000);
         // As SubtitleManager#forceCenterAlignment leaves them: all in the middle at the bottom, one without text
-        List<Cue> centered = Arrays.asList(new Cue(cues.get(0).text), new Cue(""), new Cue(cues.get(1).text));
+        List<Cue> centered = Arrays.asList(new Cue.Builder().setText(cues.get(0).text).build(), new Cue.Builder().setText("").build(), new Cue.Builder().setText(cues.get(1).text).build());
 
         List<Cue> together = StyledCaptions.together(centered);
 
@@ -195,7 +206,7 @@ public class StyledCaptionsTest {
         assertEquals(0xFF56AAEE, colors[0].getForegroundColor());
         // One alone is left as it is, and none has nothing to show
         assertSame(centered.get(0), StyledCaptions.together(centered.subList(0, 2)).get(0));
-        assertTrue(StyledCaptions.together(Collections.singletonList(new Cue(""))).isEmpty());
+        assertTrue(StyledCaptions.together(Collections.singletonList(new Cue.Builder().setText("").build())).isEmpty());
     }
 
     @Test
@@ -228,17 +239,13 @@ public class StyledCaptionsTest {
      * As the player's decoder hands it to SentenceSubtitles
      */
     private static Subtitle decode(String webvtt) throws Exception {
-        Format format = Format.createTextSampleFormat(null, MimeTypes.TEXT_VTT, 0, "en");
+        Format format = new Format.Builder().setId(null).setSampleMimeType(MimeTypes.TEXT_VTT).setSelectionFlags(0).setLanguage("en").build();
         SubtitleDecoder decoder = SubtitleDecoderFactory.DEFAULT.createDecoder(format);
         Subtitle[] decoded = new Subtitle[1];
-        ((SimpleSubtitleDecoder) decoder).setTransformer(subtitle -> {
-            decoded[0] = subtitle;
-            return subtitle;
-        });
 
         try {
             SubtitleInputBuffer input = decoder.dequeueInputBuffer();
-            byte[] bytes = Util.getUtf8Bytes(webvtt);
+            byte[] bytes = SecondSubtitles.normalizeWebVttStyleBlock(Util.getUtf8Bytes(webvtt));
             input.ensureSpaceForWrite(bytes.length);
             input.data.put(bytes);
             input.data.flip();
@@ -253,6 +260,11 @@ public class StyledCaptionsTest {
                 if (output == null) {
                     Thread.sleep(5);
                 }
+            }
+
+            // Media3's decoder has no transformer hook: the decoded subtitle is taken from its output buffer
+            if (output != null) {
+                decoded[0] = (Subtitle) com.liskovsoft.sharedutils.helpers.Helpers.getField(output, "subtitle");
             }
 
             if (output == null || decoded[0] == null) {

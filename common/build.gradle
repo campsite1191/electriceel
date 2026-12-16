@@ -99,6 +99,9 @@ android {
         abortOnError true
         disable 'MissingTranslation'
         disable 'MissingQuantity'
+        // The app uses Media3's unstable APIs throughout (its renderers, track selection and SABR are built on them):
+        // annotating every use would touch hundreds of files for no runtime difference.
+        disable 'UnsafeOptInUsageError'
     }
 
     // gradle 4.6 migration: disable dimensions mechanism
@@ -136,9 +139,15 @@ dependencies {
 
     //////// BEGIN EXOPLAYER /////////
 
-    implementation project(':exoplayer-library')
-    implementation project(':exoplayer-extension-okhttp')
-    implementation project(':exoplayer-extension-cronet')
+    implementation 'androidx.media3:media3-exoplayer:' + media3Version
+    implementation 'androidx.media3:media3-exoplayer-dash:' + media3Version
+    implementation 'androidx.media3:media3-exoplayer-hls:' + media3Version
+    implementation 'androidx.media3:media3-exoplayer-smoothstreaming:' + media3Version
+    implementation 'androidx.media3:media3-session:' + media3Version
+    implementation 'androidx.media3:media3-ui:' + media3Version
+    implementation 'androidx.media3:media3-datasource-okhttp:' + media3Version
+    implementation 'androidx.media3:media3-datasource-cronet:' + media3Version
+    implementation project(':exoplayer-library-sabr')
 
     // implementation 'com.amazon.android:exoplayer:' + amazonExoplayerVersion
     // implementation 'com.amazon.android:extension-okhttp:' + amazonExoplayerVersion

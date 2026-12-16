@@ -11,8 +11,8 @@ import android.text.TextUtils;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.Format;
+import androidx.media3.common.C;
+import androidx.media3.common.Format;
 import com.google.android.exoplayer2.RendererReadiness;
 import com.google.android.exoplayer2.StartPlaybackCheck;
 import com.google.android.exoplayer2.mediacodec.CodecInitTimes;

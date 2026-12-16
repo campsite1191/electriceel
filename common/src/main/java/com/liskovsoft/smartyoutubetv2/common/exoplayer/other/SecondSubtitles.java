@@ -3,15 +3,16 @@ package com.liskovsoft.smartyoutubetv2.common.exoplayer.other;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.text.Cue;
-import com.google.android.exoplayer2.text.SimpleSubtitleDecoder;
-import com.google.android.exoplayer2.text.Subtitle;
-import com.google.android.exoplayer2.text.SubtitleDecoder;
-import com.google.android.exoplayer2.text.SubtitleDecoderException;
-import com.google.android.exoplayer2.text.SubtitleDecoderFactory;
-import com.google.android.exoplayer2.util.Util;
+import androidx.media3.common.C;
+import androidx.media3.common.Format;
+import androidx.media3.common.MimeTypes;
+import androidx.media3.common.text.Cue;
+import androidx.media3.extractor.text.SimpleSubtitleDecoder;
+import androidx.media3.extractor.text.Subtitle;
+import androidx.media3.extractor.text.SubtitleDecoder;
+import androidx.media3.extractor.text.SubtitleDecoderException;
+import androidx.media3.exoplayer.text.SubtitleDecoderFactory;
+import androidx.media3.common.util.Util;
 import com.liskovsoft.googlecommon.common.helpers.DefaultHeaders;
 import com.liskovsoft.googlecommon.common.helpers.RetrofitHelper;
 import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
@@ -84,10 +85,44 @@ public final class SecondSubtitles {
     }
 
     /**
+     * YouTube's WebVTT files declare their styles in a "Style:" header block (ended by a "##" line), which Media3's parser
+     * doesn't know: it expects an uppercase "STYLE" block of its own after the header. The block is put in that form, so the
+     * colors and italics it defines are applied as they were by ExoPlayer 2's parser (see StyledCaptions). Other files are
+     * returned as they are.
+     */
+    static byte[] normalizeWebVttStyleBlock(byte[] data) {
+        String text = new String(data, java.nio.charset.StandardCharsets.UTF_8);
+        String[] lines = text.split("\n", -1);
+
+        for (int i = 0; i < lines.length; i++) {
+            String line = lines[i].endsWith("\r") ? lines[i].substring(0, lines[i].length() - 1) : lines[i];
+
+            if (line.contains("-->")) {
+                break;
+            }
+
+            if ("Style:".equals(line.trim())) {
+                java.util.List<String> result = new java.util.ArrayList<>(java.util.Arrays.asList(lines));
+                result.remove(i);
+
+                if (i == 0 || !result.get(i - 1).trim().isEmpty()) {
+                    result.add(i, "");
+                    i++;
+                }
+
+                result.add(i, "STYLE");
+                return String.join("\n", result).getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            }
+        }
+
+        return data;
+    }
+
+    /**
      * A whole subtitle file, as the player's text renderer decodes it (see SubtitleDecoderFactory#DEFAULT)
      */
     static Subtitle decode(byte[] data, String mimeType) throws SubtitleDecoderException {
-        Format format = Format.createTextSampleFormat(null, mimeType, 0, null);
+        Format format = new Format.Builder().setSampleMimeType(mimeType).build();
         SubtitleDecoder decoder;
 
         try {
@@ -101,28 +136,53 @@ public final class SecondSubtitles {
                 throw new SubtitleDecoderException("Not a whole subtitle file: " + mimeType);
             }
 
-            return ((SimpleSubtitleDecoder) decoder).decodeFile(data);
+            // Media3's SimpleSubtitleDecoder has no decodeFile: the file goes through its buffers as a load's would
+            androidx.media3.extractor.text.SubtitleInputBuffer inputBuffer = decoder.dequeueInputBuffer();
+            byte[] file = MimeTypes.TEXT_VTT.equals(mimeType) ? normalizeWebVttStyleBlock(data) : data;
+            inputBuffer.ensureSpaceForWrite(file.length);
+            inputBuffer.data.put(file);
+            inputBuffer.flip();
+            inputBuffer.timeUs = 0;
+            decoder.queueInputBuffer(inputBuffer);
+
+            // The decoder works on its own thread: its output may not be there yet
+            androidx.media3.extractor.text.SubtitleOutputBuffer outputBuffer = null;
+
+            for (int i = 0; i < 200 && outputBuffer == null; i++) {
+                outputBuffer = decoder.dequeueOutputBuffer();
+
+                if (outputBuffer == null) {
+                    Thread.sleep(5);
+                }
+            }
+
+            Subtitle result = outputBuffer != null
+                    ? (Subtitle) com.liskovsoft.sharedutils.helpers.Helpers.getField(outputBuffer, "subtitle") : null;
+
+            if (result == null) {
+                throw new SubtitleDecoderException("Not a subtitle file: " + mimeType);
+            }
+
+            return result;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new SubtitleDecoderException("Not a subtitle file: " + mimeType, e);
         } finally {
             // Its own thread, started with it
             decoder.release();
         }
     }
 
-    /**
-     * A cue of the second track (see Merged): SubtitleManager shows it under the first's. A cue of its own, so that whatever reads
-     * the cues without knowing of the second shows its text.
-     */
-    public static final class SecondCue extends Cue {
-        /**
-         * As the second track has it
-         */
-        @NonNull
-        public final Cue cue;
+    // The copies of the second track's cues made by Merged, to their originals: Media3's Cue is
+    // final, so a second's cue is told apart by identity (see #split).
+    private static final java.util.Map<Cue, Cue> sSecondOriginals =
+            java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 
-        SecondCue(@NonNull Cue cue) {
-            super(cue.text);
-            this.cue = cue;
-        }
+    /** A copy of a second track's cue, registered to its original (see #split). */
+    private static Cue secondCopy(@NonNull Cue cue) {
+        Cue copy = new Cue.Builder().setText(cue.text).build();
+        sSecondOriginals.put(copy, cue);
+        return copy;
     }
 
     /**
@@ -130,8 +190,10 @@ public final class SecondSubtitles {
      */
     public static void split(@NonNull List<Cue> cues, @NonNull List<Cue> first, @NonNull List<Cue> second) {
         for (Cue cue : cues) {
-            if (cue instanceof SecondCue) {
-                second.add(((SecondCue) cue).cue);
+            Cue original = sSecondOriginals.get(cue);
+
+            if (original != null) {
+                second.add(original);
             } else {
                 first.add(cue);
             }
@@ -192,7 +254,7 @@ public final class SecondSubtitles {
             result.addAll(first);
 
             for (Cue cue : second) {
-                result.add(new SecondCue(cue));
+                result.add(secondCopy(cue));
             }
 
             return result;

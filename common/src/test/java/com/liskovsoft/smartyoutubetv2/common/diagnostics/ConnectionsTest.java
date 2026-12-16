@@ -4,15 +4,15 @@ import android.net.Uri;
 
 import androidx.annotation.Nullable;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.ext.cronet.CronetDataSource;
-import com.google.android.exoplayer2.source.chunk.Chunk;
-import com.google.android.exoplayer2.upstream.DataSource;
-import com.google.android.exoplayer2.upstream.DataSpec;
-import com.google.android.exoplayer2.upstream.Loader;
-import com.google.android.exoplayer2.upstream.ParsingLoadable;
-import com.google.android.exoplayer2.upstream.TransferListener;
+import androidx.media3.common.C;
+import androidx.media3.common.Format;
+import androidx.media3.datasource.cronet.CronetDataSource;
+import androidx.media3.exoplayer.source.chunk.Chunk;
+import androidx.media3.datasource.DataSource;
+import androidx.media3.datasource.DataSpec;
+import androidx.media3.exoplayer.upstream.Loader;
+import androidx.media3.exoplayer.upstream.ParsingLoadable;
+import androidx.media3.datasource.TransferListener;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.AdaptiveReadTimeout;
 
 import org.junit.After;
@@ -65,9 +65,21 @@ public class ConnectionsTest {
     private static final String HOST = "rr1---sn-example.googlevideo.com";
     private static final InetAddress IPV4 = address(new byte[] {(byte) 142, (byte) 250, 1, 1});
     private static final InetAddress IPV6 = address(new byte[] {0x26, 0x07, (byte) 0xf8, (byte) 0xb0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1});
-    private static final Format VIDEO = Format.createContainerFormat("248", "video/webm", "video/x-vnd.on2.vp9", "vp9", 17_668_000,
-            0, null);
-    private static final Format AUDIO = Format.createContainerFormat("251", "audio/webm", "audio/opus", "opus", 128_000, 0, "en");
+    private static final Format VIDEO = new Format.Builder()
+            .setId("248")
+            .setContainerMimeType("video/webm")
+            .setSampleMimeType("video/x-vnd.on2.vp9")
+            .setCodecs("vp9")
+            .setAverageBitrate(17_668_000)
+            .build();
+    private static final Format AUDIO = new Format.Builder()
+            .setId("251")
+            .setContainerMimeType("audio/webm")
+            .setSampleMimeType("audio/opus")
+            .setCodecs("opus")
+            .setAverageBitrate(128_000)
+            .setLanguage("en")
+            .build();
     /**
      * Of a SABR request: each has its own (rn)
      */
@@ -380,11 +392,15 @@ public class ConnectionsTest {
     }
 
     /**
-     * As CronetDataSource#open throws it when its thread is interrupted (e.g. a seek cancelled the load)
+     * As CronetDataSource#open throws it when its thread is interrupted (e.g. a seek cancelled the load): Media3's Cronet
+     * data source wraps it the same way, in an HttpDataSourceException over an InterruptedIOException.
      */
     private static IOException cronetInterrupted() {
-        return new CronetDataSource.OpenException(new CronetDataSource.InterruptedIOException(new InterruptedException()),
-                new DataSpec(Uri.parse("https://example.com/videoplayback")), UrlRequest.Status.INVALID);
+        java.io.InterruptedIOException interrupted = new java.io.InterruptedIOException("interrupted");
+        interrupted.initCause(new InterruptedException());
+        return new androidx.media3.datasource.HttpDataSource.HttpDataSourceException(interrupted,
+                new DataSpec(Uri.parse("https://example.com/videoplayback")),
+                androidx.media3.datasource.HttpDataSource.HttpDataSourceException.TYPE_OPEN);
     }
 
     /**
@@ -1098,12 +1114,12 @@ public class ConnectionsTest {
         assertEquals("audio chunk", Connections.describeLoad(new TestChunk(C.DATA_TYPE_MEDIA, AUDIO, null)));
         // Told by the container when the sample's type isn't known
         assertEquals("audio chunk", Connections.describeLoad(new TestChunk(C.DATA_TYPE_MEDIA,
-                Format.createContainerFormat("140", "audio/mp4", null, null, Format.NO_VALUE, 0, null), null)));
+                new Format.Builder().setId("140").setContainerMimeType("audio/mp4").setSampleMimeType(null).setCodecs(null).setAverageBitrate(Format.NO_VALUE).setSelectionFlags(0).setLanguage(null).build(), null)));
         assertEquals("subtitle chunk", Connections.describeLoad(new TestChunk(C.DATA_TYPE_MEDIA,
-                Format.createContainerFormat("en", null, "text/vtt", null, Format.NO_VALUE, 0, "en"), null)));
+                new Format.Builder().setId("en").setContainerMimeType(null).setSampleMimeType("text/vtt").setCodecs(null).setAverageBitrate(Format.NO_VALUE).setSelectionFlags(0).setLanguage("en").build(), null)));
         // A muxed one has no track of its own
         assertEquals("chunk", Connections.describeLoad(new TestChunk(C.DATA_TYPE_MEDIA,
-                Format.createContainerFormat("0", "application/x-mpegURL", null, null, Format.NO_VALUE, 0, null), null)));
+                new Format.Builder().setId("0").setContainerMimeType("application/x-mpegURL").setSampleMimeType(null).setCodecs(null).setAverageBitrate(Format.NO_VALUE).setSelectionFlags(0).setLanguage(null).build(), null)));
         assertEquals("manifest", Connections.describeLoad(new ParsingLoadable<>(new FakeDataSource(0, null),
                 Uri.parse("https://example.com/manifest.mpd"), C.DATA_TYPE_MANIFEST, (uri, inputStream) -> null)));
         // Not a loader's thread
@@ -1115,7 +1131,7 @@ public class ConnectionsTest {
      */
     @Test
     public void aSideLoadedSubtitleFileIsNamed() throws Exception {
-        Class<?> type = Class.forName("com.google.android.exoplayer2.source.SingleSampleMediaPeriod$SourceLoadable");
+        Class<?> type = Class.forName("androidx.media3.exoplayer.source.SingleSampleMediaPeriod$SourceLoadable");
         java.lang.reflect.Constructor<?> constructor = type.getDeclaredConstructor(DataSpec.class, DataSource.class);
         constructor.setAccessible(true);
         Loader.Loadable loadable = (Loader.Loadable) constructor.newInstance(
@@ -1169,7 +1185,7 @@ public class ConnectionsTest {
 
         TestChunk(int type, Format format, @Nullable LoadBody body) {
             super(new UnopenedDataSource(), new DataSpec(Uri.parse("https://example.com/videoplayback")), type, format,
-                    C.SELECTION_REASON_UNKNOWN, null, 0, 5_000_000);
+                    C.SELECTION_REASON_UNKNOWN, null, 0, 5_000_000, null);
             mBody = body;
         }
 
@@ -1179,6 +1195,9 @@ public class ConnectionsTest {
 
         @Override
         public void load() {
+            // As ExoPlayer 2's loader told it on this thread: the load the requests are made in (see CurrentLoad)
+            com.liskovsoft.smartyoutubetv2.common.exoplayer.other.CurrentLoad.setCurrentLoad(this, Thread.currentThread());
+
             try {
                 if (mBody != null) {
                     mBody.run();
@@ -1186,6 +1205,7 @@ public class ConnectionsTest {
             } catch (Throwable e) {
                 mError.set(e);
             } finally {
+                com.liskovsoft.smartyoutubetv2.common.exoplayer.other.CurrentLoad.setCurrentLoad(null, null);
                 mDone.countDown();
             }
         }

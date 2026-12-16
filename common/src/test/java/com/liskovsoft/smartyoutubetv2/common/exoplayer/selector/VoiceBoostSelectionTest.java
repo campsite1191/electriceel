@@ -1,16 +1,17 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.selector;
 
+import androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException;
 import android.net.Uri;
 import android.util.Pair;
 
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.source.TrackGroup;
-import com.google.android.exoplayer2.source.TrackGroupArray;
-import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
-import com.google.android.exoplayer2.trackselection.TrackSelection.Definition;
-import com.google.android.exoplayer2.upstream.DataSpec;
-import com.google.android.exoplayer2.upstream.HttpDataSource.InvalidResponseCodeException;
-import com.google.android.exoplayer2.util.MimeTypes;
+import androidx.media3.common.Format;
+import androidx.media3.common.TrackGroup;
+import androidx.media3.exoplayer.source.TrackGroupArray;
+import androidx.media3.exoplayer.trackselection.DefaultTrackSelector;
+import androidx.media3.exoplayer.trackselection.ExoTrackSelection.Definition;
+import androidx.media3.datasource.DataSpec;
+import androidx.media3.datasource.HttpDataSource;
+import androidx.media3.common.MimeTypes;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailure;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.errors.TrackErrorFixer;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
@@ -108,7 +109,7 @@ public class VoiceBoostSelectionTest {
 
     @Test
     public void codecErrorFallback_skipsVoiceBoost() {
-        mManager.setTrackSelector(new DefaultTrackSelector());
+        mManager.setTrackSelector(new DefaultTrackSelector(org.robolectric.RuntimeEnvironment.getApplication()));
         Format opus = audio("251", MimeTypes.AUDIO_OPUS, "opus", 200_000, false, false);
         Format aacVoiceBoost = audio("140", MimeTypes.AUDIO_AAC, "mp4a.40.2", 131_000, false, true);
         Format aac = audio("140", MimeTypes.AUDIO_AAC, "mp4a.40.2", 130_000, false, false);
@@ -117,8 +118,8 @@ public class VoiceBoostSelectionTest {
 
         TrackErrorFixer fixer = new TrackErrorFixer(mManager);
         // A live stream's segment not there: another codec (a regular video's 503 isn't one, every format fails it)
-        boolean isFixed = fixer.fixError(new InvalidResponseCodeException(404, Collections.emptyMap(),
-                new DataSpec(Uri.parse("https://example.com/videoplayback/mime/audio"))), PlayerFailure.TRACK_AUDIO);
+        boolean isFixed = fixer.fixError(new InvalidResponseCodeException(404, null, null, Collections.emptyMap(),
+                new DataSpec(Uri.parse("https://example.com/videoplayback/mime/audio")), null), PlayerFailure.TRACK_AUDIO);
 
         assertTrue(isFixed);
         MediaTrack selected = mManager.getSelectedTrack(TrackSelectorManager.RENDERER_INDEX_AUDIO);
@@ -149,7 +150,6 @@ public class VoiceBoostSelectionTest {
     }
 
     private static Format audio(String id, String mimeType, String codecs, int bitrate, boolean isDrc, boolean isVb) {
-        return Format.createAudioSampleFormat(id, mimeType, codecs, bitrate, Format.NO_VALUE, 2, 48_000,
-                null, null, 0, "en", isDrc, isVb);
+        return new Format.Builder().setId(id).setSampleMimeType(mimeType).setCodecs(codecs).setAverageBitrate(bitrate).setMaxInputSize(Format.NO_VALUE).setChannelCount(2).setSampleRate(48_000).setSelectionFlags(0).setLanguage("en").setMetadata(new androidx.media3.common.Metadata(new com.google.android.exoplayer2.source.sabr.parser.models.SabrFormatMetadata(null, null, 0, isDrc, isVb))).build();
     }
 }

@@ -7,8 +7,7 @@ import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 
-import com.google.android.exoplayer2.ExoPlayerFactory;
-import com.google.android.exoplayer2.SimpleExoPlayer;
+import androidx.media3.exoplayer.ExoPlayer;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 
 import org.junit.After;
@@ -33,7 +32,7 @@ import java.util.List;
 @Config(sdk = 34)
 public class DebugInfoManagerAfrTest {
     private Activity mActivity;
-    private SimpleExoPlayer mPlayer;
+    private ExoPlayer mPlayer;
     private DebugInfoManager mManager;
     private boolean mSavedAfrEnabled;
 
@@ -41,7 +40,7 @@ public class DebugInfoManagerAfrTest {
     public void setUp() {
         mActivity = Robolectric.buildActivity(Activity.class).setup().get();
         mSavedAfrEnabled = PlayerData.instance(mActivity).isAfrEnabled();
-        mPlayer = ExoPlayerFactory.newSimpleInstance(mActivity);
+        mPlayer = new ExoPlayer.Builder(mActivity).build();
         mManager = new DebugInfoManager(new FrameLayout(mActivity), mPlayer, new ExoPlayerInitializer(mActivity));
     }
 

@@ -5,7 +5,7 @@ import android.os.SystemClock;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
-import com.google.android.exoplayer2.upstream.Loader;
+import androidx.media3.exoplayer.upstream.Loader;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;

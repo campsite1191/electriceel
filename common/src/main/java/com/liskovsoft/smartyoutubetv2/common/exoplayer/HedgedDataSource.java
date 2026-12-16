@@ -1,14 +1,16 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer;
 
+import android.annotation.SuppressLint;
 import android.net.Uri;
 
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
-import com.google.android.exoplayer2.upstream.DataSource;
-import com.google.android.exoplayer2.upstream.DataSpec;
-import com.google.android.exoplayer2.upstream.Loader;
-import com.google.android.exoplayer2.upstream.TransferListener;
+import androidx.media3.datasource.DataSource;
+import androidx.media3.datasource.DataSpec;
+import androidx.media3.exoplayer.upstream.Loader;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.CurrentLoad;
+import androidx.media3.datasource.TransferListener;
 import com.liskovsoft.sharedutils.mylogger.Log;
 
 import java.io.IOException;
@@ -204,12 +206,13 @@ final class HedgedDataSource implements DataSource {
         }
     }
 
+    @SuppressLint("WrongConstant") // Our own flag (see SabrChunkSource)
     private static boolean isHedged(DataSpec dataSpec) {
-        return dataSpec.isFlagSet(DataSpec.FLAG_INITIALIZATION) && dataSpec.httpMethod == DataSpec.HTTP_METHOD_GET;
+        return dataSpec.isFlagSet(com.google.android.exoplayer2.source.sabr.SabrChunkSource.FLAG_INITIALIZATION) && dataSpec.httpMethod == DataSpec.HTTP_METHOD_GET;
     }
 
     /**
-     * A source's open on a thread of its own, told as the load's (see Loader#getCurrentLoadable: the requests in flight a stall tells of,
+     * A source's open on a thread of its own, told as the load's (see CurrentLoad#getCurrentLoadable: the requests in flight a stall tells of,
      * the connections and openings of a start, a canceled load's OkHttp call, are found by it): told to the queue when it ends
      */
     private static final class Attempt {
@@ -234,14 +237,14 @@ final class HedgedDataSource implements DataSource {
          * On the load's thread
          */
         static Attempt start(DataSource source, DataSpec dataSpec, BlockingQueue<Attempt> finished) {
-            Attempt attempt = new Attempt(source, Loader.getCurrentLoadable(), Loader.getCurrentLoadThread());
+            Attempt attempt = new Attempt(source, CurrentLoad.getCurrentLoadable(), CurrentLoad.getCurrentLoadThread());
             sExecutor.execute(() -> attempt.run(dataSpec, finished));
 
             return attempt;
         }
 
         private void run(DataSpec dataSpec, BlockingQueue<Attempt> finished) {
-            Loader.setCurrentLoad(mLoadable, mLoadThread);
+            CurrentLoad.setCurrentLoad(mLoadable, mLoadThread);
 
             try {
                 length = source.open(dataSpec);
@@ -251,7 +254,7 @@ final class HedgedDataSource implements DataSource {
                 error = new IOException(e);
             } finally {
                 // The pool's thread runs another's next
-                Loader.setCurrentLoad(null, null);
+                CurrentLoad.setCurrentLoad(null, null);
             }
 
             synchronized (this) {

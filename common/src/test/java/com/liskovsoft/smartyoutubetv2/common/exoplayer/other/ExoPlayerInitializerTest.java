@@ -1,9 +1,12 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.other;
 
-import com.google.android.exoplayer2.DefaultLoadControl;
-import com.google.android.exoplayer2.Renderer;
-import com.google.android.exoplayer2.source.TrackGroupArray;
-import com.google.android.exoplayer2.trackselection.TrackSelectionArray;
+import androidx.media3.common.C;
+import androidx.media3.common.Timeline;
+import androidx.media3.exoplayer.LoadControl;
+import androidx.media3.exoplayer.analytics.PlayerId;
+import androidx.media3.exoplayer.DefaultLoadControl;
+import androidx.media3.exoplayer.source.TrackGroupArray;
+import androidx.media3.exoplayer.trackselection.ExoTrackSelection;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 
 import org.junit.After;
@@ -52,9 +55,9 @@ public class ExoPlayerInitializerTest {
 
         assertEquals(getMaxBufferBytes(initializer), getField(control, "targetBufferBytesOverwrite"));
         assertFalse((Boolean) getField(control, "prioritizeTimeOverSizeThresholds"));
-        assertEquals(0L, control.getBackBufferDurationUs());
-        assertTrue(control.retainBackBufferFromKeyframe());
-        assertEquals(50_000_000L, getField(control, "minBufferVideoUs"));
+        assertEquals(0L, control.getBackBufferDurationUs(PlayerId.UNSET));
+        assertTrue(control.retainBackBufferFromKeyframe(PlayerId.UNSET));
+        assertEquals(50_000_000L, getField(control, "minBufferUs"));
     }
 
     /**
@@ -69,7 +72,7 @@ public class ExoPlayerInitializerTest {
 
         assertEquals(getMaxBufferBytes(initializer), getField(control, "targetBufferBytesOverwrite"));
         assertFalse((Boolean) getField(control, "prioritizeTimeOverSizeThresholds"));
-        assertEquals(0L, control.getBackBufferDurationUs());
+        assertEquals(0L, control.getBackBufferDurationUs(PlayerId.UNSET));
         assertEquals(100_000_000L, getField(control, "maxBufferUs"));
     }
 
@@ -84,7 +87,7 @@ public class ExoPlayerInitializerTest {
         DefaultLoadControl control = createLoadControl(initializer);
 
         assertTrue((Boolean) getField(control, "prioritizeTimeOverSizeThresholds"));
-        assertEquals(0L, control.getBackBufferDurationUs());
+        assertEquals(0L, control.getBackBufferDurationUs(PlayerId.UNSET));
         assertEquals(30_000_000L, getField(control, "maxBufferUs"));
     }
 
@@ -94,8 +97,10 @@ public class ExoPlayerInitializerTest {
 
     /**
      * 20TP218P: with the highest buffer, a dash+hls source never loaded the HLS segment it needs to be prepared ("loading held,
-     * buffered 0.0 s, 0 MB" for up to 59 s): DefaultLoadControl's byte target is 0 till the tracks are selected, and the high buffers
+     * buffered 0.0 s, 0 MB" for up to 59 s): DefaultLoadControl's byte target was 0 till the tracks are selected, and the high buffers
      * put the bytes first. It loads till they are, then the byte target holds as before.
+     * Media3's DefaultLoadControl applies the byte target from the prepare (see resetPlayerLoadingState), so its own loading
+     * already continues here; the timed wrapper's forcing (see TimedLoadControl) is now belt and braces, kept for its timing.
      */
     @Test
     public void aSourceStillPreparingLoadsWithTheHighBuffers() throws Exception {
@@ -104,20 +109,69 @@ public class ExoPlayerInitializerTest {
         DefaultLoadControl control = createLoadControl(initializer);
         TimedLoadControl timed = new TimedLoadControl(control);
 
-        timed.onPrepared();
+        timed.onPrepared(PlayerId.UNSET);
 
-        assertFalse(control.shouldContinueLoading(0, 1f));
-        assertTrue(timed.shouldContinueLoading(0, 1f));
+        assertTrue(control.shouldContinueLoading(parameters(0)));
+        assertTrue(timed.shouldContinueLoading(parameters(0)));
 
-        timed.onTracksSelected(new Renderer[0], TrackGroupArray.EMPTY, new TrackSelectionArray());
+        timed.onTracksSelected(parameters(0), TrackGroupArray.EMPTY, new ExoTrackSelection[0]);
 
-        assertTrue(timed.shouldContinueLoading(0, 1f));
+        assertTrue(timed.shouldContinueLoading(parameters(0)));
         // Past the longest duration: held, as before
-        assertFalse(timed.shouldContinueLoading(101_000_000L, 1f));
+        assertFalse(timed.shouldContinueLoading(parameters(101_000_000L)));
 
-        timed.onStopped();
+        timed.onStopped(PlayerId.UNSET);
+        // A stopped player's loading state is gone in Media3's DefaultLoadControl: prepared again, it loads till tracks are selected again
+        timed.onPrepared(PlayerId.UNSET);
 
-        assertTrue(timed.shouldContinueLoading(0, 1f));
+        assertTrue(timed.shouldContinueLoading(parameters(0)));
+    }
+
+    private static final Object PERIOD_UID = new Object();
+
+    private static LoadControl.Parameters parameters(long bufferedDurationUs) {
+        return new LoadControl.Parameters(PlayerId.UNSET, timeline(),
+                new androidx.media3.exoplayer.source.MediaSource.MediaPeriodId(PERIOD_UID), 0, bufferedDurationUs, 1f, false, false, 0, 0);
+    }
+
+    /**
+     * A timeline of one period (the parameters' own): DefaultLoadControl looks the period up by its uid to tell a local
+     * playback (see DefaultLoadControl#isLocalPlayback), which an empty timeline can't answer.
+     */
+    private static Timeline timeline() {
+        return new Timeline() {
+            @Override
+            public int getWindowCount() {
+                return 1;
+            }
+
+            @Override
+            public Window getWindow(int windowIndex, Window window, long defaultPositionUs) {
+                window.mediaItem = androidx.media3.common.MediaItem.fromUri("https://example.com/videoplayback");
+                return window;
+            }
+
+            @Override
+            public int getPeriodCount() {
+                return 1;
+            }
+
+            @Override
+            public Period getPeriod(int periodIndex, Period period, boolean useLazyPlaceholder) {
+                period.uid = PERIOD_UID;
+                return period;
+            }
+
+            @Override
+            public int getIndexOfPeriod(Object periodUid) {
+                return periodUid == PERIOD_UID ? 0 : C.INDEX_UNSET;
+            }
+
+            @Override
+            public Object getUidOfPeriod(int periodIndex) {
+                return PERIOD_UID;
+            }
+        };
     }
 
     private static DefaultLoadControl createLoadControl(ExoPlayerInitializer initializer) throws Exception {

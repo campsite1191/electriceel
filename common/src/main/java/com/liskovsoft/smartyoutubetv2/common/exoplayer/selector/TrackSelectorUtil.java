@@ -7,13 +7,14 @@ import android.util.Pair;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.Player;
-import com.google.android.exoplayer2.mediacodec.MediaCodecInfo;
-import com.google.android.exoplayer2.mediacodec.MediaCodecUtil;
-import com.google.android.exoplayer2.mediacodec.MediaCodecUtil.DecoderQueryException;
-import com.google.android.exoplayer2.util.MimeTypes;
+import androidx.media3.common.C;
+import androidx.media3.common.Format;
+import androidx.media3.common.Player;
+import androidx.media3.exoplayer.mediacodec.MediaCodecInfo;
+import androidx.media3.exoplayer.mediacodec.MediaCodecUtil;
+import androidx.media3.exoplayer.mediacodec.MediaCodecUtil.DecoderQueryException;
+import com.google.android.exoplayer2.source.sabr.parser.models.SabrFormatMetadata;
+import androidx.media3.common.MimeTypes;
 import com.liskovsoft.sharedutils.helpers.DeviceHelpers;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.SubtitleTrack;
@@ -472,7 +473,9 @@ public class TrackSelectorUtil {
     }
 
     public static boolean isDrc(Format format) {
-        return format != null && (Helpers.endsWithAny(format.id, "drc") || format.isDrc);
+        SabrFormatMetadata metadata = format != null ? SabrFormatMetadata.from(format) : null;
+
+        return format != null && (Helpers.endsWithAny(format.id, "drc") || (metadata != null && metadata.isDrc));
     }
 
     /**
@@ -488,10 +491,12 @@ public class TrackSelectorUtil {
 
     /**
      * Voice boost audio variant: speech enhanced, music and ambience lowered.<br/>
-     * The parsers set {@link Format#isVb}. A manifest built by the MPD builder marks it with "-vb" in the id.
+     * The parsers set it on the format's SABR metadata (see SabrFormatMetadata). A manifest built by the MPD builder marks it with "-vb" in the id.
      */
     public static boolean isVb(Format format) {
-        return format != null && (format.isVb || (format.id != null && format.id.contains("-vb")));
+        SabrFormatMetadata metadata = format != null ? SabrFormatMetadata.from(format) : null;
+
+        return format != null && ((metadata != null && metadata.isVb) || (format.id != null && format.id.contains("-vb")));
     }
 
     /**

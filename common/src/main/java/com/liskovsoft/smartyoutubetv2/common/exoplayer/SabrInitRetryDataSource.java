@@ -1,18 +1,21 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer;
 
+import android.annotation.SuppressLint;
 import android.net.Uri;
 import android.os.SystemClock;
 
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
-import com.google.android.exoplayer2.C;
+import androidx.media3.common.C;
 import com.google.android.exoplayer2.source.sabr.GoogleVideoHosts;
+import com.google.android.exoplayer2.source.sabr.SabrChunkSource;
 import com.google.android.exoplayer2.source.sabr.SabrNextHost;
-import com.google.android.exoplayer2.upstream.DataSource;
-import com.google.android.exoplayer2.upstream.DataSpec;
-import com.google.android.exoplayer2.upstream.Loader;
-import com.google.android.exoplayer2.upstream.TransferListener;
+import androidx.media3.datasource.DataSource;
+import androidx.media3.datasource.DataSpec;
+import androidx.media3.exoplayer.upstream.Loader;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.CurrentLoad;
+import androidx.media3.datasource.TransferListener;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.InitResends;
 
@@ -191,7 +194,7 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
 
         // A row of the start's (see InitResends): on the load's thread, which names the load
         String nextHost = nextUrl != null ? secondSpec.uri.getHost() : null;
-        cut.onResent(InitResends.onResent(Loader.getCurrentLoadable(), firstTryMs, isOpened, nextHost));
+        cut.onResent(InitResends.onResent(CurrentLoad.getCurrentLoadable(), firstTryMs, isOpened, nextHost));
 
         first.abandon();
         replacePrimary();
@@ -307,15 +310,17 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
     /**
      * Its init requests are POSTs flagged as such (see DefaultSabrChunkSource#newInitializationChunk)
      */
+    @SuppressLint("WrongConstant") // Our own flags (see SabrChunkSource)
     private static boolean isInitRequest(DataSpec dataSpec) {
-        return dataSpec.isFlagSet(DataSpec.FLAG_INITIALIZATION) && dataSpec.httpMethod == DataSpec.HTTP_METHOD_POST;
+        return dataSpec.isFlagSet(SabrChunkSource.FLAG_INITIALIZATION) && dataSpec.httpMethod == DataSpec.HTTP_METHOD_POST;
     }
 
     /**
      * A track's first media request after a seek: a POST flagged as such (see DefaultSabrChunkSource#newMediaChunk)
      */
+    @SuppressLint("WrongConstant")
     private static boolean isAfterSeekRequest(DataSpec dataSpec) {
-        return dataSpec.isFlagSet(DataSpec.FLAG_AFTER_SEEK) && dataSpec.httpMethod == DataSpec.HTTP_METHOD_POST;
+        return dataSpec.isFlagSet(SabrChunkSource.FLAG_AFTER_SEEK) && dataSpec.httpMethod == DataSpec.HTTP_METHOD_POST;
     }
 
     /**
@@ -376,7 +381,7 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
     }
 
     /**
-     * A source's open on a thread of its own, told as the load's (see Loader#getCurrentLoadable: the connections and openings of a start
+     * A source's open on a thread of its own, told as the load's (see CurrentLoad#getCurrentLoadable: the connections and openings of a start
      * name their load by it): told to the queue when it ends
      */
     private static final class Attempt {
@@ -428,7 +433,7 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
          * CancelableCalls)
          */
         static Attempt start(DataSource source, DataSpec dataSpec, BlockingQueue<Attempt> finished, Cut cut, boolean peeks) {
-            Attempt attempt = new Attempt(source, peeks, cut, Loader.getCurrentLoadable(), Loader.getCurrentLoadThread());
+            Attempt attempt = new Attempt(source, peeks, cut, CurrentLoad.getCurrentLoadable(), CurrentLoad.getCurrentLoadThread());
             sExecutor.execute(() -> attempt.run(dataSpec, finished));
 
             return attempt;
@@ -445,7 +450,7 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
                 mThread = Thread.currentThread();
             }
 
-            Loader.setCurrentLoad(mLoadable, mLoadThread);
+            CurrentLoad.setCurrentLoad(mLoadable, mLoadThread);
 
             try {
                 length = source.open(dataSpec);
@@ -475,7 +480,7 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
                 }
             } finally {
                 // The pool's thread runs another's next
-                Loader.setCurrentLoad(null, null);
+                CurrentLoad.setCurrentLoad(null, null);
             }
 
             boolean isAbandoned;

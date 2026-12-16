@@ -1,22 +1,26 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer;
 
+import android.annotation.SuppressLint;
 import android.net.Uri;
 import android.os.SystemClock;
 
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.source.chunk.Chunk;
+import androidx.media3.common.C;
+import androidx.media3.common.Format;
+import androidx.media3.exoplayer.source.chunk.Chunk;
 import com.google.android.exoplayer2.source.sabr.SabrNextHost;
 import com.google.android.exoplayer2.source.sabr.SabrSessionRenewal;
-import com.google.android.exoplayer2.upstream.DataSource;
-import com.google.android.exoplayer2.upstream.DataSpec;
-import com.google.android.exoplayer2.upstream.HttpDataSource.HttpDataSourceException;
-import com.google.android.exoplayer2.upstream.Loader;
-import com.google.android.exoplayer2.upstream.TransferListener;
-import com.google.android.exoplayer2.util.MimeTypes;
+import androidx.media3.datasource.DataSource;
+import androidx.media3.datasource.DataSpec;
+import androidx.media3.datasource.HttpDataSource;
+import androidx.media3.datasource.HttpDataSource.HttpDataSourceException;
+import com.google.android.exoplayer2.source.sabr.SabrChunkSource;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.CurrentLoad;
+import androidx.media3.exoplayer.upstream.Loader;
+import androidx.media3.datasource.TransferListener;
+import androidx.media3.common.MimeTypes;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.FormatAttempts;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlaybackSpeed;
@@ -180,6 +184,8 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, Sab
         mSessionRenewal = renewal;
     }
 
+    // Our own flag (see SabrChunkSource): lint only knows Media3's DataSpec flags
+    @SuppressLint("WrongConstant")
     @Override
     public long open(DataSpec dataSpec) throws IOException {
         mDataSpec = null;
@@ -187,7 +193,7 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, Sab
         long length = mUpstream.open(dataSpec);
         SabrSessionRenewal renewal = mSessionRenewal;
         mDataSpec = dataSpec;
-        mIsWatched = dataSpec.isFlagSet(DataSpec.FLAG_MEDIA_AT_LINE_SPEED);
+        mIsWatched = dataSpec.isFlagSet(SabrChunkSource.FLAG_MEDIA_AT_LINE_SPEED);
         mIsCut = false;
         mSessionId = renewal != null ? renewal.getRequestSessionId() : -1;
         mIsRenewalAsked = false;
@@ -197,7 +203,7 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, Sab
         mSamples.clear();
 
         // The format it's of, as the load's chunk says: what it plays at
-        Loader.Loadable loadable = Loader.getCurrentLoadable();
+        Loader.Loadable loadable = CurrentLoad.getCurrentLoadable();
         Format format = loadable instanceof Chunk ? ((Chunk) loadable).trackFormat : null;
         mAverageKbps = format != null ? sAverageBitrates.getAverageKbps(format.id) : -1;
         mLoad = describeLoad(format);

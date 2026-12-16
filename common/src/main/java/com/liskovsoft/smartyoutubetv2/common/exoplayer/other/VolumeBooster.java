@@ -6,39 +6,50 @@ import android.os.Build.VERSION;
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 
-import com.google.android.exoplayer2.SimpleExoPlayer;
-import com.google.android.exoplayer2.audio.AudioListener;
+import androidx.media3.common.C;
+import androidx.media3.common.Format;
+import androidx.media3.common.Player;
+import androidx.media3.common.Tracks;
+import androidx.media3.exoplayer.ExoPlayer;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.misc.TickleManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.TickleManager.TickleListener;
 
-public class VolumeBooster implements AudioListener, TickleListener {
+public class VolumeBooster implements Player.Listener, TickleListener {
     private static final String TAG = VolumeBooster.class.getSimpleName();
     private static final int DRIFT_FIX_INTERVAL_MINUTES = 5;
     private boolean mIsEnabled;
     private final float mVolume;
-    private final SimpleExoPlayer mPlayer;
+    private final ExoPlayer mPlayer;
     private LoudnessEnhancer mBooster;
     private boolean mIsSupported;
     private int mCurrentSessionId = -1;
     private int mGainMb;
     private int mTickleCount;
 
-    public VolumeBooster(boolean enabled, float volume, @Nullable SimpleExoPlayer player) {
+    public VolumeBooster(boolean enabled, float volume, @Nullable ExoPlayer player) {
         mIsEnabled = enabled;
         mVolume = volume;
         mPlayer = player;
     }
 
     @Override
-    public void onAudioSessionId(int audioSessionId) {
+    public void onAudioSessionIdChanged(int audioSessionId) {
         if (VERSION.SDK_INT < 19 || mVolume <= 1) {
             return;
         }
 
         // NOTE: 5.1 audio cannot be boosted (format isn't supported error)
-        if (mPlayer != null && mPlayer.getAudioFormat() != null && mPlayer.getAudioFormat().channelCount > 2) {
-            return;
+        if (mPlayer != null) {
+            for (Tracks.Group group : mPlayer.getCurrentTracks().getGroups()) {
+                if (group.getType() == C.TRACK_TYPE_AUDIO && group.isSelected()) {
+                    for (int i = 0; i < group.length; i++) {
+                        if (group.isTrackSelected(i) && group.getTrackFormat(i).channelCount > 2) {
+                            return;
+                        }
+                    }
+                }
+            }
         }
 
         Log.d(TAG, "Audio session id is %s, supported gain %s", audioSessionId, LoudnessEnhancer.PARAM_TARGET_GAIN_MB);

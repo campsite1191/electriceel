@@ -1,21 +1,19 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.selector;
 
+import android.content.Context;
 import android.util.Pair;
 import androidx.annotation.Nullable;
-import com.google.android.exoplayer2.ExoPlaybackException;
-import com.google.android.exoplayer2.RendererCapabilities;
-import com.google.android.exoplayer2.source.TrackGroupArray;
-import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
-import com.google.android.exoplayer2.trackselection.TrackSelection.Definition;
-import com.google.android.exoplayer2.trackselection.TrackSelection.Factory;
+import androidx.media3.common.C;
+import androidx.media3.exoplayer.ExoPlaybackException;
+import androidx.media3.exoplayer.source.TrackGroupArray;
+import androidx.media3.exoplayer.trackselection.DefaultTrackSelector;
+import androidx.media3.exoplayer.trackselection.ExoTrackSelection.Definition;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorManager;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
 
 public class RestoreTrackSelector extends DefaultTrackSelector {
     private static final String TAG = RestoreTrackSelector.class.getSimpleName();
-    private static final int FORMAT_NOT_SUPPORTED = 19;
-    private static final int FORMAT_FORCE_SUPPORT = 52;
     private TrackSelectorCallback mCallback;
 
     public interface TrackSelectorCallback {
@@ -27,10 +25,8 @@ public class RestoreTrackSelector extends DefaultTrackSelector {
         void updateSubtitleTrackSelection(TrackGroupArray groups, Parameters params, Definition definition);
     }
 
-    public RestoreTrackSelector(Factory trackSelectionFactory) {
-        super(trackSelectionFactory);
-        // Could help with Shield resolution bug?
-        //setParameters(buildUponParameters().setForceHighestSupportedBitrate(true));
+    public RestoreTrackSelector(Context context) {
+        super(context);
     }
 
     public void setOnTrackSelectCallback(TrackSelectorCallback callback) {
@@ -120,17 +116,31 @@ public class RestoreTrackSelector extends DefaultTrackSelector {
     //    invalidate();
     //}
 
-    // Exo 2.10 and up
+    // Media3's select*Track returns the renderer's index as the pair's second (definitions[second] in selectAllTracks):
+    // a custom pick's index is its type's renderer (see groupsForType), not a score as in ExoPlayer 2.
+    private static int rendererIndexForType(MappedTrackInfo mappedTrackInfo, int trackType) {
+        for (int i = 0; i < mappedTrackInfo.getRendererCount(); i++) {
+            if (mappedTrackInfo.getRendererType(i) == trackType) {
+                return i;
+            }
+        }
+
+        return C.INDEX_UNSET;
+    }
+
     @Nullable
     @Override
-    protected Definition selectVideoTrack(TrackGroupArray groups, int[][] formatSupports, int mixedMimeTypeAdaptationSupports,
-                                              Parameters params, boolean enableAdaptiveTrackSelection) throws ExoPlaybackException {
+    protected Pair<Definition, Integer> selectVideoTrack(MappedTrackInfo mappedTrackInfo, int[][][] formatSupports,
+                                                          int[] mixedMimeTypeAdaptationSupports, Parameters params,
+                                                          @Nullable String selectedAudioLanguage) throws ExoPlaybackException {
+        TrackGroupArray groups = groupsForType(mappedTrackInfo, C.TRACK_TYPE_VIDEO);
+
         if (mCallback != null) {
             Pair<Definition, MediaTrack> resultPair = mCallback.onSelectVideoTrack(groups, params);
 
             if (resultPair != null) {
                 Log.d(TAG, "selectVideoTrack: choose custom video processing");
-                return resultPair.first;
+                return new Pair<>(resultPair.first, rendererIndexForType(mappedTrackInfo, C.TRACK_TYPE_VIDEO));
             } else {
                 return null; // video disabled
             }
@@ -138,26 +148,28 @@ public class RestoreTrackSelector extends DefaultTrackSelector {
 
         Log.d(TAG, "selectVideoTrack: choose default video processing");
 
-        Definition definition = super.selectVideoTrack(groups, formatSupports, mixedMimeTypeAdaptationSupports, params, false);
+        Pair<Definition, Integer> definitionPair = super.selectVideoTrack(mappedTrackInfo, formatSupports,
+                mixedMimeTypeAdaptationSupports, params, selectedAudioLanguage);
 
         // Don't invoke if track already has been selected by the app
-        if (mCallback != null && definition != null) {
-            mCallback.updateVideoTrackSelection(groups, params, definition);
+        if (mCallback != null && definitionPair != null) {
+            mCallback.updateVideoTrackSelection(groups, params, definitionPair.first);
         }
 
-        return definition;
+        return definitionPair;
     }
 
-    // Exo 2.10 and up
     @Nullable
     @Override
-    protected Pair<Definition, AudioTrackScore> selectAudioTrack(TrackGroupArray groups, int[][] formatSupports,
-                                                                 int mixedMimeTypeAdaptationSupports, Parameters params, boolean enableAdaptiveTrackSelection) throws ExoPlaybackException {
+    protected Pair<Definition, Integer> selectAudioTrack(MappedTrackInfo mappedTrackInfo, int[][][] formatSupports,
+                                                         int[] mixedMimeTypeAdaptationSupports, Parameters params) throws ExoPlaybackException {
+        TrackGroupArray groups = groupsForType(mappedTrackInfo, C.TRACK_TYPE_AUDIO);
+
         if (mCallback != null) {
             Pair<Definition, MediaTrack> resultPair = mCallback.onSelectAudioTrack(groups, params);
             if (resultPair != null) {
                 Log.d(TAG, "selectVideoTrack: choose custom audio processing");
-                return new Pair<>(resultPair.first, new AudioTrackScore(resultPair.second.format, params, RendererCapabilities.FORMAT_HANDLED));
+                return new Pair<>(resultPair.first, rendererIndexForType(mappedTrackInfo, C.TRACK_TYPE_AUDIO));
             } else {
                 return null; // audio disabled
             }
@@ -165,8 +177,8 @@ public class RestoreTrackSelector extends DefaultTrackSelector {
 
         Log.d(TAG, "selectAudioTrack: choose default audio processing");
 
-        Pair<Definition, AudioTrackScore> definitionPair = super.selectAudioTrack(groups, formatSupports,
-                mixedMimeTypeAdaptationSupports, params, false);
+        Pair<Definition, Integer> definitionPair = super.selectAudioTrack(mappedTrackInfo, formatSupports,
+                mixedMimeTypeAdaptationSupports, params);
 
         // Don't invoke if track already has been selected by the app
         if (mCallback != null && definitionPair != null) {
@@ -176,22 +188,23 @@ public class RestoreTrackSelector extends DefaultTrackSelector {
         return definitionPair;
     }
 
-    // Exo 2.10 and up
     @Nullable
     @Override
-    protected Pair<Definition, TextTrackScore> selectTextTrack(TrackGroupArray groups, int[][] formatSupport, Parameters params,
-                                                               @Nullable String selectedAudioLanguage) throws ExoPlaybackException {
+    protected Pair<Definition, Integer> selectTextTrack(MappedTrackInfo mappedTrackInfo, int[][][] formatSupports, Parameters params,
+                                                        @Nullable String selectedAudioLanguage) throws ExoPlaybackException {
+        TrackGroupArray groups = groupsForType(mappedTrackInfo, C.TRACK_TYPE_TEXT);
+
         if (mCallback != null) {
             Pair<Definition, MediaTrack> resultPair = mCallback.onSelectSubtitleTrack(groups, params);
             if (resultPair != null) {
                 Log.d(TAG, "selectTextTrack: choose custom text processing");
-                return new Pair<>(resultPair.first, new TextTrackScore(resultPair.second.format, params, RendererCapabilities.FORMAT_HANDLED, ""));
+                return new Pair<>(resultPair.first, rendererIndexForType(mappedTrackInfo, C.TRACK_TYPE_TEXT));
             }
         }
 
         Log.d(TAG, "selectTextTrack: choose default text processing");
 
-        Pair<Definition, TextTrackScore> definitionPair = super.selectTextTrack(groups, formatSupport, params, selectedAudioLanguage);
+        Pair<Definition, Integer> definitionPair = super.selectTextTrack(mappedTrackInfo, formatSupports, params, selectedAudioLanguage);
 
         // Don't invoke if track already has been selected by the app
         if (mCallback != null && definitionPair != null) {
@@ -201,13 +214,13 @@ public class RestoreTrackSelector extends DefaultTrackSelector {
         return definitionPair;
     }
 
-    private void unlockAllVideoFormats(int[][] formatSupports) {
-        final int videoTrackIndex = 0;
-
-        for (int j = 0; j < formatSupports[videoTrackIndex].length; j++) {
-            if (formatSupports[videoTrackIndex][j] == FORMAT_NOT_SUPPORTED) { // video format not supported by system decoders
-                formatSupports[videoTrackIndex][j] = FORMAT_FORCE_SUPPORT; // force support of video format
+    private static TrackGroupArray groupsForType(MappedTrackInfo mappedTrackInfo, int trackType) {
+        for (int i = 0; i < mappedTrackInfo.getRendererCount(); i++) {
+            if (mappedTrackInfo.getRendererType(i) == trackType) {
+                return mappedTrackInfo.getTrackGroups(i);
             }
         }
+
+        return TrackGroupArray.EMPTY;
     }
 }

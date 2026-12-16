@@ -34,6 +34,9 @@ import androidx.leanback.widget.PlaybackControlsRow;
 import androidx.leanback.widget.PlaybackRowPresenter;
 import androidx.leanback.widget.PlaybackTransportRowPresenter;
 import androidx.leanback.widget.Presenter;
+import androidx.media3.common.C;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerCommands;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tooltips.ControlButtonPresenterSelector;
 
@@ -395,13 +398,37 @@ public abstract class PlaybackBaseControlGlue<T extends PlayerAdapter> extends P
         return mPlayerAdapter.isPlaying();
     }
 
+    // Its plays, pauses and seeks (the player's controls, the remote's keys) bypass ExoPlayerController: told here for a failure
+    // (see PlayerCommands). Media3's LeanbackPlayerAdapter is final and has no control dispatcher to tell them by, as ExoPlayer 2's had.
+
+    /**
+     * Whether a seek to the position is refused (e.g. a rewind past a live stream's start, see PlaybackFragment#refuseRewind).
+     */
+    public interface SeekRefuser {
+        boolean isSeekRefused(long positionMs);
+    }
+
+    private SeekRefuser mSeekRefuser;
+
+    public void setSeekRefuser(SeekRefuser seekRefuser) {
+        mSeekRefuser = seekRefuser;
+    }
+
     @Override
     public void play() {
+        if (!isPlaying()) {
+            PlayerCommands.onPlayWhenReady(true, PlayerCommands.SOURCE_APP, getCurrentPosition());
+        }
+
         mPlayerAdapter.play();
     }
 
     @Override
     public void pause() {
+        if (isPlaying()) {
+            PlayerCommands.onPlayWhenReady(false, PlayerCommands.SOURCE_APP, getCurrentPosition());
+        }
+
         mPlayerAdapter.pause();
     }
 
@@ -672,6 +699,16 @@ public abstract class PlaybackBaseControlGlue<T extends PlayerAdapter> extends P
      * @param position New position.
      */
     public final void seekTo(long position) {
+        if (mSeekRefuser != null && mSeekRefuser.isSeekRefused(position)) {
+            return;
+        }
+
+        // E.g. a play of an ended video goes to its start (C.TIME_UNSET: the default position)
+        PlayerCommands.onSeek(PlayerCommands.SOURCE_APP, position != C.TIME_UNSET ? position : 0);
+        // And for a start: the user's skips while it loads (e.g. 4 of 10 s to 0:40) told nothing, its only seek row said 0:00
+        // (0HCC641V qydG9Ntm-zM, kaPymkALErM)
+        VideoStarts.onSeek(position != C.TIME_UNSET ? position : 0);
+
         mPlayerAdapter.seekTo(position);
     }
 

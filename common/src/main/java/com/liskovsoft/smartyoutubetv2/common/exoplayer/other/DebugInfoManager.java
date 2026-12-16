@@ -20,20 +20,22 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.util.Pair;
 import androidx.annotation.Nullable;
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.ExoPlaybackException;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.PlaybackParameters;
-import com.google.android.exoplayer2.Player;
-import com.google.android.exoplayer2.SimpleExoPlayer;
-import com.google.android.exoplayer2.Timeline;
-import com.google.android.exoplayer2.decoder.DecoderCounters;
-import com.google.android.exoplayer2.mediacodec.MediaCodecInfo;
-import com.google.android.exoplayer2.source.TrackGroupArray;
-import com.google.android.exoplayer2.source.dash.manifest.DashManifest;
+import androidx.media3.common.C;
+import androidx.media3.common.PlaybackException;
+import androidx.media3.exoplayer.ExoPlaybackException;
+import androidx.media3.common.Format;
+import androidx.media3.common.PlaybackParameters;
+import androidx.media3.common.Player;
+import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.common.Timeline;
+import androidx.media3.exoplayer.DecoderCounters;
+import androidx.media3.exoplayer.mediacodec.MediaCodecInfo;
+import androidx.media3.exoplayer.source.TrackGroupArray;
+import androidx.media3.exoplayer.dash.manifest.DashManifest;
 import com.google.android.exoplayer2.source.sabr.manifest.SabrManifest;
-import com.google.android.exoplayer2.trackselection.TrackSelectionArray;
-import com.google.android.exoplayer2.video.MediaCodecVideoRenderer;
+import androidx.media3.common.Tracks;
+import androidx.media3.exoplayer.video.MediaCodecVideoRenderer;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.renderer.DebugInfoMediaCodecVideoRenderer;
 import com.liskovsoft.sharedutils.helpers.AppInfoHelpers;
 import com.liskovsoft.sharedutils.helpers.DeviceHelpers;
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
@@ -63,9 +65,9 @@ import java.util.Locale;
 
 /**
  * A helper class for periodically updating a {@link TextView} with debug information obtained from
- * a {@link SimpleExoPlayer}.
+ * a {@link ExoPlayer}.
  */
-public final class DebugInfoManager implements Runnable, Player.EventListener {
+public final class DebugInfoManager implements Runnable, Player.Listener {
     private static final String TAG = DebugInfoManager.class.getSimpleName();
     private static final int REFRESH_INTERVAL_MS = 1000;
     /**
@@ -76,7 +78,7 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
     private static final String DISABLED = "Disabled";
     private final float mTextSize;
 
-    private final SimpleExoPlayer mPlayer;
+    private final ExoPlayer mPlayer;
     private final ViewGroup mDebugViewGroup;
     private final ExoPlayerInitializer mPlayerInitializer;
     private final Context mContext;
@@ -92,7 +94,7 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
     private LinearLayout column2;
     private UhdHelper mUhdHelper;
     @Nullable
-    private MediaCodecVideoRenderer mVideoRenderer;
+    private DebugInfoMediaCodecVideoRenderer mVideoRenderer;
     /**
      * Read once each time the overlay is shown (see create), not at each refresh: the user's "Match content frame rate" (-1 if not
      * known), and whether a mode of the display has seamless rates (see UhdHelper#hasSeamlessRates). Android 12+.
@@ -111,10 +113,10 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
 
     /**
      * @param debugViewGroup The container that should be updated to display the information.
-     * @param player      The {@link SimpleExoPlayer} from which debug information should be obtained.
+     * @param player      The {@link ExoPlayer} from which debug information should be obtained.
      * @param playerInitializer The {@link ExoPlayerInitializer} from which debug information should be obtained.
      */
-    public DebugInfoManager(ViewGroup debugViewGroup, SimpleExoPlayer player, ExoPlayerInitializer playerInitializer) {
+    public DebugInfoManager(ViewGroup debugViewGroup, ExoPlayer player, ExoPlayerInitializer playerInitializer) {
         mContext = debugViewGroup.getContext();
         mDebugViewGroup = debugViewGroup;
         mPlayer = player;
@@ -135,7 +137,7 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
     /**
      * The video renderer of the player, for what its surface tells the display (see appendAfrInfo). Null when not known.
      */
-    public void setVideoRenderer(@Nullable MediaCodecVideoRenderer renderer) {
+    public void setVideoRenderer(@Nullable DebugInfoMediaCodecVideoRenderer renderer) {
         mVideoRenderer = renderer;
     }
 
@@ -189,7 +191,7 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         mCurrentMode = null;
     }
 
-    // Player.EventListener implementation.
+    // Player.Listener implementation.
 
     @Override
     public void onLoadingChanged(boolean isLoading) {
@@ -217,17 +219,17 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
     }
 
     @Override
-    public void onTimelineChanged(Timeline timeline, Object manifest, int reason) {
+    public void onTimelineChanged(Timeline timeline, int reason) {
         // Do nothing.
     }
 
     @Override
-    public void onPlayerError(ExoPlaybackException error) {
+    public void onPlayerError(PlaybackException error) {
         // Do nothing.
     }
 
     @Override
-    public void onTracksChanged(TrackGroupArray tracks, TrackSelectionArray selections) {
+    public void onTracksChanged(Tracks tracks) {
         // NOP
     }
 
@@ -437,7 +439,7 @@ public final class DebugInfoManager implements Runnable, Player.EventListener {
         String frameRate = getAfrFrameRate();
         appendRow("AFR frame rate", frameRate != null ? frameRate : NOT_AVAILABLE);
 
-        MediaCodecVideoRenderer renderer = mVideoRenderer;
+        DebugInfoMediaCodecVideoRenderer renderer = mVideoRenderer;
 
         // The app tells the surface its frame rate on Android 12+ only (see AutoFrameRateController#getFrameRateHint). Only for a
         // seamless switch, which can't be made without seamless rates or with "Match content frame rate" Never: "Not used" then.

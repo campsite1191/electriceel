@@ -1,8 +1,8 @@
 package com.liskovsoft.smartyoutubetv2.common.diagnostics;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.audio.AudioProcessor;
-import com.google.android.exoplayer2.audio.TeeAudioProcessor;
+import androidx.media3.common.C;
+import androidx.media3.common.audio.AudioProcessor;
+import androidx.media3.exoplayer.audio.TeeAudioProcessor;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;

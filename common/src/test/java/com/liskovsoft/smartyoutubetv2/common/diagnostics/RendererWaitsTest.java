@@ -1,6 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.diagnostics;
 
-import com.google.android.exoplayer2.C;
+import androidx.media3.common.C;
 
 import org.junit.After;
 import org.junit.Before;

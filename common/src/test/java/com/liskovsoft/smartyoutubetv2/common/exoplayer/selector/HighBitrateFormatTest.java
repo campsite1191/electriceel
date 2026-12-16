@@ -1,7 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.selector;
 
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.util.MimeTypes;
+import androidx.media3.common.Format;
+import androidx.media3.common.MimeTypes;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -35,9 +35,9 @@ public class HighBitrateFormatTest {
     @Test
     public void premiumQualityLabel_marked() {
         assertTrue(TrackSelectorUtil.isHighBitrateFormat(
-                video("248", MimeTypes.VIDEO_VP9, "vp9").copyWithLabel("1080p Premium")));
+                video("248", MimeTypes.VIDEO_VP9, "vp9").buildUpon().setLabel("1080p Premium").build()));
         assertFalse(TrackSelectorUtil.isHighBitrateFormat(
-                video("248", MimeTypes.VIDEO_VP9, "vp9").copyWithLabel("1080p")));
+                video("248", MimeTypes.VIDEO_VP9, "vp9").buildUpon().setLabel("1080p").build()));
     }
 
     @Test
@@ -58,7 +58,6 @@ public class HighBitrateFormatTest {
     }
 
     private static Format video(final String id, final String mimeType, final String codecs) {
-        return Format.createVideoSampleFormat(id, mimeType, codecs, 8_000_000, Format.NO_VALUE,
-                1920, 1080, 30, null, null);
+        return new Format.Builder().setId(id).setSampleMimeType(mimeType).setCodecs(codecs).setAverageBitrate(8_000_000).setMaxInputSize(Format.NO_VALUE).setWidth(1920).setHeight(1080).setFrameRate(30).build();
     }
 }

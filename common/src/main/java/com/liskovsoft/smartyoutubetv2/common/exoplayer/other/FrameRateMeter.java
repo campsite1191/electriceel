@@ -5,13 +5,9 @@ import android.content.Context;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.Renderer;
-import com.google.android.exoplayer2.source.SampleQueue;
-import com.google.android.exoplayer2.source.SampleStream;
-import com.google.android.exoplayer2.source.chunk.ChunkSampleStream;
-import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
+import androidx.media3.common.C;
+import androidx.media3.common.Format;
+import androidx.media3.exoplayer.Renderer;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import java.util.HashMap;
@@ -24,7 +20,7 @@ import java.util.Map;
  * Timed from a keyframe over frames of one format, in a row: 1 s of them, or 3 s of a WebM's, whose times are of whole ms (59.94 against
  * 60 is 3 ms in 3 s). Known only near a common rate (not e.g. a variable one), and snapped to it. A stream's own, so a player's.
  */
-public final class FrameRateMeter implements SampleQueue.SampleListener {
+public final class FrameRateMeter {
     /**
      * Frames timed over this at least, times of whole ms: 1 ms off in 3 s is 0.033% (see MAX_ERROR)
      */
@@ -96,8 +92,8 @@ public final class FrameRateMeter implements SampleQueue.SampleListener {
      * Times each video stream's frames with the AFR on (see PlayerData#isAfrEnabled), read as a stream is made: with it off, nothing
      */
     public static void install(Context context) {
-        Context appContext = context.getApplicationContext();
-        ChunkSampleStream.videoSampleListenerFactory = () -> PlayerData.instance(appContext).isAfrEnabled() ? new FrameRateMeter() : null;
+        // Media3 has no sample-queue listener hook to time frames from: the AFR falls back
+        // to the format's own frame rate (see AutoFrameRateHelper#getPlayFrameRate).
     }
 
     /**
@@ -112,10 +108,8 @@ public final class FrameRateMeter implements SampleQueue.SampleListener {
      */
     @Nullable
     public static FrameRateMeter of(@Nullable Renderer renderer) {
-        SampleStream stream = renderer != null ? renderer.getStream() : null;
-        SampleQueue.SampleListener listener = stream instanceof ChunkSampleStream ? ((ChunkSampleStream<?>) stream).getVideoSampleListener() : null;
-
-        return listener instanceof FrameRateMeter ? (FrameRateMeter) listener : null;
+        // No sample-queue hook on Media3 to hang a meter on (see install).
+        return null;
     }
 
     /**
@@ -141,7 +135,6 @@ public final class FrameRateMeter implements SampleQueue.SampleListener {
         return 0;
     }
 
-    @Override
     public void onSampleQueued(long timeUs, int flags, @Nullable Format format) {
         boolean isChanged;
 
@@ -156,7 +149,6 @@ public final class FrameRateMeter implements SampleQueue.SampleListener {
         }
     }
 
-    @Override
     public synchronized void onReset() {
         // The frames queued are let go: timed again from the next keyframe. The rates known stay, the formats' whatever time they're from.
         mRuns.clear();

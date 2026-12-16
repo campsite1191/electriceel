@@ -21,6 +21,7 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.Playb
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowPresenter.SeekUiListener;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowPresenter.TopEdgeFocusListener;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowPresenter.ViewHolder;
+import com.liskovsoft.smartyoutubetv2.tv.ui.playback.mod.surface.SurfacePlaybackFragmentGlueHost;
 
 import java.lang.ref.WeakReference;
 import java.util.List;
@@ -134,6 +135,12 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
     public void setVideo(Video video) {
         mVideo = video;
         updateLiveState();
+    }
+
+    @Override
+    public View getVideoSurfaceView() {
+        return getHost() instanceof SurfacePlaybackFragmentGlueHost
+                ? ((SurfacePlaybackFragmentGlueHost) getHost()).getSurfaceView() : null;
     }
 
     @Override

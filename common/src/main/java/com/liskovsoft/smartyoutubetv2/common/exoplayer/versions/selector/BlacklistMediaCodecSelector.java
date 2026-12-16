@@ -1,9 +1,9 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.selector;
 
 import androidx.annotation.Nullable;
-import com.google.android.exoplayer2.mediacodec.MediaCodecInfo;
-import com.google.android.exoplayer2.mediacodec.MediaCodecSelector;
-import com.google.android.exoplayer2.mediacodec.MediaCodecUtil;
+import androidx.media3.exoplayer.mediacodec.MediaCodecInfo;
+import androidx.media3.exoplayer.mediacodec.MediaCodecSelector;
+import androidx.media3.exoplayer.mediacodec.MediaCodecUtil;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.renderer.CustomOverridesRenderersFactory;
 
@@ -78,10 +78,5 @@ public class BlacklistMediaCodecSelector implements MediaCodecSelector {
         return filteredCodecInfos;
     }
 
-    // Exo 2.10
-    @Nullable
-    @Override
-    public MediaCodecInfo getPassthroughDecoderInfo() throws MediaCodecUtil.DecoderQueryException {
-        return MediaCodecUtil.getPassthroughDecoderInfo();
-    }
+    // Media3's MediaCodecSelector has no passthrough decoder info: tunneling decoders come from getDecoderInfos alone
 }

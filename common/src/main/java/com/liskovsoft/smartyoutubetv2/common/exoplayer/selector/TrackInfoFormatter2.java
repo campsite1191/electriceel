@@ -1,6 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.selector;
 
-import com.google.android.exoplayer2.Format;
+import androidx.media3.common.Format;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 
 /**
@@ -92,7 +92,10 @@ public class TrackInfoFormatter2 {
 
     private String buildVideoLabel() {
         String resolution = mResolutionStr != null ? mResolutionStr : "";
-        String video = resolution + (mFpsStr != null ? mFpsStr : "");
+        String fps = mFpsStr != null ? mFpsStr : "";
+        // A height label (1080) takes its "p" before the fps, a prefix one (4K) doesn't: 1080p24, 4K60
+        boolean isHeight = !resolution.isEmpty() && resolution.chars().allMatch(Character::isDigit);
+        String video = isHeight ? resolution + "p" + fps : resolution + fps;
 
         return join(" ", video, mHdrStr, mBitrateStr, mHighBitrateStr);
     }

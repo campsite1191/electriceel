@@ -1,12 +1,15 @@
 package com.liskovsoft.smartyoutubetv2.common.diagnostics;
 
+import androidx.media3.datasource.HttpDataSource.HttpDataSourceException;
+import androidx.media3.exoplayer.upstream.Loader.UnexpectedLoaderException;
+import androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException;
 import android.net.Uri;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.upstream.DataSpec;
-import com.google.android.exoplayer2.upstream.HttpDataSource.HttpDataSourceException;
-import com.google.android.exoplayer2.upstream.HttpDataSource.InvalidResponseCodeException;
-import com.google.android.exoplayer2.upstream.Loader.UnexpectedLoaderException;
+import androidx.media3.common.C;
+import androidx.media3.datasource.DataSpec;
+import androidx.media3.datasource.HttpDataSource;
+import androidx.media3.datasource.HttpDataSource;
+import androidx.media3.exoplayer.upstream.Loader;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.CrawlCutException;
 
 import org.junit.After;
@@ -52,7 +55,7 @@ public class LoadErrorsTest {
     public void aLoadErrorIsAStageOfTheBuffering() {
         LoadErrors.onLoadError(1_000, 5_000, C.DATA_TYPE_MEDIA, C.TRACK_TYPE_VIDEO, new SocketTimeoutException("timeout"));
         LoadErrors.onLoadError(6_000, 6_000, C.DATA_TYPE_MEDIA_INITIALIZATION, C.TRACK_TYPE_AUDIO,
-                new InvalidResponseCodeException(403, null, Collections.emptyMap(), dataSpec()));
+                new InvalidResponseCodeException(403, null, null, Collections.emptyMap(), dataSpec(), null));
 
         List<VideoStart.Stage> stages = LoadErrors.take(500, 10_000);
 
@@ -107,7 +110,7 @@ public class LoadErrorsTest {
      */
     @Test
     public void anAnswerIsntTheConnections() {
-        assertFalse(LoadErrors.isConnectionError(new InvalidResponseCodeException(403, null, Collections.emptyMap(), dataSpec())));
+        assertFalse(LoadErrors.isConnectionError(new InvalidResponseCodeException(403, null, null, Collections.emptyMap(), dataSpec(), null)));
         assertFalse(LoadErrors.isConnectionError(new UnexpectedLoaderException(new IllegalStateException("Unknown part"))));
         assertFalse(LoadErrors.isConnectionError(new IOException("Response code: 403")));
         assertFalse(LoadErrors.isConnectionError(null));
@@ -147,7 +150,7 @@ public class LoadErrorsTest {
     public void aConnectionErrorIsRecentForAWhile() {
         LoadErrors.onLoadError(90_000, 95_000, C.DATA_TYPE_MEDIA, C.TRACK_TYPE_VIDEO, new SocketTimeoutException());
         LoadErrors.onLoadError(98_000, 99_000, C.DATA_TYPE_MEDIA, C.TRACK_TYPE_VIDEO,
-                new InvalidResponseCodeException(403, null, Collections.emptyMap(), dataSpec()));
+                new InvalidResponseCodeException(403, null, null, Collections.emptyMap(), dataSpec(), null));
 
         assertTrue(LoadErrors.hasConnectionErrorWithin(10_000));
         assertFalse(LoadErrors.hasConnectionErrorWithin(4_000));

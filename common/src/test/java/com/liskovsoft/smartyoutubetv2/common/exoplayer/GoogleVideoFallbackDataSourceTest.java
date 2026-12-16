@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer;
 
+import androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException;
+import androidx.media3.datasource.HttpDataSource.HttpDataSourceException;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -11,11 +13,11 @@ import androidx.annotation.Nullable;
 
 import com.google.android.exoplayer2.source.sabr.GoogleVideoHosts;
 import com.google.android.exoplayer2.source.sabr.ValidatedNetwork;
-import com.google.android.exoplayer2.upstream.DataSource;
-import com.google.android.exoplayer2.upstream.DataSpec;
-import com.google.android.exoplayer2.upstream.HttpDataSource.HttpDataSourceException;
-import com.google.android.exoplayer2.upstream.HttpDataSource.InvalidResponseCodeException;
-import com.google.android.exoplayer2.upstream.TransferListener;
+import androidx.media3.datasource.DataSource;
+import androidx.media3.datasource.DataSpec;
+import androidx.media3.datasource.HttpDataSource;
+import androidx.media3.datasource.HttpDataSource;
+import androidx.media3.datasource.TransferListener;
 
 import org.junit.After;
 import org.junit.Before;
@@ -124,7 +126,7 @@ public class GoogleVideoFallbackDataSourceTest {
         }
 
         mUpstream.failRead(GIVEN_HOST, null);
-        mUpstream.fail(GIVEN_HOST, new InvalidResponseCodeException(403, null, Collections.emptyMap(), null));
+        mUpstream.fail(GIVEN_HOST, new InvalidResponseCodeException(403, null, null, Collections.emptyMap(), null, null));
         openFailing(GIVEN);
         openFailing(GIVEN);
         openFailing(GIVEN);
@@ -138,7 +140,7 @@ public class GoogleVideoFallbackDataSourceTest {
      */
     @Test
     public void aServerErrorLeavesTheHost() {
-        mUpstream.fail(GIVEN_HOST, new InvalidResponseCodeException(503, null, Collections.emptyMap(), null));
+        mUpstream.fail(GIVEN_HOST, new InvalidResponseCodeException(503, null, null, Collections.emptyMap(), null, null));
         openFailing(GIVEN);
 
         open(GIVEN);
@@ -180,7 +182,7 @@ public class GoogleVideoFallbackDataSourceTest {
     public void postIsNeverSentToTheRedirector() {
         mUpstream.fail(GIVEN_HOST, connectFailure(new UnknownHostException()));
         mUpstream.fail(FALLBACK_HOST, connectFailure(new UnknownHostException()));
-        DataSpec post = new DataSpec(Uri.parse(GIVEN), new byte[] {1}, 0, 0, -1, null, 0);
+        DataSpec post = new DataSpec.Builder().setUri(Uri.parse(GIVEN)).setHttpMethod(DataSpec.HTTP_METHOD_POST).setHttpBody(new byte[] {1}).setPosition(0).setLength(-1).setFlags(0).build();
 
         for (int attempt = 0; attempt < 4; attempt++) {
             openFailing(post);
@@ -196,7 +198,7 @@ public class GoogleVideoFallbackDataSourceTest {
         openFailing(GIVEN);
         Map<String, String> headers = new HashMap<>();
         headers.put("X-Test", "1");
-        DataSpec range = new DataSpec(Uri.parse(GIVEN), DataSpec.HTTP_METHOD_GET, null, 100, 100, 50, "key", 0, headers);
+        DataSpec range = new DataSpec.Builder().setUri(Uri.parse(GIVEN)).setHttpMethod(DataSpec.HTTP_METHOD_GET).setPosition(100).setLength(50).setKey("key").setFlags(0).setHttpRequestHeaders(headers).build();
 
         try {
             mDataSource.open(range);

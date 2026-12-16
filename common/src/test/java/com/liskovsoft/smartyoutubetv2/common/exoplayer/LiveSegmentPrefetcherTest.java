@@ -4,10 +4,10 @@ import android.net.Uri;
 
 import androidx.annotation.Nullable;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.upstream.DataSource;
-import com.google.android.exoplayer2.upstream.DataSpec;
-import com.google.android.exoplayer2.upstream.TransferListener;
+import androidx.media3.common.C;
+import androidx.media3.datasource.DataSource;
+import androidx.media3.datasource.DataSpec;
+import androidx.media3.datasource.TransferListener;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaFormat;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 
@@ -126,10 +126,10 @@ public class LiveSegmentPrefetcherTest {
         DataSource source = prefetcher.createDataSource();
 
         // The init segment: a byte range, no segment number
-        source.open(new DataSpec(Uri.parse(AUDIO), 0, 1000, null));
+        source.open(new DataSpec.Builder().setUri(Uri.parse(AUDIO)).setPosition(0).setLength(1000).build());
         source.close();
         // A byte range of a segment (a load resumed part way)
-        source.open(new DataSpec(Uri.parse(segmentUrl(AUDIO, 10)), 500, C.LENGTH_UNSET, null));
+        source.open(new DataSpec.Builder().setUri(Uri.parse(segmentUrl(AUDIO, 10))).setPosition(500).setLength(C.LENGTH_UNSET).build());
         source.close();
 
         assertEquals(Arrays.asList("140/-", "140/10"), mUpstream.requests());

@@ -11,7 +11,6 @@ import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
 import com.google.android.exoplayer2.video.VideoFrameRateHint;
-import com.google.android.exoplayer2.video.VideoFrameReleaseTimeHelper;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
@@ -222,7 +221,6 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
                 && (!mModeSyncManager.isKeepingMode() || mAutoFrameRateHelper.getOriginalMode() == null)) {
             mAutoFrameRateHelper.saveOriginalState(getActivity());
         }
-        updateResample();
         FrameRateMeter.setOnMeasured(mOnFrameRateMeasured);
         mStateController = getController(VideoStateController.class);
         mHQDialogController = getController(HQDialogController.class);
@@ -232,7 +230,6 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
     public void onViewResumed() {
         syncSettings();
         addUiOptions();
-        updateResample();
 
         // FIX: the AFR turned off elsewhere (e.g. in the settings) while the player was away: the display stayed in the video's mode,
         // and the surface told its frame rate on, till the next video. With the AFR off all along, nothing.
@@ -824,7 +821,6 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         }
 
         updateHintAndBackend(); // the switch works its mode out again, with the display's mode as it is then
-        updateResample();
 
         if (isEmbedPreviewWithAfr()) {
             return;
@@ -941,15 +937,6 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
         }
     }
 
-    /**
-     * The vsync is sampled again at a refresh rate switch (see VideoFrameReleaseTimeHelper) with the app's AFR on only: with it off,
-     * as before
-     */
-    private void updateResample() {
-        if (getPlayerData() != null) {
-            VideoFrameReleaseTimeHelper.setResampleOnRefreshRateChange(getPlayerData().isAfrEnabled());
-        }
-    }
 
     /**
      * FIX: the display was asked for its modes about 15 times a video start, and its mode for the video worked out about 6 times, on

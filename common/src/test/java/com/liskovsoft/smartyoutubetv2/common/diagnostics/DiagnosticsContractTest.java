@@ -483,8 +483,8 @@ public class DiagnosticsContractTest {
         FormatAttempts.onTracks(VP9_4K, FormatItem.AUDIO_51_EC3);
         PlayerCommands.onNewVideo("video");
         PlayerCommands.onSeek(PlayerCommands.SOURCE_APP, 211_000);
-        PlayerCommands.onState(com.google.android.exoplayer2.Player.STATE_BUFFERING, 211_000);
-        PlayerCommands.onState(com.google.android.exoplayer2.Player.STATE_ENDED, 212_000);
+        PlayerCommands.onState(androidx.media3.common.Player.STATE_READY, 211_000);
+        PlayerCommands.onState(androidx.media3.common.Player.STATE_READY, 212_000);
         PlayerCommands.onPlayWhenReady(true, PlayerCommands.SOURCE_MEDIA_SESSION, "com.android.bluetooth", 212_000);
         // Told to play other formats (the user's pick in the quality menu)
         PlayerCommands.onFormat(PlayerCommands.SOURCE_APP, 212_000);

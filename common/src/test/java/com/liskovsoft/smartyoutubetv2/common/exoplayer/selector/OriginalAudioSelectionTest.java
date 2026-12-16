@@ -2,12 +2,12 @@ package com.liskovsoft.smartyoutubetv2.common.exoplayer.selector;
 
 import android.util.Pair;
 
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.source.TrackGroup;
-import com.google.android.exoplayer2.source.TrackGroupArray;
-import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
-import com.google.android.exoplayer2.trackselection.TrackSelection.Definition;
-import com.google.android.exoplayer2.util.MimeTypes;
+import androidx.media3.common.Format;
+import androidx.media3.common.TrackGroup;
+import androidx.media3.exoplayer.source.TrackGroupArray;
+import androidx.media3.exoplayer.trackselection.DefaultTrackSelector;
+import androidx.media3.exoplayer.trackselection.ExoTrackSelection.Definition;
+import androidx.media3.common.MimeTypes;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 
@@ -99,7 +99,6 @@ public class OriginalAudioSelectionTest {
     }
 
     private static Format audio(String language) {
-        return Format.createAudioSampleFormat("251", MimeTypes.AUDIO_OPUS, "opus", 140_000, Format.NO_VALUE, 2, 48_000,
-                null, null, 0, language, false, false);
+        return new Format.Builder().setId("251").setSampleMimeType(MimeTypes.AUDIO_OPUS).setCodecs("opus").setAverageBitrate(140_000).setMaxInputSize(Format.NO_VALUE).setChannelCount(2).setSampleRate(48_000).setSelectionFlags(0).setLanguage(language).setMetadata(new androidx.media3.common.Metadata(new com.google.android.exoplayer2.source.sabr.parser.models.SabrFormatMetadata(null, null, 0, false, false))).build();
     }
 }

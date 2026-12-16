@@ -2,30 +2,18 @@ package com.liskovsoft.smartyoutubetv2.common.exoplayer.other;
 
 import android.content.Context;
 import android.os.Build;
-import android.os.Handler;
 import androidx.annotation.Nullable;
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.DefaultLoadControl;
-import com.google.android.exoplayer2.DefaultRenderersFactory;
-import com.google.android.exoplayer2.ExoPlayerFactory;
-import com.google.android.exoplayer2.SeekParameters;
-import com.google.android.exoplayer2.SimpleExoPlayer;
-import com.google.android.exoplayer2.audio.AudioAttributes;
-import com.google.android.exoplayer2.drm.DefaultDrmSessionManager;
-import com.google.android.exoplayer2.drm.DrmSessionManager;
-import com.google.android.exoplayer2.drm.ExoMediaDrm.KeyRequest;
-import com.google.android.exoplayer2.drm.ExoMediaDrm.ProvisionRequest;
-import com.google.android.exoplayer2.drm.FrameworkMediaCrypto;
-import com.google.android.exoplayer2.drm.MediaDrmCallback;
-import com.google.android.exoplayer2.drm.UnsupportedDrmException;
-import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
-import com.google.android.exoplayer2.upstream.BandwidthMeter;
-import com.google.android.exoplayer2.upstream.TransferListener;
+import androidx.media3.common.C;
+import androidx.media3.exoplayer.DefaultLoadControl;
+import androidx.media3.exoplayer.DefaultRenderersFactory;
+import androidx.media3.exoplayer.SeekParameters;
+import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.common.AudioAttributes;
+import androidx.media3.exoplayer.trackselection.DefaultTrackSelector;
 import com.liskovsoft.sharedutils.helpers.DeviceHelpers;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 
-import java.util.UUID;
 
 public class ExoPlayerInitializer {
     private final int mMaxBufferBytes;
@@ -33,7 +21,7 @@ public class ExoPlayerInitializer {
     private final PlayerTweaksData mPlayerTweaksData;
     private VolumeBooster mVolumeBooster;
     private float mVolumeBoost;
-    private SimpleExoPlayer mPlayer;
+    private ExoPlayer mPlayer;
     private static AudioAttributes sAudioAttributes;
 
     public ExoPlayerInitializer(Context context) {
@@ -52,21 +40,18 @@ public class ExoPlayerInitializer {
         mMaxBufferBytes = (int) Math.min(ramBytes, heapBytes);
     }
 
-    public SimpleExoPlayer createPlayer(Context context, DefaultRenderersFactory renderersFactory, DefaultTrackSelector trackSelector) {
+    public ExoPlayer createPlayer(Context context, DefaultRenderersFactory renderersFactory, DefaultTrackSelector trackSelector) {
         DefaultLoadControl loadControl = createLoadControl();
 
         // HDR fix?
         //trackSelector.setParameters(trackSelector.buildUponParameters().setTunnelingAudioSessionId(C.generateAudioSessionIdV21(context)));
 
-        // Old initializer. Its decisions not to load are timed in video starts (see VideoStarts).
-        SimpleExoPlayer player = ExoPlayerFactory.newSimpleInstance(context, renderersFactory, trackSelector,
-                new TimedLoadControl(loadControl));
-
-        // New initializer
-        //SimpleExoPlayer player = ExoPlayerFactory.newSimpleInstance(
-        //        context, renderersFactory, trackSelector, loadControl,
-        //        null, new DummyBandwidthMeter(), new AnalyticsCollector.Factory(), Util.getLooper()
-        //);
+        // Its decisions not to load are timed in video starts (see VideoStarts).
+        ExoPlayer player = new ExoPlayer.Builder(context)
+                .setRenderersFactory(renderersFactory)
+                .setTrackSelector(trackSelector)
+                .setLoadControl(new TimedLoadControl(loadControl))
+                .build();
 
         //enableAudioFocus(player);
 
@@ -94,7 +79,7 @@ public class ExoPlayerInitializer {
         if (sAudioAttributes == null) {
             sAudioAttributes = new AudioAttributes.Builder()
                     .setUsage(C.USAGE_MEDIA)
-                    .setContentType(C.CONTENT_TYPE_MOVIE)
+                    .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE)
                     .build();
         }
 
@@ -123,6 +108,8 @@ public class ExoPlayerInitializer {
         // The samples from the keyframe before the position are kept: a resume goes back to it inside the buffer, rather than loading
         // its segment again (see ExoPlayerController#setResumePositionMs). Up to a keyframe interval of video played.
         baseBuilder.setBackBuffer(0, true);
+        // ExoPlayer 2's default, Media3 changed it to false: the time first unless a byte limit is applied (see #applyByteLimit)
+        baseBuilder.setPrioritizeTimeOverSizeThresholds(true);
 
         switch (mPlayerData.getVideoBufferType()) {
             case PlayerData.BUFFER_HIGHEST:
@@ -155,7 +142,7 @@ public class ExoPlayerInitializer {
         // Decrease buffer size?
         //baseBuilder.setAllocator(new DefaultAllocator(true, 16 * 1024));
 
-        return baseBuilder.createDefaultLoadControl();
+        return baseBuilder.build();
     }
 
     /**
@@ -171,13 +158,13 @@ public class ExoPlayerInitializer {
         builder.setPrioritizeTimeOverSizeThresholds(false);
     }
 
-    private void setupVolumeBoost(SimpleExoPlayer player) {
+    private void setupVolumeBoost(ExoPlayer player) {
         // 5.1 audio cannot be boosted (format isn't supported error)
         // also, other 2.0 tracks in 5.1 group is already too loud. so cancel them too.
         float volume = mPlayerTweaksData.isPlayerAutoVolumeEnabled() ? mPlayerData.getPlayerVolume() * 2.0f : mPlayerData.getPlayerVolume();
         if (volume > 1f && Build.VERSION.SDK_INT >= 19) {
             mVolumeBooster = new VolumeBooster(true, volume, player);
-            player.addAudioListener(mVolumeBooster);
+            player.addListener(mVolumeBooster);
         }
         mVolumeBoost = Math.max(volume, 1f);
     }
@@ -185,7 +172,7 @@ public class ExoPlayerInitializer {
     /**
      * Manage audio focus. E.g. use Spotify when audio is disabled.
      */
-    private void setupAudioFocus(SimpleExoPlayer player) {
+    private void setupAudioFocus(ExoPlayer player) {
         if (player != null && mPlayerTweaksData.isAudioFocusEnabled()) {
             try {
                 player.setAudioAttributes(getAudioAttributes(), true);
@@ -195,7 +182,7 @@ public class ExoPlayerInitializer {
         }
     }
 
-    private void applyPlaybackFixes(SimpleExoPlayer player) {
+    private void applyPlaybackFixes(ExoPlayer player) {
         // Try to fix decoder error on Nvidia Shield 2019.
         // Init resources as early as possible.
         //player.setForegroundMode(true);
@@ -219,53 +206,10 @@ public class ExoPlayerInitializer {
         }
 
         if (mPlayer != null && mVolumeBooster != null) {
-            mPlayer.removeAudioListener(mVolumeBooster);
+            mPlayer.removeListener(mVolumeBooster);
         }
 
         mVolumeBooster = null;
         mPlayer = null;
-    }
-
-    private DrmSessionManager<FrameworkMediaCrypto> createDrmManager() {
-        try {
-            return DefaultDrmSessionManager.newWidevineInstance(new MediaDrmCallback() {
-                @Override
-                public byte[] executeProvisionRequest(UUID uuid, ProvisionRequest request) {
-                    return new byte[0];
-                }
-
-                @Override
-                public byte[] executeKeyRequest(UUID uuid, KeyRequest request) {
-                    return new byte[0];
-                }
-            }, null);
-        } catch (UnsupportedDrmException e) {
-            e.printStackTrace();
-        }
-
-        return null;
-    }
-
-    private static final class DummyBandwidthMeter implements BandwidthMeter {
-        @Override
-        public long getBitrateEstimate() {
-            return 0;
-        }
-
-        @Nullable
-        @Override
-        public TransferListener getTransferListener() {
-            return null;
-        }
-
-        @Override
-        public void addEventListener(Handler eventHandler, EventListener eventListener) {
-            // Do nothing.
-        }
-
-        @Override
-        public void removeEventListener(EventListener eventListener) {
-            // Do nothing.
-        }
     }
 }

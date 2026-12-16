@@ -1,7 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager;
 
 import androidx.annotation.Nullable;
-import com.google.android.exoplayer2.text.Subtitle;
+import androidx.media3.extractor.text.Subtitle;
 import com.google.android.exoplayer2.video.VideoFrameRateHint;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.CensoredWords.Range;

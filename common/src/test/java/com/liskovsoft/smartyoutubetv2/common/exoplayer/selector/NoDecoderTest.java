@@ -3,9 +3,9 @@ package com.liskovsoft.smartyoutubetv2.common.exoplayer.selector;
 import android.media.MediaCodecInfo.CodecCapabilities;
 import android.media.MediaFormat;
 
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.mediacodec.MediaCodecInfo;
-import com.google.android.exoplayer2.util.MimeTypes;
+import androidx.media3.common.Format;
+import androidx.media3.exoplayer.mediacodec.MediaCodecInfo;
+import androidx.media3.common.MimeTypes;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -49,10 +49,8 @@ public class NoDecoderTest {
 
     @Test
     public void audioAndDolbyVision_areNotChecked() {
-        assertFalse(TrackSelectorUtil.hasNoDecoder(Format.createAudioSampleFormat("251", MimeTypes.AUDIO_OPUS, "opus", 160_000,
-                Format.NO_VALUE, 2, 48_000, null, null, 0, "en")));
-        assertFalse(TrackSelectorUtil.hasNoDecoder(Format.createVideoSampleFormat("dv", MimeTypes.VIDEO_DOLBY_VISION, "dvhe.05.06",
-                8_000_000, Format.NO_VALUE, 3840, 2160, 24, null, null)));
+        assertFalse(TrackSelectorUtil.hasNoDecoder(new Format.Builder().setId("251").setSampleMimeType(MimeTypes.AUDIO_OPUS).setCodecs("opus").setAverageBitrate(160_000).setMaxInputSize(Format.NO_VALUE).setChannelCount(2).setSampleRate(48_000).setSelectionFlags(0).setLanguage("en").build()));
+        assertFalse(TrackSelectorUtil.hasNoDecoder(new Format.Builder().setId("dv").setSampleMimeType(MimeTypes.VIDEO_DOLBY_VISION).setCodecs("dvhe.05.06").setAverageBitrate(8_000_000).setMaxInputSize(Format.NO_VALUE).setWidth(3840).setHeight(2160).setFrameRate(24).build()));
     }
 
     private static MediaCodecInfo decoder(String name, String mimeType) {
@@ -61,6 +59,6 @@ public class NoDecoderTest {
                 .setColorFormats(new int[] {CodecCapabilities.COLOR_FormatYUV420Flexible})
                 .build();
 
-        return MediaCodecInfo.newInstance(name, mimeType, mimeType, capabilities, false, false);
+        return MediaCodecInfo.newInstance(name, mimeType, mimeType, capabilities, false, false, false, false, false);
     }
 }

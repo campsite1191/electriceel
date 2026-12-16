@@ -5,11 +5,11 @@ import android.text.Spanned;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.text.Cue;
-import com.google.android.exoplayer2.text.Subtitle;
+import androidx.media3.common.C;
+import androidx.media3.common.text.Cue;
+import androidx.media3.extractor.text.Subtitle;
 import com.google.android.exoplayer2.text.WordTimeSpan;
-import com.google.android.exoplayer2.util.Util;
+import androidx.media3.common.util.Util;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -56,13 +56,19 @@ final class Sentences {
     private static final Set<String> ABBREVIATIONS = new HashSet<>(Arrays.asList(
             "mr", "mrs", "ms", "dr", "prof", "sr", "jr", "st", "mt", "vs", "lt", "col", "gen", "sgt", "capt", "rev", "hon"));
 
-    /**
-     * A sentence's cue, which SubtitleManager shows as it is
-     */
-    static final class SentenceCue extends Cue {
-        SentenceCue(CharSequence text) {
-            super(text);
-        }
+    // The sentence cues made (see #build): Media3's Cue is final, so they're told apart by identity
+    // (see SubtitleManager): a sentence cue is shown as it is.
+    private static final java.util.Set<Cue> sSentenceCues =
+            java.util.Collections.synchronizedSet(java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>()));
+
+    static boolean isSentenceCue(Cue cue) {
+        return sSentenceCues.contains(cue);
+    }
+
+    private static Cue sentenceCue(CharSequence text) {
+        Cue cue = new Cue.Builder().setText(text).build();
+        sSentenceCues.add(cue);
+        return cue;
     }
 
     /**
@@ -461,7 +467,7 @@ final class Sentences {
 
                 // The next one starts later, so there's room
                 endsUs[i] = Math.max(endUs, starts[i] + 1);
-                cues[i] = new SentenceCue(mText.substring(sentence[0], sentence[1]));
+                cues[i] = sentenceCue(mText.substring(sentence[0], sentence[1]));
             }
 
             return new Timeline(starts, endsUs, cues);

@@ -11,13 +11,14 @@ import android.text.TextUtils;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.ParserException;
-import com.google.android.exoplayer2.audio.AudioSink;
+import androidx.media3.common.C;
+import androidx.media3.common.Format;
+import androidx.media3.common.ParserException;
+import androidx.media3.exoplayer.audio.AudioSink;
 import com.google.android.exoplayer2.audio.AudioTrackCounts;
-import com.google.android.exoplayer2.mediacodec.MediaCodecRenderer.DecoderErrorException;
-import com.google.android.exoplayer2.mediacodec.MediaCodecRenderer.DecoderInitializationException;
+import androidx.media3.exoplayer.mediacodec.MediaCodecDecoderException;
+import androidx.media3.exoplayer.mediacodec.MediaCodecRenderer;
+import androidx.media3.exoplayer.mediacodec.MediaCodecRenderer.DecoderInitializationException;
 import com.google.android.exoplayer2.source.sabr.SabrRefusedRequest;
 import com.google.android.exoplayer2.source.sabr.parser.exceptions.BrokenResponseError;
 import com.google.android.exoplayer2.source.sabr.parser.exceptions.PoTokenError;
@@ -25,10 +26,11 @@ import com.google.android.exoplayer2.source.sabr.parser.exceptions.SabrBackoffEr
 import com.google.android.exoplayer2.source.sabr.parser.exceptions.SabrProtocolError;
 import com.google.android.exoplayer2.source.sabr.parser.exceptions.SabrReloadPlayerError;
 import com.google.android.exoplayer2.source.sabr.parser.parts.PoTokenStatusSabrPart.PoTokenStatus;
-import com.google.android.exoplayer2.upstream.DataSpec;
-import com.google.android.exoplayer2.upstream.HttpDataSource.HttpDataSourceException;
-import com.google.android.exoplayer2.upstream.HttpDataSource.InvalidResponseCodeException;
-import com.google.android.exoplayer2.util.MimeTypes;
+import androidx.media3.datasource.DataSpec;
+import androidx.media3.datasource.HttpDataSource;
+import androidx.media3.datasource.HttpDataSource.HttpDataSourceException;
+import androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException;
+import androidx.media3.common.MimeTypes;
 import com.liskovsoft.googlecommon.common.helpers.ConnectionErrors;
 import com.liskovsoft.mediaserviceinterfaces.MediaItemService;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata;
@@ -2877,15 +2879,15 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
         String decoderName = null;
 
-        if (error instanceof DecoderErrorException) {
-            int trackType = ((DecoderErrorException) error).trackType;
-            isVideo = trackType == C.TRACK_TYPE_VIDEO ? Boolean.TRUE : trackType == C.TRACK_TYPE_AUDIO ? Boolean.FALSE : null;
-            decoderName = ((DecoderErrorException) error).decoderName;
+        if (error instanceof MediaCodecDecoderException decoderError) {
+            String mimeType = decoderError.codecInfo != null ? decoderError.codecInfo.codecMimeType : null;
+            isVideo = MimeTypes.isVideo(mimeType) ? Boolean.TRUE : MimeTypes.isAudio(mimeType) ? Boolean.FALSE : null;
+            decoderName = decoderError.codecInfo != null ? decoderError.codecInfo.name : null;
         } else if (error instanceof DecoderInitializationException) {
             String mimeType = ((DecoderInitializationException) error).mimeType;
             isVideo = MimeTypes.isVideo(mimeType) ? Boolean.TRUE : MimeTypes.isAudio(mimeType) ? Boolean.FALSE : null;
             // Null: no decoder takes it
-            String name = ((DecoderInitializationException) error).decoderName;
+            String name = ((DecoderInitializationException) error).codecInfo != null ? ((DecoderInitializationException) error).codecInfo.name : null;
             decoderName = name != null ? name : "none";
         } else if (error instanceof AudioSink.WriteException || error instanceof AudioSink.ConfigurationException) {
             isVideo = false;
@@ -4636,7 +4638,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         } else if (type == PlayerEventListener.ERROR_TYPE_RENDERER && error instanceof AudioSink.InitializationException) {
             // Whose refusal it is, why, and whether the device would take another config (see AudioOutputProbe)
             AudioSink.InitializationException refusal = (AudioSink.InitializationException) error;
-            JSONObject audioOutput = AudioOutputProbe.probe(getContext(), refusal.sampleRate, refusal.channelConfig, refusal.bufferSize);
+            JSONObject audioOutput = AudioOutputProbe.probe(getContext(), refusal.format != null ? refusal.format.sampleRate : 0, refusal.format != null ? refusal.format.channelCount : 0, 0);
             failure.detail("audioOutput", audioOutput);
             // Told the device's at its first refusal (see getDeviceRefusalSign), null when it may be the app's own
             String deviceRefusal = !mIsAudioRefusedByDevice && AudioTrackCounts.getOpen() == 0 ? getDeviceRefusalSign(audioOutput) : null;
@@ -4692,11 +4694,13 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             mAudioFallback = FormatItem.AUDIO_HQ_MP4A;
             getPlayerData().setTempAudioFormat(FormatItem.AUDIO_HQ_MP4A);
             restartEngine = false;
-        } else if (error instanceof DecoderErrorException) {
+        } else if (error instanceof MediaCodecDecoderException) {
             // The decoder failed even after the renderer re-initialized it. A restart may be enough, but once the video fails again it
             // goes on with a format most devices decode, until another video opens. The saved formats stay.
             if (++mDecoderErrorCount > 1) {
-                failure.action("decoder_fallback:" + getFallbackName(applyDecoderErrorFallback((DecoderErrorException) error)));
+                failure.action("decoder_fallback:" + getFallbackName(applyDecoderErrorFallback(
+                        (MediaCodecDecoderException) error,
+                        rendererIndex == PlayerEventListener.RENDERER_INDEX_VIDEO ? C.TRACK_TYPE_VIDEO : C.TRACK_TYPE_AUDIO)));
             }
         } else if (type == PlayerEventListener.ERROR_TYPE_UNEXPECTED) {
             if (error instanceof NullPointerException) {
@@ -5526,18 +5530,19 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      * NOTE: Applied with restartEngine(). reloadVideo() resets the temp formats, so a reload of the same video applies it again
      * (see onNewVideo).
      */
-    private FormatItem applyDecoderErrorFallback(DecoderErrorException error) {
+    private FormatItem applyDecoderErrorFallback(MediaCodecDecoderException error, int trackType) {
         FormatItem fallback = null;
 
-        if (error.trackType == C.TRACK_TYPE_VIDEO) {
-            fallback = DecoderErrorFallback.getVideoFormat(error.format);
+        // Media3's decoder error carries no format: the fallback is picked from the track type alone.
+        if (trackType == C.TRACK_TYPE_VIDEO) {
+            fallback = DecoderErrorFallback.getVideoFormat(null);
 
             if (fallback != null) {
                 mVideoFallback = fallback;
                 getPlayerData().setTempVideoFormat(fallback);
             }
-        } else if (error.trackType == C.TRACK_TYPE_AUDIO) {
-            fallback = applyAudioFallback(error.format);
+        } else if (trackType == C.TRACK_TYPE_AUDIO) {
+            fallback = applyAudioFallback(null);
         }
 
         // Null: nothing left to fall back to, the restart is all there is

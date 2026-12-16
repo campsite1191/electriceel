@@ -12,10 +12,8 @@ import android.text.style.UnderlineSpan;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.google.android.exoplayer2.text.Cue;
-import com.google.android.exoplayer2.text.Subtitle;
-import com.google.android.exoplayer2.text.SubtitleCues;
-import com.google.android.exoplayer2.text.webvtt.WebvttCue;
+import androidx.media3.common.text.Cue;
+import androidx.media3.extractor.text.Subtitle;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -60,13 +58,11 @@ public final class StyledCaptions {
     }
 
     static boolean isStyled(@NonNull Subtitle subtitle) {
-        if (!(subtitle instanceof SubtitleCues)) {
-            return false;
-        }
-
-        for (Cue cue : ((SubtitleCues) subtitle).getAllCues()) {
-            if (isStyled(cue)) {
-                return true;
+        for (int i = 0; i < subtitle.getEventTimeCount(); i++) {
+            for (Cue cue : subtitle.getCues(subtitle.getEventTime(i))) {
+                if (isStyled(cue)) {
+                    return true;
+                }
             }
         }
 
@@ -78,7 +74,9 @@ public final class StyledCaptions {
      * its payload) has nothing to show.
      */
     static boolean isStyled(@NonNull Cue cue) {
-        return cue instanceof WebvttCue && cue.text != null && (isAtTop(cue) || hasStyle(cue.text));
+        // Media3's WebVTT cues are plain Cues: a TTML cue carries no author styles, so plain text
+        // with a style or a top place is a WebVTT cue's all the same.
+        return cue.text != null && (isAtTop(cue) || hasStyle(cue.text));
     }
 
     static boolean containsStyled(@NonNull List<Cue> cues) {
@@ -99,31 +97,42 @@ public final class StyledCaptions {
         SpannableStringBuilder top = null;
         Cue topCue = null;
         SpannableStringBuilder bottom = null;
+        java.util.Set<String> shownTop = new java.util.HashSet<>();
+        java.util.Set<String> shownBottom = new java.util.HashSet<>();
 
         for (Cue cue : cues) {
             if (cue.text == null || cue.text.length() == 0) {
                 continue;
             }
 
+            // The same cue twice in one place (e.g. a karaoke file's edge-effect copies, see #together): drawn once
+            String textKey = String.valueOf(cue.text);
+
             if (isAtTop(cue)) {
                 if (topCue == null || cue.line < topCue.line) {
                     topCue = cue;
                 }
-                top = append(top, cue.text);
-            } else {
-                bottom = append(bottom, cue.text);
+
+                if (shownTop.add(textKey)) {
+                    top = append(top, joinedText(cue));
+                }
+            } else if (shownBottom.add(textKey)) {
+                bottom = append(bottom, joinedText(cue));
             }
         }
 
         List<Cue> result = new ArrayList<>(2);
 
         if (topCue != null) {
-            result.add(new Cue(top, null, topCue.line, topCue.lineType, topCue.lineAnchor, Cue.DIMEN_UNSET, Cue.TYPE_UNSET,
-                    Cue.DIMEN_UNSET));
+            result.add(new Cue.Builder()
+                    .setText(top)
+                    .setLine(topCue.line, topCue.lineType)
+                    .setLineAnchor(topCue.lineAnchor)
+                    .build());
         }
 
         if (bottom != null) {
-            result.add(new Cue(bottom));
+            result.add(new Cue.Builder().setText(bottom).build());
         }
 
         return result;
@@ -156,21 +165,22 @@ public final class StyledCaptions {
     static List<Cue> together(@NonNull List<Cue> cues) {
         SpannableStringBuilder text = null;
         Cue first = null;
+        java.util.Set<String> shown = new java.util.HashSet<>();
 
         for (Cue cue : cues) {
-            if (cue.text == null || cue.text.length() == 0) {
+            if (cue.text == null || cue.text.length() == 0 || !shown.add(String.valueOf(cue.text))) {
                 continue;
             }
 
             if (first == null) {
                 first = cue;
             } else {
-                text = append(text != null ? text : new SpannableStringBuilder(first.text), cue.text);
+                text = append(text != null ? text : new SpannableStringBuilder(joinedText(first)), joinedText(cue));
             }
         }
 
         if (text != null) {
-            return Collections.singletonList(new Cue(text));
+            return Collections.singletonList(new Cue.Builder().setText(text).build());
         }
 
         return first != null ? Collections.singletonList(first) : Collections.emptyList();
@@ -215,11 +225,20 @@ public final class StyledCaptions {
                     result = new ArrayList<>(cues);
                 }
 
-                result.set(i, new Cue(LINE_BREAK.matcher(cue.text).replaceAll(" ")));
+                result.set(i, new Cue.Builder().setText(LINE_BREAK.matcher(cue.text).replaceAll(" ")).build());
             }
         }
 
         return result != null ? result : cues;
+    }
+
+    /**
+     * The cue's text as it was shown before it had lines of its own (see #withJoinedLines): Media3's parser keeps the line
+     * breaks of every cue, ExoPlayer 2's joined a plain cue's lines with a space. A styled cue keeps its breaks.
+     */
+    private static CharSequence joinedText(@NonNull Cue cue) {
+        return !isStyled(cue) && TextUtils.indexOf(cue.text, '\n') >= 0
+                ? LINE_BREAK.matcher(cue.text).replaceAll(" ") : cue.text;
     }
 
     private static SpannableStringBuilder append(@Nullable SpannableStringBuilder text, @NonNull CharSequence cueText) {

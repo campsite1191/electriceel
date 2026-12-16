@@ -1,13 +1,14 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer;
 
+import androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException;
 import android.net.Uri;
 
 import androidx.annotation.Nullable;
 
-import com.google.android.exoplayer2.upstream.DataSource;
-import com.google.android.exoplayer2.upstream.DataSpec;
-import com.google.android.exoplayer2.upstream.HttpDataSource.InvalidResponseCodeException;
-import com.google.android.exoplayer2.upstream.TransferListener;
+import androidx.media3.datasource.DataSource;
+import androidx.media3.datasource.DataSpec;
+import androidx.media3.datasource.HttpDataSource;
+import androidx.media3.datasource.TransferListener;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -35,10 +36,8 @@ import static org.junit.Assert.fail;
 @Config(sdk = 31)
 public class HedgedDataSourceTest {
     private static final long HEDGE_MS = 50;
-    private static final DataSpec INIT = new DataSpec(Uri.parse("https://rr1---sn-test.googlevideo.com/videoplayback"), 0, 3_000, null,
-            DataSpec.FLAG_INITIALIZATION);
-    private static final DataSpec MEDIA = new DataSpec(Uri.parse("https://rr1---sn-test.googlevideo.com/videoplayback"), 3_000, 500_000,
-            null);
+    private static final DataSpec INIT = new DataSpec.Builder().setUri(Uri.parse("https://rr1---sn-test.googlevideo.com/videoplayback")).setPosition(0).setLength(3_000).setFlags(com.google.android.exoplayer2.source.sabr.SabrChunkSource.FLAG_INITIALIZATION).build();
+    private static final DataSpec MEDIA = new DataSpec.Builder().setUri(Uri.parse("https://rr1---sn-test.googlevideo.com/videoplayback")).setPosition(3_000).setLength(500_000).build();
     private final List<FakeSource> mMade = new ArrayList<>();
 
     @Test
@@ -189,7 +188,7 @@ public class HedgedDataSourceTest {
     }
 
     private FakeSource willFailAfter(long delayMs) {
-        FakeSource source = new FakeSource(delayMs, 0, new InvalidResponseCodeException(403, null, Collections.emptyMap(), INIT),
+        FakeSource source = new FakeSource(delayMs, 0, new InvalidResponseCodeException(403, null, null, Collections.emptyMap(), INIT, null),
                 null);
         mPlanned.add(source);
 

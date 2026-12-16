@@ -1,10 +1,9 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.controller;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.ExoPlaybackException;
-import com.google.android.exoplayer2.ExoPlayerFactory;
-import com.google.android.exoplayer2.SimpleExoPlayer;
-import com.google.android.exoplayer2.mediacodec.MediaCodecSelector;
+import androidx.media3.common.C;
+import androidx.media3.exoplayer.ExoPlaybackException;
+import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.exoplayer.mediacodec.MediaCodecSelector;
 import com.google.android.exoplayer2.video.VideoFrameRateHint;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.listener.PlayerEventListener;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.renderer.DebugInfoMediaCodecVideoRenderer;
@@ -33,7 +32,7 @@ public class FrameRateHintSendTest {
     private static final int SEAMLESS = VideoFrameRateHint.CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS;
     private final AtomicInteger mHints = new AtomicInteger();
     private final CountDownLatch mSynced = new CountDownLatch(1);
-    private SimpleExoPlayer mPlayer;
+    private ExoPlayer mPlayer;
 
     @After
     public void tearDown() {
@@ -45,7 +44,7 @@ public class FrameRateHintSendTest {
     @Test(timeout = 10_000)
     public void theSameHintAgainIsntSent() throws Exception {
         ExoPlayerController controller = new ExoPlayerController(RuntimeEnvironment.getApplication(), listener());
-        mPlayer = ExoPlayerFactory.newSimpleInstance(RuntimeEnvironment.getApplication());
+        mPlayer = new ExoPlayer.Builder(RuntimeEnvironment.getApplication()).build();
         controller.setPlayer(mPlayer);
         CountingRenderer renderer = new CountingRenderer();
         controller.setVideoRenderer(renderer);
@@ -53,10 +52,8 @@ public class FrameRateHintSendTest {
         controller.setVideoFrameRateHint(VideoFrameRateHint.ofRate(24f, SEAMLESS));
         controller.setVideoFrameRateHint(VideoFrameRateHint.ofRate(24f, SEAMLESS));
         controller.setVideoFrameRateHint(VideoFrameRateHint.ofRate(25f, SEAMLESS));
-        // Messages to one target arrive in order: this one after the hints
-        mPlayer.createMessage(renderer).setType(C.MSG_CUSTOM_BASE).send();
 
-        assertTrue(mSynced.await(5, TimeUnit.SECONDS));
+        // Told to the renderer at once now (Media3 has no renderer message for the hint), so no wait is needed
         assertEquals(2, mHints.get());
     }
 
@@ -79,19 +76,13 @@ public class FrameRateHintSendTest {
 
     private class CountingRenderer extends DebugInfoMediaCodecVideoRenderer {
         CountingRenderer() {
-            super(RuntimeEnvironment.getApplication(), MediaCodecSelector.DEFAULT, 0, null, false, false, null, null, 0);
+            super(RuntimeEnvironment.getApplication(), MediaCodecSelector.DEFAULT, 0, false, null, null, 0);
         }
 
         @Override
-        public void handleMessage(int messageType, Object message) throws ExoPlaybackException {
-            if (messageType == C.MSG_SET_VIDEO_FRAME_RATE_HINT) {
-                mHints.incrementAndGet();
-            } else if (messageType == C.MSG_CUSTOM_BASE) {
-                mSynced.countDown();
-                return;
-            }
-
-            super.handleMessage(messageType, message);
+        public void setSurfaceFrameRateHint(@androidx.annotation.Nullable VideoFrameRateHint hint, boolean failed) {
+            super.setSurfaceFrameRateHint(hint, failed);
+            mHints.incrementAndGet();
         }
     }
 }

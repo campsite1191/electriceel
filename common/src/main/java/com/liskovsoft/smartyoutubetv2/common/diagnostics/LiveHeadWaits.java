@@ -4,7 +4,7 @@ import android.os.SystemClock;
 
 import androidx.annotation.VisibleForTesting;
 
-import com.google.android.exoplayer2.C;
+import androidx.media3.common.C;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;

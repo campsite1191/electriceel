@@ -4,19 +4,15 @@ import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
 import androidx.annotation.Nullable;
-import com.google.android.exoplayer2.Renderer;
-import com.google.android.exoplayer2.audio.AudioCapabilities;
-import com.google.android.exoplayer2.audio.AudioClockInfo;
-import com.google.android.exoplayer2.audio.AudioProcessor;
-import com.google.android.exoplayer2.audio.AudioRendererEventListener;
-import com.google.android.exoplayer2.audio.DefaultAudioSink;
-import com.google.android.exoplayer2.audio.MediaCodecAudioRenderer;
-import com.google.android.exoplayer2.drm.DrmSessionManager;
-import com.google.android.exoplayer2.drm.FrameworkMediaCrypto;
-import com.google.android.exoplayer2.mediacodec.MediaCodecSelector;
-import com.google.android.exoplayer2.text.TextOutput;
-import com.google.android.exoplayer2.util.AmazonQuirks;
-import com.google.android.exoplayer2.video.VideoRendererEventListener;
+import androidx.media3.exoplayer.Renderer;
+import androidx.media3.exoplayer.audio.AudioCapabilities;
+import androidx.media3.exoplayer.audio.AudioSink;
+import androidx.media3.exoplayer.audio.DefaultAudioSink;
+import androidx.media3.exoplayer.audio.MediaCodecAudioRenderer;
+import androidx.media3.exoplayer.audio.AudioRendererEventListener;
+import androidx.media3.exoplayer.mediacodec.MediaCodecSelector;
+import androidx.media3.exoplayer.text.TextOutput;
+import androidx.media3.exoplayer.video.VideoRendererEventListener;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.SilenceDetector;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SentenceSubtitles;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.selector.BlacklistMediaCodecSelector;
@@ -39,7 +35,6 @@ public class CustomOverridesRenderersFactory extends CustomRenderersFactoryBase 
     private final PlayerTweaksData mPlayerTweaksData;
     private final SentenceSubtitles mSentenceSubtitles;
     private DebugInfoMediaCodecVideoRenderer mVideoRenderer;
-    private AudioClockInfo mAudioClockInfo;
     // 2.12, 2.13
     //private int mOperationMode = MediaCodecRenderer.OPERATION_MODE_SYNCHRONOUS;
 
@@ -58,8 +53,7 @@ public class CustomOverridesRenderersFactory extends CustomRenderersFactoryBase 
             setMediaCodecSelector(new BlacklistMediaCodecSelector());
         }
 
-        AmazonQuirks.disableSnappingToVsync(mPlayerTweaksData.isSnappingToVsyncDisabled());
-        AmazonQuirks.skipProfileLevelCheck(mPlayerTweaksData.isProfileLevelCheckSkipped());
+        // Media3 has no AmazonQuirks hooks: the vsync-snapping and profile-level toggles no longer apply.
     }
 
     // 2.12, 2.13
@@ -131,64 +125,50 @@ public class CustomOverridesRenderersFactory extends CustomRenderersFactoryBase 
      * A copy of the decoded sound for the diagnostics (see SilenceDetector): the sound itself isn't changed
      */
     @Override
-    protected AudioProcessor[] buildAudioProcessors() {
-        return new AudioProcessor[] {SilenceDetector.createProcessor()};
+    protected AudioSink buildAudioSink(Context context, boolean enableFloatOutput, boolean enableAudioTrackPlaybackParams) {
+        return new DefaultAudioSink.Builder(context)
+                .setEnableFloatOutput(enableFloatOutput)
+                .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
+                .setAudioProcessors(new androidx.media3.common.audio.AudioProcessor[] {SilenceDetector.createProcessor()})
+                .build();
     }
 
     // 2.10, 2.11
     @Override
-    protected void buildAudioRenderers(Context context, @ExtensionRendererMode int extensionRendererMode, MediaCodecSelector mediaCodecSelector,
-                                       @Nullable DrmSessionManager<FrameworkMediaCrypto> drmSessionManager, boolean playClearSamplesWithoutKeys,
-                                       boolean enableDecoderFallback, AudioProcessor[] audioProcessors, Handler eventHandler,
+    protected void buildAudioRenderers(Context context, int extensionRendererMode, MediaCodecSelector mediaCodecSelector,
+                                       boolean enableDecoderFallback, AudioSink audioSink, Handler eventHandler,
                                        AudioRendererEventListener eventListener, ArrayList<Renderer> out) {
-        super.buildAudioRenderers(context, extensionRendererMode, mediaCodecSelector, drmSessionManager, playClearSamplesWithoutKeys,
-                enableDecoderFallback, audioProcessors, eventHandler, eventListener, out);
+        super.buildAudioRenderers(context, extensionRendererMode, mediaCodecSelector, enableDecoderFallback, audioSink, eventHandler, eventListener, out);
 
         if ((mPlayerData.getAudioDelayMs() == 0 || !mPlayerData.isAudioDelayEnabled()) && !mPlayerTweaksData.isAudioSyncFixEnabled()) {
-            // Improve performance a bit by eliminating calculations presented in custom renderer.
-            mAudioClockInfo = findAudioClockInfo(out);
-
             return;
         }
 
         DelayMediaCodecAudioRenderer audioRenderer =
-                new DelayMediaCodecAudioRenderer(context, mediaCodecSelector, drmSessionManager, playClearSamplesWithoutKeys, enableDecoderFallback,
-                        eventHandler, eventListener, new DefaultAudioSink(AudioCapabilities.getCapabilities(context), audioProcessors));
+                new DelayMediaCodecAudioRenderer(context, mediaCodecSelector, enableDecoderFallback,
+                        eventHandler, eventListener, audioSink);
 
         audioRenderer.setAudioDelayMs(mPlayerData.isAudioDelayEnabled() ? mPlayerData.getAudioDelayMs() : 0);
         audioRenderer.enableAudioSyncFix(mPlayerTweaksData.isAudioSyncFixEnabled());
 
         replaceAudioRenderer(out, audioRenderer);
-        mAudioClockInfo = findAudioClockInfo(out);
-    }
-
-    @Nullable
-    private static AudioClockInfo findAudioClockInfo(ArrayList<Renderer> renderers) {
-        for (Renderer renderer : renderers) {
-            if (renderer instanceof MediaCodecAudioRenderer && ((MediaCodecAudioRenderer) renderer).getAudioSink() instanceof DefaultAudioSink) {
-                return ((DefaultAudioSink) ((MediaCodecAudioRenderer) renderer).getAudioSink()).getClockInfo();
-            }
-        }
-
-        return null;
     }
 
     // 2.10, 2.11
     @Override
     protected void buildVideoRenderers(Context context, int extensionRendererMode, MediaCodecSelector mediaCodecSelector,
-                                       @Nullable DrmSessionManager<FrameworkMediaCrypto> drmSessionManager, boolean playClearSamplesWithoutKeys,
                                        boolean enableDecoderFallback, Handler eventHandler, VideoRendererEventListener eventListener,
                                        long allowedVideoJoiningTimeMs, ArrayList<Renderer> out) {
-        super.buildVideoRenderers(context, extensionRendererMode, mediaCodecSelector, drmSessionManager, playClearSamplesWithoutKeys,
-                enableDecoderFallback, eventHandler, eventListener, allowedVideoJoiningTimeMs, out);
+        super.buildVideoRenderers(context, extensionRendererMode, mediaCodecSelector, enableDecoderFallback,
+                eventHandler, eventListener, allowedVideoJoiningTimeMs, out);
         
         if (!mPlayerTweaksData.isAmazonFrameDropFixEnabled() && !mPlayerTweaksData.isSonyFrameDropFixEnabled() && !mPlayerTweaksData.isAmlogicFixEnabled()) {
             // Improve performance a bit by eliminating some if conditions presented in tweaks.
             // But we need to obtain codec real name somehow. So use interceptor below.
 
             DebugInfoMediaCodecVideoRenderer videoRenderer =
-                    new DebugInfoMediaCodecVideoRenderer(context, mediaCodecSelector, allowedVideoJoiningTimeMs, drmSessionManager,
-                        playClearSamplesWithoutKeys, enableDecoderFallback, eventHandler, eventListener, MAX_DROPPED_VIDEO_FRAME_COUNT_TO_NOTIFY);
+                    new DebugInfoMediaCodecVideoRenderer(context, mediaCodecSelector, allowedVideoJoiningTimeMs,
+                        enableDecoderFallback, eventHandler, eventListener, MAX_DROPPED_VIDEO_FRAME_COUNT_TO_NOTIFY);
 
             videoRenderer.enableSetOutputSurfaceWorkaround(true); // Force enable?
 
@@ -199,8 +179,8 @@ public class CustomOverridesRenderersFactory extends CustomRenderersFactoryBase 
         }
 
         TweaksMediaCodecVideoRenderer videoRenderer =
-                new TweaksMediaCodecVideoRenderer(context, mediaCodecSelector, allowedVideoJoiningTimeMs, drmSessionManager,
-                        playClearSamplesWithoutKeys, enableDecoderFallback, eventHandler, eventListener, MAX_DROPPED_VIDEO_FRAME_COUNT_TO_NOTIFY);
+                new TweaksMediaCodecVideoRenderer(context, mediaCodecSelector, allowedVideoJoiningTimeMs,
+                        enableDecoderFallback, eventHandler, eventListener, MAX_DROPPED_VIDEO_FRAME_COUNT_TO_NOTIFY);
 
         videoRenderer.enableFrameDropFix(mPlayerTweaksData.isAmazonFrameDropFixEnabled());
         videoRenderer.enableFrameDropSonyFix(mPlayerTweaksData.isSonyFrameDropFixEnabled());
@@ -234,14 +214,6 @@ public class CustomOverridesRenderersFactory extends CustomRenderersFactoryBase 
     @Nullable
     public DebugInfoMediaCodecVideoRenderer getVideoRenderer() {
         return mVideoRenderer;
-    }
-
-    /**
-     * What the clock of the audio renderer built for the player goes by, once the player has been created with this factory.
-     */
-    @Nullable
-    public AudioClockInfo getAudioClockInfo() {
-        return mAudioClockInfo;
     }
 
     // Exo 2.12, 2.13

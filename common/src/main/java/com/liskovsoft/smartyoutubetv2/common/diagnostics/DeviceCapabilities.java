@@ -29,8 +29,8 @@ import android.view.Display;
 import androidx.annotation.Nullable;
 import androidx.webkit.WebViewCompat;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.audio.AudioCapabilities;
+import androidx.media3.common.C;
+import androidx.media3.exoplayer.audio.AudioCapabilities;
 import com.google.android.exoplayer2.audio.AudioTrackCounts;
 
 import org.json.JSONArray;

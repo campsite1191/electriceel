@@ -5,8 +5,8 @@ import android.os.Looper;
 
 import androidx.annotation.Nullable;
 
-import com.google.android.exoplayer2.PlayerMessage;
-import com.google.android.exoplayer2.SimpleExoPlayer;
+import androidx.media3.exoplayer.PlayerMessage;
+import androidx.media3.exoplayer.ExoPlayer;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.CensoredWords.Range;
 
 import java.util.ArrayList;
@@ -24,7 +24,7 @@ public class RangeMuter implements PlayerMessage.Target {
     private final Handler mHandler = new Handler(Looper.getMainLooper());
     private final List<PlayerMessage> mMessages = new ArrayList<>();
     private final Listener mListener;
-    private SimpleExoPlayer mPlayer;
+    private ExoPlayer mPlayer;
     private List<Range> mRanges;
     private boolean mIsMuted;
 
@@ -36,7 +36,7 @@ public class RangeMuter implements PlayerMessage.Target {
         mListener = listener;
     }
 
-    public void setPlayer(@Nullable SimpleExoPlayer player) {
+    public void setPlayer(@Nullable ExoPlayer player) {
         reset();
         mPlayer = player;
     }
@@ -82,7 +82,7 @@ public class RangeMuter implements PlayerMessage.Target {
         return mPlayer.createMessage(this)
                 .setType(type)
                 .setPosition(positionMs)
-                .setHandler(mHandler)
+                .setLooper(mHandler.getLooper())
                 .setDeleteAfterDelivery(false)
                 .send();
     }

@@ -150,6 +150,8 @@ android {
 
     lintOptions {
         abortOnError true
+        // Media3's unstable APIs are used by the playback glue (see common's lintOptions)
+        disable 'UnsafeOptInUsageError'
         //checkReleaseBuilds false // fix for ClassNotFoundException: com.android.tools.lint.client.api.Vendor
     }
 
@@ -189,10 +191,10 @@ dependencies {
 
     //////// BEGIN EXOPLAYER /////////
 
-    implementation project(':exoplayer-library-core')
-    implementation project(':exoplayer-library-ui')
-    implementation project(':exoplayer-extension-leanback')
-    implementation project(':exoplayer-extension-mediasession')
+    implementation 'androidx.media3:media3-exoplayer:' + media3Version
+    implementation 'androidx.media3:media3-ui:' + media3Version
+    implementation 'androidx.media3:media3-ui-leanback:' + media3Version
+    implementation 'androidx.media3:media3-session:' + media3Version
 
     // implementation 'com.amazon.android:exoplayer:' + amazonExoplayerVersion
     // implementation 'com.amazon.android:extension-leanback:' + amazonExoplayerVersion

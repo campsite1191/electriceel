@@ -1,14 +1,10 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.playback;
 
-import android.media.session.PlaybackState;
 import android.os.Build.VERSION;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.SystemClock;
-import android.support.v4.media.MediaMetadataCompat;
-import android.support.v4.media.session.MediaSessionCompat;
-import android.support.v4.media.session.PlaybackStateCompat;
 import android.text.TextUtils;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
@@ -21,7 +17,6 @@ import android.view.animation.AnimationUtils;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.compose.ui.platform.ComposeView;
-import androidx.media.MediaSessionManager;
 import androidx.core.content.ContextCompat;
 import androidx.leanback.media.PlayerAdapter;
 import androidx.leanback.app.RowsSupportFragment;
@@ -41,19 +36,16 @@ import com.github.vkay94.dtpv.DoubleTapPlayerAdapter;
 import com.github.vkay94.dtpv.DoubleTapPlayerView;
 import com.github.vkay94.dtpv.youtube.YouTubeOverlay;
 import com.github.vkay94.dtpv.youtube.YouTubeOverlay.PerformListener;
-import com.google.android.exoplayer2.ControlDispatcher;
-import com.google.android.exoplayer2.DefaultControlDispatcher;
-import com.google.android.exoplayer2.C;
+import androidx.media3.common.C;
 import com.google.android.exoplayer2.video.VideoFrameRateHint;
-import com.google.android.exoplayer2.Player;
-import com.google.android.exoplayer2.SimpleExoPlayer;
-import com.google.android.exoplayer2.ext.leanback.LeanbackPlayerAdapter;
-import com.google.android.exoplayer2.ext.mediasession.MediaSessionConnector;
-import com.google.android.exoplayer2.text.Subtitle;
-import com.google.android.exoplayer2.trackselection.AdaptiveTrackSelection;
-import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
-import com.google.android.exoplayer2.util.Util;
-import com.google.android.exoplayer2.video.VideoListener;
+import androidx.media3.common.Player;
+import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.ui.leanback.LeanbackPlayerAdapter;
+import androidx.media3.common.MediaMetadata;
+import androidx.media3.session.MediaSession;
+import androidx.media3.extractor.text.Subtitle;
+import androidx.media3.exoplayer.trackselection.DefaultTrackSelector;
+import androidx.media3.common.util.Util;
 import com.liskovsoft.mediaserviceinterfaces.data.EndScreenItem;
 import com.liskovsoft.mediaserviceinterfaces.data.InfoCardItem;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
@@ -104,7 +96,6 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.misc.ProgressBarManager
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.mod.SeekModePlaybackFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.mod.surface.SurfacePlaybackFragmentGlueHost;
-import com.liskovsoft.smartyoutubetv2.tv.ui.playback.other.BackboneQueueNavigator;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.other.VideoPlayerGlue;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.other.VideoPlayerGlue.OnActionClickedListener;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.previewtimebar.StoryboardSeekDataProvider;
@@ -141,7 +132,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     // After the comment count, as the thumbs after the like and dislike counts
     private static final String SPEECH_BALLOON = "\uD83D\uDCAC";
     private VideoPlayerGlue mPlayerGlue;
-    private SimpleExoPlayer mPlayer;
+    private ExoPlayer mPlayer;
     /**
      * Why the player was last let go, while its video plays on (see Plays#onPlayerRemade), and when (elapsed realtime): null when it
      * was closed, or made again since
@@ -179,8 +170,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     private float mCornerClocksAlpha = -1;
     private CornerClocksUpdater mCornerClocksUpdater;
     private boolean mIsEngineBlocked;
-    private MediaSessionCompat mMediaSession;
-    private MediaSessionConnector mMediaSessionConnector;
+    private MediaSession mMediaSession;
     /**
      * A command of the media session this soon after a media key it was given came from that key (see #getMediaSessionSender)
      */
@@ -639,15 +629,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             mRowsSupportFragment.getBridgeAdapter().getPresenterMapper().clear();
             mRowsSupportFragment = null;
         }
-        if (mMediaSessionConnector != null) {
-            mMediaSessionConnector.setPlayer(null);
-            mMediaSessionConnector.setControlDispatcher(null);
-            mMediaSessionConnector.setMediaMetadataProvider(null);
-            mMediaSessionConnector.setQueueNavigator(null);
-            mMediaSessionConnector = null;
-        }
         if (mMediaSession != null) {
-            mMediaSession.setActive(false);
             mMediaSession.release();
             mMediaSession = null;
         }
@@ -709,12 +691,12 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
     private void createPlayer() {
         // Use default or pass your bandwidthMeter here: bandwidthMeter = new DefaultBandwidthMeter.Builder(getContext()).build()
-        DefaultTrackSelector trackSelector = new RestoreTrackSelector(new AdaptiveTrackSelection.Factory());
+        DefaultTrackSelector trackSelector = new RestoreTrackSelector(getContext());
         mExoPlayerController.setTrackSelector(trackSelector);
 
         CustomOverridesRenderersFactory renderersFactory = new CustomOverridesRenderersFactory(getContext());
         mPlayer = mPlayerInitializer.createPlayer(getContext(), renderersFactory, trackSelector);
-        mPlayer.addVideoListener(new VideoListener() {
+        mPlayer.addListener(new Player.Listener() {
             @Override
             public void onRenderedFirstFrame() {
                 PlaybackFragment.this.onRenderedFirstFrame();
@@ -723,7 +705,6 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         mExoPlayerController.setPlayer(mPlayer);
         mExoPlayerController.setVideoRenderer(renderersFactory.getVideoRenderer());
-        mExoPlayerController.setAudioClockInfo(renderersFactory.getAudioClockInfo());
         renderersFactory.getSentenceSubtitles().setPlayer(mPlayer);
         mExoPlayerController.setSentenceSubtitles(renderersFactory.getSentenceSubtitles());
     }
@@ -758,35 +739,12 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
     private void createPlayerGlue() {
         LeanbackPlayerAdapter playerAdapter = new LeanbackPlayerAdapter(getContext(), mPlayer, UPDATE_DELAY_MS); // NOTE: possible context memory leak
-        // Its plays, pauses and seeks (the player's controls, the remote's keys) bypass ExoPlayerController: for a failure (see PlayerCommands)
-        playerAdapter.setControlDispatcher(new DefaultControlDispatcher() {
-            @Override
-            public boolean dispatchSetPlayWhenReady(Player player, boolean playWhenReady) {
-                if (player.getPlayWhenReady() != playWhenReady) {
-                    PlayerCommands.onPlayWhenReady(playWhenReady, PlayerCommands.SOURCE_APP, player.getCurrentPosition());
-                }
-
-                return super.dispatchSetPlayWhenReady(player, playWhenReady);
-            }
-
-            @Override
-            public boolean dispatchSeekTo(Player player, int windowIndex, long positionMs) {
-                if (refuseRewind(PlayerCommands.SOURCE_APP, positionMs)) {
-                    return false;
-                }
-
-                // E.g. a play of an ended video goes to its start (C.TIME_UNSET: the default position)
-                PlayerCommands.onSeek(PlayerCommands.SOURCE_APP, positionMs != C.TIME_UNSET ? positionMs : 0);
-                // And for a start: the user's skips while it loads (e.g. 4 of 10 s to 0:40) told nothing, its only seek row said 0:00
-                // (0HCC641V qydG9Ntm-zM, kaPymkALErM)
-                VideoStarts.onSeek(positionMs != C.TIME_UNSET ? positionMs : 0);
-
-                return super.dispatchSeekTo(player, windowIndex, positionMs);
-            }
-        });
+        // Its plays, pauses and seeks are told and a rewind past a live stream's start refused by the glue itself (see
+        // PlaybackBaseControlGlue): Media3's LeanbackPlayerAdapter is final and its control dispatcher is gone.
 
         OnActionClickedListener playerActionListener = new PlayerActionListener();
         mPlayerGlue = onCreatePlayerGlue(getContext(), playerAdapter, playerActionListener); // NOTE: possible context memory leak
+        mPlayerGlue.setSeekRefuser(positionMs -> refuseRewind(PlayerCommands.SOURCE_APP, positionMs));
         mPlayerGlue.setHost(new SurfacePlaybackFragmentGlueHost(this));
         mPlayerGlue.setSeekEnabled(true);
         mPlayerGlue.setControlsOverlayAutoHideEnabled(false); // don't show controls on some player events like play/pause/end
@@ -810,10 +768,13 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         if (mSubtitleManager == null) {
             mSubtitleManager = new SubtitleManager(getView().findViewById(R.id.leanback_subtitles));
 
-            // subs renderer
-            if (mPlayer.getTextComponent() != null) {
-                mPlayer.getTextComponent().addTextOutput(mSubtitleManager);
-            }
+            // subs renderer: Media3 has no text component to add an output to, the player's cue events are forwarded instead
+            mPlayer.addListener(new Player.Listener() {
+                @Override
+                public void onCues(androidx.media3.common.text.CueGroup cueGroup) {
+                    mSubtitleManager.onCues(cueGroup);
+                }
+            });
         }
     }
 
@@ -972,9 +933,9 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
             @Override
             public Boolean shouldForward(@NonNull Player player, @NonNull DoubleTapPlayerView playerView, float posX) {
-                if (player.getPlaybackState() == PlaybackState.STATE_ERROR ||
-                        player.getPlaybackState() == PlaybackState.STATE_NONE ||
-                        player.getPlaybackState() == PlaybackState.STATE_STOPPED) {
+                // No playable state: Media3's idle (the framework PlaybackState constants this compared against never matched
+                // ExoPlayer's states but idle's 1)
+                if (player.getPlaybackState() == Player.STATE_IDLE) {
 
                     playerView.cancelInDoubleTapMode();
                     return false;
@@ -997,109 +958,96 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             return;
         }
 
-        // NOTE: No way to disable only a notifications. We need to disable the media session instead.
-        boolean disableNotifications = getPlayerTweaksData().isPlaybackNotificationsDisabled();
-        mMediaSession = new MediaSessionCompat(getContext().getApplicationContext(), getContext().getPackageName()); // NOTE: mem leak fix (SegmentTimelineElement)
-        mMediaSession.setActive(!disableNotifications);
-        mMediaSessionConnector = new MediaSessionConnector(mMediaSession);
-
-        try {
-            mMediaSessionConnector.setPlayer(mPlayer);
-        } catch (NoSuchMethodError e) {
-            // Android 9, Sony
-            // No virtual method setState(IJFJ)Landroid/media/session/PlaybackState$Builder;
-            // in class Landroid/media/session/PlaybackState$Builder;
+        // NOTE: No way to disable only a notifications. We need to disable the media session instead: with no session, the
+        // system shows none and routes no media keys to this player. Media3's session has no setActive to merely deactivate it.
+        if (getPlayerTweaksData().isPlaybackNotificationsDisabled()) {
             return;
         }
 
-        // NOTE: Don't set to null. This won't disable a notifications but makes them empty.
-        mMediaSessionConnector.setMediaMetadataProvider(player -> {
-            if (getVideo() == null) {
-                return null;
-            }
+        mMediaSession = new MediaSession.Builder(getContext().getApplicationContext(), mPlayer)
+                .setCallback(new MediaSession.Callback() {
+                    // Next and previous are the app's queue, not the player's timeline's (a single item): taken here.
+                    // A play or pause in the AFR window is refused (see below), the rest told for a failure (see PlayerCommands).
+                    @Override
+                    public int onPlayerCommandRequest(MediaSession session, MediaSession.ControllerInfo controller, int command) {
+                        if (command == Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM) {
+                            mPlaybackPresenter.onNextClicked();
+                            return 0;
+                        } else if (command == Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM) {
+                            mPlaybackPresenter.onPreviousClicked();
+                            return 0;
+                        }
 
-            MediaMetadataCompat.Builder metadataBuilder = new MediaMetadataCompat.Builder();
+                        Player player = session.getPlayer();
 
-            metadataBuilder.putString(MediaMetadataCompat.METADATA_KEY_MEDIA_ID, getVideo().videoId);
-            metadataBuilder.putString(MediaMetadataCompat.METADATA_KEY_TITLE, getVideo().getTitleFull());
-            metadataBuilder.putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_TITLE, getVideo().getTitleFull());
-            metadataBuilder.putString(MediaMetadataCompat.METADATA_KEY_ARTIST, getVideo().getAuthor());
-            metadataBuilder.putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_SUBTITLE, Helpers.toString(getVideo().getSecondTitleFull()));
-            metadataBuilder.putString(MediaMetadataCompat.METADATA_KEY_ALBUM_ART_URI, getVideo().getCardImageUrl());
-            metadataBuilder.putLong(MediaMetadataCompat.METADATA_KEY_DURATION, getDurationMs());
+                        if (command == Player.COMMAND_PLAY_PAUSE) {
+                            // Fix exoplayer pause when switching AFR. The code seems buggy.
+                            // It's tied to activity state transitioning because window has different mode.
+                            // NOTE: may be a problems with background playback or bluetooth button events
+                            if (System.currentTimeMillis() - getPlayerData().getAfrSwitchTimeMs() < 5_000) {
+                                return 0;
+                            }
 
-            return metadataBuilder.build();
-        });
+                            // E.g. a Bluetooth speaker's play (AVRCP), for a failure and for the video's play (see PlayerCommands), with what
+                            // told the session
+                            boolean targetPlayWhenReady = !player.getPlayWhenReady();
 
-        mMediaSessionConnector.setQueueNavigator(new BackboneQueueNavigator() {
-            @Override
-            public long getSupportedQueueNavigatorActions(Player player) {
-                return PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS | PlaybackStateCompat.ACTION_SKIP_TO_NEXT;
-            }
+                            if (player.getPlayWhenReady() != targetPlayWhenReady) {
+                                PlayerCommands.onPlayWhenReady(targetPlayWhenReady, PlayerCommands.SOURCE_MEDIA_SESSION, getMediaSessionSender(),
+                                        player.getCurrentPosition());
+                            }
+                        }
 
-            @Override
-            public void onSkipToPrevious(Player player, ControlDispatcher controlDispatcher) {
-                mPlaybackPresenter.onPreviousClicked();
-            }
+                        // A seek's target isn't told to this callback, so neither its refusal nor its telling can be by position.
+                        return command;
+                    }
 
-            @Override
-            public void onSkipToNext(Player player, ControlDispatcher controlDispatcher) {
-                mPlaybackPresenter.onNextClicked();
-            }
-        });
+                    // A media key given to the session: the command it makes of it comes right after (see getMediaSessionSender). Handled as
+                    // before, but Play/Pause in a dialog (see togglePlayInDialog).
+                    @Override
+                    public boolean onMediaButtonEvent(MediaSession session, MediaSession.ControllerInfo controller, Intent mediaButtonIntent) {
+                        KeyEvent event = null;
 
-        // Fix exoplayer pause when switching AFR. The code seems buggy.
-        mMediaSessionConnector.setControlDispatcher(new DefaultControlDispatcher() {
-            @Override
-            public boolean dispatchSetPlayWhenReady(Player player, boolean playWhenReady) {
-                // Fix exoplayer pause after activity is resumed (AFR switching).
-                // It's tied to activity state transitioning because window has different mode.
-                // NOTE: may be a problems with background playback or bluetooth button events
-                if (System.currentTimeMillis() - getPlayerData().getAfrSwitchTimeMs() < 5_000) {
-                    return false;
-                }
+                        if (mediaButtonIntent != null) {
+                            event = mediaButtonIntent.getParcelableExtra(Intent.EXTRA_KEY_EVENT);
+                        }
 
-                // E.g. a Bluetooth speaker's play (AVRCP), for a failure and for the video's play (see PlayerCommands), with what
-                // told the session
-                if (player.getPlayWhenReady() != playWhenReady) {
-                    PlayerCommands.onPlayWhenReady(playWhenReady, PlayerCommands.SOURCE_MEDIA_SESSION, getMediaSessionSender(),
-                            player.getCurrentPosition());
-                }
+                        // Its press is what the session makes a command of: its release, told here too, would name the next command after it
+                        if (event != null && event.getAction() == KeyEvent.ACTION_DOWN) {
+                            mMediaKeyCode = event.getKeyCode();
+                            mMediaKeyTimeMs = SystemClock.elapsedRealtime();
+                        }
 
-                return super.dispatchSetPlayWhenReady(player, playWhenReady);
-            }
+                        return event != null && togglePlayInDialog(session.getPlayer(), event);
+                    }
+                })
+                .build();
 
-            @Override
-            public boolean dispatchSeekTo(Player player, int windowIndex, long positionMs) {
-                if (refuseRewind(PlayerCommands.SOURCE_MEDIA_SESSION, positionMs)) {
-                    return false;
-                }
+        updateMediaSessionMetadata();
+    }
 
-                // E.g. a play of an ended video goes to its start (C.TIME_UNSET: the default position)
-                PlayerCommands.onSeek(PlayerCommands.SOURCE_MEDIA_SESSION, positionMs != C.TIME_UNSET ? positionMs : 0);
-                VideoStarts.onSeek(positionMs != C.TIME_UNSET ? positionMs : 0);
+    /**
+     * The video's title and artwork for the media session's notifications and media controls: told as the playlist's metadata,
+     * which the session shows when the player's items carry none (see createMediaSession).
+     */
+    private void updateMediaSessionMetadata() {
+        Video video = getVideo();
 
-                return super.dispatchSeekTo(player, windowIndex, positionMs);
-            }
-        });
+        if (mPlayer == null || video == null) {
+            return;
+        }
 
-        // A media key given to the session: the command it makes of it comes right after (see getMediaSessionSender). Handled as
-        // before, but Play/Pause in a dialog (see togglePlayInDialog).
-        mMediaSessionConnector.setMediaButtonEventHandler((player, controlDispatcher, mediaButtonEvent) -> {
-            KeyEvent event = null;
+        MediaMetadata.Builder builder = new MediaMetadata.Builder()
+                .setTitle(video.getTitleFull())
+                .setDisplayTitle(video.getTitleFull())
+                .setArtist(video.getAuthor())
+                .setAlbumTitle(video.getSecondTitleFull());
 
-            if (mediaButtonEvent != null) {
-                event = mediaButtonEvent.getParcelableExtra(Intent.EXTRA_KEY_EVENT);
-            }
+        if (video.getCardImageUrl() != null) {
+            builder.setArtworkUri(android.net.Uri.parse(video.getCardImageUrl()));
+        }
 
-            // Its press is what the session makes a command of: its release, told here too, would name the next command after it
-            if (event != null && event.getAction() == KeyEvent.ACTION_DOWN) {
-                mMediaKeyCode = event.getKeyCode();
-                mMediaKeyTimeMs = SystemClock.elapsedRealtime();
-            }
-
-            return event != null && togglePlayInDialog(player, controlDispatcher, event);
-        });
+        mPlayer.setPlaylistMetadata(builder.build());
     }
 
     /**
@@ -1110,7 +1058,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
      *
      * @return the key is taken
      */
-    private boolean togglePlayInDialog(Player player, ControlDispatcher controlDispatcher, KeyEvent event) {
+    private boolean togglePlayInDialog(Player player, KeyEvent event) {
         if (event.getKeyCode() != KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE && event.getKeyCode() != KeyEvent.KEYCODE_HEADSETHOOK) {
             return false;
         }
@@ -1123,7 +1071,10 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         // Its release is taken too, as the press was
         if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
-            controlDispatcher.dispatchSetPlayWhenReady(player, !player.getPlayWhenReady());
+            boolean targetPlayWhenReady = !player.getPlayWhenReady();
+            PlayerCommands.onPlayWhenReady(targetPlayWhenReady, PlayerCommands.SOURCE_MEDIA_SESSION, getMediaSessionSender(),
+                    player.getCurrentPosition());
+            player.setPlayWhenReady(targetPlayWhenReady);
         }
 
         return true;
@@ -1140,13 +1091,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         String sender = null;
 
         try {
-            MediaSessionManager.RemoteUserInfo info = mMediaSession != null ? mMediaSession.getCurrentControllerInfo() : null;
-            String packageName = info != null ? info.getPackageName() : null;
-
-            // Before Android 9 the session isn't told who
-            if (packageName != null && !MediaSessionManager.RemoteUserInfo.LEGACY_CONTROLLER.equals(packageName)) {
-                sender = packageName;
-            }
+            MediaSession.ControllerInfo info = mMediaSession != null ? mMediaSession.getControllerForCurrentRequest() : null;
+            sender = info != null ? info.getPackageName() : null;
         } catch (RuntimeException e) {
             // Not in a callback of the session: nobody to name
         }
@@ -1397,6 +1343,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             mPlayerGlue.setSubtitle(video.getSecondTitleFull() != null ? createSubtitle(video) : "...");
             mPlayerGlue.setVideo(video);
         }
+
+        updateMediaSessionMetadata();
     }
 
     @Override
@@ -1466,6 +1414,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     @Override
     public void setTitle(String title) {
         mPlayerGlue.setTitle(title);
+        updateMediaSessionMetadata();
     }
 
     @Override
