@@ -147,15 +147,11 @@ dependencies {
     implementation 'androidx.media3:media3-ui:' + media3Version
     implementation 'androidx.media3:media3-datasource-okhttp:' + media3Version
     implementation 'androidx.media3:media3-datasource-cronet:' + media3Version
-    implementation project(':exoplayer-library-sabr')
+    implementation project(':sabr')
 
-    // implementation 'com.amazon.android:exoplayer:' + amazonExoplayerVersion
     // implementation 'com.amazon.android:extension-okhttp:' + amazonExoplayerVersion
 
-    // implementation 'com.google.android.exoplayer:exoplayer:' + exoplayerVersion
-    // implementation 'com.google.android.exoplayer:extension-okhttp:' + exoplayerVersion
 
-    // implementation 'com.github.amzn:exoplayer-amazon-port:' + amazonExoplayerJitpackVersion
 
     //////// END EXOPLAYER //////////
 

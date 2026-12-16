@@ -196,15 +196,10 @@ dependencies {
     implementation 'androidx.media3:media3-ui-leanback:' + media3Version
     implementation 'androidx.media3:media3-session:' + media3Version
 
-    // implementation 'com.amazon.android:exoplayer:' + amazonExoplayerVersion
     // implementation 'com.amazon.android:extension-leanback:' + amazonExoplayerVersion
     // implementation 'com.amazon.android:extension-mediasession:' + amazonExoplayerVersion
 
-    // implementation 'com.google.android.exoplayer:exoplayer:' + exoplayerVersion
-    // implementation 'com.google.android.exoplayer:extension-leanback:' + exoplayerVersion
-    // implementation 'com.google.android.exoplayer:extension-mediasession:' + exoplayerVersion
 
-    // implementation 'com.github.amzn:exoplayer-amazon-port:' + amazonExoplayerJitpackVersion
 
     //////// END EXOPLAYER //////////
 

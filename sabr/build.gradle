@@ -1,0 +1,80 @@
+plugins {
+    id "com.google.protobuf" version "0.10.0"
+}
+
+apply from: gradle.ext.sharedModulesConstants
+apply plugin: 'com.android.library'
+apply plugin: 'com.android.built-in-kotlin'
+
+// SharedModules' constants have no protobuf version: it was the vendored ExoPlayer tree's (see protobuf below)
+ext {
+    protobufVersion = '4.37.0'
+}
+
+/**
+ * YouTube's SABR protocol, on Media3's APIs: the manifest and its session, the requests, and the parts they stream
+ * (see the README). It was vendored with ExoPlayer 2 and keeps its package, its tests and its license headers; the
+ * rest of that tree went with the player.
+ */
+android {
+    namespace 'com.google.android.exoplayer2.source.sabr'
+    compileSdkVersion project.properties.compileSdkVersion
+    buildToolsVersion project.properties.buildToolsVersion
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_24
+        targetCompatibility JavaVersion.VERSION_24
+    }
+
+    defaultConfig {
+        minSdkVersion project.properties.minSdkVersion
+        targetSdkVersion project.properties.targetSdkVersion
+    }
+
+    testOptions.unitTests.includeAndroidResources = true
+
+    lintOptions {
+        // This module is a fork of ExoPlayer's internals on Media3's unstable APIs: annotating every use would touch
+        // every file for no runtime difference (see common's lintOptions).
+        disable 'UnsafeOptInUsageError'
+    }
+
+    flavorDimensions "default"
+
+    productFlavors {
+        stbeta {}
+        ststable {}
+        stfdroid {}
+    }
+}
+
+dependencies {
+    implementation 'androidx.media3:media3-exoplayer:' + media3Version
+    implementation 'androidx.media3:media3-exoplayer-dash:' + media3Version
+    implementation 'androidx.media3:media3-exoplayer-hls:' + media3Version
+    implementation project(':mediaserviceinterfaces')
+    implementation project(':sharedutils')
+    implementation project(':youtubeapi')
+    compileOnly 'org.checkerframework:checker-qual:' + checkerframeworkVersion
+    implementation 'androidx.annotation:annotation:' + annotationXVersion
+    implementation 'com.google.protobuf:protobuf-javalite:' + protobufVersion
+    implementation 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:' + kotlinVersion
+    testImplementation 'androidx.media3:media3-test-utils:' + media3Version
+    testImplementation 'org.robolectric:robolectric:' + robolectricVersion
+}
+
+protobuf {
+    protoc {
+        artifact = 'com.google.protobuf:protoc:' + protobufVersion
+    }
+
+    generateProtoTasks {
+        all().configureEach { task ->
+            task.builtins {
+                java {
+                    option "lite"
+                }
+            }
+        }
+    }
+}
