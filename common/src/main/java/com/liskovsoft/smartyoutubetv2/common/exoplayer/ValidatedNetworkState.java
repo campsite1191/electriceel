@@ -5,7 +5,7 @@ import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
 
-import com.google.android.exoplayer2.source.sabr.ValidatedNetwork;
+import com.liskovsoft.smartyoutubetv2.sabr.ValidatedNetwork;
 
 /**
  * Tells the player's requests whether the device has a network that reaches the internet (see ValidatedNetwork): the active one,

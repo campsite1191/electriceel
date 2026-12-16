@@ -2,9 +2,9 @@ package com.liskovsoft.smartyoutubetv2.common.exoplayer.other;
 
 import androidx.annotation.Nullable;
 
-import com.google.android.exoplayer2.source.sabr.manifest.SabrManifest;
-import com.google.android.exoplayer2.source.sabr.manifest.SabrManifestBuilder;
-import com.google.android.exoplayer2.source.sabr.manifest.SabrSession;
+import com.liskovsoft.smartyoutubetv2.sabr.manifest.SabrManifest;
+import com.liskovsoft.smartyoutubetv2.sabr.manifest.SabrManifestBuilder;
+import com.liskovsoft.smartyoutubetv2.sabr.manifest.SabrSession;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;

@@ -4,8 +4,8 @@ import android.os.SystemClock;
 
 import androidx.annotation.Nullable;
 
-import com.google.android.exoplayer2.source.sabr.SabrLiveHeadProtocol;
-import com.google.android.exoplayer2.source.sabr.parser.misc.Utils;
+import com.liskovsoft.smartyoutubetv2.sabr.SabrLiveHeadProtocol;
+import com.liskovsoft.smartyoutubetv2.sabr.parser.misc.Utils;
 import com.liskovsoft.googlecommon.common.helpers.DefaultHeaders;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.sharedutils.mylogger.Log;

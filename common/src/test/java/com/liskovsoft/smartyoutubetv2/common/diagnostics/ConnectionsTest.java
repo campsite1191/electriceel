@@ -553,7 +553,7 @@ public class ConnectionsTest {
             assertEquals("video init chunk, network failed 6 min ago", stages.get(1).detail);
         } finally {
             MediaNetworks.resetForTesting();
-            com.google.android.exoplayer2.source.sabr.GoogleVideoHosts.clearFailedNetworks();
+            com.liskovsoft.smartyoutubetv2.sabr.GoogleVideoHosts.clearFailedNetworks();
         }
     }
 

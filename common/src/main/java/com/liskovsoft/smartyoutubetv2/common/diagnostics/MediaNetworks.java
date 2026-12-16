@@ -7,8 +7,8 @@ import android.text.TextUtils;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
-import com.google.android.exoplayer2.source.sabr.GoogleVideoHosts;
-import com.google.android.exoplayer2.source.sabr.parser.SabrStream;
+import com.liskovsoft.smartyoutubetv2.sabr.GoogleVideoHosts;
+import com.liskovsoft.smartyoutubetv2.sabr.parser.SabrStream;
 
 import java.util.ArrayList;
 import java.util.Collections;

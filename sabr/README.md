@@ -1,8 +1,13 @@
-# ExoPlayer SABR library module #
+# SABR library module #
 
 Provides support for YouTube Dynamic Adaptive Streaming (SABR) content. To
 play SABR content, instantiate a `SabrMediaSource` and pass it to
 `ExoPlayer.prepare`.
+
+The module is the app's own: its classes live in
+`com.liskovsoft.smartyoutubetv2.sabr`, not in a package ExoPlayer owns. Its
+protocol code came from ExoPlayer 2's SABR library and keeps its tests and
+license headers.
 
 ## Subtitles ##
 
@@ -12,18 +17,15 @@ available, and loaded as a single sample covering the period. They must not be
 sent to the SABR endpoint or registered as SABR format selections. Audio and
 video continue to use SABR container requests.
 
-To run the module's regression tests from the repository root, use JDK 11 for
-compatibility with its Robolectric version:
+To run the module's regression tests from the repository root:
 
 ```sh
-JAVA_HOME=/path/to/jdk-11 bash ./gradlew :exoplayer-library-sabr:testStstableDebugUnitTest
+./gradlew :sabr:testStbetaDebugUnitTest
 ```
 
 ## Links ##
 
-* [Developer Guide][].
-* [Javadoc][]: Classes matching `com.google.android.exoplayer2.source.sabr.*`
+* [Javadoc][]: Classes matching `com.liskovsoft.smartyoutubetv2.sabr.*`
   belong to this module.
 
-[Developer Guide]: https://exoplayer.dev/sabr.html
 [Javadoc]: https://exoplayer.dev/doc/reference/index.html

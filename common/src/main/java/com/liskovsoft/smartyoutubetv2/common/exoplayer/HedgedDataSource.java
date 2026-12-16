@@ -208,7 +208,7 @@ final class HedgedDataSource implements DataSource {
 
     @SuppressLint("WrongConstant") // Our own flag (see SabrChunkSource)
     private static boolean isHedged(DataSpec dataSpec) {
-        return dataSpec.isFlagSet(com.google.android.exoplayer2.source.sabr.SabrChunkSource.FLAG_INITIALIZATION) && dataSpec.httpMethod == DataSpec.HTTP_METHOD_GET;
+        return dataSpec.isFlagSet(com.liskovsoft.smartyoutubetv2.sabr.SabrChunkSource.FLAG_INITIALIZATION) && dataSpec.httpMethod == DataSpec.HTTP_METHOD_GET;
     }
 
     /**

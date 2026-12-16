@@ -23,7 +23,7 @@ import androidx.media3.exoplayer.dash.manifest.SegmentBase.SegmentTimelineElemen
 import androidx.media3.exoplayer.dash.manifest.SegmentBase.SingleSegmentBase;
 import androidx.media3.common.Metadata;
 import androidx.media3.common.MimeTypes;
-import com.google.android.exoplayer2.source.sabr.parser.models.SabrFormatMetadata;
+import com.liskovsoft.smartyoutubetv2.sabr.parser.models.SabrFormatMetadata;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaFormat;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaSubtitle;

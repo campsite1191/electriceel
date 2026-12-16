@@ -11,7 +11,7 @@ import androidx.media3.extractor.ExtractorInput;
 import androidx.media3.extractor.PositionHolder;
 import androidx.media3.extractor.TrackOutput;
 import androidx.media3.extractor.mp4.FragmentedMp4Extractor;
-import com.google.android.exoplayer2.source.sabr.chunk.ChunkExtractorWrapper;
+import com.liskovsoft.smartyoutubetv2.sabr.chunk.ChunkExtractorWrapper;
 import androidx.media3.common.text.Cue;
 import androidx.media3.extractor.text.SubtitleDecoder;
 import androidx.media3.exoplayer.text.SubtitleDecoderFactory;

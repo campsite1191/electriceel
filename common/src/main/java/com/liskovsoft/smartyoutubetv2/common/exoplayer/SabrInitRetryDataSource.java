@@ -8,9 +8,9 @@ import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
 import androidx.media3.common.C;
-import com.google.android.exoplayer2.source.sabr.GoogleVideoHosts;
-import com.google.android.exoplayer2.source.sabr.SabrChunkSource;
-import com.google.android.exoplayer2.source.sabr.SabrNextHost;
+import com.liskovsoft.smartyoutubetv2.sabr.GoogleVideoHosts;
+import com.liskovsoft.smartyoutubetv2.sabr.SabrChunkSource;
+import com.liskovsoft.smartyoutubetv2.sabr.SabrNextHost;
 import androidx.media3.datasource.DataSource;
 import androidx.media3.datasource.DataSpec;
 import androidx.media3.exoplayer.upstream.Loader;

@@ -32,7 +32,7 @@ import androidx.media3.exoplayer.DecoderCounters;
 import androidx.media3.exoplayer.mediacodec.MediaCodecInfo;
 import androidx.media3.exoplayer.source.TrackGroupArray;
 import androidx.media3.exoplayer.dash.manifest.DashManifest;
-import com.google.android.exoplayer2.source.sabr.manifest.SabrManifest;
+import com.liskovsoft.smartyoutubetv2.sabr.manifest.SabrManifest;
 import androidx.media3.common.Tracks;
 import androidx.media3.exoplayer.video.MediaCodecVideoRenderer;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.renderer.DebugInfoMediaCodecVideoRenderer;

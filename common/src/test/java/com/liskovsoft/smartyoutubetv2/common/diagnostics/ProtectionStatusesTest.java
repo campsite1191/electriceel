@@ -1,6 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.diagnostics;
 
-import com.google.android.exoplayer2.source.sabr.parser.parts.PoTokenStatusSabrPart.PoTokenStatus;
+import com.liskovsoft.smartyoutubetv2.sabr.parser.parts.PoTokenStatusSabrPart.PoTokenStatus;
 
 import org.json.JSONArray;
 import org.junit.After;

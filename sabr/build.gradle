@@ -13,11 +13,11 @@ ext {
 
 /**
  * YouTube's SABR protocol, on Media3's APIs: the manifest and its session, the requests, and the parts they stream
- * (see the README). It was vendored with ExoPlayer 2 and keeps its package, its tests and its license headers; the
- * rest of that tree went with the player.
+ * (see the README). It was vendored with ExoPlayer 2 and keeps its tests and its license headers; the rest
+ * of that tree went with the player.
  */
 android {
-    namespace 'com.google.android.exoplayer2.source.sabr'
+    namespace 'com.liskovsoft.smartyoutubetv2.sabr'
     compileSdkVersion project.properties.compileSdkVersion
     buildToolsVersion project.properties.buildToolsVersion
 

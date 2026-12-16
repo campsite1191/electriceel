@@ -1,10 +1,10 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.errors;
 
 import androidx.media3.common.C;
-import com.google.android.exoplayer2.source.sabr.parser.exceptions.PoTokenError;
-import com.google.android.exoplayer2.source.sabr.parser.exceptions.SabrBackoffError;
-import com.google.android.exoplayer2.source.sabr.parser.exceptions.SabrProtocolError;
-import com.google.android.exoplayer2.source.sabr.parser.exceptions.SabrReloadPlayerError;
+import com.liskovsoft.smartyoutubetv2.sabr.parser.exceptions.PoTokenError;
+import com.liskovsoft.smartyoutubetv2.sabr.parser.exceptions.SabrBackoffError;
+import com.liskovsoft.smartyoutubetv2.sabr.parser.exceptions.SabrProtocolError;
+import com.liskovsoft.smartyoutubetv2.sabr.parser.exceptions.SabrReloadPlayerError;
 import androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException;
 import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy.FallbackOptions;
 import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy.LoadErrorInfo;

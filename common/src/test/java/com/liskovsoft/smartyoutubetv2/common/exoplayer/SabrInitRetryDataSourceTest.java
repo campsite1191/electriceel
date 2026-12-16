@@ -12,8 +12,8 @@ import android.net.Uri;
 import androidx.annotation.Nullable;
 
 import androidx.media3.common.C;
-import com.google.android.exoplayer2.source.sabr.GoogleVideoHosts;
-import com.google.android.exoplayer2.source.sabr.SabrNextHost;
+import com.liskovsoft.smartyoutubetv2.sabr.GoogleVideoHosts;
+import com.liskovsoft.smartyoutubetv2.sabr.SabrNextHost;
 import androidx.media3.datasource.DataSource;
 import androidx.media3.datasource.DataSpec;
 import androidx.media3.datasource.TransferListener;
@@ -46,8 +46,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 @Config(sdk = 31)
 public class SabrInitRetryDataSourceTest {
     private static final byte[] BODY = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
-    private static final DataSpec INIT = new DataSpec.Builder().setUri(Uri.parse("https://rr1---sn-test.googlevideo.com/videoplayback")).setHttpMethod(DataSpec.HTTP_METHOD_POST).setHttpBody(new byte[] {0}).setPosition(0).setLength(C.LENGTH_UNSET).setFlags(com.google.android.exoplayer2.source.sabr.SabrChunkSource.FLAG_INITIALIZATION).build();
-    private static final DataSpec AFTER_SEEK = new DataSpec.Builder().setUri(Uri.parse("https://rr1---sn-test.googlevideo.com/videoplayback")).setHttpMethod(DataSpec.HTTP_METHOD_POST).setHttpBody(new byte[] {0}).setPosition(0).setLength(C.LENGTH_UNSET).setFlags(com.google.android.exoplayer2.source.sabr.SabrChunkSource.FLAG_AFTER_SEEK).build();
+    private static final DataSpec INIT = new DataSpec.Builder().setUri(Uri.parse("https://rr1---sn-test.googlevideo.com/videoplayback")).setHttpMethod(DataSpec.HTTP_METHOD_POST).setHttpBody(new byte[] {0}).setPosition(0).setLength(C.LENGTH_UNSET).setFlags(com.liskovsoft.smartyoutubetv2.sabr.SabrChunkSource.FLAG_INITIALIZATION).build();
+    private static final DataSpec AFTER_SEEK = new DataSpec.Builder().setUri(Uri.parse("https://rr1---sn-test.googlevideo.com/videoplayback")).setHttpMethod(DataSpec.HTTP_METHOD_POST).setHttpBody(new byte[] {0}).setPosition(0).setLength(C.LENGTH_UNSET).setFlags(com.liskovsoft.smartyoutubetv2.sabr.SabrChunkSource.FLAG_AFTER_SEEK).build();
     /**
      * The request's URL on the stream's next host (see SabrNextHost#moveToNextHost)
      */
@@ -135,7 +135,7 @@ public class SabrInitRetryDataSourceTest {
         assertEquals(Uri.parse(NEXT_URL), sent.uri);
         assertEquals(DataSpec.HTTP_METHOD_POST, sent.httpMethod);
         assertArrayEquals(INIT.httpBody, sent.httpBody);
-        assertTrue(sent.isFlagSet(com.google.android.exoplayer2.source.sabr.SabrChunkSource.FLAG_INITIALIZATION));
+        assertTrue(sent.isFlagSet(com.liskovsoft.smartyoutubetv2.sabr.SabrChunkSource.FLAG_INITIALIZATION));
         assertArrayEquals(BODY, readAll(source));
         source.close();
     }
@@ -193,7 +193,7 @@ public class SabrInitRetryDataSourceTest {
         source.open(AFTER_SEEK);
 
         assertEquals(Uri.parse(NEXT_URL), answering.mOpenedSpec.uri);
-        assertTrue(answering.mOpenedSpec.isFlagSet(com.google.android.exoplayer2.source.sabr.SabrChunkSource.FLAG_AFTER_SEEK));
+        assertTrue(answering.mOpenedSpec.isFlagSet(com.liskovsoft.smartyoutubetv2.sabr.SabrChunkSource.FLAG_AFTER_SEEK));
         assertArrayEquals(BODY, readAll(source));
         source.close();
     }

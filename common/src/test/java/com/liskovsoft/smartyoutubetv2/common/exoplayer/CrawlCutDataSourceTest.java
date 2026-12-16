@@ -16,9 +16,9 @@ import androidx.annotation.Nullable;
 import androidx.media3.common.C;
 import androidx.media3.common.Format;
 import androidx.media3.exoplayer.source.chunk.Chunk;
-import com.google.android.exoplayer2.source.sabr.SabrNextHost;
-import com.google.android.exoplayer2.source.sabr.SabrSessionRenewal;
-import com.google.android.exoplayer2.source.sabr.parser.SabrStream;
+import com.liskovsoft.smartyoutubetv2.sabr.SabrNextHost;
+import com.liskovsoft.smartyoutubetv2.sabr.SabrSessionRenewal;
+import com.liskovsoft.smartyoutubetv2.sabr.parser.SabrStream;
 import androidx.media3.datasource.DataSource;
 import androidx.media3.datasource.DataSpec;
 import androidx.media3.datasource.HttpDataSource;
@@ -53,7 +53,7 @@ import java.util.Map;
 public class CrawlCutDataSourceTest {
     private static final String HOST = "rr3---sn-test.googlevideo.com";
     private static final Uri URI = Uri.parse("https://" + HOST + "/videoplayback");
-    private static final DataSpec MEDIA = new DataSpec.Builder().setUri(URI).setHttpMethod(DataSpec.HTTP_METHOD_POST).setHttpBody(new byte[] {0}).setPosition(0).setLength(C.LENGTH_UNSET).setFlags(com.google.android.exoplayer2.source.sabr.SabrChunkSource.FLAG_MEDIA_AT_LINE_SPEED).build();
+    private static final DataSpec MEDIA = new DataSpec.Builder().setUri(URI).setHttpMethod(DataSpec.HTTP_METHOD_POST).setHttpBody(new byte[] {0}).setPosition(0).setLength(C.LENGTH_UNSET).setFlags(com.liskovsoft.smartyoutubetv2.sabr.SabrChunkSource.FLAG_MEDIA_AT_LINE_SPEED).build();
     /**
      * A live stream's: its server may hold it at its head
      */

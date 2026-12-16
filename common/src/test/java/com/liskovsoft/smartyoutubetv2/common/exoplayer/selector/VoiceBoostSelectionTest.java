@@ -150,6 +150,6 @@ public class VoiceBoostSelectionTest {
     }
 
     private static Format audio(String id, String mimeType, String codecs, int bitrate, boolean isDrc, boolean isVb) {
-        return new Format.Builder().setId(id).setSampleMimeType(mimeType).setCodecs(codecs).setAverageBitrate(bitrate).setMaxInputSize(Format.NO_VALUE).setChannelCount(2).setSampleRate(48_000).setSelectionFlags(0).setLanguage("en").setMetadata(new androidx.media3.common.Metadata(new com.google.android.exoplayer2.source.sabr.parser.models.SabrFormatMetadata(null, null, 0, isDrc, isVb))).build();
+        return new Format.Builder().setId(id).setSampleMimeType(mimeType).setCodecs(codecs).setAverageBitrate(bitrate).setMaxInputSize(Format.NO_VALUE).setChannelCount(2).setSampleRate(48_000).setSelectionFlags(0).setLanguage("en").setMetadata(new androidx.media3.common.Metadata(new com.liskovsoft.smartyoutubetv2.sabr.parser.models.SabrFormatMetadata(null, null, 0, isDrc, isVb))).build();
     }
 }

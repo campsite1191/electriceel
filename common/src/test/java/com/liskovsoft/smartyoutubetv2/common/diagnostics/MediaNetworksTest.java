@@ -1,6 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.diagnostics;
 
-import com.google.android.exoplayer2.source.sabr.GoogleVideoHosts;
+import com.liskovsoft.smartyoutubetv2.sabr.GoogleVideoHosts;
 
 import org.junit.After;
 import org.junit.Before;

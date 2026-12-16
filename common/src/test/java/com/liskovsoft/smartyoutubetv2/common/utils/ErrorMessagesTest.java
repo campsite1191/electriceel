@@ -3,7 +3,7 @@ package com.liskovsoft.smartyoutubetv2.common.utils;
 import android.net.Uri;
 
 import androidx.media3.exoplayer.ExoPlaybackException;
-import com.google.android.exoplayer2.source.sabr.parser.exceptions.SabrBackoffError;
+import com.liskovsoft.smartyoutubetv2.sabr.parser.exceptions.SabrBackoffError;
 import androidx.media3.datasource.DataSpec;
 import androidx.media3.datasource.HttpDataSource;
 import com.liskovsoft.googlecommon.common.helpers.NoAnswerException;

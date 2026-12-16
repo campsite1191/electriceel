@@ -99,6 +99,6 @@ public class OriginalAudioSelectionTest {
     }
 
     private static Format audio(String language) {
-        return new Format.Builder().setId("251").setSampleMimeType(MimeTypes.AUDIO_OPUS).setCodecs("opus").setAverageBitrate(140_000).setMaxInputSize(Format.NO_VALUE).setChannelCount(2).setSampleRate(48_000).setSelectionFlags(0).setLanguage(language).setMetadata(new androidx.media3.common.Metadata(new com.google.android.exoplayer2.source.sabr.parser.models.SabrFormatMetadata(null, null, 0, false, false))).build();
+        return new Format.Builder().setId("251").setSampleMimeType(MimeTypes.AUDIO_OPUS).setCodecs("opus").setAverageBitrate(140_000).setMaxInputSize(Format.NO_VALUE).setChannelCount(2).setSampleRate(48_000).setSelectionFlags(0).setLanguage(language).setMetadata(new androidx.media3.common.Metadata(new com.liskovsoft.smartyoutubetv2.sabr.parser.models.SabrFormatMetadata(null, null, 0, false, false))).build();
     }
 }

@@ -4,7 +4,7 @@ import android.net.Uri;
 
 import androidx.annotation.Nullable;
 
-import com.google.android.exoplayer2.source.sabr.parser.exceptions.SabrStreamError;
+import com.liskovsoft.smartyoutubetv2.sabr.parser.exceptions.SabrStreamError;
 import androidx.media3.datasource.HttpDataSource;
 import com.liskovsoft.googlecommon.common.helpers.ConnectionErrors;
 import com.liskovsoft.googlecommon.common.helpers.NoAnswerException;

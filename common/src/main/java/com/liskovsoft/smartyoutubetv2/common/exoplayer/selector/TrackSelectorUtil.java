@@ -13,7 +13,7 @@ import androidx.media3.common.Player;
 import androidx.media3.exoplayer.mediacodec.MediaCodecInfo;
 import androidx.media3.exoplayer.mediacodec.MediaCodecUtil;
 import androidx.media3.exoplayer.mediacodec.MediaCodecUtil.DecoderQueryException;
-import com.google.android.exoplayer2.source.sabr.parser.models.SabrFormatMetadata;
+import com.liskovsoft.smartyoutubetv2.sabr.parser.models.SabrFormatMetadata;
 import androidx.media3.common.MimeTypes;
 import com.liskovsoft.sharedutils.helpers.DeviceHelpers;
 import com.liskovsoft.sharedutils.helpers.Helpers;

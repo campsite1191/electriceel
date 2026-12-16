@@ -11,8 +11,8 @@ import android.net.Uri;
 
 import androidx.annotation.Nullable;
 
-import com.google.android.exoplayer2.source.sabr.GoogleVideoHosts;
-import com.google.android.exoplayer2.source.sabr.ValidatedNetwork;
+import com.liskovsoft.smartyoutubetv2.sabr.GoogleVideoHosts;
+import com.liskovsoft.smartyoutubetv2.sabr.ValidatedNetwork;
 import androidx.media3.datasource.DataSource;
 import androidx.media3.datasource.DataSpec;
 import androidx.media3.datasource.HttpDataSource;

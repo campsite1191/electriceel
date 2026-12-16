@@ -3,7 +3,7 @@ package com.liskovsoft.smartyoutubetv2.common.exoplayer;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
-import com.google.android.exoplayer2.source.sabr.GoogleVideoHosts;
+import com.liskovsoft.smartyoutubetv2.sabr.GoogleVideoHosts;
 
 /**
  * The host a track's DASH requests go to, as the YouTube app moves them (21.44): the one given, then the fallback host
