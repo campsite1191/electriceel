@@ -40,7 +40,7 @@ class SabrFragmentedMp4Adapter(private val sabrStream: SabrStream) : FragmentedM
             sabrStream.setResponseError(connectionError)
         } finally {
             if (result != RESULT_CONTINUE) {
-                Log.e(TAG, "Mp4Adapter: disposing, result=%s", result)
+                Log.d(TAG, "Mp4Adapter: disposing, result=%s", result)
                 extractorInput.dispose()
             }
         }

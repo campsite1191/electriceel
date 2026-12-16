@@ -81,7 +81,7 @@ class SabrMatroskaAdapter : Extractor {
             }
         } finally {
             if (result != Extractor.RESULT_CONTINUE) {
-                Log.e(TAG, "MatroskaAdapter: disposing, result=%s", result)
+                Log.d(TAG, "MatroskaAdapter: disposing, result=%s", result)
                 extractorInput.dispose()
             }
         }

@@ -1051,7 +1051,7 @@ open class DefaultSabrChunkSource(
             .setFlags(SabrChunkSource.FLAG_INITIALIZATION)
             .setHttpRequestHeaders(sabrHeaders)
             .build()
-        Log.e(TAG, "Load init chunk: track=" + trackType + ", rn=" + manifest.getSabrRequestNumber())
+        Log.d(TAG, "Load init chunk: track=" + trackType + ", rn=" + manifest.getSabrRequestNumber())
 
         val sabrStream = this.sabrStream
         if (sabrStream != null) {
@@ -1211,7 +1211,7 @@ open class DefaultSabrChunkSource(
         }
 
         val sampleOffsetUs = -presentationTimeOffsetUs
-        Log.e(
+        Log.d(
             TAG, "Load media chunk: track=" + trackType + ", rn=" + manifest.getSabrRequestNumber()
                     + ", startTimeMs=" + startTimeMs + ", backoffTimeMs=" + sabrStream.getBackoffTimeMs()
         )
