@@ -13,7 +13,7 @@ import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
 import androidx.media3.common.C;
-import com.google.android.exoplayer2.video.VideoFrameRateHint;
+import com.liskovsoft.smartyoutubetv2.common.autoframerate.VideoFrameRateHint;
 import androidx.media3.exoplayer.ExoPlaybackException;
 import androidx.media3.common.Format;
 import androidx.media3.common.PlaybackParameters;

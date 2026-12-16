@@ -31,7 +31,7 @@ import androidx.webkit.WebViewCompat;
 
 import androidx.media3.common.C;
 import androidx.media3.exoplayer.audio.AudioCapabilities;
-import com.google.android.exoplayer2.audio.AudioTrackCounts;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.AudioTrackCounts;
 
 import org.json.JSONArray;
 import org.json.JSONException;

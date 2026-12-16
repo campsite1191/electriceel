@@ -9,7 +9,7 @@ import android.provider.Settings;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
-import com.google.android.exoplayer2.audio.AudioTrackCounts;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.AudioTrackCounts;
 
 import org.json.JSONException;
 import org.json.JSONObject;

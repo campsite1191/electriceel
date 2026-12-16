@@ -1,10 +1,10 @@
-package com.google.android.exoplayer2.audio
+package com.liskovsoft.smartyoutubetv2.common.diagnostics
 
 import androidx.annotation.Nullable
 
 /**
  * Shim for Media3, whose audio sink has no counting hook: the counts stay unknown (0), which the
- * diagnostics already handle as "not told". Kept in ExoPlayer 2's package so callers are unchanged.
+ * diagnostics already handle as "not told".
  */
 object AudioTrackCounts {
 

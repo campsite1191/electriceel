@@ -15,7 +15,7 @@ import androidx.media3.common.C;
 import androidx.media3.common.Format;
 import androidx.media3.common.ParserException;
 import androidx.media3.exoplayer.audio.AudioSink;
-import com.google.android.exoplayer2.audio.AudioTrackCounts;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.AudioTrackCounts;
 import androidx.media3.exoplayer.mediacodec.MediaCodecDecoderException;
 import androidx.media3.exoplayer.mediacodec.MediaCodecRenderer;
 import androidx.media3.exoplayer.mediacodec.MediaCodecRenderer.DecoderInitializationException;

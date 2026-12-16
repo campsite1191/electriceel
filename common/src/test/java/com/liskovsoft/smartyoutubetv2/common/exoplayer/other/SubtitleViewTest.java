@@ -1,4 +1,4 @@
-package com.google.android.exoplayer2.ui;
+package com.liskovsoft.smartyoutubetv2.common.exoplayer.other;
 
 import androidx.media3.common.text.Cue;
 import androidx.media3.ui.SubtitleView;

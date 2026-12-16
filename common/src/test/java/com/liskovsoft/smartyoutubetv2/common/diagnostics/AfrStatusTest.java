@@ -1,6 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.diagnostics;
 
-import com.google.android.exoplayer2.video.VideoFrameRateHint;
+import com.liskovsoft.smartyoutubetv2.common.autoframerate.VideoFrameRateHint;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.AutoFrameRateHelper;
 
 import org.junit.After;

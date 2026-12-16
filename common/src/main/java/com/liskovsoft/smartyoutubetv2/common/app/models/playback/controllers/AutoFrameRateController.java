@@ -10,7 +10,7 @@ import android.os.SystemClock;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
-import com.google.android.exoplayer2.video.VideoFrameRateHint;
+import com.liskovsoft.smartyoutubetv2.common.autoframerate.VideoFrameRateHint;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;

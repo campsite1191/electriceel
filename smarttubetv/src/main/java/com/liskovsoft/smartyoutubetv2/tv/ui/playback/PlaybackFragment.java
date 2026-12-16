@@ -37,7 +37,7 @@ import com.github.vkay94.dtpv.DoubleTapPlayerView;
 import com.github.vkay94.dtpv.youtube.YouTubeOverlay;
 import com.github.vkay94.dtpv.youtube.YouTubeOverlay.PerformListener;
 import androidx.media3.common.C;
-import com.google.android.exoplayer2.video.VideoFrameRateHint;
+import com.liskovsoft.smartyoutubetv2.common.autoframerate.VideoFrameRateHint;
 import androidx.media3.common.Player;
 import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.ui.leanback.LeanbackPlayerAdapter;

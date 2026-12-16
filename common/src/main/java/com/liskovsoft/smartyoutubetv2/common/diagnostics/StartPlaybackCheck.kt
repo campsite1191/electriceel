@@ -1,11 +1,10 @@
-package com.google.android.exoplayer2
+package com.liskovsoft.smartyoutubetv2.common.diagnostics
 
 import androidx.annotation.Nullable
 
 /**
  * Shim for Media3, whose core has no start-playback check hook into the app: always unknown,
- * which the diagnostics already handle (see VideoStarts). Kept in ExoPlayer 2's package so
- * callers are unchanged.
+ * which the diagnostics already handle (see VideoStarts).
  */
 object StartPlaybackCheck {
 

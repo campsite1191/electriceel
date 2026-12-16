@@ -8,7 +8,7 @@ import androidx.annotation.Nullable;
 import androidx.media3.common.C;
 import androidx.media3.common.text.Cue;
 import androidx.media3.extractor.text.Subtitle;
-import com.google.android.exoplayer2.text.WordTimeSpan;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.WordTimeSpan;
 import androidx.media3.common.util.Util;
 
 import java.util.ArrayList;

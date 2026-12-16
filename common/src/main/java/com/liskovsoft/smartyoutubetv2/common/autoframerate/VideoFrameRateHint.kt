@@ -1,11 +1,11 @@
-package com.google.android.exoplayer2.video
+package com.liskovsoft.smartyoutubetv2.common.autoframerate
 
 /**
  * What the video surface tells the display it plays at, with [android.view.Surface.setFrameRate]
  * (Android 12+): the display may then switch its refresh rate, as the user's "Match content frame
- * rate" setting allows, e.g. seamlessly with HDMI QMS. Kept in ExoPlayer 2's package: the app's
- * diagnostics and AFR controller speak this type (see AutoFrameRateController), and Media3 moved
- * the telling from its renderer to the surface itself.
+ * rate" setting allows, e.g. seamlessly with HDMI QMS. The app's diagnostics and AFR controller
+ * speak this type (see AutoFrameRateController): Media3 moved the telling from its renderer to
+ * the surface itself.
  *
  * @property frameRate The frame rate to tell, in fps.
  * @property changeFrameRateStrategy [CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS] or [CHANGE_FRAME_RATE_ALWAYS].

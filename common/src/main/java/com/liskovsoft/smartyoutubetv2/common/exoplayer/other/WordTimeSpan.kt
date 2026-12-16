@@ -1,9 +1,9 @@
-package com.google.android.exoplayer2.text
+package com.liskovsoft.smartyoutubetv2.common.exoplayer.other
 
 /**
  * Over a word of a cue's text: when the word starts to be said, as the subtitles time it. YouTube's automatic captions time each
  * word of a line but the first, which starts with the cue (see WebvttCueParser). Not a style: nothing draws it.
- * Kept in ExoPlayer 2's package so callers are unchanged; Media3's WebVTT parser no longer produces these spans.
+ * Media3's WebVTT parser no longer produces these spans.
  *
  * @property timeUs In the subtitle's own time, as its cues' times are.
  */

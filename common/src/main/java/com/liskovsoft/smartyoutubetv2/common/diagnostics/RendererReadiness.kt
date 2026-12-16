@@ -1,9 +1,8 @@
-package com.google.android.exoplayer2
+package com.liskovsoft.smartyoutubetv2.common.diagnostics
 
 /**
  * Shim for Media3, whose renderers have no readiness hook into the app: the listener is kept
- * but never called, so renderer-wait diagnostics (see VideoStarts) stay unknown. Kept in
- * ExoPlayer 2's package so callers are unchanged.
+ * but never called, so renderer-wait diagnostics (see VideoStarts) stay unknown.
  */
 object RendererReadiness {
 

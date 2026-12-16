@@ -13,9 +13,9 @@ import androidx.annotation.VisibleForTesting;
 
 import androidx.media3.common.C;
 import androidx.media3.common.Format;
-import com.google.android.exoplayer2.RendererReadiness;
-import com.google.android.exoplayer2.StartPlaybackCheck;
-import com.google.android.exoplayer2.mediacodec.CodecInitTimes;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.RendererReadiness;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.StartPlaybackCheck;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.CodecInitTimes;
 import com.liskovsoft.smartyoutubetv2.sabr.DefaultSabrChunkSource;
 import com.liskovsoft.smartyoutubetv2.sabr.parser.SabrStream;
 import com.liskovsoft.sharedutils.cronet.CronetManager;
