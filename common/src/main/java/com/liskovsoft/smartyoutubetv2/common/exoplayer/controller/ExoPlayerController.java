@@ -61,7 +61,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SoundCodecs;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoDecoderState;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.listener.PlayerEventListener;
-import com.liskovsoft.smartyoutubetv2.common.exoplayer.ExoMediaSourceFactory;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.PlayerMediaSourceFactory;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.errors.LiveSegmentsGone;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.errors.TrackErrorFixer;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.CensoredWords.Range;
@@ -75,7 +75,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.TunnelingFallback;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.VolumeBooster;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
-import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackInfoFormatter2;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackInfoFormatter;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorManager;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUtil;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
@@ -111,9 +111,9 @@ public class ExoPlayerController implements Player.Listener {
     private static final double START_SPEED_DROPS_RATIO = 0.05;
     private static final int START_SPEED_DROPS_MIN = 20;
     private final Context mContext;
-    private final ExoMediaSourceFactory mMediaSourceFactory;
+    private final PlayerMediaSourceFactory mMediaSourceFactory;
     private final TrackSelectorManager mTrackSelectorManager;
-    private final TrackInfoFormatter2 mTrackFormatter;
+    private final TrackInfoFormatter mTrackFormatter;
     private final TrackErrorFixer mTrackErrorFixer;
     private final FrameStepper mFrameStepper;
     private final RangeMuter mRangeMuter;
@@ -490,9 +490,9 @@ public class ExoPlayerController implements Player.Listener {
     public ExoPlayerController(Context context, PlayerEventListener eventListener) {
         PlayerTweaksData playerTweaksData = PlayerTweaksData.instance(context);
         mContext = context.getApplicationContext();
-        mMediaSourceFactory = new ExoMediaSourceFactory(context);
+        mMediaSourceFactory = new PlayerMediaSourceFactory(context);
         mTrackSelectorManager = new TrackSelectorManager(context);
-        mTrackFormatter = new TrackInfoFormatter2();
+        mTrackFormatter = new TrackInfoFormatter();
         mTrackFormatter.enableBitrate(PlayerTweaksData.instance(context).isQualityInfoBitrateEnabled());
         mTrackErrorFixer = new TrackErrorFixer(mTrackSelectorManager);
         mTrackErrorFixer.setOnHttpError(this::onHttpError);
@@ -1184,7 +1184,7 @@ public class ExoPlayerController implements Player.Listener {
         Video video = getVideo();
         // Each controller's part, of those that take long (see PlaybackPresenter#onSourceChanged)
         VideoStarts.timeOpenStep(VideoStarts.STAGE_SOURCE_CHANGED, null, () -> mEventListener.onSourceChanged(video));
-        // The engine its factory was built with: the settings may give another by now (see ExoMediaSourceFactory#getBuiltEngine)
+        // The engine its factory was built with: the settings may give another by now (see PlayerMediaSourceFactory#getBuiltEngine)
         VideoStarts.onPrepare(mMediaSourceFactory.getBuiltEngine());
         FormatAttempts.onPrepare();
         // The same video again (a reload) goes on with the loads that failed before it
@@ -1325,7 +1325,7 @@ public class ExoPlayerController implements Player.Listener {
 
     /**
      * The resume goes back to the keyframe: its frames are shown from there at once. Inside the buffer: the samples from the keyframe
-     * before the position are kept (see ExoPlayerInitializer#createLoadControl).
+     * before the position are kept (see PlayerFactory#createLoadControl).
      */
     private void maybeResumeFromKeyframe(long keyframeUs, long positionUs) {
         long resumeMs = mResumePositionMs;
@@ -1680,7 +1680,7 @@ public class ExoPlayerController implements Player.Listener {
 
     /**
      * The decoders of the text renderer of the player set with {@link #setPlayer(ExoPlayer)} (see
-     * CustomOverridesRenderersFactory#getSentenceSubtitles): they show the second subtitles (see #setSecondSubtitles)
+     * TvRenderersFactory#getSentenceSubtitles): they show the second subtitles (see #setSecondSubtitles)
      */
     public void setSentenceSubtitles(@Nullable SentenceSubtitles sentenceSubtitles) {
         mSentenceSubtitles = sentenceSubtitles;
@@ -1928,7 +1928,7 @@ public class ExoPlayerController implements Player.Listener {
 
         // Manage audio focus. E.g. use Spotify when audio is disabled. (NOT NEEDED!!!)
         //MediaTrack audioTrack = mTrackSelectorManager.getAudioTrack();
-        //ExoPlayerInitializer.enableAudioFocus(mPlayer, audioTrack != null && !audioTrack.isEmpty());
+        //PlayerFactory.enableAudioFocus(mPlayer, audioTrack != null && !audioTrack.isEmpty());
     }
 
     private void notifyOnVideoLoad() {

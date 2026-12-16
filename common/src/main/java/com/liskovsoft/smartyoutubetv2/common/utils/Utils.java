@@ -1294,7 +1294,7 @@ public class Utils {
     }
 
     /**
-     * The id of the engine the player uses: the chosen one, unless it can't be (see ExoMediaSourceFactory#buildHttpDataSourceFactory)
+     * The id of the engine the player uses: the chosen one, unless it can't be (see PlayerMediaSourceFactory#buildHttpDataSourceFactory)
      */
     public static String getEffectiveNetworkEngine(Context context) {
         if (OkHttpManager.isIpv6Disabled()) {
@@ -1317,7 +1317,7 @@ public class Utils {
 
     /**
      * Cronet's engine is made ahead, off the main thread, when it's the one the player will use (see
-     * ExoMediaSourceFactory#buildHttpDataSourceFactory): a video is about to be opened, and making it loads its native library, which
+     * PlayerMediaSourceFactory#buildHttpDataSourceFactory): a video is about to be opened, and making it loads its native library, which
      * the run's first video did on the main thread while it opened (6EZTNXBF: 833 ms of a start's media source, 16-38 ms for the
      * others). Never throws.
      */

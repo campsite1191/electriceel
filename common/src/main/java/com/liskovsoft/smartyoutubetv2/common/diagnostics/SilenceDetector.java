@@ -31,7 +31,7 @@ public final class SilenceDetector implements TeeAudioProcessor.AudioBufferSink 
     }
 
     /**
-     * For the player's audio processors (see CustomOverridesRenderersFactory#buildAudioProcessors)
+     * For the player's audio processors (see TvRenderersFactory#buildAudioProcessors)
      */
     public static AudioProcessor createProcessor() {
         return new TeeAudioProcessor(sInstance);

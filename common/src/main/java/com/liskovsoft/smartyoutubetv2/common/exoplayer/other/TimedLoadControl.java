@@ -72,7 +72,7 @@ final class TimedLoadControl implements LoadControl {
 
         // Asked before the tracks are selected, the source still preparing: DefaultLoadControl's byte target is 0 till they are (see
         // DefaultLoadControl#reset), reached at 0 bytes, and the high buffers put the bytes before the time (see
-        // ExoPlayerInitializer#applyByteLimit), so it says no. A DASH or SABR source is prepared without loading, an HLS one loads
+        // PlayerFactory#applyByteLimit), so it says no. A DASH or SABR source is prepared without loading, an HLS one loads
         // its first segment to learn its tracks: with the high-bitrate HLS merged in (dash+hls), it never was. 20TP218P: four starts
         // after its playlists loaded, "loading held, buffered 0.0 s, 0 MB" for 11-59 s each, none played.
         if (!isLoading && !mIsTracksSelected) {

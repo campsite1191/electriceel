@@ -72,11 +72,11 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStart;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.controller.ExoPlayerController;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.CensoredWords.Range;
-import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.DebugInfoManager;
-import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.ExoPlayerInitializer;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.PlayerDiagnostics;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.PlayerFactory;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SubtitleManager;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
-import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.renderer.CustomOverridesRenderersFactory;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.renderer.TvRenderersFactory;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.selector.RestoreTrackSelector;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
@@ -154,13 +154,13 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     private Map<Integer, VideoGroupObjectAdapter> mVideoGroupAdapters;
     private final RowContinuation mRowContinuation = new RowContinuation();
     private ExoPlayerController mExoPlayerController;
-    private ExoPlayerInitializer mPlayerInitializer;
+    private PlayerFactory mPlayerInitializer;
     private SubtitleManager mSubtitleManager;
     /**
      * The player let go had shown subtitles (see showSubtitles): the one made after it shows them at once (see createPlayerObjects)
      */
     private boolean mHadSubtitleManager;
-    private DebugInfoManager mDebugInfoManager;
+    private PlayerDiagnostics mPlayerDiagnostics;
     private UriBackgroundManager mBackgroundManager;
     private RowsSupportFragment mRowsSupportFragment;
     private boolean mIsUIAnimationsEnabled = false;
@@ -210,7 +210,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         mVideoGroupAdapters = new HashMap<>();
         mBackgroundManager = getLeanbackActivity().getBackgroundManager();
         mBackgroundManager.setBackgroundColor(ContextCompat.getColor(getContext(), R.color.player_background));
-        mPlayerInitializer = new ExoPlayerInitializer(getContext());
+        mPlayerInitializer = new PlayerFactory(getContext());
 
         mPlaybackPresenter = PlaybackPresenter.instance(getContext());
         mPlaybackPresenter.setView(this);
@@ -326,7 +326,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         showHideWidgets(true); // PIP mode fix
         blockEngine(false); // reset bg mode
-        //ExoPlayerInitializer.enableAudioFocus(mPlayer, true); // Restore focus after PIP
+        //PlayerFactory.enableAudioFocus(mPlayer, true); // Restore focus after PIP
     }
 
     @Override
@@ -341,7 +341,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         }
 
         showHideWidgets(false); // PIP mode fix
-        //ExoPlayerInitializer.enableAudioFocus(mPlayer, false); // Disable focus in PIP
+        //PlayerFactory.enableAudioFocus(mPlayer, false); // Disable focus in PIP
     }
 
     public void onDispatchKeyEvent(KeyEvent event) {
@@ -648,9 +648,9 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             mPlayerGlue.setHost(null);
             mPlayerGlue = null;
         }
-        if (mDebugInfoManager != null) {
-            mDebugInfoManager.show(false);
-            mDebugInfoManager = null;
+        if (mPlayerDiagnostics != null) {
+            mPlayerDiagnostics.show(false);
+            mPlayerDiagnostics = null;
         }
         mPlayerInitializer.release();
         // Fix access calls when player isn't initialized
@@ -702,7 +702,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         DefaultTrackSelector trackSelector = new RestoreTrackSelector(getContext());
         mExoPlayerController.setTrackSelector(trackSelector);
 
-        CustomOverridesRenderersFactory renderersFactory = new CustomOverridesRenderersFactory(getContext());
+        TvRenderersFactory renderersFactory = new TvRenderersFactory(getContext());
         mPlayer = mPlayerInitializer.createPlayer(getContext(), renderersFactory, trackSelector);
         mPlayer.addListener(new Player.Listener() {
             @Override
@@ -791,9 +791,9 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             return;
         }
 
-        if (mDebugInfoManager == null) {
-            mDebugInfoManager = new DebugInfoManager(getView().findViewById(R.id.debug_view_group), mPlayer, mPlayerInitializer);
-            mDebugInfoManager.setVideoRenderer(mExoPlayerController.getVideoRenderer());
+        if (mPlayerDiagnostics == null) {
+            mPlayerDiagnostics = new PlayerDiagnostics(getView().findViewById(R.id.debug_view_group), mPlayer, mPlayerInitializer);
+            mPlayerDiagnostics.setVideoRenderer(mExoPlayerController.getVideoRenderer());
         }
     }
 
@@ -2017,8 +2017,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     @Override
     public void showDebugInfo(boolean show) {
         createDebugManager();
-        if (mDebugInfoManager != null) {
-            mDebugInfoManager.show(show);
+        if (mPlayerDiagnostics != null) {
+            mPlayerDiagnostics.show(show);
         }
     }
 
@@ -2041,7 +2041,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
     public boolean isDebugInfoShown() {
         createDebugManager();
-        return mDebugInfoManager != null && mDebugInfoManager.isShown();
+        return mPlayerDiagnostics != null && mPlayerDiagnostics.isShown();
     }
 
     @Override

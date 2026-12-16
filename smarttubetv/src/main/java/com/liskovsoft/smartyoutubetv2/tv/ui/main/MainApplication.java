@@ -36,7 +36,7 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.DataApiCallLog;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.HostRecency;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.LastState;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.MediaNetworks;
-import com.liskovsoft.smartyoutubetv2.common.exoplayer.ExoMediaSourceFactory;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.PlayerMediaSourceFactory;
 import com.liskovsoft.smartyoutubetv2.common.misc.ShownVideoFilter;
 import com.liskovsoft.smartyoutubetv2.common.misc.WatchLaterManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.HomeScreenPlaylistsData;
@@ -138,7 +138,7 @@ public class MainApplication extends MultiDexApplication implements Configuratio
         // A change of Watch later too
         WatchLaterManager.setOnChanged(changes -> ShownVideoFilter.apply(this));
         // A live stream with only a SABR URL is asked its head over it, before the player exists (e.g. a prefetch)
-        ExoMediaSourceFactory.installSabrLiveHead();
+        PlayerMediaSourceFactory.installSabrLiveHead();
     }
 
     /**

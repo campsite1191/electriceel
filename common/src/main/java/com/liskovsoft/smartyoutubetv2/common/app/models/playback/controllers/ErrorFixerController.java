@@ -4408,7 +4408,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      * and 230 on OkHttp. Kept for the one in 16 that came with no seek, till more of them say whether any is left on another engine:
      * it does nothing till one is, for one video, and a response broken again on OkHttp says it isn't the engine's (its failure has the
      * engine in use). For this video only, the engine saved in the settings is the user's (see NetworkEngineFallback). The reload builds
-     * the player's connections anew (see ExoMediaSourceFactory#releaseIfEngineChanged).
+     * the player's connections anew (see PlayerMediaSourceFactory#releaseIfEngineChanged).
      */
     private void applyOkHttpFallback(Video video, PlayerFailure failure) {
         if (getPlayerTweaksData().isNetworkErrorFixingDisabled()) {

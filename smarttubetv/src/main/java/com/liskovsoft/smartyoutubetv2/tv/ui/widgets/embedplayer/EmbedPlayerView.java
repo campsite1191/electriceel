@@ -25,9 +25,9 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStart;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.controller.ExoPlayerController;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.CensoredWords.Range;
-import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.ExoPlayerInitializer;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.PlayerFactory;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
-import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.renderer.CustomOverridesRenderersFactory;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.renderer.TvRenderersFactory;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.selector.RestoreTrackSelector;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
@@ -42,7 +42,7 @@ public class EmbedPlayerView extends PlayerView implements PlaybackView {
     public static final int QUALITY_LOW = 0;
     public static final int QUALITY_NORMAL = 1;
     private ExoPlayer mPlayer;
-    private ExoPlayerInitializer mPlayerInitializer;
+    private PlayerFactory mPlayerInitializer;
     private ExoPlayerController mExoPlayerController;
     private PlaybackPresenter mPlaybackPresenter;
     private Video mVideo;
@@ -657,7 +657,7 @@ public class EmbedPlayerView extends PlayerView implements PlaybackView {
             return;
         }
 
-        mPlayerInitializer = new ExoPlayerInitializer(getContext());
+        mPlayerInitializer = new PlayerFactory(getContext());
         mPlaybackPresenter.setView(this);
         mExoPlayerController = new ExoPlayerController(getContext(), mPlaybackPresenter);
         mExoPlayerController.setEmbed(true);
@@ -677,7 +677,7 @@ public class EmbedPlayerView extends PlayerView implements PlaybackView {
         DefaultTrackSelector trackSelector = new RestoreTrackSelector(getContext());
         mExoPlayerController.setTrackSelector(trackSelector);
 
-        CustomOverridesRenderersFactory renderersFactory = new CustomOverridesRenderersFactory(getContext());
+        TvRenderersFactory renderersFactory = new TvRenderersFactory(getContext());
         mPlayer = mPlayerInitializer.createPlayer(getContext(), renderersFactory, trackSelector);
         mPlayer.setPlayWhenReady(true);
         //mPlayer.setRepeatMode(Player.REPEAT_MODE_ONE);

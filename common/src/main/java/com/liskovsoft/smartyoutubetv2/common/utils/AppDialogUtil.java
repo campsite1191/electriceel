@@ -962,7 +962,7 @@ public class AppDialogUtil {
                 },
                 playerTweaksData.getPlayerDataSource() == PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP));
 
-        // IPv6 doesn't connect: the player uses OkHttp whatever is chosen, till the app restarts (see ExoMediaSourceFactory)
+        // IPv6 doesn't connect: the player uses OkHttp whatever is chosen, till the app restarts (see PlayerMediaSourceFactory)
         if (OkHttpManager.isIpv6Disabled()) {
             for (OptionItem option : options) {
                 option.setEnabled(false);

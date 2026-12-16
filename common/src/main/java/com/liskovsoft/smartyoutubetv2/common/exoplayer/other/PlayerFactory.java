@@ -16,7 +16,11 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 
 
-public class ExoPlayerInitializer {
+/**
+ * Builds the app's player: the buffer held to the device's memory, the audio focus and volume boost,
+ * and the player's quirks (see #applyPlaybackFixes).
+ */
+public class PlayerFactory {
     private final int mMaxBufferBytes;
     // The buffer's allocator, counted for the heap's contents (see HeapContents): Media3's load control hands out per-player wrappers of it, so it is kept here as made.
     private androidx.media3.exoplayer.upstream.DefaultAllocator mAllocator;
@@ -27,7 +31,7 @@ public class ExoPlayerInitializer {
     private ExoPlayer mPlayer;
     private static AudioAttributes sAudioAttributes;
 
-    public ExoPlayerInitializer(Context context) {
+    public PlayerFactory(Context context) {
         mPlayerData = PlayerData.instance(context);
         mPlayerTweaksData = PlayerTweaksData.instance(context);
 

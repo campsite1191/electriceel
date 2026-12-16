@@ -43,7 +43,7 @@ import java.util.TreeSet;
 
 /**
  * Builds the DASH manifest of a YouTube video from the formats the media service fetched: there is
- * no XML to parse (see [com.liskovsoft.smartyoutubetv2.common.exoplayer.ExoMediaSourceFactory]).
+ * no XML to parse (see [com.liskovsoft.smartyoutubetv2.common.exoplayer.PlayerMediaSourceFactory]).
  */
 public class YouTubeDashManifestFactory {
     private static final String TAG = YouTubeDashManifestFactory.class.getSimpleName();

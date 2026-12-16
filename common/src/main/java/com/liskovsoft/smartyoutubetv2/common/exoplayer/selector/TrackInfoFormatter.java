@@ -6,7 +6,7 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 /**
  * The quality line of the modern player: the speed, the video quality and the audio quality.
  */
-public class TrackInfoFormatter2 {
+public class TrackInfoFormatter {
     private String mResolutionStr;
     private String mFpsStr;
     private String mBitrateStr;

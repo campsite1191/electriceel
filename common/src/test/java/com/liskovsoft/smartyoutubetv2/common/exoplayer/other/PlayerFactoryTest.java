@@ -25,11 +25,11 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * The buffer's limits by the user's buffer size (see ExoPlayerInitializer#createLoadControl)
+ * The buffer's limits by the user's buffer size (see PlayerFactory#createLoadControl)
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 31)
-public class ExoPlayerInitializerTest {
+public class PlayerFactoryTest {
     private int mSavedBufferType;
 
     @Before
@@ -49,7 +49,7 @@ public class ExoPlayerInitializerTest {
     @Test
     public void highIsHeldToTheHeapsBytes() throws Exception {
         getPlayerData().setVideoBufferType(PlayerData.BUFFER_HIGH);
-        ExoPlayerInitializer initializer = new ExoPlayerInitializer(RuntimeEnvironment.getApplication());
+        PlayerFactory initializer = new PlayerFactory(RuntimeEnvironment.getApplication());
 
         DefaultLoadControl control = createLoadControl(initializer);
 
@@ -66,7 +66,7 @@ public class ExoPlayerInitializerTest {
     @Test
     public void highestIsHeldToTheHeapsBytesBelowItsMinimumToo() throws Exception {
         getPlayerData().setVideoBufferType(PlayerData.BUFFER_HIGHEST);
-        ExoPlayerInitializer initializer = new ExoPlayerInitializer(RuntimeEnvironment.getApplication());
+        PlayerFactory initializer = new PlayerFactory(RuntimeEnvironment.getApplication());
 
         DefaultLoadControl control = createLoadControl(initializer);
 
@@ -82,7 +82,7 @@ public class ExoPlayerInitializerTest {
     @Test
     public void mediumIsAsBefore() throws Exception {
         getPlayerData().setVideoBufferType(PlayerData.BUFFER_MEDIUM);
-        ExoPlayerInitializer initializer = new ExoPlayerInitializer(RuntimeEnvironment.getApplication());
+        PlayerFactory initializer = new PlayerFactory(RuntimeEnvironment.getApplication());
 
         DefaultLoadControl control = createLoadControl(initializer);
 
@@ -105,7 +105,7 @@ public class ExoPlayerInitializerTest {
     @Test
     public void aSourceStillPreparingLoadsWithTheHighBuffers() throws Exception {
         getPlayerData().setVideoBufferType(PlayerData.BUFFER_HIGHEST);
-        ExoPlayerInitializer initializer = new ExoPlayerInitializer(RuntimeEnvironment.getApplication());
+        PlayerFactory initializer = new PlayerFactory(RuntimeEnvironment.getApplication());
         DefaultLoadControl control = createLoadControl(initializer);
         TimedLoadControl timed = new TimedLoadControl(control);
 
@@ -174,14 +174,14 @@ public class ExoPlayerInitializerTest {
         };
     }
 
-    private static DefaultLoadControl createLoadControl(ExoPlayerInitializer initializer) throws Exception {
-        Method method = ExoPlayerInitializer.class.getDeclaredMethod("createLoadControl");
+    private static DefaultLoadControl createLoadControl(PlayerFactory initializer) throws Exception {
+        Method method = PlayerFactory.class.getDeclaredMethod("createLoadControl");
         method.setAccessible(true);
 
         return (DefaultLoadControl) method.invoke(initializer);
     }
 
-    private static int getMaxBufferBytes(ExoPlayerInitializer initializer) throws Exception {
+    private static int getMaxBufferBytes(PlayerFactory initializer) throws Exception {
         return (Integer) getField(initializer, "mMaxBufferBytes");
     }
 

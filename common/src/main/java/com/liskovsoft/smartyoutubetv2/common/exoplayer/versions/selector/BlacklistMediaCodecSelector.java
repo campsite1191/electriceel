@@ -5,13 +5,13 @@ import androidx.media3.exoplayer.mediacodec.MediaCodecInfo;
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector;
 import androidx.media3.exoplayer.mediacodec.MediaCodecUtil;
 import com.liskovsoft.sharedutils.mylogger.Log;
-import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.renderer.CustomOverridesRenderersFactory;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.renderer.TvRenderersFactory;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Usage {@link CustomOverridesRenderersFactory#setMediaCodecSelector}
+ * Usage {@link TvRenderersFactory#setMediaCodecSelector}
  */
 public class BlacklistMediaCodecSelector implements MediaCodecSelector {
     private static final String TAG = BlacklistMediaCodecSelector.class.getSimpleName();

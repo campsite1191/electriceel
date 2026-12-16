@@ -14,7 +14,7 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.assertNull;
 
 /**
- * The AFR rows of the debug overlay (see DebugInfoManager#appendAfrInfo)
+ * The AFR rows of the debug overlay (see PlayerDiagnostics#appendAfrInfo)
  */
 @RunWith(RobolectricTestRunner.class)
 public class AfrStatusTest {

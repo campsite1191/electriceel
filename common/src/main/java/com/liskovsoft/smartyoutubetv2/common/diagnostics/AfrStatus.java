@@ -11,7 +11,7 @@ import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.UhdHelper;
 import java.util.Locale;
 
 /**
- * What the auto frame rate (AFR) does for the video playing, for the debug overlay (see DebugInfoManager): the way the display is to
+ * What the auto frame rate (AFR) does for the video playing, for the debug overlay (see PlayerDiagnostics): the way the display is to
  * follow the video's frame rate (the backend, see AutoFrameRateController#describeBackend) and what the app's own mode switching last
  * did. Whether the display then follows it is told from the display's refresh rate against the frame rate (see #describeMatch). Main
  * thread.

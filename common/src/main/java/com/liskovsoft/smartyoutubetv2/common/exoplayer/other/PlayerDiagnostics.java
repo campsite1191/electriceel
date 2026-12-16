@@ -60,15 +60,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-// NOTE: original file taken from
-// https://github.com/google/ExoPlayer/blob/release-v2/library/ui/src/main/java/com/google/android/exoplayer2/ui/DebugTextViewHelper.java
-
 /**
- * A helper class for periodically updating a {@link TextView} with debug information obtained from
- * a {@link ExoPlayer}.
+ * The debug overlay: the player's state, formats and codecs, the display's mode and the auto frame
+ * rate's, the buffer and the cache, refreshed each second. Started and stopped with the player it
+ * belongs to.
  */
-public final class DebugInfoManager implements Runnable, Player.Listener {
-    private static final String TAG = DebugInfoManager.class.getSimpleName();
+public final class PlayerDiagnostics implements Runnable, Player.Listener {
+    private static final String TAG = PlayerDiagnostics.class.getSimpleName();
     private static final int REFRESH_INTERVAL_MS = 1000;
     /**
      * The disk cache's size is read at most this often, on a thread of the pool (see #readCacheSizeIfDue)
@@ -80,7 +78,7 @@ public final class DebugInfoManager implements Runnable, Player.Listener {
 
     private final ExoPlayer mPlayer;
     private final ViewGroup mDebugViewGroup;
-    private final ExoPlayerInitializer mPlayerInitializer;
+    private final PlayerFactory mPlayerInitializer;
     private final Context mContext;
     /**
      * The disk cache's size, -1 till it's read (see #readCacheSizeIfDue)
@@ -114,9 +112,9 @@ public final class DebugInfoManager implements Runnable, Player.Listener {
     /**
      * @param debugViewGroup The container that should be updated to display the information.
      * @param player      The {@link ExoPlayer} from which debug information should be obtained.
-     * @param playerInitializer The {@link ExoPlayerInitializer} from which debug information should be obtained.
+     * @param playerInitializer The {@link PlayerFactory} from which debug information should be obtained.
      */
-    public DebugInfoManager(ViewGroup debugViewGroup, ExoPlayer player, ExoPlayerInitializer playerInitializer) {
+    public PlayerDiagnostics(ViewGroup debugViewGroup, ExoPlayer player, PlayerFactory playerInitializer) {
         mContext = debugViewGroup.getContext();
         mDebugViewGroup = debugViewGroup;
         mPlayer = player;

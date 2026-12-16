@@ -64,10 +64,14 @@ import java.util.concurrent.TimeUnit;
 
 import okhttp3.OkHttpClient;
 
-public class ExoMediaSourceFactory {
-    private static final String TAG = ExoMediaSourceFactory.class.getSimpleName();
+/**
+ * Builds the Media3 sources of the video formats YouTube's media service fetched: SABR, DASH, HLS,
+ * SmoothStreaming and progressive URLs, with the app's data sources, timeouts and engine fallback.
+ */
+public class PlayerMediaSourceFactory {
+    private static final String TAG = PlayerMediaSourceFactory.class.getSimpleName();
     @SuppressLint("StaticFieldLeak")
-    //private static ExoMediaSourceFactory sInstance;
+    //private static PlayerMediaSourceFactory sInstance;
     private static final int MAX_SEGMENTS_PER_LOAD = 1; // default - 1 (1-5)
     private static final int SABR_READ_TIMEOUT_MS = 4_000;
     /**
@@ -132,7 +136,7 @@ public class ExoMediaSourceFactory {
         SabrExtractorInput.setInitReadPolicy(AdaptiveReadTimeout::isConnectSlow);
     }
 
-    public ExoMediaSourceFactory(Context context) {
+    public PlayerMediaSourceFactory(Context context) {
         mContext = context;
         ValidatedNetworkState.install(context);
         // A canceled load's OkHttp call is aborted, e.g. on a seek (see CancelableCalls)

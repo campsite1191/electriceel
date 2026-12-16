@@ -21,7 +21,7 @@ import java.util.Map;
 
 /**
  * The read timeout of the media's requests, fitted to the path. Short at first, so a request that hangs at a start is tried again before
- * the long buffering's 20 s (see ExoMediaSourceFactory#SABR_READ_TIMEOUT_MS). After a request timed out, or an answer came at half the
+ * the long buffering's 20 s (see PlayerMediaSourceFactory#SABR_READ_TIMEOUT_MS). After a request timed out, or an answer came at half the
  * short limit or later, the requests get the long one for KEEP_MS: 8NH2G7GE's start took 57 s on a slow path, four answers cut at 4.0 s
  * where the next ones came at 3.8-4.0 s, each retry paying another 2-8 s connect. The SABR init retry's wait goes by the answers' times
  * too (see #getInitRetryMs): the China paths' answers came in 2-3 s, and the 2.5 s retry sent each init twice. Not a timeout of a

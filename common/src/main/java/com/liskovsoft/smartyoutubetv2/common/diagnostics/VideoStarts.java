@@ -1446,7 +1446,7 @@ public final class VideoStarts {
     }
 
     /**
-     * @param engine the network engine the source's requests go over (see ExoMediaSourceFactory#getBuiltEngine), null when not known:
+     * @param engine the network engine the source's requests go over (see PlayerMediaSourceFactory#getBuiltEngine), null when not known:
      *               the one the settings give then
      */
     public static void onPrepare(@Nullable String engine) {

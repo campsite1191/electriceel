@@ -5,7 +5,7 @@ import androidx.annotation.Nullable;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 
 /**
- * OkHttp for one video, whatever engine is chosen in the settings (see ExoMediaSourceFactory#buildHttpDataSourceFactory): the video's
+ * OkHttp for one video, whatever engine is chosen in the settings (see PlayerMediaSourceFactory#buildHttpDataSourceFactory): the video's
  * SABR response was read out of step (see ErrorFixerController#applyOkHttpFallback), which 20 of 628 plays did on Cronet and none of 679
  * on OkHttp (2026-11-19's submissions). Not saved, and not for the next video: the saved engine is the user's.
  */

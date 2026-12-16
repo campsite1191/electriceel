@@ -30,10 +30,10 @@ import java.util.List;
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34)
-public class DebugInfoManagerAfrTest {
+public class PlayerDiagnosticsAfrTest {
     private Activity mActivity;
     private ExoPlayer mPlayer;
-    private DebugInfoManager mManager;
+    private PlayerDiagnostics mManager;
     private boolean mSavedAfrEnabled;
 
     @Before
@@ -41,7 +41,7 @@ public class DebugInfoManagerAfrTest {
         mActivity = Robolectric.buildActivity(Activity.class).setup().get();
         mSavedAfrEnabled = PlayerData.instance(mActivity).isAfrEnabled();
         mPlayer = new ExoPlayer.Builder(mActivity).build();
-        mManager = new DebugInfoManager(new FrameLayout(mActivity), mPlayer, new ExoPlayerInitializer(mActivity));
+        mManager = new PlayerDiagnostics(new FrameLayout(mActivity), mPlayer, new PlayerFactory(mActivity));
     }
 
     @After
@@ -89,7 +89,7 @@ public class DebugInfoManagerAfrTest {
     }
 
     private void appendAfrInfo() throws Exception {
-        Method append = DebugInfoManager.class.getDeclaredMethod("appendAfrInfo");
+        Method append = PlayerDiagnostics.class.getDeclaredMethod("appendAfrInfo");
         append.setAccessible(true);
         append.invoke(mManager);
     }
@@ -98,13 +98,13 @@ public class DebugInfoManagerAfrTest {
      * The whole overlay, as each refresh makes it
      */
     private void update() throws Exception {
-        Method update = DebugInfoManager.class.getDeclaredMethod("updateAndPost");
+        Method update = PlayerDiagnostics.class.getDeclaredMethod("updateAndPost");
         update.setAccessible(true);
         update.invoke(mManager);
     }
 
     private List<String> column(String name) throws Exception {
-        Field field = DebugInfoManager.class.getDeclaredField(name);
+        Field field = PlayerDiagnostics.class.getDeclaredField(name);
         field.setAccessible(true);
         ViewGroup column = (ViewGroup) field.get(mManager);
         List<String> texts = new ArrayList<>();
