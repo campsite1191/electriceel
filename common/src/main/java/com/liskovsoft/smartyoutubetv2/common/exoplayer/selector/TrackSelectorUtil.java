@@ -506,13 +506,13 @@ public class TrackSelectorUtil {
     /**
      * AI-upscaled video (super resolution): the server's upscale of a lower resolution (see SabrFormatMetadata#isSr).
      */
-    public static boolean isSr(Format format) {
+    public static boolean isSr(final Format format) {
         SabrFormatMetadata metadata = format != null ? SabrFormatMetadata.from(format) : null;
 
         return metadata != null && metadata.isSr;
     }
 
-    public static String buildSrMark(Format format) {
+    public static String buildSrMark(final Format format) {
         return isSr(format) ? SR_MARK : "";
     }
 
