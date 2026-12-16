@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.sabr.manifest
 
+import android.net.Uri
 import android.text.TextUtils
 import androidx.media3.common.C
 import androidx.media3.common.DrmInitData
@@ -447,7 +448,8 @@ open class SabrManifestBuilder {
                         mediaFormat.getAudioTrackId(),
                         if (sabrMetadata != null) sabrMetadata.lastModified else Format.NO_VALUE.toLong(),
                         sabrMetadata != null && sabrMetadata.isDrc,
-                        sabrMetadata != null && sabrMetadata.isVb
+                        sabrMetadata != null && sabrMetadata.isVb,
+                        isSuperResolution(mediaFormat.getXtags())
                     )
                 )
             ).build()
@@ -763,6 +765,20 @@ open class SabrManifestBuilder {
 
         private fun getFormatKey(itag: String?, lastModified: Long, xtags: String?): String {
             return itag.toString() + "/" + lastModified + "/" + (xtags ?: "")
+        }
+
+        /**
+         * AI-upscaled video: YouTube marks the server's upscale of a lower resolution with an 'sr=1' token among the
+         * semicolon-separated xTags (percent-encoded, e.g. "sr%3D1").
+         */
+        internal fun isSuperResolution(xTags: String?): Boolean {
+            if (xTags == null) {
+                return false
+            }
+
+            val decoded = Uri.decode(xTags)
+
+            return decoded.split(';', '&').any { it.trim() == "sr=1" }
         }
 
         private fun getXtags(format: Format): String? {

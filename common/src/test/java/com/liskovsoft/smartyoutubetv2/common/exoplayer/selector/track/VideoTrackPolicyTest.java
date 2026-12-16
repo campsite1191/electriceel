@@ -1,7 +1,9 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track;
 
 import androidx.media3.common.Format;
+import androidx.media3.common.Metadata;
 import androidx.media3.common.MimeTypes;
+import com.liskovsoft.smartyoutubetv2.sabr.parser.models.SabrFormatMetadata;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -98,6 +100,20 @@ public class VideoTrackPolicyTest {
                 video("788", MimeTypes.VIDEO_H265, "hvc1.1.6.L120.B0", 5_000_000, 1920, 1080, 30));
     }
 
+    @Test
+    public void realResolutionBeatsAiUpscaleAtSameHeight() {
+        assertAbove(
+                video("137", MimeTypes.VIDEO_H264, "avc1.640028", 20_000_000, 1920, 1080, 30),
+                srVideo("137-sr", MimeTypes.VIDEO_H264, "avc1.640028", 20_000_000, 1920, 1080, 30));
+    }
+
+    @Test
+    public void aiUpscaleStillBeatsLowerRealResolution() {
+        assertAbove(
+                srVideo("sr-2160", MimeTypes.VIDEO_VP9, "vp9", 10_000_000, 3840, 2160, 30),
+                video("137", MimeTypes.VIDEO_H264, "avc1.640028", 20_000_000, 1920, 1080, 30));
+    }
+
     private static void assertAbove(final Format above, final Format below) {
         assertTrue(VideoTrack.compareByPolicy(track(above), track(below)) > 0);
         assertTrue(VideoTrack.compareByPolicy(track(below), track(above)) < 0);
@@ -112,5 +128,11 @@ public class VideoTrackPolicyTest {
 
     private static Format video(final String id, final String mimeType, final String codecs, final int bitrate, final int width, final int height, final int frameRate) {
         return new Format.Builder().setId(id).setSampleMimeType(mimeType).setCodecs(codecs).setAverageBitrate(bitrate).setMaxInputSize(Format.NO_VALUE).setWidth(width).setHeight(height).setFrameRate(frameRate).build();
+    }
+
+    private static Format srVideo(final String id, final String mimeType, final String codecs, final int bitrate, final int width, final int height, final int frameRate) {
+        return video(id, mimeType, codecs, bitrate, width, height, frameRate).buildUpon()
+                .setMetadata(new Metadata(new SabrFormatMetadata(null, null, 0, false, false, true)))
+                .build();
     }
 }

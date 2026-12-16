@@ -14,6 +14,7 @@ public class TrackInfoFormatter {
     private String mSpeedStr;
     private String mChannelsStr;
     private String mHighBitrateStr;
+    private String mSrStr;
     private String mAudioCodecStr;
     private String mAudioBitrateStr;
     private boolean mEnableBitrate;
@@ -48,6 +49,7 @@ public class TrackInfoFormatter {
         mHdrStr = TrackSelectorUtil.buildHDRString(format);
 
         mHighBitrateStr = TrackSelectorUtil.buildHighBitrateMark(format);
+        mSrStr = TrackSelectorUtil.buildSrMark(format);
     }
 
     public void setAudioFormat(Format format) {
@@ -76,6 +78,7 @@ public class TrackInfoFormatter {
         mBitrateStr = null;
         mHdrStr = null;
         mHighBitrateStr = null;
+        mSrStr = null;
         mAudioCodecStr = null;
         mAudioBitrateStr = null;
         mChannelsStr = null;
@@ -97,7 +100,7 @@ public class TrackInfoFormatter {
         boolean isHeight = !resolution.isEmpty() && resolution.chars().allMatch(Character::isDigit);
         String video = isHeight ? resolution + "p" + fps : resolution + fps;
 
-        return join(" ", video, mHdrStr, mBitrateStr, mHighBitrateStr);
+        return join(" ", video, mHdrStr, mBitrateStr, mHighBitrateStr, mSrStr);
     }
 
     private String buildAudioLabel() {

@@ -111,7 +111,8 @@ public class VideoTrack extends MediaTrack {
 
     /**
      * The video selection policy, as a ranking: positive when {@code track1} ranks above {@code track2}.
-     * Lexicographic tiers, each consulted only on a tie above: real height, frame rate, HDR format
+     * Lexicographic tiers, each consulted only on a tie above: real height, AI-upscale flag (a real track over an
+     * upscaled one of the same height, see TrackSelectorUtil#isSr), frame rate, HDR format
      * (Dolby Vision over HDR over SDR, see TrackSelectorUtil#getHdrTier), Premium (enhanced bitrate) flag,
      * codec group ([AV1/VP9] over HEVC over AVC), bitrate (strictly highest — this also decides AV1 vs VP9),
      * codec efficiency (exact-bitrate ties only). Callers keep the first-seen track on a full tie.
@@ -126,6 +127,12 @@ public class VideoTrack extends MediaTrack {
 
         int result = Integer.compare(Math.max(0, TrackSelectorUtil.getRealHeight(format1)),
                 Math.max(0, TrackSelectorUtil.getRealHeight(format2)));
+        if (result != 0) {
+            return result;
+        }
+
+        // Of the same height, the real track over the AI-upscaled one: the flag is a penalty, so it compares reversed
+        result = Boolean.compare(TrackSelectorUtil.isSr(format2), TrackSelectorUtil.isSr(format1));
         if (result != 0) {
             return result;
         }

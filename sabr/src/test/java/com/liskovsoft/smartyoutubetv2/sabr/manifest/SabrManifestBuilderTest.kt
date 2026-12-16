@@ -9,6 +9,7 @@ import com.liskovsoft.mediaserviceinterfaces.data.MediaFormat
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.liskovsoft.mediaserviceinterfaces.data.MediaSubtitle
 import com.liskovsoft.smartyoutubetv2.sabr.parser.SabrStream
+import com.liskovsoft.smartyoutubetv2.sabr.parser.models.SabrFormatMetadata
 import com.liskovsoft.smartyoutubetv2.sabr.protos.videostreaming.StreamerContext.ClientName
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -222,6 +223,31 @@ class SabrManifestBuilderTest {
 
         assertTrue(stream.getUrl().startsWith("https://rr1---sn-old.googlevideo.com/"))
         assertEquals(bytes("b2xk"), manifest.createVideoPlaybackAbrRequest(C.TRACK_TYPE_AUDIO, false).getVideoPlaybackUstreamerConfig())
+    }
+
+    /**
+     * The server's AI upscale is marked 'sr=1' among the xTags: percent-encoded or not, as a token of its own
+     */
+    @Test
+    fun tellsSuperResolutionTokens() {
+        assertFalse(SabrManifestBuilder.isSuperResolution(null))
+        assertFalse(SabrManifestBuilder.isSuperResolution("CggKA2RyYxIBMQ"))
+        assertFalse(SabrManifestBuilder.isSuperResolution("sr=0"))
+        assertFalse(SabrManifestBuilder.isSuperResolution("xsr=1"))
+        assertTrue(SabrManifestBuilder.isSuperResolution("sr=1"))
+        assertTrue(SabrManifestBuilder.isSuperResolution("sr%3D1"))
+        assertTrue(SabrManifestBuilder.isSuperResolution("acont=cont.1;sr=1"))
+    }
+
+    @Test
+    fun marksSuperResolutionFormats() {
+        val upscaled = audio("123")
+        `when`(upscaled.getXtags()).thenReturn("acont=cont.1;sr=1")
+
+        val manifest = SabrManifestBuilder().build(videoFormatInfo("60", false, upscaled))
+        val format = manifest.getPeriod(0).adaptationSets[0].representations[0].format
+
+        assertTrue(SabrFormatMetadata.from(format)!!.isSr)
     }
 
     private fun sabrFormatInfo(

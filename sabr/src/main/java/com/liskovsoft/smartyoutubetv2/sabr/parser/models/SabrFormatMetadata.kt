@@ -12,14 +12,20 @@ class SabrFormatMetadata(
     @JvmField val audioTrackId: String?,
     @JvmField val lastModified: Long,
     @JvmField val isDrc: Boolean,
-    @JvmField val isVb: Boolean
+    @JvmField val isVb: Boolean,
+    /** AI-upscaled video (super resolution): the server's upscale of a lower resolution, marked 'sr=1' in the xTags. */
+    @JvmField val isSr: Boolean = false
 ) : Metadata.Entry {
     constructor(xTags: String?, audioTrackId: String?) : this(xTags, audioTrackId, Format.NO_VALUE.toLong(), false, false)
+
+    constructor(xTags: String?, audioTrackId: String?, lastModified: Long, isDrc: Boolean, isVb: Boolean) :
+            this(xTags, audioTrackId, lastModified, isDrc, isVb, false)
 
     private constructor(parcel: Parcel) : this(
         parcel.readString(),
         parcel.readString(),
         parcel.readLong(),
+        parcel.readInt() != 0,
         parcel.readInt() != 0,
         parcel.readInt() != 0
     )
@@ -31,6 +37,7 @@ class SabrFormatMetadata(
         dest.writeLong(lastModified)
         dest.writeInt(if (isDrc) 1 else 0)
         dest.writeInt(if (isVb) 1 else 0)
+        dest.writeInt(if (isSr) 1 else 0)
     }
 
     fun describeContents(): Int {
@@ -44,10 +51,11 @@ class SabrFormatMetadata(
                 && lastModified == obj.lastModified
                 && isDrc == obj.isDrc
                 && isVb == obj.isVb
+                && isSr == obj.isSr
     }
 
     override fun hashCode(): Int {
-        return Objects.hash(xTags, audioTrackId, lastModified, isDrc, isVb)
+        return Objects.hash(xTags, audioTrackId, lastModified, isDrc, isVb, isSr)
     }
 
     companion object {

@@ -60,6 +60,10 @@ public class TrackSelectorUtil {
     private static final HashMap<Integer, Integer> mResolutionMap = new HashMap<>();
     // Unicode chars: https://symbl.cc/en/search/?q=mark
     public static final String HIGH_BITRATE_MARK = "\uD83D\uDC8E"; // diamond
+    /**
+     * AI-upscaled video (see #isSr): the server upscaled a lower resolution
+     */
+    public static final String SR_MARK = "AI";
     private static String sVoiceBoostMark = "";
 
     // Try to amplify resolution of aspect ratios that differ from 16:9
@@ -87,7 +91,7 @@ public class TrackSelectorUtil {
         String trackName;
         if (MimeTypes.isVideo(format.sampleMimeType)) {
             trackName = joinWithSeparator(buildResolutionShortString(format), buildFPSString(format), buildBitrateString(format),
-                    extractCodec(format), buildHDRString(format), buildHighBitrateMark(format));
+                    extractCodec(format), buildHDRString(format), buildHighBitrateMark(format), buildSrMark(format));
         } else if (MimeTypes.isAudio(format.sampleMimeType)) {
             trackName = joinWithSeparator(buildLanguageString(format), buildAudioPropertyString(format), buildBitrateString(format),
                     extractCodec(format), buildChannels(format), buildDrcMark(format), buildVbMark(format));
@@ -497,6 +501,19 @@ public class TrackSelectorUtil {
         SabrFormatMetadata metadata = format != null ? SabrFormatMetadata.from(format) : null;
 
         return format != null && ((metadata != null && metadata.isVb) || (format.id != null && format.id.contains("-vb")));
+    }
+
+    /**
+     * AI-upscaled video (super resolution): the server's upscale of a lower resolution (see SabrFormatMetadata#isSr).
+     */
+    public static boolean isSr(Format format) {
+        SabrFormatMetadata metadata = format != null ? SabrFormatMetadata.from(format) : null;
+
+        return metadata != null && metadata.isSr;
+    }
+
+    public static String buildSrMark(Format format) {
+        return isSr(format) ? SR_MARK : "";
     }
 
     /**
