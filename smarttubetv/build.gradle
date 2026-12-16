@@ -205,6 +205,7 @@ dependencies {
 
     testImplementation 'junit:junit:' + junitVersion
     testImplementation 'org.robolectric:robolectric:' + robolectricVersion
+    testImplementation 'androidx.media3:media3-test-utils:' + media3Version
     androidTestImplementation 'androidx.test.ext:junit:' + testXExtJunitVersion
     androidTestImplementation 'androidx.test.ext:truth:' + testXSupportVersion
     androidTestImplementation 'androidx.test:runner:' + testXSupportVersion
