@@ -441,6 +441,22 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
             }
         }
 
+        if (updateMode && track.format == null && (rendererIndex == RENDERER_INDEX_VIDEO || rendererIndex == RENDERER_INDEX_AUDIO)) {
+            // Off: stock state only, the renderer is disabled and no override freezes the choice
+            initRenderer(rendererIndex)
+            mRenderers[rendererIndex]?.let {
+                it.isDisabled = true
+                it.selectedTrack = null
+            }
+            mTrackSelector?.let {
+                it.setParameters(it.buildUponParameters()
+                    .setRendererDisabled(rendererIndex, true)
+                    .clearSelectionOverrides(rendererIndex))
+            }
+            mSelectedTracks[rendererIndex] = track
+            return
+        }
+
         initRenderer(rendererIndex)
 
         mSelectedTracks[rendererIndex] = track
@@ -564,6 +580,11 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
         if (selector is RestoreTrackSelector) {
             selector.setOnTrackSelectCallback(this)
         }
+
+        // The stock path's constraints (taken when no callback is set, and for adaptation): the physical
+        // display's viewport, so it never picks above what the screen shows
+        selector.setParameters(selector.buildUponParameters()
+            .setViewportSizeToPhysicalDisplaySize(mContext, true))
     }
 
     fun release() {
