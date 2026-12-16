@@ -6,6 +6,7 @@ import androidx.annotation.Nullable;
 import androidx.media3.common.C;
 import androidx.media3.exoplayer.DefaultLoadControl;
 import androidx.media3.exoplayer.DefaultRenderersFactory;
+import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter;
 import androidx.media3.exoplayer.SeekParameters;
 import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.common.AudioAttributes;
@@ -54,10 +55,24 @@ public class PlayerFactory {
         //trackSelector.setParameters(trackSelector.buildUponParameters().setTunnelingAudioSessionId(C.generateAudioSessionIdV21(context)));
 
         // Its decisions not to load are timed in video starts (see VideoStarts).
+        // Media3's stuck-playback detector (a StuckPlayerException arrives as a player error): its 600 s defaults
+        // would never fire in a viewing session. A minute buffering, a frozen position while "playing", or two
+        // minutes suppressed is a genuine stall our own fixers shouldn't have to outwait.
+        ExoPlayer.Builder.experimentalEnableStuckPlayingDetection = true;
+
+        // The one bandwidth meter (the data sources feed the singleton, see PlayerMediaSourceFactory): the
+        // player's estimates must be the same numbers.
+        final DefaultBandwidthMeter bandwidthMeter = DefaultBandwidthMeter.getSingletonInstance(context);
+
         ExoPlayer player = new ExoPlayer.Builder(context)
                 .setRenderersFactory(renderersFactory)
                 .setTrackSelector(trackSelector)
                 .setLoadControl(new TimedLoadControl(loadControl))
+                .setBandwidthMeter(bandwidthMeter)
+                .setStuckBufferingDetectionTimeoutMs(60_000)
+                .setStuckPlayingDetectionTimeoutMs(30_000)
+                .setStuckPlayingNotEndingTimeoutMs(60_000)
+                .setStuckSuppressedDetectionTimeoutMs(120_000)
                 .build();
         // Its buffer is the heap's: counted with what else the heap holds (see HeapContents)
         HeapContents.onPlayerMade(player, mAllocator);

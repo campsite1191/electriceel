@@ -35,6 +35,7 @@ import com.liskovsoft.smartyoutubetv2.sabr.manifest.SabrManifestBuilder;
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector;
 import androidx.media3.common.Tracks;
 import androidx.media3.common.PlaybackException;
+import androidx.media3.common.util.StuckPlayerException;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
@@ -1954,6 +1955,12 @@ public class ExoPlayerController implements Player.Listener {
         // NOTE: Player is released at this point. So, there is no sense to restore the playback here.
 
         Throwable nested = error.getCause() != null ? error.getCause() : error;
+
+        // Media3's stuck detector (see PlayerFactory): name the stall that ended playback
+        if (nested instanceof StuckPlayerException) {
+            final StuckPlayerException stuck = (StuckPlayerException) nested;
+            Log.e(TAG, "onStuckPlayerDetected: type=" + stuck.stuckType + ", timeoutMs=" + stuck.timeoutMs);
+        }
 
         if (error instanceof ExoPlaybackException) {
             ExoPlaybackException exoError = (ExoPlaybackException) error;
