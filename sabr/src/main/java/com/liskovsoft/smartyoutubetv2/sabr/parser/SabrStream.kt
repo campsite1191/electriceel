@@ -62,6 +62,7 @@ class SabrStream(
     durationMs: Long
 ) {
     private val decoder = UMPDecoder()
+    private val responseDiagnostics = ResponseDiagnostics()
     private val processor = SabrProcessor(
         videoPlaybackUstreamerConfig,
         clientInfo,
@@ -95,33 +96,9 @@ class SabrStream(
     private var nextRequestPolicyCount = 0
 
     /**
-     * The parts the response being read gave, the last PART_TRAIL_LENGTH of them (see #getPartTrail). On the loader's thread, as the
-     * parts are read.
-     */
-    private val partTrailIds = IntArray(PART_TRAIL_LENGTH)
-    private val partTrailSizes = IntArray(PART_TRAIL_LENGTH)
-    private var partTrailCount = 0
-
-    /**
-     * Where the last part's header ended in its response, -1 before the first
-     */
-    private var partTrailPosition = -1L
-
-    /**
      * The NextRequestPolicy count when the response being read began (see #hasResponsePolicy)
      */
     private var responseStartPolicyCount = 0
-
-    /**
-     * Of an init request's response, the parts read so far (see #getInitResponseParts), null for another's. On the loader's thread.
-     */
-    private var initResponseParts: StringBuilder? = null
-
-    /**
-     * Of an init request's response, the media parts read since the last other part: told as one (see #getInitResponseParts)
-     */
-    private var initResponseMediaParts = 0
-    private var initResponseMediaBytes = 0L
 
     /**
      * Told each wait the server asks for (see NextRequestPolicy#getBackoffTimeMs), e.g. for the app's timing of video starts: one
@@ -301,9 +278,7 @@ class SabrStream(
     fun onResponseStart() {
         processor.onResponseStart()
         responseStartPolicyCount = nextRequestPolicyCount
-        initResponseParts = if (isInitRequest) StringBuilder() else null
-        initResponseMediaParts = 0
-        initResponseMediaBytes = 0
+        responseDiagnostics.onResponseStart(isInitRequest)
     }
 
     /**
@@ -318,73 +293,6 @@ class SabrStream(
      * 22:1": each part's id and size, a media header with its segment's itag and number ("init" for an init segment), and the media parts
      * in a row as their count and bytes. Null for another request's response.
      */
-    fun getInitResponseParts(): String? {
-        val parts = initResponseParts
-
-        if (parts == null) {
-            return null
-        }
-
-        flushInitResponseMedia(parts)
-        val text = parts.toString().trim()
-
-        return if (parts.length >= MAX_INIT_RESPONSE_PARTS_LENGTH) "$text ..." else text
-    }
-
-    private fun appendInitResponsePart(partId: Int, size: Int) {
-        val parts = initResponseParts
-
-        if (parts == null) {
-            return
-        }
-
-        // A segment's media comes in many parts: told as one
-        if (partId == UMPPartId.MEDIA) {
-            initResponseMediaParts++
-            initResponseMediaBytes += size
-            return
-        }
-
-        flushInitResponseMedia(parts)
-
-        if (parts.length < MAX_INIT_RESPONSE_PARTS_LENGTH) {
-            parts.append(' ').append(partId).append(':').append(size)
-        }
-    }
-
-    private fun appendInitResponseSegment(mediaHeader: MediaHeader) {
-        val parts = initResponseParts
-
-        if (parts == null || parts.length >= MAX_INIT_RESPONSE_PARTS_LENGTH) {
-            return
-        }
-
-        parts.append('(').append(mediaHeader.itag).append('/')
-
-        if (mediaHeader.isInitSeg) {
-            parts.append("init")
-        } else if (mediaHeader.hasSequenceNumber()) {
-            parts.append(mediaHeader.sequenceNumber)
-        } else {
-            parts.append('?')
-        }
-
-        parts.append(')')
-    }
-
-    private fun flushInitResponseMedia(parts: StringBuilder) {
-        if (initResponseMediaParts == 0) {
-            return
-        }
-
-        if (parts.length < MAX_INIT_RESPONSE_PARTS_LENGTH) {
-            parts.append(' ').append(UMPPartId.MEDIA).append('x').append(initResponseMediaParts).append(':').append(initResponseMediaBytes)
-        }
-
-        initResponseMediaParts = 0
-        initResponseMediaBytes = 0
-    }
-
     /**
      * A live stream's media headers have no duration: it's estimated from the target duration (see SabrProcessor#processMediaHeader).
      * Known from the format info before the first response, whose live metadata says it too.
@@ -558,7 +466,7 @@ class SabrStream(
             throw partError(e)
         }
 
-        appendInitResponseSegment(mediaHeader)
+        responseDiagnostics.appendSegment(mediaHeader)
 
         try {
             val result: ProcessMediaHeaderResult = processor.processMediaHeader(mediaHeader)
@@ -832,7 +740,7 @@ class SabrStream(
                 return null
             }
 
-            rememberPart(part)
+            responseDiagnostics.rememberPart(part)
 
             // Normal reading: 47, 58. 52, 53, 42, 35, 20, 21, 22, 20...
             if (contains(KNOWN_PARTS, part.partId)) {
@@ -852,38 +760,16 @@ class SabrStream(
         }
     }
 
-    private fun rememberPart(part: UMPPart) {
-        val position = part.data.getPosition()
-
-        // Where the response is read to, past the last part's within a response (its header and payload come between): not past it is
-        // another response's first part
-        if (position <= partTrailPosition) {
-            partTrailCount = 0
-        }
-
-        partTrailPosition = position
-        partTrailIds[partTrailCount % PART_TRAIL_LENGTH] = part.partId
-        partTrailSizes[partTrailCount % PART_TRAIL_LENGTH] = part.size
-        partTrailCount++
-        appendInitResponsePart(part.partId, part.size)
-    }
-
     /**
      * The parts of the response being read, the last PART_TRAIL_LENGTH of them oldest first, as "id:size", e.g. "35:12 20:1500": the
      * broken part is the last. Only itself for a response whose first part it was.
      */
-    internal fun getPartTrail(): String {
-        val trail = StringBuilder()
+    fun getInitResponseParts(): String? {
+        return responseDiagnostics.getInitResponseParts()
+    }
 
-        for (i in Math.max(0, partTrailCount - PART_TRAIL_LENGTH) until partTrailCount) {
-            if (trail.isNotEmpty()) {
-                trail.append(' ')
-            }
-
-            trail.append(partTrailIds[i % PART_TRAIL_LENGTH]).append(':').append(partTrailSizes[i % PART_TRAIL_LENGTH])
-        }
-
-        return trail.toString()
+    fun getPartTrail(): String {
+        return responseDiagnostics.getPartTrail()
     }
 
     fun getUrl(): String {
@@ -931,16 +817,6 @@ class SabrStream(
          * Of an unknown part, the bytes after its header told (see #peekHex)
          */
         private const val PEEKED_BYTES = 16
-
-        /**
-         * How many of the parts read last a broken response tells (see #getPartTrail)
-         */
-        private const val PART_TRAIL_LENGTH = 8
-
-        /**
-         * How long the parts of an init request's response are told (see #getInitResponseParts): past it, " ..."
-         */
-        private const val MAX_INIT_RESPONSE_PARTS_LENGTH = 600
 
         private val KNOWN_PARTS = intArrayOf(
             UMPPartId.MEDIA_HEADER,
