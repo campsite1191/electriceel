@@ -532,10 +532,6 @@ public class SuggestionsController extends BasePlayerController {
     private Video findQueuedToPlay() {
         List<Video> queue = Playlist.instance().getAllAfterCurrent();
 
-        if (queue == null) {
-            return null;
-        }
-
         for (Video video : queue) {
             if (!MembersVideos.isHidden(getContext(), video)) {
                 video.fromQueue = true;
@@ -1105,7 +1101,7 @@ public class SuggestionsController extends BasePlayerController {
     private void markAsQueueIfNeeded(Video item) {
         List<Video> afterCurrent = Playlist.instance().getAllAfterCurrent();
 
-        if (afterCurrent != null && afterCurrent.contains(item)) {
+        if (afterCurrent.contains(item)) {
             item.fromQueue = true;
         }
     }
