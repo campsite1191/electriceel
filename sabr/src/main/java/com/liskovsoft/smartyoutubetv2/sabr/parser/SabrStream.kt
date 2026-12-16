@@ -443,7 +443,7 @@ class SabrStream(
             unknownPartTypes.add(part.partId)
         }
 
-        Log.d(TAG, "Unhandled part type %s", part.partId)
+        Log.d(TAG, "Unhandled part type %s (%s)", part.partId, UMPPartId.nameOf(part.partId))
 
         return null
     }
@@ -743,17 +743,23 @@ class SabrStream(
             responseDiagnostics.rememberPart(part)
 
             // Normal reading: 47, 58. 52, 53, 42, 35, 20, 21, 22, 20...
+            val partName = UMPPartId.nameOf(part.partId)
             if (contains(KNOWN_PARTS, part.partId)) {
-                Log.d(TAG, "Found known part: id=%s, size=%s, position=%s", part.partId, part.size, part.data.getPosition())
+                Log.d(TAG, "Found known part: id=%s (%s), size=%s, position=%s", part.partId, partName, part.size, part.data.getPosition())
                 return part
             } else {
-                val msg = String.format("Unknown part encountered: id=%s, size=%s, position=%s", part.partId, part.size, part.data.getPosition())
+                val msg = String.format("Unknown part encountered: id=%s (%s), size=%s, position=%s", part.partId, partName, part.size, part.data.getPosition())
                 if (part.partId > 100) {
                     // With what came after its header: a UMP part's, or another kind of response's (e.g. a page)
                     throw UnknownPartError(msg + ", then " + peekHex(part))
                 }
 
-                Log.e(TAG, msg)
+                if (contains(IGNORED_PARTS, part.partId)) {
+                    // Expected in each response, e.g. its request's identifier: skipped without a fuss
+                    Log.d(TAG, "Ignored part: id=%s (%s), size=%s, position=%s", part.partId, partName, part.size, part.data.getPosition())
+                } else {
+                    Log.e(TAG, msg)
+                }
                 part.skip() // an essential part to continue reading
             }
 

@@ -40,7 +40,12 @@ class SabrStreamBrokenResponseTest {
         val error = readFailure(out.toByteArray())
 
         assertTrue(error is UnknownPartError)
-        assertTrue(error.message, error.message!!.contains("Unknown part encountered: id=" + UNKNOWN_PART_ID + ", size=3"))
+        assertTrue(
+            error.message,
+            error.message!!.contains(
+                "Unknown part encountered: id=" + UNKNOWN_PART_ID + " (" + UMPPartId.nameOf(UNKNOWN_PART_ID) + "), size=3"
+            )
+        )
         assertTrue(
             error.message,
             error.message!!.contains(
