@@ -50,8 +50,6 @@ android {
 
 dependencies {
     implementation 'androidx.media3:media3-exoplayer:' + media3Version
-    implementation 'androidx.media3:media3-exoplayer-dash:' + media3Version
-    implementation 'androidx.media3:media3-exoplayer-hls:' + media3Version
     implementation project(':mediaserviceinterfaces')
     implementation project(':sharedutils')
     implementation project(':youtubeapi')
