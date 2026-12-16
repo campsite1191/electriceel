@@ -1724,6 +1724,15 @@ public class ExoPlayerController implements Player.Listener {
         mTrackSelectorManager.setTrackSelector(trackSelector);
         mTrackSelector = trackSelector;
 
+        // Let the device keep compressed audio in its decoder (offload) where it supports it: less CPU/power in the
+        // background. A no-op on devices/formats without support, and never while tunneling (the sink decides).
+        trackSelector.setParameters(trackSelector.buildUponParameters().setAudioOffloadPreferences(
+                new androidx.media3.common.TrackSelectionParameters.AudioOffloadPreferences.Builder()
+                        .setAudioOffloadMode(androidx.media3.common.TrackSelectionParameters.AudioOffloadPreferences.AUDIO_OFFLOAD_MODE_ENABLED)
+                        .setIsGaplessSupportRequired(false)
+                        .setIsSpeedChangeSupportRequired(false)
+                        .build()));
+
         // Not after it froze the picture or stalled the player in this run (see TunnelingFallback)
         if (isTunnelingAllowed()) {
             // Enable tunneling if supported by the current media and device configuration.

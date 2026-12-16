@@ -47,7 +47,9 @@ public class CustomOverridesRenderersFactory extends CustomRenderersFactoryBase 
         mSentenceSubtitles = new SentenceSubtitles(activity);
 
         setExtensionRendererMode(EXTENSION_RENDERER_MODE_ON);
-        // setEnableDecoderFallback(true); // Exo 2.10 and up
+        // Speed and pitch through the AudioTrack's own playback params where the device allows, instead of resampling:
+        // Media3's audio sink falls back to its resampler when a track can't (see DefaultAudioSink).
+        setEnableAudioOutputPlaybackParameters(true);
 
         if (mPlayerTweaksData.isSWDecoderForced()) {
             setMediaCodecSelector(new BlacklistMediaCodecSelector());
