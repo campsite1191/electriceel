@@ -179,7 +179,7 @@ public final class SecondSubtitles {
             java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 
     /** A copy of a second track's cue, registered to its original (see #split). */
-    private static Cue secondCopy(@NonNull Cue cue) {
+    static Cue secondCopy(@NonNull Cue cue) {
         Cue copy = new Cue.Builder().setText(cue.text).build();
         sSecondOriginals.put(copy, cue);
         return copy;

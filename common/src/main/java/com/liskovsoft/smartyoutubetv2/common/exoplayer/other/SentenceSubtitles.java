@@ -7,8 +7,11 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.common.C;
 import androidx.media3.common.Format;
 import androidx.media3.common.text.Cue;
+import androidx.media3.common.text.CueGroup;
+import androidx.media3.common.util.Util;
 import androidx.media3.extractor.text.SimpleSubtitleDecoder;
 import androidx.media3.extractor.text.Subtitle;
 import androidx.media3.extractor.text.SubtitleDecoder;
@@ -25,6 +28,7 @@ import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SentenceSubtitlesData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.common.DataChangeBase.OnDataChange;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -33,11 +37,13 @@ import java.util.List;
  * and the switch between the sentences and the subtitles as they come.<br/>
  * The sentences are made of a whole subtitle file at once: a video's subtitles come as one, a live stream's in segments, which
  * show as they come.<br/>
- * The setting is switched on the playback thread, between two of the renderer's looks at the subtitle (see
- * TextRenderer#MSG_REFRESH), so its change shows at once.<br/>
+ * The setting is switched in the text output (see #onCues): Media3's renderer indexes the decoded subtitle's events and
+ * has no refresh, so a decoder-side switch would strand its index when the events change. The decoder only captures the
+ * file and hands on a subtitle whose events are the original's and the sentences' together, so the renderer looks at cue
+ * times of both, and the output picks the one's cues to show as the setting is then.<br/>
  * A second track's file is shown under the first's subtitles the same way, if set (see #setSecond, SecondSubtitles).
  */
-public final class SentenceSubtitles implements SubtitleDecoderFactory, OnDataChange {
+public final class SentenceSubtitles implements SubtitleDecoderFactory, OnDataChange, TextOutput {
     private static final String TAG = SentenceSubtitles.class.getSimpleName();
     private final SentenceSubtitlesData mData;
     // Written on the playback thread once there's a player (see #onDataChange), and read there. The decoders read it too, to make
@@ -45,9 +51,22 @@ public final class SentenceSubtitles implements SubtitleDecoderFactory, OnDataCh
     private volatile boolean mIsEnabled;
     // What the playback thread was last told, or is about to be (see #onDataChange)
     private boolean mIsEnabledSent;
-    // The subtitle file decoded last: its sentences are made off the playback thread when the setting is turned on
+    // The whole subtitle file last decoded, and its sentences (made with it, see Transformer): read in the text output
+    // (see #onCues), written on the decoder's thread.
     @Nullable
-    private volatile Switch mLastSwitch;
+    private volatile Subtitle mOriginalSubtitle;
+    @Nullable
+    private volatile Subtitle mSentencesSubtitle;
+    // The first and second as merged last in the text output, made again once either changes
+    @Nullable
+    private SecondSubtitles.Merged mMerged;
+    @Nullable
+    private Subtitle mMergedFirst;
+    @Nullable
+    private Subtitle mMergedSecond;
+    // The output the renderer was built with, to be told the cues as picked here
+    @Nullable
+    private TextOutput mDelegateOutput;
     // The second track's file shown under the first's subtitles, null for none (see #setSecond). Written on the playback thread
     // once there's a player, and read there.
     @Nullable
@@ -71,7 +90,8 @@ public final class SentenceSubtitles implements SubtitleDecoderFactory, OnDataCh
      * The player's text renderer: once, as the player is built
      */
     public TextRenderer createRenderer(TextOutput output, @Nullable Looper outputLooper) {
-        mRenderer = new TextRenderer(output, outputLooper, this);
+        mDelegateOutput = output;
+        mRenderer = new TextRenderer(this, outputLooper, this);
         // Media3's text renderer only takes its own cue samples unless the legacy decoder flow is enabled: without it, a
         // WebVTT or TTML file's format is refused at enable (see TextRenderer#assertLegacyDecodingEnabledIfRequired)
         mRenderer.experimentalSetLegacyDecodingEnabled(true);
@@ -100,20 +120,12 @@ public final class SentenceSubtitles implements SubtitleDecoderFactory, OnDataCh
             return;
         }
 
-        Switch last = mLastSwitch;
         Switch second = mSecondSent;
 
-        if (enabled && (last != null || second != null)) {
-            // Made here first: the playback thread would hold the video up for them (a long video's file has thousands of cues)
-            RxHelper.runAsyncUser(() -> {
-                if (last != null) {
-                    last.prepare();
-                }
-
-                if (second != null) {
-                    second.prepare();
-                }
-            }, error -> sendEnabled(), this::sendEnabled);
+        if (enabled && second != null) {
+            // Made here first: the output thread would hold the video up for them (a long video's file has thousands of cues).
+            // The first track's sentences are made when its file is decoded (see Transformer).
+            RxHelper.runAsyncUser(second::prepare, error -> sendEnabled(), this::sendEnabled);
         } else {
             sendEnabled();
         }
@@ -129,11 +141,8 @@ public final class SentenceSubtitles implements SubtitleDecoderFactory, OnDataCh
 
         boolean enabled = mIsEnabledSent;
 
-        // Told on the main thread (the player's looper): between two of the renderer's looks at the subtitle.
-        Utils.post(() -> {
-            mIsEnabled = enabled;
-            refreshRenderer();
-        });
+        // Told on the main thread (the player's looper), where the cues are picked (see #onCues): at the next cue.
+        Utils.post(() -> mIsEnabled = enabled);
     }
 
     /**
@@ -167,21 +176,7 @@ public final class SentenceSubtitles implements SubtitleDecoderFactory, OnDataCh
             return;
         }
 
-        Utils.post(() -> {
-            mSecond = second;
-            refreshRenderer();
-        });
-    }
-
-    /**
-     * Media3's text renderer indexes the decoded subtitle's events and has no refresh message (ExoPlayer 2's did): a changed
-     * setting (sentences on/off, a second track) changes the events under that index, so the current subtitle standing is
-     * wrong until the file is decoded again. Seeking to the position is what makes it decode it again.
-     */
-    private void refreshRenderer() {
-        if (mPlayer != null && mPlayer.getCurrentPosition() >= 0) {
-            mPlayer.seekTo(mPlayer.getCurrentPosition());
-        }
+        Utils.post(() -> mSecond = second);
     }
 
     @Override
@@ -193,6 +188,12 @@ public final class SentenceSubtitles implements SubtitleDecoderFactory, OnDataCh
     public SubtitleDecoder createDecoder(Format format) {
         SubtitleDecoder decoder = SubtitleDecoderFactory.DEFAULT.createDecoder(format);
         StyledCaptions.onTrackChanged();
+        // A track of its own: nothing of the last file's is shown for it (a segmented track has no whole file to sentence)
+        mOriginalSubtitle = null;
+        mSentencesSubtitle = null;
+        mMerged = null;
+        mMergedFirst = null;
+        mMergedSecond = null;
 
         if (decoder instanceof SimpleSubtitleDecoder && isWholeFile(format)) {
             return new TransformingDecoder(decoder, MimeTypes.TEXT_VTT.equals(format.sampleMimeType));
@@ -209,21 +210,142 @@ public final class SentenceSubtitles implements SubtitleDecoderFactory, OnDataCh
     }
 
     /**
-     * A decoder's. The file is decoded again after each seek: its sentences are kept for that.
+     * A decoder's. The file is decoded again after each seek: its sentences are kept for that. Made here, on the decoder's
+     * thread, whether the setting is on or not: the output's timeline is both tracks' events together (see Union), and
+     * turning the setting on later shows them at once.
      */
     private final class Transformer extends Sentencer {
         public Subtitle transform(Subtitle subtitle) {
             StyledCaptions.onFileDecoded(subtitle);
-            Switch result = new Switch(subtitle, this);
+            Subtitle sentences = getSentences(subtitle);
 
-            if (mIsEnabled) {
-                // Here, not on the playback thread
-                result.prepare();
+            mOriginalSubtitle = subtitle;
+            mSentencesSubtitle = sentences;
+            mMerged = null;
+            mMergedFirst = null;
+            mMergedSecond = null;
+
+            return new Union(subtitle, sentences);
+        }
+    }
+
+    /**
+     * The text output: the cues to show at a time, as the setting is then. The sentences if the setting is on (made with
+     * the file, see Transformer), the subtitles as they come otherwise, either with the second track's under them if set.
+     */
+    @Override
+    public void onCues(CueGroup cueGroup) {
+        TextOutput delegate = mDelegateOutput;
+
+        if (delegate == null) {
+            return;
+        }
+
+        long timeUs = cueGroup.presentationTimeUs;
+        Subtitle first = firstSubtitle();
+        List<Cue> cues;
+
+        if (first == null) {
+            // No whole file captured (a segmented track): the cues as the renderer decoded them, the second's under them
+            cues = cueGroup.cues;
+
+            if (mSecond != null) {
+                cues = new ArrayList<>(cues);
+
+                for (Cue cue : mSecond.getCurrent().getCues(timeUs)) {
+                    cues.add(SecondSubtitles.secondCopy(cue));
+                }
+            }
+        } else if (mSecond == null) {
+            cues = first.getCues(timeUs);
+        } else {
+            Subtitle second = mSecond.getCurrent();
+
+            if (mMerged == null || mMergedFirst != first || mMergedSecond != second) {
+                mMerged = new SecondSubtitles.Merged(first, second);
+                mMergedFirst = first;
+                mMergedSecond = second;
             }
 
-            mLastSwitch = result;
+            cues = mMerged.getCues(timeUs);
+        }
 
-            return new Dual(result, () -> mSecond);
+        delegate.onCues(new CueGroup(cues, timeUs));
+    }
+
+    @Nullable
+    private Subtitle firstSubtitle() {
+        return mIsEnabled && mSentencesSubtitle != null ? mSentencesSubtitle : mOriginalSubtitle;
+    }
+
+    /**
+     * The decoded file as the renderer sees it: the events of the subtitles and of their sentences together (each shown
+     * in full from when it starts, see Sentences), so a turn of the setting changes no index it holds. Its cues are the
+     * subtitles' as they come; the output picks the ones to show (see #onCues).
+     */
+    private static final class Union implements Subtitle {
+        private final Subtitle mOriginal;
+        private final long[] mEventTimesUs;
+
+        Union(@NonNull Subtitle original, @Nullable Subtitle sentences) {
+            mOriginal = original;
+            mEventTimesUs = sentences != null ? mergeEventTimes(original, sentences) : eventTimesOf(original);
+        }
+
+        @Override
+        public int getNextEventTimeIndex(long timeUs) {
+            int index = Util.binarySearchCeil(mEventTimesUs, timeUs, /* inclusive= */ false, /* stayInBounds= */ false);
+            return index < mEventTimesUs.length ? index : C.INDEX_UNSET;
+        }
+
+        @Override
+        public int getEventTimeCount() {
+            return mEventTimesUs.length;
+        }
+
+        @Override
+        public long getEventTime(int index) {
+            return mEventTimesUs[index];
+        }
+
+        @Override
+        public List<Cue> getCues(long timeUs) {
+            return mOriginal.getCues(timeUs);
+        }
+
+        private static long[] eventTimesOf(Subtitle subtitle) {
+            long[] times = new long[subtitle.getEventTimeCount()];
+
+            for (int i = 0; i < times.length; i++) {
+                times[i] = subtitle.getEventTime(i);
+            }
+
+            return times;
+        }
+
+        private static long[] mergeEventTimes(Subtitle first, Subtitle second) {
+            long[] firstTimes = eventTimesOf(first);
+            long[] secondTimes = eventTimesOf(second);
+            long[] merged = new long[firstTimes.length + secondTimes.length];
+            int i = 0;
+            int j = 0;
+            int count = 0;
+
+            while (i < firstTimes.length || j < secondTimes.length) {
+                long next;
+
+                if (j >= secondTimes.length || (i < firstTimes.length && firstTimes[i] <= secondTimes[j])) {
+                    next = firstTimes[i++];
+                } else {
+                    next = secondTimes[j++];
+                }
+
+                if (count == 0 || merged[count - 1] != next) {
+                    merged[count++] = next;
+                }
+            }
+
+            return count == merged.length ? merged : Arrays.copyOf(merged, count);
         }
     }
 
@@ -399,70 +521,6 @@ public final class SentenceSubtitles implements SubtitleDecoderFactory, OnDataCh
             Subtitle sentences = mSentences;
 
             return sentences != null ? sentences : mOriginal;
-        }
-
-        @Override
-        public int getNextEventTimeIndex(long timeUs) {
-            return getCurrent().getNextEventTimeIndex(timeUs);
-        }
-
-        @Override
-        public int getEventTimeCount() {
-            return getCurrent().getEventTimeCount();
-        }
-
-        @Override
-        public long getEventTime(int index) {
-            return getCurrent().getEventTime(index);
-        }
-
-        @Override
-        public List<Cue> getCues(long timeUs) {
-            return getCurrent().getCues(timeUs);
-        }
-    }
-
-    /**
-     * The first track's file with the second's under it, if one is set (see #setSecond), each as the setting is (see Switch) when
-     * the player looks at them. Used on the playback thread.
-     */
-    static final class Dual implements Subtitle {
-        interface Source {
-            /**
-             * @return null for none
-             */
-            @Nullable
-            Switch getSecond();
-        }
-
-        private final Switch mFirst;
-        private final Source mSource;
-        // Made again once either changes
-        @Nullable
-        private SecondSubtitles.Merged mMerged;
-
-        Dual(@NonNull Switch first, @NonNull Source source) {
-            mFirst = first;
-            mSource = source;
-        }
-
-        private Subtitle getCurrent() {
-            Subtitle first = mFirst.getCurrent();
-            Switch secondSwitch = mSource.getSecond();
-
-            if (secondSwitch == null) {
-                return first;
-            }
-
-            Subtitle second = secondSwitch.getCurrent();
-            SecondSubtitles.Merged merged = mMerged;
-
-            if (merged == null || merged.getFirst() != first || merged.getSecond() != second) {
-                merged = new SecondSubtitles.Merged(first, second);
-                mMerged = merged;
-            }
-
-            return merged;
         }
 
         @Override
