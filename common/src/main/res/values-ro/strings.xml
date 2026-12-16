@@ -1003,8 +1003,6 @@
   <string name="enter_master_password">Introduceți parola principală</string>
   <string name="disable_stream_buffer">Dezactivați redarea pe fluxuri</string>
   <string name="disable_stream_buffer_desc">Remediați situațiile în care fluxul este prea în urmă. Notă: fluxul poate începe să întârzie.</string>
-  <string name="sony_frame_drop_fix">Rezolvați căderea cadrului #1</string>
-  <string name="sony_frame_drop_fix_desc">Remediați întârzierile pe televizoarele Sony și pe alte dispozitive. Notă: posibile probleme cu sincronizarea audio.</string>
   <string name="audio_language">Limba audio</string>
     <string name="audio_voice_boost">Amplificare voce</string>
   <string name="old_home_look">Aspectul vechi al secțiunii Acasă</string>

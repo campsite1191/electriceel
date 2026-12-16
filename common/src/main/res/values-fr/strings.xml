@@ -974,8 +974,6 @@
   <string name="enter_master_password">Veuillez entrer le mot de passe</string>
   <string name="disable_stream_buffer">Désactiver la mémoire tampon pour les diffusions en direct</string>
   <string name="disable_stream_buffer_desc">Corrige les situations où la diffusion est en retard. Avertissement : cette option peut provoquer des ralentissements du flux vidéo.</string>
-  <string name="sony_frame_drop_fix">Correction de pertes d\'images n°1</string>
-  <string name="sony_frame_drop_fix_desc">Corrige les ralentissements sur les téléviseurs Sony et certains autres appareils. Avertissement : cette option peut entraîner des problèmes de synchronisation audio.</string>
   <string name="audio_language">Langue de la piste audio</string>
     <string name="audio_voice_boost">Amplification de la voix</string>
   <string name="old_home_look">Utiliser l\'ancienne apparence pour la section Accueil</string>

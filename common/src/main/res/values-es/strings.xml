@@ -959,8 +959,6 @@
   <string name="enter_master_password">Ingrese la contraseña maestra</string>
   <string name="disable_stream_buffer">Deshabilitar el búfer en las transmisiones</string>
   <string name="disable_stream_buffer_desc">Arreglo para situaciones en las que la transmisión está muy atrasada. Nota: la transmisión puede comenzar a retrasarse.</string>
-  <string name="sony_frame_drop_fix">Corrección de caída de fotogramas #1</string>
-  <string name="sony_frame_drop_fix_desc">Soluciona los retrasos en Sony TV y algunos otros dispositivos. Nota: posibles problemas con la sincronización de audio.</string>
   <string name="audio_language">Idioma de audio</string>
     <string name="audio_voice_boost">Realce de voz</string>
   <string name="old_home_look">Aspecto antiguo de la sección Inicio</string>

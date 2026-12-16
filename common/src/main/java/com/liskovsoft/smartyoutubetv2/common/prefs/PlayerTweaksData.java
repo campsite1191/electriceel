@@ -107,7 +107,6 @@ public class PlayerTweaksData implements ProfileChangeListener {
     private final AppPrefs mPrefs;
     private boolean mIsAmlogicFixEnabled;
     private boolean mIsAmazonFrameDropFixEnabled;
-    private boolean mIsSonyFrameDropFixEnabled;
     private boolean mIsSnapToVsyncDisabled;
     private boolean mIsProfileLevelCheckSkipped;
     private boolean mIsSWDecoderForced;
@@ -202,15 +201,6 @@ public class PlayerTweaksData implements ProfileChangeListener {
 
     public void setAmazonFrameDropFixEnabled(boolean enable) {
         mIsAmazonFrameDropFixEnabled = enable;
-        persistData();
-    }
-
-    public boolean isSonyFrameDropFixEnabled() {
-        return mIsSonyFrameDropFixEnabled;
-    }
-
-    public void setSonyFrameDropFixEnabled(boolean enable) {
-        mIsSonyFrameDropFixEnabled = enable;
         persistData();
     }
 
@@ -988,7 +978,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
         //mPlayerDataSource = Helpers.parseInt(split, 26, PLAYER_DATA_SOURCE_DEFAULT);
         mUnlockAllFormats = Helpers.parseBoolean(split, 27, false);
         mIsDashUrlStreamsForced = Helpers.parseBoolean(split, 28, false);
-        mIsSonyFrameDropFixEnabled = Helpers.parseBoolean(split, 29, false);
+        // Frame drop fix #1 was there.
         mIsBufferOnStreamsDisabled = Helpers.parseBoolean(split, 30, false);
         // Cause severe garbage collector stuttering
         mIsSectionPlaylistEnabled = Helpers.parseBoolean(split, 31, Utils.isEnoughRam());
@@ -1061,7 +1051,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
                 null, mIsAltPresetsEnabled, mIsRememberPositionOfShortVideosEnabled, mIsSuggestionsDisabled,
                 mIsAvcOverVp9Preferred, mIsChatPlacedLeft, mIsRealChannelIconEnabled, mPixelRatio, mIsQualityInfoBitrateEnabled,
                 mIsSpeedButtonOldBehaviorEnabled, mIsButtonLongClickEnabled, mIsLongSpeedListEnabled, mPlayerDataSource, mUnlockAllFormats,
-                mIsDashUrlStreamsForced, mIsSonyFrameDropFixEnabled, mIsBufferOnStreamsDisabled, mIsSectionPlaylistEnabled,
+                mIsDashUrlStreamsForced, null, mIsBufferOnStreamsDisabled, mIsSectionPlaylistEnabled,
                 mIsScreenOffTimeoutEnabled, mScreenOffTimeoutSec, mIsUIAnimationsEnabled, mIsLikesCounterEnabled, mIsChapterNotificationEnabled,
                 mScreenOffDimmingPercents, mIsBootScreenOffEnabled, mIsPlayerUiOnNextEnabled, mIsPlayerAutoVolumeEnabled, mIsSyncRowButtonIndexEnabled,
                 mIsUnsafeAudioFormatsEnabled, null, mIsLoopShortsEnabled, mIsQuickSkipShortsEnabled, mIsRememberPositionOfLiveVideosEnabled,

@@ -1020,8 +1020,6 @@
   <string name="enter_master_password">შეიყვანეთ მასტერ-პაროლი</string>
   <string name="disable_stream_buffer">ბუფერის გამორთვა სტრიმებზე</string>
   <string name="disable_stream_buffer_desc">ასწორებს სიტუაციებს, როდესაც სტრიმი ძლიერ ჩამორჩება. ყურადღება: სტრიმმა შეიძლება დაიწყოს გაჭედვა.</string>
-  <string name="sony_frame_drop_fix">კადრების ვარდნის გასწორება #1</string>
-  <string name="sony_frame_drop_fix_desc">Sony TV-სა და სხვა ზოგიერთ მოწყობილობაზე შეფერხებების გამოსწორება. შენიშვნა: აუდიო სინქრონიზაციასთან დაკავშირებული შესაძლო პრობლემები. </string>
   <string name="audio_language">აუდიოს ენა</string>
   <string name="audio_voice_boost">ხმის გაძლიერება</string>
   <string name="old_home_look">მთავარი განყოფილების ძველი სახე</string>

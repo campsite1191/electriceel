@@ -1087,8 +1087,6 @@
     <string name="enter_master_password">Ievadiet galveno paroli</string>
     <string name="disable_stream_buffer">Atspējot buferi straumēm</string>
     <string name="disable_stream_buffer_desc">Labojums gadījumiem, kad straume atpaliek pārāk tālu. Piezīme: straume var sākt aizkavēties.</string>
-    <string name="sony_frame_drop_fix">Kadru zuduma labojums #1</string>
-    <string name="sony_frame_drop_fix_desc">Novērš aizkavēšanos Sony televizoros un dažās citās ierīcēs. Piezīme: iespējamas problēmas ar audio sinhronizāciju.</string>
     <string name="audio_language">Audio valoda</string>
     <string name="old_home_look">Vecais sākuma sadaļas izskats</string>
     <string name="old_channel_look">Vecais kanāla lapas izskats</string>

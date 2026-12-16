@@ -953,8 +953,6 @@
   <string name="enter_master_password">Εισαγάγετε τον κύριο κωδικό πρόσβασης</string>
   <string name="disable_stream_buffer">Απενεργοποίηση buffer στις ροές</string>
   <string name="disable_stream_buffer_desc">Διόρθωση για καταστάσεις στις οποίες η ροή είναι αρκετά πίσω. Σημείωση: η ροή μπορεί να αρχίσει να καθυστερεί.</string>
-  <string name="sony_frame_drop_fix">Διόρθωση μείωσης καρέ #1</string>
-  <string name="sony_frame_drop_fix_desc">Διορθώστε καθυστερήσεις στην τηλεόραση Sony και σε ορισμένες άλλες συσκευές. Σημείωση: πιθανά προβλήματα με το συγχρονισμό ήχου.</string>
   <string name="audio_language">Γλώσσα ήχου</string>
     <string name="audio_voice_boost">Ενίσχυση φωνής</string>
   <string name="old_home_look">Παλιά εμφάνιση της ενότητας Αρχική</string>

@@ -1015,8 +1015,6 @@
     <string name="enter_master_password">Master-Passwort eingeben</string>
     <string name="disable_stream_buffer">Puffer für Streams deaktivieren</string>
     <string name="disable_stream_buffer_desc">Fix für Situationen, in denen der Stream sehr verzögert ist. Hinweis: Der Stream kann anfangen zu hängen.</string>
-    <string name="sony_frame_drop_fix">Frame-Drop-Fix #1</string>
-    <string name="sony_frame_drop_fix_desc">Behebt Verzögerungen/Lags auf Sony-TV und einigen anderen Geräten. Hinweis: Mögliche Probleme mit der Audio-Synchronisation.</string>
     <string name="audio_language">Audio-Sprache</string>
     <string name="audio_voice_boost">Stimmverstärkung</string>
     <string name="old_home_look">Altes Aussehen der Startseite</string>

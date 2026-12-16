@@ -1021,8 +1021,6 @@
   <string name="enter_master_password">Introduïu la contrasenya mestra</string>
   <string name="disable_stream_buffer">Desactiva la memòria intermèdia a les emissions</string>
   <string name="disable_stream_buffer_desc">Correcció per a quan l\'emissió va massa endarrerida. Nota: l\'emissió pot començar a anar a batzegades.</string>
-  <string name="sony_frame_drop_fix">Correcció de pèrdua de fotogrames n.º 1</string>
-  <string name="sony_frame_drop_fix_desc">Soluciona les alentiments en televisors Sony i alguns altres dispositius. Nota: possibles problemes de sincronització d\'àudio.</string>
   <string name="audio_language">Idioma de l\'àudio</string>
   <string name="old_home_look">Aspecte antic de la secció Inici</string>
   <string name="old_channel_look">Aspecte antic de la pàgina del canal</string>

@@ -1143,8 +1143,6 @@
   <string name="video_feature_hdr">HDR</string>
   <string name="unlock_all_formats_desc">Ở một số thiết bị thì hệ điều hành sẽ báo sai một số định dạng video là \"không được hỗ trợ\", mặc dù thực tế là có.\n(ví dụ như các TV thông minh có độ phân giải 1080p thường sẽ báo không hỗ trợ độ phân giải 4K).</string>
   <string name="enable_voice_search_desc">Ứng dụng chính thức sẽ được thay thế với một thứ gọi là \"cây cầu\". Một \"cây cầu\" sẽ giúp đỡ trong việc chuyển đổi yêu cầu tìm kiếm tổng quát sang ứng dụng của chúng tôi.</string>
-  <string name="sony_frame_drop_fix">Sửa lỗi giảm khung hình #1</string>
-  <string name="sony_frame_drop_fix_desc">Sửa lỗi giật lag ở các TV của Sony và một số thiết bị khác. Lưu ý: có thể sẽ có vấn đề với việc đồng bộ hoá âm thanh.</string>
   <string name="amazon_frame_drop_fix">Sửa lỗi giảm khung hình #2</string>
   <string name="amazon_frame_drop_fix_desc">Dành cho các thiết bị Amazon Stick. Cũng có thể hoạt động ở một số thiết bị khác.</string>
   <string name="header_shorts">Shorts</string>

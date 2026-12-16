@@ -977,8 +977,6 @@
   <string name="enter_master_password">Въведи главната парола</string>
   <string name="disable_stream_buffer">Деактивиране на буфера на потоците</string>
   <string name="disable_stream_buffer_desc">Корекция за ситуации, когато потокът е много назад. Забележка: потокът може да започне да изостава.</string>
-  <string name="sony_frame_drop_fix">Поправка на капка рамка #1</string>
-  <string name="sony_frame_drop_fix_desc">Поправяне на забавянията при Sony TV и някои други устройства. Забележка: възможни са проблеми със синхронизацията на звука.</string>
   <string name="audio_language">Език на аудиото</string>
     <string name="audio_voice_boost">Усилване на гласа</string>
   <string name="old_home_look">Стар вид на раздел Начало</string>

@@ -1007,8 +1007,6 @@
   <string name="enter_master_password">Voer het hoofdwachtwoord in</string>
   <string name="disable_stream_buffer">Buffer op streams uitschakelen</string>
   <string name="disable_stream_buffer_desc">Oplossing voor situaties waarin de stream te ver achterloopt. Let op: de stream kan gaan haperen.</string>
-  <string name="sony_frame_drop_fix">Sony frame drop-oplossing #1</string>
-  <string name="sony_frame_drop_fix_desc">Verhelp vertragingen op Sony TV en enkele andere apparaten. Let op: mogelijke problemen met audiosynchronisatie.</string>
   <string name="audio_language">Audiotaal</string>
     <string name="audio_voice_boost">Stemversterking</string>
   <string name="old_home_look">Oude look van de Home-sectie</string>

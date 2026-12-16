@@ -987,8 +987,6 @@
   <string name="enter_master_password">أدخل كلمة المرور الرئيسية</string>
   <string name="disable_stream_buffer">تعطيل التخزين المؤقت في البث المباشر</string>
   <string name="disable_stream_buffer_desc">إصلاح الحالات التي يكون فيها البث متأخرًا جدًا. ملاحظة: قد يبدأ البث في التأخر.</string>
-  <string name="sony_frame_drop_fix">إصلاح فقدان الإطارات #1</string>
-  <string name="sony_frame_drop_fix_desc">إصلاح التأخير في أجهزة تلفاز Sony وبعض الأجهزة الأخرى. ملاحظة: قد تحدث مشكلات في مزامنة الصوت.</string>
   <string name="audio_language">لغة الصوت</string>
     <string name="audio_voice_boost">تعزيز الكلام</string>
   <string name="old_home_look">المظهر القديم لقسم الصفحة الرئيسية</string>

@@ -1046,8 +1046,6 @@
   <string name="unhide_channel_pages">चैनल पेज</string>
   <string name="player_extra_long_speed_list">अतिरिक्त लंबी गति सूची</string>
   <string name="disable_stream_buffer_desc">उन स्थितियों के लिए सुधार जब स्ट्रीम बहुत पीछे चल रही हो। नोट: स्ट्रीम में अटकाव आ सकता है।</string>
-  <string name="sony_frame_drop_fix">फ़्रेम ड्रॉप सुधार #1</string>
-  <string name="sony_frame_drop_fix_desc">Sony TV और कुछ अन्य डिवाइस पर अटकाव ठीक करता है। नोट: ऑडियो सिंक्रनाइज़ेशन में संभावित समस्याएं।</string>
   <string name="old_channel_look">चैनल पेज का पुराना रूप</string>
   <string name="play_video_incognito">गुप्त रूप से चलाएं</string>
   <string name="play_from_start">शुरू से चलाएं</string>

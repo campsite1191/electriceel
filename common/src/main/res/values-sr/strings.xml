@@ -1020,8 +1020,6 @@
     <string name="enter_master_password">Унесите главну лозинку</string>
     <string name="disable_stream_buffer">Искључи бафер на живим емитовањима</string>
     <string name="disable_stream_buffer_desc">Сређује ситуације када живо емитовање превише заостаје. Напомена: живо емитовање може почети да сецка.</string>
-    <string name="sony_frame_drop_fix">Сређује пад кадрова #1</string>
-    <string name="sony_frame_drop_fix_desc">Сређује сецкање на Сони телевизорима и неким другим уређајима. Напомена: могући проблеми са синхронизацијом звука.</string>
     <string name="audio_language">Језик звука</string>
     <string name="audio_voice_boost">Појачање гласа</string>
     <string name="old_home_look">Стари излед одељка Почетна</string>

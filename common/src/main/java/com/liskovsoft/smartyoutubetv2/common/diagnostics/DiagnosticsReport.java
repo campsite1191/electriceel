@@ -351,7 +351,6 @@ public final class DiagnosticsReport {
         video.put("tunneledPlaybackResetAt", tunnelingResetAt > 0 ? formatUtc(tunnelingResetAt) : JSONObject.NULL);
         video.put("avcOverVp9", tweaksData.isAvcOverVp9Preferred());
         video.put("amlogicFix", tweaksData.isAmlogicFixEnabled());
-        video.put("sonyFrameDropFix", tweaksData.isSonyFrameDropFixEnabled());
         video.put("highBitrateFormats", tweaksData.isHighBitrateFormatsEnabled());
         video.put("altPresets", tweaksData.isAltPresetsEnabled());
         // On, the formats the device's decoders don't declare are shown and picked too (see Utils#isFormatSupported). HYWXH932's AV1

@@ -939,8 +939,6 @@
   <string name="enter_master_password">輸入主控密碼</string>
   <string name="disable_stream_buffer">對串流停用緩衝</string>
   <string name="disable_stream_buffer_desc">修正串流落後太多的情況。注意：開啟後串流可能會 Lag。</string>
-  <string name="sony_frame_drop_fix">掉幀問題修復 #2</string>
-  <string name="sony_frame_drop_fix_desc">修復 Sony 電視和其他一些設備上的延遲問題。注意：可能會出現音訊同步問題。</string>
   <string name="audio_language">音軌語言</string>
     <string name="audio_voice_boost">人聲增強</string>
   <string name="old_home_look">舊版首頁區塊外觀</string>

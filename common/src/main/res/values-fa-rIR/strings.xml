@@ -958,8 +958,6 @@
   <string name="enter_master_password">رمز عبور اصلی را وارد کنید</string>
   <string name="disable_stream_buffer">غیرفعال کردن بافر پخش زنده</string>
   <string name="disable_stream_buffer_desc">رفع مواردی که پخش خیلی عقب می‌ماند. توجه: ممکن است پخش شروع به عقب ماندن کند.</string>
-  <string name="sony_frame_drop_fix">رفع افت فریم شماره ۱</string>
-  <string name="sony_frame_drop_fix_desc">رفع مشکل تاخیر در تلویزیون‌های سونی و برخی دستگاه‌های دیگر. توجه: ممکن است مشکلات همگام‌سازی صدا وجود داشته باشد.</string>
   <string name="audio_language">زبان صدا</string>
     <string name="audio_voice_boost">تقویت گفتار</string>
   <string name="old_home_look">ظاهر قدیمی بخش صفحه اصلی</string>

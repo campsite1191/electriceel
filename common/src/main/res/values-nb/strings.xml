@@ -1013,8 +1013,6 @@
     <string name="enter_master_password">Skriv inn hovedpassord</string>
     <string name="disable_stream_buffer">Deaktiver buffer på strømminger</string>
     <string name="disable_stream_buffer_desc">Fiks for situasjoner der strømmingen er for langt bak. Merk: strømmingen kan begynne å hakke.</string>
-    <string name="sony_frame_drop_fix">Fiks for tapte bilder #1</string>
-    <string name="sony_frame_drop_fix_desc">Fikser hakking på Sony TV og noen andre enheter. Merk: mulige problemer med lydsynkronisering.</string>
     <string name="audio_language">Lydspråk</string>
     <string name="audio_voice_boost">Stemmeforsterkning</string>
     <string name="old_home_look">Gammelt utseende for Hjem-seksjonen</string>

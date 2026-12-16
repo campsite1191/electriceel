@@ -1040,8 +1040,6 @@
     <string name="enter_master_password">Увядзіце галоўны пароль</string>
     <string name="disable_stream_buffer">Адключыць буферызацыю трансляцый</string>
     <string name="disable_stream_buffer_desc">Выпраўляе сітуацыі, калі трансляцыя занадта адстае. Заўвага: трансляцыя можа пачаць тармазіць.</string>
-    <string name="sony_frame_drop_fix">Выпраўленне прапускання кадраў №1</string>
-    <string name="sony_frame_drop_fix_desc">Выпраўляе затарможванні на тэлевізарах Sony і некаторых іншых прыладах. Заўвага: магчымыя праблемы з сінхранізацыяй аўдыя.</string>
     <string name="audio_language">Мова аўдыя</string>
     <string name="audio_voice_boost">Узмацненне голасу</string>
     <string name="old_home_look">Стары выгляд галоўнага раздзела</string>

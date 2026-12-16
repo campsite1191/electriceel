@@ -1094,8 +1094,6 @@
     <string name="enter_master_password">Įveskite pagrindinį slaptažodį</string>
     <string name="disable_stream_buffer">Išjungti transliacijų buferį</string>
     <string name="disable_stream_buffer_desc">Pataisa tuo atveju, kai transliacija atsilieka per daug. Pastaba: transliacija gali pradėti strigti.</string>
-    <string name="sony_frame_drop_fix">Kadrų praradimo pataisa Nr. 1</string>
-    <string name="sony_frame_drop_fix_desc">Ištaiso strigimus „Sony“ televizoriuose ir kai kuriuose kituose įrenginiuose. Pastaba: galimos garso sinchronizavimo problemos.</string>
     <string name="audio_language">Garso kalba</string>
     <string name="old_home_look">Senas skilties Pradžia vaizdas</string>
     <string name="old_channel_look">Senas kanalo puslapio vaizdas</string>

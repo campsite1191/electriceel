@@ -1095,8 +1095,6 @@
     <string name="enter_master_password">Vnesite glavno geslo</string>
     <string name="disable_stream_buffer">Onemogoči medpomnilnik pri pretokih</string>
     <string name="disable_stream_buffer_desc">Popravek za primere, ko pretok zelo zaostaja. Opomba: pretok se lahko začne zatikati.</string>
-    <string name="sony_frame_drop_fix">Popravek izpuščanja sličic #1</string>
-    <string name="sony_frame_drop_fix_desc">Popravi zatikanje na televizorjih Sony in nekaterih drugih napravah. Opomba: možne težave s sinhronizacijo zvoka.</string>
     <string name="audio_language">Jezik zvoka</string>
     <string name="old_home_look">Star videz razdelka Domov</string>
     <string name="old_channel_look">Star videz strani kanala</string>

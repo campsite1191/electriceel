@@ -1093,8 +1093,6 @@
     <string name="enter_master_password">Unesite glavnu lozinku</string>
     <string name="disable_stream_buffer">Onemogući međuspremnik na streamovima</string>
     <string name="disable_stream_buffer_desc">Ispravak za situacije kada je stream predaleko iza. Napomena: stream bi mogao početi zastajkivati.</string>
-    <string name="sony_frame_drop_fix">Ispravak ispuštanja sličica #1</string>
-    <string name="sony_frame_drop_fix_desc">Ispravlja zastajkivanje na Sony televizorima i nekim drugim uređajima. Napomena: moguće su poteškoće sa sinkronizacijom zvuka.</string>
     <string name="audio_language">Jezik zvuka</string>
     <string name="old_home_look">Stari izgled odjeljka Početna</string>
     <string name="old_channel_look">Stari izgled stranice kanala</string>

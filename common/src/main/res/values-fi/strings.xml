@@ -953,8 +953,6 @@
   <string name="enter_master_password">Syötä pääsalasana</string>
   <string name="disable_stream_buffer">Puskurin poistaminen käytöstä videoissa</string>
   <string name="disable_stream_buffer_desc">Korjaus tilanteisiin, joissa livevideo on jäljessä. Huomaa: striimi voi alkaa viivästyä</string>
-  <string name="sony_frame_drop_fix">Frame drop korjaus #1</string>
-  <string name="sony_frame_drop_fix_desc">Korjaa viiveet Sony TV:ssä ja joissakin muissa laitteissa. Huomautus: voi aiheuttaa ongelmia äänen synkronoinnissa</string>
   <string name="audio_language">Ääniraidan kieli</string>
     <string name="audio_voice_boost">Puheen korostus</string>
   <string name="old_home_look">Päämenun vanha ulkoasu</string>

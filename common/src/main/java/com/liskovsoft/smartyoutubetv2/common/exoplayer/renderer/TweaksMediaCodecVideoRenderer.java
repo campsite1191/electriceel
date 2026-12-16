@@ -14,7 +14,6 @@ import com.liskovsoft.sharedutils.mylogger.Log;
 public class TweaksMediaCodecVideoRenderer extends DebugInfoMediaCodecVideoRenderer {
     private static final String TAG = TweaksMediaCodecVideoRenderer.class.getSimpleName();
     private boolean mIsFrameDropFixEnabled;
-    private boolean mIsFrameDropSonyFixEnabled;
     private boolean mIsAmlogicFixEnabled;
 
     // Exo 2.9
@@ -81,10 +80,6 @@ public class TweaksMediaCodecVideoRenderer extends DebugInfoMediaCodecVideoRende
 
     public void enableFrameDropFix(boolean enabled) {
         mIsFrameDropFixEnabled = enabled;
-    }
-
-    public void enableFrameDropSonyFix(boolean enabled) {
-        mIsFrameDropSonyFixEnabled = enabled;
     }
 
     public void enableAmlogicFix(boolean enabled) {

@@ -1080,8 +1080,6 @@
     <string name="enter_master_password">Մուտքագրեք հիմնական գաղտնաբառը</string>
     <string name="disable_stream_buffer">Անջատել բուֆերը հեռարձակումների համար</string>
     <string name="disable_stream_buffer_desc">Ուղղում այն դեպքերի համար, երբ հեռարձակումը շատ հետ է մնում։ Նշում. հեռարձակումը կարող է սկսել կախվել։</string>
-    <string name="sony_frame_drop_fix">Կադրերի կորստի ուղղում #1</string>
-    <string name="sony_frame_drop_fix_desc">Ուղղում է կախումները Sony հեռուստացույցներում և որոշ այլ սարքերում։ Նշում. հնարավոր են ձայնի համաժամացման խնդիրներ։</string>
     <string name="audio_language">Ձայնի լեզու</string>
     <string name="old_home_look">Գլխավոր բաժնի հին տեսքը</string>
     <string name="old_channel_look">Ալիքի էջի հին տեսքը</string>

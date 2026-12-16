@@ -1021,8 +1021,6 @@
     <string name="enter_master_password">Masukkan kata laluan induk</string>
     <string name="disable_stream_buffer">Lumpuhkan penimbal pada strim</string>
     <string name="disable_stream_buffer_desc">Pembetulan untuk keadaan apabila strim terlalu jauh ketinggalan. Nota: strim mungkin mula ketinggalan.</string>
-    <string name="sony_frame_drop_fix">Pembetulan bingkai tercicir #1</string>
-    <string name="sony_frame_drop_fix_desc">Betulkan kelewatan pada TV Sony dan sesetengah peranti lain. Nota: mungkin terdapat masalah dengan penyegerakan audio.</string>
     <string name="audio_language">Bahasa audio</string>
     <string name="audio_voice_boost">Penguat suara</string>
     <string name="old_home_look">Paparan lama bahagian Laman Utama</string>

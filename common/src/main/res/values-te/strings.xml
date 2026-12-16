@@ -1084,8 +1084,6 @@
     <string name="enter_master_password">మాస్టర్ పాస్‌వర్డ్‌ను నమోదు చేయండి</string>
     <string name="disable_stream_buffer">స్ట్రీమ్‌లపై బఫర్‌ను నిలిపివేయండి</string>
     <string name="disable_stream_buffer_desc">స్ట్రీమ్ చాలా వెనుకబడిన సందర్భాల కోసం పరిష్కారం. గమనిక: స్ట్రీమ్ ఆలస్యం కావడం ప్రారంభించవచ్చు.</string>
-    <string name="sony_frame_drop_fix">ఫ్రేమ్ డ్రాప్ పరిష్కారం #1</string>
-    <string name="sony_frame_drop_fix_desc">Sony టీవీ మరియు కొన్ని ఇతర పరికరాల్లో లాగ్‌లను పరిష్కరిస్తుంది. గమనిక: ఆడియో సమకాలీకరణతో సమస్యలు ఉండవచ్చు.</string>
     <string name="audio_language">ఆడియో భాష</string>
     <string name="old_home_look">హోమ్ విభాగం యొక్క పాత రూపం</string>
     <string name="old_channel_look">ఛానెల్ పేజీ యొక్క పాత రూపం</string>

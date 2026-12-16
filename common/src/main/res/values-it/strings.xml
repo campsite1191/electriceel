@@ -1021,8 +1021,6 @@
     <string name="enter_master_password">Immetti password principale</string>
     <string name="disable_stream_buffer">Disabilita buffer sui flussi</string>
     <string name="disable_stream_buffer_desc">Correggi situazioni in cui il flusso è troppo indietro. Nota: il flusso potrebbe iniziare a rallentare.</string>
-    <string name="sony_frame_drop_fix">Correggi salto fotogrammi #1</string>
-    <string name="sony_frame_drop_fix_desc">Correggi ritardi sulle TV Sony e su alcuni altri dispositivi. Nota: possibili problemi con la sincronizzazione audio.</string>
     <string name="audio_language">Lingua audio</string>
     <string name="audio_voice_boost">Potenziamento voce</string>
     <string name="old_home_look">Il vecchio aspetto della sezione Home</string>

@@ -1074,8 +1074,6 @@
     <string name="enter_master_password">ป้อนรหัสผ่านหลัก</string>
     <string name="disable_stream_buffer">ปิดบัฟเฟอร์ในสตรีม</string>
     <string name="disable_stream_buffer_desc">แก้ไขสำหรับกรณีที่สตรีมล้าหลังมากเกินไป หมายเหตุ: สตรีมอาจเริ่มกระตุก</string>
-    <string name="sony_frame_drop_fix">แก้ไขการตกเฟรม #1</string>
-    <string name="sony_frame_drop_fix_desc">แก้ไขอาการกระตุกบนทีวี Sony และอุปกรณ์อื่นบางรุ่น หมายเหตุ: อาจมีปัญหาการซิงโครไนซ์เสียง</string>
     <string name="audio_language">ภาษาเสียง</string>
     <string name="old_home_look">หน้าตาเดิมของส่วนหน้าหลัก</string>
     <string name="old_channel_look">หน้าตาเดิมของหน้าช่อง</string>

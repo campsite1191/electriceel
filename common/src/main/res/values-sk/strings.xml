@@ -1029,8 +1029,6 @@
     <string name="enter_master_password">Zadajte hlavné heslo</string>
     <string name="disable_stream_buffer">Zakázať medzipamäť pri živom vysielaní</string>
     <string name="disable_stream_buffer_desc">Oprava pre situácie, keď je živé vysielanie príliš pozadu. Poznámka: živé vysielanie môže začať sekať.</string>
-    <string name="sony_frame_drop_fix">Oprava výpadkov prehrávania #1</string>
-    <string name="sony_frame_drop_fix_desc">Opravuje sekanie na Sony TV a iných zariadeniach. Poznámka: môžu nastať problémy so synchronizáciou audia.</string>
     <string name="audio_language">Jazyk zvuku</string>
     <string name="audio_voice_boost">Zosilnenie hlasu</string>
     <string name="old_home_look">Starý vzhľad sekcie Domov</string>
