@@ -13,6 +13,7 @@ import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.sharedutils.helpers.AppInfoHelpers;
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
+import com.liskovsoft.sharedutils.prefs.SharedPreferencesBase;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
@@ -702,6 +703,9 @@ public final class StorageSync {
             return cache.get(cacheKey);
         }
 
+        // The files are read as files here: writes queued by the prefs (see SharedPreferencesBase) land first, or a
+        // change just made reads as the one before it and is neither sent nor seen as turned off.
+        SharedPreferencesBase.awaitWrites();
         String data = FileHelpers.getFileContents(dataFile(field, fileKey));
         cache.put(cacheKey, data);
         return data;
@@ -721,6 +725,8 @@ public final class StorageSync {
      * cursors to pull from.
      */
     private Map<String, Long> prepare(StorageClient client) throws IOException {
+        // Child mode and the scoped values are read as files below (see isChildMode): writes queued by the prefs land first
+        SharedPreferencesBase.awaitWrites();
         mTargets = targets();
         settlePending();
         Map<String, Long> cursors = new LinkedHashMap<>();
@@ -1183,11 +1189,16 @@ public final class StorageSync {
         }
 
         mState.save();
+        // The settings saved and still being written (see PendingSave): waited for here, not on the main thread, where a slow disk
+        // held the app till it was called not responding
+        SharedPreferencesBase.awaitWrites();
         CountDownLatch done = new CountDownLatch(1);
 
         Utils.post(() -> {
             try {
                 mPrefs.persistPendingData();
+                // The files are read as files below: the settings saved since the wait above are written first (none, mostly)
+                SharedPreferencesBase.awaitWrites();
                 Map<String, List<Write>> byKey = new LinkedHashMap<>();
 
                 for (Write write : writes) {
@@ -1473,6 +1484,8 @@ public final class StorageSync {
     }
 
     private void pushNow() {
+        // As in prepare: the values pushed are read as files (see readData)
+        SharedPreferencesBase.awaitWrites();
         String url = mConfig.getServerUrl();
 
         if (!mConfig.isEnabled() || !mConfig.isAuthorized() || url == null || mState == null) {

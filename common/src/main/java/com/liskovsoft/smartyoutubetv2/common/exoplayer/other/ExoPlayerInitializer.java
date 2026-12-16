@@ -11,12 +11,15 @@ import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.common.AudioAttributes;
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector;
 import com.liskovsoft.sharedutils.helpers.DeviceHelpers;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.HeapContents;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 
 
 public class ExoPlayerInitializer {
     private final int mMaxBufferBytes;
+    // The buffer's allocator, counted for the heap's contents (see HeapContents): Media3's load control hands out per-player wrappers of it, so it is kept here as made.
+    private androidx.media3.exoplayer.upstream.DefaultAllocator mAllocator;
     private final PlayerData mPlayerData;
     private final PlayerTweaksData mPlayerTweaksData;
     private VolumeBooster mVolumeBooster;
@@ -52,6 +55,8 @@ public class ExoPlayerInitializer {
                 .setTrackSelector(trackSelector)
                 .setLoadControl(new TimedLoadControl(loadControl))
                 .build();
+        // Its buffer is the heap's: counted with what else the heap holds (see HeapContents)
+        HeapContents.onPlayerMade(player, mAllocator);
 
         //enableAudioFocus(player);
 
@@ -139,8 +144,8 @@ public class ExoPlayerInitializer {
         baseBuilder
                 .setBufferDurationsMs(minBufferMs, maxBufferMs, bufferForPlaybackMs, bufferForPlaybackAfterRebufferMs);
 
-        // Decrease buffer size?
-        //baseBuilder.setAllocator(new DefaultAllocator(true, 16 * 1024));
+        mAllocator = new androidx.media3.exoplayer.upstream.DefaultAllocator(true, C.DEFAULT_BUFFER_SEGMENT_SIZE);
+        baseBuilder.setAllocator(mAllocator);
 
         return baseBuilder.build();
     }
