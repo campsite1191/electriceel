@@ -324,8 +324,7 @@ public class PlayerMediaSourceFactory {
 
         // Are you using FrameworkSampleSource or ExtractorSampleSource when you build your player?
         SabrMediaSource sabrSource = new SabrMediaSource.Factory(
-                getSabrChunkSourceFactory(),
-                null
+                getSabrChunkSourceFactory()
         )
                 .setLoadErrorHandlingPolicy(new SabrDefaultLoadErrorHandlingPolicy())
                 .createMediaSource(manifest);

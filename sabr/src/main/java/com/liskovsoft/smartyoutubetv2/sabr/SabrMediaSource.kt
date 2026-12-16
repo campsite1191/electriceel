@@ -1,15 +1,12 @@
 package com.liskovsoft.smartyoutubetv2.sabr
 
-import android.net.Uri
-import android.os.Handler
 import android.os.SystemClock
 import android.util.SparseArray
-import androidx.annotation.Nullable
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Timeline
 import androidx.media3.common.util.Assertions
-import androidx.media3.datasource.DataSource
+import androidx.media3.common.util.Util
 import androidx.media3.datasource.TransferListener
 import androidx.media3.exoplayer.drm.DrmSessionManagerProvider
 import androidx.media3.exoplayer.source.BaseMediaSource
@@ -17,15 +14,12 @@ import androidx.media3.exoplayer.source.CompositeSequenceableLoaderFactory
 import androidx.media3.exoplayer.source.DefaultCompositeSequenceableLoaderFactory
 import androidx.media3.exoplayer.source.MediaPeriod
 import androidx.media3.exoplayer.source.MediaSource
-import androidx.media3.exoplayer.source.MediaSourceEventListener
-import androidx.media3.exoplayer.source.MediaSourceEventListener.EventDispatcher
 import androidx.media3.exoplayer.upstream.Allocator
 import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
 import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import androidx.media3.exoplayer.upstream.Loader
 import androidx.media3.exoplayer.upstream.LoaderErrorThrower
 import com.liskovsoft.smartyoutubetv2.sabr.PlayerEmsgHandler.PlayerEmsgCallback
-import com.liskovsoft.smartyoutubetv2.sabr.manifest.AdaptationSet
 import com.liskovsoft.smartyoutubetv2.sabr.manifest.SabrManifest
 import java.io.IOException
 
@@ -136,12 +130,12 @@ class SabrMediaSource private constructor(
         if (manifest.dynamic && !lastPeriodSeekInfo.isIndexExplicit) {
             // The manifest describes an incomplete live stream. Update the start/end times to reflect the
             // live stream duration and the manifest's time shift buffer depth.
-            val liveStreamDurationUs = getNowUnixTimeUs() - C.msToUs(manifest.availabilityStartTimeMs)
+            val liveStreamDurationUs = getNowUnixTimeUs() - Util.msToUs(manifest.availabilityStartTimeMs)
             val liveStreamEndPositionInLastPeriodUs =
-                liveStreamDurationUs - C.msToUs(manifest.getPeriod(lastPeriodIndex).startMs)
+                liveStreamDurationUs - Util.msToUs(manifest.getPeriod(lastPeriodIndex).startMs)
             currentEndTimeUs = Math.min(liveStreamEndPositionInLastPeriodUs, currentEndTimeUs)
             if (manifest.timeShiftBufferDepthMs != C.TIME_UNSET) {
-                val timeShiftBufferDepthUs = C.msToUs(manifest.timeShiftBufferDepthMs)
+                val timeShiftBufferDepthUs = Util.msToUs(manifest.timeShiftBufferDepthMs)
                 var offsetInPeriodUs = currentEndTimeUs - timeShiftBufferDepthUs
                 var periodIndex = lastPeriodIndex
                 while (offsetInPeriodUs < 0 && periodIndex > 0) {
@@ -170,7 +164,7 @@ class SabrMediaSource private constructor(
                 presentationDelayForManifestMs = manifest.suggestedPresentationDelayMs
             }
             // Snap the default position to the start of the segment containing it.
-            windowDefaultStartPositionUs = windowDurationUs - C.msToUs(presentationDelayForManifestMs)
+            windowDefaultStartPositionUs = windowDurationUs - Util.msToUs(presentationDelayForManifestMs)
             if (windowDefaultStartPositionUs < MIN_LIVE_DEFAULT_START_POSITION_US) {
                 // The default start position is too close to the start of the live window. Set it to the
                 // minimum default start position provided the window is at least twice as big. Else set
@@ -182,7 +176,7 @@ class SabrMediaSource private constructor(
             }
         }
         val windowStartTimeMs = manifest.availabilityStartTimeMs +
-                manifest.getPeriod(0).startMs + C.usToMs(currentStartTimeUs)
+                manifest.getPeriod(0).startMs + Util.usToMs(currentStartTimeUs)
         val timeline = SabrTimeline(
             manifest.availabilityStartTimeMs,
             windowStartTimeMs,
@@ -198,15 +192,14 @@ class SabrMediaSource private constructor(
 
     private fun getNowUnixTimeUs(): Long {
         return if (elapsedRealtimeOffsetMs != 0L) {
-            C.msToUs(SystemClock.elapsedRealtime() + elapsedRealtimeOffsetMs)
+            Util.msToUs(SystemClock.elapsedRealtime() + elapsedRealtimeOffsetMs)
         } else {
-            C.msToUs(System.currentTimeMillis())
+            Util.msToUs(System.currentTimeMillis())
         }
     }
 
     class Factory(
-        private val chunkSourceFactory: SabrChunkSource.Factory,
-        @Nullable private val manifestDataSourceFactory: DataSource.Factory?
+        private val chunkSourceFactory: SabrChunkSource.Factory
     ) : MediaSource.Factory {
         private var loadErrorHandlingPolicy: LoadErrorHandlingPolicy = DefaultLoadErrorHandlingPolicy()
         private val compositeSequenceableLoaderFactory: DefaultCompositeSequenceableLoaderFactory =
@@ -255,23 +248,6 @@ class SabrMediaSource private constructor(
             )
         }
 
-        /**
-         * @deprecated Use [createMediaSource] and [addEventListener] instead.
-         */
-        @Deprecated("Use createMediaSource(SabrManifest) and addEventListener(Handler, MediaSourceEventListener) instead")
-        fun createMediaSource(
-            manifest: SabrManifest,
-            eventHandler: Handler?,
-            eventListener: MediaSourceEventListener?
-        ): SabrMediaSource {
-            isCreateCalled = true
-            val mediaSource = createMediaSource(manifest)
-            if (eventHandler != null && eventListener != null) {
-                mediaSource.addEventListener(eventHandler, eventListener)
-            }
-            return mediaSource
-        }
-
         override fun getSupportedTypes(): IntArray {
             return IntArray(0)
         }
@@ -290,22 +266,6 @@ class SabrMediaSource private constructor(
             Assertions.checkState(!isCreateCalled)
             this.loadErrorHandlingPolicy = loadErrorHandlingPolicy
             return this
-        }
-
-        /**
-         * Sets the minimum number of times to retry if a loading error occurs. See [setLoadErrorHandlingPolicy] for the default value.
-         *
-         * Calling this method is equivalent to calling [setLoadErrorHandlingPolicy] with
-         * [DefaultLoadErrorHandlingPolicy]
-         *
-         * @param minLoadableRetryCount The minimum number of times to retry if a loading error occurs.
-         * @return This factory, for convenience.
-         * @throws IllegalStateException If one of the `create` methods has already been called.
-         * @deprecated Use [setLoadErrorHandlingPolicy] instead.
-         */
-        @Deprecated("Use setLoadErrorHandlingPolicy(LoadErrorHandlingPolicy) instead")
-        fun setMinLoadableRetryCount(minLoadableRetryCount: Int): Factory {
-            return setLoadErrorHandlingPolicy(DefaultLoadErrorHandlingPolicy(minLoadableRetryCount))
         }
 
         /**
@@ -401,7 +361,7 @@ class SabrMediaSource private constructor(
             val uid: Any? = if (setIdentifiers) firstPeriodId + periodIndex else null
             return period.set(
                 id, uid, 0, manifest.getPeriodDurationUs(periodIndex),
-                C.msToUs(manifest.getPeriod(periodIndex).startMs - manifest.getPeriod(0).startMs) - offsetInFirstPeriodUs
+                Util.msToUs(manifest.getPeriod(periodIndex).startMs - manifest.getPeriod(0).startMs) - offsetInFirstPeriodUs
             )
         }
 
@@ -481,15 +441,6 @@ class SabrMediaSource private constructor(
             }
             // If there are multiple video adaptation sets with unaligned segments, the initial time may
             // not correspond to the start of a segment in both, but this is an edge case.
-            //SabrSegmentIndex snapIndex = period.adaptationSets.get(videoAdaptationSetIndex)
-            //        .representations.get(0).getIndex();
-            //if (snapIndex == null || snapIndex.getSegmentCount(periodDurationUs) == 0) {
-            //    // Video adaptation set does not include a non-empty index for snapping.
-            //    return windowDefaultStartPositionUs;
-            //}
-            //long segmentNum = snapIndex.getSegmentNum(defaultStartPositionInPeriodUs, periodDurationUs);
-            //return windowDefaultStartPositionUs + snapIndex.getTimeUs(segmentNum)
-            //        - defaultStartPositionInPeriodUs;
 
             val startTimeUs = 0L // TODO: calc SABR start time
 
@@ -561,13 +512,6 @@ class SabrMediaSource private constructor(
     }
 
     companion object {
-        /**
-         * The interval in milliseconds between invocations of
-         * `SourceInfoRefreshListener#onSourceInfoRefreshed(MediaSource, Timeline, Object)` when the
-         * source's [Timeline] is changing dynamically (for example, for incomplete live streams).
-         */
-        private const val NOTIFY_MANIFEST_INTERVAL_MS = 5000
-
         /**
          * The minimum default start position for live streams, relative to the start of the live window.
          */

@@ -5,9 +5,6 @@ import android.os.Looper
 import android.os.Message
 import androidx.annotation.Nullable
 import androidx.media3.common.C
-import androidx.media3.common.Format
-import androidx.media3.common.Metadata
-import androidx.media3.common.util.ParsableByteArray
 import androidx.media3.common.util.Util
 import androidx.media3.exoplayer.FormatHolder
 import androidx.media3.exoplayer.drm.DrmSessionEventListener

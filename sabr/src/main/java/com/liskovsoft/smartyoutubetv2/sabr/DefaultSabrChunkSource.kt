@@ -10,6 +10,7 @@ import androidx.media3.common.Format
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.Assertions
 import androidx.media3.common.util.Log
+import androidx.media3.common.util.Util
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException
@@ -36,7 +37,6 @@ import androidx.media3.extractor.mp4.FragmentedMp4Extractor
 import com.liskovsoft.smartyoutubetv2.sabr.PlayerEmsgHandler.PlayerTrackEmsgHandler
 import com.liskovsoft.smartyoutubetv2.sabr.chunk.ChunkExtractorWrapper
 import com.liskovsoft.smartyoutubetv2.sabr.chunk.RawCcExtractor
-import com.liskovsoft.smartyoutubetv2.sabr.manifest.AdaptationSet
 import com.liskovsoft.smartyoutubetv2.sabr.manifest.RangedUri
 import com.liskovsoft.smartyoutubetv2.sabr.manifest.Representation
 import com.liskovsoft.smartyoutubetv2.sabr.manifest.SabrManifest
@@ -53,14 +53,12 @@ import com.liskovsoft.smartyoutubetv2.sabr.parser.models.AudioSelector
 import com.liskovsoft.smartyoutubetv2.sabr.parser.models.CaptionSelector
 import com.liskovsoft.smartyoutubetv2.sabr.parser.models.FormatSelector
 import com.liskovsoft.smartyoutubetv2.sabr.parser.models.VideoSelector
-import com.liskovsoft.smartyoutubetv2.sabr.protos.misc.FormatId
 import com.liskovsoft.smartyoutubetv2.sabr.protos.videostreaming.MediaHeader
 import java.io.IOException
 import java.io.InterruptedIOException
 import java.net.SocketTimeoutException
 import java.util.ArrayList
 import java.util.HashMap
-import java.util.Map
 
 open class DefaultSabrChunkSource(
     private val manifestLoaderErrorThrower: LoaderErrorThrower,
@@ -205,7 +203,6 @@ open class DefaultSabrChunkSource(
 
         sabrHeaders = HashMap()
         sabrHeaders["Content-Type"] = "application/x-protobuf"
-        //sabrHeaders.put("Accept-Encoding", "identity");
         sabrHeaders["Accept"] = "application/vnd.yt-ump"
 
         val representations = getRepresentations()
@@ -293,18 +290,6 @@ open class DefaultSabrChunkSource(
 
     override fun getAdjustedSeekPositionUs(positionUs: Long, seekParameters: SeekParameters): Long {
         // Segments are aligned across representations, so any segment index will do.
-        //for (RepresentationHolder representationHolder : representationHolders) {
-        //    if (representationHolder.segmentIndex != null) {
-        //        long segmentNum = representationHolder.getSegmentNum(positionUs);
-        //        long firstSyncUs = representationHolder.getSegmentStartTimeUs(segmentNum);
-        //        long secondSyncUs =
-        //                firstSyncUs < positionUs && segmentNum < representationHolder.getSegmentCount() - 1
-        //                        ? representationHolder.getSegmentStartTimeUs(segmentNum + 1)
-        //                        : firstSyncUs;
-        //        return Util.resolveSeekPositionUs(positionUs, seekParameters, firstSyncUs, secondSyncUs);
-        //    }
-        //}
-
         // Clamp a seek target that lands at/past the end of the video. Without this, seeking to
         // exactly periodDurationUs (e.g. the app's "pause on end" logic parking the player at
         // getDurationMs()) leaves nothing left to buffer, so getNextChunk() immediately re-signals
@@ -368,8 +353,8 @@ open class DefaultSabrChunkSource(
         val bufferedDurationUs = loadPositionUs - playbackPositionUs
         val timeToLiveEdgeUs = resolveTimeToLiveEdgeUs(playbackPositionUs)
         val presentationPositionUs =
-            C.msToUs(manifest.availabilityStartTimeMs) +
-                    C.msToUs(manifest.getPeriod(periodIndex).startMs) +
+            Util.msToUs(manifest.availabilityStartTimeMs) +
+                    Util.msToUs(manifest.getPeriod(periodIndex).startMs) +
                     loadPositionUs
 
         if (playerTrackEmsgHandler != null
@@ -383,32 +368,6 @@ open class DefaultSabrChunkSource(
         val nowUnixTimeUs = getNowUnixTimeUs()
         val previous = if (queue.isEmpty()) null else queue[queue.size - 1]
         val chunkIterators = Array(trackSelection.length()) { MediaChunkIterator.EMPTY }
-        //for (int i = 0; i < chunkIterators.length; i++) {
-        //    RepresentationHolder representationHolder = representationHolders[i];
-        //    if (representationHolder.segmentIndex == null) {
-        //        chunkIterators[i] = MediaChunkIterator.EMPTY;
-        //    } else {
-        //        long firstAvailableSegmentNum =
-        //                representationHolder.getFirstAvailableSegmentNum(manifest, periodIndex, nowUnixTimeUs);
-        //        long lastAvailableSegmentNum =
-        //                representationHolder.getLastAvailableSegmentNum(manifest, periodIndex, nowUnixTimeUs);
-        //        long segmentNum =
-        //                getSegmentNum(
-        //                        representationHolder,
-        //                        previous,
-        //                        loadPositionUs,
-        //                        firstAvailableSegmentNum,
-        //                        lastAvailableSegmentNum);
-        //        if (segmentNum < firstAvailableSegmentNum) {
-        //            chunkIterators[i] = MediaChunkIterator.EMPTY;
-        //        } else {
-        //            chunkIterators[i] =
-        //                    new RepresentationSegmentIterator(
-        //                            representationHolder, segmentNum, lastAvailableSegmentNum);
-        //        }
-        //    }
-        //}
-
         trackSelection.updateSelectedTrack(
             playbackPositionUs, bufferedDurationUs, timeToLiveEdgeUs, queue, chunkIterators
         )
@@ -530,7 +489,7 @@ open class DefaultSabrChunkSource(
                     // FIX: the seek chunk failed (e.g. retried on an alternate media network) before
                     // any segment arrived. The stream time is reset to 0 at this point, so without the
                     // seek target the server would send segments from the start of the video.
-                    Log.w(TAG, "Retrying the seek to " + C.usToMs(pendingSeekTimeUs) + "ms")
+                    Log.w(TAG, "Retrying the seek to " + Util.usToMs(pendingSeekTimeUs) + "ms")
                     seekTimeUs = pendingSeekTimeUs
                 }
             }
@@ -891,36 +850,6 @@ open class DefaultSabrChunkSource(
             }
 
             return false
-        }
-
-        private fun createAudioSelection(trackType: Int, trackSelection: ExoTrackSelection): AudioSelector? {
-            if (trackType != C.TRACK_TYPE_AUDIO) {
-                return null
-            }
-
-            val selectedFormat = trackSelection.getSelectedFormat()
-
-            return AudioSelector("selected_audio", false, selectedFormat)
-        }
-
-        private fun createVideoSelection(trackType: Int, trackSelection: ExoTrackSelection): VideoSelector? {
-            if (trackType != C.TRACK_TYPE_VIDEO) {
-                return null
-            }
-
-            val selectedFormat = trackSelection.getSelectedFormat()
-
-            return VideoSelector("selected_video", false, selectedFormat)
-        }
-
-        private fun createCaptionSelection(trackType: Int, trackSelection: ExoTrackSelection): CaptionSelector? {
-            if (trackType != C.TRACK_TYPE_TEXT) {
-                return null
-            }
-
-            val selectedFormat = trackSelection.getSelectedFormat()
-
-            return CaptionSelector("selected_caption", false, selectedFormat)
         }
 
         private fun createFormatSelector(trackType: Int, trackSelection: ExoTrackSelection): FormatSelector {
@@ -1368,62 +1297,6 @@ open class DefaultSabrChunkSource(
             }
         }
 
-        //if (representationHolder.extractorWrapper == null) {
-        //    long endTimeUs = representationHolder.getSegmentEndTimeUs(firstSegmentNum);
-        //    DataSpec dataSpec = new DataSpec(segmentUri.resolveUri(baseUrl),
-        //            segmentUri.start, segmentUri.length, representation.getCacheKey());
-        //    return new SingleSampleMediaChunk(dataSource, dataSpec, trackFormat, trackSelectionReason,
-        //            trackSelectionData, startTimeUs, endTimeUs, firstSegmentNum, trackType, trackFormat);
-        //} else {
-        //    int segmentCount = 1;
-        //    for (int i = 1; i < maxSegmentCount; i++) {
-        //        RangedUri nextSegmentUri = representationHolder.getSegmentUrl(firstSegmentNum + i);
-        //        RangedUri mergedSegmentUri = segmentUri.attemptMerge(nextSegmentUri, baseUrl);
-        //        if (mergedSegmentUri == null) {
-        //            // Unable to merge segment fetches because the URIs do not merge.
-        //            break;
-        //        }
-        //        segmentUri = mergedSegmentUri;
-        //        segmentCount++;
-        //    }
-        //    long endTimeUs = representationHolder.getSegmentEndTimeUs(firstSegmentNum + segmentCount - 1);
-        //    long periodDurationUs = representationHolder.periodDurationUs;
-        //    long clippedEndTimeUs =
-        //            periodDurationUs != C.TIME_UNSET && periodDurationUs <= endTimeUs
-        //                    ? periodDurationUs
-        //                    : C.TIME_UNSET;
-        //    // NOTE: next protobuf requests (during the playback)
-        //    // MOD: add protobuf data
-        //    //DataSpec dataSpec = new DataSpec(segmentUri.resolveUri(baseUrl),
-        //    //        segmentUri.start, segmentUri.length, representation.getCacheKey());
-        //    int sabrRequestNumber = sabrStream.getIncSabrRequestNumber();
-        //    DataSpec dataSpec = new DataSpec(
-        //            segmentUri.resolveUri(baseUrl),
-        //            DataSpec.HTTP_METHOD_POST,
-        //            sabrStream.buildInitVideoPlaybackAbrRequest(trackType).toByteArray(),
-        //            0, 0, C.LENGTH_UNSET,
-        //            //segmentUri.start,
-        //            //segmentUri.start,
-        //            //segmentUri.length,
-        //            representation.getCacheKey(),
-        //            0,
-        //            sabrHeaders);
-        //    long sampleOffsetUs = -representation.presentationTimeOffsetUs;
-        //    return new ContainerMediaChunk(
-        //            dataSource,
-        //            dataSpec,
-        //            trackFormat,
-        //            trackSelectionReason,
-        //            trackSelectionData,
-        //            startTimeUs,
-        //            endTimeUs,
-        //            seekTimeUs,
-        //            clippedEndTimeUs,
-        //            firstSegmentNum,
-        //            segmentCount,
-        //            sampleOffsetUs,
-        //            representationHolder.extractorWrapper);
-        //}
     }
     /**
      * Loaded while a new session is asked for (see SabrManifest#requestSessionRefresh): it makes no request, and ends once the session
@@ -1552,123 +1425,7 @@ open class DefaultSabrChunkSource(
             return RepresentationHolder(
                 newPeriodDurationUs, newRepresentation, extractorWrapper, segmentNumShift
             )
-
-            //SabrSegmentIndex oldIndex = representation.getIndex();
-            //SabrSegmentIndex newIndex = newRepresentation.getIndex();
-
-            //if (oldIndex == null) {
-            //    // Segment numbers cannot shift if the index isn't defined by the manifest.
-            //    return new RepresentationHolder(
-            //            newPeriodDurationUs, newRepresentation, extractorWrapper, segmentNumShift, oldIndex);
-            //}
-            //
-            //if (!oldIndex.isExplicit()) {
-            //    // Segment numbers cannot shift if the index isn't explicit.
-            //    return new RepresentationHolder(
-            //            newPeriodDurationUs, newRepresentation, extractorWrapper, segmentNumShift, newIndex);
-            //}
-            //
-            //int oldIndexSegmentCount = oldIndex.getSegmentCount(newPeriodDurationUs);
-            //if (oldIndexSegmentCount == 0) {
-            //    // Segment numbers cannot shift if the old index was empty.
-            //    return new RepresentationHolder(
-            //            newPeriodDurationUs, newRepresentation, extractorWrapper, segmentNumShift, newIndex);
-            //}
-            //
-            //long oldIndexFirstSegmentNum = oldIndex.getFirstSegmentNum();
-            //long oldIndexStartTimeUs = oldIndex.getTimeUs(oldIndexFirstSegmentNum);
-            //long oldIndexLastSegmentNum = oldIndexFirstSegmentNum + oldIndexSegmentCount - 1;
-            //long oldIndexEndTimeUs =
-            //        oldIndex.getTimeUs(oldIndexLastSegmentNum)
-            //                + oldIndex.getDurationUs(oldIndexLastSegmentNum, newPeriodDurationUs);
-            //long newIndexFirstSegmentNum = newIndex.getFirstSegmentNum();
-            //long newIndexStartTimeUs = newIndex.getTimeUs(newIndexFirstSegmentNum);
-            //long newSegmentNumShift = segmentNumShift;
-            //if (oldIndexEndTimeUs == newIndexStartTimeUs) {
-            //    // The new index continues where the old one ended, with no overlap.
-            //    newSegmentNumShift += oldIndexLastSegmentNum + 1 - newIndexFirstSegmentNum;
-            //} else if (oldIndexEndTimeUs < newIndexStartTimeUs) {
-            //    // There's a gap between the old index and the new one which means we've slipped behind the
-            //    // live window and can't proceed.
-            //    throw new BehindLiveWindowException();
-            //} else if (newIndexStartTimeUs < oldIndexStartTimeUs) {
-            //    // The new index overlaps with (but does not have a start position contained within) the old
-            //    // index. This can only happen if extra segments have been added to the start of the index.
-            //    newSegmentNumShift -=
-            //            newIndex.getSegmentNum(oldIndexStartTimeUs, newPeriodDurationUs)
-            //                    - oldIndexFirstSegmentNum;
-            //} else {
-            //    // The new index overlaps with (and has a start position contained within) the old index.
-            //    newSegmentNumShift +=
-            //            oldIndex.getSegmentNum(newIndexStartTimeUs, newPeriodDurationUs)
-            //                    - newIndexFirstSegmentNum;
-            //}
-            //return new RepresentationHolder(
-            //        newPeriodDurationUs, newRepresentation, extractorWrapper, newSegmentNumShift, newIndex);
         }
-
-        //@CheckResult
-        //    /* package */ RepresentationHolder copyWithNewSegmentIndex(SabrSegmentIndex segmentIndex) {
-        //    return new RepresentationHolder(
-        //            periodDurationUs, representation, extractorWrapper, segmentNumShift, segmentIndex);
-        //}
-
-        //public long getFirstSegmentNum() {
-        //    return segmentIndex.getFirstSegmentNum() + segmentNumShift;
-        //}
-        //
-        //public int getSegmentCount() {
-        //    return segmentIndex.getSegmentCount(periodDurationUs);
-        //}
-        //
-        //public long getSegmentStartTimeUs(long segmentNum) {
-        //    return segmentIndex.getTimeUs(segmentNum - segmentNumShift);
-        //}
-        //
-        //public long getSegmentEndTimeUs(long segmentNum) {
-        //    return getSegmentStartTimeUs(segmentNum)
-        //            + segmentIndex.getDurationUs(segmentNum - segmentNumShift, periodDurationUs);
-        //}
-        //
-        //public long getSegmentNum(long positionUs) {
-        //    return segmentIndex.getSegmentNum(positionUs, periodDurationUs) + segmentNumShift;
-        //}
-        //
-        //public RangedUri getSegmentUrl(long segmentNum) {
-        //    return segmentIndex.getSegmentUrl(segmentNum - segmentNumShift);
-        //}
-
-        //public long getFirstAvailableSegmentNum(
-        //        SabrManifest manifest, int periodIndex, long nowUnixTimeUs) {
-        //    if (getSegmentCount() == SabrSegmentIndex.INDEX_UNBOUNDED
-        //            && manifest.timeShiftBufferDepthMs != C.TIME_UNSET) {
-        //        // The index is itself unbounded. We need to use the current time to calculate the range of
-        //        // available segments.
-        //        long liveEdgeTimeUs = nowUnixTimeUs - C.msToUs(manifest.availabilityStartTimeMs);
-        //        long periodStartUs = C.msToUs(manifest.getPeriod(periodIndex).startMs);
-        //        long liveEdgeTimeInPeriodUs = liveEdgeTimeUs - periodStartUs;
-        //        long bufferDepthUs = C.msToUs(manifest.timeShiftBufferDepthMs);
-        //        return Math.max(
-        //                getFirstSegmentNum(), getSegmentNum(liveEdgeTimeInPeriodUs - bufferDepthUs));
-        //    }
-        //    return getFirstSegmentNum();
-        //}
-        //
-        //public long getLastAvailableSegmentNum(
-        //        SabrManifest manifest, int periodIndex, long nowUnixTimeUs) {
-        //    int availableSegmentCount = getSegmentCount();
-        //    if (availableSegmentCount == SabrSegmentIndex.INDEX_UNBOUNDED) {
-        //        // The index is itself unbounded. We need to use the current time to calculate the range of
-        //        // available segments.
-        //        long liveEdgeTimeUs = nowUnixTimeUs - C.msToUs(manifest.availabilityStartTimeMs);
-        //        long periodStartUs = C.msToUs(manifest.getPeriod(periodIndex).startMs);
-        //        long liveEdgeTimeInPeriodUs = liveEdgeTimeUs - periodStartUs;
-        //        // getSegmentNum(liveEdgeTimeInPeriodUs) will not be completed yet, so subtract one to get
-        //        // the index of the last completed segment.
-        //        return getSegmentNum(liveEdgeTimeInPeriodUs) - 1;
-        //    }
-        //    return getFirstSegmentNum() + availableSegmentCount - 1;
-        //}
 
         companion object {
             private fun mimeTypeIsWebm(mimeType: String): Boolean {
@@ -1698,24 +1455,6 @@ open class DefaultSabrChunkSource(
                 if (!needsExtractor(representation)) {
                     return null
                 }
-
-                // MOD: replaced with SabrExtractor
-                //Extractor extractor;
-                //if (MimeTypes.APPLICATION_RAWCC.equals(containerMimeType)) {
-                //    extractor = new RawCcExtractor(representation.format);
-                //} else if (mimeTypeIsWebm(containerMimeType)) {
-                //    extractor = new MatroskaExtractor(MatroskaExtractor.FLAG_DISABLE_SEEK_FOR_CUES);
-                //} else {
-                //    int flags = 0;
-                //    if (enableEventMessageTrack) {
-                //        flags |= FragmentedMp4Extractor.FLAG_ENABLE_EMSG_TRACK;
-                //    }
-                //    extractor =
-                //            new FragmentedMp4Extractor(
-                //                    flags, null, null, null, closedCaptionFormats, playerEmsgTrackOutput);
-                //}
-
-                //Extractor extractor = new SabrExtractor(trackType, representation.format, sabrStream);
 
                 val extractor: Extractor
                 if (MimeTypes.APPLICATION_RAWCC == containerMimeType) {

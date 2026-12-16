@@ -102,7 +102,6 @@ class SabrExtractorInput : ExtractorInput {
 
         if (data != null) {
             if (getAdvance() != data.contentLength.toLong()) {
-                //throw new IllegalStateException("The SABR read isn't finished yet");
                 Log.e(TAG, "User doing seek? The SABR read isn't finished yet")
             }
         }

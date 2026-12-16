@@ -30,7 +30,6 @@ import com.liskovsoft.smartyoutubetv2.sabr.PlayerEmsgHandler.PlayerEmsgCallback
 import com.liskovsoft.smartyoutubetv2.sabr.PlayerEmsgHandler.PlayerTrackEmsgHandler
 import com.liskovsoft.smartyoutubetv2.sabr.manifest.AdaptationSet
 import com.liskovsoft.smartyoutubetv2.sabr.manifest.EventStream
-import com.liskovsoft.smartyoutubetv2.sabr.manifest.Period
 import com.liskovsoft.smartyoutubetv2.sabr.manifest.Representation
 import com.liskovsoft.smartyoutubetv2.sabr.manifest.SabrManifest
 import java.io.IOException

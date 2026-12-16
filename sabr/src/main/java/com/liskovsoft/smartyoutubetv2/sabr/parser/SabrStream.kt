@@ -50,7 +50,6 @@ import java.io.IOException
 import java.io.InterruptedIOException
 import java.net.SocketTimeoutException
 import java.util.HashSet
-import java.util.Set
 
 class SabrStream(
     @NonNull serverAbrStreamingUrl: String,
@@ -859,9 +858,6 @@ class SabrStream(
                 part.skip() // an essential part to continue reading
             }
 
-            // Debug
-            //Log.e(TAG, "Unknown part encountered. id: %s, size: %s, position: %s", part.partId, part.size, part.data.getPosition());
-            //part.skip(); // an essential part to continue reading
         }
     }
 

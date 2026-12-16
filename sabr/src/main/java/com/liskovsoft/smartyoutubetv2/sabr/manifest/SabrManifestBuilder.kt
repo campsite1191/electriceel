@@ -256,11 +256,7 @@ open class SabrManifestBuilder {
         }
 
         // To make long streams (12hrs) seekable we should decrease size of the segment a bit
-        //long segmentDurationUnits = (long) targetDurationSec * unitsPerSecond * 9999 / 10000;
         val segmentDurationUnits = (segmentDurationUs * unitsPerSecond.toLong() / 1_000_000).toInt()
-        // Increase count a bit to compensate previous tweak
-        //long segmentCount = (long) lengthSeconds / targetDurationSec * 10000 / 9999;
-        //int segmentCount = (int)(lengthSeconds * (long) unitsPerSecond / segmentDurationUnits);
         val segmentCount = Math.ceil(lengthSeconds * unitsPerSecond.toDouble() / segmentDurationUnits).toInt()
         // The start segment's media time, as the DASH live manifest's (see YouTubeDashManifestFactory): the server's times (requests, media
         // headers, samples) less it are the timeline's, so a live stream plays at the same positions over SABR as over DASH. Not the
@@ -276,7 +272,6 @@ open class SabrManifestBuilder {
         val endNumber = C.INDEX_UNSET.toLong()
         val url = formatInfo.getServerAbrStreamingUrl()
         val mediaTemplate = UrlTemplate.compile(url + "&sq=\$Number\$")
-        //UrlTemplate initializationTemplate = UrlTemplate.compile(format.getOtfInitUrl()); // ?
         val initializationTemplate: UrlTemplate? = null // ?
 
         val initialization = parseRangedUrl(format.getSourceUrl(), format.getInit())
@@ -505,7 +500,6 @@ open class SabrManifestBuilder {
         val roleFlags = C.ROLE_FLAG_SUBTITLE or (if (sub.isOriginal()) C.ROLE_FLAG_MAIN else 0) or (if (sub.isOriginalAuto()) C.ROLE_FLAG_ALTERNATE else 0) or
                 (if (sub.isAutoDub()) C.ROLE_FLAG_DUB else 0)
         val selectionFlags = 0
-        //String id = String.valueOf(mId++);
         // keep mId incrementing, but use vssId as id to make it unique and more meaningful
         idCounter++
         val bandwidth = 268
@@ -684,17 +678,11 @@ open class SabrManifestBuilder {
     }
 
     private fun append(mediaItem: MediaFormat) {
-        //if (!MediaFormatUtils.checkMediaUrl(mediaItem)) {
-        //    Log.e(TAG, "Media item doesn't contain required url field!");
-        //    return;
-        //}
-
         // NOTE: FORMAT_STREAM_TYPE_OTF not supported
         if (!MediaFormatUtils.isDash(mediaItem)) {
             return
         }
 
-        //fixOTF(mediaItem);
 
         var placeholder: MutableSet<MediaFormat>? = null
         val mimeType = MediaFormatUtils.extractMimeType(mediaItem)
@@ -731,7 +719,6 @@ open class SabrManifestBuilder {
 
     companion object {
         private const val NULL_INDEX_RANGE = "0-0"
-        private const val NULL_CONTENT_LENGTH = "0"
         private const val MAX_DURATION_SEC = 48 * 60 * 60
         private const val DEFAULT_LIVE_SEGMENT_DURATION_SEC = 5
 

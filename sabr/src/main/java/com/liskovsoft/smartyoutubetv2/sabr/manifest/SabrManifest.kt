@@ -6,8 +6,8 @@ import androidx.annotation.NonNull
 import androidx.annotation.Nullable
 import androidx.annotation.VisibleForTesting
 import androidx.media3.common.C
-import androidx.media3.common.Format
 import androidx.media3.common.StreamKey
+import androidx.media3.common.util.Util
 import androidx.media3.exoplayer.offline.FilterableManifest
 import com.google.protobuf.ByteString
 import com.liskovsoft.sharedutils.mylogger.Log
@@ -231,7 +231,7 @@ open class SabrManifest(
     }
 
     fun getPeriodDurationUs(index: Int): Long {
-        return C.msToUs(getPeriodDurationMs(index))
+        return Util.msToUs(getPeriodDurationMs(index))
     }
 
     @Suppress("UNCHECKED_CAST")
