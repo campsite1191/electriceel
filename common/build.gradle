@@ -20,7 +20,7 @@ def gitCommitOf = { File repo -> gitOutput(repo, ['rev-parse', '--short=12', 'HE
 def gitDirtyOf = { File repo, String commit -> !commit.isEmpty() && !gitOutput(repo, ['status', '--porcelain', '--untracked-files=no']).isEmpty() }
 def gitCommit = gitCommitOf(rootDir)
 def gitDirty = gitDirtyOf(rootDir, gitCommit)
-// Built with the app from the checkouts next to it (see settings.gradle)
+// Bundled with the app in this repo (see settings.gradle)
 File mediaServiceCoreDir = gradle.ext.mediaServiceCoreRoot
 File sharedModulesDir = gradle.ext.sharedModulesRoot
 def mediaServiceCoreCommit = gitCommitOf(mediaServiceCoreDir)
@@ -28,7 +28,7 @@ def mediaServiceCoreDirty = gitDirtyOf(mediaServiceCoreDir, mediaServiceCoreComm
 def sharedModulesCommit = gitCommitOf(sharedModulesDir)
 def sharedModulesDirty = gitDirtyOf(sharedModulesDir, sharedModulesCommit)
 /**
- * The same for two builds of the same code and not otherwise, of the app and the checkouts next to it: two builds of a checkout with
+ * The same for two builds of the same code and not otherwise, of the app and its bundled modules: two builds of a checkout with
  * changes have the same commit and dirty, not the same id. Of each checkout, its commit, its changes and the files git doesn't
  * ignore but doesn't have yet (e.g. a new class). Empty without git.
  */

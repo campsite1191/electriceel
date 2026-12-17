@@ -74,9 +74,6 @@
     com.jayway.jsonpath.spi.mapper.MappingProvider mappingProvider;
     com.jayway.jsonpath.spi.json.JsonProvider jsonProvider;
 }
--keepclassmembers class com.liskovsoft.sharedutils.mylogger.Log {
-    static void d(java.lang.String, java.lang.Object, java.lang.Object[]);
-}
 -keepclassmembers class com.liskovsoft.youtubeapi.service.YouTubeServiceManager {
     <init>(...);
 }
