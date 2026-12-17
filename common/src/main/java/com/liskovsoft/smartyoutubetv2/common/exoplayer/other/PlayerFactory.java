@@ -74,6 +74,8 @@ public class PlayerFactory {
                 .setStuckPlayingNotEndingTimeoutMs(60_000)
                 .setStuckSuppressedDetectionTimeoutMs(120_000)
                 .build();
+        // On only during a seek gesture (see ScrubbingMode)
+        ScrubbingMode.configure(player);
         // Its buffer is the heap's: counted with what else the heap holds (see HeapContents)
         HeapContents.onPlayerMade(player, mAllocator);
 
