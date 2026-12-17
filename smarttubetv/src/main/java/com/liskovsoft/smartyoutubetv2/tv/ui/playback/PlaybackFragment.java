@@ -40,7 +40,6 @@ import androidx.media3.common.C;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.VideoFrameRateHint;
 import androidx.media3.common.Player;
 import androidx.media3.exoplayer.ExoPlayer;
-import androidx.media3.ui.leanback.LeanbackPlayerAdapter;
 import androidx.media3.common.MediaMetadata;
 import androidx.media3.session.MediaSession;
 import androidx.media3.session.SessionCommand;
@@ -101,6 +100,7 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.misc.ProgressBarManager
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.mod.SeekModePlaybackFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.mod.surface.SurfacePlaybackFragmentGlueHost;
+import com.liskovsoft.smartyoutubetv2.tv.ui.playback.other.Media3PlayerAdapter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.other.VideoPlayerGlue;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.other.VideoPlayerGlue.OnActionClickedListener;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.previewtimebar.StoryboardSeekDataProvider;
@@ -132,11 +132,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     private String mHeldTitle;
     private static final String TAG = PlaybackFragment.class.getSimpleName();
     private static final String SELECTED_VIDEO_ID = "SelectedVideoId";
-    private static final int UPDATE_DELAY_MS = 100;
     private static final int SUGGESTIONS_START_INDEX = 1;
     // After the comment count, as the thumbs after the like and dislike counts
     private static final String SPEECH_BALLOON = "\uD83D\uDCAC";
     private VideoPlayerGlue mPlayerGlue;
+    private Media3PlayerAdapter mPlayerAdapter;
     private ExoPlayer mPlayer;
     /**
      * Why the player was last let go, while its video plays on (see Plays#onPlayerRemade), and when (elapsed realtime): null when it
@@ -618,7 +618,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     }
 
     private void destroyPlayerObjects() {
-        setAdapter(null); // PlayerGlue->LeanbackPlayerAdapter->Context memory leak fix
+        if (mPlayerAdapter != null) {
+            mPlayerAdapter.release(); // its listener and position ticker
+            mPlayerAdapter = null;
+        }
+        setAdapter(null); // PlayerGlue->Media3PlayerAdapter->Context memory leak fix
         if (mRowsAdapter != null) {
             mRowsAdapter.clear();
             mRowsAdapter = null;
@@ -746,9 +750,12 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     }
 
     private void createPlayerGlue() {
-        LeanbackPlayerAdapter playerAdapter = new LeanbackPlayerAdapter(getContext(), mPlayer, UPDATE_DELAY_MS); // NOTE: possible context memory leak
+        // Its callbacks come from the player's events, and only the position is ticked while playing (see Media3PlayerAdapter):
+        // Media3's LeanbackPlayerAdapter polls every UPDATE_DELAY_MS for the whole playback.
+        Media3PlayerAdapter playerAdapter = new Media3PlayerAdapter(mPlayer);
+        mPlayerAdapter = playerAdapter;
         // Its plays, pauses and seeks are told and a rewind past a live stream's start refused by the glue itself (see
-        // PlaybackBaseControlGlue): Media3's LeanbackPlayerAdapter is final and its control dispatcher is gone.
+        // PlaybackBaseControlGlue): the adapter has no control dispatcher to tell them by.
 
         OnActionClickedListener playerActionListener = new PlayerActionListener();
         mPlayerGlue = onCreatePlayerGlue(getContext(), playerAdapter, playerActionListener); // NOTE: possible context memory leak

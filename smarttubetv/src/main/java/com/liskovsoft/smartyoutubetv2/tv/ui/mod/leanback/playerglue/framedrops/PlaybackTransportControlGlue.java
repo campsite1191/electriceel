@@ -25,6 +25,7 @@ import android.view.View;
 import androidx.leanback.media.MediaPlayerAdapter;
 import androidx.leanback.media.PlaybackGlueHost;
 import androidx.leanback.media.PlayerAdapter;
+import com.liskovsoft.smartyoutubetv2.tv.ui.playback.other.Media3PlayerAdapter;
 import androidx.leanback.widget.AbstractDetailsDescriptionPresenter;
 import androidx.leanback.widget.Action;
 import androidx.leanback.widget.ArrayObjectAdapter;
@@ -347,6 +348,10 @@ public class PlaybackTransportControlGlue<T extends PlayerAdapter>
         @Override
         public void onSeekStarted() {
             mIsSeek = true;
+            // The decoder steps through the seeks faster while the gesture lasts (see ScrubbingMode)
+            if (mPlayerAdapter instanceof Media3PlayerAdapter) {
+                ((Media3PlayerAdapter) mPlayerAdapter).setScrubbingEnabled(true);
+            }
             mPausedBeforeSeek = !isPlaying();
             mPlayerAdapter.setProgressUpdatingEnabled(true);
             // if we seek thumbnails, we don't need save original position because current
@@ -374,6 +379,10 @@ public class PlaybackTransportControlGlue<T extends PlayerAdapter>
 
         @Override
         public void onSeekFinished(boolean cancelled) {
+            // Before the seek or the resume below: normal playback from now on
+            if (mPlayerAdapter instanceof Media3PlayerAdapter) {
+                ((Media3PlayerAdapter) mPlayerAdapter).setScrubbingEnabled(false);
+            }
             if (!cancelled) {
                 if (mLastUserPosition >= 0) {
                     seekTo(mLastUserPosition);
