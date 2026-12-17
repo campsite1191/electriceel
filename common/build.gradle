@@ -28,7 +28,7 @@ def mediaServiceCoreDirty = gitDirtyOf(mediaServiceCoreDir, mediaServiceCoreComm
 def sharedModulesCommit = gitCommitOf(sharedModulesDir)
 def sharedModulesDirty = gitDirtyOf(sharedModulesDir, sharedModulesCommit)
 /**
- * The same for two builds of the same code and not otherwise, of the app and the checkouts next to it: two builds of a checkout with
+ * The same for two builds of the same code and not otherwise, of the app and its bundled modules: two builds of a checkout with
  * changes have the same commit and dirty, not the same id. Of each checkout, its commit, its changes and the files git doesn't
  * ignore but doesn't have yet (e.g. a new class). Empty without git.
  */
