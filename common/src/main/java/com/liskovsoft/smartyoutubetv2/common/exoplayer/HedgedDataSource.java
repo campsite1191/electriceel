@@ -11,7 +11,7 @@ import androidx.media3.datasource.DataSpec;
 import androidx.media3.exoplayer.upstream.Loader;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.CurrentLoad;
 import androidx.media3.datasource.TransferListener;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 
 import java.io.IOException;
 import java.io.InterruptedIOException;
@@ -95,7 +95,7 @@ final class HedgedDataSource implements DataSource {
             Attempt done = finished.poll(mHedgeAfterMs, TimeUnit.MILLISECONDS);
 
             if (done == null) {
-                Log.d(TAG, "No answer in %s ms: asking again on another connection", mHedgeAfterMs);
+                Log.d(TAG, String.format("No answer in %s ms: asking again on another connection", mHedgeAfterMs));
                 second = Attempt.start(mFactory.createDataSource(), dataSpec, finished);
             }
 

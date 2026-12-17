@@ -14,7 +14,7 @@ import androidx.media3.exoplayer.trackselection.ExoTrackSelection.Definition
 import androidx.media3.exoplayer.trackselection.MappingTrackSelector
 import androidx.media3.exoplayer.trackselection.MappingTrackSelector.MappedTrackInfo
 import com.liskovsoft.sharedutils.helpers.Helpers
-import com.liskovsoft.sharedutils.mylogger.Log
+import android.util.Log
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.RestoreTrackSelector.TrackSelectorCallback
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.AudioTrack
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack
@@ -74,7 +74,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
         val trackSelector = mTrackSelector
 
         if (trackSelector == null) {
-            Log.e(TAG, "Can't init renderer %s. TrackSelector is null!", rendererIndex)
+            Log.e(TAG, String.format("Can't init renderer %s. TrackSelector is null!", rendererIndex))
             return
         }
 
@@ -285,13 +285,13 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
         }
 
         if (!isInGroups(matchedTrack, groups)) {
-            Log.e(TAG, "Can't create selection. The track %s isn't in the groups", matchedTrack)
+            Log.e(TAG, String.format("Can't create selection. The track %s isn't in the groups", matchedTrack))
         } else if (matchedTrack.groupIndex != -1) {
             val definition = Definition(groups.get(matchedTrack.groupIndex), matchedTrack.trackIndex)
             definitionPair = Pair(definition, matchedTrack)
             setSelection(matchedTrack.rendererIndex, matchedTrack.groupIndex, matchedTrack.trackIndex)
         } else {
-            Log.e(TAG, "Can't create selection. No match for the track %s", selectedTrack)
+            Log.e(TAG, String.format("Can't create selection. No match for the track %s", selectedTrack))
         }
 
         return definitionPair
@@ -492,7 +492,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
             }
 
             if (!hasSelection(track.rendererIndex)) {
-                Log.e(TAG, "Oops. Track %s isn't selected before. Fixing...", track.rendererIndex)
+                Log.e(TAG, String.format("Oops. Track %s isn't selected before. Fixing...", track.rendererIndex))
 
                 // The effective origin, so a previous video's pick in selectedTracks isn't resurrected
                 if (track.rendererIndex == RENDERER_INDEX_VIDEO && mVideoMode == SELECTION_MODE_POLICY) {
@@ -1027,7 +1027,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
                 val trackGroup = mediaTracks[groupIndex]
 
                 if (trackGroup == null) {
-                    Log.e(TAG, "Track selection error. Media track group %s is empty.", groupIndex)
+                    Log.e(TAG, String.format("Track selection error. Media track group %s is empty.", groupIndex))
                     continue
                 }
 
@@ -1104,15 +1104,14 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
         val selectedTrack = renderer.selectedTrack
 
         if (selectedTrack != null && selectedTrack.groupIndex != -1) {
-            Log.d(TAG, "Setting override for renderer %s, group %s, track %s...", rendererIndex, selectedTrack.groupIndex,
-                selectedTrack.trackIndex)
+            Log.d(TAG, String.format("Setting override for renderer %s, group %s, track %s...", rendererIndex, selectedTrack.groupIndex, selectedTrack.trackIndex))
 
             trackSelector.setParameters(trackSelector.buildUponParameters().setSelectionOverride(
                 rendererIndex, renderer.trackGroups!!,
                 SelectionOverride(selectedTrack.groupIndex, selectedTrack.trackIndex)
             ))
         } else {
-            Log.e(TAG, "Something went wrong. Selected track not found for renderer=%s", rendererIndex)
+            Log.e(TAG, String.format("Something went wrong. Selected track not found for renderer=%s", rendererIndex))
             // Auto quality button selected
             trackSelector.setParameters(trackSelector.buildUponParameters().clearSelectionOverrides(rendererIndex))
         }

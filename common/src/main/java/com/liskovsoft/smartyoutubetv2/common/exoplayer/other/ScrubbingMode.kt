@@ -4,7 +4,7 @@ import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.ScrubbingModeParameters
-import com.liskovsoft.sharedutils.mylogger.Log
+import android.util.Log
 
 /**
  * Media3's scrubbing mode, on only while a seek gesture lasts: the decoder steps through seeks
@@ -33,7 +33,7 @@ object ScrubbingMode {
             return
         }
 
-        Log.d(TAG, "Scrubbing mode %s", enabled)
+        Log.d(TAG, String.format("Scrubbing mode %s", enabled))
         exoPlayer.setScrubbingModeEnabled(enabled)
     }
 }

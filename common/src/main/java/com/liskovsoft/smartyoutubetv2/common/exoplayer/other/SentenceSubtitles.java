@@ -23,7 +23,7 @@ import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import androidx.media3.exoplayer.text.TextRenderer;
 import androidx.media3.common.MimeTypes;
 import com.liskovsoft.sharedutils.helpers.Helpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SentenceSubtitlesData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.common.DataChangeBase.OnDataChange;
@@ -464,7 +464,7 @@ public final class SentenceSubtitles implements SubtitleDecoderFactory, OnDataCh
 
             try {
                 sentences = Sentences.build(subtitle);
-                Log.d(TAG, "%s sentences of %s subtitle events", sentences != null ? sentences.getSentenceCount() : 0, eventTimesUs.length);
+                Log.d(TAG, String.format("%s sentences of %s subtitle events", sentences != null ? sentences.getSentenceCount() : 0, eventTimesUs.length));
             } catch (RuntimeException e) {
                 // Shown as they come instead
                 Log.e(TAG, "Can't make the sentences", e);

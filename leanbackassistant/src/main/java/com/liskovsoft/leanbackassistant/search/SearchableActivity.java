@@ -10,7 +10,7 @@ import com.liskovsoft.googlecommon.common.helpers.ServiceHelper;
 import com.liskovsoft.leanbackassistant.utils.AppUtil;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.sharedutils.helpers.Helpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 
 import static androidx.core.content.IntentCompat.EXTRA_START_PLAYBACK;
 
@@ -39,7 +39,7 @@ public class SearchableActivity extends Activity {
 
                     startActivity(intent);
                 } else {
-                    Log.e(TAG, "Cannot find video id inside the url: %s", uri);
+                    Log.e(TAG, String.format("Cannot find video id inside the url: %s", uri));
                 }
             }
         }

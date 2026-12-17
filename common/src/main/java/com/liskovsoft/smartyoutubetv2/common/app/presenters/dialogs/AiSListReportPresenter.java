@@ -7,7 +7,7 @@ import com.liskovsoft.mediaserviceinterfaces.data.AiSListReport;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
@@ -78,7 +78,7 @@ public class AiSListReportPresenter extends BasePresenter<Void> {
                             }
                         },
                         error -> {
-                            Log.e(TAG, "Can't find the handle: %s", error.getMessage());
+                            Log.e(TAG, String.format("Can't find the handle: %s", error.getMessage()));
                             MessageHelpers.showMessage(getContext(), R.string.aislist_report_no_handle);
                         }
                 );
@@ -153,7 +153,7 @@ public class AiSListReportPresenter extends BasePresenter<Void> {
                 .subscribe(
                         report -> onReport(handle, blockedChannel, report, onBlocked),
                         error -> {
-                            Log.e(TAG, "Can't report %s: %s", handle, error.getMessage());
+                            Log.e(TAG, String.format("Can't report %s: %s", handle, error.getMessage()));
                             Context context = getContext();
 
                             // With why, and the server's host (see ErrorMessages#describe)

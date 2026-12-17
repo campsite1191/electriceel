@@ -1,7 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.sabr.manifest
 
 import android.os.SystemClock
-import com.liskovsoft.sharedutils.mylogger.Log
+import android.util.Log
 import com.liskovsoft.smartyoutubetv2.sabr.parser.SabrStream
 import com.liskovsoft.smartyoutubetv2.sabr.protos.videostreaming.StreamerContext.ClientInfo
 
@@ -105,12 +105,12 @@ internal class SabrSessionCoordinator(
             // Not one renewed for crawling requests (see requestSessionRenewal): it was fetched with no reload token, which the server may
             // ask for in its own words, and its ask then isn't a sign a session it asked for didn't help
             if (sessionStartMs != -1L && SabrManifest.SESSION_RENEWED != sessionOrigin && nowMs - sessionStartMs < SabrManifest.MIN_SESSION_LIFETIME_MS) {
-                Log.e(TAG, "Asked for a new session %s ms after the last one: it didn't help", nowMs - sessionStartMs)
+                Log.e(TAG, String.format("Asked for a new session %s ms after the last one: it didn't help", nowMs - sessionStartMs))
                 isSessionRefreshFailed = true
                 return false
             }
 
-            Log.d(TAG, "Asking for a new session of %s", videoId)
+            Log.d(TAG, String.format("Asking for a new session of %s", videoId))
             sessionRefreshStartMs = nowMs
             pendingSessionOrigin = if (reloadPlaybackToken != null && !reloadPlaybackToken.isEmpty()) SabrManifest.SESSION_ASKED_WITH_TOKEN else SabrManifest.SESSION_ASKED
             refresher = sessionRefresher!!
@@ -121,7 +121,7 @@ internal class SabrSessionCoordinator(
         try {
             refresher.refresh(reloadPlaybackToken) { session -> onSessionRefreshed(refreshedSessionId, session) }
         } catch (e: RuntimeException) {
-            Log.e(TAG, "Session refresh failed to start: %s", e.message)
+            Log.e(TAG, String.format("Session refresh failed to start: %s", e.message))
             onSessionRefreshed(refreshedSessionId, null)
         }
 
@@ -140,7 +140,7 @@ internal class SabrSessionCoordinator(
         }
 
         if (SystemClock.elapsedRealtime() - sessionRefreshStartMs >= SabrManifest.SESSION_REFRESH_TIMEOUT_MS) {
-            Log.e(TAG, "No new session in %s ms", SabrManifest.SESSION_REFRESH_TIMEOUT_MS)
+            Log.e(TAG, String.format("No new session in %s ms", SabrManifest.SESSION_REFRESH_TIMEOUT_MS))
             sessionRefreshStartMs = -1
             isSessionRefreshFailed = true
             return false
@@ -163,7 +163,7 @@ internal class SabrSessionCoordinator(
         val rejection = if (session != null) getRejection(session) else "none came"
 
         if (rejection != null) {
-            Log.e(TAG, "No new session: %s", rejection)
+            Log.e(TAG, String.format("No new session: %s", rejection))
             isSessionRefreshFailed = true
             return false
         }
@@ -200,11 +200,11 @@ internal class SabrSessionCoordinator(
             }
 
             if (lastRenewalAskMs != -1L && nowMs - lastRenewalAskMs < SabrManifest.MIN_RENEWAL_INTERVAL_MS) {
-                Log.d(TAG, "Crawling again %s ms after the last renewal: not asked again", nowMs - lastRenewalAskMs)
+                Log.d(TAG, String.format("Crawling again %s ms after the last renewal: not asked again", nowMs - lastRenewalAskMs))
                 return false
             }
 
-            Log.d(TAG, "The requests of %s crawl on its hosts: asking for a new session", videoId)
+            Log.d(TAG, String.format("The requests of %s crawl on its hosts: asking for a new session", videoId))
             sessionRenewalStartMs = nowMs
             lastRenewalAskMs = nowMs
             refresher = sessionRefresher!!
@@ -215,7 +215,7 @@ internal class SabrSessionCoordinator(
         try {
             refresher.refresh(null) { session -> onSessionRenewed(renewedSessionId, session) }
         } catch (e: RuntimeException) {
-            Log.e(TAG, "Session renewal failed to start: %s", e.message)
+            Log.e(TAG, String.format("Session renewal failed to start: %s", e.message))
             onSessionRenewed(renewedSessionId, null)
             return false
         }
@@ -238,7 +238,7 @@ internal class SabrSessionCoordinator(
         val rejection = if (session != null) getRejection(session) else "none came"
 
         if (rejection != null) {
-            Log.e(TAG, "No renewed session: %s", rejection)
+            Log.e(TAG, String.format("No renewed session: %s", rejection))
             return false
         }
 

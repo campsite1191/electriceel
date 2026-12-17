@@ -307,13 +307,13 @@ public class ChannelHeaderPresenter extends RowPresenter {
                 Speech.getInstance().startListening(new SpeechDelegate() {
                     @Override
                     public void onStartOfSpeech() {
-                        com.liskovsoft.sharedutils.mylogger.Log.i(TAG, "speech recognition is now active");
+                        Log.i(TAG, "speech recognition is now active");
                         showListening(mSpeechOrbView);
                     }
 
                     @Override
                     public void onSpeechRmsChanged(float value) {
-                        com.liskovsoft.sharedutils.mylogger.Log.d(TAG, "rms is now: " + value);
+                        Log.d(TAG, "rms is now: " + value);
                     }
 
                     @Override
@@ -324,7 +324,7 @@ public class ChannelHeaderPresenter extends RowPresenter {
                         }
 
                         String result = str.toString().trim();
-                        com.liskovsoft.sharedutils.mylogger.Log.i(TAG, "partial result: " + result);
+                        Log.i(TAG, "partial result: " + result);
                         applyExternalQuery(mProvider, mSearchBar, result, true);
 
                         showNotListening(mSpeechOrbView);
@@ -332,14 +332,14 @@ public class ChannelHeaderPresenter extends RowPresenter {
 
                     @Override
                     public void onSpeechResult(String result) {
-                        com.liskovsoft.sharedutils.mylogger.Log.i(TAG, "result: " + result);
+                        Log.i(TAG, "result: " + result);
                         applyExternalQuery(mProvider, mSearchBar, result, true);
 
                         showNotListening(mSpeechOrbView);
                     }
                 });
             } catch (SpeechRecognitionNotAvailable | GoogleVoiceTypingDisabledException exc) {
-                com.liskovsoft.sharedutils.mylogger.Log.e(TAG, "Speech recognition is not available on this device!");
+                Log.e(TAG, "Speech recognition is not available on this device!");
                 // You can prompt the user if he wants to install Google App to have
                 // speech recognition, and then you can simply call:
                 try {

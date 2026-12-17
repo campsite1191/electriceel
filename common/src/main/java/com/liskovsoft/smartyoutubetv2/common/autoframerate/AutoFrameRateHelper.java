@@ -7,7 +7,7 @@ import android.view.Window;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.DisplayHolder.Mode;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.DisplaySyncHelper;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.DisplaySyncHelper.AutoFrameRateListener;
@@ -368,7 +368,7 @@ public class AutoFrameRateHelper {
             return false;
         }
 
-        Log.d(TAG, "Released the display mode of %s", activity.getClass().getSimpleName());
+        Log.d(TAG, String.format("Released the display mode of %s", activity.getClass().getSimpleName()));
 
         return true;
     }

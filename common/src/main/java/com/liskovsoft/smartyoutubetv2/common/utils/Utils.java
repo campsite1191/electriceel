@@ -68,7 +68,7 @@ import com.liskovsoft.sharedutils.helpers.DeviceHelpers;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.misc.WeakHashSet;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.BuildConfig;
@@ -450,7 +450,7 @@ public class Utils {
      * @param direction of a volume key's press: 1 up, -1 down. 0 for a volume given (e.g. by the phone).
      */
     private static void setVolume(Context context, PlayerManager player, int volume, int direction) {
-        Log.d(TAG, "setVolume: %s", volume);
+        Log.d(TAG, String.format("setVolume: %s", volume));
 
         if (volume < 0) {
             volume = 0;
@@ -1331,7 +1331,7 @@ public class Utils {
             CronetManager.warmUp(context);
         } catch (RuntimeException e) {
             // Made when the player asks for it, as before
-            Log.e(TAG, "Can't make the network engine ahead: %s", e.getMessage());
+            Log.e(TAG, String.format("Can't make the network engine ahead: %s", e.getMessage()));
         }
     }
 

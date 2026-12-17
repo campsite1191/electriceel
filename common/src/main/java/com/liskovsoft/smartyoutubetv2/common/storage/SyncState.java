@@ -3,7 +3,7 @@ package com.liskovsoft.smartyoutubetv2.common.storage;
 import androidx.annotation.Nullable;
 
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -140,7 +140,7 @@ final class SyncState {
             }
         } catch (JSONException e) {
             // Starts over: every scope is pulled whole again and the server's values win (see StorageSync.reconcile)
-            Log.e(TAG, "Unreadable sync state, starting over: %s", e.getMessage());
+            Log.e(TAG, String.format("Unreadable sync state, starting over: %s", e.getMessage()));
             mScopes.clear();
             mDatabaseId = null;
         }
@@ -185,7 +185,7 @@ final class SyncState {
             json.put("scopes", scopes);
             FileHelpers.stringToFileAtomic(json.toString(), mFile);
         } catch (JSONException e) {
-            Log.e(TAG, "Can't save the sync state: %s", e.getMessage());
+            Log.e(TAG, String.format("Can't save the sync state: %s", e.getMessage()));
         }
     }
 

@@ -9,7 +9,7 @@ import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
 import com.liskovsoft.sharedutils.helpers.Helpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
@@ -256,7 +256,7 @@ public class WatchLaterManager {
                         return true;
                     })
                     .onErrorReturn(error -> {
-                        Log.e(TAG, "Can't read Watch later: %s", error.getMessage());
+                        Log.e(TAG, String.format("Can't read Watch later: %s", error.getMessage()));
                         mFailedAccount = account;
                         mFailedTimeMs = System.currentTimeMillis();
                         return true;
@@ -454,7 +454,7 @@ public class WatchLaterManager {
         try {
             restored = readIds();
         } catch (RuntimeException e) {
-            Log.e(TAG, "Can't read %s: %s", mIdsFile, e.getMessage());
+            Log.e(TAG, String.format("Can't read %s: %s", mIdsFile, e.getMessage()));
         }
 
         Snapshot result = restored;

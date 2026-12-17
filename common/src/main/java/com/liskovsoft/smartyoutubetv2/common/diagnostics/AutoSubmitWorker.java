@@ -14,7 +14,7 @@ import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
 import com.liskovsoft.leanbackassistant.utils.SafeWorkManager;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.smartyoutubetv2.common.prefs.DebuggingData;
 
 import java.io.IOException;

@@ -10,7 +10,7 @@ import androidx.annotation.Nullable;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
 import com.liskovsoft.sharedutils.helpers.Helpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedChannelData;
 import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
@@ -277,7 +277,7 @@ public class BlockedChannelResolver {
                 .flatMap(lookup -> lookup, MAX_PARALLEL_LOOKUPS)
                 .toList()
                 .subscribe(changes -> onResolved(changes.contains(true)), error -> {
-                    Log.e(TAG, "Can't look up the blocked channels: %s", ErrorMessages.describe(error));
+                    Log.e(TAG, String.format("Can't look up the blocked channels: %s", ErrorMessages.describe(error)));
                     onResolved(false);
                 });
     }
@@ -373,7 +373,7 @@ public class BlockedChannelResolver {
         return mChannelSearch.getChannels(name)
                 .onErrorReturn(error -> {
                     // Searched again next time
-                    Log.e(TAG, "Can't search for the blocked channel %s: %s", name, ErrorMessages.describe(error));
+                    Log.e(TAG, String.format("Can't search for the blocked channel %s: %s", name, ErrorMessages.describe(error)));
                     return SEARCH_FAILED;
                 })
                 .observeOn(AndroidSchedulers.mainThread())
@@ -621,7 +621,7 @@ public class BlockedChannelResolver {
                 .subscribeOn(Schedulers.single())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(this::onRestored, error -> {
-                    Log.e(TAG, "Can't read the blocked channels' lookups: %s", error.getMessage());
+                    Log.e(TAG, String.format("Can't read the blocked channels' lookups: %s", error.getMessage()));
                     onRestored("");
                 });
     }
@@ -697,7 +697,7 @@ public class BlockedChannelResolver {
                     }
                 })
                 .subscribeOn(Schedulers.single())
-                .subscribe(() -> {}, error -> Log.e(TAG, "Can't save the blocked channels' lookups: %s", error.getMessage()));
+                .subscribe(() -> {}, error -> Log.e(TAG, String.format("Can't save the blocked channels' lookups: %s", error.getMessage())));
     }
 
     /**

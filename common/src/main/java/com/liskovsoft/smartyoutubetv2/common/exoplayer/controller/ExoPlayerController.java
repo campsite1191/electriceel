@@ -38,7 +38,7 @@ import androidx.media3.common.PlaybackException;
 import androidx.media3.common.util.StuckPlayerException;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.sharedutils.helpers.Helpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.smartyoutubetv2.common.BuildConfig;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
@@ -667,14 +667,14 @@ public class ExoPlayerController implements Player.Listener {
                 // Its stream has no sound, as plays of it before found (see SilentVideos): not the format's failure, nor one to fix.
                 // 6BX0H5B1's O_UiaNLmAqQ wrote 40 of them, its AAC (the only audio offered) marked failed on every start.
                 if (PlaybackHealth.KIND_AUDIO_SILENT.equals(kind) && mIsKnownSilent) {
-                    Log.d(TAG, "Silent as it's known to be: %s", sample.videoId);
+                    Log.d(TAG, String.format("Silent as it's known to be: %s", sample.videoId));
                     continue;
                 }
 
                 // Another audio track it offers is too small to carry a sound: the video has none, whichever plays. Known from now on.
                 // M51GZPTP #1 (mp4a 133k + opus 5k) and V3Z32SFP #1-#2 (mp4a 130k + opus 3k): silent uploads, their AAC marked failed.
                 if (PlaybackHealth.KIND_AUDIO_SILENT.equals(kind) && PlaybackHealth.isSilentFromStart(sample) && getSoundlessOfferedKbps() >= 0) {
-                    Log.d(TAG, "Silent, a soundless track offered: %s", sample.videoId);
+                    Log.d(TAG, String.format("Silent, a soundless track offered: %s", sample.videoId));
                     SilentVideos.add(mContext, sample.videoId);
                     mIsKnownSilent = true;
                     continue;
@@ -1071,7 +1071,7 @@ public class ExoPlayerController implements Player.Listener {
 
         String kind = FrameDropCodecs.kindOf(codec, size, format.frameRate, speed);
         int videos = FrameDropCodecs.add(mContext, kind, frames.videoId);
-        Log.d(TAG, "The start dropped %s of %s frames at %sx: %s, on %s videos", frames.droppedFrames, total, speed, kind, videos);
+        Log.d(TAG, String.format("The start dropped %s of %s frames at %sx: %s, on %s videos", frames.droppedFrames, total, speed, kind, videos));
     }
 
     private static JSONArray toJson(List<long[]> rows) {
@@ -1360,14 +1360,14 @@ public class ExoPlayerController implements Player.Listener {
         if (!mIsAudioLoadedSinceResume) {
             // Gone back to once it's in, if the decoder hasn't reached the position by then (V9H5DRS0 20:21:31: the audio came 333 ms
             // later, then 1.9 s more went to 228 4K frames; F0SVV9N8 18:32:49: 4 ms later, then 1.5 s)
-            Log.d(TAG, "Resume at %s ms, not from the keyframe at %s ms yet: its audio is still loading", resumeMs, keyframeMs);
+            Log.d(TAG, String.format("Resume at %s ms, not from the keyframe at %s ms yet: its audio is still loading", resumeMs, keyframeMs));
             tellKeyframeDecision(VideoStarts.KEYFRAME_AUDIO_LOADING, false);
             mPendingKeyframeMs = keyframeMs;
             mPendingKeyframeResumeMs = resumeMs;
             return;
         }
 
-        Log.d(TAG, "Resume from the keyframe at %s ms, not %s ms", keyframeMs, resumeMs);
+        Log.d(TAG, String.format("Resume from the keyframe at %s ms, not %s ms", keyframeMs, resumeMs));
         PlayerCommands.onSeek(PlayerCommands.SOURCE_APP, keyframeMs);
         VideoStarts.onSeek(keyframeMs);
         mPlayer.seekTo(keyframeMs);
@@ -1399,15 +1399,14 @@ public class ExoPlayerController implements Player.Listener {
 
         // The audio's first segment still loading: gone back to once it's in (see #maybeResumeFromKeyframe)
         if (!mIsAudioLoadedSinceResume) {
-            Log.d(TAG, "Resume at %s ms, not from the keyframe at %s ms yet on its re-check: its audio is still loading", resumeMs,
-                    keyframeMs);
+            Log.d(TAG, String.format("Resume at %s ms, not from the keyframe at %s ms yet on its re-check: its audio is still loading", resumeMs, keyframeMs));
             tellKeyframeDecision(VideoStarts.KEYFRAME_AUDIO_LOADING, true);
             mPendingKeyframeMs = keyframeMs;
             mPendingKeyframeResumeMs = resumeMs;
             return;
         }
 
-        Log.d(TAG, "Resume from the keyframe at %s ms, not %s ms, on its re-check", keyframeMs, resumeMs);
+        Log.d(TAG, String.format("Resume from the keyframe at %s ms, not %s ms, on its re-check", keyframeMs, resumeMs));
         String before = mKeyframeDecision;
         PlayerCommands.onSeek(PlayerCommands.SOURCE_APP, keyframeMs);
         VideoStarts.onSeek(keyframeMs);
@@ -1456,7 +1455,7 @@ public class ExoPlayerController implements Player.Listener {
             return;
         }
 
-        Log.d(TAG, "Resume from the keyframe at %s ms, not %s ms, its audio in", keyframeMs, resumeMs);
+        Log.d(TAG, String.format("Resume from the keyframe at %s ms, not %s ms, its audio in", keyframeMs, resumeMs));
         String before = mKeyframeDecision;
         PlayerCommands.onSeek(PlayerCommands.SOURCE_APP, keyframeMs);
         VideoStarts.onSeek(keyframeMs);
@@ -1479,7 +1478,7 @@ public class ExoPlayerController implements Player.Listener {
         // This runs after the main thread's other work, and the decoder went on meanwhile: 292 ms later, the 58 frames to the position
         // were decoded and its frame shown. Going back then threw it away, showed 1:19 after 1:20, and played 282 ms later (6EZTNXBF).
         if (renderer != null && renderer.hasReachedPosition()) {
-            Log.d(TAG, "Resume at %s ms, not from the keyframe at %s ms: the decoder is there", resumeMs, keyframeMs);
+            Log.d(TAG, String.format("Resume at %s ms, not from the keyframe at %s ms: the decoder is there", resumeMs, keyframeMs));
             tellKeyframeDecision(VideoStarts.describeKeyframeDecision(VideoStarts.KEYFRAME_DECODER_THERE, isAfterAudio), isRecheck);
             return false;
         }
@@ -1496,7 +1495,7 @@ public class ExoPlayerController implements Player.Listener {
         // again once that time is up.
         if (!KeyframeResume.isWorthIt(gapMs, frameRate, height, decodedFrames, decodingMs)) {
             long remainingMs = KeyframeResume.getRemainingMs(gapMs, frameRate, height, decodedFrames, decodingMs);
-            Log.d(TAG, "Resume at %s ms, not from the keyframe at %s ms: the decoder gets there sooner", resumeMs, keyframeMs);
+            Log.d(TAG, String.format("Resume at %s ms, not from the keyframe at %s ms: the decoder gets there sooner", resumeMs, keyframeMs));
             tellKeyframeDecision(VideoStarts.describeKeyframeNotWorthIt(remainingMs, isAfterAudio), isRecheck);
 
             if (mKeyframeRechecks < KeyframeResume.MAX_RECHECKS) {
@@ -1767,7 +1766,7 @@ public class ExoPlayerController implements Player.Listener {
         boolean isTunneledSpeed = Math.abs(speed - 1f) < 0.001f;
 
         if (isTunneled != isTunneledSpeed) {
-            Log.d(TAG, "Tunneling %s at the speed %s", isTunneledSpeed ? "on" : "off", speed);
+            Log.d(TAG, String.format("Tunneling %s at the speed %s", isTunneledSpeed ? "on" : "off", speed));
             mTrackSelector.setParameters(mTrackSelector.buildUponParameters()
                     .setTunnelingEnabled(isTunneledSpeed));
         }

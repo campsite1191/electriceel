@@ -9,7 +9,7 @@ import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.exoplayer.trackselection.ExoTrackSelection.Definition
 import androidx.media3.exoplayer.trackselection.MappingTrackSelector
 import androidx.media3.exoplayer.trackselection.MappingTrackSelector.MappedTrackInfo
-import com.liskovsoft.sharedutils.mylogger.Log
+import android.util.Log
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack
 
 /**

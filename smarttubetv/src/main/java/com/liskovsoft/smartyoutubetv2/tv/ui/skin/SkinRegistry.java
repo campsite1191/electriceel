@@ -9,7 +9,7 @@ import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
@@ -210,7 +210,7 @@ public final class SkinRegistry implements Skins.Provider {
             return false;
         }
 
-        Log.d(TAG, "Replacing %s with %s...", activity.getClass().getSimpleName(), target.getSimpleName());
+        Log.d(TAG, String.format("Replacing %s with %s...", activity.getClass().getSimpleName(), target.getSimpleName()));
 
         if (activity instanceof MotherActivity) {
             ((MotherActivity) activity).onReplaced();
@@ -226,7 +226,7 @@ public final class SkinRegistry implements Skins.Provider {
         try {
             activity.startActivity(intent);
         } catch (RuntimeException e) { // ActivityNotFoundException, SecurityException
-            Log.e(TAG, "Can't start %s: %s", target.getSimpleName(), e.getMessage());
+            Log.e(TAG, String.format("Can't start %s: %s", target.getSimpleName(), e.getMessage()));
             return false;
         }
 
@@ -236,7 +236,7 @@ public final class SkinRegistry implements Skins.Provider {
     }
 
     private static void finish(Activity activity) {
-        Log.d(TAG, "Finishing %s of the old skin...", activity.getClass().getSimpleName());
+        Log.d(TAG, String.format("Finishing %s of the old skin...", activity.getClass().getSimpleName()));
 
         if (activity instanceof MotherActivity) {
             ((MotherActivity) activity).finishReplaced();
@@ -274,7 +274,7 @@ public final class SkinRegistry implements Skins.Provider {
      * @return the activity of the new skin for each one of the old skin it replaces
      */
     private Map<Class<? extends Activity>, Class<? extends Activity>> apply(Context context, Skin skin) {
-        Log.d(TAG, "Applying the %s skin...", skin.getClass().getSimpleName());
+        Log.d(TAG, String.format("Applying the %s skin...", skin.getClass().getSimpleName()));
 
         Skin old = mApplied;
         Class<? extends Activity> root = skin.resolveRoot(mClassicRoot);

@@ -5,7 +5,7 @@ import androidx.media3.extractor.PositionHolder
 import androidx.media3.extractor.mp4.FragmentedMp4Extractor
 import com.liskovsoft.smartyoutubetv2.sabr.parser.SabrStream
 import com.liskovsoft.smartyoutubetv2.sabr.parser.misc.SabrExtractorInput
-import com.liskovsoft.sharedutils.mylogger.Log
+import android.util.Log
 import java.io.IOException
 
 class SabrFragmentedMp4Adapter(private val sabrStream: SabrStream) : FragmentedMp4Extractor() {
@@ -30,17 +30,17 @@ class SabrFragmentedMp4Adapter(private val sabrStream: SabrStream) : FragmentedM
             // FIX: a retry would resume the response at a byte offset, which a SABR request can't do ("Unknown part
             // encountered"), and fail the playback. The chunk ends with the media it has instead: the next request
             // gets the segment again, and SabrSampleDeduplicator drops what is already queued.
-            Log.e(TAG, "Mp4Adapter: the response broke off: %s", e.message)
+            Log.e(TAG, String.format("Mp4Adapter: the response broke off: %s", e.message))
             sabrStream.setResponseError(connectionError)
         } catch (e: IllegalStateException) {
             val connectionError = SabrStream.getConnectionError(e)
                 ?: throw e
 
-            Log.e(TAG, "Mp4Adapter: the response broke off: %s", e.message)
+            Log.e(TAG, String.format("Mp4Adapter: the response broke off: %s", e.message))
             sabrStream.setResponseError(connectionError)
         } finally {
             if (result != RESULT_CONTINUE) {
-                Log.d(TAG, "Mp4Adapter: disposing, result=%s", result)
+                Log.d(TAG, String.format("Mp4Adapter: disposing, result=%s", result))
                 extractorInput.dispose()
             }
         }

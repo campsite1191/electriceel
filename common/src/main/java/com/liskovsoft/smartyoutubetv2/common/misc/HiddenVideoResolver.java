@@ -4,7 +4,7 @@ import android.content.Context;
 
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
@@ -180,7 +180,7 @@ public class HiddenVideoResolver {
                 (lists, handles, collaborations, watchLater, dates, streams, members, subscribed) -> true)
                 // Show the videos rather than nothing
                 .onErrorReturn(error -> {
-                    Log.e(TAG, "Can't resolve the hidden videos: %s", error.getMessage());
+                    Log.e(TAG, String.format("Can't resolve the hidden videos: %s", error.getMessage()));
                     return true;
                 });
     }

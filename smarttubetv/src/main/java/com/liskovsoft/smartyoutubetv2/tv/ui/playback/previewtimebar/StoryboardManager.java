@@ -14,7 +14,7 @@ import com.liskovsoft.mediaserviceinterfaces.MediaItemService;
 import com.liskovsoft.mediaserviceinterfaces.ServiceManager;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemStoryboard;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemStoryboard.Size;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
@@ -76,7 +76,7 @@ public class StoryboardManager {
                             mStoryboard = storyboard;
                             initSeekPositions();
                         },
-                        error -> Log.e(TAG, "Error obtaining format info: %s", error.getMessage())
+                        error -> Log.e(TAG, String.format("Error obtaining format info: %s", error.getMessage()))
                 );
     }
 

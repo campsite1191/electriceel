@@ -14,7 +14,7 @@ import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaSubtitle;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.querystringparser.UrlQueryString;
 import com.liskovsoft.sharedutils.querystringparser.UrlQueryStringFactory;
 import com.liskovsoft.sharedutils.rx.RxHelper;
@@ -248,13 +248,13 @@ public class SecondSubtitlesController extends BasePlayerController implements O
 
         mLoadAction = RxHelper.fromCallable(() -> load(source, visitorCookie))
                 .subscribe(subtitle -> {
-                    Log.d(TAG, "%s: %s second subtitle events", videoId, subtitle.getEventTimeCount());
+                    Log.d(TAG, String.format("%s: %s second subtitle events", videoId, subtitle.getEventTimeCount()));
                     mLoaded = subtitle;
                     apply();
                 }, error -> {
                     // E.g. "HTTP 429 (www.youtube.com)": YouTube's rate limit of translated subtitles
                     String reason = ErrorMessages.describe(error);
-                    Log.e(TAG, "%s: can't load the second subtitles: %s", videoId, reason);
+                    Log.e(TAG, String.format("%s: can't load the second subtitles: %s", videoId, reason));
 
                     if (context != null) {
                         MessageHelpers.showMessage(context, context.getString(R.string.second_subtitles_failed, reason));
@@ -285,7 +285,7 @@ public class SecondSubtitlesController extends BasePlayerController implements O
             Log.d(TAG, source.isOwn ? "The video's own second subtitles aren't off from the first by one time: shown as they came"
                     : "The translation can't be put in step with the first subtitles: shown as it came");
         } catch (IOException | SubtitleDecoderException e) {
-            Log.e(TAG, "Can't load the first subtitles to put the second in step with them: %s", ErrorMessages.describe(e));
+            Log.e(TAG, String.format("Can't load the first subtitles to put the second in step with them: %s", ErrorMessages.describe(e)));
         }
 
         return second;

@@ -12,7 +12,7 @@ import android.widget.EditText;
 import androidx.leanback.widget.Presenter;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.utils.TypingCorrection;
 import com.liskovsoft.smartyoutubetv2.tv.R;

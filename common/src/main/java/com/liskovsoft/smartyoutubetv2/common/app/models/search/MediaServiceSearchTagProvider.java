@@ -4,7 +4,7 @@ import android.text.TextUtils;
 
 import com.liskovsoft.mediaserviceinterfaces.ContentService;
 import com.liskovsoft.mediaserviceinterfaces.ServiceManager;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.models.search.vineyard.Tag;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
@@ -34,7 +34,7 @@ public class MediaServiceSearchTagProvider implements SearchTagsProvider {
         mTagsAction = mContentService.getSearchTagsObserve(query)
                 .subscribe(
                         tags -> callback.onResults(Tag.from(tags)),
-                        error -> Log.e(TAG, "Result is empty. Just ignore it. Error msg: %s", error.getMessage())
+                        error -> Log.e(TAG, String.format("Result is empty. Just ignore it. Error msg: %s", error.getMessage()))
                 );
     }
 }

@@ -19,7 +19,7 @@ import com.liskovsoft.mediaserviceinterfaces.data.NotificationState;
 import com.liskovsoft.mediaserviceinterfaces.data.PlaylistInfo;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
@@ -164,7 +164,7 @@ public class MediaServiceManager implements OnAccountChange {
                 .subscribe(
                         onMetadata::onMetadata,
                         error -> {
-                            Log.e(TAG, "loadMetadata error: %s", error.getMessage());
+                            Log.e(TAG, String.format("loadMetadata error: %s", error.getMessage()));
                             if (onError != null) {
                                 onError.onError(error);
                             }
@@ -199,7 +199,7 @@ public class MediaServiceManager implements OnAccountChange {
                         onMediaGroup::onMediaGroup,
                         error -> {
                             onMediaGroup.onMediaGroup(null);
-                            Log.e(TAG, "loadChannelUploads error: %s", error.getMessage());
+                            Log.e(TAG, String.format("loadChannelUploads error: %s", error.getMessage()));
                         }
                 );
     }
@@ -212,7 +212,7 @@ public class MediaServiceManager implements OnAccountChange {
         mSubscribedChannelsAction = observable
                 .subscribe(
                         onMediaGroup::onMediaGroup,
-                        error -> Log.e(TAG, "loadSubscribedChannels error: %s", error.getMessage())
+                        error -> Log.e(TAG, String.format("loadSubscribedChannels error: %s", error.getMessage()))
                 );
     }
 
@@ -243,7 +243,7 @@ public class MediaServiceManager implements OnAccountChange {
                 .subscribe(
                         onMediaGroupList::onMediaGroupList,
                         error -> {
-                            Log.e(TAG, "loadChannelRows error: %s", error.getMessage());
+                            Log.e(TAG, String.format("loadChannelRows error: %s", error.getMessage()));
                             if (onError != null) {
                                 onError.onError(error);
                             }
@@ -385,7 +385,7 @@ public class MediaServiceManager implements OnAccountChange {
         mFormatInfoAction = observable
                 .subscribe(
                         onFormatInfo::onFormatInfo,
-                        error -> Log.e(TAG, "loadFormatInfo error: %s", error.getMessage())
+                        error -> Log.e(TAG, String.format("loadFormatInfo error: %s", error.getMessage()))
                 );
     }
 
@@ -401,7 +401,7 @@ public class MediaServiceManager implements OnAccountChange {
         mPlaylistGroupAction = observable
                 .subscribe(
                         onPlaylistGroup::onMediaGroup,
-                        error -> Log.e(TAG, "loadPlaylists error: %s", error.getMessage())
+                        error -> Log.e(TAG, String.format("loadPlaylists error: %s", error.getMessage()))
                 );
     }
 
@@ -413,7 +413,7 @@ public class MediaServiceManager implements OnAccountChange {
         mPlaylistInfosAction = observable
                 .subscribe(
                         onPlaylistInfos::onPlaylistInfos,
-                        error -> Log.e(TAG, "getPlaylistInfos error: %s", error.getMessage())
+                        error -> Log.e(TAG, String.format("getPlaylistInfos error: %s", error.getMessage()))
                 );
     }
 
@@ -578,7 +578,7 @@ public class MediaServiceManager implements OnAccountChange {
 
                             RxHelper.execute(editObserve,
                                     error -> {
-                                        Log.e(TAG, "Edit Watch later error: %s", error.getMessage());
+                                        Log.e(TAG, String.format("Edit Watch later error: %s", error.getMessage()));
                                         onError.onError(error);
                                     },
                                     () -> {
@@ -587,7 +587,7 @@ public class MediaServiceManager implements OnAccountChange {
                                     });
                         },
                         error -> {
-                            Log.e(TAG, "Get playlists error: %s", error.getMessage());
+                            Log.e(TAG, String.format("Get playlists error: %s", error.getMessage()));
                             onError.onError(error);
                         }
                 );

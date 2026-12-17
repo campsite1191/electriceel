@@ -12,7 +12,7 @@ import androidx.annotation.Nullable;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.sharedutils.helpers.AppInfoHelpers;
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.prefs.SharedPreferencesBase;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
@@ -390,7 +390,7 @@ public final class StorageSync {
                     setStatus(State.SYNCED, null);
                 }
             } catch (DeviceUnknownException e) {
-                Log.w(TAG, "No longer authorized: %s", e.getMessage());
+                Log.w(TAG, String.format("No longer authorized: %s", e.getMessage()));
                 mConfig.clearAuthorization();
                 mWorker.execute(() -> {
                     mState.resetAll();
@@ -402,7 +402,7 @@ public final class StorageSync {
                     continue; // canceled by wake: not an error
                 }
 
-                Log.w(TAG, "Sync failed: %s", e.getMessage());
+                Log.w(TAG, String.format("Sync failed: %s", e.getMessage()));
                 mNeedsReport = true;
                 setStatus(State.OFFLINE, e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName());
                 // Longer only after a wait run out: retries that wakes start early would take it to minutes within seconds
@@ -410,7 +410,7 @@ public final class StorageSync {
                 isRetriedEarly = waitForWake(backoffMs);
             } catch (RuntimeException e) {
                 // A bug must not take the app down: the sync stops trying for a while
-                Log.e(TAG, "Sync error: %s", e);
+                Log.e(TAG, String.format("Sync error: %s", e.getMessage()), e);
                 setStatus(State.OFFLINE, e.getClass().getSimpleName());
                 waitForWake(MAX_BACKOFF_MS);
             } finally {
@@ -496,7 +496,7 @@ public final class StorageSync {
                     new StorageClient(url, null).withdrawPairing(id, secret);
                 } catch (IOException e) {
                     // Gone already, a server without it, or unreachable: it expires there by itself
-                    Log.w(TAG, "Withdrawing the authorization request: %s", e.getMessage());
+                    Log.w(TAG, String.format("Withdrawing the authorization request: %s", e.getMessage()));
                 }
             });
         }
@@ -553,7 +553,7 @@ public final class StorageSync {
                 new StorageClient(url, token).deleteDevice();
             } catch (IOException e) {
                 // Revoked already, or the server is down: an admin removes it from the web interface then
-                Log.w(TAG, "Unpairing: %s", e.getMessage());
+                Log.w(TAG, String.format("Unpairing: %s", e.getMessage()));
             }
         }
 
@@ -799,7 +799,7 @@ public final class StorageSync {
             }
 
             if (!rewrite.isEmpty()) {
-                Log.i(TAG, "%s: %d settings from the server weren't saved, saving them", target.scope, rewrite.size());
+                Log.i(TAG, String.format("%s: %d settings from the server weren't saved, saving them", target.scope, rewrite.size()));
                 applyWrites(rewrite, scope);
             }
         }
@@ -818,7 +818,7 @@ public final class StorageSync {
         }
 
         if (!mState.scope(target.scope).paused) {
-            Log.i(TAG, "Child mode: %s isn't synced until it ends", target.name);
+            Log.i(TAG, String.format("Child mode: %s isn't synced until it ends", target.name));
             mState.reset(target.scope);
             mState.scope(target.scope).paused = true;
             mState.save();
@@ -869,7 +869,7 @@ public final class StorageSync {
             String current = SyncValues.read(field, readData(target, field, cache));
 
             if (json == null) {
-                Log.w(TAG, "%s: the server's value doesn't fit this version, kept the own", field.key);
+                Log.w(TAG, String.format("%s: the server's value doesn't fit this version, kept the own", field.key));
                 key.base = change.revision;
                 continue;
             }
@@ -886,7 +886,7 @@ public final class StorageSync {
         scope.cursor = cursor;
         scope.joined = true;
         mState.save();
-        Log.i(TAG, "Joined %s: %d settings on the server, %d taken", target.scope, server.size(), writes.size());
+        Log.i(TAG, String.format("Joined %s: %d settings on the server, %d taken", target.scope, server.size(), writes.size()));
     }
 
     /**
@@ -1008,7 +1008,7 @@ public final class StorageSync {
                         }
                         break;
                     default:
-                        Log.w(TAG, "%s refused: %s", result.key, result.error);
+                        Log.w(TAG, String.format("%s refused: %s", result.key, result.error));
                         key.value = change.json; // not sent again until it changes
                         key.dirtyAt = 0;
                 }
@@ -1026,7 +1026,7 @@ public final class StorageSync {
         }
 
         mLastSyncAt = System.currentTimeMillis();
-        Log.d(TAG, "Sent %d settings", changes.size());
+        Log.d(TAG, String.format("Sent %d settings", changes.size()));
         return true;
     }
 
@@ -1043,7 +1043,7 @@ public final class StorageSync {
         }
 
         if (known != null) {
-            Log.w(TAG, "The server's database was restored from a backup (%s, was %s): every scope joins again", databaseId, known);
+            Log.w(TAG, String.format("The server's database was restored from a backup (%s, was %s): every scope joins again", databaseId, known));
             mState.resetAll();
         }
 
@@ -1074,7 +1074,7 @@ public final class StorageSync {
             long last = Math.max(before != null ? before : 0, known);
 
             if (e.getValue() < last) {
-                Log.w(TAG, "%s: the server's revision went back from %s to %s, joining again", e.getKey(), last, e.getValue());
+                Log.w(TAG, String.format("%s: the server's revision went back from %s to %s, joining again", e.getKey(), last, e.getValue()));
                 mState.reset(e.getKey());
                 isRewound = true;
             }
@@ -1119,7 +1119,7 @@ public final class StorageSync {
             String current = SyncValues.read(field, readData(target, field, cache));
 
             if (json == null) {
-                Log.w(TAG, "%s: the server's value doesn't fit this version, kept the own", field.key);
+                Log.w(TAG, String.format("%s: the server's value doesn't fit this version, kept the own", field.key));
                 key.base = change.revision;
                 continue;
             }
@@ -1168,7 +1168,7 @@ public final class StorageSync {
         }
 
         if (!writes.isEmpty()) {
-            Log.i(TAG, "Took %d settings from the server", writes.size());
+            Log.i(TAG, String.format("Took %d settings from the server", writes.size()));
         }
     }
 
@@ -1283,7 +1283,7 @@ public final class StorageSync {
                     AppDialogPresenter.onSettingsSynced();
                 }
             } catch (RuntimeException e) {
-                Log.e(TAG, "Applying the server's settings: %s", e);
+                Log.e(TAG, String.format("Applying the server's settings: %s", e.getMessage()), e);
             } finally {
                 done.countDown();
             }
@@ -1513,14 +1513,14 @@ public final class StorageSync {
         } catch (DeviceUnknownException e) {
             wake(); // the loop deals with it
         } catch (IOException e) {
-            Log.w(TAG, "Sending failed, retried by the loop: %s", e.getMessage());
+            Log.w(TAG, String.format("Sending failed, retried by the loop: %s", e.getMessage()));
 
             // The loop learns of it now. Offline already, it retries on its own schedule: woken, it would only fail again at once.
             if (mStatus.state != State.OFFLINE) {
                 wake();
             }
         } catch (RuntimeException e) {
-            Log.e(TAG, "Sending: %s", e);
+            Log.e(TAG, String.format("Sending: %s", e.getMessage()), e);
         }
     }
 

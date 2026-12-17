@@ -6,7 +6,7 @@ import com.liskovsoft.smartyoutubetv2.sabr.manifest.SabrManifest;
 import com.liskovsoft.smartyoutubetv2.sabr.manifest.SabrManifestBuilder;
 import com.liskovsoft.smartyoutubetv2.sabr.manifest.SabrSession;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -45,14 +45,14 @@ public final class SabrSessionRefresher implements SabrManifest.SessionRefresher
     }
 
     private void fetchFormatInfo(@Nullable String reloadPlaybackToken, SabrManifest.SessionCallback callback) {
-        Log.d(TAG, "Fetching the formats of %s again for a new SABR session", mVideoId);
+        Log.d(TAG, String.format("Fetching the formats of %s again for a new SABR session", mVideoId));
         // The cached formats are dropped, and the next player request of the video has the server's token (see ReloadPlaybackGate):
         // without it, the server keeps asking for it
         YouTubeServiceManager.instance().reloadPlayerResponse(mVideoId, reloadPlaybackToken);
         RxHelper.execute(MediaServiceManager.getFormatInfoObserve(mVideoId),
                 formatInfo -> onFormatInfo(formatInfo, callback),
                 error -> {
-                    Log.e(TAG, "The formats of %s failed: %s", mVideoId, error.getMessage());
+                    Log.e(TAG, String.format("The formats of %s failed: %s", mVideoId, error.getMessage()));
                     callback.onSession(null);
                 });
     }

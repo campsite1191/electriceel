@@ -36,7 +36,7 @@ import com.liskovsoft.mediaserviceinterfaces.MediaItemService;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
@@ -842,7 +842,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
     @Override
     public void onEngineError(int type, int rendererIndex, Throwable error) {
-        Log.e(TAG, "Player error occurred: %s. Trying to fix…", type);
+        Log.e(TAG, String.format("Player error occurred: %s. Trying to fix…", type));
 
         PlayerFailure failure = newFailure(PlayerFailure.KIND_ENGINE_ERROR).engineError(type, rendererIndex, error);
 
@@ -906,7 +906,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
                 failure.detail("sabrSessionAgeMs", refused.sessionAgeMs >= 0 ? refused.sessionAgeMs : null);
             }
         } catch (RuntimeException e) {
-            Log.e(TAG, "Can't read what the source failed on: %s", e.getMessage());
+            Log.e(TAG, String.format("Can't read what the source failed on: %s", e.getMessage()));
         }
     }
 
@@ -1684,7 +1684,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         }
 
         mDisplaySizeVideoId = video.videoId;
-        Log.d(TAG, "%s dropped frames on the display before: %s instead", playing, lower);
+        Log.d(TAG, String.format("%s dropped frames on the display before: %s instead", playing, lower));
         FormatAttempts.onSelected(FormatAttempts.REASON_DISPLAY_SIZE);
         PlayerCommands.onFormat(PlayerCommands.SOURCE_APP, FormatAttempts.REASON_DISPLAY_SIZE, lower, getPlayer().getPositionMs());
         getPlayer().setFormat(lower);
@@ -1762,7 +1762,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
         if (keptRate != null && applyLowerFrameRateLimit(keptRate, new ArrayList<>())) {
             mSpeedCodecVideoId = video.videoId;
-            Log.d(TAG, "%s drops frames at %sx: %s instead", kind, speed, keptRate);
+            Log.d(TAG, String.format("%s drops frames at %sx: %s instead", kind, speed, keptRate));
             FormatAttempts.onSelected(FormatAttempts.REASON_SPEED_QUALITY);
             PlayerCommands.onFormat(PlayerCommands.SOURCE_APP, FormatAttempts.REASON_SPEED_QUALITY, keptRate, getPlayer().getPositionMs());
             getPlayer().setFormat(keptRate);
@@ -1778,7 +1778,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
             if (lower != null) {
                 mSpeedCodecVideoId = video.videoId;
-                Log.d(TAG, "%s drops frames at %sx, as every codec of its size: %s instead", kind, speed, lower);
+                Log.d(TAG, String.format("%s drops frames at %sx, as every codec of its size: %s instead", kind, speed, lower));
                 FormatAttempts.onSelected(FormatAttempts.REASON_SPEED_QUALITY);
                 PlayerCommands.onFormat(PlayerCommands.SOURCE_APP, FormatAttempts.REASON_SPEED_QUALITY, lower, getPlayer().getPositionMs());
                 getPlayer().setFormat(lower);
@@ -1793,7 +1793,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         mSpeedCodecVideoId = video.videoId;
 
         if (applyVideoCodecLimit(other)) {
-            Log.d(TAG, "%s drops frames at %sx: %s instead", kind, speed, getCodecName(other));
+            Log.d(TAG, String.format("%s drops frames at %sx: %s instead", kind, speed, getCodecName(other)));
             FormatAttempts.onSelected(FormatAttempts.REASON_SPEED_CODEC);
             PlayerCommands.onFormat(PlayerCommands.SOURCE_APP, FormatAttempts.REASON_SPEED_CODEC, other, getPlayer().getPositionMs());
             getPlayer().setFormat(other);
@@ -2976,7 +2976,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             FormatAttempts.flush(context, false);
             PlayerFailureLog.instance(context).flush();
         } catch (RuntimeException e) {
-            Log.e(TAG, "Can't write the diagnostics: %s", e.getMessage());
+            Log.e(TAG, String.format("Can't write the diagnostics: %s", e.getMessage()));
         }
     }
 
@@ -2995,7 +2995,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             FormatAttempts.onOffered(getPlayer().getVideoFormats(), getPlayer().getAudioFormats());
         } catch (RuntimeException e) {
             // Diagnostics only: the playback goes on without them
-            Log.e(TAG, "Can't read the formats tried: %s", e.getMessage());
+            Log.e(TAG, String.format("Can't read the formats tried: %s", e.getMessage()));
         }
 
         recordLeftCodecDrops(mTrackedVideoFormat);
@@ -3043,7 +3043,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         String kind = getFrameDropKind(left, getCodecName(left), speed);
 
         if (kind != null) {
-            Log.d(TAG, "%s left by the user after %s dropped frames: counted", kind, attempt.droppedFrames);
+            Log.d(TAG, String.format("%s left by the user after %s dropped frames: counted", kind, attempt.droppedFrames));
             FrameDropCodecs.add(getContext(), kind, video.videoId);
         }
     }
@@ -3358,7 +3358,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             return;
         }
 
-        Log.d(TAG, "Played again after a long pause: its decoder fed again from %s ms", positionMs);
+        Log.d(TAG, String.format("Played again after a long pause: its decoder fed again from %s ms", positionMs));
         getPlayer().setPositionMs(positionMs + 1);
     }
 
@@ -3408,7 +3408,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
                 .detail("pausedMs", mPauseLengthMs)
                 .detail("sincePlayMs", sincePlayMs);
         failure.action("loads_after_pause").action("restart_engine");
-        Log.d(TAG, "No load since the play after a pause of %s ms, %s ms ahead: the engine restarted", mPauseLengthMs, aheadMs);
+        Log.d(TAG, String.format("No load since the play after a pause of %s ms, %s ms ahead: the engine restarted", mPauseLengthMs, aheadMs));
         mVideoLoaderController.restartEngine(failure.getKind());
         failure.record();
     }
@@ -3988,7 +3988,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             }
         }
 
-        Log.d(TAG, "The line keeps up with %s kbps: raised to %s", keptUpKbps, up);
+        Log.d(TAG, String.format("The line keeps up with %s kbps: raised to %s", keptUpKbps, up));
         FormatAttempts.onSelected(FormatAttempts.REASON_RAISED);
         PlayerCommands.onFormat(PlayerCommands.SOURCE_APP, FormatAttempts.REASON_RAISED, up, getPlayer().getPositionMs());
         getPlayer().setFormat(up);
@@ -5317,7 +5317,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         }
 
         String reason = unplayable.reason != null ? unplayable.reason : unplayable.status;
-        Log.e(TAG, "Unplayable on every client: %s", reason);
+        Log.e(TAG, String.format("Unplayable on every client: %s", reason));
 
         if (reason != null) {
             getPlayer().setTitle(reason);
@@ -5687,7 +5687,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         Observable<MediaItemMetadata> observable = video.mediaItem != null ? service.getMetadataObserve(video.mediaItem)
                 : service.getMetadataObserve(video.videoId, video.getPlaylistId(), video.playlistIndex, video.playlistParams);
         mLiveEndMetadataAction = observable.subscribe(onMetadata::onMetadata,
-                error -> Log.e(TAG, "The live end's metadata: %s", error.getMessage()));
+                error -> Log.e(TAG, String.format("The live end's metadata: %s", error.getMessage())));
     }
 
     /**
@@ -5801,7 +5801,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         }
 
         // Null: nothing left to fall back to, the restart is all there is
-        Log.e(TAG, "Decoder error fallback: %s", fallback != null ? fallback.getTrack().format : null);
+        Log.e(TAG, String.format("Decoder error fallback: %s", fallback != null ? fallback.getTrack().format : null));
 
         return fallback;
     }
@@ -5951,7 +5951,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
                 }
             } catch (RuntimeException e) {
                 // The engine may be released already: the fix goes on without them
-                Log.e(TAG, "Can't read the formats of the failure: %s", e.getMessage());
+                Log.e(TAG, String.format("Can't read the formats of the failure: %s", e.getMessage()));
             }
         }
 
@@ -6216,7 +6216,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             return;
         }
 
-        Log.d(TAG, "Another video soon after a lowering for the line: no higher than %s", limit);
+        Log.d(TAG, String.format("Another video soon after a lowering for the line: no higher than %s", limit));
         getPlayerData().setTempVideoFormat(limit);
         mVideoFallback = limit;
         // Raised as the line keeps up, as the video lowered is (see checkRaise): a line that came back doesn't hold the next videos low

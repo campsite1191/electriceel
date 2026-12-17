@@ -11,7 +11,7 @@ import com.liskovsoft.smartyoutubetv2.sabr.parser.exceptions.SabrBackoffError
 import com.liskovsoft.smartyoutubetv2.sabr.parser.exceptions.SabrProtocolError
 import com.liskovsoft.smartyoutubetv2.sabr.parser.exceptions.SabrReloadPlayerError
 import com.liskovsoft.smartyoutubetv2.sabr.parser.misc.SabrExtractorInput
-import com.liskovsoft.sharedutils.mylogger.Log
+import android.util.Log
 import java.io.IOException
 
 /**
@@ -57,19 +57,19 @@ class SabrMatroskaAdapter : Extractor {
             result = if (read == Extractor.RESULT_CONTINUE && extractorInput.endInitResponseAtSample()) Extractor.RESULT_END_OF_INPUT else read
         } catch (e: SabrReloadPlayerError) {
             // Swallowed below, a SabrProtocolError ended the chunk as if it had loaded, empty, and the app never heard of it
-            Log.e(TAG, "Propagating SABR control signal: %s", e.message)
+            Log.e(TAG, String.format("Propagating SABR control signal: %s", e.message))
             throw e
         } catch (e: SabrBackoffError) {
-            Log.e(TAG, "Propagating SABR control signal: %s", e.message)
+            Log.e(TAG, String.format("Propagating SABR control signal: %s", e.message))
             throw e
         } catch (e: PoTokenError) {
-            Log.e(TAG, "Propagating SABR control signal: %s", e.message)
+            Log.e(TAG, String.format("Propagating SABR control signal: %s", e.message))
             throw e
         } catch (e: SabrProtocolError) {
-            Log.e(TAG, "Propagating SABR control signal: %s", e.message)
+            Log.e(TAG, String.format("Propagating SABR control signal: %s", e.message))
             throw e
         } catch (e: Exception) {
-            Log.e(TAG, "User doing seek? %s: %s", e.javaClass.simpleName, e.message)
+            Log.e(TAG, String.format("User doing seek? %s: %s", e.javaClass.simpleName, e.message))
             e.printStackTrace()
 
             val connectionError = SabrStream.getConnectionError(e)
@@ -81,7 +81,7 @@ class SabrMatroskaAdapter : Extractor {
             }
         } finally {
             if (result != Extractor.RESULT_CONTINUE) {
-                Log.d(TAG, "MatroskaAdapter: disposing, result=%s", result)
+                Log.d(TAG, String.format("MatroskaAdapter: disposing, result=%s", result))
                 extractorInput.dispose()
             }
         }

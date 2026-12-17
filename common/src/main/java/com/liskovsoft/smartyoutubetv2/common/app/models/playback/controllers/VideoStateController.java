@@ -4,7 +4,7 @@ import androidx.annotation.VisibleForTesting;
 
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata;
 import com.liskovsoft.sharedutils.helpers.Helpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Playlist;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
@@ -908,7 +908,7 @@ public class VideoStateController extends BasePlayerController {
     }
 
     public void setPlayEnabled(boolean isPlayEnabled) {
-        Log.d(TAG, "setPlayEnabled %s", isPlayEnabled);
+        Log.d(TAG, String.format("setPlayEnabled %s", isPlayEnabled));
         mIsPlayEnabled = isPlayEnabled;
     }
 

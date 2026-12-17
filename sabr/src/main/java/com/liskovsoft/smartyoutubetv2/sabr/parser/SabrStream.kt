@@ -4,7 +4,7 @@ import androidx.media3.datasource.HttpDataSource.HttpDataSourceException
 import androidx.media3.extractor.ExtractorInput
 import com.google.protobuf.InvalidProtocolBufferException
 import com.liskovsoft.sharedutils.helpers.Helpers
-import com.liskovsoft.sharedutils.mylogger.Log
+import android.util.Log
 import com.liskovsoft.sharedutils.querystringparser.UrlQueryStringFactory
 import com.liskovsoft.smartyoutubetv2.sabr.parser.exceptions.BrokenPartError
 import com.liskovsoft.smartyoutubetv2.sabr.parser.exceptions.BrokenResponseError
@@ -443,7 +443,7 @@ class SabrStream(
             unknownPartTypes.add(part.partId)
         }
 
-        Log.d(TAG, "Unhandled part type %s (%s)", part.partId, UMPPartId.nameOf(part.partId))
+        Log.d(TAG, String.format("Unhandled part type %s (%s)", part.partId, UMPPartId.nameOf(part.partId)))
 
         return null
     }
@@ -515,7 +515,7 @@ class SabrStream(
     private fun processMediaEnd(part: UMPPart): MediaSegmentEndSabrPart? {
         try {
             val headerId = decoder.readVarInt(part.data)
-            Log.d(TAG, "Header ID: %s", headerId)
+            Log.d(TAG, String.format("Header ID: %s", headerId))
 
             val result: ProcessMediaEndResult = processor.processMediaEnd(headerId)
 
@@ -540,7 +540,7 @@ class SabrStream(
             throw partError(e)
         }
 
-        Log.d(TAG, "Process StreamProtectionStatus: %s", sps)
+        Log.d(TAG, String.format("Process StreamProtectionStatus: %s", sps))
         val result: ProcessStreamProtectionStatusResult = processor.processStreamProtectionStatus(sps)
         val sabrPart = result.sabrPart
         val listener = protectionStatusListener
@@ -590,7 +590,7 @@ class SabrStream(
             throw partError(e)
         }
 
-        Log.d(TAG, "Process SabrRedirect: %s", sabrRedirect)
+        Log.d(TAG, String.format("Process SabrRedirect: %s", sabrRedirect))
 
         if (!sabrRedirect.hasRedirectUrl()) {
             Log.d(TAG, "Server requested to redirect to an invalid URL")
@@ -606,7 +606,7 @@ class SabrStream(
                 listener.onRedirect(fromUrl, url)
             } catch (e: RuntimeException) {
                 // The stream goes on without it
-                Log.e(TAG, "Redirect listener failed: %s", e.message)
+                Log.e(TAG, String.format("Redirect listener failed: %s", e.message))
             }
         }
     }
@@ -620,7 +620,7 @@ class SabrStream(
             throw partError(e)
         }
 
-        Log.d(TAG, "Process FormatInitializationMetadata: %s", fmtInitMetadata)
+        Log.d(TAG, String.format("Process FormatInitializationMetadata: %s", fmtInitMetadata))
         val result: ProcessFormatInitializationMetadataResult = processor.processFormatInitializationMetadata(fmtInitMetadata)
 
         return result.sabrPart
@@ -635,7 +635,7 @@ class SabrStream(
             throw partError(e)
         }
 
-        Log.d(TAG, "Process NextRequestPolicy: %s", nextRequestPolicy)
+        Log.d(TAG, String.format("Process NextRequestPolicy: %s", nextRequestPolicy))
         processor.processNextRequestPolicy(nextRequestPolicy)
         nextRequestPolicyCount++
         val listener = backoffListener
@@ -654,7 +654,7 @@ class SabrStream(
             throw partError(e)
         }
 
-        Log.d(TAG, "Process SabrError: %s", sabrError)
+        Log.d(TAG, String.format("Process SabrError: %s", sabrError))
         throw SabrProtocolError(sabrError)
     }
 
@@ -667,7 +667,7 @@ class SabrStream(
             throw partError(e)
         }
 
-        Log.d(TAG, "Process SabrContextUpdate: %s", sabrCtxUpdate)
+        Log.d(TAG, String.format("Process SabrContextUpdate: %s", sabrCtxUpdate))
         processor.processSabrContextUpdate(sabrCtxUpdate)
     }
 
@@ -680,7 +680,7 @@ class SabrStream(
             throw partError(e)
         }
 
-        Log.d(TAG, "Process SabrContextSendingPolicy: %s", sabrCtxSendingPolicy)
+        Log.d(TAG, String.format("Process SabrContextSendingPolicy: %s", sabrCtxSendingPolicy))
         processor.processSabrContextSendingPolicy(sabrCtxSendingPolicy)
     }
 
@@ -697,7 +697,7 @@ class SabrStream(
             throw partError(e)
         }
 
-        Log.d(TAG, "Process ReloadPlayerResponse: %s", reloadPlayerResponse)
+        Log.d(TAG, String.format("Process ReloadPlayerResponse: %s", reloadPlayerResponse))
         return RefreshPlayerResponseSabrPart(
             RefreshPlayerResponseSabrPart.Reason.SABR_RELOAD_PLAYER_RESPONSE,
             if (reloadPlayerResponse.hasReloadPlaybackParams() && reloadPlayerResponse.reloadPlaybackParams.hasToken())
@@ -714,7 +714,7 @@ class SabrStream(
             throw partError(e)
         }
 
-        Log.d(TAG, "Process LiveMetadata: %s", liveMetadata)
+        Log.d(TAG, String.format("Process LiveMetadata: %s", liveMetadata))
         return processor.processLiveMetadata(liveMetadata).seekSabrParts
     }
 
@@ -727,7 +727,7 @@ class SabrStream(
             throw partError(e)
         }
 
-        Log.d(TAG, "Process SabrSeek: %s", sabrSeek)
+        Log.d(TAG, String.format("Process SabrSeek: %s", sabrSeek))
         return processor.processSabrSeek(sabrSeek).seekSabrParts
     }
 
@@ -745,7 +745,7 @@ class SabrStream(
             // Normal reading: 47, 58. 52, 53, 42, 35, 20, 21, 22, 20...
             val partName = UMPPartId.nameOf(part.partId)
             if (contains(KNOWN_PARTS, part.partId)) {
-                Log.d(TAG, "Found known part: id=%s (%s), size=%s, position=%s", part.partId, partName, part.size, part.data.getPosition())
+                Log.d(TAG, String.format("Found known part: id=%s (%s), size=%s, position=%s", part.partId, partName, part.size, part.data.getPosition()))
                 return part
             } else {
                 val msg = String.format("Unknown part encountered: id=%s (%s), size=%s, position=%s", part.partId, partName, part.size, part.data.getPosition())
@@ -756,7 +756,7 @@ class SabrStream(
 
                 if (contains(IGNORED_PARTS, part.partId)) {
                     // Expected in each response, e.g. its request's identifier: skipped without a fuss
-                    Log.d(TAG, "Ignored part: id=%s (%s), size=%s, position=%s", part.partId, partName, part.size, part.data.getPosition())
+                    Log.d(TAG, String.format("Ignored part: id=%s (%s), size=%s, position=%s", part.partId, partName, part.size, part.data.getPosition()))
                 } else {
                     Log.e(TAG, msg)
                 }
@@ -798,7 +798,7 @@ class SabrStream(
     }
 
     private fun setUrl(url: String) {
-        Log.d(TAG, "New URL: %s", url)
+        Log.d(TAG, String.format("New URL: %s", url))
         val newQueryString = UrlQueryStringFactory.parse(url)
         if (!acceptsUrl(url)) {
             val bc = UrlQueryStringFactory.parse(this.url).get("id")

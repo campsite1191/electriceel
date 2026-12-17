@@ -11,7 +11,7 @@ import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata;
 import com.liskovsoft.mediaserviceinterfaces.data.PlaylistInfo;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
@@ -246,7 +246,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                                 mPlaylistInfos = videoPlaylistInfos;
                                 prepareAndShowDialogSigned();
                             },
-                            error -> Log.e(TAG, "Add to recent playlist error: %s", error.getMessage())
+                            error -> Log.e(TAG, String.format("Add to recent playlist error: %s", error.getMessage()))
                     );
         } else {
             prepareAndShowDialogSigned();
@@ -576,7 +576,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                                                 markAsNotInterested(tokens.get(0));
                                             }
                                         },
-                                        error -> Log.e(TAG, "Mark as 'not interested' error: %s", error.getMessage())
+                                        error -> Log.e(TAG, String.format("Mark as 'not interested' error: %s", error.getMessage()))
                                 );
                     }
                 }));
@@ -617,7 +617,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                                 removeSuggestedItemAndClose();
                             }
                         },
-                        error -> Log.e(TAG, "Mark as 'not interested' error: %s", error.getMessage())
+                        error -> Log.e(TAG, String.format("Mark as 'not interested' error: %s", error.getMessage()))
                 );
     }
 
@@ -725,7 +725,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                                                 markAsNotRecommendChannel(tokens.get(1));
                                             }
                                         },
-                                        error -> Log.e(TAG, "Mark as 'not interested' error: %s", error.getMessage())
+                                        error -> Log.e(TAG, String.format("Mark as 'not interested' error: %s", error.getMessage()))
                                 );
                     }
                 }));
@@ -735,7 +735,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
         mNotInterestedAction = mMediaItemService.markAsNotInterestedObserve(feedbackToken2)
                 .subscribe(
                         var -> {},
-                        error -> Log.e(TAG, "Mark as 'not interested' error: %s", error.getMessage()),
+                        error -> Log.e(TAG, String.format("Mark as 'not interested' error: %s", error.getMessage())),
                         () -> {
                             // Before the callback: the channel's videos go from the other rows too
                             NotInterestedManager.instance().addChannel(mVideo);
@@ -936,7 +936,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                         mNotInterestedAction = mMediaItemService.markAsNotInterestedObserve(mVideo.mediaItem.getFeedbackToken())
                                 .subscribe(
                                         var -> {},
-                                        error -> Log.e(TAG, "Remove from history error: %s", error.getMessage()),
+                                        error -> Log.e(TAG, String.format("Remove from history error: %s", error.getMessage())),
                                         this::onRemoveFromHistoryDone
                                 );
                     }

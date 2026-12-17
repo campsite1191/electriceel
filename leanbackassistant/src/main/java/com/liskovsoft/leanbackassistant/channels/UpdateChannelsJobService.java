@@ -12,7 +12,7 @@ import android.os.Build.VERSION;
 
 import androidx.annotation.RequiresApi;
 
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 
 /**

@@ -8,7 +8,7 @@ import androidx.media3.common.StreamKey
 import androidx.media3.common.util.Util
 import androidx.media3.exoplayer.offline.FilterableManifest
 import com.google.protobuf.ByteString
-import com.liskovsoft.sharedutils.mylogger.Log
+import android.util.Log
 import com.liskovsoft.smartyoutubetv2.sabr.parser.SabrStream
 import com.liskovsoft.smartyoutubetv2.sabr.parser.misc.EnabledTrackTypes
 import com.liskovsoft.smartyoutubetv2.sabr.parser.misc.Utils
@@ -293,7 +293,7 @@ open class SabrManifest(
 
 
         sessionCoordinator.onSessionSwappedIn()
-        Log.d(TAG, "New session swapped in: %s", url)
+        Log.d(TAG, String.format("New session swapped in: %s", url))
     }
 
     @Synchronized

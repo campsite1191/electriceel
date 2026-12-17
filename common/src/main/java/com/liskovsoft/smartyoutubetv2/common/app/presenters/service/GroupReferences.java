@@ -4,7 +4,7 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 
 import com.liskovsoft.mediaserviceinterfaces.data.ItemGroup;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.channelgroup.ChannelGroupServiceWrapper;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs.ProfileChangeListener;
@@ -59,7 +59,7 @@ public final class GroupReferences implements ProfileChangeListener {
         } catch (RuntimeException e) {
             // Upkeep, at the start of Browse too: the references still find their groups by the aliases (e.g. a group list
             // changed by another thread meanwhile), and they're brought up to date at the next start
-            Log.e(TAG, "Updating the references to the groups: %s", e);
+            Log.e(TAG, String.format("Updating the references to the groups: %s", e.getMessage()), e);
         }
     }
 

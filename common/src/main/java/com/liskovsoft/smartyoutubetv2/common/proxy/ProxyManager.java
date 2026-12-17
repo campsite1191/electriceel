@@ -8,7 +8,7 @@ import android.os.Build;
 import android.os.Parcelable;
 import android.util.ArrayMap;
 import androidx.annotation.RequiresApi;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 
 import java.lang.reflect.Constructor;
@@ -147,7 +147,7 @@ public class ProxyManager {
 
             mEnabled = mPrefs.isWebProxyEnabled();
         } catch (URISyntaxException | IllegalArgumentException e) {
-            Log.e(TAG, e);
+            Log.e(TAG, e.toString());
             mProxy = Proxy.NO_PROXY;
             mEnabled = false; // invalid settings found. disable proxy.
         }
@@ -327,7 +327,7 @@ public class ProxyManager {
                 return setWebProxyAPI19Plus();
             }
         } catch (Exception e) {
-            Log.e(TAG, e);
+            Log.e(TAG, e.toString());
         }
 
         return false;

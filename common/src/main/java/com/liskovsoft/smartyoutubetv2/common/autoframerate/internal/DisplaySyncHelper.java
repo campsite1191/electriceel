@@ -6,7 +6,7 @@ import android.os.Build.VERSION;
 import android.view.Window;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.DisplayHolder.Mode;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 
@@ -559,7 +559,7 @@ public class DisplaySyncHelper implements UhdHelperListener {
         } else {
             // The same size and rate under another id is the mode asked for too (see UhdHelper#isSameMode)
             if (currentMode.getModeId() != requestedMode.getModeId() && !UhdHelper.isSameMode(currentMode, requestedMode)) {
-                Log.e(TAG, "Mode change failure. Current mode id is %s. Expected mode id is %s", currentMode.getModeId(), requestedMode.getModeId());
+                Log.e(TAG, String.format("Mode change failure. Current mode id is %s. Expected mode id is %s", currentMode.getModeId(), requestedMode.getModeId()));
 
                 Mode[] modes = uhdHelper.getSupportedModes();
 
@@ -638,7 +638,7 @@ public class DisplaySyncHelper implements UhdHelperListener {
             Mode[] modes = uhdHelper.getSupportedModes();
 
             Log.d(TAG, "Modes supported by device:");
-            Log.d(TAG, Arrays.asList(modes));
+            Log.d(TAG, Arrays.asList(modes).toString());
 
             Mode currentMode = uhdHelper.getCurrentMode();
             Mode closerMode = findMode(modes, currentMode, videoWidth, videoFramerate);

@@ -6,7 +6,7 @@ import com.liskovsoft.googlecommon.common.helpers.DefaultHeaders;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaSubtitle;
 import com.liskovsoft.sharedutils.helpers.Helpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
 import com.liskovsoft.sharedutils.querystringparser.UrlQueryString;
 import com.liskovsoft.sharedutils.querystringparser.UrlQueryStringFactory;
@@ -103,10 +103,10 @@ public class CensoredWordsController extends BasePlayerController implements OnD
                         return;
                     }
 
-                    Log.d(TAG, "%s: %s censored words", videoId, ranges.size());
+                    Log.d(TAG, String.format("%s: %s censored words", videoId, ranges.size()));
                     mRanges = ranges;
                     applyRanges();
-                }, error -> Log.e(TAG, "%s: can't load the automatic captions: %s", videoId, error.getMessage()));
+                }, error -> Log.e(TAG, String.format("%s: can't load the automatic captions: %s", videoId, error.getMessage())));
     }
 
     private void applyRanges() {

@@ -4,7 +4,7 @@ import android.graphics.Bitmap;
 import androidx.annotation.NonNull;
 import com.bumptech.glide.load.engine.bitmap_recycle.BitmapPool;
 import com.bumptech.glide.load.resource.bitmap.BitmapTransformation;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.smartyoutubetv2.common.BuildConfig;
 
 import java.nio.ByteBuffer;
@@ -37,7 +37,7 @@ public class GlideThumbnailTransformation extends BitmapTransformation {
         mX = thumbPos % mMaxColumns;
 
         if (BuildConfig.DEBUG) {
-            Log.d(TAG, "Thumbnail coordinates (%sx%s): pos: %s, line: %s, col: %s", mMaxColumns, mMaxLines, thumbPos + 1, mY + 1, mX + 1);
+            Log.d(TAG, String.format("Thumbnail coordinates (%sx%s): pos: %s, line: %s, col: %s", mMaxColumns, mMaxLines, thumbPos + 1, mY + 1, mX + 1));
         }
     }
 

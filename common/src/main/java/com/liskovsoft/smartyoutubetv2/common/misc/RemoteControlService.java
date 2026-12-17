@@ -10,7 +10,7 @@ import androidx.annotation.Nullable;
 
 import com.liskovsoft.sharedutils.helpers.AppInfoHelpers;
 import com.liskovsoft.sharedutils.helpers.Helpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
@@ -26,7 +26,7 @@ public class RemoteControlService extends Service {
     @Nullable
     @Override
     public IBinder onBind(Intent intent) {
-        Log.d(TAG, "onBind: %s", Helpers.toString(intent));
+        Log.d(TAG, String.format("onBind: %s", Helpers.toString(intent)));
 
         return null;
     }
@@ -57,7 +57,7 @@ public class RemoteControlService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        Log.d(TAG, "onStartCommand: %s", Helpers.toString(intent));
+        Log.d(TAG, String.format("onStartCommand: %s", Helpers.toString(intent)));
 
         PlaybackPresenter.instance(getApplicationContext()); // init RemoteControlListener
         StreamReminderService.instance(getApplicationContext()).startStop(); // init reminder service

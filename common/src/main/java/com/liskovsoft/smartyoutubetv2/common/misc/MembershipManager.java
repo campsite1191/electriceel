@@ -8,7 +8,7 @@ import androidx.annotation.VisibleForTesting;
 
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MembersData;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 
@@ -150,7 +150,7 @@ public class MembershipManager {
                         return true;
                     })
                     .onErrorReturn(error -> {
-                        Log.e(TAG, "Can't read the memberships: %s", error.getMessage());
+                        Log.e(TAG, String.format("Can't read the memberships: %s", error.getMessage()));
                         mFailedAccount = account;
                         mFailedTimeMs = System.currentTimeMillis();
                         return true;
@@ -172,7 +172,7 @@ public class MembershipManager {
         mReadAccounts.add(account);
 
         if (getData().onMembershipsRead(channelIds)) {
-            Log.d(TAG, "A member of %s channels: member videos are shown", channelIds.size());
+            Log.d(TAG, String.format("A member of %s channels: member videos are shown", channelIds.size()));
         }
     }
 

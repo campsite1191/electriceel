@@ -8,7 +8,7 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsRows;
@@ -214,7 +214,7 @@ public class DebuggingSettingsPresenter extends BasePresenter<Void> {
         }
 
         sPreviewAction = RxHelper.execute(DataSubmitter.previewObserve(context), this::showPreview,
-                error -> Log.e(TAG, "Can't build the preview: %s", error.getMessage()));
+                error -> Log.e(TAG, String.format("Can't build the preview: %s", error.getMessage())));
     }
 
     /**

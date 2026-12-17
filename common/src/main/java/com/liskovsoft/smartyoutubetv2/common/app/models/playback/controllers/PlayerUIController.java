@@ -22,7 +22,7 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.KeyHelpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.locale.LocaleUtility;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
@@ -934,7 +934,7 @@ public class PlayerUIController extends BasePlayerController {
         String videoId = video.videoId;
 
         RxHelper.execute(request.call(video.mediaItem != null ? video.mediaItem : video.toMediaItem()), error -> {
-            Log.e(TAG, "Can't rate the video: %s", error.getMessage());
+            Log.e(TAG, String.format("Can't rate the video: %s", error.getMessage()));
 
             if (isPlayerVideo(videoId)) {
                 mFailedRating = Math.max(mFailedRating, rating);
@@ -1514,7 +1514,7 @@ public class PlayerUIController extends BasePlayerController {
                                     mPlaylistInfos = videoPlaylistInfos;
                                     setPlaylistAddButtonState();
                                 },
-                                error -> Log.e(TAG, "Add to recent playlist error: %s", error.getMessage())
+                                error -> Log.e(TAG, String.format("Add to recent playlist error: %s", error.getMessage()))
                         );
     }
 

@@ -8,7 +8,7 @@ import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
 import com.liskovsoft.sharedutils.helpers.Helpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
@@ -119,7 +119,7 @@ public class ShortsDateManager {
                     })
                     // Show the cards rather than nothing
                     .onErrorReturn(error -> {
-                        Log.e(TAG, "Can't find the dates: %s", error.getMessage());
+                        Log.e(TAG, String.format("Can't find the dates: %s", error.getMessage()));
                         return true;
                     });
         });
@@ -301,7 +301,7 @@ public class ShortsDateManager {
                 }
             }
         } catch (RuntimeException e) {
-            Log.e(TAG, "Can't read %s: %s", mDatesFile, e.getMessage());
+            Log.e(TAG, String.format("Can't read %s: %s", mDatesFile, e.getMessage()));
         }
 
         // Always emitted, on the main thread like the lookups: the cards wait for it

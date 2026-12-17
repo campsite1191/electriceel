@@ -7,7 +7,7 @@ import com.liskovsoft.mediaserviceinterfaces.MediaItemService;
 import com.liskovsoft.mediaserviceinterfaces.ServiceManager;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Playlist;
@@ -87,7 +87,7 @@ public class StreamReminderService implements TickleListener {
         mReminderAction = Observable.mergeDelayError(observables)
                 .subscribe(
                         this::processMetadata,
-                        error -> Log.e(TAG, "loadMetadata error: %s", error.getMessage())
+                        error -> Log.e(TAG, String.format("loadMetadata error: %s", error.getMessage()))
                 );
     }
 

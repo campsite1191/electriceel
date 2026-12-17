@@ -8,7 +8,7 @@ import androidx.annotation.VisibleForTesting;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaSubtitle;
 import com.liskovsoft.sharedutils.helpers.Helpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerController;
@@ -198,11 +198,11 @@ public class SubtitlesLookupController extends BasePlayerController {
     }
 
     private void lookUp(String videoId) {
-        Log.d(TAG, "%s: no captions in the answer, asking %s", videoId, VideoInfoService.SUBTITLES_CLIENT);
+        Log.d(TAG, String.format("%s: no captions in the answer, asking %s", videoId, VideoInfoService.SUBTITLES_CLIENT));
 
         mLookupAction = getSubtitlesObserve(videoId)
                 .subscribe(subtitles -> onLookupDone(videoId, subtitles), error -> {
-                    Log.e(TAG, "%s: can't look up the subtitles: %s", videoId, ErrorMessages.describe(error));
+                    Log.e(TAG, String.format("%s: can't look up the subtitles: %s", videoId, ErrorMessages.describe(error)));
                     onLookupDone(videoId, null);
                 });
     }
@@ -222,7 +222,7 @@ public class SubtitlesLookupController extends BasePlayerController {
 
         mFound = subtitles;
         mFoundMs = SystemClock.elapsedRealtime();
-        Log.d(TAG, "%s: %s subtitles from %s", videoId, subtitles.size(), VideoInfoService.SUBTITLES_CLIENT);
+        Log.d(TAG, String.format("%s: %s subtitles from %s", videoId, subtitles.size(), VideoInfoService.SUBTITLES_CLIENT));
 
         if (subtitles.isEmpty()) {
             mBusyState.setBusy(false);

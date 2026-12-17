@@ -12,7 +12,7 @@ import androidx.work.OneTimeWorkRequest;
 import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkManager;
 
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 
 /**
  * Safe replacement for {@link WorkManager} with the same <code>getInstance(context)</code> API.<br/>
@@ -48,9 +48,7 @@ public final class SafeWorkManager {
             }
 
             // The diagnostics help to find out why some devices end up here (real direct boot or not)
-            Log.e(TAG, "WorkManager is unavailable on this device: %s (deviceProtectedStorage=%s, userUnlocked=%s)",
-                    e.getMessage(), ContextCompat.isDeviceProtectedStorage(context.getApplicationContext()),
-                    UserManagerCompat.isUserUnlocked(context.getApplicationContext()));
+            Log.e(TAG, String.format("WorkManager is unavailable on this device: %s (deviceProtectedStorage=%s, userUnlocked=%s)", e.getMessage(), ContextCompat.isDeviceProtectedStorage(context.getApplicationContext()), UserManagerCompat.isUserUnlocked(context.getApplicationContext())));
             return new SafeWorkManager(null);
         }
     }

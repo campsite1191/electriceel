@@ -4,7 +4,7 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 
 import com.liskovsoft.mediaserviceinterfaces.ServiceManager;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AccountSelectionPresenter;
 import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages;
@@ -69,7 +69,7 @@ public class YTSignInPresenter extends SignInPresenter {
                         userCode ->
                                 getView().showCode(userCode, SIGN_IN_URL, QR_SIGN_IN_URL + userCode.replace(" ", "-")),
                         error -> {
-                            Log.e(TAG, "Sign in error: %s", error.getMessage());
+                            Log.e(TAG, String.format("Sign in error: %s", error.getMessage()));
                             if (getView() != null) {
                                 getView().showCode(ErrorMessages.describe(error), "");
                             }

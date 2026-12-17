@@ -13,7 +13,7 @@ import androidx.annotation.VisibleForTesting;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.VideoFrameRateHint;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerController;
@@ -999,7 +999,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
             return;
         }
 
-        Log.d(TAG, "Video frame rate hint: %s", hint);
+        Log.d(TAG, String.format("Video frame rate hint: %s", hint));
         getPlayer().setVideoFrameRateHint(hint);
         // A null hint clears what the surface was told: none to clear after
         mIsFrameRateHintSent = hint != null;

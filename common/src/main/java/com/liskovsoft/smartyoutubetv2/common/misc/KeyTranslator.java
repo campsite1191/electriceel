@@ -4,7 +4,7 @@ import android.view.KeyEvent;
 
 import androidx.annotation.Nullable;
 
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
@@ -163,7 +163,7 @@ public abstract class KeyTranslator {
                 origin.getSource()
         );
 
-        Log.d(TAG, "Translating %s to %s", origin, newKey);
+        Log.d(TAG, String.format("Translating %s to %s", origin, newKey));
 
         return newKey;
     }

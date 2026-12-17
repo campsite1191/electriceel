@@ -5,7 +5,7 @@ import android.content.Context;
 import com.liskovsoft.mediaserviceinterfaces.ContentService;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.SearchOptions;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
@@ -209,7 +209,7 @@ public class SearchPresenter extends BasePresenter<SearchView> implements VideoG
     }
 
     private void loadSearchResult(String searchText) {
-        Log.d(TAG, "Start search for '%s'", searchText);
+        Log.d(TAG, String.format("Start search for '%s'", searchText));
 
         disposeActions();
         getView().showProgressBar(true);
@@ -222,7 +222,7 @@ public class SearchPresenter extends BasePresenter<SearchView> implements VideoG
                 mUploadDateOptions | mDurationOptions | mTypeOptions | mFeatureOptions | mSortingOptions), null)
                 .subscribe(
                         mediaGroups -> {
-                            Log.d(TAG, "Receiving results for '%s'", searchText);
+                            Log.d(TAG, String.format("Receiving results for '%s'", searchText));
                             for (MediaGroup mediaGroup : mediaGroups) {
                                 VideoGroup group = VideoGroup.from(mediaGroup);
                                 startPlayFirstVideo(group);
@@ -231,7 +231,7 @@ public class SearchPresenter extends BasePresenter<SearchView> implements VideoG
                             }
                         },
                         error -> {
-                            Log.e(TAG, "loadSearchData error: %s", error.getMessage());
+                            Log.e(TAG, String.format("loadSearchData error: %s", error.getMessage()));
                             if (getView() != null) {
                                 getView().showProgressBar(false);
                             }
@@ -275,7 +275,7 @@ public class SearchPresenter extends BasePresenter<SearchView> implements VideoG
                             mBrowseProcessor.process(newGroup);
                         },
                         error -> {
-                            Log.e(TAG, "continueGroup error: %s", error.getMessage());
+                            Log.e(TAG, String.format("continueGroup error: %s", error.getMessage()));
                             if (showLoading && getView() != null) {
                                 getView().showProgressBar(false);
                             }

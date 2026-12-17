@@ -10,7 +10,7 @@ import android.speech.SpeechRecognizer;
 import androidx.annotation.Nullable;
 
 import com.liskovsoft.sharedutils.helpers.PermissionHelpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SearchData;
 import com.liskovsoft.smartyoutubetv2.common.utils.MicPermission;
 
@@ -84,7 +84,7 @@ public final class ModernVoiceSearch {
             try {
                 Speech.getInstance().stopListening();
             } catch (IllegalArgumentException | NoSuchMethodError e) { // Speech service not registered/Android 4
-                Log.e(TAG, "Gotev stop error: %s", e.getMessage());
+                Log.e(TAG, String.format("Gotev stop error: %s", e.getMessage()));
             }
         }
 
@@ -129,7 +129,7 @@ public final class ModernVoiceSearch {
 
             @Override
             public void onError(int error) {
-                Log.e(TAG, "Recognizer error: %s", error);
+                Log.e(TAG, String.format("Recognizer error: %s", error));
                 stop();
 
                 if (error == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) {
@@ -203,7 +203,7 @@ public final class ModernVoiceSearch {
                 }
             });
         } catch (SpeechRecognitionNotAvailable | GoogleVoiceTypingDisabledException | IllegalArgumentException e) {
-            Log.e(TAG, "Gotev recognizer not available: %s", e.getMessage());
+            Log.e(TAG, String.format("Gotev recognizer not available: %s", e.getMessage()));
             mIsGotevActive = false;
             mCallback.onUnavailable();
         }

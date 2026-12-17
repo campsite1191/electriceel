@@ -16,7 +16,7 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.locale.LocaleUpdater;
 import com.liskovsoft.sharedutils.misc.WeakHashSet;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
@@ -473,7 +473,7 @@ public class ViewManager {
             activity.moveTaskToBack(true);
         } catch (NullPointerException | IllegalArgumentException | IllegalStateException e) {
             // Pinned stack isn't top stack (IllegalStateException)
-            Log.e(TAG, "Error when moving task to back: %s", e.getMessage());
+            Log.e(TAG, String.format("Error when moving task to back: %s", e.getMessage()));
         }
     }
 
@@ -500,7 +500,7 @@ public class ViewManager {
             context.startActivity(intent);
         } catch (IllegalArgumentException | ActivityNotFoundException | IndexOutOfBoundsException | NullPointerException | SecurityException e) {
             // NPE: Attempt to write to field 'boolean com.android.server.am.ActivityStack.mConfigWillChange' on a null object reference
-            Log.e(TAG, "Error when starting activity: %s", e.getMessage());
+            Log.e(TAG, String.format("Error when starting activity: %s", e.getMessage()));
             MessageHelpers.showLongMessage(context, e.getLocalizedMessage());
         }
     }

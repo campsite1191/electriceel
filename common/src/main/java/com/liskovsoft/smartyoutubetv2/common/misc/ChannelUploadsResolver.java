@@ -9,7 +9,7 @@ import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata;
 import com.liskovsoft.sharedutils.helpers.Helpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
@@ -109,7 +109,7 @@ public final class ChannelUploadsResolver {
                 .doFinally(() -> LoadingManager.showLoading(context, false))
                 .subscribe(
                         result -> deliver(result, callback),
-                        error -> Log.e(TAG, "Can't resolve the channel of %s: %s", name, error.getMessage())
+                        error -> Log.e(TAG, String.format("Can't resolve the channel of %s: %s", name, error.getMessage()))
                 );
     }
 
@@ -141,7 +141,7 @@ public final class ChannelUploadsResolver {
                 .doFinally(() -> LoadingManager.showLoading(context, false))
                 .subscribe(
                         result -> deliver(result, callback),
-                        error -> Log.e(TAG, "Can't resolve the channels of %s: %s", name, error.getMessage())
+                        error -> Log.e(TAG, String.format("Can't resolve the channels of %s: %s", name, error.getMessage()))
                 );
     }
 

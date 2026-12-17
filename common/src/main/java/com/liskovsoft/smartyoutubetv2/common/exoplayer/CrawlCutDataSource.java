@@ -21,7 +21,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.CurrentLoad;
 import androidx.media3.exoplayer.upstream.Loader;
 import androidx.media3.datasource.TransferListener;
 import androidx.media3.common.MimeTypes;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.FormatAttempts;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlaybackSpeed;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -356,8 +356,7 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, Sab
         String load = mLoad;
         mIsCut = true;
         mCutTimes.addLast(new long[] {now, mSessionId});
-        Log.d(TAG, "%s crawled at %s kbps after %s KB, the responses before at %s kbps: ended for the rest to be asked again (session %s)",
-                load, kbps, mBytes / 1024, provenKbps, sessionRenewal);
+        Log.d(TAG, String.format("%s crawled at %s kbps after %s KB, the responses before at %s kbps: ended for the rest to be asked again (session %s)", load, kbps, mBytes / 1024, provenKbps, sessionRenewal));
         Utils.post(() -> FormatAttempts.onCrawlCut(load, kbps, provenKbps, host, sessionRenewal));
 
         throw new HttpDataSourceException(new CrawlCutException(String.format(Locale.US, "crawled at %d kbps (%s)", kbps, host)),

@@ -8,7 +8,7 @@ import android.text.TextUtils;
 import androidx.annotation.Nullable;
 
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -111,7 +111,7 @@ public final class StorageConfig {
             }
         } catch (JSONException e) {
             // A broken file (e.g. cut short by a crash during an older write): the sync starts over, the settings are untouched
-            Log.e(TAG, "Unreadable %s: %s", mFile, e.getMessage());
+            Log.e(TAG, String.format("Unreadable %s: %s", mFile, e.getMessage()));
         }
     }
 
@@ -143,7 +143,7 @@ public final class StorageConfig {
 
             FileHelpers.stringToFileAtomic(json.toString(), mFile);
         } catch (JSONException e) {
-            Log.e(TAG, "Can't save: %s", e.getMessage());
+            Log.e(TAG, String.format("Can't save: %s", e.getMessage()));
         }
     }
 

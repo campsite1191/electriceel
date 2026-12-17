@@ -16,7 +16,7 @@ import com.bumptech.glide.load.engine.cache.DiskCache;
 import com.bumptech.glide.request.FutureTarget;
 import com.bumptech.glide.signature.EmptySignature;
 import com.bumptech.glide.signature.ObjectKey;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -160,7 +160,7 @@ public final class ImageRefresh {
             try {
                 result = isDownloaded ? note(url, version) : check(appContext, url, version);
             } catch (RuntimeException e) { // e.g. a vendor's SecurityException: as a failed check
-                Log.e(TAG, "Check of %s failed: %s", url, e);
+                Log.e(TAG, String.format("Check of %s failed: %s", url, e));
                 result = new Result(false, System.currentTimeMillis() + RETRY_MS);
             }
 
@@ -240,7 +240,7 @@ public final class ImageRefresh {
             return new Result(false, now + RETRY_MS);
         }
 
-        Log.d(TAG, "Changed: %s (%s, was %s)", url, head.etag, isKnown ? entry.etag : "not known");
+        Log.d(TAG, String.format("Changed: %s (%s, was %s)", url, head.etag, isKnown ? entry.etag : "not known"));
 
         // The entry first: a version without its entry isn't known
         writeEntry(url, new Entry(newVersion, head.etag, head.freshUntil));
@@ -263,7 +263,7 @@ public final class ImageRefresh {
 
             return new Head(response.isSuccessful() ? response.header("ETag") : null, System.currentTimeMillis() + freshMs);
         } catch (IOException | IllegalArgumentException e) { // e.g. no network, a url OkHttp doesn't take
-            Log.e(TAG, "HEAD of %s failed: %s", url, e);
+            Log.e(TAG, String.format("HEAD of %s failed: %s", url, e));
             return null;
         }
     }
@@ -277,7 +277,7 @@ public final class ImageRefresh {
         try {
             return target.get(TIMEOUT_MS * 3, TimeUnit.MILLISECONDS) != null;
         } catch (ExecutionException | TimeoutException e) {
-            Log.e(TAG, "Download of %s failed: %s", url, e);
+            Log.e(TAG, String.format("Download of %s failed: %s", url, e));
             return false;
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();

@@ -3,7 +3,7 @@ package com.liskovsoft.smartyoutubetv2.common.app.presenters;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import com.liskovsoft.mediaserviceinterfaces.ServiceManager;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.AddDeviceView;
 import com.liskovsoft.sharedutils.rx.RxHelper;
@@ -64,7 +64,7 @@ public class AddDevicePresenter extends BasePresenter<AddDeviceView> {
                             }
                         },
                         error -> {
-                            Log.e(TAG, "Get pairing code error: %s", error.getMessage());
+                            Log.e(TAG, String.format("Get pairing code error: %s", error.getMessage()));
                             if (getView() != null) {
                                 // No code: the view shows its own error instead of the exception text
                                 getView().showCode(null);

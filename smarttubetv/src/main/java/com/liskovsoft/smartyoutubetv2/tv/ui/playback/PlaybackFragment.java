@@ -55,7 +55,7 @@ import com.liskovsoft.mediaserviceinterfaces.data.InfoCardItem;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerUI;
@@ -2112,7 +2112,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
                 mRowsAdapter.add(newPosition, row);
             }
         } else {
-            Log.d(TAG, "Continue row %s %s", group.getTitle(), System.currentTimeMillis());
+            Log.d(TAG, String.format("Continue row %s %s", group.getTitle(), System.currentTimeMillis()));
 
             freeze(true);
 

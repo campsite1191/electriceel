@@ -11,7 +11,7 @@ import com.liskovsoft.mediaserviceinterfaces.RemoteControlService;
 import com.liskovsoft.mediaserviceinterfaces.data.Command;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
@@ -64,7 +64,7 @@ public class RemoteController extends BasePlayerController implements OnDataChan
     @Override
     public void onNewVideo(Video item) {
         if (item != null) {
-            Log.d(TAG, "Open video. Is remote connected: %s", mConnected);
+            Log.d(TAG, String.format("Open video. Is remote connected: %s", mConnected));
             item.isRemote = mConnected;
         }
     }
@@ -127,7 +127,7 @@ public class RemoteController extends BasePlayerController implements OnDataChan
             if (getPlayer() == null) {
                 return;
             }
-            Log.d(TAG, "Subtitle track changed, %s", track);
+            Log.d(TAG, String.format("Subtitle track changed, %s", track));
             FormatItem posted = track;
 
             // "Original language" is no track: the one it shows on this video. Nothing told while that isn't known (e.g. the tracks
@@ -298,7 +298,7 @@ public class RemoteController extends BasePlayerController implements OnDataChan
                 mConnected = true;
         }
 
-        Log.d(TAG, "Is remote connected: %s, command type: %s", mConnected, command.getType());
+        Log.d(TAG, String.format("Is remote connected: %s, command type: %s", mConnected, command.getType()));
 
         switch (command.getType()) {
             case Command.TYPE_OPEN_VIDEO:

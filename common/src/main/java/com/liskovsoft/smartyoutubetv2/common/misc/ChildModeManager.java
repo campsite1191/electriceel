@@ -5,7 +5,7 @@ import android.content.Context;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
@@ -125,7 +125,7 @@ public class ChildModeManager {
                             LoadingManager.showLoading(context, false);
                             apply(context, contains(channelId), onAllowed);
                         },
-                        error -> Log.e(TAG, "checkChannel error: %s", error.getMessage())
+                        error -> Log.e(TAG, String.format("checkChannel error: %s", error.getMessage()))
                 );
     }
 
@@ -163,7 +163,7 @@ public class ChildModeManager {
                     return true;
                 })
                 .onErrorReturn(error -> {
-                    Log.e(TAG, "Can't read the subscriptions: %s", error.getMessage());
+                    Log.e(TAG, String.format("Can't read the subscriptions: %s", error.getMessage()));
                     return false;
                 });
     }

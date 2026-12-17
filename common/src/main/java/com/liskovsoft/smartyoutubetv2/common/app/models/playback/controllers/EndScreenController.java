@@ -5,7 +5,7 @@ import androidx.annotation.Nullable;
 import com.liskovsoft.mediaserviceinterfaces.data.EndScreenItem;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.sharedutils.helpers.Helpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerController;
@@ -146,7 +146,7 @@ public class EndScreenController extends BasePlayerController implements OnDataC
         }
 
         mPollAction = RxHelper.interval(POLL_INTERVAL_MS, TimeUnit.MILLISECONDS)
-                .subscribe(tick -> update(), error -> Log.e(TAG, "Poll error: %s", error.getMessage()));
+                .subscribe(tick -> update(), error -> Log.e(TAG, String.format("Poll error: %s", error.getMessage())));
         update();
     }
 
@@ -196,7 +196,7 @@ public class EndScreenController extends BasePlayerController implements OnDataC
                     }
 
                     mItems = filterCards(items);
-                    Log.d(TAG, "%s: %s end screen cards", videoId, mItems.size());
+                    Log.d(TAG, String.format("%s: %s end screen cards", videoId, mItems.size()));
 
                     if (mItems.isEmpty()) {
                         stopPolling();
@@ -204,7 +204,7 @@ public class EndScreenController extends BasePlayerController implements OnDataC
                         update();
                     }
                 }, error -> {
-                    Log.e(TAG, "%s: can't load the end screen: %s", videoId, error.getMessage());
+                    Log.e(TAG, String.format("%s: can't load the end screen: %s", videoId, error.getMessage()));
 
                     if (Helpers.equals(videoId, mVideoId)) {
                         mItems = Collections.emptyList();

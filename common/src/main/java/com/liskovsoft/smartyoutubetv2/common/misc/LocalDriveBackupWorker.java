@@ -10,7 +10,7 @@ import com.liskovsoft.leanbackassistant.utils.SafeWorkManager;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.BackupSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 
@@ -89,7 +89,7 @@ public class LocalDriveBackupWorker extends Worker {
             return Result.success();
         }
 
-        Log.d(TAG, "Starting worker %s...", this);
+        Log.d(TAG, String.format("Starting worker %s...", this));
 
         new BackupAndRestoreManager(getApplicationContext()).backupData();
 

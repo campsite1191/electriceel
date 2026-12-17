@@ -12,7 +12,7 @@ import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 
 import java.util.concurrent.TimeUnit;
@@ -75,7 +75,7 @@ public class UpdateChannelsWorker extends Worker {
     @NonNull
     @Override
     public Result doWork() {
-        Log.d(TAG, "Starting worker %s...", this);
+        Log.d(TAG, String.format("Starting worker %s...", this));
 
         // Enqueued before the channels service was disabled: removes itself, even when the app isn't started again
         if (!GlobalPreferences.instance(getApplicationContext()).isChannelsServiceEnabled()) {

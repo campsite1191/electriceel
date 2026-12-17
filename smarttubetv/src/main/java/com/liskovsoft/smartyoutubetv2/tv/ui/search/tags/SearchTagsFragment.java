@@ -14,7 +14,7 @@ import androidx.leanback.widget.Presenter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.search.MediaServiceSearchTagProvider;
@@ -421,7 +421,7 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
                 mHiddenRows.onShown(row);
             }
         } else {
-            Log.d(TAG, "Continue row %s %s", group.getTitle(), System.currentTimeMillis());
+            Log.d(TAG, String.format("Continue row %s %s", group.getTitle(), System.currentTimeMillis()));
 
             existingAdapter.add(group); // continue row
 

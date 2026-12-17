@@ -4,7 +4,7 @@ import android.content.Context;
 
 import androidx.annotation.Nullable;
 
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
@@ -101,11 +101,11 @@ public class ShownVideoFilter {
             return;
         }
 
-        Log.d(TAG, "Looking up the videos of %s groups for the filters", needed.size());
+        Log.d(TAG, String.format("Looking up the videos of %s groups for the filters", needed.size()));
 
         sLookupAction = HiddenVideoResolver.resolveShown(context, needed).subscribe(
                 () -> apply(context),
-                error -> Log.e(TAG, "Can't look up the videos shown: %s", error.getMessage())
+                error -> Log.e(TAG, String.format("Can't look up the videos shown: %s", error.getMessage()))
         );
     }
 }

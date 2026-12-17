@@ -6,7 +6,7 @@ import android.content.Intent;
 import android.os.Build.VERSION;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 
 /*
  * The receiver is automatically invoked when the app is first installed from Play

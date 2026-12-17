@@ -12,7 +12,7 @@ import com.liskovsoft.smartyoutubetv2.sabr.protos.videostreaming.LiveMetadata
 import com.liskovsoft.smartyoutubetv2.sabr.protos.videostreaming.SabrRedirect
 import com.liskovsoft.smartyoutubetv2.sabr.protos.videostreaming.StreamerContext
 import com.liskovsoft.smartyoutubetv2.sabr.protos.videostreaming.VideoPlaybackAbrRequest
-import com.liskovsoft.sharedutils.mylogger.Log
+import android.util.Log
 import com.liskovsoft.youtubeapi.videoinfo.SabrLiveHead
 import java.io.DataInputStream
 import java.io.EOFException
@@ -140,7 +140,7 @@ object SabrLiveHeadProtocol {
                 UMPPartId.RELOAD_PLAYER_RESPONSE,
                 UMPPartId.MEDIA_HEADER,
                 UMPPartId.MEDIA -> {
-                    Log.e(TAG, "UMP part %s before the live metadata", partId)
+                    Log.e(TAG, String.format("UMP part %s before the live metadata", partId))
                     return Result(null, null)
                 }
                 else -> skipFully(input, size)

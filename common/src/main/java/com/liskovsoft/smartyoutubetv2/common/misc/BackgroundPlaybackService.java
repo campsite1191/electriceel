@@ -11,7 +11,7 @@ import android.os.IBinder;
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
 import com.liskovsoft.sharedutils.helpers.Helpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 
 /**
  * This service isn't used at all! It can be safely removed in the future.
@@ -42,14 +42,14 @@ public class BackgroundPlaybackService extends Service {
     @Nullable
     @Override
     public IBinder onBind(Intent intent) {
-        Log.d(TAG, "onBind: %s", Helpers.toString(intent));
+        Log.d(TAG, String.format("onBind: %s", Helpers.toString(intent)));
 
         return null;
     }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        Log.d(TAG, "onStartCommand: %s", Helpers.toString(intent));
+        Log.d(TAG, String.format("onStartCommand: %s", Helpers.toString(intent)));
 
         return super.onStartCommand(intent, flags, startId);
     }

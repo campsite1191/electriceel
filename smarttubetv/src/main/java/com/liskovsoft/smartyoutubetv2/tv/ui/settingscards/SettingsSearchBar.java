@@ -27,7 +27,7 @@ import androidx.core.widget.ImageViewCompat;
 import androidx.core.widget.TextViewCompat;
 
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.smartyoutubetv2.common.settingssearch.SettingEntry;
 import com.liskovsoft.smartyoutubetv2.common.settingssearch.SettingsCatalog;
 import com.liskovsoft.smartyoutubetv2.common.settingssearch.SettingsSearch;

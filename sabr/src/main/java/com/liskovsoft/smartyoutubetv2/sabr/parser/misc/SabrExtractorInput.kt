@@ -11,7 +11,7 @@ import com.liskovsoft.smartyoutubetv2.sabr.parser.parts.MediaSegmentEndSabrPart
 import com.liskovsoft.smartyoutubetv2.sabr.parser.parts.PoTokenStatusSabrPart
 import com.liskovsoft.smartyoutubetv2.sabr.parser.parts.PoTokenStatusSabrPart.PoTokenStatus
 import com.liskovsoft.smartyoutubetv2.sabr.parser.parts.RefreshPlayerResponseSabrPart
-import com.liskovsoft.sharedutils.mylogger.Log
+import android.util.Log
 import java.io.EOFException
 import java.io.IOException
 
@@ -322,11 +322,7 @@ class SabrExtractorInput : ExtractorInput {
         }
 
         isInitResponseTold = true
-        Log.d(
-            TAG, "Init response %s: %s bytes, parts: %s", howEnded,
-            if (input != null) input!!.position - basePosition else -1,
-            sabrStream.getInitResponseParts()
-        )
+        Log.d(TAG, String.format("Init response %s: %s bytes, parts: %s", howEnded, if (input != null) input!!.position - basePosition else -1, sabrStream.getInitResponseParts()))
     }
 
     private fun interface ForwardCallback {
@@ -434,7 +430,7 @@ class SabrExtractorInput : ExtractorInput {
 
             total += newLength
 
-            Log.e(TAG, "Continue forwardFully: total=%s, length=%s", total, length - total)
+            Log.e(TAG, String.format("Continue forwardFully: total=%s, length=%s", total, length - total))
         }
 
         return result

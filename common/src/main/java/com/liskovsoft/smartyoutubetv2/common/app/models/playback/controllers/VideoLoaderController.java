@@ -17,7 +17,7 @@ import com.liskovsoft.mediaserviceinterfaces.data.PlaylistInfo;
 import com.liskovsoft.sharedutils.helpers.DateHelper;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Playlist;
@@ -340,7 +340,7 @@ public class VideoLoaderController extends BasePlayerController {
             }
 
             if (deferrals > 0) {
-                Log.d(TAG, "Restarting the engine %s ms late: the user's keys put it off %s times", deferredMs, deferrals);
+                Log.d(TAG, String.format("Restarting the engine %s ms late: the user's keys put it off %s times", deferredMs, deferrals));
             }
 
             getPlayer().restartEngine(); // properly save position of the current track
@@ -1420,7 +1420,7 @@ public class VideoLoaderController extends BasePlayerController {
             return null;
         }
 
-        Log.d(TAG, "%s failed on %s, the video's own client: asked of the order's clients again", video.videoId, client);
+        Log.d(TAG, String.format("%s failed on %s, the video's own client: asked of the order's clients again", video.videoId, client));
         mKnownPickClient = null;
         VideoClientPicks.forget(getContext(), video.videoId);
         YouTubeServiceManager.instance().clearPickedClient();
@@ -1524,7 +1524,7 @@ public class VideoLoaderController extends BasePlayerController {
         }
 
         if (client.equals(VideoClientPicks.get(getContext(), video.videoId))) {
-            Log.d(TAG, "%s stopped at the attestation wall on %s: not asked first again", video.videoId, client);
+            Log.d(TAG, String.format("%s stopped at the attestation wall on %s: not asked first again", video.videoId, client));
             VideoClientPicks.forget(getContext(), video.videoId);
         }
     }
@@ -1549,7 +1549,7 @@ public class VideoLoaderController extends BasePlayerController {
         }
 
         if (remembered.equals(previousClient) || hasFailedOn(video.videoId, remembered)) {
-            Log.d(TAG, "%s was moved to %s before, which failed it: asked of the order's clients again", video.videoId, remembered);
+            Log.d(TAG, String.format("%s was moved to %s before, which failed it: asked of the order's clients again", video.videoId, remembered));
             VideoClientPicks.forget(getContext(), video.videoId);
         }
     }
@@ -1592,7 +1592,7 @@ public class VideoLoaderController extends BasePlayerController {
         String client = VideoClientPicks.get(getContext(), video.videoId);
 
         if (client != null && MediaServiceData.instance().getClientOrder().contains(client)) {
-            Log.d(TAG, "%s was moved to %s before: asked of it first", video.videoId, client);
+            Log.d(TAG, String.format("%s was moved to %s before: asked of it first", video.videoId, client));
             YouTubeServiceManager.instance().pickClient(video.videoId, client);
             mKnownPickClient = client;
         }
@@ -2262,10 +2262,10 @@ public class VideoLoaderController extends BasePlayerController {
             return;
         }
 
-        Log.d(TAG, "Fetching the formats of the video the end opens: %s", next.videoId);
+        Log.d(TAG, String.format("Fetching the formats of the video the end opens: %s", next.videoId));
         setNextPrefetchVideoId(next.videoId);
         mNextPrefetchAction = RxHelper.execute(getPrefetchObserve(next.videoId),
-                error -> Log.e(TAG, "Can't fetch the formats of the next video: %s", error.getMessage()),
+                error -> Log.e(TAG, String.format("Can't fetch the formats of the next video: %s", error.getMessage())),
                 this::prefetchNextIfNeeded);
     }
 
@@ -2334,13 +2334,13 @@ public class VideoLoaderController extends BasePlayerController {
             return;
         }
 
-        Log.d(TAG, "Fetching the formats of the focused video: %s", videoId);
+        Log.d(TAG, String.format("Fetching the formats of the focused video: %s", videoId));
         sFocusPrefetchVideoId = videoId;
         // Named as the focused card's in a start's lock wait (see FormatInfoWrapper#LOCK_FOCUS_PREFETCH in MediaServiceCore)
         Observable<Void> prefetch = YouTubeServiceManager.instance().getMediaItemService().prefetchFocusedFormatInfoObserve(videoId);
         sFocusPrefetchAction = RxHelper.execute(prefetch,
                 error -> {
-                    Log.e(TAG, "Can't fetch the formats of the focused video: %s", error.getMessage());
+                    Log.e(TAG, String.format("Can't fetch the formats of the focused video: %s", error.getMessage()));
                     onFocusPrefetchEnded();
                 },
                 VideoLoaderController::onFocusPrefetchEnded);
@@ -2445,7 +2445,7 @@ public class VideoLoaderController extends BasePlayerController {
             return;
         }
 
-        Log.d(TAG, "The live stream ended: its player is stopped, nothing more to load: %s", video.videoId);
+        Log.d(TAG, String.format("The live stream ended: its player is stopped, nothing more to load: %s", video.videoId));
         mStoppedLiveVideoId = video.videoId;
         getPlayer().resetPlayerState();
     }
@@ -2641,7 +2641,7 @@ public class VideoLoaderController extends BasePlayerController {
 
                     setShuffledNext(current, SimpleMediaItem.from(metadata));
                 },
-                error -> Log.e(TAG, "Can't fetch the random video of the playlist: %s", error.getMessage()));
+                error -> Log.e(TAG, String.format("Can't fetch the random video of the playlist: %s", error.getMessage())));
     }
 
     /**

@@ -5,7 +5,7 @@ import android.content.Context;
 
 import com.liskovsoft.mediaserviceinterfaces.ContentService;
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.prefs.CollaborationsData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -357,7 +357,7 @@ public class CollaborationManager {
                     return true;
                 })
                 .onErrorReturn(error -> {
-                    Log.e(TAG, "Can't search for the channel %s: %s", name, error.getMessage());
+                    Log.e(TAG, String.format("Can't search for the channel %s: %s", name, error.getMessage()));
                     mFailedNames.add(key); // a stale answer keeps its old one
                     return true;
                 })

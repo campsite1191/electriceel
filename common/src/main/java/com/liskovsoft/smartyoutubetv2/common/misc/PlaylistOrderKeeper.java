@@ -4,7 +4,7 @@ import android.content.Context;
 
 import androidx.annotation.Nullable;
 
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.youtubeapi.service.YouTubeMediaItemService;
@@ -101,13 +101,13 @@ public final class PlaylistOrderKeeper {
 
         // Also while it's sent: loads at the same time send it once
         sSentTimes.put(key, now);
-        Log.d(TAG, "Sending the order %s of the playlist %s again", playlistOrder, playlistId);
+        Log.d(TAG, String.format("Sending the order %s of the playlist %s again", playlistOrder, playlistId));
 
         // Not sent, so sent again by the next load or add
         return sSender.send(playlistId, playlistOrder)
                 .doOnError(error -> {
                     sSentTimes.remove(key, now);
-                    Log.e(TAG, "The order of the playlist %s wasn't sent: %s", playlistId, error.getMessage());
+                    Log.e(TAG, String.format("The order of the playlist %s wasn't sent: %s", playlistId, error.getMessage()));
                 })
                 // e.g. the section was left: disposing cancels the request
                 .doOnDispose(() -> sSentTimes.remove(key, now));

@@ -28,7 +28,7 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.KeyHelpers;
 import com.liskovsoft.sharedutils.locale.LocaleContextWrapper;
 import com.liskovsoft.sharedutils.locale.LocaleUpdater;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AppUpdatePresenter;
@@ -106,7 +106,7 @@ public class MotherActivity extends FragmentActivity {
         //}
         super.onCreate(savedInstanceState);
 
-        Log.d(TAG, "Starting %s...", this.getClass().getSimpleName());
+        Log.d(TAG, String.format("Starting %s...", this.getClass().getSimpleName()));
 
         mIsOculusQuestFixEnabled = PlayerTweaksData.instance(this).isOculusQuestFixEnabled();
         mIsFullscreenModeEnabled = GeneralData.instance(this).isFullscreenModeEnabled();
@@ -459,7 +459,7 @@ public class MotherActivity extends FragmentActivity {
         boolean isSkinChanged = Skins.getAppliedSkinId() != mSkinId;
 
         if (isSkinChanged && Skins.replace(this)) {
-            Log.d(TAG, "Skin changed. Replaced %s", getClass().getSimpleName());
+            Log.d(TAG, String.format("Skin changed. Replaced %s", getClass().getSimpleName()));
             return;
         }
 
@@ -473,7 +473,7 @@ public class MotherActivity extends FragmentActivity {
             return;
         }
 
-        Log.d(TAG, "Color scheme, skin or locale changed. Recreating %s...", getClass().getSimpleName());
+        Log.d(TAG, String.format("Color scheme, skin or locale changed. Recreating %s...", getClass().getSimpleName()));
         recreate();
     }
 
@@ -485,7 +485,7 @@ public class MotherActivity extends FragmentActivity {
      * @return false when it couldn't be started (recreated then)
      */
     private boolean restartInPlace() {
-        Log.d(TAG, "Color scheme, skin or locale changed. Restarting %s...", getClass().getSimpleName());
+        Log.d(TAG, String.format("Color scheme, skin or locale changed. Restarting %s...", getClass().getSimpleName()));
 
         // What it shows (e.g. the focused card) is kept for the new instance, as when the activity of another skin replaces it
         onReplaced();
@@ -503,7 +503,7 @@ public class MotherActivity extends FragmentActivity {
             startActivity(intent);
             overridePendingTransition(0, 0);
         } catch (RuntimeException e) { // ActivityNotFoundException, SecurityException
-            Log.e(TAG, "Can't restart %s: %s", getClass().getSimpleName(), e.getMessage());
+            Log.e(TAG, String.format("Can't restart %s: %s", getClass().getSimpleName(), e.getMessage()));
             return false;
         }
 
@@ -564,7 +564,7 @@ public class MotherActivity extends FragmentActivity {
             if (activity.getLifecycle().getCurrentState() == Lifecycle.State.STARTED && !activity.isFinishing()
                     && activity.isRecreatedOnThemeOrLocaleChange() && activity.isThemedBehindPanel()
                     && activity.isThemeOrLocaleStale()) {
-                Log.d(TAG, "Theme picked. The new background behind the panel for %s", activity.getClass().getSimpleName());
+                Log.d(TAG, String.format("Theme picked. The new background behind the panel for %s", activity.getClass().getSimpleName()));
                 activity.showNewThemeBackground();
             } else if (activity.getLifecycle().getCurrentState() == Lifecycle.State.RESUMED && !activity.isFinishing()
                     && activity.isThemeOrLocaleStale()) {

@@ -13,7 +13,7 @@ import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.helpers.PermissionHelpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsRows;
@@ -240,7 +240,7 @@ public class KeywordFilterSettingsPresenter extends BasePresenter<Void> {
         sFeedAction = RxHelper.execute(page,
                 groups -> addFeedTitles(groups, feedTitles),
                 error -> {
-                    Log.e(TAG, "Can't load the feed %s: %s", feed.getTitle(), error.getMessage());
+                    Log.e(TAG, String.format("Can't load the feed %s: %s", feed.getTitle(), error.getMessage()));
 
                     if (feedTitles.titles.isEmpty()) {
                         MessageHelpers.showLongMessage(getContext(), ErrorMessages.describe(error));
@@ -366,7 +366,7 @@ public class KeywordFilterSettingsPresenter extends BasePresenter<Void> {
             @Override
             public void onError(int error) {
                 destroyRecognizer();
-                Log.e(TAG, "Voice input error: %s", error);
+                Log.e(TAG, String.format("Voice input error: %s", error));
 
                 if (error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) {
                     MessageHelpers.showMessage(context, R.string.keyword_filter_voice_no_match);

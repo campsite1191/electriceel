@@ -17,7 +17,7 @@ import androidx.leanback.widget.RowPresenter.ViewHolder;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.interfaces.VideoGroupPresenter;
@@ -372,7 +372,7 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
                 mHiddenRows.onShown(row);
             }
         } else {
-            Log.d(TAG, "Continue row %s %s", group.getTitle(), System.currentTimeMillis());
+            Log.d(TAG, String.format("Continue row %s %s", group.getTitle(), System.currentTimeMillis()));
 
             freeze(true);
 

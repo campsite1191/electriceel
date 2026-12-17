@@ -9,7 +9,7 @@ import androidx.media3.exoplayer.mediacodec.MediaCodecAdapter;
 import androidx.media3.exoplayer.mediacodec.MediaCodecInfo;
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector;
 import androidx.media3.exoplayer.video.VideoRendererEventListener;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 
 public class TweaksMediaCodecVideoRenderer extends DebugInfoMediaCodecVideoRenderer {
     private static final String TAG = TweaksMediaCodecVideoRenderer.class.getSimpleName();

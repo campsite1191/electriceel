@@ -6,7 +6,7 @@ import androidx.annotation.Nullable;
 
 import com.liskovsoft.mediaserviceinterfaces.data.InfoCardItem;
 import com.liskovsoft.sharedutils.helpers.Helpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerController;
@@ -142,7 +142,7 @@ public class InfoCardController extends BasePlayerController implements OnDataCh
         }
 
         mPollAction = RxHelper.interval(POLL_INTERVAL_MS, TimeUnit.MILLISECONDS)
-                .subscribe(tick -> update(), error -> Log.e(TAG, "Poll error: %s", error.getMessage()));
+                .subscribe(tick -> update(), error -> Log.e(TAG, String.format("Poll error: %s", error.getMessage())));
         update();
     }
 
@@ -183,7 +183,7 @@ public class InfoCardController extends BasePlayerController implements OnDataCh
                     }
 
                     mItems = filterCards(items);
-                    Log.d(TAG, "%s: %s info cards", videoId, mItems.size());
+                    Log.d(TAG, String.format("%s: %s info cards", videoId, mItems.size()));
 
                     if (mItems.isEmpty()) {
                         stopPolling();
@@ -192,7 +192,7 @@ public class InfoCardController extends BasePlayerController implements OnDataCh
                         update();
                     }
                 }, error -> {
-                    Log.e(TAG, "%s: can't load the info cards: %s", videoId, error.getMessage());
+                    Log.e(TAG, String.format("%s: can't load the info cards: %s", videoId, error.getMessage()));
 
                     if (Helpers.equals(videoId, mVideoId)) {
                         mItems = Collections.emptyList();

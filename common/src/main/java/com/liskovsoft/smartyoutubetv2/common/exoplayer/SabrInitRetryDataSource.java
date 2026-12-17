@@ -16,7 +16,7 @@ import androidx.media3.datasource.DataSpec;
 import androidx.media3.exoplayer.upstream.Loader;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.CurrentLoad;
 import androidx.media3.datasource.TransferListener;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.InitResends;
 
 import java.io.IOException;
@@ -184,9 +184,7 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
         boolean isOpened = first.isOpened();
         String nextUrl = getNextHostUrl(dataSpec);
         DataSpec secondSpec = nextUrl != null ? dataSpec.withUri(Uri.parse(nextUrl)) : dataSpec;
-        Log.d(TAG, "%s not answered in %s ms (%s): sent again %s", isInit ? "Init request" : "Media request after a seek", firstTryMs,
-                isOpened ? "headers came, no body" : "no headers",
-                nextUrl != null ? "on the next host, " + secondSpec.uri.getHost() : "on another connection");
+        Log.d(TAG, String.format("%s not answered in %s ms (%s): sent again %s", isInit ? "Init request" : "Media request after a seek", firstTryMs, isOpened ? "headers came, no body" : "no headers", nextUrl != null ? "on the next host, " + secondSpec.uri.getHost() : "on another connection"));
 
         if (nextUrl != null) {
             cut.onMoved(dataSpec.uri.toString());
@@ -302,7 +300,7 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
             return nextHost.moveToNextHost(dataSpec.uri.toString());
         } catch (RuntimeException e) {
             // Sent again where it was, as before
-            Log.e(TAG, "No next host: %s", e.getMessage());
+            Log.e(TAG, String.format("No next host: %s", e.getMessage()));
             return null;
         }
     }
@@ -365,7 +363,7 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
                 return;
             }
 
-            Log.d(TAG, "A request cut short answered before the one sent again: none cut short for %s ms", CUTS_OFF_MS);
+            Log.d(TAG, String.format("A request cut short answered before the one sent again: none cut short for %s ms", CUTS_OFF_MS));
             sCutsOffUntilMs = SystemClock.elapsedRealtime() + CUTS_OFF_MS;
 
             if (mResend != null) {

@@ -5,7 +5,7 @@ import android.content.Context;
 
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.prefs.StreamedData;
@@ -116,7 +116,7 @@ public class StreamedManager {
                     })
                     // Show the cards rather than nothing
                     .onErrorReturn(error -> {
-                        Log.e(TAG, "Can't find the live streams: %s", error.getMessage());
+                        Log.e(TAG, String.format("Can't find the live streams: %s", error.getMessage()));
                         return true;
                     });
         });
@@ -205,7 +205,7 @@ public class StreamedManager {
                 }
             }
         } catch (RuntimeException e) {
-            Log.e(TAG, "Can't read %s: %s", mVideosFile, e.getMessage());
+            Log.e(TAG, String.format("Can't read %s: %s", mVideosFile, e.getMessage()));
         }
 
         // Always emitted, on the main thread like the lookups: the cards wait for it

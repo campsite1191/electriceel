@@ -1,6 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.misc;
 
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.sharedutils.misc.WeakHashSet;
 
@@ -69,7 +69,7 @@ public class TickleManager {
             // Align tickle by clock minutes
             long timeMillis = System.currentTimeMillis();
             long delayMs = 60_000 - timeMillis % 60_000;
-            Log.d(TAG, "Updating tickle in %s ms...", delayMs);
+            Log.d(TAG, String.format("Updating tickle in %s ms...", delayMs));
             Utils.postDelayed(mUpdateHandler, delayMs);
         }
     }

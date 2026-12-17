@@ -5,7 +5,7 @@ import android.content.Context;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
@@ -294,7 +294,7 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
                 .subscribe(
                         this::updateRows,
                         error -> {
-                            Log.e(TAG, "updateRows error: %s", error.getMessage());
+                            Log.e(TAG, String.format("updateRows error: %s", error.getMessage()));
                             getView().showProgressBar(false);
                         },
                         // Also with no rows at all (e.g. its page couldn't be read): the page shows, without the spinner
@@ -378,7 +378,7 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
                             mBrowseProcessor.process(newGroup);
                         },
                         error -> {
-                            Log.e(TAG, "continueGroup error: %s", error.getMessage());
+                            Log.e(TAG, String.format("continueGroup error: %s", error.getMessage()));
                             if (showLoading && getView() != null) {
                                 getView().showProgressBar(false);
                             }
@@ -495,7 +495,7 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
                     dialogPresenter.appendRadioCategory(getContext().getString(R.string.search_sorting), options);
                     dialogPresenter.showDialog();
                 },
-                error -> Log.e(TAG, "onSearchSettingsClicked error: %s", error.getMessage())
+                error -> Log.e(TAG, String.format("onSearchSettingsClicked error: %s", error.getMessage()))
         );
     }
 
@@ -520,7 +520,7 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
                     getView().update(update);
                     getView().setPosition(1);
                 },
-                error -> Log.e(TAG, "onSearchSubmit error: %s", error.getMessage())
+                error -> Log.e(TAG, String.format("onSearchSubmit error: %s", error.getMessage()))
         );
 
         return true;

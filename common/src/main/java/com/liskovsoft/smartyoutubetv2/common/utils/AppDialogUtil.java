@@ -21,7 +21,7 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.helpers.PermissionHelpers;
 import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsRows;
@@ -1167,7 +1167,7 @@ public class AppDialogUtil {
                         videoPlaylistInfos -> showAddToPlaylistDialog(context, video, callback, videoPlaylistInfos, null),
                         error -> {
                             // Fallback to something on error
-                            Log.e(TAG, "Get playlists error: %s", error.getMessage());
+                            Log.e(TAG, String.format("Get playlists error: %s", error.getMessage()));
                             MessageHelpers.showMessage(context, R.string.section_is_empty);
                         }
                 );

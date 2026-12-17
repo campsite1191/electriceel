@@ -13,7 +13,7 @@ import androidx.media3.datasource.HttpDataSource.HttpDataSourceException;
 import androidx.media3.datasource.HttpDataSource.InvalidContentTypeException;
 import androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException;
 import androidx.media3.datasource.TransferListener;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 
 import java.io.IOException;
 import java.io.InterruptedIOException;
@@ -105,8 +105,7 @@ final class GoogleVideoFallbackDataSource implements DataSource {
                 mIsGet);
 
         if (nextUrl != null) {
-            Log.w(TAG, "Media host %s didn't answer, the next request goes to %s", Uri.parse(mRequestedUrl).getHost(),
-                    Uri.parse(nextUrl).getHost());
+            Log.w(TAG, String.format("Media host %s didn't answer, the next request goes to %s", Uri.parse(mRequestedUrl).getHost(), Uri.parse(nextUrl).getHost()));
         }
     }
 

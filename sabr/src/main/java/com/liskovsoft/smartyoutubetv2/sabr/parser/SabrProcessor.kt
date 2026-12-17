@@ -4,7 +4,7 @@ import android.util.Base64
 import androidx.media3.extractor.ExtractorInput
 import com.google.protobuf.ByteString
 import com.liskovsoft.sharedutils.helpers.Helpers
-import com.liskovsoft.sharedutils.mylogger.Log
+import android.util.Log
 import com.liskovsoft.smartyoutubetv2.sabr.parser.exceptions.SabrStreamError
 import com.liskovsoft.smartyoutubetv2.sabr.parser.misc.Utils
 import com.liskovsoft.smartyoutubetv2.sabr.parser.models.ConsumedRange
@@ -250,10 +250,7 @@ class SabrProcessor(
             )
         }
 
-        Log.d(
-            TAG, "Initialized Media Header %s for sequence %s. Segment: %s",
-            Utils.toLong(mediaHeader.headerId), sequenceNumber, segment
-        )
+        Log.d(TAG, String.format("Initialized Media Header %s for sequence %s. Segment: %s", Utils.toLong(mediaHeader.headerId), sequenceNumber, segment))
 
         return result
     }
@@ -262,7 +259,7 @@ class SabrProcessor(
     fun processMedia(headerId: Long, contentLength: Int, data: ExtractorInput): ProcessMediaResult {
         val segment = partialSegments[headerId]
         if (segment == null) {
-            Log.e(TAG, "Header ID %s not found", headerId)
+            Log.e(TAG, String.format("Header ID %s not found", headerId))
             throw SabrStreamError(String.format("Header ID %s not found in partial segments", headerId))
         }
 
@@ -272,7 +269,7 @@ class SabrProcessor(
         val result = ProcessMediaResult()
 
         if (!segment.discard) {
-            Log.d(TAG, "processMedia: part created. contentLength: %s", contentLength)
+            Log.d(TAG, String.format("processMedia: part created. contentLength: %s", contentLength))
             result.sabrPart = MediaSegmentDataSabrPart(
                 segment.initializedFormat.formatSelector,
                 segment.formatId,
@@ -285,7 +282,7 @@ class SabrProcessor(
                 segmentStartBytes
             )
         } else {
-            Log.d(TAG, "processMedia: part discarded. contentLength: %s, itag: %s", contentLength, segment.formatId.itag)
+            Log.d(TAG, String.format("processMedia: part discarded. contentLength: %s, itag: %s", contentLength, segment.formatId.itag))
             data.skipFully(contentLength)
         }
 
@@ -295,7 +292,7 @@ class SabrProcessor(
     fun processMediaEnd(headerId: Long): ProcessMediaEndResult {
         val segment = partialSegments.remove(headerId)
         if (segment == null) {
-            Log.e(TAG, "Header ID %s not found", headerId)
+            Log.e(TAG, String.format("Header ID %s not found", headerId))
             throw SabrStreamError(String.format("Header ID %s not found in partial segments", headerId))
         }
 
@@ -315,10 +312,7 @@ class SabrProcessor(
             }
         }
 
-        Log.d(
-            TAG, "MediaEnd for %s (sequence %s, data length = %s)",
-            segment.formatId, segment.sequenceNumber, segment.receivedDataLength
-        )
+        Log.d(TAG, String.format("MediaEnd for %s (sequence %s, data length = %s)", segment.formatId, segment.sequenceNumber, segment.receivedDataLength))
 
         val result = ProcessMediaEndResult()
 
@@ -344,7 +338,7 @@ class SabrProcessor(
                 segment.durationMs
             )
         } else {
-            Log.d(TAG, "Discarding media for %s", segment.initializedFormat.formatId)
+            Log.d(TAG, String.format("Discarding media for %s", segment.initializedFormat.formatId))
         }
 
         if (segment.isInitSegment) {
@@ -355,12 +349,8 @@ class SabrProcessor(
 
         if (segment.initializedFormat.currentSegment != null && isLive()) {
             val previousSegment = segment.initializedFormat.currentSegment!!
-            Log.d(
-                TAG, "Previous segment %s for format %s " +
-                        "estimated duration difference from this segment (%s): %sms",
-                previousSegment.sequenceNumber, segment.formatId, segment.sequenceNumber,
-                segment.startMs - (previousSegment.startMs + previousSegment.durationMs)
-            )
+            Log.d(TAG, String.format("Previous segment %s for format %s " +
+                        "estimated duration difference from this segment (%s): %sms", previousSegment.sequenceNumber, segment.formatId, segment.sequenceNumber, segment.startMs - (previousSegment.startMs + previousSegment.durationMs)))
         }
 
         segment.initializedFormat.currentSegment = segment
@@ -369,10 +359,7 @@ class SabrProcessor(
             // Segment is already consumed, do not create a new consumed range. It was probably discarded.
             // This can be expected to happen in the case of video-only, where we discard the audio track (and mark it as entirely buffered)
             // We still want to create/update consumed range for discarded media IF it is not already consumed
-            Log.d(
-                TAG, "%s} segment %s already consumed, not creating or updating consumed range (discard=%s)",
-                segment.formatId, segment.sequenceNumber, segment.discard
-            )
+            Log.d(TAG, String.format("%s} segment %s already consumed, not creating or updating consumed range (discard=%s)", segment.formatId, segment.sequenceNumber, segment.discard))
             return result
         }
 
@@ -391,11 +378,7 @@ class SabrProcessor(
                     segment.sequenceNumber
                 )
             )
-            Log.d(
-                TAG, "Created new consumed range for %s %s",
-                segment.initializedFormat.formatId,
-                segment.initializedFormat.consumedRanges[segment.initializedFormat.consumedRanges.size - 1]
-            )
+            Log.d(TAG, String.format("Created new consumed range for %s %s", segment.initializedFormat.formatId, segment.initializedFormat.consumedRanges[segment.initializedFormat.consumedRanges.size - 1]))
             return result
         }
 
@@ -421,7 +404,7 @@ class SabrProcessor(
         } else if (status == Status.ATTESTATION_REQUIRED) {
             resultStatus = if (attestation != null) PoTokenStatus.INVALID else PoTokenStatus.MISSING
         } else {
-            Log.w(TAG, "Received an unknown StreamProtectionStatus: %s", streamProtectionStatus)
+            Log.w(TAG, String.format("Received an unknown StreamProtectionStatus: %s", streamProtectionStatus))
         }
 
         val result = ProcessStreamProtectionStatusResult()
@@ -437,7 +420,7 @@ class SabrProcessor(
         val result = ProcessFormatInitializationMetadataResult()
 
         if (formatInitMetadata.hasFormatId() && selectedFormats.containsKey(formatInitMetadata.formatId.toString())) {
-            Log.d(TAG, "Format %s already initialized", formatInitMetadata.formatId)
+            Log.d(TAG, String.format("Format %s already initialized", formatInitMetadata.formatId))
             return result
         }
 
@@ -519,7 +502,7 @@ class SabrProcessor(
 
         if (formatInitMetadata.hasFormatId()) {
             selectedFormats[formatInitMetadata.formatId.toString()] = initializedFormat
-            Log.d(TAG, "Initialized Format: %s", initializedFormat.formatId)
+            Log.d(TAG, String.format("Initialized Format: %s", initializedFormat.formatId))
         }
 
         if (!initializedFormat.discard) {
@@ -535,7 +518,7 @@ class SabrProcessor(
 
     fun processNextRequestPolicy(nextRequestPolicy: NextRequestPolicy) {
         this.nextRequestPolicy = nextRequestPolicy
-        Log.d(TAG, "Registered new NextRequestPolicy: %s", nextRequestPolicy)
+        Log.d(TAG, String.format("Registered new NextRequestPolicy: %s", nextRequestPolicy))
     }
 
     fun processLiveMetadata(liveMetadata: LiveMetadata): ProcessLiveMetadataResult {
@@ -563,10 +546,7 @@ class SabrProcessor(
             if (liveMetadata.hasMinSeekableTimescale()) liveMetadata.minSeekableTimescale.toLong() else -1
         )
         if (minSeekableTimeMs != -1L && playerTimeMs > 0 && playerTimeMs < minSeekableTimeMs) {
-            Log.d(
-                TAG, "Player time %s is less than min seekable time %s, simulating server seek",
-                playerTimeMs, minSeekableTimeMs
-            )
+            Log.d(TAG, String.format("Player time %s is less than min seekable time %s, simulating server seek", playerTimeMs, minSeekableTimeMs))
             playerTimeMs = minSeekableTimeMs
             for (izf in selectedFormats.values) {
                 izf.currentSegment = null // Clear the current segment as we expect segments to no longer be in order.
@@ -591,7 +571,7 @@ class SabrProcessor(
         if (seekTo == -1L) {
             throw SabrStreamError(String.format("Server sent a SabrSeek part that is missing required seek data: %s", sabrSeek))
         }
-        Log.d(TAG, "Seeking to %sms", seekTo)
+        Log.d(TAG, String.format("Seeking to %sms", seekTo))
         playerTimeMs = seekTo
 
         val result = ProcessSabrSeekResult()
@@ -636,27 +616,27 @@ class SabrProcessor(
         if (sabrCtxUpdate.hasSendByDefault()) {
             sabrContextsToSend.add(sabrCtxUpdate.type)
         }
-        Log.d(TAG, "Registered SabrContextUpdate %s", sabrCtxUpdate)
+        Log.d(TAG, String.format("Registered SabrContextUpdate %s", sabrCtxUpdate))
     }
 
     fun processSabrContextSendingPolicy(sabrCtxSendingPolicy: SabrContextSendingPolicy) {
         for (startType in sabrCtxSendingPolicy.startPolicyList) {
             if (!sabrContextsToSend.contains(startType)) {
-                Log.d(TAG, "Server requested to enable SABR Context Update for type %s", startType)
+                Log.d(TAG, String.format("Server requested to enable SABR Context Update for type %s", startType))
                 sabrContextsToSend.add(startType)
             }
         }
 
         for (stopType in sabrCtxSendingPolicy.stopPolicyList) {
             if (!sabrContextsToSend.contains(stopType)) {
-                Log.d(TAG, "Server requested to disable SABR Context Update for type %s", stopType)
+                Log.d(TAG, String.format("Server requested to disable SABR Context Update for type %s", stopType))
                 sabrContextsToSend.remove(stopType)
             }
         }
 
         for (discardType in sabrCtxSendingPolicy.discardPolicyList) {
             if (!sabrContextsToSend.contains(discardType)) {
-                Log.d(TAG, "Server requested to discard SABR Context Update for type %s", discardType)
+                Log.d(TAG, String.format("Server requested to discard SABR Context Update for type %s", discardType))
                 sabrContextUpdates.remove(discardType)
             }
         }

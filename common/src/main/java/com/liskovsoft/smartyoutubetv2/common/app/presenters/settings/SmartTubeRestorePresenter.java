@@ -8,7 +8,7 @@ import android.os.Environment;
 
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.helpers.PermissionHelpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.prefs.SharedPreferencesBase;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
@@ -237,7 +237,7 @@ public class SmartTubeRestorePresenter extends BasePresenter<Void> {
     }
 
     private void showError(Throwable error) {
-        Log.e(TAG, "Restore of SmartTube's backup: %s", error.getMessage());
+        Log.e(TAG, String.format("Restore of SmartTube's backup: %s", error.getMessage()));
         MessageHelpers.showLongMessage(getContext(), getContext().getString(R.string.app_restore) + ": " + error.getMessage());
         SmartTubeBackupImporter.cleanUp(getContext());
     }

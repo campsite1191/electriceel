@@ -17,7 +17,7 @@ import com.liskovsoft.googlecommon.common.helpers.ConnectionErrors;
 import com.liskovsoft.googlecommon.common.helpers.NoAnswerException;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Playlist;
@@ -293,7 +293,7 @@ public class SuggestionsController extends BasePlayerController {
                             }
                         },
                         error -> {
-                            Log.e(TAG, "continueGroup error: %s", error.getMessage());
+                            Log.e(TAG, String.format("continueGroup error: %s", error.getMessage()));
                             if (getPlayer() != null) {
                                 getPlayer().showProgressBar(false);
                             }
@@ -432,7 +432,7 @@ public class SuggestionsController extends BasePlayerController {
                         },
                         error -> {
                             String reason = describeMetadataError(error);
-                            Log.e(TAG, "loadSuggestions error: %s", reason);
+                            Log.e(TAG, String.format("loadSuggestions error: %s", reason));
 
                             // Usual errors here is something with title parsing. One of the network's or the server's is said when the
                             // next video waits for it (see VideoLoaderController#waitMetadataSync), after it's asked again.
@@ -710,14 +710,14 @@ public class SuggestionsController extends BasePlayerController {
         RxHelper.disposeActions(mShortsContinueAction);
         mShortsContinueGroup = group;
 
-        Log.d(TAG, "continueShortsGroup: %s", group.getTitle());
+        Log.d(TAG, String.format("continueShortsGroup: %s", group.getTitle()));
 
         mShortsContinueAction = HiddenVideoResolver.resolveGroup(getContext(), mContentService.continueGroupObserve(group.getMediaGroup()),
                         group.getSection())
                 .subscribe(
                         page -> onShortsPage(group, page),
                         error -> {
-                            Log.e(TAG, "continueShortsGroup error: %s", error.getMessage());
+                            Log.e(TAG, String.format("continueShortsGroup error: %s", error.getMessage()));
                             answerNextShort(group);
                         },
                         () -> answerNextShort(group) // without a page: the callback still waits
@@ -879,7 +879,7 @@ public class SuggestionsController extends BasePlayerController {
         mActions.add(HiddenVideoResolver.resolveGroups(getContext(), Observable.just(shown), null)
                 .subscribe(
                         resolved -> appendSuggestionRows(video, resolved),
-                        error -> Log.e(TAG, "appendSuggestions error: %s", error.getMessage())
+                        error -> Log.e(TAG, String.format("appendSuggestions error: %s", error.getMessage()))
                 ));
     }
 
@@ -1193,7 +1193,7 @@ public class SuggestionsController extends BasePlayerController {
         int index = group.getVideos().indexOf(video);
 
         if (index >= 0) { // continuation group starts with zero index
-            Log.d(TAG, "Found current video index: %s", index);
+            Log.d(TAG, String.format("Found current video index: %s", index));
             Video found = group.getVideos().get(index);
             if (!found.isMix() || video.isSectionPlaylistEnabled(getContext())) {
                 getPlayer().focusSuggestedItem(found);

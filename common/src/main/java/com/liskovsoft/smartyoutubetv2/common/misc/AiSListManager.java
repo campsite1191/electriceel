@@ -8,7 +8,7 @@ import com.liskovsoft.mediaserviceinterfaces.data.AiSListData;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.VideoChannel;
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AiSListFilterData;
@@ -520,7 +520,7 @@ public class AiSListManager implements OnDataChange {
 
         Observable<Map<String, VideoChannel>> batch = batchLookup.getVideoChannels(new ArrayList<>(batched.values()))
                 .onErrorReturn(error -> {
-                    Log.e(TAG, "Can't find the handles of %s channels: %s", batched.size(), error.getMessage());
+                    Log.e(TAG, String.format("Can't find the handles of %s channels: %s", batched.size(), error.getMessage()));
                     return Collections.emptyMap();
                 })
                 .cache();
@@ -586,7 +586,7 @@ public class AiSListManager implements OnDataChange {
         return lookup
                 .map(AiSListManager::copyHandles)
                 .onErrorReturn(error -> {
-                    Log.e(TAG, "Can't find the handle of %s: %s", author, error.getMessage());
+                    Log.e(TAG, String.format("Can't find the handle of %s: %s", author, error.getMessage()));
                     return NO_HANDLES;
                 })
                 .doOnNext(handles -> {
@@ -641,7 +641,7 @@ public class AiSListManager implements OnDataChange {
     private static void runInOrder(Runnable task) {
         Completable.fromRunnable(task)
                 .subscribeOn(Schedulers.single())
-                .subscribe(() -> {}, error -> Log.e(TAG, "Reported channels error: %s", error.getMessage()));
+                .subscribe(() -> {}, error -> Log.e(TAG, String.format("Reported channels error: %s", error.getMessage())));
     }
 
     /**
@@ -892,7 +892,7 @@ public class AiSListManager implements OnDataChange {
                     mFirstLoadEnded.onNext(true);
                 },
                 error -> {
-                    Log.e(TAG, "Can't load AiSList: %s", error.getMessage());
+                    Log.e(TAG, String.format("Can't load AiSList: %s", error.getMessage()));
                     mFirstLoadEnded.onNext(true);
                 });
     }

@@ -3,7 +3,7 @@ package com.liskovsoft.smartyoutubetv2.common.misc;
 import android.annotation.SuppressLint;
 import android.content.Context;
 
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
@@ -165,7 +165,7 @@ public class BlockedChannelManager {
         }
 
         RxHelper.execute(lookUp(video.videoId), handles -> getData().setChannelId(channelName, getChannelId(video)),
-                error -> Log.e(TAG, "Can't block %s by its id: %s", channelName, ErrorMessages.describe(error)));
+                error -> Log.e(TAG, String.format("Can't block %s by its id: %s", channelName, ErrorMessages.describe(error))));
     }
 
     /**
@@ -295,7 +295,7 @@ public class BlockedChannelManager {
     private Observable<Map<String, String>> lookUp(String videoId) {
         return mRunningLookups.computeIfAbsent(videoId, key -> mLookup.getChannelHandles(videoId)
                 .onErrorReturn(error -> {
-                    Log.e(TAG, "Can't find the channel of %s: %s", videoId, error.getMessage());
+                    Log.e(TAG, String.format("Can't find the channel of %s: %s", videoId, error.getMessage()));
                     return NO_HANDLES;
                 })
                 .doOnNext(handles -> {

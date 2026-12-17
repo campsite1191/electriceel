@@ -9,7 +9,7 @@ import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
 import com.liskovsoft.sharedutils.helpers.Helpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
@@ -244,7 +244,7 @@ public class SubscriptionsManager {
                         return true;
                     })
                     .onErrorReturn(error -> {
-                        Log.e(TAG, "Can't read the subscriptions: %s", error.getMessage());
+                        Log.e(TAG, String.format("Can't read the subscriptions: %s", error.getMessage()));
                         mFailedAccount = account;
                         mFailedTimeMs = System.currentTimeMillis();
                         return true;
@@ -353,7 +353,7 @@ public class SubscriptionsManager {
         try {
             restored = readChannels();
         } catch (RuntimeException e) {
-            Log.e(TAG, "Can't read %s: %s", mChannelsFile, e.getMessage());
+            Log.e(TAG, String.format("Can't read %s: %s", mChannelsFile, e.getMessage()));
         }
 
         Snapshot result = restored;

@@ -5,7 +5,7 @@ import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.WindowManager;
 
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.ModeSyncManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.GlobalKeyTranslator;
@@ -70,7 +70,7 @@ public abstract class LeanbackActivity extends MotherActivity {
     @SuppressLint("RestrictedApi")
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
-        Log.d(TAG, event);
+        Log.d(TAG, event.toString());
 
         KeyEvent newEvent = mGlobalKeyTranslator.translate(event);
         return super.dispatchKeyEvent(newEvent);
@@ -121,7 +121,7 @@ public abstract class LeanbackActivity extends MotherActivity {
             return;
         }
 
-        Log.d(TAG, "%s has no window focus. Making WindowManager look for it again...", getClass().getSimpleName());
+        Log.d(TAG, String.format("%s has no window focus. Making WindowManager look for it again...", getClass().getSimpleName()));
 
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
         Utils.postDelayed(mMakeWindowFocusable, UNFOCUSABLE_MS);

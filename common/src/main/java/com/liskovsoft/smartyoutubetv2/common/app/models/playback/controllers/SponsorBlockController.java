@@ -8,7 +8,7 @@ import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata;
 import com.liskovsoft.mediaserviceinterfaces.data.SponsorSegment;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerController;
@@ -208,7 +208,7 @@ public class SponsorBlockController extends BasePlayerController {
                 .flatMap(this::startSponsorWatcher)
                 .subscribe(
                         this::skipSegment,
-                        error -> Log.d(TAG, "It's ok. Nothing to block in this video. Error msg: %s", error.getMessage())
+                        error -> Log.d(TAG, String.format("It's ok. Nothing to block in this video. Error msg: %s", error.getMessage()))
                 );
     }
 

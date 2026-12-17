@@ -8,7 +8,7 @@ import com.liskovsoft.smartyoutubetv2.sabr.SabrLiveHeadProtocol;
 import com.liskovsoft.smartyoutubetv2.sabr.parser.misc.Utils;
 import com.liskovsoft.googlecommon.common.helpers.DefaultHeaders;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
 import com.liskovsoft.youtubeapi.videoinfo.SabrLiveHead;
 
@@ -67,7 +67,7 @@ public final class SabrLiveHeadFetcher implements SabrLiveHead.Source {
                 ResponseBody responseBody = response.body();
 
                 if (!response.isSuccessful() || responseBody == null) {
-                    Log.e(TAG, "Response %s", response.code());
+                    Log.e(TAG, String.format("Response %s", response.code()));
                     throw new IOException("HTTP " + response.code());
                 }
 

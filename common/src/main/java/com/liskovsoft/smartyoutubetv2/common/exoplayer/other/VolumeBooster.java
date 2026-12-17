@@ -11,7 +11,7 @@ import androidx.media3.common.Format;
 import androidx.media3.common.Player;
 import androidx.media3.common.Tracks;
 import androidx.media3.exoplayer.ExoPlayer;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.smartyoutubetv2.common.misc.TickleManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.TickleManager.TickleListener;
 
@@ -52,7 +52,7 @@ public class VolumeBooster implements Player.Listener, TickleListener {
             }
         }
 
-        Log.d(TAG, "Audio session id is %s, supported gain %s", audioSessionId, LoudnessEnhancer.PARAM_TARGET_GAIN_MB);
+        Log.d(TAG, String.format("Audio session id is %s, supported gain %s", audioSessionId, LoudnessEnhancer.PARAM_TARGET_GAIN_MB));
 
         if (mBooster != null && audioSessionId == mCurrentSessionId) {
             return; // Already initialized for this session
@@ -100,7 +100,7 @@ public class VolumeBooster implements Player.Listener, TickleListener {
             mTickleCount = 0;
             try {
                 mBooster.setTargetGain(mGainMb);
-                Log.d(TAG, "Drift fix: re-applied target gain %s mB", mGainMb);
+                Log.d(TAG, String.format("Drift fix: re-applied target gain %s mB", mGainMb));
             } catch (RuntimeException e) {
                 e.printStackTrace();
             }

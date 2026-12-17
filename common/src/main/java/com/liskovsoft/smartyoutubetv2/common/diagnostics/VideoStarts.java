@@ -20,7 +20,7 @@ import com.liskovsoft.smartyoutubetv2.sabr.DefaultSabrChunkSource;
 import com.liskovsoft.smartyoutubetv2.sabr.parser.SabrStream;
 import com.liskovsoft.sharedutils.cronet.CronetManager;
 import com.liskovsoft.sharedutils.helpers.Helpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
@@ -2292,7 +2292,7 @@ public final class VideoStarts {
      */
     public static void cancel() {
         if (sTimer != null) {
-            Log.d(TAG, "Video start cancelled: %s", sTimer.videoId);
+            Log.d(TAG, String.format("Video start cancelled: %s", sTimer.videoId));
         }
 
         sTimer = null;
@@ -2373,13 +2373,13 @@ public final class VideoStarts {
 
         // A reload after a start that gave up, that didn't play either: counted, not recorded (see #onReload)
         if (timer.isRecovery) {
-            Log.d(TAG, "Recovery reload %s after %d ms: %s", outcome, now - timer.t0, timer.videoId);
+            Log.d(TAG, String.format("Recovery reload %s after %d ms: %s", outcome, now - timer.t0, timer.videoId));
             return;
         }
 
         // Unplayable (or not begun) is the app's own outcome, not the user skipping it
         if (now - timer.t0 < MIN_ABANDONED_MS && !Helpers.equalsAny(outcome, VideoStart.OUTCOME_UNPLAYABLE, VideoStart.OUTCOME_UPCOMING)) {
-            Log.d(TAG, "Video start %s after %d ms: %s", outcome, now - timer.t0, timer.videoId);
+            Log.d(TAG, String.format("Video start %s after %d ms: %s", outcome, now - timer.t0, timer.videoId));
             return;
         }
 
@@ -2422,7 +2422,7 @@ public final class VideoStarts {
         try {
             sStartProgress.set(isInProgress);
         } catch (RuntimeException e) {
-            Log.e(TAG, "Can't tell the start: %s", e.getMessage());
+            Log.e(TAG, String.format("Can't tell the start: %s", e.getMessage()));
         }
     }
 
@@ -2649,7 +2649,7 @@ public final class VideoStarts {
         try {
             return sPreviousExit.get();
         } catch (RuntimeException e) {
-            Log.e(TAG, "Can't read the previous exit: %s", e.getMessage());
+            Log.e(TAG, String.format("Can't read the previous exit: %s", e.getMessage()));
             return null;
         }
     }
@@ -2678,7 +2678,7 @@ public final class VideoStarts {
             }
         } catch (RuntimeException e) {
             // Recorded without them
-            Log.e(TAG, "Can't read the warm-ups: %s", e.getMessage());
+            Log.e(TAG, String.format("Can't read the warm-ups: %s", e.getMessage()));
         }
 
         return result;

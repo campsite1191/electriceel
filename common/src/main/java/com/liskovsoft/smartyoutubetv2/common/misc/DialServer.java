@@ -5,7 +5,7 @@ import android.net.wifi.WifiManager;
 import android.os.Build;
 
 import com.liskovsoft.mediaserviceinterfaces.RemoteControlService;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -152,7 +152,7 @@ public class DialServer {
             }
         } catch (IOException e) {
             if (mRunning) {
-                Log.e(TAG, "SSDP error: %s", e.getMessage());
+                Log.e(TAG, String.format("SSDP error: %s", e.getMessage()));
             }
         } finally {
             closeQuietly(mSsdpSocket);
@@ -177,7 +177,7 @@ public class DialServer {
         try (DatagramSocket socket = new DatagramSocket()) {
             socket.send(new DatagramPacket(data, data.length, address, port));
         } catch (IOException e) {
-            Log.e(TAG, "SSDP reply failed: %s", e.getMessage());
+            Log.e(TAG, String.format("SSDP reply failed: %s", e.getMessage()));
         }
     }
 
@@ -188,7 +188,7 @@ public class DialServer {
             mHttpSocket = new ServerSocket();
             mHttpSocket.setReuseAddress(true);
             mHttpSocket.bind(new InetSocketAddress(HTTP_PORT));
-            Log.d(TAG, "HTTP listening on %s", HTTP_PORT);
+            Log.d(TAG, String.format("HTTP listening on %s", HTTP_PORT));
             while (mRunning) {
                 Socket client = mHttpSocket.accept();
 
@@ -204,7 +204,7 @@ public class DialServer {
             }
         } catch (IOException e) {
             if (mRunning) {
-                Log.e(TAG, "HTTP error: %s", e.getMessage());
+                Log.e(TAG, String.format("HTTP error: %s", e.getMessage()));
             }
         } finally {
             // Stopped before it was bound, the stop had nothing to close: the port would stay taken, and the next start couldn't bind it
@@ -282,7 +282,7 @@ public class DialServer {
             }
         } catch (IOException | RuntimeException e) {
             // Whatever a peer sent: uncaught on this thread, it would end the app
-            Log.d(TAG, "HTTP client error: %s", e.getMessage());
+            Log.d(TAG, String.format("HTTP client error: %s", e.getMessage()));
         } finally {
             mClients.decrementAndGet();
         }
@@ -309,7 +309,7 @@ public class DialServer {
     }
 
     private void onLaunch(String pairingCode) {
-        Log.d(TAG, "Launch requested, pairing code present: %s", pairingCode != null);
+        Log.d(TAG, String.format("Launch requested, pairing code present: %s", pairingCode != null));
         if (pairingCode == null) {
             return;
         }
@@ -322,7 +322,7 @@ public class DialServer {
         } catch (RuntimeException e) {
             // YouTube can't be reached (e.g. its name isn't resolved): the request throws (see RetrofitHelper#getResponse). Uncaught
             // on a thread of its own, that ended the app.
-            Log.e(TAG, "Can't register the pairing code: %s", e.getMessage());
+            Log.e(TAG, String.format("Can't register the pairing code: %s", e.getMessage()));
         }
     }
 
@@ -427,7 +427,7 @@ public class DialServer {
                 }
             }
         } catch (SocketException e) {
-            Log.e(TAG, "Can't get local address: %s", e.getMessage());
+            Log.e(TAG, String.format("Can't get local address: %s", e.getMessage()));
         }
         return null;
     }

@@ -14,7 +14,7 @@ import com.liskovsoft.mediaserviceinterfaces.data.ItemGroup;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.locale.LocaleUtility;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
@@ -1228,7 +1228,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                             }
                         },
                         error -> {
-                            Log.e(TAG, "searchSection error: %s", error.getMessage());
+                            Log.e(TAG, String.format("searchSection error: %s", error.getMessage()));
 
                             if (getView() != null) {
                                 getView().showProgressBar(false);
@@ -1275,7 +1275,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                             showSectionResults(results, sectionSearch.find(results.queryWords, from));
                         },
                         error -> {
-                            Log.e(TAG, "searchSection error: %s", error.getMessage());
+                            Log.e(TAG, String.format("searchSection error: %s", error.getMessage()));
 
                             // No page after the last one read (e.g. the next one came back empty)
                             if (ErrorMessages.isEmptyResult(error)) {
@@ -1443,7 +1443,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
             return;
         }
 
-        Log.d(TAG, "Update section %s", mCurrentSection.getTitle());
+        Log.d(TAG, String.format("Update section %s", mCurrentSection.getTitle()));
         updateSection(mCurrentSection);
     }
 
@@ -1639,7 +1639,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
                         },
                         error -> {
-                            Log.e(TAG, "updateRowsHeader error: %s", error.getMessage());
+                            Log.e(TAG, String.format("updateRowsHeader error: %s", error.getMessage()));
                             handleLoadError(error);
                         }, () -> handleLoadError(null));
 
@@ -1821,7 +1821,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                             isReadOn.set(continueGroupIfNeeded(videoGroup) && videoGroup.isEmpty());
                         },
                         error -> {
-                            Log.e(TAG, "updateGridHeader error: %s", error.getMessage());
+                            Log.e(TAG, String.format("updateGridHeader error: %s", error.getMessage()));
 
                             if (ErrorMessages.isEmptyResult(error) && showLocalHistoryIfEmpty()) {
                                 return;
@@ -1904,7 +1904,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                             }
                         },
                         error -> {
-                            Log.e(TAG, "continueGroup error: %s", error.getMessage());
+                            Log.e(TAG, String.format("continueGroup error: %s", error.getMessage()));
                             if (getView() != null) {
                                 getView().showProgressBar(false);
 

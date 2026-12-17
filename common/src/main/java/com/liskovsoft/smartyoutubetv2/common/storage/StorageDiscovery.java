@@ -7,7 +7,7 @@ import android.os.Build;
 
 import androidx.annotation.Nullable;
 
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 
 import java.net.Inet6Address;
 import java.net.InetAddress;
@@ -61,7 +61,7 @@ final class StorageDiscovery {
         NsdManager.DiscoveryListener listener = new NsdManager.DiscoveryListener() {
             @Override
             public void onStartDiscoveryFailed(String serviceType, int errorCode) {
-                Log.w(TAG, "Discovery failed: %s", errorCode);
+                Log.w(TAG, String.format("Discovery failed: %s", errorCode));
                 started.countDown();
             }
 
@@ -97,7 +97,7 @@ final class StorageDiscovery {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         } catch (RuntimeException e) {
-            Log.e(TAG, "Discovery: %s", e.getMessage());
+            Log.e(TAG, String.format("Discovery: %s", e.getMessage()));
         } finally {
             try {
                 nsd.stopServiceDiscovery(listener);
@@ -126,7 +126,7 @@ final class StorageDiscovery {
                 String url = serverInfo.publicUrl != null && !serverInfo.publicUrl.isEmpty() ? serverInfo.publicUrl : server.url;
                 result.add(new Found(serverInfo.name, url, serverInfo.instanceId));
             } catch (Exception e) {
-                Log.w(TAG, "%s doesn't answer: %s", server.url, e.getMessage());
+                Log.w(TAG, String.format("%s doesn't answer: %s", server.url, e.getMessage()));
             }
         }
 
@@ -142,7 +142,7 @@ final class StorageDiscovery {
             nsd.resolveService(info, new NsdManager.ResolveListener() {
                 @Override
                 public void onResolveFailed(NsdServiceInfo serviceInfo, int errorCode) {
-                    Log.w(TAG, "Resolve of %s failed: %s", serviceInfo.getServiceName(), errorCode);
+                    Log.w(TAG, String.format("Resolve of %s failed: %s", serviceInfo.getServiceName(), errorCode));
                     done.countDown();
                 }
 
@@ -154,12 +154,12 @@ final class StorageDiscovery {
             });
             if (!done.await(RESOLVE_MS, TimeUnit.MILLISECONDS)) {
                 // No answer: e.g. a server host whose answers go out of another interface than the one the question came in on
-                Log.w(TAG, "Resolve of %s: no answer in %s ms", info.getServiceName(), RESOLVE_MS);
+                Log.w(TAG, String.format("Resolve of %s: no answer in %s ms", info.getServiceName(), RESOLVE_MS));
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         } catch (RuntimeException e) {
-            Log.w(TAG, "Resolve: %s", e.getMessage());
+            Log.w(TAG, String.format("Resolve: %s", e.getMessage()));
         }
 
         return out[0];

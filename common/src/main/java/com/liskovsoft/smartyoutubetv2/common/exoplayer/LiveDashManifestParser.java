@@ -17,7 +17,7 @@ import androidx.media3.exoplayer.dash.manifest.SegmentBase.MultiSegmentBase;
 import androidx.media3.exoplayer.dash.manifest.SegmentBase.SegmentList;
 import androidx.media3.exoplayer.dash.manifest.SegmentBase.SegmentTimelineElement;
 import com.liskovsoft.sharedutils.helpers.Helpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.querystringparser.UrlQueryString;
 import com.liskovsoft.sharedutils.querystringparser.UrlQueryStringFactory;
 

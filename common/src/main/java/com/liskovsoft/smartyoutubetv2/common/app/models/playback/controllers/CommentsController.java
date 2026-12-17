@@ -10,7 +10,7 @@ import com.liskovsoft.mediaserviceinterfaces.data.CommentItem;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
-import com.liskovsoft.sharedutils.mylogger.Log;
+import android.util.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerController;
@@ -287,7 +287,7 @@ public class CommentsController extends BasePlayerController {
                             // Nothing it could read, and no request of it failed: the panel says there's nothing there
                             boolean isEmpty = ErrorMessages.isEmptyResult(error);
                             String reason = ErrorMessages.describe(error);
-                            Log.e(TAG, "Comments not loaded: %s", reason);
+                            Log.e(TAG, String.format("Comments not loaded: %s", reason));
                             Plays.onCommentsDone(videoId, isEmpty ? Plays.COMMENTS_EMPTY : Plays.COMMENTS_FAILED, isEmpty ? 0 : -1,
                                     isEmpty ? EMPTY_UNREADABLE : null, isEmpty ? null : reason);
 
