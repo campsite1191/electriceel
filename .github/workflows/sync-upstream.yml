@@ -1,12 +1,12 @@
 name: Sync Upstream
 
-# Keeps all three forks rebased on cygnusx upstream in build order:
-# MediaServiceCore, SharedModules, then ElectricEel. Every rebase runs before
-# any push, so a conflict stops the job without moving a fork. SYNC_TOKEN must
-# be a PAT with write access to all three forks: the default GITHUB_TOKEN only
-# sees this repository and its pushes do not trigger CI. Afterwards the newest
-# upstream version tag is moved to the rebased HEAD (or CI is dispatched on it
-# when it already points there), rebuilding the same release in place.
+# Keeps the fork rebased on cygnusx upstream ElectricEel. The SharedModules
+# and MediaServiceCore forks are bundled in this repository (SharedModules/ and
+# MediaServiceCore/) and patched in-tree. SYNC_TOKEN must be a PAT with write
+# access to this repository: the default GITHUB_TOKEN's pushes do not trigger
+# CI. Afterwards the newest upstream version tag is moved to the rebased HEAD
+# (or CI is dispatched on it when it already points there), rebuilding the same
+# release in place.
 on:
   schedule:
     - cron: '0 6 * * *'
@@ -30,7 +30,7 @@ jobs:
       - name: Check Sync Token
         run: |
           if [ -z "${SYNC_TOKEN}" ]; then
-            echo "SYNC_TOKEN is required: it pushes all three forks and triggers CI."
+            echo "SYNC_TOKEN is required: it pushes the fork and triggers CI."
             exit 1
           fi
 
@@ -42,61 +42,18 @@ jobs:
           token: ${{ secrets.SYNC_TOKEN }}
           path: ElectricEel
 
-      - name: Checkout MediaServiceCore
-        uses: actions/checkout@v6
-        with:
-          repository: campsite1191/MediaServiceCore
-          ref: master
-          fetch-depth: 0
-          token: ${{ secrets.SYNC_TOKEN }}
-          path: MediaServiceCore
-
-      - name: Checkout SharedModules
-        uses: actions/checkout@v6
-        with:
-          repository: campsite1191/SharedModules
-          ref: master
-          fetch-depth: 0
-          token: ${{ secrets.SYNC_TOKEN }}
-          path: SharedModules
-
       - name: Configure Git Identity
         run: |
           git config --global user.name "campsite1191"
           git config --global user.email "149508438+campsite1191@users.noreply.github.com"
 
-      # All three rebases run before the first push: a conflict leaves every
-      # fork where it was and fails the job for manual resolution.
-      - name: Rebase MediaServiceCore
-        working-directory: MediaServiceCore
-        run: |
-          git remote add upstream https://github.com/cygnusx-1-org/MediaServiceCore.git
-          git fetch upstream master
-          git rebase upstream/master
-
-      - name: Rebase SharedModules
-        working-directory: SharedModules
-        run: |
-          git remote add upstream https://github.com/cygnusx-1-org/SharedModules.git
-          git fetch upstream master
-          git rebase upstream/master
-
+      # A conflict stops the job without pushing, for manual resolution.
       - name: Rebase ElectricEel
         working-directory: ElectricEel
         run: |
           git remote add upstream https://github.com/cygnusx-1-org/electriceel.git
           git fetch upstream master
           git rebase upstream/master
-
-      # Siblings first: ElectricEel's build reads both, so they must be pushed
-      # before the release below is built.
-      - name: Push MediaServiceCore
-        working-directory: MediaServiceCore
-        run: git push --force-with-lease origin master
-
-      - name: Push SharedModules
-        working-directory: SharedModules
-        run: git push --force-with-lease origin master
 
       - name: Push ElectricEel
         working-directory: ElectricEel

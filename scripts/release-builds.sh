@@ -11,9 +11,9 @@ if [ -z "$VERSION_NAME" ]; then
   exit 1
 fi
 
-# electriceel and the sibling repos its build reads (settings.gradle). All three get the version
-# tag, so the release can be rebuilt from them.
-RELEASE_REPOS=("." "../MediaServiceCore" "../SharedModules")
+# The whole release is built and tagged from this repository (SharedModules and
+# MediaServiceCore are bundled in it).
+RELEASE_REPOS=(".")
 
 repo_name() {
   basename "$(git -C "${1}" rev-parse --show-toplevel)"

@@ -25,9 +25,9 @@ APKS=(
 #   https://github.com/campsite1191/electriceel/releases/download/latest/ElectricEel_stable_armeabi-v7a.apk
 LATEST_TAG="latest"
 
-# electriceel and the sibling repos its build reads (settings.gradle), all tagged by
-# scripts/release-builds.sh
-RELEASE_REPOS=("." "../MediaServiceCore" "../SharedModules")
+# The whole release is built and tagged from this repository (SharedModules and
+# MediaServiceCore are bundled in it).
+RELEASE_REPOS=(".")
 
 # Guard the trees before uploading anything to GitHub. The APK filenames carry no commit, so the
 # only way to know they match the release is to build them from the tagged commits, unmodified.

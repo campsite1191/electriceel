@@ -13,13 +13,6 @@ concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  # settings.gradle builds against MediaServiceCore and SharedModules cloned next to this repo (see Build in README.md)
-  # MediaServiceCore comes from this fork (maxres thumbnails by default, see YouTubeHelper#findOptimalResThumbnailUrl)
-  MEDIA_SERVICE_CORE_OWNER: campsite1191
-  # SharedModules comes from this fork (materialVersion pin lives there, see constants.gradle)
-  SHARED_MODULES_OWNER: campsite1191
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -37,18 +30,6 @@ jobs:
         uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
           path: electriceel
-
-      - name: Checkout MediaServiceCore
-        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
-        with:
-          repository: ${{ env.MEDIA_SERVICE_CORE_OWNER }}/MediaServiceCore
-          path: MediaServiceCore
-
-      - name: Checkout SharedModules
-        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
-        with:
-          repository: ${{ env.SHARED_MODULES_OWNER }}/SharedModules
-          path: SharedModules
 
       # Java 24 sources (e.g. commons-io), and Gradle 9.6 doesn't run on a newer one than 25
       - name: Set up JDK 25
