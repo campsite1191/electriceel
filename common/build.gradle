@@ -153,7 +153,6 @@ dependencies {
 
     //////// END EXOPLAYER //////////
 
-    implementation 'androidx.media:media:' + mediaXVersion // exoplayer fix
 
     implementation 'com.github.bumptech.glide:glide:' + glideVersion
 
