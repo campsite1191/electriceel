@@ -332,11 +332,7 @@
     <string name="custom_theme_preview_video">Рэкамендаванае відэа</string>
     <string name="custom_theme_preview_video_info">Канал • 1,2 млн прагл.</string>
     <string name="custom_theme_preview_playlist_info">Плэй-ліст • 48 відэа</string>
-    <string name="settings_skins">Афармленні</string>
-    <string name="skin_classic">Класічнае</string>
     <string name="skin_modern">Сучаснае</string>
-    <string name="skin_hybrid">Гібрыднае</string>
-    <string name="skin_hybrid_classic_player">Гібрыднае (класічны прайгравальнік)</string>
     <string name="hide_none_account">Хаваць «%1$s» у кнопцы ўліковага запісу (%2$s)</string>
     <string name="git_repository">Git-рэпазіторый</string>
     <string name="hide_content_mixes">Міксы</string>

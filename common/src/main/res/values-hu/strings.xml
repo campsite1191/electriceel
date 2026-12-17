@@ -307,11 +307,7 @@
   <string name="custom_theme_preview_video">Kiemelt videó</string>
   <string name="custom_theme_preview_video_info">Csatorna • 1,2 M néző</string>
   <string name="custom_theme_preview_playlist_info">Videólista • 48 videó</string>
-  <string name="settings_skins">Felületek</string>
-  <string name="skin_classic">Klasszikus</string>
   <string name="skin_modern">Modern</string>
-  <string name="skin_hybrid">Hibrid</string>
-  <string name="skin_hybrid_classic_player">Hibrid (klasszikus lejátszó)</string>
   <string name="hide_none_account">„%1$s” elrejtése a fiókgombnál (%2$s)</string>
   <string name="git_repository">Git-tároló</string>
   <string name="hide_content_mixes">Mixek</string>

@@ -8,8 +8,6 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.ContextMenuManager;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.ContextMenuProvider;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.channelgroup.ChannelGroupMenuProvider;
-import com.liskovsoft.smartyoutubetv2.common.misc.SkinTraits;
-import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.ColorScheme;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
@@ -55,7 +53,6 @@ public class MainUIDataTest {
 
     @After
     public void tearDown() {
-        Skins.setProvider(null);
         Utils.sHandler.removeCallbacksAndMessages(null);
         getPrefs().onAccountChanged(null);
         getPrefs().resetSharedSettingsProfileForTesting();
@@ -155,164 +152,38 @@ public class MainUIDataTest {
     }
 
     /**
-     * New users (a new profile, no settings saved) get the modern skin, saved at once: it stays once the profile is used
+     * A used profile that never saved these settings gets Electric Blue Gradient
      */
     @Test
-    public void newUsersGetTheModernSkin() {
-        assertEquals(MainUIData.SKIN_MODERN, getData().getSkinId());
-
-        ShadowLooper.shadowMainLooper().idle();
+    public void usedProfileWithoutSettingsIsElectricBlueGradient() {
         setUsed();
         MainUIData.resetInstanceForTesting();
 
-        assertEquals(MainUIData.SKIN_MODERN, getData().getSkinId());
-    }
-
-    /**
-     * The hybrid skin gets the default color scheme, saved at once: it stays once the profile is used
-     */
-    @Test
-    public void hybridSkinGetsTheDefaultColorScheme() {
-        setAppliedSkin(MainUIData.SKIN_HYBRID);
-        assertEquals(MainUIData.COLOR_SCHEME_DARK_GREY_OLED, getData().getColorScheme().id);
-
-        ShadowLooper.shadowMainLooper().idle();
-        setUsed();
-        MainUIData.resetInstanceForTesting();
-
-        assertEquals(MainUIData.COLOR_SCHEME_DARK_GREY_OLED, getData().getColorScheme().id);
-    }
-
-    /**
-     * A used profile that never saved these settings keeps the classic look, in Electric Blue
-     */
-    @Test
-    public void usedProfileWithoutSettingsIsElectricBlue() {
-        setUsed();
-        MainUIData.resetInstanceForTesting();
-
-        assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE, getData().getColorScheme().id);
-    }
-
-    /**
-     * Without a color scheme saved, the default is the skin's: Electric Blue Gradient in the modern skin
-     */
-    @Test
-    public void modernSkinWithoutAColorSchemeIsElectricBlueGradient() {
-        setAppliedSkin(MainUIData.SKIN_MODERN);
-        Object[] data = new Object[33];
-        data[32] = MainUIData.SKIN_MODERN;
-        getPrefs().setProfileData(DATA_KEY, Helpers.mergeData(data));
-        MainUIData.resetInstanceForTesting();
-
-        assertEquals(MainUIData.SKIN_MODERN, getData().getSkinId());
         assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT, getData().getColorScheme().id);
     }
 
     /**
-     * A color scheme saved stays in every skin: Electric Blue saved in the hybrid skin isn't turned into its gradient
+     * A saved color scheme stays: Electric Blue isn't turned into its gradient
      */
     @Test
-    public void colorSchemeSavedStaysInEverySkin() {
-        setAppliedSkin(MainUIData.SKIN_HYBRID);
+    public void colorSchemeSavedStays() {
         Object[] data = new Object[33];
         data[3] = MainUIData.COLOR_SCHEME_ELECTRIC_BLUE;
-        data[32] = MainUIData.SKIN_HYBRID;
         getPrefs().setProfileData(DATA_KEY, Helpers.mergeData(data));
         MainUIData.resetInstanceForTesting();
 
-        assertEquals(MainUIData.SKIN_HYBRID, getData().getSkinId());
         assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE, getData().getColorScheme().id);
-    }
-
-    /**
-     * Electric Blue Gradient is Electric Blue in the classic skin (it has no gradients), from the moment the skin is applied (a
-     * skin picked while a video is open waits for the player to close). It stays picked: back in the hybrid skin, it's the
-     * gradient again.
-     */
-    @Test
-    public void classicSkinShowsElectricBlueGradientAsElectricBlue() {
-        setAppliedSkin(MainUIData.SKIN_HYBRID);
-        MainUIData data = getData();
-        setColorScheme(data, MainUIData.COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT);
-        assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT, data.getColorScheme().id);
-
-        data.setSkinId(MainUIData.SKIN_CLASSIC);
-        assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT, data.getColorScheme().id);
-
-        setAppliedSkin(MainUIData.SKIN_CLASSIC);
-        assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE, data.getColorScheme().id);
-
-        ShadowLooper.shadowMainLooper().idle();
-        MainUIData.resetInstanceForTesting();
-        assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE, getData().getColorScheme().id);
-
-        getData().setSkinId(MainUIData.SKIN_HYBRID);
-        setAppliedSkin(MainUIData.SKIN_HYBRID);
-        assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT, getData().getColorScheme().id);
-    }
-
-    /**
-     * Another gradient picked in the classic skin stays itself (Dark Grey there, by its themes)
-     */
-    @Test
-    public void classicSkinKeepsOtherGradients() {
-        setAppliedSkin(MainUIData.SKIN_CLASSIC);
-        ColorScheme sunset = null;
-
-        for (ColorScheme scheme : getData().getColorSchemes()) {
-            if (scheme.id == 20) {
-                sunset = scheme;
-            }
-        }
-
-        getData().setColorScheme(sunset);
-
-        assertEquals(20, getData().getColorScheme().id);
-    }
-
-    /**
-     * A used profile that never saved these settings (all defaults) keeps the classic look
-     */
-    @Test
-    public void usedProfileWithoutSettingsIsClassic() {
-        setUsed();
-        MainUIData.resetInstanceForTesting();
-
-        assertEquals(MainUIData.SKIN_CLASSIC, getData().getSkinId());
-    }
-
-    /**
-     * Saved before there were skins: the look stays the one they were made with
-     */
-    @Test
-    public void settingsSavedBeforeSkinsAreClassic() {
-        getPrefs().setProfileData(DATA_KEY, oldMenuSettings(MainUIData.MENU_ITEM_DEFAULT, new ArrayList<>()));
-        MainUIData.resetInstanceForTesting();
-
-        assertEquals(MainUIData.SKIN_CLASSIC, getData().getSkinId());
-    }
-
-    @Test
-    public void skinPickedIsKept() {
-        getData().setSkinId(MainUIData.SKIN_MODERN);
-        ShadowLooper.shadowMainLooper().idle();
-        MainUIData.resetInstanceForTesting();
-
-        assertEquals(MainUIData.SKIN_MODERN, getData().getSkinId());
     }
 
     /**
      * Saved after the context menus (slots 25 - 31): they're kept along with it
      */
     @Test
-    public void skinPickedKeepsTheMenus() {
+    public void menuPickedIsKept() {
         getData().setMenuItemDisabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_MARK_AS_WATCHED);
-        getData().setSkinId(MainUIData.SKIN_MODERN);
         ShadowLooper.shadowMainLooper().idle();
         MainUIData.resetInstanceForTesting();
 
-        assertEquals(MainUIData.SKIN_MODERN, getData().getSkinId());
         assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_MARK_AS_WATCHED));
     }
 
@@ -328,17 +199,15 @@ public class MainUIDataTest {
     }
 
     /**
-     * Saved after the skin (slot 32) and the menu marker (33): they're kept along with it
+     * Saved after the skin slot (32) and the menu marker (33): they're kept along with it
      */
     @Test
     public void addToPlaylistSortingPickedIsKept() {
-        getData().setSkinId(MainUIData.SKIN_MODERN);
         getData().setAddToPlaylistSorting(MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED);
         ShadowLooper.shadowMainLooper().idle();
         MainUIData.resetInstanceForTesting();
 
         assertEquals(MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED, getData().getAddToPlaylistSorting());
-        assertEquals(MainUIData.SKIN_MODERN, getData().getSkinId());
     }
 
     /**
@@ -364,25 +233,6 @@ public class MainUIDataTest {
 
         assertEquals(MainUIData.PLAYLISTS_SORTING_LAST_EDITED, getData().getPlaylistsSorting());
         assertEquals(MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED, getData().getAddToPlaylistSorting());
-    }
-
-    @Test
-    public void eachAccountHasItsOwnSkin() {
-        AppPrefs prefs = getPrefs();
-        MainUIData data = getData();
-
-        prefs.onAccountChanged(FIRST_ACCOUNT);
-        data.setSkinId(MainUIData.SKIN_MODERN);
-        ShadowLooper.shadowMainLooper().idle();
-
-        prefs.onAccountChanged(SECOND_ACCOUNT);
-
-        // A new account: the skin of new users
-        assertEquals(MainUIData.SKIN_MODERN, data.getSkinId());
-
-        prefs.onAccountChanged(FIRST_ACCOUNT);
-
-        assertEquals(MainUIData.SKIN_MODERN, data.getSkinId());
     }
 
     @Test
@@ -425,8 +275,8 @@ public class MainUIDataTest {
 
         prefs.copyProfileData(FIRST_ACCOUNT);
 
-        // The defaults of an account that had settings of its own: the classic look
-        assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE, data.getColorScheme().id);
+        // The defaults of an account that had settings of its own
+        assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT, data.getColorScheme().id);
     }
 
     @Test
@@ -1455,53 +1305,6 @@ public class MainUIDataTest {
      */
     private static String sharedSettings(ColorScheme scheme) {
         return Helpers.mergeData(null, 1.0f, 1.0f, scheme.id);
-    }
-
-    /**
-     * The skin the app shows (Skins). Without one set, as in the other tests, it's the classic one.
-     */
-    private static void setAppliedSkin(int skinId) {
-        Skins.setProvider(new Skins.Provider() {
-            @Override
-            public List<Integer> getSkinIds() {
-                return Arrays.asList(MainUIData.SKIN_CLASSIC, MainUIData.SKIN_HYBRID, MainUIData.SKIN_HYBRID_CLASSIC_PLAYER,
-                        MainUIData.SKIN_MODERN);
-            }
-
-            @Override
-            public int getSkinNameResId(int id) {
-                return 0;
-            }
-
-            @Override
-            public int getAppliedSkinId() {
-                return skinId;
-            }
-
-            @Override
-            public int getAppliedLookId() {
-                return skinId;
-            }
-
-            @Override
-            public SkinTraits getTraits(int id) {
-                return SkinTraits.CLASSIC;
-            }
-
-            @Override
-            public void applyPickedSkin(Context context) {
-            }
-
-            @Override
-            public boolean isPickedSkinInPlace(Context context) {
-                return true;
-            }
-
-            @Override
-            public boolean replace(Activity activity) {
-                return false;
-            }
-        });
     }
 
     private static void setColorScheme(MainUIData data, int id) {

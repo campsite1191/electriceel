@@ -320,11 +320,7 @@
     <string name="custom_theme_preview_video">Siūlomas vaizdo įrašas</string>
     <string name="custom_theme_preview_video_info">Kanalas • 1,2 mln peržiūrų</string>
     <string name="custom_theme_preview_playlist_info">Grojaraštis • 48 įrašai</string>
-    <string name="settings_skins">Apvalkalai</string>
-    <string name="skin_classic">Klasikinis</string>
     <string name="skin_modern">Modernus</string>
-    <string name="skin_hybrid">Hibridinis</string>
-    <string name="skin_hybrid_classic_player">Hibridinis (klasikinis grotuvas)</string>
     <string name="hide_none_account">Slėpti „%1$s“ paskyros mygtuke (%2$s)</string>
     <string name="git_repository">Git saugykla</string>
     <string name="hide_content_mixes">Rinkiniai</string>

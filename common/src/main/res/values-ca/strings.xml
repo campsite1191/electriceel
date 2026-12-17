@@ -318,11 +318,7 @@
   <string name="custom_theme_preview_video">Vídeo destacat</string>
   <string name="custom_theme_preview_video_info">Canal • 1,2 M de visites</string>
   <string name="custom_theme_preview_playlist_info">Llista • 48 vídeos</string>
-  <string name="settings_skins">Aparences</string>
-  <string name="skin_classic">Clàssica</string>
   <string name="skin_modern">Moderna</string>
-  <string name="skin_hybrid">Híbrida</string>
-  <string name="skin_hybrid_classic_player">Híbrida (reproductor clàssic)</string>
   <string name="hide_none_account">Amaga \"%1$s\" del botó del compte (%2$s)</string>
   <string name="git_repository">Repositori Git</string>
   <string name="hide_content_mixes">Mixos</string>

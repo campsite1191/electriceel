@@ -9,13 +9,11 @@ import androidx.annotation.NonNull;
 
 
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
-import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
 import com.liskovsoft.smartyoutubetv2.common.app.views.AppDialogView;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernEdgeFade;
-import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernStyle;
 
 /**
  * Dialogs of the modern interface.<br/>
@@ -91,11 +89,6 @@ public class ModernDialogActivity extends AppDialogActivity {
     protected void initTheme() {
         setTheme(R.style.Theme_Modern_Preferences);
         ModernColorScheme.applyPreferences(this);
-
-        // The hybrid skin: the checkboxes of the panels in the accent of the scheme (the pages draw their own rows)
-        if (ModernStyle.isHybrid()) {
-            getTheme().applyStyle(R.style.ThemeOverlay_Modern_HybridPanels, true);
-        }
     }
 
     @Override
@@ -150,32 +143,6 @@ public class ModernDialogActivity extends AppDialogActivity {
 
             sRecreatedState = mPage.saveState();
             recreate();
-        });
-    }
-
-    /**
-     * A skin with other screens picked on the page (Classic, which has side panels): the page goes, and its dialog opens again in
-     * that skin's panel over its screens, once they're back (when it can be built again, see AppDialogPresenter.getRebuild)
-     */
-    @Override
-    protected void onOtherScreensSkinPicked() {
-        if (mPage == null) {
-            return;
-        }
-
-        Runnable reopen = AppDialogPresenter.instance(this).getRebuild();
-
-        // After the pick's own callback, which runs on the page
-        getWindow().getDecorView().post(() -> {
-            if (isFinishing() || isDestroyed()) {
-                return;
-            }
-
-            if (reopen != null) {
-                MotherActivity.runWhenScreenBack(reopen);
-            }
-
-            finish();
         });
     }
 

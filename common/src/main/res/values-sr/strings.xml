@@ -327,11 +327,7 @@
     <string name="custom_theme_preview_video">Истакнути видео</string>
     <string name="custom_theme_preview_video_info">Канал • 1,2 M прегледа</string>
     <string name="custom_theme_preview_playlist_info">Листа • 48 снимака</string>
-    <string name="settings_skins">Изгледи</string>
-    <string name="skin_classic">Класични</string>
     <string name="skin_modern">Модерни</string>
-    <string name="skin_hybrid">Хибридни</string>
-    <string name="skin_hybrid_classic_player">Хибридни (класични плејер)</string>
     <string name="hide_none_account">Сакриј \"%1$s\" на дугмету налога (%2$s)</string>
     <string name="git_repository">Git репозиторијум</string>
     <string name="hide_content_mixes">Миксеви</string>

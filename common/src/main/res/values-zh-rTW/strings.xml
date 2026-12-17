@@ -316,11 +316,7 @@
   <string name="custom_theme_preview_video">精選影片</string>
   <string name="custom_theme_preview_video_info">頻道 • 觀看次數：120萬次</string>
   <string name="custom_theme_preview_playlist_info">播放清單 • 48 部影片</string>
-  <string name="settings_skins">外觀</string>
-  <string name="skin_classic">經典</string>
   <string name="skin_modern">現代</string>
-  <string name="skin_hybrid">混合</string>
-  <string name="skin_hybrid_classic_player">混合（經典播放器）</string>
   <string name="hide_none_account">帳戶按鈕略過「%1$s」（%2$s）</string>
   <string name="git_repository">Git 存放區</string>
   <string name="hide_content_mixes">合輯</string>

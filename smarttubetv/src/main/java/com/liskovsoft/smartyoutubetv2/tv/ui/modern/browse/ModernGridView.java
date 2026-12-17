@@ -27,7 +27,6 @@ import com.liskovsoft.smartyoutubetv2.common.misc.ShownVideoFilter;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.adapter.VideoGroupObjectAdapter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme;
-import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernStyle;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTheme;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTiles;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernVideoCard;
@@ -47,9 +46,6 @@ public class ModernGridView extends FrameLayout implements ModernSection {
     private int mThumbHeight;
     private final int mTextArea;
     private final int mGap;
-    // The hybrid skin: the tiles fill the width, the classic text area (see ModernStyle)
-    // After the FrameLayout constructor: the context is set
-    private final boolean mHybrid = ModernStyle.isHybrid();
     // The space between the columns: the tile gap, more in a grid of round channel tiles (see applyContentKind)
     private int mSpacing;
     private final int mAvailableWidth;
@@ -71,7 +67,7 @@ public class ModernGridView extends FrameLayout implements ModernSection {
         setClipChildren(true);
 
         Resources res = getResources();
-        mTextArea = res.getDimensionPixelSize(mHybrid ? R.dimen.modern_tile_text_area_hybrid : R.dimen.modern_tile_text_area);
+        mTextArea = res.getDimensionPixelSize(R.dimen.modern_tile_text_area);
         int contentLeft = res.getDimensionPixelSize(R.dimen.modern_content_left);
         int gap = res.getDimensionPixelSize(R.dimen.modern_tile_gap);
         mGap = gap;
@@ -165,21 +161,14 @@ public class ModernGridView extends FrameLayout implements ModernSection {
     }
 
     /**
-     * As many whole tiles of this size as fit. In the hybrid skin, as many as fill the width: the nearest number of columns,
-     * the tiles a little narrower when that fills the rows to the content end. Never wider: a stretched thumbnail pixelates,
-     * so with fewer columns the tiles keep their size (less than half a tile left at the end).<br/>
+     * As many whole tiles of this size as fit. Never wider: a stretched thumbnail pixelates, so with fewer columns the
+     * tiles keep their size (less than half a tile left at the end).<br/>
      * Columns as wide as the tiles: the space between them is the tile gap, not the leftover width.
      */
     private void fitTiles(int width, int thumbHeight) {
-        if (mHybrid) {
-            mColumns = ModernTiles.nearestColumns(mAvailableWidth, width, mGap);
-            mWidth = Math.min(width, ModernTiles.fill(mAvailableWidth, mColumns, mGap));
-            mThumbHeight = Math.round(thumbHeight * (float) mWidth / width);
-        } else {
-            mColumns = ModernTiles.columns(mAvailableWidth, width, mGap);
-            mWidth = width;
-            mThumbHeight = thumbHeight;
-        }
+        mColumns = ModernTiles.columns(mAvailableWidth, width, mGap);
+        mWidth = width;
+        mThumbHeight = thumbHeight;
 
         mGridView.setNumColumns(mColumns);
         mGridView.setColumnWidth(mWidth);
@@ -265,12 +254,6 @@ public class ModernGridView extends FrameLayout implements ModernSection {
         mWidth = ModernTiles.size(getContext(), R.dimen.modern_channel_tile_size);
         mThumbHeight = mWidth;
         mColumns = ModernTiles.columns(mAvailableWidth, mWidth, mGap);
-
-        if (mHybrid) {
-            // The round tiles keep their size (see ModernVideoCard.setThumbSize): the width left goes between them
-            mSpacing = mColumns > 1 ? (mAvailableWidth - mColumns * mWidth) / (mColumns - 1) : mGap;
-            mGridView.setHorizontalSpacing(mSpacing);
-        }
 
         mGridView.setNumColumns(mColumns);
         mGridView.setColumnWidth(mWidth);

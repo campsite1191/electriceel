@@ -7,10 +7,6 @@
     Dark Grey is the default look, defined in Theme.Modern, Theme.Modern.Player and Theme.Modern.Preferences.
     Dark parts use one color: grey in the regular schemes, black in the OLED ones. Only a colored brand
     (Teal, Red, Electric Blue) gives the expanded rail its own color.
-    The hybrid skin (ThemeOverlay.Modern.Hybrid) has behind the cards (browse, channel, search) the shelfBackground of the
-    scheme's classic browse theme (modernShelfBackground, MainUIData.ColorScheme.browseThemeResId), e.g. the blue of
-    Electric Blue, and the text area of its cards the colors of the classic info field (cardDefaultBackground,
-    cardSelectedBackground).
 -->
 <resources>
     <style name="ThemeOverlay.Modern.Scheme" parent="">
@@ -32,22 +28,8 @@
         <item name="modernChannelScrim">@drawable/modern_channel_scrim_oled</item>
     </style>
 
-    <!-- The hybrid skin (see HybridSkin): behind the cards the background of the classic screens in the scheme -->
-    <style name="ThemeOverlay.Modern.Hybrid" parent="">
-        <item name="android:windowBackground">?attr/modernShelfBackground</item>
-        <!-- Drawn by the background manager over the window -->
-        <item name="shelfBackground">?attr/modernShelfBackground</item>
-    </style>
-
-    <!-- The side panels of the hybrid skin (context menus, the player's panels, see ModernDialogActivity): the checkboxes
-         checked in the accent of the scheme, as the classic panels draw them in theirs -->
-    <style name="ThemeOverlay.Modern.HybridPanels" parent="">
-        <item name="modernPrefCheckBox">@drawable/modern_pref_checkbox_accent</item>
-        <item name="modernPrefCheckBoxStyle">@style/Modern.Pref.CheckBox.Accent</item>
-    </style>
-
     <!-- The modern skin: the background of the scheme behind the cards. Applied over the theme again when the screen
-         takes a picked skin before it's recreated (re-setting the same theme keeps the hybrid overlay's values) -->
+         takes a picked color scheme before it's recreated -->
     <style name="ThemeOverlay.Modern.Window" parent="">
         <item name="android:windowBackground">?attr/modernBackground</item>
         <item name="shelfBackground">?attr/modernBackground</item>
@@ -63,7 +45,6 @@
     <style name="ThemeOverlay.Modern.Scheme.Teal">
         <item name="cardDefaultBackground">@color/card_default_background_dark</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
-        <item name="modernShelfBackground">@color/shelf_background_dark</item>
         <item name="modernBrand">@color/fastlane_background_dark</item>
         <item name="modernAccent">@color/fastlane_background</item>
         <item name="modernLogo">@mipmap/app_logo</item>
@@ -73,14 +54,12 @@
     <style name="ThemeOverlay.Modern.Scheme.DarkGrey">
         <item name="cardDefaultBackground">@color/scheme_grey_card_background_dark</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
-        <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
     </style>
 
     <!-- Red -->
     <style name="ThemeOverlay.Modern.Scheme.Red">
         <item name="cardDefaultBackground">@color/scheme_red_card_background_dark</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
-        <item name="modernShelfBackground">@color/scheme_red_shelf_background_dark</item>
         <item name="modernBrand">@color/dark_red</item>
         <item name="modernAccent">@color/semi_red</item>
     </style>
@@ -89,14 +68,12 @@
     <style name="ThemeOverlay.Modern.Scheme.Oled.DarkGrey">
         <item name="cardDefaultBackground">@color/scheme_grey_card_background_dark</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white_grey</item>
-        <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
     </style>
 
     <!-- Teal (OLED) -->
     <style name="ThemeOverlay.Modern.Scheme.Oled.Teal">
         <item name="cardDefaultBackground">@color/card_default_background_dark</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
-        <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
         <item name="modernBrand">@color/fastlane_background_dark</item>
         <item name="modernAccent">@color/fastlane_background</item>
     </style>
@@ -105,10 +82,7 @@
     <style name="ThemeOverlay.Modern.Scheme.Monochrome">
         <item name="cardDefaultBackground">@color/grey</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white_grey</item>
-        <item name="modernShelfBackground">@color/scheme_red_shelf_background_dark</item>
         <item name="modernAccent">@color/light_grey</item>
-        <!-- The light grey vanishes on the white pill of a focused row -->
-        <item name="modernAccentOnPill">@color/modern_on_light</item>
         <item name="modernLogo">@mipmap/app_logo_semi_grey</item>
     </style>
 
@@ -116,7 +90,6 @@
     <style name="ThemeOverlay.Modern.Scheme.Blue">
         <item name="cardDefaultBackground">@color/scheme_grey_card_background_dark</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
-        <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
         <item name="modernAccent">@color/scheme_blue_background</item>
         <item name="modernLogo">@mipmap/app_logo</item>
     </style>
@@ -125,7 +98,6 @@
     <style name="ThemeOverlay.Modern.Scheme.ElectricBlue">
         <item name="cardDefaultBackground">@color/scheme_electric_blue_card_background_dark</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
-        <item name="modernShelfBackground">@color/scheme_electric_blue_shelf_background_dark</item>
         <item name="modernBrand">@color/scheme_electric_blue_background_dark</item>
         <item name="modernAccent">@color/scheme_electric_blue</item>
         <item name="modernLogo">@mipmap/app_logo</item>
@@ -135,7 +107,6 @@
     <style name="ThemeOverlay.Modern.Scheme.Oled.Blue">
         <item name="cardDefaultBackground">@color/scheme_grey_card_background_dark</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white_grey</item>
-        <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
         <item name="modernAccent">@color/scheme_blue_background</item>
     </style>
 
@@ -159,6 +130,5 @@
         <item name="modernBrand">@color/scheme_gradient_custom_brand</item>
         <item name="modernLogo">@mipmap/app_logo</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
-        <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
     </style>
 </resources>

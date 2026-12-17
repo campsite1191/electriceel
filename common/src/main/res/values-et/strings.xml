@@ -306,11 +306,7 @@
   <string name="custom_theme_preview_video">Esiletõstetud video</string>
   <string name="custom_theme_preview_video_info">Kanal • 1,2 mln vaatamist</string>
   <string name="custom_theme_preview_playlist_info">Esitusloend • 48 videot</string>
-  <string name="settings_skins">Kujundused</string>
-  <string name="skin_classic">Klassikaline</string>
   <string name="skin_modern">Moodne</string>
-  <string name="skin_hybrid">Hübriid</string>
-  <string name="skin_hybrid_classic_player">Hübriid (klassikaline pleier)</string>
   <string name="hide_none_account">Peida \"%1$s\" kontonupust (%2$s)</string>
   <string name="git_repository">Giti hoidla</string>
   <string name="hide_content_mixes">Miksid</string>

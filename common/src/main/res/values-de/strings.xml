@@ -328,11 +328,7 @@
     <string name="custom_theme_preview_video">Empfohlenes Video</string>
     <string name="custom_theme_preview_video_info">Kanal • 1,2 Mio. Aufrufe</string>
     <string name="custom_theme_preview_playlist_info">Playlist • 48 Videos</string>
-    <string name="settings_skins">Skins</string>
-    <string name="skin_classic">Klassisch</string>
     <string name="skin_modern">Modern</string>
-    <string name="skin_hybrid">Hybrid</string>
-    <string name="skin_hybrid_classic_player">Hybrid (klassischer Player)</string>
     <string name="hide_none_account">„%1$s“ in der Konto-Schaltfläche ausblenden (%2$s)</string>
     <string name="git_repository">Git-Repository</string>
     <string name="hide_content_mixes">Mixe</string>

@@ -326,11 +326,7 @@
     <string name="custom_theme_preview_video">おすすめの動画</string>
     <string name="custom_theme_preview_video_info">チャンネル • 120万 回視聴</string>
     <string name="custom_theme_preview_playlist_info">再生リスト • 48 本の動画</string>
-    <string name="settings_skins">スキン</string>
-    <string name="skin_classic">クラシック</string>
     <string name="skin_modern">モダン</string>
-    <string name="skin_hybrid">ハイブリッド</string>
-    <string name="skin_hybrid_classic_player">ハイブリッド (クラシックプレーヤー)</string>
     <string name="hide_none_account">アカウント ボタンで「%1$s」を飛ばす（%2$s）</string>
     <string name="git_repository">Git リポジトリ</string>
     <string name="hide_content_mixes">ミックス</string>

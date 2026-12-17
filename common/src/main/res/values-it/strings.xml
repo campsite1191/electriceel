@@ -328,11 +328,7 @@
     <string name="custom_theme_preview_video">Video in evidenza</string>
     <string name="custom_theme_preview_video_info">Canale • 1,2 Mln visite</string>
     <string name="custom_theme_preview_playlist_info">Playlist • 48 video</string>
-    <string name="settings_skins">Temi grafici</string>
-    <string name="skin_classic">Classico</string>
     <string name="skin_modern">Moderno</string>
-    <string name="skin_hybrid">Ibrido</string>
-    <string name="skin_hybrid_classic_player">Ibrido (lettore classico)</string>
     <string name="hide_none_account">Nascondi \"%1$s\" nel pulsante dell\'account (%2$s)</string>
     <string name="git_repository">Repository Git</string>
     <string name="hide_content_mixes">Mix</string>

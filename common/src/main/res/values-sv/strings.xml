@@ -328,11 +328,7 @@
   <string name="custom_theme_preview_video">Utvald video</string>
   <string name="custom_theme_preview_video_info">Kanal • 1,2 mn visningar</string>
   <string name="custom_theme_preview_playlist_info">Spellista • 48 videor</string>
-  <string name="settings_skins">Teman</string>
-  <string name="skin_classic">Klassiskt</string>
   <string name="skin_modern">Modernt</string>
-  <string name="skin_hybrid">Hybrid</string>
-  <string name="skin_hybrid_classic_player">Hybrid (klassisk spelare)</string>
   <string name="hide_none_account">Dölj \"%1$s\" i kontoknappen (%2$s)</string>
   <string name="git_repository">Git-förråd</string>
   <string name="hide_content_mixes">Mixar</string>

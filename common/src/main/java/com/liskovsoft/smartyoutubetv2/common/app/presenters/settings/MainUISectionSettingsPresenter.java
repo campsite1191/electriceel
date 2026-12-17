@@ -6,7 +6,6 @@ import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.SettingsCardsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
-import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
 import com.liskovsoft.smartyoutubetv2.common.prefs.HomeScreenPlaylistsData;
 
 import java.util.ArrayList;
@@ -63,13 +62,6 @@ public class MainUISectionSettingsPresenter extends BasePresenter<Void> implemen
         items.add(new SettingsItem(context.getString(R.string.sidebar),
                 () -> MainUISettingsPresenter.instance(context).showSidebar(), R.drawable.settings_sections)
                 .setPanel(rows -> MainUISettingsPresenter.instance(context).appendSidebarRows(rows)).setRebuildable());
-        // Nothing to pick from with one skin
-        if (Skins.getSkinIds().size() > 1) {
-            items.add(new SettingsItem(context.getString(R.string.settings_skins),
-                    () -> MainUISettingsPresenter.instance(context).showSkins(), R.drawable.settings_skin)
-                    // Opened again in Classic when Classic is picked on its page (see ModernDialogActivity.onOtherScreensSkinPicked)
-                    .setPanel(rows -> MainUISettingsPresenter.instance(context).appendSkinsRows(rows)).setRebuildable());
-        }
         if (HomeScreenPlaylistsData.isSupported(context)) {
             items.add(new SettingsItem(context.getString(R.string.home_screen_channels),
                     () -> MainUISettingsPresenter.instance(context).showHomeScreenChannels(), R.drawable.settings_home_screen_channels)

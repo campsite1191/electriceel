@@ -312,11 +312,7 @@
   <string name="custom_theme_preview_video">Izbrani video</string>
   <string name="custom_theme_preview_video_info">Kanal • 1,2 mio. ogledov</string>
   <string name="custom_theme_preview_playlist_info">Seznam • 48 posnetkov</string>
-  <string name="settings_skins">Preobleke</string>
-  <string name="skin_classic">Klasična</string>
   <string name="skin_modern">Moderna</string>
-  <string name="skin_hybrid">Hibridna</string>
-  <string name="skin_hybrid_classic_player">Hibridna (klasični predvajalnik)</string>
   <string name="hide_none_account">Skrij »%1$s« v gumbu računa (%2$s)</string>
   <string name="git_repository">Repozitorij Git</string>
   <string name="hide_content_mixes">Miksi</string>

@@ -326,11 +326,7 @@
     <string name="custom_theme_preview_video">Video pilihan</string>
     <string name="custom_theme_preview_video_info">Saluran • 1.2J tontonan</string>
     <string name="custom_theme_preview_playlist_info">Senarai main • 48 video</string>
-    <string name="settings_skins">Kulit</string>
-    <string name="skin_classic">Klasik</string>
     <string name="skin_modern">Moden</string>
-    <string name="skin_hybrid">Hibrid</string>
-    <string name="skin_hybrid_classic_player">Hibrid (pemain klasik)</string>
     <string name="hide_none_account">Sembunyikan \"%1$s\" pada butang akaun (%2$s)</string>
     <string name="git_repository">Repositori Git</string>
     <string name="hide_content_mixes">Campuran</string>

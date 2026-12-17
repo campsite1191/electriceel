@@ -17,7 +17,6 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.TunnelingFallback;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.SubtitleTrack;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
-import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
 import com.liskovsoft.smartyoutubetv2.common.misc.VideoCategoryManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.DebuggingData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
@@ -423,7 +422,7 @@ public final class DiagnosticsReport {
         // opened (CGHFJ3BZ: a start waited behind the fetch of a video no start was recorded for)
         MainUIData mainUIData = MainUIData.instance(context);
         JSONObject ui = new JSONObject();
-        ui.put("skin", getSkinName(Skins.getAppliedSkinId()));
+        ui.put("skin", getSkinName());
         ui.put("cardPreview", getCardPreviewName(mainUIData.getCardPreviewType()));
         settings.put("ui", ui);
 
@@ -568,17 +567,8 @@ public final class DiagnosticsReport {
         }
     }
 
-    private static String getSkinName(int skinId) {
-        switch (skinId) {
-            case MainUIData.SKIN_MODERN:
-                return "modern";
-            case MainUIData.SKIN_HYBRID:
-                return "hybrid";
-            case MainUIData.SKIN_HYBRID_CLASSIC_PLAYER:
-                return "hybrid-classic-player";
-            default:
-                return "classic";
-        }
+    private static String getSkinName() {
+        return "modern";
     }
 
     private static String getCardPreviewName(int cardPreviewType) {

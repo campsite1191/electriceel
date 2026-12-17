@@ -323,11 +323,7 @@
   <string name="custom_theme_preview_video">فيديو مميز</string>
   <string name="custom_theme_preview_video_info">قناة • 1.2 مليون مشاهدة</string>
   <string name="custom_theme_preview_playlist_info">قائمة تشغيل • 48 فيديو</string>
-  <string name="settings_skins">المظاهر</string>
-  <string name="skin_classic">كلاسيكي</string>
   <string name="skin_modern">حديث</string>
-  <string name="skin_hybrid">هجين</string>
-  <string name="skin_hybrid_classic_player">هجين (مشغل كلاسيكي)</string>
   <string name="hide_none_account">إخفاء \"%1$s\" من زر الحساب (%2$s)</string>
   <string name="git_repository">مستودع Git</string>
   <string name="hide_content_mixes">المزيج</string>

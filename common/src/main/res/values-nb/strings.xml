@@ -246,11 +246,7 @@
     <string name="custom_theme_preview_video">Utvalgt video</string>
     <string name="custom_theme_preview_video_info">Kanal • 1,2 mill. visninger</string>
     <string name="custom_theme_preview_playlist_info">Spilleliste • 48 videoer</string>
-    <string name="settings_skins">Temaer</string>
-    <string name="skin_classic">Klassisk</string>
     <string name="skin_modern">Moderne</string>
-    <string name="skin_hybrid">Hybrid</string>
-    <string name="skin_hybrid_classic_player">Hybrid (klassisk avspiller)</string>
     <string name="hide_none_account">Skjul \"%1$s\" i kontoknappen (%2$s)</string>
     <string name="git_repository">Git-repositorium</string>
     <string name="hide_content_mixes">Mikser</string>

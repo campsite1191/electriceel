@@ -320,11 +320,7 @@
   <string name="custom_theme_preview_video">精选视频</string>
   <string name="custom_theme_preview_video_info">频道 • 120万次观看</string>
   <string name="custom_theme_preview_playlist_info">播放列表 • 48 个视频</string>
-  <string name="settings_skins">外观</string>
-  <string name="skin_classic">经典</string>
   <string name="skin_modern">现代</string>
-  <string name="skin_hybrid">混合</string>
-  <string name="skin_hybrid_classic_player">混合（经典播放器）</string>
   <string name="hide_none_account">帐号按钮跳过“%1$s”（%2$s）</string>
   <string name="git_repository">Git 仓库</string>
   <string name="hide_content_mixes">合辑</string>

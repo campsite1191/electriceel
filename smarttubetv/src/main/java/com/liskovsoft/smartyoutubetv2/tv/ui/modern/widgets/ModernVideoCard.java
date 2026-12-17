@@ -10,13 +10,8 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Rect;
 import android.graphics.RectF;
-import android.graphics.Typeface;
-import android.text.SpannableString;
-import android.text.Spanned;
 import android.text.TextUtils;
-import android.text.style.ForegroundColorSpan;
 import android.util.AttributeSet;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -27,8 +22,6 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
-import androidx.core.content.ContextCompat;
-import androidx.core.graphics.ColorUtils;
 
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoLoaderController;
@@ -42,7 +35,6 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.VideoCardPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernIcons;
-import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernStyle;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTheme;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTiles;
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.embedplayer.EmbedPlayerView;
@@ -61,10 +53,8 @@ public class ModernVideoCard extends LinearLayout implements ScreensaverManager.
     public static final int KIND_TAB = 3;
     private static final long PREVIEW_START_DELAY_MS = 2_000;
     private static final long PREVIEW_STOP_DELAY_MS = 500;
-    private static final double MIN_TEXT_CONTRAST = 4.5;
     private final Paint mRingPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mStackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint mBoxPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF mRect = new RectF();
     private final Path mStackPath = new Path();
     private float mRingInset;
@@ -90,17 +80,8 @@ public class ModernVideoCard extends LinearLayout implements ScreensaverManager.
     private TextView mTabTitle;
     private int mPrimaryColor;
     private int mSecondaryColor;
-    // The text area of a video or a playlist: the classic info field (its colors in the scheme, its text colors)
-    private int mBoxColor;
-    private int mBoxFocusedColor;
-    private int mBoxTextColor;
-    private int mBoxFocusedTextColor;
-    private int mTextPadding;
     private int mTitleBottom;
     private CardMetadata mMeta;
-    // The hybrid skin: the text of the classic cards in a box (see ModernStyle)
-    // After the View constructor: the context is set
-    private final boolean mHybrid = ModernStyle.isHybrid();
     private float mProgress;
     private int mKind = KIND_VIDEO;
     private int mChannelSize;
@@ -179,15 +160,6 @@ public class ModernVideoCard extends LinearLayout implements ScreensaverManager.
 
         mPrimaryColor = ModernColorScheme.textPrimary(getContext());
         mSecondaryColor = ModernColorScheme.textSecondary(getContext());
-        mBoxColor = ModernColorScheme.cardBackground(getContext(), false);
-        mBoxFocusedColor = ModernColorScheme.cardBackground(getContext(), true);
-        mBoxTextColor = ColorUtils.calculateLuminance(mBoxColor) < 0.5
-                ? ContextCompat.getColor(getContext(), R.color.card_default_text)
-                : ContextCompat.getColor(getContext(), R.color.modern_on_light);
-        mBoxFocusedTextColor = ColorUtils.calculateLuminance(mBoxFocusedColor) < 0.5
-                ? ContextCompat.getColor(getContext(), R.color.card_default_text)
-                : ContextCompat.getColor(getContext(), R.color.card_selected_text_grey);
-        mTextPadding = getResources().getDimensionPixelSize(R.dimen.modern_tile_text_padding_hybrid);
         mTitleBottom = getResources().getDimensionPixelSize(R.dimen.modern_tile_title_bottom);
 
         mRingPaint.setStyle(Paint.Style.STROKE);
@@ -204,18 +176,7 @@ public class ModernVideoCard extends LinearLayout implements ScreensaverManager.
         // The marquee view adds its own vertical padding: keep the measured title layout
         mTitle.setPadding(0, 0, 0, mTitleBottom);
 
-        if (mHybrid) {
-            // The text of the classic cards: the title in their size, not bold, the other lines in their font (TextAppearance.Leanback)
-            mTitle.setTextSize(TypedValue.COMPLEX_UNIT_PX, getResources().getDimension(R.dimen.modern_tile_title_size_hybrid));
-            mTitle.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
-            Typeface condensed = Typeface.create("sans-serif-condensed", Typeface.NORMAL);
-            mLine1.setTypeface(condensed);
-            mLine2.setTypeface(condensed);
-            mLabel.setTypeface(condensed);
-        }
-
-        applyLineHeight(mTitle, getResources().getDimensionPixelSize(mHybrid
-                ? R.dimen.modern_tile_title_line_height_hybrid : R.dimen.modern_tile_title_line_height));
+        applyLineHeight(mTitle, getResources().getDimensionPixelSize(R.dimen.modern_tile_title_line_height));
         clipThumbnail();
     }
 
@@ -275,7 +236,7 @@ public class ModernVideoCard extends LinearLayout implements ScreensaverManager.
         mLine2Container.setVisibility(meta.label == null && meta.line2 == null ? View.GONE : View.VISIBLE);
         applyTextPadding();
         // The first line with the markers
-        applyTextState(isFocused(), true);
+        applyTextState(true);
 
         // The badges of the classic cards: new content, live, else the duration. No "SHORTS" one: a short is known by its shape
         mDuration.setText(video.isShorts && !video.hasNewContent && !video.isLive ? video.badge
@@ -376,49 +337,14 @@ public class ModernVideoCard extends LinearLayout implements ScreensaverManager.
     }
 
     /**
-     * A one line title scrolls while the card has the focus (card text auto scroll setting).<br/>
-     * In the hybrid skin, as the classic cards: a title cut at the end of its lines scrolls on one line while the card has the
-     * focus, so it can be read. It keeps the height of its lines: nothing below it moves.<br/>
+     * A one line title scrolls while the card has the focus (card text auto scroll setting).
      * Not under the dim of an idle screen (see onDimChanged).
      */
     private void setTitleScrolling(boolean scroll) {
-        if (!mHybrid) {
-            boolean marquee = scroll && mTitleAutoScroll && titleLines() == 1;
-
-            if (marquee) {
-                mTitle.setSingleLine(true);
-                mTitle.setEllipsize(TextUtils.TruncateAt.MARQUEE);
-                mTitle.setMarqueeRepeatLimit(-1);
-                mTitle.setSelected(true);
-            } else {
-                mTitle.setSelected(false);
-                mTitle.setSingleLine(false);
-                mTitle.setMaxLines(titleLines());
-                // A one-line title keeps the two-line height: the metadata of every card sits on the same baseline
-                mTitle.setMinLines(titleLines());
-                mTitle.setEllipsize(TextUtils.TruncateAt.END);
-            }
-
-            return;
-        }
-
-        if (scroll && mTitleAutoScroll && mTitle.getLayout() == null) {
-            // Not measured yet: whether it's cut is known after the layout
-            mTitle.post(() -> {
-                if (isFocused() && !ScreensaverManager.isDimmed() && mTitle.getLayout() != null) {
-                    setTitleScrolling(true);
-                }
-            });
-            return;
-        }
-
-        boolean marquee = scroll && mTitleAutoScroll && ViewUtil.isTruncated(mTitle);
+        boolean marquee = scroll && mTitleAutoScroll && titleLines() == 1;
 
         if (marquee) {
-            int height = mTitle.getHeight();
             mTitle.setSingleLine(true);
-            // After setSingleLine (one line, min and max): the height of the lines it had
-            mTitle.setMinHeight(height);
             mTitle.setEllipsize(TextUtils.TruncateAt.MARQUEE);
             mTitle.setMarqueeRepeatLimit(-1);
             mTitle.setSelected(true);
@@ -426,8 +352,9 @@ public class ModernVideoCard extends LinearLayout implements ScreensaverManager.
             mTitle.setSelected(false);
             mTitle.setSingleLine(false);
             mTitle.setMaxLines(titleLines());
+            // A one-line title keeps the two-line height: the metadata of every card sits on the same baseline
+            mTitle.setMinLines(titleLines());
             mTitle.setEllipsize(TextUtils.TruncateAt.END);
-            mTitle.setMinHeight(0);
         }
     }
 
@@ -443,7 +370,7 @@ public class ModernVideoCard extends LinearLayout implements ScreensaverManager.
     protected void onFocusChanged(boolean gainFocus, int direction, @Nullable android.graphics.Rect previouslyFocusedRect) {
         super.onFocusChanged(gainFocus, direction, previouslyFocusedRect);
 
-        applyTextState(gainFocus, false);
+        applyTextState(false);
         invalidate(); // the text area
         animateRing(gainFocus ? 1 : 0);
         // A tab has its name in the tile, the title below is hidden
@@ -575,103 +502,31 @@ public class ModernVideoCard extends LinearLayout implements ScreensaverManager.
         }
     }
 
-    /**
-     * In the hybrid skin the text area of a video or a playlist is the info field of the classic cards: a box below the
-     * thumbnail, one card with it (it fills the rounded corners at the bottom of the thumbnail). A channel has its name on the
-     * page, as every tile of the modern skin. A tab has its name in the tile.
-     */
-    private boolean hasTextBox() {
-        return mHybrid && mKind != KIND_CHANNEL && mKind != KIND_TAB;
-    }
-
     private void applyTextPadding() {
-        int padding = hasTextBox() ? mTextPadding : 0;
-        mTitle.setPadding(padding, 0, padding, mTitleBottom);
-        mLine1.setPadding(padding, 0, padding, 0);
-        mLine2Container.setPadding(padding, 0, padding, 0);
+        mTitle.setPadding(0, 0, 0, mTitleBottom);
+        mLine1.setPadding(0, 0, 0, 0);
+        mLine2Container.setPadding(0, 0, 0, 0);
     }
 
     /**
-     * The text colors of the classic cards on the box (light on the dark box, dark on the light box of the focused card), the
-     * markers in their shade for it. Outside the box the titles keep the primary color without the focus: only the ring and
-     * the row growth show it. The metadata stays secondary.
+     * The titles keep the primary color without the focus: only the ring and the row growth show it. The metadata stays
+     * secondary. The markers have one shade: set once.
      */
-    private void applyTextState(boolean focused, boolean bound) {
-        boolean box = hasTextBox();
-        boolean lightBox = box && ColorUtils.calculateLuminance(focused ? mBoxFocusedColor : mBoxColor) >= 0.5;
-        int textColor = box ? (focused ? mBoxFocusedTextColor : mBoxTextColor) : mSecondaryColor;
-        mTitle.setTextColor(box ? textColor : mPrimaryColor);
-        mLine1.setTextColor(textColor);
-        mLine2.setTextColor(textColor);
-        mLabel.setTextColor(textColor);
-        mLabel.setBackgroundResource(lightBox ? R.drawable.modern_badge_bg_on_light : R.drawable.modern_badge_bg);
+    private void applyTextState(boolean bound) {
+        mTitle.setTextColor(mPrimaryColor);
+        mLine1.setTextColor(mSecondaryColor);
+        mLine2.setTextColor(mSecondaryColor);
+        mLabel.setTextColor(mSecondaryColor);
+        mLabel.setBackgroundResource(R.drawable.modern_badge_bg);
         // A tab: its name and its icon as the title of the other tiles
         int tabColor = mPrimaryColor;
         mTabTitle.setTextColor(tabColor);
         mTabIcon.setImageTintList(ColorStateList.valueOf(tabColor));
 
-        // Without the box the markers have one shade: set once
-        if (mVideo != null && mMeta != null && (box || bound)) {
-            CharSequence marks = VideoCardPresenter.getMarks(getContext(), mVideo, lightBox);
-            setTextOrHide(mLine1, withMarks(box ? readable(marks, focused ? mBoxFocusedColor : mBoxColor) : marks, mMeta.line1));
+        if (mVideo != null && mMeta != null && bound) {
+            CharSequence marks = VideoCardPresenter.getMarks(getContext(), mVideo, false);
+            setTextOrHide(mLine1, withMarks(marks, mMeta.line1));
         }
-    }
-
-    /**
-     * The markers in the classic shade for the box, lighter on a dark box or darker on a light one when that shade is hard to
-     * read on it (e.g. red on a dark box): at least the contrast of normal text (4.5:1).
-     */
-    @Nullable
-    private static CharSequence readable(@Nullable CharSequence marks, int background) {
-        if (!(marks instanceof Spanned) || Color.alpha(background) != 255) {
-            return marks;
-        }
-
-        Spanned spanned = (Spanned) marks;
-        ForegroundColorSpan[] spans = spanned.getSpans(0, spanned.length(), ForegroundColorSpan.class);
-        SpannableString result = null;
-
-        for (ForegroundColorSpan span : spans) {
-            int color = span.getForegroundColor();
-            int target = ColorUtils.calculateLuminance(background) < 0.5 ? Color.WHITE : Color.BLACK;
-            int adjusted = color;
-
-            for (int step = 1; step <= 20 && ColorUtils.calculateContrast(ColorUtils.setAlphaComponent(adjusted, 255), background) < MIN_TEXT_CONTRAST; step++) {
-                adjusted = ColorUtils.blendARGB(color, target, step / 20f);
-            }
-
-            if (adjusted != color) {
-                if (result == null) {
-                    result = new SpannableString(marks);
-                }
-
-                int start = result.getSpanStart(span);
-                int end = result.getSpanEnd(span);
-                result.removeSpan(span);
-                result.setSpan(new ForegroundColorSpan(adjusted), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            }
-        }
-
-        return result != null ? result : marks;
-    }
-
-    @Override
-    protected void onDraw(Canvas canvas) {
-        super.onDraw(canvas);
-
-        if (!hasTextBox()) {
-            return;
-        }
-
-        // Below the children: from behind the rounded bottom of the thumbnail to the end of the card
-        float left = mThumbFrame.getLeft();
-        float right = mThumbFrame.getRight();
-        float top = mThumbFrame.getBottom() - mThumbRadius;
-        float bottom = getHeight();
-        mBoxPaint.setColor(isFocused() ? mBoxFocusedColor : mBoxColor);
-        mRect.set(left, top, right, bottom);
-        canvas.drawRoundRect(mRect, mThumbRadius, mThumbRadius, mBoxPaint);
-        canvas.drawRect(left, top, right, Math.min(bottom, top + mThumbRadius), mBoxPaint);
     }
 
     @Override
@@ -682,7 +537,7 @@ public class ModernVideoCard extends LinearLayout implements ScreensaverManager.
         float top = mThumbFrame.getTop();
         float right = mThumbFrame.getRight();
         // Around the whole card: the thumbnail and its text area
-        float bottom = hasTextBox() ? getHeight() : mThumbFrame.getBottom();
+        float bottom = mThumbFrame.getBottom();
 
         if (mKind == KIND_PLAYLIST) {
             drawStack(canvas, left, top, right);

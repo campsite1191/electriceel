@@ -10,9 +10,9 @@ import com.liskovsoft.smartyoutubetv2.common.utils.DialogLook;
  */
 public interface SkinTraits {
     /**
-     * The traits of the classic look, also used before the app has set its skins (e.g. in unit tests)
+     * The traits used before the app has set its skins (e.g. in unit tests)
      */
-    SkinTraits CLASSIC = new SkinTraits() {
+    SkinTraits DEFAULT = new SkinTraits() {
         @Override
         public boolean hasOwnSearchKeyboard() {
             return false;

@@ -326,11 +326,7 @@
   <string name="custom_theme_preview_video">Polecany film</string>
   <string name="custom_theme_preview_video_info">Kanał • 1,2 mln odsłon</string>
   <string name="custom_theme_preview_playlist_info">Playlista • 48 filmów</string>
-  <string name="settings_skins">Skórki</string>
-  <string name="skin_classic">Klasyczna</string>
   <string name="skin_modern">Nowoczesna</string>
-  <string name="skin_hybrid">Hybrydowa</string>
-  <string name="skin_hybrid_classic_player">Hybrydowa (klasyczny odtwarzacz)</string>
   <string name="hide_none_account">Ukryj „%1$s” w przycisku konta (%2$s)</string>
   <string name="git_repository">Repozytorium Git</string>
   <string name="hide_content_mixes">Składanki</string>

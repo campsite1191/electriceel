@@ -30,16 +30,16 @@ public class SkinsTest {
     }
 
     @Test
-    public void classicBeforeTheAppSetsItsSkins() {
-        assertSame(SkinTraits.CLASSIC, Skins.getTraits());
-        assertEquals(MainUIData.SKIN_CLASSIC, Skins.getAppliedSkinId());
-        assertEquals(Arrays.asList(MainUIData.SKIN_CLASSIC), Skins.getSkinIds());
+    public void defaultBeforeTheAppSetsItsSkins() {
+        assertSame(SkinTraits.DEFAULT, Skins.getTraits());
+        assertEquals(MainUIData.SKIN_MODERN, Skins.getAppliedSkinId());
+        assertEquals(Arrays.asList(MainUIData.SKIN_MODERN), Skins.getSkinIds());
         assertFalse(Skins.replace(null));
     }
 
     @Test
-    public void classicTraitsChangeNothing() {
-        SkinTraits classic = SkinTraits.CLASSIC;
+    public void defaultTraitsChangeNothing() {
+        SkinTraits classic = SkinTraits.DEFAULT;
 
         assertFalse(classic.hasOwnSearchKeyboard());
         assertFalse(classic.hasFixedCardSubtitle());
@@ -57,16 +57,16 @@ public class SkinsTest {
         assertTrue(Skins.getTraits().hasOwnSearchKeyboard());
         assertEquals(OTHER_SKIN, Skins.getAppliedSkinId());
 
-        provider.mApplied = MainUIData.SKIN_CLASSIC;
+        provider.mApplied = MainUIData.SKIN_MODERN;
 
         assertFalse(Skins.getTraits().hasOwnSearchKeyboard());
     }
 
     @Test
-    public void unknownTraitsAreClassic() {
+    public void unknownTraitsAreDefault() {
         Skins.setProvider(new FakeProvider(99));
 
-        assertSame(SkinTraits.CLASSIC, Skins.getTraits());
+        assertSame(SkinTraits.DEFAULT, Skins.getTraits());
     }
 
     private static final class FakeProvider implements Skins.Provider {
@@ -78,7 +78,7 @@ public class SkinsTest {
 
         @Override
         public List<Integer> getSkinIds() {
-            return Arrays.asList(MainUIData.SKIN_CLASSIC, OTHER_SKIN);
+            return Arrays.asList(MainUIData.SKIN_MODERN, OTHER_SKIN);
         }
 
         @Override
@@ -137,7 +137,7 @@ public class SkinsTest {
                 };
             }
 
-            return skinId == MainUIData.SKIN_CLASSIC ? SkinTraits.CLASSIC : null;
+            return skinId == MainUIData.SKIN_MODERN ? SkinTraits.DEFAULT : null;
         }
 
         @Override

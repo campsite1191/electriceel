@@ -305,11 +305,7 @@
   <string name="custom_theme_preview_video">Προτεινόμενο βίντεο</string>
   <string name="custom_theme_preview_video_info">Κανάλι • 1,2 εκ. προβολές</string>
   <string name="custom_theme_preview_playlist_info">Λίστα • 48 βίντεο</string>
-  <string name="settings_skins">Εμφανίσεις</string>
-  <string name="skin_classic">Κλασική</string>
   <string name="skin_modern">Μοντέρνα</string>
-  <string name="skin_hybrid">Υβριδική</string>
-  <string name="skin_hybrid_classic_player">Υβριδική (κλασική αναπαραγωγή)</string>
   <string name="hide_none_account">Απόκρυψη του \"%1$s\" από το κουμπί λογαριασμού (%2$s)</string>
   <string name="git_repository">Αποθετήριο Git</string>
   <string name="hide_content_mixes">Μίξεις</string>

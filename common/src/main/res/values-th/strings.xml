@@ -314,11 +314,7 @@
     <string name="custom_theme_preview_video">วิดีโอแนะนำ</string>
     <string name="custom_theme_preview_video_info">ช่อง • ดู 1.2 ล้านครั้ง</string>
     <string name="custom_theme_preview_playlist_info">เพลย์ลิสต์ • 48 วิดีโอ</string>
-    <string name="settings_skins">สกิน</string>
-    <string name="skin_classic">คลาสสิก</string>
     <string name="skin_modern">โมเดิร์น</string>
-    <string name="skin_hybrid">ไฮบริด</string>
-    <string name="skin_hybrid_classic_player">ไฮบริด (เครื่องเล่นคลาสสิก)</string>
     <string name="hide_none_account">ซ่อน \"%1$s\" ในปุ่มบัญชี (%2$s)</string>
     <string name="git_repository">คลัง Git</string>
     <string name="hide_content_mixes">มิกซ์</string>

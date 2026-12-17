@@ -306,11 +306,7 @@
   <string name="custom_theme_preview_video">Suositeltu video</string>
   <string name="custom_theme_preview_video_info">Kanava • 1,2 milj. katselua</string>
   <string name="custom_theme_preview_playlist_info">Soittolista • 48 videota</string>
-  <string name="settings_skins">Ulkoasut</string>
-  <string name="skin_classic">Klassinen</string>
   <string name="skin_modern">Moderni</string>
-  <string name="skin_hybrid">Hybridi</string>
-  <string name="skin_hybrid_classic_player">Hybridi (klassinen soitin)</string>
   <string name="hide_none_account">Piilota \"%1$s\" tilipainikkeesta (%2$s)</string>
   <string name="git_repository">Git-tietovarasto</string>
   <string name="hide_content_mixes">Miksit</string>

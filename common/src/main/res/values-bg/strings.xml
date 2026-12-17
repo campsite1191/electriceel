@@ -306,11 +306,7 @@
   <string name="custom_theme_preview_video">Препоръчано видео</string>
   <string name="custom_theme_preview_video_info">Канал • 1,2 млн показа</string>
   <string name="custom_theme_preview_playlist_info">Плейлист • 48 видео</string>
-  <string name="settings_skins">Облици</string>
-  <string name="skin_classic">Класически</string>
   <string name="skin_modern">Модерен</string>
-  <string name="skin_hybrid">Хибриден</string>
-  <string name="skin_hybrid_classic_player">Хибриден (класически плейър)</string>
   <string name="hide_none_account">Скриване на \"%1$s\" от бутона за акаунт (%2$s)</string>
   <string name="git_repository">Git хранилище</string>
   <string name="hide_content_mixes">Миксове</string>

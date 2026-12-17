@@ -320,11 +320,7 @@
   <string name="custom_theme_preview_video">Vidéo à la une</string>
   <string name="custom_theme_preview_video_info">Chaîne • 1,2 M de vues</string>
   <string name="custom_theme_preview_playlist_info">Playlist • 48 vidéos</string>
-  <string name="settings_skins">Habillages</string>
-  <string name="skin_classic">Classique</string>
   <string name="skin_modern">Moderne</string>
-  <string name="skin_hybrid">Hybride</string>
-  <string name="skin_hybrid_classic_player">Hybride (lecteur classique)</string>
   <string name="hide_none_account">Masquer « %1$s » dans le bouton du compte (%2$s)</string>
   <string name="git_repository">Dépôt Git</string>
   <string name="hide_content_mixes">Mix</string>

@@ -26,7 +26,6 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.provide
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService;
 import com.liskovsoft.smartyoutubetv2.common.app.views.CustomThemeView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
-import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.DeArrowData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.WatchLaterData;
@@ -115,10 +114,6 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
     }
 
     private void appendCustomThemeButton(SettingsRows rows) {
-        if (mMainUIData.getSkinId() == MainUIData.SKIN_CLASSIC) {
-            return;
-        }
-
         OptionItem customise = UiOptionItem.from(
                 getContext().getString(R.string.settings_custom_theme),
                 option -> {
@@ -170,22 +165,6 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         Runnable opener = sColorsOpener;
         sColorsOpener = null;
         return opener;
-    }
-
-    /**
-     * The Skins card of the User interface settings: the look and navigation of the app (see Skins), and what's of one skin only
-     */
-    public void showSkins() {
-        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_skins),
-                this::appendSkinsRows, mOnFinish);
-    }
-
-    /**
-     * The rows of the panel showSkins shows (see SettingsPanel)
-     */
-    public void appendSkinsRows(SettingsRows settingsPresenter) {
-        appendSkins(settingsPresenter);
-        appendHideNoneAccount(settingsPresenter);
     }
 
     /**
@@ -1092,14 +1071,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
     private List<OptionItem> fromColorSchemes(List<ColorScheme> colorSchemes) {
         List<OptionItem> styleOptions = new ArrayList<>();
 
-        boolean isClassic = mMainUIData.getSkinId() == MainUIData.SKIN_CLASSIC;
-
         for (ColorScheme colorScheme : colorSchemes) {
-            // The classic skin has no gradients: shows them as Dark Grey, so only the one picked stays in its list
-            if (isClassic && colorScheme.isGradient() && !colorScheme.equals(mMainUIData.getColorScheme())) {
-                continue;
-            }
-
             OptionItem schemeOption = UiOptionItem.from(
                     getContext().getString(colorScheme.nameResId),
                     // The screen behind the panel takes the new colors at once, the others as they come back (see MotherActivity).
@@ -1115,34 +1087,6 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         }
 
         return styleOptions;
-    }
-
-    private void appendSkins(SettingsRows settingsPresenter) {
-        List<OptionItem> options = new ArrayList<>();
-
-        for (int skinId : Skins.getSkinIds()) {
-            options.add(UiOptionItem.from(
-                    getContext().getString(Skins.getSkinNameResId(skinId)),
-                    // The screen behind the panel takes the new skin at once, the others as they come back (see MotherActivity)
-                    option -> {
-                        mMainUIData.setSkinId(skinId);
-                        MotherActivity.onThemePicked(getContext());
-                    },
-                    skinId == mMainUIData.getSkinId()));
-        }
-
-        settingsPresenter.appendRadioCategory(getContext().getString(R.string.settings_skins), options);
-    }
-
-    /**
-     * The account button of the classic skin (top left) goes from the last account back to the first, never to None
-     */
-    private void appendHideNoneAccount(SettingsRows settingsPresenter) {
-        AccountsData accountsData = AccountsData.instance(getContext());
-
-        settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.hide_none_account,
-                getContext().getString(R.string.dialog_account_none), getContext().getString(R.string.skin_classic)),
-                option -> accountsData.setNoneAccountHidden(option.isSelected()), accountsData.isNoneAccountHidden()));
     }
 
     private void appendCardPreviews(SettingsRows settingsPresenter) {

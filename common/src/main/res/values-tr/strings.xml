@@ -328,11 +328,7 @@
     <string name="custom_theme_preview_video">Öne çıkan video</string>
     <string name="custom_theme_preview_video_info">Kanal • 1,2 Mn izlenme</string>
     <string name="custom_theme_preview_playlist_info">Oynatma listesi • 48 video</string>
-    <string name="settings_skins">Görünümler</string>
-    <string name="skin_classic">Klasik</string>
     <string name="skin_modern">Modern</string>
-    <string name="skin_hybrid">Hibrit</string>
-    <string name="skin_hybrid_classic_player">Hibrit (klasik oynatıcı)</string>
     <string name="hide_none_account">Hesap düğmesinde \"%1$s\" gizlensin (%2$s)</string>
     <string name="git_repository">Git deposu</string>
     <string name="hide_content_mixes">Karışık listeler</string>

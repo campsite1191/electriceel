@@ -38,7 +38,7 @@ public final class SkinRegistry implements Skins.Provider {
     private static final String TAG = SkinRegistry.class.getSimpleName();
     private static SkinRegistry sInstance;
     private final List<Skin> mSkins = new ArrayList<>();
-    // The classic activity of each view, in the order they're registered
+    // The default (classic) activity of each view, in the order they're registered
     private final Map<Class<?>, Class<? extends Activity>> mClassicActivities = new LinkedHashMap<>();
     // The views without a parent (the root ones)
     private final List<Class<?>> mRootViews = new ArrayList<>();
@@ -53,9 +53,8 @@ public final class SkinRegistry implements Skins.Provider {
 
     public static SkinRegistry instance() {
         if (sInstance == null) {
-            // In the order of the Skins settings: Hybrid, the default of new users, and Hybrid (Classic player), the
-            // modern screens with the classic player, between the classic skin and the modern one they mix
-            sInstance = new SkinRegistry(Arrays.asList(new ClassicSkin(), new HybridSkin(), new HybridClassicPlayerSkin(), new ModernSkin()));
+            // Modern is the only skin
+            sInstance = new SkinRegistry(Collections.singletonList(new ModernSkin()));
         }
 
         return sInstance;
@@ -98,7 +97,7 @@ public final class SkinRegistry implements Skins.Provider {
     }
 
     /**
-     * @return the classic skin for an id no skin has (e.g. a backup of a newer version)
+     * @return the modern skin for an id no skin has (e.g. a backup of a newer version)
      */
     @NonNull
     public Skin getSkin(int skinId) {
@@ -113,7 +112,7 @@ public final class SkinRegistry implements Skins.Provider {
 
     @NonNull
     public Skin getPickedSkin(Context context) {
-        return getSkin(MainUIData.instance(context).getSkinId());
+        return getSkin(MainUIData.SKIN_MODERN);
     }
 
     /**

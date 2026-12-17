@@ -332,11 +332,7 @@
     <string name="custom_theme_preview_video">Doporučené video</string>
     <string name="custom_theme_preview_video_info">Kanál • 1,2 mil. zhlédnutí</string>
     <string name="custom_theme_preview_playlist_info">Playlist • 48 videí</string>
-    <string name="settings_skins">Vzhledy</string>
-    <string name="skin_classic">Klasický</string>
     <string name="skin_modern">Moderní</string>
-    <string name="skin_hybrid">Hybridní</string>
-    <string name="skin_hybrid_classic_player">Hybridní (klasický přehrávač)</string>
     <string name="hide_none_account">Skrýt „%1$s“ v tlačítku účtu (%2$s)</string>
     <string name="git_repository">Repozitář Git</string>
     <string name="hide_content_mixes">Mixy</string>

@@ -324,11 +324,7 @@
   <string name="custom_theme_preview_video">Videoclip recomandat</string>
   <string name="custom_theme_preview_video_info">Canal • 1,2 M vizionări</string>
   <string name="custom_theme_preview_playlist_info">Listă • 48 de videoclipuri</string>
-  <string name="settings_skins">Teme vizuale</string>
-  <string name="skin_classic">Clasică</string>
   <string name="skin_modern">Modernă</string>
-  <string name="skin_hybrid">Hibridă</string>
-  <string name="skin_hybrid_classic_player">Hibridă (player clasic)</string>
   <string name="hide_none_account">Ascunde „%1$s” în butonul contului (%2$s)</string>
   <string name="git_repository">Depozit Git</string>
   <string name="hide_content_mixes">Mixuri</string>

@@ -332,11 +332,7 @@
     <string name="custom_theme_preview_video">Рекомендоване відео</string>
     <string name="custom_theme_preview_video_info">Канал • 1,2 млн перегл.</string>
     <string name="custom_theme_preview_playlist_info">Плейлист • 48 відео</string>
-    <string name="settings_skins">Оформлення</string>
-    <string name="skin_classic">Класичне</string>
     <string name="skin_modern">Сучасне</string>
-    <string name="skin_hybrid">Гібридне</string>
-    <string name="skin_hybrid_classic_player">Гібридне (класичний плеєр)</string>
     <string name="hide_none_account">Приховати «%1$s» у кнопці облікового запису (%2$s)</string>
     <string name="git_repository">Git-репозиторій</string>
     <string name="hide_content_mixes">Мікси</string>

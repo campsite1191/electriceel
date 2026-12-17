@@ -311,11 +311,7 @@
   <string name="custom_theme_preview_video">चुना हुआ वीडियो</string>
   <string name="custom_theme_preview_video_info">चैनल • 12 लाख व्यूज़</string>
   <string name="custom_theme_preview_playlist_info">प्लेलिस्ट • 48 वीडियो</string>
-  <string name="settings_skins">स्किन</string>
-  <string name="skin_classic">क्लासिक</string>
   <string name="skin_modern">मॉडर्न</string>
-  <string name="skin_hybrid">हाइब्रिड</string>
-  <string name="skin_hybrid_classic_player">हाइब्रिड (क्लासिक प्लेयर)</string>
   <string name="hide_none_account">खाता बटन में \"%1$s\" छिपाएँ (%2$s)</string>
   <string name="git_repository">Git रिपॉज़िटरी</string>
   <string name="hide_content_mixes">मिक्स</string>

@@ -10,8 +10,7 @@ import java.util.List;
 
 /**
  * The skins as the shared code sees them: an id and its traits. The app sets the provider at start (SkinRegistry).<br/>
- * The skin picked (MainUIData) is applied when it can be: the activities are registered for it then (ViewManager). A skin
- * picked while a video is open waits till the player is closed, so the app shows one skin at a time.
+ * The skin picked (MainUIData) is applied when it can be: the activities are registered for it then (ViewManager).
  */
 public final class Skins {
     private static Provider sProvider;
@@ -68,7 +67,7 @@ public final class Skins {
      * The skins to pick from, in display order
      */
     public static List<Integer> getSkinIds() {
-        return sProvider != null ? sProvider.getSkinIds() : Collections.singletonList(MainUIData.SKIN_CLASSIC);
+        return sProvider != null ? sProvider.getSkinIds() : Collections.singletonList(MainUIData.SKIN_MODERN);
     }
 
     public static int getSkinNameResId(int skinId) {
@@ -76,11 +75,11 @@ public final class Skins {
     }
 
     public static int getAppliedSkinId() {
-        return sProvider != null ? sProvider.getAppliedSkinId() : MainUIData.SKIN_CLASSIC;
+        return sProvider != null ? sProvider.getAppliedSkinId() : MainUIData.SKIN_MODERN;
     }
 
     public static int getAppliedLookId() {
-        return sProvider != null ? sProvider.getAppliedLookId() : MainUIData.SKIN_CLASSIC;
+        return sProvider != null ? sProvider.getAppliedLookId() : MainUIData.SKIN_MODERN;
     }
 
     /**
@@ -89,7 +88,7 @@ public final class Skins {
     public static SkinTraits getTraits() {
         SkinTraits traits = sProvider != null ? sProvider.getTraits(getAppliedSkinId()) : null;
 
-        return traits != null ? traits : SkinTraits.CLASSIC;
+        return traits != null ? traits : SkinTraits.DEFAULT;
     }
 
     public static void applyPickedSkin(Context context) {

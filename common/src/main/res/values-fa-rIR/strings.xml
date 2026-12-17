@@ -315,11 +315,7 @@
   <string name="custom_theme_preview_video">ویدیوی ویژه</string>
   <string name="custom_theme_preview_video_info">کانال • ۱٫۲ میلیون بازدید</string>
   <string name="custom_theme_preview_playlist_info">فهرست پخش • ۴۸ ویدیو</string>
-  <string name="settings_skins">پوسته‌ها</string>
-  <string name="skin_classic">کلاسیک</string>
   <string name="skin_modern">مدرن</string>
-  <string name="skin_hybrid">ترکیبی</string>
-  <string name="skin_hybrid_classic_player">ترکیبی (پخش‌کننده کلاسیک)</string>
   <string name="hide_none_account">پنهان کردن \"%1$s\" در دکمه حساب (%2$s)</string>
   <string name="git_repository">مخزن Git</string>
   <string name="hide_content_mixes">میکس‌ها</string>

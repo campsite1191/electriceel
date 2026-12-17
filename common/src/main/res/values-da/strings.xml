@@ -455,11 +455,7 @@
   <string name="custom_theme_preview_video">Udvalgt video</string>
   <string name="custom_theme_preview_video_info">Kanal • 1,2 mio. visninger</string>
   <string name="custom_theme_preview_playlist_info">Playliste • 48 videoer</string>
-  <string name="settings_skins">Temaer</string>
-  <string name="skin_classic">Klassisk</string>
   <string name="skin_modern">Moderne</string>
-  <string name="skin_hybrid">Hybrid</string>
-  <string name="skin_hybrid_classic_player">Hybrid (klassisk afspiller)</string>
   <string name="hide_none_account">Skjul \"%1$s\" i kontoknappen (%2$s)</string>
   <string name="git_repository">Git-repository</string>
   <string name="hide_content_mixes">Mix</string>

@@ -10,7 +10,6 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.ContextMenuManager;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.ContextMenuProvider;
-import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs.ProfileChangeListener;
 import com.liskovsoft.smartyoutubetv2.common.prefs.common.DataChangeBase;
 import com.liskovsoft.smartyoutubetv2.common.utils.ClickbaitRemover;
@@ -189,19 +188,15 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     };
     public static final long UI_TWEAK_DEFAULT = UI_TWEAK_ROUNDED_CORNERS;
     /**
-     * The look and navigation of the app (User interface > Skin, see SkinRegistry of the app). Persisted: never change or reuse one.
+     * The look and navigation of the app (see SkinRegistry of the app). Modern is the only skin.
      */
-    public static final int SKIN_CLASSIC = 0;
     public static final int SKIN_MODERN = 1;
-    public static final int SKIN_HYBRID = 2;
-    public static final int SKIN_HYBRID_CLASSIC_PLAYER = 3;
     /**
-     * The default color scheme of the classic skin before Dark Grey OLED was: still what Electric Blue Gradient is shown as
-     * there (see getColorScheme)
+     * The default color scheme for existing profiles without a saved one
      */
     public static final int COLOR_SCHEME_ELECTRIC_BLUE = 8;
     /**
-     * The default color scheme of every skin
+     * The default color scheme of new profiles
      */
     public static final int COLOR_SCHEME_DARK_GREY_OLED = 3;
     /**
@@ -245,7 +240,6 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     private boolean mIsUnlocalizedTitlesEnabled;
     private long mUiTweaks;
     private boolean mIsShortsDateEnabled;
-    private int mSkinId;
 
     private MainUIData(Context context) {
         mContext = context;
@@ -334,15 +328,11 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     }
 
     /**
-     * The one picked, as the app shows it: Electric Blue Gradient is Electric Blue while the classic skin is applied (it has no
-     * gradients, the others are Dark Grey there). The one picked stays, so the gradient is back in the other skins.
+     * The one picked.
      */
     public ColorScheme getColorScheme() {
-        int schemeId = mColorSchemeId == COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT && Skins.getAppliedSkinId() == SKIN_CLASSIC
-                ? COLOR_SCHEME_ELECTRIC_BLUE : mColorSchemeId;
-
         for (ColorScheme scheme : mColorSchemes) {
-            if (scheme.id == schemeId) {
+            if (scheme.id == mColorSchemeId) {
                 return scheme;
             }
         }
@@ -631,18 +621,6 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         persistState();
     }
 
-    /**
-     * The skin picked, of this account. The one the app shows can lag behind it (see Skins.getAppliedSkinId).
-     */
-    public int getSkinId() {
-        return mSkinId;
-    }
-
-    public void setSkinId(int skinId) {
-        mSkinId = skinId;
-        persistState();
-    }
-
     public boolean isUiTweakEnabled(long uiTweaks) {
         return (mUiTweaks & uiTweaks) == uiTweaks;
     }
@@ -775,13 +753,9 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mUiTweaks = Helpers.parseLong(split, 23, UI_TWEAK_DEFAULT);
         mIsShortsDateEnabled = Helpers.parseBoolean(split, 24, true);
         // 25 - 31: restoreMenus
-        // New users get the modern skin: a new account, or a first start, without settings of its own (saved at once below, so an
-        // update keeps it). An existing account keeps its look: classic for settings saved before there were skins and for the
-        // ones never saved (the defaults of an account that changed none). An account signed in from None has None's look
-        // (see AppPrefs.isNewProfile).
         boolean isNewUser = TextUtils.isEmpty(data) && mPrefs.isNewProfile();
-        mSkinId = Helpers.parseInt(split, 32, isNewUser ? SKIN_MODERN : SKIN_CLASSIC);
-        mColorSchemeId = Helpers.parseInt(split, 3, isNewUser ? COLOR_SCHEME_DARK_GREY_OLED : getDefaultColorSchemeId(mSkinId));
+        // 32: the skin, when there were several: modern is the only one now
+        mColorSchemeId = Helpers.parseInt(split, 3, isNewUser ? COLOR_SCHEME_DARK_GREY_OLED : getDefaultColorSchemeId());
         // 33: restoreMenus
         mAddToPlaylistSorting = Helpers.parseInt(split, 34, isNewUser ? ADD_TO_PLAYLIST_SORTING_LAST_EDITED : ADD_TO_PLAYLIST_SORTING_NAME);
         mPlaylistsSorting = Helpers.parseInt(split, 35, isNewUser ? PLAYLISTS_SORTING_LAST_EDITED : PLAYLISTS_SORTING_NAME);
@@ -830,11 +804,10 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     }
 
     /**
-     * Of an account that never saved one before skins had a default of their own: Electric Blue Gradient in the modern and hybrid
-     * skins, Electric Blue in the classic one
+     * Of an account that never saved a color scheme: Electric Blue Gradient
      */
-    private static int getDefaultColorSchemeId(int skinId) {
-        return skinId == SKIN_CLASSIC ? COLOR_SCHEME_ELECTRIC_BLUE : COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT;
+    private static int getDefaultColorSchemeId() {
+        return COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT;
     }
 
     /**
@@ -1037,7 +1010,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
                 Helpers.mergeList(mMenuItemsOrderedByMenu.get(MENU_PLAYLISTS)),
                 Helpers.mergeList(mMenuItemsOrderedByMenu.get(MENU_SIDEBAR)),
                 true, // the subscription group item placed (see restoreMenus)
-                mSkinId,
+                null, // the skin, when there were several
                 true, // the Add to Playlists/Delete playlist item placed (see restoreMenus)
                 mAddToPlaylistSorting, mPlaylistsSorting,
                 mHasCustomTheme ? mCustomTheme.encode() : null));

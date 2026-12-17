@@ -334,11 +334,7 @@ So, make a copy of values-he and name it values-iw. Keep both in your structure.
     <string name="custom_theme_preview_video">סרטון מומלץ</string>
     <string name="custom_theme_preview_video_info">ערוץ • 1.2 מיליון צפיות</string>
     <string name="custom_theme_preview_playlist_info">פלייליסט • 48 סרטונים</string>
-    <string name="settings_skins">עיצובים</string>
-    <string name="skin_classic">קלאסי</string>
     <string name="skin_modern">מודרני</string>
-    <string name="skin_hybrid">היברידי</string>
-    <string name="skin_hybrid_classic_player">היברידי (נגן קלאסי)</string>
     <string name="hide_none_account">הסתרת \"%1$s\" בכפתור החשבון (%2$s)</string>
     <string name="git_repository">מאגר Git</string>
     <string name="hide_content_mixes">מיקסים</string>

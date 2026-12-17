@@ -19,7 +19,6 @@ import androidx.core.content.res.ResourcesCompat;
 import androidx.core.graphics.ColorUtils;
 import androidx.core.graphics.drawable.DrawableCompat;
 
-import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
 import com.liskovsoft.smartyoutubetv2.common.prefs.CustomTheme;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GradientThemes;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GradientThemes.GradientTheme;
@@ -107,7 +106,7 @@ public final class ModernColorScheme {
      * Call right after {@code setTheme()} with one of the modern themes.
      */
     public static void apply(Activity activity) {
-        apply(activity, ModernStyle.isHybrid() ? R.style.ThemeOverlay_Modern_Hybrid : R.style.ThemeOverlay_Modern_Window);
+        apply(activity, R.style.ThemeOverlay_Modern_Window);
     }
 
     /**
@@ -143,8 +142,6 @@ public final class ModernColorScheme {
             activity.getTheme().applyStyle(R.style.ThemeOverlay_Modern_Light, true);
         }
 
-        // The hybrid skin: the classic background behind the cards. The modern one: its own, set again (a screen taking a
-        // picked skin keeps its theme, with the hybrid values, see MotherActivity.showNewThemeBackground)
         if (windowOverlayResId != 0) {
             activity.getTheme().applyStyle(windowOverlayResId, true);
         }
@@ -163,14 +160,13 @@ public final class ModernColorScheme {
     }
 
     /**
-     * A screen only the classic look has (its activity and theme, see ModernSkin): the background of the skin (the classic one
-     * for the hybrid skin), in the color scheme. Call right after the classic theme is set.
+     * A screen only the classic look has (its activity and theme, see ModernSkin): the background of the skin, in the color
+     * scheme. Call right after the classic theme is set.
      */
     public static void applyToClassicScreen(Activity activity) {
         applySchemeOverlays(activity, activity.getTheme(), MainUIData.instance(activity).getColorScheme().id);
 
-        // The hybrid skin: the classic background of the scheme, as its own screens
-        activity.getTheme().applyStyle(ModernStyle.isHybrid() ? R.style.ThemeOverlay_Modern_Hybrid : R.style.ThemeOverlay_Modern_ClassicScreen, true);
+        activity.getTheme().applyStyle(R.style.ThemeOverlay_Modern_ClassicScreen, true);
 
         TypedArray window = activity.obtainStyledAttributes(new int[] {android.R.attr.windowBackground});
         Drawable gradient = layerDrawable(activity, gradient(activity), Layer.CHAT, true);
@@ -361,13 +357,9 @@ public final class ModernColorScheme {
     }
 
     /**
-     * The gradient of the scheme (GradientThemes or CustomTheme) when the skin shows one (modern, hybrid), null for the other schemes
+     * The gradient of the scheme (GradientThemes or CustomTheme), null for the other schemes
      */
     public static GradientTheme gradient(Context context) {
-        if (Skins.getAppliedSkinId() == MainUIData.SKIN_CLASSIC) {
-            return null;
-        }
-
         return gradient(context, MainUIData.instance(context).getColorScheme().id);
     }
 
@@ -383,10 +375,6 @@ public final class ModernColorScheme {
     }
 
     public static boolean isLight(Context context) {
-        if (Skins.getAppliedSkinId() == MainUIData.SKIN_CLASSIC) {
-            return false;
-        }
-
         return isLight(context, MainUIData.instance(context).getColorScheme().id);
     }
 
@@ -412,8 +400,8 @@ public final class ModernColorScheme {
 
     /**
      * Behind the screens of any scheme (e.g. the one focused in the settings, see ModernDialogPageView): its gradient
-     * (Layer#CHAT), or the background of its screens in the skin (see shelfBackground): in the hybrid skin the scheme's classic
-     * one, e.g. Electric Blue's navy, not the modern background. The scheme in use looks as the screens behind the page do.
+     * (Layer#CHAT), or the background of its screens (see shelfBackground). The scheme in use looks as the screens behind the
+     * page do.
      */
     public static Drawable backgroundDrawable(Context context, int colorSchemeId) {
         Drawable layer = layerDrawable(context, gradient(context, colorSchemeId), Layer.CHAT, false);
@@ -816,20 +804,17 @@ public final class ModernColorScheme {
     }
 
     private static synchronized int[][] flatSchemeColors(Resources res) {
-        // Of the skin in use: its background differs (see flatColors)
-        int skin = ModernStyle.isHybrid() ? 1 : 0;
-
-        if (sFlatSchemeColors[skin] == null) {
+        if (sFlatSchemeColors[0] == null) {
             int[][] colors = new int[FLAT_SCHEMES.length][];
 
             for (int i = 0; i < FLAT_SCHEMES.length; i++) {
                 colors[i] = flatColors(res, getOverlayResId(FLAT_SCHEMES[i]));
             }
 
-            sFlatSchemeColors[skin] = colors;
+            sFlatSchemeColors[0] = colors;
         }
 
-        return sFlatSchemeColors[skin];
+        return sFlatSchemeColors[0];
     }
 
     /**
@@ -846,12 +831,10 @@ public final class ModernColorScheme {
     }
 
     /**
-     * A flat scheme's background, side menu (brand) and accent, as its screens take them in the skin in use: the modern theme, its
-     * overlay over it. The background behind the screens: the modern skin's (modernBackground), the hybrid skin's its classic
-     * one (modernShelfBackground, e.g. Electric Blue's navy, see ThemeOverlay.Modern.Hybrid).
+     * A flat scheme's background, side menu (brand) and accent, as its screens take them: the modern theme, its overlay over it.
      */
     private static int[] flatColors(Resources res, int overlayResId) {
-        int background = ModernStyle.isHybrid() ? R.attr.modernShelfBackground : R.attr.modernBackground;
+        int background = R.attr.modernBackground;
         return new int[] {resolveColor(res, overlayResId, background), resolveColor(res, overlayResId, R.attr.modernBrand),
                 resolveColor(res, overlayResId, R.attr.modernAccent)};
     }
@@ -894,10 +877,6 @@ public final class ModernColorScheme {
     }
 
     private static CustomTheme activeCustomTheme(Context context) {
-        if (Skins.getAppliedSkinId() == MainUIData.SKIN_CLASSIC) {
-            return null;
-        }
-
         MainUIData data = MainUIData.instance(context);
         return data.getColorScheme().id == CustomTheme.CUSTOM_SCHEME_ID ? data.getCustomTheme() : null;
     }
@@ -935,7 +914,7 @@ public final class ModernColorScheme {
     }
 
     /**
-     * The text area of a card (hybrid skin): the info field of the classic cards in the scheme.
+     * The text area of a card: the info field of the classic cards in the scheme.
      */
     public static int cardBackground(Context context, boolean focused) {
         return focused ? color(context, R.attr.cardSelectedBackground, R.color.card_selected_background_white)
@@ -943,10 +922,10 @@ public final class ModernColorScheme {
     }
 
     /**
-     * Behind the cards: the background of the skin, the one of the classic screens in the scheme for the hybrid skin.
+     * Behind the cards: the background of the skin.
      */
     public static int shelfBackground(Context context) {
-        return ModernStyle.isHybrid() ? color(context, R.attr.modernShelfBackground, R.color.shelf_background_dark) : background(context);
+        return background(context);
     }
 
     /**

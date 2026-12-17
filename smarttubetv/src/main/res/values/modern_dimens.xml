@@ -25,7 +25,6 @@
     <dimen name="modern_rail_item_height">39dp</dimen>
     <dimen name="modern_rail_item_radius">9dp</dimen>
     <dimen name="modern_rail_icon_size">18dp</dimen>
-    <!-- Hybrid skin: the avatar of the account at the top of the rail, twice the icons -->
     <dimen name="modern_rail_account_avatar_size">36dp</dimen>
     <dimen name="modern_rail_icon_start">13.5dp</dimen>
     <dimen name="modern_rail_label_start">45dp</dimen>
@@ -59,10 +58,6 @@
     <dimen name="modern_tile_gap">18dp</dimen>
     <dimen name="modern_tile_clip_room">9dp</dimen>
     <dimen name="modern_tile_text_area">97.5dp</dimen>
-    <!-- Hybrid skin: the text area of a card, the title and meta lines (93.5dp measured) and the 8dp bottom padding of its box -->
-    <dimen name="modern_tile_text_area_hybrid">101.5dp</dimen>
-    <!-- Hybrid skin: inside the box of the text area (the classic info field: 6dp padding, 2dp text margin) -->
-    <dimen name="modern_tile_text_padding_hybrid">8dp</dimen>
     <dimen name="modern_tile_thumb_radius">9dp</dimen>
     <dimen name="modern_focus_ring_width">4.5dp</dimen>
     <dimen name="modern_focus_ring_inset">4.2dp</dimen>
@@ -70,9 +65,6 @@
     <dimen name="modern_tile_title_top">10dp</dimen>
     <dimen name="modern_tile_title_size">16sp</dimen>
     <dimen name="modern_tile_title_line_height">22dp</dimen>
-    <!-- Hybrid skin: the classic card title size (lb_basic_card_title_text_size), the line height scaled by 16/18 -->
-    <dimen name="modern_tile_title_size_hybrid">16sp</dimen>
-    <dimen name="modern_tile_title_line_height_hybrid">21.33dp</dimen>
     <dimen name="modern_tile_title_bottom">3dp</dimen>
     <dimen name="modern_tile_meta_size">13sp</dimen>
     <dimen name="modern_tile_meta_line_height">17dp</dimen>

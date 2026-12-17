@@ -322,11 +322,7 @@
   <string name="custom_theme_preview_video">Video e zgjedhur</string>
   <string name="custom_theme_preview_video_info">Kanal • 1,2 mln shikime</string>
   <string name="custom_theme_preview_playlist_info">Lista e luajtjes • 48 video</string>
-  <string name="settings_skins">Pamjet</string>
-  <string name="skin_classic">Klasike</string>
   <string name="skin_modern">Moderne</string>
-  <string name="skin_hybrid">Hibride</string>
-  <string name="skin_hybrid_classic_player">Hibride (luajtës klasik)</string>
   <string name="hide_none_account">Fshih \"%1$s\" te butoni i llogarisë (%2$s)</string>
   <string name="git_repository">Depoja Git</string>
   <string name="hide_content_mixes">Përzierjet</string>

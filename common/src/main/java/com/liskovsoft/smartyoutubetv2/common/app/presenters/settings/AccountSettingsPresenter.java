@@ -71,6 +71,7 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
         appendProtectAccountWithPassword(settingsPresenter);
         appendCopySettingsSection(accounts, icons, settingsPresenter);
         appendSelectAccountOnBoot(settingsPresenter);
+        appendHideNoneAccount(settingsPresenter);
 
         Account account = getSignInService().getSelectedAccount();
         int accountIndex = accounts != null ? accounts.indexOf(account) : -1;
@@ -157,6 +158,17 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
         settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.select_account_on_boot), optionItem -> {
             AccountsData.instance(getContext()).selectAccountOnBoot(optionItem.isSelected());
         }, AccountsData.instance(getContext()).isSelectAccountOnBootEnabled()));
+    }
+
+    /**
+     * The account button goes from the last account back to the first, never to None
+     */
+    private void appendHideNoneAccount(AppDialogPresenter settingsPresenter) {
+        AccountsData accountsData = AccountsData.instance(getContext());
+
+        settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.hide_none_account,
+                getContext().getString(R.string.dialog_account_none), getContext().getString(R.string.skin_modern)),
+                optionItem -> accountsData.setNoneAccountHidden(optionItem.isSelected()), accountsData.isNoneAccountHidden()));
     }
 
     private void appendProtectAccountWithPassword(AppDialogPresenter settingsPresenter) {

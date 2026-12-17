@@ -323,11 +323,7 @@
   <string name="custom_theme_preview_video">Video unggulan</string>
   <string name="custom_theme_preview_video_info">Channel • 1,2 jt x ditonton</string>
   <string name="custom_theme_preview_playlist_info">Playlist • 48 video</string>
-  <string name="settings_skins">Tampilan</string>
-  <string name="skin_classic">Klasik</string>
   <string name="skin_modern">Modern</string>
-  <string name="skin_hybrid">Hibrida</string>
-  <string name="skin_hybrid_classic_player">Hibrida (pemutar klasik)</string>
   <string name="hide_none_account">Sembunyikan \"%1$s\" di tombol akun (%2$s)</string>
   <string name="git_repository">Repositori Git</string>
   <string name="hide_content_mixes">Mix</string>

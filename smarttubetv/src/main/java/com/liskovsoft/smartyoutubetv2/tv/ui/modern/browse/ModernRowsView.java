@@ -26,7 +26,6 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.util.RowContinuation;
 import com.liskovsoft.smartyoutubetv2.tv.adapter.VideoGroupObjectAdapter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme;
-import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernStyle;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernText;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTiles;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernVideoCard;
@@ -45,10 +44,8 @@ public class ModernRowsView extends FrameLayout implements ModernSection, ShelfL
     private final VideoGroupPresenter mPresenter;
     private final RowContinuation mContinuation = new RowContinuation();
     private int mContentLeft;
-    // The hybrid skin: the classic rows (see ModernStyle)
-    private final boolean mHybrid = ModernStyle.isHybrid();
-    // The hybrid skin keeps the focused shelf the size of the others (as the classic rows): the tiles never grow under the focus
-    private boolean mEnlargeFocusedShelf = !mHybrid;
+    /** The focused shelf grows under the focus */
+    private boolean mEnlargeFocusedShelf = true;
     private final int mTileGap;
     private final int mFocusedWidth;
     private final int mFocusedThumbHeight;
@@ -82,10 +79,9 @@ public class ModernRowsView extends FrameLayout implements ModernSection, ShelfL
         mFocusedThumbHeight = ModernTiles.size(context, R.dimen.modern_tile_thumb_height_focused_row);
         mWidth = ModernTiles.size(context, R.dimen.modern_tile_width_row);
         mThumbHeight = ModernTiles.size(context, R.dimen.modern_tile_thumb_height_row);
-        mTextArea = res.getDimensionPixelSize(mHybrid ? R.dimen.modern_tile_text_area_hybrid : R.dimen.modern_tile_text_area);
+        mTextArea = res.getDimensionPixelSize(R.dimen.modern_tile_text_area);
         mTileTopMargin = res.getDimensionPixelSize(R.dimen.modern_tile_top_margin);
-        // The hybrid skin: the focus ring goes around the text area at the bottom of a card
-        mRingRoom = mHybrid ? (int) Math.ceil(res.getDimension(R.dimen.modern_focus_ring_inset)) : 0;
+        mRingRoom = 0;
         mChannelSize = ModernTiles.size(context, R.dimen.modern_channel_tile_size);
         mTabHeight = ModernTiles.size(context, R.dimen.modern_tab_tile_height);
         // The tabs of a channel's page have no text below their tiles: room there for the focus ring, in both skins
@@ -291,23 +287,13 @@ public class ModernRowsView extends FrameLayout implements ModernSection, ShelfL
             // The row is clipped a little before the content start: room for the focus ring,
             // previous tiles never slide under the navigation rail
             int clipRoom = getResources().getDimensionPixelSize(R.dimen.modern_tile_clip_room);
-            // Hybrid skin: room below the tiles too, for the focus ring around the text area at the bottom of a card. And at
-            // the end: the focused tile scrolled in at the end of the screen keeps its ring
-            mItems.setPaddingRelative(clipRoom, mItems.getPaddingTop(), mHybrid ? clipRoom : mItems.getPaddingEnd(), mRingRoom);
+            mItems.setPaddingRelative(clipRoom, mItems.getPaddingTop(), mItems.getPaddingEnd(), mRingRoom);
             ViewGroup.MarginLayoutParams itemsParams = (ViewGroup.MarginLayoutParams) mItems.getLayoutParams();
             itemsParams.setMarginStart(mContentLeft - clipRoom);
             mItems.setLayoutParams(itemsParams);
             ViewGroup.MarginLayoutParams titleParams = (ViewGroup.MarginLayoutParams) mTitle.getLayoutParams();
             titleParams.setMarginStart(mContentLeft);
             mTitle.setLayoutParams(titleParams);
-            if (mHybrid) {
-                // The tiles stay in place while the focus moves over them: the row scrolls only when the focused tile would
-                // leave the screen, just enough to show it, so the tiles cut at the start or the end show there are more (the
-                // keys of the grids are aligned by default, see BaseGridView.dispatchKeyEvent)
-                mItems.setKeyFocusScrollStrategy(BaseGridView.FOCUS_SCROLL_ITEM);
-                // The tile past the end is laid out too: the focus moves to it (and the row scrolls) when it's out of the screen
-                mItems.setExtraLayoutSpace(mWidth + mTileGap);
-            }
             mItems.setWindowAlignment(BaseGridView.WINDOW_ALIGN_NO_EDGE);
             mItems.setWindowAlignmentOffset(clipRoom);
             mItems.setWindowAlignmentOffsetPercent(BaseGridView.WINDOW_ALIGN_OFFSET_PERCENT_DISABLED);
@@ -324,8 +310,7 @@ public class ModernRowsView extends FrameLayout implements ModernSection, ShelfL
         void bind(ShelfListModel.Shelf shelf, int position) {
             mShelfPosition = position;
             mIsShorts = shelf.isShorts();
-            // The hybrid skin as the classic rows: the title as it comes (e.g. "AI", never "Ai")
-            mTitle.setText(mHybrid ? shelf.getTitle() : ModernText.sentenceCase(shelf.getTitle()));
+            mTitle.setText(ModernText.sentenceCase(shelf.getTitle()));
             mTitle.setVisibility(shelf.getTitle() == null ? View.GONE : View.VISIBLE);
 
             ItemBridgeAdapter bridge = new ItemBridgeAdapter(shelf.getAdapter());

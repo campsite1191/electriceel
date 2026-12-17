@@ -322,11 +322,7 @@
   <string name="custom_theme_preview_video">Vídeo destacado</string>
   <string name="custom_theme_preview_video_info">Canle • 1,2 M de vistas</string>
   <string name="custom_theme_preview_playlist_info">Lista • 48 vídeos</string>
-  <string name="settings_skins">Aparencias</string>
-  <string name="skin_classic">Clásica</string>
   <string name="skin_modern">Moderna</string>
-  <string name="skin_hybrid">Híbrida</string>
-  <string name="skin_hybrid_classic_player">Híbrida (reprodutor clásico)</string>
   <string name="hide_none_account">Ocultar \"%1$s\" no botón da conta (%2$s)</string>
   <string name="git_repository">Repositorio Git</string>
   <string name="hide_content_mixes">Mesturas</string>

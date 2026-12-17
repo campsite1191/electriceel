@@ -320,11 +320,7 @@
     <string name="custom_theme_preview_video">Istaknuti videozapis</string>
     <string name="custom_theme_preview_video_info">Kanal • 1,2 mil. pregleda</string>
     <string name="custom_theme_preview_playlist_info">Popis • 48 videozapisa</string>
-    <string name="settings_skins">Izgledi</string>
-    <string name="skin_classic">Klasični</string>
     <string name="skin_modern">Moderni</string>
-    <string name="skin_hybrid">Hibridni</string>
-    <string name="skin_hybrid_classic_player">Hibridni (klasični reproduktor)</string>
     <string name="hide_none_account">Sakrij \"%1$s\" na gumbu računa (%2$s)</string>
     <string name="git_repository">Git repozitorij</string>
     <string name="hide_content_mixes">Miksevi</string>

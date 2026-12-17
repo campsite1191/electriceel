@@ -328,11 +328,7 @@
     <string name="custom_theme_preview_video">Seçilmiş video</string>
     <string name="custom_theme_preview_video_info">Kanal • 1,2 mln baxış</string>
     <string name="custom_theme_preview_playlist_info">Pleylist • 48 video</string>
-    <string name="settings_skins">Görünüşlər</string>
-    <string name="skin_classic">Klassik</string>
     <string name="skin_modern">Müasir</string>
-    <string name="skin_hybrid">Hibrid</string>
-    <string name="skin_hybrid_classic_player">Hibrid (klassik oynadıcı)</string>
     <string name="hide_none_account">\"%1$s\" hesab düyməsindən gizlədilsin (%2$s)</string>
     <string name="git_repository">Git repozitoriyası</string>
     <string name="hide_content_mixes">Mikslər</string>
