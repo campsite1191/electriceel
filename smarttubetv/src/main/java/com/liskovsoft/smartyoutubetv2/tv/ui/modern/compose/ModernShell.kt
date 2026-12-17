@@ -750,7 +750,7 @@ private fun Rail(
                     iconRes = ModernIcons.forSection(section.id, filled),
                     iconSize = 18.dp,
                     iconStart = 13.5.dp,
-                    label = ModernText.sentenceCase(section.title),
+                    label = ModernText.sentenceCase(section.title) ?: "",
                     expanded = expandFraction > 0f,
                     focused = focused,
                     pill = pill,

@@ -729,6 +729,14 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
      * The start key (Left, Right in a right-to-left language) from the first column (or from the top bar) enters the rail.
      */
     private boolean isAtStartEdge() {
+        if (mSection instanceof ModernComposeRowsSection) {
+            return ((ModernComposeRowsSection) mSection).isAtStartEdge();
+        }
+
+        if (mSection instanceof ModernGridView) {
+            return ((ModernGridView) mSection).isAtStartEdge();
+        }
+
         View focused = getView() != null ? getView().findFocus() : null;
 
         if (focused == null) {
@@ -750,6 +758,14 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
      * Up from the first shelf (or grid row) reaches the search bar.
      */
     private boolean isAtTopEdge() {
+        if (mSection instanceof ModernComposeRowsSection) {
+            return ((ModernComposeRowsSection) mSection).isAtTopEdge();
+        }
+
+        if (mSection instanceof ModernGridView) {
+            return ((ModernGridView) mSection).isAtTopEdge();
+        }
+
         View focused = getView() != null ? getView().findFocus() : null;
 
         if (focused == null) {
@@ -961,7 +977,7 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
 
         switch (section.getType()) {
             case BrowseSection.TYPE_ROW:
-                return new ModernRowsView(context, mPresenter, mCardPresenter);
+                return new ModernComposeRowsSection(context, mPresenter, mCardPresenter);
             case BrowseSection.TYPE_GRID:
                 ModernGridView grid = new ModernGridView(context, mPresenter, mCardPresenter);
                 grid.setMessage(section.getMessage());

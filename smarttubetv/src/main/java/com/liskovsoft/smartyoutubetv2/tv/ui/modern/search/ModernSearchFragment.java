@@ -35,7 +35,7 @@ import com.liskovsoft.smartyoutubetv2.common.utils.TypingCorrection;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.CardHold;
 import com.liskovsoft.smartyoutubetv2.tv.ui.common.LeanbackActivity;
-import com.liskovsoft.smartyoutubetv2.tv.ui.modern.browse.ModernRowsView;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.browse.ModernComposeRowsSection;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernSpinner;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTheme;
@@ -58,7 +58,7 @@ public class ModernSearchFragment extends Fragment implements SearchView {
      * The previous searches or suggestions loaded for the query, shown as far as they fit (see showSuggestions)
      */
     private List<Tag> mTags;
-    private ModernRowsView mResults;
+    private ModernComposeRowsSection mResults;
     private View mProgress;
     private String mQuery = "";
     private String mSearchedQuery;
@@ -111,7 +111,7 @@ public class ModernSearchFragment extends Fragment implements SearchView {
                 mPresenter.onVideoItemLongClicked((Video) item);
             }
         });
-        mResults = new ModernRowsView(requireContext(), mPresenter, new SinglePresenterSelector(cardPresenter));
+        mResults = new ModernComposeRowsSection(requireContext(), mPresenter, new SinglePresenterSelector(cardPresenter));
         ((FrameLayout) root.findViewById(R.id.modern_search_results)).addView(mResults);
         updateResultsFocusability();
 
