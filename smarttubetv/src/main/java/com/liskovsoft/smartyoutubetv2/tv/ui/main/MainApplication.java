@@ -69,7 +69,7 @@ import java.lang.Thread.UncaughtExceptionHandler;
 import java.security.Provider;
 import java.security.Security;
 
-public class MainApplication extends MultiDexApplication implements Configuration.Provider { // fix: Didn't find class "com.google.firebase.provider.FirebaseInitProvider"
+public class MainApplication extends MultiDexApplication implements Configuration.Provider {
     static {
         // fix YouTube bandwidth throttling (best - false)???
         // false is better for streams (less buffering)
