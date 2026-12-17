@@ -67,32 +67,35 @@ import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.CardHold;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme;
-import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernKindToggle;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernRtl;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernSpinner;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernStatePage;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTheme;
-import com.liskovsoft.smartyoutubetv2.tv.ui.modern.search.ModernVoiceMic;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.compose.ModernShellController;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.compose.ModernShellHost;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.compose.ModernShellKt;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.compose.ModernShellState;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.compose.ShellSection;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.search.ModernVoiceSearch;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernCardPresenter;
-import com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernNavRail;
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.browse.NavigateTitleView;
-import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.CornerClocksKt;
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.CornerClocksUpdater;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Modern main screen: navigation rail, top search bar and the content of the selected section.
  */
-public class ModernBrowseFragment extends Fragment implements BrowseView, ModernNavRail.Listener, AccountChangeListener {
+public class ModernBrowseFragment extends Fragment implements BrowseView, ModernShellHost, AccountChangeListener {
     private static final int SECTION_SELECTED_DELAY_MS = 100;
     private final RailModel mRailModel = new RailModel();
     private final Handler mHandler = new Handler(Looper.getMainLooper());
     private BrowsePresenter mPresenter;
-    private ModernNavRail mRail;
+    private ComposeView mShellView;
+    private ModernShellController mShellController;
+    private ModernShellState mShellState;
     private FrameLayout mContent;
-    private View mTopBar;
     private CornerClocksUpdater mClockUpdater;
     private View mProgress;
     private ModernSection mSection;
@@ -102,10 +105,6 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
      */
     private ModernSideListView mStateHost;
     private ModernAccountPickerView mAccountPicker;
-    private TextView mSearchBox;
-    // The Videos/Shorts toggle of Watch later, History and My videos (see updateKindToggle)
-    private ImageView mKindToggle;
-    private ModernVoiceMic mVoiceMic;
     private ModernVoiceSearch mVoice;
     private final Runnable mUpdateAccount = this::updateAccount;
     // A field: the data classes hold their listeners weakly
@@ -155,34 +154,32 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
         View frame = inflater.inflate(R.layout.modern_browse, root, false);
         root.addView(frame);
         mContent = frame.findViewById(R.id.modern_browse_content);
-        mTopBar = frame.findViewById(R.id.modern_browse_top_bar);
+        View topBar = frame.findViewById(R.id.modern_browse_top_bar);
+        if (topBar != null) {
+            topBar.setVisibility(View.GONE);
+        }
         mProgress = frame.findViewById(R.id.modern_browse_progress);
         ModernSpinner.apply((ProgressBar) mProgress);
-        ComposeView clock = mTopBar.findViewById(R.id.modern_top_bar_clock);
         mClockUpdater = new CornerClocksUpdater(requireContext());
-        CornerClocksKt.setTitleClocksContent(clock, mClockUpdater, resolveModernTextPrimary(clock));
-        updateBadge();
 
-        mRail = new ModernNavRail(requireContext());
-        mRail.setListener(this);
-        root.addView(mRail);
+        mShellState = new ModernShellState();
+        mShellController = new ModernShellController();
+        mShellView = new ComposeView(requireContext());
+        ModernShellKt.setModernBrowseShellContent(mShellView, mShellController, mShellState, this, mClockUpdater);
+        root.addView(mShellView, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         // The mic searches by voice, as the remote's voice button does. A device without speech recognition opens the search with
         // the keyboard instead (see ModernSearchFragment), e.g. a Fire TV, whose keyboard takes the remote's mic.
         // While History, Subscriptions, Watch later or My videos is shown, the mic and the box search inside it (#187, #196, #197), as they
         // search inside a playlist on its screen (see ModernChannelUploadsFragment): the same pixels, its results in place of its cards.
         // The remote's search button stays YouTube's. On the Channels page they filter its channels by name (see isChannelsSearch).
-        ImageView mic = mTopBar.findViewById(R.id.modern_top_bar_mic);
-        mSearchBox = mTopBar.findViewById(R.id.modern_top_bar_search);
-        // Listening in the accent of the scheme and throbbing, as the mic of the search screen. The same look otherwise.
-        mVoiceMic = new ModernVoiceMic(mic);
         mVoice = new ModernVoiceSearch(requireContext(), new ModernVoiceSearch.Callback() {
             @Override
             public void onListening(boolean listening) {
-                mVoiceMic.setListening(listening);
+                mShellState.setMicListening(listening);
 
                 if (listening) {
-                    mSearchBox.setText(R.string.lb_search_bar_hint_speech);
+                    mShellState.setSearchText(getString(R.string.lb_search_bar_hint_speech));
                 } else {
                     updateSearchBox();
                 }
@@ -190,7 +187,7 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
 
             @Override
             public void onPartialResult(String text) {
-                mSearchBox.setText(text);
+                mShellState.setSearchText(text);
             }
 
             @Override
@@ -212,25 +209,6 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
                 showSearchKeyboard();
             }
         });
-        mic.setOnClickListener(v -> {
-            if (isChannelsSearch() || isSectionSearch()) {
-                mVoice.start();
-            } else {
-                SearchPresenter.instance(getContext()).startVoice();
-            }
-        });
-        mSearchBox.setOnClickListener(v -> {
-            if (isChannelsSearch() || isSectionSearch()) {
-                showSearchKeyboard();
-            } else {
-                SearchPresenter.instance(getContext()).startSearch(null);
-            }
-        });
-        mTopBar.findViewById(R.id.modern_top_bar_language).setOnClickListener(v -> LanguageSettingsPresenter.instance(getContext()).show());
-        mTopBar.findViewById(R.id.modern_top_bar_quick_toggle).setOnClickListener(v -> {
-            QuickTogglePresenter.instance(getContext()).onClick();
-            updateQuickToggle();
-        });
         // The quick toggles are changed in the settings and in the panel of the button too
         OldVideosData.instance(getContext()).setOnChange(mOnQuickToggleChange);
         HideContentData.instance(getContext()).setOnChange(mOnQuickToggleChange);
@@ -241,12 +219,7 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
         // The watched quick toggle waits for a watched option, some of them are here
         ChannelGroupFilterData.instance(getContext()).setOnChange(mOnQuickToggleChange);
         OpenedVideosData.instance(getContext()).setOnChange(mOnQuickToggleChange);
-        mKindToggle = mTopBar.findViewById(R.id.modern_top_bar_kind_toggle);
-        // Of the page shown, which the presenter is told of a moment later (see showSection)
-        mKindToggle.setOnClickListener(v -> mPresenter.toggleKind(mSectionId));
-        TextView backgroundVideo = mTopBar.findViewById(R.id.modern_top_bar_background_video);
-        TextViewCompat.setCompoundDrawableTintList(backgroundVideo, ContextCompat.getColorStateList(requireContext(), R.color.modern_search_text));
-        backgroundVideo.setOnClickListener(v -> ViewManager.instance(getContext()).startView(PlaybackView.class));
+        updateBadge();
 
         return root;
     }
@@ -333,8 +306,8 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
             return true;
         }
 
-        if (mRail != null && !mRail.hasFocus() && mRailModel.size() > 0) {
-            mRail.focusSelected();
+        if (mShellController != null && !mShellController.isRailFocused() && mRailModel.size() > 0) {
+            mShellController.focusSelected(mSectionId != -1 ? mSectionId : mRailModel.get(0).getId());
             return true;
         }
 
@@ -356,7 +329,7 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
         }
 
         mRailModel.add(index, section);
-        mRail.setModel(mRailModel);
+        updateRailModel();
     }
 
     @Override
@@ -366,13 +339,13 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
         }
 
         mRailModel.remove(section.getId());
-        mRail.setModel(mRailModel);
+        updateRailModel();
     }
 
     @Override
     public void removeAllSections() {
         mRailModel.clear();
-        mRail.setModel(mRailModel);
+        updateRailModel();
     }
 
     @Override
@@ -500,12 +473,12 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
      */
     @Override
     public void updateKindToggle() {
-        if (mKindToggle == null || getContext() == null) {
+        if (mShellState == null || getContext() == null) {
             return;
         }
 
-        ModernKindToggle.show(mKindToggle, mPresenter.isShortsShown(mSectionId));
-        mKindToggle.setVisibility(mPresenter.hasKindToggle(mSectionId) ? View.VISIBLE : View.GONE);
+        mShellState.setKindToggleVisible(mPresenter.hasKindToggle(mSectionId));
+        mShellState.setKindToggleShorts(mPresenter.isShortsShown(mSectionId));
     }
 
     /**
@@ -559,17 +532,16 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
      * the search button. Hidden on the pages that don't search, its space kept: their title stays where it is (see ModernSideListView).
      */
     private void updateSearchGroup() {
-        if (mTopBar == null || getContext() == null) {
+        if (mShellState == null || getContext() == null) {
             return;
         }
 
         boolean isChannelsSearch = isChannelsSearch();
         boolean isShown = isChannelsSearch || !(mSection instanceof ModernSideListView || mSection instanceof ModernSettingsView);
-        mTopBar.findViewById(R.id.modern_top_bar_search_group).setVisibility(isShown ? View.VISIBLE : View.INVISIBLE);
+        mShellState.setSearchGroupVisible(isShown);
 
         boolean search = isChannelsSearch || MainUIData.instance(getContext()).isTopButtonEnabled(MainUIData.TOP_BUTTON_SEARCH);
-        mTopBar.findViewById(R.id.modern_top_bar_mic).setVisibility(search ? View.VISIBLE : View.GONE);
-        mTopBar.findViewById(R.id.modern_top_bar_search).setVisibility(search ? View.VISIBLE : View.GONE);
+        mShellState.setSearchEnabled(search);
     }
 
     /**
@@ -578,13 +550,13 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
      * before one, while the box filters them. Search otherwise. Only the text changes: the box has its width.
      */
     private void updateSearchBox() {
-        if (mSearchBox == null) {
+        if (mShellState == null || getContext() == null) {
             return;
         }
 
         if (isChannelsSearch()) {
             String filter = ((ModernChannelsView) mSection).getFilter();
-            mSearchBox.setText(TextUtils.isEmpty(filter) ? getString(R.string.search_box_channels) : filter);
+            mShellState.setSearchText(TextUtils.isEmpty(filter) ? getString(R.string.search_box_channels) : filter);
             return;
         }
 
@@ -592,35 +564,27 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
         String query = isSectionSearch ? mPresenter.getSectionSearchQuery() : null;
 
         if (query != null) {
-            mSearchBox.setText(query);
+            mShellState.setSearchText(query);
         } else if (isSectionSearch) {
-            mSearchBox.setText(BrowsePresenter.getSectionSearchName(mSectionId));
+            mShellState.setSearchText(getString(BrowsePresenter.getSectionSearchName(mSectionId)));
         } else {
-            mSearchBox.setText(R.string.settings_search);
+            mShellState.setSearchText(getString(R.string.settings_search));
         }
     }
 
     @Override
     public void updateBadge() {
-        if (getContext() == null || mTopBar == null) {
+        if (getContext() == null || mShellState == null) {
             return;
         }
 
         // Started through a bridge app: its icon replaces the logo, like the classic title
         SplashPresenter splashPresenter = SplashPresenter.instance(getContext());
         Drawable bridgeIcon = Utils.getDrawable(getContext(), splashPresenter.getBridgePackageName(), "app_icon");
-        ImageView logo = mTopBar.findViewById(R.id.modern_top_bar_logo);
 
         // Logo of the color scheme, none on the OLED schemes (like the classic interface)
         int logoResId = ModernColorScheme.logo(getContext());
-
-        if (bridgeIcon != null) {
-            logo.setImageDrawable(bridgeIcon);
-        } else if (logoResId != 0) {
-            logo.setImageResource(logoResId);
-        }
-
-        logo.setVisibility(bridgeIcon != null || logoResId != 0 ? View.VISIBLE : View.GONE);
+        mShellState.setLogoResId(bridgeIcon != null ? 0 : logoResId);
     }
 
     // Rail
@@ -663,12 +627,54 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
     @Override
     public void onExpandChanged(float fraction) {
         // Away from the rail: toward the end of the screen
-        float shift = ModernRtl.towardEnd(mRail, mRail.getExpandShift() * fraction);
+        float shift = ModernRtl.towardEnd(mContent, getResources().getDimensionPixelSize(R.dimen.modern_rail_content_shift_expanded) * fraction);
         mContent.setTranslationX(shift);
-        // The clock and the logo stay at the end of the screen, only the search group follows the content
-        mTopBar.findViewById(R.id.modern_top_bar_search_group).setTranslationX(shift);
         // Spinner and page states are centered in the page body: they follow the content too
         mProgress.setTranslationX(shift);
+    }
+
+    @Override
+    public void onFocusContent() {
+        focusOnContent();
+    }
+
+    @Override
+    public void onSearchClicked() {
+        if (isChannelsSearch() || isSectionSearch()) {
+            showSearchKeyboard();
+        } else {
+            SearchPresenter.instance(getContext()).startSearch(null);
+        }
+    }
+
+    @Override
+    public void onMicClicked() {
+        if (isChannelsSearch() || isSectionSearch()) {
+            mVoice.start();
+        } else {
+            SearchPresenter.instance(getContext()).startVoice();
+        }
+    }
+
+    @Override
+    public void onLanguageClicked() {
+        LanguageSettingsPresenter.instance(getContext()).show();
+    }
+
+    @Override
+    public void onQuickToggleClicked() {
+        QuickTogglePresenter.instance(getContext()).onClick();
+        updateQuickToggle();
+    }
+
+    @Override
+    public void onBackgroundVideoClicked() {
+        ViewManager.instance(getContext()).startView(PlaybackView.class);
+    }
+
+    @Override
+    public void onKindToggleClicked() {
+        mPresenter.toggleKind(mSectionId);
     }
 
     @Override
@@ -687,29 +693,31 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
             return false;
         }
 
-        if (keyCode == ModernRtl.endKey(mRail) && mRail.hasFocus()) {
-            focusOnContent();
-            return true;
+        if (mShellController != null && mShellController.isRailFocused()) {
+            if (keyCode == ModernRtl.endKey(mContent)) {
+                focusOnContent();
+                return true;
+            }
+
+            return false;
         }
 
-        if (keyCode == ModernRtl.startKey(mRail) && !mRail.hasFocus() && isAtStartEdge()) {
+        if (keyCode == ModernRtl.startKey(mContent) && isAtStartEdge()) {
             if (mSection instanceof ModernSideListView && ((ModernSideListView) mSection).onStartEdge()) {
                 return true;
             }
-            return mRail.focusSelected();
-        }
 
-        // Down from the top bar of the Channels page: the list of the channels it filters, not the grid below the box
-        if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN && mSection instanceof ModernSideListView && mTopBar.hasFocus()) {
-            focusOnContent();
+            if (mShellController != null) {
+                mShellController.focusSelected(mSectionId != -1 ? mSectionId : (mRailModel.size() > 0 ? mRailModel.get(0).getId() : -1));
+            }
+
             return true;
         }
 
         if (keyCode == KeyEvent.KEYCODE_DPAD_UP && mContent.hasFocus() && isAtTopEdge()) {
             // Pages without the top bar (or with the search button off) keep the focus where it is
-            View search = mTopBar.findViewById(R.id.modern_top_bar_search);
-            if (search.isShown()) {
-                search.requestFocus();
+            if (mShellState != null && mShellState.getSearchGroupVisible() && mShellState.getSearchEnabled()) {
+                mShellController.focusSearch();
             }
             return true;
         }
@@ -735,7 +743,7 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
         }
 
         View next = focused.focusSearch(startFocus);
-        return next == null || next == focused || isInside(next, mRail);
+        return next == null || next == focused || isInside(next, mShellView);
     }
 
     /**
@@ -870,7 +878,7 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
                 }
             });
             // Below the rail, like the reference
-            root.addView(mAccountPicker, root.indexOfChild(mRail));
+            root.addView(mAccountPicker, mShellView != null ? root.indexOfChild(mShellView) : root.getChildCount());
         }
 
         mAccountPicker.setAccounts(accounts);
@@ -891,7 +899,9 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
         }
 
         mSectionId = section.getId();
-        mRail.setSelectedSection(mSectionId);
+        if (mShellState != null) {
+            mShellState.setSelectedId(mSectionId);
+        }
         // The box of another section isn't the one of History, Subscriptions or the channels: a search listening ends
         if (mVoice != null) {
             mVoice.stop();
@@ -1063,7 +1073,7 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
     }
 
     private void updateTopBar() {
-        if (mTopBar == null || getContext() == null) {
+        if (mShellState == null || getContext() == null) {
             return;
         }
 
@@ -1071,14 +1081,13 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
         // The channels filter may have been switched in the settings
         updateSearchGroup();
         updateSearchBox();
-        mTopBar.findViewById(R.id.modern_top_bar_language).setVisibility(
-                mainUIData.isTopButtonEnabled(MainUIData.TOP_BUTTON_CHANGE_LANGUAGE) ? View.VISIBLE : View.GONE);
+        mShellState.setLanguageVisible(mainUIData.isTopButtonEnabled(MainUIData.TOP_BUTTON_CHANGE_LANGUAGE));
         // As the classic title bar: not in Child mode, the account is set by the parent
-        mRail.setAccountVisible(!isChildMode() && mainUIData.isTopButtonEnabled(MainUIData.TOP_BUTTON_BROWSE_ACCOUNTS));
+        mShellState.setAccountVisible(!isChildMode() && mainUIData.isTopButtonEnabled(MainUIData.TOP_BUTTON_BROWSE_ACCOUNTS));
         updateQuickToggle();
 
         boolean clockEnabled = GeneralData.instance(getContext()).isGlobalClockEnabled();
-        mTopBar.findViewById(R.id.modern_top_bar_clock).setVisibility(clockEnabled ? View.VISIBLE : View.GONE);
+        mShellState.setShowClock(clockEnabled);
 
         if (mClockUpdater != null) {
             mClockUpdater.setShowClock(clockEnabled);
@@ -1086,11 +1095,9 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
             mClockUpdater.setEnabled(clockEnabled);
         }
 
-        TextView backgroundVideo = mTopBar.findViewById(R.id.modern_top_bar_background_video);
         PlaybackPresenter playback = PlaybackPresenter.instance(getContext());
         Video video = playback.isRunningInBackground() ? playback.getVideo() : null;
-        backgroundVideo.setVisibility(video != null ? View.VISIBLE : View.GONE);
-        backgroundVideo.setText(video != null ? video.getTitle() : null);
+        mShellState.setBackgroundVideoTitle(video != null ? video.getTitle() : null);
     }
 
     private boolean isChildMode() {
@@ -1103,40 +1110,48 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
      * read aloud; else it opens the panel with them all.
      */
     private void updateQuickToggle() {
-        if (mTopBar == null || getContext() == null) {
+        if (mShellState == null || getContext() == null) {
             return;
         }
 
-        ImageView button = mTopBar.findViewById(R.id.modern_top_bar_quick_toggle);
         QuickTogglePresenter presenter = QuickTogglePresenter.instance(getContext());
         boolean isShown = !isChildMode() && presenter.isEnabled();
-
-        if (!isShown && button.hasFocus()) {
-            focusOnContent();
-        }
-
-        button.setVisibility(isShown ? View.VISIBLE : View.GONE);
+        mShellState.setQuickToggleVisible(isShown);
 
         if (!isShown) {
             return;
         }
 
         int toggle = presenter.getSingleToggle();
-        button.setImageResource(R.drawable.browse_title_quick_toggles);
-        button.setContentDescription(toggle == -1 ? getString(R.string.quick_toggles) : presenter.getState(toggle));
+        mShellState.setQuickToggleDescription(toggle == -1 ? getString(R.string.quick_toggles) : presenter.getState(toggle));
     }
 
     private void updateAccount() {
-        if (mRail == null || getActivity() == null || getActivity().isFinishing() || getActivity().isDestroyed()) {
+        if (mShellState == null || getActivity() == null || getActivity().isFinishing() || getActivity().isDestroyed()) {
             return;
         }
 
         Account current = MediaServiceManager.instance().getSelectedAccount();
 
         if (current != null) {
-            mRail.setAccount(current.getName() != null ? current.getName() : current.getEmail(), current.getAvatarImageUrl());
+            mShellState.setAccountName(current.getName() != null ? current.getName() : current.getEmail());
         } else {
-            mRail.setAccount(getString(R.string.dialog_add_account), null);
+            mShellState.setAccountName(getString(R.string.dialog_add_account));
         }
+    }
+
+    private void updateRailModel() {
+        if (mShellState == null) {
+            return;
+        }
+
+        List<ShellSection> sections = new ArrayList<>();
+
+        for (int i = 0; i < mRailModel.size(); i++) {
+            BrowseSection section = mRailModel.get(i);
+            sections.add(new ShellSection(section.getId(), section.getTitle() != null ? section.getTitle() : ""));
+        }
+
+        mShellState.setSections(sections);
     }
 }
