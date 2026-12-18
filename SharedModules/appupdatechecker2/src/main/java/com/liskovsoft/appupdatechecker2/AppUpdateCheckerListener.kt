@@ -18,6 +18,7 @@ interface AppUpdateCheckerListener {
      * @param changelogByVersion the changes of {@code changelog}, each version's under its name, the newest first (a version
      *                           without changes isn't in it)
      */
+    @JvmSuppressWildcards
     fun onUpdateFound(
         versionName: String?,
         changelog: List<String>?,
