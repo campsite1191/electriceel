@@ -245,7 +245,7 @@ class DnsCheck(servers: Map<String, Resolver>, private val mSystemLookup: System
 
             var e: Throwable? = error
             while (e != null) {
-                val message = e.message?.toLowerCase(Locale.ROOT) ?: ""
+                val message = e.message?.lowercase(Locale.ROOT) ?: ""
 
                 // SocketTimeoutException is one, and OkHttp's call timeout ("timeout"). dnsjava's own: "Timed out while trying to resolve".
                 if (e is InterruptedIOException || e is TimeoutException || message.contains("timed out")) {

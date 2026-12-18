@@ -275,7 +275,7 @@ open class RxHelper {
             return Completable.fromRunnable(callback)
                 .subscribeOn(Schedulers.io())
                 .observeOn(Schedulers.io())
-                .subscribe({ }, { error -> Log.e(TAG, error.message) })
+                .subscribe({ }, { error -> Log.e(TAG, error.message ?: "null") })
         }
 
         @JvmStatic
@@ -284,7 +284,7 @@ open class RxHelper {
                 .delaySubscription(delayMs, TimeUnit.MILLISECONDS)
                 .subscribeOn(Schedulers.io())
                 .observeOn(Schedulers.io())
-                .subscribe({ }, { error -> Log.e(TAG, error.message) })
+                .subscribe({ }, { error -> Log.e(TAG, error.message ?: "null") })
         }
 
         @JvmStatic

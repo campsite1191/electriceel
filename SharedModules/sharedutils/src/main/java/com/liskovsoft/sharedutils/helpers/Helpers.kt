@@ -63,17 +63,13 @@ import java.text.SimpleDateFormat
 import java.util.ArrayList
 import java.util.Arrays
 import java.util.Calendar
-import java.util.Collection
 import java.util.Date
 import java.util.HashMap
 import java.util.LinkedHashMap
 import java.util.LinkedHashSet
-import java.util.List
 import java.util.Locale
-import java.util.Map
 import java.util.Random
 import java.util.Scanner
-import java.util.Set
 import java.util.StringTokenizer
 import java.util.concurrent.Callable
 import java.util.concurrent.CopyOnWriteArrayList
@@ -81,7 +77,7 @@ import java.util.regex.Matcher
 import java.util.regex.Pattern
 
 class Helpers {
-    interface Parser<T> {
+    fun interface Parser<T> {
         fun parse(spec: String?): T?
     }
 
@@ -417,8 +413,8 @@ class Helpers {
 
         @JvmStatic
         fun isCallable(ctx: Context?, intent: Intent?): Boolean {
-            val list: List<ResolveInfo> = ctx!!.packageManager.queryIntentActivities(
-                intent,
+            val list = ctx!!.packageManager.queryIntentActivities(
+                intent!!,
                 PackageManager.MATCH_DEFAULT_ONLY
             )
             return list.size > 0
@@ -838,7 +834,7 @@ class Helpers {
         }
 
         @JvmStatic
-        fun equalsAny(orig: String? vararg arr: String?): Boolean {
+        fun equalsAny(orig: String?, vararg arr: String?): Boolean {
             for (item in arr) {
                 if (equals(orig, item)) {
                     return true
@@ -1186,8 +1182,8 @@ class Helpers {
          */
         @JvmStatic
         fun isUserApp(info: PackageInfo?): Boolean {
-            if (info != null && info.applicationInfo != null) {
-                val ai = info.applicationInfo
+            if (info != null) {
+                val ai = info.applicationInfo ?: return false
                 val mask = ApplicationInfo.FLAG_SYSTEM or ApplicationInfo.FLAG_UPDATED_SYSTEM_APP
                 return (ai.flags and mask) == 0
             }
@@ -1543,22 +1539,19 @@ class Helpers {
         @JvmStatic
         @NonNull
         fun parseIntList(arr: Array<String>?, index: Int): MutableList<Int> {
-            return parseList(arr, index, Parser { parseInt(it) })
+            return parseList(arr, index, Parser<Int> { parseInt(it) })
         }
 
         @JvmStatic
         @NonNull
         fun parseLongList(arr: Array<String>?, index: Int): MutableList<Long> {
-            return parseList(arr, index, Parser { parseLong(it) })
+            return parseList(arr, index, Parser<Long> { parseLong(it) })
         }
 
         @JvmStatic
         @NonNull
         fun parseStrList(arr: Array<String>?, index: Int): MutableList<String> {
-            return parseList(arr, index, Parser { parseStr(it) as String? }).let { list ->
-                @Suppress("UNCHECKED_CAST")
-                list as MutableList<String>
-            }
+            return parseList(arr, index, Parser<String> { parseStr(it) })
         }
 
         @JvmStatic
@@ -1649,12 +1642,12 @@ class Helpers {
 
         @JvmStatic
         fun <T> mergeList(list: Collection<T>?): String {
-            return merge(ARRAY_DELIM, *list!!.toTypedArray())
+            return merge(ARRAY_DELIM, *list!!.toTypedArray<Any?>())
         }
 
         @JvmStatic
         fun <T> mergeList(delim: String?, list: Collection<T>?): String {
-            return merge(delim, *list!!.toTypedArray())
+            return merge(delim, *list!!.toTypedArray<Any?>())
         }
 
         @JvmStatic
@@ -2310,7 +2303,7 @@ class Helpers {
         @JvmStatic
         fun enableActivity(context: Context?, activityClassName: String?, enable: Boolean) {
             context!!.packageManager.setComponentEnabledSetting(
-                ComponentName(context, activityClassName),
+                ComponentName(context, activityClassName!!),
                 if (enable) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
                 PackageManager.DONT_KILL_APP
             )
@@ -2371,14 +2364,14 @@ class Helpers {
                 // You can set extras on a button which is described by some
                 // static text elsewhere on the screen as follows.
                 view!!.setAccessibilityDelegate(object : View.AccessibilityDelegate() {
-                    override fun onInitializeAccessibilityNodeInfo(host: View?, info: AccessibilityNodeInfo?) {
+                    override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
                         super.onInitializeAccessibilityNodeInfo(host, info)
                         val args = arrayOfNulls<Any?>(ids.size)
                         for (i in ids.indices) {
                             args[i] = ids[i]
                         }
-                        info!!.extras.putString("com.amazon.accessibility.describedBy", merge(" ", *args))
-                        info.isEnabled = host!!.isEnabled
+                        info.extras.putString("com.amazon.accessibility.describedBy", merge(" ", *args))
+                        info.isEnabled = host.isEnabled
                     }
                 })
             }

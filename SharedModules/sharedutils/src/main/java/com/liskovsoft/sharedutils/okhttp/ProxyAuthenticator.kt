@@ -30,7 +30,7 @@ class ProxyAuthenticator private constructor() : Authenticator {
 
         val prefix = if (request.url.isHttps) "https" else "http"
         val user: String? = System.getProperty(prefix + ".proxyUser")
-        val passValue: String? = System.getProperty(prefix + ".password")
+        val passValue: String? = System.getProperty(prefix + ".proxyPassword")
 
         if (user == null || user.isEmpty() || passValue == null) {
             return null

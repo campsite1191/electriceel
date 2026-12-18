@@ -32,7 +32,7 @@ open class AssetPropertyParser2(
             mProperties = properties
             properties.load(mAssetStream)
         } catch (ex: IOException) {
-            Log.e(TAG, ex.message)
+            Log.e(TAG, ex.message ?: "null")
             throw RuntimeException(ex)
         }
     }
