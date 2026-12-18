@@ -242,6 +242,8 @@ for r in rows:
         <item name="modernShelfBackground">@color/scheme_grey_shelf_background_dark</item>
     </style>
 """ % (r["name"], key, r["background"], key, r["brand"], key, r["accent"], key, r["card"], r["camel"], key, key, key, key))
+xml.append("</resources>\n")
+open(REPO + "/smarttubetv/src/main/res/values/modern_schemes_gradient.xml", "w").write("\n".join(xml))
 
 print("=== strings")
 for r in rows:
