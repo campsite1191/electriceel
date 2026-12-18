@@ -13,8 +13,7 @@ import java.util.List;
 
 /**
  * The User interface section of the settings, as cards on its own screen. General is a screen of cards too: the user interface settings panel,
- * broken up.<br/>
- * Language and Country were the Language/Country section.
+ * broken up.
  */
 public class MainUISectionSettingsPresenter extends BasePresenter<Void> implements SettingsCardsPresenter.Cards {
     private MainUISectionSettingsPresenter(Context context) {
@@ -44,12 +43,6 @@ public class MainUISectionSettingsPresenter extends BasePresenter<Void> implemen
         items.add(new SettingsItem(context.getString(R.string.color_scheme),
                 () -> MainUISettingsPresenter.instance(context).showColors(), R.drawable.settings_color_scheme)
                 .setPanel(rows -> MainUISettingsPresenter.instance(context).appendColorsRows(rows)).setRebuildable());
-        items.add(new SettingsItem(context.getString(R.string.dialog_select_language),
-                () -> LanguageSettingsPresenter.instance(context).showLanguage(), R.drawable.settings_language)
-                .setPanel(rows -> LanguageSettingsPresenter.instance(context).appendLanguageRows(rows)));
-        items.add(new SettingsItem(context.getString(R.string.dialog_select_country),
-                () -> LanguageSettingsPresenter.instance(context).showCountry(), R.drawable.settings_language)
-                .setPanel(rows -> LanguageSettingsPresenter.instance(context).appendCountryRows(rows)));
         items.add(new SettingsItem(context.getString(R.string.dearrow_provider),
                 () -> DeArrowSettingsPresenter.instance(context).show(), R.drawable.settings_dearrow)
                 .setPanel(rows -> DeArrowSettingsPresenter.instance(context).appendRows(rows))

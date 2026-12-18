@@ -88,7 +88,6 @@ class ModernShellState {
     var searchText by mutableStateOf("")
     var showClock by mutableStateOf(false)
     var logoResId by mutableStateOf(0)
-    var languageVisible by mutableStateOf(false)
     var quickToggleVisible by mutableStateOf(false)
     var quickToggleDescription by mutableStateOf("")
     var backgroundVideoTitle by mutableStateOf<String?>(null)
@@ -108,7 +107,6 @@ interface ModernShellHost {
     fun onAccountLongClicked()
     fun onSearchClicked()
     fun onMicClicked()
-    fun onLanguageClicked()
     fun onQuickToggleClicked()
     fun onBackgroundVideoClicked()
     fun onKindToggleClicked()
@@ -440,22 +438,6 @@ private fun TopBar(
                     onFocusedPill = onFocusedPill,
                     surface10 = surface10,
                     onClick = host::onKindToggleClicked,
-                    onDown = host::onFocusContent,
-                    endKey = endKey,
-                )
-            }
-
-            if (state.languageVisible) {
-                TopBarCircle(
-                    context = context,
-                    iconRes = R.drawable.modern_ic_language,
-                    description = context.getString(R.string.settings_language_country),
-                    enabled = state.searchGroupVisible,
-                    inactive = inactive,
-                    focusedPill = focusedPill,
-                    onFocusedPill = onFocusedPill,
-                    surface10 = surface10,
-                    onClick = host::onLanguageClicked,
                     onDown = host::onFocusContent,
                     endKey = endKey,
                 )

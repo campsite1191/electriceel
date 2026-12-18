@@ -74,7 +74,6 @@ private fun ModernShellPreview() {
                 override fun onAccountLongClicked() = Unit
                 override fun onSearchClicked() = Unit
                 override fun onMicClicked() = Unit
-                override fun onLanguageClicked() = Unit
                 override fun onQuickToggleClicked() = Unit
                 override fun onBackgroundVideoClicked() = Unit
                 override fun onKindToggleClicked() = Unit

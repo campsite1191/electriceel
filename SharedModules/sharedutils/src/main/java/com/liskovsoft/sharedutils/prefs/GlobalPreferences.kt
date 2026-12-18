@@ -60,22 +60,6 @@ class GlobalPreferences private constructor(context: Context?) :
         setData(MEDIA_SERVICE_DATA, data)
     }
 
-    fun getPreferredLanguage(): String? {
-        return getString(PREFERRED_LANGUAGE_DATA, null)
-    }
-
-    fun setPreferredLanguage(langData: String?) {
-        putString(PREFERRED_LANGUAGE_DATA, langData)
-    }
-
-    fun getPreferredCountry(): String? {
-        return getString(PREFERRED_COUNTRY_DATA, null)
-    }
-
-    fun setPreferredCountry(countryData: String?) {
-        putString(PREFERRED_COUNTRY_DATA, countryData)
-    }
-
     fun isChannelsServiceEnabled(): Boolean {
         return getBoolean(ENABLE_CHANNELS_SERVICE, true)
     }
@@ -117,8 +101,6 @@ class GlobalPreferences private constructor(context: Context?) :
         private const val OAUTH2_ACCOUNT_DATA = "oauth2_account_data"
         private const val MEDIA_SERVICE_DATA = "media_service_data"
         private const val RECOMMENDED_PLAYLIST_TYPE = "recommended_playlist_type"
-        private const val PREFERRED_LANGUAGE_DATA = "preferred_language_data"
-        private const val PREFERRED_COUNTRY_DATA = "preferred_country_data"
         private const val ENABLE_CHANNELS_SERVICE = "enable_channels_service"
         private const val CONTENT_BLOCK_ALT_SERVER = "content_block_alt_server"
         private const val IS_24_HOUR_LOCALE_ENABLED = "is_24_hour_locale_enabled"

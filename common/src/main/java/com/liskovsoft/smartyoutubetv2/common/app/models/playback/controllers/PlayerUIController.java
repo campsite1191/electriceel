@@ -21,7 +21,6 @@ import com.liskovsoft.mediaserviceinterfaces.data.PlaylistInfo;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.KeyHelpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
-import com.liskovsoft.sharedutils.locale.LocaleUtility;
 import android.util.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
@@ -509,7 +508,7 @@ public class PlayerUIController extends BasePlayerController {
             return null;
         }
 
-        String language = toLanguageName(languageCode, LocaleUtility.getCurrentLocale(getContext()));
+        String language = toLanguageName(languageCode, Locale.getDefault());
 
         return getContext().getString(R.string.subtitle_original, language);
     }

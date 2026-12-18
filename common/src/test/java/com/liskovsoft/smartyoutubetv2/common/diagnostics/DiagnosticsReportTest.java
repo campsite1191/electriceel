@@ -4,9 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Build;
 
-import com.liskovsoft.googlecommon.common.locale.LocaleManager;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
-import com.liskovsoft.sharedutils.locale.LocaleUpdater;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import com.liskovsoft.smartyoutubetv2.common.BuildConfig;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.TunnelingFallback;
@@ -51,8 +49,6 @@ public class DiagnosticsReportTest {
     private int mSavedEngine;
     private boolean mSavedConscrypt;
     private boolean mSavedVideoIds;
-    private String mSavedLanguage;
-    private String mSavedCountry;
     private String mSavedLastId;
     private long mSavedLastTime;
     private long mSavedLastFailureTs;
@@ -68,8 +64,6 @@ public class DiagnosticsReportTest {
         mSavedEngine = tweaks.getPlayerDataSource();
         mSavedConscrypt = NetworkData.instance(getContext()).isConscryptEnabled();
         mSavedVideoIds = getDebuggingData().isVideoIdsIncluded();
-        mSavedLanguage = getGlobalPrefs().getPreferredLanguage();
-        mSavedCountry = getGlobalPrefs().getPreferredCountry();
         mSavedLastId = getDebuggingData().getLastSubmissionId();
         mSavedLastTime = getDebuggingData().getLastSubmissionTime();
         mSavedLastFailureTs = getDebuggingData().getLastSubmittedFailureTs();
@@ -86,7 +80,6 @@ public class DiagnosticsReportTest {
         tweaks.setPlayerDataSource(mSavedEngine);
         NetworkData.instance(getContext()).setConscryptEnabled(mSavedConscrypt);
         getDebuggingData().setVideoIdsIncluded(mSavedVideoIds);
-        setLocale(mSavedLanguage, mSavedCountry);
         getDebuggingData().setLastSubmission(mSavedLastId, mSavedLastFailureTs, mSavedLastStartTs, mSavedLastTime);
         Utils.sHandler.removeCallbacksAndMessages(null);
     }
@@ -216,24 +209,6 @@ public class DiagnosticsReportTest {
 
     private static JSONObject getVideoSettings() throws Exception {
         return build(null, 0, Collections.emptyList()).getJSONObject("app").getJSONObject("settings").getJSONObject("video");
-    }
-
-    @Test
-    public void theLanguageAndCountryAreTheOnesInUse() throws Exception {
-        setLocale("ru", "US");
-
-        JSONObject settings = build(null, 0, Collections.emptyList()).getJSONObject("app").getJSONObject("settings");
-
-        assertEquals("ru-US", settings.getString("language"));
-        assertEquals("US", settings.getString("country"));
-
-        // Not chosen in the app: the system's (Robolectric's en-US)
-        setLocale("", "");
-
-        settings = build(null, 0, Collections.emptyList()).getJSONObject("app").getJSONObject("settings");
-
-        assertEquals("en-US", settings.getString("language"));
-        assertEquals("US", settings.getString("country"));
     }
 
     /**
@@ -450,16 +425,6 @@ public class DiagnosticsReportTest {
         assertEquals(secondNumber, getActive(build(second, 2, Collections.emptyList())));
         assertEquals(0, getActive(build(null, 0, Collections.emptyList())));
         assertEquals(2, build(first, 2, Collections.emptyList()).getJSONObject("app").getJSONObject("accounts").getInt("signedIn"));
-    }
-
-    /**
-     * As LocaleData sets them: the cached locale is read again
-     */
-    private static void setLocale(String language, String country) {
-        getGlobalPrefs().setPreferredLanguage(language);
-        getGlobalPrefs().setPreferredCountry(country);
-        LocaleUpdater.clearCache();
-        LocaleManager.unhold();
     }
 
     private static JSONObject build(Account selected, int signedIn, List<JSONObject> failures) {

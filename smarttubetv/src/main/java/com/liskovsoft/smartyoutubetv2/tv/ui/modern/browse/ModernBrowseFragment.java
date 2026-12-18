@@ -43,7 +43,6 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.YTSignInPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AccountSelectionPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.QuickTogglePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.AccountSettingsPresenter;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.LanguageSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.BrowseView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
@@ -657,11 +656,6 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
     }
 
     @Override
-    public void onLanguageClicked() {
-        LanguageSettingsPresenter.instance(getContext()).show();
-    }
-
-    @Override
     public void onQuickToggleClicked() {
         QuickTogglePresenter.instance(getContext()).onClick();
         updateQuickToggle();
@@ -1078,7 +1072,7 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
     }
 
     /**
-     * Same options as the classic title bar: top buttons (search, language, account),
+     * Same options as the classic title bar: top buttons (search, account),
      * the global clock and the way back to a video playing in the background.
      */
     private int resolveModernTextPrimary(final View view) {
@@ -1097,7 +1091,6 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
         // The channels filter may have been switched in the settings
         updateSearchGroup();
         updateSearchBox();
-        mShellState.setLanguageVisible(mainUIData.isTopButtonEnabled(MainUIData.TOP_BUTTON_CHANGE_LANGUAGE));
         // As the classic title bar: not in Child mode, the account is set by the parent
         mShellState.setAccountVisible(!isChildMode() && mainUIData.isTopButtonEnabled(MainUIData.TOP_BUTTON_BROWSE_ACCOUNTS));
         updateQuickToggle();

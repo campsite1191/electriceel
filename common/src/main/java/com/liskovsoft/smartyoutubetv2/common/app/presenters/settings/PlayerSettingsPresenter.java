@@ -5,7 +5,6 @@ import android.content.Context;
 import android.util.Pair;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
-import com.liskovsoft.sharedutils.locale.LocaleUtility;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsRows;
@@ -34,6 +33,7 @@ import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class PlayerSettingsPresenter extends BasePresenter<Void> {
     private final PlayerData mPlayerData;
@@ -611,7 +611,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 timeoutMs == PlayerData.AUTO_HIDE_NEVER));
 
         // In the app's language: 0.25 or 0,25
-        NumberFormat seconds = NumberFormat.getNumberInstance(LocaleUtility.getCurrentLocale(getContext()));
+        NumberFormat seconds = NumberFormat.getNumberInstance(Locale.getDefault());
         seconds.setMaximumFractionDigits(2);
 
         int[] timeoutsMs = Helpers.range(PlayerData.SEEK_UI_HIDE_STEP_MS, PlayerData.SEEK_UI_HIDE_MAX_MS, PlayerData.SEEK_UI_HIDE_STEP_MS);

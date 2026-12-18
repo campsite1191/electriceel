@@ -19,21 +19,6 @@
              the other pages: the buttons after it sit next to the search box, spaced as the mic and the box. -->
         <include layout="@layout/modern_kind_toggle" />
 
-        <!-- Optional (top buttons setting): language and country -->
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/modern_top_bar_language"
-            android:layout_width="@dimen/modern_search_mic_size"
-            android:layout_height="@dimen/modern_search_mic_size"
-            android:layout_marginStart="@dimen/modern_search_box_gap"
-            android:background="@drawable/modern_mic_circle"
-            android:contentDescription="@string/settings_language_country"
-            android:focusable="true"
-            android:focusableInTouchMode="true"
-            android:padding="9dp"
-            android:src="@drawable/modern_ic_language"
-            app:tint="@color/modern_top_bar_content"
-            android:visibility="gone" />
-
         <!-- While a filter has its quick toggle on (Electric Eel): the state of the filter, or the panel with them all -->
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/modern_top_bar_quick_toggle"

@@ -38,7 +38,6 @@ import com.liskovsoft.smartyoutubetv2.common.misc.StreamReminderService;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.HideContentData;
-import com.liskovsoft.smartyoutubetv2.common.prefs.LocaleData;
 import com.liskovsoft.smartyoutubetv2.common.utils.IntentExtractor;
 import com.liskovsoft.smartyoutubetv2.common.storage.StorageSync;
 import com.liskovsoft.smartyoutubetv2.common.utils.PasswordDialog;
@@ -225,7 +224,6 @@ public class SplashPresenter extends BasePresenter<SplashView> {
             // is built here in the background instead (a link that opens a video at once may still wait for it, not longer)
             RxHelper.runAsync(DeviceHelpers::prefetchCodecCapabilities);
             initGlobalPrefs();
-            initLocaleData();
             initHideContentData();
             initVideoStateService();
             initStreamReminderService();
@@ -316,25 +314,13 @@ public class SplashPresenter extends BasePresenter<SplashView> {
 
     /**
      * Need to be the first line and executed on earliest stage once.<br/>
-     * Do init media service language and context.<br/>
      * NOTE: this command should run before using any of the media service api.
      */
     private void initGlobalPrefs() {
         Log.d(TAG, "initGlobalData called...");
 
         if (getContext() != null) {
-            // 1) Auth token storage init
-            // 2) Media service language setup (I assume that context has proper language)
             GlobalPreferences.instance(getContext());
-        }
-    }
-
-    /**
-     * Before an account change: it puts the account's language and country in use
-     */
-    private void initLocaleData() {
-        if (getContext() != null) {
-            LocaleData.instance(getContext());
         }
     }
 

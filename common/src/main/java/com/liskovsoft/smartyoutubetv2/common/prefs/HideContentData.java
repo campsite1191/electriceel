@@ -15,7 +15,7 @@ import java.util.Set;
  * Hidden streams moved to Streamed or Live (see AppPrefs.migrateHiddenStreams).<br/>
  * The Home categories checked before they could be marked stay here: they're hidden until their filter is set (see CategoryFilterData).<br/>
  * The ones in use stay in MediaServiceData: the shared modules hide the content by them.
- * This keeps a copy per account and puts the account's into MediaServiceData when the account changes (see LocaleData).
+ * This keeps a copy per account and puts the account's into MediaServiceData when the account changes.
  */
 public class HideContentData extends DataChangeBase implements ProfileChangeListener {
     static final String HIDE_CONTENT_DATA = "hide_content_data";

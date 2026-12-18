@@ -13,6 +13,7 @@ import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * A settings section on its own screen: a list of cards instead of the settings panel (e.g. Content Filtering, Player).
@@ -24,7 +25,7 @@ public class SettingsCardsPresenter extends BasePresenter<SettingsCardsView> {
     // The sections open on the screen, the last one is shown. Back goes to the one before.
     private final List<Cards> mStack = new ArrayList<>();
     // The card that opened each section but the last, to focus it again on Back. A card is its index in the cards of its section:
-    // the screen shows them sorted in the language of the app, which can change meanwhile (see LocaleData).
+    // the screen shows them sorted alphabetically.
     private final List<Integer> mSelectedCards = new ArrayList<>();
     // The cards shown, in their order on the screen
     private final List<Integer> mShownCards = new ArrayList<>();
@@ -129,7 +130,7 @@ public class SettingsCardsPresenter extends BasePresenter<SettingsCardsView> {
     }
 
     /**
-     * The screen is saved, e.g. before it's recreated in another language (see MotherActivity)
+     * The screen is saved, e.g. before it's recreated (see MotherActivity)
      */
     public void onViewSaved(int selectedPosition) {
         mSavedCard = getShownCard(selectedPosition);
@@ -159,8 +160,8 @@ public class SettingsCardsPresenter extends BasePresenter<SettingsCardsView> {
             shownCards.add(i);
         }
 
-        // Always alphabetical, in the language of the app
-        Collator collator = Collator.getInstance();
+        // Always alphabetical, in English
+        Collator collator = Collator.getInstance(Locale.ENGLISH);
         collator.setStrength(Collator.SECONDARY);
         Collections.sort(shownCards, (card1, card2) -> collator.compare(allItems.get(card1).title, allItems.get(card2).title));
 

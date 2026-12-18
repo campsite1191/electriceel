@@ -14,7 +14,6 @@ import com.bumptech.glide.load.engine.cache.DiskCache;
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
-import com.liskovsoft.sharedutils.locale.LocaleUpdater;
 import com.liskovsoft.sharedutils.misc.WeakHashSet;
 import android.util.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
@@ -376,7 +375,6 @@ public class ViewManager {
         // Note, also deletes cached flags (internal cache)
         // Note, deletes cached apks (external cache)
         deleteCacheButImages();
-        LocaleUpdater.clearCache();
     }
 
     /**

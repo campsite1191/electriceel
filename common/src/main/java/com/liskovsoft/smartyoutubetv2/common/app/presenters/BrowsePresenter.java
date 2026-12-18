@@ -13,7 +13,6 @@ import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.mediaserviceinterfaces.data.ItemGroup;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
-import com.liskovsoft.sharedutils.locale.LocaleUtility;
 import android.util.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
@@ -143,7 +142,6 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     private boolean mIsSearchPaused;
     private int mBootSectionIndex;
     private int mBootstrapSectionId = -1;
-    private Locale mSectionsLocale;
 
     private BrowsePresenter(Context context) {
         super(context);
@@ -200,13 +198,6 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
         if (getView() == null) {
             return;
-        }
-
-        // Recreated in another language or country, another account's (see LocaleData): the titles are in the old one
-        if (!Helpers.equals(LocaleUtility.getCurrentLocale(getContext()), mSectionsLocale)) {
-            initSectionMappings();
-            updateChannelSorting();
-            updatePlaylistsStyle();
         }
 
         updateSections();
@@ -283,8 +274,6 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     }
 
     private void initSectionMappings() {
-        mSectionsLocale = LocaleUtility.getCurrentLocale(getContext());
-
         initSectionMapping();
 
         initRowAndGridMapping();
@@ -294,7 +283,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     }
 
     private void initSectionMapping() {
-        String country = LocaleUtility.getCurrentLocale(getContext()).getCountry();
+        String country = Locale.getDefault().getCountry();
         int uploadsType = getMainUIData().isUploadsOldLookEnabled() ? BrowseSection.TYPE_GRID : BrowseSection.TYPE_MULTI_GRID;
 
         mSectionsMapping.put(MediaGroup.TYPE_HOME, new BrowseSection(MediaGroup.TYPE_HOME, getContext().getString(R.string.header_home), BrowseSection.TYPE_ROW, R.drawable.icon_home, false));
@@ -2254,7 +2243,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         }
 
         // Now, not once the view tells the section focused: an activity recreated or replaced meanwhile (another account's
-        // color scheme, language or skin) shows it too (see onViewInitialized)
+        // color scheme or skin) shows it too (see onViewInitialized)
         mCurrentSection = top;
         // The item of the section shown before, not to be remembered as the top section's (see saveSelectedItems)
         mCurrentVideo = null;

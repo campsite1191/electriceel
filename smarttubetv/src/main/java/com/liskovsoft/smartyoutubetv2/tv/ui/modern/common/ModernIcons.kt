@@ -37,7 +37,6 @@ object ModernIcons {
 
         settingsIcons[R.drawable.settings_account] = R.drawable.modern_ic_account_circle
         settingsIcons[R.drawable.settings_cast] = R.drawable.modern_ic_cast
-        settingsIcons[R.drawable.settings_language] = R.drawable.modern_ic_language
         settingsIcons[R.drawable.settings_app] = R.drawable.modern_ic_apps
         settingsIcons[R.drawable.settings_main_ui] = R.drawable.modern_ic_dashboard
         settingsIcons[R.drawable.settings_player] = R.drawable.modern_ic_play_circle

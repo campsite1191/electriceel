@@ -1,9 +1,6 @@
 package com.liskovsoft.googlecommon.common.locale;
 
 import android.os.Build.VERSION;
-import com.liskovsoft.sharedutils.locale.LocaleUpdater;
-import com.liskovsoft.sharedutils.locale.LocaleUtility;
-import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 
 import java.util.Date;
 import java.util.Locale;
@@ -79,19 +76,6 @@ public class LocaleManager {
     }
 
     private Locale getLocale() {
-        Locale locale;
-
-        // Proper locale
-        if (GlobalPreferences.isInitialized()) {
-            locale = LocaleUpdater.getSavedLocale(GlobalPreferences.sInstance.getContext());
-
-            if (locale == null) {
-                locale = LocaleUtility.getCurrentLocale(GlobalPreferences.sInstance.getContext());
-            }
-        } else { // Fallback locale
-            locale = Locale.getDefault();
-        }
-
-        return locale;
+        return Locale.getDefault();
     }
 }

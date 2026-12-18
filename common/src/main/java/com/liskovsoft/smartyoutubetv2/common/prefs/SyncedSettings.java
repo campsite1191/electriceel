@@ -378,7 +378,6 @@ public final class SyncedSettings {
         whole("filters.exclusions", FilterExclusionData.FILTER_EXCLUSION_DATA, "Filter exclusions");
         whole("filters.hideContent", HideContentData.HIDE_CONTENT_DATA, "Hidden content");
         whole("ui.homeRows", HomeRowsData.HOME_ROWS_DATA, "Home rows");
-        whole("ui.locale", LocaleData.LOCALE_DATA, "Language and country");
 
         // The account's own content of the app
         section("Account content", null, true);

@@ -14,7 +14,6 @@ import com.liskovsoft.appupdatechecker2.other.downloadmanager.DownloadManager
 import com.liskovsoft.appupdatechecker2.other.downloadmanager.DownloadManager.MyRequest
 import com.liskovsoft.appupdatechecker2.utils.StreamUtils
 import com.liskovsoft.sharedutils.helpers.DeviceHelpers
-import com.liskovsoft.sharedutils.locale.LocaleUtility
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -23,6 +22,7 @@ import java.nio.charset.StandardCharsets
 import java.util.ArrayList
 import java.util.Comparator
 import java.util.LinkedHashMap
+import java.util.Locale
 import java.util.TreeMap
 
 /**
@@ -181,7 +181,7 @@ open class AppVersionChecker(
         for (version in versionMap.headMap(mCurrentVersionName).entries) {
             val versionInfo = version.value
 
-            val versionChangelog = versionInfo.optJSONArray("changelog_" + LocaleUtility.getCurrentLanguage(mContext!!))
+            val versionChangelog = versionInfo.optJSONArray("changelog_" + Locale.getDefault().language.lowercase(Locale.getDefault()))
                 ?: versionInfo.optJSONArray("changelog")
 
             if (versionChangelog != null) {

@@ -20,7 +20,6 @@ import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.bumptech.glide.request.target.SimpleTarget;
 import com.bumptech.glide.request.transition.Transition;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
-import com.liskovsoft.sharedutils.locale.LocaleUtility;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
@@ -28,7 +27,6 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AccountSelectionPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.QuickTogglePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.AccountSettingsPresenter;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.LanguageSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
@@ -53,8 +51,6 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.CornerClocksKt;
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.CornerClocksUpdater;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
-import java.util.Locale;
-
 import static androidx.leanback.widget.TitleViewAdapter.BRANDING_VIEW_VISIBLE;
 import static androidx.leanback.widget.TitleViewAdapter.FULL_VIEW_VISIBLE;
 import static androidx.leanback.widget.TitleViewAdapter.SEARCH_VIEW_VISIBLE;
@@ -72,7 +68,6 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
     private boolean mIsKindToggleShown;
     private boolean mIsShortsShown;
     private SearchOrbView mQuickToggleView;
-    private SearchOrbView mLanguageView;
     private SearchOrbView mExitPip;
     private TextView mPipTitle;
     private int mSearchVisibility = View.INVISIBLE;
@@ -87,9 +82,8 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
     private boolean mIsSearchOrbEnabled;
     private boolean mIsAccountViewEnabled;
     private boolean mIsQuickToggleViewEnabled;
-    private boolean mIsLanguageViewEnabled;
     private boolean mIsGlobalClockEnabled;
-    // Held here, the data keeps its listeners weakly. Doesn't reload the other buttons (e.g. the flag).
+    // Held here, the data keeps its listeners weakly. Doesn't reload the other buttons (e.g. the avatar).
     private final OnDataChange mOnQuickToggleChange = this::updateQuickToggle;
 
     public NavigateTitleView(Context context) {
@@ -185,10 +179,6 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
             mQuickToggleView.setVisibility(mSearchVisibility);
         }
 
-        if (mIsLanguageViewEnabled) {
-            mLanguageView.setVisibility(mSearchVisibility);
-        }
-
         if (mExitPip != null && (PlaybackPresenter.instance(getContext()).isRunningInBackground() || mSearchVisibility != View.VISIBLE)) {
             mExitPip.setVisibility(mSearchVisibility);
             mPipTitle.setVisibility(mSearchVisibility);
@@ -254,10 +244,6 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
             updateQuickToggleIcon();
         });
 
-        mLanguageView = findViewById(R.id.language_orb);
-        mLanguageView.setOnOrbClickedListener(v -> LanguageSettingsPresenter.instance(getContext()).show());
-        TooltipCompatHandler.setTooltipText(mLanguageView, getContext().getString(R.string.settings_language_country));
-
         mExitPip = findViewById(R.id.exit_pip);
         mPipTitle = findViewById(R.id.pip_title);
         mExitPip.setOnOrbClickedListener(v -> ViewManager.instance(getContext()).startView(PlaybackView.class));
@@ -295,18 +281,15 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         // Another account would leave Child mode (it's kept per account)
         mIsAccountViewEnabled = !isChildMode() && mainUIData.isTopButtonEnabled(MainUIData.TOP_BUTTON_BROWSE_ACCOUNTS);
         mIsQuickToggleViewEnabled = isQuickToggleShown();
-        mIsLanguageViewEnabled = mainUIData.isTopButtonEnabled(MainUIData.TOP_BUTTON_CHANGE_LANGUAGE);
         mIsGlobalClockEnabled = GeneralData.instance(getContext()).isGlobalClockEnabled();
 
         mSearchOrbView.setVisibility(mIsSearchOrbEnabled ? View.VISIBLE : View.GONE);
         mAccountView.setVisibility(mIsAccountViewEnabled ? View.VISIBLE : View.GONE);
         mQuickToggleView.setVisibility(mIsQuickToggleViewEnabled ? View.VISIBLE : View.GONE);
-        mLanguageView.setVisibility(mIsLanguageViewEnabled ? View.VISIBLE : View.GONE);
         updateGlobalClock();
 
         Utils.postDelayed(this::updateAccountIcon, 1_000); // give a time to engine to fetch an updated icon url
         //updateAccountIcon();
-        updateLanguageIcon();
         updateQuickToggleIcon();
     }
 
@@ -436,19 +419,6 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         mQuickToggleView.setOrbIcon(ContextCompat.getDrawable(getContext(), R.drawable.browse_title_quick_toggles));
         TooltipCompatHandler.setTooltipText(mQuickToggleView,
                 toggle == -1 ? getContext().getString(R.string.quick_toggles) : presenter.getState(toggle));
-    }
-
-    private void updateLanguageIcon() {
-        if (!mIsLanguageViewEnabled) {
-            return;
-        }
-
-        // Use delay to fix icon initialization on app boot
-        Utils.postDelayed(() -> {
-            Locale locale = LocaleUtility.getCurrentLocale(getContext());
-            loadIcon(mLanguageView, Utils.getCountryFlagUrl(locale.getCountry()), true); // flag server could be down
-            TooltipCompatHandler.setTooltipText(mLanguageView, String.format("%s (%s)", locale.getDisplayCountry(), locale.getDisplayLanguage()));
-        }, 100);
     }
 
     private void loadIcon(SearchOrbView view, String url, boolean useCache) {

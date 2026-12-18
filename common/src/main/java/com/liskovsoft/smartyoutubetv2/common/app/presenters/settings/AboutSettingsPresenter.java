@@ -5,7 +5,6 @@ import com.liskovsoft.appupdatechecker2.AppUpdateChecker;
 import com.liskovsoft.sharedutils.helpers.AppInfoHelpers;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
-import com.liskovsoft.sharedutils.locale.LocaleUtility;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsRows;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
@@ -20,6 +19,7 @@ import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
 
@@ -46,7 +46,7 @@ public class AboutSettingsPresenter extends BasePresenter<Void> {
      * The rows of the panel show shows (see SettingsPanel)
      */
     public void appendRows(SettingsRows settingsPresenter) {
-        String country = LocaleUtility.getCurrentLocale(getContext()).getCountry();
+        String country = Locale.getDefault().getCountry();
 
         appendUpdateCheckButton(settingsPresenter);
 

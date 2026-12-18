@@ -60,7 +60,6 @@
     <string name="settings_themes">Themes</string>
     <string name="settings_other">Other</string>
     <string name="settings_player">Player</string>
-    <string name="settings_language">Language</string>
     <string name="settings_linked_devices">Linked devices</string>
     <string name="settings_about">About</string>
     <string name="dialog_account_list">Select account</string>
@@ -69,7 +68,6 @@
     <string name="dialog_add_account">Sign in</string>
     <string name="default_lang">Default</string>
     <string name="original_lang">Original</string>
-    <string name="dialog_select_language">Language</string>
     <string name="subtitle_default">Default</string>
     <string name="subtitle_white_semi_transparent">White on semitransparent background</string>
     <string name="subtitle_style">Subtitle style</string>
@@ -450,8 +448,6 @@
     <string name="remove_from_home_rows">Remove from Home</string>
     <string name="added_to_home_rows">Added to Home</string>
     <string name="removed_from_home_rows">Removed from Home</string>
-    <string name="dialog_select_country">Country</string>
-    <string name="settings_language_country">Language/Country</string>
     <string name="share_embed_link">Share embed link</string>
     <string name="card_text_scroll_factor">Card text scroll speed</string>
     <string name="preferred_update_source">Select preferred update source</string>

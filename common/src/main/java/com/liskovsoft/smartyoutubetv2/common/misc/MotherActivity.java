@@ -5,7 +5,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
-import android.content.res.Resources;
 import android.content.res.TypedArray;
 import android.graphics.drawable.Drawable;
 import android.os.Build.VERSION;
@@ -26,8 +25,6 @@ import androidx.fragment.app.FragmentActivity;
 import androidx.lifecycle.Lifecycle;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.KeyHelpers;
-import com.liskovsoft.sharedutils.locale.LocaleContextWrapper;
-import com.liskovsoft.sharedutils.locale.LocaleUpdater;
 import android.util.Log;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
@@ -49,7 +46,6 @@ import com.r0adkll.slidr.model.SlidrPosition;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 import java.util.WeakHashMap;
 
@@ -78,7 +74,6 @@ public class MotherActivity extends FragmentActivity {
     private String mCustomThemeCode;
     private int mSkinId;
     private int mLookId;
-    private Locale mLocale;
     private final Runnable mRecreateIfThemeOrLocaleChanged = () -> recreateIfThemeOrLocaleChanged(false);
     /**
      * Stopped (hidden) since it was last resumed: false while it was only paused, visible behind the settings panel
@@ -362,47 +357,6 @@ public class MotherActivity extends FragmentActivity {
     }
 
     @Override
-    protected void attachBaseContext(Context context) {
-        Context contextWrapper = null;
-
-        if (context != null) {
-            mLocale = getLocale(context);
-            // NOTE: Use only cached metrics. Because metrics creation involves using WindowManager, which isn't available at this stage.
-            contextWrapper = LocaleContextWrapper.wrap(context, getLocaleToApply(context), sCachedDisplayMetrics);
-        }
-
-        super.attachBaseContext(contextWrapper);
-    }
-
-    /**
-     * The chosen language and country, or the system's when none is chosen
-     */
-    private static Locale getLocale(Context context) {
-        Locale locale = LocaleUpdater.getSavedLocale(context);
-
-        return locale != null ? locale : getSystemLocale();
-    }
-
-    /**
-     * None chosen: the system's, but only when another one is still the default. That's the previous account's, switched
-     * from without a restart (see LocaleData).
-     */
-    @Nullable
-    private static Locale getLocaleToApply(Context context) {
-        Locale locale = LocaleUpdater.getSavedLocale(context);
-
-        if (locale == null && !Locale.getDefault().equals(getSystemLocale())) {
-            locale = getSystemLocale();
-        }
-
-        return locale;
-    }
-
-    private static Locale getSystemLocale() {
-        return Resources.getSystem().getConfiguration().getLocales().get(0);
-    }
-
-    @Override
     protected void onResume() {
         mIsBackPressed = false;
         try {
@@ -441,8 +395,7 @@ public class MotherActivity extends FragmentActivity {
 
     /**
      * The theme is applied only in onCreate, so a scheme changed since then (picked in the settings or brought by
-     * another account's profile) left this activity in the old colors next to new activities in the new ones.
-     * The same for the language and country another account's profile brings (see LocaleData).<br/>
+     * another account's profile) left this activity in the old colors next to new activities in the new ones.<br/>
      * Recreated in place rather than restarting the app, so the screen doesn't go blank. Activities below the top one
      * are recreated as they come back (onResume).
      */
@@ -473,7 +426,7 @@ public class MotherActivity extends FragmentActivity {
             return;
         }
 
-        Log.d(TAG, String.format("Color scheme, skin or locale changed. Recreating %s...", getClass().getSimpleName()));
+        Log.d(TAG, String.format("Color scheme or skin changed. Recreating %s...", getClass().getSimpleName()));
         recreate();
     }
 
@@ -485,7 +438,7 @@ public class MotherActivity extends FragmentActivity {
      * @return false when it couldn't be started (recreated then)
      */
     private boolean restartInPlace() {
-        Log.d(TAG, String.format("Color scheme, skin or locale changed. Restarting %s...", getClass().getSimpleName()));
+        Log.d(TAG, String.format("Color scheme or skin changed. Restarting %s...", getClass().getSimpleName()));
 
         // What it shows (e.g. the focused card) is kept for the new instance, as when the activity of another skin replaces it
         onReplaced();
@@ -613,7 +566,7 @@ public class MotherActivity extends FragmentActivity {
     }
 
     /**
-     * An activity of this class is alive in an old skin, color scheme or language: it's recreated as it comes back
+     * An activity of this class is alive in an old skin or color scheme: it's recreated as it comes back
      */
     public static boolean hasStaleInstance(Class<?> activityClass) {
         for (MotherActivity activity : new ArrayList<>(sInstances)) {
@@ -627,7 +580,7 @@ public class MotherActivity extends FragmentActivity {
     }
 
     /**
-     * The skin, the color scheme or the language is no longer the one this activity was created with
+     * The skin or the color scheme is no longer the one this activity was created with
      */
     private boolean isThemeOrLocaleStale() {
         // The look, not the skin: skins that look the same (the activities that differ are replaced, see Skins.replace)
@@ -637,13 +590,12 @@ public class MotherActivity extends FragmentActivity {
         boolean isColorSchemeChanged = schemeId != mColorSchemeId
                 || (schemeId == com.liskovsoft.smartyoutubetv2.common.prefs.CustomTheme.CUSTOM_SCHEME_ID
                 && !mainUiData.getCustomTheme().encode().equals(mCustomThemeCode));
-        boolean isLocaleChanged = mLocale != null && !mLocale.equals(getLocale(this));
 
-        return isSkinChanged || isColorSchemeChanged || isLocaleChanged;
+        return isSkinChanged || isColorSchemeChanged;
     }
 
     /**
-     * Override to keep the activity in its old colors and language until it's closed, e.g. when recreating would lose what
+     * Override to keep the activity in its old colors until it's closed, e.g. when recreating would lose what
      * it shows.
      */
     protected boolean isRecreatedOnThemeOrLocaleChange() {
@@ -665,7 +617,7 @@ public class MotherActivity extends FragmentActivity {
 
         AppUpdatePresenter.onScreenHidden(this);
 
-        // onResume checks the scheme and the locale again
+        // onResume checks the scheme again
         AppPrefs.instance(this).removeListener(mOnProfileChanged);
         Utils.removeCallbacks(mRecreateIfThemeOrLocaleChanged);
     }
@@ -724,12 +676,6 @@ public class MotherActivity extends FragmentActivity {
     }
 
     private void applyCustomConfig() {
-        // NOTE: dpi should come after locale update to prevent resources overriding.
-
-        // Fix sudden language change.
-        // Could happen when screen goes off or after PIP mode.
-        LocaleUpdater.applySavedLocale(this);
-
         // Fix sudden dpi change.
         // Could happen when screen goes off or after PIP mode.
         initDpi();
