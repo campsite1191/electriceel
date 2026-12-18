@@ -32,13 +32,10 @@ class RecommendationsProvider {
 
                         var image: Bitmap? = null
 
-                        val response = OkHttpManager.instance().doGetRequest(clip.cardImageUrl)
+                        val response = OkHttpManager.instance().doGetRequest(clip.cardImageUrl!!)
                         if (response != null) {
                             response.use {
-                                val body = it.body()
-                                if (body != null) {
-                                    image = BitmapFactory.decodeStream(body.byteStream())
-                                }
+                                image = BitmapFactory.decodeStream(it.body.byteStream())
                             }
                         }
 

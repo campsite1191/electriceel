@@ -63,7 +63,7 @@ class RecommendationBuilder {
                 .setLargeIcon(mImage)
                 .setSmallIcon(mSmallIcon)
                 .setContentIntent(mIntent)
-        ).build()
+        ).build()!!
     }
 
     companion object {

@@ -61,7 +61,7 @@ class UpdateChannelsTask(context: Context) {
                         null
                     }
                 } catch (e: Exception) { // the next channel is updated anyway
-                    Log.e(TAG, e.message)
+                    Log.e(TAG, e.message ?: e.toString())
                     e.printStackTrace()
                 }
             }
@@ -70,7 +70,7 @@ class UpdateChannelsTask(context: Context) {
         try {
             ChannelsProvider.deleteChannelsExcept(mContext, providerIds)
         } catch (e: Exception) {
-            Log.e(TAG, e.message)
+            Log.e(TAG, e.message ?: e.toString())
             e.printStackTrace()
         }
     }
@@ -80,7 +80,7 @@ class UpdateChannelsTask(context: Context) {
             try {
                 updateOrPublishRecommendations(getSinglePreferredPlaylist())
             } catch (e: Exception) {
-                Log.e(TAG, e.message)
+                Log.e(TAG, e.message ?: e.toString())
                 e.printStackTrace()
             }
         }

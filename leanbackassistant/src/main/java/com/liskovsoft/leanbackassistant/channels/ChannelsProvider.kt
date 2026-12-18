@@ -272,7 +272,7 @@ object ChannelsProvider {
                 builder.build().toContentValues()
             )
         } catch (e: Exception) { // channels not supported
-            Log.e(TAG, e.message)
+            Log.e(TAG, e.message ?: e.toString())
             e.printStackTrace()
         }
 
@@ -445,7 +445,7 @@ object ChannelsProvider {
                 builder.build().toContentValues()
             )
         } catch (e: Exception) {
-            Log.e(TAG, e.message)
+            Log.e(TAG, e.message ?: e.toString())
             e.printStackTrace()
         }
 

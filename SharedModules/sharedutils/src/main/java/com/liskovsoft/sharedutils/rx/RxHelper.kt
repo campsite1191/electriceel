@@ -407,7 +407,7 @@ open class RxHelper {
         }
 
         @JvmStatic
-        fun <T> fromCallable(callback: Callable<T>): Observable<T> {
+        fun <T> fromCallable(callback: Callable<T?>): Observable<T> {
             // NOTE: In stock implementation Unhandled NPE crash will happen if callable returns null
             //return setup(Observable.fromCallable(callback));
             return fromNullable(callback)
@@ -419,7 +419,7 @@ open class RxHelper {
          * started waited 7.4-13.4 s for one of its threads before its fetch began (CGHFJ3BZ).
          */
         @JvmStatic
-        fun <T> fromCallableNow(callback: Callable<T>): Observable<T> {
+        fun <T> fromCallableNow(callback: Callable<T?>): Observable<T> {
             return createCancellable(nullableSource(callback))
                 .subscribeOn(getNowScheduler())
                 .observeOn(AndroidSchedulers.mainThread())
@@ -442,11 +442,11 @@ open class RxHelper {
             })
         }
 
-        private fun <T> fromNullable(callback: Callable<T>): Observable<T> {
+        private fun <T> fromNullable(callback: Callable<T?>): Observable<T> {
             return create(nullableSource(callback))
         }
 
-        private fun <T> nullableSource(callback: Callable<T>): ObservableOnSubscribe<T> {
+        private fun <T> nullableSource(callback: Callable<T?>): ObservableOnSubscribe<T> {
             return ObservableOnSubscribe { emitter ->
                 // Of a task before on this thread
                 clearNoResultReason()
