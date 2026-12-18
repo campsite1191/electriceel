@@ -113,8 +113,8 @@ public class UpdateErrorsTest {
         // Where the device was at: its network, how long it had been up
         assertTrue(failure.getJSONObject("state").has("network"));
         assertTrue(failure.getJSONObject("state").has("deviceUpMs"));
-        // The network settings its requests were made with
-        assertTrue(failure.getJSONObject("settings").has("dns"));
+        // The settings of the playback in use
+        assertTrue(failure.getJSONObject("settings").has("playbackMode"));
         // Not of the player: neither its engine nor what it was told
         assertFalse(failure.has("player"));
         assertFalse(failure.has("commands"));

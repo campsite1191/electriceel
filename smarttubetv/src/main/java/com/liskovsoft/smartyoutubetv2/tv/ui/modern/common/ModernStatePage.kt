@@ -45,7 +45,7 @@ object ModernStatePage {
             title.setText(R.string.nothing_found)
             addAction(actions, retry?.let { context.getString(R.string.modern_try_again) }, retry)
         } else if (data is CategoryEmptyError) {
-            val error = data.error
+            val error = data.error!!
             icon.setImageResource(R.drawable.modern_ic_info)
             icon.rotation = 180f
             val message = context.getString(R.string.msg_cant_load_content).split("\n", limit = 2)

@@ -34,7 +34,7 @@ class ModernVideoPlayerGlue(
             presenter.setLayouts(R.layout.modern_playback_transport_row, R.layout.modern_control_bar)
             val facet = ItemAlignmentFacet()
             val def = ItemAlignmentFacet.ItemAlignmentDef()
-            def.setItemAlignmentOffset(resources.getDimensionPixelSize(R.dimen.modern_player_suggestions_top))
+            def.setItemAlignmentOffset(context.resources.getDimensionPixelSize(R.dimen.modern_player_suggestions_top))
             def.setItemAlignmentOffsetPercent(0f)
             facet.setAlignmentDefs(arrayOf(def))
             presenter.setFacet(ItemAlignmentFacet::class.java, facet)

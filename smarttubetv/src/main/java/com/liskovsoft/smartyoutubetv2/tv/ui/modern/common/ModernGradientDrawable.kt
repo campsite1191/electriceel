@@ -360,7 +360,7 @@ class ModernGradientDrawable private constructor(
             ditherBitmap?.let { return it }
 
             val linear = Build.VERSION.SDK_INT < 29
-            val scale = THRESHOLD_STEP / 255 / (if (linear) SRGB_LINEAR_SLOPE else 1)
+            val scale = THRESHOLD_STEP / 255 / (if (linear) SRGB_LINEAR_SLOPE else 1f)
             val matrix = bayer()
             val opaque = Half.toHalf(1f)
             val pixels = ShortArray(matrix.size * 4)

@@ -120,6 +120,10 @@ class ModernComposeRowsSection(
     override fun getView(): View = this
 
     override fun update(group: VideoGroup?) {
+        if (group == null) {
+            return
+        }
+
         applyingModel = true
         try {
             model.apply(group)
