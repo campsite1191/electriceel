@@ -54,7 +54,7 @@ public class VideoStartsTest {
     }
 
     /**
-     * 6EZTNXBF: a start whose requests went over Cronet said okhttp_no_ipv6, what the settings and the IPv6 test gave when the player
+     * 6EZTNXBF: a start whose requests went over Cronet said another engine, what the settings and the IPv6 test gave when the player
      * was prepared. Told the engine its source was built with, that's the one it has.
      */
     @Test

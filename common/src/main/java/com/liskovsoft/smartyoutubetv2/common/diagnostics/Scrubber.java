@@ -1,20 +1,16 @@
 package com.liskovsoft.smartyoutubetv2.common.diagnostics;
 
 import android.content.Context;
-import android.net.Uri;
 
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
-import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
-
-import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
  * Takes out of the text of an error what tells who or where the user is: the query of a URL (a googlevideo one has the user's IP
- * address), IP addresses, email addresses and the host of the proxy set in the app
+ * address), IP addresses and email addresses
  */
 public final class Scrubber {
     private static final Pattern URL_QUERY = Pattern.compile("(https?://[^\\s?#]+)[?#][^\\s]*");
@@ -30,25 +26,21 @@ public final class Scrubber {
     private static final Pattern IPV6_CANDIDATE = Pattern.compile("(?<![\\w:])[0-9A-Fa-f:]{2,39}(?:%\\w+)?(?![\\w:])");
     private static final Pattern EMAIL = Pattern.compile("[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+");
     private static final String IP = "<ip>";
-    private static final String PROXY = "<proxy>";
-    @Nullable
-    private static volatile String sProxyHost;
 
     private Scrubber() {
     }
 
     /**
-     * The host of the proxy set in the app (see AppPrefs#getWebProxyUri), to leave out wherever it's written
+     * Kept for the diagnostics callers; the app has no proxy setting to read.
      */
     public static void update(Context context) {
-        String uri = AppPrefs.instance(context).getWebProxyUri();
-        String host = uri != null && !uri.isEmpty() ? Uri.parse(uri.contains("://") ? uri : "http://" + uri).getHost() : null;
-        sProxyHost = host != null && !host.isEmpty() ? host.toLowerCase(Locale.ROOT) : null;
     }
 
+    /**
+     * Kept for existing callers; no proxy host is tracked any more.
+     */
     @VisibleForTesting
     static void setProxyHost(@Nullable String host) {
-        sProxyHost = host != null ? host.toLowerCase(Locale.ROOT) : null;
     }
 
     @Nullable
@@ -58,12 +50,6 @@ public final class Scrubber {
         }
 
         String result = URL_QUERY.matcher(text).replaceAll("$1?…");
-
-        String proxyHost = sProxyHost;
-
-        if (proxyHost != null) {
-            result = Pattern.compile(Pattern.quote(proxyHost), Pattern.CASE_INSENSITIVE).matcher(result).replaceAll(PROXY);
-        }
 
         result = EMAIL.matcher(result).replaceAll("<email>");
         result = IPV4.matcher(result).replaceAll(IP);

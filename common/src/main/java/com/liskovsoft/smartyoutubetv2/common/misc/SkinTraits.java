@@ -81,7 +81,7 @@ public interface SkinTraits {
     boolean hasModernPlayer();
 
     /**
-     * The look of the app's own dialogs (SimpleEditDialog, WebProxyDialog), as the skin's screens. Null for AppDialog's.
+     * The look of the app's own dialogs (SimpleEditDialog), as the skin's screens. Null for AppDialog's.
      */
     DialogLook getDialogLook(Context context);
 }

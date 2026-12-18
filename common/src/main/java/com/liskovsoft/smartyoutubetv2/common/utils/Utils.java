@@ -1307,10 +1307,6 @@ public class Utils {
     public static final String NETWORK_ENGINE_DEFAULT = "default";
     public static final String NETWORK_ENGINE_OKHTTP = "okhttp";
     public static final String NETWORK_ENGINE_CRONET = "cronet";
-    /**
-     * IPv6 doesn't connect this app run: OkHttp, whatever engine is chosen (see OkHttpManager.isIpv6Disabled)
-     */
-    public static final String NETWORK_ENGINE_OKHTTP_NO_IPV6 = "okhttp_no_ipv6";
 
     /**
      * The id of the engine chosen in the settings (see PlayerTweaksData#getPlayerDataSource)
@@ -1330,10 +1326,6 @@ public class Utils {
      * The id of the engine the player uses: the chosen one, unless it can't be (see PlayerMediaSourceFactory#buildHttpDataSourceFactory)
      */
     public static String getEffectiveNetworkEngine(Context context) {
-        if (OkHttpManager.isIpv6Disabled()) {
-            return NETWORK_ENGINE_OKHTTP_NO_IPV6;
-        }
-
         // For the video a SABR response was read out of step in: told as OkHttp, with the chosen engine in the failure's engineSelected
         if (NetworkEngineFallback.isOkHttp()) {
             return NETWORK_ENGINE_OKHTTP;
@@ -1356,7 +1348,7 @@ public class Utils {
      */
     public static void warmUpNetworkEngine(Context context) {
         try {
-            if (context == null || OkHttpManager.isIpv6Disabled() || NetworkEngineFallback.isOkHttp()
+            if (context == null || NetworkEngineFallback.isOkHttp()
                     || PlayerTweaksData.instance(context).getPlayerDataSource() != PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET) {
                 return;
             }

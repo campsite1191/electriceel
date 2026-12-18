@@ -6,7 +6,7 @@ import androidx.annotation.StyleRes;
 import androidx.appcompat.app.AlertDialog;
 
 /**
- * How the app's own dialogs look (an alert over a layout of fields: SimpleEditDialog, WebProxyDialog) in place of AppDialog's
+ * How the app's own dialogs look (an alert over a layout of fields: SimpleEditDialog) in place of AppDialog's
  * flat panel: the skin's (see SkinTraits#getDialogLook), or a screen's of its own (e.g. the custom theme editor's, in the colors of
  * the theme edited). What they do is as in any other: only their views change.
  */

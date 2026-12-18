@@ -1,16 +1,10 @@
 package com.liskovsoft.smartyoutubetv2.common.diagnostics;
 
-import org.junit.After;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
 
 public class ScrubberTest {
-    @After
-    public void tearDown() {
-        Scrubber.setProxyHost(null);
-    }
-
     @Test
     public void aUrlKeepsItsHostAndPath() {
         assertEquals("Unable to connect to https://rr1---sn-abc.googlevideo.com/videoplayback?…",
@@ -39,13 +33,5 @@ public class ScrubberTest {
                 Scrubber.scrub("https://github.com/cygnusx-1-org/electriceel/releases/download/32.80.9.1/ElectricEel_stable_32.80.9.1_arm64-v8a.apk"));
         // An address next to them still goes
         assertEquals("net::ERR_CONNECTION_REFUSED (<ip>)", Scrubber.scrub("net::ERR_CONNECTION_REFUSED (2001:db8::1)"));
-    }
-
-    @Test
-    public void emailsAndTheProxyAreLeftOut() {
-        Scrubber.setProxyHost("Proxy.Example.org");
-
-        assertEquals("Failed to connect to <proxy>/<ip>:3128 for <email>",
-                Scrubber.scrub("Failed to connect to proxy.example.org/203.0.113.5:3128 for someone@example.com"));
     }
 }

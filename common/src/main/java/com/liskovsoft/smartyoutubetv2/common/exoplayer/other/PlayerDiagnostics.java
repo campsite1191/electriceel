@@ -560,8 +560,6 @@ public final class PlayerDiagnostics implements Runnable, Player.Listener {
 
     private static String getEngineLabel(String engineId) {
         switch (engineId) {
-            case Utils.NETWORK_ENGINE_OKHTTP_NO_IPV6:
-                return "OkHttp (no IPv6)";
             case Utils.NETWORK_ENGINE_OKHTTP:
                 return "OkHttp";
             case Utils.NETWORK_ENGINE_CRONET:
