@@ -207,7 +207,7 @@ public class TileItem {
         List<String> metadataBadge = mMetadata != null ? mMetadata.getBadgeStyles() : null;
 
         if (headerBadge == null && metadataBadge == null) {
-            return null;
+            return new String[0];
         }
 
         int size = (headerBadge != null ? 1 : 0) + (metadataBadge != null ? metadataBadge.size() : 0);

@@ -79,6 +79,7 @@ public class JsonPathTypeAdapter<T> {
         }
 
         ParseCost cost = new ParseCost();
+        cost.documentBytes = jsonContent != null ? jsonContent.length() : 0;
         FetchStages.Span parseSpan = FetchStages.begin(STAGE_PARSE);
         T result = null;
 
@@ -122,6 +123,10 @@ public class JsonPathTypeAdapter<T> {
         int paths;
         int missing;
         long pathsNs;
+        /**
+         * Of the document parsed, for the parts' size in the detail
+         */
+        long documentBytes;
 
         void onParsed(long tookNs) {
             if (documentNs < 0) {
@@ -132,7 +137,7 @@ public class JsonPathTypeAdapter<T> {
         }
 
         /**
-         * E.g. "document 120 ms, 230 parts 40 ms, 900 paths 300 ms (520 missing)": the rest of the parse's time is the fields'
+         * E.g. "document 120 ms, 230 parts 40 ms (230 KB), 900 paths 300 ms (520 missing)": the rest of the parse's time is the fields'
          * classes made and set. Null for nothing parsed.
          */
         @Nullable
@@ -144,7 +149,8 @@ public class JsonPathTypeAdapter<T> {
             StringBuilder result = new StringBuilder("document ").append(toMs(documentNs)).append(" ms");
 
             if (parts > 0) {
-                result.append(", ").append(parts).append(" parts ").append(toMs(partsNs)).append(" ms");
+                result.append(", ").append(parts).append(" parts ").append(toMs(partsNs)).append(" ms (")
+                        .append(Math.round(documentBytes / 1_000f)).append(" KB)");
             }
 
             if (paths > 0) {
