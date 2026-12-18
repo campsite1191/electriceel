@@ -181,7 +181,7 @@ open class AppVersionChecker(
         for (version in versionMap.headMap(mCurrentVersionName).entries) {
             val versionInfo = version.value
 
-            val versionChangelog = versionInfo.optJSONArray("changelog_" + LocaleUtility.getCurrentLanguage(mContext))
+            val versionChangelog = versionInfo.optJSONArray("changelog_" + LocaleUtility.getCurrentLanguage(mContext!!))
                 ?: versionInfo.optJSONArray("changelog")
 
             if (versionChangelog != null) {
@@ -226,7 +226,7 @@ open class AppVersionChecker(
         return res.toTypedArray()
     }
 
-    private inner class VersionCheckException(msg: String?) : Exception(msg) {
+    private class VersionCheckException(msg: String?) : Exception(msg) {
         companion object {
             private const val serialVersionUID = 397593559982487816L
         }
@@ -399,7 +399,7 @@ open class AppVersionChecker(
                 end++
             }
 
-            return if (end == 0) 0 else Long.parseLong(part.substring(0, end))
+            return if (end == 0) 0 else java.lang.Long.parseLong(part.substring(0, end))
         }
     }
 }
