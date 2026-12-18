@@ -63,4 +63,6 @@ dependencies {
     implementation 'androidx.appcompat:appcompat:' + appCompatXVersion
 
     implementation 'com.squareup.okhttp3:okhttp:' + okhttpVersion
+
+    implementation 'dnsjava:dnsjava:' + dnsjavaVersion
 }

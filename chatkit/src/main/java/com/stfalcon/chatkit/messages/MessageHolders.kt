@@ -624,21 +624,21 @@ open class MessageHolders {
          *
          * @return weather is item selected.
          */
-        fun isSelected(): Boolean = isSelected
+        open fun isSelected(): Boolean = isSelected
 
         /**
          * Returns weather is selection mode enabled
          *
          * @return weather is selection mode enabled.
          */
-        fun isSelectionModeEnabled(): Boolean = MessagesListAdapter.isSelectionModeEnabled
+        open fun isSelectionModeEnabled(): Boolean = MessagesListAdapter.isSelectionModeEnabled
 
         /**
          * Getter for [imageLoader]
          *
          * @return image loader interface.
          */
-        fun getImageLoader(): ImageLoader? = imageLoader
+        open fun getImageLoader(): ImageLoader? = imageLoader
 
         protected open fun configureLinksBehavior(text: TextView) {
             text.linksClickable = false

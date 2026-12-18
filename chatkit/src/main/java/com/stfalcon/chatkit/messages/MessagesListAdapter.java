@@ -77,7 +77,7 @@ public class MessagesListAdapter<MESSAGE extends IMessage>
     private RecyclerView.LayoutManager layoutManager;
     private MessagesListStyle messagesListStyle;
     private DateFormatter.Formatter dateHeadersFormatter;
-    private SparseArray<OnMessageViewClickListener> viewClickListenersArray = new SparseArray<>();
+    private SparseArray<OnMessageViewClickListener<?>> viewClickListenersArray = new SparseArray<>();
     private boolean isDateHeaderEnabled;
     private MESSAGE focusedMessage;
 
