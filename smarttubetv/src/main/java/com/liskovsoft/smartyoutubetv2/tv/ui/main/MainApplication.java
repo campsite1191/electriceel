@@ -36,7 +36,6 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.MediaNetworks;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.PlayerMediaSourceFactory;
 import com.liskovsoft.smartyoutubetv2.common.misc.ShownVideoFilter;
 import com.liskovsoft.smartyoutubetv2.common.misc.WatchLaterManager;
-import com.liskovsoft.smartyoutubetv2.common.prefs.HomeScreenPlaylistsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.NetworkData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
@@ -125,8 +124,6 @@ public class MainApplication extends MultiDexApplication implements Configuratio
         ImageRefresh.init(this);
         setupViewManager();
 
-        // The channels can be updated with nothing else of the app running
-        HomeScreenPlaylistsData.registerChannelsSource(this);
         // A change of what the filters hide or mark shows at once on the cards of every screen (see ShownVideoFilter)
         ShownVideoFilter.setApplier(VideoGroupObjectAdapter::refilterAll);
         // A change of Watch later too

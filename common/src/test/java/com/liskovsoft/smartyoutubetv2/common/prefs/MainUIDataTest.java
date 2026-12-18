@@ -1128,11 +1128,11 @@ public class MainUIDataTest {
     public void sidebarMenuStartsInItsOldOrder() {
         List<Long> order = getData().getMenuItemsOrdered(MainUIData.MENU_SIDEBAR);
 
-        assertEquals(Arrays.asList(MainUIData.MENU_ITEM_PIN_TO_SIDEBAR, MainUIData.MENU_ITEM_ADD_TO_HOME_SCREEN,
+        assertEquals(Arrays.asList(MainUIData.MENU_ITEM_PIN_TO_SIDEBAR,
                 MainUIData.MENU_ITEM_ADD_TO_HOME_ROWS, MainUIData.MENU_ITEM_SELECT_ACCOUNT, MainUIData.MENU_ITEM_MOVE_SECTION_UP,
                 MainUIData.MENU_ITEM_MOVE_SECTION_DOWN, MainUIData.MENU_ITEM_RENAME_SECTION, MainUIData.MENU_ITEM_CREATE_PLAYLIST,
                 MainUIData.MENU_ITEM_CREATE_LOCAL_PLAYLIST, MainUIData.MENU_ITEM_TOGGLE_HISTORY, MainUIData.MENU_ITEM_CLEAR_HISTORY),
-                order.subList(0, 11));
+                order.subList(0, 10));
     }
 
     /**
@@ -1223,7 +1223,7 @@ public class MainUIDataTest {
      */
     private static void putBelowHomeScreen(List<Long> order) {
         order.remove((Long) MainUIData.MENU_ITEM_SAVE_REMOVE_PLAYLIST);
-        order.add(order.indexOf(MainUIData.MENU_ITEM_ADD_TO_HOME_SCREEN) + 1, MainUIData.MENU_ITEM_SAVE_REMOVE_PLAYLIST);
+        order.add(order.indexOf(MainUIData.MENU_ITEM_ADD_TO_HOME_ROWS) + 1, MainUIData.MENU_ITEM_SAVE_REMOVE_PLAYLIST);
     }
 
     private static void assertMenus(long menuItem, int... menus) {

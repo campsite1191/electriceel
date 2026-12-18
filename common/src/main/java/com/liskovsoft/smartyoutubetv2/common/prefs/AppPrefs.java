@@ -38,8 +38,6 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
     private static final String STATE_UPDATER_DATA = "state_updater_data";
     private static final String CHANNEL_GROUP_DATA = "channel_group_data";
     public static final String SIDEBAR_DATA = "sidebar_data";
-    static final String HOME_SCREEN_PLAYLISTS_DATA = "home_screen_playlists_data";
-    static final String HOME_SCREEN_CHANNELS_DATA = "home_screen_channels_data";
     private static final String VIEW_MANAGER_DATA = "view_manager_data";
     private static final String LAST_PROFILE_NAME = "last_profile_name";
     private static final String SHARED_SETTINGS_PROFILE_NAME = "shared_settings_profile_name";
@@ -198,10 +196,6 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
         }
 
         for (String key : getProfileKeys()) {
-            if (HOME_SCREEN_PLAYLISTS_DATA.equals(key) || HOME_SCREEN_CHANNELS_DATA.equals(key)) {
-                continue;
-            }
-
             // As the backup's profile read it (see getProfileData)
             String fromKey = getProfileKey(key);
             String data = getData(fromKey);
@@ -251,10 +245,6 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
             boolean isFromSharedSettingsProfile = from.equals(getString(SHARED_SETTINGS_PROFILE_NAME, null));
 
             for (String key : getProfileKeys()) {
-                if (HOME_SCREEN_PLAYLISTS_DATA.equals(key) || HOME_SCREEN_CHANNELS_DATA.equals(key)) {
-                    continue;
-                }
-
                 String data = getData(from + "_" + key);
 
                 // The shared settings are its own too (see getProfileData)
@@ -365,8 +355,6 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
         result.add(SIDEBAR_DATA);
         result.add(CHANNEL_GROUP_DATA);
         result.add(HiddenVideosData.HIDDEN_VIDEOS_DATA);
-        result.add(HOME_SCREEN_PLAYLISTS_DATA);
-        result.add(HOME_SCREEN_CHANNELS_DATA);
         Collections.addAll(result, PROFILE_DATA_KEYS);
 
         return result;
@@ -588,38 +576,6 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
 
     public void setSidebarData(String data) {
         setData(getProfileKey(SIDEBAR_DATA), data);
-    }
-
-    public String getHomeScreenPlaylistsData() {
-        return getData(getProfileKey(HOME_SCREEN_PLAYLISTS_DATA));
-    }
-
-    public void setHomeScreenPlaylistsData(String data) {
-        setData(getProfileKey(HOME_SCREEN_PLAYLISTS_DATA), data);
-    }
-
-    public String getHomeScreenChannelsData() {
-        return getData(getProfileKey(HOME_SCREEN_CHANNELS_DATA));
-    }
-
-    public void setHomeScreenChannelsData(String data) {
-        setData(getProfileKey(HOME_SCREEN_CHANNELS_DATA), data);
-    }
-
-    /**
-     * The given account's, whichever is selected
-     * @param account null: signed out
-     */
-    public String getHomeScreenPlaylistsData(@Nullable Account account) {
-        return getData(getProfileKey(account, HOME_SCREEN_PLAYLISTS_DATA));
-    }
-
-    /**
-     * The given account's, whichever is selected
-     * @param account null: signed out
-     */
-    public String getHomeScreenChannelsData(@Nullable Account account) {
-        return getData(getProfileKey(account, HOME_SCREEN_CHANNELS_DATA));
     }
 
     /**

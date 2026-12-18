@@ -3,7 +3,6 @@ package com.liskovsoft.smartyoutubetv2.common.app.presenters.settings;
 import android.content.Context;
 import android.os.Build;
 
-import com.liskovsoft.leanbackassistant.media.ClipService;
 import com.liskovsoft.mediaserviceinterfaces.data.ItemGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
@@ -32,7 +31,6 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.ShowsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.ExploreTopicsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.HomeRowsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.HomeRowsData.Row;
-import com.liskovsoft.smartyoutubetv2.common.prefs.HomeScreenPlaylistsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.ColorScheme;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
@@ -712,108 +710,6 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         dialog.showDialog();
     }
 
-    /**
-     * The Android channels card of the User interface settings: the app's own channels (History, My videos...),
-     * then the playlists of the Playlists section, shown as channels of the launcher's home screen. The ones added that aren't
-     * there (deleted since) come after them.
-     */
-    public void showHomeScreenChannels() {
-        MessageHelpers.showMessage(getContext(), R.string.wait_data_loading);
-
-        // Not getPlaylistsInfo: it has only the account's own playlists, not Liked videos and the saved ones
-        RxHelper.execute(
-                getContentService().getPlaylistsObserve(),
-                this::showHomeScreenChannels,
-                error -> showHomeScreenChannels(null) // the added ones still can be removed
-        );
-    }
-
-    private void showHomeScreenChannels(MediaGroup myPlaylists) {
-        HomeScreenPlaylistsData data = HomeScreenPlaylistsData.instance(getContext());
-        Map<String, String> added = data.getPlaylists();
-        boolean[] isChanged = {false};
-        Map<String, String> playlists = new LinkedHashMap<>();
-        List<MediaItem> mediaItems = myPlaylists != null ? myPlaylists.getMediaItems() : null;
-
-        if (mediaItems != null) {
-            for (MediaItem mediaItem : mediaItems) {
-                Video video = Video.from(mediaItem);
-                String playlistId = video != null ? video.findPlaylistId() : null;
-
-                if (playlistId == null) {
-                    continue;
-                }
-
-                String title = video.getTitle() != null ? video.getTitle() : playlistId;
-                playlists.put(playlistId, title);
-
-                // Renamed somewhere else
-                if (added.containsKey(playlistId) && !title.equals(added.get(playlistId))) {
-                    isChanged[0] |= data.rename(playlistId, title);
-                }
-            }
-        }
-
-        for (Entry<String, String> playlist : added.entrySet()) {
-            if (!playlists.containsKey(playlist.getKey())) {
-                playlists.put(playlist.getKey(), playlist.getValue());
-            }
-        }
-
-        List<OptionItem> options = new ArrayList<>();
-
-        // The app's own channels, named as in the launcher's list (sorted by name)
-        appendHomeScreenChannel(options, data, R.string.header_history, ClipService.HISTORY_PROVIDER_ID, isChanged);
-        appendHomeScreenChannel(options, data, R.string.my_videos, ClipService.MY_VIDEOS_PROVIDER_ID, isChanged);
-        appendHomeScreenChannel(options, data, R.string.my_videos_shorts, ClipService.MY_SHORTS_PROVIDER_ID, isChanged);
-        appendHomeScreenChannel(options, data, R.string.recommended, ClipService.RECOMMENDED_PROVIDER_ID, isChanged);
-        appendHomeScreenChannel(options, data, R.string.header_subscriptions, ClipService.SUBSCRIPTIONS_PROVIDER_ID, isChanged);
-
-        if (!playlists.isEmpty()) {
-            OptionItem header = UiOptionItem.from(getContext().getString(R.string.header_playlists));
-            header.setNote(true);
-            options.add(header);
-        }
-
-        for (Entry<String, String> playlist : playlists.entrySet()) {
-            options.add(UiOptionItem.from(playlist.getValue(), optionItem -> {
-                if (optionItem.isSelected()) {
-                    data.add(playlist.getKey(), playlist.getValue());
-                } else {
-                    data.remove(playlist.getKey());
-                }
-
-                isChanged[0] = true;
-            }, added.containsKey(playlist.getKey())));
-        }
-
-        MessageHelpers.cancelToasts();
-
-        String title = getContext().getString(R.string.home_screen_channels);
-        String accountName = data.getAccountName();
-
-        AppDialogPresenter dialog = AppDialogPresenter.instance(getContext());
-        // Whose channels these are, named as in the launcher: it shows every account's
-        dialog.appendToggleCategory(accountName != null ? String.format("%s - %s", title, accountName) : title, options);
-        // Shown after the playlists came, so the card can't hand its action over as the rebuild (see SettingsItem.setRebuildable):
-        // built again from the same playlists, the checks follow the channels changed by the storage sync
-        dialog.setRebuild(() -> showHomeScreenChannels(myPlaylists));
-        dialog.showDialog(title, () -> {
-            // Once for all the changes
-            if (isChanged[0]) {
-                Utils.updateChannels(getContext());
-            }
-        });
-    }
-
-    private void appendHomeScreenChannel(List<OptionItem> options, HomeScreenPlaylistsData data, int titleResId, String providerId,
-                                         boolean[] isChanged) {
-        options.add(UiOptionItem.from(getContext().getString(titleResId), optionItem -> {
-            data.setChannelEnabled(providerId, optionItem.isSelected());
-            isChanged[0] = true;
-        }, data.isChannelEnabled(providerId)));
-    }
-
     private void showCategory(int titleResId, SettingsPanel panel) {
         AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(titleResId), panel, mOnFinish);
     }
@@ -952,7 +848,6 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         menuNames.put(MainUIData.MENU_ITEM_HIDE, R.string.hide_local);
         menuNames.put(MainUIData.MENU_ITEM_PIN_TO_SIDEBAR, R.string.pin_unpin_from_sidebar);
         menuNames.put(MainUIData.MENU_ITEM_ADD_TO_HOME_ROWS, R.string.add_remove_from_home_rows);
-        menuNames.put(MainUIData.MENU_ITEM_ADD_TO_HOME_SCREEN, R.string.add_remove_from_home_screen);
         menuNames.put(MainUIData.MENU_ITEM_SHARE_LINK, R.string.share_link);
         menuNames.put(MainUIData.MENU_ITEM_SHARE_EMBED_LINK, R.string.share_embed_link);
         menuNames.put(MainUIData.MENU_ITEM_SHARE_QR_LINK, R.string.share_qr_link);

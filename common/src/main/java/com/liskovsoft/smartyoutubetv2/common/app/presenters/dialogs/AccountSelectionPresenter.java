@@ -160,7 +160,6 @@ public class AccountSelectionPresenter extends BasePresenter<Void> {
 
     public void selectAccount(Account account) {
         mSignInService.selectAccount(account);
-        Utils.updateChannels(getContext());
     }
 
     private String formatAccount(Account account) {

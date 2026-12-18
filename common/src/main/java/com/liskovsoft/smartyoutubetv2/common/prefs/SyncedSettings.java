@@ -381,8 +381,6 @@ public final class SyncedSettings {
         // The account's own content of the app
         section("Account content", null, true);
         whole("content.hiddenVideos", HiddenVideosData.HIDDEN_VIDEOS_DATA, "Hidden videos (local)");
-        whole("launcher.playlists", AppPrefs.HOME_SCREEN_PLAYLISTS_DATA, "Playlists on the launcher's home screen");
-        whole("launcher.channels", AppPrefs.HOME_SCREEN_CHANNELS_DATA, "App channels on the launcher's home screen");
         // Kept by the services (MediaServiceCore), not by the app: the Home rows and the sidebar refer to the groups by id
         serviceWhole("content.subscriptionGroups", ServiceProfileData.SUBSCRIPTION_GROUPS, "Subscription groups");
         serviceWhole("content.playlistGroups", ServiceProfileData.PLAYLIST_GROUPS, "Playlist groups");
@@ -490,12 +488,5 @@ public final class SyncedSettings {
 
     public static String generalDataKey() {
         return GeneralData.GENERAL_DATA;
-    }
-
-    /**
-     * The launcher's data: a change of it updates the launcher's channels (see Utils.updateChannels)
-     */
-    public static boolean isLauncherData(String dataKey) {
-        return AppPrefs.HOME_SCREEN_PLAYLISTS_DATA.equals(dataKey) || AppPrefs.HOME_SCREEN_CHANNELS_DATA.equals(dataKey);
     }
 }

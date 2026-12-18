@@ -13,7 +13,7 @@ import androidx.work.PeriodicWorkRequest;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
-import com.liskovsoft.leanbackassistant.utils.SafeWorkManager;
+import com.liskovsoft.smartyoutubetv2.common.utils.SafeWorkManager;
 import android.util.Log;
 import com.liskovsoft.smartyoutubetv2.common.prefs.DebuggingData;
 

@@ -62,7 +62,7 @@ public class SyncValuesTest {
         Field bool = field("player.seekConfirmPause");
         Field integer = field("player.seekPreviewMode");
         Field scale = field("player.subtitleScale");
-        Field whole = field("launcher.channels");
+        Field whole = field("ui.homeRows");
         assertEquals("null", SyncValues.decode(bool, "null"));
         assertEquals("", SyncValues.decode(whole, "null"));
         for (Field f : new Field[] {bool, integer, scale, whole, field("player.audioLanguage")}) {

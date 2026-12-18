@@ -60,7 +60,6 @@ import androidx.core.content.ContextCompat;
 import androidx.core.graphics.ColorUtils;
 import androidx.work.ExistingPeriodicWorkPolicy;
 import androidx.work.PeriodicWorkRequest;
-import com.liskovsoft.leanbackassistant.utils.SafeWorkManager;
 
 import com.liskovsoft.sharedutils.cronet.CronetManager;
 import com.liskovsoft.sharedutils.helpers.AppInfoHelpers;
@@ -136,7 +135,6 @@ public class Utils {
     private static final String SUPER_PASSWD = "smarttube";
     private static final int RANDOM_FAIL_REPEAT_TIMES = 10;
     private static final String REMOTE_CONTROL_RECEIVER_CLASS_NAME = "com.liskovsoft.smartyoutubetv2.common.misc.RemoteControlReceiver";
-    private static final String UPDATE_CHANNELS_RECEIVER_CLASS_NAME = "com.liskovsoft.leanbackassistant.channels.UpdateChannelsReceiver";
     private static final String TASK_ID = RemoteControlWorker.class.getSimpleName();
     private static final String TAG = Utils.class.getSimpleName();
     private static final String QR_CODE_URL_TEMPLATE = "https://api.qrserver.com/v1/create-qr-code/?data=%s";
@@ -1106,14 +1104,6 @@ public class Utils {
 
     public static boolean isOculusQuest() {
         return Helpers.getDeviceName().startsWith("Oculus Quest");
-    }
-
-    /**
-     * Not on the caller's thread: the broadcast is a call into the system, and the main thread waited for it for an ANR at the start
-     * (N2XFS7TZ #4, SplashPresenter's background tasks, which run on it)
-     */
-    public static void updateChannels(Context context) {
-        RxHelper.execute(RxHelper.fromRunnable(() -> startReceiver(context, UPDATE_CHANNELS_RECEIVER_CLASS_NAME)));
     }
 
     public static void startRemoteControl(Context context) {

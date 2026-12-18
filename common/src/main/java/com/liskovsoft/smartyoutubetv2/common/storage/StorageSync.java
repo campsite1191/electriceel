@@ -1216,7 +1216,6 @@ public final class StorageSync {
                 Set<String> selectedKeys = new HashSet<>();
                 Map<String, String> selectedServiceData = new LinkedHashMap<>();
                 boolean isRemoteControlChanged = false;
-                boolean isLauncherChanged = false;
 
                 for (List<Write> list : byKey.values()) {
                     Target target = list.get(0).target;
@@ -1256,8 +1255,6 @@ public final class StorageSync {
                             }
                         }
 
-                        // The launcher shows the channels of every account
-                        isLauncherChanged |= SyncedSettings.isLauncherData(first.dataKey);
                     }
                 }
 
@@ -1272,10 +1269,6 @@ public final class StorageSync {
 
                 if (isRemoteControlChanged) {
                     RemoteControlData.instance(mContext).onDataSynced();
-                }
-
-                if (isLauncherChanged) {
-                    Utils.updateChannels(mContext);
                 }
 
                 // A settings panel shown has the states of before: it takes the new ones (see AppDialogPresenter.onSettingsSynced)

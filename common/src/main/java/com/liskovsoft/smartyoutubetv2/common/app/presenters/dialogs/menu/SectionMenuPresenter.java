@@ -330,7 +330,6 @@ public class SectionMenuPresenter extends BaseMenuPresenter {
 
         // Only one of them at a time: the pinned channel or playlist, or the section
         mMenuMapping.put(MainUIData.MENU_ITEM_PIN_TO_SIDEBAR, new MenuAction(() -> { appendUnpinVideoFromSidebarButton(); appendUnpinSectionFromSidebarButton(); }, false));
-        mMenuMapping.put(MainUIData.MENU_ITEM_ADD_TO_HOME_SCREEN, new MenuAction(this::appendToggleHomeScreenPlaylistButton, false));
         mMenuMapping.put(MainUIData.MENU_ITEM_ADD_TO_HOME_ROWS, new MenuAction(this::appendToggleSectionHomeRowButton, false));
         mMenuMapping.put(MainUIData.MENU_ITEM_SELECT_ACCOUNT, new MenuAction(this::appendAccountSelectionButton, false));
         mMenuMapping.put(MainUIData.MENU_ITEM_MOVE_SECTION_UP, new MenuAction(this::appendMoveSectionUpButton, false));

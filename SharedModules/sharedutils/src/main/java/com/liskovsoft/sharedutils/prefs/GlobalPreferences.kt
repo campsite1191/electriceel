@@ -60,14 +60,6 @@ class GlobalPreferences private constructor(context: Context?) :
         setData(MEDIA_SERVICE_DATA, data)
     }
 
-    fun isChannelsServiceEnabled(): Boolean {
-        return getBoolean(ENABLE_CHANNELS_SERVICE, true)
-    }
-
-    fun setChannelsServiceEnabled(enable: Boolean) {
-        putBoolean(ENABLE_CHANNELS_SERVICE, enable)
-    }
-
     fun isContentBlockAltServerEnabled(): Boolean {
         return getBoolean(CONTENT_BLOCK_ALT_SERVER, false)
     }
@@ -101,7 +93,6 @@ class GlobalPreferences private constructor(context: Context?) :
         private const val OAUTH2_ACCOUNT_DATA = "oauth2_account_data"
         private const val MEDIA_SERVICE_DATA = "media_service_data"
         private const val RECOMMENDED_PLAYLIST_TYPE = "recommended_playlist_type"
-        private const val ENABLE_CHANNELS_SERVICE = "enable_channels_service"
         private const val CONTENT_BLOCK_ALT_SERVER = "content_block_alt_server"
         private const val IS_24_HOUR_LOCALE_ENABLED = "is_24_hour_locale_enabled"
         private val sCallbacks: MutableList<Runnable?> = CopyOnWriteArrayList() // fix ConcurrentModificationException

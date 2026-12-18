@@ -335,14 +335,6 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 option -> mPlayerTweaksData.setSnappingToVsyncDisabled(option.isSelected()),
                 mPlayerTweaksData.isSnappingToVsyncDisabled()));
 
-        options.add(UiOptionItem.from(getContext().getString(R.string.disable_channels_service),
-                option -> {
-                    GlobalPreferences.instance(getContext()).setChannelsServiceEnabled(!option.isSelected());
-                    // Cancels the channels update work when disabled, starts it now when enabled
-                    Utils.updateChannels(getContext());
-                },
-                !GlobalPreferences.instance(getContext()).isChannelsServiceEnabled()));
-
         rows.appendToggleCategory(getContext().getString(R.string.settings_disable_options), options);
     }
 

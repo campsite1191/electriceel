@@ -6,7 +6,6 @@ import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.SettingsCardsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
-import com.liskovsoft.smartyoutubetv2.common.prefs.HomeScreenPlaylistsData;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -55,11 +54,6 @@ public class MainUISectionSettingsPresenter extends BasePresenter<Void> implemen
         items.add(new SettingsItem(context.getString(R.string.sidebar),
                 () -> MainUISettingsPresenter.instance(context).showSidebar(), R.drawable.settings_sections)
                 .setPanel(rows -> MainUISettingsPresenter.instance(context).appendSidebarRows(rows)).setRebuildable());
-        if (HomeScreenPlaylistsData.isSupported(context)) {
-            items.add(new SettingsItem(context.getString(R.string.home_screen_channels),
-                    () -> MainUISettingsPresenter.instance(context).showHomeScreenChannels(), R.drawable.settings_home_screen_channels)
-                    .setDescription(context.getString(R.string.card_desc_home_screen_channels)));
-        }
 
         return items;
     }

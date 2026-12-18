@@ -96,24 +96,6 @@ public class AppPrefsSharedProfilesTest {
     }
 
     /**
-     * The launcher would show each of the channels twice: the first account keeps them
-     */
-    @Test
-    public void homeScreenChannelsNotCopied() {
-        AppPrefs prefs = getPrefs();
-        prefs.onAccountChanged(FIRST);
-        prefs.setHomeScreenPlaylistsData("playlists");
-        prefs.setHomeScreenChannelsData("channels");
-
-        prefs.copySharedProfiles(ACCOUNTS);
-        prefs.onAccountChanged(SECOND);
-
-        assertTrue(TextUtils.isEmpty(prefs.getHomeScreenPlaylistsData()));
-        assertTrue(TextUtils.isEmpty(prefs.getHomeScreenChannelsData()));
-        assertEquals("playlists", prefs.getHomeScreenPlaylistsData(FIRST));
-    }
-
-    /**
      * It never shared one: it starts from the defaults
      */
     @Test

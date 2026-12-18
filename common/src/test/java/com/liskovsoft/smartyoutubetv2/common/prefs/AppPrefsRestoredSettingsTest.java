@@ -24,8 +24,7 @@ import static org.junit.Assert.assertTrue;
 @Config(sdk = 31)
 public class AppPrefsRestoredSettingsTest {
     private static final String[] KEYS = {
-            GeneralData.GENERAL_DATA, AppPrefs.SIDEBAR_DATA, "state_updater_data", KeywordFilterData.KEYWORD_FILTER_DATA,
-            AppPrefs.HOME_SCREEN_CHANNELS_DATA
+            GeneralData.GENERAL_DATA, AppPrefs.SIDEBAR_DATA, "state_updater_data", KeywordFilterData.KEYWORD_FILTER_DATA
     }; // see AppPrefs
 
     @Before
@@ -65,22 +64,6 @@ public class AppPrefsRestoredSettingsTest {
         assertEquals("backup's history", prefs.getStateUpdaterData());
         // The backup has none: the defaults
         assertTrue(TextUtils.isEmpty(prefs.getProfileData(KeywordFilterData.KEYWORD_FILTER_DATA)));
-    }
-
-    /**
-     * The launcher would show each channel twice
-     */
-    @Test
-    public void homeScreenChannelsStayTheAccounts() {
-        AppPrefs prefs = getPrefs();
-        prefs.setHomeScreenChannelsData("backup's channels");
-        prefs.setData("First_" + AppPrefs.HOME_SCREEN_CHANNELS_DATA, "first's channels");
-
-        prefs.setRestoredSettingsProfile("First");
-        prefs.takeRestoredSettings(TestAccounts.FIRST);
-        prefs.onAccountChanged(TestAccounts.FIRST);
-
-        assertEquals("first's channels", prefs.getHomeScreenChannelsData());
     }
 
     /**
