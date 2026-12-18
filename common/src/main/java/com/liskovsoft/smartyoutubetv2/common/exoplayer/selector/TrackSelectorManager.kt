@@ -180,9 +180,9 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
                     continue
                 }
 
-                if (!PlayerTweaksData.instance(mContext).isAllFormatsUnlocked() && !Utils.isFormatSupported(mediaTrack)) {
+                if (!PlayerTweaksData.instance(mContext).isAllFormatsUnlocked() && !Utils.isFormatSupported(mContext, mediaTrack)) {
                     // The formats dialog says why its HDR ones are missing (see hasHiddenHdrFormats)
-                    renderer.hasHiddenHdr = renderer.hasHiddenHdr || Utils.isHdrUndecodable(mediaTrack)
+                    renderer.hasHiddenHdr = renderer.hasHiddenHdr || Utils.isHdrUndecodable(mContext, mediaTrack)
                     continue
                 }
 
@@ -686,7 +686,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
                 best = candidate
             }
 
-            if (skipUnsupported && !Utils.isFormatSupported(candidate)) {
+            if (skipUnsupported && !Utils.isFormatSupported(mContext, candidate)) {
                 continue
             }
 

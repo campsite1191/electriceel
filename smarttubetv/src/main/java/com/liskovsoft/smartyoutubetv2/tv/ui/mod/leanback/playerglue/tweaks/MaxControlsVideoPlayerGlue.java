@@ -14,6 +14,8 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.LiveEdge;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.controller.PlayerView;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUtil;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.framedrops.PlaybackBaseControlGlue;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.framedrops.PlaybackTransportControlGlue;
@@ -141,6 +143,19 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
     public View getVideoSurfaceView() {
         return getHost() instanceof SurfacePlaybackFragmentGlueHost
                 ? ((SurfacePlaybackFragmentGlueHost) getHost()).getSurfaceView() : null;
+    }
+
+    @Override
+    public void onVideoFormatChanged(@androidx.annotation.Nullable FormatItem format) {
+        if (!(getHost() instanceof SurfacePlaybackFragmentGlueHost)) {
+            return;
+        }
+
+        FormatItem track = format;
+        boolean isHdr = track != null && track.getTrack() != null
+                && TrackSelectorUtil.getHdrTier(track.getTrack().format) > 0;
+
+        ((SurfacePlaybackFragmentGlueHost) getHost()).setHdrPlayback(isHdr);
     }
 
     @Override

@@ -69,6 +69,9 @@ public class PlayerFactory {
                 .setTrackSelector(trackSelector)
                 .setLoadControl(new TimedLoadControl(loadControl))
                 .setBandwidthMeter(bandwidthMeter)
+                // The app owns Surface#setFrameRate (see ExoPlayerController#setVideoFrameRateHint and AutoFrameRateController):
+                // Media3's own helper must not overwrite the AFR target rate with the media's estimated rate.
+                .setVideoChangeFrameRateStrategy(C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_OFF)
                 .setStuckBufferingDetectionTimeoutMs(60_000)
                 .setStuckPlayingDetectionTimeoutMs(30_000)
                 .setStuckPlayingNotEndingTimeoutMs(60_000)

@@ -89,7 +89,10 @@ public class HdrDecodableTest {
                 .setProfileLevels(profileLevels)
                 .build();
 
-        return MediaCodecInfo.newInstance(name, mimeType, mimeType, capabilities, false, false, false, false, false);
+        boolean softwareOnly = name.startsWith("OMX.google.") || name.startsWith("c2.android.");
+
+        return MediaCodecInfo.newInstance(name, mimeType, mimeType, capabilities,
+                !softwareOnly, softwareOnly, !softwareOnly, false, false);
     }
 
     private static CodecProfileLevel profile(int profile, int level) {

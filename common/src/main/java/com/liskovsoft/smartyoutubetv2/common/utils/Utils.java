@@ -70,6 +70,7 @@ import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.misc.WeakHashSet;
 import android.util.Log;
 import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
+import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.BuildConfig;
 import com.liskovsoft.smartyoutubetv2.common.R;
@@ -954,12 +955,31 @@ public class Utils {
     }
 
     /**
-     * A format in HDR no hardware decoder of its codec plays in HDR (see TrackSelectorUtil#isVP9HdrDecodable)
+     * A format in HDR no hardware decoder of its codec plays in HDR (see TrackSelectorUtil#isHdrFormatDecodable), or in Dolby
+     * Vision that the display doesn't support (see TrackSelectorUtil#isDolbyVisionDisplaySupported).
      */
     public static boolean isHdrUndecodable(final MediaTrack mediaTrack) {
-        // Dolby Vision plays through an HEVC decoder (its base layer): without one it has no path at all
-        if (TrackSelectorUtil.isDolbyVision(mediaTrack.format)) {
-            return !TrackSelectorUtil.isHevcDecodable();
+        return isHdrUndecodable(GlobalPreferences.context(), mediaTrack);
+    }
+
+    /**
+     * As {@link #isHdrUndecodable(MediaTrack)}, with the context Media3's display check needs.
+     */
+    public static boolean isHdrUndecodable(@Nullable Context context, final MediaTrack mediaTrack) {
+        if (mediaTrack.format != null && mediaTrack.format.sampleMimeType != null) {
+            // Dolby Vision plays through an HEVC decoder (its base layer): without one it has no path at all, and a display that
+            // doesn't support it shows the base layer's colors instead of Dolby Vision's (see MediaCodecVideoRenderer#supportsFormat)
+            if (TrackSelectorUtil.isDolbyVision(mediaTrack.format)) {
+                return !TrackSelectorUtil.isHevcDecodable()
+                        || !TrackSelectorUtil.isDolbyVisionDisplaySupported(context);
+            }
+
+            if (!TrackSelectorUtil.isHdrFormat(mediaTrack.format)
+                    && TrackSelectorUtil.getHdrTier(mediaTrack.format) == 0) {
+                return false;
+            }
+
+            return !TrackSelectorUtil.isHdrFormatDecodable(context, mediaTrack.format);
         }
 
         if (!TrackSelectorUtil.isHdrFormat(mediaTrack.format)
@@ -983,16 +1003,29 @@ public class Utils {
     }
 
     public static boolean isFormatSupported(MediaTrack mediaTrack) {
-        if (mediaTrack.isVP9Codec() && !DeviceHelpers.isVP9ResolutionSupported(TrackSelectorUtil.getRealHeight(mediaTrack.format))) {
+        return isFormatSupported(GlobalPreferences.context(), mediaTrack);
+    }
+
+    /**
+     * A video format the device plays: VP9 and AV1 need a hardware decoder that supports it (Media3's decoder capabilities check,
+     * with the firmware/model height quirks of DeviceHelpers as a fallback: some TV boxes misreport their capabilities), HDR needs
+     * an HDR-capable decoder and display, and the decoder must handle the format's frame rate.
+     */
+    public static boolean isFormatSupported(@Nullable Context context, MediaTrack mediaTrack) {
+        if (mediaTrack.isVP9Codec()
+                && !TrackSelectorUtil.isFormatSupportedByHardwareDecoder(context, mediaTrack.format)
+                && !DeviceHelpers.isVP9ResolutionSupported(TrackSelectorUtil.getRealHeight(mediaTrack.format))) {
             return false;
         }
 
-        if (mediaTrack.isAV1Codec() && !DeviceHelpers.isAV1ResolutionSupported(TrackSelectorUtil.getRealHeight(mediaTrack.format))) {
+        if (mediaTrack.isAV1Codec()
+                && !TrackSelectorUtil.isFormatSupportedByHardwareDecoder(context, mediaTrack.format)
+                && !DeviceHelpers.isAV1ResolutionSupported(TrackSelectorUtil.getRealHeight(mediaTrack.format))) {
             return false;
         }
 
         // The video's SDR formats play instead (YouTube has them for every HDR video)
-        if (isHdrUndecodable(mediaTrack)) {
+        if (isHdrUndecodable(context, mediaTrack)) {
             return false;
         }
 

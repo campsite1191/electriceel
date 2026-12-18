@@ -117,9 +117,19 @@ public class DebugInfoMediaCodecVideoRenderer extends MediaCodecVideoRenderer {
     private volatile long mHeldFrameAtMs = -1;
 
 
+    public DebugInfoMediaCodecVideoRenderer(MediaCodecVideoRenderer.Builder builder) {
+        super(builder);
+    }
+
     public DebugInfoMediaCodecVideoRenderer(Context context, MediaCodecSelector mediaCodecSelector, long allowedJoiningTimeMs,
                                             boolean enableDecoderFallback, @Nullable Handler eventHandler, @Nullable VideoRendererEventListener eventListener, int maxDroppedFramesToNotify) {
-        super(context, mediaCodecSelector, allowedJoiningTimeMs, enableDecoderFallback, eventHandler, eventListener, maxDroppedFramesToNotify);
+        this(new MediaCodecVideoRenderer.Builder(context)
+                .setMediaCodecSelector(mediaCodecSelector)
+                .setAllowedJoiningTimeMs(allowedJoiningTimeMs)
+                .setEnableDecoderFallback(enableDecoderFallback)
+                .setEventHandler(eventHandler)
+                .setEventListener(eventListener)
+                .setMaxDroppedFramesToNotify(maxDroppedFramesToNotify));
     }
 
 

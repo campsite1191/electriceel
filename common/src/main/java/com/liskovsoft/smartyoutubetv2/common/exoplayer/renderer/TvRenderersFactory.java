@@ -3,6 +3,7 @@ package com.liskovsoft.smartyoutubetv2.common.exoplayer.renderer;
 import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.Build;
 import androidx.annotation.Nullable;
 import androidx.media3.exoplayer.DefaultRenderersFactory;
 import androidx.media3.exoplayer.Renderer;
@@ -16,7 +17,7 @@ import androidx.media3.exoplayer.video.MediaCodecVideoRenderer;
 import androidx.media3.exoplayer.video.VideoRendererEventListener;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.SilenceDetector;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SentenceSubtitles;
-import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.BlacklistMediaCodecSelector;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.SoftwareMediaCodecSelector;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 
@@ -48,7 +49,7 @@ public class TvRenderersFactory extends DefaultRenderersFactory {
         setEnableDecoderFallback(true);
 
         if (mPlayerTweaksData.isSWDecoderForced()) {
-            setMediaCodecSelector(new BlacklistMediaCodecSelector());
+            setMediaCodecSelector(new SoftwareMediaCodecSelector());
         }
     }
 
@@ -91,13 +92,14 @@ public class TvRenderersFactory extends DefaultRenderersFactory {
         super.buildVideoRenderers(context, extensionRendererMode, mediaCodecSelector, enableDecoderFallback,
                 eventHandler, eventListener, allowedVideoJoiningTimeMs, out);
 
+        MediaCodecVideoRenderer.Builder builder = createVideoRendererBuilder(context, mediaCodecSelector, enableDecoderFallback,
+                eventHandler, eventListener, allowedVideoJoiningTimeMs);
+
         if (!mPlayerTweaksData.isAmazonFrameDropFixEnabled() && !mPlayerTweaksData.isAmlogicFixEnabled()) {
             // Improve performance a bit by eliminating some if conditions presented in tweaks.
             // But we need to obtain codec real name somehow. So use interceptor below.
 
-            DebugInfoMediaCodecVideoRenderer videoRenderer =
-                    new DebugInfoMediaCodecVideoRenderer(context, mediaCodecSelector, allowedVideoJoiningTimeMs,
-                        enableDecoderFallback, eventHandler, eventListener, MAX_DROPPED_VIDEO_FRAME_COUNT_TO_NOTIFY);
+            DebugInfoMediaCodecVideoRenderer videoRenderer = new DebugInfoMediaCodecVideoRenderer(builder);
 
             videoRenderer.enableSetOutputSurfaceWorkaround(true); // Force enable?
 
@@ -107,9 +109,7 @@ public class TvRenderersFactory extends DefaultRenderersFactory {
             return;
         }
 
-        TweaksMediaCodecVideoRenderer videoRenderer =
-                new TweaksMediaCodecVideoRenderer(context, mediaCodecSelector, allowedVideoJoiningTimeMs,
-                        enableDecoderFallback, eventHandler, eventListener, MAX_DROPPED_VIDEO_FRAME_COUNT_TO_NOTIFY);
+        TweaksMediaCodecVideoRenderer videoRenderer = new TweaksMediaCodecVideoRenderer(builder);
 
         videoRenderer.enableFrameDropFix(mPlayerTweaksData.isAmazonFrameDropFixEnabled());
         videoRenderer.enableAmlogicFix(mPlayerTweaksData.isAmlogicFixEnabled());
@@ -117,6 +117,32 @@ public class TvRenderersFactory extends DefaultRenderersFactory {
 
         replaceVideoRenderer(out, videoRenderer);
         mVideoRenderer = videoRenderer;
+    }
+
+    /**
+     * The custom renderer's Media3 builder: the same settings DefaultRenderersFactory gives its own video renderer, plus the
+     * Android 14+ decode-only input flag so decoders can drop skipped-to-position samples without decoding them (see
+     * MediaCodecVideoRenderer.Builder#experimentalSetEnableMediaCodecBufferDecodeOnlyFlag). Built through the builder instead of
+     * the deprecated constructor so Media3's newer frame-release knobs aren't bypassed.
+     */
+    private static MediaCodecVideoRenderer.Builder createVideoRendererBuilder(Context context, MediaCodecSelector mediaCodecSelector,
+                                                                              boolean enableDecoderFallback, Handler eventHandler,
+                                                                              VideoRendererEventListener eventListener,
+                                                                              long allowedVideoJoiningTimeMs) {
+        MediaCodecVideoRenderer.Builder builder = new MediaCodecVideoRenderer.Builder(context)
+                .setMediaCodecSelector(mediaCodecSelector)
+                .setAllowedJoiningTimeMs(allowedVideoJoiningTimeMs)
+                .setEnableDecoderFallback(enableDecoderFallback)
+                .setEventHandler(eventHandler)
+                .setEventListener(eventListener)
+                .setMaxDroppedFramesToNotify(MAX_DROPPED_VIDEO_FRAME_COUNT_TO_NOTIFY)
+                .setEarlySchedulingThresholdUs(MediaCodecVideoRenderer.DEFAULT_EARLY_SCHEDULING_THRESHOLD_US);
+
+        if (Build.VERSION.SDK_INT >= 34) {
+            builder.experimentalSetEnableMediaCodecBufferDecodeOnlyFlag(true);
+        }
+
+        return builder;
     }
 
     /**

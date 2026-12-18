@@ -1633,7 +1633,8 @@ public class ExoPlayerController implements Player.Listener {
             return;
         }
 
-        // Media3 has no renderer message for this: told to the surface itself.
+        // Told to the surface itself: Media3's own Surface#setFrameRate calls are off (see PlayerFactory), so the app's hint is the
+        // one the surface gets.
         View surfaceView = mPlayerView != null ? mPlayerView.getVideoSurfaceView() : null;
         Surface surface = null;
         boolean releaseSurface = false;
@@ -1912,6 +1913,8 @@ public class ExoPlayerController implements Player.Listener {
 
         mTrackFormatter.resetFormats();
 
+        Format videoFormat = null;
+
         for (Tracks.Group group : tracks.getGroups()) {
             for (int i = 0; i < group.length; i++) {
                 if (group.isTrackSelected(i)) {
@@ -1920,10 +1923,18 @@ public class ExoPlayerController implements Player.Listener {
                     mEventListener.onTrackChanged(ExoFormatItem.from(format));
 
                     mTrackFormatter.setFormat(format);
+
+                    if (group.getType() == C.TRACK_TYPE_VIDEO) {
+                        videoFormat = format;
+                    }
                 }
             }
         }
-        
+
+        if (mPlayerView != null) {
+            mPlayerView.onVideoFormatChanged(videoFormat != null ? ExoFormatItem.from(videoFormat) : null);
+        }
+
         setQualityInfo(mTrackFormatter.getQualityLabel());
 
         // Manage audio focus. E.g. use Spotify when audio is disabled. (NOT NEEDED!!!)

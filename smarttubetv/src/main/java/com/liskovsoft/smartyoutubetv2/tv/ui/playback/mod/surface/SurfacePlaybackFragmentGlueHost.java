@@ -38,4 +38,11 @@ public class SurfacePlaybackFragmentGlueHost extends PlaybackSupportFragmentGlue
         return mFragment.getSurfaceView();
     }
 
+    /**
+     * HDR and Dolby Vision formats play on the direct SurfaceView path (see SurfacePlaybackFragment#setHdrPlayback).
+     */
+    public void setHdrPlayback(boolean hdr) {
+        mFragment.setHdrPlayback(hdr);
+    }
+
 }

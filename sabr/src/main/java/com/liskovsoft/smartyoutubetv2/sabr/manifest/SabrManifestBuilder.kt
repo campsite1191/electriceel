@@ -586,6 +586,7 @@ open class SabrManifestBuilder {
                         .setWidth(width)
                         .setHeight(height)
                         .setFrameRate(frameRate)
+                        .setColorInfo(VideoColorInfo.of(id, codecs, sampleMimeType))
                         .setSelectionFlags(selectionFlags)
                         .setRoleFlags(roleFlags)
                         .build(),

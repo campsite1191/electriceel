@@ -23,6 +23,7 @@ import androidx.media3.exoplayer.dash.manifest.SegmentBase.SegmentTimelineElemen
 import androidx.media3.exoplayer.dash.manifest.SegmentBase.SingleSegmentBase;
 import androidx.media3.common.Metadata;
 import androidx.media3.common.MimeTypes;
+import com.liskovsoft.smartyoutubetv2.sabr.manifest.VideoColorInfo;
 import com.liskovsoft.smartyoutubetv2.sabr.parser.models.SabrFormatMetadata;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaFormat;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
@@ -615,7 +616,8 @@ public class YouTubeDashManifestFactory {
 
         if (sampleMimeType != null && MimeTypes.isVideo(sampleMimeType)) {
             return withSabrFlags(
-                    builder.setWidth(width).setHeight(height).setFrameRate(frameRate).build(),
+                    builder.setWidth(width).setHeight(height).setFrameRate(frameRate)
+                            .setColorInfo(VideoColorInfo.of(id, codecs, sampleMimeType)).build(),
                     isDrc, isVb, lastModified);
         } else if (sampleMimeType != null && MimeTypes.isAudio(sampleMimeType)) {
             return withSabrFlags(

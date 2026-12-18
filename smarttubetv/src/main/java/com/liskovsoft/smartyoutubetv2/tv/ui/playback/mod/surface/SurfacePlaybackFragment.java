@@ -36,6 +36,10 @@ public class SurfacePlaybackFragment extends PlaybackSupportFragment {
     private float mAspectRatio;
     private float mPixelRatio = 1.0f;
     private float mVideoAspectRatio;
+    /**
+     * HDR/Dolby Vision playback stays on the direct SurfaceView path: no TextureView (see #setHdrPlayback).
+     */
+    private boolean mIsHdrPlayback;
 
     @Override
     public View onCreateView(
@@ -44,8 +48,8 @@ public class SurfacePlaybackFragment extends PlaybackSupportFragment {
         if (root == null) {
             throw new IllegalStateException("Can't create root of SurfacePlaybackFragment");
         }
-        mVideoSurfaceWrapper = (PlayerTweaksData.instance(getContext()).isTextureViewEnabled() ||
-                PlayerData.instance(getContext()).getRotationAngle() != 0) ?
+        mVideoSurfaceWrapper = (!mIsHdrPlayback && (PlayerTweaksData.instance(getContext()).isTextureViewEnabled() ||
+                PlayerData.instance(getContext()).getRotationAngle() != 0)) ?
                 new TextureViewWrapper(getContext(), root) : new SurfaceViewWrapper(getContext(), root);
         mVideoSurfaceRoot = root.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.surface_root);
         mVideoSurfaceRoot.addView(mVideoSurfaceWrapper.getSurfaceView(), 0);
@@ -91,7 +95,40 @@ public class SurfacePlaybackFragment extends PlaybackSupportFragment {
     @Override
     public void onDestroyView() {
         mVideoSurfaceWrapper = null;
+        mVideoSurfaceRoot = null;
         super.onDestroyView();
+    }
+
+    /**
+     * HDR and Dolby Vision playback: keep the video on the direct SurfaceView path (no TextureView), which passes HDR/DV to the
+     * display as it is. If the view was made on a TextureView (see PlayerTweaksData#isTextureViewEnabled, rotation), the surface is
+     * swapped and the engine restarted once, after the current player callback returns.
+     */
+    protected void setHdrPlayback(boolean hdr) {
+        mIsHdrPlayback = hdr;
+
+        if (!hdr || mVideoSurfaceRoot == null || getView() == null || !(mVideoSurfaceWrapper instanceof TextureViewWrapper)) {
+            return;
+        }
+
+        mVideoSurfaceRoot.post(this::switchToSurfaceView);
+    }
+
+    private void switchToSurfaceView() {
+        if (!mIsHdrPlayback || mVideoSurfaceRoot == null || getView() == null
+                || !(mVideoSurfaceWrapper instanceof TextureViewWrapper)) {
+            return;
+        }
+
+        mVideoSurfaceRoot.removeView(mVideoSurfaceWrapper.getSurfaceView());
+        mVideoSurfaceWrapper = new SurfaceViewWrapper(getContext(), (ViewGroup) getView());
+        mVideoSurfaceRoot.addView(mVideoSurfaceWrapper.getSurfaceView(), 0);
+        // The TextureView's transforms don't apply to the direct SurfaceView path
+        mVideoSurfaceRoot.setRotation(0f);
+        mVideoSurfaceRoot.setScaleX(1f);
+        mVideoSurfaceRoot.setScaleY(1f);
+
+        ((PlayerEngine) this).restartEngine();
     }
 
     /** Returns the {@link ResizeMode}. */
@@ -125,7 +162,8 @@ public class SurfacePlaybackFragment extends PlaybackSupportFragment {
             return;
         }
 
-        if (mVideoSurfaceWrapper instanceof TextureViewWrapper) {
+        if (mVideoSurfaceWrapper instanceof TextureViewWrapper || mIsHdrPlayback) {
+            // HDR/DV stays on the direct SurfaceView path: don't replace it with a TextureView
             mVideoSurfaceRoot.setRotation(angle);
         } else {
             mVideoSurfaceRoot.removeView(mVideoSurfaceWrapper.getSurfaceView());
@@ -144,7 +182,8 @@ public class SurfacePlaybackFragment extends PlaybackSupportFragment {
             return;
         }
 
-        if (mVideoSurfaceWrapper instanceof TextureViewWrapper) {
+        if (mVideoSurfaceWrapper instanceof TextureViewWrapper || mIsHdrPlayback) {
+            // HDR/DV stays on the direct SurfaceView path: don't replace it with a TextureView
             mVideoSurfaceRoot.setScaleX(scaleX);
         } else {
             mVideoSurfaceRoot.removeView(mVideoSurfaceWrapper.getSurfaceView());

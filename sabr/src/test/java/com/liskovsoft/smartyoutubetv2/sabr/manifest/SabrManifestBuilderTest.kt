@@ -250,6 +250,29 @@ class SabrManifestBuilderTest {
         assertTrue(SabrFormatMetadata.from(format)!!.isSr)
     }
 
+    /**
+     * The format carries its color metadata so Media3 hands it to the decoder (see VideoColorInfo)
+     */
+    @Test
+    fun videoFormatCarriesColorInfo() {
+        val video = mock(MediaFormat::class.java)
+        `when`(video.getITag()).thenReturn("337")
+        `when`(video.getMimeType()).thenReturn("video/webm; codecs=\"vp9.2\"")
+        `when`(video.getBitrate()).thenReturn("12000000")
+        `when`(video.getWidth()).thenReturn(3840)
+        `when`(video.getHeight()).thenReturn(2160)
+        `when`(video.getFps()).thenReturn("60")
+        `when`(video.getGlobalSegmentList()).thenReturn(null)
+        `when`(video.getSegmentUrlList()).thenReturn(null)
+
+        val manifest = SabrManifestBuilder().build(videoFormatInfo("60", false, video))
+        val format = manifest.getPeriod(0).adaptationSets[0].representations[0].format
+
+        assertEquals(C.COLOR_SPACE_BT2020, format.colorInfo!!.colorSpace)
+        assertEquals(C.COLOR_TRANSFER_ST2084, format.colorInfo!!.colorTransfer)
+        assertEquals(10, format.colorInfo!!.lumaBitdepth)
+    }
+
     private fun sabrFormatInfo(
         url: String, ustreamerConfig: String, poToken: String, client: String,
         vararg formats: MediaFormat

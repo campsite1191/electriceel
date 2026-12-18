@@ -5,6 +5,7 @@ import android.view.View;
 import androidx.annotation.Nullable;
 
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 
 public interface PlayerView {
     void setQualityInfo(String info);
@@ -21,5 +22,13 @@ public interface PlayerView {
     @Nullable
     default View getVideoSurfaceView() {
         return null;
+    }
+
+    /**
+     * The selected video format changed: lets the view keep HDR and Dolby Vision formats on the direct SurfaceView path, which
+     * passes them to the display as they are (a TextureView draws them through a GPU copy).
+     */
+    default void onVideoFormatChanged(@Nullable FormatItem format) {
+        // NOP
     }
 }

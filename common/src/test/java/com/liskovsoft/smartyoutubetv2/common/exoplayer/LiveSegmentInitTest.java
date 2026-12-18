@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer;
 
+import androidx.media3.common.C;
 import androidx.media3.exoplayer.dash.manifest.AdaptationSet;
 import androidx.media3.exoplayer.dash.manifest.DashManifest;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.dash.YouTubeDashManifestFactory;
@@ -55,6 +56,18 @@ public class LiveSegmentInitTest {
         assertEquals(0, init.start);
         assertEquals(632, init.length);
         assertEquals(LIVE_URL + "140", init.resolveUriString(representation.baseUrls.get(0).url));
+    }
+
+    @Test
+    public void videoFormatCarriesColorInfo() {
+        Representation hdr = representationsOf(parse(format("337", "video/webm; codecs=\"vp9.2\"", null))).get(0);
+        Representation sdr = representationsOf(parse(format("248", "video/webm; codecs=\"vp9\"", null))).get(0);
+
+        assertEquals(C.COLOR_SPACE_BT2020, hdr.format.colorInfo.colorSpace);
+        assertEquals(C.COLOR_TRANSFER_ST2084, hdr.format.colorInfo.colorTransfer);
+        assertEquals(10, hdr.format.colorInfo.lumaBitdepth);
+        assertEquals(C.COLOR_SPACE_BT709, sdr.format.colorInfo.colorSpace);
+        assertEquals(C.COLOR_TRANSFER_SDR, sdr.format.colorInfo.colorTransfer);
     }
 
     private static DashManifest parse(MediaFormat... formats) {

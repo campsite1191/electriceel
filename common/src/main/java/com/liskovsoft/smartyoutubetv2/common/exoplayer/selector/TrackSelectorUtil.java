@@ -1,8 +1,12 @@
 package com.liskovsoft.smartyoutubetv2.common.exoplayer.selector;
 
+import android.content.Context;
+import android.hardware.display.DisplayManager;
 import android.media.MediaCodecInfo.CodecProfileLevel;
+import android.os.Build;
 import android.text.TextUtils;
 import android.util.Pair;
+import android.view.Display;
 
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
@@ -10,12 +14,14 @@ import androidx.annotation.VisibleForTesting;
 import androidx.media3.common.C;
 import androidx.media3.common.Format;
 import androidx.media3.common.Player;
+import androidx.media3.common.util.CodecSpecificDataUtil;
 import androidx.media3.exoplayer.mediacodec.MediaCodecInfo;
+import androidx.media3.exoplayer.mediacodec.MediaCodecSelector;
 import androidx.media3.exoplayer.mediacodec.MediaCodecUtil;
 import androidx.media3.exoplayer.mediacodec.MediaCodecUtil.DecoderQueryException;
+import com.liskovsoft.smartyoutubetv2.sabr.manifest.VideoColorInfo;
 import com.liskovsoft.smartyoutubetv2.sabr.parser.models.SabrFormatMetadata;
 import androidx.media3.common.MimeTypes;
-import com.liskovsoft.sharedutils.helpers.DeviceHelpers;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.SubtitleTrack;
 
@@ -30,15 +36,11 @@ public class TrackSelectorUtil {
     private static final String CODEC_PREFIX_VP09 = "vp09";
     private static final String CODEC_PREFIX_MP4A = "mp4a";
     private static final String CODEC_PREFIX_VORBIS = "vorbis";
-    private static final String CODEC_PREFIX_VP9_HDR = "vp9.2";
-    private static final String CODEC_SUFFIX_AV1_HDR = "10.0.110.09.18.09.0";
-    private static final String CODEC_SUFFIX_AV1_HDR2 = "10.0.110.09.16.09.0";
     private static final String CODEC_SHORT_AV1 = "av1";
     private static final String CODEC_PREFIX_HEVC_1 = "hvc1";
     private static final String CODEC_PREFIX_HEVC_2 = "hev1";
     private static final String CODEC_SHORT_HEVC = "hevc";
     private static final String CODEC_SHORT_DV = "dv";
-    private static final String HDR_PROFILE_ENDING = "hdr";
     // Video codec kinds for the policy ranking (see VideoTrack#compareByPolicy)
     public static final int VIDEO_CODEC_AV1 = 0;
     public static final int VIDEO_CODEC_VP9 = 1;
@@ -50,9 +52,10 @@ public class TrackSelectorUtil {
     // (the numbers: the constants are Android 7's and 10's)
     private static final int[] VP9_HDR_PROFILES = {0x4, 0x1000, 0x4000};
     private static final int[] AV1_HDR_PROFILES = {0x2, 0x1000, 0x2000};
-    // HEVCProfileMain10, the profile of YouTube's HDR in HEVC
-    private static final int[] HEVC_HDR_PROFILES = {0x2};
-    private static final int[] HEVC_PROFILES = {0x1, 0x2}; // Main, Main10
+    // HEVCProfileMain10, HEVCProfileMain10HDR10, HEVCProfileMain10HDR10Plus
+    private static final int[] HEVC_HDR_PROFILES = {0x2, 0x1000, 0x2000};
+    // HEVCProfileMain, HEVCProfileMain10, HEVCProfileMain10HDR10, HEVCProfileMain10HDR10Plus
+    private static final int[] HEVC_PROFILES = {0x1, 0x2, 0x1000, 0x2000};
     private static Boolean sIsVP9HdrDecodable;
     private static Boolean sIsAV1HdrDecodable;
     private static Boolean sIsHevcHdrDecodable;
@@ -221,12 +224,11 @@ public class TrackSelectorUtil {
     }
 
     public static boolean isHdrFormat(String id, String codecs) {
-        return id != null ? isHdrFormat(id) : isHdrCodec(codecs);
+        return VideoColorInfo.isHdrFormat(id, codecs);
     }
 
     public static boolean isDolbyVision(final Format format) {
-        return format != null && (MimeTypes.VIDEO_DOLBY_VISION.equals(format.sampleMimeType)
-                || isDvCodec(format.codecs));
+        return format != null && VideoColorInfo.isDolbyVision(format.codecs, format.sampleMimeType);
     }
 
     private static boolean isDvCodec(final String codecs) {
@@ -392,27 +394,6 @@ public class TrackSelectorUtil {
             default:
                 return 0;
         }
-    }
-
-    private static boolean isHdrCodec(String codec) {
-        if (codec == null) {
-            return false;
-        }
-
-        return codec.equals(CODEC_PREFIX_VP9_HDR) || Helpers.endsWithAny(codec, CODEC_SUFFIX_AV1_HDR, CODEC_SUFFIX_AV1_HDR2, HDR_PROFILE_ENDING);
-    }
-
-    private static boolean isHdrFormat(String id) {
-        if (id == null) {
-            return false;
-        }
-
-        // webm hdr range: 330-337
-        // mp4 hdr range: 694-701
-
-        int parsed = Helpers.parseInt(id);
-
-        return (parsed >= 330 && parsed <= 337) || (parsed >= 694 && parsed <=701);
     }
 
     public static String extractCodec(Format format) {
@@ -735,7 +716,7 @@ public class TrackSelectorUtil {
         }
 
         for (final var decoder : decoders) {
-            if (decoder.isVideoSizeAndRateSupportedV21(format.width, format.height, format.frameRate)) {
+            if (decoder.isVideoSizeAndRateSupported(format.width, format.height, format.frameRate)) {
                 return true;
             }
         }
@@ -749,7 +730,7 @@ public class TrackSelectorUtil {
         }
 
         for (final var decoder : decoders) {
-            if (decoder.isVideoSizeAndRateSupportedV21(format.width, format.height, Format.NO_VALUE)) {
+            if (decoder.isVideoSizeAndRateSupported(format.width, format.height, Format.NO_VALUE)) {
                 return true;
             }
         }
@@ -853,8 +834,9 @@ public class TrackSelectorUtil {
 
     /**
      * A hardware decoder lists one of the profiles, or lists none at all: it says nothing, so it's given the benefit of the doubt,
-     * as ExoPlayer gives it for a codec it can't read (see MediaCodecInfo#isCodecSupported). The decoders that can't be read: the
-     * formats are shown, as before.
+     * as ExoPlayer gives it for a codec it can't read (see MediaCodecInfo#isFormatSupported). The decoders that can't be read: the
+     * formats are shown, as before. Hardware acceleration is MediaCodecInfo's own flag (see MediaCodecUtil's Android 29+ handling),
+     * not a name-prefix guess.
      */
     private static boolean hasHardwareDecoder(@Nullable List<MediaCodecInfo> decoders, int[] profiles) {
         if (decoders == null) {
@@ -862,22 +844,206 @@ public class TrackSelectorUtil {
         }
 
         for (MediaCodecInfo decoder : decoders) {
-            if (!DeviceHelpers.isHardwareAccelerated(decoder.name)) {
+            if (decoder.hardwareAccelerated && hasHardwareProfile(decoder, profiles)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static boolean hasHardwareProfile(MediaCodecInfo decoder, int[] profiles) {
+        CodecProfileLevel[] profileLevels = decoder.getProfileLevels();
+
+        if (profileLevels.length == 0) {
+            return true;
+        }
+
+        for (CodecProfileLevel profileLevel : profileLevels) {
+            for (int profile : profiles) {
+                if (profileLevel.profile == profile) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether a hardware decoder supports the format, using Media3's decoder list (alternative MIME decoders included, e.g. Dolby
+     * Vision's base layers) and MediaCodecInfo#isFormatSupported: it parses the codec string's profile and level (AV1, VP9, HEVC,
+     * Dolby Vision) and checks the size and frame rate against the decoder's capabilities. A decoder that lists no profile levels is
+     * given the benefit of the doubt when it supports the size and frame rate, as above. Decoder lists that can't be read keep the
+     * format (true).
+     */
+    public static boolean isFormatSupportedByHardwareDecoder(@Nullable Context context, @Nullable Format format) {
+        if (format == null) {
+            return true;
+        }
+
+        if (format.sampleMimeType == null) {
+            return false;
+        }
+
+        List<MediaCodecInfo> decoders = getFormatDecoderInfos(format);
+
+        if (decoders == null) {
+            return true;
+        }
+
+        return isFormatSupportedByHardwareDecoder(context, format, decoders);
+    }
+
+    @VisibleForTesting
+    static boolean isFormatSupportedByHardwareDecoder(@Nullable Context context, Format format,
+                                                     @Nullable List<MediaCodecInfo> decoders) {
+        if (decoders == null) {
+            return true;
+        }
+
+        for (MediaCodecInfo decoder : decoders) {
+            if (!decoder.hardwareAccelerated) {
                 continue;
             }
 
-            CodecProfileLevel[] profileLevels = decoder.getProfileLevels();
-
-            if (profileLevels.length == 0) {
+            if (decoder.isFormatSupported(context, format)
+                    || (decoder.getProfileLevels().length == 0 && supportsSizeAndRate(decoder, format))) {
                 return true;
             }
+        }
 
-            for (CodecProfileLevel profileLevel : profileLevels) {
-                for (int profile : profiles) {
-                    if (profileLevel.profile == profile) {
-                        return true;
-                    }
-                }
+        return false;
+    }
+
+    /**
+     * Whether a hardware decoder plays the format in HDR: its codec's HDR profile (see the arrays above), or, for the codecs whose
+     * strings Media3 parses, MediaCodecInfo#isFormatSupported (with the size and frame rate supported by the same decoder). The
+     * size/frame-rate limits themselves stay in isFrameRateBeyondDecoder (and the VP9/AV1 hardware check), so TV boxes whose
+     * firmware misreports their video capabilities keep the behavior they had. Dolby Vision is gated separately (see
+     * Utils#isHdrUndecodable). A format that isn't HDR is always decodable here.
+     */
+    public static boolean isHdrFormatDecodable(@Nullable Context context, @Nullable Format format) {
+        if (format == null) {
+            return true;
+        }
+
+        if (!isHdrFormat(format) && getHdrTier(format) == 0) {
+            return true;
+        }
+
+        return isHdrFormatDecodable(context, format, getFormatDecoderInfos(format));
+    }
+
+    @VisibleForTesting
+    static boolean isHdrFormatDecodable(@Nullable Context context, Format format,
+                                        @Nullable List<MediaCodecInfo> decoders) {
+        if (decoders == null) {
+            return true;
+        }
+
+        int[] profiles = getHdrProfiles(format);
+
+        if (profiles == null) {
+            return true;
+        }
+
+        boolean isProfileKnown = isProfileKnown(format);
+
+        for (MediaCodecInfo decoder : decoders) {
+            if (!decoder.hardwareAccelerated) {
+                continue;
+            }
+
+            if (hasHardwareProfile(decoder, profiles)
+                    || (isProfileKnown && supportsSizeAndRate(decoder, format)
+                        && decoder.isFormatSupported(context, format))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static boolean supportsSizeAndRate(MediaCodecInfo decoder, Format format) {
+        if (format.width <= 0 || format.height <= 0) {
+            return true;
+        }
+
+        return decoder.isVideoSizeAndRateSupported(format.width, format.height, format.frameRate);
+    }
+
+    /**
+     * Whether Media3 parses a profile and level from the format's codec string that it can compare with the decoder's profiles.
+     * E.g. YouTube's VP9 HDR codec string is "vp9.2", which it can't parse, so the VP9 HDR profiles above decide.
+     */
+    private static boolean isProfileKnown(Format format) {
+        CodecSpecificDataUtil.MediaCodecProfileAndLevel profileLevel =
+                CodecSpecificDataUtil.getMediaCodecProfileAndLevel(format);
+
+        return profileLevel != null && profileLevel.isSupportableByMediaCodec();
+    }
+
+    @Nullable
+    private static int[] getHdrProfiles(Format format) {
+        switch (getVideoCodecKind(format)) {
+            case VIDEO_CODEC_VP9:
+                return VP9_HDR_PROFILES;
+            case VIDEO_CODEC_AV1:
+                return AV1_HDR_PROFILES;
+            case VIDEO_CODEC_HEVC:
+                return HEVC_HDR_PROFILES;
+            default:
+                return null;
+        }
+    }
+
+    /**
+     * Media3's decoder list for the format, including the alternative MIME decoders of formats such as Dolby Vision's base layers
+     * (see MediaCodecUtil#getDecoderInfosSoftMatch). Null when it can't be read: the format is kept, as before.
+     */
+    @Nullable
+    private static List<MediaCodecInfo> getFormatDecoderInfos(@Nullable Format format) {
+        if (format == null || format.sampleMimeType == null) {
+            return null;
+        }
+
+        try {
+            return MediaCodecUtil.getDecoderInfosSoftMatch(MediaCodecSelector.DEFAULT, format, false, false);
+        } catch (DecoderQueryException e) {
+            return null;
+        }
+    }
+
+    /**
+     * Whether the display the player renders to supports Dolby Vision (see MediaCodecVideoRenderer#supportsFormat and
+     * Display#getHdrCapabilities). Unknown (no context, no display, older than Android 8) keeps the format: true.
+     */
+    public static boolean isDolbyVisionDisplaySupported(@Nullable Context context) {
+        if (context == null || Build.VERSION.SDK_INT < 26) {
+            return true;
+        }
+
+        DisplayManager displayManager = (DisplayManager) context.getSystemService(Context.DISPLAY_SERVICE);
+        Display display = displayManager != null ? displayManager.getDisplay(Display.DEFAULT_DISPLAY) : null;
+
+        if (display == null) {
+            return true;
+        }
+
+        if (!display.isHdr()) {
+            return false;
+        }
+
+        Display.HdrCapabilities hdrCapabilities = display.getHdrCapabilities();
+
+        if (hdrCapabilities == null) {
+            return false;
+        }
+
+        for (int hdrType : hdrCapabilities.getSupportedHdrTypes()) {
+            if (hdrType == Display.HdrCapabilities.HDR_TYPE_DOLBY_VISION) {
+                return true;
             }
         }
 
