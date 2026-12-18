@@ -284,10 +284,10 @@
     <dimen name="modern_state_text_width">560dp</dimen>
     <dimen name="modern_state_title_size">21sp</dimen>
     <dimen name="modern_state_text_size">15sp</dimen>
-    <!-- The app's own dialogs in the modern skins (Modern.EditDialog, ModernDialogLook: SimpleEditDialog, WebProxyDialog): the
-         custom theme editor's controls (activity_custom_theme) on a floating panel. At the top of the screen, this far down: a
-         TV's keyboard covers the bottom of the screen without saying so (no insets, Gboard's is from 300dp down on a Shield), the
-         windows aren't moved out of its way. As wide as AppDialog's were about (65% of the screen). -->
+    <!-- The app's own dialogs in the modern skins (Modern.EditDialog, ModernDialogLook: SimpleEditDialog, WebProxyDialog) on a
+         floating panel. At the top of the screen, this far down: a TV's keyboard covers the bottom of the screen without saying so
+         (no insets, Gboard's is from 300dp down on a Shield), the windows aren't moved out of its way. As wide as AppDialog's were
+         about (65% of the screen). -->
     <dimen name="modern_edit_dialog_top">24dp</dimen>
     <dimen name="modern_edit_dialog_width">600dp</dimen>
     <dimen name="modern_edit_dialog_padding">22dp</dimen>
@@ -302,13 +302,8 @@
     <dimen name="modern_edit_dialog_field_padding_v">10dp</dimen>
     <!-- Between a field and what's over it in its column (e.g. the web proxy's host and port) -->
     <dimen name="modern_edit_dialog_field_gap">10dp</dimen>
-    <!-- A choice of a row (e.g. the web proxy's type): the editor's Dark/Light pills -->
+    <!-- A choice of a row (e.g. the web proxy's type) -->
     <dimen name="modern_edit_dialog_choice_size">13sp</dimen>
     <!-- A text that isn't typed in (e.g. the web proxy's "Proxy type", its test's status): as the code's explanation -->
     <dimen name="modern_edit_dialog_text_size">12sp</dimen>
-    <!-- The custom theme editor's (CustomThemeDialogLook): a code of 5 colors fits the field, the code's is 257dp tall with its
-         explanation -->
-    <dimen name="custom_theme_dialog_code_width">@dimen/modern_edit_dialog_width</dimen>
-    <dimen name="custom_theme_dialog_hex_width">360dp</dimen>
-    <dimen name="custom_theme_dialog_code_part_gap">18dp</dimen>
 </resources>

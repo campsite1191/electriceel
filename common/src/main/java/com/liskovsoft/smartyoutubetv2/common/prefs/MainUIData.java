@@ -214,8 +214,6 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     private float mVideoGridScale;
     private final List<ColorScheme> mColorSchemes = new ArrayList<>();
     private int mColorSchemeId;
-    private CustomTheme mCustomTheme = CustomTheme.defaultTheme();
-    private boolean mHasCustomTheme;
     private int mChannelCategorySorting;
     private int mAddToPlaylistSorting;
     private int mPlaylistsSorting;
@@ -342,35 +340,6 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     public void setColorScheme(ColorScheme scheme) {
         mColorSchemeId = scheme.id;
         persistState();
-    }
-
-    public CustomTheme getCustomTheme() {
-        return mCustomTheme;
-    }
-
-    public boolean hasCustomTheme() {
-        return mHasCustomTheme;
-    }
-
-    public void setCustomTheme(CustomTheme customTheme) {
-        if (customTheme == null) {
-            return;
-        }
-        mCustomTheme = customTheme;
-        mHasCustomTheme = true;
-        persistState();
-    }
-
-    public boolean applyCustomThemeCode(String code) {
-        CustomTheme parsed = CustomTheme.decode(code);
-        if (parsed == null) {
-            return false;
-        }
-        mCustomTheme = parsed;
-        mHasCustomTheme = true;
-        mColorSchemeId = CustomTheme.CUSTOM_SCHEME_ID;
-        persistState();
-        return true;
     }
 
     public int getChannelCategorySorting() {
@@ -710,15 +679,6 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
                     "App.Theme.DarkGrey.Preferences",
                     mContext));
         }
-
-        // User-created custom gradient theme (CustomTheme)
-        mColorSchemes.add(new ColorScheme(
-                CustomTheme.CUSTOM_SCHEME_ID,
-                R.string.color_scheme_custom,
-                "App.Theme.DarkGrey.Player",
-                "App.Theme.DarkGrey.Browse",
-                "App.Theme.DarkGrey.Preferences",
-                mContext));
     }
 
     private void restoreState() {
@@ -758,10 +718,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         // 33: restoreMenus
         mAddToPlaylistSorting = Helpers.parseInt(split, 34, isNewUser ? ADD_TO_PLAYLIST_SORTING_LAST_EDITED : ADD_TO_PLAYLIST_SORTING_NAME);
         mPlaylistsSorting = Helpers.parseInt(split, 35, isNewUser ? PLAYLISTS_SORTING_LAST_EDITED : PLAYLISTS_SORTING_NAME);
-        String savedCustomTheme = Helpers.parseStr(split, 36);
-        CustomTheme decodedCustomTheme = CustomTheme.decode(savedCustomTheme);
-        mHasCustomTheme = decodedCustomTheme != null;
-        mCustomTheme = decodedCustomTheme != null ? decodedCustomTheme : CustomTheme.defaultTheme();
+        // 36: the user-created custom theme, when there was one (removed, see FR-008)
 
         int idx = -1;
         for (Long menuItem : MENU_ITEM_DEFAULT_ORDER) {
@@ -1012,7 +969,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
                 null, // the skin, when there were several
                 true, // the Add to Playlists/Delete playlist item placed (see restoreMenus)
                 mAddToPlaylistSorting, mPlaylistsSorting,
-                mHasCustomTheme ? mCustomTheme.encode() : null));
+                null));
     }
 
     public static class ColorScheme {
@@ -1036,10 +993,10 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         }
 
         /**
-         * A gradient behind the screens of the modern and hybrid skins (see GradientThemes, CustomTheme)
+         * A gradient behind the screens of the modern and hybrid skins (see GradientThemes)
          */
         public boolean isGradient() {
-            return id == CustomTheme.CUSTOM_SCHEME_ID || GradientThemes.find(id) != null;
+            return GradientThemes.find(id) != null;
         }
     }
 

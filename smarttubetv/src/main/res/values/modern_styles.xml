@@ -239,8 +239,8 @@
     </style>
 
     <!-- The app's own dialogs in the modern skins (SimpleEditDialog, WebProxyDialog, see DialogLook): AppCompat's alert, without
-         AppDialog's panel color on every view. The sizes are the custom theme editor's (activity_custom_theme), the panel, fields and
-         colors the scheme's, set once it's shown (ModernDialogLook), or the theme edited's in the editor (CustomThemeDialogLook). -->
+         AppDialog's panel color on every view. The panel, fields and colors are the scheme's, set once it's shown
+         (ModernDialogLook). -->
     <style name="Modern.EditDialog" parent="Theme.AppCompat.Dialog.Alert">
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="dialogPreferredPadding">@dimen/modern_edit_dialog_padding</item>
@@ -292,26 +292,5 @@
 
     <style name="Modern.EditDialogButton.End" parent="Modern.EditDialogButton">
         <item name="android:layout_marginStart">@dimen/modern_edit_dialog_button_gap</item>
-    </style>
-
-    <!-- A color of a flat theme in the custom theme editor's colors row (activity_custom_theme): its swatch, its name, then at the
-         end the check of the one edited (its room kept). The three share the row, the last as far from the Hex button as Remove is.
-         Colored and framed by CustomThemeActivity. -->
-    <style name="Modern.CustomThemeFlatColor" parent="">
-        <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">30dp</item>
-        <item name="android:layout_weight">1</item>
-        <item name="android:layout_marginEnd">6dp</item>
-        <item name="android:focusable">true</item>
-        <item name="android:focusableInTouchMode">true</item>
-        <item name="android:gravity">center_vertical|start</item>
-        <item name="android:maxLines">1</item>
-        <item name="android:ellipsize">end</item>
-        <item name="android:drawablePadding">6dp</item>
-        <!-- Start and end, not paddingHorizontal (API 26): a style keeps it as it is below, where it would be ignored -->
-        <item name="android:paddingStart">8dp</item>
-        <item name="android:paddingEnd">8dp</item>
-        <item name="android:textSize">12sp</item>
-        <item name="android:textStyle">bold</item>
     </style>
 </resources>

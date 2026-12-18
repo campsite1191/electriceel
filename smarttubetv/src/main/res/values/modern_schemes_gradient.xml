@@ -375,18 +375,4 @@
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
     </style>
 
-    <!-- Custom: the default custom theme's colors, a custom theme's own over them (modern_schemes_custom.xml) -->
-    <color name="scheme_gradient_custom_background">#0A0C16</color>
-    <color name="scheme_gradient_custom_brand">#4E1D3F</color>
-    <color name="scheme_gradient_custom_accent">#E2368C</color>
-    <color name="scheme_gradient_custom_card_background">#090B16</color>
-    <style name="ThemeOverlay.Modern.Scheme.Gradient.Custom">
-        <item name="modernBackground">@color/scheme_gradient_custom_background</item>
-        <item name="modernBrand">@color/scheme_gradient_custom_brand</item>
-        <item name="modernAccent">@color/scheme_gradient_custom_accent</item>
-        <item name="modernLogo">@mipmap/app_logo</item>
-        <item name="cardDefaultBackground">@color/scheme_gradient_custom_card_background</item>
-        <item name="cardSelectedBackground">@color/card_selected_background_white</item>
-    </style>
-
 </resources>

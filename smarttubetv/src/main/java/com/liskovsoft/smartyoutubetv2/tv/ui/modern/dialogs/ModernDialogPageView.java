@@ -1002,7 +1002,7 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
             grid.setFocusScrollStrategy(BaseGridView.FOCUS_SCROLL_ALIGNED);
         }
         // The row itself focused, once it's laid out: the focus given to the grid goes to its first row in sight instead, not to
-        // the one selected (FOCUS_SCROLL_ITEM, see setupGrid), e.g. Customize theme when Theme opens again after it
+        // the one selected (FOCUS_SCROLL_ITEM, see setupGrid), e.g. Theme when it opens again after a dialog of its own
         grid.setSelectedPosition(selected, holder -> holder.itemView.requestFocus());
 
         // Its row may take the focus before it's bound: the preview of a page of menus is filled now

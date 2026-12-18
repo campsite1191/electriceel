@@ -11,8 +11,4 @@
     <string name="dearrow_status_url" translatable="false">https://status.sponsor.ajay.app</string>
     <string name="aislist_provider" translatable="false">AiSList</string>
     <string name="aislist_provider_url" translatable="false">https://aisloplist.com</string>
-    <!-- The custom theme editor (CustomThemeActivity): the buttons that add and remove a color, the hex field's hint -->
-    <string name="custom_theme_add_color_symbol" translatable="false">+</string>
-    <string name="custom_theme_remove_color_symbol" translatable="false">-</string>
-    <string name="custom_theme_hex_hint" translatable="false">#RRGGBB</string>
 </resources>

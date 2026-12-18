@@ -187,9 +187,6 @@
     <init>(...);
     boolean containsMedia();
 }
--keepclassmembers class com.liskovsoft.sharedutils.locale.LocaleContextWrapper {
-    public static android.content.Context wrap(android.content.Context, java.util.Locale, android.util.DisplayMetrics);
-}
 -keepclassmembers class kotlin.collections.ArraysKt___ArraysKt {
     public static java.lang.Object firstOrNull(java.lang.Object[]);
 }
