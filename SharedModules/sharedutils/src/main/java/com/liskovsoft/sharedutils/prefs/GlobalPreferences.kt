@@ -84,79 +84,6 @@ class GlobalPreferences private constructor(context: Context?) :
         putBoolean(ENABLE_CHANNELS_SERVICE, enable)
     }
 
-    fun getPreferredDnsType(): Int {
-        return getInt(PREFERRED_DNS_TYPE, DNS_TYPE_SYSTEM)
-    }
-
-    fun setPreferredDnsType(dnsType: Int) {
-        putInt(PREFERRED_DNS_TYPE, dnsType)
-    }
-
-    /**
-     * How the public DNS servers are asked (see DNS_PROTOCOL_*). The system's DNS has its own (e.g. Android's Private DNS).
-     */
-    fun getPreferredDnsProtocol(): Int {
-        return getInt(PREFERRED_DNS_PROTOCOL, DNS_PROTOCOL_PLAIN)
-    }
-
-    fun setPreferredDnsProtocol(protocol: Int) {
-        putInt(PREFERRED_DNS_PROTOCOL, protocol)
-    }
-
-    /**
-     * The first of the custom DNS servers asked over UDP: an IPv4 address, null when not set
-     */
-    fun getCustomDnsPrimary(): String? {
-        return getString(CUSTOM_DNS_PRIMARY, null)
-    }
-
-    fun setCustomDnsPrimary(address: String?) {
-        putString(CUSTOM_DNS_PRIMARY, address)
-    }
-
-    /**
-     * The custom DNS server asked when the primary doesn't answer: an IPv4 address, null when not set
-     */
-    fun getCustomDnsSecondary(): String? {
-        return getString(CUSTOM_DNS_SECONDARY, null)
-    }
-
-    fun setCustomDnsSecondary(address: String?) {
-        putString(CUSTOM_DNS_SECONDARY, address)
-    }
-
-    /**
-     * The custom DNS-over-HTTPS server, e.g. https://dns.example/dns-query, null when not set
-     */
-    fun getCustomDohUrl(): String? {
-        return getString(CUSTOM_DOH_URL, null)
-    }
-
-    fun setCustomDohUrl(url: String?) {
-        putString(CUSTOM_DOH_URL, url)
-    }
-
-    /**
-     * The player's error fixing may switch the DNS to Google's when its lookups fail, whatever DNS is chosen
-     */
-    fun isDnsFixEnabled(): Boolean {
-        return getBoolean(DNS_FIX_ENABLED, false)
-    }
-
-    fun setDnsFixEnabled(enable: Boolean) {
-        putBoolean(DNS_FIX_ENABLED, enable)
-    }
-
-    /**
-     * IPv6 is tested once an app run, and left out till the app restarts when it doesn't connect (see Ipv6CheckDns).
-     * Read at each lookup, so a switch applies without a restart.
-     */
-    var isIpv6TestEnabled: Boolean
-        get() = getBoolean(IPV6_TEST_ENABLED, false)
-        set(enable) {
-            putBoolean(IPV6_TEST_ENABLED, enable)
-        }
-
     fun isContentBlockAltServerEnabled(): Boolean {
         return getBoolean(CONTENT_BLOCK_ALT_SERVER, false)
     }
@@ -179,24 +106,6 @@ class GlobalPreferences private constructor(context: Context?) :
 
     companion object {
         private const val PREFS_DIR = "global_prefs"
-        const val DNS_TYPE_SYSTEM = 0
-        const val DNS_TYPE_IPV4 = 1
-        const val DNS_TYPE_GOOGLE = 2
-        const val DNS_TYPE_CLOUDFLARE = 3
-        const val DNS_TYPE_QUAD9 = 4
-        const val DNS_TYPE_ADGUARD = 5
-        /**
-         * The servers set in the settings (see getCustomDnsPrimary, getCustomDnsSecondary, getCustomDohUrl)
-         */
-        const val DNS_TYPE_CUSTOM = 6
-        /**
-         * Unencrypted, over UDP
-         */
-        const val DNS_PROTOCOL_PLAIN = 0
-        /**
-         * DNS-over-HTTPS (RFC 8484)
-         */
-        const val DNS_PROTOCOL_DOH = 1
         const val PLAYLIST_TYPE_RECOMMENDATIONS = "playlist_type_recommendations"
         const val PLAYLIST_TYPE_SUBSCRIPTIONS = "playlist_type_subscriptions"
         const val PLAYLIST_TYPE_HISTORY = "playlist_type_history"
@@ -211,13 +120,6 @@ class GlobalPreferences private constructor(context: Context?) :
         private const val PREFERRED_LANGUAGE_DATA = "preferred_language_data"
         private const val PREFERRED_COUNTRY_DATA = "preferred_country_data"
         private const val ENABLE_CHANNELS_SERVICE = "enable_channels_service"
-        private const val PREFERRED_DNS_TYPE = "preferred_dns_type"
-        private const val PREFERRED_DNS_PROTOCOL = "preferred_dns_protocol"
-        private const val CUSTOM_DNS_PRIMARY = "custom_dns_primary"
-        private const val CUSTOM_DNS_SECONDARY = "custom_dns_secondary"
-        private const val CUSTOM_DOH_URL = "custom_doh_url"
-        private const val DNS_FIX_ENABLED = "dns_fix_enabled"
-        private const val IPV6_TEST_ENABLED = "ipv6_test_enabled"
         private const val CONTENT_BLOCK_ALT_SERVER = "content_block_alt_server"
         private const val IS_24_HOUR_LOCALE_ENABLED = "is_24_hour_locale_enabled"
         private val sCallbacks: MutableList<Runnable?> = CopyOnWriteArrayList() // fix ConcurrentModificationException

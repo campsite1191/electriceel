@@ -324,7 +324,10 @@ public final class ImageRefresh {
         if (sClient == null) {
             synchronized (ImageRefresh.class) {
                 if (sClient == null) {
-                    sClient = Ipv6AwareUrlLoader.newClient(TIMEOUT_MS);
+                    sClient = new OkHttpClient.Builder()
+                            .connectTimeout(TIMEOUT_MS, TimeUnit.MILLISECONDS)
+                            .readTimeout(TIMEOUT_MS, TimeUnit.MILLISECONDS)
+                            .build();
                 }
             }
         }

@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="dns_check_mark_works" translatable="false">✓</string>
-    <string name="dns_check_mark_fails" translatable="false">✗</string>
     <string name="releases_url" translatable="false">https://t.me/SmartTubeNewsEN</string>
     <string name="sources_url" translatable="false">https://github.com/yuliskov/SmartTubeNext</string>
     <string name="web_site_url" translatable="false">https://smarttubeapp.github.io</string>
@@ -13,7 +11,6 @@
     <string name="dearrow_status_url" translatable="false">https://status.sponsor.ajay.app</string>
     <string name="aislist_provider" translatable="false">AiSList</string>
     <string name="aislist_provider_url" translatable="false">https://aisloplist.com</string>
-    <string name="proxy_test_urls" translatable="false">https://www.youtube.com\nhttps://www.google.com</string>
     <!-- The custom theme editor (CustomThemeActivity): the buttons that add and remove a color, the hex field's hint -->
     <string name="custom_theme_add_color_symbol" translatable="false">+</string>
     <string name="custom_theme_remove_color_symbol" translatable="false">-</string>

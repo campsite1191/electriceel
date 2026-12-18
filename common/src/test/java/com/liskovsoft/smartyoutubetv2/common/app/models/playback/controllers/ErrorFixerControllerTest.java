@@ -34,7 +34,6 @@ import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.listener.PlayerEventListener;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
-import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.AudioTracksSinceBoot;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.Connections;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.FormatAttempts;
@@ -138,9 +137,6 @@ public class ErrorFixerControllerTest {
     public TemporaryFolder mFolder = new TemporaryFolder();
     private PlayerFailureLog mLog;
     private int mSavedEngine;
-    private int mSavedDns;
-    private boolean mSavedDnsFix;
-    private boolean mSavedIpv6Test;
     private boolean mSavedNetworkErrorFixingDisabled;
     private int mSavedMinVideoHeight;
 
@@ -153,15 +149,10 @@ public class ErrorFixerControllerTest {
         // Cronet can't load under Robolectric
         mSavedEngine = getTweaks().getPlayerDataSource();
         getTweaks().setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP);
-        mSavedDns = getTweaks().getPreferredDnsType();
-        mSavedDnsFix = getTweaks().isDnsFixEnabled();
-        getTweaks().setDnsFixEnabled(true);
         // The fixer is off by default now (see PlayerTweaksData): these tests exercise it on
         mSavedNetworkErrorFixingDisabled = getTweaks().isNetworkErrorFixingDisabled();
         getTweaks().setNetworkErrorFixingDisabled(false);
-        mSavedIpv6Test = getGlobalPrefs().isIpv6TestEnabled();
         setTvPotRejected(false);
-        setIpv6Working(null);
         getPlayerData().setTempVideoFormat(null);
         getPlayerData().setTempAudioFormat(null);
         // No segment loaded or loading
@@ -183,13 +174,9 @@ public class ErrorFixerControllerTest {
         getPlayerData().setMinVideoHeight(mSavedMinVideoHeight);
         PlayerFailureLog.useForTesting(null);
         getTweaks().setPlayerDataSource(mSavedEngine);
-        getTweaks().setPreferredDnsType(mSavedDns);
-        getTweaks().setDnsFixEnabled(mSavedDnsFix);
         getTweaks().setNetworkErrorFixingDisabled(mSavedNetworkErrorFixingDisabled);
-        getGlobalPrefs().setIpv6TestEnabled(mSavedIpv6Test);
         Utils.sHandler.removeCallbacksAndMessages(null);
         setTvPotRejected(false);
-        setIpv6Working(null);
         VideoStarts.onPrepare();
         LoadErrors.resetForTesting();
         Connections.resetForTesting();
@@ -552,7 +539,6 @@ public class ErrorFixerControllerTest {
      */
     @Test
     public void aStartStuckInItsLookupWaitsForTheNetwork() throws Exception {
-        getTweaks().setPreferredDnsType(PlayerTweaksData.DNS_TYPE_GOOGLE);
         TestController controller = new TestController(video("p5miU3x4Sr8"));
         Call call = newCall();
         Connections.LISTENER.create(call).dnsStart(call, HOST);
@@ -571,7 +557,6 @@ public class ErrorFixerControllerTest {
      */
     @Test
     public void aStallsClientSwitchIsUndoneWhenTheNetworkIsDown() throws Exception {
-        getTweaks().setPreferredDnsType(PlayerTweaksData.DNS_TYPE_GOOGLE);
         TestController controller = new TestController(video("g_jLBnnQuwE"));
         VideoStarts.onLoadStarted(true, true, false, SystemClock.elapsedRealtime());
         VideoStarts.onLoadStarted(true, false, true, SystemClock.elapsedRealtime());
@@ -591,7 +576,6 @@ public class ErrorFixerControllerTest {
      */
     @Test
     public void aStallSoonAfterTheVideosConnectionFailedWaitsForTheNetwork() throws Exception {
-        getTweaks().setPreferredDnsType(PlayerTweaksData.DNS_TYPE_GOOGLE);
         TestController controller = new TestController(video("KyJbRK5scK8"), "TV");
         controller.mNextClient = "VISIONOS";
         // Its start's connect timed out (#8)
@@ -620,7 +604,6 @@ public class ErrorFixerControllerTest {
      */
     @Test
     public void aStallAtAnOutagesEndIsReloadedWithTheSameClientOnce() throws Exception {
-        getTweaks().setPreferredDnsType(PlayerTweaksData.DNS_TYPE_GOOGLE);
         TestController controller = new TestController(video("h6ZZdjn2yCE"));
         Call call = newCall();
         Connections.LISTENER.create(call).dnsStart(call, HOST);
@@ -651,7 +634,6 @@ public class ErrorFixerControllerTest {
      */
     @Test
     public void aStallsClientSwitchIsUndoneAtTheNextVideo() throws Exception {
-        getTweaks().setPreferredDnsType(PlayerTweaksData.DNS_TYPE_GOOGLE);
         Video stalled = video("fYVZ4Cd19TI");
         TestController controller = new TestController(stalled);
         controller.onNewVideo(stalled);
@@ -912,7 +894,6 @@ public class ErrorFixerControllerTest {
      */
     @Test
     public void aStartStuckOnOneTracksFirstSegmentIsReloadedOnce() throws Exception {
-        getTweaks().setPreferredDnsType(PlayerTweaksData.DNS_TYPE_GOOGLE);
         TestController controller = new TestController(video("p5miU3x4Sr8"));
         loadAudioOnly();
 
@@ -987,7 +968,6 @@ public class ErrorFixerControllerTest {
      */
     @Test
     public void aStartWhoseServerCantBeReachedTellsWhichOnceAVideo() throws Exception {
-        getTweaks().setPreferredDnsType(PlayerTweaksData.DNS_TYPE_GOOGLE);
         TestController controller = new TestController(video("iEmBZwXB5ro"));
         long now = SystemClock.elapsedRealtime();
         LoadErrors.onLoadError(now - 12_000, now, C.DATA_TYPE_MEDIA_INITIALIZATION, C.TRACK_TYPE_VIDEO,
@@ -1034,7 +1014,6 @@ public class ErrorFixerControllerTest {
      */
     @Test
     public void aOneTrackStallWhoseConnectsTimeOutWaitsForTheNetworkWithTheClientKept() throws Exception {
-        getTweaks().setPreferredDnsType(PlayerTweaksData.DNS_TYPE_GOOGLE);
         TestController controller = new TestController(video("--3Ga7i6XdE"), "TV");
         controller.mNextClient = "VISIONOS";
         loadAudioOnly();
@@ -1057,7 +1036,6 @@ public class ErrorFixerControllerTest {
      */
     @Test
     public void aStartWithOneTrackLoadedIsntWaitedOutAsAnOutage() throws Exception {
-        getTweaks().setPreferredDnsType(PlayerTweaksData.DNS_TYPE_GOOGLE);
         TestController controller = new TestController(video("rStorQvO7MQ"), "TV");
         controller.mNextClient = "TV_SAMSUNG";
         loadAudioOnly();
@@ -1200,7 +1178,6 @@ public class ErrorFixerControllerTest {
      */
     @Test
     public void aStartWithNothingLoadedSwitchesTheClient() throws Exception {
-        getTweaks().setPreferredDnsType(PlayerTweaksData.DNS_TYPE_GOOGLE);
         TestController controller = new TestController(video("g_jLBnnQuwE"));
         VideoStarts.onLoadStarted(true, true, false, SystemClock.elapsedRealtime());
         VideoStarts.onLoadStarted(true, false, true, SystemClock.elapsedRealtime());
@@ -1208,157 +1185,6 @@ public class ErrorFixerControllerTest {
         controller.onLongBuffering();
 
         assertEquals(Arrays.asList("switch_next_client_now", "reload_video"), getActions(mLog.readAll().get(0)));
-    }
-
-    /**
-     * IPv6 doesn't connect: the player uses OkHttp whatever is chosen, and its lookups tell. The DNS is switched, the engine chosen
-     * isn't.
-     */
-    @Test
-    public void theDnsFixKeepsTheEngineChosenWhenOkHttpIsInUse() throws Exception {
-        getTweaks().setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET);
-        getTweaks().setPreferredDnsType(PlayerTweaksData.DNS_TYPE_IPV4);
-        getGlobalPrefs().setIpv6TestEnabled(true);
-        setIpv6Working(false);
-        TestController controller = new TestController(video("p5miU3x4Sr8"));
-        lookupFails();
-
-        controller.onLongBuffering();
-
-        JSONObject event = mLog.readAll().get(0);
-        assertEquals("okhttp_no_ipv6", event.getJSONObject("player").getString("engineEffective"));
-        assertEquals(Arrays.asList("dns_google", "restart_engine"), getActions(event));
-        assertEquals(PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET, getTweaks().getPlayerDataSource());
-        assertEquals(PlayerTweaksData.DNS_TYPE_GOOGLE, getTweaks().getPreferredDnsType());
-    }
-
-    /**
-     * The player's lookups failed (the formats came, so the network is up), and the DNS isn't Google's: it's switched, and the
-     * engine restarted (the DNS is read at each lookup). What it went by is in the failure.
-     */
-    @Test
-    public void aStartThatHangsSwitchesTheDns() throws Exception {
-        getTweaks().setPreferredDnsType(PlayerTweaksData.DNS_TYPE_SYSTEM);
-        TestController controller = new TestController(video("p5miU3x4Sr8"));
-        lookupFails();
-
-        controller.onLongBuffering();
-
-        JSONObject event = mLog.readAll().get(0);
-        assertEquals(Arrays.asList("dns_google", "restart_engine"), getActions(event));
-        assertEquals("failing", event.getJSONObject("details").getString("lookup"));
-        assertEquals(PlayerTweaksData.DNS_TYPE_GOOGLE, getTweaks().getPreferredDnsType());
-    }
-
-    /**
-     * A DNS the user chose is switched too while the DNS fix is on (the default): it's put back if Google's doesn't help
-     */
-    @Test
-    public void aChosenDnsIsSwitchedWhileTheDnsFixIsOn() throws Exception {
-        getTweaks().setPreferredDnsType(PlayerTweaksData.DNS_TYPE_CLOUDFLARE);
-        TestController controller = new TestController(video("p5miU3x4Sr8"));
-        lookupFails();
-
-        controller.onLongBuffering();
-
-        assertEquals(Arrays.asList("dns_google", "restart_engine"), getActions(mLog.readAll().get(0)));
-        assertEquals(PlayerTweaksData.DNS_TYPE_GOOGLE, getTweaks().getPreferredDnsType());
-    }
-
-    /**
-     * The DNS fix turned off in the DNS settings: the DNS chosen stays though the lookups fail (#93). The lookups that fail are the
-     * network's, waited for: another client would look the same names up (QYZPW0FN #3).
-     */
-    @Test
-    public void aDnsFixTurnedOffKeepsTheDnsChosen() throws Exception {
-        getTweaks().setPreferredDnsType(PlayerTweaksData.DNS_TYPE_CLOUDFLARE);
-        getTweaks().setDnsFixEnabled(false);
-        TestController controller = new TestController(video("p5miU3x4Sr8"));
-        lookupFails();
-
-        controller.onLongBuffering();
-
-        JSONObject event = mLog.readAll().get(0);
-        assertEquals(Arrays.asList("network_wait", "reload_video"), getActions(event));
-        assertEquals("failing", event.getJSONObject("details").getString("lookup"));
-        assertEquals(PlayerTweaksData.DNS_TYPE_CLOUDFLARE, getTweaks().getPreferredDnsType());
-    }
-
-    /**
-     * Every address the lookup gave timed out: the DNS may give dead ones, it's switched
-     */
-    @Test
-    public void aStartWhoseAddressesDontAnswerSwitchesTheDns() throws Exception {
-        getTweaks().setPreferredDnsType(PlayerTweaksData.DNS_TYPE_SYSTEM);
-        TestController controller = new TestController(video("p5miU3x4Sr8"));
-        addressesFail();
-
-        controller.onLongBuffering();
-
-        assertEquals(Arrays.asList("dns_google", "restart_engine"), getActions(mLog.readAll().get(0)));
-    }
-
-    /**
-     * A connection of the player connected: the lookup gave an address that answers, the hang isn't the DNS's. It isn't touched.
-     */
-    @Test
-    public void aStartWhoseConnectionsWorkKeepsTheDns() throws Exception {
-        getTweaks().setPreferredDnsType(PlayerTweaksData.DNS_TYPE_SYSTEM);
-        TestController controller = new TestController(video("p5miU3x4Sr8"));
-        addressesFail();
-        connectionWorks();
-
-        controller.onLongBuffering();
-
-        JSONObject event = mLog.readAll().get(0);
-        assertEquals(Arrays.asList("switch_next_client_now", "reload_video"), getActions(event));
-        assertEquals("working", event.getJSONObject("details").getString("lookup"));
-        assertEquals(PlayerTweaksData.DNS_TYPE_SYSTEM, getTweaks().getPreferredDnsType());
-    }
-
-    /**
-     * No connection of the player told anything (e.g. Cronet's, S4PGCB6X #7): the DNS can't be told to fail, it isn't touched
-     */
-    @Test
-    public void aStartWithNothingToTellKeepsTheDns() throws Exception {
-        getTweaks().setPreferredDnsType(PlayerTweaksData.DNS_TYPE_SYSTEM);
-        TestController controller = new TestController(video("p5miU3x4Sr8"));
-
-        controller.onLongBuffering();
-
-        JSONObject event = mLog.readAll().get(0);
-        assertEquals(Arrays.asList("switch_next_client_now", "reload_video"), getActions(event));
-        assertEquals("unknown", event.getJSONObject("details").getString("lookup"));
-        assertEquals(PlayerTweaksData.DNS_TYPE_SYSTEM, getTweaks().getPreferredDnsType());
-    }
-
-    /**
-     * The lookups of the source before (e.g. the video before's) aren't this one's
-     */
-    @Test
-    public void theLookupsOfTheSourceBeforeArentThisOnes() throws Exception {
-        getTweaks().setPreferredDnsType(PlayerTweaksData.DNS_TYPE_SYSTEM);
-        TestController controller = new TestController(video("p5miU3x4Sr8"));
-        lookupFails();
-        restarted();
-
-        controller.onLongBuffering();
-
-        assertEquals(PlayerTweaksData.DNS_TYPE_SYSTEM, getTweaks().getPreferredDnsType());
-    }
-
-    /**
-     * A resumed video that hangs, with nothing to tell the DNS failed: the client is switched, the DNS left as it is
-     */
-    @Test
-    public void aResumedVideoThatHangsSwitchesTheClientNotTheDns() throws Exception {
-        getTweaks().setPreferredDnsType(PlayerTweaksData.DNS_TYPE_SYSTEM);
-        TestController controller = new TestController(video("p5miU3x4Sr8"), null, playerStub(null, null, 754_000));
-
-        controller.onLongBuffering();
-
-        assertEquals(Arrays.asList("switch_next_client_now", "reload_video"), getActions(mLog.readAll().get(0)));
-        assertEquals(PlayerTweaksData.DNS_TYPE_SYSTEM, getTweaks().getPreferredDnsType());
     }
 
     /**
@@ -3821,112 +3647,12 @@ public class ErrorFixerControllerTest {
     }
 
     /**
-     * The lookups fail the same way with Google's DNS: it didn't help (S4PGCB6X #7–#19, and 500 ms more a lookup since). It's put
-     * back, and the same client is tried again later: lookups that fail are the connection's, another client's servers are the same.
-     */
-    @Test
-    public void theDnsFixIsUndoneWhenTheLookupsFailWithItToo() throws Exception {
-        getTweaks().setPreferredDnsType(PlayerTweaksData.DNS_TYPE_SYSTEM);
-        TestController controller = new TestController(video("qrLjwKPRw3s"));
-        lookupFails();
-
-        controller.onLongBuffering();
-        assertEquals(PlayerTweaksData.DNS_TYPE_GOOGLE, getTweaks().getPreferredDnsType());
-        restarted();
-        lookupFails();
-        controller.onLongBuffering();
-
-        List<JSONObject> events = mLog.readAll();
-        assertEquals(Arrays.asList("dns_google", "restart_engine"), getActions(events.get(0)));
-        assertEquals(Arrays.asList("dns_revert", "network_wait", "reload_video"), getActions(events.get(1)));
-        assertEquals(PlayerTweaksData.DNS_TYPE_SYSTEM, getTweaks().getPreferredDnsType());
-    }
-
-    /**
-     * With Google's DNS the player connects, and the start hangs anyway: the DNS fix may be what made the lookups work, it stays
-     */
-    @Test
-    public void theDnsFixStaysWhenTheLookupsWorkWithIt() throws Exception {
-        getTweaks().setPreferredDnsType(PlayerTweaksData.DNS_TYPE_SYSTEM);
-        TestController controller = new TestController(video("qrLjwKPRw3s"));
-        lookupFails();
-
-        controller.onLongBuffering();
-        restarted();
-        connectionWorks();
-        controller.onLongBuffering();
-
-        assertEquals(Arrays.asList("switch_next_client_now", "reload_video"), getActions(mLog.readAll().get(1)));
-        assertEquals(PlayerTweaksData.DNS_TYPE_GOOGLE, getTweaks().getPreferredDnsType());
-    }
-
-    /**
-     * Nothing told after the switch (no connection of the player): no reason to put it back
-     */
-    @Test
-    public void theDnsFixStaysWithNothingToTell() throws Exception {
-        getTweaks().setPreferredDnsType(PlayerTweaksData.DNS_TYPE_SYSTEM);
-        TestController controller = new TestController(video("qrLjwKPRw3s"));
-        lookupFails();
-
-        controller.onLongBuffering();
-        restarted();
-        controller.onLongBuffering();
-
-        assertEquals(PlayerTweaksData.DNS_TYPE_GOOGLE, getTweaks().getPreferredDnsType());
-    }
-
-    /**
-     * Undone, it isn't tried again
-     */
-    @Test
-    public void anUndoneDnsFixIsntTriedAgain() throws Exception {
-        getTweaks().setPreferredDnsType(PlayerTweaksData.DNS_TYPE_SYSTEM);
-        TestController controller = new TestController(video("qrLjwKPRw3s"));
-        lookupFails();
-
-        controller.onLongBuffering();
-        restarted();
-        lookupFails();
-        controller.onLongBuffering();
-        restarted();
-        lookupFails();
-        controller.onLongBuffering();
-
-        List<JSONObject> events = mLog.readAll();
-        // The second wait for the network, with the DNS as it was
-        assertEquals(Arrays.asList("network_wait", "reload_video_2s"), getActions(events.get(events.size() - 1)));
-        assertEquals(PlayerTweaksData.DNS_TYPE_SYSTEM, getTweaks().getPreferredDnsType());
-    }
-
-    /**
-     * A video played after it: the DNS fix stays, and the next start whose lookups fail waits for the network
-     */
-    @Test
-    public void aDnsFixThatPlayedStays() throws Exception {
-        getTweaks().setPreferredDnsType(PlayerTweaksData.DNS_TYPE_SYSTEM);
-        TestController controller = new TestController(video("qrLjwKPRw3s"));
-        lookupFails();
-
-        controller.onLongBuffering();
-        controller.onPlay();
-        controller.onNewVideo(video("w2r-ETPghLs"));
-        restarted();
-        lookupFails();
-        controller.onLongBuffering();
-
-        assertEquals(Arrays.asList("network_wait", "reload_video"), getActions(mLog.readAll().get(1)));
-        assertEquals(PlayerTweaksData.DNS_TYPE_GOOGLE, getTweaks().getPreferredDnsType());
-    }
-
-    /**
      * QYZPW0FN #3: the network was down and a reload's lookups were still going with no load error yet, so the stall into it had
      * nothing to go by: the client was switched, and the videos opened half an hour later still came from it. A lookup that goes on
      * is one that fails: the same client again, later.
      */
     @Test
     public void aStartWhoseLookupsHangWaitsWithTheSameClient() throws Exception {
-        getTweaks().setPreferredDnsType(PlayerTweaksData.DNS_TYPE_GOOGLE);
         TestController controller = new TestController(video("HWYxNVugkCA"), null, playerStub(null, null, 297_302));
         lookupHangs();
 
@@ -3934,23 +3660,6 @@ public class ErrorFixerControllerTest {
 
         JSONObject event = mLog.readAll().get(0);
         assertEquals(Arrays.asList("network_wait", "reload_video"), getActions(event));
-        assertEquals("failing", event.getJSONObject("details").getString("lookup"));
-        assertEquals(PlayerTweaksData.DNS_TYPE_GOOGLE, getTweaks().getPreferredDnsType());
-    }
-
-    /**
-     * With another DNS than Google's, lookups that hang get the DNS fix first, as ones that failed do
-     */
-    @Test
-    public void aStartWhoseLookupsHangSwitchesTheDnsFirst() throws Exception {
-        getTweaks().setPreferredDnsType(PlayerTweaksData.DNS_TYPE_SYSTEM);
-        TestController controller = new TestController(video("p5miU3x4Sr8"));
-        lookupHangs();
-
-        controller.onLongBuffering();
-
-        JSONObject event = mLog.readAll().get(0);
-        assertEquals(Arrays.asList("dns_google", "restart_engine"), getActions(event));
         assertEquals("failing", event.getJSONObject("details").getString("lookup"));
     }
 
@@ -3988,18 +3697,15 @@ public class ErrorFixerControllerTest {
     }
 
     /**
-     * A name that didn't resolve is the network's: the DNS isn't switched to IPv4 and the app isn't restarted for it. Every DNS type
-     * ends in the system's lookup, which had just failed.
+     * A name that didn't resolve is the network's: the app isn't restarted for it.
      */
     @Test
     public void aNameThatDidntResolveIsTheNetworks() throws Exception {
-        getTweaks().setPreferredDnsType(PlayerTweaksData.DNS_TYPE_GOOGLE);
         TestController controller = new TestController(video("HWYxNVugkCA"));
 
         controller.runFormatErrorAction(new UnknownHostException("Unable to resolve host \"www.youtube.com\": No address associated with hostname"));
 
         assertEquals(Arrays.asList("network_wait", "reload_video"), getActions(mLog.readAll().get(0)));
-        assertEquals(PlayerTweaksData.DNS_TYPE_GOOGLE, getTweaks().getPreferredDnsType());
     }
 
     /**
@@ -4211,8 +3917,6 @@ public class ErrorFixerControllerTest {
      */
     @Test
     public void aConnectionThatBreaksAfterItPlayedIsReloadedThenMovesTheVideo() throws Exception {
-        getGlobalPrefs().setIpv6TestEnabled(true);
-        setIpv6Working(false);
         TestController controller = new TestController(video("zb6EkKExF_8"), "WEB");
         controller.mNextClient = "TV";
 
@@ -4270,8 +3974,8 @@ public class ErrorFixerControllerTest {
     }
 
     /**
-     * With IPv6 working too, the engine stays (20AMXTSY #1: the first network reload of a video that played set Cronet in the settings
-     * for good): only reloaded
+     * The engine stays (20AMXTSY #1: the first network reload of a video that played set Cronet in the settings for good): only
+     * reloaded
      */
     @Test
     public void aConnectionThatBreaksAfterItPlayedKeepsTheEngine() throws Exception {
@@ -4448,8 +4152,6 @@ public class ErrorFixerControllerTest {
     @Test
     public void aSourceErrorTellsTheLoadsThatFailedSinceItPlayed() throws Exception {
         // No engine to switch to: OkHttp's next is Cronet, which can't load under Robolectric
-        getGlobalPrefs().setIpv6TestEnabled(true);
-        setIpv6Working(false);
 
         try {
             FormatAttempts.onNewVideo(RuntimeEnvironment.getApplication(), "zb6EkKExF_8");
@@ -6305,21 +6007,8 @@ public class ErrorFixerControllerTest {
         return field.getBoolean(null);
     }
 
-    /**
-     * As the IPv6 test found it (see Ipv6CheckDns): null not tested
-     */
-    private static void setIpv6Working(Boolean isWorking) throws Exception {
-        Field field = Class.forName("com.liskovsoft.sharedutils.okhttp.Ipv6CheckDns").getDeclaredField("sIsIpv6Working");
-        field.setAccessible(true);
-        field.set(null, isWorking);
-    }
-
     private static PlayerTweaksData getTweaks() {
         return PlayerTweaksData.instance(RuntimeEnvironment.getApplication());
-    }
-
-    private static GlobalPreferences getGlobalPrefs() {
-        return GlobalPreferences.instance(RuntimeEnvironment.getApplication());
     }
 
     /**

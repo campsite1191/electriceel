@@ -980,7 +980,7 @@ public final class Connections {
         }
 
         /**
-         * The request goes through a proxy (e.g. the app's, see ProxyManager, or the system's): true when it can't be told
+         * The request goes through a proxy (e.g. the system's): true when it can't be told
          */
         private static boolean isProxied(Uri uri) {
             try {

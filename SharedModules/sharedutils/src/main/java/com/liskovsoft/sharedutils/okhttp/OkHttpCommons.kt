@@ -3,7 +3,6 @@ package com.liskovsoft.sharedutils.okhttp
 import android.os.Build
 import android.util.Log
 import com.liskovsoft.sharedutils.BuildConfig
-import com.liskovsoft.sharedutils.helpers.Helpers
 import com.liskovsoft.sharedutils.okhttp.interceptors.RateLimitInterceptor
 import com.liskovsoft.sharedutils.okhttp.interceptors.RequestScopeInterceptor
 import com.liskovsoft.sharedutils.okhttp.interceptors.UnzippingInterceptor
@@ -11,17 +10,10 @@ import com.localebro.okhttpprofiler.OkHttpProfilerInterceptor
 import okhttp3.CipherSuite
 import okhttp3.ConnectionPool
 import okhttp3.ConnectionSpec
-import okhttp3.Dns
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
 import okhttp3.TlsVersion
 import okhttp3.logging.HttpLoggingInterceptor
-import java.net.Authenticator
-import java.net.Inet4Address
-import java.net.InetAddress
-import java.net.InetSocketAddress
-import java.net.PasswordAuthentication
-import java.net.Proxy
 import java.security.KeyStore
 import java.security.SecureRandom
 import java.security.cert.CertificateException
@@ -38,7 +30,7 @@ internal class OkHttpCommons private constructor() {
     companion object {
         private const val TAG = "OkHttpCommons"
 
-        // An address that doesn't answer costs this before the next one is tried (e.g. IPv6 that goes nowhere, see Ipv6CheckDns)
+        // An address that doesn't answer costs this before the next one is tried
         const val CONNECT_TIMEOUT_MS = 5_000L
         const val READ_TIMEOUT_MS = 20_000L
         const val WRITE_TIMEOUT_MS = 20_000L
@@ -272,14 +264,6 @@ internal class OkHttpCommons private constructor() {
             //    Security.insertProviderAt(Conscrypt.newProvider(), 1);
             //}
 
-            // NOTE: replaces the DNS above
-            // The DNS chosen is read at each lookup: the client is built once a run, and a switch (e.g. by the player's error fixing) applies at once
-            okBuilder.dns(Ipv6CheckDns(PreferredDns()))
-            // Resolves the proxy host on the caller's thread: the client is first made on the main thread at startup (NetworkOnMainThreadException).
-            // It also freezes the proxy for the client's lifetime. OkHttp's default ProxySelector reads the same system props at each connection.
-            //setupProxy(okBuilder); // proxy configured in system props
-            // The proxy's login, from the same system props (OkHttp doesn't ask java.net.Authenticator for an HTTP proxy's)
-            okBuilder.proxyAuthenticator(ProxyAuthenticator.INSTANCE)
             setupConnectionFix(okBuilder)
             setupConnectionParams(okBuilder)
             configureToIgnoreCertificate(okBuilder)
@@ -349,55 +333,5 @@ internal class OkHttpCommons private constructor() {
             okBuilder.addInterceptor(logging)
         }
 
-        @JvmStatic
-        private fun forceIPv4Dns(okBuilder: OkHttpClient.Builder) {
-            okBuilder.dns(Dns { hostname ->
-                val lookup = Dns.SYSTEM.lookup(hostname)
-                val filter: List<InetAddress>? = Helpers.filter(lookup,
-                    Helpers.Filter { value -> value is Inet4Address })
-                filter ?: lookup
-            })
-        }
-
-        /**
-         * Usage: `OkHttpClient newClient = wrapDns(client)`<br></br>
-         * https://github.com/square/okhttp/blob/master/okhttp-dnsoverhttps/src/test/java/okhttp3/dnsoverhttps/DohProviders.java
-         */
-        @JvmStatic
-        private fun wrapDnsOverHttps(client: OkHttpClient): OkHttpClient {
-            return client.newBuilder().dns(DohProviders.buildGoogle(client)).build()
-        }
-
-        @JvmStatic
-        private fun setupProxy(builder: OkHttpClient.Builder) {
-            setupProxy(builder, "socksProxyHost", "socksProxyPort", "socksProxyUser", "socksProxyPassword", Proxy.Type.SOCKS)
-            setupProxy(builder, "https.proxyHost", "https.proxyPort", "https.proxyUser", "https.proxyPassword", Proxy.Type.HTTP)
-            setupProxy(builder, "http.proxyHost", "http.proxyPort", "http.proxyUser", "http.proxyPassword", Proxy.Type.HTTP)
-        }
-
-        // https://stackoverflow.com/questions/35554380/okhttpclient-proxy-authentication-how-to
-        @JvmStatic
-        private fun setupProxy(builder: OkHttpClient.Builder, proxyHost: String, proxyPort: String, proxyUser: String, ProxyPassword: String, proxyType: Proxy.Type) {
-            val host = System.getProperty(proxyHost)
-            val port = System.getProperty(proxyPort)
-            val user = System.getProperty(proxyUser)
-            val proxyPasswordValue = System.getProperty(ProxyPassword)
-
-            if (host == null || port == null) {
-                return
-            }
-
-            if (user != null && proxyPasswordValue != null) {
-                val loginUser = user
-                val loginPassword = proxyPasswordValue
-                Authenticator.setDefault(object : Authenticator() {
-                    protected override fun getPasswordAuthentication(): PasswordAuthentication {
-                        return PasswordAuthentication(loginUser, loginPassword.toCharArray())
-                    }
-                })
-            }
-
-            builder.proxy(Proxy(proxyType, InetSocketAddress(host, Helpers.parseInt(port))))
-        }
     }
 }

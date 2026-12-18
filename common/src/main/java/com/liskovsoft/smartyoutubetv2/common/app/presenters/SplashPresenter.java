@@ -39,7 +39,6 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.HideContentData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.LocaleData;
-import com.liskovsoft.smartyoutubetv2.common.proxy.ProxyManager;
 import com.liskovsoft.smartyoutubetv2.common.utils.IntentExtractor;
 import com.liskovsoft.smartyoutubetv2.common.storage.StorageSync;
 import com.liskovsoft.smartyoutubetv2.common.utils.PasswordDialog;
@@ -228,7 +227,6 @@ public class SplashPresenter extends BasePresenter<SplashView> {
             initGlobalPrefs();
             initLocaleData();
             initHideContentData();
-            initProxy();
             initVideoStateService();
             initStreamReminderService();
             initAiSList();
@@ -346,15 +344,6 @@ public class SplashPresenter extends BasePresenter<SplashView> {
     private void initHideContentData() {
         if (getContext() != null) {
             HideContentData.instance(getContext());
-        }
-    }
-
-    private void initProxy() {
-        if (getContext() != null) {
-            // Apply proxy config after global prefs but before starting networking.
-            if (GeneralData.instance(getContext()).isProxyEnabled()) {
-                new ProxyManager(getContext()).configureSystemProxy();
-            }
         }
     }
 

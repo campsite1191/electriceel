@@ -10,7 +10,6 @@ import androidx.annotation.VisibleForTesting;
 import com.liskovsoft.googlecommon.common.locale.LocaleManager;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.sharedutils.helpers.AppInfoHelpers;
-import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
 import com.liskovsoft.smartyoutubetv2.common.BuildConfig;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.TunnelingFallback;
@@ -19,7 +18,6 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.SubtitleTr
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.VideoCategoryManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.DebuggingData;
-import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.NetworkData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
@@ -45,7 +43,7 @@ import java.util.regex.Pattern;
 
 /**
  * What Settings → Debugging → Submit data sends (schema 1, see openapi.yaml of ElectricEelDataRestAPI): the app's settings, the
- * device and the recorded player failures. No account names, and of the proxy only whether it's on.
+ * device and the recorded player failures. No account names.
  */
 public final class DiagnosticsReport {
     public static final int SCHEMA = 1;
@@ -321,18 +319,8 @@ public final class DiagnosticsReport {
         engine.put("effective", Utils.getEffectiveNetworkEngine(context));
         settings.put("networkEngine", engine);
 
-        JSONObject dns = new JSONObject();
-        dns.put("preferredType", getDnsTypeName(tweaksData.getPreferredDnsType()));
-        // Not the custom servers: a personal DNS-over-HTTPS URL names its owner
-        dns.put("protocol", getDnsProtocolName(tweaksData.getPreferredDnsProtocol()));
-        dns.put("fixEnabled", tweaksData.isDnsFixEnabled());
-        settings.put("dns", dns);
-
         JSONObject network = new JSONObject();
-        network.put("webProxyEnabled", GeneralData.instance(context).isProxyEnabled());
         network.put("conscryptEnabled", NetworkData.instance(context).isConscryptEnabled());
-        network.put("ipv6TestEnabled", tweaksData.isIpv6TestEnabled());
-        network.put("ipv6Disabled", OkHttpManager.isIpv6Disabled());
         settings.put("network", network);
 
         PlayerData playerData = PlayerData.instance(context);
@@ -489,9 +477,6 @@ public final class DiagnosticsReport {
         PlayerData playerData = PlayerData.instance(context);
         JSONObject result = new JSONObject();
 
-        result.put("dns", getDnsTypeName(tweaksData.getPreferredDnsType()));
-        result.put("dnsProtocol", getDnsProtocolName(tweaksData.getPreferredDnsProtocol()));
-        result.put("ipv6Disabled", OkHttpManager.isIpv6Disabled());
         result.put("tunneledPlayback", tweaksData.isTunneledPlaybackEnabled());
         result.put("tunneledPlaybackOff", TunnelingFallback.isOff(context));
         result.put("swDecoderForced", tweaksData.isSWDecoderForced());
@@ -580,32 +565,6 @@ public final class DiagnosticsReport {
             default:
                 return "off";
         }
-    }
-
-    private static String getDnsTypeName(int dnsType) {
-        switch (dnsType) {
-            case PlayerTweaksData.DNS_TYPE_IPV4:
-                return "ipv4";
-            case PlayerTweaksData.DNS_TYPE_GOOGLE:
-                return "google";
-            case PlayerTweaksData.DNS_TYPE_CLOUDFLARE:
-                return "cloudflare";
-            case PlayerTweaksData.DNS_TYPE_QUAD9:
-                return "quad9";
-            case PlayerTweaksData.DNS_TYPE_ADGUARD:
-                return "adguard";
-            case PlayerTweaksData.DNS_TYPE_CUSTOM:
-                return "custom";
-            default:
-                return "system";
-        }
-    }
-
-    /**
-     * How the public DNS servers are asked: not the system's DNS's (e.g. Android's Private DNS)
-     */
-    private static String getDnsProtocolName(int protocol) {
-        return protocol == PlayerTweaksData.DNS_PROTOCOL_DOH ? "doh" : "plain";
     }
 
     @Nullable

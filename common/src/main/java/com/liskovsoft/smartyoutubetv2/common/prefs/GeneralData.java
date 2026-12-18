@@ -63,7 +63,6 @@ public class GeneralData implements ProfileChangeListener {
     private boolean mIsHideUpcomingEnabled;
     private int mScreensaverTimeoutMs;
     private int mScreensaverDimmingPercents;
-    private boolean mIsProxyEnabled;
     private boolean mIsBridgeCheckEnabled;
     private boolean mIsOkButtonLongPressDisabled;
     private String mLastPlaylistId;
@@ -275,15 +274,6 @@ public class GeneralData implements ProfileChangeListener {
 
     public void set24HourLocaleEnabled(boolean enable) {
         GlobalPreferences.sInstance.set24HourLocaleEnabled(enable);
-    }
-
-    public boolean isProxyEnabled() {
-        return mIsProxyEnabled;
-    }
-
-    public void setProxyEnabled(boolean enable) {
-        mIsProxyEnabled = enable;
-        persistState();
     }
 
     public boolean isVPNEnabled() {
@@ -685,7 +675,6 @@ public class GeneralData implements ProfileChangeListener {
         mIsHideShortsFromSubscriptionsEnabled = Helpers.parseBoolean(split, 7, false);
         mFastForwardRewindAction = Helpers.parseInt(split, 8, ACTION_UNDEFINED);
         //mScreenDimmingTimeoutMs = Helpers.parseInt(split, 9, 1);
-        mIsProxyEnabled = Helpers.parseBoolean(split, 10, false);
         mIsBridgeCheckEnabled = Helpers.parseBoolean(split, 11, true);
         mIsOkButtonLongPressDisabled = Helpers.parseBoolean(split, 12, false);
         mLastPlaylistId = Helpers.parseStr(split, 13);
@@ -766,7 +755,7 @@ public class GeneralData implements ProfileChangeListener {
         // Zero index is skipped. Selected sections were there.
         mPrefs.setProfileData(GENERAL_DATA, Helpers.mergeData(mBackupZipName, null, null, mAppExitShortcut, mIsReturnToLauncherEnabled,
                 mBackgroundShortcut, mOldPinnedItems, mIsHideShortsFromSubscriptionsEnabled,
-                mFastForwardRewindAction, null, mIsProxyEnabled, mIsBridgeCheckEnabled, mIsOkButtonLongPressDisabled, mLastPlaylistId,
+                mFastForwardRewindAction, null, null, mIsBridgeCheckEnabled, mIsOkButtonLongPressDisabled, mLastPlaylistId,
                 null, mIsHideUpcomingEnabled, mPageUpDownAction, null, mChannelUpDownAction, null, null, null, null, null,
                 mIsHideShortsFromHomeEnabled, mIsHideShortsFromHistoryEnabled, mIsScreensaverDisabled, mIsVPNEnabled, mLastPlaylistTitle,
                 mPlaylistOrder, mPendingStreams, mIsGlobalClockEnabled, null, mSettingsPassword, mIsChildModeEnabled, mIsHistoryEnabled,

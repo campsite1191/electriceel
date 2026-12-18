@@ -207,12 +207,11 @@ public class PlayerMediaSourceFactory {
     }
 
     /**
-     * The engine of the player's connections: the one chosen in the settings, unless it can't be, or a video's SABR response asked for
-     * OkHttp (see NetworkEngineFallback). IPv6 doesn't connect: only OkHttp can leave it out, the saved engine is used again after a
-     * restart.
+     * The engine of the player's connections: the one chosen in the settings, unless a video's SABR response asked for OkHttp (see
+     * NetworkEngineFallback).
      */
     private int getDataSource() {
-        return OkHttpManager.isIpv6Disabled() || NetworkEngineFallback.isOkHttp() ? PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP
+        return NetworkEngineFallback.isOkHttp() ? PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP
                 : PlayerTweaksData.instance(mContext).getPlayerDataSource();
     }
 
@@ -254,15 +253,11 @@ public class PlayerMediaSourceFactory {
 
     /**
      * The engine the sources made go over, for a start's record (see VideoStarts#onPrepare): the one their factories were built with,
-     * null when none is built. Read from the settings and the IPv6 test as they are when the player is prepared, it named OkHttp for
-     * a start whose requests went over Cronet: IPv6 was found not to connect between the two (6EZTNXBF: "opening" rows, which only
-     * the other engines have, and 833 ms to build the media source, under okhttp_no_ipv6). OkHttp without IPv6 is OkHttp built
-     * either way: its lookups leave IPv6 out from then on (see Ipv6CheckDns in SharedModules).
+     * null when none is built.
      */
     @Nullable
     public String getBuiltEngine() {
-        return Utils.NETWORK_ENGINE_OKHTTP.equals(mBuiltEngine) && OkHttpManager.isIpv6Disabled() ? Utils.NETWORK_ENGINE_OKHTTP_NO_IPV6
-                : mBuiltEngine;
+        return mBuiltEngine;
     }
 
     @SuppressWarnings("deprecation")

@@ -157,15 +157,6 @@ open class OkHttpManager private constructor(enableProfiler: Boolean) {
             sInstance = null
         }
 
-        /**
-         * IPv6 doesn't connect this app run, and the test is on (see GlobalPreferences.isIpv6TestEnabled): only IPv4 is to be used.
-         * The client's lookups leave IPv6 out. The network engines that can't, have to be replaced with this client.
-         */
-        @JvmStatic
-        fun isIpv6Disabled(): Boolean {
-            return Ipv6CheckDns.isIpv6Disabled()
-        }
-
         @JvmStatic
         fun getConnectTimeoutMs(): Long {
             return OkHttpCommons.CONNECT_TIMEOUT_MS

@@ -12,9 +12,7 @@ import com.liskovsoft.smartyoutubetv2.common.BuildConfig;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.TunnelingFallback;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
-import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 import com.liskovsoft.smartyoutubetv2.common.prefs.DebuggingData;
-import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.NetworkData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
@@ -51,14 +49,8 @@ import static org.junit.Assert.assertTrue;
 public class DiagnosticsReportTest {
     private static final long NOW = 1_792_000_000_000L;
     private int mSavedEngine;
-    private int mSavedDns;
-    private int mSavedDnsProtocol;
-    private boolean mSavedDnsFix;
-    private boolean mSavedIpv6Test;
-    private boolean mSavedProxy;
     private boolean mSavedConscrypt;
     private boolean mSavedVideoIds;
-    private String mSavedProxyUri;
     private String mSavedLanguage;
     private String mSavedCountry;
     private String mSavedLastId;
@@ -74,14 +66,8 @@ public class DiagnosticsReportTest {
         VideoStartLog.useForTesting(mFolder.getRoot());
         PlayerTweaksData tweaks = getTweaks();
         mSavedEngine = tweaks.getPlayerDataSource();
-        mSavedDns = tweaks.getPreferredDnsType();
-        mSavedDnsProtocol = tweaks.getPreferredDnsProtocol();
-        mSavedDnsFix = tweaks.isDnsFixEnabled();
-        mSavedIpv6Test = tweaks.isIpv6TestEnabled();
-        mSavedProxy = GeneralData.instance(getContext()).isProxyEnabled();
         mSavedConscrypt = NetworkData.instance(getContext()).isConscryptEnabled();
         mSavedVideoIds = getDebuggingData().isVideoIdsIncluded();
-        mSavedProxyUri = AppPrefs.instance(getContext()).getWebProxyUri();
         mSavedLanguage = getGlobalPrefs().getPreferredLanguage();
         mSavedCountry = getGlobalPrefs().getPreferredCountry();
         mSavedLastId = getDebuggingData().getLastSubmissionId();
@@ -98,14 +84,8 @@ public class DiagnosticsReportTest {
         VideoStartLog.useForTesting(null);
         PlayerTweaksData tweaks = getTweaks();
         tweaks.setPlayerDataSource(mSavedEngine);
-        tweaks.setPreferredDnsType(mSavedDns);
-        tweaks.setPreferredDnsProtocol(mSavedDnsProtocol);
-        tweaks.setDnsFixEnabled(mSavedDnsFix);
-        tweaks.setIpv6TestEnabled(mSavedIpv6Test);
-        GeneralData.instance(getContext()).setProxyEnabled(mSavedProxy);
         NetworkData.instance(getContext()).setConscryptEnabled(mSavedConscrypt);
         getDebuggingData().setVideoIdsIncluded(mSavedVideoIds);
-        AppPrefs.instance(getContext()).setWebProxyUri(mSavedProxyUri);
         setLocale(mSavedLanguage, mSavedCountry);
         getDebuggingData().setLastSubmission(mSavedLastId, mSavedLastFailureTs, mSavedLastStartTs, mSavedLastTime);
         Utils.sHandler.removeCallbacksAndMessages(null);
@@ -154,36 +134,8 @@ public class DiagnosticsReportTest {
         }
     }
 
-    /**
-     * Each DNS has its name in a failure's settings: the providers added for #93 read "system" otherwise
-     */
-    @Test
-    public void aFailureNamesTheDnsAndItsProtocol() throws Exception {
-        PlayerTweaksData tweaks = getTweaks();
-        int[] types = {PlayerTweaksData.DNS_TYPE_SYSTEM, PlayerTweaksData.DNS_TYPE_IPV4, PlayerTweaksData.DNS_TYPE_GOOGLE,
-                PlayerTweaksData.DNS_TYPE_CLOUDFLARE, PlayerTweaksData.DNS_TYPE_QUAD9, PlayerTweaksData.DNS_TYPE_ADGUARD,
-                PlayerTweaksData.DNS_TYPE_CUSTOM};
-        String[] names = {"system", "ipv4", "google", "cloudflare", "quad9", "adguard", "custom"};
-
-        for (int i = 0; i < types.length; i++) {
-            tweaks.setPreferredDnsType(types[i]);
-            assertEquals(names[i], DiagnosticsReport.buildPlaybackSettings(getContext()).getString("dns"));
-        }
-
-        tweaks.setPreferredDnsProtocol(PlayerTweaksData.DNS_PROTOCOL_PLAIN);
-        assertEquals("plain", DiagnosticsReport.buildPlaybackSettings(getContext()).getString("dnsProtocol"));
-        tweaks.setPreferredDnsProtocol(PlayerTweaksData.DNS_PROTOCOL_DOH);
-        assertEquals("doh", DiagnosticsReport.buildPlaybackSettings(getContext()).getString("dnsProtocol"));
-    }
-
     @Test
     public void readsTheSettingsAndTheDevice() throws Exception {
-        PlayerTweaksData tweaks = getTweaks();
-        tweaks.setPreferredDnsType(PlayerTweaksData.DNS_TYPE_IPV4);
-        tweaks.setPreferredDnsProtocol(PlayerTweaksData.DNS_PROTOCOL_DOH);
-        tweaks.setDnsFixEnabled(false);
-        tweaks.setIpv6TestEnabled(false);
-        GeneralData.instance(getContext()).setProxyEnabled(true);
         NetworkData.instance(getContext()).setConscryptEnabled(true);
 
         JSONObject report = build(null, 0, Collections.emptyList());
@@ -201,18 +153,9 @@ public class DiagnosticsReportTest {
         JSONObject settings = app.getJSONObject("settings");
         assertEquals("okhttp", settings.getJSONObject("networkEngine").getString("selected"));
         assertEquals(Utils.getEffectiveNetworkEngine(getContext()), settings.getJSONObject("networkEngine").getString("effective"));
-        JSONObject dns = settings.getJSONObject("dns");
-        assertEquals("ipv4", dns.getString("preferredType"));
-        assertEquals("doh", dns.getString("protocol"));
-        assertFalse(dns.getBoolean("fixEnabled"));
-        // A custom DNS-over-HTTPS URL may name its owner (e.g. NextDNS's): no server is sent
-        assertEquals(3, dns.length());
 
         JSONObject network = settings.getJSONObject("network");
-        assertTrue(network.getBoolean("webProxyEnabled"));
         assertTrue(network.getBoolean("conscryptEnabled"));
-        assertFalse(network.getBoolean("ipv6TestEnabled"));
-        assertTrue(network.has("ipv6Disabled"));
 
         assertEquals(MediaServiceData.instance().getClientOrder(), toList(settings.getJSONArray("youtubeClientsOrder")));
         assertFalse(settings.isNull("currentClient"));
@@ -432,14 +375,12 @@ public class DiagnosticsReportTest {
     }
 
     @Test
-    public void neitherTheProxyNorTheAccountsAreNamed() throws Exception {
-        AppPrefs.instance(getContext()).setWebProxyUri("http://proxyuser:pa55word@proxy.example.org:3128");
-        GeneralData.instance(getContext()).setProxyEnabled(true);
+    public void theAccountsAreNotNamed() throws Exception {
         Account account = account("Visible Name", "someone@example.com", "Secret_Profile_7");
 
         String json = build(account, 2, failures("video")).toString();
 
-        for (String secret : Arrays.asList("proxyuser", "pa55word", "proxy.example.org", "Visible Name", "someone", "Secret_Profile_7")) {
+        for (String secret : Arrays.asList("Visible Name", "someone", "Secret_Profile_7")) {
             assertFalse(secret + " in " + json, json.contains(secret));
         }
     }

@@ -37,7 +37,6 @@ import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import android.util.Log;
-import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.renderer.DebugInfoMediaCodecVideoRenderer;
@@ -442,16 +441,6 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      * failed on a network that's down (see applyNetworkDownWait), till it plays
      */
     private final RetryBackoff mStallRetries = new RetryBackoff(RETRY_MS, MAX_RETRY_MS);
-    /**
-     * The DNS the DNS fix switched from (see runLongBufferingAction), till a video plays, -1 for none: put back when the player's
-     * connections fail the same way with Google's (it didn't help). Before, it stayed after the same timeouts went on (S4PGCB6X
-     * #7–#19), each lookup 500 ms longer from then on.
-     */
-    private int mDnsFixFrom = -1;
-    /**
-     * A DNS fix was undone: not tried again (see mDnsFixFrom)
-     */
-    private boolean mIsDnsFixRefuted;
     private String mSabrErrorFixVideoId;
     private int mSabrErrorFixAttempts;
     /**
@@ -2150,32 +2139,12 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
                 mVideoLoaderController.reloadVideo(failure.getKind());
             }
         } else if (isOfflineVideo() && !mBufferingDetector.isPlayable()) {
-            int customDns = PlayerTweaksData.DNS_TYPE_GOOGLE;
-            // What the player's new connections say of their lookup: only OkHttp's are told (the DNS setting is OkHttp's too), so
-            // another engine's hang has nothing to go by, and the DNS isn't touched for it (S4PGCB6X #7: Cronet, the same timeouts
-            // after the switch)
+            // What the player's new connections say of their lookup: only OkHttp's are told, so another engine's hang has nothing to go
+            // by
             Connections.Lookup lookup = Connections.getLookup();
             failure.detail("lookup", lookup.name().toLowerCase(Locale.US));
 
-            // The DNS fix may be turned off in the DNS settings: the DNS chosen stays whatever happens (#93)
-            if (lookup == Connections.Lookup.FAILING && getPlayerTweaksData().getPreferredDnsType() != customDns
-                    && !mIsDnsFixRefuted && !getPlayerTweaksData().isNetworkErrorFixingDisabled()
-                    && getPlayerTweaksData().isDnsFixEnabled()) {
-                // The formats came, so the network is up, and the player's lookups failed or gave addresses none of which answer:
-                // Google's DNS may give working ones. Kept if a video plays, put back if they fail the same way with it.
-                // The DNS is read at each lookup (see PreferredDns in SharedModules): the engine's restart applies it, not the app's
-                MessageHelpers.showLongMessage(getContext(), "Fixing incorrect DNS resolution...");
-                mDnsFixFrom = getPlayerTweaksData().getPreferredDnsType();
-                failure.action("dns_google").action("restart_engine");
-                getPlayerTweaksData().setPreferredDnsType(customDns);
-                mVideoLoaderController.restartEngine(failure.getKind());
-            } else {
-                // The DNS fix of the last start that hung didn't help: the lookups fail the same way with Google's
-                if (lookup == Connections.Lookup.FAILING) {
-                    undoDnsFix(failure);
-                }
-
-                long delayMs = RETRY_MS;
+            long delayMs = RETRY_MS;
                 // Its connections still in their lookup or connecting: no load error yet, the network all the same (QYZPW0FN #3: the
                 // lookups hung 20 s, and the client was switched on a network that was down)
                 String stuckConnection = Connections.getStuckConnection(STUCK_CONNECTION_MS);
@@ -2269,7 +2238,6 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
                 failure.action(delayed("reload_video", delayMs));
                 mVideoLoaderController.reloadVideo((int) delayMs, failure.getKind());
-            }
         } else if (isOfflineVideo() && isRepeatedStall()) {
             // A reload didn't help. Its loads failed on their connection (they didn't connect, or no answer came), or they came faster
             // than the format plays: the connection stops answering, it isn't too slow for the format, and a lower one stalls the same
@@ -2784,9 +2752,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         LoadErrors.onPlay();
         mSabrErrorFixAttempts = 0;
         mStallRetries.reset();
-        // A video played after it: the DNS fix stays
-        mDnsFixFrom = -1;
-        // It came: stuck again another time (e.g. opened again), it's reloaded again
+        // A video played after it
         mStuckLoadVideoId = null;
         // Of the player that plays: another (e.g. a card's preview) may have played at its own speed since
         if (getPlayer() != null) {
@@ -4423,7 +4389,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             // Cronet couldn't be checked: it's not OkHttp that's in use
         }
 
-        if (Helpers.equalsAny(engine, Utils.NETWORK_ENGINE_OKHTTP, Utils.NETWORK_ENGINE_OKHTTP_NO_IPV6)) {
+        if (Helpers.equals(engine, Utils.NETWORK_ENGINE_OKHTTP)) {
             return;
         }
 
@@ -4764,7 +4730,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             // as before, with the user's engine.
             Log.d(TAG, "Unable to connect, not by its connection: restarted with the engine kept");
         } else if (error instanceof OutOfMemoryError || (error != null && error.getCause() instanceof OutOfMemoryError)) {
-            if (getPlayerTweaksData().getPlayerDataSource() == PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP && !OkHttpManager.isIpv6Disabled()) {
+            if (getPlayerTweaksData().getPlayerDataSource() == PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP) {
                 // OkHttp has memory leak problems
                 if (enableFasterDataSource()) {
                     failure.action("switch_engine:" + Utils.getNetworkEngineId(Utils.getFasterDataSource()));
@@ -5467,21 +5433,6 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
      */
     private static String delayed(String action, long delayMs) {
         return delayMs > RETRY_MS ? action + "_" + delayMs / 1_000 + "s" : action;
-    }
-
-    /**
-     * The DNS the DNS fix switched from (see mDnsFixFrom) is put back, and the fix isn't tried again. A lookup reads it, so the reload
-     * after this applies it.
-     */
-    private void undoDnsFix(PlayerFailure failure) {
-        if (mDnsFixFrom < 0) {
-            return;
-        }
-
-        failure.action("dns_revert");
-        getPlayerTweaksData().setPreferredDnsType(mDnsFixFrom);
-        mDnsFixFrom = -1;
-        mIsDnsFixRefuted = true;
     }
 
     /**
