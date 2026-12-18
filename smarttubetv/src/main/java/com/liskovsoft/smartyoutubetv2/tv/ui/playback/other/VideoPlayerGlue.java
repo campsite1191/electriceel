@@ -22,7 +22,7 @@ import com.bumptech.glide.request.target.SimpleTarget;
 import com.bumptech.glide.request.transition.Transition;
 import android.util.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
-import com.liskovsoft.smartyoutubetv2.common.misc.PlayerKeyTranslator;
+import com.liskovsoft.sharedutils.helpers.KeyHelpers;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerButtons;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
@@ -388,7 +388,7 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
     @Override
     public boolean onKey(View v, int keyCode, KeyEvent event) {
         // Holding the key steps frame after frame (slow motion), so its repeats aren't dropped like other keys'
-        if (PlayerKeyTranslator.isNextFrameKey(keyCode) && event.getRepeatCount() > 0) {
+        if (KeyHelpers.isNextFrameKey(keyCode) && event.getRepeatCount() > 0) {
             return event.getAction() == KeyEvent.ACTION_DOWN && mActionListener.onKeyDown(keyCode);
         }
 

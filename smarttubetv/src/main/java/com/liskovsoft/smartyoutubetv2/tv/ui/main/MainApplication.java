@@ -19,7 +19,6 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.ChannelUploadsView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ChannelView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.KeywordWordsView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
-import com.liskovsoft.smartyoutubetv2.common.app.views.KeyTesterView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.QrCodeView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ReleaseNotesView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.SearchView;
@@ -52,7 +51,6 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogActivityOpaque;
 import com.liskovsoft.smartyoutubetv2.tv.ui.keywords.KeywordWordsActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity;
-import com.liskovsoft.smartyoutubetv2.tv.ui.keytester.KeyTesterActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.qrcode.QrCodeActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.releasenotes.ReleaseNotesActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity;
@@ -186,7 +184,6 @@ public class MainApplication extends MultiDexApplication implements Configuratio
         registry.addView(QrCodeView.class, QrCodeActivity.class, false);
         registry.addView(KeywordWordsView.class, KeywordWordsActivity.class, false);
         registry.addView(ReleaseNotesView.class, ReleaseNotesActivity.class, false);
-        registry.addView(KeyTesterView.class, KeyTesterActivity.class, false);
         registry.addView(SettingsCardsView.class, SettingsCardsActivity.class, false);
         registry.init(this);
     }

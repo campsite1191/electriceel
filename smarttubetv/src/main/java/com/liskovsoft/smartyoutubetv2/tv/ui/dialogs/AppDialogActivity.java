@@ -16,9 +16,6 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.AppDialogView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
-import com.liskovsoft.smartyoutubetv2.common.misc.GlobalKeyTranslator;
-import com.liskovsoft.smartyoutubetv2.common.misc.KeyTrace;
-import com.liskovsoft.smartyoutubetv2.common.misc.PlayerKeyTranslator;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
@@ -27,15 +24,11 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity;
 public class AppDialogActivity extends MotherActivity {
     private static final String TAG = AppDialogActivity.class.getSimpleName();
     private AppDialogView mFragment;
-    private GlobalKeyTranslator mGlobalKeyTranslator;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         mFragment = onCreateDialogView();
-
-        mGlobalKeyTranslator = new PlayerKeyTranslator(this);
-        mGlobalKeyTranslator.apply();
     }
 
     /**
@@ -78,24 +71,11 @@ public class AppDialogActivity extends MotherActivity {
         //    return true;
         //}
 
-        //return mGlobalKeyTranslator.translate(event) || super.dispatchKeyEvent(event);
-        KeyEvent newEvent = mGlobalKeyTranslator.translate(event);
-
-        if (handleNavigation(newEvent)) {
-            KeyTrace.onTaken(this, newEvent);
+        if (handleNavigation(event)) {
             return true;
         }
 
-        return super.dispatchKeyEvent(newEvent);
-    }
-    
-    /**
-     * A side panel (at the end side): Show key presses over the screen beside it, not over the panel's title. A page takes the
-     * whole screen: at the top in the middle, as the others.
-     */
-    @Override
-    protected int getKeyTraceGravity() {
-        return mFragment != null && mFragment.isPage() ? super.getKeyTraceGravity() : Gravity.TOP | Gravity.START;
+        return super.dispatchKeyEvent(event);
     }
 
     protected boolean handleNavigation(KeyEvent event) {

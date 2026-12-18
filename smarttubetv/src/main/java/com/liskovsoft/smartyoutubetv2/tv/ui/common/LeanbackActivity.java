@@ -8,9 +8,7 @@ import android.view.WindowManager;
 import android.util.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.ModeSyncManager;
-import com.liskovsoft.smartyoutubetv2.common.misc.GlobalKeyTranslator;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
-import com.liskovsoft.smartyoutubetv2.common.misc.PlayerKeyTranslator;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.ui.common.keyhandler.DoubleBackManager2;
@@ -30,7 +28,6 @@ public abstract class LeanbackActivity extends MotherActivity {
     private UriBackgroundManager mBackgroundManager;
     private ModeSyncManager mModeSyncManager;
     private DoubleBackManager2 mDoubleBackManager;
-    private GlobalKeyTranslator mGlobalKeyTranslator;
     private final Runnable sOnFinish = () -> Utils.forceFinishTheApp(this);
     private final Runnable mRestoreWindowFocus = this::restoreWindowFocusIfLost;
     private final Runnable mMakeWindowFocusable = () -> getWindow().clearFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
@@ -48,10 +45,6 @@ public abstract class LeanbackActivity extends MotherActivity {
             mModeSyncManager.register(this);
         }
         mDoubleBackManager = new DoubleBackManager2(this);
-        mGlobalKeyTranslator = this instanceof PlaybackActivity ?
-                new PlayerKeyTranslator(this) :
-                new GlobalKeyTranslator(this);
-        mGlobalKeyTranslator.apply();
     }
 
     @Override
@@ -72,8 +65,7 @@ public abstract class LeanbackActivity extends MotherActivity {
     public boolean dispatchKeyEvent(KeyEvent event) {
         Log.d(TAG, event.toString());
 
-        KeyEvent newEvent = mGlobalKeyTranslator.translate(event);
-        return super.dispatchKeyEvent(newEvent);
+        return super.dispatchKeyEvent(event);
     }
 
     public UriBackgroundManager getBackgroundManager() {
@@ -92,8 +84,6 @@ public abstract class LeanbackActivity extends MotherActivity {
         super.onResume();
 
         // PIP fix: While entering/exiting PIP mode only Pause/Resume is called
-
-        mGlobalKeyTranslator.apply(); // adapt to state changes (like enter/exit from PIP mode)
 
         // Replaced by the activity of another skin (see Skins)
         if (!isFinishing()) {

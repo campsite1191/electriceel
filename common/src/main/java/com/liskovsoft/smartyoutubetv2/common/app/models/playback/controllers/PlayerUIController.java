@@ -55,7 +55,6 @@ import com.liskovsoft.smartyoutubetv2.common.misc.DescriptionVideoLinks;
 import com.liskovsoft.smartyoutubetv2.common.misc.DescriptionVideoLinks.VideoLink;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MusicAutoplayManager;
-import com.liskovsoft.smartyoutubetv2.common.misc.PlayerKeyTranslator;
 import com.liskovsoft.smartyoutubetv2.common.misc.ScreensaverManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.SubscriptionsManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerClockData;
@@ -870,7 +869,7 @@ public class PlayerUIController extends BasePlayerController {
 
         boolean dislike = buttonState == PlayerUI.BUTTON_ON;
 
-        // The button changes only with a rating sent: else it showed one YouTube never got (see PlayerKeyTranslator)
+        // The button changes only with a rating sent: else it showed one YouTube never got
         if (!mIsMetadataLoaded) {
             MessageHelpers.showMessage(getContext(), R.string.wait_data_loading);
             return;
@@ -897,7 +896,7 @@ public class PlayerUIController extends BasePlayerController {
 
         boolean like = buttonState == PlayerUI.BUTTON_ON;
 
-        // The button changes only with a rating sent: else it showed one YouTube never got (see PlayerKeyTranslator)
+        // The button changes only with a rating sent: else it showed one YouTube never got
         if (!mIsMetadataLoaded) {
             MessageHelpers.showMessage(getContext(), R.string.wait_data_loading);
             return;
@@ -1422,7 +1421,7 @@ public class PlayerUIController extends BasePlayerController {
     }
 
     private boolean handleNextFrameKey(int keyCode) {
-        if (PlayerKeyTranslator.isNextFrameKey(keyCode) && getPlayer() != null) {
+        if (KeyHelpers.isNextFrameKey(keyCode) && getPlayer() != null) {
             getPlayer().nextFrame();
             enableUiAutoHideTimeout();
             return true;

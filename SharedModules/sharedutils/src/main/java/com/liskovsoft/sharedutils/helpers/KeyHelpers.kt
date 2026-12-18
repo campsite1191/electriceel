@@ -129,6 +129,14 @@ open class KeyHelpers {
             return keyCode == KeyEvent.KEYCODE_DPAD_UP || keyCode == KeyEvent.KEYCODE_DPAD_DOWN
         }
 
+        /**
+         * The key that steps to the next frame of the video
+         */
+        @JvmStatic
+        fun isNextFrameKey(keyCode: Int): Boolean {
+            return keyCode == KeyEvent.KEYCODE_MEDIA_STEP_FORWARD || keyCode == KeyEvent.KEYCODE_PERIOD
+        }
+
         @JvmStatic
         fun isNavigationKey(keyCode: Int): Boolean {
             return keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT ||

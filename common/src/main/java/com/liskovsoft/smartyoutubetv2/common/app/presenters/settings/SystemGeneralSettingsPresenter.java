@@ -54,9 +54,6 @@ public class SystemGeneralSettingsPresenter extends BasePresenter<Void> implemen
         items.add(new SettingsItem(context.getString(R.string.header_history),
                 () -> GeneralSettingsPresenter.instance(context).showHistory(), R.drawable.settings_history)
                 .setPanel(rows -> GeneralSettingsPresenter.instance(context).appendHistoryRows(rows)).setRebuildable());
-        items.add(new SettingsItem(context.getString(R.string.key_remapping),
-                () -> GeneralSettingsPresenter.instance(context).showKeyRemapping(), R.drawable.settings_key_remapping)
-                .setPanel(rows -> GeneralSettingsPresenter.instance(context).appendKeyRemappingRows(rows)).setRebuildable());
         items.add(new SettingsItem(context.getString(R.string.settings_misc_options),
                 () -> GeneralSettingsPresenter.instance(context).showMisc(), R.drawable.settings_misc)
                 .setPanel(rows -> GeneralSettingsPresenter.instance(context).appendMiscRows(rows)).setRebuildable());

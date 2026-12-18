@@ -52,8 +52,6 @@ public class MotherActivity extends FragmentActivity {
     private static DisplayMetrics sCachedDisplayMetrics;
     protected static boolean sIsInPipMode;
     private ScreensaverManager mScreensaverManager;
-    // Show key presses (see updateKeyTrace)
-    private View mKeyTraceView;
     // Make static in case Don't keep activities enabled in Developer settings
     // The activities alive, so the one behind the settings panel takes a picked theme at once (see onThemePicked)
     private static final Set<MotherActivity> sInstances = Collections.newSetFromMap(new WeakHashMap<>());
@@ -161,11 +159,7 @@ public class MotherActivity extends FragmentActivity {
     @SuppressLint("RestrictedApi")
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
-        // Show key presses: the press, with what the key remapping did with it before (see KeyTrace)
-        KeyTrace.Press press = KeyTrace.begin(event);
-
         if (event == null) { // handled
-            KeyTrace.end(this, press, true);
             return true;
         }
 
@@ -194,104 +188,7 @@ public class MotherActivity extends FragmentActivity {
             isTaken = false;
         }
 
-        KeyTrace.end(this, press, isTaken);
-
         return isTaken;
-    }
-
-    /**
-     * Show key presses (see KeyTrace): the last keys at the top of this screen, nothing when they aren't shown. A panel of
-     * a fixed size over the content: it takes no focus and moves nothing.
-     */
-    void updateKeyTrace() {
-        boolean isShown = KeyTrace.isShown() && isKeyTraceAllowed() && !isInPictureInPictureMode();
-
-        if (!isShown) {
-            if (mKeyTraceView != null) {
-                mKeyTraceView.setVisibility(View.INVISIBLE);
-            }
-            return;
-        }
-
-        ViewGroup content = findViewById(android.R.id.content);
-
-        if (content == null) {
-            return;
-        }
-
-        if (mKeyTraceView == null) {
-            mKeyTraceView = getLayoutInflater().inflate(R.layout.key_trace, content, false);
-        }
-
-        // Added after the content was set, or set again since (setContentView removes the views of the content)
-        if (mKeyTraceView.getParent() != content) {
-            if (mKeyTraceView.getParent() instanceof ViewGroup) {
-                ((ViewGroup) mKeyTraceView.getParent()).removeView(mKeyTraceView);
-            }
-            content.addView(mKeyTraceView);
-        }
-
-        ViewGroup.LayoutParams params = mKeyTraceView.getLayoutParams();
-        int gravity = getKeyTraceGravity();
-
-        if (params instanceof FrameLayout.LayoutParams && ((FrameLayout.LayoutParams) params).gravity != gravity) {
-            ((FrameLayout.LayoutParams) params).gravity = gravity;
-            mKeyTraceView.setLayoutParams(params);
-        }
-
-        // Over a view added since. Only then: it lays out the whole content again, at every repeat of a held key.
-        if (content.getChildAt(content.getChildCount() - 1) != mKeyTraceView) {
-            mKeyTraceView.bringToFront();
-        }
-
-        mKeyTraceView.setVisibility(View.VISIBLE);
-
-        List<String> lines = KeyTrace.getLines(this);
-        int[] lineIds = {R.id.key_trace_line1, R.id.key_trace_line2, R.id.key_trace_line3};
-
-        for (int i = 0; i < lineIds.length; i++) {
-            TextView lineView = mKeyTraceView.findViewById(lineIds[i]);
-            String text = i < lines.size() ? lines.get(i) : i == 0 ? getString(R.string.key_trace_waiting) : null;
-
-            if (lineView != null) {
-                lineView.setText(text);
-                // Each line keeps its place
-                lineView.setVisibility(text != null ? View.VISIBLE : View.INVISIBLE);
-            }
-        }
-    }
-
-    /**
-     * Show key presses on every screen alive, e.g. as it's turned on in a dialog (see KeyTrace#setShown)
-     */
-    static void updateKeyTraces() {
-        for (MotherActivity activity : new ArrayList<>(sInstances)) {
-            if (activity != null && !activity.isFinishing()) {
-                activity.updateKeyTrace();
-            }
-        }
-    }
-
-    /**
-     * Where Show key presses shows on this screen: at the top in the middle, clear of the player's corner clocks
-     */
-    protected int getKeyTraceGravity() {
-        return Gravity.TOP | Gravity.CENTER_HORIZONTAL;
-    }
-
-    /**
-     * A screen that shows the keys itself (e.g. the key tester) leaves out the panel of Show key presses
-     */
-    protected boolean isKeyTraceAllowed() {
-        return true;
-    }
-
-    @Override
-    public void onPictureInPictureModeChanged(boolean isInPictureInPictureMode) {
-        super.onPictureInPictureModeChanged(isInPictureInPictureMode);
-
-        // Not over the video in the little window
-        updateKeyTrace();
     }
 
     @Override
@@ -380,9 +277,6 @@ public class MotherActivity extends FragmentActivity {
         mWasHidden = false;
         // Switching the account (e.g. the account button on Home) changes the profile without pausing this activity
         AppPrefs.instance(this).addListener(mOnProfileChanged);
-
-        // Turned on or off, or new keys, while another screen was on top
-        updateKeyTrace();
     }
 
     /**

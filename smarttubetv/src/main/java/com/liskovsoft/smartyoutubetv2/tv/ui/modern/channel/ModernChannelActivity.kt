@@ -3,7 +3,6 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.modern.channel
 import android.os.Bundle
 import android.view.KeyEvent
 import android.widget.FrameLayout
-import com.liskovsoft.smartyoutubetv2.common.misc.KeyTrace
 import com.liskovsoft.smartyoutubetv2.tv.R
 import com.liskovsoft.smartyoutubetv2.tv.ui.common.LeanbackActivity
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme
@@ -31,7 +30,6 @@ class ModernChannelActivity : LeanbackActivity() {
         if (event.action == KeyEvent.ACTION_DOWN && event.keyCode == KeyEvent.KEYCODE_DPAD_UP &&
             fragment?.onUpKey() == true
         ) {
-            KeyTrace.onTaken(this, event)
             return true
         }
 
