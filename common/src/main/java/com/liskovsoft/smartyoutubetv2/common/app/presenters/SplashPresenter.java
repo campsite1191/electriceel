@@ -522,19 +522,19 @@ public class SplashPresenter extends BasePresenter<SplashView> {
     }
 
     private void checkMasterPassword(Runnable onSuccess) {
-        String password = GeneralData.instance(getContext()).getMasterPassword();
+        String stored = GeneralData.instance(getContext()).getMasterPassword();
 
         // No passwd or the app already started
-        if (password == null || getViewManager().getTopView() != null) {
+        if (stored == null || getViewManager().getTopView() != null) {
             onSuccess.run();
             getView().finishView(); // critical part, fix black screen on app exit
         } else {
             PasswordDialog.showCheck(
                     getContext(),
                     getContext().getString(R.string.enter_master_password),
-                    password,
+                    stored,
                     newValue -> {
-                        if (Utils.passwordMatch(password, newValue)) {
+                        if (Utils.passwordMatch(stored, newValue)) {
                             onSuccess.run();
                             return true;
                         }
