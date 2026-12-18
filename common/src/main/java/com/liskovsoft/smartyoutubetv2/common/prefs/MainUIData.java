@@ -73,7 +73,6 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     public static final long MENU_ITEM_PLAYLIST_ORDER = 1 << 20;
     public static final long MENU_ITEM_TOGGLE_HISTORY = 1 << 21;
     public static final long MENU_ITEM_CLEAR_HISTORY = 1 << 22;
-    public static final long MENU_ITEM_UPDATE_CHECK = 1 << 23;
     public static final long MENU_ITEM_OPEN_CHANNEL = 1 << 24;
     // Hide (local), the app's own (see HiddenVideosData). Was the Hide of Subscriptions and Notifications only: saved by its bit, as it was.
     public static final long MENU_ITEM_HIDE = 1 << 25;
@@ -163,7 +162,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
             MENU_ITEM_SEARCH_SUBSCRIPTIONS, MENU_ITEM_SEARCH_MY_VIDEOS, MENU_ITEM_SUBSCRIBE,
             MENU_ITEM_EXCLUDE_FROM_CONTENT_BLOCK, MENU_ITEM_SUBSCRIPTION_GROUP, MENU_ITEM_PIN_TO_SIDEBAR, MENU_ITEM_ADD_TO_HOME_ROWS, MENU_ITEM_ADD_TO_HOME_SCREEN, MENU_ITEM_OPEN_DESCRIPTION, MENU_ITEM_OPEN_COMMENTS, MENU_ITEM_SHARE_LINK,
             MENU_ITEM_SHARE_EMBED_LINK, MENU_ITEM_SHARE_QR_LINK, MENU_ITEM_SELECT_ACCOUNT, MENU_ITEM_TOGGLE_HISTORY, MENU_ITEM_CLEAR_HISTORY,
-            MENU_ITEM_MOVE_SECTION_UP, MENU_ITEM_MOVE_SECTION_DOWN, MENU_ITEM_RENAME_SECTION, MENU_ITEM_UPDATE_CHECK
+            MENU_ITEM_MOVE_SECTION_UP, MENU_ITEM_MOVE_SECTION_DOWN, MENU_ITEM_RENAME_SECTION
     };
     // The context menus, each with its own items and their order. The one of a card is by where it is (see VideoMenuPresenter.getCardMenu).
     public static final int MENU_VIDEOS = 0; // the cards of the other places: Home, Search, the channels, the player...
@@ -187,7 +186,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     private static final Long[] SIDEBAR_MENU_DEFAULT_ORDER = {
             MENU_ITEM_PIN_TO_SIDEBAR, MENU_ITEM_ADD_TO_HOME_SCREEN, MENU_ITEM_ADD_TO_HOME_ROWS, MENU_ITEM_SELECT_ACCOUNT,
             MENU_ITEM_MOVE_SECTION_UP, MENU_ITEM_MOVE_SECTION_DOWN, MENU_ITEM_RENAME_SECTION, MENU_ITEM_CREATE_PLAYLIST,
-            MENU_ITEM_CREATE_LOCAL_PLAYLIST, MENU_ITEM_TOGGLE_HISTORY, MENU_ITEM_CLEAR_HISTORY, MENU_ITEM_UPDATE_CHECK
+            MENU_ITEM_CREATE_LOCAL_PLAYLIST, MENU_ITEM_TOGGLE_HISTORY, MENU_ITEM_CLEAR_HISTORY
     };
     public static final long UI_TWEAK_DEFAULT = UI_TWEAK_ROUNDED_CORNERS;
     /**

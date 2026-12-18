@@ -6,9 +6,6 @@ import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
-import android.net.Uri;
-import com.liskovsoft.appupdatechecker2.other.downloadmanager.DownloadManagerTask;
-import com.liskovsoft.appupdatechecker2.other.downloadmanager.DownloadManagerTask.DownloadListener;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import android.util.Log;
@@ -21,26 +18,19 @@ import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.utils.LoadingManager;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+
 abstract class BridgePresenter extends BasePresenter<Void> implements MotherActivity.OnResult {
     private static final String TAG = BridgePresenter.class.getSimpleName();
     private final GeneralData mGeneralData;
     private boolean mRemoveOldApkFirst;
     private String mBridgePath;
     private boolean mForceInstall;
-    private final DownloadListener mListener = new DownloadListener() {
-        @Override
-        public void onDownloadCompleted(Uri uri) {
-            mBridgePath = uri.getPath();
-
-            if (mBridgePath != null) {
-                if (mForceInstall) {
-                    installBridgeIfNeeded();
-                } else {
-                    startDialog();
-                }
-            }
-        }
-    };
 
     public BridgePresenter(Context context) {
         super(context);
@@ -115,8 +105,39 @@ abstract class BridgePresenter extends BasePresenter<Void> implements MotherActi
     private void downloadPackageFromUrl(Context context, String pkgUrl) {
         Log.d(TAG, "Installing bridge apk");
 
-        DownloadManagerTask task = new DownloadManagerTask(mListener, context, pkgUrl);
-        task.execute();
+        new Thread(() -> {
+            File apk = new File(context.getCacheDir(), "bridge.apk");
+
+            try {
+                HttpURLConnection connection = (HttpURLConnection) new URL(pkgUrl).openConnection();
+                connection.connect();
+
+                try (InputStream in = connection.getInputStream(); FileOutputStream out = new FileOutputStream(apk)) {
+                    byte[] buffer = new byte[8 * 1024];
+                    int read;
+
+                    while ((read = in.read(buffer)) != -1) {
+                        out.write(buffer, 0, read);
+                    }
+                }
+
+                Helpers.postOnUiThread(() -> onDownloadCompleted(apk.getAbsolutePath()));
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }).start();
+    }
+
+    private void onDownloadCompleted(String path) {
+        mBridgePath = path;
+
+        if (mBridgePath != null) {
+            if (mForceInstall) {
+                installBridgeIfNeeded();
+            } else {
+                startDialog();
+            }
+        }
     }
 
     private void installBridgeFromPath(Context context) {

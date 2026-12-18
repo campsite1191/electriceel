@@ -169,6 +169,5 @@ dependencies {
 
     implementation project(':leanbackassistant')
 
-    implementation project(':appupdatechecker2')
 
 }

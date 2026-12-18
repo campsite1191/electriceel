@@ -141,7 +141,7 @@ public final class PlayerFailure {
     }
 
     /**
-     * Of the app, not of the player (e.g. a failed update check, see UpdateErrors): without the player's network engine, chosen and in
+     * Of the app, not of the player: without the player's network engine, chosen and in
      * use, nor what the player was told. Telling the engine in use can make Cronet's (see Utils#getEffectiveNetworkEngine), loading
      * its native library on the main thread (see Utils#warmUpNetworkEngine), for a failure its requests weren't made with.
      */

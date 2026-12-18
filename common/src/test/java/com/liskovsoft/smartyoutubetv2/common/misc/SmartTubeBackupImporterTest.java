@@ -106,7 +106,7 @@ public class SmartTubeBackupImporterTest {
     public void zipWithoutAppPreferencesHasNoBackup() throws IOException {
         File zip = zip("other.zip",
                 // A library's preferences, not an app's
-                entry(ST_ROOT + "shared_prefs/com.liskovsoft.appupdatechecker2.preferences.xml", "<map/>", OLDER),
+                entry(ST_ROOT + "shared_prefs/com.google.android.exoplayer2.preferences.xml", "<map/>", OLDER),
                 // Not directly in shared_prefs
                 entry(ST_ROOT + "shared_prefs/old/org.smarttube.stable_preferences.xml", "<map/>", OLDER),
                 // No app id

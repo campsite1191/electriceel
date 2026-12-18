@@ -3,9 +3,6 @@ package com.liskovsoft.smartyoutubetv2.common.diagnostics;
 import android.content.Context;
 
 import com.liskovsoft.smartyoutubetv2.sabr.parser.parts.PoTokenStatusSabrPart.PoTokenStatus;
-import com.liskovsoft.appupdatechecker2.InstallSpace;
-import com.liskovsoft.appupdatechecker2.NotEnoughSpaceException;
-import com.liskovsoft.appupdatechecker2.UpdateCheckException;
 import com.liskovsoft.googlecommon.common.helpers.ConnectionErrors;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
@@ -161,7 +158,7 @@ public class DiagnosticsContractTest {
                 PlayerFailure.KIND_UNPLAYABLE, PlayerFailure.KIND_EMPTY_FORMATS, PlayerFailure.KIND_STALL,
                 PlayerFailure.KIND_TRACK_LOAD_ERROR, PlaybackHealth.KIND_NO_VIDEO, PlaybackHealth.KIND_VIDEO_FROZEN, PlaybackHealth.KIND_START_FROZEN,
                 PlaybackHealth.KIND_FRAME_DROPS, PlaybackHealth.KIND_STALLS, PlaybackHealth.KIND_AUDIO_SILENT, AppExits.KIND_CRASH,
-                AppExits.KIND_APP_EXIT, UpdateErrors.KIND_UPDATE_ERROR)), kinds);
+                AppExits.KIND_APP_EXIT)), kinds);
         // The E-AC3 that failed and the AAC that played
         assertEquals(2, report.getJSONObject("playbackStats").getJSONArray("formats").length());
         assertEquals(5, report.getJSONArray("videoStarts").length());
@@ -196,14 +193,6 @@ public class DiagnosticsContractTest {
         // A resume: where it started, with what, and the frames decoded to get there
         assertTrue(report.getJSONArray("videoStarts").toString().contains("\"positionMs\""));
         assertTrue(report.getJSONArray("videoStarts").toString().contains("\"" + VideoStarts.STAGE_TO_POSITION + "\""));
-        // A failed update check: each URL tried, with the answer or the error, and the check's attempt
-        assertTrue(failures.toString().contains("\"tries\""));
-        assertTrue(failures.toString().contains("\"connectionError\":\"" + ConnectionErrors.NO_ADDRESS + "\""));
-        assertTrue(failures.toString().contains("\"retryInMs\":20000"));
-        assertTrue(failures.toString().contains("\"version\":\"32.90.1\""));
-        // An install refused for want of storage: the storage's numbers
-        assertTrue(failures.toString().contains("\"trigger\":\"" + UpdateErrors.TRIGGER_INSTALL + "\""));
-        assertTrue(failures.toString().contains("\"space\":{\"apkBytes\":43095571"));
     }
 
     /**
@@ -240,7 +229,7 @@ public class DiagnosticsContractTest {
                 PlayerFailure.KIND_UNPLAYABLE, PlayerFailure.KIND_EMPTY_FORMATS, PlayerFailure.KIND_STALL,
                 PlayerFailure.KIND_TRACK_LOAD_ERROR, PlaybackHealth.KIND_NO_VIDEO, PlaybackHealth.KIND_VIDEO_FROZEN, PlaybackHealth.KIND_START_FROZEN,
                 PlaybackHealth.KIND_FRAME_DROPS, PlaybackHealth.KIND_STALLS, PlaybackHealth.KIND_AUDIO_SILENT, AppExits.KIND_CRASH,
-                AppExits.KIND_APP_EXIT, UpdateErrors.KIND_UPDATE_ERROR)), schemaKinds);
+                AppExits.KIND_APP_EXIT)), schemaKinds);
     }
 
     /**
@@ -562,24 +551,6 @@ public class DiagnosticsContractTest {
                 .detail("pssMb", 300L).detail("rssMb", 400L)
                 .detail("mainThread", new JSONArray().put("\"main\" prio=5 tid=1 Blocked"))
                 .record();
-
-        // An update check that failed: a manifest that wasn't read, then an apk that wasn't one
-        UpdateErrors.create(getContext(), new UpdateCheckException(UpdateCheckException.STAGE_MANIFEST, "Update manifest not read",
-                Arrays.asList(new UpdateCheckException.Try("https://raw.githubusercontent.com/m.json", 31, -1, null, -1, null,
-                                new IllegalStateException("Interrupted OkHttp request", new UnknownHostException("raw.githubusercontent.com"))),
-                        new UpdateCheckException.Try("https://example.com/m.json", 400, 200, "text/html", 1_234, "<html>",
-                                new JSONException("Value <html> cannot be converted to JSONObject"))), null),
-                UpdateErrors.TRIGGER_STARTUP, 1, -1, false).record();
-        UpdateErrors.create(getContext(), new UpdateCheckException(UpdateCheckException.STAGE_APK, "Update apk not downloaded",
-                Collections.singletonList(new UpdateCheckException.Try("https://github.com/app.apk", 60_000, 200,
-                        "application/vnd.android.package-archive", 5_000_000, null, new IllegalStateException("Cut after 60 s"))), "32.90.1"),
-                UpdateErrors.TRIGGER_MANUAL, 2, 20_000, true).record();
-        // Install update refused: 37 MiB free, all of it in the system's reserve
-        InstallSpace.useForTesting(new InstallSpace.Disk(37L * 1024 * 1024, 6_240_665_600L, 0));
-        InstallSpace space = InstallSpace.forInstall(getContext(), 43_095_571, 21_068_332);
-        InstallSpace.useForTesting(null);
-        UpdateErrors.create(getContext(), new UpdateCheckException(UpdateCheckException.STAGE_INSTALL, "Not enough space to install the update",
-                Collections.emptyList(), "32.97", new NotEnoughSpaceException(space)), UpdateErrors.TRIGGER_INSTALL, 1, -1, true).record();
 
         FormatAttempts.end(getContext());
     }
