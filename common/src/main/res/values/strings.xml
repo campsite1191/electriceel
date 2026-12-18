@@ -210,8 +210,6 @@
     <string name="player_remember_speed">Remember speed</string>
     <string name="mark_channel_as_watched">Mark as watched</string>
     <string name="channel_marked_as_watched">Channel has been marked as watched</string>
-    <string name="dialog_add_device">Add device</string>
-    <string name="dialog_remove_all_devices">Remove all devices</string>
     <string name="device_link_enabled">Link enabled</string>
     <string name="device_connected">Device \"%s\" has been connected</string>
     <string name="device_disconnected">Device \"%s\" has been disconnected</string>
@@ -334,7 +332,6 @@
     <string name="intent_force_close">Force exit if video has been opened from external source</string>
     <string name="btn_confirm">Confirm</string>
     <string name="player_low_video_quality">Low video quality</string>
-    <string name="remote_session_closed">Remote session has been closed</string>
     <string name="msg_mode_switch_error">Can\'t switch display mode to \"%s\"</string>
     <string name="msg_player_error">Player error occurred %s. Restarting playback…</string>
     <string name="msg_device_refuses_audio">The device refuses to play sound. Restart the device to fix it.</string>
@@ -827,8 +824,6 @@
     <string name="player_ending_time">Ends at %s</string>
     <string name="badge_new_content">NEW CONTENT</string>
     <string name="badge_live">LIVE</string>
-    <string name="add_device_view_error">Couldn\'t get the pairing code</string>
-    <string name="add_device_view_description">To link the device enter this code on your phone\'s YouTube app in section Settings/Watch on TV\nNOTE: This only works with the Gboard keyboard!</string>
     <string name="playback_controls_repeat_pause">Repeat Pause</string>
     <string name="playback_controls_repeat_list">Repeat List</string>
     <string name="action_subscribe_off">Subscribe Off</string>
@@ -936,14 +931,6 @@
     <string name="enable_voice_search_desc">The official app will be replaced with a so-called \"bridge\". A bridge helps to transfer global search requests to our app.</string>
     <string name="enable_master_password">Enable master password</string>
     <string name="enter_master_password">Enter master password</string>
-    <string name="password_style_keyboard">Keyboard</string>
-    <string name="password_style_remote">Arrow keys</string>
-    <string name="password_style_hint">The arrow keys show only a dot per press, so nobody watching the screen can read it. Back takes a press back.</string>
-    <string name="remote_pin_hint">Arrow keys or numbers, then OK</string>
-    <plurals name="remote_pin_too_short">
-        <item quantity="one">Press at least %d key</item>
-        <item quantity="other">Press at least %d keys</item>
-    </plurals>
     <string name="disable_stream_buffer">Disable buffer on streams</string>
     <string name="disable_stream_buffer_desc">Fix for situations when the stream too far behind. Note: the stream may start to lag.</string>
     <string name="audio_language">Audio language</string>
@@ -1040,8 +1027,6 @@
     <string name="hide_opened_videos_desc">Any video with progress on it, however little, in the feeds. Not search, channels, History, Watch later, Playlists or My videos.</string>
     <string name="hide_unwanted_content">Hide content</string>
     <string name="hide_watched_from_home">Hide watched videos from Home</string>
-    <string name="remote_control_dial">Show in YouTube cast list (DIAL)</string>
-    <string name="remote_control_permission">Background Remote control requires Overlay permission</string>
     <string name="login_from_browser">Login from browser</string>
     <string name="disable_remote_history">Disable history when using remote control</string>
     <string name="keyboard_fix">Prevent OK button from opening the keyboard (G20s and others)</string>

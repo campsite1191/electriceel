@@ -9,7 +9,6 @@ import com.liskovsoft.mediaserviceinterfaces.ContentService;
 import com.liskovsoft.mediaserviceinterfaces.LiveChatService;
 import com.liskovsoft.mediaserviceinterfaces.MediaItemService;
 import com.liskovsoft.mediaserviceinterfaces.NotificationsService;
-import com.liskovsoft.mediaserviceinterfaces.RemoteControlService;
 import com.liskovsoft.mediaserviceinterfaces.ServiceManager;
 import com.liskovsoft.mediaserviceinterfaces.SignInService;
 import android.util.Log;
@@ -54,11 +53,6 @@ public class YouTubeServiceManager implements ServiceManager {
     @Override
     public SignInService getSignInService() {
         return getYouTubeSignInService();
-    }
-
-    @Override
-    public RemoteControlService getRemoteControlService() {
-        return getYouTubeRemoteControlService();
     }
 
     @Override
@@ -323,11 +317,6 @@ public class YouTubeServiceManager implements ServiceManager {
     @NonNull
     private static YouTubeSignInService getYouTubeSignInService() {
         return YouTubeSignInService.instance();
-    }
-
-    @NonNull
-    private static YouTubeRemoteControlService getYouTubeRemoteControlService() {
-        return YouTubeRemoteControlService.instance();
     }
 
     @NonNull

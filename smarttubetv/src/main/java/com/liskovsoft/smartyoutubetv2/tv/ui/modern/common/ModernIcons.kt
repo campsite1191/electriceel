@@ -36,7 +36,6 @@ object ModernIcons {
         put(MediaGroup.TYPE_SETTINGS, R.drawable.modern_ic_settings, R.drawable.modern_ic_settings_filled)
 
         settingsIcons[R.drawable.settings_account] = R.drawable.modern_ic_account_circle
-        settingsIcons[R.drawable.settings_cast] = R.drawable.modern_ic_cast
         settingsIcons[R.drawable.settings_app] = R.drawable.modern_ic_apps
         settingsIcons[R.drawable.settings_main_ui] = R.drawable.modern_ic_dashboard
         settingsIcons[R.drawable.settings_player] = R.drawable.modern_ic_play_circle

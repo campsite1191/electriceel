@@ -2,7 +2,6 @@ package com.liskovsoft.mediaserviceinterfaces;
 
 public interface ServiceManager {
     SignInService getSignInService();
-    RemoteControlService getRemoteControlService();
     ContentService getContentService();
     MediaItemService getMediaItemService();
     LiveChatService getLiveChatService();

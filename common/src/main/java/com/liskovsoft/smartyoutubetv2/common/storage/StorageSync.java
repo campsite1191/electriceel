@@ -18,7 +18,6 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs.ProfileChangeListener;
-import com.liskovsoft.smartyoutubetv2.common.prefs.RemoteControlData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SyncedSettings;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SyncedSettings.Field;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SyncedSettings.Store;
@@ -1215,7 +1214,6 @@ public final class StorageSync {
 
                 Set<String> selectedKeys = new HashSet<>();
                 Map<String, String> selectedServiceData = new LinkedHashMap<>();
-                boolean isRemoteControlChanged = false;
 
                 for (List<Write> list : byKey.values()) {
                     Target target = list.get(0).target;
@@ -1246,7 +1244,6 @@ public final class StorageSync {
                         }
 
                         if (target.isGlobal) {
-                            isRemoteControlChanged |= SyncedSettings.REMOTE_CONTROL_DATA.equals(first.dataKey);
                         } else if (mPrefs.isSelectedProfile(target.account)) {
                             selectedKeys.add(first.dataKey);
 
@@ -1267,12 +1264,8 @@ public final class StorageSync {
                     mPrefs.onProfileDataSynced(selectedKeys);
                 }
 
-                if (isRemoteControlChanged) {
-                    RemoteControlData.instance(mContext).onDataSynced();
-                }
-
                 // A settings panel shown has the states of before: it takes the new ones (see AppDialogPresenter.onSettingsSynced)
-                if (!selectedKeys.isEmpty() || isRemoteControlChanged) {
+                if (!selectedKeys.isEmpty()) {
                     AppDialogPresenter.onSettingsSynced();
                 }
             } catch (RuntimeException e) {

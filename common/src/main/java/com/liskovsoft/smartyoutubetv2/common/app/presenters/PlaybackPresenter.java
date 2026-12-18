@@ -23,7 +23,6 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.Err
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.SponsorBlockController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.HQDialogController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.PlayerUIController;
-import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.RemoteController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.SuggestionsController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoLoaderController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoStartController;
@@ -74,7 +73,6 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
         mEventListeners.add(new VideoLoaderController());
         mEventListeners.add(new ErrorFixerController());
         mEventListeners.add(new PlayerUIController());
-        mEventListeners.add(new RemoteController(context));
         mEventListeners.add(new SponsorBlockController());
         mEventListeners.add(new CensoredWordsController());
         mEventListeners.add(new EndScreenController());

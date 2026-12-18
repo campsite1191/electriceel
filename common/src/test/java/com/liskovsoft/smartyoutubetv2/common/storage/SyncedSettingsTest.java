@@ -10,7 +10,6 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerClockData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
-import com.liskovsoft.smartyoutubetv2.common.prefs.RemoteControlData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SearchData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SponsorBlockData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SyncedSettings;
@@ -81,8 +80,6 @@ public class SyncedSettingsTest {
         SearchData search = SearchData.instance(mContext);
         search.setSearchOptions(search.getSearchOptions());
         SidebarService.instance(mContext).persistState();
-        RemoteControlData remote = RemoteControlData.instance(mContext);
-        remote.setConnectedBefore(remote.isConnectedBefore());
         PlayerClockData clocks = PlayerClockData.instance(mContext);
         clocks.setAutoHideEnabled(clocks.isAutoHideEnabled());
         mPrefs.persistPendingData();

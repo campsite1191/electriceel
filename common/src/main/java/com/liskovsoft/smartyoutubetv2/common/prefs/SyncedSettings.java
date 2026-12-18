@@ -24,11 +24,6 @@ public final class SyncedSettings {
      * Raised when the meaning of the keys changes in a way the server's records of older versions should know of
      */
     public static final int SCHEMA = 1;
-    /**
-     * The global settings' data key: its owner isn't a profile listener (see StorageSync.applyWrites)
-     */
-    public static final String REMOTE_CONTROL_DATA = RemoteControlData.DEVICE_LINK_DATA;
-
     public enum Type {
         BOOL("bool"), INT("int"), LONG("long"), FLOAT("float"), STRING("string"),
         /**
@@ -385,13 +380,6 @@ public final class SyncedSettings {
         serviceWhole("content.subscriptionGroups", ServiceProfileData.SUBSCRIPTION_GROUPS, "Subscription groups");
         serviceWhole("content.playlistGroups", ServiceProfileData.PLAYLIST_GROUPS, "Playlist groups");
         serviceWhole("content.searchHistory", ServiceProfileData.SEARCH_TAGS, "Search history");
-
-        section("Remote control", RemoteControlData.DEVICE_LINK_DATA, false);
-        // Not: 2 device link (the device's), 6 last video, 7 connected before, 8 the cast list (DIAL) and 9 its name there (the
-        // device's)
-        add("remote.finishOnDisconnect", 3, Type.BOOL, "Close on disconnect");
-        add("remote.connectMessages", 4, Type.BOOL, "Connection messages");
-        add("remote.remoteHistoryDisabled", 5, Type.BOOL, "History off for remote videos");
 
         choices("general.appExitShortcut", GeneralData.EXIT_NONE, "Don't exit", GeneralData.EXIT_DOUBLE_BACK, "Double back",
                 GeneralData.EXIT_SINGLE_BACK, "Single back");
