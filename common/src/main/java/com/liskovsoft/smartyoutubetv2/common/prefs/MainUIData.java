@@ -120,6 +120,10 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     public static final int TOP_BUTTON_BROWSE_ACCOUNTS = 1;
     public static final int TOP_BUTTON_SEARCH = 1 << 2;
     public static final int TOP_BUTTON_DEFAULT = TOP_BUTTON_SEARCH;
+    /**
+     * The language top button, removed (see FR-008): read from old profiles only, to migrate them
+     */
+    private static final int TOP_BUTTON_LANGUAGE_REMOVED = 1 << 1;
     public static final long UI_TWEAK_ROUNDED_CORNERS = 1;
     public static final long MENU_ITEM_DEFAULT = MENU_ITEM_PIN_TO_SIDEBAR | MENU_ITEM_NOT_INTERESTED | MENU_ITEM_NOT_RECOMMEND_CHANNEL
             | MENU_ITEM_REMOVE_FROM_HISTORY | MENU_ITEM_BLOCK_CHANNEL | MENU_ITEM_MOVE_SECTION_UP | MENU_ITEM_MOVE_SECTION_DOWN
@@ -700,6 +704,10 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mCardTextScrollSpeed = Helpers.parseFloat(split, 11, 2);
         mMenuItems = Helpers.parseLong(split, 12, MENU_ITEM_DEFAULT);
         mTopButtons = Helpers.parseInt(split, 13, TOP_BUTTON_DEFAULT);
+        // The language top button is gone (see FR-008): a profile that had only it shows the default button
+        if (mTopButtons == TOP_BUTTON_LANGUAGE_REMOVED) {
+            mTopButtons = TOP_BUTTON_DEFAULT;
+        }
         // 14
         mThumbQuality = Helpers.parseInt(split, 15, ClickbaitRemover.THUMB_QUALITY_DEFAULT);
         mIsCardMultilineSubtitleEnabled = Helpers.parseBoolean(split, 16, true);

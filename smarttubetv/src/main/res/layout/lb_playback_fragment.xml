@@ -108,12 +108,6 @@
         android:visibility="gone"
         android:background="@color/start_graph_background"/>
 
-    <ViewStub
-        android:id="@+id/youtube_overlay_stub"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout="@layout/youtube_overlay"/>
-
     <androidx.leanback.widget.NonOverlappingFrameLayout
         android:id="@+id/playback_fragment_background"
         android:transitionGroup="false"

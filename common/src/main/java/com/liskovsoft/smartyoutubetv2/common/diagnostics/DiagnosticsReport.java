@@ -414,7 +414,7 @@ public final class DiagnosticsReport {
         ui.put("cardPreview", getCardPreviewName(mainUIData.getCardPreviewType()));
         settings.put("ui", ui);
 
-        // The ones YouTube is asked for: chosen in the app, else the system's
+        // The ones YouTube is asked for: the system's (English only, see FR-008)
         LocaleManager localeManager = LocaleManager.instance();
         settings.put("language", nullable(emptyToNull(localeManager.getLanguage())));
         settings.put("country", nullable(emptyToNull(localeManager.getCountry())));

@@ -32,10 +32,6 @@ import androidx.leanback.widget.Row;
 import androidx.leanback.widget.RowPresenter;
 import androidx.leanback.widget.RowPresenter.ViewHolder;
 
-import com.github.vkay94.dtpv.DoubleTapPlayerAdapter;
-import com.github.vkay94.dtpv.DoubleTapPlayerView;
-import com.github.vkay94.dtpv.youtube.YouTubeOverlay;
-import com.github.vkay94.dtpv.youtube.YouTubeOverlay.PerformListener;
 import androidx.media3.common.C;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.VideoFrameRateHint;
 import androidx.media3.common.Player;
@@ -187,8 +183,6 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
      */
     private int mMediaKeyCode = -1;
     private long mMediaKeyTimeMs;
-    private DoubleTapPlayerAdapter mDoubleTapPlayerAdapter;
-    private YouTubeOverlay mYouTubeOverlay;
     private Boolean mIsControlsShownPreviously;
     private Video mPendingFocus;
     private String mSelectedVideoId;
@@ -349,13 +343,6 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     }
 
     public void onDispatchTouchEvent(MotionEvent event) {
-        if (mDoubleTapPlayerAdapter != null && !isOverlayShown()) {
-            boolean handled = mDoubleTapPlayerAdapter.onTouchEvent(event);
-
-            if (handled)
-                return;
-        }
-
         applyTickle(event);
     }
 
@@ -662,13 +649,6 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         mPlayer = null;
         mHadSubtitleManager = mSubtitleManager != null;
         mSubtitleManager = null;
-        if (mYouTubeOverlay != null) {
-            mYouTubeOverlay
-                    .player(null)
-                    .playerView(null)
-                    .performListener(null);
-        }
-        mDoubleTapPlayerAdapter = null;
     }
 
     private void createPlayerObjects() {
@@ -697,8 +677,6 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         initializeCornerClocks();
 
         initializePixelRatio();
-
-        initializeDoubleTapHandler();
     }
 
     private void createPlayer() {
@@ -912,59 +890,6 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
     private void initializePixelRatio() {
         setPixelRatio(getPlayerTweaksData().getPixelRatio());
-    }
-
-    private void initializeDoubleTapHandler() {
-        if (getContext() == null || getView() == null || !Helpers.isTouchSupported(getContext())) {
-            return;
-        }
-
-        if (mYouTubeOverlay == null) {
-            ViewStub youTubeOverlayStub = getView().findViewById(R.id.youtube_overlay_stub);
-            if (youTubeOverlayStub != null) {
-                mYouTubeOverlay = (YouTubeOverlay) youTubeOverlayStub.inflate();
-            } else {
-                mYouTubeOverlay = getView().findViewById(R.id.youtube_overlay);
-            }
-        }
-
-        mDoubleTapPlayerAdapter = new DoubleTapPlayerAdapter(getView());
-        mDoubleTapPlayerAdapter.onSingleTap(this::applyTickle);
-        mDoubleTapPlayerAdapter.controller(mYouTubeOverlay);
-        mYouTubeOverlay
-                .player(mPlayer)
-                .playerView(mDoubleTapPlayerAdapter)
-                .seekSeconds(getPlayerData().getSeekIncrementMs() / 1_000)
-                .performListener(new PerformListener() {
-            @Override
-            public void onAnimationStart() {
-                mYouTubeOverlay.setVisibility(View.VISIBLE);
-            }
-
-            @Override
-            public void onAnimationEnd() {
-                mYouTubeOverlay.setVisibility(View.GONE);
-            }
-
-            @Override
-            public Boolean shouldForward(@NonNull Player player, @NonNull DoubleTapPlayerView playerView, float posX) {
-                // No playable state: Media3's idle (the framework PlaybackState constants this compared against never matched
-                // ExoPlayer's states but idle's 1)
-                if (player.getPlaybackState() == Player.STATE_IDLE) {
-
-                    playerView.cancelInDoubleTapMode();
-                    return false;
-                }
-
-                if (player.getCurrentPosition() > 500 && posX < playerView.getPlayerWidth() * 0.35)
-                    return false;
-
-                if (player.getCurrentPosition() < player.getDuration() && posX > playerView.getPlayerWidth() * 0.65)
-                    return true;
-
-                return false;
-            }
-        });
     }
 
     private void createMediaSession() {

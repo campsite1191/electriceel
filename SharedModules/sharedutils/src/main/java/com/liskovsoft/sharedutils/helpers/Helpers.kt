@@ -650,15 +650,6 @@ class Helpers {
         }
 
         @JvmStatic
-        fun isTouchSupported(context: Context?): Boolean {
-            if (context == null) {
-                return false
-            }
-
-            return context.packageManager.hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN)
-        }
-
-        @JvmStatic
         fun isAndroidTV(context: Context?): Boolean {
             val pm = context!!.packageManager
 

@@ -865,14 +865,6 @@ public class Utils {
                 context.getString(msgResId)));
     }
 
-    public static String getCountryFlagUrl(String countryCode) {
-        // Sometimes down
-        //return "https://countryflagsapi.com/png/" + countryCode;
-
-        // https://flagpedia.net/download/api
-        return String.format("https://flagcdn.com/w160/%s.png", countryCode.toLowerCase());
-    }
-
     public static void showPlayerControls(Context context, boolean show) {
         PlaybackView view = PlaybackPresenter.instance(context).getView();
         if (view != null) {
@@ -1466,23 +1458,6 @@ public class Utils {
         }
 
         return original.equals(typed);
-    }
-
-    @SuppressLint("DiscouragedApi")
-    public static boolean isSystemGestureArrowEnabled(Context context) {
-        Resources res = context.getResources();
-        // This is the internal Android constant for navigation mode
-        int resourceId = res.getIdentifier("config_navBarInteractionMode", "integer", "android");
-
-        if (resourceId > 0) {
-            int navMode = res.getInteger(resourceId);
-            // 0: 3-button navigation (Back, Home, Recents)
-            // 1: 2-button navigation (Android P style)
-            // 2: Full Gesture Navigation (Android 10+ Arrow)
-            return navMode == 2;
-        }
-        
-        return false;
     }
 
     /**

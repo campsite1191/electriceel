@@ -199,7 +199,6 @@ dependencies {
     implementation platform('androidx.compose:compose-bom:' + composeBomVersion)
     implementation 'androidx.compose.ui:ui'
     implementation 'androidx.tv:tv-material:' + tvMaterialVersion
-    implementation project(':doubletapplayerview')
 
     implementation 'io.reactivex.rxjava2:rxjava:' + rxJavaVersion
 

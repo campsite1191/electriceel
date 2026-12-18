@@ -211,6 +211,15 @@ public class DiagnosticsReportTest {
         return build(null, 0, Collections.emptyList()).getJSONObject("app").getJSONObject("settings").getJSONObject("video");
     }
 
+    @Test
+    public void theSystemLanguageAndCountryAreTheOnesInUse() throws Exception {
+        // No language switching (see FR-008): the system's, Robolectric's en-US
+        JSONObject settings = build(null, 0, Collections.emptyList()).getJSONObject("app").getJSONObject("settings");
+
+        assertEquals("en-US", settings.getString("language"));
+        assertEquals("US", settings.getString("country"));
+    }
+
     /**
      * K067TC3S: 429s of loads on and off for hours, and nothing said whether its videos played with (auto-translated) subtitles
      */
