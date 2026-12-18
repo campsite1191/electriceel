@@ -2145,99 +2145,99 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             failure.detail("lookup", lookup.name().toLowerCase(Locale.US));
 
             long delayMs = RETRY_MS;
-                // Its connections still in their lookup or connecting: no load error yet, the network all the same (QYZPW0FN #3: the
-                // lookups hung 20 s, and the client was switched on a network that was down)
-                String stuckConnection = Connections.getStuckConnection(STUCK_CONNECTION_MS);
-                failure.detail("stuckConnection", stuckConnection);
+            // Its connections still in their lookup or connecting: no load error yet, the network all the same (QYZPW0FN #3: the
+            // lookups hung 20 s, and the client was switched on a network that was down)
+            String stuckConnection = Connections.getStuckConnection(STUCK_CONNECTION_MS);
+            failure.detail("stuckConnection", stuckConnection);
 
-                // One track's first segment came in this player and the other's never did (see VideoStarts#isOneTrackStuck): the
-                // network is there, whatever its other connections did. V6Q9HA5D #3-#5, #7: the video loaded 2.2 MB at 100 Mbps each
-                // time, the audio's init got nothing from its server, and the resets of the fallback host it was sent to next read as
-                // an outage: four network waits (reloads after 0, 4, 8 and 16 s) in 2m33s, and no other client was ever asked.
-                boolean isOneTrackLoaded = VideoStarts.isOneTrackStuck();
-                failure.detail("oneTrackLoaded", isOneTrackLoaded ? true : null);
+            // One track's first segment came in this player and the other's never did (see VideoStarts#isOneTrackStuck): the
+            // network is there, whatever its other connections did. V6Q9HA5D #3-#5, #7: the video loaded 2.2 MB at 100 Mbps each
+            // time, the audio's init got nothing from its server, and the resets of the fallback host it was sent to next read as
+            // an outage: four network waits (reloads after 0, 4, 8 and 16 s) in 2m33s, and no other client was ever asked.
+            boolean isOneTrackLoaded = VideoStarts.isOneTrackStuck();
+            failure.detail("oneTrackLoaded", isOneTrackLoaded ? true : null);
 
-                if (!isOneTrackLoaded && (lookup == Connections.Lookup.FAILING
-                        || LoadErrors.hasConnectionErrorWithin(CONNECTION_ERROR_WINDOW_MS) || stuckConnection != null)) {
-                    // A load's connection failed (it didn't connect, or no answer came): every client streams from the same servers,
-                    // another one wouldn't help (FARAJV5R #46, S4PGCB6X #10, #11, #15). Tried again later each time. Lookups that
-                    // fail are the connection's too, before a load has failed on them: a reload's were still going 9.7 s in, and
-                    // the stall after the next reload had no load error to go by while the network was down (QYZPW0FN #3: the
-                    // client was switched, and the videos opened half an hour later still came from it).
-                    failure.action("network_wait");
-                    undoStallClientSwitch(failure);
-                    waitForNetwork();
-                    tellServerUnreachable(failure, lookup);
-                    delayMs = mStallRetries.next(getVideo().videoId);
-                } else if (Helpers.equals(getVideo().videoId, mNetworkWaitVideoId)
-                        && !Helpers.equals(getVideo().videoId, mOutageEndVideoId)) {
-                    // The video waited for the network (network_wait) and hasn't played since: the lookups work again and its loads
-                    // still crawl, the outage's end, not a client that hangs. Reloaded once more with the same client. V5MZD2W1 #10:
-                    // after six network waits of one video, the stall as the network came back switched the client, and the next 27
-                    // starts, over 6 hours, went to TV_SAMSUNG.
-                    failure.action("outage_end_reload");
-                    mOutageEndVideoId = getVideo().videoId;
-                    undoStallClientSwitch(failure);
-                } else if (isTooSlowToKeepUp() && Helpers.equals(getVideo().videoId, mFormatPickedVideoId)) {
-                    // Its loads crawl, slower than the format plays (a load in flight counts, see FormatAttempts#isTooSlow): not a
-                    // client that hangs, another streams from the same line. The user picked the format in the player for this video,
-                    // so it isn't lowered: told why it doesn't play, and tried again later. KWF356ZZ #4-#6: the user put 4K back on a
-                    // 3 Mbps line, and three client switches went round TV, TV_SAMSUNG, VISIONOS and TV_DOWNGRADED at 4K.
-                    failure.action("too_slow_for_pick");
-                    tellTooSlowForPick();
-                    delayMs = mStallRetries.next(getVideo().videoId);
-                } else if (isTooSlowToKeepUp() && lowerVideoQualityToThroughput()) {
-                    // Its loads crawl: the size the line keeps up with, for this video, rather than another client at the same size
-                    failure.action("lower_quality").action("restart_engine");
-                    mVideoLoaderController.restartEngine(failure.getKind());
-                    return false;
-                } else if (isTooSlowToKeepUp() && isBelowMinimumOffered()) {
-                    // Its loads crawl, and only sizes below the user's minimum are lower (see PlayerData#getMinVideoHeight): the line,
-                    // not a client that hangs. Told why it doesn't play, and tried again later, as a format the user picked is.
-                    failure.action("too_slow_for_minimum");
-                    tellTooSlowForMinimum();
-                    delayMs = mStallRetries.next(getVideo().videoId);
-                } else if (lookup == Connections.Lookup.UNKNOWN && getNetworkErrorAgoMs() >= 0) {
-                    // Nothing tells of its connections (the default and Cronet engines tell nothing, see Connections#getLookup), and
-                    // the video's loads failed on their connection a short while ago: a hang of the network's, not the client's.
-                    // PEXG2QKG #10: on the default engine, 42 s after the video's network reload for a connect timeout, minutes after
-                    // five network waits, the stall moved it to VISIONOS, which stalled again 19 s later. The waits alone don't count:
-                    // a stall after an outage's end is the client's (see outage_end_reload).
-                    failure.action("network_wait");
-                    failure.detail("networkErrorAgoMs", getNetworkErrorAgoMs());
-                    undoStallClientSwitch(failure);
-                    waitForNetwork();
-                    delayMs = mStallRetries.next(getVideo().videoId);
-                } else if (isOneTrackLoaded && Connections.hasConnectTimeout(STUCK_CONNECTION_MS)) {
-                    // One track loaded, and the player's connects time out (their TLS handshakes too): a network that lets them
-                    // through to some servers only, whichever client asks. V621CS34 #2, KZT4NKF7 #14-#17: TLS to googlevideo timed out,
-                    // the stall moved the video to another client, and the DASH clients after it failed worse (HTTP 403 on both
-                    // tracks, the redirector refused). Waited for, reloaded on new connections, the user told which server.
-                    failure.action("network_wait");
-                    failure.detail("connectTimedOut", true);
-                    undoStallClientSwitch(failure);
-                    waitForNetwork();
-                    tellServerUnreachable(failure, lookup);
-                    delayMs = mStallRetries.next(getVideo().videoId);
+            if (!isOneTrackLoaded && (lookup == Connections.Lookup.FAILING
+                    || LoadErrors.hasConnectionErrorWithin(CONNECTION_ERROR_WINDOW_MS) || stuckConnection != null)) {
+                // A load's connection failed (it didn't connect, or no answer came): every client streams from the same servers,
+                // another one wouldn't help (FARAJV5R #46, S4PGCB6X #10, #11, #15). Tried again later each time. Lookups that
+                // fail are the connection's too, before a load has failed on them: a reload's were still going 9.7 s in, and
+                // the stall after the next reload had no load error to go by while the network was down (QYZPW0FN #3: the
+                // client was switched, and the videos opened half an hour later still came from it).
+                failure.action("network_wait");
+                undoStallClientSwitch(failure);
+                waitForNetwork();
+                tellServerUnreachable(failure, lookup);
+                delayMs = mStallRetries.next(getVideo().videoId);
+            } else if (Helpers.equals(getVideo().videoId, mNetworkWaitVideoId)
+                    && !Helpers.equals(getVideo().videoId, mOutageEndVideoId)) {
+                // The video waited for the network (network_wait) and hasn't played since: the lookups work again and its loads
+                // still crawl, the outage's end, not a client that hangs. Reloaded once more with the same client. V5MZD2W1 #10:
+                // after six network waits of one video, the stall as the network came back switched the client, and the next 27
+                // starts, over 6 hours, went to TV_SAMSUNG.
+                failure.action("outage_end_reload");
+                mOutageEndVideoId = getVideo().videoId;
+                undoStallClientSwitch(failure);
+            } else if (isTooSlowToKeepUp() && Helpers.equals(getVideo().videoId, mFormatPickedVideoId)) {
+                // Its loads crawl, slower than the format plays (a load in flight counts, see FormatAttempts#isTooSlow): not a
+                // client that hangs, another streams from the same line. The user picked the format in the player for this video,
+                // so it isn't lowered: told why it doesn't play, and tried again later. KWF356ZZ #4-#6: the user put 4K back on a
+                // 3 Mbps line, and three client switches went round TV, TV_SAMSUNG, VISIONOS and TV_DOWNGRADED at 4K.
+                failure.action("too_slow_for_pick");
+                tellTooSlowForPick();
+                delayMs = mStallRetries.next(getVideo().videoId);
+            } else if (isTooSlowToKeepUp() && lowerVideoQualityToThroughput()) {
+                // Its loads crawl: the size the line keeps up with, for this video, rather than another client at the same size
+                failure.action("lower_quality").action("restart_engine");
+                mVideoLoaderController.restartEngine(failure.getKind());
+                return false;
+            } else if (isTooSlowToKeepUp() && isBelowMinimumOffered()) {
+                // Its loads crawl, and only sizes below the user's minimum are lower (see PlayerData#getMinVideoHeight): the line,
+                // not a client that hangs. Told why it doesn't play, and tried again later, as a format the user picked is.
+                failure.action("too_slow_for_minimum");
+                tellTooSlowForMinimum();
+                delayMs = mStallRetries.next(getVideo().videoId);
+            } else if (lookup == Connections.Lookup.UNKNOWN && getNetworkErrorAgoMs() >= 0) {
+                // Nothing tells of its connections (the default and Cronet engines tell nothing, see Connections#getLookup), and
+                // the video's loads failed on their connection a short while ago: a hang of the network's, not the client's.
+                // PEXG2QKG #10: on the default engine, 42 s after the video's network reload for a connect timeout, minutes after
+                // five network waits, the stall moved it to VISIONOS, which stalled again 19 s later. The waits alone don't count:
+                // a stall after an outage's end is the client's (see outage_end_reload).
+                failure.action("network_wait");
+                failure.detail("networkErrorAgoMs", getNetworkErrorAgoMs());
+                undoStallClientSwitch(failure);
+                waitForNetwork();
+                delayMs = mStallRetries.next(getVideo().videoId);
+            } else if (isOneTrackLoaded && Connections.hasConnectTimeout(STUCK_CONNECTION_MS)) {
+                // One track loaded, and the player's connects time out (their TLS handshakes too): a network that lets them
+                // through to some servers only, whichever client asks. V621CS34 #2, KZT4NKF7 #14-#17: TLS to googlevideo timed out,
+                // the stall moved the video to another client, and the DASH clients after it failed worse (HTTP 403 on both
+                // tracks, the redirector refused). Waited for, reloaded on new connections, the user told which server.
+                failure.action("network_wait");
+                failure.detail("connectTimedOut", true);
+                undoStallClientSwitch(failure);
+                waitForNetwork();
+                tellServerUnreachable(failure, lookup);
+                delayMs = mStallRetries.next(getVideo().videoId);
+            } else {
+                // Also, some clients like ANDROID_REEL may just hang at start. The next client for this video only, as a SABR
+                // refusal's (see applySabrProtocolErrorAction): N888ND4C #4 switched the whole run off TV's SABR for a start that
+                // hung on a slow network, and the next 12 starts went to TV_SAMSUNG, whose DASH refused two of them (#9-#15). The
+                // next client for all of them, as before, with no other one to pick (e.g. the order has one client).
+                MessageHelpers.showLongMessage(getContext(), "Fixing stalled client...");
+                String picked = mVideoLoaderController.pickNextClientForVideo();
+
+                if (picked != null) {
+                    failure.action("client_for_video:" + picked);
                 } else {
-                    // Also, some clients like ANDROID_REEL may just hang at start. The next client for this video only, as a SABR
-                    // refusal's (see applySabrProtocolErrorAction): N888ND4C #4 switched the whole run off TV's SABR for a start that
-                    // hung on a slow network, and the next 12 starts went to TV_SAMSUNG, whose DASH refused two of them (#9-#15). The
-                    // next client for all of them, as before, with no other one to pick (e.g. the order has one client).
-                    MessageHelpers.showLongMessage(getContext(), "Fixing stalled client...");
-                    String picked = mVideoLoaderController.pickNextClientForVideo();
-
-                    if (picked != null) {
-                        failure.action("client_for_video:" + picked);
-                    } else {
-                        failure.action("switch_next_client_now");
-                        YouTubeServiceManager.instance().switchNextClientNow();
-                        mStallSwitchVideoId = getVideo().videoId;
-                    }
+                    failure.action("switch_next_client_now");
+                    YouTubeServiceManager.instance().switchNextClientNow();
+                    mStallSwitchVideoId = getVideo().videoId;
                 }
+            }
 
-                failure.action(delayed("reload_video", delayMs));
-                mVideoLoaderController.reloadVideo((int) delayMs, failure.getKind());
+            failure.action(delayed("reload_video", delayMs));
+            mVideoLoaderController.reloadVideo((int) delayMs, failure.getKind());
         } else if (isOfflineVideo() && isRepeatedStall()) {
             // A reload didn't help. Its loads failed on their connection (they didn't connect, or no answer came), or they came faster
             // than the format plays: the connection stops answering, it isn't too slow for the format, and a lower one stalls the same

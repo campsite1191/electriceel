@@ -1188,6 +1188,65 @@ public class ErrorFixerControllerTest {
     }
 
     /**
+     * The player's lookups failed (the formats came, so the network is up): waited for, another client would look the same
+     * names up (QYZPW0FN #3)
+     */
+    @Test
+    public void aStartWhoseLookupsFailWaitsForTheNetwork() throws Exception {
+        TestController controller = new TestController(video("p5miU3x4Sr8"));
+        lookupFails();
+
+        controller.onLongBuffering();
+
+        JSONObject event = mLog.readAll().get(0);
+        assertEquals(Arrays.asList("network_wait", "reload_video"), getActions(event));
+        assertEquals("failing", event.getJSONObject("details").getString("lookup"));
+    }
+
+    /**
+     * A connection of the player connected: the lookup gave an address that answers, the hang isn't the lookup's. The client
+     * is switched.
+     */
+    @Test
+    public void aStartWhoseConnectionsWorkSwitchesTheClient() throws Exception {
+        TestController controller = new TestController(video("p5miU3x4Sr8"));
+        addressesFail();
+        connectionWorks();
+
+        controller.onLongBuffering();
+
+        JSONObject event = mLog.readAll().get(0);
+        assertEquals(Arrays.asList("switch_next_client_now", "reload_video"), getActions(event));
+        assertEquals("working", event.getJSONObject("details").getString("lookup"));
+    }
+
+    /**
+     * No connection of the player told anything (e.g. Cronet's, S4PGCB6X #7): the client is switched
+     */
+    @Test
+    public void aStartWithNothingToTellSwitchesTheClient() throws Exception {
+        TestController controller = new TestController(video("p5miU3x4Sr8"));
+
+        controller.onLongBuffering();
+
+        JSONObject event = mLog.readAll().get(0);
+        assertEquals(Arrays.asList("switch_next_client_now", "reload_video"), getActions(event));
+        assertEquals("unknown", event.getJSONObject("details").getString("lookup"));
+    }
+
+    /**
+     * A resumed video that hangs: the client is switched
+     */
+    @Test
+    public void aResumedVideoThatHangsSwitchesTheClient() throws Exception {
+        TestController controller = new TestController(video("p5miU3x4Sr8"), null, playerStub(null, null, 754_000));
+
+        controller.onLongBuffering();
+
+        assertEquals(Arrays.asList("switch_next_client_now", "reload_video"), getActions(mLog.readAll().get(0)));
+    }
+
+    /**
      * A 403 while it played is the client's: switched as before
      */
     @Test

@@ -34,4 +34,10 @@ public class ScrubberTest {
         // An address next to them still goes
         assertEquals("net::ERR_CONNECTION_REFUSED (<ip>)", Scrubber.scrub("net::ERR_CONNECTION_REFUSED (2001:db8::1)"));
     }
+
+    @Test
+    public void emailsAreLeftOut() {
+        assertEquals("Failed to connect to proxy.example.org/<ip>:3128 for <email>",
+                Scrubber.scrub("Failed to connect to proxy.example.org/203.0.113.5:3128 for someone@example.com"));
+    }
 }
