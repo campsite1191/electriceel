@@ -11,11 +11,11 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
  */
 public class NextFrameAction extends Action {
     public NextFrameAction(Context context) {
-        super(R.id.action_next_frame);
-        Drawable uncoloredDrawable = ContextCompat.getDrawable(context, R.drawable.action_next_frame);
+        super(com.liskovsoft.smartyoutubetv2.common.R.id.action_next_frame);
+        Drawable uncoloredDrawable = ContextCompat.getDrawable(context, com.liskovsoft.smartyoutubetv2.common.R.drawable.action_next_frame);
 
         setIcon(uncoloredDrawable);
         setLabel1(context.getString(
-                R.string.action_next_frame));
+                com.liskovsoft.smartyoutubetv2.common.R.string.action_next_frame));
     }
 }

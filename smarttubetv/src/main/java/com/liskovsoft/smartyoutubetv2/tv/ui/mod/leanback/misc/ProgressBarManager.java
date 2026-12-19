@@ -66,7 +66,7 @@ public final class ProgressBarManager {
                 rootView.getContext(), null, android.R.attr.progressBarStyleLarge);
         progressBarView.setIndeterminate(true);
         progressBarView.setIndeterminateDrawable(
-                ContextCompat.getDrawable(rootView.getContext(), R.drawable.progress_large_holo));
+                ContextCompat.getDrawable(rootView.getContext(), com.liskovsoft.sharedutils.R.drawable.progress_large_holo));
 
         FrameLayout.LayoutParams progressBarParams = new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.WRAP_CONTENT,

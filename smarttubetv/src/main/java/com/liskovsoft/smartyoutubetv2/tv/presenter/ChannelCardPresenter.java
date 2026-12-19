@@ -73,7 +73,7 @@ public class ChannelCardPresenter extends LongClickPresenter {
 
         container.setOnFocusChangeListener((v, hasFocus) -> {
             int backgroundColor = hasFocus ? mSelectedBackgroundColor :
-                    textView.getTag(R.id.channel_new_content) != null ? mNewContentBackgroundColor : mDefaultBackgroundColor;
+                    textView.getTag(com.liskovsoft.smartyoutubetv2.common.R.id.channel_new_content) != null ? mNewContentBackgroundColor : mDefaultBackgroundColor;
             int textColor = hasFocus ? mSelectedTextColor : mDefaultTextColor;
             
             textView.setBackgroundColor(backgroundColor);
@@ -113,7 +113,7 @@ public class ChannelCardPresenter extends LongClickPresenter {
 
         // We should setup props each time because object may be reused by the underlying RecyclerView
         textView.setBackgroundColor(video.hasNewContent ? mNewContentBackgroundColor : mDefaultBackgroundColor);
-        textView.setTag(R.id.channel_new_content, video.hasNewContent ? true : null);
+        textView.setTag(com.liskovsoft.smartyoutubetv2.common.R.id.channel_new_content, video.hasNewContent ? true : null);
 
 
         ImageView imageView = viewHolder.view.findViewById(R.id.channel_image);
@@ -140,7 +140,7 @@ public class ChannelCardPresenter extends LongClickPresenter {
             return video.getTitle();
         }
 
-        return VideoCardPresenter.addMark(context, video.getTitle(), R.string.aislist_mark,
+        return VideoCardPresenter.addMark(context, video.getTitle(), com.liskovsoft.smartyoutubetv2.common.R.string.aislist_mark,
                 AiSListFilterData.instance(context).getMarkColor(video.aiMarkList), selected);
     }
 

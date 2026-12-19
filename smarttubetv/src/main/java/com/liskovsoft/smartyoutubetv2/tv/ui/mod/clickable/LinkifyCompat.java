@@ -175,7 +175,7 @@ public final class LinkifyCompat {
 
     public static boolean addLinks(@NonNull TextView text, @LinkifyMask int mask, LinkifyClickHandler onClick) {
         if (onClick != null) {
-            text.setTag(R.id.linkify_click_handler, onClick);
+            text.setTag(com.liskovsoft.smartyoutubetv2.common.R.id.linkify_click_handler, onClick);
         }
 
         return addLinks(text, mask);
@@ -477,7 +477,7 @@ public final class LinkifyCompat {
         URLSpan span = new URLSpan(url) {
             @Override
             public void onClick(View widget) {
-                Object tag = widget.getTag(R.id.linkify_click_handler);
+                Object tag = widget.getTag(com.liskovsoft.smartyoutubetv2.common.R.id.linkify_click_handler);
                 if (tag != null) {
                     ((LinkifyClickHandler) tag).onUrlClick(url);
                 } else {
@@ -493,7 +493,7 @@ public final class LinkifyCompat {
         URLSpan span = new URLSpan(url) {
             @Override
             public void onClick(View widget) {
-                Object tag = widget.getTag(R.id.linkify_click_handler);
+                Object tag = widget.getTag(com.liskovsoft.smartyoutubetv2.common.R.id.linkify_click_handler);
                 if (tag != null) {
                     ((LinkifyClickHandler) tag).onTimeClick(url);
                 }

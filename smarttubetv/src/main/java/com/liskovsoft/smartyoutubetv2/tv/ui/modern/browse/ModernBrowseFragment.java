@@ -174,7 +174,7 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
                 mShellState.setMicListening(listening);
 
                 if (listening) {
-                    mShellState.setSearchText(getString(R.string.lb_search_bar_hint_speech));
+                    mShellState.setSearchText(getString(androidx.leanback.R.string.lb_search_bar_hint_speech));
                 } else {
                     updateSearchBox();
                 }
@@ -498,7 +498,7 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
     private void showSearchKeyboard() {
         if (isChannelsSearch()) {
             // Empty: all the channels again
-            SimpleEditDialog.showSearch(getContext(), getString(R.string.search_box_channels),
+            SimpleEditDialog.showSearch(getContext(), getString(com.liskovsoft.smartyoutubetv2.common.R.string.search_box_channels),
                     ((ModernChannelsView) mSection).getFilter(), text -> {
                         filterChannels(text);
                         return true;
@@ -551,7 +551,7 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
 
         if (isChannelsSearch()) {
             String filter = ((ModernChannelsView) mSection).getFilter();
-            mShellState.setSearchText(TextUtils.isEmpty(filter) ? getString(R.string.search_box_channels) : filter);
+            mShellState.setSearchText(TextUtils.isEmpty(filter) ? getString(com.liskovsoft.smartyoutubetv2.common.R.string.search_box_channels) : filter);
             return;
         }
 
@@ -563,7 +563,7 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
         } else if (isSectionSearch) {
             mShellState.setSearchText(getString(BrowsePresenter.getSectionSearchName(mSectionId)));
         } else {
-            mShellState.setSearchText(getString(R.string.settings_search));
+            mShellState.setSearchText(getString(com.liskovsoft.smartyoutubetv2.common.R.string.settings_search));
         }
     }
 
@@ -1117,7 +1117,7 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
         }
 
         int toggle = presenter.getSingleToggle();
-        mShellState.setQuickToggleDescription(toggle == -1 ? getString(R.string.quick_toggles) : presenter.getState(toggle));
+        mShellState.setQuickToggleDescription(toggle == -1 ? getString(com.liskovsoft.smartyoutubetv2.common.R.string.quick_toggles) : presenter.getState(toggle));
     }
 
     private void updateAccount() {
@@ -1130,7 +1130,7 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
         if (current != null) {
             mShellState.setAccountName(current.getName() != null ? current.getName() : current.getEmail());
         } else {
-            mShellState.setAccountName(getString(R.string.dialog_add_account));
+            mShellState.setAccountName(getString(com.liskovsoft.smartyoutubetv2.common.R.string.dialog_add_account));
         }
     }
 

@@ -92,9 +92,9 @@ public class ModernSchemesTest {
             Resources.Theme theme = newTheme(themeResId);
             String name = getContext().getResources().getResourceEntryName(themeResId);
 
-            assertEquals(name, R.color.lb_preference_decor_list_background, resolveResId(theme, R.attr.modernPrefPanelBackground));
-            assertEquals(name, R.color.lb_preference_item_primary_text_color, resolveResId(theme, R.attr.modernPrefItemTextColor));
-            assertSameValue(name, theme, R.attr.defaultBrandColor, R.attr.modernPrefTitleBackground);
+            assertEquals(name, androidx.leanback.preference.R.color.lb_preference_decor_list_background, resolveResId(theme, R.attr.modernPrefPanelBackground));
+            assertEquals(name, androidx.leanback.preference.R.color.lb_preference_item_primary_text_color, resolveResId(theme, R.attr.modernPrefItemTextColor));
+            assertSameValue(name, theme, androidx.leanback.R.attr.defaultBrandColor, R.attr.modernPrefTitleBackground);
             assertSameValue(name, theme, android.R.attr.listChoiceIndicatorMultiple, R.attr.modernPrefCheckBox);
             assertSameValue(name, theme, android.R.attr.listChoiceIndicatorSingle, R.attr.modernPrefRadioButton);
             // The list rows take the theme's own radio button and checkbox, as the library's rows do

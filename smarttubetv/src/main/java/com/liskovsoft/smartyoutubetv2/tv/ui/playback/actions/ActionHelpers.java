@@ -16,11 +16,11 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
 public class ActionHelpers {
     public static int getIconHighlightColor(Context context) {
         TypedValue outValue = new TypedValue();
-        if (context.getTheme().resolveAttribute(R.attr.playbackControlsIconHighlightColor,
+        if (context.getTheme().resolveAttribute(androidx.leanback.R.attr.playbackControlsIconHighlightColor,
                 outValue, true)) {
             return outValue.data;
         }
-        return ContextCompat.getColor(context, R.color.lb_playback_icon_highlight_no_theme);
+        return ContextCompat.getColor(context, androidx.leanback.R.color.lb_playback_icon_highlight_no_theme);
     }
 
     public static int getIconGrayedOutColor(Context context) {
@@ -45,11 +45,11 @@ public class ActionHelpers {
     public static Drawable getStyledDrawable(Context context, int index) {
         TypedValue outValue = new TypedValue();
         if (!context.getTheme().resolveAttribute(
-                R.attr.playbackControlsActionIcons, outValue, false)) {
+                androidx.leanback.R.attr.playbackControlsActionIcons, outValue, false)) {
             return null;
         }
         TypedArray array = context.getTheme().obtainStyledAttributes(outValue.data,
-                R.styleable.lbPlaybackControlsActionIcons);
+                androidx.leanback.R.styleable.lbPlaybackControlsActionIcons);
         Drawable drawable = array.getDrawable(index);
         array.recycle();
         return drawable;

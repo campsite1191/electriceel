@@ -1302,7 +1302,7 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
             if (requiredItems != null) {
                 for (OptionItem requiredItem : requiredItems) {
                     if (!requiredItem.isSelected()) {
-                        MessageHelpers.showMessage(getContext(), getContext().getString(R.string.require_checked, requiredItem.getTitle()));
+                        MessageHelpers.showMessage(getContext(), getContext().getString(com.liskovsoft.smartyoutubetv2.common.R.string.require_checked, requiredItem.getTitle()));
                     }
                 }
             }
@@ -1704,7 +1704,7 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
                         titles.add(item.getTitle());
                     }
                 }
-                return !hasChecks ? null : titles.isEmpty() ? getContext().getString(R.string.modern_off) : TextUtils.join(", ", titles);
+                return !hasChecks ? null : titles.isEmpty() ? getContext().getString(com.liskovsoft.smartyoutubetv2.common.R.string.modern_off) : TextUtils.join(", ", titles);
             case OptionCategory.TYPE_SINGLE_BUTTON:
                 // Its description under it, as in the side panel
                 return category.options.get(0).getDescription();

@@ -12,40 +12,40 @@ import static org.junit.Assert.assertEquals;
 public class ModernActionStyleTest {
     @Test
     public void groups_followReferenceLayout() {
-        assertEquals(ModernActionStyle.GROUP_LEFT, ModernActionStyle.groupOf(R.id.action_channel, false));
-        assertEquals(ModernActionStyle.GROUP_LEFT, ModernActionStyle.groupOf(R.id.action_info, false));
-        assertEquals(ModernActionStyle.GROUP_SOCIAL, ModernActionStyle.groupOf(R.id.action_thumbs_up, false));
-        assertEquals(ModernActionStyle.GROUP_SOCIAL, ModernActionStyle.groupOf(R.id.action_chat, false));
-        assertEquals(ModernActionStyle.GROUP_OTHER, ModernActionStyle.groupOf(R.id.lb_control_high_quality, false));
-        assertEquals(ModernActionStyle.GROUP_OTHER, ModernActionStyle.groupOf(R.id.action_video_speed, false));
-        assertEquals(ModernActionStyle.GROUP_TRANSPORT, ModernActionStyle.groupOf(R.id.action_video_speed, true));
+        assertEquals(ModernActionStyle.GROUP_LEFT, ModernActionStyle.groupOf(com.liskovsoft.smartyoutubetv2.common.R.id.action_channel, false));
+        assertEquals(ModernActionStyle.GROUP_LEFT, ModernActionStyle.groupOf(com.liskovsoft.smartyoutubetv2.common.R.id.action_info, false));
+        assertEquals(ModernActionStyle.GROUP_SOCIAL, ModernActionStyle.groupOf(com.liskovsoft.smartyoutubetv2.common.R.id.action_thumbs_up, false));
+        assertEquals(ModernActionStyle.GROUP_SOCIAL, ModernActionStyle.groupOf(com.liskovsoft.smartyoutubetv2.common.R.id.action_chat, false));
+        assertEquals(ModernActionStyle.GROUP_OTHER, ModernActionStyle.groupOf(androidx.leanback.R.id.lb_control_high_quality, false));
+        assertEquals(ModernActionStyle.GROUP_OTHER, ModernActionStyle.groupOf(com.liskovsoft.smartyoutubetv2.common.R.id.action_video_speed, false));
+        assertEquals(ModernActionStyle.GROUP_TRANSPORT, ModernActionStyle.groupOf(com.liskovsoft.smartyoutubetv2.common.R.id.action_video_speed, true));
     }
 
     @Test
     public void shapes() {
-        assertEquals(ModernActionStyle.SHAPE_AVATAR, ModernActionStyle.shapeOf(R.id.action_channel));
+        assertEquals(ModernActionStyle.SHAPE_AVATAR, ModernActionStyle.shapeOf(com.liskovsoft.smartyoutubetv2.common.R.id.action_channel));
         // The video description is the "i" icon (final layout of the player)
-        assertEquals(ModernActionStyle.SHAPE_ICON, ModernActionStyle.shapeOf(R.id.action_info));
-        assertEquals(R.drawable.modern_ic_info, ModernActionStyle.iconOf(R.id.action_info, false));
-        assertEquals(ModernActionStyle.SHAPE_ICON, ModernActionStyle.shapeOf(R.id.action_subscribe));
-        assertEquals(ModernActionStyle.SHAPE_ICON, ModernActionStyle.shapeOf(R.id.action_thumbs_up));
+        assertEquals(ModernActionStyle.SHAPE_ICON, ModernActionStyle.shapeOf(com.liskovsoft.smartyoutubetv2.common.R.id.action_info));
+        assertEquals(R.drawable.modern_ic_info, ModernActionStyle.iconOf(com.liskovsoft.smartyoutubetv2.common.R.id.action_info, false));
+        assertEquals(ModernActionStyle.SHAPE_ICON, ModernActionStyle.shapeOf(com.liskovsoft.smartyoutubetv2.common.R.id.action_subscribe));
+        assertEquals(ModernActionStyle.SHAPE_ICON, ModernActionStyle.shapeOf(com.liskovsoft.smartyoutubetv2.common.R.id.action_thumbs_up));
     }
 
     @Test
     public void icons_dependOnState() {
-        assertEquals(R.drawable.modern_ic_thumb_up, ModernActionStyle.iconOf(R.id.action_thumbs_up, false));
-        assertEquals(R.drawable.modern_ic_thumb_up_filled, ModernActionStyle.iconOf(R.id.action_thumbs_up, true));
-        assertEquals(R.drawable.modern_ic_high_quality, ModernActionStyle.iconOf(R.id.lb_control_high_quality, false));
-        assertEquals(0, ModernActionStyle.iconOf(R.id.action_channel, false));
-        assertEquals(R.drawable.modern_ic_notifications, ModernActionStyle.iconOf(R.id.action_subscribe, false));
-        assertEquals(R.drawable.modern_ic_notifications_filled, ModernActionStyle.iconOf(R.id.action_subscribe, true));
+        assertEquals(R.drawable.modern_ic_thumb_up, ModernActionStyle.iconOf(com.liskovsoft.smartyoutubetv2.common.R.id.action_thumbs_up, false));
+        assertEquals(R.drawable.modern_ic_thumb_up_filled, ModernActionStyle.iconOf(com.liskovsoft.smartyoutubetv2.common.R.id.action_thumbs_up, true));
+        assertEquals(R.drawable.modern_ic_high_quality, ModernActionStyle.iconOf(androidx.leanback.R.id.lb_control_high_quality, false));
+        assertEquals(0, ModernActionStyle.iconOf(com.liskovsoft.smartyoutubetv2.common.R.id.action_channel, false));
+        assertEquals(R.drawable.modern_ic_notifications, ModernActionStyle.iconOf(com.liskovsoft.smartyoutubetv2.common.R.id.action_subscribe, false));
+        assertEquals(R.drawable.modern_ic_notifications_filled, ModernActionStyle.iconOf(com.liskovsoft.smartyoutubetv2.common.R.id.action_subscribe, true));
     }
 
     @Test
     public void startGroup_avatarDescriptionSubscription() {
-        int avatar = startOrder(R.id.action_channel);
-        int description = startOrder(R.id.action_info);
-        int subscription = startOrder(R.id.action_subscribe);
+        int avatar = startOrder(com.liskovsoft.smartyoutubetv2.common.R.id.action_channel);
+        int description = startOrder(com.liskovsoft.smartyoutubetv2.common.R.id.action_info);
+        int subscription = startOrder(com.liskovsoft.smartyoutubetv2.common.R.id.action_subscribe);
         org.junit.Assert.assertTrue(avatar < description && description < subscription);
     }
 
@@ -54,11 +54,11 @@ public class ModernActionStyleTest {
      */
     @Test
     public void timestamps_nextToTheDescription() {
-        assertEquals(ModernActionStyle.GROUP_LEFT, ModernActionStyle.groupOf(R.id.action_timestamps, false));
-        assertEquals(R.drawable.modern_ic_timestamps, ModernActionStyle.iconOf(R.id.action_timestamps, false));
-        assertEquals(R.drawable.modern_ic_timestamps_filled, ModernActionStyle.iconOf(R.id.action_timestamps, true));
-        assertEquals(startOrder(R.id.action_info) + 1, startOrder(R.id.action_timestamps));
-        assertEquals(startOrder(R.id.action_timestamps) + 1, startOrder(R.id.action_video_links));
+        assertEquals(ModernActionStyle.GROUP_LEFT, ModernActionStyle.groupOf(com.liskovsoft.smartyoutubetv2.common.R.id.action_timestamps, false));
+        assertEquals(R.drawable.modern_ic_timestamps, ModernActionStyle.iconOf(com.liskovsoft.smartyoutubetv2.common.R.id.action_timestamps, false));
+        assertEquals(R.drawable.modern_ic_timestamps_filled, ModernActionStyle.iconOf(com.liskovsoft.smartyoutubetv2.common.R.id.action_timestamps, true));
+        assertEquals(startOrder(com.liskovsoft.smartyoutubetv2.common.R.id.action_info) + 1, startOrder(com.liskovsoft.smartyoutubetv2.common.R.id.action_timestamps));
+        assertEquals(startOrder(com.liskovsoft.smartyoutubetv2.common.R.id.action_timestamps) + 1, startOrder(com.liskovsoft.smartyoutubetv2.common.R.id.action_video_links));
     }
 
     /**
@@ -66,11 +66,11 @@ public class ModernActionStyleTest {
      */
     @Test
     public void videoLinks_afterTheTimestamps() {
-        assertEquals(ModernActionStyle.GROUP_LEFT, ModernActionStyle.groupOf(R.id.action_video_links, false));
-        assertEquals(R.drawable.modern_ic_video_links, ModernActionStyle.iconOf(R.id.action_video_links, false));
-        assertEquals(R.drawable.modern_ic_video_links_filled, ModernActionStyle.iconOf(R.id.action_video_links, true));
-        assertEquals(startOrder(R.id.action_timestamps) + 1, startOrder(R.id.action_video_links));
-        assertEquals(startOrder(R.id.action_video_links) + 1, startOrder(R.id.action_subscribe));
+        assertEquals(ModernActionStyle.GROUP_LEFT, ModernActionStyle.groupOf(com.liskovsoft.smartyoutubetv2.common.R.id.action_video_links, false));
+        assertEquals(R.drawable.modern_ic_video_links, ModernActionStyle.iconOf(com.liskovsoft.smartyoutubetv2.common.R.id.action_video_links, false));
+        assertEquals(R.drawable.modern_ic_video_links_filled, ModernActionStyle.iconOf(com.liskovsoft.smartyoutubetv2.common.R.id.action_video_links, true));
+        assertEquals(startOrder(com.liskovsoft.smartyoutubetv2.common.R.id.action_timestamps) + 1, startOrder(com.liskovsoft.smartyoutubetv2.common.R.id.action_video_links));
+        assertEquals(startOrder(com.liskovsoft.smartyoutubetv2.common.R.id.action_video_links) + 1, startOrder(com.liskovsoft.smartyoutubetv2.common.R.id.action_subscribe));
     }
 
     /**
@@ -78,9 +78,9 @@ public class ModernActionStyleTest {
      */
     @Test
     public void clocks_onTheRight() {
-        assertEquals(ModernActionStyle.GROUP_OTHER, ModernActionStyle.groupOf(R.id.action_clocks, false));
-        assertEquals(R.drawable.modern_ic_schedule, ModernActionStyle.iconOf(R.id.action_clocks, false));
-        assertEquals(R.drawable.modern_ic_schedule_filled, ModernActionStyle.iconOf(R.id.action_clocks, true));
+        assertEquals(ModernActionStyle.GROUP_OTHER, ModernActionStyle.groupOf(com.liskovsoft.smartyoutubetv2.common.R.id.action_clocks, false));
+        assertEquals(R.drawable.modern_ic_schedule, ModernActionStyle.iconOf(com.liskovsoft.smartyoutubetv2.common.R.id.action_clocks, false));
+        assertEquals(R.drawable.modern_ic_schedule_filled, ModernActionStyle.iconOf(com.liskovsoft.smartyoutubetv2.common.R.id.action_clocks, true));
     }
 
     /**
@@ -88,9 +88,9 @@ public class ModernActionStyleTest {
      */
     @Test
     public void audioOnly_onTheRight() {
-        assertEquals(ModernActionStyle.GROUP_OTHER, ModernActionStyle.groupOf(R.id.action_audio_only, false));
-        assertEquals(R.drawable.modern_ic_headphones, ModernActionStyle.iconOf(R.id.action_audio_only, false));
-        assertEquals(R.drawable.modern_ic_headphones_filled, ModernActionStyle.iconOf(R.id.action_audio_only, true));
+        assertEquals(ModernActionStyle.GROUP_OTHER, ModernActionStyle.groupOf(com.liskovsoft.smartyoutubetv2.common.R.id.action_audio_only, false));
+        assertEquals(R.drawable.modern_ic_headphones, ModernActionStyle.iconOf(com.liskovsoft.smartyoutubetv2.common.R.id.action_audio_only, false));
+        assertEquals(R.drawable.modern_ic_headphones_filled, ModernActionStyle.iconOf(com.liskovsoft.smartyoutubetv2.common.R.id.action_audio_only, true));
     }
 
     /**

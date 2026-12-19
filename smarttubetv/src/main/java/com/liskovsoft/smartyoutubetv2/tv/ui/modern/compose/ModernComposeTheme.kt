@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.modern.compose
 
+import com.liskovsoft.smartyoutubetv2.common.R as CommonR
+
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
@@ -52,7 +54,7 @@ fun rememberModernPalette(): ModernPalette {
             brand = Color(ModernColorScheme.brand(context)),
             background = Color(ModernColorScheme.background(context)),
             borderSubtle = Color(ModernColorScheme.borderSubtle(context)),
-            liveBadge = Color(ContextCompat.getColor(context, R.color.dark_red)),
+            liveBadge = Color(ContextCompat.getColor(context, CommonR.color.dark_red)),
             durationBadge = Color(ContextCompat.getColor(context, R.color.modern_duration_bg)),
             thumbPlaceholder = Color(ContextCompat.getColor(context, R.color.modern_surface_thumb_placeholder)),
             isLight = ModernColorScheme.isLight(context),

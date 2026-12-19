@@ -10,12 +10,12 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
  */
 public class HighQualityAction extends Action {
     public HighQualityAction(Context context) {
-        super(R.id.lb_control_high_quality);
+        super(androidx.leanback.R.id.lb_control_high_quality);
         BitmapDrawable uncoloredDrawable = (BitmapDrawable) ActionHelpers.getStyledDrawable(context,
-                R.styleable.lbPlaybackControlsActionIcons_high_quality);
+                androidx.leanback.R.styleable.lbPlaybackControlsActionIcons_high_quality);
 
         setIcon(uncoloredDrawable);
         setLabel1(context.getString(
-                R.string.playback_settings));
+                com.liskovsoft.smartyoutubetv2.common.R.string.playback_settings));
     }
 }

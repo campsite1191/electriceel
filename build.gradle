@@ -1,13 +1,6 @@
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
 apply from: gradle.ext.sharedModulesConstants
 
-// NOT working
-// Running 'gradle wrapper' will generate gradlew
-wrapper {
-    gradleVersion = gradleVersion
-    distributionType = Wrapper.DistributionType.BIN
-}
-
 buildscript {
     apply from: gradle.ext.sharedModulesConstants
 
@@ -77,7 +70,6 @@ allprojects {
         resolutionStrategy.force 'androidx.annotation:annotation:' + annotationXVersion
         // Match the bundled Cronet (cronet-okhttp asks for an older cronet-api)
         resolutionStrategy.force 'org.chromium.net:cronet:' + cronetApiVersion
-        resolutionStrategy.force 'androidx.multidex:multidex:' + multiDexVersion
 
 
     }

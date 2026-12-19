@@ -8,9 +8,9 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
  */
 public class ContentBlockAction extends TwoStateAction {
     public ContentBlockAction(Context context) {
-        super(context, R.id.action_content_block, R.drawable.action_content_block);
+        super(context, com.liskovsoft.smartyoutubetv2.common.R.id.action_content_block, com.liskovsoft.smartyoutubetv2.common.R.drawable.action_content_block);
 
-        String label = context.getString(R.string.content_block_provider);
+        String label = context.getString(com.liskovsoft.smartyoutubetv2.common.R.string.content_block_provider);
         String[] labels = new String[2];
         // Note, labels denote the action taken when clicked
         labels[INDEX_OFF] = label;

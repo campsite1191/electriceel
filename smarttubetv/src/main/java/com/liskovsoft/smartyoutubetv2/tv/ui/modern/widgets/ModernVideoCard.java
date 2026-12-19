@@ -230,7 +230,7 @@ public class ModernVideoCard extends LinearLayout {
         mKind = kindOf(video);
         // As the classic channel cards: the "AI" marker before the name of a listed channel
         mTitle.setText(mKind == KIND_CHANNEL && video.aiMarkList != -1 ? VideoCardPresenter.addMark(getContext(), video.getTitle(),
-                R.string.aislist_mark, AiSListFilterData.instance(getContext()).getMarkColor(video.aiMarkList), false) : video.getTitle());
+                com.liskovsoft.smartyoutubetv2.common.R.string.aislist_mark, AiSListFilterData.instance(getContext()).getMarkColor(video.aiMarkList), false) : video.getTitle());
 
         // As the classic cards: the second title shortened for a short, the markers of Hide or mark content before it
         CardMetadata meta = CardMetadata.parse(VideoCardPresenter.getSecondTitle(video));

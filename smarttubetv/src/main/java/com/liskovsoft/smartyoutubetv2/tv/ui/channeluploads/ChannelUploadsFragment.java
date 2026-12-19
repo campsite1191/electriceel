@@ -133,7 +133,7 @@ public class ChannelUploadsFragment extends VideoGridFragment implements Channel
             return;
         }
 
-        SimpleEditDialog.showSearch(getContext(), getString(R.string.search_in_playlist), mChannelUploadsPresenter.getSearchQuery(), query -> {
+        SimpleEditDialog.showSearch(getContext(), getString(com.liskovsoft.smartyoutubetv2.common.R.string.search_in_playlist), mChannelUploadsPresenter.getSearchQuery(), query -> {
             if (!TextUtils.isEmpty(query)) {
                 mChannelUploadsPresenter.onSearchSubmit(query);
             }
@@ -157,7 +157,7 @@ public class ChannelUploadsFragment extends VideoGridFragment implements Channel
         mKindOrb.setVisibility(mHasKindToggle ? View.VISIBLE : View.GONE);
         mKindOrb.setOrbIcon(ContextCompat.getDrawable(getContext(), mIsShortsKind ? R.drawable.modern_ic_shorts : R.drawable.modern_ic_smart_display));
         // By its icon alone, no tooltip. Its name only for what reads the screen aloud.
-        mKindOrb.setContentDescription(getString(mIsShortsKind ? R.string.header_shorts : R.string.context_menu_videos));
+        mKindOrb.setContentDescription(getString(mIsShortsKind ? com.liskovsoft.smartyoutubetv2.common.R.string.header_shorts : com.liskovsoft.smartyoutubetv2.common.R.string.context_menu_videos));
         mIsKindOrbShown = true;
     }
 

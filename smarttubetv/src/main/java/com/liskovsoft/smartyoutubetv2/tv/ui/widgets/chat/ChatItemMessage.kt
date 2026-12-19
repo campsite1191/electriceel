@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.widgets.chat
 
+import com.liskovsoft.smartyoutubetv2.common.R as CommonR
+
 import android.content.Context
 import android.text.SpannableString
 import android.text.Spanned
@@ -58,7 +60,7 @@ class ChatItemMessage {
                     commentItem.likeCount?.let { likes(it) },
                     commentItem.publishedDate,
                     commentItem.replyCount,
-                    if (commentItem.isLiked) "(%s)".format(context.getString(R.string.you_liked)) else null
+                    if (commentItem.isLiked) "(%s)".format(context.getString(CommonR.string.you_liked)) else null
                 )
                 message.text = TextUtils.concat(Utils.bold(header), "\n", Utils.createSmallNewLine(), comment)
             }

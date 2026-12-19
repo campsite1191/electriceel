@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.modern.compose
 
+import com.liskovsoft.smartyoutubetv2.common.R as CommonR
+
 import android.graphics.Typeface
 import android.os.Handler
 import android.os.Looper
@@ -148,7 +150,7 @@ fun ModernCard(
             VideoCardPresenter.addMark(
                 context,
                 video.title,
-                R.string.aislist_mark,
+                CommonR.string.aislist_mark,
                 AiSListFilterData.instance(context).getMarkColor(video.aiMarkList),
                 false,
             ).toAnnotatedString() ?: AnnotatedString("")

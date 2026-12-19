@@ -288,7 +288,7 @@ public class SearchSupportFragment extends Fragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        View root = inflater.inflate(R.layout.lb_search_fragment, container, false);
+        View root = inflater.inflate(androidx.leanback.R.layout.lb_search_fragment, container, false);
 
         FrameLayout searchFrame = (FrameLayout) root.findViewById(R.id.lb_search_frame);
         mSearchBar = (SearchBar) searchFrame.findViewById(R.id.lb_search_bar);
@@ -407,13 +407,13 @@ public class SearchSupportFragment extends Fragment {
         }
 
         // Inject the RowsSupportFragment in the results container
-        if (getChildFragmentManager().findFragmentById(R.id.lb_results_frame) == null) {
+        if (getChildFragmentManager().findFragmentById(androidx.leanback.R.id.lb_results_frame) == null) {
             mRowsSupportFragment = new RowsSupportFragment();
             getChildFragmentManager().beginTransaction()
-                    .replace(R.id.lb_results_frame, mRowsSupportFragment).commitAllowingStateLoss();
+                    .replace(androidx.leanback.R.id.lb_results_frame, mRowsSupportFragment).commitAllowingStateLoss();
         } else {
             mRowsSupportFragment = (RowsSupportFragment) getChildFragmentManager()
-                    .findFragmentById(R.id.lb_results_frame);
+                    .findFragmentById(androidx.leanback.R.id.lb_results_frame);
         }
         mRowsSupportFragment.setOnItemViewSelectedListener(new OnItemViewSelectedListener() {
             @Override
@@ -451,7 +451,7 @@ public class SearchSupportFragment extends Fragment {
 
         VerticalGridView list = mRowsSupportFragment.getVerticalGridView();
         int mContainerListAlignTop =
-                getResources().getDimensionPixelSize(R.dimen.lb_search_browse_rows_align_top);
+                getResources().getDimensionPixelSize(androidx.leanback.R.dimen.lb_search_browse_rows_align_top);
         list.setItemAlignmentOffset(0);
         list.setItemAlignmentOffsetPercent(VerticalGridView.ITEM_ALIGN_OFFSET_PERCENT_DISABLED);
         list.setWindowAlignmentOffset(mContainerListAlignTop);

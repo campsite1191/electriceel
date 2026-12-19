@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.modern.common
 
+import com.liskovsoft.smartyoutubetv2.common.R as CommonR
+
 import android.content.Context
 import android.text.TextUtils
 import android.view.LayoutInflater
@@ -42,13 +44,13 @@ object ModernStatePage {
             addAction(actions, data.actionText, Runnable { data.onAction() })
         } else if (data is CategoryEmptyError && isEmpty(data.error)) {
             icon.setImageResource(R.drawable.modern_ic_video_library)
-            title.setText(R.string.nothing_found)
-            addAction(actions, retry?.let { context.getString(R.string.modern_try_again) }, retry)
+            title.setText(CommonR.string.nothing_found)
+            addAction(actions, retry?.let { context.getString(CommonR.string.modern_try_again) }, retry)
         } else if (data is CategoryEmptyError) {
             val error = data.error!!
             icon.setImageResource(R.drawable.modern_ic_info)
             icon.rotation = 180f
-            val message = context.getString(R.string.msg_cant_load_content).split("\n", limit = 2)
+            val message = context.getString(CommonR.string.msg_cant_load_content).split("\n", limit = 2)
             title.text = trimEnd(message[0])
             setText(text, message.getOrNull(1))
             val described = ErrorMessages.describe(error)
@@ -60,7 +62,7 @@ object ModernStatePage {
                     "${error.javaClass.simpleName}: ${error.message}"
                 },
             )
-            addAction(actions, retry?.let { context.getString(R.string.modern_try_again) }, retry)
+            addAction(actions, retry?.let { context.getString(CommonR.string.modern_try_again) }, retry)
             addAction(actions, data.actionText, Runnable { data.onAction() })
         } else {
             icon.setImageResource(R.drawable.modern_ic_info)

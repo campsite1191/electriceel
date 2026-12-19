@@ -1,24 +1,5 @@
 apply from: gradle.ext.sharedModulesConstants
 
-buildscript {
-    repositories {
-        google()
-        mavenCentral()
-    }
-
-    dependencies {
-        // These docs use an open ended version so that our plugin
-        // can be updated quickly in response to Android tooling updates
-
-        // Check that you have the Google Services Gradle plugin v4.3.2 or later
-        // (if not, add it).
-
-
-        // Add the Crashlytics Gradle plugin.
-
-    }
-}
-
 apply plugin: 'com.android.built-in-kotlin'
 apply plugin: 'org.jetbrains.kotlin.plugin.compose'
 apply plugin: 'org.jetbrains.kotlin.plugin.serialization'
@@ -34,15 +15,14 @@ android {
     namespace 'com.liskovsoft.smartyoutubetv2.tv'
     // FIX: Default interface methods are only supported starting with Android N (--min-api 24)
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_24
-        targetCompatibility JavaVersion.VERSION_24
+        sourceCompatibility JavaVersion.VERSION_26
+        targetCompatibility JavaVersion.VERSION_26
     }
     buildFeatures {
         compose = true
     }
 
     compileSdkVersion project.properties.compileSdkVersion
-    buildToolsVersion project.properties.buildToolsVersion
     testOptions.unitTests.includeAndroidResources = true
     ndkVersion "30.0.16248370" // reduce size of the *.so files (stripping debug symbols)
     
@@ -56,13 +36,6 @@ android {
         versionName "32.97.1"
         resConfigs "en"
         buildConfigField "long", "TIMESTAMP", System.currentTimeMillis() + "L"
-
-        // More info: http://myhexaville.com/2017/03/10/android-multidex/
-        // Additionally, you should extend your application from MultiDexApplication
-        multiDexEnabled = true
-
-        // Trying to fix VerifyError/ClassNotFoundException
-        multiDexKeepProguard file("multidex-keep.pro")
     }
 
     // https://stackoverflow.com/questions/37382057/android-apk-how-to-exclude-a-so-file-from-a-3rd-party-dependency-using-gradle
@@ -107,40 +80,28 @@ android {
         }
     }
 
-    // naming example: SmartYouTubeTV_Xwalk_v6.8.12_r.apk
-    // https://stackoverflow.com/questions/18332474/how-to-set-versionname-in-apk-filename-using-gradle
-    applicationVariants.all { variant ->
-        variant.outputs.all { output ->
-            def project = "ElectricEel"
-            def version = variant.versionName
-            def arch = output.getFilter(com.android.build.OutputFile.ABI)
-            arch = arch != null ? arch : "universal"
-
-            def newApkName = sprintf("%s_%s_%s.apk", [project, version, arch])
-
-            // gradle 4.6 migration
-            output.outputFileName = new File(newApkName)
-        }
-    }
-
-    packagingOptions {
-        // openvpn module fix: More than one file was found with OS independent path 'META-INF/com.android.tools/proguard/coroutines.pro'
-        //exclude 'META-INF/com.android.tools/proguard/coroutines.pro'
-        // Not working!
-        // exclude '**/SearchOrbView.class'
-
-        // Remove unneeded arches from universal apk here because 'splits' cannot do this
-        // exclude "lib/x86_64/**"
-        // exclude "lib/armeabi/**"
-    }
-
-    lintOptions {
+    lint {
         abortOnError true
         // Media3's unstable APIs are used by the playback glue (see common's lintOptions)
         disable 'UnsafeOptInUsageError'
         //checkReleaseBuilds false // fix for ClassNotFoundException: com.android.tools.lint.client.api.Vendor
     }
 
+}
+
+// naming example: ElectricEel_32.97.1_armeabi-v7a.apk
+// https://stackoverflow.com/questions/18332474/how-to-set-versionname-in-apk-filename-using-gradle
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.outputs.forEach { output ->
+            def arch = output.filters.find {
+                it.filterType == com.android.build.api.variant.FilterConfiguration.FilterType.ABI
+            }?.identifier ?: "universal"
+            def version = output.versionName.getOrNull() ?: android.defaultConfig.versionName
+
+            output.outputFileName.set(sprintf("ElectricEel_%s_%s.apk", [version, arch]))
+        }
+    }
 }
 
 dependencies {
@@ -156,7 +117,6 @@ dependencies {
     implementation 'com.github.bumptech.glide:glide:' + glideVersion
     implementation 'com.github.bumptech.glide:annotations:' + glideVersion
     annotationProcessor 'com.github.bumptech.glide:compiler:' + glideVersion
-    implementation 'androidx.multidex:multidex:' + multiDexVersion
 
     //////// BEGIN EXOPLAYER /////////
 

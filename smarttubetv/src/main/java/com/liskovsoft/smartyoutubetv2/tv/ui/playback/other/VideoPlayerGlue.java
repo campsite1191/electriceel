@@ -156,7 +156,7 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         }
 
         // While the row is in its default order, next frame stays where it always was: between play/pause and previous
-        Action nextFrame = mActions.get(R.id.action_next_frame);
+        Action nextFrame = mActions.get(com.liskovsoft.smartyoutubetv2.common.R.id.action_next_frame);
         if (!mPlayerTweaksData.isPlayerButtonsRowReordered(PlayerButtons.PLAYER_CLASSIC, PlayerButtons.CLASSIC_TOP_ROW)
                 && actions.remove(nextFrame)) {
             adapter.add(nextFrame);
@@ -311,7 +311,7 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
      * A collaboration's first two channels as a group, of the size of one avatar (see ChannelAvatars)
      */
     public void setChannelIcons(List<String> iconUrls) {
-        ChannelAction channelAction = (ChannelAction) mActions.get(R.id.action_channel);
+        ChannelAction channelAction = (ChannelAction) mActions.get(com.liskovsoft.smartyoutubetv2.common.R.id.action_channel);
 
         if (channelAction == null) {
             return;
@@ -320,7 +320,7 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         int request = ++mChannelIconRequest;
 
         if (iconUrls == null || iconUrls.isEmpty()) {
-            channelAction.setIcon(ContextCompat.getDrawable(getContext(), R.drawable.action_channel));
+            channelAction.setIcon(ContextCompat.getDrawable(getContext(), com.liskovsoft.smartyoutubetv2.common.R.drawable.action_channel));
             invalidateUi(channelAction);
             return;
         }
@@ -357,7 +357,7 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
     }
 
     public void setNextTitle(CharSequence title) {
-        mSkipNextAction.setLabel1(title != null ? title : getContext().getString(R.string.lb_playback_controls_skip_next));
+        mSkipNextAction.setLabel1(title != null ? title : getContext().getString(com.liskovsoft.smartyoutubetv2.common.R.string.lb_playback_controls_skip_next));
         invalidateUi(mSkipNextAction);
     }
 
@@ -366,7 +366,7 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         super.setVideo(video);
 
         // The comment count on the label of the comments button (shown on focus with the button tooltips)
-        ChatAction chatAction = (ChatAction) mActions.get(R.id.action_chat);
+        ChatAction chatAction = (ChatAction) mActions.get(com.liskovsoft.smartyoutubetv2.common.R.id.action_chat);
 
         if (chatAction != null && chatAction.setCount(video != null ? video.commentCount : null)) {
             invalidateUi(chatAction);
@@ -587,7 +587,7 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
             return false;
         }
 
-        return (action == mActions.get(R.id.lb_control_closed_captioning) || action == mActions.get(R.id.action_video_speed)) &&
+        return (action == mActions.get(androidx.leanback.R.id.lb_control_closed_captioning) || action == mActions.get(com.liskovsoft.smartyoutubetv2.common.R.id.action_video_speed)) &&
                 dispatchLongClickAction(action); // replace short with long
     }
 
@@ -596,7 +596,7 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
             return false;
         }
 
-        return action.getId() == R.id.action_chat;
+        return action.getId() == com.liskovsoft.smartyoutubetv2.common.R.id.action_chat;
     }
 
     @Override

@@ -38,7 +38,7 @@ public class ControlButtonPresenterSelector extends PresenterSelector {
     private final Presenter[] mPresenters;
 
     public ControlButtonPresenterSelector(boolean tooltipsEnabled) {
-        this(tooltipsEnabled, R.layout.lb_control_button_primary, R.layout.lb_control_button_secondary);
+        this(tooltipsEnabled, androidx.leanback.R.layout.lb_control_button_primary, androidx.leanback.R.layout.lb_control_button_secondary);
     }
 
     public ControlButtonPresenterSelector(boolean tooltipsEnabled, int primaryLayoutId, int secondaryLayoutId) {
@@ -83,7 +83,7 @@ public class ControlButtonPresenterSelector extends PresenterSelector {
         public ActionViewHolder(View view) {
             super(view);
             mIcon = (ImageView) view.findViewById(R.id.icon);
-            mLabel = (TextView) view.findViewById(R.id.label);
+            mLabel = (TextView) view.findViewById(androidx.leanback.R.id.label);
             mFocusableView = view.findViewById(R.id.button);
         }
     }

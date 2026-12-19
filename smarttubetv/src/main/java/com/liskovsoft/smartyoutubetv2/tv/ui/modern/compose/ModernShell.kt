@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.modern.compose
 
+import com.liskovsoft.smartyoutubetv2.common.R as CommonR
+
 import android.content.Context
 import android.view.View
 import androidx.compose.animation.core.LinearEasing
@@ -373,7 +375,7 @@ private fun TopBar(
                 ) {
                     Image(
                         painter = painterResource(R.drawable.modern_ic_mic),
-                        contentDescription = context.getString(R.string.settings_search),
+                        contentDescription = context.getString(CommonR.string.settings_search),
                         colorFilter = ColorFilter.tint(if (micFocused) onFocusedPill else inactive),
                         modifier = Modifier.size(ModernTokens.Icon.inline),
                     )
@@ -425,7 +427,7 @@ private fun TopBar(
                 TopBarCircle(
                     context = context,
                     iconRes = if (state.kindToggleShorts) R.drawable.modern_ic_shorts else R.drawable.modern_ic_smart_display,
-                    description = context.getString(if (state.kindToggleShorts) R.string.header_shorts else R.string.context_menu_videos),
+                    description = context.getString(if (state.kindToggleShorts) CommonR.string.header_shorts else CommonR.string.context_menu_videos),
                     enabled = state.searchGroupVisible,
                     inactive = inactive,
                     focusedPill = focusedPill,

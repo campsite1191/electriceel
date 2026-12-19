@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.modern.common
 
+import com.liskovsoft.smartyoutubetv2.common.R as CommonR
+
 import androidx.annotation.DrawableRes
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem
@@ -36,16 +38,16 @@ object ModernIcons {
         put(MediaGroup.TYPE_BLOCKED_AI_CHANNELS, R.drawable.modern_ic_block, R.drawable.modern_ic_block_filled)
         put(MediaGroup.TYPE_SETTINGS, R.drawable.modern_ic_settings, R.drawable.modern_ic_settings_filled)
 
-        settingsIcons[R.drawable.settings_account] = R.drawable.modern_ic_account_circle
-        settingsIcons[R.drawable.settings_app] = R.drawable.modern_ic_apps
-        settingsIcons[R.drawable.settings_main_ui] = R.drawable.modern_ic_dashboard
-        settingsIcons[R.drawable.settings_player] = R.drawable.modern_ic_play_circle
-        settingsIcons[R.drawable.settings_afr] = R.drawable.modern_ic_60fps_select
-        settingsIcons[R.drawable.settings_subtitles] = R.drawable.modern_ic_closed_caption
-        settingsIcons[R.drawable.settings_search] = R.drawable.modern_ic_search
-        settingsIcons[R.drawable.settings_block] = R.drawable.modern_ic_block
-        settingsIcons[R.drawable.settings_dearrow] = R.drawable.modern_ic_swap_vert
-        settingsIcons[R.drawable.settings_about] = R.drawable.modern_ic_info
+        settingsIcons[CommonR.drawable.settings_account] = R.drawable.modern_ic_account_circle
+        settingsIcons[CommonR.drawable.settings_app] = R.drawable.modern_ic_apps
+        settingsIcons[CommonR.drawable.settings_main_ui] = R.drawable.modern_ic_dashboard
+        settingsIcons[CommonR.drawable.settings_player] = R.drawable.modern_ic_play_circle
+        settingsIcons[CommonR.drawable.settings_afr] = R.drawable.modern_ic_60fps_select
+        settingsIcons[CommonR.drawable.settings_subtitles] = R.drawable.modern_ic_closed_caption
+        settingsIcons[CommonR.drawable.settings_search] = R.drawable.modern_ic_search
+        settingsIcons[CommonR.drawable.settings_block] = R.drawable.modern_ic_block
+        settingsIcons[CommonR.drawable.settings_dearrow] = R.drawable.modern_ic_swap_vert
+        settingsIcons[CommonR.drawable.settings_about] = R.drawable.modern_ic_info
     }
 
     @JvmStatic

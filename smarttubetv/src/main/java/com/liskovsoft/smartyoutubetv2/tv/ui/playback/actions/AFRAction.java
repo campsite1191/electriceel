@@ -6,9 +6,9 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
 
 public class AFRAction extends TwoStateAction {
     public AFRAction(Context context) {
-        super(context, R.id.action_afr, R.drawable.action_afr);
+        super(context, com.liskovsoft.smartyoutubetv2.common.R.id.action_afr, com.liskovsoft.smartyoutubetv2.common.R.drawable.action_afr);
 
-        String label = context.getString(R.string.auto_frame_rate);
+        String label = context.getString(com.liskovsoft.smartyoutubetv2.common.R.string.auto_frame_rate);
         String[] labels = new String[2];
         // Note, labels denote the action taken when clicked
         labels[INDEX_OFF] = label;

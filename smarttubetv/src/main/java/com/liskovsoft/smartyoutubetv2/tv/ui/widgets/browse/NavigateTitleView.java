@@ -225,7 +225,7 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
             AccountSettingsPresenter.instance(getContext()).show();
             return true;
         });
-        TooltipCompatHandler.setTooltipText(mAccountView, getContext().getString(R.string.settings_accounts));
+        TooltipCompatHandler.setTooltipText(mAccountView, getContext().getString(com.liskovsoft.smartyoutubetv2.common.R.string.settings_accounts));
 
         mKindToggleView = findViewById(R.id.kind_toggle_orb);
         mKindToggleView.setOnOrbClickedListener(v -> {
@@ -249,7 +249,7 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         mExitPip.setOnOrbClickedListener(v -> ViewManager.instance(getContext()).startView(PlaybackView.class));
         ViewUtil.enableMarquee(mPipTitle);
         ViewUtil.setTextScrollSpeed(mPipTitle, mainUIData.getCardTextScrollSpeed());
-        TooltipCompatHandler.setTooltipText(mExitPip, getContext().getString(R.string.return_to_background_video));
+        TooltipCompatHandler.setTooltipText(mExitPip, getContext().getString(com.liskovsoft.smartyoutubetv2.common.R.string.return_to_background_video));
 
         mGlobalClock = findViewById(R.id.global_clock);
         mClockUpdater = new CornerClocksUpdater(getContext());
@@ -346,8 +346,8 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         } else {
             Colors orbColors = mAccountView.getOrbColors();
             mAccountView.setOrbColors(new Colors(orbColors.color, orbColors.brightColor, ContextCompat.getColor(getContext(), R.color.orb_icon_color)));
-            mAccountView.setOrbIcon(ContextCompat.getDrawable(getContext(), R.drawable.browse_title_account));
-            TooltipCompatHandler.setTooltipText(mAccountView, getContext().getString(R.string.dialog_account_none));
+            mAccountView.setOrbIcon(ContextCompat.getDrawable(getContext(), com.liskovsoft.smartyoutubetv2.common.R.drawable.browse_title_account));
+            TooltipCompatHandler.setTooltipText(mAccountView, getContext().getString(com.liskovsoft.smartyoutubetv2.common.R.string.dialog_account_none));
         }
     }
 
@@ -374,7 +374,7 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
     private void updateKindToggleIcon() {
         mKindToggleView.setOrbIcon(ContextCompat.getDrawable(getContext(),
                 mIsShortsShown ? R.drawable.modern_ic_shorts : R.drawable.modern_ic_smart_display));
-        mKindToggleView.setContentDescription(getContext().getString(mIsShortsShown ? R.string.header_shorts : R.string.context_menu_videos));
+        mKindToggleView.setContentDescription(getContext().getString(mIsShortsShown ? com.liskovsoft.smartyoutubetv2.common.R.string.header_shorts : com.liskovsoft.smartyoutubetv2.common.R.string.context_menu_videos));
     }
 
     /**
@@ -418,7 +418,7 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
 
         mQuickToggleView.setOrbIcon(ContextCompat.getDrawable(getContext(), R.drawable.browse_title_quick_toggles));
         TooltipCompatHandler.setTooltipText(mQuickToggleView,
-                toggle == -1 ? getContext().getString(R.string.quick_toggles) : presenter.getState(toggle));
+                toggle == -1 ? getContext().getString(com.liskovsoft.smartyoutubetv2.common.R.string.quick_toggles) : presenter.getState(toggle));
     }
 
     private void loadIcon(SearchOrbView view, String url, boolean useCache) {

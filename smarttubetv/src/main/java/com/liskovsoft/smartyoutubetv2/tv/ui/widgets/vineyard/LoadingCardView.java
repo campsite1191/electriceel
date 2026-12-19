@@ -40,7 +40,7 @@ public class LoadingCardView extends BaseCardView {
         inflater.inflate(R.layout.view_loading_card, this);
         TypedArray cardAttrs =
                 getContext().obtainStyledAttributes(
-                        styleResId, R.styleable.lbImageCardView);
+                        styleResId, androidx.leanback.R.styleable.lbImageCardView);
 
         mProgressBar = (ProgressBar) findViewById(R.id.progress_indicator);
         cardAttrs.recycle();
@@ -60,9 +60,9 @@ public class LoadingCardView extends BaseCardView {
         if (0 == style) {
             TypedArray styledAttrs =
                     context.obtainStyledAttributes(
-                            R.styleable.LeanbackTheme);
+                            androidx.leanback.R.styleable.LeanbackTheme);
             style = styledAttrs.getResourceId(
-                            R.styleable.LeanbackTheme_imageCardViewStyle, 0);
+                            androidx.leanback.R.styleable.LeanbackTheme_imageCardViewStyle, 0);
             styledAttrs.recycle();
         }
         return style;
@@ -73,7 +73,7 @@ public class LoadingCardView extends BaseCardView {
     }
 
     public LoadingCardView(Context context, AttributeSet attrs) {
-        this(context, attrs, R.attr.imageCardViewStyle);
+        this(context, attrs, androidx.leanback.R.attr.imageCardViewStyle);
     }
 
 }

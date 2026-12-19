@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.modern.common
 
+import com.liskovsoft.smartyoutubetv2.common.R as CommonR
+
 import android.app.Activity
 import android.content.Context
 import android.content.res.ColorStateList
@@ -460,7 +462,7 @@ object ModernColorScheme {
         val background = DrawableCompat.wrap(
             ContextCompat.getDrawable(context, R.drawable.modern_live_bg)!!.mutate(),
         )
-        DrawableCompat.setTint(background, ContextCompat.getColor(context, R.color.dark_red))
+        DrawableCompat.setTint(background, ContextCompat.getColor(context, CommonR.color.dark_red))
         return background
     }
 

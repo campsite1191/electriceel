@@ -11,11 +11,11 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
  */
 public class VideoLinksAction extends Action {
     public VideoLinksAction(Context context) {
-        super(R.id.action_video_links);
-        Drawable uncoloredDrawable = ContextCompat.getDrawable(context, R.drawable.action_video_links);
+        super(com.liskovsoft.smartyoutubetv2.common.R.id.action_video_links);
+        Drawable uncoloredDrawable = ContextCompat.getDrawable(context, com.liskovsoft.smartyoutubetv2.common.R.drawable.action_video_links);
 
         setIcon(uncoloredDrawable);
         setLabel1(context.getString(
-                R.string.action_video_links));
+                com.liskovsoft.smartyoutubetv2.common.R.string.action_video_links));
     }
 }

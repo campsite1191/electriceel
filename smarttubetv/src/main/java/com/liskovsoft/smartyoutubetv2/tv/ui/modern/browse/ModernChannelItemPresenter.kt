@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.modern.browse
 
+import com.liskovsoft.smartyoutubetv2.common.R as CommonR
+
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.ImageView
@@ -31,7 +33,7 @@ class ModernChannelItemPresenter : Presenter() {
             VideoCardPresenter.addMark(
                 view.context,
                 channel.title,
-                R.string.aislist_mark,
+                CommonR.string.aislist_mark,
                 AiSListFilterData.instance(view.context).getMarkColor(channel.aiMarkList),
                 false,
             )

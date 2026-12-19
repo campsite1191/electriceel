@@ -36,17 +36,17 @@ public class PlaybackModeAction extends MultiAction {
      * @param selectionColor Color to display the repeat-all icon.
      */
     public PlaybackModeAction(Context context, int selectionColor) {
-        super(R.id.action_repeat);
+        super(com.liskovsoft.smartyoutubetv2.common.R.id.action_repeat);
 
         mContext = context;
         Drawable[] drawables = new Drawable[7];
-        BitmapDrawable repeatNoneDrawable = (BitmapDrawable) ContextCompat.getDrawable(context, R.drawable.action_mode_none);
-        BitmapDrawable repeatOneDrawable = (BitmapDrawable) ContextCompat.getDrawable(context, R.drawable.action_mode_one);
-        BitmapDrawable repeatAllDrawable = (BitmapDrawable) ContextCompat.getDrawable(context, R.drawable.action_mode_all);
-        BitmapDrawable repeatPauseDrawable = (BitmapDrawable) ContextCompat.getDrawable(context, R.drawable.action_mode_pause);
-        BitmapDrawable repeatListDrawable = (BitmapDrawable) ContextCompat.getDrawable(context, R.drawable.action_mode_list);
-        BitmapDrawable repeatShuffleDrawable = (BitmapDrawable) ContextCompat.getDrawable(context, R.drawable.action_mode_shuffle);
-        BitmapDrawable reverseListDrawable = (BitmapDrawable) ContextCompat.getDrawable(context, R.drawable.action_mode_reverse_list);
+        BitmapDrawable repeatNoneDrawable = (BitmapDrawable) ContextCompat.getDrawable(context, com.liskovsoft.smartyoutubetv2.common.R.drawable.action_mode_none);
+        BitmapDrawable repeatOneDrawable = (BitmapDrawable) ContextCompat.getDrawable(context, com.liskovsoft.smartyoutubetv2.common.R.drawable.action_mode_one);
+        BitmapDrawable repeatAllDrawable = (BitmapDrawable) ContextCompat.getDrawable(context, com.liskovsoft.smartyoutubetv2.common.R.drawable.action_mode_all);
+        BitmapDrawable repeatPauseDrawable = (BitmapDrawable) ContextCompat.getDrawable(context, com.liskovsoft.smartyoutubetv2.common.R.drawable.action_mode_pause);
+        BitmapDrawable repeatListDrawable = (BitmapDrawable) ContextCompat.getDrawable(context, com.liskovsoft.smartyoutubetv2.common.R.drawable.action_mode_list);
+        BitmapDrawable repeatShuffleDrawable = (BitmapDrawable) ContextCompat.getDrawable(context, com.liskovsoft.smartyoutubetv2.common.R.drawable.action_mode_shuffle);
+        BitmapDrawable reverseListDrawable = (BitmapDrawable) ContextCompat.getDrawable(context, com.liskovsoft.smartyoutubetv2.common.R.drawable.action_mode_reverse_list);
         drawables[INDEX_NONE] = ActionHelpers.createDrawable(context, repeatNoneDrawable, selectionColor);
         drawables[INDEX_ONE] = ActionHelpers.createDrawable(context, repeatOneDrawable, selectionColor);
         drawables[INDEX_ALL] = ActionHelpers.createDrawable(context, repeatAllDrawable, selectionColor);
@@ -58,13 +58,13 @@ public class PlaybackModeAction extends MultiAction {
 
         String[] labels = new String[drawables.length];
         // Note, labels denote the action taken when clicked
-        labels[INDEX_NONE] = context.getString(R.string.repeat_mode_none);
-        labels[INDEX_ONE] = context.getString(R.string.repeat_mode_one);
-        labels[INDEX_ALL] = context.getString(R.string.repeat_mode_all);
-        labels[INDEX_PAUSE] = context.getString(R.string.repeat_mode_pause);
-        labels[INDEX_LIST] = context.getString(R.string.repeat_mode_pause_alt);
-        labels[INDEX_SHUFFLE] = context.getString(R.string.repeat_mode_shuffle);
-        labels[INDEX_REVERSE_LIST] = context.getString(R.string.repeat_mode_reverse_list);
+        labels[INDEX_NONE] = context.getString(com.liskovsoft.smartyoutubetv2.common.R.string.repeat_mode_none);
+        labels[INDEX_ONE] = context.getString(com.liskovsoft.smartyoutubetv2.common.R.string.repeat_mode_one);
+        labels[INDEX_ALL] = context.getString(com.liskovsoft.smartyoutubetv2.common.R.string.repeat_mode_all);
+        labels[INDEX_PAUSE] = context.getString(com.liskovsoft.smartyoutubetv2.common.R.string.repeat_mode_pause);
+        labels[INDEX_LIST] = context.getString(com.liskovsoft.smartyoutubetv2.common.R.string.repeat_mode_pause_alt);
+        labels[INDEX_SHUFFLE] = context.getString(com.liskovsoft.smartyoutubetv2.common.R.string.repeat_mode_shuffle);
+        labels[INDEX_REVERSE_LIST] = context.getString(com.liskovsoft.smartyoutubetv2.common.R.string.repeat_mode_reverse_list);
         setLabels(labels);
     }
 

@@ -139,7 +139,7 @@ public class ModernChannelUploadsFragment extends Fragment implements ChannelUpl
 
         mSearchBox = searchGroup.findViewById(R.id.modern_top_bar_search);
         // Before a query: what it searches, not the main screen's Search (see setSearchQuery)
-        mSearchBox.setText(R.string.search_box_playlists);
+        mSearchBox.setText(com.liskovsoft.smartyoutubetv2.common.R.string.search_box_playlists);
         mSearchBox.setOnClickListener(v -> showSearchKeyboard());
         ImageView mic = searchGroup.findViewById(R.id.modern_top_bar_mic);
         // Listening in the accent of the scheme and throbbing, as the mic of the search screen
@@ -151,7 +151,7 @@ public class ModernChannelUploadsFragment extends Fragment implements ChannelUpl
                 mVoiceMic.setListening(listening);
 
                 if (listening) {
-                    mSearchBox.setText(R.string.lb_search_bar_hint_speech);
+                    mSearchBox.setText(androidx.leanback.R.string.lb_search_bar_hint_speech);
                 } else {
                     setSearchQuery(mPresenter.getSearchQuery());
                 }
@@ -298,7 +298,7 @@ public class ModernChannelUploadsFragment extends Fragment implements ChannelUpl
         if (query != null) {
             mSearchBox.setText(query);
         } else {
-            mSearchBox.setText(R.string.search_box_playlists);
+            mSearchBox.setText(com.liskovsoft.smartyoutubetv2.common.R.string.search_box_playlists);
         }
     }
 
@@ -341,7 +341,7 @@ public class ModernChannelUploadsFragment extends Fragment implements ChannelUpl
     }
 
     private void showSearchKeyboard() {
-        SimpleEditDialog.showSearch(getContext(), getString(R.string.search_in_playlist), mPresenter.getSearchQuery(), query -> {
+        SimpleEditDialog.showSearch(getContext(), getString(com.liskovsoft.smartyoutubetv2.common.R.string.search_in_playlist), mPresenter.getSearchQuery(), query -> {
             if (!TextUtils.isEmpty(query)) {
                 mPresenter.onSearchSubmit(query);
             }

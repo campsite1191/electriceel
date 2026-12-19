@@ -1,10 +1,10 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.main;
 
+import android.app.Application;
 import android.content.Context;
 import android.os.Build.VERSION;
 
 import androidx.annotation.NonNull;
-import androidx.multidex.MultiDexApplication;
 
 import coil3.ImageLoader;
 import coil3.SingletonImageLoader;
@@ -61,7 +61,7 @@ import java.lang.Thread.UncaughtExceptionHandler;
 import java.security.Provider;
 import java.security.Security;
 
-public class MainApplication extends MultiDexApplication implements SingletonImageLoader.Factory {
+public class MainApplication extends Application implements SingletonImageLoader.Factory {
     static {
         // fix YouTube bandwidth throttling (best - false)???
         // false is better for streams (less buffering)

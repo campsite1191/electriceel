@@ -71,8 +71,8 @@ public class SignInFragment extends GuidedStepSupportFragment implements SignInV
 
     private void showPlaceholder() {
         mFullSignInUrl = null;
-        getGuidanceStylist().getTitleView().setText(R.string.signin_view_title);
-        getGuidanceStylist().getDescriptionView().setText(getString(R.string.signin_view_description, ""));
+        getGuidanceStylist().getTitleView().setText(com.liskovsoft.smartyoutubetv2.common.R.string.signin_view_title);
+        getGuidanceStylist().getDescriptionView().setText(getString(com.liskovsoft.smartyoutubetv2.common.R.string.signin_view_description, ""));
 
         Drawable qrCode = createQrCode(YTSignInPresenter.SIGN_IN_URL);
 
@@ -88,7 +88,7 @@ public class SignInFragment extends GuidedStepSupportFragment implements SignInV
 
         if (TextUtils.isEmpty(userCode)) {
             // No code and no error message: not left on "User Code is loading…" as if still loading
-            userCode = getString(R.string.signin_view_error);
+            userCode = getString(com.liskovsoft.smartyoutubetv2.common.R.string.signin_view_error);
         }
 
         getGuidanceStylist().getTitleView().setText(userCode);
@@ -106,10 +106,10 @@ public class SignInFragment extends GuidedStepSupportFragment implements SignInV
             getGuidanceStylist().getIconView().setImageDrawable(qrCode);
         }
 
-        String description = getString(R.string.signin_view_description, signInUrl);
+        String description = getString(com.liskovsoft.smartyoutubetv2.common.R.string.signin_view_description, signInUrl);
         int start = description.indexOf(signInUrl);
         int end = start + signInUrl.length();
-        CharSequence coloredDescription = Utils.color(description, ContextCompat.getColor(getContext(), R.color.red), start, end);
+        CharSequence coloredDescription = Utils.color(description, ContextCompat.getColor(getContext(), com.liskovsoft.smartyoutubetv2.common.R.color.red), start, end);
 
         getGuidanceStylist().getDescriptionView().setText(coloredDescription);
     }
@@ -124,8 +124,8 @@ public class SignInFragment extends GuidedStepSupportFragment implements SignInV
     @Override
     @NonNull
     public GuidanceStylist.Guidance onCreateGuidance(@NonNull Bundle savedInstanceState) {
-        String title = getString(R.string.signin_view_title);
-        String description = getString(R.string.signin_view_description, "");
+        String title = getString(com.liskovsoft.smartyoutubetv2.common.R.string.signin_view_title);
+        String description = getString(com.liskovsoft.smartyoutubetv2.common.R.string.signin_view_description, "");
         // The sign-in page until the code arrives
         return new GuidanceStylist.Guidance(title, description, "", createQrCode(YTSignInPresenter.SIGN_IN_URL));
     }
@@ -144,11 +144,11 @@ public class SignInFragment extends GuidedStepSupportFragment implements SignInV
     public void onCreateActions(@NonNull List<GuidedAction> actions, Bundle savedInstanceState) {
         GuidedAction login = new GuidedAction.Builder()
                 .id(CONTINUE)
-                .title(getString(R.string.signin_view_action_text))
+                .title(getString(com.liskovsoft.smartyoutubetv2.common.R.string.signin_view_action_text))
                 .build();
         GuidedAction openBrowser = new GuidedAction.Builder()
                 .id(OPEN_BROWSER)
-                .title(getString(R.string.login_from_browser))
+                .title(getString(com.liskovsoft.smartyoutubetv2.common.R.string.login_from_browser))
                 .build();
         actions.add(login);
         actions.add(openBrowser);

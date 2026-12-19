@@ -21,7 +21,6 @@ project.ext {
     // - Disabled auto start of the background service (e.g. remote control service)
     targetSdkVersion = 31 // the TV's Android 12; 29 latest with legacy storage access, 27 with mouse dpad emulation
     compileSdkVersion = 'android-37.1' // okhttp 5.5+ requires 37, 5.4 36; work-runtime 2.10+ 35
-    buildToolsVersion = '30.0.3'
     //gradleVersion = '6.9.1' // https://developer.android.com/studio/releases/gradle-plugin#updating-gradle
     //androidGradleVersion = '4.0.0+' // last version compatible with IntellJ 2020.3
     

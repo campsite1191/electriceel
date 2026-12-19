@@ -176,7 +176,7 @@ public class ModernPlaybackFragment extends PlaybackFragment {
         boolean wasVisible = isControlsOverlayVisible();
         super.showControlsOverlay(runAnimation);
         updateTopBar(isTopBarShown() ? 1f : 0f,
-                getResources().getInteger(R.integer.lb_playback_controls_fade_in_ms));
+                getResources().getInteger(androidx.leanback.R.integer.lb_playback_controls_fade_in_ms));
 
         // Like the reference, the controls appear with the focus on play/pause (after the key that showed them has been
         // handled). Up is the exception: it goes to the progress bar (see dispatchNavigationKey)
@@ -191,7 +191,7 @@ public class ModernPlaybackFragment extends PlaybackFragment {
     @Override
     public void hideControlsOverlay(boolean runAnimation) {
         super.hideControlsOverlay(runAnimation);
-        updateTopBar(0f, getResources().getInteger(R.integer.lb_playback_controls_fade_out_ms));
+        updateTopBar(0f, getResources().getInteger(androidx.leanback.R.integer.lb_playback_controls_fade_out_ms));
     }
 
     private void onFocusChanged(View oldFocus, View newFocus) {
@@ -657,7 +657,7 @@ public class ModernPlaybackFragment extends PlaybackFragment {
      * Controls row starts at the top of the screen, suggestions peek from the bottom.
      */
     private void styleRowsGrid(View root) {
-        View view = root.findViewById(R.id.container_list);
+        View view = root.findViewById(androidx.leanback.R.id.container_list);
 
         if (!(view instanceof VerticalGridView)) {
             return;
@@ -727,8 +727,8 @@ public class ModernPlaybackFragment extends PlaybackFragment {
      * one line the spacing changes nothing anyway (none after the last line).
      */
     private void styleDescription(View root) {
-        View title = root.findViewById(R.id.lb_details_description_title);
-        View subtitle = root.findViewById(R.id.lb_details_description_subtitle);
+        View title = root.findViewById(androidx.leanback.R.id.lb_details_description_title);
+        View subtitle = root.findViewById(androidx.leanback.R.id.lb_details_description_subtitle);
 
         // The Compose top bar shows the same lines: the View card stays for the description presenter's binds, hidden
         View card = root.findViewById(R.id.controls_card);

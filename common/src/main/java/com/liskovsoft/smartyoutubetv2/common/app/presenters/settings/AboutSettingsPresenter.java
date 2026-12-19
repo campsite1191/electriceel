@@ -31,7 +31,7 @@ public class AboutSettingsPresenter extends BasePresenter<Void> {
 
     public void show() {
         AppDialogPresenter.instance(getContext()).showPanel(String.format("%s %s",
-                getContext().getString(R.string.app_name),
+                getContext().getString(com.liskovsoft.media.R.string.app_name),
                 AppInfoHelpers.getAppVersionName(getContext())), this::appendRows, null);
     }
 

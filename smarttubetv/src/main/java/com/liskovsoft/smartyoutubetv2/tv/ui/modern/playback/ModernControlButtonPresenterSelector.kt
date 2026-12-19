@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.modern.playback
 
+import com.liskovsoft.smartyoutubetv2.common.R as CommonR
+
 import android.content.res.ColorStateList
 import android.content.res.Resources
 import android.view.View
@@ -96,7 +98,7 @@ class ModernControlButtonPresenterSelector(tooltipsEnabled: Boolean) :
                     }
                 action is PlaybackControlsRow.SkipNextAction -> R.drawable.modern_ic_skip_next_filled
                 action is PlaybackControlsRow.SkipPreviousAction -> R.drawable.modern_ic_skip_previous_filled
-                actionId == R.id.action_repeat && action is PlaybackControlsRow.MultiAction ->
+                actionId == CommonR.id.action_repeat && action is PlaybackControlsRow.MultiAction ->
                     ModernActionStyle.playbackModeIconOf(action.index)
                 else -> ModernActionStyle.iconOf(actionId, isActive(action))
             }

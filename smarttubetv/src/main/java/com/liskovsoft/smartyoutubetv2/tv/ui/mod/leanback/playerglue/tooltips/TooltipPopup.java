@@ -67,7 +67,7 @@ class TooltipPopup {
         mLayoutParams.width = WindowManager.LayoutParams.WRAP_CONTENT;
         mLayoutParams.height = WindowManager.LayoutParams.WRAP_CONTENT;
         mLayoutParams.format = PixelFormat.TRANSLUCENT;
-        mLayoutParams.windowAnimations = R.style.Animation_AppCompat_Tooltip;
+        mLayoutParams.windowAnimations = androidx.appcompat.R.style.Animation_AppCompat_Tooltip;
         mLayoutParams.flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
                 | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
     }
@@ -103,7 +103,7 @@ class TooltipPopup {
             WindowManager.LayoutParams outParams) {
         outParams.token = anchorView.getApplicationWindowToken();
         final int tooltipPreciseAnchorThreshold = mContext.getResources().getDimensionPixelOffset(
-                R.dimen.tooltip_precise_anchor_threshold);
+                androidx.appcompat.R.dimen.tooltip_precise_anchor_threshold);
 
         final int offsetX;
         if (anchorView.getWidth() >= tooltipPreciseAnchorThreshold) {
@@ -119,7 +119,7 @@ class TooltipPopup {
         if (anchorView.getHeight() >= tooltipPreciseAnchorThreshold) {
             // Tall view. Align the tooltip vertically to the precise Y position.
             final int offsetExtra = mContext.getResources().getDimensionPixelOffset(
-                    R.dimen.tooltip_precise_anchor_extra_offset);
+                    androidx.appcompat.R.dimen.tooltip_precise_anchor_extra_offset);
             offsetBelow = anchorY + offsetExtra;
             offsetAbove = anchorY - offsetExtra;
         } else {
@@ -131,7 +131,7 @@ class TooltipPopup {
         outParams.gravity = Gravity.CENTER_HORIZONTAL | Gravity.TOP;
 
         final int tooltipOffset = mContext.getResources().getDimensionPixelOffset(
-                fromTouch ? R.dimen.tooltip_y_offset_touch : R.dimen.tooltip_y_offset_non_touch);
+                fromTouch ? androidx.appcompat.R.dimen.tooltip_y_offset_touch : androidx.appcompat.R.dimen.tooltip_y_offset_non_touch);
 
         final View appView = getAppRootView(anchorView);
         if (appView == null) {

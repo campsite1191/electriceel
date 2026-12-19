@@ -11,11 +11,11 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
  */
 public class SeekIntervalAction extends Action {
     public SeekIntervalAction(Context context) {
-        super(R.id.action_seek_interval);
-        Drawable uncoloredDrawable = ContextCompat.getDrawable(context, R.drawable.action_seek_interval);
+        super(com.liskovsoft.smartyoutubetv2.common.R.id.action_seek_interval);
+        Drawable uncoloredDrawable = ContextCompat.getDrawable(context, com.liskovsoft.smartyoutubetv2.common.R.drawable.action_seek_interval);
 
         setIcon(uncoloredDrawable);
         setLabel1(context.getString(
-                R.string.seek_interval));
+                com.liskovsoft.smartyoutubetv2.common.R.string.seek_interval));
     }
 }

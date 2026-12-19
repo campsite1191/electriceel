@@ -127,7 +127,7 @@ public class ModernSearchFragment extends Fragment implements SearchView {
             @Override
             public void onListening(boolean listening) {
                 mVoiceMic.setListening(listening);
-                mField.setHint(listening ? R.string.lb_search_bar_hint_speech : R.string.settings_search);
+                mField.setHint(listening ? androidx.leanback.R.string.lb_search_bar_hint_speech : com.liskovsoft.smartyoutubetv2.common.R.string.settings_search);
             }
 
             @Override

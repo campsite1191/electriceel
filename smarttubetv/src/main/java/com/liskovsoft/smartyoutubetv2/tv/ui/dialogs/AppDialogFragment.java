@@ -324,11 +324,11 @@ public class AppDialogFragment extends LeanbackSettingsFragment implements AppDi
         if (prevFragment != null) {
             transaction
                     .addToBackStack(null)
-                    .replace(R.id.settings_preference_fragment_container, fragment,
+                    .replace(androidx.leanback.preference.R.id.settings_preference_fragment_container, fragment,
                             PREFERENCE_FRAGMENT_TAG);
         } else {
             transaction
-                    .add(R.id.settings_preference_fragment_container, fragment,
+                    .add(androidx.leanback.preference.R.id.settings_preference_fragment_container, fragment,
                             PREFERENCE_FRAGMENT_TAG);
         }
         // Fix possible state loss!!!
@@ -340,7 +340,7 @@ public class AppDialogFragment extends LeanbackSettingsFragment implements AppDi
      */
     private void replacePreferenceFragment(@NonNull Fragment fragment) {
         getChildFragmentManager().beginTransaction()
-                .replace(R.id.settings_preference_fragment_container, fragment, PREFERENCE_FRAGMENT_TAG)
+                .replace(androidx.leanback.preference.R.id.settings_preference_fragment_container, fragment, PREFERENCE_FRAGMENT_TAG)
                 // Fix possible state loss!!!
                 .commitAllowingStateLoss();
     }

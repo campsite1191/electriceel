@@ -105,7 +105,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         mProgressBarManager.setRootView((ViewGroup) root);
 
         // Up goes to the title, hidden over the Settings section (see showTitle): there, nothing is above
-        BrowseFrameLayout browseFrame = root.findViewById(R.id.browse_frame);
+        BrowseFrameLayout browseFrame = root.findViewById(androidx.leanback.R.id.browse_frame);
         BrowseFrameLayout.OnFocusSearchListener onFocusSearch = browseFrame.getOnFocusSearchListener();
         browseFrame.setOnFocusSearchListener((focused, direction) ->
                 direction == View.FOCUS_UP && getMainFragment() instanceof SettingsGridFragment ? focused : onFocusSearch.onFocusSearch(focused, direction));
@@ -176,7 +176,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         if (fragment instanceof MultiVideoGridFragment && ((MultiVideoGridFragment) fragment).isChannelsFilterShown()) {
             MultiVideoGridFragment channels = (MultiVideoGridFragment) fragment;
             // Empty: all the channels again
-            SimpleEditDialog.showSearch(getContext(), getString(R.string.search_box_channels), channels.getChannelsFilter(), text -> {
+            SimpleEditDialog.showSearch(getContext(), getString(com.liskovsoft.smartyoutubetv2.common.R.string.search_box_channels), channels.getChannelsFilter(), text -> {
                 channels.setChannelsFilter(text);
                 return true;
             }, true);
@@ -317,7 +317,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
             Helpers.setField(this, "mMainFragment", fragment);
 
             FragmentTransaction ft = getChildFragmentManager().beginTransaction();
-            ft.replace(R.id.scale_frame, fragment);
+            ft.replace(androidx.leanback.R.id.scale_frame, fragment);
             //mFocusOnContent = !isShowingHeaders(); // Fix focus lost when error fragment shown and sidebar is hidden
             mFocusOnContent = hasFocus(); // Maintain focus
             ft.runOnCommit(this::focusOnContentIfNeeded);

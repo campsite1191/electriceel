@@ -70,7 +70,7 @@ class PlaybackControlsPresenter extends ControlBarPresenter {
 
         ViewHolder(View rootView) {
             super(rootView);
-            mMoreActionsDock = (FrameLayout) rootView.findViewById(R.id.more_actions_dock);
+            mMoreActionsDock = (FrameLayout) rootView.findViewById(androidx.leanback.R.id.more_actions_dock);
             mCurrentTime = (TextView) rootView.findViewById(R.id.current_time);
             mTotalTime = (TextView) rootView.findViewById(R.id.total_time);
             mProgressBar = (ProgressBar) rootView.findViewById(R.id.playback_progress);
@@ -350,7 +350,7 @@ class PlaybackControlsPresenter extends ControlBarPresenter {
     int getChildMarginBigger(Context context) {
         if (sChildMarginBigger == 0) {
             sChildMarginBigger = context.getResources().getDimensionPixelSize(
-                    R.dimen.lb_playback_controls_child_margin_bigger);
+                    androidx.leanback.R.dimen.lb_playback_controls_child_margin_bigger);
         }
         return sChildMarginBigger;
     }
@@ -358,7 +358,7 @@ class PlaybackControlsPresenter extends ControlBarPresenter {
     int getChildMarginBiggest(Context context) {
         if (sChildMarginBiggest == 0) {
             sChildMarginBiggest = context.getResources().getDimensionPixelSize(
-                    R.dimen.lb_playback_controls_child_margin_biggest);
+                    androidx.leanback.R.dimen.lb_playback_controls_child_margin_biggest);
         }
         return sChildMarginBiggest;
     }

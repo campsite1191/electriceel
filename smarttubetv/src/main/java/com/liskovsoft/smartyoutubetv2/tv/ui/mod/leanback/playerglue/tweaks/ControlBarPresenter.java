@@ -91,7 +91,7 @@ class ControlBarPresenter extends Presenter {
          */
         ViewHolder(View rootView) {
             super(rootView);
-            mControlsContainer = rootView.findViewById(R.id.controls_container);
+            mControlsContainer = rootView.findViewById(androidx.leanback.R.id.controls_container);
             mControlBar = (ControlBar) rootView.findViewById(R.id.control_bar);
             if (mControlBar == null) {
                 throw new IllegalStateException("Couldn't find control_bar");
@@ -325,7 +325,7 @@ class ControlBarPresenter extends Presenter {
     int getChildMarginDefault(Context context) {
         if (sChildMarginDefault == 0) {
             sChildMarginDefault = context.getResources().getDimensionPixelSize(
-                    R.dimen.lb_playback_controls_child_margin_default);
+                    androidx.leanback.R.dimen.lb_playback_controls_child_margin_default);
         }
         return sChildMarginDefault;
     }
@@ -333,7 +333,7 @@ class ControlBarPresenter extends Presenter {
     int getControlIconWidth(Context context) {
         if (sControlIconWidth == 0) {
             sControlIconWidth = context.getResources().getDimensionPixelSize(
-                    R.dimen.lb_control_icon_width);
+                    androidx.leanback.R.dimen.lb_control_icon_width);
         }
         return sControlIconWidth;
     }

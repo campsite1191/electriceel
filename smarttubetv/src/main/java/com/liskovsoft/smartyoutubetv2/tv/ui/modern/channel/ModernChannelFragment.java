@@ -127,13 +127,13 @@ public class ModernChannelFragment extends Fragment implements ChannelView {
 
         LinearLayout actions = root.findViewById(R.id.modern_channel_actions);
         mActions = actions;
-        addAction(inflater, actions, R.drawable.modern_ic_play_arrow_filled, R.string.play_video).setOnClickListener(v -> {
+        addAction(inflater, actions, R.drawable.modern_ic_play_arrow_filled, com.liskovsoft.smartyoutubetv2.common.R.string.play_video).setOnClickListener(v -> {
             if (mFirstVideo != null) {
                 mPresenter.onVideoItemClicked(mFirstVideo);
             }
         });
         // As YouTube's: Subscribe, or Subscribed, which reads Unsubscribe while it's focused. A press does what it reads.
-        mSubscribe = addAction(inflater, actions, R.drawable.modern_ic_notifications, R.string.action_subscribe);
+        mSubscribe = addAction(inflater, actions, R.drawable.modern_ic_notifications, com.liskovsoft.smartyoutubetv2.common.R.string.action_subscribe);
         mSubscribeText = mSubscribe.findViewById(R.id.modern_pill_text);
         reserveSubscribeWidth();
         mSubscribe.setOnClickListener(v -> {
@@ -164,7 +164,7 @@ public class ModernChannelFragment extends Fragment implements ChannelView {
             @Override
             public void onListening(boolean listening) {
                 mVoiceMic.setListening(listening);
-                mSearchBox.setText(listening ? R.string.lb_search_bar_hint_speech : R.string.settings_search);
+                mSearchBox.setText(listening ? androidx.leanback.R.string.lb_search_bar_hint_speech : com.liskovsoft.smartyoutubetv2.common.R.string.settings_search);
             }
 
             @Override
@@ -187,7 +187,7 @@ public class ModernChannelFragment extends Fragment implements ChannelView {
         });
 
         if (isSearchEnabled) {
-            addAction(inflater, actions, R.drawable.modern_ic_swap_vert, R.string.search_sorting).setOnClickListener(v -> mPresenter.onSearchSettingsClicked());
+            addAction(inflater, actions, R.drawable.modern_ic_swap_vert, com.liskovsoft.smartyoutubetv2.common.R.string.search_sorting).setOnClickListener(v -> mPresenter.onSearchSettingsClicked());
         }
 
         return root;
@@ -459,8 +459,8 @@ public class ModernChannelFragment extends Fragment implements ChannelView {
             return;
         }
 
-        mSubscribeText.setText(!mPresenter.isSubscribed() ? R.string.action_subscribe :
-                mSubscribe.isFocused() ? R.string.action_unsubscribe : R.string.subscribed_to_channel);
+        mSubscribeText.setText(!mPresenter.isSubscribed() ? com.liskovsoft.smartyoutubetv2.common.R.string.action_subscribe :
+                mSubscribe.isFocused() ? com.liskovsoft.smartyoutubetv2.common.R.string.action_unsubscribe : com.liskovsoft.smartyoutubetv2.common.R.string.subscribed_to_channel);
     }
 
     /**
@@ -469,7 +469,7 @@ public class ModernChannelFragment extends Fragment implements ChannelView {
     private void reserveSubscribeWidth() {
         float textWidth = 0;
 
-        for (int labelResId : new int[] {R.string.action_subscribe, R.string.subscribed_to_channel, R.string.action_unsubscribe}) {
+        for (int labelResId : new int[] {com.liskovsoft.smartyoutubetv2.common.R.string.action_subscribe, com.liskovsoft.smartyoutubetv2.common.R.string.subscribed_to_channel, com.liskovsoft.smartyoutubetv2.common.R.string.action_unsubscribe}) {
             textWidth = Math.max(textWidth, Layout.getDesiredWidth(getString(labelResId), mSubscribeText.getPaint()));
         }
 
@@ -480,7 +480,7 @@ public class ModernChannelFragment extends Fragment implements ChannelView {
     }
 
     private void showSearchKeyboard() {
-        SimpleEditDialog.showSearch(getContext(), getString(R.string.lb_search_bar_hint), null, query -> {
+        SimpleEditDialog.showSearch(getContext(), getString(androidx.leanback.R.string.lb_search_bar_hint), null, query -> {
             if (!TextUtils.isEmpty(query)) {
                 mPresenter.onSearchSubmit(query);
             }

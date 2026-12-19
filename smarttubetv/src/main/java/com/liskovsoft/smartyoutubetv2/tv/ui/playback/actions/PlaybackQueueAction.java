@@ -11,11 +11,11 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
  */
 public class PlaybackQueueAction extends Action {
     public PlaybackQueueAction(Context context) {
-        super(R.id.action_playback_queue);
-        Drawable uncoloredDrawable = ContextCompat.getDrawable(context, R.drawable.action_queue);
+        super(com.liskovsoft.smartyoutubetv2.common.R.id.action_playback_queue);
+        Drawable uncoloredDrawable = ContextCompat.getDrawable(context, com.liskovsoft.smartyoutubetv2.common.R.drawable.action_queue);
 
         setIcon(uncoloredDrawable);
         setLabel1(context.getString(
-                R.string.action_playback_queue));
+                com.liskovsoft.smartyoutubetv2.common.R.string.action_playback_queue));
     }
 }

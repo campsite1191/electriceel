@@ -176,8 +176,8 @@ public class SettingsSearchBar {
         // None in the dark tone: the icons' own color (settings_search_icon)
         ColorStateList iconTint = light ? ColorStateList.valueOf(ModernColorScheme.iconInactive(tone)) : null;
 
-        mField.setTextColor(light ? ModernColorScheme.textPrimary(tone) : ContextCompat.getColor(mContext, R.color.white));
-        mField.setHintTextColor(ContextCompat.getColor(mContext, light ? R.color.modern_on_light_50 : R.color.white_50));
+        mField.setTextColor(light ? ModernColorScheme.textPrimary(tone) : ContextCompat.getColor(mContext, com.liskovsoft.smartyoutubetv2.common.R.color.white));
+        mField.setHintTextColor(ContextCompat.getColor(mContext, light ? R.color.modern_on_light_50 : com.liskovsoft.smartyoutubetv2.common.R.color.white_50));
         mField.setBackgroundResource(background);
         TextViewCompat.setCompoundDrawableTintList(mField, iconTint);
         mHistoryButton.setBackgroundResource(background);

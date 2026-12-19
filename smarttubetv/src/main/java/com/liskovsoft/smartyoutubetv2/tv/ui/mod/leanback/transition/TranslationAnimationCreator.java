@@ -42,7 +42,7 @@ class TranslationAnimationCreator {
             Transition transition) {
         float terminalX = view.getTranslationX();
         float terminalY = view.getTranslationY();
-        int[] startPosition = (int[]) values.view.getTag(R.id.transitionPosition);
+        int[] startPosition = (int[]) values.view.getTag(androidx.leanback.R.id.transitionPosition);
         if (startPosition != null) {
             startX = startPosition[0] - viewPosX + terminalX;
             startY = startPosition[1] - viewPosY + terminalY;
@@ -92,9 +92,9 @@ class TranslationAnimationCreator {
             mStartY = startY - Math.round(mMovingView.getTranslationY());
             mTerminalX = terminalX;
             mTerminalY = terminalY;
-            mTransitionPosition = (int[]) mViewInHierarchy.getTag(R.id.transitionPosition);
+            mTransitionPosition = (int[]) mViewInHierarchy.getTag(androidx.leanback.R.id.transitionPosition);
             if (mTransitionPosition != null) {
-                mViewInHierarchy.setTag(R.id.transitionPosition, null);
+                mViewInHierarchy.setTag(androidx.leanback.R.id.transitionPosition, null);
             }
         }
 
@@ -105,7 +105,7 @@ class TranslationAnimationCreator {
             }
             mTransitionPosition[0] = Math.round(mStartX + mMovingView.getTranslationX());
             mTransitionPosition[1] = Math.round(mStartY + mMovingView.getTranslationY());
-            mViewInHierarchy.setTag(R.id.transitionPosition, mTransitionPosition);
+            mViewInHierarchy.setTag(androidx.leanback.R.id.transitionPosition, mTransitionPosition);
         }
 
         @Override

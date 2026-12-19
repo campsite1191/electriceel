@@ -128,8 +128,8 @@ public class ModernDialogPageViewTest {
         ImageView history = mPage.findViewById(R.id.settings_search_history_button);
         int pill = light ? R.drawable.settings_search_field_light : R.drawable.settings_search_field;
 
-        assertEquals(message + ": text", color(light ? R.color.modern_on_light : R.color.white), field.getCurrentTextColor());
-        assertEquals(message + ": hint", color(light ? R.color.modern_on_light_50 : R.color.white_50), field.getCurrentHintTextColor());
+        assertEquals(message + ": text", color(light ? R.color.modern_on_light : com.liskovsoft.smartyoutubetv2.common.R.color.white), field.getCurrentTextColor());
+        assertEquals(message + ": hint", color(light ? R.color.modern_on_light_50 : com.liskovsoft.smartyoutubetv2.common.R.color.white_50), field.getCurrentHintTextColor());
         assertEquals(message + ": field", pill, shadowOf(field.getBackground()).getCreatedFromResId());
         assertEquals(message + ": history button", pill, shadowOf(history.getBackground()).getCreatedFromResId());
         assertIconTint(message + ": search icon", light, TextViewCompat.getCompoundDrawableTintList(field));

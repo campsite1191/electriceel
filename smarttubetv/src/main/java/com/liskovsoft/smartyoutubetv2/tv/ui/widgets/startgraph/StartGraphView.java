@@ -87,8 +87,8 @@ public class StartGraphView extends View {
         setWillNotDraw(false);
         mSp = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 1, getResources().getDisplayMetrics());
 
-        int text = ContextCompat.getColor(context, R.color.start_graph_text);
-        int secondary = ContextCompat.getColor(context, R.color.start_graph_text_secondary);
+        int text = ContextCompat.getColor(context, com.liskovsoft.smartyoutubetv2.common.R.color.start_graph_text);
+        int secondary = ContextCompat.getColor(context, com.liskovsoft.smartyoutubetv2.common.R.color.start_graph_text_secondary);
         mTitlePaint.setColor(text);
         mTitlePaint.setTextSize(TITLE_SP * mSp);
         mTitlePaint.setTypeface(Typeface.DEFAULT_BOLD);
@@ -98,20 +98,20 @@ public class StartGraphView extends View {
         mSecondaryPaint.setTextSize(TEXT_SP * mSp);
         mAxisPaint.setColor(secondary);
         mAxisPaint.setTextSize(AXIS_SP * mSp);
-        mGridPaint.setColor(ContextCompat.getColor(context, R.color.start_graph_grid));
+        mGridPaint.setColor(ContextCompat.getColor(context, com.liskovsoft.smartyoutubetv2.common.R.color.start_graph_grid));
         mGridPaint.setStrokeWidth(Math.max(1, mSp));
         mMarkPaint.setColor(text);
         mMarkPaint.setStrokeWidth(2 * mSp);
 
-        putCategory(VideoStart.Category.APP, R.color.start_graph_app, R.string.start_graph_legend_app);
-        putCategory(VideoStart.Category.WAIT, R.color.start_graph_wait, R.string.start_graph_legend_wait);
-        putCategory(VideoStart.Category.FORMATS, R.color.start_graph_formats, R.string.start_graph_legend_formats);
-        putCategory(VideoStart.Category.NETWORK, R.color.start_graph_network, R.string.start_graph_legend_network);
-        putCategory(VideoStart.Category.POTOKEN, R.color.start_graph_potoken, R.string.start_graph_legend_potoken);
-        putCategory(VideoStart.Category.PLAYER_JS, R.color.start_graph_player_js, R.string.start_graph_legend_player_js);
-        putCategory(VideoStart.Category.BUFFER, R.color.start_graph_buffer, R.string.start_graph_legend_buffer);
-        putCategory(VideoStart.Category.DECODER, R.color.start_graph_decoder, R.string.start_graph_legend_decoder);
-        putCategory(VideoStart.Category.MODE_SWITCH, R.color.start_graph_mode_switch, R.string.start_graph_legend_mode_switch);
+        putCategory(VideoStart.Category.APP, com.liskovsoft.smartyoutubetv2.common.R.color.start_graph_app, com.liskovsoft.smartyoutubetv2.common.R.string.start_graph_legend_app);
+        putCategory(VideoStart.Category.WAIT, com.liskovsoft.smartyoutubetv2.common.R.color.start_graph_wait, com.liskovsoft.smartyoutubetv2.common.R.string.start_graph_legend_wait);
+        putCategory(VideoStart.Category.FORMATS, com.liskovsoft.smartyoutubetv2.common.R.color.start_graph_formats, com.liskovsoft.smartyoutubetv2.common.R.string.start_graph_legend_formats);
+        putCategory(VideoStart.Category.NETWORK, com.liskovsoft.smartyoutubetv2.common.R.color.start_graph_network, com.liskovsoft.smartyoutubetv2.common.R.string.start_graph_legend_network);
+        putCategory(VideoStart.Category.POTOKEN, com.liskovsoft.smartyoutubetv2.common.R.color.start_graph_potoken, com.liskovsoft.smartyoutubetv2.common.R.string.start_graph_legend_potoken);
+        putCategory(VideoStart.Category.PLAYER_JS, com.liskovsoft.smartyoutubetv2.common.R.color.start_graph_player_js, com.liskovsoft.smartyoutubetv2.common.R.string.start_graph_legend_player_js);
+        putCategory(VideoStart.Category.BUFFER, com.liskovsoft.smartyoutubetv2.common.R.color.start_graph_buffer, com.liskovsoft.smartyoutubetv2.common.R.string.start_graph_legend_buffer);
+        putCategory(VideoStart.Category.DECODER, com.liskovsoft.smartyoutubetv2.common.R.color.start_graph_decoder, com.liskovsoft.smartyoutubetv2.common.R.string.start_graph_legend_decoder);
+        putCategory(VideoStart.Category.MODE_SWITCH, com.liskovsoft.smartyoutubetv2.common.R.color.start_graph_mode_switch, com.liskovsoft.smartyoutubetv2.common.R.string.start_graph_legend_mode_switch);
         mColors.put(VideoStart.Category.MARK, text);
     }
 
@@ -131,7 +131,7 @@ public class StartGraphView extends View {
         List<VideoStart.Stage> stages = start.stages;
         mRows.addAll(stages.subList(0, Math.min(MAX_ROWS, stages.size())));
         int hidden = stages.size() - mRows.size();
-        mMore = hidden > 0 ? getResources().getQuantityString(R.plurals.start_graph_more, hidden, hidden) : null;
+        mMore = hidden > 0 ? getResources().getQuantityString(com.liskovsoft.smartyoutubetv2.common.R.plurals.start_graph_more, hidden, hidden) : null;
         mSpanMs = Math.max(1, start.totalMs);
         mLabelWidth = 0;
         mDetailWidth = 0;
@@ -157,8 +157,8 @@ public class StartGraphView extends View {
         mLabelWidth = Math.min(mLabelWidth, MAX_LABEL_SP * mSp);
         mDetailWidth = Math.min(mDetailWidth, MAX_DETAIL_SP * mSp);
         mValueWidth = mTextPaint.measureText("00000");
-        int titleId = start.isPlayed() ? R.string.start_graph_title
-                : VideoStart.OUTCOME_WAITING.equals(start.outcome) ? R.string.start_graph_title_waiting : R.string.start_graph_title_never;
+        int titleId = start.isPlayed() ? com.liskovsoft.smartyoutubetv2.common.R.string.start_graph_title
+                : VideoStart.OUTCOME_WAITING.equals(start.outcome) ? com.liskovsoft.smartyoutubetv2.common.R.string.start_graph_title_waiting : com.liskovsoft.smartyoutubetv2.common.R.string.start_graph_title_never;
         mTitle = getResources().getString(titleId, start.totalMs, start.describe());
         mLegendLines = countLegendLines(getContentWidth());
 

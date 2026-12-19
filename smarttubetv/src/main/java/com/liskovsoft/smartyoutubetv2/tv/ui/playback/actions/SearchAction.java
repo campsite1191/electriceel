@@ -8,11 +8,11 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
 
 public class SearchAction extends Action {
     public SearchAction(Context context) {
-        super(R.id.action_search);
-        Drawable uncoloredDrawable = ContextCompat.getDrawable(context, R.drawable.action_search);
+        super(com.liskovsoft.smartyoutubetv2.common.R.id.action_search);
+        Drawable uncoloredDrawable = ContextCompat.getDrawable(context, com.liskovsoft.smartyoutubetv2.common.R.drawable.action_search);
 
         setIcon(uncoloredDrawable);
         setLabel1(context.getString(
-                R.string.action_search));
+                com.liskovsoft.smartyoutubetv2.common.R.string.action_search));
     }
 }

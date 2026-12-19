@@ -5,12 +5,12 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
 
 public class ThumbsUpAction extends TwoStateAction {
     public ThumbsUpAction(Context context) {
-        super(context, R.id.action_thumbs_up, R.drawable.lb_ic_thumb_up, false);
+        super(context, com.liskovsoft.smartyoutubetv2.common.R.id.action_thumbs_up, androidx.leanback.R.drawable.lb_ic_thumb_up, false);
 
         String[] labels = new String[2];
         // Note, labels denote the action taken when clicked
-        labels[INDEX_OFF] = context.getString(R.string.action_like);
-        labels[INDEX_ON] = context.getString(R.string.action_liked);
+        labels[INDEX_OFF] = context.getString(com.liskovsoft.smartyoutubetv2.common.R.string.action_like);
+        labels[INDEX_ON] = context.getString(com.liskovsoft.smartyoutubetv2.common.R.string.action_liked);
         setLabels(labels);
     }
 }

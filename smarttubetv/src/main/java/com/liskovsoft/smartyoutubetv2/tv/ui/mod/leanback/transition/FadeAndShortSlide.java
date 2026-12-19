@@ -157,8 +157,8 @@ public class FadeAndShortSlide extends Visibility {
 
     public FadeAndShortSlide(Context context, AttributeSet attrs) {
         super(context, attrs);
-        TypedArray a = context.obtainStyledAttributes(attrs, R.styleable.lbSlide);
-        int edge = a.getInt(R.styleable.lbSlide_lb_slideEdge, Gravity.START);
+        TypedArray a = context.obtainStyledAttributes(attrs, androidx.leanback.R.styleable.lbSlide);
+        int edge = a.getInt(androidx.leanback.R.styleable.lbSlide_lb_slideEdge, Gravity.START);
         setSlideEdge(edge);
         a.recycle();
     }

@@ -173,7 +173,7 @@ public class KeywordWordsFragment extends Fragment implements KeywordWordsView {
         mAccentColor = getThemeColor(context, R.attr.brandAccentColor, R.color.fastlane_background);
         mFocusedBackgroundColor = getThemeColor(context, R.attr.cardSelectedBackground, R.color.card_selected_background_white);
         mFocusedTextColor = ContextCompat.getColor(context, R.color.card_selected_text_grey);
-        mTextColor = ContextCompat.getColor(context, R.color.white);
+        mTextColor = ContextCompat.getColor(context, com.liskovsoft.smartyoutubetv2.common.R.color.white);
         mDimTextColor = ContextCompat.getColor(context, R.color.keyword_words_dim_text);
         mWordBackgroundColor = ContextCompat.getColor(context, R.color.keyword_word_background);
         mCornerRadius = context.getResources().getDimension(R.dimen.keyword_tab_corner_radius);

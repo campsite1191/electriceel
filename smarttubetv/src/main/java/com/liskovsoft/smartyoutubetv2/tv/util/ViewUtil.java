@@ -253,12 +253,12 @@ public class ViewUtil {
         }
 
         // Usually null. Present only on parent fragment.
-        View mainContainer = rootView.findViewById(R.id.settings_preference_fragment_container);
+        View mainContainer = rootView.findViewById(androidx.leanback.preference.R.id.settings_preference_fragment_container);
         View mainFrame = rootView.findViewById(R.id.main_frame);
-        View itemsContainer = rootView.findViewById(R.id.list);
+        View itemsContainer = rootView.findViewById(androidx.leanback.preference.R.id.list);
         View title = rootView.findViewById(R.id.decor_title_container);
-        int transparent = ContextCompat.getColor(context, R.color.transparent);
-        int semiTransparent = ContextCompat.getColor(context, R.color.semi_grey);
+        int transparent = ContextCompat.getColor(context, com.liskovsoft.smartyoutubetv2.common.R.color.transparent);
+        int semiTransparent = ContextCompat.getColor(context, com.liskovsoft.smartyoutubetv2.common.R.color.semi_grey);
 
         // Disable shadow outline on parent fragment
         if (mainContainer instanceof FrameLayout && VERSION.SDK_INT >= 21) {
@@ -287,7 +287,7 @@ public class ViewUtil {
         }
 
         // Usually null. Present only on parent fragment.
-        View mainContainer = rootView.findViewById(R.id.settings_preference_fragment_container);
+        View mainContainer = rootView.findViewById(androidx.leanback.preference.R.id.settings_preference_fragment_container);
 
         if (mainContainer instanceof FrameLayout) {
             ((FrameLayout.LayoutParams) mainContainer.getLayoutParams()).gravity = Gravity.START;

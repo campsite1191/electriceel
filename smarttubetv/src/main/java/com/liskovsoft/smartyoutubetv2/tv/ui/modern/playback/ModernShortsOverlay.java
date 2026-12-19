@@ -91,18 +91,18 @@ public class ModernShortsOverlay extends FrameLayout {
         mState = findViewById(R.id.modern_shorts_state);
         mTime = findViewById(R.id.modern_shorts_time);
 
-        bindRow(mSubscribe, R.drawable.modern_ic_add, getContext().getString(R.string.action_subscribe));
-        mChannel.setOnClickListener(v -> mListener.onShortsAction(R.id.action_channel));
+        bindRow(mSubscribe, R.drawable.modern_ic_add, getContext().getString(com.liskovsoft.smartyoutubetv2.common.R.string.action_subscribe));
+        mChannel.setOnClickListener(v -> mListener.onShortsAction(com.liskovsoft.smartyoutubetv2.common.R.id.action_channel));
         mSubscribe.setOnClickListener(v -> {
-            mListener.onShortsAction(R.id.action_subscribe);
+            mListener.onShortsAction(com.liskovsoft.smartyoutubetv2.common.R.id.action_subscribe);
             // The player updates the state asynchronously
             postDelayed(this::refreshActions, 500);
         });
 
-        addAction(R.id.action_thumbs_up, R.string.action_like);
-        addAction(R.id.action_thumbs_down, R.string.action_dislike);
-        addAction(R.id.action_chat, R.string.open_comments);
-        View more = addButton(R.drawable.modern_ic_more_vert, R.string.context_menu);
+        addAction(com.liskovsoft.smartyoutubetv2.common.R.id.action_thumbs_up, com.liskovsoft.smartyoutubetv2.common.R.string.action_like);
+        addAction(com.liskovsoft.smartyoutubetv2.common.R.id.action_thumbs_down, com.liskovsoft.smartyoutubetv2.common.R.string.action_dislike);
+        addAction(com.liskovsoft.smartyoutubetv2.common.R.id.action_chat, com.liskovsoft.smartyoutubetv2.common.R.string.open_comments);
+        View more = addButton(R.drawable.modern_ic_more_vert, com.liskovsoft.smartyoutubetv2.common.R.string.context_menu);
         more.setOnClickListener(v -> mListener.onShortsMore());
     }
 
@@ -148,9 +148,9 @@ public class ModernShortsOverlay extends FrameLayout {
      * Re-read like/dislike states from the player actions.
      */
     public void refreshActions() {
-        boolean subscribed = mListener != null && mListener.isShortsActionActive(R.id.action_subscribe);
+        boolean subscribed = mListener != null && mListener.isShortsActionActive(com.liskovsoft.smartyoutubetv2.common.R.id.action_subscribe);
         bindRow(mSubscribe, subscribed ? R.drawable.modern_ic_notifications_filled : R.drawable.modern_ic_add,
-                getContext().getString(subscribed ? R.string.subscribed_to_channel : R.string.action_subscribe));
+                getContext().getString(subscribed ? com.liskovsoft.smartyoutubetv2.common.R.string.subscribed_to_channel : com.liskovsoft.smartyoutubetv2.common.R.string.action_subscribe));
 
         for (int i = 0; i < mActions.getChildCount(); i++) {
             View button = mActions.getChildAt(i);

@@ -166,7 +166,7 @@ public class ChannelHeaderPresenter extends RowPresenter {
         SearchEditText searchTextEditor = searchBar.findViewById(R.id.lb_search_text_editor);
         SearchOrbView searchSettingsOrbView = searchBar.findViewById(R.id.search_settings_orb);
         String channelName = provider.getChannelTitle();
-        searchBar.setTitle(channelName != null ? channelName : context.getString(R.string.content_type_channel));
+        searchBar.setTitle(channelName != null ? channelName : context.getString(com.liskovsoft.smartyoutubetv2.common.R.string.content_type_channel));
         switch (SearchData.instance(context).getSpeechRecognizerType()) {
             case SearchData.SPEECH_RECOGNIZER_SYSTEM:
                 // NOP
@@ -246,7 +246,7 @@ public class ChannelHeaderPresenter extends RowPresenter {
         @Override
         public void recognizeSpeech() {
             if (PermissionHelpers.hasMicPermissions(mContext)) {
-                MessageHelpers.showMessage(mContext, R.string.disable_mic_permission);
+                MessageHelpers.showMessage(mContext, com.liskovsoft.smartyoutubetv2.common.R.string.disable_mic_permission);
             }
 
             try {

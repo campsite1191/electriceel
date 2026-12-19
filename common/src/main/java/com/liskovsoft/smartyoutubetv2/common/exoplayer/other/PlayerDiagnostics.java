@@ -120,7 +120,7 @@ public final class PlayerDiagnostics implements Runnable, Player.Listener {
         mPlayer = player;
         mPlayerInitializer = playerInitializer;
         mTextSize = mContext.getResources().getDimension(R.dimen.debug_text_size);
-        mAppVersion = String.format("%s version", mContext.getString(R.string.app_name));
+        mAppVersion = String.format("%s version", mContext.getString(com.liskovsoft.media.R.string.app_name));
         inflate();
     }
 

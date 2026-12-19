@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.modern.signin
 
+import com.liskovsoft.smartyoutubetv2.common.R as CommonR
+
 import android.os.Bundle
 import android.text.TextUtils
 import android.view.LayoutInflater
@@ -132,8 +134,8 @@ class ModernSignInFragment : Fragment(), SignInView {
     private fun placeholderState(): SignInUiState {
         val context = context ?: return SignInUiState()
         return SignInUiState(
-            userCode = context.getString(R.string.signin_view_title),
-            description = context.getString(R.string.signin_view_description, ""),
+            userCode = context.getString(CommonR.string.signin_view_title),
+            description = context.getString(CommonR.string.signin_view_description, ""),
             highlight = "",
             qrUrl = YTSignInPresenter.SIGN_IN_URL,
             fullSignInUrl = null,
@@ -146,10 +148,10 @@ class ModernSignInFragment : Fragment(), SignInView {
 
     override fun showCode(userCode: String, signInUrl: String?, fullSignInUrl: String?) {
         val context = context ?: return
-        val code = if (TextUtils.isEmpty(userCode)) context.getString(R.string.signin_view_error) else userCode
+        val code = if (TextUtils.isEmpty(userCode)) context.getString(CommonR.string.signin_view_error) else userCode
         val url = signInUrl ?: ""
         val full = fullSignInUrl ?: url
-        val description = context.getString(R.string.signin_view_description, url)
+        val description = context.getString(CommonR.string.signin_view_description, url)
         mutableState.update {
             it.copy(
                 userCode = code,
@@ -178,7 +180,7 @@ private fun ModernSignInScreen(
     val resources = context.resources
     fun dimenDp(id: Int): Dp = with(density) { resources.getDimension(id).toDp() }
     val pillTextColor = Color(ContextCompat.getColor(context, R.color.modern_pill_text))
-    val redColor = Color(ContextCompat.getColor(context, R.color.red))
+    val redColor = Color(ContextCompat.getColor(context, CommonR.color.red))
     val doneRequester = remember { FocusRequester() }
     val qrSizePx = resources.getDimensionPixelSize(R.dimen.modern_signin_qr_size)
     var qrBitmap by remember { mutableStateOf<ImageBitmap?>(null) }
@@ -218,7 +220,7 @@ private fun ModernSignInScreen(
                 .padding(start = dimenDp(R.dimen.modern_signin_left), top = dimenDp(R.dimen.modern_signin_title_top)),
         ) {
             Text(
-                text = context.getString(R.string.modern_add_account),
+                text = context.getString(CommonR.string.modern_add_account),
                 style = MaterialTheme.typography.headlineLarge,
                 color = palette.primary,
                 modifier = Modifier.width(dimenDp(R.dimen.modern_signin_item_width)),
@@ -228,7 +230,7 @@ private fun ModernSignInScreen(
 
             SignInAction(
                 iconRes = R.drawable.modern_ic_smartphone,
-                text = context.getString(R.string.signin_view_action_text),
+                text = context.getString(CommonR.string.signin_view_action_text),
                 color = pillTextColor,
                 radius = dimenDp(R.dimen.modern_rail_item_radius),
                 focusedPill = palette.focusedPill,
@@ -244,7 +246,7 @@ private fun ModernSignInScreen(
 
             SignInAction(
                 iconRes = R.drawable.modern_ic_open_in_browser,
-                text = context.getString(R.string.login_from_browser),
+                text = context.getString(CommonR.string.login_from_browser),
                 color = pillTextColor,
                 radius = dimenDp(R.dimen.modern_rail_item_radius),
                 focusedPill = palette.focusedPill,

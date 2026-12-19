@@ -97,11 +97,11 @@ public final class SeekBar extends View {
         mProgressPaint.setColor(Color.RED);
         mKnobPaint.setColor(Color.WHITE);
         mBarHeight = context.getResources().getDimensionPixelSize(
-                R.dimen.lb_playback_transport_progressbar_bar_height);
+                androidx.leanback.R.dimen.lb_playback_transport_progressbar_bar_height);
         mActiveBarHeight = context.getResources().getDimensionPixelSize(
-                R.dimen.lb_playback_transport_progressbar_active_bar_height);
+                androidx.leanback.R.dimen.lb_playback_transport_progressbar_active_bar_height);
         mActiveRadius = context.getResources().getDimensionPixelSize(
-                R.dimen.lb_playback_transport_progressbar_active_radius);
+                androidx.leanback.R.dimen.lb_playback_transport_progressbar_active_radius);
     }
 
     /**

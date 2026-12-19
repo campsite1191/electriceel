@@ -220,7 +220,7 @@ public class VideoCardPresenter extends LongClickPresenter {
         cardView.setProgress(video.percentWatched > 0 && video.percentWatched < 1 ? 1 : Math.round(video.percentWatched));
         cardView.setBadgeText(getBadgeText(context, video));
         cardView.setBadgeColor(isBadgeHighlighted(video) ?
-                ContextCompat.getColor(context, R.color.dark_red) : ContextCompat.getColor(context, R.color.black));
+                ContextCompat.getColor(context, com.liskovsoft.smartyoutubetv2.common.R.color.dark_red) : ContextCompat.getColor(context, com.liskovsoft.smartyoutubetv2.common.R.color.black));
 
         if (mCardPreviewType != MainUIData.CARD_PREVIEW_DISABLED) {
             cardView.setPreview(video);
@@ -300,7 +300,7 @@ public class VideoCardPresenter extends LongClickPresenter {
                     .listener(mErrorListener)
                     .addListener(new ImageListener(cardView, video, imageUrl, version, isHeld, fallback == null));
 
-            request = fallback != null ? request.error(fallback) : request.error(R.drawable.card_placeholder); // R.color.lb_grey
+            request = fallback != null ? request.error(fallback) : request.error(com.liskovsoft.smartyoutubetv2.common.R.drawable.card_placeholder); // androidx.leanback.R.color.lb_grey
         }
 
         request.into(cardView.getMainImageView());
@@ -361,11 +361,11 @@ public class VideoCardPresenter extends LongClickPresenter {
      */
     private static CharSequence addMarks(Context context, Video video, CharSequence text, boolean selected) {
         if (video.isStreamedMarked) {
-            text = addMark(context, text, R.string.streamed_label, StreamedData.instance(context).getMarkColor(), selected);
+            text = addMark(context, text, com.liskovsoft.smartyoutubetv2.common.R.string.streamed_label, StreamedData.instance(context).getMarkColor(), selected);
         }
 
         if (video.isLiveMarked) {
-            text = addMark(context, text, R.string.live_label, StreamedData.instance(context).getMarkColor(), selected);
+            text = addMark(context, text, com.liskovsoft.smartyoutubetv2.common.R.string.live_label, StreamedData.instance(context).getMarkColor(), selected);
         }
 
         if (video.categoryMarks != 0) {
@@ -373,11 +373,11 @@ public class VideoCardPresenter extends LongClickPresenter {
         }
 
         if (video.isExploreTopicMarked) {
-            text = addMark(context, text, R.string.explore_topic_label, ExploreTopicsData.instance(context).getMarkColor(), selected);
+            text = addMark(context, text, com.liskovsoft.smartyoutubetv2.common.R.string.explore_topic_label, ExploreTopicsData.instance(context).getMarkColor(), selected);
         }
 
         if (video.isTopChannelMarked) {
-            text = addMark(context, text, R.string.top_channel_label, TopChannelsData.instance(context).getMarkColor(), selected);
+            text = addMark(context, text, com.liskovsoft.smartyoutubetv2.common.R.string.top_channel_label, TopChannelsData.instance(context).getMarkColor(), selected);
         }
 
         if (video.isMembersMarked) {
@@ -385,19 +385,19 @@ public class VideoCardPresenter extends LongClickPresenter {
         }
 
         if (video.isShowMarked) {
-            text = addMark(context, text, R.string.show_label, ShowsData.instance(context).getMarkColor(), selected);
+            text = addMark(context, text, com.liskovsoft.smartyoutubetv2.common.R.string.show_label, ShowsData.instance(context).getMarkColor(), selected);
         }
 
         if (video.isInWatchLater) {
-            text = addMark(context, text, R.string.watch_later_label, WatchLaterData.instance(context).getMarkColor(), selected);
+            text = addMark(context, text, com.liskovsoft.smartyoutubetv2.common.R.string.watch_later_label, WatchLaterData.instance(context).getMarkColor(), selected);
         }
 
         if (video.isCollaboration) {
-            text = addMark(context, text, R.string.collaboration_mark, CollaborationsData.instance(context).getMarkColor(), selected);
+            text = addMark(context, text, com.liskovsoft.smartyoutubetv2.common.R.string.collaboration_mark, CollaborationsData.instance(context).getMarkColor(), selected);
         }
 
         if (video.aiMarkList != -1) {
-            text = addMark(context, text, R.string.aislist_mark, AiSListFilterData.instance(context).getMarkColor(video.aiMarkList), selected);
+            text = addMark(context, text, com.liskovsoft.smartyoutubetv2.common.R.string.aislist_mark, AiSListFilterData.instance(context).getMarkColor(video.aiMarkList), selected);
         }
 
         return text;
@@ -408,7 +408,7 @@ public class VideoCardPresenter extends LongClickPresenter {
      * label.
      */
     private static CharSequence getMembersLabel(Context context, Video video) {
-        return !TextUtils.isEmpty(video.membersLabel) ? video.membersLabel : context.getString(R.string.members_only_label);
+        return !TextUtils.isEmpty(video.membersLabel) ? video.membersLabel : context.getString(com.liskovsoft.smartyoutubetv2.common.R.string.members_only_label);
     }
 
     /**
@@ -416,9 +416,9 @@ public class VideoCardPresenter extends LongClickPresenter {
      * video's own (its duration)
      */
     public static String getBadgeText(Context context, Video video) {
-        return video.hasNewContent ? context.getString(R.string.badge_new_content) :
-                video.isLive ? context.getString(R.string.badge_live) :
-                video.isShorts && !video.belongsToShorts() ? context.getString(R.string.header_shorts).toUpperCase(Locale.getDefault()) :
+        return video.hasNewContent ? context.getString(com.liskovsoft.smartyoutubetv2.common.R.string.badge_new_content) :
+                video.isLive ? context.getString(com.liskovsoft.smartyoutubetv2.common.R.string.badge_live) :
+                video.isShorts && !video.belongsToShorts() ? context.getString(com.liskovsoft.smartyoutubetv2.common.R.string.header_shorts).toUpperCase(Locale.getDefault()) :
                 video.badge;
     }
 

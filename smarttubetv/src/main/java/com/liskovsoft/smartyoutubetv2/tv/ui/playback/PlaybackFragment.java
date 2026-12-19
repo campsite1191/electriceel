@@ -719,7 +719,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         }
 
         PlayerCommands.onSeekRefused(source, positionMs);
-        MessageHelpers.showMessage(getContext(), R.string.msg_live_no_rewind);
+        MessageHelpers.showMessage(getContext(), com.liskovsoft.smartyoutubetv2.common.R.string.msg_live_no_rewind);
 
         return true;
     }
@@ -838,7 +838,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         mCornerClocksAlpha = -1;
         updateCornerClocks();
         // A new glue (e.g. an engine restart) starts with its button off: the video's state goes on
-        setButtonState(R.id.action_clocks, isCornerClocksAutoHide() ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
+        setButtonState(com.liskovsoft.smartyoutubetv2.common.R.id.action_clocks, isCornerClocksAutoHide() ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
     }
 
     private boolean isCornerClocksAutoHide() {
@@ -878,11 +878,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         if (fade) {
             int durationMs = getResources().getInteger(shown
-                    ? R.integer.lb_playback_controls_fade_in_ms : R.integer.lb_playback_controls_fade_out_ms);
+                    ? androidx.leanback.R.integer.lb_playback_controls_fade_in_ms : androidx.leanback.R.integer.lb_playback_controls_fade_out_ms);
             corner.animate().alpha(alpha).setDuration(durationMs)
                     .setInterpolator(AnimationUtils.loadInterpolator(getContext(), shown
-                            ? R.interpolator.m3_sys_motion_easing_emphasized_decelerate
-                            : R.interpolator.m3_sys_motion_easing_emphasized_accelerate))
+                            ? com.google.android.material.R.interpolator.m3_sys_motion_easing_emphasized_decelerate
+                            : com.google.android.material.R.interpolator.m3_sys_motion_easing_emphasized_accelerate))
                     .start();
         } else {
             corner.setAlpha(alpha);
@@ -996,13 +996,13 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     }
 
     /**
-     * The video's title and artwork for the media session's notifications and media controls: told as the playlist's metadata,
-     * which the session shows when the player's items carry none (see createMediaSession).
+     * The video's title and artwork for the media session's notifications and media controls: on the MediaItem of the source (see
+     * PlayerMediaSourceFactory), which the session reads.
      */
     private void updateMediaSessionMetadata() {
         Video video = getVideo();
 
-        if (mPlayer == null || video == null) {
+        if (mExoPlayerController == null || mPlayer == null || video == null) {
             return;
         }
 
@@ -1016,7 +1016,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             builder.setArtworkUri(android.net.Uri.parse(video.getCardImageUrl()));
         }
 
-        mPlayer.setPlaylistMetadata(builder.build());
+        mExoPlayerController.setMediaMetadata(builder.build());
     }
 
     /**
@@ -1331,7 +1331,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         CharSequence result = video.isShorts ? CompactInfo.compact(getShortInfo(video)) : withViewsIcon(video.getSecondTitleFull());
 
         if (getContext() != null && video.isLive) {
-            result = TextUtils.concat( result, " ", Video.TERTIARY_TEXT_DELIM, " ", Utils.color(getContext().getString(R.string.badge_live), ContextCompat.getColor(getContext(), R.color.red)));
+            result = TextUtils.concat( result, " ", Video.TERTIARY_TEXT_DELIM, " ", Utils.color(getContext().getString(com.liskovsoft.smartyoutubetv2.common.R.string.badge_live), ContextCompat.getColor(getContext(), com.liskovsoft.smartyoutubetv2.common.R.color.red)));
         }
 
         if (getContext() != null && video.likeCount != null) {
@@ -1845,7 +1845,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     public void setSpeed(float speed) {
         mExoPlayerController.setSpeed(speed);
         // NOTE: Real speed isn't changed immediately, so use supplied speed data
-        setButtonState(R.id.action_video_speed, speed != 1.0f ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
+        setButtonState(com.liskovsoft.smartyoutubetv2.common.R.id.action_video_speed, speed != 1.0f ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
     }
 
     @Override

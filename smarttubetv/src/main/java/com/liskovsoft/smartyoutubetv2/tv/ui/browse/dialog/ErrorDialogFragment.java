@@ -101,7 +101,7 @@ public class ErrorDialogFragment extends ErrorSupportFragment implements BrowseS
         }
 
         if (mDialogData instanceof CategoryEmptyError || mDialogData instanceof SignInError) {
-            setImageDrawable(ContextCompat.getDrawable(getActivity(), R.drawable.lb_ic_sad_cloud));
+            setImageDrawable(ContextCompat.getDrawable(getActivity(), androidx.leanback.R.drawable.lb_ic_sad_cloud));
         }
 
         setMessage(mDialogData.getMessage());

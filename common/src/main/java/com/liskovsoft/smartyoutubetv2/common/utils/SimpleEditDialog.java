@@ -168,7 +168,7 @@ public class SimpleEditDialog {
                              int inputType, String characters, String privateImeOptions, boolean isEmptyAllowed, boolean isSearch,
                              DialogLook look, String pasteLineSeparator) {
         DialogLook dialogLook = look != null ? look : (sLookProvider != null ? sLookProvider.create(context) : null);
-        AlertDialog.Builder builder = new AlertDialog.Builder(context, dialogLook != null ? dialogLook.getTheme() : R.style.AppDialog);
+        AlertDialog.Builder builder = new AlertDialog.Builder(context, dialogLook != null ? dialogLook.getTheme() : com.liskovsoft.sharedutils.R.style.AppDialog);
         LayoutInflater inflater = LayoutInflater.from(context);
         View contentView = inflater.inflate(R.layout.simple_edit_dialog, null);
 

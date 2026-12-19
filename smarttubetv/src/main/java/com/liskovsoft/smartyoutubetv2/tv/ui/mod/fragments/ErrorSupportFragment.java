@@ -157,9 +157,9 @@ public class ErrorSupportFragment extends BrandedSupportFragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
             Bundle savedInstanceState) {
-        View root = inflater.inflate(R.layout.lb_error_fragment, container, false);
+        View root = inflater.inflate(androidx.leanback.R.layout.lb_error_fragment, container, false);
 
-        mErrorFrame = (ViewGroup) root.findViewById(R.id.error_frame);
+        mErrorFrame = (ViewGroup) root.findViewById(androidx.leanback.R.id.error_frame);
         updateBackground();
 
         installTitleView(inflater, mErrorFrame, savedInstanceState);
@@ -175,11 +175,11 @@ public class ErrorSupportFragment extends BrandedSupportFragment {
 
         FontMetricsInt metrics = getFontMetricsInt(mTextView);
         int underImageBaselineMargin = root.getResources().getDimensionPixelSize(
-                R.dimen.lb_error_under_image_baseline_margin);
+                androidx.leanback.R.dimen.lb_error_under_image_baseline_margin);
         setTopMargin(mTextView, underImageBaselineMargin + metrics.ascent);
 
         int underMessageBaselineMargin = root.getResources().getDimensionPixelSize(
-                R.dimen.lb_error_under_message_baseline_margin);
+                androidx.leanback.R.dimen.lb_error_under_message_baseline_margin);
         setTopMargin(mButton, underMessageBaselineMargin - metrics.descent);
 
         return root;
@@ -192,8 +192,8 @@ public class ErrorSupportFragment extends BrandedSupportFragment {
             } else {
                 mErrorFrame.setBackgroundColor(mErrorFrame.getResources().getColor(
                         mIsBackgroundTranslucent
-                                ? R.color.lb_error_background_color_translucent
-                                : R.color.lb_error_background_color_opaque));
+                                ? androidx.leanback.R.color.lb_error_background_color_translucent
+                                : androidx.leanback.R.color.lb_error_background_color_opaque));
             }
         }
     }

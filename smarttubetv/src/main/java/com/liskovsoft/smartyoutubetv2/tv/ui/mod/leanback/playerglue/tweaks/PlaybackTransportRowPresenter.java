@@ -503,11 +503,11 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
             mCurrentTime = (TextView) rootView.findViewById(R.id.current_time);
             mTotalTime = (TextView) rootView.findViewById(R.id.total_time);
             mSeparateTime = rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.separate_time);
-            mLiveText = rootView.getContext().getString(com.liskovsoft.smartyoutubetv2.tv.R.string.badge_live);
+            mLiveText = rootView.getContext().getString(com.liskovsoft.smartyoutubetv2.common.R.string.badge_live);
             mQualityInfo = (TextView) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.quality_info);
             mEndingTime = (TextView) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.ending_time);
-            mEndingTimeFormat = rootView.getContext().getString(com.liskovsoft.smartyoutubetv2.tv.R.string.player_ending_time);
-            mRemainingTimeFormat = rootView.getContext().getString(com.liskovsoft.smartyoutubetv2.tv.R.string.player_remaining_time);
+            mEndingTimeFormat = rootView.getContext().getString(com.liskovsoft.smartyoutubetv2.common.R.string.player_ending_time);
+            mRemainingTimeFormat = rootView.getContext().getString(com.liskovsoft.smartyoutubetv2.common.R.string.player_remaining_time);
             mAdditionalInfo = (ViewGroup) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.additional_info);
             mTimeInfo = (ViewGroup) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.time_info);
             mQualitySeparator = (TextView) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.quality_separator);
@@ -1304,20 +1304,20 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
     private static int getDefaultProgressColor(Context context) {
         TypedValue outValue = new TypedValue();
         if (context.getTheme()
-                .resolveAttribute(R.attr.playbackProgressPrimaryColor, outValue, true)) {
+                .resolveAttribute(androidx.leanback.R.attr.playbackProgressPrimaryColor, outValue, true)) {
             return context.getResources().getColor(outValue.resourceId);
         }
-        return context.getResources().getColor(R.color.lb_playback_progress_color_no_theme);
+        return context.getResources().getColor(androidx.leanback.R.color.lb_playback_progress_color_no_theme);
     }
 
     private static int getDefaultSecondaryProgressColor(Context context) {
         TypedValue outValue = new TypedValue();
         if (context.getTheme()
-                .resolveAttribute(R.attr.playbackProgressSecondaryColor, outValue, true)) {
+                .resolveAttribute(androidx.leanback.R.attr.playbackProgressSecondaryColor, outValue, true)) {
             return context.getResources().getColor(outValue.resourceId);
         }
         return context.getResources().getColor(
-                R.color.lb_playback_progress_secondary_color_no_theme);
+                androidx.leanback.R.color.lb_playback_progress_secondary_color_no_theme);
     }
 
     @Override

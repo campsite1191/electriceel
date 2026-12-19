@@ -11,11 +11,11 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
  */
 public class ChannelAction extends PaddingAction {
     public ChannelAction(Context context) {
-        super(R.id.action_channel);
-        Drawable uncoloredDrawable = ContextCompat.getDrawable(context, R.drawable.action_channel);
+        super(com.liskovsoft.smartyoutubetv2.common.R.id.action_channel);
+        Drawable uncoloredDrawable = ContextCompat.getDrawable(context, com.liskovsoft.smartyoutubetv2.common.R.drawable.action_channel);
 
         setIcon(uncoloredDrawable);
         setLabel1(context.getString(
-                R.string.action_channel));
+                com.liskovsoft.smartyoutubetv2.common.R.string.action_channel));
     }
 }

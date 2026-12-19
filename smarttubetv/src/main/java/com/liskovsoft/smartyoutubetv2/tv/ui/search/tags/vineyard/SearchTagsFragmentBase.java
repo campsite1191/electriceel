@@ -316,7 +316,7 @@ public abstract class SearchTagsFragmentBase extends SearchSupportFragment
     private final SpeechRecognitionCallback mDefaultCallback = () -> {
         if (isAdded()) {
             if (PermissionHelpers.hasMicPermissions(getContext())) {
-                MessageHelpers.showMessage(getContext(), R.string.disable_mic_permission);
+                MessageHelpers.showMessage(getContext(), com.liskovsoft.smartyoutubetv2.common.R.string.disable_mic_permission);
             }
 
             try {

@@ -59,12 +59,11 @@ android {
     namespace 'com.liskovsoft.smartyoutubetv2.common'
     // FIX: Default interface methods are only supported starting with Android N (--min-api 24)
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_24
-        targetCompatibility JavaVersion.VERSION_24
+        sourceCompatibility JavaVersion.VERSION_26
+        targetCompatibility JavaVersion.VERSION_26
     }
 
     compileSdkVersion project.properties.compileSdkVersion
-    buildToolsVersion project.properties.buildToolsVersion
     testOptions.unitTests.includeAndroidResources = true
 
     defaultConfig {
@@ -75,10 +74,6 @@ android {
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles 'consumer-rules.pro'
-
-        // More info: http://myhexaville.com/2017/03/10/android-multidex/
-        // Additionally, you should extend your application from MultiDexApplication
-        multiDexEnabled = true
 
         buildConfigField 'String', 'GIT_COMMIT', asJavaString(gitCommit)
         buildConfigField 'boolean', 'GIT_DIRTY', "${gitDirty}"
@@ -96,7 +91,7 @@ android {
         }
     }
 
-    lintOptions {
+    lint {
         abortOnError true
         disable 'MissingTranslation'
         disable 'MissingQuantity'

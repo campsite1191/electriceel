@@ -13,10 +13,10 @@ public class ChatAction extends TwoStateAction {
     private String mCount;
 
     public ChatAction(Context context) {
-        super(context, R.id.action_chat, R.drawable.action_chat);
+        super(context, com.liskovsoft.smartyoutubetv2.common.R.id.action_chat, com.liskovsoft.smartyoutubetv2.common.R.drawable.action_chat);
 
         // Note, labels denote the action taken when clicked
-        mLabel = context.getString(R.string.open_chat);
+        mLabel = context.getString(com.liskovsoft.smartyoutubetv2.common.R.string.open_chat);
         setLabels(new String[] {mLabel, mLabel});
     }
 

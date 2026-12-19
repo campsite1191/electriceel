@@ -40,7 +40,7 @@ public class TagCardView extends BaseCardView {
         
         TypedArray cardAttrs =
                 getContext().obtainStyledAttributes(
-                        styleResId, R.styleable.lbImageCardView);
+                        styleResId, androidx.leanback.R.styleable.lbImageCardView);
         cardAttrs.recycle();
     }
 
@@ -65,9 +65,9 @@ public class TagCardView extends BaseCardView {
             // Not found? Read global ImageCardView style from Theme attribute.
             TypedArray styledAttrs =
                     context.obtainStyledAttributes(
-                            R.styleable.LeanbackTheme);
+                            androidx.leanback.R.styleable.LeanbackTheme);
             style = styledAttrs.getResourceId(
-                    R.styleable.LeanbackTheme_imageCardViewStyle, 0);
+                    androidx.leanback.R.styleable.LeanbackTheme_imageCardViewStyle, 0);
             styledAttrs.recycle();
         }
         return style;
@@ -78,7 +78,7 @@ public class TagCardView extends BaseCardView {
     }
 
     public TagCardView(Context context, AttributeSet attrs) {
-        this(context, attrs, R.attr.imageCardViewStyle);
+        this(context, attrs, androidx.leanback.R.attr.imageCardViewStyle);
     }
 
     @Override

@@ -536,7 +536,7 @@ public class AppPreferenceManager {
                             if (requiredItems != null) {
                                 for (OptionItem requiredItem : requiredItems) {
                                     if (!requiredItem.isSelected()) {
-                                        MessageHelpers.showMessage(mContext, mContext.getString(R.string.require_checked, requiredItem.getTitle()));
+                                        MessageHelpers.showMessage(mContext, mContext.getString(com.liskovsoft.smartyoutubetv2.common.R.string.require_checked, requiredItem.getTitle()));
                                     }
                                 }
                             }
@@ -598,7 +598,7 @@ public class AppPreferenceManager {
             }
         }
 
-        return titles.isEmpty() ? mContext.getString(R.string.modern_off) : TextUtils.join(", ", titles);
+        return titles.isEmpty() ? mContext.getString(com.liskovsoft.smartyoutubetv2.common.R.string.modern_off) : TextUtils.join(", ", titles);
     }
 
     public ListPreferenceData createListPreferenceData(List<OptionItem> items) {

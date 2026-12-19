@@ -19,12 +19,11 @@ ext {
 android {
     namespace 'com.liskovsoft.media'
     compileSdkVersion project.ext.compileSdkVersion
-    buildToolsVersion project.ext.buildToolsVersion
     testOptions.unitTests.includeAndroidResources = true
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_24
-        targetCompatibility JavaVersion.VERSION_24
+        sourceCompatibility JavaVersion.VERSION_26
+        targetCompatibility JavaVersion.VERSION_26
     }
 
     defaultConfig {
@@ -39,10 +38,6 @@ android {
         // small tests: https://stackoverflow.com/questions/4671923/what-is-the-purpose-of-smalltest-mediumtest-and-largetest-annotations-in-an
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
-        // More info: http://myhexaville.com/2017/03/10/android-multidex/
-        // Additionally, you should extend your application from MultiDexApplication
-        multiDexEnabled = true
-
         // consumerProguardFiles 'proguard-rules.txt' // embed this file to aar
     }
 
@@ -53,7 +48,7 @@ android {
         }
     }
 
-    lintOptions {
+    lint {
         // The SABR part is a fork of ExoPlayer's internals on Media3's unstable APIs: annotating every use would touch
         // every file for no runtime difference (see common's lintOptions).
         disable 'UnsafeOptInUsageError'
