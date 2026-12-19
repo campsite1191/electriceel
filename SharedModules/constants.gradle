@@ -68,7 +68,8 @@ project.ext {
     composeBomVersion = '2026.12.00' // aligns the Compose libraries below
     tvMaterialVersion = '1.1.0' // androidx.tv:tv-material (Compose Material3 for TV)
     lifecycleXVersion = '2.11.1'
-    fragmentVersion = '1.9.1' // lifecycle-runtime-compose's collectAsStateWithLifecycle, viewmodel-compose
+    fragmentVersion = '1.9.1'
+    commonsIoVersion = '2.8.0' // lifecycle-runtime-compose's collectAsStateWithLifecycle, viewmodel-compose
     coilVersion = '3.6.3' // Compose image loading (coil-compose, coil-network-okhttp)
     serializationVersion = '1.13.0' // kotlinx-serialization-json
     flexboxVersion = '3.0.0'

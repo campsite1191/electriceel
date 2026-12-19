@@ -44,7 +44,7 @@ dependencies {
     testImplementation project(path: ':sharedtests')
     testImplementation project(path: ':sharedutils')
 
-    implementation project(path: ':commons-io-2.8.0')
+    implementation 'commons-io:commons-io:' + commonsIoVersion
 
     implementation 'androidx.appcompat:appcompat:' + appCompatXVersion
     // Note: 1.2.0 Requires multiple androidx.lifecycle libs

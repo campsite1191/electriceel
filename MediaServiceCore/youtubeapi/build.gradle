@@ -64,7 +64,7 @@ dependencies {
     androidTestImplementation 'androidx.test:runner:' + testXSupportVersion
     androidTestImplementation 'androidx.test:rules:' + testXSupportVersion
 
-    implementation project(':commons-io-2.8.0') // My Android 4.3 fix
+    implementation 'commons-io:commons-io:' + commonsIoVersion
     implementation project(':sharedutils')
     implementation project(':mediaserviceinterfaces')
 
