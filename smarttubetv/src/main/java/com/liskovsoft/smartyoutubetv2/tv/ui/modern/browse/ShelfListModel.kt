@@ -2,7 +2,6 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.modern.browse
 
 import androidx.leanback.widget.PresenterSelector
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences
-import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup
 import com.liskovsoft.smartyoutubetv2.common.misc.ShownVideoFilter
 import com.liskovsoft.smartyoutubetv2.tv.adapter.VideoGroupObjectAdapter

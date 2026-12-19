@@ -13,8 +13,6 @@
     <!-- Clock: left of the logo -->
     <!-- Top bar clock: time over date, a square block next to the logo -->
     <dimen name="modern_clock_logo_gap">12dp</dimen>
-    <dimen name="modern_clock_time_text">24sp</dimen>
-    <dimen name="modern_clock_date_text">15sp</dimen>
     <dimen name="modern_clock_date_gap">2dp</dimen>
 
     <!-- Navigation rail -->

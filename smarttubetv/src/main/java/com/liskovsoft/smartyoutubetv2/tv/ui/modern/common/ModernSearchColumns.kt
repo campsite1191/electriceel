@@ -1,6 +1,5 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.modern.common
 
-import android.content.res.Resources
 import android.os.Build
 import android.text.StaticLayout
 import android.text.TextPaint

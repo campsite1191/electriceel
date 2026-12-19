@@ -3,7 +3,6 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.playback.mod.surface;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.LayoutInflater;
-import android.view.SurfaceHolder;
 import android.view.SurfaceView;
 import android.view.View;
 import android.view.ViewGroup;
@@ -57,15 +56,6 @@ public class SurfacePlaybackFragment extends PlaybackSupportFragment {
         mSubtitlesPadding = mLeanbackSubtitles.getPaddingLeft();
         setBackgroundType(PlaybackSupportFragment.BG_LIGHT);
         return root;
-    }
-
-    /**
-     * Adds {@link SurfaceHolder.Callback} to {@link SurfaceView}.
-     */
-    public void setSurfaceHolderCallback(SurfaceHolder.Callback callback) {
-        if (mVideoSurfaceWrapper != null) {
-            mVideoSurfaceWrapper.setSurfaceHolderCallback(callback);
-        }
     }
 
     @Override

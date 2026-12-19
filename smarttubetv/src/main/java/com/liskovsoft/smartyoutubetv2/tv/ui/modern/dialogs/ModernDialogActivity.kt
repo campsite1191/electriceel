@@ -3,7 +3,6 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.modern.dialogs
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.KeyEvent
-import android.view.View
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter
 import com.liskovsoft.smartyoutubetv2.common.app.views.AppDialogView
 import com.liskovsoft.smartyoutubetv2.tv.R
