@@ -13,7 +13,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.text.BasicText
+import androidx.tv.material3.MaterialTheme
+import androidx.tv.material3.Text
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.compose.ModernMaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -28,8 +30,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -118,7 +119,7 @@ class ModernGridView(
         )
         adapter.setOnFiltered { publish() }
         val composeView = ComposeView(context)
-        composeView.setContent { ModernGridContent(this) }
+        composeView.setContent { ModernMaterialTheme { ModernGridContent(this) } }
         addView(composeView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
     }
 
@@ -449,13 +450,10 @@ private fun ModernGridContent(section: ModernGridView) {
 
         Column(modifier = Modifier.fillMaxSize()) {
             if (!message.isNullOrEmpty()) {
-                BasicText(
+                Text(
                     text = message,
-                    style = TextStyle(
-                        fontSize = with(density) { resources.getDimension(R.dimen.modern_search_field_text).toSp() },
-                        fontFamily = FontFamily.SansSerif,
-                        color = palette.secondary,
-                    ),
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Normal),
+                    color = palette.secondary,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier

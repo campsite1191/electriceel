@@ -14,7 +14,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.text.BasicText
+import androidx.tv.material3.MaterialTheme
+import androidx.tv.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -37,7 +38,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.interfaces.VideoGrou
 import com.liskovsoft.smartyoutubetv2.tv.R
 import com.liskovsoft.smartyoutubetv2.tv.adapter.VideoGroupObjectAdapter
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernText
-import com.liskovsoft.smartyoutubetv2.tv.ui.modern.compose.ModernTokens
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.compose.ModernMaterialTheme
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTiles
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.compose.ModernCard
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.compose.ModernPalette
@@ -107,7 +108,7 @@ class ModernComposeRowsSection(
 
     init {
         val composeView = ComposeView(context)
-        composeView.setContent { ModernRowsContent(this) }
+        composeView.setContent { ModernMaterialTheme { ModernRowsContent(this) } }
         addView(composeView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
     }
 
@@ -389,9 +390,10 @@ private fun ShelfRow(
     Column(modifier = Modifier.fillMaxWidth()) {
         val title = shelf.title
         if (title != null) {
-            BasicText(
+            Text(
                 text = ModernText.sentenceCase(title) ?: "",
-                style = ModernTokens.Type.shelfTitle.copy(color = palette.primary),
+                style = MaterialTheme.typography.titleLarge,
+                color = palette.primary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier

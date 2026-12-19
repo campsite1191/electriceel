@@ -18,7 +18,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicText
+import androidx.tv.material3.MaterialTheme
+import androidx.tv.material3.Text
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.compose.ModernMaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -44,9 +46,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.core.content.ContextCompat
@@ -97,11 +96,14 @@ class ModernSignInFragment : Fragment(), SignInView {
         return ComposeView(requireContext()).apply {
             setContent {
                 val uiState by state.collectAsState()
-                ModernSignInScreen(
-                    state = uiState,
-                    onDone = { presenter.onActionClicked() },
-                    onOpenBrowser = { url -> context?.let { Utils.openLinkExt(it, url) } },
-                )
+
+                ModernMaterialTheme {
+                    ModernSignInScreen(
+                        state = uiState,
+                        onDone = { presenter.onActionClicked() },
+                        onOpenBrowser = { url -> context?.let { Utils.openLinkExt(it, url) } },
+                    )
+                }
             }
         }
     }
@@ -215,14 +217,10 @@ private fun ModernSignInScreen(
                 .align(Alignment.TopStart)
                 .padding(start = dimenDp(R.dimen.modern_signin_left), top = dimenDp(R.dimen.modern_signin_title_top)),
         ) {
-            BasicText(
+            Text(
                 text = context.getString(R.string.modern_add_account),
-                style = TextStyle(
-                    fontSize = with(density) { resources.getDimension(R.dimen.modern_signin_title_size).toSp() },
-                    fontFamily = FontFamily.SansSerif,
-                    fontWeight = FontWeight.Bold,
-                    color = palette.primary,
-                ),
+                style = MaterialTheme.typography.headlineLarge,
+                color = palette.primary,
                 modifier = Modifier.width(dimenDp(R.dimen.modern_signin_item_width)),
             )
 
@@ -240,7 +238,6 @@ private fun ModernSignInScreen(
                 iconSize = dimenDp(R.dimen.modern_rail_icon_size),
                 iconStart = dimenDp(R.dimen.modern_signin_item_icon_start),
                 textStart = dimenDp(R.dimen.modern_signin_item_text_start),
-                fontSize = with(density) { resources.getDimension(R.dimen.modern_rail_label_size).toSp() },
                 focusRequester = doneRequester,
                 onClick = onDone,
             )
@@ -257,7 +254,6 @@ private fun ModernSignInScreen(
                 iconSize = dimenDp(R.dimen.modern_rail_icon_size),
                 iconStart = dimenDp(R.dimen.modern_signin_item_icon_start),
                 textStart = dimenDp(R.dimen.modern_signin_item_text_start),
-                fontSize = with(density) { resources.getDimension(R.dimen.modern_rail_label_size).toSp() },
                 onClick = { state.fullSignInUrl?.let(onOpenBrowser) },
             )
         }
@@ -298,26 +294,19 @@ private fun ModernSignInScreen(
             } else {
                 AnnotatedString(state.description)
             }
-            BasicText(
+            Text(
                 text = description,
-                style = TextStyle(
-                    fontSize = with(density) { resources.getDimension(R.dimen.modern_signin_text_size).toSp() },
-                    fontFamily = FontFamily.SansSerif,
-                    color = palette.primary,
-                    textAlign = TextAlign.Center,
-                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = palette.primary,
+                textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(dimenDp(R.dimen.modern_signin_item_gap)))
-            BasicText(
+            Text(
                 text = state.userCode,
-                style = TextStyle(
-                    fontSize = with(density) { resources.getDimension(R.dimen.modern_signin_code_size).toSp() },
-                    fontFamily = FontFamily.SansSerif,
-                    fontWeight = FontWeight.Bold,
-                    color = palette.primary,
-                    textAlign = TextAlign.Center,
-                ),
+                style = MaterialTheme.typography.headlineMedium,
+                color = palette.primary,
+                textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -337,7 +326,6 @@ private fun SignInAction(
     iconSize: Dp,
     iconStart: Dp,
     textStart: Dp,
-    fontSize: androidx.compose.ui.unit.TextUnit,
     onClick: () -> Unit,
     focusRequester: FocusRequester? = null,
 ) {
@@ -363,14 +351,10 @@ private fun SignInAction(
                 .padding(start = iconStart)
                 .size(iconSize),
         )
-        BasicText(
+        Text(
             text = text,
-            style = TextStyle(
-                fontSize = fontSize,
-                fontFamily = FontFamily.SansSerif,
-                fontWeight = FontWeight.Medium,
-                color = color,
-            ),
+            style = MaterialTheme.typography.labelLarge,
+            color = color,
             maxLines = 1,
             modifier = Modifier
                 .align(Alignment.CenterStart)

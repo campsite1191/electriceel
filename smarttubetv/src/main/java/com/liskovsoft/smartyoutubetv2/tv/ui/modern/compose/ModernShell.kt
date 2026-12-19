@@ -28,7 +28,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicText
+import androidx.tv.material3.MaterialTheme
+import androidx.tv.material3.Text
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -165,12 +166,14 @@ fun ComposeView.setModernBrowseShellContent(
     setContent {
         val context = LocalContext.current
 
-        ModernBrowseShell(
-            controller = controller,
-            state = state,
-            host = host,
-            clock = { TitleClocks(clockUpdater, Color(ModernColorScheme.textPrimary(context))) },
-        )
+        ModernMaterialTheme {
+            ModernBrowseShell(
+                controller = controller,
+                state = state,
+                host = host,
+                clock = { TitleClocks(clockUpdater, Color(ModernColorScheme.textPrimary(context))) },
+            )
+        }
     }
 }
 
@@ -412,9 +415,10 @@ private fun TopBar(
                         .padding(vertical = ModernTokens.Control.textInset),
                     contentAlignment = Alignment.CenterStart,
                 ) {
-                    BasicText(
+                    Text(
                         text = state.searchText,
-                        style = ModernTokens.Type.pill.copy(color = if (searchFocused) onFocusedPill else secondary),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = if (searchFocused) onFocusedPill else secondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(horizontal = ModernTokens.Control.padding),
@@ -599,9 +603,10 @@ private fun BackgroundVideoPill(
             colorFilter = ColorFilter.tint(if (focused) onFocusedPill else secondary),
             modifier = Modifier.size(ModernTokens.Icon.inline),
         )
-        BasicText(
+        Text(
             text = title,
-            style = ModernTokens.Type.pill.copy(color = if (focused) onFocusedPill else secondary),
+            style = MaterialTheme.typography.titleMedium,
+            color = if (focused) onFocusedPill else secondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -821,9 +826,10 @@ private fun RailItem(
                 .size(iconSize),
         )
 
-        BasicText(
+        Text(
             text = label,
-            style = ModernTokens.Type.railEntry.copy(color = if (pill) onFocusedPill else primary),
+            style = MaterialTheme.typography.labelLarge,
+            color = if (pill) onFocusedPill else primary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier

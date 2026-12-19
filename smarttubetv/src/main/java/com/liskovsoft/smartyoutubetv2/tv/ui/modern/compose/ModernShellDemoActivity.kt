@@ -24,7 +24,7 @@ class ModernShellDemoActivity : LeanbackActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(ComposeView(this).apply { setContent { ModernShellPreview() } })
+        setContentView(ComposeView(this).apply { setContent { ModernMaterialTheme { ModernShellPreview() } } })
     }
 }
 

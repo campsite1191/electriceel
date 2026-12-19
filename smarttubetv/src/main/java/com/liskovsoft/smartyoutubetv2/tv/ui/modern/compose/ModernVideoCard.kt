@@ -29,7 +29,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicText
+import androidx.tv.material3.MaterialTheme
+import androidx.tv.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -290,9 +291,10 @@ fun ModernCard(
                         modifier = Modifier.size(dimenDp(R.dimen.modern_tab_tile_icon)),
                     )
                     Spacer(Modifier.weight(1f))
-                    BasicText(
+                    Text(
                         text = video.title ?: "",
-                        style = ModernTokens.Type.cardTitle.copy(color = palette.primary),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = palette.primary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -324,9 +326,10 @@ fun ModernCard(
                                     .size(dimenDp(R.dimen.modern_badge_icon_size)),
                             )
                         }
-                        BasicText(
+                        Text(
                             text = badge,
-                            style = ModernTokens.Type.badge.copy(color = Color.White),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Color.White,
                         )
                     }
                 }
@@ -363,9 +366,11 @@ fun ModernCard(
                     ),
                 horizontalAlignment = horizontalAlignment,
             ) {
-                BasicText(
+                Text(
                     text = titleText,
-                    style = ModernTokens.Type.cardTitleLines.copy(color = palette.primary, textAlign = textAlign),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = palette.primary,
+                    textAlign = textAlign,
                     minLines = titleLines,
                     maxLines = titleLines,
                     overflow = TextOverflow.Ellipsis,
@@ -376,9 +381,11 @@ fun ModernCard(
 
                 val renderedLine1 = line1Text?.takeIf { it.isNotEmpty() }
                 if (renderedLine1 != null) {
-                    BasicText(
+                    Text(
                         text = renderedLine1,
-                        style = ModernTokens.Type.cardMeta.copy(color = palette.secondary, textAlign = textAlign),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.secondary,
+                        textAlign = textAlign,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
@@ -395,9 +402,10 @@ fun ModernCard(
                         modifier = Modifier.padding(top = dimenDp(R.dimen.modern_tile_meta_line_gap)),
                     ) {
                         if (!label.isNullOrEmpty()) {
-                            BasicText(
+                            Text(
                                 text = label,
-                                style = ModernTokens.Type.metaLabel.copy(color = palette.secondary),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = palette.secondary,
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(dimenDp(R.dimen.modern_badge_radius)))
                                     .background(palette.surface10)
@@ -406,9 +414,10 @@ fun ModernCard(
                             Spacer(Modifier.width(dimenDp(R.dimen.modern_badge_padding_h)))
                         }
                         if (!line2.isNullOrEmpty()) {
-                            BasicText(
+                            Text(
                                 text = line2,
-                                style = ModernTokens.Type.cardMeta.copy(color = palette.secondary),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = palette.secondary,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
