@@ -255,7 +255,7 @@ public class PlayerUIController extends BasePlayerController {
             onSubtitlesPicked(format);
             getPlayer().setFormat(format);
             getPlayerData().setFormat(format);
-            getPlayer().setButtonState(R.id.lb_control_closed_captioning, !FormatItem.SUBTITLE_NONE.equals(matchedFormat) && !enabled ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
+            getPlayer().setButtonState(androidx.leanback.R.id.lb_control_closed_captioning, !FormatItem.SUBTITLE_NONE.equals(matchedFormat) && !enabled ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
             enableSubtitleForChannel(!enabled);
         } else {
             // Match not found
@@ -759,7 +759,7 @@ public class PlayerUIController extends BasePlayerController {
         getPlayer().setButtonState(R.id.action_thumbs_down, PlayerUI.BUTTON_OFF);
         getPlayer().setChannelIcons(null);
         getPlayer().setButtonState(R.id.action_playlist_add, PlayerUI.BUTTON_OFF);
-        getPlayer().setButtonState(R.id.lb_control_closed_captioning, PlayerUI.BUTTON_OFF);
+        getPlayer().setButtonState(androidx.leanback.R.id.lb_control_closed_captioning, PlayerUI.BUTTON_OFF);
         getPlayer().setButtonState(R.id.action_video_speed, PlayerUI.BUTTON_OFF);
         getPlayer().setButtonState(R.id.action_chat, PlayerUI.BUTTON_OFF);
         getPlayer().setButtonState(R.id.action_subscribe, PlayerUI.BUTTON_OFF);
@@ -1154,7 +1154,7 @@ public class PlayerUIController extends BasePlayerController {
             onDebugInfoClicked(buttonState);
         } else if (buttonId == R.id.action_playlist_add) {
             onPlaylistAddClicked();
-        } else if (buttonId == R.id.lb_control_closed_captioning) {
+        } else if (buttonId == androidx.leanback.R.id.lb_control_closed_captioning) {
             onSubtitleClicked(buttonState);
         } else if (buttonId == R.id.action_thumbs_down) {
             onDislikeClicked(buttonState);
@@ -1174,7 +1174,7 @@ public class PlayerUIController extends BasePlayerController {
             AutoFrameRateSettingsPresenter.instance(getContext()).show(() -> applyAfr(getPlayerData().isAfrEnabled() ? PlayerUI.BUTTON_OFF : PlayerUI.BUTTON_ON));
         } else if (buttonId == R.id.action_repeat) {
             showPlaybackModeDialog();
-        } else if (buttonId == R.id.lb_control_closed_captioning) {
+        } else if (buttonId == androidx.leanback.R.id.lb_control_closed_captioning) {
             onSubtitleLongClicked();
         }
     }
@@ -1461,7 +1461,7 @@ public class PlayerUIController extends BasePlayerController {
             return;
         }
 
-        getPlayer().setButtonState(R.id.lb_control_closed_captioning, isSubtitleEnabled() && isSubtitleSelected() ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
+        getPlayer().setButtonState(androidx.leanback.R.id.lb_control_closed_captioning, isSubtitleEnabled() && isSubtitleSelected() ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
     }
 
     private void startTempBackgroundMode(Class<?> clazz) {

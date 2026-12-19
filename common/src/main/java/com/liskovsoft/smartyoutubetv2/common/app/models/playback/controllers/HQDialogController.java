@@ -46,7 +46,7 @@ public class HQDialogController extends BasePlayerController {
 
     @Override
     public void onButtonClicked(int buttonId, int buttonState) {
-        if (buttonId == R.id.lb_control_high_quality) {
+        if (buttonId == androidx.leanback.R.id.lb_control_high_quality) {
             onHighQualityClicked();
         }
     }

@@ -1,4 +1,4 @@
-include ':smarttubetv', ':common', ':leanback-1.0.0', ':sabr'
+include ':smarttubetv', ':common', ':sabr'
 
 def rootDir = settingsDir
 

@@ -113,7 +113,7 @@ public final class PlayerButtons {
         button(PlayerTweaksData.PLAYER_BUTTON_OPEN_CHANNEL, R.id.action_channel, R.string.action_channel);
         button(PlayerTweaksData.PLAYER_BUTTON_SEARCH, R.id.action_search, R.string.action_search);
         button(PlayerTweaksData.PLAYER_BUTTON_VIDEO_SPEED, R.id.action_video_speed, R.string.action_video_speed);
-        button(PlayerTweaksData.PLAYER_BUTTON_SUBTITLES, R.id.lb_control_closed_captioning, R.string.action_subtitles);
+        button(PlayerTweaksData.PLAYER_BUTTON_SUBTITLES, androidx.leanback.R.id.lb_control_closed_captioning, R.string.action_subtitles);
         button(PlayerTweaksData.PLAYER_BUTTON_SUBSCRIBE, R.id.action_subscribe, R.string.action_subscribe);
         button(PlayerTweaksData.PLAYER_BUTTON_LIKE, R.id.action_thumbs_up, R.string.action_like);
         button(PlayerTweaksData.PLAYER_BUTTON_DISLIKE, R.id.action_thumbs_down, R.string.action_dislike);
@@ -122,7 +122,7 @@ public final class PlayerButtons {
         button(PlayerTweaksData.PLAYER_BUTTON_REPEAT_MODE, R.id.action_repeat, R.string.action_repeat_mode);
         button(PlayerTweaksData.PLAYER_BUTTON_NEXT, 0, R.string.action_next);
         button(PlayerTweaksData.PLAYER_BUTTON_PREVIOUS, 0, R.string.action_previous);
-        button(PlayerTweaksData.PLAYER_BUTTON_HIGH_QUALITY, R.id.lb_control_high_quality, R.string.playback_settings);
+        button(PlayerTweaksData.PLAYER_BUTTON_HIGH_QUALITY, androidx.leanback.R.id.lb_control_high_quality, R.string.playback_settings);
     }
 
     private PlayerButtons() {

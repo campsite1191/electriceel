@@ -23,7 +23,7 @@ export ANDROID_SDK_ROOT=$ANDROID_HOME
 `:smarttubetv` `:common` `:sabr`
 `SharedModules/`: `:sharedutils` `:sharedtests`
 `MediaServiceCore/`: `:youtubeapi` `:mediaserviceinterfaces`
-Fork: `leanback-1.0.0` (patched AndroidX, kept). `androidx.fragment` is upstream now.
+No forks left: `androidx.leanback` and `androidx.fragment` are the upstream artifacts.
 
 ## Code rules
 

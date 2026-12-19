@@ -566,13 +566,6 @@ public class ModernPlaybackFragment extends PlaybackFragment {
         showControlsRow(mRowsGrid.getSelectedPosition());
     }
 
-    @Override
-    protected void setVerticalGridViewLayout(VerticalGridView listview) {
-        if (listview != null) {
-            alignRows(listview);
-        }
-    }
-
     /**
      * One window alignment for every row: suggestions sit in the middle of the screen,
      * the controls row reaches the top through its own item alignment (see {@link ModernVideoPlayerGlue}).

@@ -192,7 +192,6 @@ dependencies {
     testImplementation 'androidx.media3:media3-test-utils:' + media3Version
 
     implementation 'androidx.fragment:fragment:' + fragmentVersion
-    implementation project(':leanback-1.0.0')
     implementation project(':common')
     implementation project(':sharedutils')
     implementation project(':mediaserviceinterfaces')

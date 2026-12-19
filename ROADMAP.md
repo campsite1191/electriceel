@@ -52,7 +52,7 @@ source files, 128 importing Leanback, 63 RxJava, 91 Kotlin files) to a lean, Com
 
 ### Never bring over
 
-- Leanback (128 files) and the vendored `leanback-1.0.0` fork (`fragment-1.1.0` was retired for upstream `androidx.fragment`).
+- Leanback (128 files): both vendored AndroidX forks (`leanback-1.0.0`, `fragment-1.1.0`) are retired for the upstream artifacts.
 - RxJava (63 files), Guava, ExoPlayer 2 remnants, `filepicker-lib` (use the SAF document picker).
 - `Custom`/`Manager`/`Impl`/`Helper` naming, mutable state, commented-out blocks.
 
