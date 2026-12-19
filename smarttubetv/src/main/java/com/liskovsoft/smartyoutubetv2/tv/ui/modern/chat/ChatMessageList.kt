@@ -5,13 +5,17 @@ import android.text.Spanned
 import android.text.style.AbsoluteSizeSpan
 import android.text.style.ForegroundColorSpan
 import android.text.style.StyleSpan
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -36,21 +40,27 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.compose.ModernMaterialTheme
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.compose.rememberModernPalette
+import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.chat.ChatIconSpan
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.chat.ChatItemMessage
 
 /**
@@ -224,8 +234,10 @@ private fun ChatMessageRow(
             Spacer(Modifier.width(12.dp))
         }
 
+        val chatText = message.text?.toChatText(palette.primary)
         Text(
-            text = message.text?.toAnnotated() ?: AnnotatedString(""),
+            text = chatText?.text ?: AnnotatedString(""),
+            inlineContent = chatText?.inlineContent ?: emptyMap(),
             style = MaterialTheme.typography.bodyMedium,
             color = palette.primary,
             overflow = TextOverflow.Ellipsis,
@@ -237,19 +249,49 @@ private fun ChatMessageRow(
 private const val LOAD_MORE_DISTANCE = 5
 
 /**
- * The text with the spans ChatItemMessage builds: bold headers, colors and the small line break.
+ * A message text ready to draw: the string with the spans ChatItemMessage builds (bold headers,
+ * colors, the small line break) and the icons it places (see ChatIconSpan).
  */
+private class ChatText(val text: AnnotatedString, val inlineContent: Map<String, InlineTextContent>)
+
 @Composable
-private fun CharSequence.toAnnotated(): AnnotatedString {
+private fun CharSequence.toChatText(tint: Color): ChatText {
     if (this !is Spanned) {
-        return AnnotatedString(toString())
+        return ChatText(AnnotatedString(toString()), emptyMap())
     }
 
     val density = LocalDensity.current
     val source = toString()
+    val icons = mutableMapOf<Int, Int>()
 
-    return buildAnnotatedString {
-        append(source)
+    for (span in getSpans(0, length, ChatIconSpan::class.java)) {
+        icons[getSpanStart(span)] = span.iconRes
+    }
+
+    val inlineContent = mutableMapOf<String, InlineTextContent>()
+
+    val text = buildAnnotatedString {
+        // One character of the source per one of the result: the icon takes the place of its own
+        for (index in source.indices) {
+            val iconRes = icons[index]
+
+            if (iconRes == null) {
+                append(source[index])
+            } else {
+                val id = "icon:$iconRes:$index"
+                inlineContent[id] = InlineTextContent(
+                    Placeholder(1.em, 1.em, PlaceholderVerticalAlign.TextCenter),
+                ) {
+                    Image(
+                        painter = painterResource(iconRes),
+                        contentDescription = null,
+                        colorFilter = ColorFilter.tint(tint),
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+                appendInlineContent(id, " ")
+            }
+        }
 
         for (span in getSpans(0, length, Any::class.java)) {
             val start = getSpanStart(span).coerceAtLeast(0)
@@ -283,4 +325,6 @@ private fun CharSequence.toAnnotated(): AnnotatedString {
             }
         }
     }
+
+    return ChatText(text, inlineContent)
 }

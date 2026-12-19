@@ -1,6 +1,8 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.widgets.chat;
 
 import android.content.Context;
+import android.text.SpannableString;
+import android.text.Spanned;
 import android.text.TextUtils;
 
 import com.liskovsoft.mediaserviceinterfaces.data.ChatItem;
@@ -44,7 +46,7 @@ public class ChatItemMessage {
             CharSequence header = ServiceHelper.combineItems(
                     " " + Video.TERTIARY_TEXT_DELIM + " ",
                     commentItem.getAuthorName(),
-                    commentItem.getLikeCount() != null ? String.format("%s %s", commentItem.getLikeCount(), Helpers.THUMB_UP) : null,
+                    commentItem.getLikeCount() != null ? likes(commentItem.getLikeCount()) : null,
                     commentItem.getPublishedDate(),
                     commentItem.getReplyCount(),
                     commentItem.isLiked() ? String.format("(%s)", context.getString(R.string.you_liked)) : null);
@@ -55,6 +57,17 @@ public class ChatItemMessage {
         message.mCommentItem = commentItem;
 
         return message;
+    }
+
+    /**
+     * The like count with its thumb: the Compose list draws the icon (see ChatIconSpan), as the player's line does.
+     */
+    private static CharSequence likes(String likeCount) {
+        // The icon leads, as in the player's metadata line
+        SpannableString result = new SpannableString(" " + Helpers.NON_BREAKING_SPACE + likeCount);
+        result.setSpan(new ChatIconSpan(R.drawable.modern_ic_thumb_up), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+
+        return result;
     }
 
     public static List<ChatItemMessage> fromSplit(Context context, CommentItem commentItem) {
