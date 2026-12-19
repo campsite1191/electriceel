@@ -279,9 +279,9 @@ public class ModernPlaybackFragment extends PlaybackFragment {
             mFocusPlayOnShow = true;
             getView().removeCallbacks(mEndFocusPlayOnShow);
             getView().postDelayed(mEndFocusPlayOnShow, FOCUS_PLAY_ON_SHOW_MS);
-            // Now too: the release of the key that showed them goes to the transport, not to a pill that happened
-            // to hold the focus while they were hidden
-            focusPlayPause();
+            // The transport takes the focus now: the release of the key that showed the controls must not reach a pill
+            // (the move to play/pause is posted: focused now, that release would click the button)
+            requestTransportFocus();
             getView().post(this::focusPlayPause);
         }
     }
@@ -323,7 +323,6 @@ public class ModernPlaybackFragment extends PlaybackFragment {
         if (mTransportState != null) {
             requestTransportFocus();
             mTransportState.requestPlayPauseFocus();
-            mTransportState.requestPlayPauseFocusNow();
             return;
         }
 
@@ -870,6 +869,11 @@ public class ModernPlaybackFragment extends PlaybackFragment {
         @Override
         public void onFocusExit(boolean forward) {
             moveFocusToPill(forward);
+        }
+
+        @Override
+        public void onFocusSeek() {
+            focusProgress();
         }
 
         @Override

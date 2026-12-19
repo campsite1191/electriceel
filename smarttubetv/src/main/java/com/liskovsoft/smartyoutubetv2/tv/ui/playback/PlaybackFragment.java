@@ -1393,10 +1393,10 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             if (VIEWS_PART.matcher(bare).matches()) {
                 segments.add(TextUtils.concat(metaIcon(R.drawable.modern_ic_play_arrow), " ", bare.replaceAll("(?i)[\\s\\u00A0]+views?$", "")));
             } else if (CompactInfo.hasAge(bare)) {
-                // The date alone, as its age: the channel and the other segments are left as they are
-                segments.add(CompactInfo.compact(bare));
+                // The date alone, as the full age: the channel and the other segments are left as they are
+                segments.add(CompactInfo.fullAge(bare));
             } else if (video.isVerified && isChannelSegment(bare, video)) {
-                segments.add(TextUtils.concat(bare, metaIcon(R.drawable.modern_ic_check_circle_filled)));
+                segments.add(TextUtils.concat(bare, " ", metaIcon(R.drawable.modern_ic_check_circle_filled)));
             } else {
                 segments.add(bare);
             }

@@ -80,11 +80,6 @@ class ModernTransportState {
         focusRequest = TransportFocus.PLAY_PAUSE
     }
 
-    /** Moves the focus to play/pause right away, if the row is composed (the OK up of a key must not reach a pill). */
-    fun requestPlayPauseFocusNow() {
-        runCatching { playPauseRequester.requestFocus() }
-    }
-
     /** Asks the row to move its focus to the seek bar on the next frame. */
     fun requestSeekFocus() {
         focusRequest = TransportFocus.SEEK
@@ -96,7 +91,7 @@ enum class TransportFocus { NONE, PLAY_PAUSE, SEEK }
 
 /** What the transport row asks the player fragment to do. */
 interface ModernTransportCallbacks {
-    /** Play/pause was clicked (or OK on the seek bar). */
+    /** Play/pause was pressed (OK on the button or on the seek bar). */
     fun onPlayPauseClicked()
 
     /** The seek bar stepped by [deltaMs] (negative: backward). */
@@ -104,6 +99,9 @@ interface ModernTransportCallbacks {
 
     /** Left/right left the row: move the focus to the pills, forward (right) or backward (left). */
     fun onFocusExit(forward: Boolean)
+
+    /** Up from play/pause: move the focus to the seek bar. */
+    fun onFocusSeek()
 
     /** Up from the seek bar: hide the overlay. */
     fun onTopEdgeFocused()
@@ -265,7 +263,8 @@ private fun TransportSeekBar(
                         true
                     }
                     Key.DirectionCenter, Key.Enter -> {
-                        if (event.type == KeyEventType.KeyDown) callbacks.onPlayPauseClicked()
+                        // As the old progress bar's click: the press is the row's, the release toggles
+                        if (event.type == KeyEventType.KeyUp) callbacks.onPlayPauseClicked()
                         true
                     }
                     else -> false
@@ -399,11 +398,15 @@ private fun PlayPause(
                 .focusProperties { up = state.seekRequester }
                 .onFocusChanged { focused = it.isFocused }
                 .background(if (focused) palette.focusedPill else palette.surface10, CircleShape)
+                // The release clicks (the press is the row's, see PlaybackTransportControlGlue#onKey)
                 .clickable { callbacks.onPlayPauseClicked() }
                 .onPreviewKeyEvent { event ->
                     val horizontal = event.key == Key.DirectionLeft || event.key == Key.DirectionRight
                     if (horizontal && event.type == KeyEventType.KeyDown) {
                         callbacks.onFocusExit(event.key == Key.DirectionRight)
+                        true
+                    } else if (event.key == Key.DirectionUp && event.type == KeyEventType.KeyDown) {
+                        callbacks.onFocusSeek()
                         true
                     } else {
                         false
