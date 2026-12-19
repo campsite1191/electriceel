@@ -16,6 +16,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.compose.ui.platform.ComposeView;
 import androidx.core.content.ContextCompat;
 import androidx.leanback.media.PlayerAdapter;
 import androidx.leanback.widget.BaseGridView;
@@ -60,6 +61,8 @@ public class ModernPlaybackFragment extends PlaybackFragment {
     private VerticalGridView mRowsGrid;
     private ModernVideoPlayerGlue mGlue;
     private ModernShortsOverlay mShorts;
+    private ComposeView mTopBar;
+    private ModernPlayerTopBarState mTopBarState;
     private Video mVideo;
     private boolean mIsShortsMode;
     /**
@@ -163,6 +166,8 @@ public class ModernPlaybackFragment extends PlaybackFragment {
     public void showControlsOverlay(boolean runAnimation) {
         boolean wasVisible = isControlsOverlayVisible();
         super.showControlsOverlay(runAnimation);
+        updateTopBar(isTopBarShown() ? 1f : 0f,
+                getResources().getInteger(R.integer.lb_playback_controls_fade_in_ms));
 
         // Like the reference, the controls appear with the focus on play/pause (after the key that showed them has been
         // handled). Up is the exception: it goes to the progress bar (see dispatchNavigationKey)
@@ -172,6 +177,12 @@ public class ModernPlaybackFragment extends PlaybackFragment {
             getView().postDelayed(mEndFocusPlayOnShow, FOCUS_PLAY_ON_SHOW_MS);
             getView().post(this::focusPlayPause);
         }
+    }
+
+    @Override
+    public void hideControlsOverlay(boolean runAnimation) {
+        super.hideControlsOverlay(runAnimation);
+        updateTopBar(0f, getResources().getInteger(R.integer.lb_playback_controls_fade_out_ms));
     }
 
     private void onFocusChanged(View oldFocus, View newFocus) {
@@ -250,6 +261,10 @@ public class ModernPlaybackFragment extends PlaybackFragment {
         view.getViewTreeObserver().addOnGlobalLayoutListener(mStyleProgress);
         view.getViewTreeObserver().addOnGlobalFocusChangeListener(mFocusChanged);
 
+        if (view instanceof ViewGroup) {
+            createTopBar((ViewGroup) view);
+        }
+
         // The player's loading spinner looks like the rest of the interface
         if (view instanceof ViewGroup) {
             ViewGroup root = (ViewGroup) view;
@@ -261,6 +276,70 @@ public class ModernPlaybackFragment extends PlaybackFragment {
         }
     }
 
+    /**
+     * The Compose top bar (title and metadata line) over the video, under the controls row: it takes the
+     * place of the View description card (see styleDescription). The corner clock keeps its own view
+     * over the scrim.
+     */
+    private void createTopBar(ViewGroup root) {
+        if (mTopBar != null) {
+            return;
+        }
+
+        mTopBarState = new ModernPlayerTopBarState();
+        mTopBar = new ComposeView(requireContext());
+        mTopBar.setId(R.id.player_top_bar);
+        mTopBar.setFocusable(false);
+        mTopBar.setFocusableInTouchMode(false);
+        ModernPlayerTopBarKt.setModernPlayerTopBarContent(mTopBar, mTopBarState);
+
+        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP);
+        int dock = root.indexOfChild(root.findViewById(R.id.playback_controls_dock));
+        root.addView(mTopBar, dock >= 0 ? dock : root.getChildCount(), params);
+        mTopBar.setAlpha(0);
+
+        updateTopBarContent();
+    }
+
+    /**
+     * The title and the metadata line as the player glue holds them: one source for both the (hidden)
+     * View card and this bar, held titles included.
+     */
+    private void updateTopBarContent() {
+        if (mTopBarState == null || mGlue == null) {
+            return;
+        }
+
+        CharSequence title = mGlue.getTitle();
+        mTopBarState.setTitle(title != null ? title.toString() : "");
+        mTopBarState.setSubtitle(mGlue.getSubtitle());
+    }
+
+    /**
+     * The top bar shows with the controls row (row 0), and fades when the suggestions take its place,
+     * as the View card did. Not in shorts: that screen has its own overlay.
+     */
+    private void updateTopBar(float alpha, int durationMs) {
+        if (mTopBar == null) {
+            return;
+        }
+
+        if (mTopBar.getAlpha() == alpha || Float.valueOf(alpha).equals(mTopBar.getTag(R.id.modern_action_group))) {
+            return;
+        }
+
+        mTopBar.setTag(R.id.modern_action_group, alpha);
+        mTopBar.animate().cancel();
+        mTopBar.animate().alpha(alpha).setDuration(durationMs)
+                .withEndAction(() -> mTopBar.setTag(R.id.modern_action_group, null));
+    }
+
+    private boolean isTopBarShown() {
+        return isControlsOverlayVisible() && !mIsShortsMode
+                && (mRowsGrid == null || mRowsGrid.getSelectedPosition() == 0);
+    }
+
     // Shorts
 
     @Override
@@ -268,6 +347,19 @@ public class ModernPlaybackFragment extends PlaybackFragment {
         super.setVideo(video);
         mVideo = video;
         updateShortsMode();
+        updateTopBarContent();
+    }
+
+    @Override
+    public void setTitle(String title) {
+        super.setTitle(title);
+        updateTopBarContent();
+    }
+
+    @Override
+    public void holdTitle(@Nullable String title) {
+        super.holdTitle(title);
+        updateTopBarContent();
     }
 
     @Override
@@ -410,6 +502,10 @@ public class ModernPlaybackFragment extends PlaybackFragment {
 
         mIsShortsMode = shorts;
 
+        if (shorts) {
+            updateTopBar(0f, 0);
+        }
+
         View surface = root.findViewById(R.id.surface_root);
         if (surface != null && surface.getLayoutParams() instanceof FrameLayout.LayoutParams) {
             FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) surface.getLayoutParams();
@@ -531,6 +627,8 @@ public class ModernPlaybackFragment extends PlaybackFragment {
             getView().removeCallbacks(mEndFocusPlayOnShow);
         }
         Utils.removeCallbacks(mPrefetchNextShort);
+        mTopBar = null;
+        mTopBarState = null;
         super.onDestroyView();
     }
 
@@ -605,6 +703,9 @@ public class ModernPlaybackFragment extends PlaybackFragment {
                         .withEndAction(() -> view.setTag(R.id.modern_action_group, null));
             }
         }
+
+        updateTopBar(isControlsOverlayVisible() && !mIsShortsMode && selectedPosition <= 0 ? 1f : 0f,
+                ModernTheme.ANIM_FAST_MS);
     }
 
     /**
@@ -619,6 +720,13 @@ public class ModernPlaybackFragment extends PlaybackFragment {
     private void styleDescription(View root) {
         View title = root.findViewById(R.id.lb_details_description_title);
         View subtitle = root.findViewById(R.id.lb_details_description_subtitle);
+
+        // The Compose top bar shows the same lines: the View card stays for the description presenter's binds, hidden
+        View card = root.findViewById(R.id.controls_card);
+
+        if (card != null && mTopBar != null) {
+            card.setVisibility(View.GONE);
+        }
 
         // The title's top margin too (see above)
         if (subtitle != null) {
