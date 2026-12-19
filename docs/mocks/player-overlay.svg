@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <linearGradient id="video" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b2430"/>
+      <stop offset="0.5" stop-color="#2c3a4a"/>
+      <stop offset="1" stop-color="#141a22"/>
+    </linearGradient>
+    <linearGradient id="top" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#000" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="bottom" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#000" stop-opacity="0"/>
+      <stop offset="0.35" stop-color="#000" stop-opacity="0.65"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.9"/>
+    </linearGradient>
+  </defs>
+
+  <!-- video area -->
+  <rect width="1920" height="1080" fill="url(#video)"/>
+  <circle cx="960" cy="470" r="64" fill="#ffffff" fill-opacity="0.08"/>
+  <path d="M 940 435 L 1000 470 L 940 505 Z" fill="#ffffff" fill-opacity="0.25"/>
+
+  <rect width="1920" height="240" fill="url(#top)"/>
+  <rect y="660" width="1920" height="420" fill="url(#bottom)"/>
+
+  <!-- top left: title + metadata -->
+  <text x="80" y="96" font-family="sans-serif" font-size="42" font-weight="700" fill="#ffffff">How CPUs Work</text>
+  <text x="80" y="146" font-family="sans-serif" font-size="26" fill="#b9c0c8">1.2M views · 3 days ago</text>
+
+  <!-- top right: clock + end time -->
+  <text x="1840" y="96" text-anchor="end" font-family="sans-serif" font-size="32" fill="#ffffff">20:42</text>
+  <text x="1840" y="140" text-anchor="end" font-family="sans-serif" font-size="24" fill="#b9c0c8">21:05</text>
+
+  <!-- seek bar -->
+  <rect x="230" y="838" width="1460" height="6" rx="3" fill="#ffffff" fill-opacity="0.28"/>
+  <rect x="230" y="838" width="560" height="6" rx="3" fill="#ffffff" fill-opacity="0.55"/>
+  <rect x="230" y="838" width="330" height="6" rx="3" fill="#ff0033"/>
+  <circle cx="560" cy="841" r="12" fill="#ff0033"/>
+  <path d="M 150 826 L 182 841 L 150 856 Z" fill="#ffffff"/>
+  <text x="80" y="850" font-family="sans-serif" font-size="28" fill="#ffffff">1:23:45</text>
+  <text x="1700" y="850" font-family="sans-serif" font-size="28" fill="#ffffff">1:47:02</text>
+
+  <!-- action row -->
+  <rect x="160" y="900" width="1600" height="96" rx="48" fill="#0d0d0d" fill-opacity="0.72"/>
+  <g font-family="sans-serif" font-size="22" fill="#c6ccd4" text-anchor="middle">
+    <!-- play (focused) -->
+    <circle cx="232" cy="948" r="34" fill="#ffffff"/>
+    <path d="M 224 931 L 248 948 L 224 965 Z" fill="#111111"/>
+    <!-- like -->
+    <circle cx="340" cy="948" r="33" fill="#ffffff" fill-opacity="0.10"/>
+    <path d="M 332 930 h 14 v 10 h 8 v 24 h -22 z" fill="#c6ccd4"/>
+    <text x="340" y="1000">12K</text>
+    <!-- dislike -->
+    <circle cx="460" cy="948" r="33" fill="#ffffff" fill-opacity="0.10"/>
+    <path d="M 452 966 h 14 v -10 h 8 v -24 h -22 z" fill="#c6ccd4"/>
+    <!-- comments -->
+    <circle cx="580" cy="948" r="33" fill="#ffffff" fill-opacity="0.10"/>
+    <path d="M 566 936 h 28 v 18 h -16 l -8 8 v -8 h -4 z" fill="#c6ccd4"/>
+    <text x="580" y="1000">340</text>
+    <!-- subscribe -->
+    <circle cx="700" cy="948" r="33" fill="#3159b8"/>
+    <circle cx="700" cy="940" r="10" fill="#ffffff"/>
+    <path d="M 684 962 a 16 12 0 0 1 32 0" fill="#ffffff"/>
+    <text x="720" y="1000" text-anchor="start" font-size="24" fill="#ffffff">Subscribe</text>
+    <!-- speed -->
+    <text x="900" y="956" font-size="28" fill="#ffffff">1×</text>
+    <!-- CC -->
+    <text x="1000" y="956" font-size="26" fill="#ffffff">CC</text>
+    <!-- HD -->
+    <text x="1090" y="956" font-size="26" fill="#ffffff">HD</text>
+    <!-- queue -->
+    <path d="M 1180 934 h 34 M 1180 948 h 34 M 1180 962 h 34" stroke="#c6ccd4" stroke-width="5"/>
+    <!-- more -->
+    <circle cx="1300" cy="948" r="4" fill="#c6ccd4"/>
+    <circle cx="1318" cy="948" r="4" fill="#c6ccd4"/>
+    <circle cx="1336" cy="948" r="4" fill="#c6ccd4"/>
+  </g>
+</svg>
