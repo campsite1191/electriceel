@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="'Helvetica Neue',Helvetica,Arial,sans-serif">
+  <defs>
+    <linearGradient id="video" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#22303f"/><stop offset=".45" stop-color="#37506a"/><stop offset="1" stop-color="#10151c"/>
+    </linearGradient>
+    <linearGradient id="top" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#000" stop-opacity=".78"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="bottom" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".45" stop-color="#000" stop-opacity=".62"/><stop offset="1" stop-color="#000" stop-opacity=".92"/>
+    </linearGradient>
+    <linearGradient id="video2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2733"/><stop offset=".5" stop-color="#33465c"/><stop offset="1" stop-color="#0e131a"/></linearGradient>
+  </defs>
+  
+  <rect width="1920" height="1080" fill="url(#video)"/>
+  <circle cx="1330" cy="330" r="200" fill="#ffd9a8" opacity=".16"/>
+  <circle cx="1330" cy="330" r="110" fill="#ffe9c9" opacity=".12"/>
+  <path d="M0 720 Q 420 540 900 680 T 1920 600 L1920 1080 L0 1080 Z" fill="#0c1219" opacity=".9"/>
+  <path d="M0 850 Q 520 690 1060 810 T 1920 760 L1920 1080 L0 1080 Z" fill="#06090d"/>
+  <rect y="620" width="1920" height="460" fill="url(#bottom)"/>
+  <rect width="1920" height="260" fill="url(#top)"/>
+  
+  <rect x="592" y="0" width="608" height="1080" rx="27" fill="url(#video2)"/>
+  <rect x="592" y="0" width="608" height="1080" rx="27" fill="none" stroke="#fff" stroke-opacity=".08"/>
+  <g>
+    <text x="1254" y="620" font-size="36" font-weight="700" fill="#fff">This trick changes how I read code</text>
+    <text x="1254" y="668" font-size="24" fill="#fff" fill-opacity=".6">Kalle Hallden · 2 days ago</text>
+    <circle cx="1282" cy="730" r="28" fill="#3159b8"/>
+    <text x="1330" y="738" font-size="24" font-weight="600" fill="#fff">Subscribe</text>
+    <g font-size="22" fill="#fff" fill-opacity=".8">
+      <text x="1254" y="800">▴ 24K   ▾   ▤ 1.2K   ⤴</text>
+    </g>
+  </g>
+  <g>
+    <rect x="592" y="960" width="608" height="6" rx="3" fill="#fff" fill-opacity=".25"/>
+    <rect x="592" y="960" width="230" height="6" rx="3" fill="#ff0033"/>
+    <circle cx="822" cy="963" r="10" fill="#ff0033"/>
+    <text x="592" y="1018" font-size="22" fill="#fff">0:12</text>
+    <text x="664" y="1018" font-size="22" fill="#fff" fill-opacity=".5">·</text>
+    <text x="692" y="1018" font-size="22" fill="#fff" fill-opacity=".8">- 0:46</text>
+    <text x="1200" y="1018" text-anchor="end" font-size="22" fill="#fff" fill-opacity=".8">0:58</text>
+  </g>
+</svg>

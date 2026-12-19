@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="'Helvetica Neue',Helvetica,Arial,sans-serif">
+  <defs>
+    <linearGradient id="video" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#22303f"/><stop offset=".45" stop-color="#37506a"/><stop offset="1" stop-color="#10151c"/>
+    </linearGradient>
+    <linearGradient id="top" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#000" stop-opacity=".78"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="bottom" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".45" stop-color="#000" stop-opacity=".62"/><stop offset="1" stop-color="#000" stop-opacity=".92"/>
+    </linearGradient>
+    
+  </defs>
+  
+  <rect width="1920" height="1080" fill="url(#video)"/>
+  <circle cx="1330" cy="330" r="200" fill="#ffd9a8" opacity=".16"/>
+  <circle cx="1330" cy="330" r="110" fill="#ffe9c9" opacity=".12"/>
+  <path d="M0 720 Q 420 540 900 680 T 1920 600 L1920 1080 L0 1080 Z" fill="#0c1219" opacity=".9"/>
+  <path d="M0 850 Q 520 690 1060 810 T 1920 760 L1920 1080 L0 1080 Z" fill="#06090d"/>
+  <rect y="620" width="1920" height="460" fill="url(#bottom)"/>
+  <rect width="1920" height="260" fill="url(#top)"/>
+  
+  <text x="96" y="108" font-size="42" font-weight="700" fill="#fff">How CPUs Work</text>
+  <text x="96" y="154" font-size="26" fill="#fff" fill-opacity=".62">1.2M views · 3 days ago</text>
+  <text x="96" y="196" font-size="24" fill="#fff" fill-opacity=".5">Computerphile</text>
+  <text x="1824" y="104" text-anchor="end" font-size="32" font-weight="500" fill="#fff">20:42</text>
+  <text x="1824" y="144" text-anchor="end" font-size="24" fill="#fff" fill-opacity=".6">21:05</text>
+  <rect x="96" y="803" width="1728" height="6" rx="3" fill="#fff" fill-opacity=".22"/>
+  <rect x="96" y="803" width="967.6800000000001" height="6" rx="3" fill="#fff" fill-opacity=".4"/>
+  <rect x="96" y="802" width="656.64" height="8" rx="4" fill="#ff0033"/>
+  <circle cx="752.64" cy="806" r="11" fill="#ff0033"/>
+  <g font-size="26" font-weight="500">
+    <text x="96" y="854" fill="#fff">1:23:45</text>
+    <text x="228" y="854" fill="#fff" fill-opacity=".5">·</text>
+    <text x="264" y="854" fill="#fff" fill-opacity=".8">- 24:03</text>
+    <text x="1824" y="854" text-anchor="end" fill="#fff" fill-opacity=".8">2K60 · AAC 390kbps 5.1 · 1:47:48</text>
+  </g>
+  <rect x="96" y="900" width="1728" height="120" rx="60" fill="#0d0d0d" fill-opacity=".72" stroke="#fff" stroke-opacity=".06"/>
+  <g><circle cx="180" cy="952" r="36" fill="#fff" fill-opacity="1"/><rect x="167" y="934" width="9" height="36" rx="3" fill="#0d0d0d"/><rect x="184" y="934" width="9" height="36" rx="3" fill="#0d0d0d"/><circle cx="320" cy="952" r="32" fill="#fff" fill-opacity="0.08"/><path d="M 306 954 h 8 v 18 h -8 z M 318 972 v -12 l 8 -12 q 8 -2 8 6 l -2 8 h 10 q 6 0 4 6 l -4 12 q -1 4 -6 4 h -10 z" fill="#c6ccd4"/><text x="320" y="1004" text-anchor="middle" font-size="20" fill="#c6ccd4">12K</text><circle cx="440" cy="952" r="32" fill="#fff" fill-opacity="0.08"/><path d="M 426 932 h 8 v 18 h -8 z M 438 950 v 12 l 8 12 q 8 2 8 -6 l -2 -8 h 10 q 6 0 4 -6 l -4 -12 q -1 -4 -6 -4 h -10 z" fill="#c6ccd4"/><circle cx="560" cy="952" r="32" fill="#fff" fill-opacity="0.08"/><path d="M 544 938 h 32 v 22 h -18 l -10 10 v -10 h -4 z" fill="#c6ccd4"/><text x="560" y="1004" text-anchor="middle" font-size="20" fill="#c6ccd4">340</text><circle cx="700" cy="952" r="32" fill="#3159b8" fill-opacity="1"/><circle cx="700" cy="944" r="9" fill="#fff"/><path d="M 684 966 a 16 11 0 0 1 32 0" fill="#fff"/><text x="744" y="960" font-size="24" font-weight="600" fill="#fff">Subscribe</text><text x="1180" y="961" text-anchor="middle" font-size="28" font-weight="600" fill="#fff">1×</text><text x="1300" y="961" text-anchor="middle" font-size="26" font-weight="600" fill="#fff">CC</text><text x="1420" y="961" text-anchor="middle" font-size="26" font-weight="600" fill="#fff">HD</text><path d="M 1544 942 h 32 M 1544 952 h 32 M 1544 962 h 32" stroke="#c6ccd4" stroke-width="5" stroke-linecap="round"/><circle cx="1684" cy="952" r="4.5" fill="#c6ccd4"/><circle cx="1700" cy="952" r="4.5" fill="#c6ccd4"/><circle cx="1716" cy="952" r="4.5" fill="#c6ccd4"/></g>
+</svg>

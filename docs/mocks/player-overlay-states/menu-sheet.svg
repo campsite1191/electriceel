@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="'Helvetica Neue',Helvetica,Arial,sans-serif">
+  <defs>
+    <linearGradient id="video" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#22303f"/><stop offset=".45" stop-color="#37506a"/><stop offset="1" stop-color="#10151c"/>
+    </linearGradient>
+    <linearGradient id="top" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#000" stop-opacity=".78"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="bottom" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".45" stop-color="#000" stop-opacity=".62"/><stop offset="1" stop-color="#000" stop-opacity=".92"/>
+    </linearGradient>
+    
+  </defs>
+  
+  <rect width="1920" height="1080" fill="url(#video)"/>
+  <circle cx="1330" cy="330" r="200" fill="#ffd9a8" opacity=".16"/>
+  <circle cx="1330" cy="330" r="110" fill="#ffe9c9" opacity=".12"/>
+  <path d="M0 720 Q 420 540 900 680 T 1920 600 L1920 1080 L0 1080 Z" fill="#0c1219" opacity=".9"/>
+  <path d="M0 850 Q 520 690 1060 810 T 1920 760 L1920 1080 L0 1080 Z" fill="#06090d"/>
+  <rect y="620" width="1920" height="460" fill="url(#bottom)"/>
+  <rect width="1920" height="260" fill="url(#top)"/>
+  
+  
+  <text x="96" y="108" font-size="42" font-weight="700" fill="#fff">How CPUs Work</text>
+  <text x="96" y="154" font-size="26" fill="#fff" fill-opacity=".62">1.2M views · 3 days ago</text>
+  
+  <text x="1824" y="104" text-anchor="end" font-size="32" font-weight="500" fill="#fff">20:42</text>
+  <text x="1824" y="144" text-anchor="end" font-size="24" fill="#fff" fill-opacity=".6">21:05</text>
+  
+  <rect x="96" y="803" width="1728" height="6" rx="3" fill="#fff" fill-opacity=".22"/>
+  <rect x="96" y="803" width="967.6800000000001" height="6" rx="3" fill="#fff" fill-opacity=".4"/>
+  <rect x="96" y="802" width="656.64" height="8" rx="4" fill="#ff0033"/>
+  <circle cx="752.64" cy="806" r="11" fill="#ff0033"/>
+  <g font-size="26" font-weight="500">
+    <text x="96" y="854" fill="#fff">1:23:45</text>
+    <text x="228" y="854" fill="#fff" fill-opacity=".5">·</text>
+    <text x="264" y="854" fill="#fff" fill-opacity=".8">- 24:03</text>
+    <text x="1824" y="854" text-anchor="end" fill="#fff" fill-opacity=".8">2K60 · AAC 390kbps 5.1 · 1:47:48</text>
+  </g>
+  <rect width="1920" height="1080" fill="#000" fill-opacity=".45"/>
+  <rect x="1302" y="0" width="618" height="1080" fill="#101114" fill-opacity=".97"/>
+  <rect x="1302" y="0" width="1" height="1080" fill="#fff" fill-opacity=".08"/>
+  <text x="1350" y="96" font-size="34" font-weight="700" fill="#fff">Options</text>
+  <rect x="1350" y="150" width="500" height="64" rx="32" fill="#fff"/><text x="1382" y="191" font-size="26" font-weight="600" fill="#0d0d0d">Playback speed</text><text x="1820" y="191" text-anchor="end" font-size="28" fill="#0d0d0d">›</text><text x="1382" y="269" font-size="26" fill="#fff">Subtitles</text><text x="1820" y="269" text-anchor="end" font-size="28" fill="#fff" fill-opacity=".6">›</text><text x="1382" y="347" font-size="26" fill="#fff">Audio</text><text x="1820" y="347" text-anchor="end" font-size="28" fill="#fff" fill-opacity=".6">›</text><text x="1382" y="425" font-size="26" fill="#fff">Video quality</text><text x="1820" y="425" text-anchor="end" font-size="28" fill="#fff" fill-opacity=".6">›</text><text x="1382" y="503" font-size="26" fill="#fff">Network engine</text><text x="1820" y="503" text-anchor="end" font-size="28" fill="#fff" fill-opacity=".6">›</text><text x="1382" y="581" font-size="26" fill="#fff">Client</text><text x="1820" y="581" text-anchor="end" font-size="28" fill="#fff" fill-opacity=".6">›</text><text x="1382" y="659" font-size="26" fill="#fff">Video buffer</text><text x="1820" y="659" text-anchor="end" font-size="28" fill="#fff" fill-opacity=".6">›</text><text x="1382" y="737" font-size="26" fill="#fff">Audio delay / pitch</text><text x="1820" y="737" text-anchor="end" font-size="28" fill="#fff" fill-opacity=".6">›</text><text x="1382" y="815" font-size="26" fill="#fff">Playback queue</text><text x="1820" y="815" text-anchor="end" font-size="28" fill="#fff" fill-opacity=".6">›</text><text x="1382" y="893" font-size="26" fill="#fff">Video info</text><text x="1820" y="893" text-anchor="end" font-size="28" fill="#fff" fill-opacity=".6">›</text><text x="1382" y="971" font-size="26" fill="#fff">Debug info</text><text x="1820" y="971" text-anchor="end" font-size="28" fill="#fff" fill-opacity=".6">›</text>
+</svg>
