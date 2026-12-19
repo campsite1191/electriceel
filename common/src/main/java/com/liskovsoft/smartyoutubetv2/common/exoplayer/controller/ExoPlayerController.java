@@ -494,7 +494,6 @@ public class ExoPlayerController implements Player.Listener {
         mMediaSourceFactory = new PlayerMediaSourceFactory(context);
         mTrackSelectorManager = new TrackSelectorManager(context);
         mTrackFormatter = new TrackInfoFormatter();
-        mTrackFormatter.enableBitrate(PlayerTweaksData.instance(context).isQualityInfoBitrateEnabled());
         mTrackErrorFixer = new TrackErrorFixer(mTrackSelectorManager);
         mTrackErrorFixer.setOnHttpError(this::onHttpError);
         mTrackErrorFixer.setLiveCheck(() -> {

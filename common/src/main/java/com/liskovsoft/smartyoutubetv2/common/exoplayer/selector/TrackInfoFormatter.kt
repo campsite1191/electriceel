@@ -15,9 +15,9 @@ class TrackInfoFormatter {
     private var mChannelsStr: String? = null
     private var mHighBitrateStr: String? = null
     private var mSrStr: String? = null
+    private var mVideoCodecStr: String? = null
     private var mAudioCodecStr: String? = null
     private var mAudioBitrateStr: String? = null
-    private var mEnableBitrate = false
     private var mDrcStr: String? = null
     private var mVbStr: String? = null
 
@@ -39,12 +39,8 @@ class TrackInfoFormatter {
         val fpsNum = extractFps(format)
         mFpsStr = if (fpsNum == 0) "" else fpsNum.toString()
 
-        if (mEnableBitrate) {
-            val bitrate = TrackSelectorUtil.extractBitrate(format, 0)
-            mBitrateStr = if (bitrate.isEmpty()) "" else bitrate.uppercase() + "Mb"
-        } else {
-            mBitrateStr = ""
-        }
+        mVideoCodecStr = TrackSelectorUtil.extractCodec(format)
+        mBitrateStr = TrackSelectorUtil.buildBitrateString(format)
 
         mHdrStr = TrackSelectorUtil.buildHDRString(format)
 
@@ -75,6 +71,7 @@ class TrackInfoFormatter {
     fun resetFormats() {
         mResolutionStr = null
         mFpsStr = null
+        mVideoCodecStr = null
         mBitrateStr = null
         mHdrStr = null
         mHighBitrateStr = null
@@ -87,7 +84,8 @@ class TrackInfoFormatter {
     }
 
     /**
-     * Speed, video quality and audio quality, e.g. `1.25x · 1080p60 HDR · Opus 128kbps`.
+     * Speed, video quality and audio quality, e.g. `1.25x · 1080p60 AVC 8.5Mbps · Opus 128kbps`.
+     * Video and audio are told the same way: codec, then bitrate.
      */
     fun getQualityLabel(): String = join(" · ", mSpeedStr, buildVideoLabel(), buildAudioLabel())
 
@@ -98,14 +96,10 @@ class TrackInfoFormatter {
         val isHeight = resolution.isNotEmpty() && resolution.all(Char::isDigit)
         val video = if (isHeight) resolution + "p" + fps else resolution + fps
 
-        return join(" ", video, mHdrStr, mBitrateStr, mHighBitrateStr, mSrStr)
+        return join(" ", video, mVideoCodecStr?.uppercase(), mBitrateStr, mHdrStr, mHighBitrateStr, mSrStr)
     }
 
     private fun buildAudioLabel(): String = join(" ", mAudioCodecStr, mAudioBitrateStr, mChannelsStr, mDrcStr, mVbStr)
-
-    fun enableBitrate(enable: Boolean) {
-        mEnableBitrate = enable
-    }
 
     companion object {
         private fun buildAudioCodec(format: Format): String {
