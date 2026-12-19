@@ -124,7 +124,7 @@ dependencies {
 
     implementation project(':sharedutils')
     implementation project(':leanback-1.0.0')
-    implementation project(':fragment-1.1.0')
+    implementation 'androidx.fragment:fragment:' + fragmentVersion
     implementation project(':mediaserviceinterfaces')
     implementation project(':youtubeapi')
 
