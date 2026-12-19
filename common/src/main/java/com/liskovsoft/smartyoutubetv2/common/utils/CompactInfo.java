@@ -53,6 +53,22 @@ public class CompactInfo {
     private static final int DAYS_IN_MONTH = 30;
     private static final int DAYS_IN_YEAR = 365;
 
+    /**
+     * A part of the line with its date prefix gone ("Published on Oct 7, 2026" becomes "Oct 7, 2026"):
+     * the player's line shows the day alone
+     */
+    public static String withoutDatePrefix(String part) {
+        String lower = part.toLowerCase(Locale.ROOT);
+
+        for (String prefix : new String[] {"published on ", "uploaded on "}) {
+            if (lower.startsWith(prefix)) {
+                return part.substring(prefix.length());
+            }
+        }
+
+        return part;
+    }
+
     public static CharSequence compact(CharSequence info) {
         return compact(info, System.currentTimeMillis());
     }

@@ -40,6 +40,8 @@ ICONS = [
     ("modern_ic_timestamps_filled", "toc", True),
     ("modern_ic_video_links", "video_library", False),
     ("modern_ic_video_links_filled", "video_library", True),
+    ("modern_ic_visibility", "visibility", False),
+    ("modern_ic_group", "group", False),
 ]
 
 

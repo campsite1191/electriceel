@@ -119,7 +119,9 @@ import com.liskovsoft.googlecommon.common.helpers.YouTubeHelper;
 import java.io.InputStream;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Pattern;
 import java.util.Map;
 import java.util.Set;
 
@@ -1321,7 +1323,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     }
 
     private CharSequence createSubtitle(Video video) {
-        CharSequence result = video.isShorts ? CompactInfo.compact(getShortInfo(video)) : video.getSecondTitleFull();
+        CharSequence result = video.isShorts ? CompactInfo.compact(getShortInfo(video)) : withViewsIcon(video.getSecondTitleFull());
 
         if (getContext() != null && video.isLive) {
             result = TextUtils.concat( result, " ", Video.TERTIARY_TEXT_DELIM, " ", Utils.color(getContext().getString(R.string.badge_live), ContextCompat.getColor(getContext(), R.color.red)));
@@ -1344,10 +1346,44 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         // A collaboration's would be the uploader's alone: each channel's is in the Collaborators panel (see CollaboratorsPresenter)
         if (getContext() != null && video.subscriberCount != null && !video.hasCollaborators()) {
-            result = TextUtils.concat(result, " ", Video.TERTIARY_TEXT_DELIM, " ", video.subscriberCount.replace(" ", Helpers.NON_BREAKING_SPACE));
+            result = TextUtils.concat(result, " ", Video.TERTIARY_TEXT_DELIM, " ", metaIcon(R.drawable.modern_ic_group), " ", video.subscriberCount.replace(" ", Helpers.NON_BREAKING_SPACE));
         }
 
         return result;
+    }
+
+    // The views segment of the line ("23M views", "No views")
+    private static final Pattern VIEWS_PART = Pattern.compile("(?i)^(no|[0-9][0-9.,]*[kmb]?)[\\s\\u00A0]+views?$");
+
+    /**
+     * The full metadata line (not a short's, whose segments are compacted differently): the date bare
+     * ("Nov 10, 2014" for "Published on Nov 10, 2014") and the views behind their eye icon.
+     */
+    private CharSequence withViewsIcon(CharSequence full) {
+        if (full == null || getContext() == null) {
+            return full;
+        }
+
+        String[] parts = full.toString().split(" " + Video.TERTIARY_TEXT_DELIM + " ", -1);
+        List<CharSequence> segments = new ArrayList<>();
+
+        for (String part : parts) {
+            String bare = CompactInfo.withoutDatePrefix(part);
+            segments.add(VIEWS_PART.matcher(bare).matches()
+                    ? TextUtils.concat(metaIcon(R.drawable.modern_ic_visibility), " ", bare) : bare);
+        }
+
+        CharSequence[] joined = new CharSequence[Math.max(segments.size() * 2 - 1, 0)];
+
+        for (int i = 0; i < segments.size(); i++) {
+            joined[i * 2] = segments.get(i);
+
+            if (i + 1 < segments.size()) {
+                joined[i * 2 + 1] = " " + Video.TERTIARY_TEXT_DELIM + " ";
+            }
+        }
+
+        return TextUtils.concat(joined);
     }
 
     /**
