@@ -3,6 +3,7 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.playback;
 import android.os.Build.VERSION;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.text.TextUtils;
@@ -20,6 +21,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.compose.ui.platform.ComposeView;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.drawable.DrawableCompat;
 import androidx.leanback.media.PlayerAdapter;
 import androidx.leanback.app.RowsSupportFragment;
 import androidx.leanback.widget.ArrayObjectAdapter;
@@ -131,8 +133,6 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     private static final String TAG = PlaybackFragment.class.getSimpleName();
     private static final String SELECTED_VIDEO_ID = "SelectedVideoId";
     private static final int SUGGESTIONS_START_INDEX = 1;
-    // After the comment count, as the thumbs after the like and dislike counts
-    private static final String SPEECH_BALLOON = "\uD83D\uDCAC";
     private VideoPlayerGlue mPlayerGlue;
     private Media3PlayerAdapter mPlayerAdapter;
     private ExoPlayer mPlayer;
@@ -1325,18 +1325,18 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         }
 
         if (getContext() != null && video.likeCount != null) {
-            result = TextUtils.concat(result, " ", Video.TERTIARY_TEXT_DELIM, " ", video.likeCount, Helpers.NON_BREAKING_SPACE, Helpers.THUMB_UP); // color of thumb cannot be changed
+            result = TextUtils.concat(result, " ", Video.TERTIARY_TEXT_DELIM, " ", video.likeCount, Helpers.NON_BREAKING_SPACE, metaIcon(R.drawable.modern_ic_thumb_up));
         }
 
         if (getContext() != null && video.dislikeCount != null) {
-            result = TextUtils.concat(result, " ", Video.TERTIARY_TEXT_DELIM, " ", video.dislikeCount, Helpers.NON_BREAKING_SPACE, Helpers.THUMB_DOWN); // color of thumb cannot be changed
+            result = TextUtils.concat(result, " ", Video.TERTIARY_TEXT_DELIM, " ", video.dislikeCount, Helpers.NON_BREAKING_SPACE, metaIcon(R.drawable.modern_ic_thumb_down));
         }
 
         // Always, unlike the likes and dislikes (Show likes/dislikes count). Before the subscribers: the modern player cuts
         // the end of a line too long to fit. Kept in one piece where the count has a space (e.g. "1,1 тыс.").
         if (getContext() != null && video.commentCount != null) {
             result = TextUtils.concat(result, " ", Video.TERTIARY_TEXT_DELIM, " ", video.commentCount.replace(" ", Helpers.NON_BREAKING_SPACE),
-                    Helpers.NON_BREAKING_SPACE, SPEECH_BALLOON);
+                    Helpers.NON_BREAKING_SPACE, metaIcon(R.drawable.modern_ic_chat));
         }
 
         // A collaboration's would be the uploader's alone: each channel's is in the Collaborators panel (see CollaboratorsPresenter)
@@ -1345,6 +1345,22 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         }
 
         return result;
+    }
+
+    /**
+     * The like, dislike and comment icons of the metadata line: the same vectors as the action buttons, tinted as
+     * its secondary text (centered on the line, sized to it by CenteredImageSpan)
+     */
+    private CharSequence metaIcon(int resId) {
+        Drawable drawable = ContextCompat.getDrawable(getContext(), resId);
+        if (drawable == null) {
+            return "";
+        }
+
+        drawable = drawable.mutate();
+        DrawableCompat.setTint(drawable, ContextCompat.getColor(getContext(), R.color.modern_text_secondary));
+
+        return Utils.icon(drawable);
     }
 
     /**
