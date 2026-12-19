@@ -67,7 +67,7 @@ public final class PlayerButtons {
     private static final List<List<Row>> ROWS = Arrays.asList(
             Collections.unmodifiableList(Arrays.asList(
                     new Row(R.string.player_buttons_top_row, PlayerTweaksData.PLAYER_BUTTON_NEXT_FRAME, PlayerTweaksData.PLAYER_BUTTON_REPEAT_MODE,
-                            PlayerTweaksData.PLAYER_BUTTON_VIDEO_SPEED, PlayerTweaksData.PLAYER_BUTTON_PIP, PlayerTweaksData.PLAYER_BUTTON_SCREEN_DIMMING,
+                            PlayerTweaksData.PLAYER_BUTTON_VIDEO_SPEED, PlayerTweaksData.PLAYER_BUTTON_PIP,
                             PlayerTweaksData.PLAYER_BUTTON_CHAT, PlayerTweaksData.PLAYER_BUTTON_SEARCH, PlayerTweaksData.PLAYER_BUTTON_SHARE,
                             PlayerTweaksData.PLAYER_BUTTON_SEEK_INTERVAL, PlayerTweaksData.PLAYER_BUTTON_VIDEO_ZOOM, PlayerTweaksData.PLAYER_BUTTON_VIDEO_ROTATE,
                             PlayerTweaksData.PLAYER_BUTTON_VIDEO_FLIP, PlayerTweaksData.PLAYER_BUTTON_SOUND_OFF, PlayerTweaksData.PLAYER_BUTTON_AUDIO_ONLY,
@@ -86,7 +86,7 @@ public final class PlayerButtons {
                             PlayerTweaksData.PLAYER_BUTTON_SHARE),
                     new Row(R.string.player_buttons_right, PlayerTweaksData.PLAYER_BUTTON_HIGH_QUALITY, PlayerTweaksData.PLAYER_BUTTON_SUBTITLES,
                             PlayerTweaksData.PLAYER_BUTTON_CONTENT_BLOCK, PlayerTweaksData.PLAYER_BUTTON_VIDEO_STATS, PlayerTweaksData.PLAYER_BUTTON_VIDEO_SPEED,
-                            PlayerTweaksData.PLAYER_BUTTON_PIP, PlayerTweaksData.PLAYER_BUTTON_SCREEN_DIMMING, PlayerTweaksData.PLAYER_BUTTON_SEARCH,
+                            PlayerTweaksData.PLAYER_BUTTON_PIP, PlayerTweaksData.PLAYER_BUTTON_SEARCH,
                             PlayerTweaksData.PLAYER_BUTTON_SEEK_INTERVAL, PlayerTweaksData.PLAYER_BUTTON_VIDEO_ZOOM, PlayerTweaksData.PLAYER_BUTTON_VIDEO_ROTATE,
                             PlayerTweaksData.PLAYER_BUTTON_VIDEO_FLIP, PlayerTweaksData.PLAYER_BUTTON_SOUND_OFF, PlayerTweaksData.PLAYER_BUTTON_AUDIO_ONLY,
                             PlayerTweaksData.PLAYER_BUTTON_AFR, PlayerTweaksData.PLAYER_BUTTON_CLOCKS)))
@@ -114,7 +114,6 @@ public final class PlayerButtons {
         button(PlayerTweaksData.PLAYER_BUTTON_CLOCKS, R.id.action_clocks, R.string.action_auto_hide_clocks);
         button(PlayerTweaksData.PLAYER_BUTTON_VIDEO_STATS, R.id.action_video_stats, R.string.action_debug_info);
         button(PlayerTweaksData.PLAYER_BUTTON_PLAYBACK_QUEUE, R.id.action_playback_queue, R.string.action_playback_queue);
-        button(PlayerTweaksData.PLAYER_BUTTON_SCREEN_DIMMING, R.id.action_screen_dimming, R.string.screen_dimming);
         button(PlayerTweaksData.PLAYER_BUTTON_VIDEO_ZOOM, R.id.action_video_zoom, R.string.action_video_zoom);
         button(PlayerTweaksData.PLAYER_BUTTON_OPEN_CHANNEL, R.id.action_channel, R.string.action_channel);
         button(PlayerTweaksData.PLAYER_BUTTON_SEARCH, R.id.action_search, R.string.action_search);

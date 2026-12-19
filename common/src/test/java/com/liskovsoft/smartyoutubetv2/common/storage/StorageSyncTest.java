@@ -416,7 +416,7 @@ public class StorageSyncTest {
         PlayerData player = PlayerData.instance(mContext);
         GeneralData general = GeneralData.instance(mContext);
         player.setSubtitleScale(1.25f);
-        general.setScreensaverTimeoutMs(60_000);
+        general.setAppExitShortcut(GeneralData.EXIT_SINGLE_BACK);
         ShadowLooper.idleMainLooper();
         // The group has a subtitle size already, not the screensaver timeout
         mServer.set(SCOPE, "player.subtitleScale", "2");
@@ -426,10 +426,10 @@ public class StorageSyncTest {
 
         // Joining: the group's size is taken, the device's timeout sent
         await("the group's size taken", () -> Math.abs(player.getSubtitleScale() - 2.0f) < 0.001);
-        await("the timeout sent", () -> "60000".equals(mServer.get(SCOPE, "general.screensaverTimeoutMs")));
+        await("the timeout sent", () -> "2".equals(mServer.get(SCOPE, "general.appExitShortcut")));
         assertEquals("2", mServer.get(SCOPE, "player.subtitleScale"));
         // Never had from the server: the group's value would win
-        assertEquals(Boolean.TRUE, mServer.ifAbsent.get("general.screensaverTimeoutMs"));
+        assertEquals(Boolean.TRUE, mServer.ifAbsent.get("general.appExitShortcut"));
         // Only what's listed: no Child mode, no password
         assertNull(mServer.get(SCOPE, "general.childMode"));
 
@@ -438,12 +438,12 @@ public class StorageSyncTest {
         await("the new size taken", () -> Math.abs(player.getSubtitleScale() - 1.75f) < 0.001);
 
         // Changed here: sent
-        general.setScreensaverTimeoutMs(90_000);
+        general.setAppExitShortcut(GeneralData.EXIT_DOUBLE_BACK);
         ShadowLooper.idleMainLooper();
         StorageSync.instance(mContext).wake();
-        await("the change sent", () -> "90000".equals(mServer.get(SCOPE, "general.screensaverTimeoutMs")));
+        await("the change sent", () -> "1".equals(mServer.get(SCOPE, "general.appExitShortcut")));
         // A change of a synced setting: the newer one wins
-        assertEquals(Boolean.FALSE, mServer.ifAbsent.get("general.screensaverTimeoutMs"));
+        assertEquals(Boolean.FALSE, mServer.ifAbsent.get("general.appExitShortcut"));
     }
 
     @Test
@@ -497,10 +497,10 @@ public class StorageSyncTest {
         PlayerData player = PlayerData.instance(mContext);
         GeneralData general = GeneralData.instance(mContext);
         player.setSubtitleScale(1.5f);
-        general.setScreensaverTimeoutMs(30_000);
+        general.setAppExitShortcut(GeneralData.EXIT_NONE);
         ShadowLooper.idleMainLooper();
         connect();
-        await("sent", () -> "30000".equals(mServer.get(SCOPE, "general.screensaverTimeoutMs")));
+        await("sent", () -> "0".equals(mServer.get(SCOPE, "general.appExitShortcut")));
         // Restored once the device has pulled past its pushes: its cursor goes back (aServerRestoredBeforeThePullIsJoinedAgain
         // restores it before that)
         long head = mServer.revision();
@@ -510,7 +510,7 @@ public class StorageSyncTest {
         mServer.restore(SCOPE, "player.subtitleScale", "2.5");
         StorageSync.instance(mContext).wake();
         await("the restored value taken", () -> Math.abs(player.getSubtitleScale() - 2.5f) < 0.001);
-        await("the device's own value sent again", () -> "30000".equals(mServer.get(SCOPE, "general.screensaverTimeoutMs")));
+        await("the device's own value sent again", () -> "0".equals(mServer.get(SCOPE, "general.appExitShortcut")));
         mServer.set(SCOPE, "player.subtitleScale", "1.1");
         await("the next change taken", () -> Math.abs(player.getSubtitleScale() - 1.1f) < 0.001);
     }
@@ -520,7 +520,7 @@ public class StorageSyncTest {
         PlayerData player = PlayerData.instance(mContext);
         GeneralData general = GeneralData.instance(mContext);
         player.setSubtitleScale(1.5f);
-        general.setScreensaverTimeoutMs(30_000);
+        general.setAppExitShortcut(GeneralData.EXIT_NONE);
         ShadowLooper.idleMainLooper();
         // Restored right after the device's first push: its cursor is still below the backup's revision, so nothing goes back,
         // and the backup's value has a revision the device had from its push. Only that the cursor is below the revisions of its
@@ -529,7 +529,7 @@ public class StorageSyncTest {
 
         connect();
         await("the restored value taken", () -> Math.abs(player.getSubtitleScale() - 2.5f) < 0.001);
-        await("the device's own value sent again", () -> "30000".equals(mServer.get(SCOPE, "general.screensaverTimeoutMs")));
+        await("the device's own value sent again", () -> "0".equals(mServer.get(SCOPE, "general.appExitShortcut")));
     }
 
     @Test
@@ -537,11 +537,11 @@ public class StorageSyncTest {
         PlayerData player = PlayerData.instance(mContext);
         GeneralData general = GeneralData.instance(mContext);
         player.setSubtitleScale(1.5f);
-        general.setScreensaverTimeoutMs(30_000);
+        general.setAppExitShortcut(GeneralData.EXIT_NONE);
         ShadowLooper.idleMainLooper();
         mServer.setDatabaseId("first");
         connect();
-        await("sent", () -> "30000".equals(mServer.get(SCOPE, "general.screensaverTimeoutMs")));
+        await("sent", () -> "0".equals(mServer.get(SCOPE, "general.appExitShortcut")));
         long head = mServer.revision();
         await("pulled past the pushes", () -> mServer.pulledTo(SCOPE) >= head);
 
@@ -550,7 +550,7 @@ public class StorageSyncTest {
         mServer.restore(SCOPE, "player.subtitleScale", "2.5", "restored", head + 2);
         StorageSync.instance(mContext).wake();
         await("the restored value taken", () -> Math.abs(player.getSubtitleScale() - 2.5f) < 0.001);
-        await("the device's own value sent again", () -> "30000".equals(mServer.get(SCOPE, "general.screensaverTimeoutMs")));
+        await("the device's own value sent again", () -> "0".equals(mServer.get(SCOPE, "general.appExitShortcut")));
         mServer.set(SCOPE, "player.subtitleScale", "1.1");
         await("the next change taken", () -> Math.abs(player.getSubtitleScale() - 1.1f) < 0.001);
     }
@@ -647,8 +647,8 @@ public class StorageSyncTest {
 
         // Back within seconds: the loop's next try syncs both ways
         mServer.down = false;
-        mServer.set(SCOPE, "general.screensaverTimeoutMs", "45000");
-        await("the other device's change taken", 12_000, () -> general.getScreensaverTimeoutMs() == 45_000);
+        mServer.set(SCOPE, "general.appExitShortcut", "1");
+        await("the other device's change taken", 12_000, () -> general.getAppExitShortcut() == GeneralData.EXIT_DOUBLE_BACK);
         await("the change made offline sent", () -> "2.1".equals(mServer.get(SCOPE, "player.subtitleScale")));
     }
 
@@ -670,8 +670,8 @@ public class StorageSyncTest {
         }
 
         mServer.down = false;
-        mServer.set(SCOPE, "general.screensaverTimeoutMs", "45000");
-        await("the other device's change taken", 12_000, () -> general.getScreensaverTimeoutMs() == 45_000);
+        mServer.set(SCOPE, "general.appExitShortcut", "1");
+        await("the other device's change taken", 12_000, () -> general.getAppExitShortcut() == GeneralData.EXIT_DOUBLE_BACK);
     }
 
     @Test
@@ -692,12 +692,12 @@ public class StorageSyncTest {
 
         // Back, and a setting changed here: its push gets through, so the loop syncs now rather than at the end of its wait
         mServer.down = false;
-        mServer.set(SCOPE, "general.screensaverTimeoutMs", "45000");
+        mServer.set(SCOPE, "general.appExitShortcut", "1");
         player.setSubtitleScale(1.8f);
         ShadowLooper.idleMainLooper();
         sync.pushForTesting();
         assertEquals("1.8", mServer.get(SCOPE, "player.subtitleScale"));
-        await("the other device's change taken", 4_000, () -> general.getScreensaverTimeoutMs() == 45_000);
+        await("the other device's change taken", 4_000, () -> general.getAppExitShortcut() == GeneralData.EXIT_DOUBLE_BACK);
         await("synced", () -> sync.getStatus().state == StorageSync.State.SYNCED);
     }
 

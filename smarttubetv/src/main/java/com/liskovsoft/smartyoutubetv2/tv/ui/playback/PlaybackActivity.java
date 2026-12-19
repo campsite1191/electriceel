@@ -88,11 +88,6 @@ public class PlaybackActivity extends LeanbackActivity {
             return false;
         }
 
-        // A key like any other: the screen doesn't dim meanwhile (see MotherActivity#dispatchKeyEvent)
-        if (event.getAction() == KeyEvent.ACTION_DOWN) {
-            getScreensaverManager().enable();
-        }
-
         return true;
     }
 

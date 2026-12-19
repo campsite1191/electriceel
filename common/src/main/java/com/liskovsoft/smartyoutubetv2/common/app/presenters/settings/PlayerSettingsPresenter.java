@@ -679,12 +679,6 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         })));
     }
 
-    private void appendScreenOffTimeoutCategory(SettingsRows settingsPresenter) {
-        OptionCategory category = AppDialogUtil.createPlayerScreenOffTimeoutCategory(getContext(), null);
-
-        settingsPresenter.appendRadioCategory(category.title, category.options);
-    }
-
     private void appendPlayerButtonsCategory(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
@@ -705,7 +699,6 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 PlayerTweaksData.PLAYER_BUTTON_CLOCKS,
                 PlayerTweaksData.PLAYER_BUTTON_VIDEO_STATS,
                 PlayerTweaksData.PLAYER_BUTTON_PLAYBACK_QUEUE,
-                PlayerTweaksData.PLAYER_BUTTON_SCREEN_DIMMING,
                 PlayerTweaksData.PLAYER_BUTTON_VIDEO_ZOOM,
                 PlayerTweaksData.PLAYER_BUTTON_OPEN_CHANNEL,
                 PlayerTweaksData.PLAYER_BUTTON_SEARCH,

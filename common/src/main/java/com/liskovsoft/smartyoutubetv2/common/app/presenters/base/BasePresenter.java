@@ -29,7 +29,6 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.SearchView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
-import com.liskovsoft.smartyoutubetv2.common.misc.ScreensaverManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.ShownVideoFilter;
 import com.liskovsoft.smartyoutubetv2.common.misc.TickleManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
@@ -104,7 +103,6 @@ public abstract class BasePresenter<T> implements Presenter<T> {
     @Override
     public void onViewInitialized() {
         enableSync();
-        enableScreenOffIfNeeded();
     }
 
     /**
@@ -145,7 +143,6 @@ public abstract class BasePresenter<T> implements Presenter<T> {
         }
 
         //showBootDialogs();
-        enableScreenOffIfNeeded();
     }
 
     @Override
@@ -234,32 +231,6 @@ public abstract class BasePresenter<T> implements Presenter<T> {
     }
 
     /**
-     * Seamless behavior with the player screen off feature
-     */
-    private void enableScreenOffIfNeeded() {
-        if (this instanceof BrowsePresenter
-                || this instanceof SearchPresenter
-                || this instanceof ChannelPresenter
-                || this instanceof ChannelUploadsPresenter) {
-            ScreensaverManager manager = getScreensaverManager();
-
-            if (manager == null) {
-                return;
-            }
-
-            if (getPlayerTweaksData().isBootScreenOffEnabled()
-                    && getPlayerTweaksData().getScreenOffTimeoutSec() == 0
-                    && getPlayerTweaksData().getScreenOffDimmingPercents() < 100) {
-                manager.setBlocked(true);
-                manager.doScreenOff();
-            } else {
-                manager.setBlocked(false);
-                manager.enable();
-            }
-        }
-    }
-
-    /**
      * Check that view's activity is alive
      */
     private static <T> boolean checkView(T view) {
@@ -341,14 +312,5 @@ public abstract class BasePresenter<T> implements Presenter<T> {
 
     protected PlayerTweaksData getPlayerTweaksData() {
         return PlayerTweaksData.instance(getContext());
-    }
-
-    protected ScreensaverManager getScreensaverManager() {
-        Context context = getContext();
-        if (context instanceof MotherActivity) {
-            return ((MotherActivity) context).getScreensaverManager();
-        }
-
-        return null;
     }
 }

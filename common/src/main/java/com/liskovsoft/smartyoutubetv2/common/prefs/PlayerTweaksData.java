@@ -45,7 +45,6 @@ public class PlayerTweaksData implements ProfileChangeListener {
     public static final int PLAYER_BUTTON_CONTENT_BLOCK = 1 << 21;
     public static final int PLAYER_BUTTON_CHAT = 1 << 22;
     public static final int PLAYER_BUTTON_VIDEO_ROTATE = 1 << 23;
-    public static final int PLAYER_BUTTON_SCREEN_DIMMING = 1 << 24;
     public static final int PLAYER_BUTTON_SOUND_OFF = 1 << 25;
     public static final int PLAYER_BUTTON_AFR = 1 << 26;
     public static final int PLAYER_BUTTON_VIDEO_FLIP = 1 << 27;
@@ -137,10 +136,6 @@ public class PlayerTweaksData implements ProfileChangeListener {
     private boolean mUnlockAllFormats;
     private boolean mIsBufferOnStreamsDisabled;
     private boolean mIsSectionPlaylistEnabled;
-    private boolean mIsScreenOffTimeoutEnabled;
-    private boolean mIsBootScreenOffEnabled;
-    private int mScreenOffTimeoutSec;
-    private int mScreenOffDimmingPercents;
     private boolean mIsUIAnimationsEnabled;
     private boolean mIsLikesCounterEnabled;
     private boolean mIsChapterNotificationEnabled;
@@ -635,43 +630,6 @@ public class PlayerTweaksData implements ProfileChangeListener {
         persistData();
     }
 
-    public boolean isScreenOffTimeoutEnabled() {
-        return mIsScreenOffTimeoutEnabled;
-    }
-
-    public void setScreenOffTimeoutEnabled(boolean enable) {
-        mIsScreenOffTimeoutEnabled = enable;
-        persistData();
-    }
-
-    public int getScreenOffTimeoutSec() {
-        return mScreenOffTimeoutSec;
-    }
-
-    public void setScreenOffTimeoutSec(int timeoutSec) {
-        mScreenOffTimeoutSec = timeoutSec;
-        mIsScreenOffTimeoutEnabled = mIsScreenOffTimeoutEnabled && timeoutSec > 0;
-        persistData();
-    }
-
-    public int getScreenOffDimmingPercents() {
-        return mScreenOffDimmingPercents;
-    }
-
-    public void setScreenOffDimmingPercents(int percents) {
-        mScreenOffDimmingPercents = percents;
-        persistData();
-    }
-
-    public boolean isBootScreenOffEnabled() {
-        return mIsBootScreenOffEnabled && !isScreenOffTimeoutEnabled();
-    }
-
-    public void setBootScreenOffEnabled(boolean enable) {
-        mIsBootScreenOffEnabled = enable;
-        persistData();
-    }
-
     public boolean isUIAnimationsEnabled() {
         return mIsUIAnimationsEnabled;
     }
@@ -913,13 +871,11 @@ public class PlayerTweaksData implements ProfileChangeListener {
         mIsBufferOnStreamsDisabled = Helpers.parseBoolean(split, 30, false);
         // Cause severe garbage collector stuttering
         mIsSectionPlaylistEnabled = Helpers.parseBoolean(split, 31, Utils.isEnoughRam());
-        mIsScreenOffTimeoutEnabled = Helpers.parseBoolean(split, 32, false);
-        mScreenOffTimeoutSec = Helpers.parseInt(split, 33, 0);
+        // 32, 33: the player screen-off timeout (removed, see FR-008)
         mIsUIAnimationsEnabled = Helpers.parseBoolean(split, 34, true);
         mIsLikesCounterEnabled = Helpers.parseBoolean(split, 35, true);
         mIsChapterNotificationEnabled = Helpers.parseBoolean(split, 36, true);
-        mScreenOffDimmingPercents = Helpers.parseInt(split, 37, 100);
-        mIsBootScreenOffEnabled = Helpers.parseBoolean(split, 38, false);
+        // 37, 38: the player screen-off dimming (removed, see FR-008)
         mIsPlayerUiOnNextEnabled = Helpers.parseBoolean(split, 39, true);
         mIsPlayerAutoVolumeEnabled = Helpers.parseBoolean(split, 40, true);
         mIsSyncRowButtonIndexEnabled = Helpers.parseBoolean(split, 41, true);
@@ -983,8 +939,8 @@ public class PlayerTweaksData implements ProfileChangeListener {
                 mIsAvcOverVp9Preferred, mIsChatPlacedLeft, mIsRealChannelIconEnabled, mPixelRatio, mIsQualityInfoBitrateEnabled,
                 mIsSpeedButtonOldBehaviorEnabled, mIsButtonLongClickEnabled, mIsLongSpeedListEnabled, mPlayerDataSource, mUnlockAllFormats,
                 mIsDashUrlStreamsForced, null, mIsBufferOnStreamsDisabled, mIsSectionPlaylistEnabled,
-                mIsScreenOffTimeoutEnabled, mScreenOffTimeoutSec, mIsUIAnimationsEnabled, mIsLikesCounterEnabled, mIsChapterNotificationEnabled,
-                mScreenOffDimmingPercents, mIsBootScreenOffEnabled, mIsPlayerUiOnNextEnabled, mIsPlayerAutoVolumeEnabled, mIsSyncRowButtonIndexEnabled,
+                null, null, mIsUIAnimationsEnabled, mIsLikesCounterEnabled, mIsChapterNotificationEnabled,
+                null, null, mIsPlayerUiOnNextEnabled, mIsPlayerAutoVolumeEnabled, mIsSyncRowButtonIndexEnabled,
                 mIsUnsafeAudioFormatsEnabled, null, mIsLoopShortsEnabled, mIsQuickSkipShortsEnabled, mIsRememberPositionOfLiveVideosEnabled,
                 mIsOculusQuestFixEnabled, null, mIsExtraLongSpeedListEnabled, mIsQuickSkipVideosEnabled, mIsNetworkErrorFixingDisabled, mIsCommentsPlacedLeft,
                 null, mIsAudioFocusEnabled, mIsDontResizeVideoToFitDialogEnabled, mIsSuggestionsHorizontallyScrolled,

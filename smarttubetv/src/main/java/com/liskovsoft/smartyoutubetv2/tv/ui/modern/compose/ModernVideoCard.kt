@@ -69,7 +69,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoLoaderController
-import com.liskovsoft.smartyoutubetv2.common.misc.ScreensaverManager
 import com.liskovsoft.smartyoutubetv2.common.misc.Skins
 import com.liskovsoft.smartyoutubetv2.common.prefs.AiSListFilterData
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData
@@ -198,7 +197,7 @@ fun ModernCard(
         }
     }
 
-    val marquee = focused && titleAutoScroll && titleLines == 1 && !isTab && !ScreensaverManager.isDimmed()
+    val marquee = focused && titleAutoScroll && titleLines == 1 && !isTab
     val cardModifier = Modifier
         .width(thumbWidth)
         .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)

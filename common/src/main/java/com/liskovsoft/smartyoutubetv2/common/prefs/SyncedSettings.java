@@ -174,13 +174,10 @@ public final class SyncedSettings {
         add("general.channelUpDownAction", 18, Type.INT, "Channel up / down keys");
         add("general.hideShortsFromHome", 24, Type.BOOL, "Hide Shorts on Home");
         add("general.hideShortsFromHistory", 25, Type.BOOL, "Hide Shorts in History");
-        add("general.screensaverDisabled", 26, Type.BOOL, "Screensaver disabled");
         add("general.globalClock", 31, Type.BOOL, "Clock everywhere");
         add("general.historyEnabled", 35, Type.BOOL, "History on (older versions)");
-        add("general.screensaverTimeoutMs", 36, Type.INT, "Screensaver timeout (ms)");
         add("general.selectChannelSection", 40, Type.BOOL, "Select the channel section");
         add("general.oldUpdateNotifications", 43, Type.BOOL, "Old update notifications");
-        add("general.screensaverDimmingPercents", 44, Type.INT, "Screensaver dimming (%)");
         add("general.nextPreviousAction", 45, Type.INT, "Next / previous keys");
         add("general.remapPlayToOk", 46, Type.BOOL, "Play key as OK");
         add("general.historyState", 47, Type.INT, "History");
@@ -259,11 +256,8 @@ public final class SyncedSettings {
         add("tweaks.buttonLongClick", 24, Type.BOOL, "Long click on the buttons");
         add("tweaks.longSpeedList", 25, Type.BOOL, "Long speed list");
         add("tweaks.sectionPlaylist", 31, Type.BOOL, "Section as a playlist");
-        add("tweaks.screenOffTimeout", 32, Type.BOOL, "Screen off timeout");
-        add("tweaks.screenOffTimeoutSec", 33, Type.INT, "Screen off after (s)");
         add("tweaks.likesCounter", 35, Type.BOOL, "Likes counter");
         add("tweaks.chapterNotification", 36, Type.BOOL, "Chapter notification");
-        add("tweaks.screenOffDimmingPercents", 37, Type.INT, "Screen off dimming (%)");
         add("tweaks.playerUiOnNext", 39, Type.BOOL, "Controls on the next video");
         add("tweaks.playerAutoVolume", 40, Type.BOOL, "Auto volume");
         add("tweaks.syncRowButtonIndex", 41, Type.BOOL, "Keep the button row position");

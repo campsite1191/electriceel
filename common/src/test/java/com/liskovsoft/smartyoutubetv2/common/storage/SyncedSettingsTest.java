@@ -102,7 +102,7 @@ public class SyncedSettingsTest {
     @Test
     public void readsWhatTheClassesSave() {
         GeneralData general = GeneralData.instance(mContext);
-        general.setScreensaverTimeoutMs(123_000);
+        general.setAppExitShortcut(GeneralData.EXIT_NONE);
         PlayerData player = PlayerData.instance(mContext);
         player.setSubtitleScale(0.8f);
         player.setAudioLanguage("de");
@@ -118,7 +118,7 @@ public class SyncedSettingsTest {
         // Saved without the main thread running: persistPendingData saves what's waiting
         mPrefs.persistPendingData();
 
-        assertEquals("123000", read("general.screensaverTimeoutMs"));
+        assertEquals("0", read("general.appExitShortcut"));
         assertEquals("0.8", read("player.subtitleScale"));
         assertEquals("\"de\"", read("player.audioLanguage"));
         assertEquals(String.valueOf(loop), read("tweaks.loopShorts"));
@@ -175,7 +175,7 @@ public class SyncedSettingsTest {
         general.setChildModeEnabled(true);
         general.setSettingsPassword("1234");
         mPrefs.persistPendingData();
-        Field any = SyncedSettings.get("general.screensaverTimeoutMs");
+        Field any = SyncedSettings.get("general.appExitShortcut");
 
         assertTrue(SyncedSettings.isChildMode(data(any)));
 

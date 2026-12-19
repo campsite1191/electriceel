@@ -78,22 +78,6 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
-     * The Screen dimming card of the System settings, in General (was in the General panel)
-     */
-    public void showScreenDimming() {
-        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.screen_dimming),
-                this::appendScreenDimmingRows, mOnFinish);
-    }
-
-    /**
-     * The rows of the panel showScreenDimming shows (see SettingsPanel)
-     */
-    public void appendScreenDimmingRows(SettingsRows settingsPresenter) {
-        appendScreenDimmingAmountCategory(settingsPresenter);
-        appendScreenDimmingTimeoutCategory(settingsPresenter);
-    }
-
-    /**
      * The Network settings card of the System settings, in General (was in the General panel)
      */
     public void showNetwork() {
@@ -208,10 +192,6 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
     public void appendDisableRows(SettingsRows rows) {
         List<OptionItem> options = new ArrayList<>();
 
-        options.add(UiOptionItem.from(getContext().getString(R.string.disable_screensaver),
-                option -> mGeneralData.setScreensaverDisabled(option.isSelected()),
-                mGeneralData.isScreensaverDisabled()));
-
         // Disable long press on buggy controllers.
         options.add(UiOptionItem.from(getContext().getString(R.string.disable_ok_long_press),
                 getContext().getString(R.string.disable_ok_long_press_desc),
@@ -319,59 +299,6 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         settingsPresenter.appendRadioCategory(category.title, category.options);
     }
 
-    private void appendScreenDimmingAmountCategory(SettingsRows settingsPresenter) {
-        List<OptionItem> options = new ArrayList<>();
-
-        int activeMode = mGeneralData.getScreensaverDimmingPercents();
-
-        for (int dimPercents : Helpers.range(10, 80, 10)) {
-            options.add(UiOptionItem.from(
-                    dimPercents + "%",
-                    option -> mGeneralData.setScreensaverDimmingPercents(dimPercents),
-                    activeMode == dimPercents));
-        }
-
-        for (int dimPercents : Helpers.range(85, 100, 5)) {
-            options.add(UiOptionItem.from(
-                    dimPercents + "%",
-                    option -> mGeneralData.setScreensaverDimmingPercents(dimPercents),
-                    activeMode == dimPercents));
-        }
-
-        settingsPresenter.appendRadioCategory(getContext().getString(R.string.screen_dimming_amount), options);
-    }
-
-    @SuppressLint("StringFormatMatches")
-    private void appendScreenDimmingTimeoutCategory(SettingsRows settingsPresenter) {
-        List<OptionItem> options = new ArrayList<>();
-
-        int screensaverTimeoutMs = mGeneralData.getScreensaverTimeoutMs();
-
-        options.add(UiOptionItem.from(
-                getContext().getString(R.string.option_never),
-                option -> mGeneralData.setScreensaverTimeoutMs(GeneralData.SCREENSAVER_TIMEOUT_NEVER),
-                screensaverTimeoutMs == GeneralData.SCREENSAVER_TIMEOUT_NEVER));
-
-        for (int timeoutSec : new int[] {5, 15, 30}) {
-            int timeoutMs = timeoutSec * 1_000;
-            options.add(UiOptionItem.from(
-                    getContext().getString(R.string.ui_hide_timeout_sec, timeoutSec),
-                    option -> mGeneralData.setScreensaverTimeoutMs(timeoutMs),
-                    screensaverTimeoutMs == timeoutMs));
-        }
-
-        for (int i = 1; i <= 15; i++) {
-            int timeoutMs = i * 60 * 1_000;
-            options.add(UiOptionItem.from(
-                    getContext().getString(R.string.screen_dimming_timeout_min, i),
-                    option -> mGeneralData.setScreensaverTimeoutMs(timeoutMs),
-                    screensaverTimeoutMs == timeoutMs));
-        }
-
-        settingsPresenter.appendRadioCategory(getContext().getString(R.string.screen_dimming_timeout), options);
-    }
-
-
     private void appendHistoryCategory(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
@@ -465,7 +392,7 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         mGeneralData.setChildModeEnabled(enable);
 
         int playerButtons = PlayerTweaksData.PLAYER_BUTTON_PLAY_PAUSE | PlayerTweaksData.PLAYER_BUTTON_NEXT | PlayerTweaksData.PLAYER_BUTTON_PREVIOUS |
-                    PlayerTweaksData.PLAYER_BUTTON_DISLIKE | PlayerTweaksData.PLAYER_BUTTON_LIKE | PlayerTweaksData.PLAYER_BUTTON_SCREEN_DIMMING |
+                    PlayerTweaksData.PLAYER_BUTTON_DISLIKE | PlayerTweaksData.PLAYER_BUTTON_LIKE |
                     PlayerTweaksData.PLAYER_BUTTON_SEEK_INTERVAL | PlayerTweaksData.PLAYER_BUTTON_PLAYBACK_QUEUE | PlayerTweaksData.PLAYER_BUTTON_OPEN_CHANNEL |
                     PlayerTweaksData.PLAYER_BUTTON_PIP | PlayerTweaksData.PLAYER_BUTTON_VIDEO_SPEED | PlayerTweaksData.PLAYER_BUTTON_SUBTITLES |
                     PlayerTweaksData.PLAYER_BUTTON_VIDEO_ZOOM | PlayerTweaksData.PLAYER_BUTTON_ADD_TO_PLAYLIST;

@@ -36,7 +36,6 @@ object ModernActionStyle {
         icon(R.id.lb_control_high_quality, R.drawable.modern_ic_high_quality, R.drawable.modern_ic_high_quality_filled)
         icon(R.id.action_video_speed, R.drawable.modern_ic_speed, R.drawable.modern_ic_speed_filled)
         icon(R.id.action_pip, R.drawable.modern_ic_picture_in_picture, R.drawable.modern_ic_picture_in_picture_filled)
-        icon(R.id.action_screen_dimming, R.drawable.modern_ic_dark_mode, R.drawable.modern_ic_dark_mode_filled)
         icon(R.id.action_search, R.drawable.modern_ic_search, R.drawable.modern_ic_search_filled)
         icon(R.id.action_seek_interval, R.drawable.modern_ic_timer, R.drawable.modern_ic_timer_filled)
         icon(R.id.action_video_zoom, R.drawable.modern_ic_aspect_ratio, R.drawable.modern_ic_aspect_ratio_filled)

@@ -66,9 +66,6 @@ public class SystemGeneralSettingsPresenter extends BasePresenter<Void> implemen
         items.add(new SettingsItem(context.getString(R.string.settings_remember_options),
                 () -> GeneralSettingsPresenter.instance(context).showRemember(), R.drawable.settings_remember)
                 .setPanel(rows -> GeneralSettingsPresenter.instance(context).appendRememberRows(rows)).setRebuildable());
-        items.add(new SettingsItem(context.getString(R.string.screen_dimming),
-                () -> GeneralSettingsPresenter.instance(context).showScreenDimming(), R.drawable.settings_screen_dimming)
-                .setPanel(rows -> GeneralSettingsPresenter.instance(context).appendScreenDimmingRows(rows)).setRebuildable());
 
         return items;
     }

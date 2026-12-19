@@ -87,7 +87,6 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUti
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
 import com.liskovsoft.smartyoutubetv2.common.misc.AppDataSourceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
-import com.liskovsoft.smartyoutubetv2.common.misc.ScreensaverManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AiSListFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedChannelData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
@@ -1000,27 +999,6 @@ public class Utils {
         return true;
     }
 
-    public static void enableScreensaver(Context activity, boolean enable) {
-        if (activity instanceof MotherActivity) {
-            ScreensaverManager screensaver = ((MotherActivity) activity).getScreensaverManager();
-            if (enable) {
-                screensaver.enable();
-            } else {
-                screensaver.disable();
-            }
-        }
-    }
-
-    public static boolean isScreenOff(Context activity) {
-        if (activity instanceof MotherActivity) {
-            ScreensaverManager manager = ((MotherActivity) activity).getScreensaverManager();
-
-            return manager != null && manager.isScreenOff();
-        }
-
-        return false;
-    }
-
     public static boolean isHardScreenOff(Context context) {
         if (context == null) {
             return false;
@@ -1033,13 +1011,6 @@ public class Utils {
         } else {
             return !pm.isInteractive();
         }
-    }
-
-    public static int getColor(Context context, int colorResId, int dimPercents) {
-        int color = ContextCompat.getColor(context, colorResId);
-        color = ColorUtils.setAlphaComponent(color, (int)(255f / 100 * dimPercents));
-
-        return color;
     }
 
     /**

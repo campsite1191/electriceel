@@ -14,7 +14,6 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoSt
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
-import com.liskovsoft.smartyoutubetv2.common.misc.ScreensaverManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -89,10 +88,6 @@ public class VideoStateController extends BasePlayerController {
      * The sleep timer paused the video since the last key press (see checkSleepTimer)
      */
     private boolean mIsSleepTimerFired;
-    /**
-     * A card's preview with its sound keeps the screen on (see showHideScreensaver, releasePreviewScreenHold)
-     */
-    private boolean mIsPreviewHoldingScreen;
     /**
      * Of the live stream in mLiveSegmentsVideoId: how long its segments are on its timeline (see setLiveSegmentDurationUs), -1 when not
      * known
@@ -207,7 +202,6 @@ public class VideoStateController extends BasePlayerController {
     @Override
     public void onEngineReleased() {
         mIsPlayStatePending = false;
-        releasePreviewScreenHold();
 
         if (getPlayer() == null) {
             return;
@@ -261,26 +255,12 @@ public class VideoStateController extends BasePlayerController {
             getPlayer().setTitle(getContext().getString(R.string.player_sleep_timer)
                     + " (" + getContext().getResources().getQuantityString(R.plurals.hours, (int) sleepHours, Helpers.toString(sleepHours)) + ")");
             getPlayer().showOverlay(true);
-            allowSleep(true);
         }
     }
 
     private void resetSleepTimer() {
         mSleepTimerStartMs = System.currentTimeMillis();
         mIsSleepTimerFired = false;
-    }
-
-    /**
-     * The screen isn't kept on while allowed: the device goes to its screensaver and standby (see ScreensaverManager#setSleepAllowed)
-     */
-    private void allowSleep(boolean allow) {
-        ScreensaverManager screensaverManager = getScreensaverManager();
-
-        if (screensaverManager != null) {
-            screensaverManager.setSleepAllowed(allow);
-        } else if (allow) {
-            Helpers.enableScreensaver(getActivity());
-        }
     }
 
     @Override
@@ -338,13 +318,6 @@ public class VideoStateController extends BasePlayerController {
         mIsStartPlayed = true;
         setPlayEnabled(true);
 
-        // Played again after the sleep timer, e.g. from the phone: the screen is kept on as before. Not by a card's preview without
-        // its sound, which doesn't keep it on (see showHideScreensaver)
-        if (!isEmbedMuted()) {
-            allowSleep(false);
-        }
-
-        showHideScreensaver(false);
         // throttle seeking calls
         Utils.removeCallbacks(mUpdateHistory);
 
@@ -367,7 +340,6 @@ public class VideoStateController extends BasePlayerController {
             setPlayEnabled(false);
         }
 
-        showHideScreensaver(true);
         // throttle seeking calls
         Utils.postDelayed(mUpdateHistory, 10_000);
     }
@@ -397,9 +369,6 @@ public class VideoStateController extends BasePlayerController {
     @Override
     public void onPlayEnd() {
         saveState();
-
-        // Don't enable screensaver here, or you'll brake 'screen off' logic.
-        showHideScreensaver(true);
     }
 
     @Override
@@ -407,8 +376,6 @@ public class VideoStateController extends BasePlayerController {
         // Restore speed on LIVE end or after seek
         restoreSpeedAndPositionIfNeeded();
 
-        // Live stream starts to buffer after the end
-        showHideScreensaver(true);
     }
 
     @Override
@@ -949,41 +916,6 @@ public class VideoStateController extends BasePlayerController {
         // We don't know yet do we really need a subs.
         // NOTE: Some subs can hang the app.
         restoreSubtitleFormat();
-    }
-
-    private void showHideScreensaver(boolean show) {
-        ScreensaverManager screensaverManager = getScreensaverManager();
-
-        // Card previews without their sound shouldn't keep the screen on. One with its sound is watched as the player is
-        if (screensaverManager == null || isEmbedMuted()) {
-            return;
-        }
-
-        if (show) {
-            screensaverManager.enableChecked();
-            mIsPreviewHoldingScreen = false;
-        } else {
-            screensaverManager.disableChecked();
-            mIsPreviewHoldingScreen = isEmbedPlayer();
-        }
-    }
-
-    /**
-     * A card's preview with its sound held the screen on while it played (see showHideScreensaver). Stopped before its end with no
-     * key pressed (e.g. its row is loaded again), nothing lets go of it: no pause or end comes, and its card mutes it first (see
-     * ModernVideoCard#stopPreview), so those wouldn't be taken for one that holds it. The screen stayed on till the next key press.
-     */
-    private void releasePreviewScreenHold() {
-        if (!mIsPreviewHoldingScreen) {
-            return;
-        }
-
-        mIsPreviewHoldingScreen = false;
-        ScreensaverManager screensaverManager = getScreensaverManager();
-
-        if (screensaverManager != null) {
-            screensaverManager.enableChecked();
-        }
     }
 
     private boolean isMusicVideo() {

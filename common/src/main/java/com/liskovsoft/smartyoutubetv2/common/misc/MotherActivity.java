@@ -13,6 +13,7 @@ import android.util.DisplayMetrics;
 import android.view.KeyCharacterMap.UnavailableException;
 import android.view.Gravity;
 import android.view.KeyEvent;
+import android.view.WindowManager;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -50,7 +51,6 @@ public class MotherActivity extends FragmentActivity {
     private static final float DEFAULT_WIDTH = 1920f; // xhdpi
     private static DisplayMetrics sCachedDisplayMetrics;
     protected static boolean sIsInPipMode;
-    private ScreensaverManager mScreensaverManager;
     // Make static in case Don't keep activities enabled in Developer settings
     // The activities alive, so the one behind the settings panel takes a picked theme at once (see onThemePicked)
     private static final Set<MotherActivity> sInstances = Collections.newSetFromMap(new WeakHashMap<>());
@@ -104,6 +104,8 @@ public class MotherActivity extends FragmentActivity {
         mSkinId = Skins.getAppliedSkinId();
         mLookId = Skins.getAppliedLookId();
         initTheme();
+        // Kept on while the app is used: the screensaver and the screen-off timeout are gone (see FR-008)
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         MainUIData mainUiData = MainUIData.instance(this);
         mColorSchemeId = mainUiData.getColorScheme().id;
 
@@ -123,27 +125,12 @@ public class MotherActivity extends FragmentActivity {
             setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
         }
 
-        mScreensaverManager = new ScreensaverManager(this); // moved below the theme to fix side effects
-
         //Helpers.addFullscreenListener(this);
 
     }
 
     @Override
-    public boolean dispatchGenericMotionEvent(MotionEvent event) {
-        if (event.getAction() == KeyEvent.ACTION_DOWN) {
-            mScreensaverManager.enable();
-        }
-
-        return super.dispatchGenericMotionEvent(event);
-    }
-
-    @Override
     public boolean dispatchTouchEvent(MotionEvent event) {
-        if (event.getAction() == KeyEvent.ACTION_DOWN) {
-            mScreensaverManager.enable();
-        }
-
         try {
             return super.dispatchTouchEvent(event);
         } catch (NullPointerException | SecurityException | IllegalStateException | ArrayIndexOutOfBoundsException e) {
@@ -160,16 +147,6 @@ public class MotherActivity extends FragmentActivity {
     public boolean dispatchKeyEvent(KeyEvent event) {
         if (event == null) { // handled
             return true;
-        }
-
-        if (event.getAction() == KeyEvent.ACTION_DOWN) {
-            // The user is back: the screen is kept on again as before the sleep timer (see VideoStateController#checkSleepTimer)
-            mScreensaverManager.setSleepAllowed(false);
-            boolean isKeepScreenOff = mScreensaverManager.isScreenOff() && Helpers.equalsAny(event.getKeyCode(),
-                    new int[]{KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN});
-            if (!isKeepScreenOff) {
-                mScreensaverManager.enable();
-            }
         }
 
         boolean isTaken;
@@ -257,9 +234,6 @@ public class MotherActivity extends FragmentActivity {
         applyCustomConfig();
 
         applyFullscreenModeIfNeeded();
-
-        // Restore this activity's screensaver policy after returning to the foreground.
-        mScreensaverManager.resume();
 
         // Back on the screen, e.g. the TV woken up: checked for an update when the last check was over an hour ago
 
@@ -494,9 +468,6 @@ public class MotherActivity extends FragmentActivity {
     protected void onPause() {
         super.onPause();
 
-        // Stop managing the screensaver so a paused activity cannot keep the display awake.
-        mScreensaverManager.suspend();
-
 
         // onResume checks the scheme again
         AppPrefs.instance(this).removeListener(mOnProfileChanged);
@@ -507,10 +478,6 @@ public class MotherActivity extends FragmentActivity {
     protected void onDestroy() {
         sInstances.remove(this);
 
-        if (mScreensaverManager != null) {
-            mScreensaverManager.cleanup();
-        }
-
         super.onDestroy();
     }
 
@@ -519,10 +486,6 @@ public class MotherActivity extends FragmentActivity {
         super.onConfigurationChanged(newConfig);
 
         applyCustomConfig();
-    }
-
-    public ScreensaverManager getScreensaverManager() {
-        return mScreensaverManager;
     }
 
     protected void initTheme() {

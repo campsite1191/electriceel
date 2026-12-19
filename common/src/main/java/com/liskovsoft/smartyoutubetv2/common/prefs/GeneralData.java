@@ -18,7 +18,6 @@ import java.util.Set;
 import java.util.function.Function;
 
 public class GeneralData implements ProfileChangeListener {
-    public static final int SCREENSAVER_TIMEOUT_NEVER = 0;
     static final String GENERAL_DATA = "general_data";
     public static final int EXIT_NONE = 0;
     public static final int EXIT_DOUBLE_BACK = 1;
@@ -61,8 +60,6 @@ public class GeneralData implements ProfileChangeListener {
     private int mBackgroundShortcut;
     private boolean mIsHideShortsFromSubscriptionsEnabled;
     private boolean mIsHideUpcomingEnabled;
-    private int mScreensaverTimeoutMs;
-    private int mScreensaverDimmingPercents;
     private boolean mIsBridgeCheckEnabled;
     private boolean mIsOkButtonLongPressDisabled;
     private String mLastPlaylistId;
@@ -76,7 +73,6 @@ public class GeneralData implements ProfileChangeListener {
     private int mChannelUpDownAction;
     private boolean mIsHideShortsFromHomeEnabled;
     private boolean mIsHideShortsFromHistoryEnabled;
-    private boolean mIsScreensaverDisabled;
     private boolean mIsVPNEnabled;
     private boolean mIsGlobalClockEnabled;
     private String mSettingsPassword;
@@ -208,15 +204,6 @@ public class GeneralData implements ProfileChangeListener {
         persistState();
     }
 
-    public boolean isScreensaverDisabled() {
-        return mIsScreensaverDisabled;
-    }
-
-    public void setScreensaverDisabled(boolean disable) {
-        mIsScreensaverDisabled = disable;
-        persistState();
-    }
-
     public boolean isRemapNumbersToSpeedEnabled() {
         return mIsRemapNumbersToSpeedEnabled;
     }
@@ -247,24 +234,6 @@ public class GeneralData implements ProfileChangeListener {
 
     public void setRemapPlayToOKEnabled(boolean enable) {
         mIsRemapPlayToOKEnabled = enable;
-        persistState();
-    }
-
-    public int getScreensaverTimeoutMs() {
-        return mScreensaverTimeoutMs;
-    }
-
-    public void setScreensaverTimeoutMs(int timeoutMs) {
-        mScreensaverTimeoutMs = timeoutMs;
-        persistState();
-    }
-
-    public int getScreensaverDimmingPercents() {
-        return mScreensaverDimmingPercents;
-    }
-
-    public void setScreensaverDimmingPercents(int percents) {
-        mScreensaverDimmingPercents = percents;
         persistState();
     }
 
@@ -690,7 +659,6 @@ public class GeneralData implements ProfileChangeListener {
         //mIsRemapChannelUpToSearchEnabled = Helpers.parseBoolean(split, 23, false);
         mIsHideShortsFromHomeEnabled = Helpers.parseBoolean(split, 24, false);
         mIsHideShortsFromHistoryEnabled = Helpers.parseBoolean(split, 25, false);
-        mIsScreensaverDisabled = Helpers.parseBoolean(split, 26, true);
         mIsVPNEnabled = Helpers.parseBoolean(split, 27, false);
         mLastPlaylistTitle = Helpers.parseStr(split, 28);
         mPlaylistOrder = Helpers.parseMap(split, 29, Helpers::parseStr, Helpers::parseInt);
@@ -701,8 +669,7 @@ public class GeneralData implements ProfileChangeListener {
         mSettingsPassword = Helpers.parseStr(split, 33);
         mIsChildModeEnabled = Helpers.parseBoolean(split, 34, false);
         mIsHistoryEnabled = Helpers.parseBoolean(split, 35, true);
-        mScreensaverTimeoutMs = Helpers.parseInt(split, 36, SCREENSAVER_TIMEOUT_NEVER);
-        // ScreensaverMode was here
+        // 36, 37: the screensaver's timeout and mode (removed, see FR-008)
         mIsAltAppIconEnabled = Helpers.parseBoolean(split, 38, false);
         mVersionCode = Helpers.parseInt(split, 39, -1);
         mIsSelectChannelSectionEnabled = Helpers.parseBoolean(split, 40, false);
@@ -710,7 +677,6 @@ public class GeneralData implements ProfileChangeListener {
         // StackOverflow on old devices?
         //mIsOldHomeLookEnabled = Helpers.parseBoolean(split, 42, Build.VERSION.SDK_INT <= 19);
         mIsOldUpdateNotificationsEnabled = Helpers.parseBoolean(split, 43, false);
-        mScreensaverDimmingPercents = Helpers.parseInt(split, 44, 80);
         mNextPreviousAction = Helpers.parseInt(split, 45, ACTION_UNDEFINED);
         mIsRemapPlayToOKEnabled = Helpers.parseBoolean(split, 46, false);
         mHistoryState = Helpers.parseInt(split, 47, HISTORY_AUTO);
@@ -757,10 +723,10 @@ public class GeneralData implements ProfileChangeListener {
                 mBackgroundShortcut, mOldPinnedItems, mIsHideShortsFromSubscriptionsEnabled,
                 mFastForwardRewindAction, null, null, mIsBridgeCheckEnabled, mIsOkButtonLongPressDisabled, mLastPlaylistId,
                 null, mIsHideUpcomingEnabled, mPageUpDownAction, null, mChannelUpDownAction, null, null, null, null, null,
-                mIsHideShortsFromHomeEnabled, mIsHideShortsFromHistoryEnabled, mIsScreensaverDisabled, mIsVPNEnabled, mLastPlaylistTitle,
+                mIsHideShortsFromHomeEnabled, mIsHideShortsFromHistoryEnabled, null, mIsVPNEnabled, mLastPlaylistTitle,
                 mPlaylistOrder, mPendingStreams, mIsGlobalClockEnabled, null, mSettingsPassword, mIsChildModeEnabled, mIsHistoryEnabled,
-                mScreensaverTimeoutMs, null, mIsAltAppIconEnabled, mVersionCode, mIsSelectChannelSectionEnabled, mMasterPassword,
-                null, mIsOldUpdateNotificationsEnabled, mScreensaverDimmingPercents, mNextPreviousAction, mIsRemapPlayToOKEnabled,
+                null, null, mIsAltAppIconEnabled, mVersionCode, mIsSelectChannelSectionEnabled, mMasterPassword,
+                null, mIsOldUpdateNotificationsEnabled, null, mNextPreviousAction, mIsRemapPlayToOKEnabled,
                 mHistoryState, mIsRememberSubscriptionsPositionEnabled, null, mIsRemapNumbersToSpeedEnabled, mDpadUpDownAction,
                 null, null, mIsRemapDpadLeftToVolumeEnabled, null,
                 mIsHideWatchedFromNotificationsEnabled, mChangelog, mPlayerExitShortcut, null, mIsFullscreenModeEnabled, null,
