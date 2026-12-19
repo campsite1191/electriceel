@@ -35,7 +35,6 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import android.util.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoLoaderController;
-import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AiSListFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.CategoryFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.CollaborationsData;
@@ -176,7 +175,7 @@ public class VideoCardPresenter extends LongClickPresenter {
     private void prefetchFocused(View cardView) {
         Video video = mBoundVideos.get(cardView);
 
-        if (video != null && cardView.isSelected() && Skins.getTraits().prefetchesFocusedVideo()) {
+        if (video != null && cardView.isSelected()) {
             VideoLoaderController.prefetchFocused(video);
         }
     }

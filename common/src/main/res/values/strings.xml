@@ -281,8 +281,7 @@
     <string name="settings_button_options">Button options</string>
     <string name="settings_buttons_options">Button options</string>
     <string name="settings_scale_options">Scale options</string>
-    <string name="skin_modern">Modern</string>
-    <string name="hide_none_account">Hide \"%1$s\" from the account button (%2$s)</string>
+    <string name="hide_none_account">Hide \"%1$s\" from the account button</string>
     <string name="git_repository">Git repository</string>
     <string name="hide_content_mixes">Mixes</string>
     <string name="hide_content_stations">Stations</string>

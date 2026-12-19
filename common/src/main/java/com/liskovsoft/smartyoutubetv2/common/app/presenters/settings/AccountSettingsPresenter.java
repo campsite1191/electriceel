@@ -167,7 +167,7 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
         AccountsData accountsData = AccountsData.instance(getContext());
 
         settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.hide_none_account,
-                getContext().getString(R.string.dialog_account_none), getContext().getString(R.string.skin_modern)),
+                getContext().getString(R.string.dialog_account_none)),
                 optionItem -> accountsData.setNoneAccountHidden(optionItem.isSelected()), accountsData.isNoneAccountHidden()));
     }
 

@@ -15,7 +15,6 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.TunnelingFallback;
-import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
 import com.liskovsoft.smartyoutubetv2.common.misc.VideoCategoryManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.EndScreenData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
@@ -720,7 +719,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
     }
 
     private void appendPlayerButtonsOrderRows(SettingsRows dialog) {
-        int player = Skins.getTraits().hasModernPlayer() ? PlayerButtons.PLAYER_MODERN : PlayerButtons.PLAYER_CLASSIC;
+        int player = PlayerButtons.PLAYER_MODERN;
         List<Long> order = mPlayerTweaksData.getPlayerButtonsOrder(player);
 
         for (PlayerButtons.Row row : PlayerButtons.getRows(player)) {

@@ -53,8 +53,6 @@ public class MotherActivity extends FragmentActivity {
     // Make static in case Don't keep activities enabled in Developer settings
     // The activities alive, so the one behind the settings panel takes a picked theme at once (see onThemePicked)
     private static final Set<MotherActivity> sInstances = Collections.newSetFromMap(new WeakHashMap<>());
-    // See runWhenScreenBack
-    private static Runnable sWhenScreenBack;
     private static List<OnPermissions> mOnPermissions;
     private static List<OnResult> mOnResults;
     private long mLastKeyDownTime;
@@ -63,8 +61,6 @@ public class MotherActivity extends FragmentActivity {
     private boolean mIsFullscreenModeEnabled;
     private boolean mIsBackPressed;
     private int mColorSchemeId;
-    private int mSkinId;
-    private int mLookId;
     private final Runnable mRecreateIfThemeOrLocaleChanged = () -> recreateIfThemeOrLocaleChanged(false);
     /**
      * Stopped (hidden) since it was last resumed: false while it was only paused, visible behind the settings panel
@@ -100,8 +96,6 @@ public class MotherActivity extends FragmentActivity {
         sInstances.add(this);
 
         initDpi();
-        mSkinId = Skins.getAppliedSkinId();
-        mLookId = Skins.getAppliedLookId();
         initTheme();
         // Kept on while the app is used: the screensaver and the screen-off timeout are gone (see FR-008)
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -187,17 +181,6 @@ public class MotherActivity extends FragmentActivity {
         // NOP
     }
 
-    /**
-     * Finishes without starting another view, e.g. when the activity of another skin took its place (see Skins)
-     */
-    public void finishReplaced() {
-        try {
-            super.finish();
-        } catch (Exception e) {
-            // TextView not attached to window manager (IllegalArgumentException)
-        }
-    }
-
     public void finishReally() {
         try {
             //if (VERSION.SDK_INT >= 21 && getViewManager().getTopView() != null) { // remain root activity in recents
@@ -238,13 +221,6 @@ public class MotherActivity extends FragmentActivity {
 
         recreateIfThemeOrLocaleChanged(true);
 
-        // Up to date: not one left, nor one replaced or recreated for a picked skin or theme
-        if (sWhenScreenBack != null && !isFinishing() && !isThemeOrLocaleStale()) {
-            Runnable action = sWhenScreenBack;
-            sWhenScreenBack = null;
-            action.run();
-        }
-
         mWasHidden = false;
         // Switching the account (e.g. the account button on Home) changes the profile without pausing this activity
         AppPrefs.instance(this).addListener(mOnProfileChanged);
@@ -261,15 +237,6 @@ public class MotherActivity extends FragmentActivity {
      */
     private void recreateIfThemeOrLocaleChanged(boolean isResumed) {
         if (isFinishing() || !isRecreatedOnThemeOrLocaleChange()) {
-            return;
-        }
-
-        // A skin is more than a theme: the activities differ (see Skins)
-        Skins.applyPickedSkin(this);
-        boolean isSkinChanged = Skins.getAppliedSkinId() != mSkinId;
-
-        if (isSkinChanged && Skins.replace(this)) {
-            Log.d(TAG, String.format("Skin changed. Replaced %s", getClass().getSimpleName()));
             return;
         }
 
@@ -349,26 +316,12 @@ public class MotherActivity extends FragmentActivity {
     }
 
     /**
-     * A skin or a color scheme was picked in the settings panel. The screen visible behind the panel would show its old
-     * colors once the panel closes, until it's recreated (a flip of the background, e.g. Hybrid's blue to Modern's grey):
-     * it shows the new theme's background now, behind the panel, and is recreated as it comes back (onResume). Not
-     * recreated now: a relaunch under the panel shows a blank frame, and Android 11 shows the panel again for a moment
-     * when going back from that screen. Only when no activity has to be replaced: a skin with other activities (Classic)
-     * is applied as the screens come back.
+     * A color scheme was picked in the settings panel. The screen visible behind the panel would show its old colors once
+     * the panel closes, until it's recreated: it shows the new theme's background now, behind the panel, and is recreated
+     * as it comes back (onResume). Not recreated now: a relaunch under the panel shows a blank frame, and Android 11 shows
+     * the panel again for a moment when going back from that screen.
      */
     public static void onThemePicked(Context context) {
-        if (!Skins.isPickedSkinInPlace(context)) {
-            // Other screens: the one it was picked on goes, the others are replaced as they come back
-            for (MotherActivity activity : new ArrayList<>(sInstances)) {
-                if (activity.getLifecycle().getCurrentState() == Lifecycle.State.RESUMED && !activity.isFinishing()) {
-                    activity.onOtherScreensSkinPicked();
-                }
-            }
-            return;
-        }
-
-        Skins.applyPickedSkin(context);
-
         for (MotherActivity activity : new ArrayList<>(sInstances)) {
             // Started, not resumed: visible behind the panel
             if (activity.getLifecycle().getCurrentState() == Lifecycle.State.STARTED && !activity.isFinishing()
@@ -385,25 +338,10 @@ public class MotherActivity extends FragmentActivity {
     }
 
     /**
-     * Override for an activity a skin or a color scheme can be picked on (e.g. a settings page) to take it at once, rather than
-     * when it's closed
+     * Override for an activity a color scheme can be picked on (e.g. a settings page) to take it at once, rather than when
+     * it's closed
      */
     protected void onThemePickedHere() {
-    }
-
-    /**
-     * Override for an activity a skin with other screens can be picked on (e.g. Classic, on a settings page that skin doesn't
-     * have) to give way to them at once (see runWhenScreenBack)
-     */
-    protected void onOtherScreensSkinPicked() {
-    }
-
-    /**
-     * Run once a screen comes back, up to date: e.g. the first screen of a picked skin (the panel the skin was picked on, opened
-     * again in it), the screen under a settings page left for another screen (the page opened again over it as that one is left)
-     */
-    public static void runWhenScreenBack(Runnable action) {
-        sWhenScreenBack = action;
     }
 
     /**
@@ -437,16 +375,13 @@ public class MotherActivity extends FragmentActivity {
     }
 
     /**
-     * The skin or the color scheme is no longer the one this activity was created with
+     * The color scheme is no longer the one this activity was created with
      */
     private boolean isThemeOrLocaleStale() {
-        // The look, not the skin: skins that look the same (the activities that differ are replaced, see Skins.replace)
-        boolean isSkinChanged = Skins.getAppliedLookId() != mLookId;
         MainUIData mainUiData = MainUIData.instance(this);
         int schemeId = mainUiData.getColorScheme().id;
-        boolean isColorSchemeChanged = schemeId != mColorSchemeId;
 
-        return isSkinChanged || isColorSchemeChanged;
+        return schemeId != mColorSchemeId;
     }
 
     /**

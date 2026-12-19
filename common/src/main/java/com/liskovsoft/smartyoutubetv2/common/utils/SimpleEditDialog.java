@@ -17,7 +17,6 @@ import androidx.appcompat.app.AlertDialog;
 import com.liskovsoft.sharedutils.helpers.KeyHelpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.R;
-import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
 
 public class SimpleEditDialog {
     /**
@@ -44,6 +43,19 @@ public class SimpleEditDialog {
 
     public interface OnChange {
         boolean onChange(String newValue);
+    }
+
+    /**
+     * The look of the dialogs shown without one: set by the app at start, which owns its UI.
+     */
+    public interface LookProvider {
+        DialogLook create(Context context);
+    }
+
+    private static LookProvider sLookProvider;
+
+    public static void setLookProvider(LookProvider provider) {
+        sLookProvider = provider;
     }
 
     public static void show(Context context, String dialogTitle, String defaultValue, OnChange onChange) {
@@ -149,13 +161,13 @@ public class SimpleEditDialog {
      * @param characters the only ones the field takes, typed or pasted, null for any. The keyboard is still the inputType's.
      * @param privateImeOptions for the keyboard (see EditorInfo.privateImeOptions), null for none
      * @param isSearch the search setting turns the keyboard's corrections off (see {@link TypingCorrection})
-     * @param look of the screen it's shown on, null for the skin's (see SkinTraits#getDialogLook)
+     * @param look of the screen it's shown on, null for the app's default look (see #setLookProvider)
      * @param pasteLineSeparator what the lines of a pasted text are joined with
      */
     private static void show(Context context, String dialogTitle, String dialogHint, String defaultValue, OnChange onChange, Runnable onDismiss,
                              int inputType, String characters, String privateImeOptions, boolean isEmptyAllowed, boolean isSearch,
                              DialogLook look, String pasteLineSeparator) {
-        DialogLook dialogLook = look != null ? look : Skins.getTraits().getDialogLook(context);
+        DialogLook dialogLook = look != null ? look : (sLookProvider != null ? sLookProvider.create(context) : null);
         AlertDialog.Builder builder = new AlertDialog.Builder(context, dialogLook != null ? dialogLook.getTheme() : R.style.AppDialog);
         LayoutInflater inflater = LayoutInflater.from(context);
         View contentView = inflater.inflate(R.layout.simple_edit_dialog, null);

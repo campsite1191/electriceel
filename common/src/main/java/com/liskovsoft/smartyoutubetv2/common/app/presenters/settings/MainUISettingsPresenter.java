@@ -34,7 +34,6 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.HomeRowsData.Row;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.ColorScheme;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
-import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
 import com.liskovsoft.smartyoutubetv2.common.utils.ClickbaitRemover;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
@@ -931,9 +930,6 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         OptionItem multilineTitle = UiOptionItem.from(getContext().getString(R.string.card_multiline_title),
                 option -> mMainUIData.setCardMultilineTitleEnabled(option.isSelected()), mMainUIData.isCardMultilineTitleEnabled());
 
-        OptionItem multilineSubtitle = UiOptionItem.from(getContext().getString(R.string.card_multiline_subtitle),
-                option -> mMainUIData.setCardMultilineSubtitleEnabled(option.isSelected()), mMainUIData.isCardMultilineSubtitleEnabled());
-
         OptionItem autoScrolledTitle = UiOptionItem.from(getContext().getString(R.string.card_auto_scrolled_title),
                 option -> mMainUIData.setCardTextAutoScrollEnabled(option.isSelected()), mMainUIData.isCardTextAutoScrollEnabled());
 
@@ -955,10 +951,6 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
                 mMainUIData.isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS));
         
         options.add(multilineTitle);
-        // Not in a skin whose cards always show the channel and the views or the date on two lines
-        if (!Skins.getTraits().hasFixedCardSubtitle()) {
-            options.add(multilineSubtitle);
-        }
         if (Build.VERSION.SDK_INT > 19) {
             options.add(autoScrolledTitle);
         }

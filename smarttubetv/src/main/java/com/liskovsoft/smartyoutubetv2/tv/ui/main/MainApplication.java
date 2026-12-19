@@ -37,18 +37,18 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.NetworkData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.utils.ImageRefresh;
+import com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog;
 import com.liskovsoft.smartyoutubetv2.tv.adapter.VideoGroupObjectAdapter;
-import com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseActivity;
-import com.liskovsoft.smartyoutubetv2.tv.ui.channel.ChannelActivity;
-import com.liskovsoft.smartyoutubetv2.tv.ui.channeluploads.ChannelUploadsActivity;
-import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogActivity;
-import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogActivityOpaque;
 import com.liskovsoft.smartyoutubetv2.tv.ui.keywords.KeywordWordsActivity;
-import com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity;
-import com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity;
-import com.liskovsoft.smartyoutubetv2.tv.ui.skin.SkinRegistry;
-import com.liskovsoft.smartyoutubetv2.tv.ui.settingscards.SettingsCardsActivity;
-import com.liskovsoft.smartyoutubetv2.tv.ui.signin.SignInActivity;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.browse.ModernBrowseActivity;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.channel.ModernChannelActivity;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.channel.ModernChannelUploadsActivity;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.dialogs.ModernDialogActivity;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.dialogs.ModernDialogLook;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.playback.ModernPlaybackActivity;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.search.ModernSearchActivity;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.settings.ModernSettingsCardsActivity;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.signin.ModernSignInActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.webbrowser.WebBrowserActivity;
 
 import org.conscrypt.Conscrypt;
@@ -117,6 +117,8 @@ public class MainApplication extends MultiDexApplication {
         DataApiCallLog.init(this);
         // The versions of the images that changed, read off the main thread before a card needs them (see ImageRefresh)
         ImageRefresh.init(this);
+        // The app's own dialogs take the look of the app: the shared code has no UI of its own
+        SimpleEditDialog.setLookProvider(ModernDialogLook::ofScheme);
         setupViewManager();
 
         // A change of what the filters hide or mark shows at once on the cards of every screen (see ShownVideoFilter)
@@ -142,49 +144,24 @@ public class MainApplication extends MultiDexApplication {
     }
 
     /**
-     * The classic activity of each view. The skin picked registers its own (see SkinRegistry).
+     * Each view with its activity. The modern look is the app's only one.
      */
     private void setupViewManager() {
-        SkinRegistry registry = SkinRegistry.instance();
+        ViewManager viewManager = ViewManager.instance(this);
+        viewManager.unregisterAll();
+        viewManager.setRoot(ModernBrowseActivity.class);
 
-        Class<? extends AppDialogActivity> dialogClass = getDialogClass();
-
-        registry.setClassicRoot(BrowseActivity.class);
-        registry.addView(SplashView.class, SplashActivity.class, true); // no parent, because it's root activity
-        registry.addView(BrowseView.class, BrowseActivity.class, true); // no parent, because it's root activity
-        registry.addView(PlaybackView.class, PlaybackActivity.class, false);
-        registry.addView(AppDialogView.class, dialogClass, false);
-        registry.addView(SearchView.class, SearchTagsActivity.class, false);
-        registry.addView(SignInView.class, SignInActivity.class, false);
-        registry.addView(ChannelView.class, ChannelActivity.class, false);
-        registry.addView(ChannelUploadsView.class, ChannelUploadsActivity.class, false);
-        registry.addView(WebBrowserView.class, WebBrowserActivity.class, false);
-        registry.addView(KeywordWordsView.class, KeywordWordsActivity.class, false);
-        registry.addView(SettingsCardsView.class, SettingsCardsActivity.class, false);
-        registry.init(this);
-    }
-
-    /**
-     * Fix for the 'IllegalStateException: Only fullscreen opaque activities can request orientation'
-     */
-    private static Class<? extends AppDialogActivity> getDialogClass() {
-        Class<? extends AppDialogActivity> dialogClass;
-
-        if (VERSION.SDK_INT == 26
-                && Helpers.equalsAny(Helpers.getCrashlyticsDeviceName(),
-                "4S806_Z51S1 (Panasonic)",
-                "5S72Z_G20S (Panasonic)",
-                "9S60Z_ZQ21S (Panasonic)",
-                "Android Smart TV (MStar)",
-                "Xgimi TV (Xgimi Technology Co.,Ltd)",
-                "XGIMI TV (Xgimi Technology Co.,Ltd)"
-        )) {
-            // The fix: Only fullscreen opaque activities can request orientation
-            dialogClass = AppDialogActivityOpaque.class;
-        } else {
-            dialogClass = AppDialogActivity.class;
-        }
-        return dialogClass;
+        viewManager.register(SplashView.class, SplashActivity.class, null); // no parent, because it's root activity
+        viewManager.register(BrowseView.class, ModernBrowseActivity.class, null); // no parent, because it's root activity
+        viewManager.register(PlaybackView.class, ModernPlaybackActivity.class, ModernBrowseActivity.class);
+        viewManager.register(AppDialogView.class, ModernDialogActivity.class, ModernBrowseActivity.class);
+        viewManager.register(SearchView.class, ModernSearchActivity.class, ModernBrowseActivity.class);
+        viewManager.register(SignInView.class, ModernSignInActivity.class, ModernBrowseActivity.class);
+        viewManager.register(ChannelView.class, ModernChannelActivity.class, ModernBrowseActivity.class);
+        viewManager.register(ChannelUploadsView.class, ModernChannelUploadsActivity.class, ModernBrowseActivity.class);
+        viewManager.register(WebBrowserView.class, WebBrowserActivity.class, ModernBrowseActivity.class);
+        viewManager.register(KeywordWordsView.class, KeywordWordsActivity.class, ModernBrowseActivity.class);
+        viewManager.register(SettingsCardsView.class, ModernSettingsCardsActivity.class, ModernBrowseActivity.class);
     }
 
     private void setupGlobalExceptionHandler() {

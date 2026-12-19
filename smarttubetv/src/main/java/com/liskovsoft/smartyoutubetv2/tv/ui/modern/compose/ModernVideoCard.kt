@@ -65,7 +65,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.viewinterop.AndroidView
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoLoaderController
-import com.liskovsoft.smartyoutubetv2.common.misc.Skins
 import com.liskovsoft.smartyoutubetv2.common.prefs.AiSListFilterData
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData
 import com.liskovsoft.smartyoutubetv2.common.utils.ClickbaitRemover
@@ -180,9 +179,7 @@ fun ModernCard(
                 }
             } else {
                 delay(VideoLoaderController.FOCUS_PREFETCH_DWELL_MS)
-                if (Skins.getTraits().prefetchesFocusedVideo()) {
-                    VideoLoaderController.prefetchFocused(video)
-                }
+                VideoLoaderController.prefetchFocused(video)
             }
         } else {
             showPreview = false

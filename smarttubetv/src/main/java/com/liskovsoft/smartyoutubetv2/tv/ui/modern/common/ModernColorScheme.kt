@@ -101,7 +101,7 @@ object ModernColorScheme {
     }
 
     /**
-     * A screen only the classic look has (see ModernSkin): the background of the skin, in the color scheme.
+     * A screen without a modern layout of its own: the background of the modern look, in the color scheme.
      */
     @JvmStatic
     fun applyToClassicScreen(activity: Activity) {

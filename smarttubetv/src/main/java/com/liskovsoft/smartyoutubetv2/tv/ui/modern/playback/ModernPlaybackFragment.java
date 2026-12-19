@@ -30,7 +30,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoLoaderController;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMenuPresenter;
-import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
@@ -284,8 +283,7 @@ public class ModernPlaybackFragment extends PlaybackFragment {
      * Shorts are swiped quickly: the next one is loaded while the current one plays.
      */
     private void prefetchNextShort() {
-        if (!mIsShortsMode || mVideo == null || mVideo.getGroup() == null || mVideo.getGroup().getVideos() == null
-                || !Skins.getTraits().prefetchesFocusedVideo()) {
+        if (!mIsShortsMode || mVideo == null || mVideo.getGroup() == null || mVideo.getGroup().getVideos() == null) {
             return;
         }
 

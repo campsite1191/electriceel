@@ -11,7 +11,6 @@ import androidx.preference.TwoStatePreference;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
-import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.ButtonPreference;
@@ -39,7 +38,7 @@ public class AppPreferenceManager {
     private final Map<OptionItem, List<Preference>> mDependents = new HashMap<>();
     // A preference -> the items it requires, any one of them enables it
     private final Map<Preference, OptionItem[]> mRequirements = new HashMap<>();
-    // The current value of a list under its title, in a skin that shows it (see SkinTraits)
+    // The current value of a list under its title
     private final boolean mShowValues;
     // The preferences whose summary is their value, not a summary of their own
     private final Set<Preference> mValueSummaries = new HashSet<>();
@@ -69,7 +68,8 @@ public class AppPreferenceManager {
     public AppPreferenceManager(Context context, Runnable onChange) {
         mContext = context;
         mOnChange = onChange;
-        mShowValues = Skins.getTraits().showsListValuesAsSummary();
+        // A list of the settings shows its current value under its title
+        mShowValues = true;
     }
 
     public Preference createPreference(OptionCategory category) {

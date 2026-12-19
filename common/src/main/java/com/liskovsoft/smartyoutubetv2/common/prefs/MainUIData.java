@@ -184,10 +184,6 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     };
     public static final long UI_TWEAK_DEFAULT = UI_TWEAK_ROUNDED_CORNERS;
     /**
-     * The look and navigation of the app (see SkinRegistry of the app). Modern is the only skin.
-     */
-    public static final int SKIN_MODERN = 1;
-    /**
      * The default color scheme for existing profiles without a saved one
      */
     public static final int COLOR_SCHEME_ELECTRIC_BLUE = 8;

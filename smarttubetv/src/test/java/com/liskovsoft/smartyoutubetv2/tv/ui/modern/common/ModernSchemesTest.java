@@ -1,4 +1,4 @@
-package com.liskovsoft.smartyoutubetv2.tv.ui.skin;
+package com.liskovsoft.smartyoutubetv2.tv.ui.modern.common;
 
 import android.app.Application;
 import android.content.Context;
@@ -36,7 +36,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Every color scheme works in every skin, and the classic dialogs look as they always did
+ * Every color scheme has its modern looks (overlays, dialog) and they differ from each other
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 33, application = Application.class)
@@ -44,7 +44,7 @@ import static org.junit.Assert.assertTrue;
 @ConscryptMode(ConscryptMode.Mode.OFF)
 // The checkboxes are drawn to read their colors
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-public class SkinThemesTest {
+public class ModernSchemesTest {
     /**
      * A new color scheme can't ship without its look in the modern skin
      */

@@ -25,7 +25,6 @@ import androidx.annotation.Nullable;
 
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoLoaderController;
-import com.liskovsoft.smartyoutubetv2.common.misc.Skins;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AiSListFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
@@ -423,7 +422,7 @@ public class ModernVideoCard extends LinearLayout {
      * VideoLoaderController#prefetchFocused)
      */
     private void prefetch() {
-        if (mVideo != null && (hasFocus() || isFocused()) && Skins.getTraits().prefetchesFocusedVideo()) {
+        if (mVideo != null && (hasFocus() || isFocused())) {
             VideoLoaderController.prefetchFocused(mVideo);
         }
     }

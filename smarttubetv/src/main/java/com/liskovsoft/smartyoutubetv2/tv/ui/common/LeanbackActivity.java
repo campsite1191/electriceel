@@ -13,7 +13,6 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.ui.common.keyhandler.DoubleBackManager2;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity;
-import com.liskovsoft.smartyoutubetv2.tv.ui.skin.SkinRegistry;
 import com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity;
 
 /**
@@ -45,13 +44,6 @@ public abstract class LeanbackActivity extends MotherActivity {
             mModeSyncManager.register(this);
         }
         mDoubleBackManager = new DoubleBackManager2(this);
-    }
-
-    @Override
-    protected void initTheme() {
-        super.initTheme();
-        // A screen the skin has no activity of its own for (see Skin)
-        SkinRegistry.instance().getAppliedSkin().onThemeApplied(this);
     }
 
     @Override

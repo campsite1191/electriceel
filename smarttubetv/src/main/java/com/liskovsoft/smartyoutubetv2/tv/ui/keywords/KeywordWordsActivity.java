@@ -4,9 +4,19 @@ import android.os.Bundle;
 
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.common.LeanbackActivity;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme;
 
 public class KeywordWordsActivity extends LeanbackActivity {
     private KeywordWordsFragment mFragment;
+
+    /**
+     * A classic layout shown in the modern app: its colors, this screen's own look.
+     */
+    @Override
+    protected void initTheme() {
+        super.initTheme();
+        ModernColorScheme.applyToClassicScreen(this);
+    }
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
