@@ -794,8 +794,18 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             CornerClocksKt.setCornerClocksContent(clocks, mCornerClocksUpdater);
         }
 
-        mCornerClocksUpdater.setShowClock(getPlayerData().isGlobalClockEnabled());
+        mCornerClocksUpdater.setShowClock(isCornerClockEnabled());
         updateCornerClocksUpdater();
+    }
+
+    /** A skin can keep the corner clock on whatever the setting says (see ModernPlaybackFragment). */
+    protected boolean isCornerClockEnabled() {
+        return getPlayerData().isGlobalClockEnabled();
+    }
+
+    /** A skin can keep the ending time on whatever the setting says (see ModernPlaybackFragment). */
+    protected boolean isCornerEndingTimeEnabled() {
+        return getPlayerData().isGlobalEndingTimeEnabled();
     }
 
     private void initializeGlobalEndingTime() {
@@ -803,14 +813,14 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             return;
         }
 
-        mCornerClocksUpdater.setShowEnding(getPlayerData().isGlobalEndingTimeEnabled());
+        mCornerClocksUpdater.setShowEnding(isCornerEndingTimeEnabled());
         updateCornerClocksUpdater();
     }
 
     private void updateCornerClocksUpdater() {
         if (mCornerClocksUpdater != null) {
             mCornerClocksUpdater.setEnabled(mCornerClocksUpdater.getShowClock()
-                    || getPlayerData().isGlobalEndingTimeEnabled());
+                    || mCornerClocksUpdater.getShowEnding());
         }
     }
 

@@ -103,6 +103,19 @@ public class ModernPlaybackFragment extends PlaybackFragment {
         return presenter;
     }
 
+    /**
+     * The clock and the end time are part of the modern overlay: on, whatever the player setting says.
+     */
+    @Override
+    protected boolean isCornerClockEnabled() {
+        return true;
+    }
+
+    @Override
+    protected boolean isCornerEndingTimeEnabled() {
+        return true;
+    }
+
     @Override
     protected int getRowFocusZoomFactor() {
         return FocusHighlight.ZOOM_FACTOR_NONE;

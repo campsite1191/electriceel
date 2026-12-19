@@ -26,9 +26,9 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.common.DataChangeBase.OnDataC
 import com.liskovsoft.smartyoutubetv2.tv.R
 
 /**
- * Corner clocks stacked: the time over the ending time ("› 15:47"), both full white; the
- * ending is secondary by size only, using the library's TitleMedium/LabelMedium tokens
- * (both Medium weight as shipped).
+ * Corner clocks stacked: the time over the ending time, both full white; the ending is
+ * secondary by size only, using the library's TitleMedium/LabelMedium tokens (both Medium
+ * weight as shipped). 24-hour only.
  */
 @Composable
 fun CornerClocks(clocks: CornerClocksUpdater) {
@@ -40,7 +40,7 @@ fun CornerClocks(clocks: CornerClocksUpdater) {
             }
             if (clocks.showEnding) {
                 clocks.endingText?.let { ending ->
-                    Text("\u203A $ending", style = MaterialTheme.typography.labelMedium,
+                    Text(ending, style = MaterialTheme.typography.labelMedium,
                         color = Color.White, textAlign = TextAlign.End)
                 }
             }
