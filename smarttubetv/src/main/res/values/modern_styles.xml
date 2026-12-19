@@ -71,6 +71,9 @@
         <item name="detailsDescriptionBodyStyle">@style/Modern.Player.Meta</item>
         <item name="playbackControlsTimeStyle">@style/Modern.Player.Time</item>
         <item name="rowHeaderStyle">@style/Modern.Player.RowHeader</item>
+        <!-- The suggestions title starts on the same x as the cards: leanback pads the row header dock by this (56dp by
+             default), while the cards' grid is padded by modern_player_margin (see ModernPlaybackFragment) -->
+        <item name="browsePaddingStart">@dimen/modern_player_margin</item>
     </style>
 
     <!-- The radio buttons and checkboxes of the lists in the panels (see leanback_list_preference_item_single/multi) -->

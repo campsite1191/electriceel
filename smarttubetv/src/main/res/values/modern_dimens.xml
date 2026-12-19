@@ -108,6 +108,8 @@
 
     <!-- Player -->
     <dimen name="modern_player_margin">48dp</dimen>
+    <!-- The top overscan margin: the first line of the title block and of the corner clock both start here -->
+    <dimen name="modern_player_top">24dp</dimen>
     <dimen name="modern_player_row_height">448.5dp</dimen>
     <dimen name="modern_player_title_size">24sp</dimen>
     <dimen name="modern_player_suggestions_top">220.5dp</dimen>

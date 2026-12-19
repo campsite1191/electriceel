@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.InlineTextContent
@@ -80,7 +81,7 @@ fun ModernPlayerTopBar(state: ModernPlayerTopBarState) {
             .padding(
                 start = dimensionResource(R.dimen.modern_player_margin),
                 end = dimensionResource(R.dimen.modern_player_margin),
-                top = dimensionResource(R.dimen.modern_player_margin),
+                top = dimensionResource(R.dimen.modern_player_top),
             ),
     ) {
         Text(
@@ -176,18 +177,18 @@ private fun MetaLineText(line: CharSequence, style: TextStyle, color: Color) {
     val meta = remember(line) { line.toMetaLine() }
     val inlineContent = meta.icons.associate { icon ->
         val box = metaIconBox(style.fontSize, icon)
-        val bottom = box * (1f - icon.inkBottom)
+        // AboveBaseline puts the box's bottom on the baseline (as the span's draw): the glyph's ink
+        // bottom is still (1 - inkBottom) of the box above it, so the glyph drops by that much.
+        val inkDrop = box * (1f - icon.inkBottom)
 
         icon.id to InlineTextContent(
-            // The bottom of the box sits on the baseline (as the span's draw): the ink is placed
-            // on the baseline from there.
             Placeholder(
                 width = box,
-                height = (box.value + bottom.value).sp,
+                height = box,
                 placeholderVerticalAlign = PlaceholderVerticalAlign.AboveBaseline,
             ),
         ) {
-            MetaIconGlyph(icon.iconResId, color, box, bottom)
+            MetaIconGlyph(icon.iconResId, color, box, inkDrop)
         }
     }
 
@@ -212,7 +213,7 @@ private fun metaIconBox(fontSize: TextUnit, icon: MetaIconContent): TextUnit =
 private const val META_CAP_HEIGHT_RATIO = 0.72f
 
 @Composable
-private fun MetaIconGlyph(iconResId: Int, tint: Color, box: TextUnit, bottom: TextUnit) {
+private fun MetaIconGlyph(iconResId: Int, tint: Color, box: TextUnit, inkDrop: TextUnit) {
     val density = LocalDensity.current
 
     Box(Modifier.fillMaxSize()) {
@@ -221,8 +222,8 @@ private fun MetaIconGlyph(iconResId: Int, tint: Color, box: TextUnit, bottom: Te
             contentDescription = null,
             tint = tint,
             modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = with(density) { bottom.toDp() })
+                .align(Alignment.TopCenter)
+                .offset(y = with(density) { inkDrop.toDp() })
                 .size(with(density) { box.toDp() }),
         )
     }
