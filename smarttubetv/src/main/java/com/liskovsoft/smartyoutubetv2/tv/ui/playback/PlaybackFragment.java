@@ -1429,25 +1429,52 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         DrawableCompat.setTint(drawable, ContextCompat.getColor(getContext(), R.color.modern_player_meta_text));
 
         SpannableString result = new SpannableString(" ");
-        result.setSpan(new MetaIconSpan(drawable, metaIconInkBounds(resId)), 0, result.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        result.setSpan(new MetaIconSpan(resId, drawable, metaIconInkBounds(resId)), 0, result.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
 
         return result;
+    }
+
+    /**
+     * A metadata glyph of the line (see metaIcon): the icon resource and the ink of its glyph in the
+     * box. A Compose renderer of the same line (see ModernPlayerTopBar) draws it as the span does.
+     */
+    public interface MetaIcon {
+        int getIconResId();
+        float getInkTop();
+        float getInkBottom();
     }
 
     /**
      * A metadata glyph drawn beside the text: the ink of the glyph takes the cap height of the
      * surrounding text and sits on the baseline.
      */
-    private static final class MetaIconSpan extends ReplacementSpan {
+    private static final class MetaIconSpan extends ReplacementSpan implements MetaIcon {
+        private final int mIconResId;
         private final Drawable mDrawable;
         private final float mInkTop;
         private final float mInkBottom;
         private int mSize;
 
-        MetaIconSpan(Drawable drawable, float[] inkBounds) {
+        MetaIconSpan(int iconResId, Drawable drawable, float[] inkBounds) {
+            mIconResId = iconResId;
             mDrawable = drawable;
             mInkTop = inkBounds[0];
             mInkBottom = inkBounds[1];
+        }
+
+        @Override
+        public int getIconResId() {
+            return mIconResId;
+        }
+
+        @Override
+        public float getInkTop() {
+            return mInkTop;
+        }
+
+        @Override
+        public float getInkBottom() {
+            return mInkBottom;
         }
 
         @Override

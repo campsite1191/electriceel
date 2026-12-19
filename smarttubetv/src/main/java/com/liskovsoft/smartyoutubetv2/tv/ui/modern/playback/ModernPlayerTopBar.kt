@@ -1,0 +1,229 @@
+package com.liskovsoft.smartyoutubetv2.tv.ui.modern.playback
+
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.sp
+import androidx.tv.material3.Icon
+import androidx.tv.material3.Text
+import com.liskovsoft.smartyoutubetv2.tv.R
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.compose.ModernMaterialTheme
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.compose.rememberModernPalette
+import com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackFragment
+
+/**
+ * State of the Compose top bar over the modern player, updated by ModernPlaybackFragment with what
+ * the player glue holds: the title and the metadata line (with its icon spans).
+ */
+class ModernPlayerTopBarState {
+    var title by mutableStateOf("")
+    var subtitle by mutableStateOf<CharSequence?>(null)
+}
+
+/** Sets the top bar content. For the Java side (ModernPlaybackFragment), which owns the player. */
+fun ComposeView.setModernPlayerTopBarContent(state: ModernPlayerTopBarState) {
+    setContent {
+        ModernMaterialTheme {
+            ModernPlayerTopBar(state)
+        }
+    }
+}
+
+/**
+ * The top bar of the modern player: title over the metadata line, at the player's margin. The
+ * corner clock isn't here: it keeps its own view over the scrim (see lb_playback_fragment.xml).
+ */
+@Composable
+fun ModernPlayerTopBar(state: ModernPlayerTopBarState) {
+    val palette = rememberModernPalette()
+    val metaColor = colorResource(R.color.modern_player_meta_text)
+    // As Modern.Player.Title / Modern.Player.Meta
+    val titleStyle = TextStyle(
+        fontSize = spResource(R.dimen.modern_player_title_size),
+        fontWeight = FontWeight.Medium,
+    )
+    val metaStyle = TextStyle(fontSize = spResource(R.dimen.modern_player_meta_size))
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(
+                start = dimensionResource(R.dimen.modern_player_margin),
+                end = dimensionResource(R.dimen.modern_player_margin),
+                top = dimensionResource(R.dimen.modern_player_margin),
+            ),
+    ) {
+        Text(
+            text = state.title,
+            style = titleStyle,
+            color = palette.primary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+
+        val subtitle = state.subtitle
+
+        if (subtitle != null) {
+            Spacer(Modifier.height(dimensionResource(R.dimen.modern_player_meta_top)))
+            MetaLineText(subtitle, metaStyle, metaColor)
+        }
+    }
+}
+
+/** A text size dimension (sp in the resources) as Compose text units. */
+@Composable
+private fun spResource(id: Int): TextUnit = with(LocalDensity.current) {
+    dimensionResource(id).toSp()
+}
+
+/**
+ * One glyph of the metadata line, as MetaIconSpan draws it: the icon resource and the ink of its
+ * glyph in the box (top and bottom as shares of it).
+ */
+private class MetaIconContent(
+    val id: String,
+    val iconResId: Int,
+    val inkTop: Float,
+    val inkBottom: Float,
+)
+
+/**
+ * The metadata line split for Compose: the text (colors kept) and the glyphs, as inline content.
+ */
+private class MetaLine(
+    val text: AnnotatedString,
+    val icons: List<MetaIconContent>,
+)
+
+/**
+ * Converts the line the player builds (a Spanned: text, colored text and MetaIconSpan glyphs) into
+ * an AnnotatedString, its glyph spans into inline contents.
+ */
+private fun CharSequence.toMetaLine(): MetaLine {
+    if (this !is Spanned) {
+        return MetaLine(AnnotatedString(toString()), emptyList())
+    }
+
+    val builder = AnnotatedString.Builder()
+    val icons = mutableListOf<MetaIconContent>()
+    var cursor = 0
+
+    for (span in getSpans(0, length, Any::class.java).sortedBy { getSpanStart(it) }) {
+        val start = getSpanStart(span).coerceIn(cursor, length)
+        val end = getSpanEnd(span).coerceIn(start, length)
+
+        if (start > cursor) {
+            builder.append(subSequence(cursor, start).toString())
+        }
+
+        when (span) {
+            is PlaybackFragment.MetaIcon -> {
+                val id = "meta_icon_${span.iconResId}_$start"
+                icons.add(MetaIconContent(id, span.iconResId, span.inkTop, span.inkBottom))
+                builder.appendInlineContent(id, subSequence(start, end).toString())
+            }
+            is ForegroundColorSpan -> {
+                builder.pushStyle(SpanStyle(color = Color(span.foregroundColor)))
+                builder.append(subSequence(start, end).toString())
+                builder.pop()
+            }
+            else -> builder.append(subSequence(start, end).toString())
+        }
+
+        cursor = end
+    }
+
+    if (cursor < length) {
+        builder.append(subSequence(cursor, length).toString())
+    }
+
+    return MetaLine(builder.toAnnotatedString(), icons)
+}
+
+@Composable
+private fun MetaLineText(line: CharSequence, style: TextStyle, color: Color) {
+    // remember on the line: the player makes a new one whenever the video's metadata changes
+    val meta = remember(line) { line.toMetaLine() }
+    val inlineContent = meta.icons.associate { icon ->
+        val box = metaIconBox(style.fontSize, icon)
+        val bottom = box * (1f - icon.inkBottom)
+
+        icon.id to InlineTextContent(
+            // The bottom of the box sits on the baseline (as the span's draw): the ink is placed
+            // on the baseline from there.
+            Placeholder(
+                width = box,
+                height = (box.value + bottom.value).sp,
+                placeholderVerticalAlign = PlaceholderVerticalAlign.AboveBaseline,
+            ),
+        ) {
+            MetaIconGlyph(icon.iconResId, color, box, bottom)
+        }
+    }
+
+    Text(
+        text = meta.text,
+        style = style,
+        color = color,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        inlineContent = inlineContent,
+    )
+}
+
+/**
+ * The glyph box that makes the icon's ink as tall as the digits of the line (see
+ * PlaybackFragment.MetaIconSpan): the cap height over the share of the box the ink fills.
+ */
+private fun metaIconBox(fontSize: TextUnit, icon: MetaIconContent): TextUnit =
+    (fontSize.value * META_CAP_HEIGHT_RATIO / (icon.inkBottom - icon.inkTop)).sp
+
+/** Roboto's cap height: the height of the digits the metadata icons sit next to. */
+private const val META_CAP_HEIGHT_RATIO = 0.72f
+
+@Composable
+private fun MetaIconGlyph(iconResId: Int, tint: Color, box: TextUnit, bottom: TextUnit) {
+    val density = LocalDensity.current
+
+    Box(Modifier.fillMaxSize()) {
+        Icon(
+            painter = painterResource(iconResId),
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = with(density) { bottom.toDp() })
+                .size(with(density) { box.toDp() }),
+        )
+    }
+}
