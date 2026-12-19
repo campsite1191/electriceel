@@ -7,7 +7,9 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -17,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -328,7 +331,7 @@ private fun TopBar(
             modifier = Modifier
                 .offset { androidx.compose.ui.unit.IntOffset(shift.toInt(), 0) }
                 .padding(start = ModernTokens.TopBar.start)
-                .height(ModernTokens.Control.height)
+                .heightIn(min = ModernTokens.Control.height)
                 .alpha(if (state.searchGroupVisible) 1f else 0f),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(ModernTokens.Control.gap),
@@ -346,19 +349,19 @@ private fun TopBar(
                                 else -> surface10
                             }
                         )
-                        .then(if (state.searchGroupVisible) Modifier else Modifier)
                         .onFocusChanged { micFocused = it.isFocused }
-                        .then(if (state.searchGroupVisible) Modifier.focusable() else Modifier)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            enabled = state.searchGroupVisible,
+                            onClick = host::onMicClicked,
+                        )
                         .onKeyEvent { event ->
                             if (!state.searchGroupVisible || event.type != KeyEventType.KeyDown) {
                                 return@onKeyEvent false
                             }
 
                             when (event.key) {
-                                Key.DirectionCenter, Key.Enter -> {
-                                    host.onMicClicked()
-                                    true
-                                }
                                 Key.DirectionDown -> {
                                     host.onFocusContent()
                                     true
@@ -381,22 +384,23 @@ private fun TopBar(
                 Box(
                     modifier = Modifier
                         .width(ModernTokens.Control.maxWidth)
-                        .height(ModernTokens.Control.height)
+                        .heightIn(min = ModernTokens.Control.height)
                         .clip(RoundedCornerShape(ModernTokens.Control.radius))
                         .background(if (searchFocused) focusedPill else surface10)
                         .onFocusChanged { searchFocused = it.isFocused }
                         .focusRequester(searchRequester)
-                        .then(if (state.searchGroupVisible) Modifier.focusable() else Modifier)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            enabled = state.searchGroupVisible,
+                            onClick = host::onSearchClicked,
+                        )
                         .onKeyEvent { event ->
                             if (!state.searchGroupVisible || event.type != KeyEventType.KeyDown) {
                                 return@onKeyEvent false
                             }
 
                             when (event.key) {
-                                Key.DirectionCenter, Key.Enter -> {
-                                    host.onSearchClicked()
-                                    true
-                                }
                                 Key.DirectionDown -> {
                                     host.onFocusContent()
                                     true
@@ -404,7 +408,8 @@ private fun TopBar(
                                 startKey -> true
                                 else -> false
                             }
-                        },
+                        }
+                        .padding(vertical = ModernTokens.Control.textInset),
                     contentAlignment = Alignment.CenterStart,
                 ) {
                     BasicText(
@@ -511,17 +516,18 @@ private fun TopBarCircle(
             .clip(CircleShape)
             .background(if (focused) focusedPill else surface10)
             .onFocusChanged { focused = it.isFocused }
-            .then(if (enabled) Modifier.focusable() else Modifier)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                enabled = enabled,
+                onClick = onClick,
+            )
             .onKeyEvent { event ->
                 if (!enabled || event.type != KeyEventType.KeyDown) {
                     return@onKeyEvent false
                 }
 
                 when (event.key) {
-                    Key.DirectionCenter, Key.Enter -> {
-                        onClick()
-                        true
-                    }
                     Key.DirectionDown -> {
                         onDown()
                         true
@@ -558,22 +564,23 @@ private fun BackgroundVideoPill(
 
     Row(
         modifier = Modifier
-            .height(ModernTokens.Control.height)
+            .heightIn(min = ModernTokens.Control.height)
             .widthIn(max = ModernTokens.Control.maxWidth)
             .clip(RoundedCornerShape(ModernTokens.Control.radius))
             .background(if (focused) focusedPill else surface10)
             .onFocusChanged { focused = it.isFocused }
-            .then(if (enabled) Modifier.focusable() else Modifier)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                enabled = enabled,
+                onClick = onClick,
+            )
             .onKeyEvent { event ->
                 if (!enabled || event.type != KeyEventType.KeyDown) {
                     return@onKeyEvent false
                 }
 
                 when (event.key) {
-                    Key.DirectionCenter, Key.Enter -> {
-                        onClick()
-                        true
-                    }
                     Key.DirectionDown -> {
                         onDown()
                         true
@@ -582,7 +589,7 @@ private fun BackgroundVideoPill(
                     else -> false
                 }
             }
-            .padding(horizontal = ModernTokens.Control.padding),
+            .padding(horizontal = ModernTokens.Control.padding, vertical = ModernTokens.Control.textInset),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(ModernTokens.Control.iconGap),
     ) {
@@ -685,9 +692,9 @@ private fun Rail(
                 endKey = endKey,
                 onLeaveRail = host::onFocusContent,
                 modifier = Modifier
-                    .offset(x = ModernTokens.Rail.itemStart, y = ModernTokens.Rail.avatarTop)
+                    .padding(start = ModernTokens.Rail.itemStart, top = ModernTokens.Rail.avatarTop)
                     .width(ModernTokens.Rail.avatarWidth)
-                    .height(ModernTokens.Rail.itemHeight),
+                    .heightIn(min = ModernTokens.Rail.itemHeight),
             )
         }
 
@@ -695,10 +702,11 @@ private fun Rail(
         val listTop = ModernTokens.Rail.listTop + ModernTokens.Rail.listCollapsedExtra * (1 - expandFraction)
         Column(
             modifier = Modifier
-                .offset {
-                    androidx.compose.ui.unit.IntOffset(0, listTop.roundToPx())
-                }
-                .padding(horizontal = ModernTokens.Rail.itemStart)
+                .padding(
+                    start = ModernTokens.Rail.itemStart,
+                    end = ModernTokens.Rail.itemStart,
+                    top = listTop,
+                )
                 .verticalScroll(rememberScrollState()),
         ) {
             state.sections.forEachIndexed { index, section ->
@@ -741,7 +749,7 @@ private fun Rail(
                     requester = requester,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(ModernTokens.Rail.itemHeight),
+                        .heightIn(min = ModernTokens.Rail.itemHeight),
                 )
             }
         }
@@ -781,7 +789,11 @@ private fun RailItem(
             .background(if (pill) focusedPill else Color.Transparent)
             .then(if (requester != null) Modifier.focusRequester(requester) else Modifier)
             .onFocusChanged { onFocusChanged(it.isFocused) }
-            .focusable()
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onClick,
+            )
             .onKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown) {
                     return@onKeyEvent false
@@ -795,10 +807,6 @@ private fun RailItem(
                     }
                     Key.DirectionUp -> first
                     Key.DirectionDown -> last
-                    Key.DirectionCenter, Key.Enter -> {
-                        onClick()
-                        true
-                    }
                     else -> false
                 }
             },
@@ -820,9 +828,8 @@ private fun RailItem(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
                 .align(Alignment.CenterStart)
-                .offset(x = ModernTokens.Rail.labelStart)
-                .alpha(expandFraction)
-                .padding(end = ModernTokens.Rail.labelEnd),
+                .padding(start = ModernTokens.Rail.labelStart, end = ModernTokens.Rail.labelEnd)
+                .alpha(expandFraction),
         )
     }
 }

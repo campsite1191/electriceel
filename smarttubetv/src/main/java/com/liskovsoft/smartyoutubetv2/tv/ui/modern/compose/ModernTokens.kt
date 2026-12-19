@@ -27,35 +27,41 @@ object ModernTokens {
         val padding = 16.dp
         val gap = 9.dp
 
+        /** Keeps a pill's text off its rounded edges when a large font scale grows it. */
+        val textInset = 4.dp
+
         /** Between an icon and its label inside a pill. */
         val iconGap = 8.dp
     }
 
     /** Text styles of the shell, one per role. */
     object Type {
+        /** The one family of the modern skin: every style extends it. */
+        private val base = TextStyle(fontFamily = FontFamily.SansSerif)
+
         /** Search text and the background video title. */
-        val pill = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        val pill = base.copy(fontSize = 18.sp, fontWeight = FontWeight.Bold)
 
         /** A shelf's title. */
-        val shelfTitle = TextStyle(fontSize = 18.sp, fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Medium)
+        val shelfTitle = base.copy(fontSize = 18.sp, fontWeight = FontWeight.Medium)
 
         /** A rail entry's label. */
-        val railEntry = TextStyle(fontSize = 15.sp, fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Medium)
+        val railEntry = base.copy(fontSize = 15.sp, fontWeight = FontWeight.Medium)
 
         /** A card's title, one line. */
-        val cardTitle = TextStyle(fontSize = 16.sp, fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Medium)
+        val cardTitle = base.copy(fontSize = 16.sp, fontWeight = FontWeight.Medium)
 
         /** A card's title, lines of a fixed height. */
         val cardTitleLines = cardTitle.copy(lineHeight = 22.sp)
 
         /** A card's metadata line. */
-        val cardMeta = TextStyle(fontSize = 13.sp, lineHeight = 17.sp, fontFamily = FontFamily.SansSerif)
+        val cardMeta = base.copy(fontSize = 13.sp, lineHeight = 17.sp)
 
         /** A small bold label over a thumbnail (badges, pills). */
-        val badge = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        val badge = base.copy(fontSize = 13.sp, fontWeight = FontWeight.Bold)
 
         /** A metadata label (the channel chip). */
-        val metaLabel = TextStyle(fontSize = 13.sp, fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Medium)
+        val metaLabel = base.copy(fontSize = 13.sp, fontWeight = FontWeight.Medium)
     }
 
     /** The navigation rail. */
