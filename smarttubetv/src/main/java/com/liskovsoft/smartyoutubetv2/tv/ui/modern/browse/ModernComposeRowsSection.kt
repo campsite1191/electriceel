@@ -327,7 +327,8 @@ private fun ModernRowsContent(section: ModernComposeRowsSection) {
     ) {
         itemsIndexed(
             items = state.shelves,
-            key = { _, shelf -> shelf.adapter },
+            // The adapter isn't Bundle-saveable: a lazy item's key is saved with its state (SaveableStateHolder)
+            key = { _, shelf -> shelf.key },
         ) { index, shelf ->
             ShelfRow(
                 section = section,
