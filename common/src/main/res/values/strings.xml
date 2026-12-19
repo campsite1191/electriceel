@@ -47,7 +47,6 @@
     <string name="video_buffer_size_med">Medium</string>
     <string name="video_buffer_size_high">High</string>
     <string name="video_buffer_size_highest">Highest</string>
-    <string name="update_changelog">Changelog</string>
     <string name="install_update">Install update</string>
     <string name="section_is_empty">Oops! There is nothing in here</string>
     <string name="dialog_add_to_playlist">Add/Remove from playlist</string>
@@ -88,9 +87,6 @@
     <string name="player_only_pause">Only pause</string>
     <string name="player_toggle_speed">Toggle speed on/off</string>
     <string name="check_for_updates">Check for updates</string>
-    <string name="update_not_found">You\'re using the latest version</string>
-    <string name="update_no_channel">This build doesn\'t get updates through the app</string>
-    <string name="update_in_progress">Wait…</string>
     <string name="player_ui_hide_behavior">Auto-hide UI</string>
     <string name="player_seek_ui_hide_behavior">Auto-hide the seek bar and preview</string>
     <string name="seek_ui_hide_same_as_controls">Same as the controls</string>
@@ -236,10 +232,6 @@
     <string name="settings_remember_options">Remember options</string>
     <string name="settings_voice_engine">Voice engine</string>
     <string name="settings_updates">Updates</string>
-    <string name="release_notes">Release notes</string>
-    <string name="release_notes_none">No releases yet</string>
-    <string name="release_notes_failed">Couldn\'t load the release notes: %s</string>
-    <string name="release_notes_gone">The release notes closed: the WebView stopped</string>
     <string name="settings_debugging">Debugging</string>
     <string name="submit_data">Submit data</string>
     <string name="submit_data_desc">Sends app settings, device info and the new player failures to %s</string>
@@ -654,11 +646,7 @@
     <string name="data_api_key_works">The YouTube Data API key works</string>
     <string name="data_api_key_fails">The YouTube Data API key doesn\'t work: %s</string>
     <string name="finish_on_disconnect">Close the app after disconnecting the phone/tablet</string>
-    <string name="update_error">Update error</string>
-    <string name="update_try_again_later">try again later</string>
     <!-- A toast: Android 12 and up show it in 2 lines at most, about 105 characters with the sizes on a 1080p TV -->
-    <string name="update_not_enough_space">Not enough storage for the update: %1$s free, about %2$s needed. Free up space and try again.</string>
-    <string name="update_downloading">Downloading the update…</string>
     <string name="hide_shorts_from_search">Hide shorts from the search result</string>
     <string name="hide_shorts_history">Hide Shorts History</string>
     <string name="hide_shorts_from_sports">Hide shorts from Sports</string>
@@ -800,9 +788,6 @@
     <string name="owned_playlist_warning">Error: This action can be applied only for owned playlists</string>
     <string name="content_block_alt_server">Use alternative server</string>
     <string name="content_block_alt_server_desc">Enable this option if SponsorBlock refusing to work by different reasons.</string>
-    <string name="unset_stream_reminder">Unset stream reminder</string>
-    <string name="set_stream_reminder">Set stream reminder</string>
-    <string name="playback_starts_shortly">Playback will start automatically when the stream will be ready</string>
     <string name="starting_stream">Starting the stream…</string>
     <string name="action_playlist_remove">Remove from playlist</string>
     <string name="signin_view_title">User Code is loading…</string>
@@ -925,7 +910,6 @@
     <string name="old_home_look">Old look of the Home section</string>
     <string name="old_channel_look">Old look of the Channel page</string>
     <string name="hide_shorts_everywhere">Hide shorts everywhere</string>
-    <string name="update_found">Update</string>
     <string name="volume_boost_warning">Any settings over the limit can potentially damage speakers</string>
     <string name="play_video_incognito">Play incognito</string>
     <string name="play_from_start">Play from start</string>
@@ -1106,13 +1090,9 @@
     <string name="rounded_card_corners">Rounded card corners</string>
     <string name="app_restore_desc">NOTE: The backup zip should be copied to this folder manually or in file manager, use \'Open with\'</string>
     <string name="app_backup_desc">NOTE: The backup will be created in zip format</string>
-    <string name="restore_smarttube_backup">Restore SmartTube backup</string>
-    <string name="restore_smarttube_backup_desc">SmartTube\'s settings and accounts, from its backup zip or folder, or a zip you pick</string>
     <string name="choose_backup_file">Choose a backup zip</string>
     <string name="smarttube_backup_access_hint">Without All files access the app can\'t see SmartTube\'s backups. Pick the zip in a file manager, or open it from one with \'Open with\'</string>
     <string name="no_backup_in_file">No backup in %s</string>
-    <string name="backup_saved_on">Saved %s</string>
-    <string name="restore_backup_of">Restore %1$s, saved %2$s?</string>
     <string name="msg_restored_start_again">Restored. The app will close: open it again</string>
     <string name="add_video_to_watch_later">Add to Watch later</string>
     <string name="remove_video_to_watch_later">Remove from Watch later</string>
@@ -1240,43 +1220,6 @@
         <item quantity="other">%s years ago</item>
     </plurals>
     <!-- Storage sync (Settings → System → Storage sync): the settings shared through an electriceel-storage server -->
-    <string name="storage_sync">Storage sync</string>
-    <string name="storage_sync_desc">Shares the settings with your other devices through an electriceel-storage server</string>
-    <string name="storage_status_no_server">Pick the server below</string>
-    <string name="storage_status_not_authorized">This device isn\'t authorized yet</string>
-    <string name="storage_status_revoked">No longer authorized: authorize it again</string>
-    <string name="storage_status_denied">The authorization was refused</string>
-    <string name="storage_status_expired">The code expired: ask for a new one</string>
-    <string name="storage_status_pairing">Waiting for the authorization</string>
-    <string name="storage_status_connecting">Connecting…</string>
-    <string name="storage_status_synced">Synced with %1$s at %2$s</string>
-    <string name="storage_status_offline">Server unreachable, the app works as usual (%s)</string>
-    <string name="storage_status_unreachable">Server unreachable, the app works as usual</string>
-    <string name="storage_server">Server</string>
-    <string name="storage_server_none">Not picked</string>
-    <string name="storage_server_searching">Searching for servers…</string>
-    <string name="storage_server_none_found">No server found on this network</string>
-    <string name="storage_server_enter">Enter the address</string>
-    <string name="storage_server_enter_desc">E.g. 192.168.1.10 or https://storage.example.com</string>
-    <string name="storage_server_search_again">Search again</string>
-    <string name="storage_server_invalid">Not an electriceel-storage server: %s</string>
-    <string name="storage_authorize">Authorize this device</string>
-    <string name="storage_authorize_desc">Shows a code to check in the server\'s web interface, under Devices waiting</string>
-    <string name="storage_code">Code %s</string>
-    <string name="storage_code_desc">In the web interface, Devices waiting: authorize the request with this code. Select to cancel.</string>
-    <string name="storage_authorized">Authorized in %s</string>
-    <string name="storage_group">Device group: %s</string>
-    <string name="storage_forget">Forget the server</string>
-    <string name="storage_forget_desc">This device stops syncing and keeps its settings</string>
-    <string name="storage_accounts">Accounts to sync</string>
-    <string name="storage_status_no_accounts">No account synced yet</string>
-    <string name="storage_accounts_hint">A ticked account takes the group\'s settings, then shares its own.</string>
-    <string name="storage_all_accounts">All accounts</string>
-    <string name="storage_signed_out">Signed out</string>
-    <string name="storage_sync_global">Sync global settings</string>
-    <string name="storage_sync_global_desc">The settings of the device rather than of an account (remote control). Storage sync\'s own never are.</string>
-    <string name="storage_sync_now">Sync now</string>
-    <string name="storage_child_mode">Child mode is on: this account isn\'t synced until it\'s off</string>
     <string name="modern_who_is_watching">Who\'s watching?</string>
     <string name="modern_add_account">Add account</string>
     <string name="modern_watch_as_guest">Watch as guest</string>

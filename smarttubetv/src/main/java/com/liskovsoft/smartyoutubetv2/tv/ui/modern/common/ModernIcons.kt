@@ -44,7 +44,6 @@ object ModernIcons {
         settingsIcons[R.drawable.settings_search] = R.drawable.modern_ic_search
         settingsIcons[R.drawable.settings_block] = R.drawable.modern_ic_block
         settingsIcons[R.drawable.settings_dearrow] = R.drawable.modern_ic_swap_vert
-        settingsIcons[R.drawable.settings_backup] = R.drawable.modern_ic_settings_backup_restore
         settingsIcons[R.drawable.settings_about] = R.drawable.modern_ic_info
     }
 

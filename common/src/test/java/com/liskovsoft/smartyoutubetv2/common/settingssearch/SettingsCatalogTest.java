@@ -5,7 +5,6 @@ import android.app.Application;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.BackupSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.AppDataSourceManager;
 
 import org.junit.Test;
@@ -47,7 +46,6 @@ public class SettingsCatalogTest {
 
         SettingsCatalog.build(app);
 
-        assertFalse(BackupSettingsPresenter.hasInstance());
         assertNull(Shadows.shadowOf(app).getNextStartedActivity());
         assertEquals(0, ShadowToast.shownToastCount());
         assertTrue(AppDialogPresenter.instance(app).isEmpty());

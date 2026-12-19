@@ -30,15 +30,11 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.DataSubmitter;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStart;
 import com.liskovsoft.smartyoutubetv2.common.misc.AiSListManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.BlockedChannelResolver;
-import com.liskovsoft.smartyoutubetv2.common.misc.GDriveBackupWorker;
-import com.liskovsoft.smartyoutubetv2.common.misc.LocalDriveBackupWorker;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
-import com.liskovsoft.smartyoutubetv2.common.misc.StreamReminderService;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.HideContentData;
 import com.liskovsoft.smartyoutubetv2.common.utils.IntentExtractor;
-import com.liskovsoft.smartyoutubetv2.common.storage.StorageSync;
 import com.liskovsoft.smartyoutubetv2.common.utils.PasswordDialog;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
@@ -224,20 +220,7 @@ public class SplashPresenter extends BasePresenter<SplashView> {
             initGlobalPrefs();
             initHideContentData();
             initVideoStateService();
-            initStreamReminderService();
             initAiSList();
-            startStorageSync();
-        }
-    }
-
-    /**
-     * Settings → System → Storage sync: from the start, so the first screens already have the settings changed on the other
-     * devices meanwhile. In the background: the app never waits for the server. After initGlobalPrefs: the accounts it syncs are
-     * read from there.
-     */
-    private void startStorageSync() {
-        if (getContext() != null) {
-            StorageSync.instance(getContext()).start();
         }
     }
 
@@ -259,8 +242,6 @@ public class SplashPresenter extends BasePresenter<SplashView> {
 
     private void runBackgroundTasks() {
         YouTubeServiceManager.instance().refreshCacheIfNeeded(); // warm up player engine
-        GDriveBackupWorker.schedule(getContext());
-        LocalDriveBackupWorker.schedule(getContext());
         if (getContext() != null) {
             Context context = getContext().getApplicationContext();
             // The ANRs and native crashes since the last start, before the data is submitted
@@ -294,12 +275,6 @@ public class SplashPresenter extends BasePresenter<SplashView> {
     private void initAiSList() {
         // Load cached lists early so the first Home rows are filtered
         AiSListManager.instance(getContext());
-    }
-
-    private void initStreamReminderService() {
-        if (getContext() != null) {
-            StreamReminderService.instance(getContext()).startStop();
-        }
     }
 
     /**

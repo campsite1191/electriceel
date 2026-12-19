@@ -44,7 +44,6 @@ import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.NotInterestedManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.PlaylistOrderKeeper;
 import com.liskovsoft.smartyoutubetv2.common.misc.PlaylistSearch;
-import com.liskovsoft.smartyoutubetv2.common.misc.StreamReminderService;
 import com.liskovsoft.smartyoutubetv2.common.misc.SubscriptionsManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.WatchLaterManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedChannelData;
@@ -114,7 +113,6 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
     private boolean mIsPlayFromStartButtonEnabled;
     private boolean mIsPlayAsRegularVideoButtonEnabled;
     private boolean mIsPlaylistOrderButtonEnabled;
-    private boolean mIsStreamReminderButtonEnabled;
     private boolean mIsMarkAsWatchedButtonEnabled;
     private VideoMenuCallback mCallback;
     // MainUIData.MENU_VIDEOS until the card is known: read as the parent's constructor runs (see updateEnabledMenuItems)
@@ -1350,28 +1348,6 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                 ));
     }
 
-    private void appendStreamReminderButton() {
-        if (!mIsStreamReminderButtonEnabled) {
-            return;
-        }
-
-        if (mVideo == null || !mVideo.isUpcoming) {
-            return;
-        }
-
-        StreamReminderService reminderService = StreamReminderService.instance(getContext());
-        boolean reminderSet = reminderService.isReminderSet(mVideo);
-
-        mDialogPresenter.appendSingleButton(
-                UiOptionItem.from(getContext().getString(reminderSet ? R.string.unset_stream_reminder : R.string.set_stream_reminder),
-                        optionItem -> {
-                            reminderService.toggleReminder(mVideo);
-                            closeDialog();
-                            MessageHelpers.showMessage(getContext(), reminderSet ? R.string.msg_done : R.string.playback_starts_shortly);
-                        }
-                ));
-    }
-
     private void addRemoveFromPlaylist(String playlistId, String playlistTitle, boolean add) {
         // Not disposed: an edit of another video may still be running
         if (add) {
@@ -1483,7 +1459,6 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
         mIsPlayFromStartButtonEnabled = mainUIData.isMenuItemEnabled(mMenu, MainUIData.MENU_ITEM_PLAY_FROM_START);
         mIsPlayAsRegularVideoButtonEnabled = mainUIData.isMenuItemEnabled(mMenu, MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO);
         mIsSubscribeButtonEnabled = mainUIData.isMenuItemEnabled(mMenu, MainUIData.MENU_ITEM_SUBSCRIBE);
-        mIsStreamReminderButtonEnabled = mainUIData.isMenuItemEnabled(mMenu, MainUIData.MENU_ITEM_STREAM_REMINDER);
         mIsShowPlaybackQueueButtonEnabled = mainUIData.isMenuItemEnabled(mMenu, MainUIData.MENU_ITEM_SHOW_QUEUE);
         mIsPlaylistOrderButtonEnabled = mainUIData.isMenuItemEnabled(mMenu, MainUIData.MENU_ITEM_PLAYLIST_ORDER);
         mIsMarkAsWatchedButtonEnabled = mainUIData.isMenuItemEnabled(mMenu, MainUIData.MENU_ITEM_MARK_AS_WATCHED);
@@ -1499,7 +1474,6 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
         mMenuMapping.put(MainUIData.MENU_ITEM_PLAY_FROM_START, new MenuAction(this::appendPlayFromStartButton, false));
         mMenuMapping.put(MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO, new MenuAction(this::appendPlayAsRegularVideoButton, false));
         mMenuMapping.put(MainUIData.MENU_ITEM_REMOVE_FROM_HISTORY, new MenuAction(this::appendRemoveFromHistoryButton, false));
-        mMenuMapping.put(MainUIData.MENU_ITEM_STREAM_REMINDER, new MenuAction(this::appendStreamReminderButton, false));
         mMenuMapping.put(MainUIData.MENU_ITEM_RECENT_PLAYLIST, new MenuAction(this::appendAddToRecentPlaylistButton, false));
         mMenuMapping.put(MainUIData.MENU_ITEM_ADD_TO_WATCH_LATER, new MenuAction(this::appendAddToWatchLaterButton, true));
         mMenuMapping.put(MainUIData.MENU_ITEM_LIKE, new MenuAction(this::appendLikeButton, true));

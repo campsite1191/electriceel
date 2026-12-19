@@ -92,13 +92,10 @@ public class GeneralData implements ProfileChangeListener {
      */
     private String mChangelogVersion;
     private Map<String, Integer> mPlaylistOrder;
-    private List<Video> mPendingStreams;
     private boolean mIsFullscreenModeEnabled;
     private Map<Integer, Video> mSelectedItems;
     private boolean mIsFirstUseTooltipEnabled;
     private boolean mIsDeviceSpecificBackupEnabled;
-    private int mGDriveBackupFreqDays;
-    private int mLocalDriveBackupFreqDays;
     private List<Video> mOldPinnedItems;
     private boolean mIsRemapSToSpeedToggleEnabled;
     private final PendingSave mPersistStateInt = new PendingSave(this::persistStateInt);
@@ -302,36 +299,6 @@ public class GeneralData implements ProfileChangeListener {
         persistState();
     }
 
-    public List<Video> getPendingStreams() {
-        return Collections.unmodifiableList(mPendingStreams);
-    }
-
-    public boolean containsPendingStream(Video video) {
-        if (video == null || video.videoId == null) {
-            return false;
-        }
-
-        return Helpers.containsIf(mPendingStreams, item -> video.videoId.equals(item.videoId));
-    }
-
-    public void addPendingStream(Video video) {
-        if (video == null || video.videoId == null || containsPendingStream(video)) {
-            return;
-        }
-
-        mPendingStreams.add(video);
-        persistState();
-    }
-
-    public void removePendingStream(Video video) {
-        if (video == null || video.videoId == null || !containsPendingStream(video)) {
-            return;
-        }
-
-        Helpers.removeIf(mPendingStreams, item -> video.videoId.equals(item.videoId));
-        persistState();
-    }
-
     public boolean isGlobalClockEnabled() {
         return mIsGlobalClockEnabled;
     }
@@ -531,24 +498,6 @@ public class GeneralData implements ProfileChangeListener {
         persistState();
     }
 
-    public int getGDriveBackupFreqDays() {
-        return mGDriveBackupFreqDays;
-    }
-
-    public void setGDriveBackupFreqDays(int freqDays) {
-        mGDriveBackupFreqDays = freqDays;
-        persistState();
-    }
-
-    public int getLocalDriveBackupFreqDays() {
-        return mLocalDriveBackupFreqDays;
-    }
-
-    public void setLocalDriveBackupFreqDays(int freqDays) {
-        mLocalDriveBackupFreqDays = freqDays;
-        persistState();
-    }
-
     public boolean isRemapSToSpeedToggleEnabled() {
         return mIsRemapSToSpeedToggleEnabled;
     }
@@ -640,8 +589,6 @@ public class GeneralData implements ProfileChangeListener {
         mIsVPNEnabled = Helpers.parseBoolean(split, 27, false);
         mLastPlaylistTitle = Helpers.parseStr(split, 28);
         mPlaylistOrder = Helpers.parseMap(split, 29, Helpers::parseStr, Helpers::parseInt);
-        //String pendingStreams = Helpers.parseStr(split, 30);
-        mPendingStreams = Helpers.parseList(split, 30, Video::fromString);
         mIsGlobalClockEnabled = Helpers.parseBoolean(split, 31, true);
         //mTimeFormat = Helpers.parseInt(split, 32, -1);
         mIsChildModeEnabled = Helpers.parseBoolean(split, 34, false);
@@ -678,8 +625,6 @@ public class GeneralData implements ProfileChangeListener {
         //mIsAutoBackupEnabled = Helpers.parseBoolean(split, 66, false);
         //mIsRemapPageDownToSpeedEnabled = Helpers.parseBoolean(split, 67, false);
         mSearchExitShortcut = Helpers.parseInt(split, 68, EXIT_SINGLE_BACK);
-        mGDriveBackupFreqDays = Helpers.parseInt(split, 69, -1);
-        mLocalDriveBackupFreqDays = Helpers.parseInt(split, 70, 1);
         //mIsRemapFastForwardToSpeedToggleEnabled = Helpers.parseBoolean(split, 71, false);
         mIsRemapSToSpeedToggleEnabled = Helpers.parseBoolean(split, 72, true);
         mChangelogVersion = Helpers.parseStr(split, 73);
@@ -700,14 +645,14 @@ public class GeneralData implements ProfileChangeListener {
                 mFastForwardRewindAction, null, null, mIsBridgeCheckEnabled, mIsOkButtonLongPressDisabled, mLastPlaylistId,
                 null, mIsHideUpcomingEnabled, mPageUpDownAction, null, mChannelUpDownAction, null, null, null, null, null,
                 mIsHideShortsFromHomeEnabled, mIsHideShortsFromHistoryEnabled, null, mIsVPNEnabled, mLastPlaylistTitle,
-                mPlaylistOrder, mPendingStreams, mIsGlobalClockEnabled, null, null, mIsChildModeEnabled, mIsHistoryEnabled,
+                mPlaylistOrder, null, mIsGlobalClockEnabled, null, null, mIsChildModeEnabled, mIsHistoryEnabled,
                 null, null, mIsAltAppIconEnabled, mVersionCode, mIsSelectChannelSectionEnabled, null,
                 null, mIsOldUpdateNotificationsEnabled, null, mNextPreviousAction, mIsRemapPlayToOKEnabled,
                 mHistoryState, mIsRememberSubscriptionsPositionEnabled, null, mIsRemapNumbersToSpeedEnabled, mDpadUpDownAction,
                 null, null, mIsRemapDpadLeftToVolumeEnabled, null,
                 mIsHideWatchedFromNotificationsEnabled, mChangelog, mPlayerExitShortcut, null, mIsFullscreenModeEnabled, null,
                 mIsRememberPinnedPositionEnabled, mSelectedItems, mIsFirstUseTooltipEnabled, mIsDeviceSpecificBackupEnabled, null,
-                null, mSearchExitShortcut, mGDriveBackupFreqDays, mLocalDriveBackupFreqDays, null,
+                null, mSearchExitShortcut, null, null, null,
                 mIsRemapSToSpeedToggleEnabled, mChangelogVersion));
     }
 
@@ -736,14 +681,11 @@ public class GeneralData implements ProfileChangeListener {
     public void onProfileDataCopied() {
         String lastPlaylistId = mLastPlaylistId;
         String lastPlaylistTitle = mLastPlaylistTitle;
-        List<Video> pendingStreams = new ArrayList<>(mPendingStreams);
 
         onProfileChanged();
 
         mLastPlaylistId = lastPlaylistId;
         mLastPlaylistTitle = lastPlaylistTitle;
-        mPendingStreams.clear();
-        mPendingStreams.addAll(pendingStreams);
         persistNow();
     }
 }

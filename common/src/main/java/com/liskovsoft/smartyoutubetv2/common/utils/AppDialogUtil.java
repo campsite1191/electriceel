@@ -45,7 +45,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem.VideoPreset;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUtil;
 import com.liskovsoft.smartyoutubetv2.common.misc.AppDataSourceManager;
-import com.liskovsoft.smartyoutubetv2.common.misc.BackupAndRestoreHelper;
+import com.liskovsoft.smartyoutubetv2.common.misc.AllFilesAccessHelper;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
 import com.liskovsoft.smartyoutubetv2.common.misc.MusicAutoplayManager;
@@ -901,7 +901,7 @@ public class AppDialogUtil {
                 return;
             }
 
-            BackupAndRestoreHelper helper = new BackupAndRestoreHelper(activity);
+            AllFilesAccessHelper helper = new AllFilesAccessHelper(activity);
 
             // Posted: a result listener added while the result is handed out is dropped (see MotherActivity.onActivityResult)
             if (helper.hasAllFilesAccess() || !helper.requestAllFilesAccess(() -> Utils.post(() -> runFilePicker(activity, filePickerTitle)))) {
