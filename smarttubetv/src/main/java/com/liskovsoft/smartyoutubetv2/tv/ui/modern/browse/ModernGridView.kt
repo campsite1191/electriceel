@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.compose.ModernMaterialTheme
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.compose.videoKeys
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -93,6 +94,7 @@ class ModernGridView(
     internal val focusRequests = MutableStateFlow<GridFocusRequest?>(null)
     internal val scrollRequests = MutableStateFlow<GridScrollRequest?>(null)
     private var focusGeneration = 0L
+    private var scrollGeneration = 0L
     private var pendingPosition = -1
     private var pendingItem: Video? = null
     private var pendingFocusWhenReady = false
@@ -137,9 +139,6 @@ class ModernGridView(
      * Explains the section above its tiles (e.g. Blocked AI Channels), as the classic grid does.
      */
     fun setMessage(message: String?) {
-        if (message.isNullOrEmpty()) {
-            return
-        }
         this.messageText = message
     }
 
@@ -316,7 +315,7 @@ class ModernGridView(
     }
 
     private fun requestScroll(index: Int) {
-        scrollRequests.value = GridScrollRequest(index, focusGeneration)
+        scrollRequests.value = GridScrollRequest(index, ++scrollGeneration)
     }
 
     internal fun onFocusRequestHandled(index: Int) {
@@ -350,10 +349,6 @@ class ModernGridView(
 
     internal fun onCardLongClicked(video: Video) {
         presenter.onVideoItemLongClicked(video)
-    }
-
-    internal fun requestScrollTo(index: Int) {
-        requestScroll(index)
     }
 
     private fun publish() {
@@ -429,13 +424,21 @@ private fun ModernGridContent(section: ModernGridView) {
         }
     }
 
-    LaunchedEffect(section.selectedIndex, columns, state.videos.size) {
-        if (state.videos.isNotEmpty() && columns > 0) {
-            val rowStart = (section.selectedIndex.coerceIn(0, state.videos.lastIndex) / columns) * columns
-            if (rowStart in state.videos.indices) {
-                gridState.animateScrollToItem(rowStart)
-            }
+    val selectedRowStart = if (columns > 0 && state.videos.isNotEmpty()) {
+        (section.selectedIndex.coerceIn(0, state.videos.lastIndex) / columns) * columns
+    } else {
+        -1
+    }
+
+    LaunchedEffect(selectedRowStart, columns, state.videos.size) {
+        if (selectedRowStart !in state.videos.indices) {
+            return@LaunchedEffect
         }
+        // Another item of the row shown: nothing to scroll
+        if (gridState.layoutInfo.visibleItemsInfo.any { it.index == selectedRowStart }) {
+            return@LaunchedEffect
+        }
+        gridState.animateScrollToItem(selectedRowStart)
     }
 
     BoxWithConstraints(
@@ -462,6 +465,8 @@ private fun ModernGridContent(section: ModernGridView) {
                 )
             }
 
+            // Stable keys for the items: an index would hand one video's state to another when the grid changes
+            val keys = remember(state.videos) { videoKeys(state.videos) }
             LazyVerticalGrid(
                 columns = GridCells.Fixed(columns),
                 state = gridState,
@@ -472,7 +477,7 @@ private fun ModernGridContent(section: ModernGridView) {
             ) {
                 items(
                     count = state.videos.size,
-                    key = { index -> index },
+                    key = { index -> keys[index] },
                 ) { index ->
                     val video = state.videos[index]
                     val requester = remember(index) { FocusRequester() }

@@ -22,7 +22,9 @@ class ModernEdgeFade(private val length: Int) : RecyclerView.ItemDecoration() {
     private val paint = Paint().apply {
         xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_OUT)
     }
-    private var shaderHeight = -1
+    // The edges the shaders were made for
+    private var shaderTop = -1
+    private var shaderBottom = -1
     private var top: LinearGradient? = null
     private var bottom: LinearGradient? = null
     private var edgeTop = 0
@@ -99,11 +101,12 @@ class ModernEdgeFade(private val length: Int) : RecyclerView.ItemDecoration() {
     }
 
     private fun updateShaders() {
-        if (shaderHeight == edgeBottom + edgeTop * 31) {
+        if (shaderTop == edgeTop && shaderBottom == edgeBottom) {
             return
         }
 
-        shaderHeight = edgeBottom + edgeTop * 31
+        shaderTop = edgeTop
+        shaderBottom = edgeBottom
         top = LinearGradient(
             0f, edgeTop.toFloat(), 0f, (edgeTop + length).toFloat(),
             Color.BLACK, Color.TRANSPARENT, Shader.TileMode.CLAMP,

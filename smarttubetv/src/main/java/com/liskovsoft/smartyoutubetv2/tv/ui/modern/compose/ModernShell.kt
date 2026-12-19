@@ -32,6 +32,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -321,10 +322,6 @@ private fun TopBar(
     var micFocused by remember { mutableStateOf(false) }
     var searchFocused by remember { mutableStateOf(false) }
     val searchRequester = remember { FocusRequester() }
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val startKey = if (rtl) Key.DirectionRight else Key.DirectionLeft
-    val endKey = if (rtl) Key.DirectionLeft else Key.DirectionRight
-
     LaunchedEffect(Unit) {
         controller.searchRequester = searchRequester
     }
@@ -369,7 +366,6 @@ private fun TopBar(
                                     host.onFocusContent()
                                     true
                                 }
-                                startKey -> true
                                 else -> false
                             }
                         },
@@ -408,7 +404,6 @@ private fun TopBar(
                                     host.onFocusContent()
                                     true
                                 }
-                                startKey -> true
                                 else -> false
                             }
                         }
@@ -438,7 +433,6 @@ private fun TopBar(
                     surface10 = surface10,
                     onClick = host::onKindToggleClicked,
                     onDown = host::onFocusContent,
-                    endKey = endKey,
                 )
             }
 
@@ -454,7 +448,6 @@ private fun TopBar(
                     surface10 = surface10,
                     onClick = host::onQuickToggleClicked,
                     onDown = host::onFocusContent,
-                    endKey = endKey,
                 )
             }
 
@@ -470,7 +463,6 @@ private fun TopBar(
                     surface10 = surface10,
                     onClick = host::onBackgroundVideoClicked,
                     onDown = host::onFocusContent,
-                    endKey = endKey,
                 )
             }
         }
@@ -510,7 +502,6 @@ private fun TopBarCircle(
     surface10: Color,
     onClick: () -> Unit,
     onDown: () -> Unit,
-    endKey: Key,
 ) {
     var focused by remember { mutableStateOf(false) }
 
@@ -536,7 +527,6 @@ private fun TopBarCircle(
                         onDown()
                         true
                     }
-                    endKey -> true
                     else -> false
                 }
             },
@@ -562,7 +552,6 @@ private fun BackgroundVideoPill(
     surface10: Color,
     onClick: () -> Unit,
     onDown: () -> Unit,
-    endKey: Key,
 ) {
     var focused by remember { mutableStateOf(false) }
 
@@ -589,7 +578,6 @@ private fun BackgroundVideoPill(
                         onDown()
                         true
                     }
-                    endKey -> true
                     else -> false
                 }
             }
@@ -723,6 +711,10 @@ private fun Rail(
 
                 LaunchedEffect(section.id) {
                     controller.sectionRequesters[section.id] = requester
+                }
+
+                DisposableEffect(section.id) {
+                    onDispose { controller.sectionRequesters.remove(section.id) }
                 }
 
                 RailItem(

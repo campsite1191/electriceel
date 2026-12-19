@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.runtime.remember
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.compose.videoKeys
+import java.util.IdentityHashMap
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.tv.material3.MaterialTheme
@@ -105,6 +108,8 @@ class ModernComposeRowsSection(
     private var focusedShelfIndex = 0
     private var focusedItemIndex = 0
     private val lastFocusedItemByShelf = mutableMapOf<Int, Int>()
+    private val shelfIds = IdentityHashMap<Any, Int>()
+    private var nextShelfId = 0
 
     init {
         val composeView = ComposeView(context)
@@ -262,7 +267,8 @@ class ModernComposeRowsSection(
             val shelves = (0 until model.size()).map { index ->
                 val shelf = model.get(index)
                 ComposeShelf(
-                    key = System.identityHashCode(shelf.adapter),
+                    // By adapter identity, numbered once: an identity hash can collide, and a lazy key must be unique
+                    key = shelfIds.getOrPut(shelf.adapter) { nextShelfId++ },
                     title = shelf.title,
                     shorts = shelf.isShorts,
                     videos = shelf.adapter.all.toList(),
@@ -355,6 +361,8 @@ private fun ShelfRow(
     val resources = context.resources
     fun dimenDp(id: Int): Dp = with(density) { resources.getDimension(id).toDp() }
     val listState = rememberLazyListState()
+    // Stable keys for the items: an index would hand one video's state to another when the shelf changes
+    val keys = remember(shelf.videos) { videoKeys(shelf.videos) }
     var focusedItemIndex by remember { mutableStateOf(-1) }
 
     val contentLeft = with(density) { section.contentLeft.toDp() }
@@ -416,7 +424,7 @@ private fun ShelfRow(
         ) {
             itemsIndexed(
                 items = shelf.videos,
-                key = { index, _ -> index },
+                key = { index, _ -> keys[index] },
             ) { itemIndex, video ->
                 val kindOfVideo = LegacyCard.kindOf(video)
                 val shorts = shelf.shorts

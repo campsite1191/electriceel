@@ -1067,17 +1067,6 @@ public class ModernBrowseFragment extends Fragment implements BrowseView, Modern
         }
     }
 
-    /**
-     * Same options as the classic title bar: top buttons (search, account),
-     * the global clock and the way back to a video playing in the background.
-     */
-    private int resolveModernTextPrimary(final View view) {
-        final var out = new TypedValue();
-
-        return view.getContext().getTheme().resolveAttribute(R.attr.modernTextPrimary, out, true)
-                ? out.data : android.graphics.Color.WHITE;
-    }
-
     private void updateTopBar() {
         if (mShellState == null || getContext() == null) {
             return;
