@@ -1346,7 +1346,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         // A collaboration's would be the uploader's alone: each channel's is in the Collaborators panel (see CollaboratorsPresenter)
         if (getContext() != null && video.subscriberCount != null && !video.hasCollaborators()) {
-            result = TextUtils.concat(result, " ", Video.TERTIARY_TEXT_DELIM, " ", metaIcon(R.drawable.modern_ic_group), " ", video.subscriberCount.replace(" ", Helpers.NON_BREAKING_SPACE));
+            result = TextUtils.concat(result, " ", Video.TERTIARY_TEXT_DELIM, " ", metaIcon(R.drawable.modern_ic_group), " ", video.subscriberCount.replaceAll("(?i)[\\s\\u00A0]+subscribers?$", "").replace(" ", Helpers.NON_BREAKING_SPACE));
         }
 
         return result;
@@ -1370,7 +1370,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         for (String part : parts) {
             String bare = CompactInfo.withoutDatePrefix(part);
             segments.add(VIEWS_PART.matcher(bare).matches()
-                    ? TextUtils.concat(metaIcon(R.drawable.modern_ic_visibility), " ", bare) : bare);
+                    ? TextUtils.concat(metaIcon(R.drawable.modern_ic_visibility), " ", bare.replaceAll("(?i)[\\s\\u00A0]+views?$", "")) : bare);
         }
 
         CharSequence[] joined = new CharSequence[Math.max(segments.size() * 2 - 1, 0)];
