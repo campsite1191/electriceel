@@ -56,7 +56,7 @@ public class ModernActionStyleTest {
     public void timestamps_nextToTheDescription() {
         assertEquals(ModernActionStyle.GROUP_LEFT, ModernActionStyle.groupOf(R.id.action_timestamps, false));
         assertEquals(R.drawable.modern_ic_timestamps, ModernActionStyle.iconOf(R.id.action_timestamps, false));
-        assertEquals(R.drawable.modern_ic_timestamps, ModernActionStyle.iconOf(R.id.action_timestamps, true));
+        assertEquals(R.drawable.modern_ic_timestamps_filled, ModernActionStyle.iconOf(R.id.action_timestamps, true));
         assertEquals(startOrder(R.id.action_info) + 1, startOrder(R.id.action_timestamps));
         assertEquals(startOrder(R.id.action_timestamps) + 1, startOrder(R.id.action_video_links));
     }
@@ -68,7 +68,7 @@ public class ModernActionStyleTest {
     public void videoLinks_afterTheTimestamps() {
         assertEquals(ModernActionStyle.GROUP_LEFT, ModernActionStyle.groupOf(R.id.action_video_links, false));
         assertEquals(R.drawable.modern_ic_video_links, ModernActionStyle.iconOf(R.id.action_video_links, false));
-        assertEquals(R.drawable.modern_ic_video_links, ModernActionStyle.iconOf(R.id.action_video_links, true));
+        assertEquals(R.drawable.modern_ic_video_links_filled, ModernActionStyle.iconOf(R.id.action_video_links, true));
         assertEquals(startOrder(R.id.action_timestamps) + 1, startOrder(R.id.action_video_links));
         assertEquals(startOrder(R.id.action_video_links) + 1, startOrder(R.id.action_subscribe));
     }

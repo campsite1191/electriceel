@@ -41,9 +41,9 @@ object ModernActionStyle {
         icon(R.id.action_afr, R.drawable.modern_ic_hd, R.drawable.modern_ic_hd_filled)
         icon(R.id.action_content_block, R.drawable.modern_ic_sponsor_block, R.drawable.modern_ic_sponsor_block_filled)
         icon(R.id.action_video_stats, R.drawable.modern_ic_bar_chart, R.drawable.modern_ic_bar_chart_filled)
-        icon(R.id.action_next_frame, R.drawable.modern_ic_next_frame, R.drawable.modern_ic_next_frame)
-        icon(R.id.action_timestamps, R.drawable.modern_ic_timestamps, R.drawable.modern_ic_timestamps)
-        icon(R.id.action_video_links, R.drawable.modern_ic_video_links, R.drawable.modern_ic_video_links)
+        icon(R.id.action_next_frame, R.drawable.modern_ic_next_frame, R.drawable.modern_ic_next_frame_filled)
+        icon(R.id.action_timestamps, R.drawable.modern_ic_timestamps, R.drawable.modern_ic_timestamps_filled)
+        icon(R.id.action_video_links, R.drawable.modern_ic_video_links, R.drawable.modern_ic_video_links_filled)
         icon(R.id.action_clocks, R.drawable.modern_ic_schedule, R.drawable.modern_ic_schedule_filled)
 
         playbackModeIcons[PlayerConstants.PLAYBACK_MODE_CLOSE] = R.drawable.modern_ic_repeat_off
