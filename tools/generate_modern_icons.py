@@ -65,7 +65,6 @@ def translate(path_data: str, dx: float, dy: float) -> str:
     out: list[str] = []
     i = 0
     cmd = ""
-    first_pair = True
 
     def take(n: int) -> list[float]:
         nonlocal i
@@ -82,7 +81,6 @@ def translate(path_data: str, dx: float, dy: float) -> str:
         if re.fullmatch(r"[A-Za-z]", tokens[i]):
             cmd = tokens[i]
             i += 1
-            first_pair = True
             out.append(cmd)
             continue
 
@@ -117,7 +115,6 @@ def translate(path_data: str, dx: float, dy: float) -> str:
         if upper == "M":
             # Subsequent coordinate pairs of an M are implicit linetos.
             cmd = "L" if absolute else "l"
-            first_pair = False
 
     # Segments are space-separated: fused digit groups ("100,100200,200") would
     # parse as one number.
@@ -125,6 +122,9 @@ def translate(path_data: str, dx: float, dy: float) -> str:
 
 
 def convert(svg: str) -> tuple[list[str], float, float]:
+    if "transform=" in svg:
+        # Not translated here: a silently untransformed icon would be wrong, not just different
+        raise ValueError("the SVG has a transform; none is applied by this script")
     viewbox = re.search(r'viewBox="([-\d.\s]+)"', svg).group(1).split()
     min_x, min_y, width, height = (float(v) for v in viewbox)
     paths = re.findall(r'<path[^>]*\bd="([^"]+)"', svg)
