@@ -11,18 +11,18 @@ if [ -z "$VERSION_NAME" ]; then
   exit 1
 fi
 
-APK_DIR="smarttubetv/build/outputs/apk/ststable/release"
-ASSEMBLE_TASK=":smarttubetv:assembleStstableRelease"
+APK_DIR="smarttubetv/build/outputs/apk/release"
+ASSEMBLE_TASK=":smarttubetv:assembleRelease"
 
 # Only this one goes on the release; the other APKs built next to it, and older
 # versions' APKs, stay behind.
 APKS=(
-  "${APK_DIR}/ElectricEel_stable_${VERSION_NAME}_armeabi-v7a.apk"
+  "${APK_DIR}/ElectricEel_${VERSION_NAME}_armeabi-v7a.apk"
 )
 
 # The same APK is also copied, under a name without the version, onto the release tagged
 # "latest", so a link or Downloader code always gets the current build, e.g.
-#   https://github.com/campsite1191/electriceel/releases/download/latest/ElectricEel_stable_armeabi-v7a.apk
+#   https://github.com/campsite1191/electriceel/releases/download/latest/ElectricEel_armeabi-v7a.apk
 LATEST_TAG="latest"
 
 # The whole release is built and tagged from this repository (SharedModules and

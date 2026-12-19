@@ -48,7 +48,8 @@ android {
     
     defaultConfig {
         // values linked with applicationId: searchable.searchSuggestAuthority, searchable.searchSuggestIntentData, VideoContract.CONTENT_AUTHORITY
-        applicationId "org.cygnusx1.electriceel"
+        // The id the app has always been installed under: an update must install over it.
+        applicationId "org.cygnusx1.electriceel.beta"
         minSdkVersion project.properties.minSdkVersion
         targetSdkVersion project.properties.targetSdkVersion
         versionCode 2487
@@ -111,13 +112,11 @@ android {
     applicationVariants.all { variant ->
         variant.outputs.all { output ->
             def project = "ElectricEel"
-            def flavor = variant.productFlavors[-1].name.substring(2) // remove st prefix
-            def buildType = variant.buildType.name.take(1)
             def version = variant.versionName
             def arch = output.getFilter(com.android.build.OutputFile.ABI)
             arch = arch != null ? arch : "universal"
 
-            def newApkName = sprintf("%s_%s_%s_%s.apk", [project, flavor, version, arch])
+            def newApkName = sprintf("%s_%s_%s.apk", [project, version, arch])
 
             // gradle 4.6 migration
             output.outputFileName = new File(newApkName)
@@ -142,19 +141,6 @@ android {
         //checkReleaseBuilds false // fix for ClassNotFoundException: com.android.tools.lint.client.api.Vendor
     }
 
-    // gradle 4.6 migration: disable dimensions mechanism
-    // more: https://proandroiddev.com/advanced-android-flavors-part-4-a-new-version-fc2ad80c01bb
-    flavorDimensions "default"
-
-    // NOTE: The main goal of prefixing a flavor is to group flavors' folders together
-    productFlavors {
-        stbeta {
-            applicationId "org.cygnusx1.electriceel.beta"
-        }
-        ststable {
-            applicationId "org.cygnusx1.electriceel.stable"
-        }
-    }
 }
 
 dependencies {

@@ -69,7 +69,6 @@ import android.util.Log;
 import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import com.liskovsoft.sharedutils.rx.RxHelper;
-import com.liskovsoft.smartyoutubetv2.common.BuildConfig;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerManager;
@@ -1179,7 +1178,7 @@ public class Utils {
     }
 
     public static int getFasterDataSource() {
-        return skipCronet() ? PlayerTweaksData.PLAYER_DATA_SOURCE_DEFAULT : preferOkHttp()
+        return preferOkHttp()
                 ? PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP : PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET;
     }
 
@@ -1237,12 +1236,6 @@ public class Utils {
             // Made when the player asks for it, as before
             Log.e(TAG, String.format("Can't make the network engine ahead: %s", e.getMessage()));
         }
-    }
-
-    public static boolean skipCronet() {
-        // Android 6 and below may crash running Cronet???
-        //return VERSION.SDK_INT <= 23 || Helpers.equals(BuildConfig.FLAVOR, "strtarmenia");
-        return Helpers.equals(BuildConfig.FLAVOR, "strtarmenia");
     }
 
     private static boolean preferOkHttp() {

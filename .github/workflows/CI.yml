@@ -65,7 +65,7 @@ jobs:
 
       - name: Lint with Gradle
         if: github.ref == 'refs/heads/master'
-        run: ./gradlew lintStbetaRelease
+        run: ./gradlew lintRelease
 
       - name: Upload Lint Report
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -77,18 +77,18 @@ jobs:
 
       - name: Unit Tests with Gradle
         if: github.ref == 'refs/heads/master'
-        run: ./gradlew :common:testStbetaDebugUnitTest :smarttubetv:testStbetaDebugUnitTest
+        run: ./gradlew :common:testDebugUnitTest :smarttubetv:testDebugUnitTest
 
       # Without the signing key a release APK is unsigned and doesn't install: the debug one is signed with the key of the build
       - name: Build with Gradle
         run: |
           if [ "${{ github.ref_type }}" = "tag" ]; then
-            ./gradlew assembleStstableRelease
-            echo "APK_DIR=electriceel/smarttubetv/build/outputs/apk/ststable/release" >> $GITHUB_ENV
+            ./gradlew assembleRelease
+            echo "APK_DIR=electriceel/smarttubetv/build/outputs/apk/release" >> $GITHUB_ENV
           else
             if [ "$HAS_SIGNING_KEY" = "true" ]; then VARIANT=Release; else VARIANT=Debug; fi
-            ./gradlew assembleStbeta$VARIANT
-            echo "APK_DIR=electriceel/smarttubetv/build/outputs/apk/stbeta/${VARIANT,,}" >> $GITHUB_ENV
+            ./gradlew assemble$VARIANT
+            echo "APK_DIR=electriceel/smarttubetv/build/outputs/apk/${VARIANT,,}" >> $GITHUB_ENV
           fi
 
       - name: Check Release Prerequisites
@@ -109,9 +109,9 @@ jobs:
           GH_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
           VERSION_NAME: ${{ steps.get_version.outputs.VERSION_NAME }}
         run: |
-          APK_DIR="smarttubetv/build/outputs/apk/ststable/release"
+          APK_DIR="smarttubetv/build/outputs/apk/release"
           # This fork publishes the 32-bit build only: 64-bit devices install it too.
-          APK32="${APK_DIR}/ElectricEel_stable_${VERSION_NAME}_armeabi-v7a.apk"
+          APK32="${APK_DIR}/ElectricEel_${VERSION_NAME}_armeabi-v7a.apk"
           test -f "${APK32}"
 
           # The "latest" release (versionless asset names) is created first and stays
@@ -121,7 +121,7 @@ jobs:
               --notes "The newest APKs under names without the version, for links and Downloader codes that always get the current build. The release notes are on the versioned releases."
           fi
           LATEST_DIR=$(mktemp -d)
-          cp "${APK32}" "${LATEST_DIR}/ElectricEel_stable_armeabi-v7a.apk"
+          cp "${APK32}" "${LATEST_DIR}/ElectricEel_armeabi-v7a.apk"
           gh release upload latest "${LATEST_DIR}"/*.apk --clobber
 
           # The sync workflow moves the version tag to the rebased HEAD and rebuilds,
@@ -144,7 +144,7 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           APK_DIR="${APK_DIR#electriceel/}"
-          APK32="${APK_DIR}/ElectricEel_beta_${VERSION_NAME}_armeabi-v7a.apk"
+          APK32="${APK_DIR}/ElectricEel_${VERSION_NAME}_armeabi-v7a.apk"
           test -f "${APK32}"
 
           if ! gh release view beta --repo "${REPO}" >/dev/null 2>&1; then

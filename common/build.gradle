@@ -104,16 +104,6 @@ android {
         // annotating every use would touch hundreds of files for no runtime difference.
         disable 'UnsafeOptInUsageError'
     }
-
-    // gradle 4.6 migration: disable dimensions mechanism
-    // more: https://proandroiddev.com/advanced-android-flavors-part-4-a-new-version-fc2ad80c01bb
-    flavorDimensions "default"
-
-    productFlavors {
-        stbeta {}
-        ststable {}
-        stfdroid {}
-    }
 }
 
 dependencies {

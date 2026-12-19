@@ -53,16 +53,6 @@ android {
         }
     }
 
-    // gradle 4.6 migration: disable dimensions mechanism
-    // more: https://proandroiddev.com/advanced-android-flavors-part-4-a-new-version-fc2ad80c01bb
-    flavorDimensions "default"
-
-    productFlavors {
-        stbeta {}
-        ststable {}
-        stfdroid {}
-    }
-
     lintOptions {
         // The SABR part is a fork of ExoPlayer's internals on Media3's unstable APIs: annotating every use would touch
         // every file for no runtime difference (see common's lintOptions).
@@ -110,9 +100,7 @@ dependencies {
     //implementation(name: 'j2v8-6.2.1', ext: 'aar')
     //implementation files('libs/j2v8-6.2.1-fixed.aar')
     // https://stackoverflow.com/questions/60878599/error-building-android-library-direct-local-aar-file-dependencies-are-not-supp
-    stbetaImplementation 'com.eclipsesource.j2v8:j2v8:' + j2v8Version + '@aar'
-    ststableImplementation 'com.eclipsesource.j2v8:j2v8:' + j2v8Version + '@aar'
-    stfdroidImplementation 'com.eclipsesource.j2v8:j2v8:' + j2v8Version + '@aar'
+    implementation 'com.eclipsesource.j2v8:j2v8:' + j2v8Version + '@aar'
 
     // Add kotlin support libs
     implementation 'androidx.core:core-ktx:' + kotlinCoreXVersion

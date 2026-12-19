@@ -11,10 +11,10 @@ export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
 export ANDROID_SDK_ROOT=$ANDROID_HOME
 ```
 
-- Compile: `./gradlew :common:compileStbetaDebugKotlin :smarttubetv:compileStbetaDebugKotlin`
-- Tests: `:common:testStbetaDebugUnitTest`, `:smarttubetv:testStbetaDebugUnitTest`,
+- Compile: `./gradlew :common:compileDebugKotlin :smarttubetv:compileDebugKotlin`
+- Tests: `:common:testDebugUnitTest`, `:smarttubetv:testDebugUnitTest`,
   `:sharedutils:testDebugUnitTest`, `:mediaserviceinterfaces:testDebugUnitTest`,
-  `:youtubeapi:testStbetaDebugUnitTest` (signed API tests need a signed-in test account).
+  `:youtubeapi:testDebugUnitTest` (signed API tests need a signed-in test account).
 - Targeted: add `--tests "*ClassName*"`.
 - Gradle configuration cache is on.
 
