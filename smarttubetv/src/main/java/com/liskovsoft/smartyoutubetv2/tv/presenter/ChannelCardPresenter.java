@@ -14,6 +14,7 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.DataSource;
+import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.bumptech.glide.load.engine.GlideException;
 import com.bumptech.glide.request.RequestListener;
 import com.bumptech.glide.request.target.Target;
@@ -120,7 +121,12 @@ public class ChannelCardPresenter extends LongClickPresenter {
 
         Glide.with(context)
                 .load(video.cardImageUrl)
-                .apply(ViewUtil.glideOptions())
+                // Decoded at the size it shows (the card's height, the avatar is square) rather than at the source's,
+                // which on a 4K screen is many times bigger than the row
+                .override(Math.max(mHeight, 1), Math.max(mHeight, 1))
+                // Kept in memory for a card bound again; no disk cache, as everywhere (see GlideCachingModule)
+                .diskCacheStrategy(DiskCacheStrategy.NONE)
+                .skipMemoryCache(false)
                 .listener(mErrorListener)
                 //.error(R.drawable.card_placeholder) // R.color.lb_grey
                 .into(imageView);

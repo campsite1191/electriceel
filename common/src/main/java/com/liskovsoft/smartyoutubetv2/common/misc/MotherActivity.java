@@ -49,7 +49,10 @@ public class MotherActivity extends FragmentActivity {
     private static final String TAG = MotherActivity.class.getSimpleName();
     private static final float DEFAULT_DENSITY = 2.0f; // xhdpi
     private static final float DEFAULT_WIDTH = 1920f; // xhdpi
+    // The metrics cached (see getDisplayMetrics), and what they were worked out from: the window width and the UI scale
     private static DisplayMetrics sCachedDisplayMetrics;
+    private static int sCachedWidthPixels = -1;
+    private static float sCachedUiScale = -1f;
     // Make static in case Don't keep activities enabled in Developer settings
     // The activities alive, so the one behind the settings panel takes a picked theme at once (see onThemePicked)
     private static final Set<MotherActivity> sInstances = Collections.newSetFromMap(new WeakHashMap<>());
@@ -434,20 +437,28 @@ public class MotherActivity extends FragmentActivity {
     }
 
     private DisplayMetrics getDisplayMetrics(Context context) {
-        // BUG: adapt to resolution change (e.g. on AFR)
         // Don't disable caching or you will experience weird sizes on cards in video suggestions (e.g. after exit from PIP)!
-        if (sCachedDisplayMetrics == null) {
-            // NOTE: Don't replace with getResources().getDisplayMetrics(). Shows wrong metrics here!
-            DisplayMetrics displayMetrics = new DisplayMetrics();
-            getWindowManager().getDefaultDisplay().getMetrics(displayMetrics);
-            float uiScale = MainUIData.instance(context).getUIScale();
-            // Take into the account screen orientation (e.g. when running on phone)
-            int widthPixels = Math.max(displayMetrics.widthPixels, displayMetrics.heightPixels);
+        // A window of PIP or of split screen is smaller than the display: the density cached for the full screen is kept for it
+        // (read again on the way out, see onResume and onConfigurationChanged).
+        if (sCachedDisplayMetrics != null && isInMultiWindowMode()) {
+            return sCachedDisplayMetrics;
+        }
+
+        // NOTE: Don't replace with getResources().getDisplayMetrics(). Shows wrong metrics here!
+        DisplayMetrics displayMetrics = new DisplayMetrics();
+        getWindowManager().getDefaultDisplay().getMetrics(displayMetrics);
+        float uiScale = MainUIData.instance(context).getUIScale();
+        // Take into the account screen orientation (e.g. when running on phone)
+        int widthPixels = Math.max(displayMetrics.widthPixels, displayMetrics.heightPixels);
+        // The display mode may change while the app runs (e.g. the AFR resolution switch): the cached density follows it
+        if (sCachedDisplayMetrics == null || sCachedWidthPixels != widthPixels || Float.compare(sCachedUiScale, uiScale) != 0) {
             float widthRatio = DEFAULT_WIDTH / widthPixels;
             float density = DEFAULT_DENSITY / widthRatio * uiScale;
             displayMetrics.density = density;
             displayMetrics.scaledDensity = density;
             sCachedDisplayMetrics = displayMetrics;
+            sCachedWidthPixels = widthPixels;
+            sCachedUiScale = uiScale;
         }
 
         return sCachedDisplayMetrics;
