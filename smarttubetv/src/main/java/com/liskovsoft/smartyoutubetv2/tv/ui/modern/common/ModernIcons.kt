@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.modern.common
 
+import androidx.annotation.DrawableRes
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem
 import com.liskovsoft.smartyoutubetv2.tv.R
@@ -48,6 +49,7 @@ object ModernIcons {
     }
 
     @JvmStatic
+    @DrawableRes
     fun forSection(mediaGroupType: Int, selected: Boolean): Int {
         val icons = sectionIcons[mediaGroupType]
             ?: return if (selected) R.drawable.modern_ic_push_pin_filled else R.drawable.modern_ic_push_pin
@@ -58,6 +60,7 @@ object ModernIcons {
      * The icon of a tab of a channel's page (one of MediaItem.CHANNEL_TAB_*), as YouTube draws it.
      */
     @JvmStatic
+    @DrawableRes
     fun forChannelTab(channelTab: Int): Int {
         return when (channelTab) {
             MediaItem.CHANNEL_TAB_VIDEOS -> R.drawable.modern_ic_smart_display
@@ -75,9 +78,14 @@ object ModernIcons {
      * Modern counterpart of a settings category icon, 0 when there is none.
      */
     @JvmStatic
-    fun forSettings(legacyIcon: Int): Int = settingsIcons[legacyIcon] ?: 0
+    @DrawableRes
+    fun forSettings(@DrawableRes legacyIcon: Int): Int = settingsIcons[legacyIcon] ?: 0
 
-    private fun put(mediaGroupType: Int, outlined: Int, filled: Int) {
+    private fun put(
+        mediaGroupType: Int,
+        @DrawableRes outlined: Int,
+        @DrawableRes filled: Int,
+    ) {
         sectionIcons[mediaGroupType] = intArrayOf(outlined, filled)
     }
 }
