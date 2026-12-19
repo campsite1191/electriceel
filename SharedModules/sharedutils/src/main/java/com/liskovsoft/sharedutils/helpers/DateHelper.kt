@@ -2,7 +2,6 @@ package com.liskovsoft.sharedutils.helpers
 
 import android.os.Build
 
-import com.liskovsoft.sharedutils.prefs.GlobalPreferences
 
 import java.text.ParseException
 import java.text.SimpleDateFormat
@@ -109,11 +108,10 @@ open class DateHelper {
         @JvmStatic
         private fun toShortDate(date: Date?, showDate: Boolean, showYear: Boolean, showHours: Boolean): String {
             val locale = Locale.getDefault()
-            val prefs = GlobalPreferences.sInstance
-            val is24Hour = if (prefs != null) prefs.is24HourLocaleEnabled() else is24HourLocale(locale)
-            var datePattern = if (is24Hour) "EEE d MMM" else "EEE MMM d"
+            // 24-hour only: one format for every locale
+            var datePattern = "EEE d MMM"
             var yearPattern = "y"
-            var hoursPattern = if (is24Hour) "H:mm" else "h:mm a"
+            var hoursPattern = "H:mm"
 
             datePattern = if (showDate) datePattern else ""
             yearPattern = if (showYear) yearPattern else ""
@@ -123,16 +121,6 @@ open class DateHelper {
             val sdf = SimpleDateFormat(Helpers.combineItems(" ", datePattern, yearPattern, hoursPattern), locale)
 
             return sdf.format(date)
-        }
-
-        @JvmStatic
-        fun is24HourLocale(): Boolean {
-            return is24HourLocale(Locale.getDefault())
-        }
-
-        @JvmStatic
-        private fun is24HourLocale(locale: Locale): Boolean {
-            return !Helpers.equalsAny(locale.language, "en", "es", "pt", "fr", "hi", "tl", "ar", "sw", "bn", "ur")
         }
 
         /**

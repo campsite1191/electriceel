@@ -68,14 +68,6 @@ class GlobalPreferences private constructor(context: Context?) :
         putBoolean(CONTENT_BLOCK_ALT_SERVER, enable)
     }
 
-    fun is24HourLocaleEnabled(): Boolean {
-        return getBoolean(IS_24_HOUR_LOCALE_ENABLED, true)
-    }
-
-    fun set24HourLocaleEnabled(enable: Boolean) {
-        putBoolean(IS_24_HOUR_LOCALE_ENABLED, enable)
-    }
-
     override fun getPrefsDir(): String {
         return PREFS_DIR
     }
@@ -94,7 +86,6 @@ class GlobalPreferences private constructor(context: Context?) :
         private const val MEDIA_SERVICE_DATA = "media_service_data"
         private const val RECOMMENDED_PLAYLIST_TYPE = "recommended_playlist_type"
         private const val CONTENT_BLOCK_ALT_SERVER = "content_block_alt_server"
-        private const val IS_24_HOUR_LOCALE_ENABLED = "is_24_hour_locale_enabled"
         private val sCallbacks: MutableList<Runnable?> = CopyOnWriteArrayList() // fix ConcurrentModificationException
 
         @JvmStatic

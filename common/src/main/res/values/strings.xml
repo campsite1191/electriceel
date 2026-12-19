@@ -814,9 +814,6 @@
     <string name="place_chat_left">Place chat to the left</string>
     <string name="place_comments_left">Place comments to the left</string>
     <string name="use_alt_speech_recognizer">Alt speech recognizer</string>
-    <string name="time_format">Time format</string>
-    <string name="time_format_24">24 hours</string>
-    <string name="time_format_12">12 hours (AM/PM)</string>
     <string name="use_alt_speech_recognizer_desc">Seriously bugged. Use it only if you have trouble with the default recognizer.</string>
     <string name="speech_recognizer">Speech recognizer</string>
     <string name="speech_engine">Voice search engine</string>

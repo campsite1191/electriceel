@@ -232,14 +232,6 @@ public class GeneralData implements ProfileChangeListener {
         persistState();
     }
 
-    public boolean is24HourLocaleEnabled() {
-        return GlobalPreferences.sInstance.is24HourLocaleEnabled();
-    }
-
-    public void set24HourLocaleEnabled(boolean enable) {
-        GlobalPreferences.sInstance.set24HourLocaleEnabled(enable);
-    }
-
     public boolean isVPNEnabled() {
         return mIsVPNEnabled;
     }

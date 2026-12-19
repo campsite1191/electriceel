@@ -161,13 +161,6 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
     private void appendTimeCategory(SettingsRows settingsPresenter) {
         List<OptionItem> options = new ArrayList<>();
 
-        options.add(UiOptionItem.from(getContext().getString(R.string.time_format_24) + " " + getContext().getString(R.string.time_format),
-                option -> {
-                    mGeneralData.set24HourLocaleEnabled(option.isSelected());
-                    mRestartApp = true;
-                },
-                mGeneralData.is24HourLocaleEnabled()));
-
         options.add(UiOptionItem.from(getContext().getString(R.string.app_corner_clock),
                 option -> {
                     mGeneralData.setGlobalClockEnabled(option.isSelected());
@@ -1110,28 +1103,6 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         }
 
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.video_grid_scale), options);
-    }
-
-    private void appendTimeFormatCategory(SettingsRows settingsPresenter) {
-        List<OptionItem> options = new ArrayList<>();
-
-        options.add(UiOptionItem.from(
-                getContext().getString(R.string.time_format_24),
-                option -> {
-                    mGeneralData.set24HourLocaleEnabled(true);
-                    mRestartApp = true;
-                },
-                mGeneralData.is24HourLocaleEnabled()));
-
-        options.add(UiOptionItem.from(
-                getContext().getString(R.string.time_format_12),
-                option -> {
-                    mGeneralData.set24HourLocaleEnabled(false);
-                    mRestartApp = true;
-                },
-                !mGeneralData.is24HourLocaleEnabled()));
-
-        settingsPresenter.appendRadioCategory(getContext().getString(R.string.time_format), options);
     }
 
     private void appendMiscCategory(SettingsRows settingsPresenter) {
