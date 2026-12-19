@@ -481,8 +481,6 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
                     break;
             }
 
-            mThumbsBar.setThumbsRotation(mPlayerData.getRotationAngle());
-
             return true;
         }
 

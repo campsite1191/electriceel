@@ -56,13 +56,11 @@ public class HQDialogController extends BasePlayerController {
 
         addQualityCategories();
         addAudioLanguage();
-        addVideoZoomCategory();
         addNetworkEngine();
         addClientCategory();
         addVideoBufferCategory();
         addAudioDelayCategory();
         addPitchEffectCategory();
-        addSleepTimerCategory();
         //addBackgroundPlaybackCategory();
 
         appendOptions(mCategoriesInt);
@@ -183,10 +181,6 @@ public class HQDialogController extends BasePlayerController {
         addCategoryInt(AppDialogUtil.createPitchEffectCategory(getContext()));
     }
 
-    private void addSleepTimerCategory() {
-        addCategoryInt(AppDialogUtil.createSleepTimerCategory(getContext()));
-    }
-
     private void addAudioLanguage() {
         if (getPlayer() == null) {
             return;
@@ -271,21 +265,6 @@ public class HQDialogController extends BasePlayerController {
     //
     //    addCategoryInt(category);
     //}
-
-    private void addVideoZoomCategory() {
-        if (getPlayer() == null) {
-            return;
-        }
-
-        addCategoryInt(AppDialogUtil.createVideoZoomCategory(
-                getContext(), () -> {
-                    getPlayer().setResizeMode(getPlayerData().getResizeMode());
-                    getPlayer().setZoomPercents(getPlayerData().getZoomPercents());
-
-                    // Make result easily be spotted by the user
-                    getPlayer().showOverlay(false);
-                }));
-    }
 
     private void removeCategoryInt(int id) {
         mCategoriesInt.remove(id);

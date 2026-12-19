@@ -83,11 +83,6 @@ public class VideoStateController extends BasePlayerController {
      * The start has played (onPlay since onSourceChanged): before, the position is the one restorePosition placed
      */
     private boolean mIsStartPlayed;
-    private long mSleepTimerStartMs;
-    /**
-     * The sleep timer paused the video since the last key press (see checkSleepTimer)
-     */
-    private boolean mIsSleepTimerFired;
     /**
      * Of the live stream in mLiveSegmentsVideoId: how long its segments are on its timeline (see setLiveSegmentDurationUs), -1 when not
      * known
@@ -95,11 +90,6 @@ public class VideoStateController extends BasePlayerController {
     @Nullable
     private String mLiveSegmentsVideoId;
     private long mLiveSegmentDurationUs = -1;
-
-    @Override
-    public void onInit() {
-        mSleepTimerStartMs = System.currentTimeMillis();
-    }
 
     /**
      * Fired after user clicked on video in browse activity<br/>
@@ -195,8 +185,6 @@ public class VideoStateController extends BasePlayerController {
         //if (getPlayer() != null && !getPlayEnabled()) {
         //    getPlayer().showOverlay(true);
         //}
-
-        resetSleepTimer();
     }
 
     @Override
@@ -216,13 +204,6 @@ public class VideoStateController extends BasePlayerController {
 
     @Override
     public boolean onKeyDown(int keyCode) {
-        resetSleepTimer();
-
-        // Remove error msg if needed
-        if (getPlayer() != null && getPlayerData().getSleepTimerHours() > 0) {
-            getPlayer().setVideo(getVideo());
-        }
-
         return false;
     }
 
@@ -236,31 +217,6 @@ public class VideoStateController extends BasePlayerController {
             mTickleCount = 0;
             saveState();
         }
-
-        checkSleepTimer();
-    }
-
-    private void checkSleepTimer() {
-        if (getPlayer() == null) {
-            return;
-        }
-
-        float sleepHours = getPlayerData().getSleepTimerHours();
-        boolean isExpired = sleepHours > 0 && System.currentTimeMillis() - mSleepTimerStartMs > sleepHours * 60 * 60 * 1_000;
-
-        // Once, not every minute after it: again only when the video was played since without a key press (e.g. from the phone)
-        if (isExpired && (!mIsSleepTimerFired || getPlayer().isPlaying())) {
-            mIsSleepTimerFired = true;
-            getPlayer().setPlayWhenReady(false);
-            getPlayer().setTitle(getContext().getString(R.string.player_sleep_timer)
-                    + " (" + getContext().getResources().getQuantityString(R.plurals.hours, (int) sleepHours, Helpers.toString(sleepHours)) + ")");
-            getPlayer().showOverlay(true);
-        }
-    }
-
-    private void resetSleepTimer() {
-        mSleepTimerStartMs = System.currentTimeMillis();
-        mIsSleepTimerFired = false;
     }
 
     @Override

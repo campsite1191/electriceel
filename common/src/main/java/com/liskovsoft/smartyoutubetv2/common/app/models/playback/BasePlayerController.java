@@ -48,26 +48,7 @@ public abstract class BasePlayerController implements PlayerEventListener {
         if (getPlayer() == null || settingsPresenter.isOverlay() || getPlayerTweaksData().isDontResizeVideoToFitDialogEnabled()) {
             return;
         }
-        FormatItem videoFormat = getPlayer().getVideoFormat();
-        Format format = videoFormat != null && videoFormat.getTrack() != null ? videoFormat.getTrack().format : null;
-        if (format == null) {
-            return;
-        }
         getPlayer().showControls(false);
-        // Dialog takes up 37% of the screen space
-        float dialogWidth = Helpers.isCutoutMode(getContext()) ? 33 : 37 * getMainUIData().getUIScale();
-        float initialZoom = 100;
-        float totalZoom = initialZoom - dialogWidth;
-        float ratio = format.width / (float) format.height;
-        float targetRatio = 16/9f;
-        float multiplier = targetRatio / ratio;
-        if (multiplier > 1) { // skip cinema ratio
-            totalZoom *= multiplier;
-        }
-        if (totalZoom > 130) {
-            return; // shorts overzoom fix
-        }
-        getPlayer().setZoomPercents(Math.round(totalZoom));
         getPlayer().setVideoGravity(settingsPresenter.isComments() && getPlayerTweaksData().isCommentsPlacedLeft() ?
                 Gravity.END | Gravity.CENTER_VERTICAL : Gravity.START | Gravity.CENTER_VERTICAL);
     };
@@ -75,7 +56,6 @@ public abstract class BasePlayerController implements PlayerEventListener {
         if (getPlayer() == null || getPlayerTweaksData().isDontResizeVideoToFitDialogEnabled()) {
             return;
         }
-        getPlayer().setZoomPercents(getPlayerData().getZoomPercents());
         getPlayer().setVideoGravity(Gravity.CENTER);
     };
 

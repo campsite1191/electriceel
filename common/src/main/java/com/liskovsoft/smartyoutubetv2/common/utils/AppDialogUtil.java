@@ -536,53 +536,6 @@ public class AppDialogUtil {
         return OptionCategory.from(SUBTITLE_POSITION_ID, OptionCategory.TYPE_RADIO_LIST, context.getString(R.string.subtitle_position), options);
     }
 
-    public static OptionCategory createVideoZoomCategory(Context context) {
-        return createVideoZoomCategory(context, () -> {});
-    }
-
-    public static OptionCategory createVideoZoomCategory(Context context, Runnable onSelectZoomMode) {
-        PlayerData playerData = PlayerData.instance(context);
-        List<OptionItem> options = new ArrayList<>();
-
-        for (int[] pair : new int[][] {
-                {R.string.video_zoom_default, PlayerData.RESIZE_MODE_DEFAULT},
-                {R.string.video_zoom_fit_width, PlayerData.RESIZE_MODE_FIT_WIDTH},
-                {R.string.video_zoom_fit_height, PlayerData.RESIZE_MODE_FIT_HEIGHT},
-                {R.string.video_zoom_fit_both, PlayerData.RESIZE_MODE_FIT_BOTH},
-                {R.string.video_zoom_stretch, PlayerData.RESIZE_MODE_STRETCH}}) {
-            options.add(UiOptionItem.from(context.getString(pair[0]),
-                    optionItem -> {
-                        playerData.setResizeMode(pair[1]);
-                        playerData.setZoomPercents(-1);
-                        onSelectZoomMode.run();
-                    },
-                    playerData.getResizeMode() == pair[1] && playerData.getZoomPercents() == -1));
-        }
-
-        // Zoom above 100% has centering problems with 2K-4K videos
-        int[][] zoomRanges = {
-            Helpers.range(50, 95, 5),  // from 50 to 95 in steps of 5
-            Helpers.range(96, 100, 1), // from 96 to 100 in steps of 1
-            Helpers.range(105, 300, 5) // from 105 to 300 in steps of 5
-        };
-
-        for (int[] zoomRange : zoomRanges) {
-            for (int zoomPercents : zoomRange) {
-                options.add(UiOptionItem.from(String.format("%s%%", zoomPercents),
-                        optionItem -> {
-                            playerData.setZoomPercents(zoomPercents);
-                            playerData.setResizeMode(PlayerData.RESIZE_MODE_DEFAULT);
-                            onSelectZoomMode.run();
-                        },
-                        playerData.getZoomPercents() == zoomPercents));
-            }
-        }
-
-        String videoZoomTitle = context.getString(R.string.video_zoom);
-
-        return OptionCategory.from(SUBTITLE_STYLES_ID, OptionCategory.TYPE_RADIO_LIST, videoZoomTitle, options);
-    }
-
     public static OptionCategory createVideoAspectCategory(Context context, PlayerData playerData, Runnable onSelectAspectMode) {
         List<OptionItem> options = new ArrayList<>();
 
@@ -610,22 +563,6 @@ public class AppDialogUtil {
         String videoZoomTitle = context.getString(R.string.video_aspect);
 
         return OptionCategory.from(SUBTITLE_STYLES_ID, OptionCategory.TYPE_RADIO_LIST, videoZoomTitle, options);
-    }
-
-    public static OptionCategory createVideoRotateCategory(Context context, PlayerData playerData, Runnable onRotate) {
-        List<OptionItem> options = new ArrayList<>();
-
-        for (int angle : new int[] {0, 90, 180, 270}) {
-            options.add(UiOptionItem.from(String.valueOf(angle),
-                    optionItem -> {
-                        playerData.setRotationAngle(angle);
-                        onRotate.run();
-                    }, playerData.getRotationAngle() == angle));
-        }
-
-        String videoRotateTitle = context.getString(R.string.video_rotate);
-
-        return OptionCategory.from(SUBTITLE_STYLES_ID, OptionCategory.TYPE_RADIO_LIST, videoRotateTitle, options);
     }
 
     public static OptionItem createExcludeFromContentBlockButton(
@@ -848,23 +785,6 @@ public class AppDialogUtil {
         }
 
         return OptionCategory.from(IGNORE_DURATION_ID, OptionCategory.TYPE_RADIO_LIST, title, options);
-    }
-
-    public static OptionCategory createSleepTimerCategory(Context context) {
-        PlayerData playerData = PlayerData.instance(context);
-        String title = context.getString(R.string.player_sleep_timer);
-
-        List<OptionItem> options = new ArrayList<>();
-
-        for (float sleepHours : Helpers.range(0, 10, 0.5f)) {
-            options.add(UiOptionItem.from(
-                    sleepHours == 0 ? context.getString(R.string.option_disabled)
-                            : context.getResources().getQuantityString(R.plurals.hours, (int) sleepHours, Helpers.toString(sleepHours)),
-                    option -> playerData.setSleepTimerHours(sleepHours),
-                    Helpers.floatEquals(playerData.getSleepTimerHours(), sleepHours)));
-        }
-
-        return OptionCategory.from(SLEEP_TIMER_ID, OptionCategory.TYPE_RADIO_LIST, title, options);
     }
 
     public static OptionItem createSubscriptionsBackupButton(Context context) {

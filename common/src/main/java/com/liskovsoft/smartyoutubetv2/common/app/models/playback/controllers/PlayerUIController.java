@@ -157,9 +157,7 @@ public class PlayerUIController extends BasePlayerController {
         if (getPlayer() != null) {
             // Could be set once per activity creation (view layout stuff)
             getPlayer().setResizeMode(getPlayerData().getResizeMode());
-            getPlayer().setZoomPercents(getPlayerData().getZoomPercents());
             getPlayer().setAspectRatio(getPlayerData().getAspectRatio());
-            getPlayer().setRotationAngle(getPlayerData().getRotationAngle());
         }
     }
 
@@ -814,7 +812,6 @@ public class PlayerUIController extends BasePlayerController {
         }
         setPlaylistAddButtonStateCached();
         setSubtitleButtonState();
-        getPlayer().setButtonState(R.id.action_rotate, getPlayerData().getRotationAngle() == 0 ? PlayerUI.BUTTON_OFF : PlayerUI.BUTTON_ON);
         getPlayer().setButtonState(R.id.action_subscribe, metadata.isSubscribed() ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
         getPlayer().setButtonState(R.id.action_afr, getPlayerData().isAfrEnabled() ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
     }
@@ -1106,31 +1103,6 @@ public class PlayerUIController extends BasePlayerController {
         SearchPresenter.instance(getContext()).startSearch(null);
     }
     
-    private void onVideoZoom() {
-        if (getPlayer() == null) {
-            return;
-        }
-
-        OptionCategory videoZoomCategory = AppDialogUtil.createVideoZoomCategory(
-                getContext(), () -> {
-                    getPlayer().setResizeMode(getPlayerData().getResizeMode());
-                    getPlayer().setZoomPercents(getPlayerData().getZoomPercents());
-                    getPlayer().showControls(false);
-                });
-
-        OptionCategory videoAspectCategory = AppDialogUtil.createVideoAspectCategory(
-                getContext(), getPlayerData(), () -> getPlayer().setAspectRatio(getPlayerData().getAspectRatio()));
-
-        OptionCategory videoRotateCategory = AppDialogUtil.createVideoRotateCategory(
-                getContext(), getPlayerData(), () -> getPlayer().setRotationAngle(getPlayerData().getRotationAngle()));
-
-        AppDialogPresenter settingsPresenter = getAppDialogPresenter();
-        settingsPresenter.appendRadioCategory(videoAspectCategory.title, videoAspectCategory.options);
-        settingsPresenter.appendRadioCategory(videoZoomCategory.title, videoZoomCategory.options);
-        settingsPresenter.appendRadioCategory(videoRotateCategory.title, videoRotateCategory.options);
-        settingsPresenter.showDialog(getContext().getString(R.string.video_aspect));
-    }
-
     private void onPipClicked() {
         if (getPlayer() == null) {
             return;
@@ -1147,11 +1119,7 @@ public class PlayerUIController extends BasePlayerController {
             return;
         }
 
-        if (buttonId == R.id.action_rotate) {
-            onRotate();
-        } else if (buttonId == R.id.action_flip) {
-            onFlip();
-        } else if (buttonId == R.id.action_subscribe) {
+        if (buttonId == R.id.action_subscribe) {
             onSubscribe(buttonState);
         } else if (buttonId == R.id.action_sound_off) {
             applySoundOff(buttonState);
@@ -1176,8 +1144,6 @@ public class PlayerUIController extends BasePlayerController {
                 VideoStarts.start(item.videoId, VideoStart.TRIGGER_QUEUE);
                 getMainController().onNewVideo(item);
             });
-        } else if (buttonId == R.id.action_video_zoom) {
-            onVideoZoom();
         } else if (buttonId == R.id.action_seek_interval) {
             onSeekInterval();
         } else if (buttonId == R.id.action_next_frame) {
@@ -1556,30 +1522,6 @@ public class PlayerUIController extends BasePlayerController {
 
     private String getChannelId() {
         return getVideo() != null ? getVideo().channelId : null;
-    }
-
-    private void onRotate() {
-        if (getPlayer() == null) {
-            return;
-        }
-
-        int oldRotation = getPlayerData().getRotationAngle();
-        int rotation = oldRotation == 0 ? 90 : oldRotation == 90 ? 180 : oldRotation == 180 ? 270 : 0;
-        getPlayer().setRotationAngle(rotation);
-        getPlayer().setButtonState(R.id.action_rotate, rotation == 0 ? PlayerUI.BUTTON_OFF : PlayerUI.BUTTON_ON);
-        getPlayerData().setRotationAngle(rotation);
-    }
-
-    private void onFlip() {
-        if (getPlayer() == null) {
-            return;
-        }
-
-        boolean flipEnabled = getPlayerData().isVideoFlipEnabled();
-        boolean newFlipEnabled = !flipEnabled;
-        getPlayer().setVideoFlipEnabled(newFlipEnabled);
-        getPlayer().setButtonState(R.id.action_flip, newFlipEnabled ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
-        getPlayerData().setVideoFlipEnabled(newFlipEnabled);
     }
 
     private void onSubscribe(int buttonState) {

@@ -174,21 +174,6 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
-     * The Sleep timer card of the Player settings, in General (was in the General panel)
-     */
-    public void showSleepTimer() {
-        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.player_sleep_timer),
-                this::appendSleepTimerRows, mOnFinish);
-    }
-
-    /**
-     * The rows of the panel showSleepTimer shows (see SettingsPanel)
-     */
-    public void appendSleepTimerRows(SettingsRows rows) {
-        appendSleepTimerCategory(rows);
-    }
-
-    /**
      * The Video card of the Player settings (was in General)
      */
     public void showVideo() {
@@ -202,7 +187,6 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
     public void appendVideoRows(SettingsRows settingsPresenter) {
         appendVideoBufferCategory(settingsPresenter);
         appendMinVideoHeightCategory(settingsPresenter);
-        appendVideoZoomCategory(settingsPresenter);
         appendVideoSpeedCategory(settingsPresenter);
     }
 
@@ -627,11 +611,6 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         settingsPresenter.appendCategory(AppDialogUtil.createMinVideoHeightCategory(getContext()));
     }
 
-    private void appendVideoZoomCategory(SettingsRows settingsPresenter) {
-        OptionCategory category = AppDialogUtil.createVideoZoomCategory(getContext());
-        settingsPresenter.appendCategory(category);
-    }
-
     private void appendAudioLanguageCategory(SettingsRows settingsPresenter) {
         OptionCategory category = AppDialogUtil.createAudioLanguageCategory(getContext());
         settingsPresenter.appendCategory(category);
@@ -686,20 +665,16 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 PlayerTweaksData.PLAYER_BUTTON_AFR,
                 PlayerTweaksData.PLAYER_BUTTON_SOUND_OFF,
                 PlayerTweaksData.PLAYER_BUTTON_AUDIO_ONLY,
-                PlayerTweaksData.PLAYER_BUTTON_VIDEO_ROTATE,
-                PlayerTweaksData.PLAYER_BUTTON_VIDEO_FLIP,
                 PlayerTweaksData.PLAYER_BUTTON_CHAT,
                 PlayerTweaksData.PLAYER_BUTTON_CONTENT_BLOCK,
                 PlayerTweaksData.PLAYER_BUTTON_SEEK_INTERVAL,
                 PlayerTweaksData.PLAYER_BUTTON_NEXT_FRAME,
-                PlayerTweaksData.PLAYER_BUTTON_SHARE,
                 PlayerTweaksData.PLAYER_BUTTON_VIDEO_INFO,
                 PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS,
                 PlayerTweaksData.PLAYER_BUTTON_VIDEO_LINKS,
                 PlayerTweaksData.PLAYER_BUTTON_CLOCKS,
                 PlayerTweaksData.PLAYER_BUTTON_VIDEO_STATS,
                 PlayerTweaksData.PLAYER_BUTTON_PLAYBACK_QUEUE,
-                PlayerTweaksData.PLAYER_BUTTON_VIDEO_ZOOM,
                 PlayerTweaksData.PLAYER_BUTTON_OPEN_CHANNEL,
                 PlayerTweaksData.PLAYER_BUTTON_SEARCH,
                 PlayerTweaksData.PLAYER_BUTTON_PIP,
@@ -949,11 +924,6 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
         }
 
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.player_exit_shortcut), options);
-    }
-
-    private void appendSleepTimerCategory(SettingsRows settingsPresenter) {
-        OptionCategory category = AppDialogUtil.createSleepTimerCategory(getContext());
-        settingsPresenter.appendCategory(category);
     }
 
     private void appendMiscCategory(SettingsRows settingsPresenter) {

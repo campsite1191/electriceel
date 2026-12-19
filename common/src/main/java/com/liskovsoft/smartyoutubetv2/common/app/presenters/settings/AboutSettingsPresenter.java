@@ -39,62 +39,7 @@ public class AboutSettingsPresenter extends BasePresenter<Void> {
      * The rows of the panel show shows (see SettingsPanel)
      */
     public void appendRows(SettingsRows settingsPresenter) {
-        String country = Locale.getDefault().getCountry();
-
         appendInstallBridge(settingsPresenter);
-
-        if (!Helpers.equalsAny(country, "RU", "UA")) {
-            appendDonation(settingsPresenter);
-            appendFeedback(settingsPresenter);
-            appendLinks(settingsPresenter);
-        }
-    }
-
-    private void appendLinks(SettingsRows settingsPresenter) {
-        OptionItem releasesOption = UiOptionItem.from(getContext().getString(R.string.releases),
-                option -> Utils.openLink(getContext(), getContext().getString(R.string.releases_url)));
-
-        OptionItem sourcesOption = UiOptionItem.from(getContext().getString(R.string.sources),
-                option -> Utils.openLink(getContext(), getContext().getString(R.string.sources_url)));
-
-        //OptionItem webSiteOption = UiOptionItem.from(getContext().getString(R.string.web_site),
-        //        option -> Utils.openLink(getContext(), getContext().getString(R.string.web_site_url)));
-
-        settingsPresenter.appendSingleButton(releasesOption);
-        settingsPresenter.appendSingleButton(sourcesOption);
-        //settingsPresenter.appendSingleButton(webSiteOption);
-    }
-
-    private void appendDonation(SettingsRows settingsPresenter) {
-        List<OptionItem> donateOptions = new ArrayList<>();
-
-        Map<String, String> donations = Helpers.getMap(getContext(), R.array.donations);
-
-        for (Entry<String, String> entry : donations.entrySet()) {
-            donateOptions.add(UiOptionItem.from(
-                    entry.getKey(),
-                    option -> Utils.openLink(getContext(), entry.getValue())));
-        }
-
-        if (!donateOptions.isEmpty()) {
-            settingsPresenter.appendStringsCategory(getContext().getString(R.string.donation), donateOptions);
-        }
-    }
-
-    private void appendFeedback(SettingsRows settingsPresenter) {
-        List<OptionItem> feedbackOptions = new ArrayList<>();
-
-        Map<String, String> feedback = Helpers.getMap(getContext(), R.array.feedback);
-
-        for (Entry<String, String> entry : feedback.entrySet()) {
-            feedbackOptions.add(UiOptionItem.from(
-                    entry.getKey(),
-                    option -> Utils.openLink(getContext(), entry.getValue())));
-        }
-
-        if (!feedbackOptions.isEmpty()) {
-            settingsPresenter.appendStringsCategory(getContext().getString(R.string.feedback), feedbackOptions);
-        }
     }
 
     private void appendInstallBridge(SettingsRows settingsPresenter) {

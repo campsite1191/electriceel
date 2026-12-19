@@ -21,7 +21,6 @@ public class PlayerTweaksData implements ProfileChangeListener {
     public static final int PLAYER_DATA_SOURCE_DEFAULT = 0;
     public static final int PLAYER_DATA_SOURCE_OKHTTP = 1;
     public static final int PLAYER_DATA_SOURCE_CRONET = 2;
-    public static final int PLAYER_BUTTON_VIDEO_ZOOM = 1;
     public static final int PLAYER_BUTTON_SEARCH = 1 << 1;
     public static final int PLAYER_BUTTON_PIP = 1 << 2;
     //public static final int PLAYER_BUTTON_SCREEN_OFF = 1 << 3;
@@ -40,14 +39,11 @@ public class PlayerTweaksData implements ProfileChangeListener {
     public static final int PLAYER_BUTTON_PREVIOUS = 1 << 16;
     public static final int PLAYER_BUTTON_HIGH_QUALITY = 1 << 17;
     public static final int PLAYER_BUTTON_VIDEO_INFO = 1 << 18;
-    public static final int PLAYER_BUTTON_SHARE = 1 << 19;
     public static final int PLAYER_BUTTON_SEEK_INTERVAL = 1 << 20;
     public static final int PLAYER_BUTTON_CONTENT_BLOCK = 1 << 21;
     public static final int PLAYER_BUTTON_CHAT = 1 << 22;
-    public static final int PLAYER_BUTTON_VIDEO_ROTATE = 1 << 23;
     public static final int PLAYER_BUTTON_SOUND_OFF = 1 << 25;
     public static final int PLAYER_BUTTON_AFR = 1 << 26;
-    public static final int PLAYER_BUTTON_VIDEO_FLIP = 1 << 27;
     public static final int PLAYER_BUTTON_NEXT_FRAME = 1 << 28;
     public static final int PLAYER_BUTTON_TIMESTAMPS = 1 << 29;
     // NOTE: 1 << 30 marks the old format (see updateDefaultValues). 1 << 3 may still be on in the old values. 1 << 31 is the sign. So

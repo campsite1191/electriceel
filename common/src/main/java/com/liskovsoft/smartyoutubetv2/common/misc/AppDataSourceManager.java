@@ -5,7 +5,6 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.AboutSettingsPresenter;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.AboutSimpleSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.AccountSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.ContentFilteringSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.DebuggingSettingsPresenter;
@@ -65,10 +64,6 @@ public class AppDataSourceManager {
             settingItems.add(new SettingsItem(
                     context.getString(R.string.settings_about), () -> AboutSettingsPresenter.instance(context).show(), R.drawable.settings_about)
                     .setPanel(rows -> AboutSettingsPresenter.instance(context).appendRows(rows)));
-        } else {
-            settingItems.add(new SettingsItem(
-                    context.getString(R.string.settings_about), () -> AboutSimpleSettingsPresenter.instance(context).show(), R.drawable.settings_about)
-                    .setPanel(rows -> AboutSimpleSettingsPresenter.instance(context).appendRows(rows)));
         }
 
         return settingItems;

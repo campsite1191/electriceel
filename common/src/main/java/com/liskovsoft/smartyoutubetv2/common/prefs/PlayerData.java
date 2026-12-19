@@ -125,10 +125,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     private final List<SubtitleStyle> mSubtitleStyles = new ArrayList<>();
     private int mSubtitleStyleIndex;
     private int mResizeMode;
-    private int mZoomPercents;
     private float mAspectRatio;
-    private int mRotationAngle;
-    private boolean mIsVideoFlipEnabled;
     private int mSeekPreviewMode;
     private float mSpeed;
     private float mLastSpeed;
@@ -141,7 +138,6 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     private String mSubtitleLanguage;
     private boolean mIsAllSpeedEnabled;
     private int mPlaybackMode;
-    private float mSleepTimerHours;
     private boolean mIsQualityInfoEnabled;
     private boolean mIsSpeedPerVideoEnabled;
     private boolean mIsTimeCorrectionEnabled;
@@ -788,39 +784,12 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         persistState();
     }
 
-    public int getZoomPercents() {
-        return mZoomPercents;
-    }
-
-    public void setZoomPercents(int percents) {
-        mZoomPercents = percents;
-        persistState();
-    }
-
     public float getAspectRatio() {
         return mAspectRatio;
     }
 
     public void setAspectRatio(float ratio) {
         mAspectRatio = ratio;
-        persistState();
-    }
-
-    public int getRotationAngle() {
-        return mRotationAngle;
-    }
-
-    public void setRotationAngle(int angle) {
-        mRotationAngle = angle;
-        persistState();
-    }
-
-    public boolean isVideoFlipEnabled() {
-        return mIsVideoFlipEnabled;
-    }
-
-    public void setVideoFlipEnabled(boolean enabled) {
-        mIsVideoFlipEnabled = enabled;
         persistState();
     }
 
@@ -939,15 +908,6 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
 
     public void setSubtitleLanguage(String language) {
         mSubtitleLanguage = language;
-        persistState();
-    }
-
-    public float getSleepTimerHours() {
-        return mSleepTimerHours;
-    }
-
-    public void setSleepTimerHours(float hours) {
-        mSleepTimerHours = hours;
         persistState();
     }
 
@@ -1130,7 +1090,6 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         // repeat mode was here
         // didn't remember what was there
         mIsLegacyCodecsForced = Helpers.parseBoolean(split, 24, false);
-        mSleepTimerHours = Helpers.parseFloat(split, 25, 0);
         // old player tweaks
         mIsQualityInfoEnabled = Helpers.parseBoolean(split, 28, true);
         mIsSpeedPerVideoEnabled = Helpers.parseBoolean(split, 29, false);
@@ -1153,8 +1112,6 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mIsLiveChatEnabled = Helpers.parseBoolean(split, 46, false);
         mLastSubtitleFormats = Helpers.parseList(split, 47, ExoFormatItem::from);
         mLastSpeed = Helpers.parseFloat(split, 48, 1.0f);
-        mRotationAngle = Helpers.parseInt(split, 49, 0);
-        mZoomPercents = Helpers.parseInt(split, 50, -1);
         mPlaybackMode = Helpers.parseInt(split, 51, PlayerConstants.PLAYBACK_MODE_ALL);
         mAudioLanguage = Helpers.parseStr(split, 52, "");
         mSubtitleLanguage = Helpers.parseStr(split, 53, Locale.getDefault().getLanguage().toLowerCase(Locale.getDefault()));
@@ -1165,7 +1122,6 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mPitch = Helpers.parseFloat(split, 58, 1.0f);
         mIsSkipShortsEnabled = Helpers.parseBoolean(split, 59, false);
         mLastAudioLanguages = Helpers.parseStrList(split, 60);
-        mIsVideoFlipEnabled = Helpers.parseBoolean(split, 61, false);
         mIsAudioDelayEnabled = Helpers.parseBoolean(split, 62, false);
         mIsSoundOff = Helpers.parseBoolean(split, 63, isLegacySoundOff);
         mIsVideoOff = Helpers.parseBoolean(split, 64, isLegacyVideoOff);
@@ -1211,13 +1167,13 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
                 mSeekPreviewMode, mIsSeekConfirmPauseEnabled, mIsClockEnabled, mIsRemainingTimeEnabled, mBackgroundMode, null,
                 mVideoFormat, mAudioFormat, mSubtitleFormat, mVideoBufferType, mSubtitleStyleIndex, mResizeMode, mSpeed,
                 mIsAfrEnabled, mIsAfrFpsCorrectionEnabled, mIsAfrResSwitchEnabled, null, mAudioDelayMs, mIsAllSpeedEnabled, null, null,
-                mIsLegacyCodecsForced, mSleepTimerHours, null, null, mIsQualityInfoEnabled, mIsSpeedPerVideoEnabled, mAspectRatio,
+                mIsLegacyCodecsForced, null, null, null, mIsQualityInfoEnabled, mIsSpeedPerVideoEnabled, mAspectRatio,
                 mIsGlobalClockEnabled, mIsTimeCorrectionEnabled, mIsGlobalEndingTimeEnabled, mIsEndingTimeEnabled, mIsDoubleRefreshRateEnabled,
                 mIsSeekConfirmPlayEnabled, mSeekIncrementMs, null, mSubtitleScale, mPlayerVolume, mIsTooltipsEnabled, mSubtitlePosition,
-                mIsNumberKeySeekEnabled, mIsSkip24RateEnabled, mAfrPauseMs, mIsLiveChatEnabled, mLastSubtitleFormats, mLastSpeed, mRotationAngle,
-                mZoomPercents, mPlaybackMode, mAudioLanguage, mSubtitleLanguage, mEnabledSubtitlesPerChannel, mIsSubtitlesPerChannelEnabled,
+                mIsNumberKeySeekEnabled, mIsSkip24RateEnabled, mAfrPauseMs, mIsLiveChatEnabled, mLastSubtitleFormats, mLastSpeed, null,
+                null, mPlaybackMode, mAudioLanguage, mSubtitleLanguage, mEnabledSubtitlesPerChannel, mIsSubtitlesPerChannelEnabled,
                 mIsSpeedPerChannelEnabled, Helpers.mergeArray(mSpeeds.values().toArray()), mPitch, mIsSkipShortsEnabled, mLastAudioLanguages,
-                mIsVideoFlipEnabled, mIsAudioDelayEnabled, mIsSoundOff, mIsVideoOff, mSeekUiHideTimeoutMs, mMinVideoHeight
+                null, mIsAudioDelayEnabled, mIsSoundOff, mIsVideoOff, mSeekUiHideTimeoutMs, mMinVideoHeight
         ));
     }
 
