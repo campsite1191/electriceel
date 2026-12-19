@@ -135,6 +135,8 @@
     <dimen name="modern_player_pill_text">12sp</dimen>
     <dimen name="modern_player_label_top">7dp</dimen>
     <dimen name="modern_player_scrim_top">243dp</dimen>
+    <!-- Height of the top gradient of the player scrims -->
+    <dimen name="modern_player_top_scrim_height">180dp</dimen>
     <dimen name="modern_player_seek_height">13.5dp</dimen>
     <dimen name="modern_player_seek_top">4dp</dimen>
     <dimen name="modern_player_seek_bottom">6.5dp</dimen>
