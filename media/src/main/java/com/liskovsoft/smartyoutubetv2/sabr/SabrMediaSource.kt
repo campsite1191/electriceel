@@ -1,6 +1,5 @@
 package com.liskovsoft.smartyoutubetv2.sabr
 
-import android.os.SystemClock
 import android.util.SparseArray
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -29,15 +28,14 @@ class SabrMediaSource private constructor(
     private val loadErrorHandlingPolicy: LoadErrorHandlingPolicy,
     private val livePresentationDelayMs: Long,
     private val livePresentationDelayOverridesManifest: Boolean,
+    private val mediaItem: MediaItem,
     private val tag: Any?
 ) : BaseMediaSource() {
-    private val mediaItem: MediaItem = MediaItem.EMPTY
     private var mediaTransferListener: TransferListener? = null
     private val manifestLoadErrorThrower: LoaderErrorThrower = ManifestLoadErrorThrower()
     private var loader: Loader? = null
     private var manifestFatalError: IOException? = null
     private val periodsById = SparseArray<SabrMediaPeriod>()
-    private var elapsedRealtimeOffsetMs: Long = 0
     private var firstPeriodId: Int = 0
 
     /**
@@ -60,7 +58,6 @@ class SabrMediaSource private constructor(
     override fun releaseSourceInternal() {
         loader?.release()
         loader = null
-        elapsedRealtimeOffsetMs = 0
         manifestFatalError = null
         firstPeriodId = 0
         periodsById.clear()
@@ -86,7 +83,6 @@ class SabrMediaSource private constructor(
             mediaTransferListener,
             loadErrorHandlingPolicy,
             periodEventDispatcher,
-            elapsedRealtimeOffsetMs,
             manifestLoadErrorThrower,
             allocator,
             compositeSequenceableLoaderFactory
@@ -188,11 +184,7 @@ class SabrMediaSource private constructor(
     }
 
     private fun getNowUnixTimeUs(): Long {
-        return if (elapsedRealtimeOffsetMs != 0L) {
-            Util.msToUs(SystemClock.elapsedRealtime() + elapsedRealtimeOffsetMs)
-        } else {
-            Util.msToUs(System.currentTimeMillis())
-        }
+        return Util.msToUs(System.currentTimeMillis())
     }
 
     class Factory(
@@ -203,6 +195,7 @@ class SabrMediaSource private constructor(
             DefaultCompositeSequenceableLoaderFactory()
         private var livePresentationDelayMs: Long = DEFAULT_LIVE_PRESENTATION_DELAY_MS
         private var livePresentationDelayOverridesManifest: Boolean = false
+        private var mediaItem: MediaItem = MediaItem.EMPTY
         private var isCreateCalled: Boolean = false
         private var tag: Any? = null
 
@@ -241,6 +234,7 @@ class SabrMediaSource private constructor(
                 loadErrorHandlingPolicy,
                 livePresentationDelayMs,
                 livePresentationDelayOverridesManifest,
+                mediaItem,
                 tag
             )
         }
@@ -297,6 +291,15 @@ class SabrMediaSource private constructor(
             Assertions.checkState(!isCreateCalled)
             this.livePresentationDelayMs = livePresentationDelayMs
             this.livePresentationDelayOverridesManifest = overridesManifest
+            return this
+        }
+
+        /**
+         * Sets the [MediaItem] the source reports, e.g. to carry the video's metadata for the media session.
+         */
+        fun setMediaItem(mediaItem: MediaItem): Factory {
+            Assertions.checkState(!isCreateCalled)
+            this.mediaItem = mediaItem
             return this
         }
     }

@@ -16,7 +16,6 @@ open class Segment(
     @JvmField val initializedFormat: SelectedFormat,
     @JvmField val durationEstimated: Boolean,
     @JvmField val discard: Boolean,
-    @JvmField val consumed: Boolean,
     @JvmField val sequenceLmt: Long
 ) {
     @JvmField

@@ -2,7 +2,6 @@ package com.liskovsoft.smartyoutubetv2.sabr.parser.misc
 
 import androidx.media3.extractor.ExtractorInput
 import com.liskovsoft.sharedutils.helpers.Helpers
-import java.io.ByteArrayInputStream
 import java.io.IOException
 
 object Utils {
@@ -13,16 +12,6 @@ object Utils {
         }
 
         return Math.ceil(timeTicks.toDouble() / timescale * 1_000).toLong()
-    }
-
-    @JvmStatic
-    fun readAllBytes(is_: ByteArrayInputStream): ByteArray {
-        val streamLength = is_.available()
-        val result = ByteArray(streamLength)
-
-        is_.read(result, 0, streamLength)
-
-        return result
     }
 
     @JvmStatic

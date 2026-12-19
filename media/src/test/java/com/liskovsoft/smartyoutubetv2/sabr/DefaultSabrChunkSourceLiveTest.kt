@@ -294,7 +294,7 @@ class DefaultSabrChunkSourceLiveTest {
                 override fun maybeThrowError(errorCode: Int) {}
             }, manifest, 0, intArrayOf(adaptationSetIndex),
             FixedTrackSelection(TrackGroup(format), 0), adaptationSet.type,
-            dataSource, 0, 1
+            dataSource, 1
         )
     }
 

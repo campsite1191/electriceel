@@ -34,9 +34,6 @@ interface SabrChunkSource : ChunkSource {
          * @param periodIndex The index of the corresponding period in the manifest.
          * @param adaptationSetIndices The indices of the corresponding adaptation sets in the period.
          * @param trackSelection The track selection.
-         * @param elapsedRealtimeOffsetMs If known, an estimate of the instantaneous difference between
-         *     server-side unix time and {@link SystemClock#elapsedRealtime()} in milliseconds,
-         *     specified as the server's unix time minus the local elapsed time. If unknown, set to 0.
          * @param transferListener The transfer listener which should be informed of any data transfers.
          *     May be null if no listener is available.
          * @return The created {@link SabrChunkSource}.
@@ -48,7 +45,6 @@ interface SabrChunkSource : ChunkSource {
             adaptationSetIndices: IntArray,
             trackSelection: ExoTrackSelection,
             type: Int,
-            elapsedRealtimeOffsetMs: Long,
             transferListener: TransferListener?
         ): SabrChunkSource
     }

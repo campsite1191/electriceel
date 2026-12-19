@@ -1,6 +1,5 @@
 package com.liskovsoft.smartyoutubetv2.sabr
 
-import android.util.SparseIntArray
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.TrackGroup
@@ -34,7 +33,6 @@ internal class SabrMediaPeriod(
     private val transferListener: TransferListener?,
     private val loadErrorHandlingPolicy: LoadErrorHandlingPolicy,
     private val eventDispatcher: EventDispatcher,
-    private val elapsedRealtimeOffsetMs: Long,
     private val manifestLoaderErrorThrower: LoaderErrorThrower,
     private val allocator: Allocator,
     private val compositeSequenceableLoaderFactory: CompositeSequenceableLoaderFactory
@@ -207,11 +205,6 @@ internal class SabrMediaPeriod(
 
     private fun getGroupedAdaptationSetIndices(adaptationSets: List<AdaptationSet>): Array<IntArray> {
         val adaptationSetCount = adaptationSets.size
-        val idToIndexMap = SparseIntArray(adaptationSetCount)
-        for (i in 0 until adaptationSetCount) {
-            idToIndexMap.put(adaptationSets[i].id, i)
-        }
-
         val groupedAdaptationSetIndices = ArrayList<IntArray>(adaptationSetCount)
         val adaptationSetUsedFlags = BooleanArray(adaptationSetCount)
 
@@ -289,7 +282,6 @@ internal class SabrMediaPeriod(
             trackGroupInfo.adaptationSetIndices,
             selection,
             trackGroupInfo.trackType,
-            elapsedRealtimeOffsetMs,
             transferListener
         )
         return ChunkSampleStream(

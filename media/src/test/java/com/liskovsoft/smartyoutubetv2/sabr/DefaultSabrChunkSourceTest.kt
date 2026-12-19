@@ -340,7 +340,7 @@ class DefaultSabrChunkSourceTest {
             },
             manifest, 0, intArrayOf(adaptationSetIndex),
             FixedTrackSelection(TrackGroup(format), 0), adaptationSet.type,
-            ByteArrayDataSource(CAPTIONS), 0, 1
+            ByteArrayDataSource(CAPTIONS), 1
         )
     }
 

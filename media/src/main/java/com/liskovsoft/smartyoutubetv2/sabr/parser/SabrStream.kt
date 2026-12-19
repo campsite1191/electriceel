@@ -8,7 +8,6 @@ import android.util.Log
 import com.liskovsoft.sharedutils.querystringparser.UrlQueryStringFactory
 import com.liskovsoft.smartyoutubetv2.sabr.parser.exceptions.BrokenPartError
 import com.liskovsoft.smartyoutubetv2.sabr.parser.exceptions.BrokenResponseError
-import com.liskovsoft.smartyoutubetv2.sabr.parser.exceptions.MediaSegmentMismatchError
 import com.liskovsoft.smartyoutubetv2.sabr.parser.exceptions.SabrProtocolError
 import com.liskovsoft.smartyoutubetv2.sabr.parser.exceptions.SabrStreamError
 import com.liskovsoft.smartyoutubetv2.sabr.parser.exceptions.UnknownPartError
@@ -128,31 +127,6 @@ class SabrStream(
         fun onRedirect(fromUrl: String?, toUrl: String)
     }
 
-    private class NoSegmentsTracker {
-        var consecutiveRequests = 0
-        var timestampStarted = -1f
-        var liveHeadSegmentStarted = -1
-
-        fun reset() {
-            consecutiveRequests = 0
-            timestampStarted = -1f
-            liveHeadSegmentStarted = -1
-        }
-
-        fun increment(liveHeadSegment: Int) {
-            if (consecutiveRequests == 0) {
-                timestampStarted = System.currentTimeMillis() * 1_000f
-                liveHeadSegmentStarted = liveHeadSegment
-            }
-            consecutiveRequests += 1
-        }
-    }
-
-    /**
-     * The server's last word on the poToken, which each response has (see ProtectionStatusListener), null before the first
-     */
-    private val noNewSegmentsTracker: NoSegmentsTracker
-
     /**
      * The track's last request (see describeRequest), null for none yet
      */
@@ -181,19 +155,10 @@ class SabrStream(
      */
     private val unknownPartTypes: MutableSet<Int> = HashSet()
 
-    private var sqMismatchForwardCount = 0
-    private var sqMismatchBacktrackCount = 0
-    private var receivedNewSegments = false
-
     init {
         this.videoId = videoId
 
-        // Whether we got any new (not consumed) segments in the request
-        noNewSegmentsTracker = NoSegmentsTracker()
         unknownPartTypes.clear()
-
-        sqMismatchBacktrackCount = 0
-        sqMismatchForwardCount = 0
     }
 
     fun parse(extractorInput: ExtractorInput): SabrPart? {
@@ -257,10 +222,6 @@ class SabrStream(
         val error = responseError
         responseError = null
         return error
-    }
-
-    fun reset() {
-        noNewSegmentsTracker.reset()
     }
 
     /**
@@ -468,31 +429,9 @@ class SabrStream(
 
         responseDiagnostics.appendSegment(mediaHeader)
 
-        try {
-            val result: ProcessMediaHeaderResult = processor.processMediaHeader(mediaHeader)
+        val result: ProcessMediaHeaderResult = processor.processMediaHeader(mediaHeader)
 
-            return result.sabrPart
-        } catch (e: MediaSegmentMismatchError) {
-            // For livestreams, the server may not know the exact segment for a given player time.
-            // For segments near stream head, it estimates using segment duration, which can cause off-by-one segment mismatches.
-            // If a segment is much longer or shorter than expected, the server may return a segment ahead or behind.
-            // In such cases, retry with an adjusted player time to resync.
-            if (processor.isLive() && e.receivedSequenceNumber == e.expectedSequenceNumber - 1) {
-                // The segment before the previous segment was possibly longer than expected.
-                // Move the player time forward to try to adjust for this.;
-                processor.setPlayerTimeMs(processor.getPlayerTimeMs() + processor.getLiveSegmentTargetDurationToleranceMs())
-                sqMismatchForwardCount += 1
-                return null
-            } else if (processor.isLive() && e.receivedSequenceNumber == e.expectedSequenceNumber + 2) {
-                // The previous segment was possibly shorter than expected
-                // Move the player time backwards to try to adjust for this.
-                processor.setPlayerTimeMs(Math.max(0L, processor.getPlayerTimeMs() - processor.getLiveSegmentTargetDurationToleranceMs()))
-                sqMismatchBacktrackCount += 1
-                return null
-            }
-
-            throw e
-        }
+        return result.sabrPart
     }
 
     private fun processMedia(part: UMPPart): MediaSegmentDataSabrPart? {
@@ -518,10 +457,6 @@ class SabrStream(
             Log.d(TAG, String.format("Header ID: %s", headerId))
 
             val result: ProcessMediaEndResult = processor.processMediaEnd(headerId)
-
-            if (result.isNewSegment) {
-                receivedNewSegments = true
-            }
 
             return result.sabrPart
         } catch (e: IOException) {
@@ -790,7 +725,7 @@ class SabrStream(
      * Whether the stream can go on at the URL: not a live stream's of another broadcast, which it would have to start again at
      */
     fun acceptsUrl(url: String?): Boolean {
-        if (!processor.isLive() || this.url == null) {
+        if (!processor.isLive()) {
             return true
         }
 

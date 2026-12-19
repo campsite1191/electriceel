@@ -55,7 +55,6 @@ open class DefaultSabrChunkSource(
     trackSelection: ExoTrackSelection,
     private val trackType: Int,
     private val dataSource: DataSource,
-    private val elapsedRealtimeOffsetMs: Long,
     private val maxSegmentsPerLoad: Int
 ) : SabrChunkSource {
     class Factory(
@@ -72,7 +71,6 @@ open class DefaultSabrChunkSource(
             adaptationSetIndices: IntArray,
             trackSelection: ExoTrackSelection,
             type: Int,
-            elapsedRealtimeOffsetMs: Long,
             transferListener: TransferListener?
         ): SabrChunkSource {
             val dataSource = dataSourceFactory.createDataSource()
@@ -87,7 +85,6 @@ open class DefaultSabrChunkSource(
                 trackSelection,
                 type,
                 dataSource,
-                elapsedRealtimeOffsetMs,
                 maxSegmentsPerLoad
             )
             source.enableLivePrefetch(dataSourceFactory, transferListener)
@@ -159,9 +156,6 @@ open class DefaultSabrChunkSource(
      * @param trackSelection The track selection.
      * @param trackType The type of the tracks in the selection.
      * @param dataSource A {@link DataSource} suitable for loading the media data.
-     * @param elapsedRealtimeOffsetMs If known, an estimate of the instantaneous difference between
-     *     server-side unix time and {@link SystemClock#elapsedRealtime()} in milliseconds, specified
-     *     as the server's unix time minus the local elapsed time. If unknown, set to 0.
      * @param maxSegmentsPerLoad The maximum number of segments to combine into a single request. Note
      *     that segments will only be combined if their {@link Uri}s are the same and if their data
      *     ranges are adjacent.
@@ -323,12 +317,6 @@ open class DefaultSabrChunkSource(
 
         val bufferedDurationUs = loadPositionUs - playbackPositionUs
         val timeToLiveEdgeUs = resolveTimeToLiveEdgeUs(playbackPositionUs)
-        val presentationPositionUs =
-            Util.msToUs(manifest.availabilityStartTimeMs) +
-                    Util.msToUs(manifest.getPeriod(periodIndex).startMs) +
-                    loadPositionUs
-
-        val nowUnixTimeUs = getNowUnixTimeUs()
         val previous = if (queue.isEmpty()) null else queue[queue.size - 1]
         val chunkIterators = Array(trackSelection.length()) { MediaChunkIterator.EMPTY }
         trackSelection.updateSelectedTrack(
@@ -480,19 +468,6 @@ open class DefaultSabrChunkSource(
         if (chunk is InitializationChunk) {
             val trackIndex = trackSelection.indexOf(chunk.trackFormat)
             val representationHolder = representationHolders[trackIndex]
-            // The null check avoids overwriting an index obtained from the manifest with one obtained
-            // from the stream. If the manifest defines an index then the stream shouldn't, but in cases
-            // where it does we should ignore it.
-            //if (representationHolder.segmentIndex == null) {
-            //    SeekMap seekMap = representationHolder.extractorWrapper.getSeekMap();
-            //    if (seekMap != null) {
-            //        representationHolders[trackIndex] =
-            //                representationHolder.copyWithNewSegmentIndex(
-            //                        new SabrWrappingSegmentIndex(
-            //                                (ChunkIndex) seekMap,
-            //                                representationHolder.representation.presentationTimeOffsetUs));
-            //    }
-            //}
             maybeWaitForInit(representationHolder)
             // What its response held, for the app's start record (see SabrInitParts): an init asked for again says why
             val sabrStream = this.sabrStream
@@ -986,14 +961,6 @@ open class DefaultSabrChunkSource(
         val resolveTimeToLiveEdgePossible = manifest.dynamic && liveEdgeTimeUs != C.TIME_UNSET
         return if (resolveTimeToLiveEdgePossible) liveEdgeTimeUs - playbackPositionUs else C.TIME_UNSET
     }
-
-    private fun getNowUnixTimeUs(): Long {
-        return if (elapsedRealtimeOffsetMs != 0L) {
-            (SystemClock.elapsedRealtime() + elapsedRealtimeOffsetMs) * 1000
-        } else {
-            System.currentTimeMillis() * 1000
-        }
-    }
     //private long getSegmentNum(
     //        RepresentationHolder representationHolder,
     //        MediaChunk previousChunk,
@@ -1110,7 +1077,6 @@ open class DefaultSabrChunkSource(
         // A canceled load's (its call aborted by the seek, "Socket closed", see CancelableCalls in the app): not the new chunk's, whose
         // completion would take it as its own, and leave the media network for a chunk that came empty
         sabrStream.pollResponseError()
-        val isInit = nexChunkIdx == -1
         val formatId = formatSelector.getSelectedFormatId()
         val iTag = if (formatId != null) formatId.itag else -1
 

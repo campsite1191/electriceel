@@ -20,7 +20,6 @@ class SabrExtractorInput : ExtractorInput {
     private var input: ExtractorInput? = null
     private var position: Long = 0
     private var startPosition: Long = 0
-    private var remaining: Int = 0
     private var data: MediaSegmentDataSabrPart? = null
 
     /**
@@ -90,7 +89,6 @@ class SabrExtractorInput : ExtractorInput {
         startPosition = position
         basePosition = position
         lastSequenceNumber = -1
-        remaining = C.LENGTH_UNSET
         isInitEnded = false
         hasMedia = false
         isResponseEnded = false
@@ -112,7 +110,6 @@ class SabrExtractorInput : ExtractorInput {
         isInitEnded = false
         position = C.POSITION_UNSET.toLong()
         lastSequenceNumber = -1
-        remaining = C.LENGTH_UNSET
         hasMedia = false
         isResponseEnded = false
         isInitResponseTold = false
@@ -186,7 +183,7 @@ class SabrExtractorInput : ExtractorInput {
     }
 
     override fun getLength(): Long {
-        return remaining.toLong()
+        return C.LENGTH_UNSET.toLong()
     }
 
     override fun <E : Throwable> setRetryPosition(p: Long, e: E) {
@@ -332,23 +329,7 @@ class SabrExtractorInput : ExtractorInput {
 
     @Throws(IOException::class)
     private fun forward(length: Int, callback: ForwardCallback): Int {
-        if (remaining == 0) {
-            return C.RESULT_END_OF_INPUT
-        }
-
-        var length = length
-
-        if (remaining != C.LENGTH_UNSET) {
-            length = Math.min(length, remaining)
-        }
-
-        val result = forwardReal(length, callback)
-
-        if (remaining != C.LENGTH_UNSET && result > 0) {
-            remaining -= result
-        }
-
-        return result
+        return forwardReal(length, callback)
     }
 
     @Throws(IOException::class)
@@ -378,25 +359,7 @@ class SabrExtractorInput : ExtractorInput {
 
     @Throws(IOException::class)
     private fun forwardFully(length: Int, callback: ForwardFullyCallback): Boolean {
-        val exceeded = remaining != C.LENGTH_UNSET && length > remaining
-
-        if (exceeded) {
-            throwChunkBoundaryExceeded()
-        }
-
-        var length = length
-
-        if (remaining != C.LENGTH_UNSET) {
-            length = Math.min(length, remaining)
-        }
-
-        val result = forwardFullyReal(length, callback)
-
-        if (remaining != C.LENGTH_UNSET) {
-            remaining -= length
-        }
-
-        return result
+        return forwardFullyReal(length, callback)
     }
 
     @Throws(IOException::class)

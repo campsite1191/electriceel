@@ -225,7 +225,6 @@ class SabrProcessor(
             initializedFormat,
             actualDurationMs == 0L || actualDurationMs == NO_VALUE.toLong(),
             initializedFormat.discard,
-            false,
             if (mediaHeader.hasSequenceLmt()) mediaHeader.sequenceLmt else NO_VALUE.toLong()
         )
 
@@ -316,12 +315,6 @@ class SabrProcessor(
 
         val result = ProcessMediaEndResult()
 
-        // Only count received segments as new segments if they are not consumed.
-        // Discarded segments that are not consumed are considered new segments.
-        if (!segment.consumed) {
-            result.isNewSegment = true
-        }
-
         // Return the segment here instead of during MEDIA part(s) because:
         // 1. We can validate that we received the correct data length
         // 2. In the case of a retry during segment media, the partial data is not sent to the consumer
@@ -354,14 +347,6 @@ class SabrProcessor(
         }
 
         segment.initializedFormat.currentSegment = segment
-
-        if (segment.consumed) {
-            // Segment is already consumed, do not create a new consumed range. It was probably discarded.
-            // This can be expected to happen in the case of video-only, where we discard the audio track (and mark it as entirely buffered)
-            // We still want to create/update consumed range for discarded media IF it is not already consumed
-            Log.d(TAG, String.format("%s} segment %s already consumed, not creating or updating consumed range (discard=%s)", segment.formatId, segment.sequenceNumber, segment.discard))
-            return result
-        }
 
         // Try to find a consumed range for this segment in sequence
         val consumedRange: ConsumedRange? = Helpers.findFirst(
