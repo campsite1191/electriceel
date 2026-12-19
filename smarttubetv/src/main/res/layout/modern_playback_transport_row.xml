@@ -97,6 +97,20 @@
                 android:layout_alignParentLeft="true"
                 android:layout_centerVertical="true" />
 
+            <!-- A dot only between the two labels (see updateTimeSeparators) -->
+            <TextView
+                android:id="@+id/time_separator"
+                style="@style/Modern.Player.Separator"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="@dimen/modern_player_time_gap"
+                android:layout_marginEnd="@dimen/modern_player_time_gap"
+                android:layout_toRightOf="@id/current_time"
+                android:importantForAccessibility="no"
+                android:text="@string/modern_player_separator"
+                android:visibility="gone" />
+
             <!-- The remaining (or ending) time, right after the elapsed one -->
             <TextView
                 android:id="@+id/ending_time"
@@ -104,8 +118,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_centerVertical="true"
-                android:layout_marginStart="@dimen/modern_player_time_gap"
-                android:layout_toRightOf="@id/current_time"
+                android:layout_toRightOf="@id/time_separator"
                 android:singleLine="true" />
 
             <!-- Speed, video and audio quality, then the duration: one end-aligned group, the quality line cut first when

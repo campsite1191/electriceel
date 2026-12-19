@@ -145,9 +145,11 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         final TextView mEndingTime;
         final TextView mQualityInfo;
         /**
-         * The dot between the quality line and the duration (modern row only)
+         * The dots between the elapsed and the remaining time, and between the quality line and the duration
+         * (modern row only)
          */
         final TextView mQualitySeparator;
+        final TextView mTimeSeparator;
         final ViewGroup mAdditionalInfo;
         final ViewGroup mTimeInfo;
         /**
@@ -509,6 +511,7 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
             mAdditionalInfo = (ViewGroup) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.additional_info);
             mTimeInfo = (ViewGroup) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.time_info);
             mQualitySeparator = (TextView) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.quality_separator);
+            mTimeSeparator = (TextView) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.time_separator);
             mShowsQualityInfo = mQualityInfo != null && mTimeInfo != null
                     && mTimeInfo.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.quality_info) != null;
             if (!mShowsQualityInfo && mQualityInfo != null) {
@@ -1008,12 +1011,17 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         }
 
         /**
-         * A dot only between two labels: after the quality line when it's shown
+         * A dot only between two labels: between the elapsed and the remaining time, and after the quality line
          */
         private void updateTimeSeparators() {
             if (mQualitySeparator != null) {
                 mQualitySeparator.setVisibility(mShowsQualityInfo && mQualityInfo != null
                         && mQualityInfo.getVisibility() == View.VISIBLE ? View.VISIBLE : View.GONE);
+            }
+
+            if (mTimeSeparator != null) {
+                mTimeSeparator.setVisibility(mEndingTime != null
+                        && mEndingTime.getVisibility() == View.VISIBLE ? View.VISIBLE : View.GONE);
             }
         }
 
