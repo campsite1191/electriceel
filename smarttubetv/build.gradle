@@ -194,8 +194,7 @@ dependencies {
     implementation 'androidx.fragment:fragment:' + fragmentVersion
     implementation project(':common')
     implementation project(':sharedutils')
-    implementation project(':mediaserviceinterfaces')
-    implementation project(':youtubeapi')
+    implementation project(':media')
     implementation 'com.google.android.material:material:' + materialVersion
     implementation platform('androidx.compose:compose-bom:' + composeBomVersion)
     implementation 'androidx.compose.ui:ui'

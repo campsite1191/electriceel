@@ -125,8 +125,7 @@ dependencies {
 
     implementation project(':sharedutils')
     implementation 'androidx.fragment:fragment:' + fragmentVersion
-    implementation project(':mediaserviceinterfaces')
-    implementation project(':youtubeapi')
+    implementation project(':media')
 
     // The typo distance of the settings search (DamerauLevenshteinDistance). The classes used import nothing from
     // commons-lang3, and minifyEnabled is off, so it would ship whole: left out.
@@ -146,7 +145,6 @@ dependencies {
     implementation 'androidx.media3:media3-ui:' + media3Version
     implementation 'androidx.media3:media3-datasource-okhttp:' + media3Version
     implementation 'androidx.media3:media3-datasource-cronet:' + media3Version
-    implementation project(':sabr')
 
     // implementation 'com.amazon.android:extension-okhttp:' + amazonExoplayerVersion
 
