@@ -22,6 +22,10 @@ android {
         compose = true
     }
 
+    androidResources {
+        localeFilters += ["en"]
+    }
+
     compileSdkVersion project.properties.compileSdkVersion
     testOptions.unitTests.includeAndroidResources = true
     ndkVersion "30.0.16248370" // reduce size of the *.so files (stripping debug symbols)
@@ -34,7 +38,6 @@ android {
         targetSdkVersion project.properties.targetSdkVersion
         versionCode 2487
         versionName "32.97.1"
-        resConfigs "en"
         buildConfigField "long", "TIMESTAMP", System.currentTimeMillis() + "L"
     }
 

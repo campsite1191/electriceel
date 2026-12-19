@@ -12,9 +12,9 @@ buildscript {
         //jcenter()
     }
     dependencies {
-        classpath 'com.android.tools.build:gradle:9.3.0'
+        classpath 'com.android.tools.build:gradle:9.5.3'
         // AGP's built-in Kotlin ('com.android.built-in-kotlin'). AGP doesn't depend on it, so it goes on the classpath by hand.
-        classpath 'com.android.tools.build:gradle-kotlin:9.3.0'
+        classpath 'com.android.tools.build:gradle-kotlin:9.5.3'
         // It brings Kotlin 2.2.10; this raises the compiler to kotlinVersion, the forced kotlin-stdlib below.
         classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:' + kotlinVersion
         // Compose compiler plugin (org.jetbrains.kotlin.plugin.compose), applied in smarttubetv
