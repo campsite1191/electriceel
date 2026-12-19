@@ -91,8 +91,8 @@ dependencies {
     //implementation(name: 'j2v8-6.2.1', ext: 'aar')
     //implementation files('libs/j2v8-6.2.1-fixed.aar')
     // https://stackoverflow.com/questions/60878599/error-building-android-library-direct-local-aar-file-dependencies-are-not-supp
-    stbetaImplementation project(':j2v8')
-    ststableImplementation project(':j2v8')
+    stbetaImplementation 'com.eclipsesource.j2v8:j2v8:' + j2v8Version + '@aar'
+    ststableImplementation 'com.eclipsesource.j2v8:j2v8:' + j2v8Version + '@aar'
     stfdroidImplementation 'com.eclipsesource.j2v8:j2v8:' + j2v8Version + '@aar'
 
     // Add kotlin support libs

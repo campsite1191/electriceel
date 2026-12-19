@@ -1,6 +1,5 @@
 def rootDir = gradle.ext.sharedModulesRoot
 
-include ':sharedutils', ':sharedtests', ':j2v8'
+include ':sharedutils', ':sharedtests'
 project(':sharedutils').projectDir = new File(rootDir, 'sharedutils')
 project(':sharedtests').projectDir = new File(rootDir, 'sharedtests')
-project(':j2v8').projectDir = new File(rootDir, 'j2v8')
