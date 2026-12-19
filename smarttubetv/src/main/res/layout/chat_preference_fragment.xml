@@ -76,23 +76,12 @@
     <!--    android:paddingEnd="56dp"-->
     <!--    android:visibility="gone" />-->
 
-    <com.stfalcon.chatkit.messages.MessagesList
+    <!-- The chat and the comments: a Compose list (see ChatMessageList.kt) -->
+    <androidx.compose.ui.platform.ComposeView
         android:id="@+id/messagesList"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        app:textAutoLink="web"
-        app:showIncomingTime="false"
-        app:isMessageFocusable="true"
-        app:incomingBubblePaddingLeft="10sp"
-        app:incomingBubblePaddingRight="10sp"
-        app:incomingBubblePaddingTop="0sp"
-        app:incomingBubblePaddingBottom="0sp"
-        app:incomingAvatarWidth="30dp"
-        app:incomingAvatarHeight="30dp"
-        app:incomingDefaultBubbleColor="?attr/modernPrefChatBubble"
-        app:incomingDefaultBubbleSelectedColor="?attr/modernPrefChatBubbleFocused"
-        app:incomingDefaultBubblePressedColor="?attr/modernPrefChatBubbleFocused"
-        app:incomingTextColor="?attr/modernPrefChatText"
+        android:focusable="true"
         />
 
 </LinearLayout>
