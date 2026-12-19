@@ -229,7 +229,7 @@ public class PlayerTweaksDataButtonsTest {
         saveButtons(OLD_BUTTONS);
         getData();
 
-        assertEquals(String.valueOf(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS), getPrefs().getProfileData(PlayerTweaksData.PLAYER_BUTTONS_ADDED_DATA));
+        assertEquals(String.valueOf(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS | PlayerTweaksData.PLAYER_BUTTON_PREVIOUS | PlayerTweaksData.PLAYER_BUTTON_NEXT), getPrefs().getProfileData(PlayerTweaksData.PLAYER_BUTTONS_ADDED_DATA));
         assertTrue(TextUtils.isEmpty(getPrefs().getProfileData(PlayerTweaksData.PLAYER_BUTTONS2_ADDED_DATA)));
     }
 

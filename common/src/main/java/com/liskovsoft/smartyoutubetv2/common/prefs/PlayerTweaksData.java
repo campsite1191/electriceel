@@ -60,13 +60,13 @@ public class PlayerTweaksData implements ProfileChangeListener {
     public static final long PLAYER_BUTTON_AUDIO_ONLY = 1L << 34;
     public static final long PLAYER_BUTTON_DEFAULT = PLAYER_BUTTON_SEARCH | PLAYER_BUTTON_VIDEO_SPEED | PLAYER_BUTTON_VIDEO_STATS
             | PLAYER_BUTTON_OPEN_CHANNEL | PLAYER_BUTTON_SUBTITLES | PLAYER_BUTTON_PLAY_PAUSE | PLAYER_BUTTON_HIGH_QUALITY
-            | PLAYER_BUTTON_VIDEO_INFO | PLAYER_BUTTON_CHAT | PLAYER_BUTTON_TIMESTAMPS;
+            | PLAYER_BUTTON_VIDEO_INFO | PLAYER_BUTTON_CHAT | PLAYER_BUTTON_TIMESTAMPS | PLAYER_BUTTON_PREVIOUS | PLAYER_BUTTON_NEXT;
     /**
      * The buttons on by default that came after the buttons were first saved: the saved ones don't have them (see addNewDefaultButtons).
      * Not Video links: the second field came with it, so a saved one has it already (turned off, if it's off). Its mark isn't synced,
      * so with it here an account's off from another device would be turned on again where the account wasn't loaded yet.
      */
-    private static final long PLAYER_BUTTONS_NEW_DEFAULT = PLAYER_BUTTON_TIMESTAMPS;
+    private static final long PLAYER_BUTTONS_NEW_DEFAULT = PLAYER_BUTTON_TIMESTAMPS | PLAYER_BUTTON_PREVIOUS | PLAYER_BUTTON_NEXT;
     /**
      * Which of the first field's {@link #PLAYER_BUTTONS_NEW_DEFAULT} were turned on already. Kept apart from
      * {@link #VIDEO_PLAYER_TWEAKS_DATA}: SmartTube adds its values at the end of that one.

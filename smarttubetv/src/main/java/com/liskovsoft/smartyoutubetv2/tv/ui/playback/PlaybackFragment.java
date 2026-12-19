@@ -6,7 +6,10 @@ import android.content.Intent;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.text.SpannableString;
+import android.text.Spanned;
 import android.text.TextUtils;
+import android.text.style.ImageSpan;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
@@ -1349,7 +1352,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
     /**
      * The like, dislike and comment icons of the metadata line: the same vectors as the action buttons, tinted as
-     * its secondary text (centered on the line, sized to it by CenteredImageSpan)
+     * its secondary text. Sized a little over the meta text (the glyphs have padding inside their bounds) and
+     * bottom-aligned, so a glyph sits on the text line like a character does.
      */
     private CharSequence metaIcon(int resId) {
         Drawable drawable = ContextCompat.getDrawable(getContext(), resId);
@@ -1359,8 +1363,13 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         drawable = drawable.mutate();
         DrawableCompat.setTint(drawable, ContextCompat.getColor(getContext(), R.color.modern_text_secondary));
+        int size = Math.round(getResources().getDimensionPixelSize(R.dimen.modern_player_meta_size) * 1.15f);
+        drawable.setBounds(0, 0, size, size);
 
-        return Utils.icon(drawable);
+        SpannableString result = new SpannableString(" ");
+        result.setSpan(new ImageSpan(drawable, ImageSpan.ALIGN_BOTTOM), 0, result.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+
+        return result;
     }
 
     /**
