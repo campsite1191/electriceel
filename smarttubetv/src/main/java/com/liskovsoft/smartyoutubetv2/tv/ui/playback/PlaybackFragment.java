@@ -9,6 +9,8 @@ import android.text.TextUtils;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
+import android.view.SurfaceView;
+import android.view.TextureView;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewStub;
@@ -663,6 +665,14 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         TvRenderersFactory renderersFactory = new TvRenderersFactory(getContext());
         mPlayer = mPlayerInitializer.createPlayer(getContext(), renderersFactory, trackSelector);
+        // The video is decoded onto the SurfaceView (or TextureView) of the playback layout: Media3 follows its
+        // holder's lifecycle itself (surface made, changed, destroyed)
+        View videoSurface = getSurfaceView();
+        if (videoSurface instanceof SurfaceView) {
+            mPlayer.setVideoSurfaceView((SurfaceView) videoSurface);
+        } else if (videoSurface instanceof TextureView) {
+            mPlayer.setVideoTextureView((TextureView) videoSurface);
+        }
         mPlayer.addListener(new Player.Listener() {
             @Override
             public void onRenderedFirstFrame() {
