@@ -54,7 +54,7 @@ object ModernTokens {
     object TopBar {
         val top = 33.dp
         val start = 78.dp
-        val end = 42.dp
+        val end = 48.dp
         val itemGap = 12.dp
         val logoHeight = 43.dp
 

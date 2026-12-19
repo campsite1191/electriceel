@@ -35,13 +35,13 @@ val ModernTypography = Typography(
     // The sign-in screen's text
     bodyMedium = TextStyle(fontFamily = FontFamily.SansSerif, fontSize = 15.sp),
     // A card's metadata line
-    bodySmall = TextStyle(fontFamily = FontFamily.SansSerif, fontSize = 13.sp, lineHeight = 17.sp),
+    bodySmall = TextStyle(fontFamily = FontFamily.SansSerif, fontSize = 14.sp, lineHeight = 19.sp),
     // A rail entry's label, and a sign-in action's text
     labelLarge = TextStyle(fontFamily = FontFamily.SansSerif, fontSize = 15.sp, fontWeight = FontWeight.Medium),
     // A small bold label over a thumbnail (badges, pills)
-    labelMedium = TextStyle(fontFamily = FontFamily.SansSerif, fontSize = 13.sp, fontWeight = FontWeight.Bold),
+    labelMedium = TextStyle(fontFamily = FontFamily.SansSerif, fontSize = 14.sp, fontWeight = FontWeight.Bold),
     // A metadata label (the channel chip)
-    labelSmall = TextStyle(fontFamily = FontFamily.SansSerif, fontSize = 13.sp, fontWeight = FontWeight.Medium),
+    labelSmall = TextStyle(fontFamily = FontFamily.SansSerif, fontSize = 14.sp, fontWeight = FontWeight.Medium),
 )
 
 /**

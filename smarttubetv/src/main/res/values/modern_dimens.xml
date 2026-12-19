@@ -108,22 +108,22 @@
     <!-- Player -->
     <dimen name="modern_player_margin">48dp</dimen>
     <dimen name="modern_player_row_height">448.5dp</dimen>
-    <dimen name="modern_player_title_size">21sp</dimen>
+    <dimen name="modern_player_title_size">24sp</dimen>
     <dimen name="modern_player_suggestions_top">220.5dp</dimen>
-    <dimen name="modern_player_meta_size">15sp</dimen>
+    <dimen name="modern_player_meta_size">16sp</dimen>
     <dimen name="modern_player_meta_top">8dp</dimen>
-    <dimen name="modern_player_time_size">13sp</dimen>
-    <dimen name="modern_player_time_height">16dp</dimen>
+    <dimen name="modern_player_time_size">14sp</dimen>
+    <dimen name="modern_player_time_height">18dp</dimen>
     <dimen name="modern_player_bar_height">3dp</dimen>
     <dimen name="modern_player_bar_active_height">6dp</dimen>
     <dimen name="modern_player_knob_radius">9dp</dimen>
     <dimen name="modern_player_controls_height">48dp</dimen>
     <dimen name="modern_player_controls_bottom">30dp</dimen>
-    <dimen name="modern_player_button">36dp</dimen>
+    <dimen name="modern_player_button">44dp</dimen>
     <dimen name="modern_player_play_button">48dp</dimen>
     <!-- Buttons inside the end pills when many buttons are enabled -->
-    <dimen name="modern_player_button_compact">30dp</dimen>
-    <dimen name="modern_player_button_icon">20dp</dimen>
+    <dimen name="modern_player_button_compact">36dp</dimen>
+    <dimen name="modern_player_button_icon">22dp</dimen>
     <!-- Transport glyphs (previous, play/pause, next): larger than the pill icons -->
     <dimen name="modern_player_transport_icon">26dp</dimen>
     <dimen name="modern_player_pill_border">1dp</dimen>
@@ -135,7 +135,7 @@
     <!-- Smallest space between the transport buttons and the start / end groups -->
     <dimen name="modern_player_transport_min_gap">18dp</dimen>
     <dimen name="modern_player_pill_padding">18dp</dimen>
-    <dimen name="modern_player_pill_text">12sp</dimen>
+    <dimen name="modern_player_pill_text">14sp</dimen>
     <dimen name="modern_player_label_top">7dp</dimen>
     <dimen name="modern_player_scrim_top">243dp</dimen>
     <!-- Height of the top gradient of the player scrims -->
