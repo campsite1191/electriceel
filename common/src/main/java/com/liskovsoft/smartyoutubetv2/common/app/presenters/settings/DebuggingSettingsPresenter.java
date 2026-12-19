@@ -119,12 +119,6 @@ public class DebuggingSettingsPresenter extends BasePresenter<Void> {
         settingsPresenter.appendSingleButton(UiOptionItem.from(context.getString(R.string.submit_data), description,
                 option -> submit()));
 
-        if (lastId != null) {
-            settingsPresenter.appendSingleButton(UiOptionItem.menu(UiOptionItem.from(context.getString(R.string.submit_data_last_qr),
-                    context.getString(R.string.submit_data_last_qr_desc, lastId),
-                    option -> showSubmitted(lastId))));
-        }
-
         settingsPresenter.appendSingleButton(UiOptionItem.menu(UiOptionItem.from(context.getString(R.string.submit_data_preview),
                 context.getString(R.string.submit_data_preview_desc),
                 option -> preview())));
@@ -249,15 +243,7 @@ public class DebuggingSettingsPresenter extends BasePresenter<Void> {
             return;
         }
 
-        AppDialogPresenter dialogPresenter = AppDialogPresenter.instance(context);
-        // The ID is the code's title: as a category of its own it would be a row to open
-        String title = context.getString(R.string.submit_data_done, id) + "\n" + context.getString(R.string.submit_data_issue_qr);
-        // Typing the ID on a TV is hard: a phone scans it into a new issue
-        dialogPresenter.appendQrCode(title, getIssueUrl(context, id));
-        // A single item would be opened right away instead of showing the panel with the picture
-        dialogPresenter.enableExpandable(false);
-        dialogPresenter.setId(DEBUGGING_ID);
-        dialogPresenter.showDialog(context.getString(R.string.submit_data));
+        MessageHelpers.showLongMessage(context, context.getString(R.string.submit_data_done, id));
     }
 
     private static String getIssueUrl(Context context, String id) {

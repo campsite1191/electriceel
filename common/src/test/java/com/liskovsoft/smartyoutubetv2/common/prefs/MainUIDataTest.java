@@ -321,20 +321,6 @@ public class MainUIDataTest {
     }
 
     @Test
-    public void shareQrLinkIsNotInTheMenuByDefault() {
-        assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SHARE_QR_LINK));
-    }
-
-    @Test
-    public void shareQrLinkTurnedOnStaysOn() {
-        getData().setMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SHARE_QR_LINK);
-        ShadowLooper.shadowMainLooper().idle();
-        MainUIData.resetInstanceForTesting();
-
-        assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SHARE_QR_LINK));
-    }
-
-    @Test
     public void markAsWatchedIsNotInTheMenuByDefault() {
         assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_MARK_AS_WATCHED));
     }
@@ -496,8 +482,8 @@ public class MainUIDataTest {
 
         // In an order of its own
         List<Long> videos = saved.orders.get(MainUIData.MENU_VIDEOS);
-        videos.remove((Long) MainUIData.MENU_ITEM_SHARE_LINK);
-        videos.add(0, MainUIData.MENU_ITEM_SHARE_LINK);
+        videos.remove((Long) MainUIData.MENU_ITEM_OPEN_DESCRIPTION);
+        videos.add(0, MainUIData.MENU_ITEM_OPEN_DESCRIPTION);
         saved.save();
 
         MainUIData data = getData();
@@ -507,7 +493,7 @@ public class MainUIDataTest {
             assertEquals("menu " + menu, 1, data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_REFRESH_SECTION));
         }
 
-        assertEquals(0, data.getMenuItemIndex(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SHARE_LINK));
+        assertEquals(0, data.getMenuItemIndex(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_OPEN_DESCRIPTION));
         assertEquals(-1, data.getMenuItemIndex(MainUIData.MENU_SIDEBAR, MainUIData.MENU_ITEM_REFRESH_SECTION));
     }
 
@@ -936,7 +922,7 @@ public class MainUIDataTest {
     public void menuItemsOrderPutsTheOthersAfterThem() {
         MainUIData data = getData();
         List<Long> rest = new ArrayList<>(data.getMenuItemsOrdered(MainUIData.MENU_VIDEOS));
-        List<Long> order = Arrays.asList(MainUIData.MENU_ITEM_SHARE_QR_LINK, MainUIData.MENU_ITEM_PIN_TO_SIDEBAR);
+        List<Long> order = Arrays.asList(MainUIData.MENU_ITEM_LIKE, MainUIData.MENU_ITEM_PIN_TO_SIDEBAR);
         rest.removeAll(order);
 
         data.setMenuItemsOrder(MainUIData.MENU_VIDEOS, order);
@@ -948,7 +934,7 @@ public class MainUIDataTest {
 
     @Test
     public void menuItemsOrderStaysAfterReload() {
-        List<Long> order = Arrays.asList(MainUIData.MENU_ITEM_SHARE_QR_LINK, MainUIData.MENU_ITEM_PIN_TO_SIDEBAR);
+        List<Long> order = Arrays.asList(MainUIData.MENU_ITEM_LIKE, MainUIData.MENU_ITEM_PIN_TO_SIDEBAR);
 
         getData().setMenuItemsOrder(MainUIData.MENU_VIDEOS, order);
         ShadowLooper.shadowMainLooper().idle();
@@ -962,7 +948,7 @@ public class MainUIDataTest {
         MainUIData data = getData();
         List<Long> before = new ArrayList<>(data.getMenuItemsOrdered(MainUIData.MENU_VIDEOS));
 
-        data.setMenuItemsOrder(MainUIData.MENU_VIDEOS, Arrays.asList(MainUIData.MENU_ITEM_SHARE_QR_LINK, 0L)); // no item has it
+        data.setMenuItemsOrder(MainUIData.MENU_VIDEOS, Arrays.asList(MainUIData.MENU_ITEM_LIKE, 0L)); // no item has it
 
         assertEquals(before, data.getMenuItemsOrdered(MainUIData.MENU_VIDEOS));
     }
@@ -972,7 +958,7 @@ public class MainUIDataTest {
         MainUIData data = getData();
         List<Long> before = new ArrayList<>(data.getMenuItemsOrdered(MainUIData.MENU_VIDEOS));
 
-        data.setMenuItemsOrder(MainUIData.MENU_VIDEOS, Arrays.asList(MainUIData.MENU_ITEM_SHARE_QR_LINK, MainUIData.MENU_ITEM_SHARE_QR_LINK));
+        data.setMenuItemsOrder(MainUIData.MENU_VIDEOS, Arrays.asList(MainUIData.MENU_ITEM_LIKE, MainUIData.MENU_ITEM_LIKE));
 
         assertEquals(before, data.getMenuItemsOrdered(MainUIData.MENU_VIDEOS));
     }
@@ -982,7 +968,7 @@ public class MainUIDataTest {
         MainUIData data = getData();
         List<Long> before = new ArrayList<>(data.getMenuItemsOrdered(MainUIData.MENU_VIDEOS));
 
-        data.setMenuItemsOrder(MainUIData.MENU_VIDEOS, Arrays.asList(MainUIData.MENU_ITEM_SHARE_QR_LINK, MainUIData.MENU_ITEM_MOVE_SECTION_UP));
+        data.setMenuItemsOrder(MainUIData.MENU_VIDEOS, Arrays.asList(MainUIData.MENU_ITEM_LIKE, MainUIData.MENU_ITEM_MOVE_SECTION_UP));
 
         assertEquals(before, data.getMenuItemsOrdered(MainUIData.MENU_VIDEOS));
     }
@@ -1003,7 +989,7 @@ public class MainUIDataTest {
     public void eachMenuHasItsOwnOrder() {
         MainUIData data = getData();
         List<Long> before = new ArrayList<>(data.getMenuItemsOrdered(MainUIData.MENU_HISTORY));
-        List<Long> order = Arrays.asList(MainUIData.MENU_ITEM_SHARE_QR_LINK, MainUIData.MENU_ITEM_PIN_TO_SIDEBAR);
+        List<Long> order = Arrays.asList(MainUIData.MENU_ITEM_LIKE, MainUIData.MENU_ITEM_PIN_TO_SIDEBAR);
 
         data.setMenuItemsOrder(MainUIData.MENU_VIDEOS, order);
 
@@ -1047,7 +1033,7 @@ public class MainUIDataTest {
         assertMenus(MainUIData.MENU_ITEM_MOVE_SECTION_UP, MainUIData.MENU_SIDEBAR);
         assertMenus(MainUIData.MENU_ITEM_PIN_TO_SIDEBAR, MainUIData.MENU_VIDEOS, MainUIData.MENU_SUBSCRIPTIONS,
                 MainUIData.MENU_HISTORY, MainUIData.MENU_PLAYLISTS, MainUIData.MENU_SIDEBAR);
-        assertMenus(MainUIData.MENU_ITEM_SHARE_LINK, MainUIData.MENU_VIDEOS, MainUIData.MENU_SUBSCRIPTIONS,
+        assertMenus(MainUIData.MENU_ITEM_OPEN_DESCRIPTION, MainUIData.MENU_VIDEOS, MainUIData.MENU_SUBSCRIPTIONS,
                 MainUIData.MENU_HISTORY, MainUIData.MENU_PLAYLISTS);
         assertMenus(MainUIData.MENU_ITEM_EXIT_FROM_PIP); // always there, not in the settings
     }
@@ -1141,11 +1127,11 @@ public class MainUIDataTest {
      */
     @Test
     public void menusStartFromTheSettingsOfAllOfThem() {
-        long menuItems = (MainUIData.MENU_ITEM_DEFAULT | MainUIData.MENU_ITEM_LIKE) & ~MainUIData.MENU_ITEM_SHARE_QR_LINK
+        long menuItems = (MainUIData.MENU_ITEM_DEFAULT | MainUIData.MENU_ITEM_LIKE)
                 & ~MainUIData.MENU_ITEM_MOVE_SECTION_UP;
         // All the items, or the missing ones would be added with their default
         List<Long> order = new ArrayList<>();
-        order.add(MainUIData.MENU_ITEM_SHARE_LINK);
+        order.add(MainUIData.MENU_ITEM_OPEN_DESCRIPTION);
         order.add(MainUIData.MENU_ITEM_EXIT_FROM_PIP);
         for (int menu = 0; menu < MainUIData.MENU_COUNT; menu++) {
             for (Long menuItem : getData().getMenuItemsOrdered(menu)) {
@@ -1161,8 +1147,8 @@ public class MainUIDataTest {
 
         for (int menu : new int[] {MainUIData.MENU_VIDEOS, MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_HISTORY, MainUIData.MENU_PLAYLISTS}) {
             assertTrue("menu " + menu, data.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_LIKE));
-            assertFalse("menu " + menu, data.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_SHARE_QR_LINK));
-            assertEquals("menu " + menu, 0, data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_SHARE_LINK));
+            assertFalse("menu " + menu, data.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO));
+            assertEquals("menu " + menu, 0, data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_OPEN_DESCRIPTION));
             assertEquals("menu " + menu, -1, data.getMenuItemIndex(menu, MainUIData.MENU_ITEM_MOVE_SECTION_UP));
         }
 
@@ -1171,7 +1157,7 @@ public class MainUIDataTest {
         assertFalse(data.isMenuItemEnabled(MainUIData.MENU_SIDEBAR, MainUIData.MENU_ITEM_MOVE_SECTION_UP));
         assertTrue(data.isMenuItemEnabled(MainUIData.MENU_SIDEBAR, MainUIData.MENU_ITEM_MOVE_SECTION_DOWN));
         assertEquals(0, data.getMenuItemIndex(MainUIData.MENU_SIDEBAR, MainUIData.MENU_ITEM_PIN_TO_SIDEBAR));
-        assertEquals(-1, data.getMenuItemIndex(MainUIData.MENU_SIDEBAR, MainUIData.MENU_ITEM_SHARE_LINK));
+        assertEquals(-1, data.getMenuItemIndex(MainUIData.MENU_SIDEBAR, MainUIData.MENU_ITEM_OPEN_DESCRIPTION));
     }
 
     /**

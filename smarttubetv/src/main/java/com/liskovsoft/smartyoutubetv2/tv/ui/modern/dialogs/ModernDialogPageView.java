@@ -114,8 +114,6 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
      */
     private final VerticalGridView mOptions;
     private final View mPreview;
-    private final ImageView mPreviewQrCode;
-    private final TextView mPreviewCaption;
     private final View mDivider;
     /**
      * A long text's page: its text, scrolled with Up and Down, in place of the rows
@@ -333,8 +331,6 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
         mOptions = findViewById(R.id.modern_dialog_page_options);
         mDivider = findViewById(R.id.modern_dialog_page_divider);
         mPreview = findViewById(R.id.modern_dialog_page_preview);
-        mPreviewQrCode = findViewById(R.id.modern_dialog_page_preview_qr_code);
-        mPreviewCaption = findViewById(R.id.modern_dialog_page_preview_caption);
         mText = findViewById(R.id.modern_dialog_page_text);
         mTextContent = findViewById(R.id.modern_dialog_page_text_content);
         mTitleSize = mTitle.getTextSize();
@@ -658,9 +654,8 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
         }
 
         CharSequence pageTitle = flat && categories.get(0).title != null ? categories.get(0).title : title;
-        // A single list, or a single QR code (e.g. About's Donation): its choices, or its code, are the page's
-        OptionCategory list = (flat && opensPage(categories.get(0)))
-                || (categories.size() == 1 && categories.get(0).type == OptionCategory.TYPE_QR_CODE) ? categories.get(0) : null;
+        // A single list: its choices are the page's
+        OptionCategory list = flat && opensPage(categories.get(0)) ? categories.get(0) : null;
         Page page = new Page(pageTitle, categories, list, false, path);
 
         if (replaced != null) {
@@ -753,10 +748,10 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
     }
 
     /**
-     * A list or a QR code: shown on a page of its own, from its row
+     * A list: shown on a page of its own, from its row
      */
     private static boolean opensPage(OptionCategory category) {
-        return hasOptionsList(category) || category.type == OptionCategory.TYPE_QR_CODE;
+        return hasOptionsList(category);
     }
 
     /**
@@ -963,7 +958,6 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
             endSwatchPreview();
         }
         mOptionsAdapter.setRows(page.isMenus ? Collections.emptyList() : rows);
-        showQrCode(page);
 
         if (showText(page)) {
             return;
@@ -1461,21 +1455,6 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
     }
 
     /**
-     * A QR code's page: its code in place of the end column, as the side panel shows it (see QrCodePreference), its own title under
-     * it unless the page is titled with it (e.g. Donation)
-     */
-    private void showQrCode(Page page) {
-        boolean isQrCode = page.list != null && page.list.type == OptionCategory.TYPE_QR_CODE;
-        Bitmap code = isQrCode ? QrCodeEncoder.toBitmap(page.list.qrCodeText, getResources().getDimensionPixelSize(R.dimen.qr_code_size)) : null;
-        mOptions.setVisibility(isQrCode ? View.GONE : View.VISIBLE);
-        mPreviewQrCode.setImageBitmap(code);
-        mPreview.setVisibility(code != null ? View.VISIBLE : View.GONE);
-        CharSequence caption = isQrCode && page.list.title != null && !TextUtils.equals(page.list.title, page.title) ? page.list.title : null;
-        mPreviewCaption.setText(caption);
-        mPreviewCaption.setVisibility(caption != null ? View.VISIBLE : View.GONE);
-    }
-
-    /**
      * A long text's page (e.g. Preview data): its text, in place of the rows, focused at its top
      *
      * @return it's one
@@ -1617,7 +1596,6 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
         mMenuPreviewTitle.setTextColor(primary);
         mMenuPreviewDescription.setTextColor(secondary);
         mTextContent.setTextColor(primary);
-        mPreviewCaption.setTextColor(secondary);
         mDivider.setBackgroundColor(ModernColorScheme.surface10(tone));
 
         if (mSearchBar != null) {

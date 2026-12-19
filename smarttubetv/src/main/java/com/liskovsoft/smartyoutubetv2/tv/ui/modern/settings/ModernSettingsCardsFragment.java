@@ -17,7 +17,6 @@ import androidx.fragment.app.Fragment;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.SettingsCardsPresenter;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.SettingsLinksPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.SettingsCardsView;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernIcons;
@@ -25,7 +24,6 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernSearchColumns;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernText;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTheme;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.dialogs.ModernDialogActivity;
-import com.liskovsoft.smartyoutubetv2.tv.ui.settingscards.SettingsCardLongPress;
 import com.liskovsoft.smartyoutubetv2.tv.ui.settingscards.SettingsSearchBar;
 
 import java.util.ArrayList;
@@ -178,9 +176,6 @@ public class ModernSettingsCardsFragment extends Fragment implements SettingsCar
         TextView text = row.findViewById(R.id.modern_settings_row_text);
         text.setText(item.title);
         row.setOnClickListener(v -> open(item));
-        // The addresses of the card as QR codes (see SettingsLinksPresenter), in a panel titled as the one the click opens
-        SettingsCardLongPress.attach(row, () -> !item.getLinks().isEmpty()
-                && openWithTitles(() -> SettingsLinksPresenter.instance(getContext()).show(item), item.title));
         row.setOnFocusChangeListener((v, hasFocus) -> {
             if (hasFocus) {
                 mSelectedPosition = mList.indexOfChild(v);

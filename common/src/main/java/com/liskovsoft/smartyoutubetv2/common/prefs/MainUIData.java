@@ -53,7 +53,6 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     public static final long MENU_ITEM_RECENT_PLAYLIST = 1;
     public static final long MENU_ITEM_ADD_TO_QUEUE = 1 << 1;
     public static final long MENU_ITEM_PIN_TO_SIDEBAR = 1 << 2;
-    public static final long MENU_ITEM_SHARE_LINK = 1 << 3;
     public static final long MENU_ITEM_SELECT_ACCOUNT = 1 << 4;
     public static final long MENU_ITEM_NOT_INTERESTED = 1 << 5;
     public static final long MENU_ITEM_REMOVE_FROM_HISTORY = 1 << 6;
@@ -68,7 +67,6 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     public static final long MENU_ITEM_CREATE_PLAYLIST = 1 << 15;
     public static final long MENU_ITEM_STREAM_REMINDER = 1 << 16;
     public static final long MENU_ITEM_ADD_TO_NEW_PLAYLIST = 1 << 17;
-    public static final long MENU_ITEM_SHARE_EMBED_LINK = 1 << 18;
     public static final long MENU_ITEM_SHOW_QUEUE = 1 << 19;
     public static final long MENU_ITEM_PLAYLIST_ORDER = 1 << 20;
     public static final long MENU_ITEM_TOGGLE_HISTORY = 1 << 21;
@@ -82,7 +80,6 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     public static final long MENU_ITEM_OPEN_PLAYLIST = 1 << 29;
     public static final long MENU_ITEM_EXIT_FROM_PIP = 1 << 30;
     public static final long MENU_ITEM_OPEN_COMMENTS = 1L << 31;
-    public static final long MENU_ITEM_SHARE_QR_LINK = 1L << 32;
     public static final long MENU_ITEM_PLAY_NEXT = 1L << 33;
     public static final long MENU_ITEM_RENAME_PLAYLIST = 1L << 34;
     public static final long MENU_ITEM_NOT_RECOMMEND_CHANNEL = 1L << 35;
@@ -130,7 +127,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
             | MENU_ITEM_OPEN_CHANNEL | MENU_ITEM_HIDE | MENU_ITEM_PLAY_NEXT | MENU_ITEM_OPEN_PLAYLIST
             | MENU_ITEM_SUBSCRIBE | MENU_ITEM_CLEAR_HISTORY | MENU_ITEM_HIDE_KEYWORDS | MENU_ITEM_COPY_PLAYLIST_TO_YOUTUBE
             | MENU_ITEM_CREATE_LOCAL_PLAYLIST | MENU_ITEM_REPORT_AI_CHANNEL | MENU_ITEM_ADD_TO_HOME_ROWS
-            | MENU_ITEM_SHARE_QR_LINK | MENU_ITEM_MARK_AS_WATCHED | MENU_ITEM_EXCLUDE_CHANNEL_FROM_HIDING | MENU_ITEM_SUBSCRIPTION_GROUP
+            | MENU_ITEM_MARK_AS_WATCHED | MENU_ITEM_EXCLUDE_CHANNEL_FROM_HIDING | MENU_ITEM_SUBSCRIPTION_GROUP
             | MENU_ITEM_REFRESH_SECTION | MENU_ITEM_MERGE_PLAYLIST | MENU_ITEM_SEARCH_PLAYLIST | MENU_ITEM_SEARCH_HISTORY
             | MENU_ITEM_SEARCH_SUBSCRIPTIONS | MENU_ITEM_SEARCH_MY_VIDEOS;
     /**
@@ -159,8 +156,8 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
             MENU_ITEM_EXCLUDE_CHANNEL_FROM_HIDING, MENU_ITEM_HIDE, MENU_ITEM_MARK_AS_WATCHED, MENU_ITEM_PLAYLIST_ORDER, MENU_ITEM_PLAY_NEXT, MENU_ITEM_ADD_TO_QUEUE,
             MENU_ITEM_SHOW_QUEUE, MENU_ITEM_OPEN_CHANNEL, MENU_ITEM_OPEN_PLAYLIST, MENU_ITEM_SEARCH_PLAYLIST, MENU_ITEM_SEARCH_HISTORY,
             MENU_ITEM_SEARCH_SUBSCRIPTIONS, MENU_ITEM_SEARCH_MY_VIDEOS, MENU_ITEM_SUBSCRIBE,
-            MENU_ITEM_EXCLUDE_FROM_CONTENT_BLOCK, MENU_ITEM_SUBSCRIPTION_GROUP, MENU_ITEM_PIN_TO_SIDEBAR, MENU_ITEM_ADD_TO_HOME_ROWS, MENU_ITEM_OPEN_DESCRIPTION, MENU_ITEM_OPEN_COMMENTS, MENU_ITEM_SHARE_LINK,
-            MENU_ITEM_SHARE_EMBED_LINK, MENU_ITEM_SHARE_QR_LINK, MENU_ITEM_SELECT_ACCOUNT, MENU_ITEM_TOGGLE_HISTORY, MENU_ITEM_CLEAR_HISTORY,
+            MENU_ITEM_EXCLUDE_FROM_CONTENT_BLOCK, MENU_ITEM_SUBSCRIPTION_GROUP, MENU_ITEM_PIN_TO_SIDEBAR, MENU_ITEM_ADD_TO_HOME_ROWS, MENU_ITEM_OPEN_DESCRIPTION, MENU_ITEM_OPEN_COMMENTS,
+            MENU_ITEM_SELECT_ACCOUNT, MENU_ITEM_TOGGLE_HISTORY, MENU_ITEM_CLEAR_HISTORY,
             MENU_ITEM_MOVE_SECTION_UP, MENU_ITEM_MOVE_SECTION_DOWN, MENU_ITEM_RENAME_SECTION
     };
     // The context menus, each with its own items and their order. The one of a card is by where it is (see VideoMenuPresenter.getCardMenu).
@@ -179,7 +176,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
             | MENU_ITEM_EXCLUDE_FROM_CONTENT_BLOCK
             | MENU_ITEM_SUBSCRIPTION_GROUP
             | MENU_ITEM_PIN_TO_SIDEBAR | MENU_ITEM_ADD_TO_HOME_ROWS | MENU_ITEM_SAVE_REMOVE_PLAYLIST | MENU_ITEM_OPEN_DESCRIPTION
-            | MENU_ITEM_OPEN_COMMENTS | MENU_ITEM_SHARE_LINK | MENU_ITEM_SHARE_EMBED_LINK | MENU_ITEM_SHARE_QR_LINK
+            | MENU_ITEM_OPEN_COMMENTS
             | MENU_ITEM_SELECT_ACCOUNT | MENU_ITEM_TOGGLE_HISTORY;
     // In the order the menu of a section had before it followed one
     private static final Long[] SIDEBAR_MENU_DEFAULT_ORDER = {

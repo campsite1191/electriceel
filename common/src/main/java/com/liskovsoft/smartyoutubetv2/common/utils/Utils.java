@@ -131,7 +131,6 @@ public class Utils {
     private static final String SUPER_PASSWD = "smarttube";
     private static final int RANDOM_FAIL_REPEAT_TIMES = 10;
     private static final String TAG = Utils.class.getSimpleName();
-    private static final String QR_CODE_URL_TEMPLATE = "https://api.qrserver.com/v1/create-qr-code/?data=%s";
     private static final int GLOBAL_VOLUME_TYPE = AudioManager.STREAM_MUSIC;
     private static final String GLOBAL_VOLUME_SERVICE = Context.AUDIO_SERVICE;
     public static final Handler sHandler = new Handler(Looper.getMainLooper());
@@ -143,34 +142,6 @@ public class Utils {
     private static Boolean sGlobalVolumeFixed;
     private static int sCurrentVolume = -1;
     private static final Runnable sForceFinishTheApp = () -> Runtime.getRuntime().exit(0);
-
-    public static void displayShareVideoDialog(Context context, String videoId) {
-        displayShareVideoDialog(context, videoId, 0);
-    }
-
-    public static void displayShareVideoDialog(Context context, String videoId, int posSec) {
-        Uri videoUrl = convertToFullVideoUrl(videoId, posSec);
-        showMultiChooser(context, videoUrl);
-    }
-
-    public static void displayShareEmbedVideoDialog(Context context, String videoId) {
-        displayShareEmbedVideoDialog(context, videoId, 0);
-    }
-
-    public static void displayShareEmbedVideoDialog(Context context, String videoId, int posSec) {
-        Uri videoUrl = convertToEmbedVideoUrl(videoId, posSec);
-        showMultiChooser(context, videoUrl);
-    }
-
-    public static void displayShareChannelDialog(Context context, String channelId) {
-        Uri channelUrl = convertToFullChannelUrl(channelId);
-        showMultiChooser(context, channelUrl);
-    }
-
-    public static void displaySharePlaylistDialog(Context context, String playlistId) {
-        Uri playlistUrl = convertToPlaylistUrl(playlistId);
-        showMultiChooser(context, playlistUrl);
-    }
 
     public static void openUrlInternally(Context context, Uri url) {
         Intent intent = new Intent(Intent.ACTION_VIEW);
@@ -529,10 +500,6 @@ public class Utils {
                 );
             }
         }
-    }
-
-    public static String toQrCodeLink(String data) {
-        return String.format(QR_CODE_URL_TEMPLATE, data);
     }
 
     public static void openLink(Context context, String url) {

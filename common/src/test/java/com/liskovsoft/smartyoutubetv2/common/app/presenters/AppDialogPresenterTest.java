@@ -186,7 +186,7 @@ public class AppDialogPresenterTest {
         mPresenter.enableReplace(true);
         mPresenter.showDialog("Debugging");
 
-        mPresenter.appendQrCode("Submitted", "https://github.com");
+        mPresenter.appendSingleButton(UiOptionItem.from("Done", option -> {}));
         mPresenter.showDialog("Submit data");
 
         assertFalse(mPresenter.isReplaceEnabled());

@@ -17,7 +17,6 @@ import androidx.leanback.widget.VerticalGridPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.SettingsCardsPresenter;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.SettingsLinksPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.SettingsCardsView;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.tv.R;
@@ -53,9 +52,6 @@ public class SettingsCardsFragment extends GridFragment implements SettingsCards
         setGridPresenter(gridPresenter);
 
         SettingsCardPresenter cardPresenter = new SettingsCardPresenter();
-        // The addresses of the card as QR codes (see SettingsLinksPresenter), in a panel titled as the one the click opens
-        cardPresenter.setOnCardLongPressedListener(item -> !item.getLinks().isEmpty()
-                && openWithTitles(() -> SettingsLinksPresenter.instance(getContext()).show(item)));
         mCardsAdapter = new ArrayObjectAdapter(cardPresenter);
         setAdapter(mCardsAdapter);
 

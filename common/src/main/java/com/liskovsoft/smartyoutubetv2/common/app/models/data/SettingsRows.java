@@ -73,11 +73,4 @@ public interface SettingsRows {
     default void appendSingleButton(OptionItem optionItem) {
         appendCategory(OptionCategory.singleButton(optionItem));
     }
-
-    /**
-     * A QR code of the text (e.g. an address) with its title above it
-     */
-    default void appendQrCode(CharSequence title, String text) {
-        appendCategory(OptionCategory.qrCode(title, text));
-    }
 }

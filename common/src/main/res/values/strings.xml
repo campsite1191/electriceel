@@ -190,7 +190,6 @@
     <string name="card_title_lines_num">Card title lines num</string>
     <string name="card_auto_scrolled_title">Auto-scroll cropped title</string>
     <string name="share_link">Share link</string>
-    <string name="share_qr_link">Share link (QR code)</string>
     <string name="subscribe_to_channel">Subscribe to the channel</string>
     <string name="wait_data_loading">Please wait while data is loading…</string>
     <string name="msg_next_video_retry">Can\'t load the next video: %s. Trying again…</string>
@@ -252,10 +251,7 @@
     <string name="submit_data_nothing_new">Nothing new since the last submission. ID: %s.</string>
     <string name="submit_data_failed">Couldn\'t submit the data: %s</string>
     <string name="submit_data_last">Last submitted: %1$s, %2$s</string>
-    <string name="submit_data_issue_qr">Scan to open a GitHub issue with the ID</string>
     <string name="submit_data_issue_body">Diagnostics submission ID: %s</string>
-    <string name="submit_data_last_qr">Last submission\'s QR code</string>
-    <string name="submit_data_last_qr_desc">Opens a GitHub issue with ID %s on a phone</string>
     <string name="submit_data_preview">Preview data</string>
     <string name="submit_data_preview_desc">Shows what Submit data sends</string>
     <plurals name="submit_data_preview_more">
@@ -408,7 +404,6 @@
     <string name="remove_from_home_rows">Remove from Home</string>
     <string name="added_to_home_rows">Added to Home</string>
     <string name="removed_from_home_rows">Removed from Home</string>
-    <string name="share_embed_link">Share embed link</string>
     <string name="card_text_scroll_factor">Card text scroll speed</string>
     <string name="preferred_update_source">Select preferred update source</string>
     <string name="hide_shorts">Hide shorts from Subscriptions</string>

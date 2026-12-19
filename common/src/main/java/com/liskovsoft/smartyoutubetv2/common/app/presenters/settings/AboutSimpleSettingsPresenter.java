@@ -7,6 +7,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsRows;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
+import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 public class AboutSimpleSettingsPresenter extends BasePresenter<Void> {
     private static final String DONATION_URL = "https://buymeacoffee.com/edgan";
@@ -36,31 +37,14 @@ public class AboutSimpleSettingsPresenter extends BasePresenter<Void> {
      */
     public void appendRows(SettingsRows settingsPresenter) {
         // In the order of the full About
-        appendQrCode(settingsPresenter, R.string.donation, DONATION_URL);
-        appendQrCode(settingsPresenter, R.string.feedback, FEEDBACK_URL);
-        appendQrCode(settingsPresenter, R.string.releases, RELEASES_URL);
-        appendQrCode(settingsPresenter, R.string.git_repository, GIT_REPOSITORY_URL);
+        appendLink(settingsPresenter, R.string.donation, DONATION_URL);
+        appendLink(settingsPresenter, R.string.feedback, FEEDBACK_URL);
+        appendLink(settingsPresenter, R.string.releases, RELEASES_URL);
+        appendLink(settingsPresenter, R.string.git_repository, GIT_REPOSITORY_URL);
     }
 
-    /**
-     * A row that opens a panel with a QR code of the address
-     */
-    private void appendQrCode(SettingsRows settingsPresenter, int titleResId, String url) {
-        String title = getContext().getString(titleResId);
-
-        settingsPresenter.appendSingleButton(UiOptionItem.menu(UiOptionItem.from(title, option -> showQrCode(title, url))));
-    }
-
-    /**
-     * The code has the address, so it isn't written out. Made on the device: it's there when the panel opens.
-     */
-    private void showQrCode(String title, String url) {
-        AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
-
-        settingsPresenter.appendQrCode(title, url);
-
-        // A single item would be opened right away instead of showing the panel with the picture
-        settingsPresenter.enableExpandable(false);
-        settingsPresenter.showDialog(title);
+    private void appendLink(SettingsRows settingsPresenter, int titleResId, String url) {
+        settingsPresenter.appendSingleButton(
+                UiOptionItem.from(getContext().getString(titleResId), option -> Utils.openLink(getContext(), url)));
     }
 }

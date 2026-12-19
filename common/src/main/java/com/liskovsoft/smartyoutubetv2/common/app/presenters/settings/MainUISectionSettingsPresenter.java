@@ -45,9 +45,7 @@ public class MainUISectionSettingsPresenter extends BasePresenter<Void> implemen
         items.add(new SettingsItem(context.getString(R.string.dearrow_provider),
                 () -> DeArrowSettingsPresenter.instance(context).show(), R.drawable.settings_dearrow)
                 .setPanel(rows -> DeArrowSettingsPresenter.instance(context).appendRows(rows))
-                .setDescription(context.getString(R.string.card_desc_dearrow))
-                .addLink(context.getString(R.string.about_dearrow), context.getString(R.string.dearrow_provider_url))
-                .addLink(context.getString(R.string.dearrow_status), context.getString(R.string.dearrow_status_url)).setRebuildable());
+                .setDescription(context.getString(R.string.card_desc_dearrow)).setRebuildable());
         items.add(new SettingsItem(context.getString(R.string.header_home),
                 () -> MainUISettingsPresenter.instance(context).showHome(), R.drawable.settings_home_rows)
                 .setPanel(rows -> MainUISettingsPresenter.instance(context).appendHomeRows(rows)).setRebuildable());

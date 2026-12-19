@@ -19,7 +19,6 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.ChatPreference;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.CommentsPreference;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.DependentListPreference;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.FixedLinesSwitchPreference;
-import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.QrCodePreference;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.RadioListPreference;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.ReorderListPreference;
 import com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.other.StringListPreference;
@@ -210,8 +209,6 @@ public class AppPreferenceManager {
                 return createChatPreference(category);
             case OptionCategory.TYPE_COMMENTS:
                 return createCommentsPreference(category);
-            case OptionCategory.TYPE_QR_CODE:
-                return createQrCodePreference(category);
         }
 
         throw  new IllegalStateException("Can't find matched preference for type: " + category.type);
@@ -293,15 +290,6 @@ public class AppPreferenceManager {
         initDialogPreference(category, pref);
         // The line under the title (see CommentsPreferenceDialogFragment)
         pref.setDialogMessage(category.subtitle);
-
-        return pref;
-    }
-
-    private Preference createQrCodePreference(OptionCategory category) {
-        QrCodePreference pref = new QrCodePreference(mContext);
-        pref.setPersistent(false);
-        pref.setTitle(category.title);
-        pref.setQrCodeText(category.qrCodeText);
 
         return pref;
     }

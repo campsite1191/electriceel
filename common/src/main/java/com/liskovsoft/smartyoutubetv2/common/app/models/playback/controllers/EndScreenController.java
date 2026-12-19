@@ -10,8 +10,9 @@ import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerController;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.QrCodePresenter;
+import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.common.prefs.EndScreenData;
+import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.common.prefs.common.DataChangeBase.OnDataChange;
 
 import java.util.ArrayList;
@@ -107,8 +108,7 @@ public class EndScreenController extends BasePlayerController implements OnDataC
         }
 
         if (item.getType() == EndScreenItem.TYPE_LINK) {
-            // A TV can't open a site: the QR code opens it on a phone
-            QrCodePresenter.instance(getContext()).show(item.getUrl());
+            Utils.openLink(getContext(), item.getUrl());
             return;
         }
 

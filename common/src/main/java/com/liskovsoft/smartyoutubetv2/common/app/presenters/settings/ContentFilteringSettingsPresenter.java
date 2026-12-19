@@ -45,14 +45,11 @@ public class ContentFilteringSettingsPresenter extends BasePresenter<Void> imple
         items.add(new SettingsItem(context.getString(R.string.content_block_provider),
                 () -> SponsorBlockSettingsPresenter.instance(context).show(), R.drawable.settings_block)
                 .setPanel(rows -> SponsorBlockSettingsPresenter.instance(context).appendRows(rows))
-                .setDescription(context.getString(R.string.card_desc_sponsorblock))
-                .addLink(context.getString(R.string.about_sponsorblock), context.getString(R.string.content_block_provider_url))
-                .addLink(context.getString(R.string.content_block_status), context.getString(R.string.content_block_status_url)));
+                .setDescription(context.getString(R.string.card_desc_sponsorblock)));
         items.add(new SettingsItem(context.getString(R.string.aislist_provider),
                 () -> AiSListSettingsPresenter.instance(context).show(), R.drawable.settings_aislist)
                 .setPanel(rows -> AiSListSettingsPresenter.instance(context).appendRows(rows))
-                .setDescription(context.getString(R.string.card_desc_aislist))
-                .addLink(context.getString(R.string.aislist_about), context.getString(R.string.aislist_provider_url)));
+                .setDescription(context.getString(R.string.card_desc_aislist)));
 
         // Each card only builds its panel: shown again unseen when settings change under it (see SettingsItem.setRebuildable)
         for (SettingsItem item : items) {

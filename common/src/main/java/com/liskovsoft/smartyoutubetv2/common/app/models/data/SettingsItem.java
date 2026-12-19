@@ -2,9 +2,6 @@ package com.liskovsoft.smartyoutubetv2.common.app.models.data;
 
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.SettingsCardsPresenter;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 
 public class SettingsItem {
     public final String title;
@@ -13,21 +10,7 @@ public class SettingsItem {
     private String mDescription;
     private SettingsPanel mPanel;
     private SettingsCardsPresenter.Cards mCards;
-    private final List<Link> mLinks = new ArrayList<>();
     private boolean mIsRebuildable;
-
-    /**
-     * An address of a card, shown as a QR code on a long press of the card (see SettingsLinksPresenter)
-     */
-    public static class Link {
-        public final String title;
-        public final String url;
-
-        public Link(String title, String url) {
-            this.title = title;
-            this.url = url;
-        }
-    }
 
     public SettingsItem(String title, Runnable onClick) {
         this(title, onClick, -1);
@@ -82,21 +65,6 @@ public class SettingsItem {
      */
     public SettingsCardsPresenter.Cards getCards() {
         return mCards;
-    }
-
-    /**
-     * An address of the card (e.g. the site of the service), in the order shown
-     */
-    public SettingsItem addLink(String title, String url) {
-        mLinks.add(new Link(title, url));
-        return this;
-    }
-
-    /**
-     * @return empty when the card has none
-     */
-    public List<Link> getLinks() {
-        return Collections.unmodifiableList(mLinks);
     }
 
     /**

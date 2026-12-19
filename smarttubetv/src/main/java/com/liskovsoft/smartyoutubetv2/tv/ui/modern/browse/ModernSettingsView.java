@@ -15,14 +15,12 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.SettingsCardsPresenter;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.SettingsLinksPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernIcons;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernSearchColumns;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernText;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTheme;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.dialogs.ModernDialogActivity;
-import com.liskovsoft.smartyoutubetv2.tv.ui.settingscards.SettingsCardLongPress;
 import com.liskovsoft.smartyoutubetv2.tv.ui.settingscards.SettingsSearchBar;
 
 import java.util.ArrayList;
@@ -128,15 +126,6 @@ public class ModernSettingsView extends FrameLayout implements ModernSection {
             if (item.onClick != null) {
                 open(item);
             }
-        });
-        // The addresses of the category as QR codes, without the settings password: they're public (see SettingsLinksPresenter)
-        SettingsCardLongPress.attach(row, () -> {
-            if (item.getLinks().isEmpty()) {
-                return false;
-            }
-
-            open(item, () -> SettingsLinksPresenter.instance(getContext()).show(item));
-            return true;
         });
         row.setOnFocusChangeListener((v, hasFocus) -> {
             if (hasFocus) {

@@ -62,23 +62,7 @@
         android:orientation="vertical"
         android:visibility="gone"
         tools:ignore="UseCompoundDrawables">
-
-        <ImageView
-            android:id="@+id/modern_dialog_page_preview_qr_code"
-            android:layout_width="@dimen/qr_code_size"
-            android:layout_height="@dimen/qr_code_size"
-            android:importantForAccessibility="no" />
-
-        <TextView
-            android:id="@+id/modern_dialog_page_preview_caption"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/modern_signin_list_top"
-            android:gravity="center"
-            android:textColor="?attr/modernTextSecondary"
-            android:textSize="@dimen/modern_dialog_page_preview_summary_size"
-            android:visibility="gone" />
-    </LinearLayout>
+</LinearLayout>
 
     <!-- A long text's page (see OptionCategory.longText, e.g. Preview data): in place of the end column's rows, where their text
          starts, scrolled with Up and Down -->

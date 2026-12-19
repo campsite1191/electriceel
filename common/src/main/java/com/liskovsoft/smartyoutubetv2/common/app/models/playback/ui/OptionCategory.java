@@ -81,15 +81,6 @@ public class OptionCategory {
         return new OptionCategory(title, Collections.singletonList(item), TYPE_COMMENTS, -1, null, null, true, subtitle);
     }
 
-    /**
-     * A QR code with its title above it. Nothing to press.
-     *
-     * @param text e.g. an address, made into the code on the device (see QrCodeEncoder): shown at once, offline too
-     */
-    public static OptionCategory qrCode(CharSequence title, String text) {
-        return new OptionCategory(title, Collections.<OptionItem>emptyList(), TYPE_QR_CODE, -1, text);
-    }
-
     public static OptionCategory singleSwitch(OptionItem item) {
         ArrayList<OptionItem> items = new ArrayList<>();
         items.add(item);
@@ -151,7 +142,6 @@ public class OptionCategory {
     public static final int TYPE_LONG_TEXT = 5;
     public static final int TYPE_CHAT = 6;
     public static final int TYPE_COMMENTS = 7;
-    public static final int TYPE_QR_CODE = 8;
     public static final int TYPE_REORDER_LIST = 9;
     public final int id;
     public final int type;
