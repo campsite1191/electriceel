@@ -27,6 +27,9 @@ import androidx.leanback.widget.OnChildViewHolderSelectedListener;
 import androidx.leanback.widget.RowHeaderPresenter;
 import androidx.leanback.widget.RowPresenter;
 import androidx.leanback.widget.VerticalGridView;
+import androidx.media3.common.Player;
+import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.ui.compose.PlayerSurfaceKt;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
@@ -43,8 +46,10 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernSpinner;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTheme;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernCardPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackFragment;
+import com.liskovsoft.smartyoutubetv2.tv.ui.playback.other.Media3PlayerAdapter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.other.VideoPlayerGlue;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -64,6 +69,11 @@ public class ModernPlaybackFragment extends PlaybackFragment {
     private ModernShortsOverlay mShorts;
     private ComposeView mTopBar;
     private ModernPlayerTopBarState mTopBarState;
+    private ComposeView mSurfaceCompose;
+    private ModernVideoSurfaceState mSurfaceState;
+    private ComposeView mTransportCompose;
+    private ModernTransportState mTransportState;
+    private final ModernTransportCallbacks mTransportCallbacks = new TransportCallbacks();
     private Video mVideo;
     private boolean mIsShortsMode;
     /**
@@ -82,6 +92,86 @@ public class ModernPlaybackFragment extends PlaybackFragment {
     protected VideoPlayerGlue onCreatePlayerGlue(Context context, PlayerAdapter playerAdapter, VideoPlayerGlue.OnActionClickedListener actionListener) {
         mGlue = new ModernVideoPlayerGlue(context, playerAdapter, actionListener);
         return mGlue;
+    }
+
+    // Video surface: a Compose PlayerSurface (media3-ui-compose) instead of the SurfaceView added by SurfacePlaybackFragment
+
+    @Override
+    protected boolean isComposeSurface() {
+        return true;
+    }
+
+    @Override
+    protected void onComposeSurfaceCreated(ViewGroup surfaceRoot) {
+        mSurfaceState = new ModernVideoSurfaceState();
+        mSurfaceCompose = ModernVideoSurfaceKt.createModernVideoSurface(requireContext(), mSurfaceState);
+        surfaceRoot.addView(mSurfaceCompose, 0);
+        syncSurfaceType();
+    }
+
+    @Override
+    protected void onComposeSurfaceTypeChanged() {
+        syncSurfaceType();
+    }
+
+    /**
+     * SurfaceView on the direct path (HDR/Dolby Vision), TextureView when the video is rotated,
+     * flipped or the texture view setting asks for it: the choice SurfacePlaybackFragment made by
+     * swapping the surface view, now the surface type of the Compose PlayerSurface.
+     */
+    private void syncSurfaceType() {
+        View surfaceRoot = getSurfaceRootView();
+
+        if (mSurfaceState == null || surfaceRoot == null) {
+            return;
+        }
+
+        boolean texture = !isHdrPlayback()
+                && (PlayerTweaksData.instance(getContext()).isTextureViewEnabled()
+                || surfaceRoot.getRotation() != 0f || surfaceRoot.getScaleX() < 0f);
+
+        mSurfaceState.setSurfaceType(texture
+                ? PlayerSurfaceKt.SURFACE_TYPE_TEXTURE_VIEW : PlayerSurfaceKt.SURFACE_TYPE_SURFACE_VIEW);
+    }
+
+    @Override
+    public View getSurfaceView() {
+        return mSurfaceCompose != null ? mSurfaceCompose : super.getSurfaceView();
+    }
+
+    @Override
+    protected void setSurfaceVisible(boolean visible) {
+        if (mSurfaceCompose != null) {
+            mSurfaceCompose.setVisibility(visible ? View.VISIBLE : View.INVISIBLE);
+        }
+
+        super.setSurfaceVisible(visible);
+    }
+
+    @Override
+    protected void onPlayerCreated(ExoPlayer player) {
+        super.onPlayerCreated(player);
+
+        if (mSurfaceState != null) {
+            mSurfaceState.setPlayer(player);
+        }
+
+        if (mTransportState != null) {
+            mTransportState.setPlayer(player);
+        }
+    }
+
+    @Override
+    protected void onPlayerReleased() {
+        super.onPlayerReleased();
+
+        if (mSurfaceState != null) {
+            mSurfaceState.setPlayer(null);
+        }
+
+        if (mTransportState != null) {
+            mTransportState.setPlayer(null);
+        }
     }
 
     @Override
@@ -150,6 +240,11 @@ public class ModernPlaybackFragment extends PlaybackFragment {
     @Override
     protected void onRowViewHolderCreated(RowPresenter.ViewHolder holder) {
         if (!(holder instanceof ListRowPresenter.ViewHolder)) {
+            // The controls row: its Compose transport is set up (and the replaced views hidden) before it can
+            // take the focus
+            if (holder != null && holder.view != null) {
+                styleTransport(holder.view);
+            }
             return;
         }
 
@@ -184,6 +279,9 @@ public class ModernPlaybackFragment extends PlaybackFragment {
             mFocusPlayOnShow = true;
             getView().removeCallbacks(mEndFocusPlayOnShow);
             getView().postDelayed(mEndFocusPlayOnShow, FOCUS_PLAY_ON_SHOW_MS);
+            // Now too: the release of the key that showed them goes to the transport, not to a pill that happened
+            // to hold the focus while they were hidden
+            focusPlayPause();
             getView().post(this::focusPlayPause);
         }
     }
@@ -195,7 +293,9 @@ public class ModernPlaybackFragment extends PlaybackFragment {
     }
 
     private void onFocusChanged(View oldFocus, View newFocus) {
-        boolean onProgress = newFocus != null && newFocus.getId() == R.id.playback_progress;
+        // The seek bar: the View one, or the Compose row's (its host view gets the focus, the seek bar inside)
+        boolean onProgress = newFocus != null && (newFocus.getId() == R.id.playback_progress
+                || isInside(newFocus, mTransportCompose));
 
         if (onProgress && mFocusPlayOnShow) {
             mFocusPlayOnShow = false;
@@ -204,8 +304,26 @@ public class ModernPlaybackFragment extends PlaybackFragment {
         }
     }
 
+    private static boolean isInside(View view, ViewGroup group) {
+        for (View current = view; current != null; current = current.getParent() instanceof View
+                ? (View) current.getParent() : null) {
+            if (current == group) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private void focusPlayPause() {
         if (isSuggestionsShown()) {
+            return;
+        }
+
+        if (mTransportState != null) {
+            requestTransportFocus();
+            mTransportState.requestPlayPauseFocus();
+            mTransportState.requestPlayPauseFocusNow();
             return;
         }
 
@@ -225,10 +343,26 @@ public class ModernPlaybackFragment extends PlaybackFragment {
             return;
         }
 
+        if (mTransportState != null) {
+            requestTransportFocus();
+            mTransportState.requestSeekFocus();
+            return;
+        }
+
         View progress = getView() != null ? getView().findViewById(R.id.playback_progress) : null;
 
         if (progress != null && !progress.hasFocus()) {
             progress.requestFocus();
+        }
+    }
+
+    /**
+     * The Compose focus request only moves within the Compose view: the view itself takes the Android focus first
+     * (from the pills, which may have taken it while the transport was not focusable yet).
+     */
+    private void requestTransportFocus() {
+        if (mTransportCompose != null && !mTransportCompose.hasFocus()) {
+            mTransportCompose.requestFocus();
         }
     }
 
@@ -638,6 +772,10 @@ public class ModernPlaybackFragment extends PlaybackFragment {
         Utils.removeCallbacks(mPrefetchNextShort);
         mTopBar = null;
         mTopBarState = null;
+        mSurfaceCompose = null;
+        mSurfaceState = null;
+        mTransportCompose = null;
+        mTransportState = null;
         super.onDestroyView();
     }
 
@@ -651,6 +789,153 @@ public class ModernPlaybackFragment extends PlaybackFragment {
         styleRowsGrid(root);
         styleDescription(root);
         styleProgress(root);
+        styleTransport(root);
+    }
+
+    /**
+     * The Compose transport row (times, seek bar, play/pause) over the row's bottom: it takes the
+     * place of the leanback transport views, which stay in the layout (the presenter binds them)
+     * but are hidden. The action pills stay a leanback control bar (stage 2b removes it).
+     */
+    private void styleTransport(View root) {
+        if (mTransportCompose == null) {
+            View view = root.findViewById(R.id.modern_transport_compose);
+
+            if (view instanceof ComposeView) {
+                mTransportCompose = (ComposeView) view;
+                mTransportState = new ModernTransportState();
+                ModernTransportRowKt.setModernTransportContent(mTransportCompose, mTransportState, mTransportCallbacks);
+
+                if (mGlue != null) {
+                    mGlue.setTransportState(mTransportState);
+                    PlayerAdapter adapter = mGlue.getPlayerAdapter();
+
+                    if (adapter instanceof Media3PlayerAdapter) {
+                        mTransportState.setPlayer(((Media3PlayerAdapter) adapter).getPlayer());
+                    }
+                }
+            }
+        }
+
+        // Up from the Compose seek bar hides the overlay itself: the top edge (which clears its own focus to do it)
+        // would loop with the focus search while the other transport views are hidden. First: while it can still
+        // take the focus, hiding another view hands it over and it clears it back and forth.
+        hideView(root, R.id.top_edge);
+        hideView(root, R.id.time_info);
+        hideView(root, R.id.playback_progress);
+        // The transport bar (previous, play/pause, next): the Compose row has play/pause
+        hideView(root, R.id.controls_dock);
+    }
+
+    private static void hideView(View root, int id) {
+        View view = root.findViewById(id);
+
+        // Not GONE: the presenter restores some of them when the controls reappear (see PlaybackTransportRowPresenter)
+        if (view != null && view.getVisibility() != View.INVISIBLE) {
+            // No focus first: hiding a focused view moves the focus, and the top edge clears it right back
+            view.setFocusable(false);
+            view.setVisibility(View.INVISIBLE);
+        }
+    }
+
+    /**
+     * What the Compose transport row asks: the same actions the leanback transport took.
+     */
+    private class TransportCallbacks implements ModernTransportCallbacks {
+        @Override
+        public void onPlayPauseClicked() {
+            if (mGlue != null) {
+                mGlue.togglePlayback();
+            }
+        }
+
+        @Override
+        public void onSeekBy(long deltaMs) {
+            Player player = mTransportState != null ? mTransportState.getPlayer() : null;
+
+            if (player == null) {
+                return;
+            }
+
+            long target = Math.max(0, player.getCurrentPosition() + deltaMs);
+            long duration = player.getDuration();
+
+            if (duration > 0) {
+                target = Math.min(target, duration);
+            }
+
+            player.seekTo(target);
+        }
+
+        @Override
+        public void onFocusExit(boolean forward) {
+            moveFocusToPill(forward);
+        }
+
+        @Override
+        public void onTopEdgeFocused() {
+            showOverlay(false);
+        }
+    }
+
+    /**
+     * Left/right left the transport: the nearest focusable pill button on that side takes the focus
+     * (the pills are laid out by ModernControlBar, not in a known order).
+     */
+    private void moveFocusToPill(boolean forward) {
+        View root = getView();
+        View dock = root != null ? root.findViewById(R.id.secondary_controls_dock) : null;
+
+        if (dock == null || mTransportCompose == null) {
+            return;
+        }
+
+        int[] origin = new int[2];
+        mTransportCompose.getLocationOnScreen(origin);
+        float centerX = origin[0] + mTransportCompose.getWidth() / 2f;
+        float centerY = origin[1] + mTransportCompose.getHeight()
+                - getResources().getDimensionPixelSize(R.dimen.modern_player_controls_bottom)
+                - getResources().getDimensionPixelSize(R.dimen.modern_player_controls_height) / 2f;
+        List<View> focusables = new ArrayList<>();
+        collectFocusables(dock, focusables);
+        View best = null;
+        float bestDistance = Float.MAX_VALUE;
+
+        for (View view : focusables) {
+            int[] location = new int[2];
+            view.getLocationOnScreen(location);
+            float x = location[0] + view.getWidth() / 2f;
+
+            if (forward ? x <= centerX : x >= centerX) {
+                continue;
+            }
+
+            float y = location[1] + view.getHeight() / 2f;
+            float distance = Math.abs(x - centerX) + Math.abs(y - centerY) * 0.25f;
+
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                best = view;
+            }
+        }
+
+        if (best != null) {
+            best.requestFocus(forward ? View.FOCUS_RIGHT : View.FOCUS_LEFT);
+        }
+    }
+
+    private static void collectFocusables(View view, List<View> out) {
+        if (view.getVisibility() == View.VISIBLE && view.isFocusable()) {
+            out.add(view);
+        }
+
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+
+            for (int i = 0; i < group.getChildCount(); i++) {
+                collectFocusables(group.getChildAt(i), out);
+            }
+        }
     }
 
     /**
@@ -702,7 +987,7 @@ public class ModernPlaybackFragment extends PlaybackFragment {
 
         float alpha = selectedPosition <= 0 ? 1f : 0f;
 
-        for (int id : new int[] {R.id.controls_card, R.id.transport_row}) {
+        for (int id : new int[] {R.id.controls_card, R.id.transport_row, R.id.modern_transport_compose}) {
             View view = root.findViewById(id);
             // Self-correcting (also called on layout): only start an animation when the target changes
             if (view != null && view.getAlpha() != alpha && !Float.valueOf(alpha).equals(view.getTag(R.id.modern_action_group))) {

@@ -47,10 +47,17 @@ public class SurfacePlaybackFragment extends PlaybackSupportFragment {
         if (root == null) {
             throw new IllegalStateException("Can't create root of SurfacePlaybackFragment");
         }
-        mVideoSurfaceWrapper = (!mIsHdrPlayback && PlayerTweaksData.instance(getContext()).isTextureViewEnabled()) ?
-                new TextureViewWrapper(getContext(), root) : new SurfaceViewWrapper(getContext(), root);
         mVideoSurfaceRoot = root.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.surface_root);
-        mVideoSurfaceRoot.addView(mVideoSurfaceWrapper.getSurfaceView(), 0);
+
+        if (isComposeSurface()) {
+            // The skin's surface is a Compose PlayerSurface: it owns the SurfaceView/TextureView and attaches it
+            onComposeSurfaceCreated(mVideoSurfaceRoot);
+        } else {
+            mVideoSurfaceWrapper = (!mIsHdrPlayback && PlayerTweaksData.instance(getContext()).isTextureViewEnabled()) ?
+                    new TextureViewWrapper(getContext(), root) : new SurfaceViewWrapper(getContext(), root);
+            mVideoSurfaceRoot.addView(mVideoSurfaceWrapper.getSurfaceView(), 0);
+        }
+
         mVideoSurfaceRoot.setAspectRatioListener((targetAspectRatio, naturalAspectRatio, aspectRatioMismatch) -> scaleIfNeeded());
         mLeanbackSubtitles = root.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.leanback_subtitles);
         mSubtitlesPadding = mLeanbackSubtitles.getPaddingLeft();
@@ -65,10 +72,44 @@ public class SurfacePlaybackFragment extends PlaybackSupportFragment {
     }
 
     /**
+     * Whether the surface is a Compose PlayerSurface (see ModernVideoSurface), hosted by the skin:
+     * the fragment no longer creates or swaps the SurfaceView/TextureView itself then.
+     */
+    protected boolean isComposeSurface() {
+        return false;
+    }
+
+    /**
+     * Adds the Compose surface to the surface root (see SurfacePlaybackFragment#isComposeSurface).
+     */
+    protected void onComposeSurfaceCreated(ViewGroup surfaceRoot) {
+    }
+
+    /**
+     * The surface type the Compose surface should use changed: HDR, rotation or flip.
+     */
+    protected void onComposeSurfaceTypeChanged() {
+    }
+
+    /**
+     * HDR/Dolby Vision playback: the direct SurfaceView path is in use (see #setHdrPlayback).
+     */
+    protected boolean isHdrPlayback() {
+        return mIsHdrPlayback;
+    }
+
+    /**
+     * The aspect ratio frame the surface (and its rotation, zoom and flip) lives in.
+     */
+    protected View getSurfaceRootView() {
+        return mVideoSurfaceRoot;
+    }
+
+    /**
      * Returns the surface view.
      */
     public View getSurfaceView() {
-        return mVideoSurfaceWrapper.getSurfaceView();
+        return mVideoSurfaceWrapper != null ? mVideoSurfaceWrapper.getSurfaceView() : null;
     }
 
     /**
@@ -95,6 +136,12 @@ public class SurfacePlaybackFragment extends PlaybackSupportFragment {
      */
     protected void setHdrPlayback(boolean hdr) {
         mIsHdrPlayback = hdr;
+
+        if (isComposeSurface()) {
+            // The Compose surface just switches its surface type: HDR stays on the direct SurfaceView path
+            onComposeSurfaceTypeChanged();
+            return;
+        }
 
         if (!hdr || mVideoSurfaceRoot == null || getView() == null || !(mVideoSurfaceWrapper instanceof TextureViewWrapper)) {
             return;
@@ -147,7 +194,14 @@ public class SurfacePlaybackFragment extends PlaybackSupportFragment {
     }
 
     protected void setRotation(int angle) {
-        if (Helpers.floatEquals(mVideoSurfaceRoot.getRotation(), angle) || mVideoSurfaceWrapper == null) {
+        if (Helpers.floatEquals(mVideoSurfaceRoot.getRotation(), angle) || (mVideoSurfaceWrapper == null && !isComposeSurface())) {
+            return;
+        }
+
+        if (isComposeSurface()) {
+            // The surface type follows the rotation (TextureView), unless HDR keeps the direct path
+            mVideoSurfaceRoot.setRotation(angle);
+            onComposeSurfaceTypeChanged();
             return;
         }
 
@@ -167,7 +221,14 @@ public class SurfacePlaybackFragment extends PlaybackSupportFragment {
     protected void setFlipEnabled(boolean enabled) {
         float scaleX = enabled ? -1f : 1f;
 
-        if (Helpers.floatEquals(mVideoSurfaceRoot.getScaleX(), scaleX) || mVideoSurfaceWrapper == null) {
+        if (Helpers.floatEquals(mVideoSurfaceRoot.getScaleX(), scaleX) || (mVideoSurfaceWrapper == null && !isComposeSurface())) {
+            return;
+        }
+
+        if (isComposeSurface()) {
+            // The surface type follows the flip (TextureView), unless HDR keeps the direct path
+            mVideoSurfaceRoot.setScaleX(scaleX);
+            onComposeSurfaceTypeChanged();
             return;
         }
 

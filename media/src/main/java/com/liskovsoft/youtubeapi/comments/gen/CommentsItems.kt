@@ -22,6 +22,7 @@ internal data class CommentRenderer(
     val commentId: String?,
     val authorText: TextItem?,
     val authorThumbnail: ThumbnailItem?,
+    val authorBadges: List<AuthorBadge?>?,
     val publishedTimeText: TextItem?,
     val contentText: TextItem?,
     val detailViewEndpoint: NavigationEndpointItem?,
@@ -30,6 +31,22 @@ internal data class CommentRenderer(
     val repliesCount: TextItem?,
     val actionButtons: ActionButtonsWrapper?
 ) {
+    /**
+     * A badge after the author's name: the verified check, or the members' one (a heart).
+     */
+    data class AuthorBadge(
+        val metadataBadgeRenderer: MetadataBadgeRenderer?
+    ) {
+        data class MetadataBadgeRenderer(
+            val icon: BadgeIcon?,
+            val style: String?
+        )
+
+        data class BadgeIcon(
+            val iconType: String?
+        )
+    }
+
     data class ActionButtonsWrapper(
         val commentActionButtonsRenderer: CommentActionButtonsRenderer?
     ) {

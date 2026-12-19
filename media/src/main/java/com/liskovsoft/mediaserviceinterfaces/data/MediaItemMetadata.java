@@ -11,6 +11,12 @@ public interface MediaItemMetadata {
     CharSequence getSecondTitle();
     String getDescription();
     String getAuthor();
+    /**
+     * The author has YouTube's verified badge (the check after its name).
+     */
+    default boolean isAuthorVerified() {
+        return false;
+    }
     String getAuthorImageUrl();
     String getViewCount();
     String getLikeCount();

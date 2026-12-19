@@ -253,6 +253,10 @@ internal data class MediaItemMetadataImpl(private val watchNextResult: WatchNext
         return videoAuthor
     }
 
+    override fun isAuthorVerified(): Boolean {
+        return videoOwner?.badges.hasVerifiedBadge()
+    }
+
     override fun getAuthorImageUrl(): String? {
         return videoAuthorImageUrl
     }

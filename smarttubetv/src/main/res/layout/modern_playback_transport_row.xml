@@ -58,6 +58,13 @@
             android:visibility="gone" />
     </LinearLayout>
 
+    <!-- The transport in Compose (times, seek bar, play/pause). Before the row below so its pills draw over it. -->
+    <androidx.compose.ui.platform.ComposeView
+        android:id="@+id/modern_transport_compose"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/modern_player_transport_height"
+        android:layout_gravity="bottom" />
+
     <com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowView
         android:id="@+id/transport_row"
         android:layout_width="match_parent"
