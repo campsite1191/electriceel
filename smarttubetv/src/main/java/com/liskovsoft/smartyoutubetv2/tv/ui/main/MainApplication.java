@@ -1,10 +1,14 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.main;
 
+import android.content.Context;
 import android.os.Build.VERSION;
 
 import androidx.annotation.NonNull;
 import androidx.multidex.MultiDexApplication;
 
+import coil3.ImageLoader;
+import coil3.SingletonImageLoader;
+import coil3.disk.DiskCache;
 import com.bumptech.glide.Glide;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
@@ -57,7 +61,7 @@ import java.lang.Thread.UncaughtExceptionHandler;
 import java.security.Provider;
 import java.security.Security;
 
-public class MainApplication extends MultiDexApplication {
+public class MainApplication extends MultiDexApplication implements SingletonImageLoader.Factory {
     static {
         // fix YouTube bandwidth throttling (best - false)???
         // false is better for streams (less buffering)
@@ -127,6 +131,16 @@ public class MainApplication extends MultiDexApplication {
         WatchLaterManager.setOnChanged(changes -> ShownVideoFilter.apply(this));
         // A live stream with only a SABR URL is asked its head over it, before the player exists (e.g. a prefetch)
         PlayerMediaSourceFactory.installSabrLiveHead();
+    }
+
+    /**
+     * The images are temporary, as for Glide (see GlideCachingModule): no disk cache, the memory one only.
+     */
+    @Override
+    public ImageLoader newImageLoader(Context context) {
+        return new ImageLoader.Builder(context)
+                .diskCache((DiskCache) null)
+                .build();
     }
 
     /**

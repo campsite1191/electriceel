@@ -24,6 +24,11 @@ import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 public class UriBackgroundManager {
     private static final String TAG = UriBackgroundManager.class.getSimpleName();
     private static final int BACKGROUND_UPDATE_DELAY_MS = 300;
+    /**
+     * The widest the background is decoded at. Its source is a thumbnail, so on a 4K screen it is only upscaled anyway,
+     * at four times the memory of a full panel bitmap (33 MB against 8 MB).
+     */
+    private static final int MAX_BACKGROUND_WIDTH = 1920;
     private Uri mBackgroundURI;
     private Drawable mDefaultBackground;
     private DisplayMetrics mMetrics;
@@ -161,8 +166,9 @@ public class UriBackgroundManager {
         // The image shows where the video was: the surface is hidden, its cover goes with it
         setSurfaceCovered(false, 0);
 
-        int width = mMetrics.widthPixels;
-        int height = mMetrics.heightPixels;
+        // Capped (see MAX_BACKGROUND_WIDTH), the aspect kept: up to 1080p's width the size is the window's, as before
+        int width = Math.min(mMetrics.widthPixels, MAX_BACKGROUND_WIDTH);
+        int height = Math.max(1, Math.round(width * (float) mMetrics.heightPixels / mMetrics.widthPixels));
 
         RequestOptions options = ViewUtil.glideOptions()
                 .centerCrop()
