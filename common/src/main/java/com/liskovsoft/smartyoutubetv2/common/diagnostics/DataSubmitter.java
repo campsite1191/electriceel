@@ -168,20 +168,7 @@ public final class DataSubmitter {
     }
 
     /**
-     * When the app starts, with Settings → Debugging → Submit data on startup on (see AutoSubmitWorker). Turned off: nothing's
-     * scheduled anymore.
-     */
-    public static void autoSubmit(Context context) {
-        try {
-            AutoSubmitWorker.schedule(context.getApplicationContext());
-        } catch (RuntimeException e) {
-            Log.e(TAG, "Can't schedule the submission: " + e.getMessage());
-        }
-    }
-
-    /**
-     * One at a time: the startup and the daily submissions (see AutoSubmitWorker) can run together, and the second is to see
-     * what the first sent
+     * One at a time: two submissions can run together, and the second is to see what the first sent
      *
      * @param onlyIfNew nothing is sent, and null returned, when no failure was recorded since the last submission
      */

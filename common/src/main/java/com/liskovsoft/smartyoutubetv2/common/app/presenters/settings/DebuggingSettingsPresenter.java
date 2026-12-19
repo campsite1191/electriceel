@@ -132,14 +132,6 @@ public class DebuggingSettingsPresenter extends BasePresenter<Void> {
                 context.getString(R.string.start_graph_desc),
                 option -> mDebuggingData.setStartGraphShown(option.isSelected()),
                 mDebuggingData.isStartGraphShown()));
-
-        settingsPresenter.appendSingleSwitch(UiOptionItem.from(context.getString(R.string.submit_data_on_startup),
-                context.getString(R.string.submit_data_on_startup_desc),
-                option -> {
-                    mDebuggingData.setAutoSubmitEnabled(option.isSelected());
-                    DataSubmitter.autoSubmit(context); // scheduled, or cancelled
-                },
-                mDebuggingData.isAutoSubmitEnabled()));
     }
 
     private void submit() {

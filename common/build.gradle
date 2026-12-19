@@ -1,5 +1,6 @@
 apply from: gradle.ext.sharedModulesConstants
 apply plugin: 'com.android.built-in-kotlin'
+apply plugin: 'org.jetbrains.kotlin.plugin.serialization'
 apply plugin: 'com.android.library'
 
 /**
@@ -157,9 +158,9 @@ dependencies {
 
     implementation 'com.github.bumptech.glide:glide:' + glideVersion
 
-    implementation 'androidx.work:work-runtime:' + workVersion
     testImplementation 'com.google.guava:guava:' + guavaVersion // tests only
 
+    implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:' + serializationVersion
     implementation 'androidx.browser:browser:' + browserXVersion
     implementation 'androidx.webkit:webkit:' + webkitVersion // the WebView version of the diagnostics (youtubeapi has it already)
 

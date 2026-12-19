@@ -4,7 +4,6 @@ import android.os.Build.VERSION;
 
 import androidx.annotation.NonNull;
 import androidx.multidex.MultiDexApplication;
-import androidx.work.Configuration;
 
 import com.bumptech.glide.Glide;
 import com.liskovsoft.sharedutils.helpers.Helpers;
@@ -58,7 +57,7 @@ import java.lang.Thread.UncaughtExceptionHandler;
 import java.security.Provider;
 import java.security.Security;
 
-public class MainApplication extends MultiDexApplication implements Configuration.Provider {
+public class MainApplication extends MultiDexApplication {
     static {
         // fix YouTube bandwidth throttling (best - false)???
         // false is better for streams (less buffering)
@@ -140,17 +139,6 @@ public class MainApplication extends MultiDexApplication implements Configuratio
         if (level >= TRIM_MEMORY_UI_HIDDEN) {
             Glide.get(this).clearMemory();
         }
-    }
-
-    /**
-     * Lazy WorkManager init (auto-init is removed in the manifest).<br/>
-     * Fix: 'IllegalStateException: Cannot initialize WorkManager in direct boot mode' thrown at process start on some Android 9 devices.
-     * With the lazy init the exception is thrown from WorkManager.getInstance() where it's caught by SafeWorkManager.
-     */
-    @NonNull
-    @Override
-    public Configuration getWorkManagerConfiguration() {
-        return new Configuration.Builder().build();
     }
 
     /**

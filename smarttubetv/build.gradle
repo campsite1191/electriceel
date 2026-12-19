@@ -21,6 +21,7 @@ buildscript {
 
 apply plugin: 'com.android.built-in-kotlin'
 apply plugin: 'org.jetbrains.kotlin.plugin.compose'
+apply plugin: 'org.jetbrains.kotlin.plugin.serialization'
 apply plugin: 'com.android.application'
 
 def keystorePropertiesFile = rootProject.file("keystore.properties")
@@ -198,7 +199,18 @@ dependencies {
     implementation 'com.google.android.material:material:' + materialVersion
     implementation platform('androidx.compose:compose-bom:' + composeBomVersion)
     implementation 'androidx.compose.ui:ui'
+    implementation 'androidx.compose.foundation:foundation'
     implementation 'androidx.tv:tv-material:' + tvMaterialVersion
+    implementation 'androidx.lifecycle:lifecycle-runtime-compose:' + lifecycleXVersion
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:' + lifecycleXVersion
+    implementation 'io.coil-kt.coil3:coil-compose:' + coilVersion
+    implementation 'io.coil-kt.coil3:coil-network-okhttp:' + coilVersion
+    implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:' + serializationVersion
+    implementation 'androidx.compose.ui:ui-tooling-preview'
+    debugImplementation 'androidx.compose.ui:ui-tooling'
+    androidTestImplementation platform('androidx.compose:compose-bom:' + composeBomVersion)
+    androidTestImplementation 'androidx.compose.ui:ui-test-junit4'
+    debugImplementation 'androidx.compose.ui:ui-test-manifest'
 
     implementation 'io.reactivex.rxjava2:rxjava:' + rxJavaVersion
 
@@ -208,6 +220,4 @@ dependencies {
 
     // ByeByeDPI fix
     implementation 'org.conscrypt:conscrypt-android:' + conscryptVersion
-
-    implementation 'androidx.work:work-runtime:' + workVersion
 }

@@ -38,20 +38,6 @@ public class DebuggingDataTest {
     }
 
     @Test
-    public void autoSubmitIsOffByDefault() {
-        assertFalse(getData().isAutoSubmitEnabled());
-
-        // Not after the other values are set either (see DataSaverBase#checkCapacity)
-        getData().getAccountNumber(TestAccounts.FIRST);
-        getData().setLastSubmission("K7M2QX9P", 123, 124, 456);
-        ShadowLooper.shadowMainLooper().idle();
-        DebuggingData.resetInstanceForTesting();
-
-        assertFalse(getData().isAutoSubmitEnabled());
-        assertTrue(getData().isVideoIdsIncluded());
-    }
-
-    @Test
     public void theStartGraphIsOffByDefault() {
         assertFalse(getData().isStartGraphShown());
 
@@ -76,12 +62,10 @@ public class DebuggingDataTest {
         assertEquals(0, getData().getLastSubmittedFailureTs());
         assertEquals(0, getData().getLastSubmittedStartTs());
 
-        getData().setAutoSubmitEnabled(true);
         getData().setLastSubmission("K7M2QX9P", 1_792_000_000_000L, 1_792_000_050_000L, 1_792_000_100_000L);
         ShadowLooper.shadowMainLooper().idle();
         DebuggingData.resetInstanceForTesting();
 
-        assertTrue(getData().isAutoSubmitEnabled());
         assertEquals("K7M2QX9P", getData().getLastSubmissionId());
         assertEquals(1_792_000_000_000L, getData().getLastSubmittedFailureTs());
         assertEquals(1_792_000_050_000L, getData().getLastSubmittedStartTs());
@@ -96,7 +80,7 @@ public class DebuggingDataTest {
     public void aRestoredBackupKeepsThisInstallsSubmissions() {
         String key = DebuggingData.class.getSimpleName();
         // The other install's, as its backup has it
-        getData().setAutoSubmitEnabled(true);
+        getData().setStartGraphShown(true);
         getData().setVideoIdsIncluded(false);
         getData().setLastSubmission("YNM4W0VE", 9_000, 9_100, 9_200);
         getData().setLastAppExitTs(9_300);
@@ -114,7 +98,7 @@ public class DebuggingDataTest {
         // The app is killed and starts again
         DebuggingData.resetInstanceForTesting();
 
-        assertTrue(getData().isAutoSubmitEnabled());
+        assertTrue(getData().isStartGraphShown());
         assertFalse(getData().isVideoIdsIncluded());
         assertEquals("K7M2QX9P", getData().getLastSubmissionId());
         assertEquals(1_000, getData().getLastSubmittedFailureTs());

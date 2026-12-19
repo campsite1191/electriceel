@@ -250,8 +250,6 @@
         <item quantity="one">… and %d more character</item>
         <item quantity="other">… and %d more characters</item>
     </plurals>
-    <string name="submit_data_on_startup">Submit data on startup</string>
-    <string name="submit_data_on_startup_desc">When the app starts, sends the data in the background if player failures were recorded since the last submission</string>
     <string name="start_graph">Show video starts</string>
     <string name="start_graph_desc">The bug button in the player shows a graph of where the time went while the video started</string>
     <string name="start_graph_title">%1$d ms to start · %2$s</string>

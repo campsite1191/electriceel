@@ -30,7 +30,6 @@ public class DebuggingData extends DataSaverBase {
      * Video IDs are included by default: it's kept as excluded
      */
     private static final int VIDEO_IDS_EXCLUDED = 1;
-    private static final int AUTO_SUBMIT = 2;
     private static final int LAST_SUBMITTED_FAILURE_TS = 3;
     private static final int LAST_SUBMISSION_ID = 4;
     private static final int LAST_SUBMISSION_TIME = 5;
@@ -71,17 +70,6 @@ public class DebuggingData extends DataSaverBase {
 
     public synchronized void setVideoIdsIncluded(boolean include) {
         setBoolean(VIDEO_IDS_EXCLUDED, !include);
-    }
-
-    /**
-     * When the app starts, the data is submitted if player failures were recorded since the last submission
-     */
-    public synchronized boolean isAutoSubmitEnabled() {
-        return getBoolean(AUTO_SUBMIT, false);
-    }
-
-    public synchronized void setAutoSubmitEnabled(boolean enable) {
-        setBoolean(AUTO_SUBMIT, enable);
     }
 
     /**

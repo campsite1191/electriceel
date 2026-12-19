@@ -244,9 +244,8 @@ public class SplashPresenter extends BasePresenter<SplashView> {
         YouTubeServiceManager.instance().refreshCacheIfNeeded(); // warm up player engine
         if (getContext() != null) {
             Context context = getContext().getApplicationContext();
-            // The ANRs and native crashes since the last start, before the data is submitted
-            RxHelper.execute(RxHelper.fromRunnable(() -> AppExits.recordNew(context)),
-                    () -> DataSubmitter.autoSubmit(context)); // Settings → Debugging → Submit data on startup
+            // The ANRs and native crashes since the last start
+            RxHelper.execute(RxHelper.fromRunnable(() -> AppExits.recordNew(context)));
             // The blocked channels without an id (e.g. blocked by a version before the ids) get it, the avatars are found
             BlockedChannelResolver.instance(context).resolve();
         }
