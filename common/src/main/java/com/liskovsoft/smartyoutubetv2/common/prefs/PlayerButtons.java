@@ -67,7 +67,7 @@ public final class PlayerButtons {
     private static final List<List<Row>> ROWS = Arrays.asList(
             Collections.unmodifiableList(Arrays.asList(
                     new Row(R.string.player_buttons_top_row, PlayerTweaksData.PLAYER_BUTTON_NEXT_FRAME, PlayerTweaksData.PLAYER_BUTTON_REPEAT_MODE,
-                            PlayerTweaksData.PLAYER_BUTTON_VIDEO_SPEED, PlayerTweaksData.PLAYER_BUTTON_PIP,
+                            PlayerTweaksData.PLAYER_BUTTON_VIDEO_SPEED,
                             PlayerTweaksData.PLAYER_BUTTON_CHAT, PlayerTweaksData.PLAYER_BUTTON_SEARCH,
                             PlayerTweaksData.PLAYER_BUTTON_SEEK_INTERVAL,
                             PlayerTweaksData.PLAYER_BUTTON_SOUND_OFF, PlayerTweaksData.PLAYER_BUTTON_AUDIO_ONLY,
@@ -85,7 +85,7 @@ public final class PlayerButtons {
                             PlayerTweaksData.PLAYER_BUTTON_ADD_TO_PLAYLIST, PlayerTweaksData.PLAYER_BUTTON_PLAYBACK_QUEUE, PlayerTweaksData.PLAYER_BUTTON_CHAT),
                     new Row(R.string.player_buttons_right, PlayerTweaksData.PLAYER_BUTTON_HIGH_QUALITY, PlayerTweaksData.PLAYER_BUTTON_SUBTITLES,
                             PlayerTweaksData.PLAYER_BUTTON_CONTENT_BLOCK, PlayerTweaksData.PLAYER_BUTTON_VIDEO_STATS, PlayerTweaksData.PLAYER_BUTTON_VIDEO_SPEED,
-                            PlayerTweaksData.PLAYER_BUTTON_PIP, PlayerTweaksData.PLAYER_BUTTON_SEARCH,
+                            PlayerTweaksData.PLAYER_BUTTON_SEARCH,
                             PlayerTweaksData.PLAYER_BUTTON_SEEK_INTERVAL,
                             PlayerTweaksData.PLAYER_BUTTON_SOUND_OFF, PlayerTweaksData.PLAYER_BUTTON_AUDIO_ONLY,
                             PlayerTweaksData.PLAYER_BUTTON_AFR, PlayerTweaksData.PLAYER_BUTTON_CLOCKS)))
@@ -112,7 +112,6 @@ public final class PlayerButtons {
         button(PlayerTweaksData.PLAYER_BUTTON_PLAYBACK_QUEUE, R.id.action_playback_queue, R.string.action_playback_queue);
         button(PlayerTweaksData.PLAYER_BUTTON_OPEN_CHANNEL, R.id.action_channel, R.string.action_channel);
         button(PlayerTweaksData.PLAYER_BUTTON_SEARCH, R.id.action_search, R.string.action_search);
-        button(PlayerTweaksData.PLAYER_BUTTON_PIP, R.id.action_pip, R.string.run_in_background);
         button(PlayerTweaksData.PLAYER_BUTTON_VIDEO_SPEED, R.id.action_video_speed, R.string.action_video_speed);
         button(PlayerTweaksData.PLAYER_BUTTON_SUBTITLES, R.id.lb_control_closed_captioning, R.string.action_subtitles);
         button(PlayerTweaksData.PLAYER_BUTTON_SUBSCRIBE, R.id.action_subscribe, R.string.action_subscribe);

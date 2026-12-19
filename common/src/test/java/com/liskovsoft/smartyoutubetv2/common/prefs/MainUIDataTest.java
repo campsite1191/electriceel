@@ -1035,7 +1035,6 @@ public class MainUIDataTest {
                 MainUIData.MENU_HISTORY, MainUIData.MENU_PLAYLISTS, MainUIData.MENU_SIDEBAR);
         assertMenus(MainUIData.MENU_ITEM_OPEN_DESCRIPTION, MainUIData.MENU_VIDEOS, MainUIData.MENU_SUBSCRIPTIONS,
                 MainUIData.MENU_HISTORY, MainUIData.MENU_PLAYLISTS);
-        assertMenus(MainUIData.MENU_ITEM_EXIT_FROM_PIP); // always there, not in the settings
     }
 
     /**
@@ -1132,7 +1131,6 @@ public class MainUIDataTest {
         // All the items, or the missing ones would be added with their default
         List<Long> order = new ArrayList<>();
         order.add(MainUIData.MENU_ITEM_OPEN_DESCRIPTION);
-        order.add(MainUIData.MENU_ITEM_EXIT_FROM_PIP);
         for (int menu = 0; menu < MainUIData.MENU_COUNT; menu++) {
             for (Long menuItem : getData().getMenuItemsOrdered(menu)) {
                 if (!order.contains(menuItem)) {

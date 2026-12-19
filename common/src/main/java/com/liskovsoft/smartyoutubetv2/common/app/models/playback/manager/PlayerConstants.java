@@ -12,7 +12,6 @@ public interface PlayerConstants {
     int PLAYBACK_MODE_REVERSE_LIST = 6;
     int BACKGROUND_MODE_DEFAULT = 0;
     int BACKGROUND_MODE_SOUND = 1;
-    int BACKGROUND_MODE_PIP = 2;
     int BACKGROUND_MODE_PLAY_BEHIND = 3;
     int BUFFER_LOW = 3;
     int BUFFER_MEDIUM = 0;

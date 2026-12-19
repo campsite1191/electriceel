@@ -44,7 +44,6 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.NextFrameAction;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.SeekIntervalAction;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.SoundOffAction;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.VideoInfoAction;
-import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.PipAction;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.PlaybackQueueAction;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.PlaylistAddAction;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.PlaybackModeAction;
@@ -131,7 +130,6 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         putAction(new VideoSpeedAction(context));
         putAction(new VideoStatsAction(context));
         putAction(new SearchAction(context));
-        putAction(new PipAction(context));
         putAction(new AFRAction(context));
         putAction(new ChatAction(context));
         putAction(new PlaybackQueueAction(context));

@@ -22,7 +22,6 @@ public class PlayerTweaksData implements ProfileChangeListener {
     public static final int PLAYER_DATA_SOURCE_OKHTTP = 1;
     public static final int PLAYER_DATA_SOURCE_CRONET = 2;
     public static final int PLAYER_BUTTON_SEARCH = 1 << 1;
-    public static final int PLAYER_BUTTON_PIP = 1 << 2;
     //public static final int PLAYER_BUTTON_SCREEN_OFF = 1 << 3;
     public static final int PLAYER_BUTTON_PLAYBACK_QUEUE = 1 << 4;
     public static final int PLAYER_BUTTON_VIDEO_SPEED = 1 << 5;

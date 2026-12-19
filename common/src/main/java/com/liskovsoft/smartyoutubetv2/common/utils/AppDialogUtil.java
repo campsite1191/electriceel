@@ -114,33 +114,6 @@ public class AppDialogUtil {
                     onSetCallback.run();
                 }, playerData.getBackgroundMode() == PlayerData.BACKGROUND_MODE_DEFAULT));
 
-        if (Helpers.isPictureInPictureSupported(context)) {
-            String pip = context.getString(R.string.option_background_playback_pip);
-            options.add(UiOptionItem.from(String.format("%s (%s)", pip, context.getString(R.string.pressing_home)),
-                    optionItem -> {
-                        playerData.setBackgroundMode(PlayerData.BACKGROUND_MODE_PIP);
-                        generalData.setBackgroundPlaybackShortcut(GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_HOME);
-                        onSetCallback.run();
-                    }, playerData.getBackgroundMode() == PlayerData.BACKGROUND_MODE_PIP &&
-                    generalData.getBackgroundPlaybackShortcut() == GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_HOME));
-
-            options.add(UiOptionItem.from(String.format("%s (%s)", pip, context.getString(R.string.pressing_home_back)),
-                    optionItem -> {
-                        playerData.setBackgroundMode(PlayerData.BACKGROUND_MODE_PIP);
-                        generalData.setBackgroundPlaybackShortcut(GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_HOME_BACK);
-                        onSetCallback.run();
-                    }, playerData.getBackgroundMode() == PlayerData.BACKGROUND_MODE_PIP &&
-                    generalData.getBackgroundPlaybackShortcut() == GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_HOME_BACK));
-
-            options.add(UiOptionItem.from(String.format("%s (%s)", pip, context.getString(R.string.pressing_back)),
-                    optionItem -> {
-                        playerData.setBackgroundMode(PlayerData.BACKGROUND_MODE_PIP);
-                        generalData.setBackgroundPlaybackShortcut(GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_BACK);
-                        onSetCallback.run();
-                    }, playerData.getBackgroundMode() == PlayerData.BACKGROUND_MODE_PIP &&
-                            generalData.getBackgroundPlaybackShortcut() == GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_BACK));
-        }
-
         String audio = context.getString(R.string.option_background_playback_only_audio);
         options.add(UiOptionItem.from(String.format("%s (%s)", audio, context.getString(R.string.pressing_home)),
                 optionItem -> {

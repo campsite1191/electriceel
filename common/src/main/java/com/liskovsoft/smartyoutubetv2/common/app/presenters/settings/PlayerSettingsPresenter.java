@@ -677,7 +677,6 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 PlayerTweaksData.PLAYER_BUTTON_PLAYBACK_QUEUE,
                 PlayerTweaksData.PLAYER_BUTTON_OPEN_CHANNEL,
                 PlayerTweaksData.PLAYER_BUTTON_SEARCH,
-                PlayerTweaksData.PLAYER_BUTTON_PIP,
                 PlayerTweaksData.PLAYER_BUTTON_VIDEO_SPEED,
                 PlayerTweaksData.PLAYER_BUTTON_SUBTITLES,
                 PlayerTweaksData.PLAYER_BUTTON_SUBSCRIBE,

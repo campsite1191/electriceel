@@ -504,8 +504,6 @@ public final class DiagnosticsReport {
         switch (mode) {
             case PlayerConstants.BACKGROUND_MODE_SOUND:
                 return "sound";
-            case PlayerConstants.BACKGROUND_MODE_PIP:
-                return "pip";
             case PlayerConstants.BACKGROUND_MODE_PLAY_BEHIND:
                 return "play_behind";
             case PlayerConstants.BACKGROUND_MODE_DEFAULT:
