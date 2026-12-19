@@ -3,13 +3,15 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.playback;
 import android.os.Build.VERSION;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Canvas;
+import android.graphics.Paint;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.TextUtils;
-import android.text.style.ImageSpan;
+import android.text.style.ReplacementSpan;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
@@ -1385,10 +1387,37 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         return TextUtils.concat(joined);
     }
 
+    // Roboto's cap height: the height of the digits the metadata icons sit next to
+    private static final float META_CAP_HEIGHT_RATIO = 0.72f;
+
+    /**
+     * The ink of each glyph in its 960 viewport (see the vendored Material Symbols sources in
+     * tools/material-symbols/): top and bottom as shares of the box. Material symbols fill 62-81%
+     * of their grid, so one box size made thumbs and chat a third taller than the digits.
+     */
+    private static float[] metaIconInkBounds(int resId) {
+        if (resId == R.drawable.modern_ic_visibility) {
+            return new float[] {160f / 960f, 760f / 960f};
+        }
+        if (resId == R.drawable.modern_ic_group) {
+            return new float[] {179f / 960f, 800f / 960f};
+        }
+        if (resId == R.drawable.modern_ic_thumb_up) {
+            return new float[] {62f / 960f, 840f / 960f};
+        }
+        if (resId == R.drawable.modern_ic_thumb_down) {
+            return new float[] {120f / 960f, 898f / 960f};
+        }
+        if (resId == R.drawable.modern_ic_chat) {
+            return new float[] {80f / 960f, 831f / 960f};
+        }
+        return new float[] {1f / 6f, 5f / 6f};
+    }
+
     /**
      * The icons of the metadata line (views, subscribers, like, dislike, comments): the same vectors as the
-     * action buttons, tinted as its text. Sized a little over the meta text (the glyphs have padding inside
-     * their bounds) and bottom-aligned, so a glyph sits on the text line like a character does.
+     * action buttons, tinted as its text. Sized so the glyph's ink is as tall as the digits and placed with
+     * its ink on the cap-height band above the baseline, so it sits next to the text like a character.
      */
     private CharSequence metaIcon(int resId) {
         Drawable drawable = ContextCompat.getDrawable(getContext(), resId);
@@ -1398,13 +1427,44 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         drawable = drawable.mutate();
         DrawableCompat.setTint(drawable, ContextCompat.getColor(getContext(), R.color.modern_player_meta_text));
-        int size = Math.round(getResources().getDimensionPixelSize(R.dimen.modern_player_meta_size) * 1.15f);
-        drawable.setBounds(0, 0, size, size);
 
         SpannableString result = new SpannableString(" ");
-        result.setSpan(new ImageSpan(drawable, ImageSpan.ALIGN_BOTTOM), 0, result.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        result.setSpan(new MetaIconSpan(drawable, metaIconInkBounds(resId)), 0, result.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
 
         return result;
+    }
+
+    /**
+     * A metadata glyph drawn beside the text: the ink of the glyph takes the cap height of the
+     * surrounding text and sits on the baseline.
+     */
+    private static final class MetaIconSpan extends ReplacementSpan {
+        private final Drawable mDrawable;
+        private final float mInkTop;
+        private final float mInkBottom;
+        private int mSize;
+
+        MetaIconSpan(Drawable drawable, float[] inkBounds) {
+            mDrawable = drawable;
+            mInkTop = inkBounds[0];
+            mInkBottom = inkBounds[1];
+        }
+
+        @Override
+        public int getSize(@NonNull Paint paint, CharSequence text, int start, int end, @Nullable Paint.FontMetricsInt fm) {
+            float inkHeight = paint.getTextSize() * META_CAP_HEIGHT_RATIO;
+            mSize = Math.round(inkHeight / (mInkBottom - mInkTop));
+            mDrawable.setBounds(0, 0, mSize, mSize);
+            return mSize;
+        }
+
+        @Override
+        public void draw(@NonNull Canvas canvas, CharSequence text, int start, int end, float x, int top, int y, int bottom, @NonNull Paint paint) {
+            canvas.save();
+            canvas.translate(x, y - mInkBottom * mSize);
+            mDrawable.draw(canvas);
+            canvas.restore();
+        }
     }
 
     /**
