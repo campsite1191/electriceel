@@ -128,6 +128,8 @@
     <dimen name="modern_player_button_icon">20dp</dimen>
     <dimen name="modern_player_group_gap">6dp</dimen>
     <dimen name="modern_player_separator_gap">4dp</dimen>
+    <!-- Between the elapsed time and the remaining one -->
+    <dimen name="modern_player_time_gap">8dp</dimen>
     <dimen name="modern_player_center_gap">9dp</dimen>
     <!-- Smallest space between the transport buttons and the start / end groups -->
     <dimen name="modern_player_transport_min_gap">18dp</dimen>

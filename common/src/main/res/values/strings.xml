@@ -793,7 +793,7 @@
     <string name="signin_view_error">Couldn\'t get the sign-in code</string>
     <string name="require_checked">Requires \"%s\"</string>
     <string name="msg_press_again_to_exit">Press again to exit</string>
-    <string name="player_remaining_time">Remaining: %s</string>
+    <string name="player_remaining_time">- %s</string>
     <string name="player_ending_time">Ends at %s</string>
     <string name="badge_new_content">NEW CONTENT</string>
     <string name="badge_live">LIVE</string>

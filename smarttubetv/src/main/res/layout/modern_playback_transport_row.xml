@@ -78,8 +78,8 @@
             android:focusable="true"
             android:orientation="horizontal" />
 
-        <!-- Current time start; speed, quality and total time end. clipChildren: the focus of the live indicator is drawn
-             past its label (see LiveFocusDrawable) -->
+        <!-- Elapsed (then remaining) time start; speed, quality and total time end. clipChildren: the focus of the live
+             indicator is drawn past its label (see LiveFocusDrawable) -->
         <RelativeLayout
             android:id="@+id/time_info"
             android:layout_width="match_parent"
@@ -97,8 +97,19 @@
                 android:layout_alignParentLeft="true"
                 android:layout_centerVertical="true" />
 
-            <!-- Speed, video and audio quality, then the remaining or ending time, then the duration: one end-aligned group,
-                 the quality line cut first when the row runs out of room. The dots show only between two labels -->
+            <!-- The remaining (or ending) time, right after the elapsed one -->
+            <TextView
+                android:id="@+id/ending_time"
+                style="@style/Modern.Player.Time"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="@dimen/modern_player_time_gap"
+                android:layout_toRightOf="@id/current_time"
+                android:singleLine="true" />
+
+            <!-- Speed, video and audio quality, then the duration: one end-aligned group, the quality line cut first when
+                 the row runs out of room. The dots show only between two labels -->
             <LinearLayout
                 android:id="@+id/end_time_info"
                 android:layout_width="wrap_content"
@@ -120,24 +131,6 @@
 
                 <TextView
                     android:id="@+id/quality_separator"
-                    style="@style/Modern.Player.Separator"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/modern_player_separator_gap"
-                    android:layout_marginEnd="@dimen/modern_player_separator_gap"
-                    android:importantForAccessibility="no"
-                    android:text="@string/modern_player_separator"
-                    android:visibility="gone" />
-
-                <TextView
-                    android:id="@+id/ending_time"
-                    style="@style/Modern.Player.Time"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:singleLine="true" />
-
-                <TextView
-                    android:id="@+id/time_separator"
                     style="@style/Modern.Player.Separator"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
