@@ -117,7 +117,9 @@ def translate(path_data: str, dx: float, dy: float) -> str:
             cmd = "L" if absolute else "l"
             first_pair = False
 
-    return "".join(out)
+    # Segments are space-separated: fused digit groups ("100,100200,200") would
+    # parse as one number.
+    return " ".join(out)
 
 
 def convert(svg: str) -> tuple[list[str], float, float]:
