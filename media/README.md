@@ -30,7 +30,7 @@ video continue to use SABR container requests.
 To run the module's tests from the repository root:
 
 ```sh
-./gradlew :media:testStbetaDebugUnitTest
+./gradlew :media:testDebugUnitTest
 ```
 
 ## Links ##

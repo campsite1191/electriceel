@@ -56,7 +56,7 @@ require_changelog() {
   fi
 }
 
-# Section 1: everything before "./gradlew :smarttubetv:assembleStstableRelease"
+# Section 1: everything before "./gradlew :smarttubetv:assembleRelease"
 1() {
   # Check the release notes before anything gets committed or tagged
   require_changelog
@@ -100,10 +100,10 @@ require_changelog() {
   done
 }
 
-# Section 2: "./gradlew :smarttubetv:assembleStstableRelease"
+# Section 2: "./gradlew :smarttubetv:assembleRelease"
 2() {
-  # Creating apk in smarttubetv/build/outputs/apk/ststable/release
-  ./gradlew :smarttubetv:assembleStstableRelease
+  # Creating apk in smarttubetv/build/outputs/apk/release
+  ./gradlew :smarttubetv:assembleRelease
 
   RC="${?}"
 
@@ -113,7 +113,7 @@ require_changelog() {
   fi
 }
 
-# Section 3: everything after "./gradlew :smarttubetv:assembleStstableRelease"
+# Section 3: everything after "./gradlew :smarttubetv:assembleRelease"
 3() {
   require_changelog
 

@@ -117,7 +117,8 @@ public final class DiagnosticsReport {
             // Required by the server
             app.put("versionName", versionName != null && !versionName.isEmpty() ? versionName : "unknown");
             app.put("versionCode", AppInfoHelpers.getAppVersionCode(context));
-            app.put("flavor", BuildConfig.FLAVOR);
+            // There are no product flavors anymore: the single personal build is the beta one.
+            app.put("flavor", "beta");
             app.put("buildType", BuildConfig.BUILD_TYPE);
 
             // A build of a checkout with changes has the version of the commit it's made from

@@ -2,7 +2,7 @@
 """Writes updates/electriceel_<flavor>.json, the manifest the in-app update checker reads.
 
 The checker (SharedModules/appupdatechecker2, AppVersionChecker.triggerFromJson) downloads it from
-raw.githubusercontent.com on master (common/src/st<flavor>/res/values/update_urls.xml), then:
+raw.githubusercontent.com on master (common/src/main/res/values/update_urls.xml), then:
   - offers an update only when the newest entry's versionName is higher than the installed one; versionCode
     is only passed on, so versions may share one (the script writes build.gradle's versionCode as is);
   - downloads the APK listed for the device's primary ABI (downloadUrlList_<abi>), else downloadUrlList, from GitHub;
@@ -101,8 +101,8 @@ def changelog_from_file(path):
     return lines
 
 
-def apk_url(version, flavor, abi):
-    return f"https://github.com/{REPO}/releases/download/{version}/ElectricEel_{flavor}_{version}_{abi}.apk"
+def apk_url(version, abi):
+    return f"https://github.com/{REPO}/releases/download/{version}/ElectricEel_{version}_{abi}.apk"
 
 
 def url_exists(url):
@@ -164,7 +164,7 @@ def main():
     print(f"Changelog from {source}", file=sys.stderr)
 
     urls = ({abi: args.url_template.format(abi=abi) for abi in ABIS} if args.url_template
-            else {abi: apk_url(version, args.flavor, abi) for abi in ABIS})
+            else {abi: apk_url(version, abi) for abi in ABIS})
 
     if not args.no_check:
         missing = [url for url in urls.values() if not url_exists(url)]
