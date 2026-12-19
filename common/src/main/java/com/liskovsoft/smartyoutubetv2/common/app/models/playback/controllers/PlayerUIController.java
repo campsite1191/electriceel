@@ -747,13 +747,7 @@ public class PlayerUIController extends BasePlayerController {
 
     @Override
     public void onViewPaused() {
-        if (getPlayer() != null && getPlayer().isInPIPMode()) {
-            // UI couldn't be properly displayed in PIP mode
-            getPlayer().showOverlay(false);
-            getPlayer().showDebugInfo(false);
-            getPlayer().setButtonState(R.id.action_video_stats, PlayerUI.BUTTON_OFF);
-            getPlayer().showSubtitles(false);
-        }
+        // NOP
     }
 
     private void resetButtonStates() {
@@ -1103,7 +1097,7 @@ public class PlayerUIController extends BasePlayerController {
         SearchPresenter.instance(getContext()).startSearch(null);
     }
     
-    private void onPipClicked() {
+    private void finishToBackground() {
         if (getPlayer() == null) {
             return;
         }
@@ -1154,8 +1148,6 @@ public class PlayerUIController extends BasePlayerController {
             onTimestampsClicked();
         } else if (buttonId == R.id.action_video_links) {
             onVideoLinksClicked();
-        } else if (buttonId == R.id.action_pip) {
-            onPipClicked();
         } else if (buttonId == R.id.action_search) {
             onSearchClicked();
         } else if (buttonId == R.id.action_video_stats) {
@@ -1476,7 +1468,7 @@ public class PlayerUIController extends BasePlayerController {
         SearchData searchData = getSearchData();
         if (searchData.isTempBackgroundModeEnabled()) {
             searchData.setTempBackgroundModeClass(clazz);
-            onPipClicked();
+            finishToBackground();
         }
     }
 

@@ -50,7 +50,6 @@ public class MotherActivity extends FragmentActivity {
     private static final float DEFAULT_DENSITY = 2.0f; // xhdpi
     private static final float DEFAULT_WIDTH = 1920f; // xhdpi
     private static DisplayMetrics sCachedDisplayMetrics;
-    protected static boolean sIsInPipMode;
     // Make static in case Don't keep activities enabled in Developer settings
     // The activities alive, so the one behind the settings panel takes a picked theme at once (see onThemePicked)
     private static final Set<MotherActivity> sInstances = Collections.newSetFromMap(new WeakHashMap<>());
@@ -593,7 +592,6 @@ public class MotherActivity extends FragmentActivity {
      */
     public static void invalidate() {
         sCachedDisplayMetrics = null;
-        sIsInPipMode = false;
     }
 
     public static DisplayMetrics getCachedDisplayMetrics() {

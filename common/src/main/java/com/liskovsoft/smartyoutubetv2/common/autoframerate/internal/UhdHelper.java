@@ -543,13 +543,6 @@ public class UhdHelper {
             return false;
         }
 
-        Context context = window.getContext();
-
-        if (Build.VERSION.SDK_INT >= 24 && context instanceof android.app.Activity
-                && ((android.app.Activity) context).isInPictureInPictureMode()) {
-            return false;
-        }
-
         android.view.View decorView = window.peekDecorView();
 
         return decorView != null && decorView.isShown();
@@ -889,10 +882,6 @@ public class UhdHelper {
         }
 
         Context context = window.getContext();
-
-        if (context instanceof android.app.Activity && ((android.app.Activity) context).isInPictureInPictureMode()) {
-            return 0;
-        }
 
         try {
             DisplayManager displayManager = (DisplayManager) context.getSystemService(Context.DISPLAY_SERVICE);

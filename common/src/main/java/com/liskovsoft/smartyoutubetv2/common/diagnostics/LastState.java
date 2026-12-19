@@ -57,7 +57,6 @@ public final class LastState {
     private static String sActivity;
     @Nullable
     private static String sActivityName;
-    private static boolean sIsPip;
     /**
      * What started the process (Android 15+), e.g. "launcher" or "job". Null when not known.
      */
@@ -104,16 +103,6 @@ public final class LastState {
                     });
                 }
             });
-        }
-    }
-
-    /**
-     * The player went in or out of picture-in-picture (see PlaybackActivity)
-     */
-    public static void onPictureInPicture(Context context, boolean isPip) {
-        if (isPip != sIsPip) {
-            sIsPip = isPip;
-            save(context);
         }
     }
 
@@ -165,10 +154,6 @@ public final class LastState {
             state.put("player", sHasPlayer);
             state.put("playing", sIsPlaying);
             state.put("activity", sActivity != null ? sActivity : "none");
-
-            if (sIsPip) {
-                state.put("pip", true);
-            }
 
             if (sStartReason != null) {
                 state.put("startReason", sStartReason);
@@ -419,7 +404,6 @@ public final class LastState {
         sIsPlaying = false;
         sActivity = null;
         sActivityName = null;
-        sIsPip = false;
         sStartReason = null;
         sSavedMs = -1;
         sClock = SystemClock::elapsedRealtime;

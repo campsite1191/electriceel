@@ -79,7 +79,7 @@ public class VideoStartController extends BasePlayerController implements VideoS
 
         // In PIP it plays on, but there's no room for the graph. Under a dialog of the player (e.g. its settings), it wasn't left.
         // Behind another screen, it's left unless it's back in a moment (see VideoStarts#onViewPaused).
-        if (player == null || (!player.isInPIPMode() && !getAppDialogPresenter().isDialogShown())) {
+        if (player == null || !getAppDialogPresenter().isDialogShown()) {
             VideoStarts.onViewPaused();
         }
 
@@ -103,7 +103,7 @@ public class VideoStartController extends BasePlayerController implements VideoS
             return;
         }
 
-        boolean isWanted = !player.isEmbed() && !player.isInPIPMode()
+        boolean isWanted = !player.isEmbed()
                 && player.getButtonState(R.id.action_video_stats) == PlayerUI.BUTTON_ON
                 && getContext() != null && DebuggingData.instance(getContext()).isStartGraphShown();
         VideoStart start = isWanted ? (mStart != null ? mStart : VideoStarts.snapshot()) : null;

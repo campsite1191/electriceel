@@ -10,7 +10,6 @@
     <item name="action_video_speed" type="id"/>
     <item name="action_repeat" type="id"/>
     <item name="action_search" type="id"/>
-    <item name="action_pip" type="id"/>
     <item name="action_info" type="id"/>
     <item name="action_share" type="id"/>
     <item name="action_sound_off" type="id"/>

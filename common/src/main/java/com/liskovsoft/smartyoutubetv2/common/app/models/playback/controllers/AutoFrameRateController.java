@@ -1028,7 +1028,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
      * seamlessly under the Home screen.
      */
     private boolean isFrameRateTold() {
-        return Build.VERSION.SDK_INT >= 31 && isAppAfrActive() && !getPlayer().isInPIPMode();
+        return Build.VERSION.SDK_INT >= 31 && isAppAfrActive();
     }
 
     /**

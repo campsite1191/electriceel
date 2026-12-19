@@ -501,11 +501,6 @@ public class EmbedPlayerView extends PlayerView implements PlaybackView {
     }
 
     @Override
-    public boolean isInPIPMode() {
-        return false;
-    }
-
-    @Override
     public boolean containsMedia() {
         if (mExoPlayerController == null) {
             return false;

@@ -90,17 +90,6 @@ public class LastStateTest {
     }
 
     @Test
-    public void pictureInPictureIsKept() throws Exception {
-        LastState.onPictureInPicture(getContext(), true);
-
-        assertTrue(LastState.find(getContext(), 100, T0 + 1_000).getBoolean("pip"));
-
-        LastState.onPictureInPicture(getContext(), false);
-
-        assertFalse(LastState.find(getContext(), 100, T0 + 1_000).has("pip"));
-    }
-
-    @Test
     public void anotherProcessesStateIsntItsExits() {
         LastState.onPlayer(getContext(), true, true);
 

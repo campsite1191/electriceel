@@ -483,7 +483,7 @@ public class SponsorBlockController extends BasePlayerController {
                 || (skipDurationMs < getSponsorBlockData().getIgnoredDurationMs());
 
         if (!isDurationIgnored) {
-            if (type == SponsorBlockData.ACTION_SKIP_ONLY || getPlayer().isInPIPMode() || isEmbedPlayer()) {
+            if (type == SponsorBlockData.ACTION_SKIP_ONLY || isEmbedPlayer()) {
                 simpleSkip(skipPosMs);
             } else if (type == SponsorBlockData.ACTION_SKIP_WITH_TOAST) {
                 messageSkip(skipPosMs, skipMessage);

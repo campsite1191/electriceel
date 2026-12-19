@@ -177,10 +177,6 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
                 getContext() instanceof Activity && Utils.checkActivity((Activity) getContext()); // Check that activity is not in Finishing state
     }
 
-    public boolean isInPipMode() {
-        return getView() != null && getView().isInPIPMode();
-    }
-
     public boolean isOverlayShown() {
         return getView() != null && getView().isOverlayShown();
     }

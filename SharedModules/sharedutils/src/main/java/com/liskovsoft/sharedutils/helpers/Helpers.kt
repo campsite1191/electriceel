@@ -640,16 +640,6 @@ class Helpers {
         }
 
         @JvmStatic
-        fun isPictureInPictureSupported(context: Context?): Boolean {
-            if (context == null) {
-                return false
-            }
-
-            return Build.VERSION.SDK_INT >= 24 &&
-                context.packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
-        }
-
-        @JvmStatic
         fun isAndroidTV(context: Context?): Boolean {
             val pm = context!!.packageManager
 

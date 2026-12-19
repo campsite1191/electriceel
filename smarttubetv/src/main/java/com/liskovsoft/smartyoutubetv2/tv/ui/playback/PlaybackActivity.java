@@ -150,35 +150,6 @@ public class PlaybackActivity extends LeanbackActivity {
         return super.onGenericMotionEvent(event);
     }
 
-    // For N devices that support it, not "officially"
-    // More: https://medium.com/s23nyc-tech/drop-in-android-video-exoplayer2-with-picture-in-picture-e2d4f8c1eb30
-    @TargetApi(24)
-    @SuppressWarnings("deprecation")
-    private void enterPipMode() {
-        // NOTE: When exiting PIP mode onPause is called immediately after onResume
-
-        // Also, avoid enter pip on stop!
-        // More info: https://developer.android.com/guide/topics/ui/picture-in-picture#continuing_playback
-
-        if (Helpers.isPictureInPictureSupported(this)) {
-            if (wannaEnterToPip()) {
-                Log.d(TAG, "Entering PIP mode...");
-
-                try {
-                    if (Build.VERSION.SDK_INT >= 26) {
-                        PictureInPictureParams.Builder params = new PictureInPictureParams.Builder();
-                        enterPictureInPictureMode(params.build());
-                    } else {
-                        enterPictureInPictureMode();
-                    }
-                } catch (Exception e) {
-                    // Device doesn't support picture-in-picture mode
-                    Log.e(TAG, e.getMessage());
-                }
-            }
-        }
-    }
-
     /**
      * BACK pressed, PIP player's button pressed
      */
@@ -195,13 +166,7 @@ public class PlaybackActivity extends LeanbackActivity {
         // Also, avoid enter pip on stop!
         // More info: https://developer.android.com/guide/topics/ui/picture-in-picture#continuing_playback
 
-        // NOTE: block back button for PIP.
-        // User pressed PIP button in the player.
-        if (!skipPip()) {
-            enterPipMode(); // NOTE: without this call app will hangs when pressing on PIP button
-        }
-
-        if (doNotDestroy() && !skipPip()) {
+        if (doNotDestroy()) {
             mPlaybackFragment.blockEngine(true);
             // Ensure to opening this activity when the user is returning to the app
             getViewManager().blockTop(this);
@@ -270,16 +235,6 @@ public class PlaybackActivity extends LeanbackActivity {
         super.onVisibleBehindCanceled();
     }
 
-    @Override
-    public void onPictureInPictureModeChanged(boolean isInPictureInPictureMode) {
-        super.onPictureInPictureModeChanged(isInPictureInPictureMode);
-
-        LastState.onPictureInPicture(this, isInPictureInPictureMode);
-        // The refresh rate that stands for the video's mode is for the full screen only (Android 14+)
-        UhdHelper.syncPreferredRefreshRate(getWindow());
-        mPlaybackFragment.onPIPChanged(isInPictureInPictureMode);
-    }
-
     /**
      * HOME or BACK pressed
      */
@@ -296,16 +251,6 @@ public class PlaybackActivity extends LeanbackActivity {
                 enterBackgroundPlayMode();
                 // Do we need to do something additional when running Play Behind?
                 break;
-            case PlayerData.BACKGROUND_MODE_PIP:
-                enterPipMode();
-                if (doNotDestroy()) {
-                    mPlaybackFragment.blockEngine(true);
-                    // Ensure to opening this activity when the user will return to the app
-                    getViewManager().blockTop(this);
-                    // Enable collapse app to Home launcher
-                    //getViewManager().enableMoveToBack(true);
-                }
-                break;
             case PlayerData.BACKGROUND_MODE_SOUND:
                 if (doNotDestroy()) {
                     // Ensure to continue a playback
@@ -317,40 +262,16 @@ public class PlaybackActivity extends LeanbackActivity {
         }
     }
 
-    public boolean isInPipMode() {
-        if (Build.VERSION.SDK_INT < 24) {
-            return false;
-        }
-
-        return isInPictureInPictureMode();
-    }
-
     public PlaybackView getPlaybackView() {
         return mPlaybackFragment;
-    }
-
-    private boolean skipPip() {
-        return isBackPressed() && getGeneralData().getBackgroundPlaybackShortcut() == GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_HOME;
     }
 
     private boolean isEngineBlocked() {
         return mPlaybackFragment != null && mPlaybackFragment.isEngineBlocked();
     }
 
-    @TargetApi(24)
-    private boolean wannaEnterToPip() {
-        //return mPlaybackFragment != null && mPlaybackFragment.getBackgroundMode() == PlayerEngine.BACKGROUND_MODE_PIP && !isInPictureInPictureMode();
-        //return mPlaybackFragment != null && mPlaybackFragment.isEngineBlocked() && !isInPictureInPictureMode();
-        boolean isPip = getPlayerData().getBackgroundMode() == PlayerData.BACKGROUND_MODE_PIP || isEngineBlocked();
-        return isPip && !isInPictureInPictureMode();
-    }
-
     private boolean doNotDestroy() {
-        sIsInPipMode = isInPipMode();
-        //return sIsInPipMode || mPlaybackFragment.getBackgroundMode() == PlayerEngine.BACKGROUND_MODE_SOUND;
-        //return sIsInPipMode || mPlaybackFragment.isEngineBlocked();
-        boolean isBackground = getPlayerData().getBackgroundMode() == PlayerEngine.BACKGROUND_MODE_SOUND || isEngineBlocked();
-        return sIsInPipMode || isBackground;
+        return getPlayerData().getBackgroundMode() == PlayerEngine.BACKGROUND_MODE_SOUND || isEngineBlocked();
     }
 
     //private boolean isBackgroundBackEnabled() {

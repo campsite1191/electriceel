@@ -163,47 +163,6 @@ public class AutoFrameRateHintTest {
         assertNull(controller.mHints.get(1));
     }
 
-    /**
-     * Audit 5: in PIP nothing is told: the PIP window's surface switched the display seamlessly under the Home screen
-     */
-    @Test
-    @Config(sdk = 31)
-    public void nothingIsToldInPip() {
-        getPlayerData().setAfrEnabled(true);
-        TestController controller = new TestController(LONG_MS);
-        controller.mIsInPip[0] = true;
-
-        controller.updateHintAndBackend();
-
-        assertTrue(controller.mHints.isEmpty());
-    }
-
-    /**
-     * Audit 5: cleared as the player goes into PIP, told again once it's full screen
-     */
-    @Test
-    @Config(sdk = 31)
-    public void theHintIsClearedInPipAndToldAgainOutOfIt() throws Exception {
-        getPlayerData().setAfrEnabled(true);
-        TestController controller = new TestController(LONG_MS);
-        controller.updateHintAndBackend();
-        Field loaded = AutoFrameRateController.class.getDeclaredField("mIsVideoLoaded");
-        loaded.setAccessible(true);
-        loaded.set(controller, true);
-
-        controller.mIsInPip[0] = true;
-        controller.onPlayerHidden();
-
-        assertEquals(2, controller.mHints.size());
-        assertNull(controller.mHints.get(1));
-
-        controller.mIsInPip[0] = false;
-        controller.onPlayerShown();
-
-        assertEquals(3, controller.mHints.size());
-        assertEquals(controller.mHints.get(0), controller.mHints.get(2));
-    }
-
     private static String backend(long durationMs) {
         new TestController(durationMs).updateHintAndBackend();
 
@@ -230,12 +189,11 @@ public class AutoFrameRateHintTest {
          * The hints given to the player, in order
          */
         private final List<VideoFrameRateHint> mHints = new ArrayList<>();
-        private final boolean[] mIsInPip = new boolean[1];
         private boolean mIsEmbed;
 
         private TestController(long durationMs) {
             setAltContext(RuntimeEnvironment.getApplication());
-            mPlayer = player(durationMs, mHints, mIsInPip);
+            mPlayer = player(durationMs, mHints);
         }
 
         @Override
@@ -249,7 +207,7 @@ public class AutoFrameRateHintTest {
         }
     }
 
-    private static PlaybackView player(long durationMs, List<VideoFrameRateHint> hints, boolean[] isInPip) {
+    private static PlaybackView player(long durationMs, List<VideoFrameRateHint> hints) {
         Video video = new Video();
         FormatItem format = (FormatItem) Proxy.newProxyInstance(FormatItem.class.getClassLoader(), new Class<?>[]{FormatItem.class},
                 (proxy, method, args) -> {
@@ -279,8 +237,6 @@ public class AutoFrameRateHintTest {
                         case "setVideoFrameRateHint":
                             hints.add((VideoFrameRateHint) args[0]);
                             return null;
-                        case "isInPIPMode":
-                            return isInPip[0];
                         default:
                             return defaultValue(method.getReturnType());
                     }

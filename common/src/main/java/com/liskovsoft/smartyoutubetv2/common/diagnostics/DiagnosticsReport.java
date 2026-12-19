@@ -498,7 +498,7 @@ public final class DiagnosticsReport {
     }
 
     /**
-     * E.g. pip (see PlayerConstants#BACKGROUND_MODE_PIP)
+     * E.g. sound (see PlayerConstants#BACKGROUND_MODE_SOUND)
      */
     private static String getBackgroundModeName(int mode) {
         switch (mode) {

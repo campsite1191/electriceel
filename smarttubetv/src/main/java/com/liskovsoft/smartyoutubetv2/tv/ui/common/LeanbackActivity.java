@@ -107,7 +107,7 @@ public abstract class LeanbackActivity extends MotherActivity {
      * makes WindowManager look for the focus again.
      */
     private void restoreWindowFocusIfLost() {
-        if (isFinishing() || hasWindowFocus() || isInPictureInPictureMode()) {
+        if (isFinishing() || hasWindowFocus()) {
             return;
         }
 

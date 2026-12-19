@@ -370,29 +370,6 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         mPlaybackPresenter.onFinish();
     }
 
-    public void onPIPChanged(boolean isInPIP) {
-        if (!isInPIP) {
-            // Fix partially disappeared buttons after exit from PIP???
-            notifyPlaybackRowChanged();
-
-            // Full screen again: the display may switch to the video's mode (see AutoFrameRateController#onPlayerShown). FIX: not for
-            // a PIP window closed (it's out of PIP too, not resumed): the playback was held for a window going away.
-            AutoFrameRateController afrController = mPlaybackPresenter.getController(AutoFrameRateController.class);
-
-            if (afrController != null && isResumed()) {
-                afrController.onPlayerShown();
-            }
-        } else {
-            // FIX: into PIP: Android doesn't switch the display for it (see AutoFrameRateController#onPlayerHidden)
-            AutoFrameRateController afrController = mPlaybackPresenter.getController(AutoFrameRateController.class);
-
-            if (afrController != null) {
-                afrController.onPlayerHidden();
-            }
-        }
-
-        updateCards(isControlsOverlayVisible());
-    }
 
     /**
      * Keys of the cards over the video, before the player's: up while the end screen's cards or an info card's teaser show and the
@@ -464,7 +441,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
      * The cards show over the video, not over the controls or in PIP
      */
     private void updateCards(boolean isControlsVisible) {
-        showCards(!isControlsVisible && !isInPIPMode());
+        showCards(!isControlsVisible);
     }
 
     /**
@@ -1658,18 +1635,6 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     }
 
     @Override
-    public boolean isInPIPMode() {
-        PlaybackActivity playbackActivity = (PlaybackActivity) getActivity();
-
-        if (playbackActivity == null) {
-            return false;
-        }
-
-        // Old api fix
-        return playbackActivity.isInPipMode();
-    }
-
-    @Override
     public boolean containsMedia() {
         return mExoPlayerController.containsMedia();
     }
@@ -2281,7 +2246,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
      * Also UI may auto hide if user holds seek (< or > buttons).
      */
     private boolean forbidShowOverlay(boolean show) {
-        boolean showUiInPip = show && isInPIPMode();
+        boolean showUiInPip = false;
         boolean hideUiSeeking = !show && mPlayerGlue != null && mPlayerGlue.isSeeking();
         return showUiInPip || hideUiSeeking;
     }
