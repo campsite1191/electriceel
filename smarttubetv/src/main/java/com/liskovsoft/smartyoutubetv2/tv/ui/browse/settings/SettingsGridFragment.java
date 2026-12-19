@@ -26,7 +26,6 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.common.LeanbackActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.common.UriBackgroundManager;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.fragments.GridFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.settingscards.SettingsCardsLayout;
-import com.liskovsoft.smartyoutubetv2.tv.ui.settingscards.SettingsPassword;
 import com.liskovsoft.smartyoutubetv2.tv.ui.settingscards.SettingsSearchBar;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
@@ -76,7 +75,7 @@ public class SettingsGridFragment extends GridFragment implements SettingsSectio
         mCardsLayout = SettingsCardsLayout.attach(view, getBrowseGrid());
         mCardsLayout.setTitle(mTitle);
         mSearchBar = SettingsSearchBar.attach(view, view.findViewById(R.id.settings_cards_title),
-                open -> SettingsPassword.run(getContext(), open));
+                open -> open.run());
         int columns = getGridPresenter().getNumberOfColumns();
         // Up from the first row goes to the search bar
         GridFragmentHelper.enableDownToShorterRow(getBrowseGrid(), columns, event -> mSearchBar != null
@@ -185,7 +184,7 @@ public class SettingsGridFragment extends GridFragment implements SettingsSectio
                                   RowPresenter.ViewHolder rowViewHolder, Row row) {
 
             if (item instanceof SettingsItem) {
-                SettingsPassword.run(getContext(), () -> {
+                {
                     // The lists inside the panel are titled "<Parent> - <List>", e.g. "About - Changelog"
                     AppDialogPresenter dialogPresenter = AppDialogPresenter.instance(getContext());
                     dialogPresenter.enableNestedTitles(true);
@@ -194,7 +193,7 @@ public class SettingsGridFragment extends GridFragment implements SettingsSectio
                     } finally {
                         dialogPresenter.enableNestedTitles(false);
                     }
-                });
+                }
 
                 // Close PIP inside Settings section
                 //if (PlaybackPresenter.instance(getContext()).isInPipMode()) {

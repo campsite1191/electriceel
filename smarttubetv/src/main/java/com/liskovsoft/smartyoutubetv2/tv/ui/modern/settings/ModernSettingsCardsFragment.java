@@ -26,7 +26,6 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernText;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTheme;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.dialogs.ModernDialogActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.settingscards.SettingsCardLongPress;
-import com.liskovsoft.smartyoutubetv2.tv.ui.settingscards.SettingsPassword;
 import com.liskovsoft.smartyoutubetv2.tv.ui.settingscards.SettingsSearchBar;
 
 import java.util.ArrayList;
@@ -82,12 +81,11 @@ public class ModernSettingsCardsFragment extends Fragment implements SettingsCar
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        // The cards here open without the password (it was asked on the way in), a setting the search finds can be anywhere
         // A setting found opens as a page, as from its card
-        mSearchBar = SettingsSearchBar.attach(view, mTitle, open -> SettingsPassword.run(getContext(), () -> {
+        mSearchBar = SettingsSearchBar.attach(view, mTitle, open -> {
             ModernDialogActivity.requestPage();
             open.run();
-        }));
+        });
         mPresenter.onViewInitialized();
     }
 

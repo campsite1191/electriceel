@@ -202,44 +202,6 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
     }
 
     /**
-     * The Password options card of the System settings, in General (was in the General panel)
-     */
-    public void showPasswords() {
-        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_password_options),
-                this::appendPasswordsRows, mOnFinish);
-    }
-
-    /**
-     * The rows of the panel showPasswords shows (see SettingsPanel)
-     */
-    public void appendPasswordsRows(SettingsRows settingsPresenter) {
-        List<OptionItem> options = new ArrayList<>();
-
-        options.add(UiOptionItem.from(getContext().getString(R.string.protect_settings_with_password),
-                option -> {
-                    if (option.isSelected()) {
-                        showPasswordDialog(AppDialogPresenter.instance(getContext()), null);
-                    } else {
-                        mGeneralData.setSettingsPassword(null);
-                    }
-                },
-                mGeneralData.getSettingsPassword() != null));
-
-        options.add(UiOptionItem.from(getContext().getString(R.string.enable_master_password),
-                option -> {
-                    if (option.isSelected()) {
-                        showMasterPasswordDialog(AppDialogPresenter.instance(getContext()), null);
-                    } else {
-                        mGeneralData.setMasterPassword(null);
-                    }
-                },
-                mGeneralData.getMasterPassword() != null));
-
-        String title = getContext().getString(R.string.settings_password_options);
-        settingsPresenter.appendToggleCategory(title, options);
-    }
-
-    /**
      * The Exit from options card of the System settings, in General (was in the General panel): one list, the app exit opens from it
      */
     public void showExit() {
@@ -323,11 +285,10 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
                 option -> {
                     if (option.isSelected()) {
                         AppDialogUtil.showConfirmationDialog(getContext(), getContext().getString(R.string.lost_setting_warning),
-                                () -> showPasswordDialog(AppDialogPresenter.instance(getContext()), () -> enableChildMode(option.isSelected())),
+                                () -> enableChildMode(true),
                                 () -> AppDialogPresenter.instance(getContext()).closeDialog());
                     } else {
-                        mGeneralData.setSettingsPassword(null);
-                        enableChildMode(option.isSelected());
+                        enableChildMode(false);
                         AppDialogPresenter.instance(getContext()).closeDialog();
                     }
                 },
@@ -432,27 +393,6 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         }
     }
 
-    private void showPasswordDialog(AppDialogPresenter settingsPresenter, Runnable onSuccess) {
-        if (mGeneralData.getSettingsPassword() != null) {
-            if (onSuccess != null) {
-                onSuccess.run();
-            }
-            return;
-        }
-
-        settingsPresenter.closeDialog();
-        PasswordDialog.showNew(
-                getContext(),
-                getContext().getString(R.string.protect_settings_with_password),
-                newValue -> {
-                    mGeneralData.setSettingsPassword(newValue);
-                    if (onSuccess != null) {
-                        onSuccess.run();
-                    }
-                    return true;
-                });
-    }
-
     private void showDataApiKeyDialog(AppDialogPresenter settingsPresenter) {
         settingsPresenter.closeDialog();
         SimpleEditDialog.show(
@@ -480,24 +420,4 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
                 error -> MessageHelpers.showLongMessage(context, context.getString(R.string.data_api_key_fails, error.getMessage())));
     }
 
-    private void showMasterPasswordDialog(AppDialogPresenter settingsPresenter, Runnable onSuccess) {
-        if (mGeneralData.getMasterPassword() != null) {
-            if (onSuccess != null) {
-                onSuccess.run();
-            }
-            return;
-        }
-
-        settingsPresenter.closeDialog();
-        PasswordDialog.showNew(
-                getContext(),
-                getContext().getString(R.string.enable_master_password),
-                newValue -> {
-                    mGeneralData.setMasterPassword(newValue);
-                    if (onSuccess != null) {
-                        onSuccess.run();
-                    }
-                    return true;
-                });
-    }
 }

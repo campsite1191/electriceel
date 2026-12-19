@@ -49,7 +49,6 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernSearchColumns;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernText;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTheme;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernOptionRow;
-import com.liskovsoft.smartyoutubetv2.tv.ui.settingscards.SettingsPassword;
 import com.liskovsoft.smartyoutubetv2.tv.ui.settingscards.SettingsSearchBar;
 
 import java.util.ArrayList;
@@ -407,7 +406,7 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         // Its listeners are on the window's views
-        mSearchBar = SettingsSearchBar.attach(this, mTitle, open -> SettingsPassword.run(mActivity, () -> {
+        mSearchBar = SettingsSearchBar.attach(this, mTitle, open -> {
             int pages = mPages.size();
             String section = SettingsCardsPresenter.instance(mActivity).getPath();
             open.run();
@@ -417,7 +416,7 @@ public class ModernDialogPageView extends FrameLayout implements AppDialogView {
             if (mPages.size() == pages && !TextUtils.equals(section, SettingsCardsPresenter.instance(mActivity).getPath())) {
                 finish();
             }
-        }));
+        });
         // In the page's tone, as its title: the bar takes the one of the scheme in use as it's attached
         mSearchBar.applyTone(toneContext(mPreviewLight), mPreviewLight);
     }

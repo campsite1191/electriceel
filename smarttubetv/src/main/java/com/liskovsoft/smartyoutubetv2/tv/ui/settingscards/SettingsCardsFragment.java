@@ -124,9 +124,9 @@ public class SettingsCardsFragment extends GridFragment implements SettingsCards
         // restore the position it had, where another card can be: the cards are sorted in the language of the app, which can change.
         getBrowseGrid().setSaveEnabled(false);
         mCardsLayout = SettingsCardsLayout.attach(view, getBrowseGrid());
-        // The cards here open without the password (it was asked on the way in), a setting the search finds can be anywhere
+        // A setting the search finds can be anywhere
         mSearchBar = SettingsSearchBar.attach(view, view.findViewById(R.id.settings_cards_title),
-                open -> SettingsPassword.run(getContext(), open));
+                open -> open.run());
     }
 
     @Override

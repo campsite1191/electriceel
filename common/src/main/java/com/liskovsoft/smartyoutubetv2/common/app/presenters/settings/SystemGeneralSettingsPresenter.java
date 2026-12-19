@@ -60,9 +60,6 @@ public class SystemGeneralSettingsPresenter extends BasePresenter<Void> implemen
         items.add(new SettingsItem(context.getString(R.string.network_settings),
                 () -> GeneralSettingsPresenter.instance(context).showNetwork(), R.drawable.settings_network)
                 .setPanel(rows -> GeneralSettingsPresenter.instance(context).appendNetworkRows(rows)));
-        items.add(new SettingsItem(context.getString(R.string.settings_password_options),
-                () -> GeneralSettingsPresenter.instance(context).showPasswords(), R.drawable.settings_password)
-                .setPanel(rows -> GeneralSettingsPresenter.instance(context).appendPasswordsRows(rows)));
         items.add(new SettingsItem(context.getString(R.string.settings_remember_options),
                 () -> GeneralSettingsPresenter.instance(context).showRemember(), R.drawable.settings_remember)
                 .setPanel(rows -> GeneralSettingsPresenter.instance(context).appendRememberRows(rows)).setRebuildable());

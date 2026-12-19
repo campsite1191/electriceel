@@ -234,7 +234,6 @@
     <string name="settings_time_options">Time options</string>
     <string name="settings_system">System</string>
     <string name="settings_exit_options">Exit from options</string>
-    <string name="settings_password_options">Password options</string>
     <string name="settings_remember_options">Remember options</string>
     <string name="settings_voice_engine">Voice engine</string>
     <string name="settings_updates">Updates</string>
@@ -866,8 +865,6 @@
     <string name="dearrow_status">Check DeArrow server status</string>
     <string name="player_show_quality_info_bitrate">Add bitrate into the quality info</string>
     <string name="player_speed_button_old_behavior">Revert old behavior of the speed button</string>
-    <string name="protect_settings_with_password">Protect all settings with password</string>
-    <string name="enter_settings_password">Enter settings password</string>
     <string name="child_mode">Child mode</string>
     <string name="child_mode_desc">In this mode, the user can\'t use search or see any suggested content. The settings page will be password protected.</string>
     <string name="child_mode_channel_unavailable">This channel isn\'t available in Child mode</string>
@@ -926,8 +923,6 @@
     <string name="okhttp_desc">This network engine is the slowest one but has good stability.</string>
     <string name="select_channel_section">Open corresponding section when the app launched from ATV Channels</string>
     <string name="enable_voice_search_desc">The official app will be replaced with a so-called \"bridge\". A bridge helps to transfer global search requests to our app.</string>
-    <string name="enable_master_password">Enable master password</string>
-    <string name="enter_master_password">Enter master password</string>
     <string name="disable_stream_buffer">Disable buffer on streams</string>
     <string name="disable_stream_buffer_desc">Fix for situations when the stream too far behind. Note: the stream may start to lag.</string>
     <string name="audio_language">Audio language</string>

@@ -23,7 +23,6 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernText;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTheme;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.dialogs.ModernDialogActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.settingscards.SettingsCardLongPress;
-import com.liskovsoft.smartyoutubetv2.tv.ui.settingscards.SettingsPassword;
 import com.liskovsoft.smartyoutubetv2.tv.ui.settingscards.SettingsSearchBar;
 
 import java.util.ArrayList;
@@ -72,10 +71,10 @@ public class ModernSettingsView extends FrameLayout implements ModernSection {
         super.onAttachedToWindow();
         // Its listeners are on the window's views
         // A setting found opens as a page, as from its card
-        mSearchBar = SettingsSearchBar.attach(this, mTitle, open -> SettingsPassword.run(getContext(), () -> {
+        mSearchBar = SettingsSearchBar.attach(this, mTitle, open -> {
             ModernDialogActivity.requestPage();
             open.run();
-        }));
+        });
     }
 
     @Override
@@ -127,8 +126,7 @@ public class ModernSettingsView extends FrameLayout implements ModernSection {
         text.setText(ModernText.sentenceCase(item.title));
         row.setOnClickListener(v -> {
             if (item.onClick != null) {
-                // Same protection as the classic settings (see SettingsPassword)
-                SettingsPassword.run(getContext(), () -> open(item));
+                open(item);
             }
         });
         // The addresses of the category as QR codes, without the settings password: they're public (see SettingsLinksPresenter)

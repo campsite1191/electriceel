@@ -57,7 +57,7 @@ internal class PoTokenCloudServiceTest {
             if (poToken?.poToken != null)
                 break
 
-            baseUrl = Helpers.getNextValue(PO_TOKEN_CLOUD_BASE_URLS, PO_TOKEN_CLOUD_BASE_URLS[i])
+            baseUrl = Helpers.getNextValue(PO_TOKEN_CLOUD_BASE_URLS, PO_TOKEN_CLOUD_BASE_URLS[i]) ?: baseUrl
 
             if (i < (retryTimes - 1))
                 delay(50_000)

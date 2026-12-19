@@ -75,8 +75,6 @@ public class GeneralData implements ProfileChangeListener {
     private boolean mIsHideShortsFromHistoryEnabled;
     private boolean mIsVPNEnabled;
     private boolean mIsGlobalClockEnabled;
-    private String mSettingsPassword;
-    private String mMasterPassword;
     private boolean mIsChildModeEnabled;
     private boolean mIsHistoryEnabled;
     private int mHistoryState;
@@ -340,26 +338,6 @@ public class GeneralData implements ProfileChangeListener {
 
     public void setGlobalClockEnabled(boolean enable) {
         mIsGlobalClockEnabled = enable;
-        persistState();
-    }
-
-    public String getSettingsPassword() {
-        return mSettingsPassword;
-    }
-
-    public void setSettingsPassword(String password) {
-        mSettingsPassword = password;
-
-        persistState();
-    }
-
-    public String getMasterPassword() {
-        return mMasterPassword;
-    }
-
-    public void setMasterPassword(String password) {
-        mMasterPassword = password;
-
         persistState();
     }
 
@@ -666,14 +644,12 @@ public class GeneralData implements ProfileChangeListener {
         mPendingStreams = Helpers.parseList(split, 30, Video::fromString);
         mIsGlobalClockEnabled = Helpers.parseBoolean(split, 31, true);
         //mTimeFormat = Helpers.parseInt(split, 32, -1);
-        mSettingsPassword = Helpers.parseStr(split, 33);
         mIsChildModeEnabled = Helpers.parseBoolean(split, 34, false);
         mIsHistoryEnabled = Helpers.parseBoolean(split, 35, true);
         // 36, 37: the screensaver's timeout and mode (removed, see FR-008)
         mIsAltAppIconEnabled = Helpers.parseBoolean(split, 38, false);
         mVersionCode = Helpers.parseInt(split, 39, -1);
         mIsSelectChannelSectionEnabled = Helpers.parseBoolean(split, 40, false);
-        mMasterPassword = Helpers.parseStr(split, 41);
         // StackOverflow on old devices?
         //mIsOldHomeLookEnabled = Helpers.parseBoolean(split, 42, Build.VERSION.SDK_INT <= 19);
         mIsOldUpdateNotificationsEnabled = Helpers.parseBoolean(split, 43, false);
@@ -724,8 +700,8 @@ public class GeneralData implements ProfileChangeListener {
                 mFastForwardRewindAction, null, null, mIsBridgeCheckEnabled, mIsOkButtonLongPressDisabled, mLastPlaylistId,
                 null, mIsHideUpcomingEnabled, mPageUpDownAction, null, mChannelUpDownAction, null, null, null, null, null,
                 mIsHideShortsFromHomeEnabled, mIsHideShortsFromHistoryEnabled, null, mIsVPNEnabled, mLastPlaylistTitle,
-                mPlaylistOrder, mPendingStreams, mIsGlobalClockEnabled, null, mSettingsPassword, mIsChildModeEnabled, mIsHistoryEnabled,
-                null, null, mIsAltAppIconEnabled, mVersionCode, mIsSelectChannelSectionEnabled, mMasterPassword,
+                mPlaylistOrder, mPendingStreams, mIsGlobalClockEnabled, null, null, mIsChildModeEnabled, mIsHistoryEnabled,
+                null, null, mIsAltAppIconEnabled, mVersionCode, mIsSelectChannelSectionEnabled, null,
                 null, mIsOldUpdateNotificationsEnabled, null, mNextPreviousAction, mIsRemapPlayToOKEnabled,
                 mHistoryState, mIsRememberSubscriptionsPositionEnabled, null, mIsRemapNumbersToSpeedEnabled, mDpadUpDownAction,
                 null, null, mIsRemapDpadLeftToVolumeEnabled, null,

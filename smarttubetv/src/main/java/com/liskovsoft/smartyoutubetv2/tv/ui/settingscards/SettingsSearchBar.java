@@ -129,7 +129,7 @@ public class SettingsSearchBar {
      * @param root a view with the bar in it (settings_search_bar): the classic cards (settings_cards), the modern settings page
      * @param titleView the title the bar sits under, where its text starts, in the same parent as the bar. The screen leaves
      * room for the bar under it (see SettingsCardsLayout, modern_settings_list_top_under_search).
-     * @param runWithPassword runs a setting opened once the settings password is typed in, as a card (see SettingsPassword)
+     * @param runWithPassword runs a setting opened from the search, as a card
      */
     public static SettingsSearchBar attach(View root, TextView titleView, Consumer<Runnable> runWithPassword) {
         SettingsSearchBar bar = new SettingsSearchBar(root, titleView, runWithPassword);

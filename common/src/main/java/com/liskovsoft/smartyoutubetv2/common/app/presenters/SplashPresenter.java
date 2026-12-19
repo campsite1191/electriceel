@@ -251,7 +251,7 @@ public class SplashPresenter extends BasePresenter<SplashView> {
 
     private void runPerViewTasks() {
 
-        checkMasterPassword(() -> applyNewIntent(getView().getNewIntent()));
+        applyNewIntent(getView().getNewIntent());
 
         showAccountSelectionIfNeeded(); // should be placed after Intent chain
         checkAccountPassword();
@@ -495,31 +495,6 @@ public class SplashPresenter extends BasePresenter<SplashView> {
         }
 
         mIsLaunchIntent = false;
-    }
-
-    private void checkMasterPassword(Runnable onSuccess) {
-        String stored = GeneralData.instance(getContext()).getMasterPassword();
-
-        // No passwd or the app already started
-        if (stored == null || getViewManager().getTopView() != null) {
-            onSuccess.run();
-            getView().finishView(); // critical part, fix black screen on app exit
-        } else {
-            PasswordDialog.showCheck(
-                    getContext(),
-                    getContext().getString(R.string.enter_master_password),
-                    stored,
-                    newValue -> {
-                        if (Utils.passwordMatch(stored, newValue)) {
-                            onSuccess.run();
-                            return true;
-                        }
-
-                        return false;
-                    },
-                    () -> getView().finishView() // critical part, fix black screen on app exit
-            );
-        }
     }
 
     /**

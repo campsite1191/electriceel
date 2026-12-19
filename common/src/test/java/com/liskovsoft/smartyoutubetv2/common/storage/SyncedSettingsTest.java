@@ -173,7 +173,6 @@ public class SyncedSettingsTest {
     public void childModeAndPasswordsArentSynced() {
         GeneralData general = GeneralData.instance(mContext);
         general.setChildModeEnabled(true);
-        general.setSettingsPassword("1234");
         mPrefs.persistPendingData();
         Field any = SyncedSettings.get("general.appExitShortcut");
 
@@ -186,7 +185,6 @@ public class SyncedSettingsTest {
         }
 
         general.setChildModeEnabled(false);
-        general.setSettingsPassword(null);
         mPrefs.persistPendingData();
         assertFalse(SyncedSettings.isChildMode(data(any)));
     }
