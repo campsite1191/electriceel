@@ -31,6 +31,7 @@ import java.util.List;
  */
 public class ModernControlBar extends ControlBar {
     private final Paint mPillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint mPillBorderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mLabelPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF mRect = new RectF();
     private final int mButtonsHeight;
@@ -60,11 +61,14 @@ public class ModernControlBar extends ControlBar {
         mTransportGap = res.getDimensionPixelSize(R.dimen.modern_player_transport_min_gap);
         mButtonSize = res.getDimensionPixelSize(R.dimen.modern_player_button);
         mCompactButtonSize = res.getDimensionPixelSize(R.dimen.modern_player_button_compact);
-        // Player setting "Show button tooltips": the label under the focused button
-        mLabelsEnabled = PlayerData.instance(context).isTooltipsEnabled();
+        // The label under the focused button: always on in this bar (the row reserves its space)
+        mLabelsEnabled = true;
         mTransportWidth = 2 * mButtonSize + res.getDimensionPixelSize(R.dimen.modern_player_play_button) + 2 * mCenterGap;
 
-        mPillPaint.setColor(ContextCompat.getColor(context, R.color.modern_white_10));
+        mPillPaint.setColor(ContextCompat.getColor(context, R.color.modern_white_20));
+        mPillBorderPaint.setColor(ContextCompat.getColor(context, R.color.modern_white_20));
+        mPillBorderPaint.setStrokeWidth(res.getDimensionPixelSize(R.dimen.modern_player_pill_border));
+        mPillBorderPaint.setStyle(Paint.Style.STROKE);
         mLabelPaint.setColor(ContextCompat.getColor(context, R.color.modern_text_primary));
         mLabelPaint.setTextSize(res.getDimension(R.dimen.modern_player_pill_text));
         mLabelPaint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
@@ -364,6 +368,7 @@ public class ModernControlBar extends ControlBar {
             float radius = (bottom - top) / 2f;
             mRect.set(start, top, end, bottom);
             canvas.drawRoundRect(mRect, radius, radius, mPillPaint);
+            canvas.drawRoundRect(mRect, radius, radius, mPillBorderPaint);
         }
     }
 
@@ -384,8 +389,10 @@ public class ModernControlBar extends ControlBar {
             return;
         }
 
-        float x = (focused.getLeft() + focused.getRight()) / 2f;
+        String text = label.toString();
+        float halfText = mLabelPaint.measureText(text) / 2f;
+        float x = Math.max(halfText, Math.min((focused.getLeft() + focused.getRight()) / 2f, getWidth() - halfText));
         float y = focused.getBottom() + mLabelTop - mLabelPaint.ascent();
-        canvas.drawText(label.toString(), x, y, mLabelPaint);
+        canvas.drawText(text, x, y, mLabelPaint);
     }
 }

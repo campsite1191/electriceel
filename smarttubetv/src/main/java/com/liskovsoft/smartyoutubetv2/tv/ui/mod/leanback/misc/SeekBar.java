@@ -164,7 +164,8 @@ public final class SeekBar extends View {
             canvas.drawRoundRect(rectangle.rect, radius, radius, rectangle.paint);
         }
 
-        canvas.drawCircle(mKnobx, getHeight() / 2, radius, mKnobPaint);
+        // Always the active radius: unfocused it would be a dot on the played segment
+        canvas.drawCircle(mKnobx, getHeight() / 2, mActiveRadius, mKnobPaint);
     }
 
     /**

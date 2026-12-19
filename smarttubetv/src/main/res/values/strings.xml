@@ -5,5 +5,5 @@
     <string name="header_icon">Header icon</string>
     <string translatable="false" name="playback_tag">PLAYBACK_TAG</string>
     <!-- The dot between the quality line, the remaining time and the duration of the modern player -->
-    <string translatable="false" name="modern_player_separator">·</string>
+    <string translatable="false" name="modern_player_separator">•</string>
 </resources>

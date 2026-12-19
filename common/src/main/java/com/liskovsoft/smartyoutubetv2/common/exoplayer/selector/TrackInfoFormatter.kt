@@ -87,7 +87,7 @@ class TrackInfoFormatter {
      * Speed, video quality and audio quality, e.g. `1.25x · 1080p60 AVC 8.5Mbps · Opus 128kbps`.
      * Video and audio are told the same way: codec, then bitrate.
      */
-    fun getQualityLabel(): String = join(" · ", mSpeedStr, buildVideoLabel(), buildAudioLabel())
+    fun getQualityLabel(): String = join(" • ", mSpeedStr, buildVideoLabel(), buildAudioLabel())
 
     private fun buildVideoLabel(): String {
         val resolution = mResolutionStr ?: ""

@@ -675,6 +675,6 @@ public class ModernPlaybackFragment extends PlaybackFragment {
         // bar and its knob
         int accent = ModernColorScheme.accent(requireContext());
         seekBar.setProgressColor(accent);
-        seekBar.setKnobColor(accent);
+        // The knob stays white (the SeekBar default): accent on the accent segment would vanish
     }
 }

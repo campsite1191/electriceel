@@ -78,7 +78,9 @@ class ModernControlButtonPresenterSelector(tooltipsEnabled: Boolean) :
         }
 
         private fun applyIcon(icon: ImageView, action: Action, actionId: Int, shape: Int, res: Resources) {
-            val iconSize = res.getDimensionPixelSize(R.dimen.modern_player_button_icon)
+            val iconSize = res.getDimensionPixelSize(
+                if (isTransport(action)) R.dimen.modern_player_transport_icon else R.dimen.modern_player_button_icon
+            )
             val params = icon.layoutParams
             params.width = iconSize
             params.height = iconSize

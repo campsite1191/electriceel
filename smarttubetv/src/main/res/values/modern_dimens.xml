@@ -124,6 +124,9 @@
     <!-- Buttons inside the end pills when many buttons are enabled -->
     <dimen name="modern_player_button_compact">30dp</dimen>
     <dimen name="modern_player_button_icon">20dp</dimen>
+    <!-- Transport glyphs (previous, play/pause, next): larger than the pill icons -->
+    <dimen name="modern_player_transport_icon">26dp</dimen>
+    <dimen name="modern_player_pill_border">1dp</dimen>
     <dimen name="modern_player_group_gap">6dp</dimen>
     <dimen name="modern_player_separator_gap">4dp</dimen>
     <!-- Between the elapsed time and the remaining one -->
