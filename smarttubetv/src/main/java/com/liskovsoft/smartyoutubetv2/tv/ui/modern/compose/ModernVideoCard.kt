@@ -57,15 +57,12 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoLoaderController
@@ -299,12 +296,7 @@ fun ModernCard(
                     Spacer(Modifier.weight(1f))
                     BasicText(
                         text = video.title ?: "",
-                        style = TextStyle(
-                            fontSize = 16.sp,
-                            fontFamily = FontFamily.SansSerif,
-                            fontWeight = FontWeight.Medium,
-                            color = palette.primary,
-                        ),
+                        style = ModernTokens.Type.cardTitle.copy(color = palette.primary),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -338,11 +330,7 @@ fun ModernCard(
                         }
                         BasicText(
                             text = badge,
-                            style = TextStyle(
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White,
-                            ),
+                            style = ModernTokens.Type.badge.copy(color = Color.White),
                         )
                     }
                 }
@@ -381,14 +369,7 @@ fun ModernCard(
             ) {
                 BasicText(
                     text = titleText,
-                    style = TextStyle(
-                        fontSize = 16.sp,
-                        lineHeight = 22.sp,
-                        fontFamily = FontFamily.SansSerif,
-                        fontWeight = FontWeight.Medium,
-                        color = palette.primary,
-                        textAlign = textAlign,
-                    ),
+                    style = ModernTokens.Type.cardTitleLines.copy(color = palette.primary, textAlign = textAlign),
                     minLines = titleLines,
                     maxLines = titleLines,
                     overflow = TextOverflow.Ellipsis,
@@ -401,13 +382,7 @@ fun ModernCard(
                 if (renderedLine1 != null) {
                     BasicText(
                         text = renderedLine1,
-                        style = TextStyle(
-                            fontSize = 13.sp,
-                            lineHeight = 17.sp,
-                            fontFamily = FontFamily.SansSerif,
-                            color = palette.secondary,
-                            textAlign = textAlign,
-                        ),
+                        style = ModernTokens.Type.cardMeta.copy(color = palette.secondary, textAlign = textAlign),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
@@ -426,12 +401,7 @@ fun ModernCard(
                         if (!label.isNullOrEmpty()) {
                             BasicText(
                                 text = label,
-                                style = TextStyle(
-                                    fontSize = 13.sp,
-                                    fontFamily = FontFamily.SansSerif,
-                                    fontWeight = FontWeight.Medium,
-                                    color = palette.secondary,
-                                ),
+                                style = ModernTokens.Type.metaLabel.copy(color = palette.secondary),
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(dimenDp(R.dimen.modern_badge_radius)))
                                     .background(palette.surface10)
@@ -442,12 +412,7 @@ fun ModernCard(
                         if (!line2.isNullOrEmpty()) {
                             BasicText(
                                 text = line2,
-                                style = TextStyle(
-                                    fontSize = 13.sp,
-                                    lineHeight = 17.sp,
-                                    fontFamily = FontFamily.SansSerif,
-                                    color = palette.secondary,
-                                ),
+                                style = ModernTokens.Type.cardMeta.copy(color = palette.secondary),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )

@@ -29,19 +29,16 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.interfaces.VideoGroupPresenter
 import com.liskovsoft.smartyoutubetv2.tv.R
 import com.liskovsoft.smartyoutubetv2.tv.adapter.VideoGroupObjectAdapter
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernText
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.compose.ModernTokens
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTiles
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.compose.ModernCard
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.compose.ModernPalette
@@ -395,12 +392,7 @@ private fun ShelfRow(
         if (title != null) {
             BasicText(
                 text = ModernText.sentenceCase(title) ?: "",
-                style = TextStyle(
-                    fontSize = 18.sp,
-                    fontFamily = FontFamily.SansSerif,
-                    fontWeight = FontWeight.Medium,
-                    color = palette.primary,
-                ),
+                style = ModernTokens.Type.shelfTitle.copy(color = palette.primary),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier

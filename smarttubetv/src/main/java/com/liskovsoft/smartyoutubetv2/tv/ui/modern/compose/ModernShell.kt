@@ -55,13 +55,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.liskovsoft.smartyoutubetv2.tv.R
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme
@@ -235,7 +230,7 @@ fun ModernBrowseShell(
     }
 
     Box(Modifier.fillMaxSize()) {
-        val shift = (189 * density) * expandFraction
+        val shift = ModernTokens.Rail.expandShift.value * density * expandFraction
 
         if (content != null) {
             val contentRequester = remember { FocusRequester() }
@@ -248,7 +243,7 @@ fun ModernBrowseShell(
             Box(
                 Modifier
                     .fillMaxSize()
-                    .padding(top = 81.dp)
+                    .padding(top = ModernTokens.TopBar.contentTop)
                     .graphicsLayer { translationX = shift }
                     .focusRequester(contentRequester)
                     .onKeyEvent { event ->
@@ -329,21 +324,21 @@ private fun TopBar(
         controller.searchRequester = searchRequester
     }
 
-    Box(Modifier.fillMaxWidth().padding(top = 33.dp)) {
+    Box(Modifier.fillMaxWidth().padding(top = ModernTokens.TopBar.top)) {
         Row(
             modifier = Modifier
                 .offset { androidx.compose.ui.unit.IntOffset(shift.toInt(), 0) }
-                .padding(start = 78.dp)
-                .height(36.dp)
+                .padding(start = ModernTokens.TopBar.start)
+                .height(ModernTokens.Control.height)
                 .alpha(if (state.searchGroupVisible) 1f else 0f),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(9.dp),
+            horizontalArrangement = Arrangement.spacedBy(ModernTokens.Control.gap),
         ) {
             if (state.searchEnabled) {
                 // Mic: 36dp circle, 9dp padding (18dp glyph), surface10 / focused pill / accent while listening
                 Box(
                     modifier = Modifier
-                        .size(36.dp)
+                        .size(ModernTokens.Control.height)
                         .clip(CircleShape)
                         .background(
                             when {
@@ -379,16 +374,16 @@ private fun TopBar(
                         painter = painterResource(R.drawable.modern_ic_mic),
                         contentDescription = context.getString(R.string.settings_search),
                         colorFilter = ColorFilter.tint(if (micFocused) onFocusedPill else inactive),
-                        modifier = Modifier.size(18.dp),
+                        modifier = Modifier.size(ModernTokens.Icon.inline),
                     )
                 }
 
                 // Search pill: 315x36dp, 18sp bold, surface10 / focused pill
                 Box(
                     modifier = Modifier
-                        .width(315.dp)
-                        .height(36.dp)
-                        .clip(RoundedCornerShape(18.dp))
+                        .width(ModernTokens.Control.maxWidth)
+                        .height(ModernTokens.Control.height)
+                        .clip(RoundedCornerShape(ModernTokens.Control.radius))
                         .background(if (searchFocused) focusedPill else surface10)
                         .onFocusChanged { searchFocused = it.isFocused }
                         .focusRequester(searchRequester)
@@ -415,14 +410,10 @@ private fun TopBar(
                 ) {
                     BasicText(
                         text = state.searchText,
-                        style = TextStyle(
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = if (searchFocused) onFocusedPill else secondary,
-                        ),
+                        style = ModernTokens.Type.pill.copy(color = if (searchFocused) onFocusedPill else secondary),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(start = 16.dp, end = 16.dp),
+                        modifier = Modifier.padding(horizontal = ModernTokens.Control.padding),
                     )
                 }
             }
@@ -479,9 +470,9 @@ private fun TopBar(
         Row(
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .padding(end = 42.dp),
+                .padding(end = ModernTokens.TopBar.end),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(ModernTokens.TopBar.itemGap),
         ) {
             if (state.showClock) {
                 clock()
@@ -492,7 +483,7 @@ private fun TopBar(
                     painter = painterResource(state.logoResId),
                     contentDescription = null,
                     contentScale = ContentScale.Fit,
-                    modifier = Modifier.height(43.dp),
+                    modifier = Modifier.height(ModernTokens.TopBar.logoHeight),
                 )
             }
         }
@@ -517,7 +508,7 @@ private fun TopBarCircle(
 
     Box(
         modifier = Modifier
-            .size(36.dp)
+            .size(ModernTokens.Control.height)
             .clip(CircleShape)
             .background(if (focused) focusedPill else surface10)
             .onFocusChanged { focused = it.isFocused }
@@ -546,7 +537,7 @@ private fun TopBarCircle(
             painter = painterResource(iconRes),
             contentDescription = description,
             colorFilter = ColorFilter.tint(if (focused) onFocusedPill else inactive),
-            modifier = Modifier.size(18.dp),
+            modifier = Modifier.size(ModernTokens.Icon.inline),
         )
     }
 }
@@ -568,9 +559,9 @@ private fun BackgroundVideoPill(
 
     Row(
         modifier = Modifier
-            .height(36.dp)
-            .widthIn(max = 315.dp)
-            .clip(RoundedCornerShape(18.dp))
+            .height(ModernTokens.Control.height)
+            .widthIn(max = ModernTokens.Control.maxWidth)
+            .clip(RoundedCornerShape(ModernTokens.Control.radius))
             .background(if (focused) focusedPill else surface10)
             .onFocusChanged { focused = it.isFocused }
             .then(if (enabled) Modifier.focusable() else Modifier)
@@ -592,23 +583,19 @@ private fun BackgroundVideoPill(
                     else -> false
                 }
             }
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = ModernTokens.Control.padding),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(ModernTokens.Control.iconGap),
     ) {
         Image(
             painter = painterResource(R.drawable.modern_ic_picture_in_picture),
             contentDescription = null,
             colorFilter = ColorFilter.tint(if (focused) onFocusedPill else secondary),
-            modifier = Modifier.size(18.dp),
+            modifier = Modifier.size(ModernTokens.Icon.inline),
         )
         BasicText(
             text = title,
-            style = TextStyle(
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                color = if (focused) onFocusedPill else secondary,
-            ),
+            style = ModernTokens.Type.pill.copy(color = if (focused) onFocusedPill else secondary),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -638,7 +625,7 @@ private fun Rail(
     Box(
         modifier = Modifier
             .fillMaxHeight()
-            .width(255.dp),
+            .width(ModernTokens.Rail.width),
     ) {
         // The rail background: transparent collapsed, the brand / gradient layer expanded
         Box(
@@ -663,7 +650,7 @@ private fun Rail(
             Box(
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
-                    .width(1.dp)
+                    .width(ModernTokens.Rail.border)
                     .fillMaxHeight()
                     .graphicsLayer { alpha = expandFraction }
                     .background(Color(ModernColorScheme.borderSubtle(context))),
@@ -674,8 +661,8 @@ private fun Rail(
         if (state.accountVisible) {
             RailItem(
                 iconRes = R.drawable.modern_ic_account_circle,
-                iconSize = 36.dp,
-                iconStart = 4.5.dp,
+                iconSize = ModernTokens.Icon.avatar,
+                iconStart = ModernTokens.Rail.avatarStart,
                 label = state.accountName,
                 expanded = expandFraction > 0f,
                 focused = focusedKey == "account",
@@ -699,22 +686,20 @@ private fun Rail(
                 endKey = endKey,
                 onLeaveRail = host::onFocusContent,
                 modifier = Modifier
-                    .offset(x = 16.5.dp, y = 31.5.dp)
-                    .width(222.dp)
-                    .height(39.dp),
+                    .offset(x = ModernTokens.Rail.itemStart, y = ModernTokens.Rail.avatarTop)
+                    .width(ModernTokens.Rail.avatarWidth)
+                    .height(ModernTokens.Rail.itemHeight),
             )
         }
 
         // Sections list: 78dp expanded, 97.5dp collapsed (see modern_rail_first_item_y_*)
+        val listTop = ModernTokens.Rail.listTop + ModernTokens.Rail.listCollapsedExtra * (1 - expandFraction)
         Column(
             modifier = Modifier
                 .offset {
-                    androidx.compose.ui.unit.IntOffset(
-                        0,
-                        ((78 + 19.5 * (1 - expandFraction)) * density).toInt(),
-                    )
+                    androidx.compose.ui.unit.IntOffset(0, listTop.roundToPx())
                 }
-                .padding(start = 16.5.dp, end = 16.5.dp)
+                .padding(horizontal = ModernTokens.Rail.itemStart)
                 .verticalScroll(rememberScrollState()),
         ) {
             state.sections.forEachIndexed { index, section ->
@@ -730,8 +715,8 @@ private fun Rail(
 
                 RailItem(
                     iconRes = ModernIcons.forSection(section.id, filled),
-                    iconSize = 18.dp,
-                    iconStart = 13.5.dp,
+                    iconSize = ModernTokens.Icon.inline,
+                    iconStart = ModernTokens.Rail.iconStart,
                     label = ModernText.sentenceCase(section.title) ?: "",
                     expanded = expandFraction > 0f,
                     focused = focused,
@@ -757,7 +742,7 @@ private fun Rail(
                     requester = requester,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(39.dp),
+                        .height(ModernTokens.Rail.itemHeight),
                 )
             }
         }
@@ -793,7 +778,7 @@ private fun RailItem(
 
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(9.dp))
+            .clip(RoundedCornerShape(ModernTokens.Rail.itemRadius))
             .background(if (pill) focusedPill else Color.Transparent)
             .then(if (requester != null) Modifier.focusRequester(requester) else Modifier)
             .onFocusChanged { onFocusChanged(it.isFocused) }
@@ -831,19 +816,14 @@ private fun RailItem(
 
         BasicText(
             text = label,
-            style = TextStyle(
-                fontSize = 15.sp,
-                fontFamily = FontFamily.SansSerif,
-                fontWeight = FontWeight.Medium,
-                color = if (pill) onFocusedPill else primary,
-            ),
+            style = ModernTokens.Type.railEntry.copy(color = if (pill) onFocusedPill else primary),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
                 .align(Alignment.CenterStart)
-                .offset(x = 45.dp)
+                .offset(x = ModernTokens.Rail.labelStart)
                 .alpha(expandFraction)
-                .padding(end = 13.5.dp),
+                .padding(end = ModernTokens.Rail.labelEnd),
         )
     }
 }
