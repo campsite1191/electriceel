@@ -10,14 +10,13 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.googlecommon.common.helpers.ServiceHelper;
-import com.stfalcon.chatkit.commons.models.IMessage;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
-public class ChatItemMessage implements IMessage {
+public class ChatItemMessage {
     private static final int MAX_LENGTH = 700;
     private static final int LINE_LENGTH = 30;
     private String mId;
@@ -260,22 +259,18 @@ public class ChatItemMessage implements IMessage {
         return -1;
     }
 
-    @Override
     public String getId() {
         return mId;
     }
 
-    @Override
     public CharSequence getText() {
         return mText;
     }
 
-    @Override
     public ChatItemAuthor getUser() {
         return mAuthor;
     }
 
-    @Override
     public Date getCreatedAt() {
         return mCreatedAt;
     }

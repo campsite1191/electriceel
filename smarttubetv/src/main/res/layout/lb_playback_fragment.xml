@@ -60,16 +60,6 @@
             android:id="@+id/live_chat"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            app:showIncomingTime="false"
-            app:isMessageFocusable="false"
-            app:incomingDefaultBubbleColor="@color/live_chat_bg"
-            app:incomingTextColor="@color/white"
-            app:incomingBubblePaddingLeft="10sp"
-            app:incomingBubblePaddingRight="10sp"
-            app:incomingBubblePaddingTop="0sp"
-            app:incomingBubblePaddingBottom="0sp"
-            app:incomingAvatarHeight="20dp"
-            app:incomingAvatarWidth="20dp"
             android:visibility="gone"
         />
     </LinearLayout>

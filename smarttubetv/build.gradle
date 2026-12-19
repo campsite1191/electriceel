@@ -197,7 +197,6 @@ dependencies {
     implementation project(':sharedutils')
     implementation project(':mediaserviceinterfaces')
     implementation project(':youtubeapi')
-    implementation project(':chatkit')
     implementation 'com.google.android.material:material:' + materialVersion
     implementation platform('androidx.compose:compose-bom:' + composeBomVersion)
     implementation 'androidx.compose.ui:ui'

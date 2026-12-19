@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Modern interface palette. Values measured in docs/modern-ui/tokens.md -->
 <resources>
+    <!-- Moved from the chatkit library, which is gone (see ActionHelpers.getIconGrayedOutColor) -->
+    <color name="gray">#333333</color>
     <color name="modern_bg">#131313</color>
     <color name="modern_surface_thumb_placeholder">#212121</color>
     <color name="modern_text_primary">#F1F1F1</color>

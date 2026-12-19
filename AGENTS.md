@@ -20,7 +20,7 @@ export ANDROID_SDK_ROOT=$ANDROID_HOME
 
 ## Modules
 
-`:smarttubetv` `:common` `:chatkit` `:filepicker-lib` `:sabr`
+`:smarttubetv` `:common` `:filepicker-lib` `:sabr`
 `SharedModules/`: `:sharedutils` `:sharedtests`
 `MediaServiceCore/`: `:youtubeapi` `:mediaserviceinterfaces`
 Forks: `leanback-1.0.0` `fragment-1.1.0` (patched AndroidX, kept).
