@@ -70,7 +70,8 @@ android {
         abi {
             enable true
             reset()
-            include 'armeabi-v7a'
+            // The TV boxes take armeabi-v7a; the TV emulator on Apple Silicon needs arm64-v8a (-Pabi=arm64-v8a)
+            include project.hasProperty('abi') ? project.abi : 'armeabi-v7a'
             universalApk false
         }
     }
