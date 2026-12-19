@@ -61,8 +61,8 @@ public class TrackSelectorUtil {
     private static Boolean sIsHevcHdrDecodable;
     private static final String SEPARATOR = ", ";
     private static final HashMap<Integer, Integer> mResolutionMap = new HashMap<>();
-    // Unicode chars: https://symbl.cc/en/search/?q=mark
-    public static final String HIGH_BITRATE_MARK = "\uD83D\uDC8E"; // diamond
+    // A word, not the diamond emoji: its color can't be changed, and it may not render on TV boxes
+    public static final String HIGH_BITRATE_MARK = "Premium";
     /**
      * AI-upscaled video (see #isSr): the server upscaled a lower resolution
      */

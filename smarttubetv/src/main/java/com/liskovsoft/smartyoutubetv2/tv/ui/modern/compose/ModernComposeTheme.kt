@@ -46,7 +46,7 @@ fun rememberModernPalette(): ModernPalette {
             onFocusedPill = Color(ModernColorScheme.onFocusedPill(context)),
             surface10 = Color(ModernColorScheme.surface10(context)),
             surface20 = Color(ModernColorScheme.surface20(context)),
-            surface30 = Color(ContextCompat.getColor(context, R.color.modern_white_30)),
+            surface30 = Color(ModernColorScheme.surface30(context)),
             accent = Color(ModernColorScheme.accent(context)),
             focusRing = Color(ModernColorScheme.focusRing(context)),
             brand = Color(ModernColorScheme.brand(context)),

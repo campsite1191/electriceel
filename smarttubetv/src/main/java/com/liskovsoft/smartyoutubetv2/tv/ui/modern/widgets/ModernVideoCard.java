@@ -29,6 +29,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AiSListFilterData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
+import androidx.core.content.ContextCompat;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.VideoCardPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernColorScheme;
@@ -52,6 +53,8 @@ public class ModernVideoCard extends LinearLayout {
     private static final long PREVIEW_START_DELAY_MS = 2_000;
     private static final long PREVIEW_STOP_DELAY_MS = 500;
     private final Paint mRingPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    /** A dark edge under the light ring: on a bright thumbnail the ring alone would vanish. */
+    private final Paint mRingHaloPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mStackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF mRect = new RectF();
     private final Path mStackPath = new Path();
@@ -163,6 +166,9 @@ public class ModernVideoCard extends LinearLayout {
         mRingPaint.setStyle(Paint.Style.STROKE);
         mRingPaint.setStrokeWidth(getResources().getDimension(R.dimen.modern_focus_ring_width));
         mRingPaint.setColor(ModernColorScheme.focusRing(getContext()));
+        mRingHaloPaint.setStyle(Paint.Style.STROKE);
+        mRingHaloPaint.setStrokeWidth(mRingPaint.getStrokeWidth() + 2 * getResources().getDimension(R.dimen.modern_focus_ring_halo));
+        mRingHaloPaint.setColor(ContextCompat.getColor(getContext(), R.color.modern_focus_ring_halo));
         mRingInset = getResources().getDimension(R.dimen.modern_focus_ring_inset);
         mRingRadius = getResources().getDimension(R.dimen.modern_focus_ring_radius);
         mThumbRadius = getResources().getDimension(R.dimen.modern_tile_thumb_radius);
@@ -521,7 +527,7 @@ public class ModernVideoCard extends LinearLayout {
         float left = mThumbFrame.getLeft();
         float top = mThumbFrame.getTop();
         float right = mThumbFrame.getRight();
-        // Around the whole card: the thumbnail and its text area
+        // Around the thumbnail
         float bottom = mThumbFrame.getBottom();
 
         if (mKind == KIND_PLAYLIST) {
@@ -536,7 +542,9 @@ public class ModernVideoCard extends LinearLayout {
         mRect.set(left - mRingInset + halfStroke, top - mRingInset + halfStroke,
                 right + mRingInset - halfStroke, bottom + mRingInset - halfStroke);
         mRingPaint.setAlpha(Math.round(mRingAlpha * 255));
+        mRingHaloPaint.setAlpha(Math.round(mRingAlpha * 255));
         float radius = mKind == KIND_CHANNEL ? mRect.width() / 2 : mRingRadius - halfStroke;
+        canvas.drawRoundRect(mRect, radius, radius, mRingHaloPaint);
         canvas.drawRoundRect(mRect, radius, radius, mRingPaint);
     }
 

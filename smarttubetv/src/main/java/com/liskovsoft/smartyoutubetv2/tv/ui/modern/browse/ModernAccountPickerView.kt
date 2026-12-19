@@ -130,6 +130,8 @@ class ModernAccountPickerView @JvmOverloads constructor(
         val settings = tile.findViewById<View>(R.id.modern_account_settings)
 
         name.text = account.name ?: account.email
+        // The frame takes the focus: it is what a screen reader announces
+        frame.contentDescription = name.text
         handle.text = if (account.name != null) account.email else null
         handle.visibility = if (handle.text.isNotEmpty()) View.VISIBLE else View.GONE
         loadAvatar(avatar, account.avatarImageUrl, false)
@@ -223,6 +225,7 @@ class ModernAccountPickerView @JvmOverloads constructor(
         val frame = tile.findViewById<ModernRingFrame>(R.id.modern_account_avatar_frame)
         tile.findViewById<View>(R.id.modern_account_add).visibility = View.VISIBLE
         tile.findViewById<TextView>(R.id.modern_account_name).setText(R.string.modern_add_account)
+        frame.contentDescription = tile.context.getString(R.string.modern_add_account)
         tile.findViewById<View>(R.id.modern_account_handle).visibility = View.GONE
         tile.findViewById<View>(R.id.modern_account_settings).visibility = View.GONE
         frame.setOnClickListener { listener?.onAddAccount() }

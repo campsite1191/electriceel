@@ -32,17 +32,15 @@ import com.liskovsoft.smartyoutubetv2.tv.R
  */
 @Composable
 fun CornerClocks(clocks: CornerClocksUpdater) {
-    MaterialTheme {
-        Column(horizontalAlignment = Alignment.End) {
-            if (clocks.showClock) {
-                Text(clocks.timeText, style = MaterialTheme.typography.titleMedium,
+    Column(horizontalAlignment = Alignment.End) {
+        if (clocks.showClock) {
+            Text(clocks.timeText, style = MaterialTheme.typography.titleMedium,
+                color = Color.White, textAlign = TextAlign.End)
+        }
+        if (clocks.showEnding) {
+            clocks.endingText?.let { ending ->
+                Text(ending, style = MaterialTheme.typography.labelMedium,
                     color = Color.White, textAlign = TextAlign.End)
-            }
-            if (clocks.showEnding) {
-                clocks.endingText?.let { ending ->
-                    Text(ending, style = MaterialTheme.typography.labelMedium,
-                        color = Color.White, textAlign = TextAlign.End)
-                }
             }
         }
     }
@@ -55,19 +53,17 @@ fun CornerClocks(clocks: CornerClocksUpdater) {
  */
 @Composable
 fun TitleClocks(clocks: CornerClocksUpdater, textColor: Color) {
-    MaterialTheme {
-        Column(horizontalAlignment = Alignment.End) {
-            if (clocks.showClock) {
-                Text(clocks.timeText, style = MaterialTheme.typography.titleLarge
-                    .copy(fontWeight = FontWeight.Medium),
-                    color = textColor, textAlign = TextAlign.End)
-            }
-            if (clocks.showDate) {
-                Spacer(Modifier.height(dimensionResource(R.dimen.modern_clock_date_gap)))
-                Text(clocks.dateText, style = MaterialTheme.typography.labelLarge
-                    .copy(fontWeight = FontWeight.Bold),
-                    color = textColor, textAlign = TextAlign.End)
-            }
+    Column(horizontalAlignment = Alignment.End) {
+        if (clocks.showClock) {
+            Text(clocks.timeText, style = MaterialTheme.typography.titleLarge
+                .copy(fontWeight = FontWeight.Medium),
+                color = textColor, textAlign = TextAlign.End)
+        }
+        if (clocks.showDate) {
+            Spacer(Modifier.height(dimensionResource(R.dimen.modern_clock_date_gap)))
+            Text(clocks.dateText, style = MaterialTheme.typography.labelLarge
+                .copy(fontWeight = FontWeight.Bold),
+                color = textColor, textAlign = TextAlign.End)
         }
     }
 }

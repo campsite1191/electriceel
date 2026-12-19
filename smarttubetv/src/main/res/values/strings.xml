@@ -6,4 +6,6 @@
     <string translatable="false" name="playback_tag">PLAYBACK_TAG</string>
     <!-- The dot between the quality line, the remaining time and the duration of the modern player -->
     <string translatable="false" name="modern_player_separator">•</string>
+    <string name="search_by_voice">Search by voice</string>
+    <string name="search_filters">Search filters</string>
 </resources>

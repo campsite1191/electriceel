@@ -530,6 +530,9 @@ object ModernColorScheme {
     fun surface20(context: Context): Int = color(context, R.attr.modernSurface20, R.color.modern_white_20)
 
     @JvmStatic
+    fun surface30(context: Context): Int = color(context, R.attr.modernSurface30, R.color.modern_white_30)
+
+    @JvmStatic
     fun focusRing(context: Context): Int = color(context, R.attr.modernFocusRing, R.color.modern_focus_ring)
 
     private fun oval(color: Int): Drawable {

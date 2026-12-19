@@ -111,7 +111,7 @@ open class DateHelper {
             // 24-hour only: one format for every locale
             var datePattern = "EEE d MMM"
             var yearPattern = "y"
-            var hoursPattern = "H:mm"
+            var hoursPattern = "HH:mm"
 
             datePattern = if (showDate) datePattern else ""
             yearPattern = if (showYear) yearPattern else ""

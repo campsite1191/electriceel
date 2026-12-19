@@ -18,6 +18,8 @@
     <!-- Hint of the focused (white) search field -->
     <color name="modern_on_light_50">#800F0F0F</color>
     <color name="modern_focus_ring">#F1F1F1</color>
+    <!-- Under the focus ring, so it stays visible on bright thumbnails -->
+    <color name="modern_focus_ring_halo">#66000000</color>
     <color name="modern_rail_selected_pill">#F1F1F1</color>
     <color name="modern_duration_bg">#99000000</color>
     <color name="modern_progress">#FF0033</color>

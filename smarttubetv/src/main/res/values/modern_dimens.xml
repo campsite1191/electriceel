@@ -9,7 +9,7 @@
     <dimen name="modern_search_box_height">36dp</dimen>
     <dimen name="modern_logo_width">121.5dp</dimen>
     <dimen name="modern_logo_height">43dp</dimen>
-    <dimen name="modern_logo_margin_end">42dp</dimen>
+    <dimen name="modern_logo_margin_end">48dp</dimen>
     <!-- Clock: left of the logo -->
     <!-- Top bar clock: time over date, a square block next to the logo -->
     <dimen name="modern_clock_logo_gap">12dp</dimen>
@@ -39,7 +39,7 @@
     <!-- Shelves -->
     <dimen name="modern_content_left">78dp</dimen>
     <!-- Space after the last column of a grid -->
-    <dimen name="modern_grid_end_margin">36dp</dimen>
+    <dimen name="modern_grid_end_margin">48dp</dimen>
     <dimen name="modern_first_shelf_y">81dp</dimen>
     <dimen name="modern_shelf_header_size">18sp</dimen>
     <dimen name="modern_shelf_header_line_height">24dp</dimen>
@@ -57,6 +57,7 @@
     <dimen name="modern_tile_clip_room">9dp</dimen>
     <dimen name="modern_tile_text_area">97.5dp</dimen>
     <dimen name="modern_tile_thumb_radius">9dp</dimen>
+    <dimen name="modern_focus_ring_halo">1.5dp</dimen>
     <dimen name="modern_focus_ring_width">4.5dp</dimen>
     <dimen name="modern_focus_ring_inset">4.2dp</dimen>
     <dimen name="modern_focus_ring_radius">13.2dp</dimen>
@@ -157,9 +158,9 @@
     <dimen name="modern_picker_avatar">74.25dp</dimen>
     <dimen name="modern_picker_gap">15.75dp</dimen>
     <dimen name="modern_picker_name_top">6.75dp</dimen>
-    <dimen name="modern_picker_name_size">9sp</dimen>
+    <dimen name="modern_picker_name_size">16sp</dimen>
     <dimen name="modern_picker_handle_top">1.125dp</dimen>
-    <dimen name="modern_picker_handle_size">6sp</dimen>
+    <dimen name="modern_picker_handle_size">13sp</dimen>
     <dimen name="modern_picker_gear_top">10dp</dimen>
     <dimen name="modern_picker_gear">18dp</dimen>
     <dimen name="modern_picker_gear_padding">4.5dp</dimen>
@@ -219,7 +220,7 @@
     <dimen name="modern_panel_icon_gap">13.5dp</dimen>
     <dimen name="modern_panel_text_padding">12dp</dimen>
     <dimen name="modern_panel_summary_top">2dp</dimen>
-    <dimen name="modern_panel_summary_size">10.5sp</dimen>
+    <dimen name="modern_panel_summary_size">14sp</dimen>
     <dimen name="modern_panel_category_top">12dp</dimen>
 
     <!-- Subscriptions. The title is below the search group of the top bar (modern_top_bar), whose mic and box search the
@@ -243,7 +244,7 @@
     <dimen name="modern_shorts_video_radius">13.5dp</dimen>
     <dimen name="modern_shorts_panel_left">627dp</dimen>
     <dimen name="modern_shorts_panel_top">279dp</dimen>
-    <dimen name="modern_shorts_panel_width">306dp</dimen>
+    <dimen name="modern_shorts_panel_width">285dp</dimen>
     <dimen name="modern_shorts_title_size">18sp</dimen>
     <dimen name="modern_shorts_row_height">45dp</dimen>
     <dimen name="modern_shorts_row_gap">6dp</dimen>
@@ -271,7 +272,7 @@
     <dimen name="modern_swatch_room">12dp</dimen>
     <dimen name="modern_dialog_page_row_padding_v">8dp</dimen>
     <dimen name="modern_dialog_page_indicator">20dp</dimen>
-    <dimen name="modern_dialog_page_summary_size">12sp</dimen>
+    <dimen name="modern_dialog_page_summary_size">14sp</dimen>
     <dimen name="modern_dialog_page_preview_summary_size">15sp</dimen>
     <!-- Loading spinner, the same everywhere -->
     <dimen name="modern_spinner_size">48dp</dimen>
@@ -310,5 +311,5 @@
     <!-- A choice of a row (e.g. the web proxy's type) -->
     <dimen name="modern_edit_dialog_choice_size">13sp</dimen>
     <!-- A text that isn't typed in (e.g. the web proxy's "Proxy type", its test's status): as the code's explanation -->
-    <dimen name="modern_edit_dialog_text_size">12sp</dimen>
+    <dimen name="modern_edit_dialog_text_size">14sp</dimen>
 </resources>
