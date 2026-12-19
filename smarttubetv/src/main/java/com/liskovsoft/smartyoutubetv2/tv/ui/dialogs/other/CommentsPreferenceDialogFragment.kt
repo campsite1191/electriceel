@@ -188,7 +188,7 @@ class CommentsPreferenceDialogFragment : LeanbackPreferenceDialogFragment() {
     }
 
     /**
-     * What a message must have to take the focus: the chatkit rule, kept for the same first message.
+     * What a message must have to take the focus: the first complete one gets it, as before.
      */
     private fun isFocusable(message: ChatItemMessage): Boolean =
         message.id != null && message.text != null && message.user?.id != null

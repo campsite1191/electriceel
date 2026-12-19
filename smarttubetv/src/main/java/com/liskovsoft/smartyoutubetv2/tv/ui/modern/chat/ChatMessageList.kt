@@ -126,7 +126,7 @@ fun ComposeView.setChatListContent(
 
 /**
  * Messages as focusable rows: avatar, then the text (its header already bold, see ChatItemMessage).
- * More are loaded when the end is reached, as the chatkit adapter did.
+ * More are loaded when the end is reached.
  */
 @Composable
 fun ChatMessageList(

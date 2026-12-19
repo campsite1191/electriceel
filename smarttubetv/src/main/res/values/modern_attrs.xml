@@ -12,8 +12,6 @@
     <attr name="modernPrefCheckBoxStyle" format="reference" />
     <!-- Icons of the rows of Electric Eel (menu arrow, reorder handle): classic none (white drawables), modern the text color -->
     <attr name="modernPrefIconTint" format="reference|color" />
-    <attr name="modernPrefChatBubble" format="reference|color" />
-    <attr name="modernPrefChatBubbleFocused" format="reference|color" />
     <!-- Rows of the choice lists pass their focus state to the texts and the indicator (modern: true, classic: false) -->
     <attr name="modernPrefDuplicateState" format="boolean" />
     <!-- Start offset of the choice indicators (classic: negative, to align the platform drawables) -->
@@ -48,7 +46,6 @@
          scheme's panels -->
     <attr name="modernPrefNoteTextColor" format="reference|color" />
     <!-- The text of the chat and comments bubbles: white, dark in a light scheme's panels -->
-    <attr name="modernPrefChatText" format="reference|color" />
     <!-- What's drawn pure white (the check marks and boxes, the add and settings icons, the account picker's title): white in the
          dark schemes, dark in a light one. Not modernTextPrimary, a shade off white. -->
     <attr name="modernForeground" format="reference|color" />

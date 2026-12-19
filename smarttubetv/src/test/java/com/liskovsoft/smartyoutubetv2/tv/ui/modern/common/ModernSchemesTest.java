@@ -94,8 +94,6 @@ public class ModernSchemesTest {
 
             assertEquals(name, R.color.lb_preference_decor_list_background, resolveResId(theme, R.attr.modernPrefPanelBackground));
             assertEquals(name, R.color.lb_preference_item_primary_text_color, resolveResId(theme, R.attr.modernPrefItemTextColor));
-            assertEquals(name, R.color.comments_bg, resolveResId(theme, R.attr.modernPrefChatBubble));
-            assertEquals(name, R.color.comments_bg_pressed, resolveResId(theme, R.attr.modernPrefChatBubbleFocused));
             assertSameValue(name, theme, R.attr.defaultBrandColor, R.attr.modernPrefTitleBackground);
             assertSameValue(name, theme, android.R.attr.listChoiceIndicatorMultiple, R.attr.modernPrefCheckBox);
             assertSameValue(name, theme, android.R.attr.listChoiceIndicatorSingle, R.attr.modernPrefRadioButton);
