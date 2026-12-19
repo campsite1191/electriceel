@@ -3,9 +3,12 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.playback;
 import android.os.Build.VERSION;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
+import android.util.SparseArray;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.text.SpannableString;
@@ -1390,28 +1393,55 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     // Roboto's cap height: the height of the digits the metadata icons sit next to
     private static final float META_CAP_HEIGHT_RATIO = 0.72f;
 
+    // The box an icon's ink is measured in: 256 steps over the glyph's grid put an edge within
+    // 1 / 256 of it, a tenth of a pixel at the line's size.
+    private static final int META_ICON_MEASURE_SIZE = 256;
+
+    // What a glyph fills of its box (see measureMetaIconInk), by drawable: drawn again for every span otherwise.
+    private static final SparseArray<float[]> META_ICON_INK = new SparseArray<>();
+
     /**
-     * The ink of each glyph in its 960 viewport (see the vendored Material Symbols sources in
-     * tools/material-symbols/): top and bottom as shares of the box. Material symbols fill 62-81%
-     * of their grid, so one box size made thumbs and chat a third taller than the digits.
+     * The ink of a glyph in its box: top and bottom as shares of it. The drawable's own viewport isn't
+     * readable from it, and the bounds of its path data include the control points of curves the ink
+     * doesn't reach, so it is drawn once into a small alpha bitmap and scanned. Material symbols fill
+     * 62-93% of their grid, each differently, so one box size made thumbs and chat a third taller than
+     * the digits.
      */
-    private static float[] metaIconInkBounds(int resId) {
-        if (resId == R.drawable.modern_ic_visibility) {
-            return new float[] {160f / 960f, 760f / 960f};
+    private static float[] measureMetaIconInk(int resId, Drawable drawable) {
+        float[] ink = META_ICON_INK.get(resId);
+
+        if (ink != null) {
+            return ink;
         }
-        if (resId == R.drawable.modern_ic_group) {
-            return new float[] {179f / 960f, 800f / 960f};
+
+        Bitmap bitmap = Bitmap.createBitmap(META_ICON_MEASURE_SIZE, META_ICON_MEASURE_SIZE, Bitmap.Config.ALPHA_8);
+        Canvas canvas = new Canvas(bitmap);
+        Rect oldBounds = new Rect(drawable.getBounds());
+
+        drawable.setBounds(0, 0, META_ICON_MEASURE_SIZE, META_ICON_MEASURE_SIZE);
+        drawable.draw(canvas);
+        drawable.setBounds(oldBounds);
+
+        int[] pixels = new int[META_ICON_MEASURE_SIZE * META_ICON_MEASURE_SIZE];
+        bitmap.getPixels(pixels, 0, META_ICON_MEASURE_SIZE, 0, 0, META_ICON_MEASURE_SIZE, META_ICON_MEASURE_SIZE);
+
+        int top = META_ICON_MEASURE_SIZE;
+        int bottom = 0;
+
+        for (int y = 0; y < META_ICON_MEASURE_SIZE; y++) {
+            for (int x = 0; x < META_ICON_MEASURE_SIZE; x++) {
+                // Half-covered pixels on: the edge is the middle of the last one, within half a step
+                if ((pixels[y * META_ICON_MEASURE_SIZE + x] >>> 24) >= 128) {
+                    top = Math.min(top, y);
+                    bottom = Math.max(bottom, y + 1);
+                }
+            }
         }
-        if (resId == R.drawable.modern_ic_thumb_up) {
-            return new float[] {62f / 960f, 840f / 960f};
-        }
-        if (resId == R.drawable.modern_ic_thumb_down) {
-            return new float[] {120f / 960f, 898f / 960f};
-        }
-        if (resId == R.drawable.modern_ic_chat) {
-            return new float[] {80f / 960f, 831f / 960f};
-        }
-        return new float[] {1f / 6f, 5f / 6f};
+
+        ink = new float[] {top / (float) META_ICON_MEASURE_SIZE, bottom / (float) META_ICON_MEASURE_SIZE};
+        META_ICON_INK.put(resId, ink);
+
+        return ink;
     }
 
     /**
@@ -1429,7 +1459,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         DrawableCompat.setTint(drawable, ContextCompat.getColor(getContext(), R.color.modern_player_meta_text));
 
         SpannableString result = new SpannableString(" ");
-        result.setSpan(new MetaIconSpan(resId, drawable, metaIconInkBounds(resId)), 0, result.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        result.setSpan(new MetaIconSpan(resId, drawable, measureMetaIconInk(resId, drawable)), 0, result.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
 
         return result;
     }

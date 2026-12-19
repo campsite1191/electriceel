@@ -24,6 +24,7 @@ import androidx.leanback.widget.FocusHighlight;
 import androidx.leanback.widget.HorizontalGridView;
 import androidx.leanback.widget.ListRowPresenter;
 import androidx.leanback.widget.OnChildViewHolderSelectedListener;
+import androidx.leanback.widget.RowHeaderPresenter;
 import androidx.leanback.widget.RowPresenter;
 import androidx.leanback.widget.VerticalGridView;
 import androidx.recyclerview.widget.RecyclerView;
@@ -133,6 +134,14 @@ public class ModernPlaybackFragment extends PlaybackFragment {
         // Item wrappers clip the focus ring drawn outside of the tile
         presenter.enableChildRoundedCorners(false);
         presenter.setShadowEnabled(false);
+        // The suggestions title is a section title, not the label of a focusable row: the modern primary color at all
+        // times, where leanback fades an unselected row's header to half opacity
+        presenter.setHeaderPresenter(new RowHeaderPresenter() {
+            @Override
+            protected void onSelectLevelChanged(RowHeaderPresenter.ViewHolder holder) {
+                holder.view.setAlpha(1f);
+            }
+        });
     }
 
     /**

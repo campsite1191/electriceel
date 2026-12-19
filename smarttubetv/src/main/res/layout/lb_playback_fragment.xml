@@ -99,7 +99,7 @@
         android:gravity="right"
         android:paddingStart="10sp"
         android:paddingEnd="48dp"
-        android:paddingTop="24dp"
+        android:paddingTop="@dimen/modern_player_top"
         android:paddingBottom="10sp">
         <!-- Global clock, with the ending time below it (CornerClocks, Compose Material3 for TV) -->
         <androidx.compose.ui.platform.ComposeView
