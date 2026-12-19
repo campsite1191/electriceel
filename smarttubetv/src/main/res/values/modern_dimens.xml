@@ -110,7 +110,7 @@
     <dimen name="modern_player_row_height">448.5dp</dimen>
     <dimen name="modern_player_title_size">21sp</dimen>
     <dimen name="modern_player_suggestions_top">220.5dp</dimen>
-    <dimen name="modern_player_meta_size">13sp</dimen>
+    <dimen name="modern_player_meta_size">14sp</dimen>
     <dimen name="modern_player_meta_top">8dp</dimen>
     <dimen name="modern_player_time_size">13sp</dimen>
     <dimen name="modern_player_time_height">16dp</dimen>

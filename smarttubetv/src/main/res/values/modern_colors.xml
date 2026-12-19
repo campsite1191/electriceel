@@ -4,7 +4,8 @@
     <color name="modern_bg">#131313</color>
     <color name="modern_surface_thumb_placeholder">#212121</color>
     <color name="modern_text_primary">#F1F1F1</color>
-    <color name="modern_text_secondary">#AAAAAA</color>
+    <!-- Brighter than a phone's secondary: TV text is read from afar, over video -->
+    <color name="modern_text_secondary">#CCCCCC</color>
     <color name="modern_text_header_unfocused">#B3FFFFFF</color>
     <color name="modern_icon_inactive">#B3FFFFFF</color>
     <color name="modern_on_light">#0F0F0F</color>
