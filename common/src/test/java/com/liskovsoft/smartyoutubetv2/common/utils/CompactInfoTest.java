@@ -21,6 +21,18 @@ import static org.junit.Assert.assertTrue;
 public class CompactInfoTest {
     private static final long NOW_MS = getTimeMs(2026, Calendar.OCTOBER, 7, 12, 0); // Wed Oct 7 2026, noon
 
+    /**
+     * The player's line: the date alone, the event words kept
+     */
+    @Test
+    public void withoutDatePrefix() {
+        assertEquals("Nov 10, 2014", CompactInfo.withoutDatePrefix("Published on Nov 10, 2014"));
+        assertEquals("Nov 10, 2014", CompactInfo.withoutDatePrefix("Uploaded on Nov 10, 2014"));
+        assertEquals("Oct 7, 2026", CompactInfo.withoutDatePrefix("published on Oct 7, 2026"));
+        assertEquals("Streamed live on Oct 6, 2026", CompactInfo.withoutDatePrefix("Streamed live on Oct 6, 2026"));
+        assertEquals("23M views", CompactInfo.withoutDatePrefix("23M views"));
+    }
+
     @Test
     public void shortViewsKeepTheirDigits() {
         assertEquals("1.2M", compact("1.2M views"));

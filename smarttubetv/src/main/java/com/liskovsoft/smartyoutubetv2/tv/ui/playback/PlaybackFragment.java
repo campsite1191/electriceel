@@ -1387,9 +1387,9 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     }
 
     /**
-     * The like, dislike and comment icons of the metadata line: the same vectors as the action buttons, tinted as
-     * its secondary text. Sized a little over the meta text (the glyphs have padding inside their bounds) and
-     * bottom-aligned, so a glyph sits on the text line like a character does.
+     * The icons of the metadata line (views, subscribers, like, dislike, comments): the same vectors as the
+     * action buttons, tinted as its text. Sized a little over the meta text (the glyphs have padding inside
+     * their bounds) and bottom-aligned, so a glyph sits on the text line like a character does.
      */
     private CharSequence metaIcon(int resId) {
         Drawable drawable = ContextCompat.getDrawable(getContext(), resId);
@@ -1398,7 +1398,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         }
 
         drawable = drawable.mutate();
-        DrawableCompat.setTint(drawable, ContextCompat.getColor(getContext(), R.color.modern_text_secondary));
+        DrawableCompat.setTint(drawable, ContextCompat.getColor(getContext(), R.color.modern_player_meta_text));
         int size = Math.round(getResources().getDimensionPixelSize(R.dimen.modern_player_meta_size) * 1.15f);
         drawable.setBounds(0, 0, size, size);
 
