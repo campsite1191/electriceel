@@ -191,10 +191,6 @@ public class ChannelGroupServiceWrapper implements ProfileChangeListener {
         return getService().importGroupsObserve(uri).doOnNext(groups -> onGroupsChanged());
     }
 
-    public Observable<List<ItemGroup>> importGroupsObserve(File file) {
-        return getService().importGroupsObserve(file).doOnNext(groups -> onGroupsChanged());
-    }
-
     public boolean isEmpty() {
         return getService().isEmpty();
     }
