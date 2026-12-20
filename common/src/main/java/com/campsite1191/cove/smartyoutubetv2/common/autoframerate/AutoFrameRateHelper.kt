@@ -114,8 +114,8 @@ class AutoFrameRateHelper private constructor(context: Context?) {
 
     fun setResolutionSwitchEnabled(enabled: Boolean, force: Boolean) {
         if (force) {
-            val originalMode = syncHelper.getOriginalMode()
-            val newMode = syncHelper.getNewMode()
+            val originalMode = syncHelper.originalMode
+            val newMode = syncHelper.newMode
 
             if (originalMode != null && newMode != null) {
                 if (enabled) {
@@ -166,7 +166,7 @@ class AutoFrameRateHelper private constructor(context: Context?) {
     /**
      * The display's mode before the app's switches (see saveOriginalState), null if not known
      */
-    fun getOriginalMode(): Mode? = syncHelper.getOriginalMode()
+    fun getOriginalMode(): Mode? = syncHelper.originalMode
 
     fun saveOriginalState(activity: Activity?) {
         setContext(activity)

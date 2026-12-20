@@ -503,7 +503,7 @@ open class AutoFrameRateController : BasePlayerController(), AutoFrameRateListen
     @VisibleForTesting
     open fun isPlayedEvenly(@Nullable format: FormatItem?): Boolean = mAutoFrameRateHelper.isPlayedEvenly(format)
 
-    override fun onModeStart(newMode: Mode?, seamless: Boolean) {
+    override fun onModeStart(newMode: Mode, seamless: Boolean) {
         if (getContext() == null) {
             return
         }
@@ -585,7 +585,7 @@ open class AutoFrameRateController : BasePlayerController(), AutoFrameRateListen
         releasePlayback("error")
     }
 
-    override fun onModeCancel(reason: String?) {
+    override fun onModeCancel(reason: String) {
         // FIX: the system made the switch for the surface's frame rate before the AFR was applied (see checkSystemSwitch): told and let
         // go as a switch made. It was told as "No switch: ... matches".
         if (isSystemSwitchMade()) {
