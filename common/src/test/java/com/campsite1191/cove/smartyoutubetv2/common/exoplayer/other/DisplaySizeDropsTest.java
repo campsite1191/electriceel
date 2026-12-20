@@ -25,13 +25,13 @@ public class DisplaySizeDropsTest {
 
     @Before
     public void setUp() {
-        DisplaySizeDrops.sClock = () -> mNow[0];
+        DisplaySizeDrops.clock = () -> mNow[0];
         DisplaySizeDrops.resetForTesting(getContext());
     }
 
     @After
     public void tearDown() {
-        DisplaySizeDrops.sClock = System::currentTimeMillis;
+        DisplaySizeDrops.clock = System::currentTimeMillis;
     }
 
     @Test
