@@ -267,8 +267,8 @@ class HideContentSettingsPresenter private constructor(context: Context) : BaseP
             UiOptionItem.from(
                 context!!.getString(R.string.hide_opened_videos),
                 context!!.getString(R.string.hide_opened_videos_desc),
-                { option -> openedVideos.setHidden(option.isSelected()) },
-                openedVideos.isHidden()
+                { option -> openedVideos.isHidden = option.isSelected() },
+                openedVideos.isHidden
             )
         )
 

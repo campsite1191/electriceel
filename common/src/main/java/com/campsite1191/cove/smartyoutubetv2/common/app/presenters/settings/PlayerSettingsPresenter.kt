@@ -273,8 +273,8 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
             UiOptionItem.from(
                 context!!.getString(R.string.player_end_screen),
                 context!!.getString(R.string.player_end_screen_desc),
-                { option -> endScreenData.setShowEnabled(option.isSelected()) },
-                endScreenData.isShowEnabled()
+                { option -> endScreenData.isShowEnabled = option.isSelected() },
+                endScreenData.isShowEnabled
             )
         )
 
@@ -283,8 +283,8 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
             UiOptionItem.from(
                 context!!.getString(R.string.player_info_cards),
                 context!!.getString(R.string.player_info_cards_desc),
-                { option -> infoCardData.setShowEnabled(option.isSelected()) },
-                infoCardData.isShowEnabled()
+                { option -> infoCardData.isShowEnabled = option.isSelected() },
+                infoCardData.isShowEnabled
             )
         )
 
@@ -1041,8 +1041,8 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
         settingsPresenter.appendSingleSwitch(
             UiOptionItem.from(
                 context!!.getString(R.string.player_corner_clocks_auto_hide),
-                { option -> clockData.setAutoHideEnabled(option.isSelected()) },
-                clockData.isAutoHideEnabled()
+                { option -> clockData.isAutoHideEnabled = option.isSelected() },
+                clockData.isAutoHideEnabled
             )
         )
 

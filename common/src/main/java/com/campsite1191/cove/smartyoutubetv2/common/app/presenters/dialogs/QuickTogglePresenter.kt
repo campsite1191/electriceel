@@ -284,7 +284,7 @@ class QuickTogglePresenter private constructor(context: Context) : BasePresenter
         return data.isContentHiddenInSettings(MediaServiceData.CONTENT_WATCHED_HOME) ||
             data.isContentHiddenInSettings(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS) ||
             ChannelGroupFilterData.instance(context).isWatchedHidden() ||
-            OpenedVideosData.instance(context).isHidden()
+            OpenedVideosData.instance(context).isHidden
     }
 
     /**

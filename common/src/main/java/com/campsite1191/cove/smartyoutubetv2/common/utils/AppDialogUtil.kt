@@ -509,8 +509,8 @@ class AppDialogUtil private constructor() {
             return UiOptionItem.from(
                 context.getString(R.string.mute_censored_words),
                 context.getString(R.string.mute_censored_words_desc),
-                { optionItem -> data.setMuteEnabled(optionItem.isSelected()) },
-                data.isMuteEnabled()
+                { optionItem -> data.isMuteEnabled = optionItem.isSelected() },
+                data.isMuteEnabled
             )
         }
 
