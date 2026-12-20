@@ -1,32 +1,35 @@
-package com.campsite1191.cove.smartyoutubetv2.common.app.views;
+package com.campsite1191.cove.smartyoutubetv2.common.app.views
 
-import androidx.annotation.Nullable;
+import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.VideoGroup
 
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.VideoGroup;
+interface ChannelUploadsView {
+    fun update(videoGroup: VideoGroup)
+    fun showProgressBar(show: Boolean)
+    fun clear()
 
-public interface ChannelUploadsView {
-    void update(VideoGroup videoGroup);
-    void showProgressBar(boolean show);
-    void clear();
     /**
      * The selected card, -1 without one
      */
-    int getPosition();
+    val position: Int
+
     /**
      * Selects the card, once it's there
      */
-    void setPosition(int index);
+    fun setPosition(index: Int)
+
     /**
      * A playlist that can be searched is shown (see ChannelUploadsPresenter.canSearch)
      */
-    void setSearchEnabled(boolean enabled);
+    fun setSearchEnabled(enabled: Boolean)
+
     /**
      * The search whose results are shown, or null when the playlist is
      */
-    void setSearchQuery(@Nullable String query);
+    fun setSearchQuery(query: String?)
+
     /**
      * The Videos/Shorts toggle of the playlist shown (see ChannelUploadsPresenter.hasKindToggle), and the kind it shows: its shorts
      * as the Shorts section shows them. Without one (e.g. the uploads of a channel), its videos as they are.
      */
-    void setKind(boolean hasToggle, boolean isShorts);
+    fun setKind(hasToggle: Boolean, isShorts: Boolean)
 }

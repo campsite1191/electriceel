@@ -586,7 +586,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
     fun describeUi(): String? {
         val shown = ArrayList<String>()
         val context = getContext()
-        val top: Class<*>? = if (context != null) ViewManager.instance(context).getTopView() else null
+        val top: Class<*>? = if (context != null) ViewManager.instance(context).topView else null
 
         if (top != null && top != PlaybackView::class.java) {
             shown.add(top.simpleName)

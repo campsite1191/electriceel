@@ -18,7 +18,7 @@ class LoadingManager private constructor() {
     companion object {
         @JvmStatic
         fun showLoading(context: Context?, show: Boolean, view: Class<*>?) {
-            val topView: Class<*>? = ViewManager.instance(context).getTopView()
+            val topView: Class<*>? = ViewManager.instance(context!!).topView
 
             if (topView == view) {
                 showLoading(context, show)
