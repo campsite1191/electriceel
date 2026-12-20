@@ -50,12 +50,12 @@ public class LiveSegmentPrefetcherTest {
 
     @Before
     public void setUp() {
-        LiveSegmentPrefetcher.sClock = mNow::get;
+        LiveSegmentPrefetcher.clock = mNow::get;
     }
 
     @After
     public void tearDown() {
-        LiveSegmentPrefetcher.sClock = android.os.SystemClock::elapsedRealtime;
+        LiveSegmentPrefetcher.clock = android.os.SystemClock::elapsedRealtime;
     }
 
     @Test
