@@ -1427,6 +1427,10 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     // Roboto's cap height: the height of the digits the metadata icons sit next to
     private static final float META_CAP_HEIGHT_RATIO = 0.72f;
 
+    // The optical gap each side of a metadata glyph, as a share of its box: the placeholder is as
+    // wide as the ink plus it, so the gap doesn't change with the glyph's ink width.
+    private static final float META_ICON_PADDING_RATIO = 0.1f;
+
     // The box an icon's ink is measured in: 256 steps over the glyph's grid put an edge within
     // 1 / 256 of it, a tenth of a pixel at the line's size.
     private static final int META_ICON_MEASURE_SIZE = 256;
@@ -1435,11 +1439,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     private static final SparseArray<float[]> META_ICON_INK = new SparseArray<>();
 
     /**
-     * The ink of a glyph in its box: top and bottom as shares of it. The drawable's own viewport isn't
-     * readable from it, and the bounds of its path data include the control points of curves the ink
-     * doesn't reach, so it is drawn once into a small alpha bitmap and scanned. Material symbols fill
-     * 62-93% of their grid, each differently, so one box size made thumbs and chat a third taller than
-     * the digits.
+     * The ink of a glyph in its box: left, top, right and bottom as shares of it. The drawable's own
+     * viewport isn't readable from it, and the bounds of its path data include the control points of
+     * curves the ink doesn't reach, so it is drawn once into a small alpha bitmap and scanned. Material
+     * symbols fill 62-93% of their grid, each differently, so one box size made thumbs and chat a third
+     * taller than the digits.
      */
     private static float[] measureMetaIconInk(int resId, Drawable drawable) {
         float[] ink = META_ICON_INK.get(resId);
@@ -1459,20 +1463,29 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         int[] pixels = new int[META_ICON_MEASURE_SIZE * META_ICON_MEASURE_SIZE];
         bitmap.getPixels(pixels, 0, META_ICON_MEASURE_SIZE, 0, 0, META_ICON_MEASURE_SIZE, META_ICON_MEASURE_SIZE);
 
+        int left = META_ICON_MEASURE_SIZE;
         int top = META_ICON_MEASURE_SIZE;
+        int right = 0;
         int bottom = 0;
 
         for (int y = 0; y < META_ICON_MEASURE_SIZE; y++) {
             for (int x = 0; x < META_ICON_MEASURE_SIZE; x++) {
                 // Half-covered pixels on: the edge is the middle of the last one, within half a step
                 if ((pixels[y * META_ICON_MEASURE_SIZE + x] >>> 24) >= 128) {
+                    left = Math.min(left, x);
                     top = Math.min(top, y);
+                    right = Math.max(right, x + 1);
                     bottom = Math.max(bottom, y + 1);
                 }
             }
         }
 
-        ink = new float[] {top / (float) META_ICON_MEASURE_SIZE, bottom / (float) META_ICON_MEASURE_SIZE};
+        ink = new float[] {
+            left / (float) META_ICON_MEASURE_SIZE,
+            top / (float) META_ICON_MEASURE_SIZE,
+            right / (float) META_ICON_MEASURE_SIZE,
+            bottom / (float) META_ICON_MEASURE_SIZE,
+        };
         META_ICON_INK.put(resId, ink);
 
         return ink;
@@ -1504,26 +1517,35 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
      */
     public interface MetaIcon {
         int getIconResId();
+        float getInkLeft();
         float getInkTop();
+        float getInkRight();
         float getInkBottom();
     }
 
     /**
      * A metadata glyph drawn beside the text: the ink of the glyph takes the cap height of the
-     * surrounding text and sits on the baseline.
+     * surrounding text and sits on the baseline, in a placeholder as wide as the ink plus one
+     * optical padding each side.
      */
     private static final class MetaIconSpan extends ReplacementSpan implements MetaIcon {
         private final int mIconResId;
         private final Drawable mDrawable;
+        private final float mInkLeft;
         private final float mInkTop;
+        private final float mInkRight;
         private final float mInkBottom;
         private int mSize;
+        private int mWidth;
+        private int mPadding;
 
         MetaIconSpan(int iconResId, Drawable drawable, float[] inkBounds) {
             mIconResId = iconResId;
             mDrawable = drawable;
-            mInkTop = inkBounds[0];
-            mInkBottom = inkBounds[1];
+            mInkLeft = inkBounds[0];
+            mInkTop = inkBounds[1];
+            mInkRight = inkBounds[2];
+            mInkBottom = inkBounds[3];
         }
 
         @Override
@@ -1532,8 +1554,18 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         }
 
         @Override
+        public float getInkLeft() {
+            return mInkLeft;
+        }
+
+        @Override
         public float getInkTop() {
             return mInkTop;
+        }
+
+        @Override
+        public float getInkRight() {
+            return mInkRight;
         }
 
         @Override
@@ -1545,14 +1577,16 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         public int getSize(@NonNull Paint paint, CharSequence text, int start, int end, @Nullable Paint.FontMetricsInt fm) {
             float inkHeight = paint.getTextSize() * META_CAP_HEIGHT_RATIO;
             mSize = Math.round(inkHeight / (mInkBottom - mInkTop));
+            mPadding = Math.round(mSize * META_ICON_PADDING_RATIO);
+            mWidth = Math.round(mSize * (mInkRight - mInkLeft)) + 2 * mPadding;
             mDrawable.setBounds(0, 0, mSize, mSize);
-            return mSize;
+            return mWidth;
         }
 
         @Override
         public void draw(@NonNull Canvas canvas, CharSequence text, int start, int end, float x, int top, int y, int bottom, @NonNull Paint paint) {
             canvas.save();
-            canvas.translate(x, y - mInkBottom * mSize);
+            canvas.translate(x + mPadding - mInkLeft * mSize, y - mInkBottom * mSize);
             mDrawable.draw(canvas);
             canvas.restore();
         }

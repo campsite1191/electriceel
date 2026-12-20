@@ -174,14 +174,14 @@ private fun TimeLine(
 
     Row(Modifier.fillMaxWidth().height(dimensionResource(R.dimen.modern_player_time_height))) {
         Row {
-            TimeLabel(formatTime(positionMs), style, palette)
+            TimeLabel(formatTime(positionMs), style)
             if (durationMs > 0 && !isLive) {
                 Separator(style, palette)
                 when {
-                    playerData.isRemainingTimeEnabled() -> TimeLabel("- ${formatTime(remainingMs)}", style, palette)
+                    playerData.isRemainingTimeEnabled() -> TimeLabel("- ${formatTime(remainingMs)}", style)
                     playerData.isEndingTimeEnabled() -> TimeLabel(
                         stringResource(CommonR.string.player_ending_time, DateHelper.toShortTime(System.currentTimeMillis() + remainingMs)),
-                        style, palette,
+                        style,
                     )
                 }
             }
@@ -194,7 +194,6 @@ private fun TimeLine(
                 Text(
                     text = state.quality,
                     style = style,
-                    color = palette.primary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     textAlign = TextAlign.End,
@@ -202,14 +201,14 @@ private fun TimeLine(
                 )
                 Separator(style, palette)
             }
-            TimeLabel(if (isLive) stringResource(CommonR.string.badge_live) else formatTime(durationMs), style, palette)
+            TimeLabel(if (isLive) stringResource(CommonR.string.badge_live) else formatTime(durationMs), style)
         }
     }
 }
 
 @Composable
-private fun TimeLabel(text: String, style: androidx.compose.ui.text.TextStyle, palette: ModernPalette) {
-    Text(text = text, style = style, color = palette.primary, maxLines = 1)
+private fun TimeLabel(text: String, style: androidx.compose.ui.text.TextStyle) {
+    Text(text = text, style = style, maxLines = 1)
 }
 
 /** The dot between two labels (as Modern.Player.Separator). */
@@ -443,7 +442,6 @@ private fun PlayPause(
                     },
                 ),
                 style = MaterialTheme.typography.labelSmall,
-                color = palette.primary,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(top = labelTop),
             )

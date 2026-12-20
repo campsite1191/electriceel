@@ -19,10 +19,12 @@ text styles now have one too.
 - **Controls**: `Control.height` (36dp), `Control.radius` (the pill, half the height),
   `Control.maxWidth` (315dp), `Control.padding` (16dp), `Control.gap` (9dp between
   controls), `Control.iconGap` (8dp between an icon and its label).
-- **Type**: Material roles in `ModernTypography` — `headlineLarge`/`headlineMedium`
-  (sign-in), `titleLarge` (shelf), `titleMedium` (pills), `titleSmall` (card title),
-  `bodyLarge` (card title lines), `bodyMedium` (sign-in text), `bodySmall` (card meta),
-  `labelLarge` (rail/sign-in actions), `labelMedium` (badges), `labelSmall` (meta label).
+- **Type**: Material roles in `ModernTypography` (the Android TV type scale, Roboto) —
+  `displayMedium` (sign-in title), `headlineSmall` (player title, sign-in code),
+  `titleLarge` (shelf headers, search and background-video pills), `titleSmall` (card title,
+  channel tab), `bodyLarge` (player metadata), `bodyMedium` (sign-in text, chat),
+  `bodySmall` (card meta), `labelLarge` (rail/sign-in actions), `labelMedium` (badges),
+  `labelSmall` (transport time, channel chip).
 - **Rail**: width, item height/radius/margins, label offsets, avatar offsets, list top
   (78dp expanded, +19.5dp collapsed), the 189dp content shift.
 - **Top bar**: top/start/end margins, item gap, logo height, the content top.

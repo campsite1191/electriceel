@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.tv.material3.LocalContentColor
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.compose.ModernMaterialTheme
@@ -179,7 +180,6 @@ private fun ModernSignInScreen(
     val palette = rememberModernPalette()
     val resources = context.resources
     fun dimenDp(id: Int): Dp = with(density) { resources.getDimension(id).toDp() }
-    val pillTextColor = Color(ContextCompat.getColor(context, R.color.modern_pill_text))
     val redColor = Color(ContextCompat.getColor(context, CommonR.color.red))
     val doneRequester = remember { FocusRequester() }
     val qrSizePx = resources.getDimensionPixelSize(R.dimen.modern_signin_qr_size)
@@ -221,8 +221,7 @@ private fun ModernSignInScreen(
         ) {
             Text(
                 text = context.getString(CommonR.string.modern_add_account),
-                style = MaterialTheme.typography.headlineLarge,
-                color = palette.primary,
+                style = MaterialTheme.typography.displayMedium,
                 modifier = Modifier.width(dimenDp(R.dimen.modern_signin_item_width)),
             )
 
@@ -231,9 +230,9 @@ private fun ModernSignInScreen(
             SignInAction(
                 iconRes = R.drawable.modern_ic_smartphone,
                 text = context.getString(CommonR.string.signin_view_action_text),
-                color = pillTextColor,
                 radius = dimenDp(R.dimen.modern_rail_item_radius),
                 focusedPill = palette.focusedPill,
+                onFocusedPill = palette.onFocusedPill,
                 width = dimenDp(R.dimen.modern_signin_item_width),
                 height = dimenDp(R.dimen.modern_signin_item_height),
                 itemGap = dimenDp(R.dimen.modern_signin_item_gap),
@@ -247,9 +246,9 @@ private fun ModernSignInScreen(
             SignInAction(
                 iconRes = R.drawable.modern_ic_open_in_browser,
                 text = context.getString(CommonR.string.login_from_browser),
-                color = pillTextColor,
                 radius = dimenDp(R.dimen.modern_rail_item_radius),
                 focusedPill = palette.focusedPill,
+                onFocusedPill = palette.onFocusedPill,
                 width = dimenDp(R.dimen.modern_signin_item_width),
                 height = dimenDp(R.dimen.modern_signin_item_height),
                 itemGap = dimenDp(R.dimen.modern_signin_item_gap),
@@ -299,15 +298,13 @@ private fun ModernSignInScreen(
             Text(
                 text = description,
                 style = MaterialTheme.typography.bodyMedium,
-                color = palette.primary,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(dimenDp(R.dimen.modern_signin_item_gap)))
             Text(
                 text = state.userCode,
-                style = MaterialTheme.typography.headlineMedium,
-                color = palette.primary,
+                style = MaterialTheme.typography.headlineSmall,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -319,9 +316,9 @@ private fun ModernSignInScreen(
 private fun SignInAction(
     iconRes: Int,
     text: String,
-    color: Color,
     radius: Dp,
     focusedPill: Color,
+    onFocusedPill: Color,
     width: Dp,
     height: Dp,
     itemGap: Dp,
@@ -332,6 +329,8 @@ private fun SignInAction(
     focusRequester: FocusRequester? = null,
 ) {
     var focused by remember { mutableStateOf(false) }
+    // As modern_pill_text: the content color, the focused pill's while focused
+    val contentColor = if (focused) onFocusedPill else LocalContentColor.current
 
     Box(
         modifier = Modifier
@@ -347,7 +346,7 @@ private fun SignInAction(
         Image(
             painter = painterResource(iconRes),
             contentDescription = null,
-            colorFilter = ColorFilter.tint(color),
+            colorFilter = ColorFilter.tint(contentColor),
             modifier = Modifier
                 .align(Alignment.CenterStart)
                 .padding(start = iconStart)
@@ -356,7 +355,7 @@ private fun SignInAction(
         Text(
             text = text,
             style = MaterialTheme.typography.labelLarge,
-            color = color,
+            color = contentColor,
             maxLines = 1,
             modifier = Modifier
                 .align(Alignment.CenterStart)

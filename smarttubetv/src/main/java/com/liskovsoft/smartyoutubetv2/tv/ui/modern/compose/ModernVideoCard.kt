@@ -296,7 +296,6 @@ fun ModernCard(
                     Text(
                         text = video.title ?: "",
                         style = MaterialTheme.typography.titleSmall,
-                        color = palette.primary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -370,8 +369,7 @@ fun ModernCard(
             ) {
                 Text(
                     text = titleText,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = palette.primary,
+                    style = MaterialTheme.typography.titleSmall,
                     textAlign = textAlign,
                     minLines = titleLines,
                     maxLines = titleLines,

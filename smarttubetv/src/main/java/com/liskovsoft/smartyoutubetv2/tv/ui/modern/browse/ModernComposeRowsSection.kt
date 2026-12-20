@@ -41,11 +41,9 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.interfaces.VideoGrou
 import com.liskovsoft.smartyoutubetv2.tv.R
 import com.liskovsoft.smartyoutubetv2.tv.adapter.VideoGroupObjectAdapter
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernText
-import com.liskovsoft.smartyoutubetv2.tv.ui.modern.compose.ModernMaterialTheme
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.common.ModernTiles
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.compose.ModernCard
-import com.liskovsoft.smartyoutubetv2.tv.ui.modern.compose.ModernPalette
-import com.liskovsoft.smartyoutubetv2.tv.ui.modern.compose.rememberModernPalette
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.compose.ModernMaterialTheme
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernVideoCard as LegacyCard
 import com.liskovsoft.smartyoutubetv2.tv.util.RowContinuation
 import kotlinx.coroutines.CoroutineScope
@@ -310,7 +308,6 @@ class ModernComposeRowsSection(
 private fun ModernRowsContent(section: ModernComposeRowsSection) {
     val state by section.state.collectAsState()
     val focusRequest by section.focusRequests.collectAsState()
-    val palette = rememberModernPalette()
     val listState = rememberLazyListState()
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -340,7 +337,6 @@ private fun ModernRowsContent(section: ModernComposeRowsSection) {
                 enlargeRow = index == state.focusedShelf && section.enlargeFocused,
                 revision = state.revision,
                 focusRequest = focusRequest,
-                palette = palette,
             )
         }
     }
@@ -354,7 +350,6 @@ private fun ShelfRow(
     enlargeRow: Boolean,
     revision: Long,
     focusRequest: FocusRequest?,
-    palette: ModernPalette,
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -401,7 +396,6 @@ private fun ShelfRow(
             Text(
                 text = ModernText.sentenceCase(title) ?: "",
                 style = MaterialTheme.typography.titleLarge,
-                color = palette.primary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier

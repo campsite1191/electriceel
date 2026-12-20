@@ -23,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.AnnotatedString
@@ -31,11 +30,11 @@ import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Icon
+import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.liskovsoft.smartyoutubetv2.tv.R
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.compose.ModernMaterialTheme
@@ -67,13 +66,9 @@ fun ComposeView.setModernPlayerTopBarContent(state: ModernPlayerTopBarState) {
 @Composable
 fun ModernPlayerTopBar(state: ModernPlayerTopBarState) {
     val palette = rememberModernPalette()
-    val metaColor = colorResource(R.color.modern_player_meta_text)
-    // As Modern.Player.Title / Modern.Player.Meta
-    val titleStyle = TextStyle(
-        fontSize = spResource(R.dimen.modern_player_title_size),
-        fontWeight = FontWeight.Medium,
-    )
-    val metaStyle = TextStyle(fontSize = spResource(R.dimen.modern_player_meta_size))
+    // The TV scale's roles: the 24sp headline of the title, the 16sp body of the metadata line
+    val titleStyle = MaterialTheme.typography.headlineSmall
+    val metaStyle = MaterialTheme.typography.bodyLarge
 
     Column(
         modifier = Modifier
@@ -87,7 +82,6 @@ fun ModernPlayerTopBar(state: ModernPlayerTopBarState) {
         Text(
             text = state.title,
             style = titleStyle,
-            color = palette.primary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -96,25 +90,21 @@ fun ModernPlayerTopBar(state: ModernPlayerTopBarState) {
 
         if (subtitle != null) {
             Spacer(Modifier.height(dimensionResource(R.dimen.modern_player_meta_top)))
-            MetaLineText(subtitle, metaStyle, metaColor)
+            MetaLineText(subtitle, metaStyle, palette.secondary)
         }
     }
 }
 
-/** A text size dimension (sp in the resources) as Compose text units. */
-@Composable
-private fun spResource(id: Int): TextUnit = with(LocalDensity.current) {
-    dimensionResource(id).toSp()
-}
-
 /**
  * One glyph of the metadata line, as MetaIconSpan draws it: the icon resource and the ink of its
- * glyph in the box (top and bottom as shares of it).
+ * glyph in the box (left, top, right and bottom as shares of it).
  */
 private class MetaIconContent(
     val id: String,
     val iconResId: Int,
+    val inkLeft: Float,
     val inkTop: Float,
+    val inkRight: Float,
     val inkBottom: Float,
 )
 
@@ -150,7 +140,7 @@ private fun CharSequence.toMetaLine(): MetaLine {
         when (span) {
             is PlaybackFragment.MetaIcon -> {
                 val id = "meta_icon_${span.iconResId}_$start"
-                icons.add(MetaIconContent(id, span.iconResId, span.inkTop, span.inkBottom))
+                icons.add(MetaIconContent(id, span.iconResId, span.inkLeft, span.inkTop, span.inkRight, span.inkBottom))
                 builder.appendInlineContent(id, subSequence(start, end).toString())
             }
             is ForegroundColorSpan -> {
@@ -177,18 +167,22 @@ private fun MetaLineText(line: CharSequence, style: TextStyle, color: Color) {
     val meta = remember(line) { line.toMetaLine() }
     val inlineContent = meta.icons.associate { icon ->
         val box = metaIconBox(style.fontSize, icon)
+        // The placeholder is as wide as the ink plus the same padding for every glyph, so the optical
+        // gap between an icon and the digits doesn't change with the glyph's ink width.
+        val width = box * (icon.inkRight - icon.inkLeft + 2 * META_ICON_PADDING_RATIO)
         // AboveBaseline puts the box's bottom on the baseline (as the span's draw): the glyph's ink
         // bottom is still (1 - inkBottom) of the box above it, so the glyph drops by that much.
         val inkDrop = box * (1f - icon.inkBottom)
+        val inkShift = box * (META_ICON_PADDING_RATIO - icon.inkLeft)
 
         icon.id to InlineTextContent(
             Placeholder(
-                width = box,
+                width = width,
                 height = box,
                 placeholderVerticalAlign = PlaceholderVerticalAlign.AboveBaseline,
             ),
         ) {
-            MetaIconGlyph(icon.iconResId, color, box, inkDrop)
+            MetaIconGlyph(icon.iconResId, color, box, inkShift, inkDrop)
         }
     }
 
@@ -212,8 +206,11 @@ private fun metaIconBox(fontSize: TextUnit, icon: MetaIconContent): TextUnit =
 /** Roboto's cap height: the height of the digits the metadata icons sit next to. */
 private const val META_CAP_HEIGHT_RATIO = 0.72f
 
+/** The optical gap each side of a metadata glyph, as a share of its box (see MetaIconSpan). */
+private const val META_ICON_PADDING_RATIO = 0.1f
+
 @Composable
-private fun MetaIconGlyph(iconResId: Int, tint: Color, box: TextUnit, inkDrop: TextUnit) {
+private fun MetaIconGlyph(iconResId: Int, tint: Color, box: TextUnit, inkShift: TextUnit, inkDrop: TextUnit) {
     val density = LocalDensity.current
 
     Box(Modifier.fillMaxSize()) {
@@ -222,8 +219,11 @@ private fun MetaIconGlyph(iconResId: Int, tint: Color, box: TextUnit, inkDrop: T
             contentDescription = null,
             tint = tint,
             modifier = Modifier
-                .align(Alignment.TopCenter)
-                .offset(y = with(density) { inkDrop.toDp() })
+                .align(Alignment.TopStart)
+                .offset(
+                    x = with(density) { inkShift.toDp() },
+                    y = with(density) { inkDrop.toDp() },
+                )
                 .size(with(density) { box.toDp() }),
         )
     }

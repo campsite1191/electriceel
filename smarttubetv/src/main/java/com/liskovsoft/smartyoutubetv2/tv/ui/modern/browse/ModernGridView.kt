@@ -31,7 +31,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -455,7 +454,7 @@ private fun ModernGridContent(section: ModernGridView) {
             if (!message.isNullOrEmpty()) {
                 Text(
                     text = message,
-                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Normal),
+                    style = MaterialTheme.typography.titleLarge,
                     color = palette.secondary,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,

@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.tv.material3.LocalContentColor
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import androidx.compose.foundation.verticalScroll
@@ -823,7 +824,7 @@ private fun RailItem(
         Text(
             text = label,
             style = MaterialTheme.typography.labelLarge,
-            color = if (pill) onFocusedPill else primary,
+            color = if (pill) onFocusedPill else LocalContentColor.current,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier

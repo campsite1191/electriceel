@@ -239,7 +239,6 @@ private fun ChatMessageRow(
             text = chatText?.text ?: AnnotatedString(""),
             inlineContent = chatText?.inlineContent ?: emptyMap(),
             style = MaterialTheme.typography.bodyMedium,
-            color = palette.primary,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(top = 2.dp),
         )
