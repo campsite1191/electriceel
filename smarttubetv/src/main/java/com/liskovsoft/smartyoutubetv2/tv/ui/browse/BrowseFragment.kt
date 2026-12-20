@@ -182,7 +182,7 @@ open class BrowseFragment : BrowseSupportFragment(), BrowseView {
         }
 
         val section = browsePresenter.getCurrentSection()
-        val sectionId = section?.getId() ?: -1
+        val sectionId = section?.id ?: -1
 
         if (browsePresenter.isSearchable(sectionId)) {
             // The query of the results shown, to change it
@@ -328,13 +328,13 @@ open class BrowseFragment : BrowseSupportFragment(), BrowseView {
             return
         }
 
-        if (sections[section.getId()] != null && (index == -1 || indexOf(section.getId().toLong()) == index)) {
+        if (sections[section.id] != null && (index == -1 || indexOf(section.id.toLong()) == index)) {
             return
         }
 
         removeSection(section)
 
-        sections[section.getId()] = section
+        sections[section.id] = section
         createHeader(index, section)
     }
 
@@ -343,7 +343,7 @@ open class BrowseFragment : BrowseSupportFragment(), BrowseView {
             return
         }
 
-        sections.remove(section.getId())
+        sections.remove(section.id)
         removeHeader(section)
     }
 
@@ -465,7 +465,7 @@ open class BrowseFragment : BrowseSupportFragment(), BrowseView {
         var foundHeader: Any? = null
 
         for (item in sectionRowAdapter.unmodifiableList<Any>()) {
-            if ((item as PageRow).getHeaderItem().getId() == header.getId().toLong()) {
+            if ((item as PageRow).getHeaderItem().getId() == header.id.toLong()) {
                 foundHeader = item
                 break
             }
@@ -617,7 +617,7 @@ open class BrowseFragment : BrowseSupportFragment(), BrowseView {
 
         val row = sectionRowAdapter.get(position)
 
-        if (row !is PageRow || row.getHeaderItem().getId() != section.getId().toLong()) {
+        if (row !is PageRow || row.getHeaderItem().getId() != section.id.toLong()) {
             return
         }
 
@@ -635,7 +635,7 @@ open class BrowseFragment : BrowseSupportFragment(), BrowseView {
         }
 
         val section = browsePresenter.getCurrentSection()
-        val sectionId = section?.getId() ?: -1
+        val sectionId = section?.id ?: -1
 
         titleView.setKindToggle(
             browsePresenter.hasKindToggle(sectionId),

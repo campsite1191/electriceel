@@ -215,7 +215,10 @@ abstract class SearchTagsFragmentBase : SearchSupportFragment(),
             result = ArrayList()
 
             for (tag in results) {
-                result.add(tag.tag)
+                val tagText = tag.tag
+                if (tagText != null) {
+                    result.add(tagText)
+                }
             }
         }
 

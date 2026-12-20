@@ -126,13 +126,13 @@ class CornerClocksUpdater(context: Context) : TickleManager.TickleListener, OnDa
 
     private fun endingTimeText(): String? {
         val playbackView: PlaybackView = PlaybackPresenter.instance(appContext).view ?: return null
-        val video = playbackView.video ?: return null
+        val video = playbackView.getVideo() ?: return null
 
         if (video.isLive) {
             return null
         }
 
-        val correctedMs = ((playbackView.durationMs - playbackView.positionMs) / playerData.speed).toLong()
+        val correctedMs = ((playbackView.getDurationMs() - playbackView.getPositionMs()) / playerData.speed).toLong()
 
         return if (correctedMs > 0) DateHelper.toShortTime(System.currentTimeMillis() + correctedMs) else null
     }

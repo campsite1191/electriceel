@@ -7,12 +7,11 @@ import android.util.Log
 import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
-import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerEngine
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData
-import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils
 import com.liskovsoft.smartyoutubetv2.tv.R
 import com.liskovsoft.smartyoutubetv2.tv.ui.common.LeanbackActivity
@@ -183,7 +182,7 @@ open class PlaybackActivity : LeanbackActivity() {
 
     override fun onPause() {
         val hasDialogBug = AppDialogPresenter.instance(this).isDialogShown() && Build.VERSION.SDK_INT <= 23
-        val isScreenOff = getPlayerData().getBackgroundMode() != PlayerData.BACKGROUND_MODE_DEFAULT && Utils.isHardScreenOff(this)
+        val isScreenOff = getPlayerData().getBackgroundMode() != PlayerConstants.BACKGROUND_MODE_DEFAULT && Utils.isHardScreenOff(this)
 
         if (hasDialogBug || isScreenOff) {
             playbackFragment!!.blockEngine(true)
@@ -234,11 +233,11 @@ open class PlaybackActivity : LeanbackActivity() {
         }
 
         when (getPlayerData().getBackgroundMode()) {
-            PlayerData.BACKGROUND_MODE_PLAY_BEHIND -> {
+            PlayerConstants.BACKGROUND_MODE_PLAY_BEHIND -> {
                 enterBackgroundPlayMode()
                 // Do we need to do something additional when running Play Behind?
             }
-            PlayerData.BACKGROUND_MODE_SOUND -> {
+            PlayerConstants.BACKGROUND_MODE_SOUND -> {
                 if (doNotDestroy()) {
                     // Ensure to continue a playback
                     playbackFragment!!.blockEngine(true)
@@ -258,7 +257,7 @@ open class PlaybackActivity : LeanbackActivity() {
     }
 
     private fun doNotDestroy(): Boolean {
-        return getPlayerData().getBackgroundMode() == PlayerEngine.BACKGROUND_MODE_SOUND || isEngineBlocked()
+        return getPlayerData().getBackgroundMode() == PlayerConstants.BACKGROUND_MODE_SOUND || isEngineBlocked()
     }
 
     //private boolean isBackgroundBackEnabled() {

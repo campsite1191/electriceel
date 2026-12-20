@@ -141,7 +141,7 @@ class SettingsGridFragment : GridFragment(), SettingsSection {
 
         cardsLayout?.setTitle(title)
 
-        for (item in group.getItems()) {
+        for (item in group.items.orEmpty()) {
             settingsAdapter.add(item)
         }
     }

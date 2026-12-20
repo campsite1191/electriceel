@@ -1352,18 +1352,20 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
 
         // Always, unlike the likes and dislikes (Show likes/dislikes count). Before the subscribers: the modern player cuts
         // the end of a line too long to fit. Kept in one piece where the count has a space (e.g. "1,1 тыс.").
-        if (context != null && video.commentCount != null) {
+        val commentCount = video.commentCount
+        if (context != null && commentCount != null) {
             result = TextUtils.concat(
                 result, " ", Video.TERTIARY_TEXT_DELIM, " ", metaIcon(R.drawable.modern_ic_chat), " ",
-                video.commentCount.replace(" ", Helpers.NON_BREAKING_SPACE)
+                commentCount.replace(" ", Helpers.NON_BREAKING_SPACE)
             )
         }
 
         // A collaboration's would be the uploader's alone: each channel's is in the Collaborators panel (see CollaboratorsPresenter)
-        if (context != null && video.subscriberCount != null && !video.hasCollaborators()) {
+        val subscriberCount = video.subscriberCount
+        if (context != null && subscriberCount != null && !video.hasCollaborators()) {
             result = TextUtils.concat(
                 result, " ", Video.TERTIARY_TEXT_DELIM, " ", metaIcon(R.drawable.modern_ic_group), " ",
-                video.subscriberCount.replace(Regex("(?i)[\\s\\u00A0]+subscribers?$"), "").replace(" ", Helpers.NON_BREAKING_SPACE)
+                subscriberCount.replace(Regex("(?i)[\\s\\u00A0]+subscribers?$"), "").replace(" ", Helpers.NON_BREAKING_SPACE)
             )
         }
 
@@ -1546,7 +1548,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
     /**
      * The card's line when it tells the age: the player's has the day alone (e.g. "Published on Oct 7, 2026")
      */
-    private fun getShortInfo(video: Video): CharSequence {
+    private fun getShortInfo(video: Video): CharSequence? {
         return if (CompactInfo.hasAge(video.getSecondTitle())) video.getSecondTitle() else video.getSecondTitleFull()
     }
 
@@ -1648,15 +1650,15 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
 
     // Begin Engine Events
 
-    override fun openSabr(formatInfo: MediaItemFormatInfo?) {
+    override fun openSabr(formatInfo: MediaItemFormatInfo) {
         exoPlayerController.openSabr(formatInfo)
     }
 
-    override fun refreshSabr(formatInfo: MediaItemFormatInfo?): Boolean {
+    override fun refreshSabr(formatInfo: MediaItemFormatInfo): Boolean {
         return ::exoPlayerController.isInitialized && exoPlayerController.refreshSabr(formatInfo)
     }
 
-    override fun openDash(formatInfo: MediaItemFormatInfo?) {
+    override fun openDash(formatInfo: MediaItemFormatInfo) {
         exoPlayerController.openDash(formatInfo)
     }
 
@@ -1666,27 +1668,27 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         }
     }
 
-    override fun openDash(dashManifest: InputStream?) {
+    override fun openDash(dashManifest: InputStream) {
         exoPlayerController.openDash(dashManifest)
     }
 
-    override fun openDashUrl(dashManifestUrl: String?) {
+    override fun openDashUrl(dashManifestUrl: String) {
         exoPlayerController.openDashUrl(dashManifestUrl)
     }
 
-    override fun openHlsUrl(hlsPlaylistUrl: String?) {
+    override fun openHlsUrl(hlsPlaylistUrl: String) {
         exoPlayerController.openHlsUrl(hlsPlaylistUrl)
     }
 
-    override fun openUrlList(urlList: List<String>?) {
+    override fun openUrlList(urlList: List<String>) {
         exoPlayerController.openUrlList(urlList)
     }
 
-    override fun openMerged(formatInfo: MediaItemFormatInfo?, hlsPlaylistUrl: String?) {
+    override fun openMerged(formatInfo: MediaItemFormatInfo, hlsPlaylistUrl: String) {
         exoPlayerController.openMerged(formatInfo, hlsPlaylistUrl)
     }
 
-    override fun openMerged(dashManifest: InputStream?, hlsPlaylistUrl: String?) {
+    override fun openMerged(dashManifest: InputStream, hlsPlaylistUrl: String) {
         exoPlayerController.openMerged(dashManifest, hlsPlaylistUrl)
     }
 
@@ -1742,7 +1744,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         return exoPlayerController.isLoading()
     }
 
-    override fun getVideoFormats(): List<FormatItem>? {
+    override fun getVideoFormats(): List<FormatItem> {
         return exoPlayerController.getVideoFormats()
     }
 
@@ -1750,17 +1752,17 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         return exoPlayerController.hasHiddenHdrFormats()
     }
 
-    override fun getAudioFormats(): List<FormatItem>? {
+    override fun getAudioFormats(): List<FormatItem> {
         return exoPlayerController.getAudioFormats()
     }
 
-    override fun getSubtitleFormats(): List<FormatItem>? {
+    override fun getSubtitleFormats(): List<FormatItem> {
         return exoPlayerController.getSubtitleFormats()
     }
 
-    override fun setFormat(formatItem: FormatItem?) {
+    override fun setFormat(formatItem: FormatItem) {
         // No video track (audio only): its last frame doesn't stay on the screen
-        if (formatItem != null && formatItem.getType() == FormatItem.TYPE_VIDEO) {
+        if (formatItem.getType() == FormatItem.TYPE_VIDEO) {
             setSurfaceVisible(!formatItem.isDefault())
         }
 
@@ -2051,14 +2053,14 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         return playerDiagnostics != null && playerDiagnostics!!.isShown
     }
 
-    override fun updateSuggestions(group: VideoGroup?) {
+    override fun updateSuggestions(group: VideoGroup) {
         val rowsAdapter = rowsAdapter
         if (rowsAdapter == null) {
             Log.e(TAG, "Related videos row not initialized yet.")
             return
         }
 
-        if (group == null || group.isEmpty()) {
+        if (group.isEmpty()) {
             Log.e(TAG, "Suggestions row is empty!")
             return
         }
@@ -2125,11 +2127,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         }
     }
 
-    override fun removeSuggestions(group: VideoGroup?) {
-        if (group == null) {
-            return
-        }
-
+    override fun removeSuggestions(group: VideoGroup) {
         val adapter = videoGroupAdapters[group.getId()]
 
         if (adapter != null) {
@@ -2211,8 +2209,8 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         }
     }
 
-    override fun focusSuggestedItem(video: Video?) {
-        if (pendingFocus != null || video == null || video.getGroup() == null) {
+    override fun focusSuggestedItem(video: Video) {
+        if (pendingFocus != null || video.getGroup() == null) {
             return
         }
 
@@ -2224,11 +2222,13 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
     private fun focusPendingSuggestedItem(holder: ViewHolder?) {
         val pendingFocus = pendingFocus
         val rowsSupportFragment = rowsSupportFragment
-        if (pendingFocus == null || pendingFocus.getGroup() == null || rowsSupportFragment == null) {
+        if (pendingFocus == null || rowsSupportFragment == null) {
             return
         }
 
-        val existingAdapter = videoGroupAdapters[pendingFocus.getGroup().getId()]
+        val group = pendingFocus.getGroup() ?: return
+
+        val existingAdapter = videoGroupAdapters[group.getId()]
 
         if (existingAdapter == null) {
             this.pendingFocus = null // probably a leftover from the previous player instance

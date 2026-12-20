@@ -82,13 +82,11 @@ class ModernSettingsView(context: Context, title: CharSequence) : FrameLayout(co
     }
 
     fun update(group: SettingsGroup?) {
-        if (group?.items == null) {
-            return
-        }
+        val groupItems = group?.items ?: return
 
         val hadFocus = list.hasFocus()
         items.clear()
-        items.addAll(group.items)
+        items.addAll(groupItems)
         list.removeAllViews()
 
         for (item in items) {

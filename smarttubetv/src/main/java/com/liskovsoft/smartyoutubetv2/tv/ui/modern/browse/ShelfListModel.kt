@@ -188,7 +188,7 @@ class ShelfListModel(
          */
         @JvmStatic
         fun isShorts(group: VideoGroup): Boolean {
-            if (group.isShorts) {
+            if (group.isShorts()) {
                 return true
             }
 

@@ -69,10 +69,10 @@ class ErrorDialogFragment(private val dialogData: ErrorFragmentData?) : ErrorSup
         val changes = view.findViewById<TextView>(R.id.update_found_changes)
         val scroll = view.findViewById<ScrollView>(R.id.update_found_scroll)
 
-        button.setText(data.getActionText())
+        button.setText(data.actionText)
         button.setOnClickListener { data.onAction() }
-        title.setText(data.getTitle())
-        UpdateChangelog.setChanges(changes, data.getChangesByVersion())
+        title.setText(data.title)
+        UpdateChangelog.setChanges(changes, data.changesByVersion)
         UpdateChangelog.setupScroll(scroll, button)
     }
 
@@ -87,7 +87,7 @@ class ErrorDialogFragment(private val dialogData: ErrorFragmentData?) : ErrorSup
             setImageDrawable(ContextCompat.getDrawable(getActivity()!!, androidx.leanback.R.drawable.lb_ic_sad_cloud))
         }
 
-        setMessage(data.getMessage())
+        setMessage(data.message)
 
         val textView = Helpers.getField(this, "mTextView") as TextView?
         val imageView = Helpers.getField(this, "mImageView") as ImageView?
@@ -95,8 +95,8 @@ class ErrorDialogFragment(private val dialogData: ErrorFragmentData?) : ErrorSup
             textView.setMaxLines(if (imageView.getVisibility() == View.GONE) EXPANDED_MAX_LINES else NORMAL_MAX_LINES)
         }
 
-        if (data.getActionText() != null) {
-            setButtonText(data.getActionText())
+        if (data.actionText != null) {
+            setButtonText(data.actionText)
             setButtonClickListener { data.onAction() }
         } else {
             val button = Helpers.getField(this, "mButton") as Button?

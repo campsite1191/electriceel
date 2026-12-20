@@ -169,7 +169,7 @@ object GridFragmentHelper {
                         val missingCount = minAdapterSize - adapter.size()
                         if (group.getSize() > missingCount) {
                             // Split the group to match 'minAdapterSize'
-                            val missingGroup = VideoGroup.from(group.getVideos().subList(0, missingCount))
+                            val missingGroup = VideoGroup.from(group.videos.subList(0, missingCount))
                             missingGroup.setId(missingGroup.hashCode())
                             group.removeAllBefore(missingCount)
                             freezer.freeze(true)
@@ -195,9 +195,9 @@ object GridFragmentHelper {
         val lastGroup = adapter.getAll().get(adapter.size() - 1).getGroup()
         return lastGroup != null &&
             lastGroup.getMediaGroup() != null &&
-            lastGroup.getMediaGroup().getNextPageKey() == null &&
+            lastGroup.getMediaGroup()?.getNextPageKey() == null &&
             group.getMediaGroup() != null &&
-            group.getMediaGroup().getNextPageKey() == null &&
+            group.getMediaGroup()?.getNextPageKey() == null &&
             lastGroup.getType() == group.getType() &&
             lastGroup.isShorts() == group.isShorts() &&
             (Helpers.equals(lastGroup.getTitle(), group.getTitle()) || lastGroup.getTitle() == null) // we could set title to null in the previous iteration

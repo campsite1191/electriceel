@@ -12,7 +12,7 @@ class CardMetadata(
     @JvmField val line2: String?,
 ) {
     companion object {
-        private const val DELIM = Video.TERTIARY_TEXT_DELIM
+        private val DELIM = Video.TERTIARY_TEXT_DELIM
 
         @JvmStatic
         fun parse(secondTitle: CharSequence?): CardMetadata {

@@ -3,7 +3,7 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.browse
 import androidx.leanback.widget.HeaderItem
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection
 
-class SectionHeaderItem(private val section: BrowseSection) : HeaderItem(section.getId().toLong(), section.getTitle()) {
+class SectionHeaderItem(private val section: BrowseSection) : HeaderItem(section.id.toLong(), section.getTitle()) {
     fun getType(): Int {
         return section.getType()
     }
