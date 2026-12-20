@@ -226,7 +226,7 @@ open class PlaybackActivity : LeanbackActivity() {
     /**
      * HOME or BACK pressed
      */
-    override fun onUserLeaveHint() {
+    public override fun onUserLeaveHint() {
         // Check that user not open dialog/search activity instead of really leaving the activity
         // Activity may be overlapped by the dialog, back is pressed or new view started
         if (isBackPressed() || isFinishing || getViewManager().isNewViewPending() || getGeneralData().getBackgroundPlaybackShortcut() == GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_BACK) {

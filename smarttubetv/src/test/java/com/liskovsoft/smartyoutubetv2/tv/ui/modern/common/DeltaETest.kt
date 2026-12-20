@@ -28,7 +28,7 @@ class DeltaETest {
 
     @Test
     fun aColorIsItself() {
-        assertEquals(0.0, DeltaE.between(0xFFFF0033, 0xFFFF0033), 0.0)
-        assertEquals(0.0, DeltaE.between(0xFF808080, 0xFF808080), 0.0)
+        assertEquals(0.0, DeltaE.between(0xFFFF0033.toInt(), 0xFFFF0033.toInt()), 0.0)
+        assertEquals(0.0, DeltaE.between(0xFF808080.toInt(), 0xFF808080.toInt()), 0.0)
     }
 }
