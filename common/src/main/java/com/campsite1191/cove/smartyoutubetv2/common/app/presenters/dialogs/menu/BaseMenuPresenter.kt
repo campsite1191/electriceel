@@ -422,7 +422,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
             action,
             { error: Throwable? -> MessageHelpers.showMessage(context, ErrorMessages.describe(error)) },
             {
-                getCallback()?.onItemAction(getVideo(), VideoMenuCallback.ACTION_REMOVE)
+                getVideo()?.let { getCallback()?.onItemAction(it, VideoMenuCallback.ACTION_REMOVE) }
                 GeneralData.instance(context).setPlaylistOrder(video.playlistId, -1)
                 MessageHelpers.showMessage(context, context?.getString(R.string.removed_from_playlists))
             }
