@@ -24,13 +24,13 @@ class TranslationLanguagesCacheTest {
     @Before
     fun setUp() {
         GlobalPreferences.instance(RuntimeEnvironment.getApplication())
-        language = LocaleManager.instance().language
-        LocaleManager.instance().language = "en"
+        language = LocaleManager.instance().getLanguage()
+        LocaleManager.instance().setLanguage("en")
     }
 
     @After
     fun tearDown() {
-        LocaleManager.instance().language = language
+        LocaleManager.instance().setLanguage(language)
         CacheService.clear("translation-languages")
     }
 
@@ -50,7 +50,7 @@ class TranslationLanguagesCacheTest {
     @Test
     fun anotherLanguageHasNone() {
         TranslationLanguagesCache.store(listOf(TranslationLanguage("af", "Afrikaans")))
-        LocaleManager.instance().language = "de"
+        LocaleManager.instance().setLanguage("de")
 
         assertNull(TranslationLanguagesCache.load())
     }

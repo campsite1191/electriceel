@@ -56,5 +56,5 @@ internal object TranslationLanguagesCache {
         }
     }
 
-    private fun getLanguage(): String? = LocaleManager.instance().language
+    private fun getLanguage(): String? = LocaleManager.instance().getLanguage()
 }

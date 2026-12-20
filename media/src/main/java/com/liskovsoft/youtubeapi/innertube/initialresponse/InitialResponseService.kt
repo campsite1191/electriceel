@@ -24,7 +24,7 @@ internal object InitialResponseService {
             val factory = JsonPathConverterFactory.create()
             val converter = factory.responseBodyConverter(VideoInfo::class.java, null, null)
             converter as JsonPathResponseBodyConverter<VideoInfo>
-            return converter.convert(Helpers.toStream(it))
+            return converter.convert(Helpers.toStream(it)!!)
         }
 
         return null

@@ -59,13 +59,13 @@ internal class QueryBuilder(private val client: AppClient) {
             type = PostDataType.Browse
 
         if (acceptLanguage == null)
-            acceptLanguage = localeManager.language
+            acceptLanguage = localeManager.getLanguage()
 
         if (acceptRegion == null)
-            acceptRegion = localeManager.country
+            acceptRegion = localeManager.getCountry()
 
         if (utcOffsetMinutes == null)
-            utcOffsetMinutes = localeManager.utcOffsetMinutes
+            utcOffsetMinutes = localeManager.getUtcOffsetMinutes()
 
         if (playerDataCheck() || browseDataCheck()) {
             if (visitorData == null)

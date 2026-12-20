@@ -1,0 +1,32 @@
+package com.liskovsoft.googlecommon.common.models.items
+
+import com.liskovsoft.googlecommon.common.converters.jsonpath.JsonPath
+import com.liskovsoft.googlecommon.common.helpers.YouTubeHelper
+
+class Thumbnail {
+    @JsonPath("$.url")
+    private var mUrl: String? = null
+
+    @JsonPath("$.width")
+    private var mWidth: Int = 0
+
+    @JsonPath("$.height")
+    private var mHeight: Int = 0
+
+    fun getUrl(): String? {
+        // Glide: fix urls without prefix
+        val url = mUrl
+
+        if (url != null && url.startsWith("//")) {
+            mUrl = "https:$url"
+        }
+
+        mUrl = YouTubeHelper.avatarBlockFix(mUrl)
+
+        return mUrl
+    }
+
+    fun getWidth(): Int = mWidth
+
+    fun getHeight(): Int = mHeight
+}
