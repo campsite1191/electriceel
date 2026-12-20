@@ -422,13 +422,14 @@ open class PlayerUIController : BasePlayerController() {
         for (i in options.indices) {
             val format = UiOptionItem.toFormat(options[i])
             val track = format?.track
+            val formatTitle = format?.title
 
-            if (track == null || !SubtitleTrack.isAutoDub(track.format) || format.getTitle() == null) {
+            if (track == null || !SubtitleTrack.isAutoDub(track.format) || formatTitle == null) {
                 continue
             }
 
-            val language = AUTO_NAME_SUFFIX.matcher(format.getTitle()).replaceFirst("")
-            val title = getContext()!!.getString(R.string.subtitle_auto_dub, if (language.isEmpty()) format.getTitle() else language)
+            val language = AUTO_NAME_SUFFIX.matcher(formatTitle).replaceFirst("")
+            val title = getContext()!!.getString(R.string.subtitle_auto_dub, if (language.isEmpty()) formatTitle else language)
             options[i] = UiOptionItem.from(format, title, format.isSelected, onPicked)
         }
     }

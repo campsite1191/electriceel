@@ -462,16 +462,12 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     public FormatItem getFormat(int type) {
         FormatItem format = null;
 
-        switch (type) {
-            case FormatItem.TYPE_VIDEO:
-                format = mIsVideoOff ? FormatItem.NO_VIDEO : mVideoFormat;
-                break;
-            case FormatItem.TYPE_AUDIO:
-                format = mIsSoundOff ? FormatItem.NO_AUDIO : mAudioFormat;
-                break;
-            case FormatItem.TYPE_SUBTITLE:
-                format = mSubtitleFormat;
-                break;
+        if (type == FormatItem.TYPE_VIDEO) {
+            format = mIsVideoOff ? FormatItem.NO_VIDEO : mVideoFormat;
+        } else if (type == FormatItem.TYPE_AUDIO) {
+            format = mIsSoundOff ? FormatItem.NO_AUDIO : mAudioFormat;
+        } else if (type == FormatItem.TYPE_SUBTITLE) {
+            format = mSubtitleFormat;
         }
 
         MediaTrack track = FormatItem.toMediaTrack(format);
@@ -488,28 +484,24 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
             return;
         }
 
-        switch (format.getType()) {
-            case FormatItem.TYPE_VIDEO:
-                // No video (e.g. Disabled in the video formats of the player): audio only, the video format chosen stays. A format
-                // picked turns the video on again.
-                if (format.isDefault()) {
-                    mIsVideoOff = true;
-                } else {
-                    mVideoFormat = format;
-                    mIsVideoOff = false;
-                }
-                // Not overridden by a temp format (e.g. a decoder error fallback) on the next engine restart
-                mTempVideoFormat = null;
-                break;
-            case FormatItem.TYPE_AUDIO:
-                mAudioFormat = format;
-                mTempAudioFormat = null;
-                break;
-            case FormatItem.TYPE_SUBTITLE:
-                setLastSubtitleFormat(format);
-                mSubtitleFormat = format;
-                // The user's pick in the player is over the error fixer's for the video (see clearSubtitlesOffFor)
-                break;
+        if (format.getType() == FormatItem.TYPE_VIDEO) {
+            // No video (e.g. Disabled in the video formats of the player): audio only, the video format chosen stays. A format
+            // picked turns the video on again.
+            if (format.isDefault()) {
+                mIsVideoOff = true;
+            } else {
+                mVideoFormat = format;
+                mIsVideoOff = false;
+            }
+            // Not overridden by a temp format (e.g. a decoder error fallback) on the next engine restart
+            mTempVideoFormat = null;
+        } else if (format.getType() == FormatItem.TYPE_AUDIO) {
+            mAudioFormat = format;
+            mTempAudioFormat = null;
+        } else if (format.getType() == FormatItem.TYPE_SUBTITLE) {
+            setLastSubtitleFormat(format);
+            mSubtitleFormat = format;
+            // The user's pick in the player is over the error fixer's for the video (see clearSubtitlesOffFor)
         }
 
         persistState();
