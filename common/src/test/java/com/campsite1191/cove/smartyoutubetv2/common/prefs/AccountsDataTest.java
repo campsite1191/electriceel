@@ -91,7 +91,7 @@ public class AccountsDataTest {
      * A new instance restores the saved data, as when the app starts. The old one stops listening for account changes.
      */
     private static void restart() throws Exception {
-        Field field = AccountsData.class.getDeclaredField("sInstance");
+        Field field = AccountsData.class.getDeclaredField("instance");
         field.setAccessible(true);
         AccountsData old = (AccountsData) field.get(null);
 
