@@ -69,7 +69,7 @@ interface PlayerUI {
     /**
      * The cards of the end screen on the screen now (see EndScreenController). Null hides them.
      */
-    fun setEndScreen(@Nullable items: List<EndScreenItem>?)
+    fun setEndScreen(@Nullable items: List<@JvmSuppressWildcards EndScreenItem>?)
 
     /**
      * The card whose teaser is on the screen now (see InfoCardController). Null hides it.

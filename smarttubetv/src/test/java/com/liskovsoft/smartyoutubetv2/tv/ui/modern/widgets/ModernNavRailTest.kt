@@ -238,7 +238,7 @@ class ModernNavRailTest {
 
             return MotionEvent.obtain(
                 downTime, SystemClock.uptimeMillis(), action, 1, arrayOf(properties),
-                arrayOf(coords), 0, buttonState, 1, 1, 0, 0, InputDevice.SOURCE_MOUSE, 0
+                arrayOf(coords), 0, buttonState, 1f, 1f, 0, 0, InputDevice.SOURCE_MOUSE, 0
             )
         }
     }

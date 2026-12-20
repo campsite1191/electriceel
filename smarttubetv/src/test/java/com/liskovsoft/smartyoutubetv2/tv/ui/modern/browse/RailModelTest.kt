@@ -19,10 +19,10 @@ class RailModelTest {
         model.add(99, section(MediaGroup.TYPE_GAMING))
 
         assertEquals(4, model.size())
-        assertEquals(MediaGroup.TYPE_HOME, model.get(0).getId())
-        assertEquals(MediaGroup.TYPE_SUBSCRIPTIONS, model.get(1).getId())
-        assertEquals(MediaGroup.TYPE_MUSIC, model.get(2).getId())
-        assertEquals(MediaGroup.TYPE_GAMING, model.get(3).getId())
+        assertEquals(MediaGroup.TYPE_HOME, model.get(0).id)
+        assertEquals(MediaGroup.TYPE_SUBSCRIPTIONS, model.get(1).id)
+        assertEquals(MediaGroup.TYPE_MUSIC, model.get(2).id)
+        assertEquals(MediaGroup.TYPE_GAMING, model.get(3).id)
     }
 
     @Test

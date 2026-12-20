@@ -97,7 +97,7 @@ interface PlayerEngine : PlayerConstants {
     /**
      * Mutes the sound during the ranges of the video that's open. Opening another video drops them.
      */
-    fun setMuteRanges(ranges: List<Range>?)
+    fun setMuteRanges(ranges: List<@JvmSuppressWildcards Range>?)
 
     /**
      * A second subtitle file shown under the first subtitles (see SecondSubtitles), null for none: one of the video that's open.

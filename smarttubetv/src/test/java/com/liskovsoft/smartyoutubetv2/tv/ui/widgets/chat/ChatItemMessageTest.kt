@@ -19,7 +19,7 @@ class ChatItemMessageTest {
         val pieces = ChatItemMessage.splitByWidth(text, MAX_WIDTH)
 
         assertEquals(6, pieces.size)
-        assertEquals(text, String.join("", pieces))
+        assertEquals(text, pieces.joinToString(""))
 
         for (piece in pieces) {
             assertTrue(piece, ChatItemMessage.width(piece) <= MAX_WIDTH)
@@ -38,7 +38,7 @@ class ChatItemMessageTest {
         val pieces = ChatItemMessage.splitByWidth(text, MAX_WIDTH)
 
         assertTrue(pieces.size > 1)
-        assertEquals(text, String.join("", pieces))
+        assertEquals(text, pieces.joinToString(""))
 
         for (piece in pieces) {
             assertFalse(piece, Character.isHighSurrogate(piece[piece.length - 1]))
@@ -59,7 +59,7 @@ class ChatItemMessageTest {
         assertTrue(pieces[0], pieces[0].startsWith("Great video! 日本"))
         // Full but for the room of one more kana (13 + 2 × 343 = 699)
         assertEquals(MAX_WIDTH - 1, ChatItemMessage.width(pieces[0]))
-        assertEquals(text, String.join("", pieces))
+        assertEquals(text, pieces.joinToString(""))
     }
 
     /**
@@ -72,7 +72,7 @@ class ChatItemMessageTest {
         val pieces = ChatItemMessage.splitByWidth(text, MAX_WIDTH)
 
         assertEquals(4, pieces.size)
-        assertEquals(text, String.join(" ", pieces))
+        assertEquals(text, pieces.joinToString(" "))
 
         for (piece in pieces) {
             assertTrue(piece, piece.length <= MAX_WIDTH)
