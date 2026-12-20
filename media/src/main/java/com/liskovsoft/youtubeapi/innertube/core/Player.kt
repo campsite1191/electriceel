@@ -70,7 +70,7 @@ internal class Player private constructor(
         }
         urlHolders.add(formatInfo.sabrUrlHolder)
 
-        val result: Pair<MutableList<String?>?, MutableList<String?>?>? =
+        val result: Pair<List<String?>?, List<String?>?>? =
             appService.bulkSigExtract(formatInfo.getClientInfo(),extractNParams(urlHolders), extractSParams(urlHolders))
 
         if (result != null) {

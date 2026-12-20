@@ -63,7 +63,7 @@ internal open class WatchNextService {
                 ChannelGroupServiceImpl.cachedChannel = ItemImpl(it, getAuthor(), getAuthorImageUrl())
                 // Signed out, or answered without the account (see getWatchNext): its subscription says nothing of the account's, and
                 // the one kept on the device is shown
-                if (!YouTubeSignInService.instance().isSigned || answer.isSignedOut) {
+                if (!YouTubeSignInService.instance().isSigned() || answer.isSignedOut) {
                     isSubscribedOverrideItem = ChannelGroupServiceImpl.isSubscribed(it)
                     collaboratorList.forEach { collaborator ->
                         collaborator.isSubscribedOverride = ChannelGroupServiceImpl.isSubscribed(collaborator.getChannelId())
@@ -155,7 +155,7 @@ internal open class WatchNextService {
     private fun getWatchNext(videoId: String?, playlistId: String?, playlistIndex: Int, playlistParams: String?): WatchNextAnswer {
         val client = MediaGroupOptions.create(MediaGroup.TYPE_SUGGESTIONS).clientTV
         val query = WatchNextApiHelper.getWatchNextQuery(client, videoId, playlistId, playlistIndex, playlistParams)
-        val visitorData = mAppService.visitorData
+        val visitorData = mAppService.getVisitorData()!!
         val api = mWatchNextApi
         // As RetrofitHelper.get, its answer read for a refusal as automated queries
         val response = RetrofitHelper.getAuthResponse(api.getWatchNextResult(query, visitorData), true)
@@ -187,7 +187,7 @@ internal open class WatchNextService {
     }
 
     private fun continueWatchNext(query: String, auth: Boolean = true): WatchNextResultContinuation? {
-        val wrapper = mWatchNextApi.continueWatchNextResult(query, mAppService.visitorData)
+        val wrapper = mWatchNextApi.continueWatchNextResult(query, mAppService.getVisitorData()!!)
 
         return RetrofitHelper.get(wrapper, auth)
     }

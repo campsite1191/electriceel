@@ -886,7 +886,7 @@ internal object FormatInfoWrapper {
     }
 
     private fun shouldBeSynced(formatInfo: MediaItemFormatInfo): Boolean {
-        return !formatInfo.isAuth() && !formatInfo.isUnplayable() && getSignInService().isSigned
+        return !formatInfo.isAuth() && !formatInfo.isUnplayable() && getSignInService().isSigned()
     }
 
     private fun selectPlaybackFormatInfo(videoId: String, clickTrackingParams: String?): MediaItemFormatInfo? {

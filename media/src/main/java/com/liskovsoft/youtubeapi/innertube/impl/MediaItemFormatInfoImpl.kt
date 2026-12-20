@@ -362,7 +362,7 @@ internal data class MediaItemFormatInfoImpl(private val playerResult: PlayerResu
         // So, also check internal cache state.
         // Future translations (no media) should be polled constantly.
 
-        return containsMedia() && AppService.instance().isPlayerCacheActual && !PoTokenGate.isPotExpired(getClientInfo())
+        return containsMedia() && AppService.instance().isPlayerCacheActual() && !PoTokenGate.isPotExpired(getClientInfo())
                 && !YouTubeMediaItemFormatInfo.isStreamsExpiring(getStreamsExpireTimeMs())
                 && !YouTubeMediaItemFormatInfo.isLiveCacheStale(_isLive, createdTimeMs)
     }

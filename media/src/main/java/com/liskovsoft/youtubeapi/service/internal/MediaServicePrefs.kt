@@ -16,7 +16,7 @@ import com.liskovsoft.youtubeapi.service.YouTubeSignInService
 internal const val PREF_NAME = "yt_service_prefs"
 
 @SuppressLint("StaticFieldLeak")
-internal object MediaServicePrefs: SharedPreferencesBase(AppService.instance().context, PREF_NAME), OnAccountChange {
+internal object MediaServicePrefs: SharedPreferencesBase(AppService.instance().getContext(), PREF_NAME), OnAccountChange {
     private const val ANONYMOUS_PROFILE_NAME = "anonymous"
     /**
      * The profiles that got a copy of the one they shared (see copySharedProfiles)
@@ -38,13 +38,13 @@ internal object MediaServicePrefs: SharedPreferencesBase(AppService.instance().c
 
     init {
         val signInService = YouTubeSignInService.instance()
-        copySharedProfiles(signInService.accounts)
-        setProfileName(signInService.selectedAccount)
+        copySharedProfiles(signInService.getAccounts())
+        setProfileName(signInService.getSelectedAccount())
         signInService.addOnAccountChange(this)
     }
 
     override fun onAccountChanged(account: Account?) {
-        copySharedProfiles(YouTubeSignInService.instance().accounts)
+        copySharedProfiles(YouTubeSignInService.instance().getAccounts())
         setProfileName(account)
         notifyListeners()
     }

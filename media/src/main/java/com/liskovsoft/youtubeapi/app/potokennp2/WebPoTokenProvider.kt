@@ -76,7 +76,7 @@ internal object WebPoTokenProvider {
 
                 if (shouldRecreate) {
                     // MOD: my visitor data
-                    //webPoTokenVisitorData = AppService.instance().visitorData
+                    //webPoTokenVisitorData = AppService.instance().getVisitorData()
                     webPoTokenVisitorData = VisitorService.getVisitorData()
 
                     // close the current webPoTokenGenerator on the main thread
@@ -84,7 +84,7 @@ internal object WebPoTokenProvider {
                     release()
 
                     // create a new webPoTokenGenerator
-                    val context = AppService.instance().context
+                    val context = AppService.instance().getContext()
                     webPoTokenGenerator = try {
                         (poTokenFactory ?: PoTokenWebView)
                             .newPoTokenGenerator(context)

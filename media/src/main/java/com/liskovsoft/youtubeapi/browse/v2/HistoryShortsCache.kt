@@ -158,7 +158,7 @@ internal object HistoryShortsCache {
             return null
         }
 
-        return YouTubeSignInService.instance().selectedAccount?.profileName
+        return YouTubeSignInService.instance().getSelectedAccount()?.profileName
     }
 
     private fun load(profile: String): Entry? {

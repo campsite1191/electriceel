@@ -94,7 +94,7 @@ internal object NotificationStorage: MediaServicePrefs.ProfileChangeListener {
      * then once a day in the background, as the account can be changed elsewhere
      */
     fun syncWithAccount() {
-        if (!YouTubeSignInService.instance().isSigned) {
+        if (!YouTubeSignInService.instance().isSigned()) {
             return
         }
 

@@ -69,7 +69,7 @@ internal class QueryBuilder(private val client: AppClient) {
 
         if (playerDataCheck() || browseDataCheck()) {
             if (visitorData == null)
-                visitorData = appService.visitorData
+                visitorData = appService.getVisitorData()
         }
 
         if (playerDataCheck()) {

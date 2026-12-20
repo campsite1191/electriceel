@@ -29,7 +29,7 @@ internal object YouTubeNotificationsService: NotificationsService {
     }
 
     override fun getNotificationItemsObserve(): Observable<MediaGroup> {
-        return RxHelper.fromCallable { notificationItems }
+        return RxHelper.fromCallable { getNotificationItems() }
     }
 
     override fun hideNotificationObserve(item: MediaItem?): Observable<Void> {

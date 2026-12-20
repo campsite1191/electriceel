@@ -21,10 +21,10 @@ internal object PoTokenCloudService {
         if (isTokenActual(poToken))
             return@runBlocking
 
-        val newPoToken = getPoTokenResponse(AppService.instance().visitorData)
+        val newPoToken = getPoTokenResponse(AppService.instance().getVisitorData()!!)
 
         if (newPoToken != null) {
-            newPoToken.visitorData = AppService.instance().visitorData
+            newPoToken.visitorData = AppService.instance().getVisitorData()
             MediaServiceData.instance().poToken = newPoToken
         }
     }
@@ -48,7 +48,7 @@ internal object PoTokenCloudService {
     }
 
     private fun isTokenActual(poToken: PoTokenResponse?) =
-        poToken?.poToken != null && poToken.visitorData == AppService.instance().visitorData
+        poToken?.poToken != null && poToken.visitorData == AppService.instance().getVisitorData()
                 && (System.currentTimeMillis() - poToken.timestamp < PO_TOKEN_LIFETIME_MS)
 
     private suspend fun getPoTokenResponse(identifier: String): PoTokenResponse? {

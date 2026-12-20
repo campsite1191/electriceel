@@ -51,7 +51,7 @@ object PostDataHelper {
 
         return String.format(
             postTemplate, lang, countryCode,
-            localeManager.getUtcOffsetMinutes(), appService.visitorData, data1 ?: "", data2 ?: ""
+            localeManager.getUtcOffsetMinutes(), appService.getVisitorData(), data1 ?: "", data2 ?: ""
         )
     }
 }

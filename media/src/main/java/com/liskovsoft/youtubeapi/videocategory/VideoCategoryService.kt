@@ -627,7 +627,7 @@ internal object VideoCategoryService {
             .build()
 
         // A call runs once: a retry needs a new one
-        val wrapper = mVideoCategoryApi.getVideoCategory(query, AppService.instance().visitorData,
+        val wrapper = mVideoCategoryApi.getVideoCategory(query, AppService.instance().getVisitorData(),
             CLIENT.userAgent, CLIENT.innerTubeName, CLIENT.clientVersion)
 
         // No auth: the lookup shouldn't touch the account

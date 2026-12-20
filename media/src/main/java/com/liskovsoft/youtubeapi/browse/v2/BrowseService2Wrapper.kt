@@ -31,7 +31,7 @@ internal object BrowseService2Wrapper: BrowseService2() {
     }
 
     override fun getSubscribedChannelIds(): List<String>? {
-        val channelIds = if (YouTubeSignInService.instance().isSigned) super.getSubscribedChannelIds() else null
+        val channelIds = if (YouTubeSignInService.instance().isSigned()) super.getSubscribedChannelIds() else null
 
         if (channelIds != null) {
             return channelIds
@@ -154,7 +154,7 @@ internal object BrowseService2Wrapper: BrowseService2() {
 
         // Signed out, the page is a visitor's, never subscribed: the subscriptions are the channels kept on the device
         // (see ActionsServiceWrapper.subscribe)
-        if (channelId != null && !YouTubeSignInService.instance().isSigned) {
+        if (channelId != null && !YouTubeSignInService.instance().isSigned()) {
             val isSubscribed = ChannelGroupServiceImpl.getSubscribedChannelIds()?.contains(channelId) == true
             channel?.first?.forEach { (it as? BaseMediaGroup)?.setChannelSubscribed(isSubscribed) }
         }

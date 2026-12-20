@@ -378,7 +378,7 @@ internal object TvPoTokenProvider {
     private fun hasActiveNetwork(): Boolean {
         return try {
             // Throws while the app's prefs aren't set up (IllegalStateException)
-            val context = AppService.instance().context
+            val context = AppService.instance().getContext()
             val manager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return true
             manager.activeNetwork != null
         } catch (e: RuntimeException) {
@@ -444,7 +444,7 @@ internal object TvPoTokenProvider {
 
         mayTakeKept = false
         val kept = KeptTokens.loadTvPoToken(TvPoTokenWebView4.USER_AGENT) ?: return null
-        val visitorId = KeptTokens.visitorIdOf(AppService.instance().getAppInfo(DefaultHeaders.APP_USER_AGENT)?.visitorData)
+        val visitorId = KeptTokens.visitorIdOf(AppService.instance().getAppInfo(DefaultHeaders.APP_USER_AGENT)?.getVisitorData())
 
         if (visitorId == null || visitorId != KeptTokens.visitorIdOf(kept.visitorData)) {
             Log.d(TAG, "The kept TV poToken is of another visitor")
@@ -510,14 +510,14 @@ internal object TvPoTokenProvider {
      */
     private fun makeNext(beforeGenerator: () -> Unit): Made? {
         // Fetched while BotGuard gets ready: the request key is used last, by GenerateIT, and the /tv page by the token itself
-        val tvConfig = runAsync { AppService.instance().tvConfig }
+        val tvConfig = runAsync { AppService.instance().getTvConfig() }
         // The id and the visitor data should come from the same /tv page
         val appInfo = runAsync { AppService.instance().getAppInfo(DefaultHeaders.APP_USER_AGENT) }
         val requestKey = {
-            tvConfig.get()?.challengeRequestKey ?: throw PoTokenException("tv_config doesn't contain the BotGuard request key")
+            tvConfig.get()?.getChallengeRequestKey() ?: throw PoTokenException("tv_config doesn't contain the BotGuard request key")
         }
         // May be absent (e.g. with the Cobalt user agent). Then the program is taken from /att/get.
-        val challenge = if (FORCE_ATT_CHALLENGE) null else tvConfig.get()?.challenge
+        val challenge = if (FORCE_ATT_CHALLENGE) null else tvConfig.get()?.getChallenge()
 
         if (challenge == null) {
             Log.w(TAG, "tv_config doesn't contain the BotGuard challenge. Using /att/get")
@@ -525,7 +525,7 @@ internal object TvPoTokenProvider {
 
         beforeGenerator()
 
-        val newGenerator = { TvPoTokenWebView4.newPoTokenGenerator(AppService.instance().context, requestKey, challenge, AppClient.TV) }
+        val newGenerator = { TvPoTokenWebView4.newPoTokenGenerator(AppService.instance().getContext(), requestKey, challenge, AppClient.TV) }
         // BotGuard gets ready while the /tv page comes
         var firstGenerator: PoTokenGenerator? = newGenerator()
         val tvAppInfo = try {
@@ -533,8 +533,8 @@ internal object TvPoTokenProvider {
         } catch (e: ExecutionException) {
             null
         }
-        val livingRoomId = tvAppInfo?.livingRoomPoTokenId
-        val visitorData = tvAppInfo?.visitorData
+        val livingRoomId = tvAppInfo?.getLivingRoomPoTokenId()
+        val visitorData = tvAppInfo?.getVisitorData()
 
         if (livingRoomId == null || visitorData == null) {
             Log.e(TAG, "The /tv page doesn't contain the living room token id or the visitor data")

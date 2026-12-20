@@ -9,7 +9,7 @@ internal class ScriptLoaderError(message: String, cause: Exception? = null): Exc
 
 internal fun loadScript(filename: String, errorMsg: String? = null): String {
     val context = try {
-        AppService.instance().context
+        AppService.instance().getContext()
     } catch (e: Exception) {
         throw ScriptLoaderError(formatError(errorMsg, "Context isn't available"), e)
     }
@@ -51,7 +51,7 @@ internal fun removeFromCache(fileName: String) {
     File(getPersistentDir(), fileName).delete()
 }
 
-private fun getPersistentDir() = FileHelpers.getFilesDir(AppService.instance().context)
+private fun getPersistentDir() = FileHelpers.getFilesDir(AppService.instance().getContext())
 
 internal fun formatError(firstMsg: String?, secondMsg: String) = firstMsg?.let { "$it: $secondMsg" } ?: secondMsg
 

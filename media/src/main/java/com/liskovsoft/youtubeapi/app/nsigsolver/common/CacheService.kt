@@ -100,7 +100,7 @@ internal object CacheService {
     @Synchronized
     private fun getSharedPrefs(name: String): SharedPreferencesBase {
         // Use standalone prefs per section to preserve RAM
-        return prefs[name]?.get() ?: SharedPreferencesBase(AppService.instance().context, name)
+        return prefs[name]?.get() ?: SharedPreferencesBase(AppService.instance().getContext(), name)
             .also {
                 prefs[name] = WeakReference(it)
             }
