@@ -36,6 +36,9 @@ public class ModernActionStyleTest {
         assertEquals(R.drawable.modern_ic_thumb_up, ModernActionStyle.iconOf(com.liskovsoft.smartyoutubetv2.common.R.id.action_thumbs_up, false));
         assertEquals(R.drawable.modern_ic_thumb_up_filled, ModernActionStyle.iconOf(com.liskovsoft.smartyoutubetv2.common.R.id.action_thumbs_up, true));
         assertEquals(R.drawable.modern_ic_high_quality, ModernActionStyle.iconOf(androidx.leanback.R.id.lb_control_high_quality, false));
+        assertEquals(R.drawable.modern_ic_high_quality, ModernActionStyle.iconOf(androidx.leanback.R.id.lb_control_high_quality, true));
+        assertEquals(R.drawable.modern_ic_closed_caption, ModernActionStyle.iconOf(androidx.leanback.R.id.lb_control_closed_captioning, false));
+        assertEquals(R.drawable.modern_ic_closed_caption, ModernActionStyle.iconOf(androidx.leanback.R.id.lb_control_closed_captioning, true));
         assertEquals(0, ModernActionStyle.iconOf(com.liskovsoft.smartyoutubetv2.common.R.id.action_channel, false));
         assertEquals(R.drawable.modern_ic_notifications, ModernActionStyle.iconOf(com.liskovsoft.smartyoutubetv2.common.R.id.action_subscribe, false));
         assertEquals(R.drawable.modern_ic_notifications_filled, ModernActionStyle.iconOf(com.liskovsoft.smartyoutubetv2.common.R.id.action_subscribe, true));

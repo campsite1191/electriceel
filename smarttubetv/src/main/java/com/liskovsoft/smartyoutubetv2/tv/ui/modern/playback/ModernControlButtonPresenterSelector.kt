@@ -14,6 +14,9 @@ import androidx.leanback.widget.Presenter
 import com.liskovsoft.smartyoutubetv2.tv.R
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tooltips.ControlButtonPresenterSelector
 
+/** The channel avatar of an unfocused button: dimmed with its pill, still recognizable. */
+private const val AVATAR_UNFOCUSED_ALPHA = 0.65f
+
 /**
  * Round icon buttons, text pills and channel avatar of the modern player controls.
  */
@@ -63,7 +66,12 @@ class ModernControlButtonPresenterSelector(tooltipsEnabled: Boolean) :
 
             val grouped = group != ModernActionStyle.GROUP_TRANSPORT
             button.setBackgroundResource(
-                if (grouped) R.drawable.modern_player_button_bg_grouped else R.drawable.modern_player_button_bg,
+                when {
+                    // The play/pause is the primary control: it keeps its larger circle but sits on the pill surface
+                    action is PlaybackControlsRow.PlayPauseAction -> R.drawable.modern_player_play_bg
+                    grouped -> R.drawable.modern_player_button_bg_grouped
+                    else -> R.drawable.modern_player_button_bg
+                },
             )
             applyIcon(icon, action, actionId, shape, res)
 
@@ -119,10 +127,13 @@ class ModernControlButtonPresenterSelector(tooltipsEnabled: Boolean) :
                 if (focused) R.color.modern_on_light else R.color.modern_text_primary,
             )
             val icon = root.findViewById<ImageView>(R.id.icon)
+            val tinted = icon.tag == true
             ImageViewCompat.setImageTintList(
                 icon,
-                if (icon.tag == true) ColorStateList.valueOf(color) else null,
+                if (tinted) ColorStateList.valueOf(color) else null,
             )
+            // The channel avatar is artwork, not a glyph: it follows the pill's state by dimming, not by tinting
+            icon.alpha = if (tinted || focused) 1f else AVATAR_UNFOCUSED_ALPHA
         }
     }
 
