@@ -3,7 +3,7 @@ apply plugin: 'com.android.built-in-kotlin'
 apply plugin: 'com.android.library'
 
 android {
-    namespace 'com.liskovsoft.sharedutils'
+    namespace 'com.campsite1191.cove.sharedutils'
     compileSdkVersion project.ext.compileSdkVersion
     testOptions.unitTests.includeAndroidResources = true
 

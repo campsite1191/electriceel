@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernOptionRow xmlns:android="http://schemas.android.com/apk/res/android"
+<com.campsite1191.cove.ui.modern.widgets.ModernOptionRow xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/modern_dialog_page_row_bg"
@@ -110,4 +110,4 @@
             android:indeterminate="true"
             android:visibility="invisible" />
     </FrameLayout>
-</com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernOptionRow>
+</com.campsite1191.cove.ui.modern.widgets.ModernOptionRow>

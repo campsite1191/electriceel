@@ -36,7 +36,7 @@
             android:nextFocusRight="@id/account_orb"
             android:visibility="invisible" />
 
-        <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.search.LongClickSearchOrbView
+        <com.campsite1191.cove.ui.widgets.search.LongClickSearchOrbView
             android:id="@+id/account_orb"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -95,7 +95,7 @@
             app:searchOrbIconColor="@color/orb_icon_color"
             android:visibility="gone" />
 
-        <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.marqueetextviewcompat.TitleMarqueeTextViewCompat
+        <com.campsite1191.cove.ui.widgets.marqueetextviewcompat.TitleMarqueeTextViewCompat
             android:id="@+id/pip_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

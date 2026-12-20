@@ -12,7 +12,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace 'com.liskovsoft.smartyoutubetv2.tv'
+    namespace 'com.campsite1191.cove'
     // FIX: Default interface methods are only supported starting with Android N (--min-api 24)
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_26
@@ -33,7 +33,7 @@ android {
     defaultConfig {
         // values linked with applicationId: searchable.searchSuggestAuthority, searchable.searchSuggestIntentData, VideoContract.CONTENT_AUTHORITY
         // The id the app has always been installed under: an update must install over it.
-        applicationId "org.cygnusx1.electriceel.beta"
+        applicationId "com.campsite1191.cove"
         minSdkVersion project.properties.minSdkVersion
         targetSdkVersion project.properties.targetSdkVersion
         versionCode 2487

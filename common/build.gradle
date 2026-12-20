@@ -56,7 +56,7 @@ def gitBuildId = {
 def asJavaString = { String value -> value.isEmpty() ? 'null' : "\"${value}\"" }
 
 android {
-    namespace 'com.liskovsoft.smartyoutubetv2.common'
+    namespace 'com.campsite1191.cove.smartyoutubetv2.common'
     // FIX: Default interface methods are only supported starting with Android N (--min-api 24)
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_26

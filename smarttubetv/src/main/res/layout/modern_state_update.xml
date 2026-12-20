@@ -40,7 +40,7 @@
         android:requiresFadingEdge="vertical"
         android:scrollbars="none">
 
-        <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.shrinkwrap.ShrinkWrapTextView
+        <com.campsite1191.cove.ui.widgets.shrinkwrap.ShrinkWrapTextView
             android:id="@+id/modern_state_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

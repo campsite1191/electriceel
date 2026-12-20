@@ -39,7 +39,7 @@
                   android:paddingEnd="@dimen/lb_details_description_title_padding_adjust_bottom"
                   android:textSize="@dimen/card_badge_text_size"
                   style="@style/TextAppearance.Leanback.ImageCardView.Content" />
-        <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.styled.CardProgressBar
+        <com.campsite1191.cove.ui.widgets.styled.CardProgressBar
             android:id="@+id/clip_progress"
             android:visibility="visible"
             android:layout_width="match_parent"

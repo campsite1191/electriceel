@@ -17,7 +17,7 @@ ext {
  * only the build is unified.
  */
 android {
-    namespace 'com.liskovsoft.media'
+    namespace 'com.campsite1191.cove.media'
     compileSdkVersion project.ext.compileSdkVersion
     testOptions.unitTests.includeAndroidResources = true
 

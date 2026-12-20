@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Modern controls row. Keeps every id bound by the transport row presenter. -->
-<com.liskovsoft.smartyoutubetv2.tv.ui.modern.playback.ModernTransportRowLayout
+<com.campsite1191.cove.ui.modern.playback.ModernTransportRowLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -46,7 +46,7 @@
         android:orientation="vertical"
         android:visibility="invisible">
 
-        <com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.seekpreview.ThumbsBar
+        <com.campsite1191.cove.ui.mod.leanback.playerglue.seekpreview.ThumbsBar
             android:id="@+id/thumbs_row"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -68,7 +68,7 @@
         android:layout_height="@dimen/modern_player_transport_height"
         android:layout_gravity="bottom" />
 
-    <com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowView
+    <com.campsite1191.cove.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowView
         android:id="@+id/transport_row"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -174,7 +174,7 @@
             </LinearLayout>
         </RelativeLayout>
 
-        <com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.misc.SeekBar
+        <com.campsite1191.cove.ui.mod.leanback.misc.SeekBar
             android:id="@+id/playback_progress"
             android:layout_width="match_parent"
             android:layout_height="@dimen/modern_player_seek_height"
@@ -204,5 +204,5 @@
                 android:layout_gravity="center_horizontal"
                 android:clipChildren="false" />
         </FrameLayout>
-    </com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowView>
-</com.liskovsoft.smartyoutubetv2.tv.ui.modern.playback.ModernTransportRowLayout>
+    </com.campsite1191.cove.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowView>
+</com.campsite1191.cove.ui.modern.playback.ModernTransportRowLayout>

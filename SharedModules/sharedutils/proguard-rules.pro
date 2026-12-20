@@ -21,6 +21,6 @@
 #-renamesourcefileattribute SourceFile
 
 ## obfuscate only app code but not libs
-#-keep class !com.liskovsoft.** {*;}
-#-keep interface !com.liskovsoft.** {*;}
-#-keep enum !com.liskovsoft.** {*;}
+#-keep class !com.campsite1191.cove.** {*;}
+#-keep interface !com.campsite1191.cove.** {*;}
+#-keep enum !com.campsite1191.cove.** {*;}

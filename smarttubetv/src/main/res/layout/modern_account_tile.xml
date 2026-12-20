@@ -8,7 +8,7 @@
     android:gravity="center_horizontal"
     android:orientation="vertical">
 
-    <com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernRingFrame
+    <com.campsite1191.cove.ui.modern.widgets.ModernRingFrame
         android:id="@+id/modern_account_avatar_frame"
         android:layout_width="@dimen/modern_picker_avatar"
         android:layout_height="@dimen/modern_picker_avatar"
@@ -32,7 +32,7 @@
             android:src="@drawable/modern_ic_add"
             app:tint="?attr/modernForeground"
             android:visibility="gone" />
-    </com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernRingFrame>
+    </com.campsite1191.cove.ui.modern.widgets.ModernRingFrame>
 
     <TextView
         android:id="@+id/modern_account_name"

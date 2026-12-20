@@ -1,0 +1,1029 @@
+package com.campsite1191.cove.smartyoutubetv2.common.utils;
+
+import android.annotation.SuppressLint;
+import android.annotation.TargetApi;
+import android.content.Context;
+import android.os.Build;
+import android.text.TextUtils;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
+
+import androidx.media3.common.Format;
+import com.campsite1191.cove.mediaserviceinterfaces.MediaItemService;
+import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItem;
+import com.campsite1191.cove.mediaserviceinterfaces.data.PlaylistInfo;
+import com.campsite1191.cove.sharedutils.helpers.Helpers;
+import com.campsite1191.cove.sharedutils.helpers.MessageHelpers;
+import android.util.Log;
+import com.campsite1191.cove.sharedutils.rx.RxHelper;
+import com.campsite1191.cove.smartyoutubetv2.common.R;
+import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.SettingsRows;
+import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Playlist;
+import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.SimpleMediaItem;
+import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video;
+import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants;
+import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.manager.PlayerManager;
+import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
+import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
+import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
+import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
+import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
+import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMenuPresenter.VideoMenuCallback;
+import com.campsite1191.cove.smartyoutubetv2.common.app.views.PlaybackView;
+import com.campsite1191.cove.smartyoutubetv2.common.app.views.ViewManager;
+import com.campsite1191.cove.smartyoutubetv2.common.diagnostics.PlayerCommands;
+import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.other.SubtitleManager.SubtitleStyle;
+import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.FormatItem;
+import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.FormatItem.VideoPreset;
+import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUtil;
+import com.campsite1191.cove.smartyoutubetv2.common.misc.AppDataSourceManager;
+import com.campsite1191.cove.smartyoutubetv2.common.misc.MediaServiceManager;
+import com.campsite1191.cove.smartyoutubetv2.common.misc.MusicAutoplayManager;
+import com.campsite1191.cove.smartyoutubetv2.common.misc.PlaylistOrderKeeper;
+import com.campsite1191.cove.smartyoutubetv2.common.misc.WatchLaterManager;
+import com.campsite1191.cove.smartyoutubetv2.common.prefs.CensoredWordsData;
+import com.campsite1191.cove.smartyoutubetv2.common.prefs.SentenceSubtitlesData;
+import com.campsite1191.cove.smartyoutubetv2.common.prefs.CaptionStylesData;
+import com.campsite1191.cove.smartyoutubetv2.common.prefs.SponsorBlockData;
+import com.campsite1191.cove.smartyoutubetv2.common.prefs.GeneralData;
+import com.campsite1191.cove.smartyoutubetv2.common.prefs.MainUIData;
+import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerData;
+import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerTweaksData;
+import com.campsite1191.cove.youtubeapi.common.helpers.AppClient;
+import com.campsite1191.cove.youtubeapi.service.YouTubeMediaItemService;
+import com.campsite1191.cove.youtubeapi.playlist.impl.YouTubePlaylistInfo;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Map.Entry;
+
+import io.reactivex.Observable;
+import io.reactivex.disposables.Disposable;
+
+public class AppDialogUtil {
+    private static final String TAG = AppDialogUtil.class.getSimpleName();
+    private static final int VIDEO_BUFFER_ID = 134;
+    private static final int BACKGROUND_PLAYBACK_ID = 135;
+    private static final int AUDIO_DELAY_ID = 137;
+    private static final int AUDIO_LANGUAGE_ID = 138;
+    private static final int PLAYER_SPEED_LIST_ID = 141;
+    private static final int PLAYER_REMEMBER_SPEED_ID = 142;
+    private static final int PLAYER_SPEED_MISC_ID = 143;
+    private static final int PITCH_EFFECT_ID = 144;
+    private static final int AUDIO_VOLUME_ID = 145;
+    private static final int PLAYER_REPEAT_ID = 146;
+    private static final int PLAYER_ENGINE_ID = 147;
+    private static final int IGNORE_DURATION_ID = 148;
+    private static final int SLEEP_TIMER_ID = 149;
+    private static final int MIN_VIDEO_HEIGHT_ID = 154;
+    private static final int SUBTITLE_STYLES_ID = 45;
+    private static final int SUBTITLE_SIZE_ID = 46;
+    private static final int SUBTITLE_POSITION_ID = 47;
+
+    public static OptionCategory createBackgroundPlaybackCategory(Context context, PlayerData playerData, GeneralData generalData) {
+        return createBackgroundPlaybackCategory(context, playerData, generalData, () -> {});
+    }
+
+    public static OptionCategory createBackgroundPlaybackCategory(Context context, PlayerData playerData, GeneralData generalData, Runnable onSetCallback) {
+        String categoryTitle = context.getString(R.string.category_background_playback);
+
+        List<OptionItem> options = new ArrayList<>();
+        options.add(UiOptionItem.from(context.getString(R.string.option_background_playback_off),
+                optionItem -> {
+                    playerData.setBackgroundMode(PlayerData.BACKGROUND_MODE_DEFAULT);
+                    generalData.setBackgroundPlaybackShortcut(GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_HOME);
+                    onSetCallback.run();
+                }, playerData.getBackgroundMode() == PlayerData.BACKGROUND_MODE_DEFAULT));
+
+        String audio = context.getString(R.string.option_background_playback_only_audio);
+        options.add(UiOptionItem.from(String.format("%s (%s)", audio, context.getString(R.string.pressing_home)),
+                optionItem -> {
+                    playerData.setBackgroundMode(PlayerData.BACKGROUND_MODE_SOUND);
+                    generalData.setBackgroundPlaybackShortcut(GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_HOME);
+                    onSetCallback.run();
+                }, playerData.getBackgroundMode() == PlayerData.BACKGROUND_MODE_SOUND &&
+                    generalData.getBackgroundPlaybackShortcut() == GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_HOME));
+        options.add(UiOptionItem.from(String.format("%s (%s)", audio, context.getString(R.string.pressing_home_back)),
+                optionItem -> {
+                    playerData.setBackgroundMode(PlayerData.BACKGROUND_MODE_SOUND);
+                    generalData.setBackgroundPlaybackShortcut(GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_HOME_BACK);
+                    onSetCallback.run();
+                }, playerData.getBackgroundMode() == PlayerData.BACKGROUND_MODE_SOUND &&
+                    generalData.getBackgroundPlaybackShortcut() == GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_HOME_BACK));
+        options.add(UiOptionItem.from(String.format("%s (%s)", audio, context.getString(R.string.pressing_back)),
+                optionItem -> {
+                    playerData.setBackgroundMode(PlayerData.BACKGROUND_MODE_SOUND);
+                    generalData.setBackgroundPlaybackShortcut(GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_BACK);
+                    onSetCallback.run();
+                }, playerData.getBackgroundMode() == PlayerData.BACKGROUND_MODE_SOUND &&
+                        generalData.getBackgroundPlaybackShortcut() == GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_BACK));
+
+        if (Helpers.isAndroidTV(context) && Build.VERSION.SDK_INT < 26) { // useful only for pre-Oreo UI
+            String behind = context.getString(R.string.option_background_playback_behind);
+            options.add(UiOptionItem.from(String.format("%s (%s - %s)", behind, "Android TV 5,6,7", context.getString(R.string.pressing_home)),
+                    optionItem -> {
+                        playerData.setBackgroundMode(PlayerData.BACKGROUND_MODE_PLAY_BEHIND);
+                        generalData.setBackgroundPlaybackShortcut(GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_HOME);
+                        onSetCallback.run();
+                    }, playerData.getBackgroundMode() == PlayerData.BACKGROUND_MODE_PLAY_BEHIND &&
+                        generalData.getBackgroundPlaybackShortcut() == GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_HOME));
+            options.add(UiOptionItem.from(String.format("%s (%s - %s)", behind, "Android TV 5,6,7", context.getString(R.string.pressing_home_back)),
+                    optionItem -> {
+                        playerData.setBackgroundMode(PlayerData.BACKGROUND_MODE_PLAY_BEHIND);
+                        generalData.setBackgroundPlaybackShortcut(GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_HOME_BACK);
+                        onSetCallback.run();
+                    }, playerData.getBackgroundMode() == PlayerData.BACKGROUND_MODE_PLAY_BEHIND &&
+                        generalData.getBackgroundPlaybackShortcut() == GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_HOME_BACK));
+        }
+
+        return OptionCategory.from(BACKGROUND_PLAYBACK_ID, OptionCategory.TYPE_RADIO_LIST, categoryTitle, options);
+    }
+
+    /**
+     * The line above the formats when their HDR ones are hidden and none is left, so HDR not working on e.g. a
+     * Shield isn't taken for a bug (see TrackSelectorUtil#isVP9HdrDecodable). It can't be focused or chosen.
+     */
+    public static OptionItem createHdrNotDecodableNote(Context context) {
+        OptionItem note = UiOptionItem.from(context.getString(R.string.hdr_not_decodable));
+        note.setNote(true);
+        return note;
+    }
+
+    public static OptionCategory createVideoBufferCategory(Context context) {
+        return createVideoBufferCategory(context, () -> {});
+    }
+
+    public static OptionCategory createVideoBufferCategory(Context context, Runnable onBufferSelected) {
+        PlayerData playerData = PlayerData.instance(context);
+        String videoBufferTitle = context.getString(R.string.video_buffer);
+        List<OptionItem> optionItems = new ArrayList<>();
+        optionItems.add(createVideoBufferOption(context, playerData, R.string.video_buffer_size_low, PlayerData.BUFFER_LOW, onBufferSelected));
+        optionItems.add(createVideoBufferOption(context, playerData, R.string.video_buffer_size_med, PlayerData.BUFFER_MEDIUM, onBufferSelected));
+        optionItems.add(createVideoBufferOption(context, playerData, R.string.video_buffer_size_high, PlayerData.BUFFER_HIGH, onBufferSelected));
+        optionItems.add(createVideoBufferOption(context, playerData, R.string.video_buffer_size_highest, PlayerData.BUFFER_HIGHEST, onBufferSelected));
+        return OptionCategory.from(VIDEO_BUFFER_ID, OptionCategory.TYPE_RADIO_LIST, videoBufferTitle, optionItems);
+    }
+
+    private static OptionItem createVideoBufferOption(Context context, PlayerData playerData, int titleResId, int type, Runnable onBufferSelected) {
+        return UiOptionItem.from(
+                context.getString(titleResId),
+                optionItem -> {
+                    playerData.setVideoBufferType(type);
+                    onBufferSelected.run();
+                },
+                playerData.getVideoBufferType() == type);
+    }
+
+    /**
+     * The lowest quality the app lowers a video to by itself (see PlayerData#getMinVideoHeight)
+     */
+    public static OptionCategory createMinVideoHeightCategory(Context context) {
+        PlayerData playerData = PlayerData.instance(context);
+        List<OptionItem> options = new ArrayList<>();
+
+        for (int height : PlayerData.MIN_VIDEO_HEIGHTS) {
+            options.add(UiOptionItem.from(height + "p", optionItem -> playerData.setMinVideoHeight(height),
+                    playerData.getMinVideoHeight() == height));
+        }
+
+        return OptionCategory.from(MIN_VIDEO_HEIGHT_ID, OptionCategory.TYPE_RADIO_LIST, context.getString(R.string.min_video_resolution),
+                options);
+    }
+
+    public static OptionCategory createAudioLanguageCategory(Context context) {
+        return createAudioLanguageCategory(context, () -> {});
+    }
+
+    public static OptionCategory createAudioLanguageCategory(Context context, Runnable onSetCallback) {
+        PlayerData playerData = PlayerData.instance(context);
+        String title = context.getString(R.string.audio_language);
+
+        List<OptionItem> options = new ArrayList<>();
+
+        List<String> addedCodes = new ArrayList<>();
+        List<String> lastLanguages = playerData.getLastAudioLanguages();
+
+        for (Locale locale : Locale.getAvailableLocales()) {
+            String languageCode = locale.getLanguage().toLowerCase();
+
+            if (addedCodes.contains(languageCode) || lastLanguages.contains(languageCode)) {
+                continue;
+            }
+
+            options.add(UiOptionItem.from(locale.getDisplayLanguage(),
+                    optionItem -> {
+                        playerData.setAudioLanguage(languageCode);
+                        onSetCallback.run();
+                    },
+                    languageCode.equals(playerData.getAudioLanguage())));
+            addedCodes.add(languageCode);
+        }
+
+        // NOTE: Comparator.comparing API >= 24
+        // Alphabetical order
+        Collections.sort(options, (o1, o2) -> ((String) o1.getTitle()).compareTo((String) o2.getTitle()));
+
+        int idx = 0;
+
+        for (String languageCode : lastLanguages) {
+            if (TextUtils.isEmpty(languageCode)) { // original
+                continue;
+            }
+
+            Locale locale = new Locale(languageCode);
+
+            options.add(idx++, UiOptionItem.from(locale.getDisplayLanguage(),
+                    optionItem -> {
+                        playerData.setAudioLanguage(languageCode);
+                        onSetCallback.run();
+                    },
+                    languageCode.equals(playerData.getAudioLanguage())));
+        }
+
+        options.add(0, UiOptionItem.from(context.getString(R.string.original_lang),
+                optionItem -> {
+                    playerData.setAudioLanguage("");
+                    onSetCallback.run();
+                },
+                "".equals(playerData.getAudioLanguage())));
+
+        return OptionCategory.from(AUDIO_LANGUAGE_ID, OptionCategory.TYPE_RADIO_LIST, title, options);
+    }
+
+    public static OptionCategory createAudioDelayCategory(Context context) {
+        return createAudioDelayCategory(context, () -> {});
+    }
+
+    public static OptionCategory createAudioDelayCategory(Context context, Runnable onSetCallback) {
+        PlayerData playerData = PlayerData.instance(context);
+        String title = context.getString(R.string.audio_shift);
+        String dialogTitle = context.getResources().getQuantityString(R.plurals.seconds, 10, context.getString(R.string.audio_shift));
+
+        List<OptionItem> items = new ArrayList<>();
+
+        Runnable showDelayDialog = () -> {
+            AppDialogPresenter.instance(context).closeDialog();
+            int delayMs = playerData.getAudioDelayMs();
+            float delaySec = delayMs / 1_000f;
+            SimpleEditDialog.show(
+                    context,
+                    dialogTitle,
+                    Helpers.toString(delaySec),
+                    newValue -> {
+                        Integer newDelayMs = parseAudioDelayMs(newValue);
+
+                        if (newDelayMs == null) {
+                            return false;
+                        }
+
+                        // The same value turns a delay that's off on again. Else nothing changes: the player isn't restarted for it.
+                        if (newDelayMs == delayMs && playerData.isAudioDelayEnabled() == (newDelayMs != 0)) {
+                            return true;
+                        }
+
+                        playerData.setAudioDelayMs(newDelayMs);
+                        playerData.setAudioDelayEnabled(newDelayMs != 0);
+                        onSetCallback.run();
+                        return true;
+                    }
+            );
+        };
+
+        OptionItem enableSwitch = UiOptionItem.from(context.getString(R.string.enable), item -> {
+            if (playerData.getAudioDelayMs() != 0) {
+                playerData.setAudioDelayEnabled(item.isSelected());
+                onSetCallback.run();
+            } else if (item.isSelected()) {
+                // No delay to turn on yet: it's asked for
+                showDelayDialog.run();
+            }
+        }, playerData.isAudioDelayEnabled());
+
+        OptionItem audioDelay = UiOptionItem.from(title, item -> showDelayDialog.run(), playerData.isAudioDelayEnabled());
+
+        items.add(enableSwitch);
+        items.add(audioDelay);
+
+        return OptionCategory.toggleList(AUDIO_DELAY_ID, title, items);
+    }
+
+    /**
+     * The audio delay typed in seconds, in ms. With a comma too: the keyboards of many languages type it as the decimal separator. Null
+     * for what isn't a number, or a delay under 1 ms.
+     */
+    @VisibleForTesting
+    @Nullable
+    static Integer parseAudioDelayMs(@Nullable String value) {
+        String normalized = value != null ? value.trim().replace(',', '.') : null;
+
+        if (!Helpers.isNumeric(normalized)) {
+            return null;
+        }
+
+        float delaySec;
+
+        try {
+            delaySec = Helpers.parseFloat(normalized);
+        } catch (NumberFormatException e) { // Digits of another script (e.g. ٠.٥), which isNumeric takes and parseFloat doesn't
+            return null;
+        }
+
+        int delayMs = (int) (delaySec * 1_000);
+
+        if (delayMs == 0 && delaySec != 0) { // lower than 1ms
+            return null;
+        }
+
+        return delayMs;
+    }
+
+    public static OptionCategory createAudioVolumeCategory(Context context) {
+        return createAudioVolumeCategory(context, () -> {});
+    }
+
+    public static OptionCategory createAudioVolumeCategory(Context context, Runnable onSetCallback) {
+        PlayerData playerData = PlayerData.instance(context);
+        //PlayerTweaksData playerTweaksData = PlayerTweaksData.instance(context);
+        String title = context.getString(R.string.player_volume);
+
+        List<OptionItem> options = new ArrayList<>();
+
+        for (int scalePercent : Helpers.range(0, 300, 5)) {
+            float scale = scalePercent / 100f;
+            options.add(UiOptionItem.from(String.format("%s%%", scalePercent),
+                    optionItem -> {
+                        playerData.setPlayerVolume(scale);
+                        //playerTweaksData.setPlayerAutoVolumeEnabled(scalePercent == 100);
+
+                        if (scalePercent > 100) {
+                            MessageHelpers.showLongMessage(context, R.string.volume_boost_warning);
+                        }
+
+                        onSetCallback.run();
+                    },
+                    Helpers.floatEquals(scale, playerData.getPlayerVolume())));
+        }
+
+        return OptionCategory.from(AUDIO_VOLUME_ID, OptionCategory.TYPE_RADIO_LIST, title, options);
+    }
+
+    public static OptionCategory createPitchEffectCategory(Context context) {
+        String title = context.getString(R.string.pitch_effect);
+
+        List<OptionItem> options = new ArrayList<>();
+
+        addPitches(context, options, Helpers.range(0.025f, 0.975f, 0.025f));
+        addPitches(context, options, new float[]{ 0.985f, 0.990f, 0.995f }); // Custom pitches
+        addPitches(context, options, Helpers.range(1f, 2f, 0.025f));
+
+        return OptionCategory.from(PITCH_EFFECT_ID, OptionCategory.TYPE_RADIO_LIST, title, options);
+    }
+
+    private static void addPitches(Context context, List<OptionItem> options, float[] pitchList) {
+        PlayerManager playerManager = PlaybackPresenter.instance(context).getPlayer();
+        PlayerData playerData = PlayerData.instance(context);
+
+        for (float pitch : pitchList) {
+            options.add(UiOptionItem.from(Helpers.toString(pitch),
+                    optionItem -> {
+                        playerManager.setPitch(pitch);
+                        playerData.setPitch(pitch);
+                    },
+                    Helpers.floatEquals(pitch, playerManager.getPitch())));
+        }
+    }
+
+    public static OptionCategory createSubtitleStylesCategory(Context context) {
+        String subtitleStyleTitle = context.getString(R.string.subtitle_style);
+
+        return OptionCategory.from(SUBTITLE_STYLES_ID, OptionCategory.TYPE_RADIO_LIST, subtitleStyleTitle, createSubtitleStyles(context));
+    }
+
+    public static OptionItem createSubtitleChannelOption(Context context) {
+        PlayerData playerData = PlayerData.instance(context);
+        return UiOptionItem.from(context.getString(R.string.subtitle_remember),
+                optionItem -> playerData.setSubtitlesPerChannelEnabled(optionItem.isSelected()),
+                playerData.isSubtitlesPerChannelEnabled()
+        );
+    }
+
+    public static OptionItem createSentenceSubtitlesOption(Context context) {
+        SentenceSubtitlesData data = SentenceSubtitlesData.instance(context);
+        return UiOptionItem.from(context.getString(R.string.subtitle_sentences),
+                context.getString(R.string.subtitle_sentences_desc),
+                optionItem -> data.setEnabled(optionItem.isSelected()),
+                data.isEnabled()
+        );
+    }
+
+    /**
+     * @param isShownStyled the captions shown now have colors, italics or places of their own (see StyledCaptions#isTrackStyled)
+     */
+    public static OptionItem createCaptionStylesOption(Context context, boolean isShownStyled) {
+        CaptionStylesData data = CaptionStylesData.instance(context);
+        return UiOptionItem.from(context.getString(R.string.caption_styles),
+                context.getString(R.string.caption_styles_desc),
+                optionItem -> data.setEnabled(optionItem.isSelected()),
+                data.isEnabled(isShownStyled)
+        );
+    }
+
+    public static OptionItem createMuteCensoredWordsOption(Context context) {
+        CensoredWordsData data = CensoredWordsData.instance(context);
+        return UiOptionItem.from(context.getString(R.string.mute_censored_words),
+                context.getString(R.string.mute_censored_words_desc),
+                optionItem -> data.setMuteEnabled(optionItem.isSelected()),
+                data.isMuteEnabled()
+        );
+    }
+
+    @TargetApi(19)
+    private static List<OptionItem> createSubtitleStyles(Context context) {
+        PlayerData playerData = PlayerData.instance(context);
+        List<SubtitleStyle> subtitleStyles = playerData.getSubtitleStyles();
+        List<OptionItem> styleOptions = new ArrayList<>();
+
+        for (SubtitleStyle subtitleStyle : subtitleStyles) {
+            styleOptions.add(UiOptionItem.from(
+                    context.getString(subtitleStyle.nameResId),
+                    option -> {
+                        playerData.setSubtitleStyle(subtitleStyle);
+                        Utils.showPlayerControls(context, false);
+                    },
+                    subtitleStyle.equals(playerData.getSubtitleStyle())));
+        }
+
+        return styleOptions;
+    }
+
+    public static OptionCategory createSubtitleSizeCategory(Context context) {
+        PlayerData playerData = PlayerData.instance(context);
+        List<OptionItem> options = new ArrayList<>();
+
+        for (int scalePercent : Helpers.range(10, 200, 10)) {
+            float scale = scalePercent / 100f;
+            options.add(UiOptionItem.from(String.format("%sx", scale),
+                    optionItem -> {
+                        playerData.setSubtitleScale(scale);
+                        Utils.showPlayerControls(context, false);
+                    },
+                    Helpers.floatEquals(scale, playerData.getSubtitleScale())));
+        }
+
+        return OptionCategory.from(SUBTITLE_SIZE_ID, OptionCategory.TYPE_RADIO_LIST, context.getString(R.string.subtitle_scale), options);
+    }
+
+    public static OptionCategory createSubtitlePositionCategory(Context context) {
+        PlayerData playerData = PlayerData.instance(context);
+        List<OptionItem> options = new ArrayList<>();
+
+        for (float positionPercent : Helpers.range(0, 100, 2.5f)) {
+            float position = positionPercent / 100f;
+            options.add(UiOptionItem.from(String.format("%s%%", Helpers.formatFloat(positionPercent)),
+                    optionItem -> {
+                        playerData.setSubtitlePosition(position);
+                        Utils.showPlayerControls(context, false);
+                    },
+                    Helpers.floatEquals(position, playerData.getSubtitlePosition())));
+        }
+
+        return OptionCategory.from(SUBTITLE_POSITION_ID, OptionCategory.TYPE_RADIO_LIST, context.getString(R.string.subtitle_position), options);
+    }
+
+    public static OptionCategory createVideoAspectCategory(Context context, PlayerData playerData, Runnable onSelectAspectMode) {
+        List<OptionItem> options = new ArrayList<>();
+
+        Map<String, Float> pairs = new LinkedHashMap<>();
+        pairs.put(context.getString(R.string.video_zoom_default), PlayerData.ASPECT_RATIO_DEFAULT);
+        pairs.put("1:1", PlayerData.ASPECT_RATIO_1_1);
+        pairs.put("4:3", PlayerData.ASPECT_RATIO_4_3);
+        pairs.put("5:4", PlayerData.ASPECT_RATIO_5_4);
+        pairs.put("16:9", PlayerData.ASPECT_RATIO_16_9);
+        pairs.put("16:10", PlayerData.ASPECT_RATIO_16_10);
+        pairs.put("21:9 (2.33:1)", PlayerData.ASPECT_RATIO_21_9);
+        pairs.put("64:27 (2.37:1)", PlayerData.ASPECT_RATIO_64_27);
+        pairs.put("2.21:1", PlayerData.ASPECT_RATIO_221_1);
+        pairs.put("2.35:1", PlayerData.ASPECT_RATIO_235_1);
+        pairs.put("2.39:1", PlayerData.ASPECT_RATIO_239_1);
+
+        for (Entry<String, Float> entry: pairs.entrySet()) {
+            options.add(UiOptionItem.from(entry.getKey(),
+                    optionItem -> {
+                        playerData.setAspectRatio(entry.getValue());
+                        onSelectAspectMode.run();
+                    }, Helpers.floatEquals(playerData.getAspectRatio(), entry.getValue())));
+        }
+
+        String videoZoomTitle = context.getString(R.string.video_aspect);
+
+        return OptionCategory.from(SUBTITLE_STYLES_ID, OptionCategory.TYPE_RADIO_LIST, videoZoomTitle, options);
+    }
+
+    public static OptionCategory createSpeedListCategory(Context context, PlayerManager playbackController) {
+        PlayerData playerData = PlayerData.instance(context);
+        List<OptionItem> items = new ArrayList<>();
+
+        PlayerTweaksData data = PlayerTweaksData.instance(context);
+        for (float speed : data.isLongSpeedListEnabled() ? Utils.SPEED_LIST_LONG :
+                data.isExtraLongSpeedListEnabled() ? Utils.SPEED_LIST_EXTRA_LONG : Utils.SPEED_LIST_SHORT) {
+            items.add(UiOptionItem.from(
+                    String.valueOf(speed),
+                    optionItem -> {
+                        if (playbackController != null) {
+                            //playerData.setSpeed(playbackController.getVideo().channelId, speed);
+                            playbackController.setSpeed(speed);
+                        } else {
+                            playerData.setSpeed(speed);
+                        }
+                    },
+                    (playbackController != null ? playbackController.getSpeed() : playerData.getSpeed()) == speed));
+        }
+
+        return OptionCategory.from(PLAYER_SPEED_LIST_ID, OptionCategory.TYPE_RADIO_LIST, context.getString(R.string.video_speed), items);
+    }
+
+    public static OptionCategory createRememberSpeedCategory(Context context) {
+        PlayerData playerData = PlayerData.instance(context);
+        List<OptionItem> options = new ArrayList<>();
+
+        options.add(UiOptionItem.from(context.getString(R.string.player_remember_speed_none),
+                optionItem -> {
+                    playerData.setAllSpeedEnabled(false);
+                    playerData.setSpeedPerVideoEnabled(false);
+                    playerData.setSpeedPerChannelEnabled(false);
+                },
+                !playerData.isAllSpeedEnabled() && !playerData.isSpeedPerVideoEnabled()));
+
+        options.add(UiOptionItem.from(context.getString(R.string.player_remember_speed_all),
+                optionItem -> playerData.setAllSpeedEnabled(true),
+                playerData.isAllSpeedEnabled()));
+
+        options.add(UiOptionItem.from(context.getString(R.string.player_remember_speed_each),
+                optionItem -> playerData.setSpeedPerVideoEnabled(true),
+                playerData.isSpeedPerVideoEnabled()));
+
+        options.add(UiOptionItem.from(context.getString(R.string.player_speed_per_channel),
+                option -> playerData.setSpeedPerChannelEnabled(option.isSelected()),
+                playerData.isSpeedPerChannelEnabled()));
+
+        String title = context.getString(R.string.player_remember_speed);
+
+        return OptionCategory.from(PLAYER_REMEMBER_SPEED_ID, OptionCategory.TYPE_RADIO_LIST, title, options);
+    }
+
+    public static OptionCategory createSpeedMiscCategory(Context context) {
+        PlayerTweaksData playerTweaksData = PlayerTweaksData.instance(context);
+        List<OptionItem> options = new ArrayList<>();
+
+        options.add(UiOptionItem.from(context.getString(R.string.player_long_speed_list),
+                option -> playerTweaksData.setLongSpeedListEnabled(option.isSelected()),
+                playerTweaksData.isLongSpeedListEnabled()));
+
+        options.add(UiOptionItem.from(context.getString(R.string.player_extra_long_speed_list),
+                option -> playerTweaksData.setExtraLongSpeedListEnabled(option.isSelected()),
+                playerTweaksData.isExtraLongSpeedListEnabled()));
+
+        String title = context.getString(R.string.player_other);
+
+        return OptionCategory.toggleList(PLAYER_SPEED_MISC_ID, title, options);
+    }
+
+    public static OptionCategory createPlaybackModeCategory(Context context) {
+        return createPlaybackModeCategory(context, null, () -> {});
+    }
+
+    /**
+     * @param video the mode of a music video is its own with Music autoplay on (see MusicAutoplayManager), null for the other videos
+     */
+    public static OptionCategory createPlaybackModeCategory(Context context, Video video, Runnable onModeSelected) {
+        int playbackMode = MusicAutoplayManager.getPlaybackMode(context, video);
+        List<OptionItem> options = new ArrayList<>();
+
+        for (int[] pair : new int[][] {
+                {R.string.repeat_mode_all, PlayerConstants.PLAYBACK_MODE_ALL},
+                {R.string.repeat_mode_one, PlayerConstants.PLAYBACK_MODE_ONE},
+                {R.string.repeat_mode_shuffle, PlayerConstants.PLAYBACK_MODE_SHUFFLE},
+                {R.string.repeat_mode_pause_alt, PlayerConstants.PLAYBACK_MODE_LIST},
+                {R.string.repeat_mode_reverse_list, PlayerConstants.PLAYBACK_MODE_REVERSE_LIST},
+                {R.string.repeat_mode_pause, PlayerConstants.PLAYBACK_MODE_PAUSE},
+                {R.string.repeat_mode_none, PlayerConstants.PLAYBACK_MODE_CLOSE}
+        }) {
+            options.add(UiOptionItem.from(context.getString(pair[0]),
+                    optionItem -> {
+                        MusicAutoplayManager.setPlaybackMode(context, video, pair[1]);
+                        onModeSelected.run();
+                    },
+                    playbackMode == pair[1]
+            ));
+        }
+
+        return OptionCategory.from(
+                PLAYER_REPEAT_ID,
+                OptionCategory.TYPE_RADIO_LIST,
+                context.getString(MusicAutoplayManager.isMusicVideo(context, video) ? R.string.music_playback_mode : R.string.action_repeat_mode),
+                options
+        );
+    }
+
+    public static OptionCategory createNetworkEngineCategory(Context context) {
+        return createNetworkEngineCategory(context, () -> {});
+    }
+
+    /**
+     * The YouTube client's name, as the clients' order shows it: the ones that are signed in (TV, TV_SAMSUNG and TV_DOWNGRADED) say so
+     *
+     * @param client e.g. TV, one of the order's (see MediaServiceData#getClientOrder)
+     */
+    public static String getClientTitle(Context context, String client) {
+        return AppClient.valueOf(client).isAuthSupported() ? context.getString(R.string.client_signed_in, client) : client;
+    }
+
+    /**
+     * The user's pick of the engine, a command of the video playing (see PlayerCommands#onEngine)
+     */
+    private static void onEnginePicked(Context context, int dataSource) {
+        PlaybackView player = PlaybackPresenter.instance(context).getPlayer();
+        PlayerCommands.onEngine(Utils.getNetworkEngineId(dataSource), PlayerCommands.SOURCE_APP,
+                player != null ? player.getPositionMs() : -1);
+    }
+
+    public static OptionCategory createNetworkEngineCategory(Context context, Runnable onModeSelected) {
+        PlayerTweaksData playerTweaksData = PlayerTweaksData.instance(context);
+        List<OptionItem> options = new ArrayList<>();
+
+        options.add(UiOptionItem.from(context.getString(R.string.default_lang),
+                context.getString(R.string.default_stack_desc),
+                option -> {
+                    playerTweaksData.setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_DEFAULT);
+                    onEnginePicked(context, PlayerTweaksData.PLAYER_DATA_SOURCE_DEFAULT);
+                    onModeSelected.run();
+                },
+                playerTweaksData.getPlayerDataSource() == PlayerTweaksData.PLAYER_DATA_SOURCE_DEFAULT));
+
+        options.add(UiOptionItem.from("Cronet",
+                context.getString(R.string.cronet_desc),
+                option -> {
+                    playerTweaksData.setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET);
+                    onEnginePicked(context, PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET);
+                    onModeSelected.run();
+                },
+                playerTweaksData.getPlayerDataSource() == PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET));
+
+        options.add(UiOptionItem.from("OkHttp",
+                context.getString(R.string.okhttp_desc),
+                option -> {
+                    playerTweaksData.setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP);
+                    onEnginePicked(context, PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP);
+                    onModeSelected.run();
+                },
+                playerTweaksData.getPlayerDataSource() == PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP));
+
+        return OptionCategory.from(
+                PLAYER_ENGINE_ID,
+                OptionCategory.TYPE_RADIO_LIST,
+                context.getString(R.string.player_network_stack),
+                options
+        );
+    }
+
+    public static OptionCategory createIgnoreShortSegmentsCategory(Context context) {
+        return createIgnoreShortSegmentsCategory(context, () -> {});
+    }
+
+    public static OptionCategory createIgnoreShortSegmentsCategory(Context context, Runnable onSetCallback) {
+        SponsorBlockData sponsorBlockData = SponsorBlockData.instance(context);
+        String title = context.getString(R.string.ignore_short_segments);
+
+        List<OptionItem> options = new ArrayList<>();
+
+        for (int durationMs : Helpers.range(0, 20_000, 500)) {
+            float sec = durationMs / 1_000f;
+            options.add(UiOptionItem.from(
+                    durationMs == 0 ? context.getString(R.string.option_disabled)
+                            : context.getResources().getQuantityString(R.plurals.seconds, (int) sec, Helpers.toString(sec)),
+                    optionItem -> {
+                        sponsorBlockData.setIgnoredDurationMs(durationMs);
+                        onSetCallback.run();
+                    },
+                    durationMs == sponsorBlockData.getIgnoredDurationMs()));
+        }
+
+        return OptionCategory.from(IGNORE_DURATION_ID, OptionCategory.TYPE_RADIO_LIST, title, options);
+    }
+
+    public static void showConfirmationDialog(Context context, String title, Runnable onConfirm) {
+        showConfirmationDialog(context, title, onConfirm, () -> {});
+    }
+
+    public static void showConfirmationDialog(Context context, String title, Runnable onConfirm, Runnable onCancel) {
+        AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(context);
+
+        List<OptionItem> options = new ArrayList<>();
+
+        options.add(UiOptionItem.from(context.getString(android.R.string.cancel),
+                option -> {
+                    settingsPresenter.goBack();
+                    onCancel.run();
+                }));
+
+        options.add(UiOptionItem.from(context.getString(R.string.btn_confirm),
+                option -> {
+                    settingsPresenter.goBack();
+                    onConfirm.run();
+                }));
+
+        settingsPresenter.appendStringsCategory(title, options);
+
+        settingsPresenter.showDialog(title);
+    }
+
+    public static void appendSeekIntervalDialogItems(Context context, SettingsRows dialogPresenter, PlayerData playerData, boolean closeOnSelect) {
+        List<OptionItem> options = new ArrayList<>();
+
+        for (int intervalMs : new int[] {1_000, 2_000, 3_000, 5_000, 7_000, 10_000, 15_000, 20_000, 30_000, 60_000}) {
+            options.add(UiOptionItem.from(context.getString(R.string.seek_interval_sec, Helpers.toString(intervalMs / 1_000f)),
+                    optionItem -> {
+                        playerData.setSeekIncrementMs(intervalMs);
+                        if (playerData.getSeekPreviewMode() == PlayerData.SEEK_PREVIEW_CAROUSEL_SLOW) {
+                            Utils.showNotCompatibleMessage(context, R.string.player_seek_preview_carousel_slow);
+                        }
+                        if (closeOnSelect) {
+                            AppDialogPresenter.instance(context).closeDialog();
+                        }
+                    },
+                    intervalMs == playerData.getSeekIncrementMs()));
+        }
+
+        dialogPresenter.appendRadioCategory(context.getString(R.string.seek_interval), options);
+    }
+
+    public static void showAddToPlaylistDialog(Context context, Video video, VideoMenuCallback callback) {
+        if (video == null) {
+            return;
+        }
+
+        MediaItemService itemManager = YouTubeMediaItemService.instance();
+
+        Disposable playlistsInfoAction = itemManager.getPlaylistsInfoObserve(video.videoId)
+                .subscribe(
+                        videoPlaylistInfos -> showAddToPlaylistDialog(context, video, callback, videoPlaylistInfos, null),
+                        error -> {
+                            // Fallback to something on error
+                            Log.e(TAG, String.format("Get playlists error: %s", error.getMessage()));
+                            MessageHelpers.showMessage(context, R.string.section_is_empty);
+                        }
+                );
+    }
+
+    public static void showAddToPlaylistDialog(Context context, Video video, VideoMenuCallback callback, List<PlaylistInfo> playlistInfos, Runnable onFinish) {
+        // The player might have no video yet (see PlayerUIController)
+        if (video == null) {
+            return;
+        }
+
+        if (playlistInfos == null) {
+            MessageHelpers.showMessage(context, R.string.msg_signed_users_only);
+            return;
+        }
+
+        AppDialogPresenter dialogPresenter = AppDialogPresenter.instance(context);
+
+        appendPlaylistDialogContent(context, video, callback, dialogPresenter, playlistInfos);
+        dialogPresenter.showDialog(context.getString(R.string.dialog_add_to_playlist), onFinish);
+    }
+
+    private static void appendPlaylistDialogContent(
+            Context context, Video video, VideoMenuCallback callback, AppDialogPresenter dialogPresenter, List<PlaylistInfo> playlistInfos) {
+        dialogPresenter.appendCheckedCategory(context.getString(R.string.dialog_add_to_playlist),
+                createPlaylistOptions(context, video, callback, playlistInfos));
+    }
+
+    /**
+     * The playlists of Add/Remove from playlist, Watch later on top
+     */
+    @VisibleForTesting
+    static List<OptionItem> createPlaylistOptions(Context context, Video video, VideoMenuCallback callback, List<PlaylistInfo> playlistInfos) {
+        List<OptionItem> options = new ArrayList<>();
+        // YouTube never marks Watch later as selected
+        boolean isInWatchLater = WatchLaterManager.instance(context).isInWatchLater(video.videoId);
+        YouTubeMediaItemService itemService = YouTubeMediaItemService.instance();
+        OptionItem watchLater = null;
+
+        // As YouTube gives them, the latest edited first, or by title, so that they don't move around (Sort options). A new list:
+        // the player keeps the one given for the next time (see PlayerUIController).
+        if (MainUIData.instance(context).getAddToPlaylistSorting() == MainUIData.ADD_TO_PLAYLIST_SORTING_NAME) {
+            playlistInfos = itemService.sortPlaylistsByTitle(playlistInfos);
+        }
+
+        for (PlaylistInfo playlistInfo : playlistInfos) {
+            boolean isWatchLater = WatchLaterManager.WATCH_LATER_PLAYLIST_ID.equals(playlistInfo.getPlaylistId());
+            boolean isSelected = isInPlaylist(itemService, video, playlistInfo, isInWatchLater);
+
+            OptionItem option = UiOptionItem.from(
+                    playlistInfo.getTitle(),
+                    // Apart from one on YouTube of the same title: they're separate playlists
+                    itemService.isKeptOnDevice(playlistInfo) ? context.getString(R.string.on_this_device) : null,
+                    (item) -> {
+                        addRemoveFromPlaylist(context, video, callback, playlistInfo, item.isSelected());
+                        GeneralData.instance(context).setLastPlaylistId(playlistInfo.getPlaylistId());
+                        GeneralData.instance(context).setLastPlaylistTitle(playlistInfo.getTitle());
+                    },
+                    isSelected);
+
+            if (isWatchLater && watchLater == null) {
+                watchLater = option;
+            } else {
+                options.add(option);
+            }
+        }
+
+        // Watch later on top, set apart from the other playlists (see PlaylistOrder)
+        if (watchLater != null) {
+            if (!options.isEmpty()) {
+                OptionItem separator = UiOptionItem.from("");
+                separator.setSeparator(true);
+                options.add(0, separator);
+            }
+
+            options.add(0, watchLater);
+        }
+
+        return options;
+    }
+
+    /**
+     * The video is in one of the playlists, as Add/Remove from playlist shows them checked (see isInPlaylist): the player's button
+     * shows the same
+     */
+    public static boolean isInAnyPlaylist(Context context, Video video, @Nullable List<PlaylistInfo> playlistInfos) {
+        if (video == null || playlistInfos == null) {
+            return false;
+        }
+
+        boolean isInWatchLater = WatchLaterManager.instance(context).isInWatchLater(video.videoId);
+        YouTubeMediaItemService itemService = YouTubeMediaItemService.instance();
+
+        for (PlaylistInfo playlistInfo : playlistInfos) {
+            if (isInPlaylist(itemService, video, playlistInfo, isInWatchLater)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Checked in Add/Remove from playlist. An edit made in the app comes first: YouTube tells about it late, and the video keeps the
+     * playlist it's opened from until it's taken out of it. YouTube never marks Watch later as selected.
+     *
+     * @param isInWatchLater the video is in Watch later (see WatchLaterManager.isInWatchLater)
+     */
+    private static boolean isInPlaylist(YouTubeMediaItemService itemService, Video video, PlaylistInfo playlistInfo, boolean isInWatchLater) {
+        Boolean recentEdit = itemService.getRecentPlaylistEdit(playlistInfo.getPlaylistId(), video.videoId);
+
+        if (recentEdit != null) {
+            return recentEdit;
+        }
+
+        return playlistInfo.isSelected() || Helpers.equals(playlistInfo.getPlaylistId(), video.playlistId)
+                || (isInWatchLater && WatchLaterManager.WATCH_LATER_PLAYLIST_ID.equals(playlistInfo.getPlaylistId()));
+    }
+
+    private static void addRemoveFromPlaylist(Context context, Video video, VideoMenuCallback callback, PlaylistInfo playlistInfo, boolean add) {
+        if (video == null) {
+            return;
+        }
+
+        String playlistId = playlistInfo.getPlaylistId();
+        // The player keeps the list for the next time
+        setSelected(playlistInfo, add);
+
+        Observable<Void> editObserve;
+        MediaItemService itemManager = YouTubeMediaItemService.instance();
+
+        if (add) {
+            MediaItem mediaItem = video.mediaItem != null ? video.mediaItem : SimpleMediaItem.from(video);
+            editObserve = itemManager.addToPlaylistObserve(playlistId, mediaItem);
+        } else {
+            // Check that the current video belongs to the right section
+            if (callback != null && Helpers.equals(video.playlistId, playlistId)) {
+                callback.onItemAction(video, VideoMenuCallback.ACTION_REMOVE_FROM_PLAYLIST);
+            }
+            editObserve = itemManager.removeFromPlaylistObserve(playlistId, video.videoId);
+        }
+
+        // Handle error: Maximum playlist size exceeded (> 5000 items)
+        RxHelper.execute(editObserve, error -> {
+                    setSelected(playlistInfo, !add);
+                    MessageHelpers.showLongMessage(context, ErrorMessages.describe(error));
+                },
+                () -> {
+                    WatchLaterManager.onPlaylistEdited(context, playlistId, video, add);
+                    PlaylistOrderKeeper.onPlaylistEdited(context, playlistId, add);
+                });
+    }
+
+    private static void setSelected(PlaylistInfo playlistInfo, boolean isSelected) {
+        if (playlistInfo instanceof YouTubePlaylistInfo) {
+            ((YouTubePlaylistInfo) playlistInfo).setSelected(isSelected);
+        }
+    }
+
+    public static void showPlaylistOrderDialog(Context context, Video video, Runnable onClose) {
+        if (video == null) {
+            return;
+        }
+
+        if (video.hasPlaylist()) {
+            showPlaylistOrderDialog(context, video.playlistId, onClose);
+        } else if (video.belongsToUserPlaylists()) {
+            MediaServiceManager.instance().loadChannelUploads(video, group -> {
+                if (group.getMediaItems() == null || group.getMediaItems().isEmpty()) {
+                    return;
+                }
+
+                MediaItem first = group.getMediaItems().get(0);
+                String playlistId = first.getPlaylistId();
+
+                showPlaylistOrderDialog(context, playlistId, onClose);
+            });
+        }
+    }
+
+    public static void showPlaylistOrderDialog(Context context, String playlistId, Runnable onClose) {
+        AppDialogPresenter dialogPresenter = AppDialogPresenter.instance(context);
+
+        GeneralData generalData = GeneralData.instance(context);
+
+        List<OptionItem> options = new ArrayList<>();
+
+        for (int[] pair : new int[][] {
+                {R.string.playlist_order_added_date_newer_first, MediaItemService.PLAYLIST_ORDER_ADDED_DATE_NEWER_FIRST},
+                {R.string.playlist_order_added_date_older_first, MediaItemService.PLAYLIST_ORDER_ADDED_DATE_OLDER_FIRST},
+                {R.string.playlist_order_popularity, MediaItemService.PLAYLIST_ORDER_POPULARITY},
+                {R.string.playlist_order_published_date_newer_first, MediaItemService.PLAYLIST_ORDER_PUBLISHED_DATE_NEWER_FIRST},
+                {R.string.playlist_order_published_date_older_first, MediaItemService.PLAYLIST_ORDER_PUBLISHED_DATE_OLDER_FIRST}
+        }) {
+            options.add(UiOptionItem.from(context.getString(pair[0]), optionItem -> {
+                if (optionItem.isSelected()) {
+                    RxHelper.execute(
+                            YouTubeMediaItemService.instance().setPlaylistOrderObserve(playlistId, pair[1]),
+                            (error) -> MessageHelpers.showMessage(context, R.string.owned_playlist_warning),
+                            () -> {
+                                generalData.setPlaylistOrder(playlistId, pair[1]);
+                                ViewManager.instance(context).refreshCurrentView();
+                                if (onClose != null) {
+                                    dialogPresenter.closeDialog();
+                                    onClose.run();
+                                }
+                                MessageHelpers.showMessage(context, R.string.msg_done);
+                            }
+                    );
+                }
+            }, generalData.getPlaylistOrder(playlistId) == pair[1]));
+        }
+
+        dialogPresenter.appendRadioCategory(context.getString(R.string.playlist_order), options);
+
+        dialogPresenter.showDialog(context.getString(R.string.playlist_order));
+    }
+
+    public interface OnVideoClick {
+        void onClick(Video item);
+    }
+
+    public static void showPlaybackQueueDialog(Context context, OnVideoClick onClick) {
+        String playbackQueueCategoryTitle = context.getString(R.string.playback_queue_category_title);
+
+        AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(context);
+
+        List<OptionItem> options = new ArrayList<>();
+
+        Playlist playlist = Playlist.instance();
+
+        for (Video video : playlist.getAll()) {
+            String title = video.getTitle();
+            String author = video.getAuthor();
+            //options.add(0, UiOptionItem.from( // Add to start (recent videos on top)
+            options.add(UiOptionItem.from( // Add to end (like on mobile client)
+                    String.format("%s - %s", title != null ? title : "...", author != null ? author : "..."),
+                    optionItem -> {
+                        video.fromQueue = true;
+                        onClick.onClick(video);
+                        settingsPresenter.closeDialog();
+                    },
+                    video == playlist.getCurrent())
+            );
+        }
+
+        settingsPresenter.appendRadioCategory(playbackQueueCategoryTitle, options);
+
+        settingsPresenter.showDialog(playbackQueueCategoryTitle);
+    }
+}

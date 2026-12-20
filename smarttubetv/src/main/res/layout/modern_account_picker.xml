@@ -2,7 +2,7 @@
 <!-- Panel over the browse content: it paints its own background (the one behind the cards: the scheme's color in the
      hybrid skin, grey in the modern one) and takes the touches meant for the content below (its account tiles are the
      focusable items) -->
-<com.liskovsoft.smartyoutubetv2.tv.ui.modern.browse.ModernAccountPickerView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.campsite1191.cove.ui.modern.browse.ModernAccountPickerView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -25,7 +25,7 @@
 
     <!-- The accounts in a row that scrolls with the focus when they don't fit, centered when they do (fillViewport). The
          focus rings are drawn by the picker (see ModernAccountPickerView#dispatchDraw) -->
-    <com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernScrollRow
+    <com.campsite1191.cove.ui.modern.widgets.ModernScrollRow
         android:id="@+id/modern_picker_scroll"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -45,7 +45,7 @@
             android:orientation="horizontal"
             android:paddingStart="@dimen/modern_content_left"
             android:paddingEnd="@dimen/modern_content_left" />
-    </com.liskovsoft.smartyoutubetv2.tv.ui.modern.widgets.ModernScrollRow>
+    </com.campsite1191.cove.ui.modern.widgets.ModernScrollRow>
 
     <TextView
         android:id="@+id/modern_picker_guest"
@@ -62,4 +62,4 @@
         android:text="@string/modern_watch_as_guest"
         android:textColor="@color/modern_pill_text"
         android:textSize="@dimen/modern_player_pill_text" />
-</com.liskovsoft.smartyoutubetv2.tv.ui.modern.browse.ModernAccountPickerView>
+</com.campsite1191.cove.ui.modern.browse.ModernAccountPickerView>

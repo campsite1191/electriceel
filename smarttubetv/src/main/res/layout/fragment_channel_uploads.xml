@@ -10,7 +10,7 @@
 
     <fragment
         android:id="@+id/channel_uploads_fragment"
-        android:name="com.liskovsoft.smartyoutubetv2.tv.ui.channeluploads.ChannelUploadsFragment"
+        android:name="com.campsite1191.cove.ui.channeluploads.ChannelUploadsFragment"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 

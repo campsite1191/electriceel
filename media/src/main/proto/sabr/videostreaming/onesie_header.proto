@@ -6,7 +6,7 @@ import "sabr/videostreaming/crypto_params.proto";
 import "sabr/videostreaming/onesie_header_type.proto";
 
 option java_multiple_files = true;
-option java_package = "com.liskovsoft.smartyoutubetv2.sabr.protos.videostreaming";
+option java_package = "com.campsite1191.cove.smartyoutubetv2.sabr.protos.videostreaming";
 option optimize_for = LITE_RUNTIME;
 
 message OnesieHeader {

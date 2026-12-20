@@ -38,7 +38,7 @@
     <!-- More info: https://stackoverflow.com/questions/63364476/requestlegacyexternalstorage-is-not-working-in-android-11-api-30 -->
     <application android:requestLegacyExternalStorage="true">
         <service
-            android:name="com.liskovsoft.smartyoutubetv2.common.misc.BackgroundPlaybackService"
+            android:name="com.campsite1191.cove.smartyoutubetv2.common.misc.BackgroundPlaybackService"
             android:enabled="true"/>
 
     </application>

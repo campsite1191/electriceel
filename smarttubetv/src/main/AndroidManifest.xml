@@ -40,7 +40,7 @@
     <!-- android:usesCleartextTraffic - allow HTTP traffic -->
     <!-- Alt cleartext options: https://stackoverflow.com/questions/45940861/android-8-cleartext-http-traffic-not-permitted -->
     <application
-        android:name="com.liskovsoft.smartyoutubetv2.tv.ui.main.MainApplication"
+        android:name="com.campsite1191.cove.ui.main.MainApplication"
         android:supportsRtl="true"
         android:usesCleartextTraffic="true"
         android:allowBackup="true"
@@ -61,9 +61,9 @@
         <!--<meta-data android:name="whisperplay" android:resource="@xml/whisperplay"/>-->
 
         <!-- This activity's name used inside atv channels -->
-        <!-- More info: com.liskovsoft.leanbackassistant.utils.AppUtil -->
+        <!-- More info: com.campsite1191.cove.leanbackassistant.utils.AppUtil -->
         <activity
-            android:name="com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity"
+            android:name="com.campsite1191.cove.ui.main.SplashActivity"
             android:theme="@style/App.Theme.Leanback.Browse.Launch"
             android:exported="true"
             android:launchMode="singleInstance"
@@ -116,10 +116,10 @@
         <!-- Alt app launcher icon -->
         <activity-alias android:label="@string/app_name"
                         android:icon="@mipmap/app_icon_alt"
-                        android:name="com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivityAlt"
+                        android:name="com.campsite1191.cove.ui.main.SplashActivityAlt"
                         android:exported="true"
                         android:enabled="false"
-                        android:targetActivity="com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity">
+                        android:targetActivity="com.campsite1191.cove.ui.main.SplashActivity">
             <intent-filter>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <action android:name="android.intent.action.MAIN" />
@@ -131,7 +131,7 @@
         <!-- noHistory is essential for dialogs. Because otherwise you'll see previous dialog content when opening. -->
         <!-- screenOrientation="behind" is important too. This fix crashes on Android 8 (api 26) and above, except few devices. -->
         <!-- More info about behind: https://stackoverflow.com/a/52426009/1279056 -->
-        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogActivity"
+        <activity android:name="com.campsite1191.cove.ui.dialogs.AppDialogActivity"
                   android:noHistory="true"
                   android:excludeFromRecents="true"
                   android:launchMode="singleInstance"
@@ -139,7 +139,7 @@
                   android:screenOrientation="unspecified"
                   android:theme="@style/App.Theme.Leanback.Preferences"/>
 
-        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.modern.dialogs.ModernDialogActivity"
+        <activity android:name="com.campsite1191.cove.ui.modern.dialogs.ModernDialogActivity"
                   android:noHistory="true"
                   android:excludeFromRecents="true"
                   android:launchMode="singleInstance"
@@ -148,7 +148,7 @@
                   android:theme="@style/Theme.Modern.Preferences"/>
 
         <!-- Android 8 fallback -->
-        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.dialogs.AppDialogActivityOpaque"
+        <activity android:name="com.campsite1191.cove.ui.dialogs.AppDialogActivityOpaque"
             android:noHistory="true"
             android:excludeFromRecents="true"
             android:launchMode="singleInstance"
@@ -157,26 +157,26 @@
             android:theme="@style/App.Theme.Leanback.Preferences.Opaque"/>
 
         <activity
-            android:name="com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseActivity"
+            android:name="com.campsite1191.cove.ui.browse.BrowseActivity"
             android:launchMode="singleInstance"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"
             android:screenOrientation="unspecified"/>
 
         <activity
-            android:name="com.liskovsoft.smartyoutubetv2.tv.ui.modern.browse.ModernBrowseActivity"
+            android:name="com.campsite1191.cove.ui.modern.browse.ModernBrowseActivity"
             android:launchMode="singleInstance"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"
             android:screenOrientation="unspecified"
             android:theme="@style/Theme.Modern"/>
 
         <activity
-            android:name="com.liskovsoft.smartyoutubetv2.tv.ui.channel.ChannelActivity"
+            android:name="com.campsite1191.cove.ui.channel.ChannelActivity"
             android:launchMode="singleInstance"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"
             android:screenOrientation="unspecified"/>
 
         <activity
-            android:name="com.liskovsoft.smartyoutubetv2.tv.ui.channeluploads.ChannelUploadsActivity"
+            android:name="com.campsite1191.cove.ui.channeluploads.ChannelUploadsActivity"
             android:launchMode="singleInstance"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"
             android:screenOrientation="unspecified"/>
@@ -184,7 +184,7 @@
         <!-- Remove to fix Sony wake up bug? android:turnScreenOn="true" -->
 
         <activity
-            android:name="com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity"
+            android:name="com.campsite1191.cove.ui.playback.PlaybackActivity"
             android:launchMode="singleInstance"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"
             android:resizeableActivity="true"
@@ -193,7 +193,7 @@
             android:theme="@style/App.Theme.Leanback.Player"/>
 
         <activity
-            android:name="com.liskovsoft.smartyoutubetv2.tv.ui.modern.playback.ModernPlaybackActivity"
+            android:name="com.campsite1191.cove.ui.modern.playback.ModernPlaybackActivity"
             android:launchMode="singleInstance"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"
             android:resizeableActivity="true"
@@ -202,66 +202,66 @@
             android:theme="@style/Theme.Modern.Player"/>
 
         <activity
-            android:name="com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity"
+            android:name="com.campsite1191.cove.ui.search.tags.SearchTagsActivity"
             android:launchMode="singleInstance"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"
             android:screenOrientation="unspecified"/>
 
         <activity
-            android:name="com.liskovsoft.smartyoutubetv2.tv.ui.modern.channel.ModernChannelActivity"
+            android:name="com.campsite1191.cove.ui.modern.channel.ModernChannelActivity"
             android:launchMode="singleInstance"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"
             android:screenOrientation="unspecified"
             android:theme="@style/Theme.Modern"/>
 
         <activity
-            android:name="com.liskovsoft.smartyoutubetv2.tv.ui.modern.channel.ModernChannelUploadsActivity"
+            android:name="com.campsite1191.cove.ui.modern.channel.ModernChannelUploadsActivity"
             android:launchMode="singleInstance"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"
             android:screenOrientation="unspecified"
             android:theme="@style/Theme.Modern"/>
 
         <activity
-            android:name="com.liskovsoft.smartyoutubetv2.tv.ui.modern.search.ModernSearchActivity"
+            android:name="com.campsite1191.cove.ui.modern.search.ModernSearchActivity"
             android:launchMode="singleInstance"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"
             android:screenOrientation="unspecified"
             android:windowSoftInputMode="adjustNothing|stateHidden"
             android:theme="@style/Theme.Modern"/>
 
-        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.signin.SignInActivity"
+        <activity android:name="com.campsite1191.cove.ui.signin.SignInActivity"
                   android:launchMode="singleInstance"
                   android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"
                   android:screenOrientation="unspecified"
                   android:theme="@style/App.Theme.Leanback.GuidedStep"/>
 
-        <activity android:name="com.liskovsoft.smartyoutubetv2.tv.ui.modern.signin.ModernSignInActivity"
+        <activity android:name="com.campsite1191.cove.ui.modern.signin.ModernSignInActivity"
                   android:launchMode="singleInstance"
                   android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"
                   android:screenOrientation="unspecified"
                   android:theme="@style/Theme.Modern"/>
 
         <activity
-            android:name="com.liskovsoft.smartyoutubetv2.tv.ui.webbrowser.WebBrowserActivity"
+            android:name="com.campsite1191.cove.ui.webbrowser.WebBrowserActivity"
             android:launchMode="singleInstance"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"
             android:screenOrientation="unspecified"/>
 
         <activity
-            android:name="com.liskovsoft.smartyoutubetv2.tv.ui.settingscards.SettingsCardsActivity"
+            android:name="com.campsite1191.cove.ui.settingscards.SettingsCardsActivity"
             android:launchMode="singleInstance"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"
             android:screenOrientation="unspecified"/>
 
         <activity
-            android:name="com.liskovsoft.smartyoutubetv2.tv.ui.modern.settings.ModernSettingsCardsActivity"
+            android:name="com.campsite1191.cove.ui.modern.settings.ModernSettingsCardsActivity"
             android:launchMode="singleInstance"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"
             android:screenOrientation="unspecified"
             android:theme="@style/Theme.Modern"/>
 
         <activity
-            android:name="com.liskovsoft.smartyoutubetv2.tv.ui.keywords.KeywordWordsActivity"
+            android:name="com.campsite1191.cove.ui.keywords.KeywordWordsActivity"
             android:launchMode="singleInstance"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"
             android:screenOrientation="unspecified"/>
@@ -269,7 +269,7 @@
         <!-- BEGIN Launchers (used inside tvQuickActions. Don't rename them or move!) -->
 
         <activity
-            android:name="com.liskovsoft.smartyoutubetv2.tv.launchers.HomeLauncherActivity"
+            android:name="com.campsite1191.cove.launchers.HomeLauncherActivity"
             android:theme="@style/App.Theme.Leanback.Browse.Launch"
             android:logo="@drawable/icon_home"
             android:icon="@drawable/icon_home"
@@ -280,7 +280,7 @@
             android:screenOrientation="unspecified"/>
 
         <activity
-            android:name="com.liskovsoft.smartyoutubetv2.tv.launchers.NewsLauncherActivity"
+            android:name="com.campsite1191.cove.launchers.NewsLauncherActivity"
             android:theme="@style/App.Theme.Leanback.Browse.Launch"
             android:logo="@drawable/icon_news"
             android:icon="@drawable/icon_news"
@@ -291,7 +291,7 @@
             android:screenOrientation="unspecified"/>
 
         <activity
-            android:name="com.liskovsoft.smartyoutubetv2.tv.launchers.MusicLauncherActivity"
+            android:name="com.campsite1191.cove.launchers.MusicLauncherActivity"
             android:theme="@style/App.Theme.Leanback.Browse.Launch"
             android:logo="@drawable/icon_music"
             android:icon="@drawable/icon_music"
@@ -302,7 +302,7 @@
             android:screenOrientation="unspecified"/>
 
         <activity
-            android:name="com.liskovsoft.smartyoutubetv2.tv.launchers.GamesLauncherActivity"
+            android:name="com.campsite1191.cove.launchers.GamesLauncherActivity"
             android:theme="@style/App.Theme.Leanback.Browse.Launch"
             android:logo="@drawable/icon_gaming"
             android:icon="@drawable/icon_gaming"
@@ -313,7 +313,7 @@
             android:screenOrientation="unspecified"/>
 
         <activity
-            android:name="com.liskovsoft.smartyoutubetv2.tv.launchers.ChannelsLauncherActivity"
+            android:name="com.campsite1191.cove.launchers.ChannelsLauncherActivity"
             android:theme="@style/App.Theme.Leanback.Browse.Launch"
             android:logo="@drawable/icon_channels"
             android:icon="@drawable/icon_channels"
@@ -324,7 +324,7 @@
             android:screenOrientation="unspecified"/>
 
         <activity
-            android:name="com.liskovsoft.smartyoutubetv2.tv.launchers.SubscriptionsLauncherActivity"
+            android:name="com.campsite1191.cove.launchers.SubscriptionsLauncherActivity"
             android:theme="@style/App.Theme.Leanback.Browse.Launch"
             android:logo="@drawable/icon_subscriptions"
             android:icon="@drawable/icon_subscriptions"
@@ -335,7 +335,7 @@
             android:screenOrientation="unspecified"/>
 
         <activity
-            android:name="com.liskovsoft.smartyoutubetv2.tv.launchers.HistoryLauncherActivity"
+            android:name="com.campsite1191.cove.launchers.HistoryLauncherActivity"
             android:theme="@style/App.Theme.Leanback.Browse.Launch"
             android:logo="@drawable/icon_history"
             android:icon="@drawable/icon_history"
@@ -346,7 +346,7 @@
             android:screenOrientation="unspecified"/>
 
         <activity
-            android:name="com.liskovsoft.smartyoutubetv2.tv.launchers.PlaylistsLauncherActivity"
+            android:name="com.campsite1191.cove.launchers.PlaylistsLauncherActivity"
             android:theme="@style/App.Theme.Leanback.Browse.Launch"
             android:logo="@drawable/icon_playlist"
             android:icon="@drawable/icon_playlist"
@@ -357,7 +357,7 @@
             android:screenOrientation="unspecified"/>
 
         <activity
-            android:name="com.liskovsoft.smartyoutubetv2.tv.launchers.SearchLauncherActivity"
+            android:name="com.campsite1191.cove.launchers.SearchLauncherActivity"
             android:theme="@style/App.Theme.Leanback.Browse.Launch"
             android:logo="@drawable/action_search"
             android:icon="@drawable/action_search"

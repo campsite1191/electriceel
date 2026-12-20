@@ -1,0 +1,528 @@
+package com.campsite1191.cove.smartyoutubetv2.common.app.presenters;
+
+import android.annotation.SuppressLint;
+import android.content.Context;
+import com.campsite1191.cove.mediaserviceinterfaces.data.MediaGroup;
+import com.campsite1191.cove.sharedutils.helpers.Helpers;
+import com.campsite1191.cove.sharedutils.helpers.MessageHelpers;
+import android.util.Log;
+import com.campsite1191.cove.smartyoutubetv2.common.R;
+import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video;
+import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.VideoGroup;
+import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
+import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
+import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.base.BasePresenter;
+import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs.CollaboratorsPresenter;
+import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs.VideoActionPresenter;
+import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMenuPresenter;
+import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMenuPresenter.VideoMenuCallback;
+import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.interfaces.VideoGroupPresenter;
+import com.campsite1191.cove.smartyoutubetv2.common.app.views.ChannelView;
+import com.campsite1191.cove.smartyoutubetv2.common.misc.BrowseProcessorManager;
+import com.campsite1191.cove.smartyoutubetv2.common.misc.ChannelUploadsResolver;
+import com.campsite1191.cove.smartyoutubetv2.common.misc.ChildModeManager;
+import com.campsite1191.cove.smartyoutubetv2.common.misc.HiddenVideoResolver;
+import com.campsite1191.cove.sharedutils.rx.RxHelper;
+import com.campsite1191.cove.smartyoutubetv2.common.misc.SubscriptionsManager;
+import com.campsite1191.cove.smartyoutubetv2.common.utils.LoadingManager;
+import io.reactivex.Observable;
+import io.reactivex.disposables.Disposable;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class ChannelPresenter extends BasePresenter<ChannelView> implements VideoGroupPresenter {
+    private static final String TAG = ChannelPresenter.class.getSimpleName();
+    @SuppressLint("StaticFieldLeak")
+    private static ChannelPresenter sInstance;
+    private final BrowseProcessorManager mBrowseProcessor;
+    private String mChannelId;
+    private final List<List<MediaGroup>> mPendingGroups = new ArrayList<>();
+    private Disposable mUpdateAction;
+    private Disposable mScrollAction;
+    // Loads a row's next page before it's needed. Apart, so it never holds up the one the user waits for.
+    private Disposable mPreloadAction;
+    private int mSortIdx;
+    private Video mChannel;
+    // Whether the account is subscribed to the channel: as its page has it, or as it was changed here. Null until then.
+    private Boolean mIsSubscribed;
+    // Not disposed with the page: leaving it doesn't take the change back
+    private Disposable mSubscribeAction;
+
+    private interface OnChannelId {
+        void onChannelId(String channelId);
+    }
+
+    public interface OnUploadsRow {
+        void onUploadsRow(Observable<MediaGroup> row);
+    }
+
+    public ChannelPresenter(Context context) {
+        super(context);
+        mBrowseProcessor = new BrowseProcessorManager(getContext(), this::syncItem);
+    }
+
+    /**
+     * The cards shown again get their DeArrow and unlocalized titles too: the ones that have them aren't asked again
+     */
+    @Override
+    public void onFiltersApplied(List<VideoGroup> groups) {
+        for (VideoGroup group : groups) {
+            mBrowseProcessor.process(group);
+        }
+    }
+
+    public static ChannelPresenter instance(Context context) {
+        if (sInstance == null) {
+            sInstance = new ChannelPresenter(context);
+        }
+
+        sInstance.setContext(context);
+
+        return sInstance;
+    }
+
+    @Override
+    public void onViewInitialized() {
+        super.onViewInitialized();
+
+        if (mChannelId != null) {
+            getView().clear();
+            updateRows(obtainChannelObservable(mChannelId));
+        } else if (!mPendingGroups.isEmpty()) {
+            getView().clear();
+            for (List<MediaGroup> group : mPendingGroups) {
+                updateRows(group);
+            }
+            mPendingGroups.clear();
+        }
+    }
+
+    @Override
+    public void onViewDestroyed() {
+        super.onViewDestroyed();
+        disposeActions();
+    }
+
+    @Override
+    public void onFinish() {
+        super.onFinish();
+
+        // Destroy the cache only (!) when user pressed back (e.g. wants to explicitly kill the activity)
+        // Otherwise keep the cache to easily restore in case activity is killed by the system.
+        mChannelId = null;
+        mPendingGroups.clear();
+        disposeActions();
+    }
+
+    @Override
+    public void onVideoItemSelected(Video item) {
+        // NOP
+    }
+
+    @Override
+    public void onVideoItemClicked(Video item) {
+        VideoActionPresenter.instance(getContext()).apply(item);
+    }
+
+    @Override
+    public void onVideoItemLongClicked(Video item) {
+        VideoMenuPresenter.instance(getContext()).showMenu(item, (videoItem, action) -> {
+            if (action == VideoMenuCallback.ACTION_HIDE) {
+                removeItem(videoItem);
+            }
+        });
+    }
+
+    @Override
+    public void onScrollEnd(Video item) {
+        if (item == null) {
+            Log.e(TAG, "Can't scroll. Video is null.");
+            return;
+        }
+
+        if (item.getGroup() == null) {
+            Log.e(TAG, "Can't scroll. Video group is null.");
+            return;
+        }
+
+        VideoGroup group = item.getGroup();
+
+        Log.d(TAG, "onScrollEnd: Group title: " + group.getTitle());
+
+        continueGroup(group);
+    }
+
+    @Override
+    public void onScrollNearEnd(Video item) {
+        if (item == null || item.getGroup() == null) {
+            Log.e(TAG, "Can't scroll. Video or its group is null.");
+            return;
+        }
+
+        continueGroup(item.getGroup(), false);
+    }
+
+    @Override
+    public boolean hasPendingActions() {
+        return RxHelper.isAnyActionRunning(mScrollAction, mUpdateAction);
+    }
+
+    public static boolean canOpenChannel(Video item) {
+        if (item == null) {
+            return false;
+        }
+
+        return item.videoId != null || item.channelId != null || item.belongsToChannelUploads();
+    }
+
+    public void openChannel(Video item) {
+        extractChannelId(item, channelId -> {
+            if (channelId == null) {
+                return;
+            }
+
+            // Kept only when it opens: the channel shown might be another (e.g. its search, see getChannelId)
+            ChildModeManager.instance(getContext()).checkChannel(getContext(), channelId, () -> {
+                mChannel = item;
+                openChannelInt(channelId);
+            });
+        });
+    }
+
+    public void openChannel(String channelId) {
+        if (channelId == null) {
+            return;
+        }
+
+        // Child mode keeps to the subscribed channels
+        ChildModeManager.instance(getContext()).checkChannel(getContext(), channelId, () -> {
+            // By its id alone: not the item another channel was opened from before (its id, name and subscription, see getChannelId)
+            mChannel = null;
+            openChannelInt(channelId);
+        });
+    }
+
+    private void openChannelInt(String channelId) {
+        disposeActions();
+
+        mChannelId = channelId;
+        mIsSubscribed = null;
+
+        if (getView() != null) {
+            getView().clear();
+            updateRows(obtainChannelObservable(channelId));
+            // Fix double results. Prevent from doing the same in onViewInitialized()
+            //mChannelId = null;
+        }
+
+        getViewManager().startView(ChannelView.class);
+    }
+
+    public String getChannelId() {
+        return mChannel != null && mChannel.channelId != null ? mChannel.channelId : mChannelId;
+    }
+
+    public void setChannelId(String channelId) {
+        mChannelId = channelId;
+    }
+
+    public Video getChannel() {
+        return mChannel;
+    }
+
+    public void setChannel(Video channel) {
+        mChannel = channel;
+    }
+
+    /**
+     * Whether the account is subscribed to the channel: as its page has it (or as it was changed here), before that as the item it
+     * was opened from knows it (see VideoMenuPresenter.appendSubscribeButton)
+     */
+    public boolean isSubscribed() {
+        if (mIsSubscribed == null) {
+            return mChannel != null && (mChannel.isSubscribed || mChannel.belongsToSubscriptions() || mChannel.belongsToChannelUploads());
+        }
+
+        // The channel's menu changes it on the item (see VideoMenuPresenter.toggleSubscribe)
+        return mChannel != null ? mChannel.isSubscribed : mIsSubscribed;
+    }
+
+    /**
+     * Subscribes to the channel or unsubscribes from it (the subscribe button of the channel's page)
+     */
+    public void toggleSubscribe() {
+        String channelId = getChannelId();
+
+        if (channelId == null) {
+            return;
+        }
+
+        boolean subscribe = !isSubscribed();
+        setSubscribed(subscribe);
+        SubscriptionsManager.instance(getContext()).onSubscriptionChanged(channelId, mChannel != null ? mChannel.getAuthor() : null, subscribe);
+
+        RxHelper.disposeActions(mSubscribeAction);
+        mSubscribeAction = RxHelper.execute(subscribe ?
+                getMediaItemService().subscribeObserve(channelId) : getMediaItemService().unsubscribeObserve(channelId));
+    }
+
+    private void setSubscribed(boolean subscribed) {
+        mIsSubscribed = subscribed;
+
+        // The channel's menu shows the same
+        if (mChannel != null) {
+            mChannel.isSubscribed = subscribed;
+        }
+    }
+
+    private void disposeActions() {
+        RxHelper.disposeActions(mUpdateAction, mScrollAction, mPreloadAction);
+        getServiceManager().disposeActions();
+        mSortIdx = 0;
+        mBrowseProcessor.dispose();
+    }
+
+    private void updateRows(Observable<List<MediaGroup>> group) {
+        Log.d(TAG, "updateRows: Start loading...");
+
+        disposeActions();
+
+        getView().showProgressBar(true);
+
+        mUpdateAction = HiddenVideoResolver.resolveGroups(getContext(), group, null)
+                .subscribe(
+                        this::updateRows,
+                        error -> {
+                            Log.e(TAG, String.format("updateRows error: %s", error.getMessage()));
+                            getView().showProgressBar(false);
+                        },
+                        // Also with no rows at all (e.g. its page couldn't be read): the page shows, without the spinner
+                        () -> {
+                            if (getView() != null) {
+                                getView().showProgressBar(false);
+                            }
+                        }
+                 );
+    }
+
+    public Observable<List<MediaGroup>> obtainChannelObservable(String channelId) {
+        return getContentService().getChannelObserve(channelId);
+    }
+
+    public void updateRows(List<MediaGroup> mediaGroups) {
+        if (getView() == null) { // starting from outside (e.g. MediaServiceManager)
+            mChannelId = null;
+            mPendingGroups.add(mediaGroups);
+            getViewManager().startView(ChannelView.class);
+            return;
+        }
+
+        // The view could be running in the background
+        getViewManager().startView(ChannelView.class);
+
+        for (MediaGroup mediaGroup : mediaGroups) {
+            // Once: not over a change made meanwhile
+            if (mIsSubscribed == null && mediaGroup.isChannelSubscribed() != null) {
+                setSubscribed(mediaGroup.isChannelSubscribed());
+            }
+
+            if (mediaGroup.getMediaItems() == null) {
+                Log.e(TAG, "updateRowsHeader: MediaGroup is empty. Group Name: " + mediaGroup.getTitle());
+                continue;
+            }
+
+            VideoGroup group = VideoGroup.from(mediaGroup);
+            getView().update(group);
+            mBrowseProcessor.process(group);
+        }
+
+        getView().showProgressBar(false);
+    }
+
+    private void continueGroup(VideoGroup group) {
+        continueGroup(group, true);
+    }
+
+    private void continueGroup(VideoGroup group, boolean showLoading) {
+        Disposable runningAction = showLoading ? mScrollAction : mPreloadAction;
+        boolean scrollInProgress = runningAction != null && !runningAction.isDisposed();
+
+        if (scrollInProgress) {
+            return;
+        }
+
+        if (getView() == null) {
+            Log.e(TAG, "Can't continue group. The view is null.");
+            return;
+        }
+
+        if (group == null) {
+            Log.e(TAG, "Can't continue group. The group is null.");
+            return;
+        }
+
+        Log.d(TAG, "continueGroup: start continue group: " + group.getTitle());
+
+        if (showLoading) {
+            getView().showProgressBar(true);
+        }
+
+        MediaGroup mediaGroup = group.getMediaGroup();
+
+        Disposable action = HiddenVideoResolver.resolveGroup(getContext(), getContentService().continueGroupObserve(mediaGroup), group.getSection())
+                .subscribe(
+                        continueMediaGroup -> {
+                            VideoGroup newGroup = VideoGroup.from(group, continueMediaGroup);
+                            getView().update(newGroup);
+                            mBrowseProcessor.process(newGroup);
+                        },
+                        error -> {
+                            Log.e(TAG, String.format("continueGroup error: %s", error.getMessage()));
+                            if (showLoading && getView() != null) {
+                                getView().showProgressBar(false);
+                            }
+                        },
+                        () -> {
+                            if (showLoading && getView() != null) {
+                                getView().showProgressBar(false);
+                            }
+                        }
+                );
+
+        if (showLoading) {
+            mScrollAction = action;
+        } else {
+            mPreloadAction = action;
+        }
+    }
+
+    /**
+     * Sort channel content: move Uploads on top.
+     */
+    private void moveToTopIfNeeded(List<MediaGroup> mediaGroups) {
+        moveToTop(mediaGroups, R.string.playlists_row_name);
+        moveToTop(mediaGroups, R.string.popular_uploads_row_name);
+        moveToTop(mediaGroups, R.string.uploads_row_name);
+        moveToTop(mediaGroups, R.string.live_now_row_name);
+    }
+
+    private void moveToTop(List<MediaGroup> mediaGroups, int rowNameResId) {
+        if (rowNameResId <= 0) {
+            return;
+        }
+
+        String rowName = getContext().getString(rowNameResId);
+
+        List<MediaGroup> group = Helpers.removeIf(mediaGroups, value -> rowName.equals(value.getTitle()));
+
+        if (group != null) {
+            mediaGroups.addAll(0, group);
+        }
+    }
+
+    public void clear() {
+        mIsSubscribed = null;
+        if (getView() != null) {
+            getView().clear();
+        }
+        mChannel = null;
+        mChannelId = null;
+    }
+
+    private void extractChannelId(Video item, OnChannelId callback) {
+        if (item != null) {
+            if (item.channelId != null) {
+                callback.onChannelId(item.channelId);
+            } else if (item.videoId != null) {
+                LoadingManager.showLoading(getContext(), true);
+                getServiceManager().loadMetadata(item, metadata -> {
+                    LoadingManager.showLoading(getContext(), false);
+                    callback.onChannelId(metadata.getChannelId());
+                    item.channelId = metadata.getChannelId();
+                },
+                e -> LoadingManager.showLoading(getContext(), false),
+                () -> LoadingManager.showLoading(getContext(), false));
+            } else if (item.belongsToChannelUploads()) {
+                // A card of the Channels section: the channel's name alone, its uploads have other channels' collaborations too
+                ChannelUploadsResolver.resolve(getContext(), item, new ChannelUploadsResolver.Callback() {
+                    @Override
+                    public void onChannelId(String channelId) {
+                        callback.onChannelId(channelId);
+                    }
+
+                    @Override
+                    public void onCollaborators(List<Video> collaborators) {
+                        // The channel picked is the one shown (see getChannel)
+                        CollaboratorsPresenter.instance(getContext()).pickChannel(collaborators, getContext().getString(R.string.open_channel), channel -> {
+                            AppDialogPresenter.instance(getContext()).closeDialog();
+                            openChannel(channel);
+                        });
+                    }
+                });
+            }
+        }
+    }
+
+    public void onSearchSettingsClicked() {
+        Observable<List<MediaGroup>> sorting = getContentService().getChannelSortingOptionsObserve(getChannelId());
+        Disposable result = sorting.subscribe(
+                items -> {
+                    AppDialogPresenter dialogPresenter = AppDialogPresenter.instance(getContext());
+                    List<OptionItem> options = new ArrayList<>();
+                    int idx = 0;
+                    for (MediaGroup group : items) {
+                        final int tempIdx = idx;
+                        options.add(UiOptionItem.from(group.getTitle(), item -> {
+                            //dialogPresenter.closeDialog();
+                            Observable<MediaGroup> continuation = getContentService().continueGroupObserve(group);
+                            Disposable result2 = continuation.subscribe(mediaGroup -> {
+                                if (getView() == null) {
+                                    return;
+                                }
+
+                                VideoGroup replace = VideoGroup.from(mediaGroup);
+                                replace.setId(144);
+                                replace.setPosition(0);
+                                replace.setAction(VideoGroup.ACTION_REPLACE);
+                                getView().update(replace);
+                                //getView().setPosition(1);
+                                mSortIdx = tempIdx;
+                            });
+                        }, mSortIdx == idx));
+                        idx++;
+                    }
+                    dialogPresenter.appendRadioCategory(getContext().getString(R.string.search_sorting), options);
+                    dialogPresenter.showDialog();
+                },
+                error -> Log.e(TAG, String.format("onSearchSettingsClicked error: %s", error.getMessage()))
+        );
+    }
+
+    public boolean onSearchSubmit(String query) {
+        Observable<MediaGroup> search = getContentService().getChannelSearchObserve(getChannelId(), query);
+        Disposable result = search.subscribe(
+                items -> {
+                    if (getView() == null) {
+                        return;
+                    }
+
+                    VideoGroup update = VideoGroup.from(items);
+
+                    if (update.isEmpty()) {
+                        MessageHelpers.showMessage(getContext(), R.string.nothing_found);
+                        return;
+                    }
+
+                    update.setId(112);
+                    update.setPosition(0);
+                    update.setAction(VideoGroup.ACTION_REPLACE);
+                    getView().update(update);
+                    getView().setPosition(1);
+                },
+                error -> Log.e(TAG, String.format("onSearchSubmit error: %s", error.getMessage()))
+        );
+
+        return true;
+    }
+}

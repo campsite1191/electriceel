@@ -1,0 +1,148 @@
+package com.campsite1191.cove.smartyoutubetv2.sabr.manifest
+
+import android.os.SystemClock
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemFormatInfo
+import com.campsite1191.cove.smartyoutubetv2.sabr.protos.videostreaming.VideoPlaybackAbrRequest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.mockito.Mockito.`when`
+import org.mockito.Mockito.mock
+import org.robolectric.annotation.Config
+
+/**
+ * A refused request says how its session came (see SabrManifest#describeRequest): a refusal 38-95 ms into a new session (0CW972QK,
+ * H8ZP1GPV) didn't come again with sessions the app asked for, and the server's asks, with their reload token, were the difference left
+ */
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [31])
+class SabrManifestSessionTest {
+    @Test
+    fun eachSessionSaysHowItCame() {
+        val manifest = SabrManifestBuilder().build(formatInfo())
+        manifest.setSessionRefresher(SabrManifest.SessionRefresher { _, callback ->
+            callback.onSession(
+                SabrSession(
+                    "https://media.example/videoplayback?n=2", "Cg==", null, manifest.getClientInfo(), emptySet()
+                )
+            )
+        })
+
+        assertEquals(SabrManifest.SESSION_FIRST, manifest.getSessionOrigin())
+
+        manifest.requestSessionRefresh(manifest.getSessionId(), "reload-token")
+
+        assertEquals(1, manifest.getSessionId())
+        assertEquals(SabrManifest.SESSION_ASKED_WITH_TOKEN, manifest.getSessionOrigin())
+
+        // Fetched again before they expire (see SabrManifestBuilder#refresh)
+        manifest.refreshSession("https://media.example/videoplayback?n=3", "Cg==", null)
+
+        assertEquals(SabrManifest.SESSION_REFETCHED, manifest.getSessionOrigin())
+    }
+
+    /**
+     * KQTV8EAX #2: the requests crawled on host after host (see the app's CrawlCutDataSource). A new session is asked for and swapped in,
+     * the requests not held for it as for a server's ask; not again soon after, a line that slowed for good crawling with every session.
+     */
+    @Test
+    fun aRenewalForCrawlingRequestsSwapsInANewSession() {
+        val manifest = SabrManifestBuilder().build(formatInfo())
+        manifest.setSessionRefresher(SabrManifest.SessionRefresher { _, callback ->
+            callback.onSession(
+                SabrSession(
+                    "https://media.example/videoplayback?n=2", "Cg==", null, manifest.getClientInfo(), emptySet()
+                )
+            )
+        })
+
+        assertTrue(manifest.requestSessionRenewal(0))
+        assertEquals(1, manifest.getSessionId())
+        assertEquals(SabrManifest.SESSION_RENEWED, manifest.getSessionOrigin())
+        assertFalse(manifest.isSessionRefreshPending())
+
+        // A request of the session before: the next one has the new one
+        assertFalse(manifest.requestSessionRenewal(0))
+        // Crawling again soon after
+        assertFalse(manifest.requestSessionRenewal(1))
+
+        SystemClock.sleep(SabrManifest.MIN_RENEWAL_INTERVAL_MS)
+        assertTrue(manifest.requestSessionRenewal(1))
+        assertEquals(2, manifest.getSessionId())
+    }
+
+    /**
+     * The renewal's session was fetched without the server's reload token: its ask soon after isn't taken for a session that didn't help,
+     * which fails the stream
+     */
+    @Test
+    fun aServersAskSoonAfterARenewalGetsANewSession() {
+        val manifest = SabrManifestBuilder().build(formatInfo())
+        manifest.setSessionRefresher(SabrManifest.SessionRefresher { _, callback ->
+            callback.onSession(
+                SabrSession(
+                    "https://media.example/videoplayback?n=2", "Cg==", null, manifest.getClientInfo(), emptySet()
+                )
+            )
+        })
+        manifest.requestSessionRenewal(0)
+
+        assertTrue(manifest.requestSessionRefresh(1, "reload-token"))
+        assertEquals(2, manifest.getSessionId())
+        assertEquals(SabrManifest.SESSION_ASKED_WITH_TOKEN, manifest.getSessionOrigin())
+    }
+
+    /**
+     * No session came (e.g. the fetch failed): the one in use goes on, and the stream isn't failed for it
+     */
+    @Test
+    fun aRenewalWithNoSessionKeepsTheOneInUse() {
+        val manifest = SabrManifestBuilder().build(formatInfo())
+        manifest.setSessionRefresher(SabrManifest.SessionRefresher { token, callback ->
+            callback.onSession(
+                if (token != null)
+                    SabrSession(
+                        "https://media.example/videoplayback?n=2", "Cg==", null, manifest.getClientInfo(), emptySet()
+                    )
+                else
+                    null
+            )
+        })
+
+        assertTrue(manifest.requestSessionRenewal(0))
+        assertEquals(0, manifest.getSessionId())
+        assertEquals(SabrManifest.SESSION_FIRST, manifest.getSessionOrigin())
+
+        assertTrue(manifest.requestSessionRefresh(0, "reload-token"))
+        assertEquals(1, manifest.getSessionId())
+    }
+
+    @Test
+    fun theRequestSaysHowItsSessionCame() {
+        assertEquals(
+            "init, video none, audio none, selected none, session 2 (server-asked)",
+            SabrManifest.describeRequest(VideoPlaybackAbrRequest.newBuilder().build(), true, 2, SabrManifest.SESSION_ASKED)
+        )
+    }
+
+    private fun formatInfo(): MediaItemFormatInfo {
+        val formatInfo = mock(MediaItemFormatInfo::class.java)
+        val clientInfo = mock(MediaItemFormatInfo.ClientInfo::class.java)
+        `when`(clientInfo.clientName).thenReturn("TVHTML5")
+        `when`(clientInfo.clientVersion).thenReturn("test")
+        `when`(clientInfo.osName).thenReturn("")
+        `when`(clientInfo.osVersion).thenReturn("")
+        `when`(formatInfo.clientInfo).thenReturn(clientInfo)
+        `when`(formatInfo.lengthSeconds).thenReturn("60")
+        `when`(formatInfo.videoId).thenReturn("Hf-CqpBeDs0")
+        `when`(formatInfo.serverAbrStreamingUrl).thenReturn("https://media.example/videoplayback?n=1")
+        `when`(formatInfo.videoPlaybackUstreamerConfig).thenReturn("Cg==")
+        `when`(formatInfo.adaptiveFormats).thenReturn(emptyList())
+        `when`(formatInfo.subtitles).thenReturn(emptyList())
+
+        return formatInfo
+    }
+}

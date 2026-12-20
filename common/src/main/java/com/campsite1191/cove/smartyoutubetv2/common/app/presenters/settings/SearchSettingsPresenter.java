@@ -1,0 +1,129 @@
+package com.campsite1191.cove.smartyoutubetv2.common.app.presenters.settings;
+
+import android.content.Context;
+
+import com.campsite1191.cove.sharedutils.helpers.MessageHelpers;
+import com.campsite1191.cove.smartyoutubetv2.common.R;
+import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.SettingsRows;
+import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
+import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
+import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
+import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.base.BasePresenter;
+import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs.ATVBridgePresenter;
+import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs.AmazonBridgePresenter;
+import com.campsite1191.cove.smartyoutubetv2.common.misc.MediaServiceManager;
+import com.campsite1191.cove.smartyoutubetv2.common.prefs.SearchData;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class SearchSettingsPresenter extends BasePresenter<Void> {
+    private final SearchData mSearchData;
+
+    public SearchSettingsPresenter(Context context) {
+        super(context);
+        mSearchData = SearchData.instance(context);
+    }
+
+    public static SearchSettingsPresenter instance(Context context) {
+        return new SearchSettingsPresenter(context);
+    }
+
+    /**
+     * The General card of the Search settings (was Misc). The disables were the Disables card.
+     */
+    public void showGeneral() {
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_general),
+                this::appendGeneralRows, () -> {
+            if (mSearchData.isSearchHistoryDisabled()) {
+                MediaServiceManager.instance().clearSearchHistory();
+            }
+        });
+    }
+
+    /**
+     * The rows of the panel showGeneral shows (see SettingsPanel)
+     */
+    public void appendGeneralRows(SettingsRows rows) {
+        List<OptionItem> options = new ArrayList<>();
+
+        //options.add(UiOptionItem.from(getContext().getString(R.string.disable_popular_searches),
+        //        option -> mSearchData.disablePopularSearches(option.isSelected()),
+        //        mSearchData.isPopularSearchesDisabled()));
+
+        options.add(UiOptionItem.from(getContext().getString(R.string.search_background_playback),
+                option -> mSearchData.setTempBackgroundModeEnabled(option.isSelected()),
+                mSearchData.isTempBackgroundModeEnabled()));
+
+        options.add(UiOptionItem.from(getContext().getString(R.string.instant_voice_search),
+                option -> mSearchData.setInstantVoiceSearchEnabled(option.isSelected()),
+                mSearchData.isInstantVoiceSearchEnabled()));
+
+        options.add(UiOptionItem.from(getContext().getString(R.string.focus_on_search_results),
+                option -> mSearchData.setFocusOnResultsEnabled(option.isSelected()),
+                mSearchData.isFocusOnResultsEnabled()));
+
+        options.add(UiOptionItem.from(getContext().getString(R.string.keyboard_auto_show),
+                option -> mSearchData.setKeyboardAutoShowEnabled(option.isSelected()),
+                mSearchData.isKeyboardAutoShowEnabled()));
+
+        options.add(UiOptionItem.from(getContext().getString(R.string.keyboard_fix),
+                option -> mSearchData.setKeyboardFixEnabled(option.isSelected()),
+                mSearchData.isKeyboardFixEnabled()));
+
+        options.add(UiOptionItem.from(getContext().getString(R.string.typing_corrections),
+                option -> mSearchData.setTypingCorrectionDisabled(option.isSelected()),
+                mSearchData.isTypingCorrectionDisabled()));
+
+        options.add(UiOptionItem.from(getContext().getString(R.string.disable_search_history),
+                option -> mSearchData.setSearchHistoryDisabled(option.isSelected()),
+                mSearchData.isSearchHistoryDisabled()));
+
+        // Was in About
+        OptionItem globalSearch = UiOptionItem.from(getContext().getString(R.string.enable_voice_search), option -> startBridgePresenter());
+        globalSearch.setMenu(true);
+        options.add(globalSearch);
+
+        rows.appendToggleCategory(getContext().getString(R.string.settings_general), options);
+    }
+
+    private void startBridgePresenter() {
+        MessageHelpers.showLongMessage(getContext(), R.string.enable_voice_search_desc);
+
+        ATVBridgePresenter atvPresenter = ATVBridgePresenter.instance(getContext());
+        atvPresenter.runBridgeInstaller(true);
+        atvPresenter.unhold();
+
+        AmazonBridgePresenter amazonPresenter = AmazonBridgePresenter.instance(getContext());
+        amazonPresenter.runBridgeInstaller(true);
+        amazonPresenter.unhold();
+    }
+
+    /**
+     * The Voice engine card of the Search settings
+     */
+    public void showVoiceEngine() {
+        AppDialogPresenter.instance(getContext()).showPanel(getContext().getString(R.string.settings_voice_engine),
+                this::appendVoiceEngineRows, null);
+    }
+
+    /**
+     * The rows of the panel showVoiceEngine shows (see SettingsPanel)
+     */
+    public void appendVoiceEngineRows(SettingsRows settingsPresenter) {
+        List<OptionItem> options = new ArrayList<>();
+
+        for (int[] pair : new int[][] {
+                {R.string.speech_recognizer_system, SearchData.SPEECH_RECOGNIZER_SYSTEM},
+                {R.string.speech_recognizer_external_1, SearchData.SPEECH_RECOGNIZER_INTENT},
+                {R.string.speech_recognizer_external_2, SearchData.SPEECH_RECOGNIZER_GOTEV}}) {
+            options.add(UiOptionItem.from(getContext().getString(pair[0]),
+                    optionItem -> mSearchData.setSpeechRecognizerType(pair[1]),
+                    mSearchData.getSpeechRecognizerType() == pair[1]));
+        }
+
+        String title = getContext().getString(R.string.settings_voice_engine);
+        settingsPresenter.appendRadioCategory(title, options);
+    }
+
+}

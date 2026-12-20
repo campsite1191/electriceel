@@ -2,7 +2,7 @@ apply from: '../constants.gradle'
 apply plugin: 'com.android.library'
 
 android {
-    namespace 'com.liskovsoft.sharedtests'
+    namespace 'com.campsite1191.cove.sharedtests'
     compileSdkVersion project.ext.compileSdkVersion
     testOptions.unitTests.includeAndroidResources = true
 

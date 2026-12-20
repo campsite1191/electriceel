@@ -1,0 +1,42 @@
+package com.campsite1191.cove.smartyoutubetv2.common.app.views;
+
+import androidx.annotation.Nullable;
+
+import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.SettingsGroup;
+import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video;
+import com.campsite1191.cove.smartyoutubetv2.common.app.models.errors.ErrorFragmentData;
+import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.BrowseSection;
+import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.VideoGroup;
+
+public interface BrowseView {
+    void addSection(int index, BrowseSection section);
+    void removeSection(BrowseSection category);
+    void removeAllSections();
+    void selectSection(int index, boolean focusOnContent);
+    void updateSection(VideoGroup group);
+    void updateSection(SettingsGroup group);
+    void clearSection(BrowseSection section);
+    void selectSectionItem(int index);
+    void selectSectionItem(Video item);
+    void showError(ErrorFragmentData data);
+    void showProgressBar(boolean show);
+    boolean isProgressBarShowing();
+    void focusOnContent();
+    boolean isEmpty();
+    void updateBadge();
+    /**
+     * The search of the section shown (e.g. History or Subscriptions) whose results are shown in place of its cards, null when its cards
+     * are (see BrowsePresenter.searchSection)
+     */
+    void setSectionSearchQuery(@Nullable String query);
+    /**
+     * The section shown is made again for its type (e.g. the grid of shorts of the Videos/Shorts toggle, see BrowsePresenter.toggleKind),
+     * which loads it
+     */
+    void recreateSection(BrowseSection section);
+    /**
+     * The Videos/Shorts toggle of the section shown: the kind it shows, or its place kept on a section without it (see
+     * BrowsePresenter.hasKindToggle)
+     */
+    void updateKindToggle();
+}

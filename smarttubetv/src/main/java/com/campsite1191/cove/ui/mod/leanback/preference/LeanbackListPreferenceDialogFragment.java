@@ -1,0 +1,661 @@
+/*
+ * Copyright (C) 2015 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License
+ */
+
+package com.campsite1191.cove.ui.mod.leanback.preference;
+
+import android.annotation.SuppressLint;
+import android.content.Context;
+import android.net.Uri;
+import android.os.Bundle;
+import android.text.TextUtils;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Checkable;
+import android.widget.TextView;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.collection.ArraySet;
+import androidx.leanback.widget.VerticalGridView;
+import androidx.preference.DialogPreference;
+import androidx.preference.ListPreference;
+import androidx.preference.MultiSelectListPreference;
+import androidx.recyclerview.widget.RecyclerView;
+import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.BusyState;
+import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
+import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils;
+import com.campsite1191.cove.R;
+import com.campsite1191.cove.ui.dialogs.other.DependentListPreference;
+import com.campsite1191.cove.ui.dialogs.other.RadioListPreference;
+import com.campsite1191.cove.ui.dialogs.other.StringListPreference;
+import com.campsite1191.cove.ui.mod.clickable.LineMovementMethod;
+import com.campsite1191.cove.ui.mod.clickable.LinkifyCompat;
+import com.campsite1191.cove.ui.mod.clickable.LinkifyCompat.LinkifyClickHandler;
+
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
+
+public class LeanbackListPreferenceDialogFragment extends LeanbackPreferenceDialogFragment {
+
+    private static final String SAVE_STATE_IS_MULTI =
+            "LeanbackListPreferenceDialogFragment.isMulti";
+    private static final String SAVE_STATE_ENTRIES = "LeanbackListPreferenceDialogFragment.entries";
+    private static final String SAVE_STATE_ENTRY_VALUES =
+            "LeanbackListPreferenceDialogFragment.entryValues";
+    private static final String SAVE_STATE_TITLE = "LeanbackListPreferenceDialogFragment.title";
+    private static final String SAVE_STATE_MESSAGE = "LeanbackListPreferenceDialogFragment.message";
+    private static final String SAVE_STATE_IS_MESSAGE_LINKIFIED = "LeanbackListPreferenceDialogFragment.isMessageLinkified";
+    private static final String SAVE_STATE_INITIAL_SELECTIONS =
+            "LeanbackListPreferenceDialogFragment.initialSelections";
+    private static final String SAVE_STATE_INITIAL_SELECTION =
+            "LeanbackListPreferenceDialogFragment.initialSelection";
+
+    private static final float DISABLED_ALPHA = 0.4f; // MOD: see DependentListPreference
+    private static final int VIEW_TYPE_CHECKBOX = 0;
+    private static final int VIEW_TYPE_SWITCH = 1;
+    private static final int VIEW_TYPE_MENU = 2;
+    private static final int VIEW_TYPE_RADIO = 3;
+    private static final int VIEW_TYPE_NOTE = 4;
+    private static final int VIEW_TYPE_SEPARATOR = 5;
+    private static final int VIEW_TYPE_LABEL = 6;
+    private static final int VIEW_TYPE_RADIO_BUSY = 7; // MOD: see RadioListPreference#setBusyState
+    private boolean mMulti;
+    protected CharSequence[] mEntries;
+    protected CharSequence[] mEntryValues;
+    private CharSequence mDialogTitle;
+    private CharSequence mDialogMessage;
+    /**
+     * The addresses and time codes of the message are links (see StringListPreference#isLinkified)
+     */
+    private boolean mIsMessageLinkified = true;
+    private int mDialogLayoutRes;
+    protected Set<String> mInitialSelections;
+    protected String mInitialSelection;
+    /**
+     * MOD: the value of the row focused when the list opens (e.g. a setting the settings search opens), null for the first
+     */
+    private String mFocusedValue;
+
+    public static LeanbackListPreferenceDialogFragment newInstanceSingle(String key) {
+        final Bundle args = new Bundle(1);
+        args.putString(ARG_KEY, key);
+
+        final LeanbackListPreferenceDialogFragment
+                fragment = new LeanbackListPreferenceDialogFragment();
+        fragment.setArguments(args);
+
+        return fragment;
+    }
+
+    public static LeanbackListPreferenceDialogFragment newInstanceMulti(String key) {
+        final Bundle args = new Bundle(1);
+        args.putString(ARG_KEY, key);
+
+        final LeanbackListPreferenceDialogFragment
+                fragment = new LeanbackListPreferenceDialogFragment();
+        fragment.setArguments(args);
+
+        return fragment;
+    }
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        if (savedInstanceState == null) {
+            final DialogPreference preference = getPreference();
+            mDialogTitle = preference.getDialogTitle();
+            mDialogMessage = preference.getDialogMessage();
+            mIsMessageLinkified = !(preference instanceof StringListPreference) || ((StringListPreference) preference).isLinkified();
+            mDialogLayoutRes = preference.getDialogLayoutResource();
+
+            if (preference instanceof ListPreference) {
+                mMulti = false;
+                mEntries = ((ListPreference) preference).getEntries();
+                mEntryValues = ((ListPreference) preference).getEntryValues();
+                mInitialSelection = ((ListPreference) preference).getValue();
+            } else if (preference instanceof MultiSelectListPreference) {
+                mMulti = true;
+                mEntries = ((MultiSelectListPreference) preference).getEntries();
+                mEntryValues = ((MultiSelectListPreference) preference).getEntryValues();
+                mInitialSelections = ((MultiSelectListPreference) preference).getValues();
+            } else {
+                throw new IllegalArgumentException("Preference must be a ListPreference or "
+                        + "MultiSelectListPreference");
+            }
+        } else {
+            mDialogTitle = savedInstanceState.getCharSequence(SAVE_STATE_TITLE);
+            mDialogMessage = savedInstanceState.getCharSequence(SAVE_STATE_MESSAGE);
+            mIsMessageLinkified = savedInstanceState.getBoolean(SAVE_STATE_IS_MESSAGE_LINKIFIED, true);
+            mMulti = savedInstanceState.getBoolean(SAVE_STATE_IS_MULTI);
+            mEntries = savedInstanceState.getCharSequenceArray(SAVE_STATE_ENTRIES);
+            mEntryValues = savedInstanceState.getCharSequenceArray(SAVE_STATE_ENTRY_VALUES);
+            if (mMulti) {
+                final String[] initialSelections = savedInstanceState.getStringArray(
+                        SAVE_STATE_INITIAL_SELECTIONS);
+                mInitialSelections = new ArraySet<>(
+                        initialSelections != null ? initialSelections.length : 0);
+                if (initialSelections != null) {
+                    Collections.addAll(mInitialSelections, initialSelections);
+                }
+            } else {
+                mInitialSelection = savedInstanceState.getString(SAVE_STATE_INITIAL_SELECTION);
+            }
+        }
+    }
+
+    @Override
+    public void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putCharSequence(SAVE_STATE_TITLE, mDialogTitle);
+        outState.putCharSequence(SAVE_STATE_MESSAGE, mDialogMessage);
+        outState.putBoolean(SAVE_STATE_IS_MESSAGE_LINKIFIED, mIsMessageLinkified);
+        outState.putBoolean(SAVE_STATE_IS_MULTI, mMulti);
+        outState.putCharSequenceArray(SAVE_STATE_ENTRIES, mEntries);
+        outState.putCharSequenceArray(SAVE_STATE_ENTRY_VALUES, mEntryValues);
+        if (mMulti) {
+            outState.putStringArray(SAVE_STATE_INITIAL_SELECTIONS,
+                    mInitialSelections.toArray(new String[mInitialSelections.size()]));
+        } else {
+            outState.putString(SAVE_STATE_INITIAL_SELECTION, mInitialSelection);
+        }
+    }
+
+    @SuppressLint("WrongConstant")
+    @Override
+    public @Nullable View onCreateView(LayoutInflater inflater, ViewGroup container,
+            Bundle savedInstanceState) {
+        final View view = inflater.inflate(androidx.leanback.preference.R.layout.leanback_list_preference_fragment, container,
+                false);
+        final VerticalGridView verticalGridView =
+                (VerticalGridView) view.findViewById(android.R.id.list);
+
+        verticalGridView.setWindowAlignment(VerticalGridView.WINDOW_ALIGN_BOTH_EDGE);
+        verticalGridView.setFocusScrollStrategy(VerticalGridView.FOCUS_SCROLL_ALIGNED);
+        verticalGridView.setAdapter(onCreateAdapter());
+        verticalGridView.requestFocus();
+
+        // MOD: a row focused (see setFocusedValue)
+        int focused = findPosition(mFocusedValue);
+
+        if (focused >= 0) {
+            verticalGridView.setSelectedPosition(focused);
+        }
+
+        final CharSequence title = mDialogTitle;
+        if (!TextUtils.isEmpty(title)) {
+            final TextView titleView = (TextView) view.findViewById(androidx.leanback.preference.R.id.decor_title);
+            titleView.setText(title);
+        }
+
+        final CharSequence message = mDialogMessage;
+        if (!TextUtils.isEmpty(message)) {
+            final TextView messageView = (TextView) view.findViewById(android.R.id.message);
+
+            // Modified. Make textView focusable and clickable.
+            //messageView.setAutoLinkMask(Linkify.WEB_URLS);
+            //messageView.setMovementMethod(LinkMovementMethod.getInstance()); // allow to move if no links in desc
+            //messageView.setLinksClickable(true); // NOTE: don't prevent click actions
+
+            messageView.setFocusable(true);
+            messageView.setVisibility(View.VISIBLE);
+            messageView.setText(message);
+            // A line at a time, the top one whole. Kept by LinkifyCompat: it's a LinkMovementMethod.
+            messageView.setMovementMethod(LineMovementMethod.getInstance());
+
+            // None: nothing is linked (see StringListPreference#isLinkified)
+            int linkMask = mIsMessageLinkified ? LinkifyCompat.WEB_URLS | LinkifyCompat.TIME_CODES : 0;
+
+            LinkifyCompat.addLinks(messageView, linkMask, new LinkifyClickHandler() {
+                private final Context context = messageView.getContext();
+
+                @Override
+                public void onUrlClick(String link) {
+                    // Can't handle all intents internally (e.g. channel url)
+                    //Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(link));
+                    //intent.setClass(context, SplashActivity.class);
+                    //
+                    //if (intent.resolveActivity(context.getPackageManager()) != null) {
+                    //    context.startActivity(intent);
+                    //} else {
+                    //    Utils.showMultiChooser(context, Uri.parse(link));
+                    //}
+
+                    Utils.openUrlInternally(context, Uri.parse(link));
+                }
+
+                @Override
+                public void onTimeClick(String timeCode) {
+                    PlaybackPresenter.instance(context).setPosition(timeCode);
+                }
+            });
+
+            // Modified. Remove other views.
+            ViewGroup parent = (ViewGroup) verticalGridView.getParent();
+            parent.removeView(verticalGridView);
+        }
+
+        return view;
+    }
+
+    public RecyclerView.Adapter<ViewHolder> onCreateAdapter() {
+        //final DialogPreference preference = getPreference();
+        if (mMulti) {
+            return new AdapterMulti(mEntries, mEntryValues, mInitialSelections);
+        } else {
+            return new AdapterSingle(mEntries, mEntryValues, mInitialSelection);
+        }
+    }
+
+    /**
+     * MOD: the preference's values changed under the list shown (see AppPreferenceManager#refreshStates): its checks take them,
+     * in place, the focus where it is
+     */
+    public void refreshSelections() {
+        View view = getView();
+        VerticalGridView list = view != null ? (VerticalGridView) view.findViewById(android.R.id.list) : null;
+        RecyclerView.Adapter<?> adapter = list != null ? list.getAdapter() : null;
+        DialogPreference preference = getPreference();
+
+        if (adapter instanceof AdapterMulti && preference instanceof MultiSelectListPreference) {
+            ((AdapterMulti) adapter).setSelections(((MultiSelectListPreference) preference).getValues());
+        } else if (adapter instanceof AdapterSingle && preference instanceof ListPreference) {
+            ((AdapterSingle) adapter).setSelectedValue(((ListPreference) preference).getValue());
+        }
+    }
+
+    /**
+     * MOD: the row of this value has the focus when the list opens
+     */
+    public void setFocusedValue(@Nullable String value) {
+        mFocusedValue = value;
+    }
+
+    /**
+     * MOD: the row whose value it is, -1 when none is
+     */
+    protected int findPosition(@Nullable String value) {
+        if (value == null || mEntryValues == null) {
+            return -1;
+        }
+
+        for (int i = 0; i < mEntryValues.length; i++) {
+            if (value.contentEquals(mEntryValues[i])) {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    public class AdapterSingle extends RecyclerView.Adapter<ViewHolder>
+            implements ViewHolder.OnItemClickListener {
+
+        private final CharSequence[] mEntries;
+        private final CharSequence[] mEntryValues;
+        protected CharSequence mSelectedValue;
+        /**
+         * MOD: the spinners of the rows with a state (see RadioListPreference#setBusyState) are shown or hidden in place as their
+         * work starts and ends, the rows not bound again (which would fade them out and in). Held here: the states hold it weakly.
+         */
+        private final Runnable mOnBusyChange = this::showBusy;
+        private RecyclerView mRecyclerView;
+
+        public AdapterSingle(CharSequence[] entries, CharSequence[] entryValues,
+                CharSequence selectedValue) {
+            mEntries = entries;
+            mEntryValues = entryValues;
+            mSelectedValue = selectedValue;
+        }
+
+        @Override
+        public void onAttachedToRecyclerView(@NonNull RecyclerView recyclerView) {
+            super.onAttachedToRecyclerView(recyclerView);
+            mRecyclerView = recyclerView;
+        }
+
+        @Override
+        public void onDetachedFromRecyclerView(@NonNull RecyclerView recyclerView) {
+            super.onDetachedFromRecyclerView(recyclerView);
+            mRecyclerView = null;
+        }
+
+        /**
+         * MOD: see refreshSelections
+         */
+        void setSelectedValue(CharSequence value) {
+            mSelectedValue = value;
+            notifyItemRangeChanged(0, getItemCount());
+        }
+
+        @NonNull
+        @Override
+        public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+            final LayoutInflater inflater = LayoutInflater.from(parent.getContext());
+            // MOD: note rows (see RadioListPreference)
+            final View view = inflater.inflate(viewType == VIEW_TYPE_NOTE ? R.layout.dialog_list_preference_item_radio_note
+                            : viewType == VIEW_TYPE_RADIO_BUSY ? R.layout.dialog_list_preference_item_radio_busy
+                            : androidx.leanback.preference.R.layout.leanback_list_preference_item_single, parent, false);
+            return new ViewHolder(view, this);
+        }
+
+        @Override
+        public int getItemViewType(int position) {
+            return isNote(position) ? VIEW_TYPE_NOTE : getBusyState(position) != null ? VIEW_TYPE_RADIO_BUSY : VIEW_TYPE_RADIO;
+        }
+
+        @Override
+        public void onBindViewHolder(ViewHolder holder, int position) {
+            holder.getWidgetView().setChecked(mEntryValues[position].equals(mSelectedValue));
+            holder.getTitleView().setText(mEntries[position]);
+            holder.itemView.setAlpha(isDisabled(position) ? DISABLED_ALPHA : 1f);
+
+            BusyState busyState = getBusyState(position);
+
+            if (busyState != null) {
+                busyState.addListener(mOnBusyChange);
+                showBusy(holder.itemView, busyState);
+            }
+        }
+
+        /**
+         * MOD: the spinner of the entry, null for none (see RadioListPreference#setBusyState)
+         */
+        @Nullable
+        protected BusyState getBusyState(int position) {
+            final DialogPreference preference = getPreference();
+
+            return preference instanceof RadioListPreference ? ((RadioListPreference) preference).getBusyState(mEntryValues[position].toString())
+                    : null;
+        }
+
+        /**
+         * MOD: the rows shown take the states of their work, in place
+         */
+        private void showBusy() {
+            RecyclerView list = mRecyclerView;
+
+            if (list == null) {
+                return;
+            }
+
+            for (int i = 0; i < list.getChildCount(); i++) {
+                RecyclerView.ViewHolder holder = list.getChildViewHolder(list.getChildAt(i));
+                int position = holder.getAdapterPosition();
+                BusyState busyState = position != RecyclerView.NO_POSITION ? getBusyState(position) : null;
+
+                if (busyState != null) {
+                    showBusy(holder.itemView, busyState);
+                }
+            }
+        }
+
+        private void showBusy(View row, BusyState busyState) {
+            View spinner = row.findViewById(R.id.preference_busy);
+
+            if (spinner != null) {
+                spinner.setVisibility(busyState.isBusy() ? View.VISIBLE : View.INVISIBLE);
+            }
+        }
+
+        /**
+         * MOD: greyed out and can't be chosen (see RadioListPreference)
+         */
+        protected boolean isDisabled(int position) {
+            final DialogPreference preference = getPreference();
+
+            return preference instanceof RadioListPreference && ((RadioListPreference) preference).isDisabled(mEntryValues[position].toString());
+        }
+
+        /**
+         * MOD: a line of text, it can't be chosen (see RadioListPreference)
+         */
+        protected boolean isNote(int position) {
+            final DialogPreference preference = getPreference();
+
+            return preference instanceof RadioListPreference && ((RadioListPreference) preference).isNote(mEntryValues[position].toString());
+        }
+
+        @Override
+        public int getItemCount() {
+            return mEntries.length;
+        }
+
+        @Override
+        public void onItemClick(ViewHolder viewHolder) {
+            final int index = viewHolder.getAdapterPosition();
+            if (index == RecyclerView.NO_POSITION || isDisabled(index) || isNote(index)) {
+                return;
+            }
+            final CharSequence entry = mEntryValues[index];
+            final ListPreference preference = (ListPreference) getPreference();
+            if (index >= 0) {
+                String value = mEntryValues[index].toString();
+                if (preference.callChangeListener(value)) {
+                    preference.setValue(value);
+                    mSelectedValue = entry;
+                }
+            }
+
+            getFragmentManager().popBackStack();
+            notifyDataSetChanged();
+        }
+    }
+
+    public class AdapterMulti extends RecyclerView.Adapter<ViewHolder>
+            implements ViewHolder.OnItemClickListener {
+
+        private final CharSequence[] mEntries;
+        private final CharSequence[] mEntryValues;
+        protected final Set<String> mSelections;
+
+        public AdapterMulti(CharSequence[] entries, CharSequence[] entryValues,
+                Set<String> initialSelections) {
+            mEntries = entries;
+            mEntryValues = entryValues;
+            mSelections = new HashSet<>(initialSelections);
+        }
+
+        /**
+         * MOD: see refreshSelections
+         */
+        void setSelections(Set<String> selections) {
+            mSelections.clear();
+            mSelections.addAll(selections);
+            notifyItemRangeChanged(0, getItemCount());
+        }
+
+        @NonNull
+        @Override
+        public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+            final LayoutInflater inflater = LayoutInflater.from(parent.getContext());
+            // MOD: switch, menu, radio, note, separator and label rows (see DependentListPreference)
+            final int layoutResId;
+            switch (viewType) {
+                case VIEW_TYPE_NOTE:
+                    layoutResId = R.layout.dialog_list_preference_item_note;
+                    break;
+                case VIEW_TYPE_SEPARATOR:
+                    layoutResId = R.layout.dialog_list_preference_item_separator;
+                    break;
+                case VIEW_TYPE_LABEL:
+                    layoutResId = R.layout.dialog_list_preference_item_label;
+                    break;
+                case VIEW_TYPE_SWITCH:
+                    layoutResId = R.layout.dialog_list_preference_item_switch;
+                    break;
+                case VIEW_TYPE_MENU:
+                    layoutResId = R.layout.dialog_list_preference_item_menu;
+                    break;
+                case VIEW_TYPE_RADIO:
+                    // The checkbox row with a radio button
+                    layoutResId = androidx.leanback.preference.R.layout.leanback_list_preference_item_single;
+                    break;
+                default:
+                    layoutResId = androidx.leanback.preference.R.layout.leanback_list_preference_item_multi;
+                    break;
+            }
+            final View view = inflater.inflate(layoutResId, parent, false);
+            return new ViewHolder(view, this);
+        }
+
+        @Override
+        public int getItemViewType(int position) {
+            DialogPreference preference = getPreference();
+
+            if (!(preference instanceof DependentListPreference)) {
+                return VIEW_TYPE_CHECKBOX;
+            }
+
+            String entryValue = mEntryValues[position].toString();
+
+            if (((DependentListPreference) preference).isNote(entryValue)) {
+                return VIEW_TYPE_NOTE;
+            }
+
+            if (((DependentListPreference) preference).isSeparator(entryValue)) {
+                return VIEW_TYPE_SEPARATOR;
+            }
+
+            if (((DependentListPreference) preference).isLabel(entryValue)) {
+                return VIEW_TYPE_LABEL;
+            }
+
+            if (((DependentListPreference) preference).isMenu(entryValue)) {
+                return VIEW_TYPE_MENU;
+            }
+
+            if (((DependentListPreference) preference).isRadio(entryValue)) {
+                return VIEW_TYPE_RADIO;
+            }
+
+            return ((DependentListPreference) preference).isToggle(entryValue) ? VIEW_TYPE_SWITCH : VIEW_TYPE_CHECKBOX;
+        }
+
+        @Override
+        public void onBindViewHolder(ViewHolder holder, int position) {
+            // MOD: a separator is only a line, it has no checkbox or title
+            if (getItemViewType(position) == VIEW_TYPE_SEPARATOR) {
+                return;
+            }
+            // MOD: a label is only a title, it has no checkbox
+            if (getItemViewType(position) == VIEW_TYPE_LABEL) {
+                holder.getTitleView().setText(mEntries[position]);
+                return;
+            }
+            holder.getWidgetView().setChecked(
+                    mSelections.contains(mEntryValues[position].toString()));
+            holder.getTitleView().setText(mEntries[position]);
+            // MOD: grey out entries that depend on another checked entry
+            holder.itemView.setAlpha(isDisabled(position) ? DISABLED_ALPHA : 1f);
+        }
+
+        private boolean isDisabled(int position) {
+            DialogPreference preference = getPreference();
+
+            return preference instanceof DependentListPreference
+                    && ((DependentListPreference) preference).isDisabled(mEntryValues[position].toString(), mSelections);
+        }
+
+        @Override
+        public int getItemCount() {
+            return mEntries.length;
+        }
+
+        @Override
+        public void onItemClick(ViewHolder viewHolder) {
+            final int index = viewHolder.getAdapterPosition();
+            if (index == RecyclerView.NO_POSITION || isDisabled(index) || getItemViewType(index) == VIEW_TYPE_NOTE
+                    || getItemViewType(index) == VIEW_TYPE_SEPARATOR || getItemViewType(index) == VIEW_TYPE_LABEL) {
+                return;
+            }
+            final String entry = mEntryValues[index].toString();
+            final DialogPreference preference = getPreference();
+            // MOD: a menu entry is never checked (see DependentListPreference)
+            if (preference instanceof DependentListPreference && ((DependentListPreference) preference).isMenu(entry)) {
+                ((DependentListPreference) preference).openMenu(entry);
+                return;
+            }
+            // MOD: kept to back out an "All" entry too (see DependentListPreference)
+            final Set<String> previousSelections = new HashSet<>(mSelections);
+            if (mSelections.contains(entry)) {
+                mSelections.remove(entry);
+            } else {
+                mSelections.add(entry);
+            }
+            if (preference instanceof DependentListPreference) {
+                ((DependentListPreference) preference).updateSelectAll(entry, mSelections);
+            }
+            final MultiSelectListPreference multiSelectListPreference
+                    = (MultiSelectListPreference) preference;
+            // Pass copies of the set to callChangeListener and setValues to avoid mutations
+            // MOD: npe fix
+            if (multiSelectListPreference != null && multiSelectListPreference.callChangeListener(new HashSet<>(mSelections))) {
+                // MOD: uncheck the radio entries only now, the listener tells the change by the one new entry
+                if (preference instanceof DependentListPreference && mSelections.contains(entry)) {
+                    mSelections.removeAll(((DependentListPreference) preference).getRadio(entry));
+                }
+                multiSelectListPreference.setValues(new HashSet<>(mSelections));
+                mInitialSelections = mSelections;
+            } else {
+                // Change refused, back it out
+                mSelections.clear();
+                mSelections.addAll(previousSelections);
+            }
+
+            notifyDataSetChanged();
+        }
+    }
+
+    public static class ViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
+
+        public interface OnItemClickListener {
+            void onItemClick(ViewHolder viewHolder);
+        }
+
+        private final Checkable mWidgetView;
+        private final TextView mTitleView;
+        private final ViewGroup mContainer;
+        private final OnItemClickListener mListener;
+
+        public ViewHolder(@NonNull View view, @NonNull OnItemClickListener listener) {
+            super(view);
+            mWidgetView = (Checkable) view.findViewById(androidx.leanback.preference.R.id.button);
+            mContainer = (ViewGroup) view.findViewById(androidx.leanback.preference.R.id.container);
+            mTitleView = (TextView) view.findViewById(android.R.id.title);
+            mContainer.setOnClickListener(this);
+            mListener = listener;
+        }
+
+        public Checkable getWidgetView() {
+            return mWidgetView;
+        }
+
+        public TextView getTitleView() {
+            return mTitleView;
+        }
+
+        public ViewGroup getContainer() {
+            return mContainer;
+        }
+
+        @Override
+        public void onClick(View v) {
+            mListener.onItemClick(this);
+        }
+    }
+}
