@@ -179,7 +179,7 @@ public class PlayerFactoryTest {
     }
 
     private static int getMaxBufferBytes(PlayerFactory initializer) throws Exception {
-        return (Integer) getField(initializer, "mMaxBufferBytes");
+        return (Integer) getField(initializer, "maxBufferBytes");
     }
 
     private static Object getField(Object object, String name) throws Exception {
