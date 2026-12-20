@@ -1019,10 +1019,12 @@ public class ModernPlaybackFragment extends PlaybackFragment {
         View title = root.findViewById(androidx.leanback.R.id.lb_details_description_title);
         View subtitle = root.findViewById(androidx.leanback.R.id.lb_details_description_subtitle);
 
-        // The Compose top bar shows the same lines: the View card stays for the description presenter's binds, hidden
+        // The Compose top bar shows the same lines: the View card stays for the description presenter's binds, never shown.
+        // The whole container, after every layout: the bind makes its views (the image, the dock, the text views) visible
+        // again, and it is GONE in the layout too, so none of them can draw.
         View card = root.findViewById(R.id.controls_card);
 
-        if (card != null && mTopBar != null) {
+        if (card != null && card.getVisibility() != View.GONE) {
             card.setVisibility(View.GONE);
         }
 
