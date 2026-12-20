@@ -26,10 +26,10 @@ class ModernRowsDemoActivity : LeanbackActivity() {
         super.onCreate(savedInstanceState)
 
         val presenter = object : VideoGroupPresenter {
-            override fun onVideoItemSelected(item: Video?) = Unit
-            override fun onVideoItemClicked(item: Video?) = Unit
-            override fun onVideoItemLongClicked(item: Video?) = Unit
-            override fun onScrollEnd(item: Video?) = Unit
+            override fun onVideoItemSelected(item: Video) = Unit
+            override fun onVideoItemClicked(item: Video) = Unit
+            override fun onVideoItemLongClicked(item: Video) = Unit
+            override fun onScrollEnd(item: Video) = Unit
             override fun hasPendingActions(): Boolean = false
         }
         val section = ModernComposeRowsSection(this, presenter, SinglePresenterSelector(ModernCardPresenter()))

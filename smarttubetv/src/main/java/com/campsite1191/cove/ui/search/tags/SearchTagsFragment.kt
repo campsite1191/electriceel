@@ -81,7 +81,7 @@ class SearchTagsFragment : SearchTagsFragmentBase() {
         crashRestorer = CrashRestorer(context, savedInstanceState)
         isFragmentCreated = true
         searchPresenter = SearchPresenter.instance(context)
-        searchPresenter.setView(this)
+        searchPresenter.view = this
         cardPresenter = VideoCardPresenter()
         shortsPresenter = ShortsCardPresenter()
         cardPresenter.enableImageHold(getImageHold())

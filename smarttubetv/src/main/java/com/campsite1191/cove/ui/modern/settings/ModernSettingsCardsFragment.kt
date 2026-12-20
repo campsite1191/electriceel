@@ -48,7 +48,7 @@ class ModernSettingsCardsFragment : Fragment(), SettingsCardsView {
         super.onCreate(savedInstanceState)
 
         presenter = SettingsCardsPresenter.instance(context)
-        presenter.setView(this)
+        presenter.view = this
     }
 
     @Nullable

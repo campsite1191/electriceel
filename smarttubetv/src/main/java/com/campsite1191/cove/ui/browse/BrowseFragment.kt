@@ -75,7 +75,7 @@ open class BrowseFragment : BrowseSupportFragment(), BrowseView {
         sections = HashMap()
         handler = Handler()
         browsePresenter = BrowsePresenter.instance(context)
-        browsePresenter.setView(this)
+        browsePresenter.view = this
         progressBarManager = ProgressBarManager()
 
         setupAdapter()

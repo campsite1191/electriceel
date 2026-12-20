@@ -64,7 +64,7 @@ class AppDialogFragment : LeanbackSettingsFragment(), AppDialogView {
         super.onCreate(savedInstanceState)
 
         presenter = AppDialogPresenter.instance(activity)
-        presenter.setView(this)
+        presenter.view = this
         manager = AppPreferenceManager(activity)
 
         // Back closes the top list, its title goes with it
@@ -103,7 +103,7 @@ class AppDialogFragment : LeanbackSettingsFragment(), AppDialogView {
         try {
             // Fix mPresenter in null after init stage.
             // Seems concurrency between dialogs.
-            presenter.setView(this)
+            presenter.view = this
 
             presenter.onViewInitialized()
         } catch (e: IllegalStateException) {

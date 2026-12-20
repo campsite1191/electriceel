@@ -29,7 +29,7 @@ class ChannelFragment : MultipleRowsFragment(), ChannelView {
         crashRestorer = CrashRestorer(context, savedInstanceState)
         isFragmentCreated = true
         channelPresenter = ChannelPresenter.instance(context)
-        channelPresenter.setView(this)
+        channelPresenter.view = this
 
         progressBarManager = ProgressBarManager()
         if (MainUIData.instance(context).isChannelSearchBarEnabled) {

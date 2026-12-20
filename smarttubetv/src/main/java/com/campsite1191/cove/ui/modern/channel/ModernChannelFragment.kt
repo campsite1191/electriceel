@@ -93,7 +93,7 @@ class ModernChannelFragment : Fragment(), ChannelView {
         crashRestorer = CrashRestorer(context, savedInstanceState)
         isFragmentCreated = true
         presenter = ChannelPresenter.instance(context)
-        presenter.setView(this)
+        presenter.view = this
     }
 
     @Nullable

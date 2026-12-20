@@ -26,7 +26,7 @@ class SplashActivity : MotherActivity(), SplashView {
         newIntent = intent
 
         presenter = SplashPresenter.instance(this)
-        presenter.setView(this)
+        presenter.view = this
         presenter.onViewInitialized()
 
         //finish();

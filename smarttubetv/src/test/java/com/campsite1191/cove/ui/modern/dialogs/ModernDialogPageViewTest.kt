@@ -98,7 +98,7 @@ class ModernDialogPageViewTest {
     @Test
     fun pageIsADialogShownWhileItsScreenIsInFront() {
         val presenter = AppDialogPresenter.instance(page.context)
-        presenter.setView(page)
+        presenter.view = page
 
         assertTrue("A page", presenter.isPage())
         assertTrue("Shown", presenter.isDialogShown())

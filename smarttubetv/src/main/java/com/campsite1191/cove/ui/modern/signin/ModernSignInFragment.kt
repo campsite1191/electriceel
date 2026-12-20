@@ -87,7 +87,7 @@ class ModernSignInFragment : Fragment(), SignInView {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         presenter = SignInPresenter.instance(context)
-        presenter.setView(this)
+        presenter.view = this
     }
 
     override fun onCreateView(

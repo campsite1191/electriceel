@@ -196,7 +196,7 @@ class ModernChannelsView(
         handler.postDelayed(loadSelectedTask, SELECT_DELAY_MS)
 
         if (position > channels.size() - ViewUtil.GRID_SCROLL_CONTINUE_NUM && TextUtils.isEmpty(filter)) {
-            presenter.onScrollEnd(channelAt(channels.size() - 1))
+            presenter.onScrollEnd(channelAt(channels.size() - 1) ?: return)
         }
     }
 

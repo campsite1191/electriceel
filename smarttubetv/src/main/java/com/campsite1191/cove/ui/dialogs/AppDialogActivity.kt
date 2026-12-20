@@ -90,7 +90,7 @@ open class AppDialogActivity : MotherActivity() {
             if (event.action == KeyEvent.ACTION_DOWN) {
                 finish()
             }
-            val view = PlaybackPresenter.instance(this).getView()
+            val view = PlaybackPresenter.instance(this).view
             if (view is Fragment) {
                 val activity = view.activity
                 activity?.dispatchKeyEvent(event)
@@ -130,9 +130,9 @@ open class AppDialogActivity : MotherActivity() {
 
         // Respect PIP mode
         if (ViewManager.instance(this).topView == PlaybackView::class.java &&
-            PlaybackPresenter.instance(this).getContext() is PlaybackActivity
+            PlaybackPresenter.instance(this).context is PlaybackActivity
         ) {
-            (PlaybackPresenter.instance(this).getContext() as PlaybackActivity).onUserLeaveHint()
+            (PlaybackPresenter.instance(this).context as PlaybackActivity).onUserLeaveHint()
         }
 
         finish()

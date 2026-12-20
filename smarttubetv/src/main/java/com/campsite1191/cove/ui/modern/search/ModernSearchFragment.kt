@@ -89,7 +89,7 @@ class ModernSearchFragment : Fragment(), SearchView {
         crashRestorer = CrashRestorer(context, savedInstanceState)
         isFragmentCreated = true
         presenter = SearchPresenter.instance(context)
-        presenter.setView(this)
+        presenter.view = this
     }
 
     @Nullable

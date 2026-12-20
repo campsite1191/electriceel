@@ -27,19 +27,19 @@ class ModernComposeRowsSectionTest {
         val clicked = mutableListOf<String?>()
         val longClicked = mutableListOf<String?>()
 
-        override fun onVideoItemSelected(item: Video?) {
+        override fun onVideoItemSelected(item: Video) {
             selected.add(item?.videoId)
         }
 
-        override fun onVideoItemClicked(item: Video?) {
+        override fun onVideoItemClicked(item: Video) {
             clicked.add(item?.videoId)
         }
 
-        override fun onVideoItemLongClicked(item: Video?) {
+        override fun onVideoItemLongClicked(item: Video) {
             longClicked.add(item?.videoId)
         }
 
-        override fun onScrollEnd(item: Video?) = Unit
+        override fun onScrollEnd(item: Video) = Unit
         override fun hasPendingActions(): Boolean = false
     }
 

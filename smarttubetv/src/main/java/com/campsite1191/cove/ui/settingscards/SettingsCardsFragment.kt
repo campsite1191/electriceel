@@ -38,7 +38,7 @@ class SettingsCardsFragment : GridFragment(), SettingsCardsView {
         super.onCreate(savedInstanceState)
 
         presenter = SettingsCardsPresenter.instance(requireContext())
-        presenter.setView(this)
+        presenter.view = this
 
         // The same grid as the Settings section (see SettingsGridFragment)
         val gridPresenter = VerticalGridPresenter(ViewUtil.FOCUS_ZOOM_FACTOR, ViewUtil.FOCUS_DIMMER_ENABLED)

@@ -26,7 +26,7 @@ class SignInFragment : GuidedStepSupportFragment(), SignInView {
         super.onCreate(savedInstanceState)
 
         signInPresenter = SignInPresenter.instance(context)
-        signInPresenter.setView(this)
+        signInPresenter.view = this
     }
 
     override fun onActivityCreated(@Nullable savedInstanceState: Bundle?) {

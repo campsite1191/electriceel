@@ -23,10 +23,10 @@ import org.robolectric.annotation.ConscryptMode
 @ConscryptMode(ConscryptMode.Mode.OFF)
 class ModernGridViewTest {
     private class NoOpPresenter : VideoGroupPresenter {
-        override fun onVideoItemSelected(item: Video?) = Unit
-        override fun onVideoItemClicked(item: Video?) = Unit
-        override fun onVideoItemLongClicked(item: Video?) = Unit
-        override fun onScrollEnd(item: Video?) = Unit
+        override fun onVideoItemSelected(item: Video) = Unit
+        override fun onVideoItemClicked(item: Video) = Unit
+        override fun onVideoItemLongClicked(item: Video) = Unit
+        override fun onScrollEnd(item: Video) = Unit
         override fun hasPendingActions(): Boolean = false
     }
 

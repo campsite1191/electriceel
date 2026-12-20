@@ -272,7 +272,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         playerInitializer = PlayerFactory(context!!)
 
         playbackPresenter = PlaybackPresenter.instance(context!!)
-        playbackPresenter.setView(this)
+        playbackPresenter.view = this
         exoPlayerController = ExoPlayerController(context!!, playbackPresenter)
 
         // Fix open previous video
@@ -610,7 +610,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
 
         createPlayerObjects()
 
-        playbackPresenter.setView(this) // replaced by the embed player?
+        playbackPresenter.view = this // replaced by the embed player?
         playbackPresenter.onEngineInitialized()
     }
 
@@ -1780,7 +1780,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         // E.g. after closing dialogs.
         releasePlayer()
 
-        if (playbackPresenter.getView() === this) {
+        if (playbackPresenter.view === this) {
             playbackPresenter.onViewDestroyed()
         }
     }

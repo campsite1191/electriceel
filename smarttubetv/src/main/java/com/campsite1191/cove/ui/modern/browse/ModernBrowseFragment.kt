@@ -115,7 +115,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
         crashRestorer = CrashRestorer(context, savedInstanceState)
         isFragmentCreated = true
         presenter = BrowsePresenter.instance(context)
-        presenter.setView(this)
+        presenter.view = this
         val cardPresenter = ModernCardPresenter()
         // As the classic screens: the cards bound together show together, with their images (see CardHold)
         cardPresenter.enableImageHold(CardHold())

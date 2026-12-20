@@ -57,7 +57,7 @@ class ModernChannelUploadsFragment : Fragment(), ChannelUploadsView {
         restoredItemIndex = savedInstanceState?.getInt(SELECTED_ITEM_INDEX, -1) ?: -1
         isFragmentCreated = true
         presenter = ChannelUploadsPresenter.instance(context)
-        presenter.setView(this)
+        presenter.view = this
     }
 
     @Nullable

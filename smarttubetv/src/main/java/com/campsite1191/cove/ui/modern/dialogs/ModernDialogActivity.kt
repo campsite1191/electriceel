@@ -54,7 +54,7 @@ class ModernDialogActivity : AppDialogActivity() {
         page = dialogPage
         setContentView(dialogPage)
 
-        presenter.setView(dialogPage)
+        presenter.view = dialogPage
         val state = if (isRecreatedPage) recreatedState else null
         recreatedState = null
 

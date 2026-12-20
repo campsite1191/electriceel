@@ -22,7 +22,7 @@ class WebBrowserFragment : Fragment(), WebBrowserView {
         super.onCreate(savedInstanceState)
 
         webBrowserPresenter = WebBrowserPresenter.instance(context)
-        webBrowserPresenter.setView(this)
+        webBrowserPresenter.view = this
     }
 
     @Nullable

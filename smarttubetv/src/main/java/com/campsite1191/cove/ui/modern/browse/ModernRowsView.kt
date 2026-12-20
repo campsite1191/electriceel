@@ -306,7 +306,7 @@ class ModernRowsView(
             bridge.setAdapterListener(object : ItemBridgeAdapter.AdapterListener() {
                 override fun onBind(viewHolder: ItemBridgeAdapter.ViewHolder) {
                     applyCardSize(viewHolder.itemView, isFocused, isShorts)
-                    viewHolder.itemView.setOnClickListener { presenter.onVideoItemClicked(viewHolder.item as Video?) }
+                    viewHolder.itemView.setOnClickListener { presenter.onVideoItemClicked(viewHolder.item as Video) }
                 }
             })
             itemsView.adapter = bridge
