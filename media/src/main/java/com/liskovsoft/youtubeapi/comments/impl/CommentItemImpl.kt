@@ -31,11 +31,20 @@ internal data class CommentItemImpl(val commentItemWrapper: CommentItemWrapper):
 
     private val likeCountItem by lazy { commentRenderer?.voteCount?.getText() }
 
+    private val isAuthorVerifiedItem by lazy {
+        commentRenderer?.authorBadges?.any { badge ->
+            val renderer = badge?.metadataBadgeRenderer
+            renderer?.icon?.iconType == VERIFIED_ICON || renderer?.style == VERIFIED_STYLE
+        } ?: false
+    }
+
     override fun getId(): String? = idItem
 
     override fun getMessage(): String? = messageIem
 
     override fun getAuthorName(): String? = authorNameItem
+
+    override fun isAuthorVerified(): Boolean = isAuthorVerifiedItem
 
     override fun getAuthorPhoto(): String? = authorPhotoItem
 
@@ -50,4 +59,10 @@ internal data class CommentItemImpl(val commentItemWrapper: CommentItemWrapper):
     override fun getReplyCount(): String? = replyCountItem
 
     override fun isEmpty(): Boolean = replyCountItem == null || nestedCommentKeyItem == null // empty replies fix
+
+    private companion object {
+        // The verified badge, by its check icon (not translated) or its style
+        private const val VERIFIED_ICON = "CHECK_CIRCLE_THICK"
+        private const val VERIFIED_STYLE = "BADGE_STYLE_TYPE_VERIFIED"
+    }
 }

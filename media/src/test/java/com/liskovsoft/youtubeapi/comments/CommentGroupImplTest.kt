@@ -36,6 +36,6 @@ class CommentGroupImplTest {
     }
 
     private fun renderer(): CommentRenderer {
-        return CommentRenderer("id", null, null, null, null, null, null, null, null, null)
+        return CommentRenderer("id", null, null, null, null, null, null, null, null, null, null)
     }
 }

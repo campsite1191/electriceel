@@ -6,6 +6,8 @@ import com.liskovsoft.googlecommon.common.models.items.Thumbnail;
 import java.util.List;
 
 public class VideoOwner {
+    public static final String BADGE_ICON_VERIFIED = "CHECK_CIRCLE_THICK";
+    public static final String BADGE_STYLE_VERIFIED = "BADGE_STYLE_TYPE_VERIFIED";
     @JsonPath("$.thumbnail.thumbnails[*]")
     private List<Thumbnail> mThumbnails;
     @JsonPath({"$.title.simpleText", "$.title.runs[0].text"})
@@ -20,6 +22,10 @@ public class VideoOwner {
     private String mSubscriberCountLong;
     @JsonPath({"$.shortSubscriberCountText.runs[0].text", "$.subscribeButton.subscribeButtonRenderer.shortSubscriberCountText.runs[0].text"})
     private String mSubscriberCountShort;
+    @JsonPath("$.badges[*].metadataBadgeRenderer.icon.iconType")
+    private List<String> mBadgeIconTypes;
+    @JsonPath("$.badges[*].metadataBadgeRenderer.style")
+    private List<String> mBadgeStyles;
 
     public String getVideoAuthor() {
         return mVideoAuthor;
@@ -47,5 +53,17 @@ public class VideoOwner {
 
     public List<Thumbnail> getThumbnails() {
         return mThumbnails;
+    }
+
+    /**
+     * The channel has YouTube's verified badge (the check after its name): its owner badge is the check icon, or says it
+     * is the verified one (the icon alone isn't translated, the style may be missing).
+     */
+    public boolean isVerified() {
+        if (mBadgeIconTypes != null && mBadgeIconTypes.contains(BADGE_ICON_VERIFIED)) {
+            return true;
+        }
+
+        return mBadgeStyles != null && mBadgeStyles.contains(BADGE_STYLE_VERIFIED);
     }
 }

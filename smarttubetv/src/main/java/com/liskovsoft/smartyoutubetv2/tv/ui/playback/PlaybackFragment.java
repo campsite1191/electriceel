@@ -633,6 +633,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             mPlayerDiagnostics = null;
         }
         mPlayerInitializer.release();
+        onPlayerReleased();
         // Fix access calls when player isn't initialized
         mExoPlayerController.release();
         mPlayer = null;
@@ -694,6 +695,21 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         mExoPlayerController.setVideoRenderer(renderersFactory.getVideoRenderer());
         renderersFactory.getSentenceSubtitles().setPlayer(mPlayer);
         mExoPlayerController.setSentenceSubtitles(renderersFactory.getSentenceSubtitles());
+
+        onPlayerCreated(mPlayer);
+    }
+
+    /**
+     * The player was made (or remade, see #restartEngine): skins that host their own surface or
+     * controls hook here.
+     */
+    protected void onPlayerCreated(ExoPlayer player) {
+    }
+
+    /**
+     * The player is about to be let go: the counterpart of {@link #onPlayerCreated}.
+     */
+    protected void onPlayerReleased() {
     }
 
     /**
@@ -1328,7 +1344,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     }
 
     private CharSequence createSubtitle(Video video) {
-        CharSequence result = video.isShorts ? CompactInfo.compact(getShortInfo(video)) : withViewsIcon(video.getSecondTitleFull());
+        CharSequence result = video.isShorts ? CompactInfo.compact(getShortInfo(video)) : withViewsIcon(video, video.getSecondTitleFull());
 
         if (getContext() != null && video.isLive) {
             result = TextUtils.concat( result, " ", Video.TERTIARY_TEXT_DELIM, " ", Utils.color(getContext().getString(com.liskovsoft.smartyoutubetv2.common.R.string.badge_live), ContextCompat.getColor(getContext(), com.liskovsoft.smartyoutubetv2.common.R.color.red)));
@@ -1360,10 +1376,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     private static final Pattern VIEWS_PART = Pattern.compile("(?i)^(no|[0-9][0-9.,]*[kmb]?)[\\s\\u00A0]+views?$");
 
     /**
-     * The full metadata line (not a short's, whose segments are compacted differently): the date bare
-     * ("Nov 10, 2014" for "Published on Nov 10, 2014") and the views behind their eye icon.
+     * The full metadata line (not a short's, whose segments are compacted differently): the date as
+     * the age YouTube shows ("Nov 10, 2014" becomes "1y"), the views behind their play icon and the
+     * verified check after the channel's name.
      */
-    private CharSequence withViewsIcon(CharSequence full) {
+    private CharSequence withViewsIcon(Video video, CharSequence full) {
         if (full == null || getContext() == null) {
             return full;
         }
@@ -1373,8 +1390,16 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         for (String part : parts) {
             String bare = CompactInfo.withoutDatePrefix(part);
-            segments.add(VIEWS_PART.matcher(bare).matches()
-                    ? TextUtils.concat(metaIcon(R.drawable.modern_ic_visibility), " ", bare.replaceAll("(?i)[\\s\\u00A0]+views?$", "")) : bare);
+            if (VIEWS_PART.matcher(bare).matches()) {
+                segments.add(TextUtils.concat(metaIcon(R.drawable.modern_ic_play_arrow), " ", bare.replaceAll("(?i)[\\s\\u00A0]+views?$", "")));
+            } else if (CompactInfo.hasAge(bare)) {
+                // The date alone, as the full age: the channel and the other segments are left as they are
+                segments.add(CompactInfo.fullAge(bare));
+            } else if (video.isVerified && isChannelSegment(bare, video)) {
+                segments.add(TextUtils.concat(bare, " ", metaIcon(R.drawable.modern_ic_check_circle_filled)));
+            } else {
+                segments.add(bare);
+            }
         }
 
         CharSequence[] joined = new CharSequence[Math.max(segments.size() * 2 - 1, 0)];
@@ -1388,6 +1413,15 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         }
 
         return TextUtils.concat(joined);
+    }
+
+    /**
+     * The channel of the line: its author as the line shows it (the channel comes first, see YouTubeHelper.createInfo).
+     */
+    private static boolean isChannelSegment(String part, Video video) {
+        String author = video.getAuthor();
+
+        return author != null && Helpers.equals(part, author);
     }
 
     // Roboto's cap height: the height of the digits the metadata icons sit next to

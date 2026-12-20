@@ -113,7 +113,8 @@ internal data class VideoOwnerItem(
     val subscriberCountText: TextItem?,
     val subscriptionButton: SubscriptionButton?,
     val subscribeButton: SubscribeButton?,
-    val navigationEndpoint: NavigationEndpointItem?
+    val navigationEndpoint: NavigationEndpointItem?,
+    val badges: List<VideoMetadataRenderer.Badge?>?
 ) {
     data class SubscriptionButton(
             val subscribed: Boolean?
@@ -170,7 +171,12 @@ internal data class VideoMetadataRenderer(
 
         data class MetadataBadgeRenderer(
                 val label: String?,
-                val style: String?
+                val style: String?,
+                val icon: BadgeIcon?
+        )
+
+        data class BadgeIcon(
+                val iconType: String?
         )
     }
 }

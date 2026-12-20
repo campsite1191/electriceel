@@ -115,6 +115,18 @@ const val LIKE_STATUS_LIKE = "LIKE"
 const val LIKE_STATUS_DISLIKE = "DISLIKE"
 const val LIKE_STATUS_INDIFFERENT = "INDIFFERENT"
 internal fun VideoMetadataRenderer.getVideoOwner() = owner?.videoOwnerRenderer
+
+/**
+ * The owner's channel has YouTube's verified badge: its check icon (not translated), or the style of the verified
+ * badge.
+ */
+internal fun List<VideoMetadataRenderer.Badge?>?.hasVerifiedBadge(): Boolean = this?.any { badge ->
+    val renderer = badge?.metadataBadgeRenderer
+    renderer?.icon?.iconType == BADGE_ICON_VERIFIED || renderer?.style == BADGE_STYLE_VERIFIED
+} ?: false
+
+private const val BADGE_ICON_VERIFIED = "CHECK_CIRCLE_THICK"
+private const val BADGE_STYLE_VERIFIED = "BADGE_STYLE_TYPE_VERIFIED"
 internal fun VideoMetadataRenderer.getTitle() = title?.getText()
 internal fun VideoMetadataRenderer.getLongViewCountText() = viewCount?.videoViewCountRenderer?.viewCount?.getText() ?: viewCountText?.getText()
 internal fun VideoMetadataRenderer.getViewCountText() = viewCount?.videoViewCountRenderer?.shortViewCount?.getText() ?: shortViewCountText?.getText()

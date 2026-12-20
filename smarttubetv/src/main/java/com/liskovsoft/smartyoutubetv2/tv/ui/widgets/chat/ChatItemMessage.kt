@@ -56,7 +56,7 @@ class ChatItemMessage {
             if (comment != null && comment.trim().isNotEmpty()) {
                 val header = ServiceHelper.combineItems(
                     " " + Video.TERTIARY_TEXT_DELIM + " ",
-                    commentItem.authorName,
+                    authorWithBadge(commentItem),
                     commentItem.likeCount?.let { likes(it) },
                     commentItem.publishedDate,
                     commentItem.replyCount,
@@ -83,6 +83,23 @@ class ChatItemMessage {
             return result
         }
 
+        /**
+         * The author's name, with YouTube's verified check after it when the author has one: the Compose list draws the
+         * icon (see ChatIconSpan), as the player's line draws its metadata icons.
+         */
+        private fun authorWithBadge(commentItem: CommentItem): CharSequence? {
+            val authorName = commentItem.authorName
+
+            if (!commentItem.isAuthorVerified || authorName == null) {
+                return authorName
+            }
+
+            val badge = SpannableString(" ")
+            badge.setSpan(ChatIconSpan(R.drawable.modern_ic_check_circle_filled), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+
+            return TextUtils.concat(authorName, badge)
+        }
+
         @JvmStatic
         fun fromSplit(context: Context, commentItem: CommentItem): List<ChatItemMessage> {
             val text = commentItem.message
@@ -101,6 +118,8 @@ class ChatItemMessage {
                         override fun getMessage(): String? = comment
 
                         override fun getAuthorName(): String? = commentItem.authorName
+
+                        override fun isAuthorVerified(): Boolean = commentItem.isAuthorVerified
 
                         override fun getAuthorPhoto(): String? = commentItem.authorPhoto
 

@@ -7,6 +7,7 @@ import androidx.leanback.widget.Action
 import androidx.leanback.widget.ArrayObjectAdapter
 import androidx.leanback.widget.ItemAlignmentFacet
 import androidx.leanback.widget.PlaybackRowPresenter
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerButtons
 import com.liskovsoft.smartyoutubetv2.tv.R
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tooltips.ControlButtonPresenterSelector
@@ -23,6 +24,20 @@ class ModernVideoPlayerGlue(
     playerAdapter: PlayerAdapter,
     actionListener: OnActionClickedListener,
 ) : VideoPlayerGlue(context, playerAdapter, actionListener) {
+    /**
+     * The Compose transport row over this glue's row (see ModernPlaybackFragment): it gets what
+     * the row shows beyond the player itself.
+     */
+    var transportState: ModernTransportState? = null
+        set(value) {
+            field = value
+            value?.quality = qualityInfo.orEmpty()
+            value?.segments = seekSegments
+        }
+
+    private var qualityInfo: String? = null
+    private var seekSegments: List<SeekBarSegment> = emptyList()
+
     override fun onCreateControlButtonPresenterSelector(): ControlButtonPresenterSelector {
         return ModernControlButtonPresenterSelector(false)
     }
@@ -91,5 +106,17 @@ class ModernVideoPlayerGlue(
 
     override fun onCreateSecondaryActions(adapter: ArrayObjectAdapter) {
         adapter.addAll(adapter.size(), getShownActions(PlayerButtons.PLAYER_MODERN))
+    }
+
+    override fun setQualityInfo(info: String?) {
+        super.setQualityInfo(info)
+        qualityInfo = info
+        transportState?.quality = info.orEmpty()
+    }
+
+    override fun setSeekBarSegments(segments: List<SeekBarSegment>?) {
+        super.setSeekBarSegments(segments)
+        seekSegments = segments.orEmpty()
+        transportState?.segments = seekSegments
     }
 }

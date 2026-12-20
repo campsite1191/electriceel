@@ -37,7 +37,7 @@ public class CompactInfoTest {
     public void shortViewsKeepTheirDigits() {
         assertEquals("1.2M", compact("1.2M views"));
         assertEquals("231K", compact("231K views"));
-        assertEquals("3b", compact("3B views"));
+        assertEquals("3B", compact("3B views"));
         assertEquals("1.2K", compact("1.2K views"));
     }
 
@@ -50,7 +50,7 @@ public class CompactInfoTest {
         assertEquals("2.7K", compact("2,767 views"));
         assertEquals("1.2M", compact("1,299,999 views"));
         assertEquals("1K", compact("1,000 views"));
-        assertEquals("3b", compact("3,068,080,060 views"));
+        assertEquals("3B", compact("3,068,080,060 views"));
         assertEquals("446", compact("446 views"));
         assertEquals("1", compact("1 view"));
         assertEquals("0", compact("No views"));
@@ -223,6 +223,28 @@ public class CompactInfoTest {
         assertEquals("Some Channel • 1.2M • LIVE", result.toString());
         assertEquals(result.length() - 4, spanned.getSpanStart(red));
         assertEquals(result.length(), spanned.getSpanEnd(red));
+    }
+
+    /**
+     * The player's line shows the whole age, not the short one: "12 years ago", "in 3 days" for a date to come
+     */
+    @Test
+    public void datesAreFullAges() {
+        assertEquals("11y", compact("Nov 10, 2014"));
+        assertTrue(CompactInfo.hasAge("Nov 10, 2014"));
+        assertEquals("11 years ago", fullAge("Nov 10, 2014"));
+        assertEquals("3 days ago", fullAge("Oct 4, 2026"));
+        assertEquals("in 3 days", fullAge("Oct 10, 2026"));
+        assertEquals("Premieres in 5 days", fullAge("Premieres Oct 12, 2026"));
+        // Already an age: left as it is
+        assertEquals("9 hours ago", fullAge("9 hours ago"));
+        // Not a date
+        assertEquals("Blender", fullAge("Blender"));
+    }
+
+    private static String fullAge(String info) {
+        CharSequence result = CompactInfo.fullAge(info, NOW_MS);
+        return result != null ? result.toString() : null;
     }
 
     private static String compact(String info) {

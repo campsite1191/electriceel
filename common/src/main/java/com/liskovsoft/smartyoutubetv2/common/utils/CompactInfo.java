@@ -20,7 +20,7 @@ import java.util.regex.Pattern;
  * Other videos keep YouTube's.<br/>
  * "Channel • 1.2M views • 9 hours ago" becomes "Channel • 1.2M • 9h". A date becomes the age the same way
  * ("Published on Oct 7, 2026" becomes "2w"), a date to come the time left ("Premieres in 3d").<br/>
- * Counts end in K (thousand), M (million) or b (billion). Ages end in s, min, h, d, w, m (months) or y.<br/>
+ * Counts end in K (thousand), M (million) or B (billion). Ages end in s, min, h, d, w, m (months) or y.<br/>
  * Only the English texts are known, like in OldVideoFilter, which reads the line as it's kept. Anything else is left as it is.
  */
 public class CompactInfo {
@@ -71,6 +71,70 @@ public class CompactInfo {
 
     public static CharSequence compact(CharSequence info) {
         return compact(info, System.currentTimeMillis());
+    }
+
+    /**
+     * The part as its full age ("12 years ago", "Premieres in 3 days"), where [compact] gives the short one
+     * ("12y"): the same dates and prefixes. A part that isn't a date is left as it is.
+     */
+    public static CharSequence fullAge(CharSequence info) {
+        return fullAge(info, System.currentTimeMillis());
+    }
+
+    static CharSequence fullAge(CharSequence info, long nowMs) {
+        if (TextUtils.isEmpty(info)) {
+            return info;
+        }
+
+        String value = BIDI_MARKS.matcher(info.toString()).replaceAll("").trim();
+        DatePart date = parseDatePart(value);
+
+        if (date == null) {
+            return info;
+        }
+
+        return withPrefix(date.prefix, getFullAge(date.timeMs, nowMs));
+    }
+
+    /**
+     * As YouTube's relative dates: "12 years ago", "in 3 days" (DateUtils shows the date itself past a week).
+     */
+    private static String getFullAge(long timeMs, long nowMs) {
+        boolean isFuture = timeMs > nowMs;
+        long ageMs = Math.abs(nowMs - timeMs);
+        String age;
+
+        if (ageMs >= DAY_MS) {
+            age = getDaysAgeFull(getDayDistance(timeMs, nowMs));
+        } else if (ageMs >= HOUR_MS) {
+            age = unit(ageMs / HOUR_MS, "hour");
+        } else if (ageMs >= MINUTE_MS) {
+            age = unit(ageMs / MINUTE_MS, "minute");
+        } else {
+            age = unit(ageMs / SECOND_MS, "second");
+        }
+
+        return isFuture ? "in " + age : age + " ago";
+    }
+
+    private static String getDaysAgeFull(long days) {
+        if (days >= DAYS_IN_YEAR) {
+            return unit(days / DAYS_IN_YEAR, "year");
+        }
+
+        if (days >= DAYS_IN_MONTH) {
+            return unit(days / DAYS_IN_MONTH, "month");
+        }
+
+        if (days >= DAYS_IN_WEEK) {
+            return unit(days / DAYS_IN_WEEK, "week");
+        }
+
+        return unit(days, "day");
+    }
+
+    private static String unit(long count, String unit) {
+        return count + " " + unit + (count == 1 ? "" : "s");
     }
 
     /**
@@ -286,7 +350,7 @@ public class CompactInfo {
             return String.valueOf(value);
         }
 
-        String[] suffixes = {"K", "M", "b"};
+        String[] suffixes = {"K", "M", "B"};
         int index = 0;
         double shortValue = value / 1_000.0;
 
@@ -308,7 +372,7 @@ public class CompactInfo {
             case "m":
                 return "M";
             default:
-                return "b";
+                return "B";
         }
     }
 
@@ -335,6 +399,30 @@ public class CompactInfo {
      * A date of YouTube after a known prefix or none (e.g. "Published on"), or a date of the app after any (e.g. "Premieres")
      */
     private static String compactDate(String part, long nowMs) {
+        DatePart date = parseDatePart(part);
+
+        return date != null ? withPrefix(date.prefix, getAge(date.timeMs, nowMs, date.hasTime)) : null;
+    }
+
+    /**
+     * A date in the part, with its prefix and whether it tells the time
+     */
+    private static final class DatePart {
+        final String prefix;
+        final long timeMs;
+        final boolean hasTime;
+
+        DatePart(String prefix, long timeMs, boolean hasTime) {
+            this.prefix = prefix;
+            this.timeMs = timeMs;
+            this.hasTime = hasTime;
+        }
+    }
+
+    /**
+     * The date in the part: after a known prefix or none (e.g. "Published on"), or after any (e.g. "Premieres") when it's the app's
+     */
+    private static DatePart parseDatePart(String part) {
         if (!YEAR.matcher(part).find()) {
             return null;
         }
@@ -352,7 +440,7 @@ public class CompactInfo {
             }
 
             if (timeMs != null) {
-                return withPrefix(prefix, getAge(timeMs, nowMs, hasTime(date)));
+                return new DatePart(prefix, timeMs, hasTime(date));
             }
 
             int space = part.indexOf(' ', wordStart);

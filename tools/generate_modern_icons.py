@@ -40,7 +40,8 @@ ICONS = [
     ("modern_ic_timestamps_filled", "toc", True),
     ("modern_ic_video_links", "video_library", False),
     ("modern_ic_video_links_filled", "video_library", True),
-    ("modern_ic_visibility", "visibility", False),
+    ("modern_ic_play_arrow", "play_arrow", False),
+    ("modern_ic_check_circle_filled", "check_circle", True),
     ("modern_ic_group", "group", False),
 ]
 
@@ -65,6 +66,10 @@ def translate(path_data: str, dx: float, dy: float) -> str:
     out: list[str] = []
     i = 0
     cmd = ""
+    # Before the first command the current point is the origin: a relative one is measured from it,
+    # so its coordinates are shifted like absolute ones (a path starting with "m", e.g. check_circle,
+    # would stay in the SVG's negative-y half otherwise).
+    started = False
 
     def take(n: int) -> list[float]:
         nonlocal i
@@ -88,14 +93,14 @@ def translate(path_data: str, dx: float, dy: float) -> str:
         upper = cmd.upper()
 
         if upper in "ML":
-            values = shift(take(2), absolute)
+            values = shift(take(2), absolute or not started)
         elif upper == "H":
             values = take(1)
-            if absolute:
+            if absolute or not started:
                 values[0] += dx
         elif upper == "V":
             values = take(1)
-            if absolute:
+            if absolute or not started:
                 values[0] += dy
         elif upper == "C":
             values = shift(take(6), absolute)
@@ -111,6 +116,7 @@ def translate(path_data: str, dx: float, dy: float) -> str:
         else:
             raise ValueError(f"unexpected token {tokens[i]!r} after {cmd!r} in {path_data!r}")
 
+        started = True
         out.append(",".join(fmt(v) for v in values))
         if upper == "M":
             # Subsequent coordinate pairs of an M are implicit linetos.

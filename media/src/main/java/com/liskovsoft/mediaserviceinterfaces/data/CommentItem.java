@@ -9,6 +9,12 @@ public interface CommentItem {
     String getMessage();
     @Nullable
     String getAuthorName();
+    /**
+     * The author has YouTube's verified badge (the check after its name).
+     */
+    default boolean isAuthorVerified() {
+        return false;
+    }
     @Nullable
     String getAuthorPhoto();
     @Nullable

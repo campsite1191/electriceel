@@ -146,6 +146,8 @@
     <dimen name="modern_player_seek_height">13.5dp</dimen>
     <dimen name="modern_player_seek_top">4dp</dimen>
     <dimen name="modern_player_seek_bottom">6.5dp</dimen>
+    <!-- The Compose transport: time line, seek bar and play/pause (90dp), plus the label under it -->
+    <dimen name="modern_player_transport_height">120dp</dimen>
     <dimen name="modern_player_thumbs_bottom">110dp</dimen>
     <dimen name="modern_player_tile_width">276dp</dimen>
     <dimen name="modern_player_tile_thumb_height">154.5dp</dimen>

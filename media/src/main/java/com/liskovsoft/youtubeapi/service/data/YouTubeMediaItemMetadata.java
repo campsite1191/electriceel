@@ -28,6 +28,7 @@ public class YouTubeMediaItemMetadata implements MediaItemMetadata {
     private String mDescription;
     private String mAuthor;
     private String mAuthorImageUrl;
+    private boolean mIsAuthorVerified;
     private String mViewCount;
     private String mLikesCount;
     private String mDislikesCount;
@@ -80,6 +81,7 @@ public class YouTubeMediaItemMetadata implements MediaItemMetadata {
             mediaItemMetadata.mAuthor = videoOwner.getVideoAuthor();
             mediaItemMetadata.mAuthorImageUrl = YouTubeHelper.findOptimalResThumbnailUrl(videoOwner.getThumbnails());
             mediaItemMetadata.mChannelId = videoOwner.getChannelId();
+            mediaItemMetadata.mIsAuthorVerified = videoOwner.isVerified();
             Boolean subscribed = videoOwner.isSubscribed();
             mediaItemMetadata.mIsSubscribed = subscribed != null && subscribed;
         }
@@ -188,6 +190,11 @@ public class YouTubeMediaItemMetadata implements MediaItemMetadata {
     @Override
     public String getAuthor() {
         return mAuthor;
+    }
+
+    @Override
+    public boolean isAuthorVerified() {
+        return mIsAuthorVerified;
     }
 
     @Override
