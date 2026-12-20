@@ -119,27 +119,27 @@ class SabrManifestBuilderLiveTimelineTest {
      */
     private fun liveFormatInfo(lengthSeconds: String?): MediaItemFormatInfo {
         val format = mock(MediaFormat::class.java)
-        `when`(format.getITag()).thenReturn("140")
-        `when`(format.getMimeType()).thenReturn("audio/mp4; codecs=\"mp4a.40.2\"")
-        `when`(format.getTargetDurationSec()).thenReturn(5)
-        `when`(format.getGlobalSegmentList()).thenReturn(null) // a mock's empty list is an OTF format's
-        `when`(format.getSegmentUrlList()).thenReturn(null)
+        `when`(format.iTag).thenReturn("140")
+        `when`(format.mimeType).thenReturn("audio/mp4; codecs=\"mp4a.40.2\"")
+        `when`(format.targetDurationSec).thenReturn(5)
+        `when`(format.globalSegmentList).thenReturn(null) // a mock's empty list is an OTF format's
+        `when`(format.segmentUrlList).thenReturn(null)
 
         val formatInfo = mock(MediaItemFormatInfo::class.java)
         val clientInfo = mock(MediaItemFormatInfo.ClientInfo::class.java)
-        `when`(clientInfo.getClientName()).thenReturn("WEB")
-        `when`(clientInfo.getClientVersion()).thenReturn("test")
-        `when`(clientInfo.getOsName()).thenReturn("")
-        `when`(clientInfo.getOsVersion()).thenReturn("")
-        `when`(formatInfo.getClientInfo()).thenReturn(clientInfo)
-        `when`(formatInfo.getLengthSeconds()).thenReturn(lengthSeconds)
-        `when`(formatInfo.isLive()).thenReturn(true)
-        `when`(formatInfo.getVideoId()).thenReturn("test")
-        `when`(formatInfo.getServerAbrStreamingUrl()).thenReturn("https://media.example/videoplayback")
-        `when`(formatInfo.getAdaptiveFormats()).thenReturn(listOf(format))
-        `when`(formatInfo.getStartSegmentTimeUs()).thenReturn(START_SEGMENT_TIME_US)
-        `when`(formatInfo.getStartSegmentNum()).thenReturn(391_522)
-        `when`(formatInfo.getSegmentDurationUs()).thenReturn(SEGMENT_DURATION_US)
+        `when`(clientInfo.clientName).thenReturn("WEB")
+        `when`(clientInfo.clientVersion).thenReturn("test")
+        `when`(clientInfo.osName).thenReturn("")
+        `when`(clientInfo.osVersion).thenReturn("")
+        `when`(formatInfo.clientInfo).thenReturn(clientInfo)
+        `when`(formatInfo.lengthSeconds).thenReturn(lengthSeconds)
+        `when`(formatInfo.isLive).thenReturn(true)
+        `when`(formatInfo.videoId).thenReturn("test")
+        `when`(formatInfo.serverAbrStreamingUrl).thenReturn("https://media.example/videoplayback")
+        `when`(formatInfo.adaptiveFormats).thenReturn(listOf(format))
+        `when`(formatInfo.startSegmentTimeUs).thenReturn(START_SEGMENT_TIME_US)
+        `when`(formatInfo.startSegmentNum).thenReturn(391_522)
+        `when`(formatInfo.segmentDurationUs).thenReturn(SEGMENT_DURATION_US)
 
         return formatInfo
     }

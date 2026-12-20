@@ -1,18 +1,18 @@
 package com.liskovsoft.mediaserviceinterfaces.data
 
 interface CommentItem {
-    fun getId(): String?
-    fun getMessage(): String?
-    fun getAuthorName(): String?
+    val id: String?
+    val message: String?
+    val authorName: String?
     /**
      * The author has YouTube's verified badge (the check after its name).
      */
-    fun isAuthorVerified(): Boolean = false
-    fun getAuthorPhoto(): String?
-    fun getPublishedDate(): String?
-    fun getNestedCommentsKey(): String?
-    fun isLiked(): Boolean
-    fun getLikeCount(): String?
-    fun getReplyCount(): String?
+    val isAuthorVerified: Boolean get() = false
+    val authorPhoto: String?
+    val publishedDate: String?
+    val nestedCommentsKey: String?
+    val isLiked: Boolean
+    val likeCount: String?
+    val replyCount: String?
     fun isEmpty(): Boolean
 }

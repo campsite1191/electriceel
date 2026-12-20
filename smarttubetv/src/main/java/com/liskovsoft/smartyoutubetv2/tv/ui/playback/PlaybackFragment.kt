@@ -141,6 +141,60 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
 
         // What a glyph fills of its box (see measureMetaIconInk), by drawable: drawn again for every span otherwise.
         private val META_ICON_INK = SparseArray<FloatArray>()
+
+        /**
+         * The ink of a glyph in its box: left, top, right and bottom as shares of it. The drawable's own
+         * viewport isn't readable from it, and the bounds of its path data include the control points of
+         * curves the ink doesn't reach, so it is drawn once into a small alpha bitmap and scanned. Material
+         * symbols fill 62-93% of their grid, each differently, so one box size made thumbs and chat a third
+         * taller than the digits.
+         */
+        @JvmStatic
+        private fun measureMetaIconInk(resId: Int, drawable: Drawable): FloatArray {
+            var ink = META_ICON_INK[resId]
+
+            if (ink != null) {
+                return ink
+            }
+
+            val bitmap = Bitmap.createBitmap(META_ICON_MEASURE_SIZE, META_ICON_MEASURE_SIZE, Bitmap.Config.ALPHA_8)
+            val canvas = Canvas(bitmap)
+            val oldBounds = Rect(drawable.bounds)
+
+            drawable.setBounds(0, 0, META_ICON_MEASURE_SIZE, META_ICON_MEASURE_SIZE)
+            drawable.draw(canvas)
+            drawable.setBounds(oldBounds)
+
+            val pixels = IntArray(META_ICON_MEASURE_SIZE * META_ICON_MEASURE_SIZE)
+            bitmap.getPixels(pixels, 0, META_ICON_MEASURE_SIZE, 0, 0, META_ICON_MEASURE_SIZE, META_ICON_MEASURE_SIZE)
+
+            var left = META_ICON_MEASURE_SIZE
+            var top = META_ICON_MEASURE_SIZE
+            var right = 0
+            var bottom = 0
+
+            for (y in 0 until META_ICON_MEASURE_SIZE) {
+                for (x in 0 until META_ICON_MEASURE_SIZE) {
+                    // Half-covered pixels on: the edge is the middle of the last one, within half a step
+                    if ((pixels[y * META_ICON_MEASURE_SIZE + x] ushr 24) >= 128) {
+                        left = Math.min(left, x)
+                        top = Math.min(top, y)
+                        right = Math.max(right, x + 1)
+                        bottom = Math.max(bottom, y + 1)
+                    }
+                }
+            }
+
+            ink = floatArrayOf(
+                left / META_ICON_MEASURE_SIZE.toFloat(),
+                top / META_ICON_MEASURE_SIZE.toFloat(),
+                right / META_ICON_MEASURE_SIZE.toFloat(),
+                bottom / META_ICON_MEASURE_SIZE.toFloat(),
+            )
+            META_ICON_INK.put(resId, ink)
+
+            return ink
+        }
     }
 
     /**
@@ -594,11 +648,6 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
             playerGlue.getPlayerAdapter().onDetachedFromHost()
             playerGlue.setHost(null)
             this.playerGlue = null
-        }
-        val playerDiagnostics = playerDiagnostics
-        if (playerDiagnostics != null) {
-            playerDiagnostics.show(false)
-            this.playerDiagnostics = null
         }
         playerInitializer.release()
         onPlayerReleased()
@@ -1324,58 +1373,6 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         return author != null && Helpers.equals(part, author)
     }
 
-    /**
-     * The ink of a glyph in its box: left, top, right and bottom as shares of it. The drawable's own
-     * viewport isn't readable from it, and the bounds of its path data include the control points of
-     * curves the ink doesn't reach, so it is drawn once into a small alpha bitmap and scanned. Material
-     * symbols fill 62-93% of their grid, each differently, so one box size made thumbs and chat a third
-     * taller than the digits.
-     */
-    private fun measureMetaIconInk(resId: Int, drawable: Drawable): FloatArray {
-        var ink = META_ICON_INK[resId]
-
-        if (ink != null) {
-            return ink
-        }
-
-        val bitmap = Bitmap.createBitmap(META_ICON_MEASURE_SIZE, META_ICON_MEASURE_SIZE, Bitmap.Config.ALPHA_8)
-        val canvas = Canvas(bitmap)
-        val oldBounds = Rect(drawable.bounds)
-
-        drawable.setBounds(0, 0, META_ICON_MEASURE_SIZE, META_ICON_MEASURE_SIZE)
-        drawable.draw(canvas)
-        drawable.setBounds(oldBounds)
-
-        val pixels = IntArray(META_ICON_MEASURE_SIZE * META_ICON_MEASURE_SIZE)
-        bitmap.getPixels(pixels, 0, META_ICON_MEASURE_SIZE, 0, 0, META_ICON_MEASURE_SIZE, META_ICON_MEASURE_SIZE)
-
-        var left = META_ICON_MEASURE_SIZE
-        var top = META_ICON_MEASURE_SIZE
-        var right = 0
-        var bottom = 0
-
-        for (y in 0 until META_ICON_MEASURE_SIZE) {
-            for (x in 0 until META_ICON_MEASURE_SIZE) {
-                // Half-covered pixels on: the edge is the middle of the last one, within half a step
-                if ((pixels[y * META_ICON_MEASURE_SIZE + x] ushr 24) >= 128) {
-                    left = Math.min(left, x)
-                    top = Math.min(top, y)
-                    right = Math.max(right, x + 1)
-                    bottom = Math.max(bottom, y + 1)
-                }
-            }
-        }
-
-        ink = floatArrayOf(
-            left / META_ICON_MEASURE_SIZE.toFloat(),
-            top / META_ICON_MEASURE_SIZE.toFloat(),
-            right / META_ICON_MEASURE_SIZE.toFloat(),
-            bottom / META_ICON_MEASURE_SIZE.toFloat(),
-        )
-        META_ICON_INK.put(resId, ink)
-
-        return ink
-    }
 
     /**
      * The icons of the metadata line (views, subscribers, like, dislike, comments): the same vectors as the
@@ -2077,7 +2074,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
 
         if (row is ListRow) {
             val adapter = row.getAdapter() as VideoGroupObjectAdapter
-            result = VideoGroup.from(adapter.getAll())
+            result = VideoGroup.from(adapter.all)
         }
 
         return result

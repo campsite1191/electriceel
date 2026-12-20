@@ -74,8 +74,8 @@ class InfoCardController : BasePlayerController(), OnDataChange {
             return
         }
 
-        if (item.getType() == InfoCardItem.TYPE_LINK) {
-            Utils.openLink(getContext(), item.getUrl())
+        if (item.type == InfoCardItem.TYPE_LINK) {
+            Utils.openLink(getContext(), item.url)
             return
         }
 
@@ -244,7 +244,7 @@ class InfoCardController : BasePlayerController(), OnDataChange {
                     hasNew = true
                 }
 
-                if (latest == null || item.getStartMs() > latest!!.getStartMs()) {
+                if (latest == null || item.startMs > latest!!.startMs) {
                     latest = item
                 }
             }
@@ -274,20 +274,20 @@ class InfoCardController : BasePlayerController(), OnDataChange {
          * Where YouTube shows the card's teaser, on the video's time: from its start for the teaser's time, not past its end
          */
         private fun isTeaserTime(item: InfoCardItem, positionMs: Long): Boolean {
-            var endMs = item.getStartMs() + item.getTeaserDurationMs()
+            var endMs = item.startMs + item.teaserDurationMs
 
-            if (item.getEndMs() >= 0) {
-                endMs = Math.min(endMs, item.getEndMs())
+            if (item.endMs >= 0) {
+                endMs = Math.min(endMs, item.endMs)
             }
 
-            return positionMs >= item.getStartMs() && positionMs < endMs
+            return positionMs >= item.startMs && positionMs < endMs
         }
 
         /**
          * Started and not over
          */
         private fun isActive(item: InfoCardItem, positionMs: Long): Boolean =
-            positionMs >= item.getStartMs() && (item.getEndMs() < 0 || positionMs < item.getEndMs())
+            positionMs >= item.startMs && (item.endMs < 0 || positionMs < item.endMs)
     }
 
     companion object {
@@ -311,7 +311,7 @@ class InfoCardController : BasePlayerController(), OnDataChange {
             }
 
             for (item in items) {
-                if (item != null && hasTarget(item) && item.getStartMs() >= 0 && item.getTeaserDurationMs() > 0) {
+                if (item != null && hasTarget(item) && item.startMs >= 0 && item.teaserDurationMs > 0) {
                     result.add(item)
                 }
             }
@@ -319,11 +319,11 @@ class InfoCardController : BasePlayerController(), OnDataChange {
             return result
         }
 
-        private fun hasTarget(item: InfoCardItem): Boolean = when (item.getType()) {
-            InfoCardItem.TYPE_VIDEO -> item.getVideoId() != null
-            InfoCardItem.TYPE_PLAYLIST -> item.getVideoId() != null || item.getPlaylistId() != null
-            InfoCardItem.TYPE_CHANNEL -> item.getChannelId() != null
-            InfoCardItem.TYPE_LINK -> item.getUrl() != null
+        private fun hasTarget(item: InfoCardItem): Boolean = when (item.type) {
+            InfoCardItem.TYPE_VIDEO -> item.videoId != null
+            InfoCardItem.TYPE_PLAYLIST -> item.videoId != null || item.playlistId != null
+            InfoCardItem.TYPE_CHANNEL -> item.channelId != null
+            InfoCardItem.TYPE_LINK -> item.url != null
             else -> false
         }
 
@@ -334,15 +334,15 @@ class InfoCardController : BasePlayerController(), OnDataChange {
         @JvmStatic
         fun toVideo(item: InfoCardItem): Video? {
             val video = Video()
-            video.title = item.getTitle()
-            video.cardImageUrl = item.getImageUrl()
+            video.title = item.title
+            video.cardImageUrl = item.imageUrl
 
-            when (item.getType()) {
+            when (item.type) {
                 InfoCardItem.TYPE_VIDEO, InfoCardItem.TYPE_PLAYLIST -> {
-                    video.videoId = item.getVideoId()
-                    video.playlistId = item.getPlaylistId()
+                    video.videoId = item.videoId
+                    video.playlistId = item.playlistId
                 }
-                InfoCardItem.TYPE_CHANNEL -> video.channelId = item.getChannelId()
+                InfoCardItem.TYPE_CHANNEL -> video.channelId = item.channelId
                 else -> return null
             }
 

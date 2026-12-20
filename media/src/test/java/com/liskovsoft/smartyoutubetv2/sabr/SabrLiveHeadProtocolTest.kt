@@ -148,10 +148,10 @@ class SabrLiveHeadProtocolTest {
 
     private fun clientInfo(): MediaItemFormatInfo.ClientInfo {
         val clientInfo = mock(MediaItemFormatInfo.ClientInfo::class.java)
-        `when`(clientInfo.getClientName()).thenReturn("WEB")
-        `when`(clientInfo.getClientVersion()).thenReturn("test")
-        `when`(clientInfo.getOsName()).thenReturn("")
-        `when`(clientInfo.getOsVersion()).thenReturn("")
+        `when`(clientInfo.clientName).thenReturn("WEB")
+        `when`(clientInfo.clientVersion).thenReturn("test")
+        `when`(clientInfo.osName).thenReturn("")
+        `when`(clientInfo.osVersion).thenReturn("")
         return clientInfo
     }
 

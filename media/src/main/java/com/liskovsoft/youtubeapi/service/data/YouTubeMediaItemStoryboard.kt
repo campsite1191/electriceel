@@ -8,9 +8,9 @@ class YouTubeMediaItemStoryboard(storyboard: Storyboard) : MediaItemStoryboard {
     private val mStoryboard: Storyboard = storyboard
     private var mSize: Size? = null
 
-    override fun getGroupDurationMS(): Int = mStoryboard.getGroupDurationMS()
+    override val groupDurationMS: Int get() = mStoryboard.getGroupDurationMS()
 
-    override fun getGroupSize(): Size {
+    override val groupSize: Size get() {
         if (mSize == null) {
             mSize = Size(mStoryboard.getGroupSize())
         }
@@ -18,21 +18,21 @@ class YouTubeMediaItemStoryboard(storyboard: Storyboard) : MediaItemStoryboard {
     }
 
     override fun getGroupUrl(imgNum: Int): String {
-        return mStoryboard.getGroupUrl(imgNum + mSize!!.getStartNum())
+        return mStoryboard.getGroupUrl(imgNum + mSize!!.startNum)
     }
 
     class Size(private val mSize: YouTubeStoryParser.Size) : MediaItemStoryboard.Size {
-        override fun getDurationEachMS(): Int = mSize.getDurationEachMS()
+        override val durationEachMS: Int get() = mSize.getDurationEachMS()
 
-        override fun getStartNum(): Int = mSize.getStartNum()
+        override val startNum: Int get() = mSize.getStartNum()
 
-        override fun getWidth(): Int = mSize.getWidth()
+        override val width: Int get() = mSize.getWidth()
 
-        override fun getHeight(): Int = mSize.getHeight()
+        override val height: Int get() = mSize.getHeight()
 
-        override fun getRowCount(): Int = mSize.getRowCount()
+        override val rowCount: Int get() = mSize.getRowCount()
 
-        override fun getColCount(): Int = mSize.getColCount()
+        override val colCount: Int get() = mSize.getColCount()
     }
 
     companion object {

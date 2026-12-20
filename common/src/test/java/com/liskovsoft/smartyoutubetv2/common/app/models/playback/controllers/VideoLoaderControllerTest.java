@@ -1233,7 +1233,7 @@ public class VideoLoaderControllerTest {
         }
 
         @Override
-        Observable<MediaItemFormatInfo> fetchStreams(String videoId) {
+        public Observable<MediaItemFormatInfo> fetchStreams(String videoId) {
             mFetches++;
             return mFetched != null ? Observable.just(mFetched) : Observable.error(new IllegalStateException("offline"));
         }

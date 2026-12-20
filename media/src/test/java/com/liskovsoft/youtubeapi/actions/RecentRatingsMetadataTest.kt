@@ -2,9 +2,9 @@ package com.liskovsoft.youtubeapi.actions
 
 import com.google.gson.Gson
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata
-import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata.LIKE_STATUS_DISLIKE
-import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata.LIKE_STATUS_INDIFFERENT
-import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata.LIKE_STATUS_LIKE
+import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata.Companion.LIKE_STATUS_DISLIKE
+import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata.Companion.LIKE_STATUS_INDIFFERENT
+import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata.Companion.LIKE_STATUS_LIKE
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences
 import com.liskovsoft.youtubeapi.next.v2.gen.WatchNextResult
 import com.liskovsoft.youtubeapi.next.v2.impl.MediaItemMetadataImpl

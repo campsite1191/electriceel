@@ -23,8 +23,8 @@ class InfoCardsService private constructor() {
             .setVideoId(videoId)
             .build()
         val wrapper: Call<InfoCardsResult> = mInfoCardsApi.getInfoCards(
-            query, CLIENT.getUserAgent(), CLIENT.innerTubeName,
-            CLIENT.getClientVersion()
+            query, CLIENT.userAgent, CLIENT.innerTubeName,
+            CLIENT.clientVersion
         )
         val result: InfoCardsResult?
 

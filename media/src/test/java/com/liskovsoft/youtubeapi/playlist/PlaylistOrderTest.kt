@@ -147,8 +147,8 @@ class PlaylistOrderTest {
 
     private fun item(title: String, channelId: String): YouTubeMediaItem {
         return YouTubeMediaItem().apply {
-            this.title = title
-            this.channelId = channelId
+            setTitle(title)
+            setChannelId(channelId)
         }
     }
 }

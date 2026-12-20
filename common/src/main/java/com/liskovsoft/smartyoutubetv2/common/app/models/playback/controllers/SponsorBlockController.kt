@@ -158,8 +158,8 @@ class SponsorBlockController : BasePlayerController() {
         var first: SponsorSegment? = null
 
         for (segment in all) {
-            if (isAutoSkip(segment) && segment.getEndMs() >= durationMs - SKIP_TO_END_SLACK_MS &&
-                (first == null || segment.getStartMs() < first!!.getStartMs())
+            if (isAutoSkip(segment) && segment.endMs >= durationMs - SKIP_TO_END_SLACK_MS &&
+                (first == null || segment.startMs < first!!.startMs)
             ) {
                 first = segment
             }
@@ -173,8 +173,8 @@ class SponsorBlockController : BasePlayerController() {
             val current = first ?: break
 
             for (segment in all) {
-                if (isAutoSkip(segment) && segment.getStartMs() < current.getStartMs() &&
-                    isPositionInsideSegment(segment.getEndMs() + CHAIN_GAP_MS, current)
+                if (isAutoSkip(segment) && segment.startMs < current.startMs &&
+                    isPositionInsideSegment(segment.endMs + CHAIN_GAP_MS, current)
                 ) {
                     first = segment
                     isChained = true
@@ -183,14 +183,14 @@ class SponsorBlockController : BasePlayerController() {
             }
         }
 
-        return first?.getStartMs() ?: -1
+        return first?.startMs ?: -1
     }
 
     /**
      * The app skips the segment by itself (SKIP_ONLY, SKIP_WITH_TOAST)
      */
     private fun isAutoSkip(segment: SponsorSegment): Boolean {
-        val action = getSponsorBlockData().getAction(segment.getCategory())
+        val action = getSponsorBlockData().getAction(segment.category)
 
         return action == SponsorBlockData.ACTION_SKIP_ONLY || action == SponsorBlockData.ACTION_SKIP_WITH_TOAST
     }
@@ -244,7 +244,7 @@ class SponsorBlockController : BasePlayerController() {
 
         val speed = getPlayer()?.getSpeed() ?: return false
         val windowSizeMs = (2_000 * speed).toLong()
-        return positionMs >= segment.getStartMs() && positionMs <= Math.min(segment.getStartMs() + windowSizeMs, segment.getEndMs())
+        return positionMs >= segment.startMs && positionMs <= Math.min(segment.startMs + windowSizeMs, segment.endMs)
     }
 
     private fun simpleSkip(skipPosMs: Long) {
@@ -318,16 +318,16 @@ class SponsorBlockController : BasePlayerController() {
         val durationMs = player.getDurationMs()
 
         for (sponsorSegment in segments) {
-            if (!getSponsorBlockData().isColorMarkerEnabled(sponsorSegment.getCategory())) {
+            if (!getSponsorBlockData().isColorMarkerEnabled(sponsorSegment.category)) {
                 continue
             }
 
             val seekBarSegment = SeekBarSegment()
-            val startRatio = sponsorSegment.getStartMs().toFloat() / durationMs // Range: [0, 1]
-            val endRatio = sponsorSegment.getEndMs().toFloat() / durationMs // Range: [0, 1]
+            val startRatio = sponsorSegment.startMs.toFloat() / durationMs // Range: [0, 1]
+            val endRatio = sponsorSegment.endMs.toFloat() / durationMs // Range: [0, 1]
             seekBarSegment.startProgress = startRatio
             seekBarSegment.endProgress = endRatio
-            seekBarSegment.color = ContextCompat.getColor(context, getSponsorBlockData().getColorRes(sponsorSegment.getCategory()))
+            seekBarSegment.color = ContextCompat.getColor(context, getSponsorBlockData().getColorRes(sponsorSegment.category))
             result.add(seekBarSegment)
         }
 
@@ -355,7 +355,7 @@ class SponsorBlockController : BasePlayerController() {
         var foundSegment: MutableList<SponsorSegment>? = null
 
         for (segment in segments) {
-            val action = getSponsorBlockData().getAction(segment.getCategory())
+            val action = getSponsorBlockData().getAction(segment.category)
             val isSkipAction = action == SponsorBlockData.ACTION_SKIP_ONLY ||
                     action == SponsorBlockData.ACTION_SKIP_WITH_TOAST
             if (foundSegment == null) {
@@ -370,7 +370,7 @@ class SponsorBlockController : BasePlayerController() {
                 }
             } else {
                 val lastSegment = foundSegment[foundSegment.size - 1]
-                if (isSkipAction && isPositionInsideSegment(lastSegment.getEndMs() + CHAIN_GAP_MS, segment)) {
+                if (isSkipAction && isPositionInsideSegment(lastSegment.endMs + CHAIN_GAP_MS, segment)) {
                     foundSegment.add(segment)
                 }
             }
@@ -389,12 +389,12 @@ class SponsorBlockController : BasePlayerController() {
 
         val lastSegment = foundSegments[foundSegments.size - 1]
 
-        val resId = getSponsorBlockData().getLocalizedRes(lastSegment.getCategory())
-        val skipMessage = if (resId != null) getContext()?.getString(resId) else lastSegment.getCategory()
+        val resId = getSponsorBlockData().getLocalizedRes(lastSegment.category)
+        val skipMessage = if (resId != null) getContext()?.getString(resId) else lastSegment.category
 
-        val type = getSponsorBlockData().getAction(lastSegment.getCategory())
+        val type = getSponsorBlockData().getAction(lastSegment.category)
 
-        val skipPosMs = lastSegment.getEndMs()
+        val skipPosMs = lastSegment.endMs
         // Fix infinite skip loop by ignoring short segments. TextureView has a seek bug.
         val skipDurationMs = Math.min(skipPosMs, player.getDurationMs()) - player.getPositionMs()
         val isDurationIgnored = (skipDurationMs < 10_000 && getPlayerTweaksData().isTextureViewEnabled) ||

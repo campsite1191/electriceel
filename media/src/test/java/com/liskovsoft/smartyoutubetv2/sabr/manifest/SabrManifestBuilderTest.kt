@@ -28,26 +28,26 @@ class SabrManifestBuilderTest {
     fun preservesVisitorCookieAndExternalCaptionUrl() {
         val formatInfo = mock(MediaItemFormatInfo::class.java)
         val clientInfo = mock(MediaItemFormatInfo.ClientInfo::class.java)
-        `when`(clientInfo.getClientName()).thenReturn("WEB")
-        `when`(clientInfo.getClientVersion()).thenReturn("test")
-        `when`(clientInfo.getOsName()).thenReturn("")
-        `when`(clientInfo.getOsVersion()).thenReturn("")
-        `when`(formatInfo.getClientInfo()).thenReturn(clientInfo)
-        `when`(formatInfo.getLengthSeconds()).thenReturn("60")
-        `when`(formatInfo.getMediaDurationMs()).thenAnswer {
-            MediaItemFormatInfo.getMediaDurationMs(formatInfo.getAdaptiveFormats(), formatInfo.getLengthSeconds())
+        `when`(clientInfo.clientName).thenReturn("WEB")
+        `when`(clientInfo.clientVersion).thenReturn("test")
+        `when`(clientInfo.osName).thenReturn("")
+        `when`(clientInfo.osVersion).thenReturn("")
+        `when`(formatInfo.clientInfo).thenReturn(clientInfo)
+        `when`(formatInfo.lengthSeconds).thenReturn("60")
+        `when`(formatInfo.mediaDurationMs).thenAnswer {
+            MediaItemFormatInfo.getMediaDurationMs(formatInfo.adaptiveFormats, formatInfo.lengthSeconds)
         }
-        `when`(formatInfo.getVideoId()).thenReturn("test")
-        `when`(formatInfo.getServerAbrStreamingUrl())
+        `when`(formatInfo.videoId).thenReturn("test")
+        `when`(formatInfo.serverAbrStreamingUrl)
             .thenReturn("https://media.example/videoplayback")
-        `when`(formatInfo.getAdaptiveFormats()).thenReturn(emptyList())
-        `when`(formatInfo.getVisitorCookie()).thenReturn("VISITOR_INFO1_LIVE=test")
+        `when`(formatInfo.adaptiveFormats).thenReturn(emptyList())
+        `when`(formatInfo.visitorCookie).thenReturn("VISITOR_INFO1_LIVE=test")
         val subtitle = mock(MediaSubtitle::class.java)
-        `when`(subtitle.getMimeType()).thenReturn(MimeTypes.TEXT_VTT)
-        `when`(subtitle.getLanguageCode()).thenReturn("en")
-        `when`(subtitle.getVssId()).thenReturn("en")
-        `when`(subtitle.getBaseUrl()).thenReturn("https://www.youtube.com/api/timedtext?lang=en")
-        `when`(formatInfo.getSubtitles()).thenReturn(listOf(subtitle))
+        `when`(subtitle.mimeType).thenReturn(MimeTypes.TEXT_VTT)
+        `when`(subtitle.languageCode).thenReturn("en")
+        `when`(subtitle.vssId).thenReturn("en")
+        `when`(subtitle.baseUrl).thenReturn("https://www.youtube.com/api/timedtext?lang=en")
+        `when`(formatInfo.subtitles).thenReturn(listOf(subtitle))
 
         val manifest = SabrManifestBuilder().build(formatInfo)
 
@@ -56,7 +56,7 @@ class SabrManifestBuilderTest {
         val captions = manifest.getPeriod(0).adaptationSets[0]
         assertEquals(C.TRACK_TYPE_TEXT, captions.type)
         val representation = captions.representations[0]
-        assertEquals(subtitle.getBaseUrl(), representation.baseUrl)
+        assertEquals(subtitle.baseUrl, representation.baseUrl)
         assertEquals(MimeTypes.TEXT_VTT, representation.format.containerMimeType)
         assertEquals(1, representation.getIndex()!!.getSegmentCount(60_000_000))
     }
@@ -69,10 +69,10 @@ class SabrManifestBuilderTest {
     fun theClientNameIsUpperCasedTheSameInAnyLocale() {
         val defaultLocale = Locale.getDefault()
         val clientInfo = mock(MediaItemFormatInfo.ClientInfo::class.java)
-        `when`(clientInfo.getClientName()).thenReturn("iOS")
-        `when`(clientInfo.getClientVersion()).thenReturn("test")
-        `when`(clientInfo.getOsName()).thenReturn("iPhone")
-        `when`(clientInfo.getOsVersion()).thenReturn("")
+        `when`(clientInfo.clientName).thenReturn("iOS")
+        `when`(clientInfo.clientVersion).thenReturn("test")
+        `when`(clientInfo.osName).thenReturn("iPhone")
+        `when`(clientInfo.osVersion).thenReturn("")
 
         try {
             Locale.setDefault(Locale.forLanguageTag("tr-TR"))
@@ -126,9 +126,9 @@ class SabrManifestBuilderTest {
     @Test
     fun aLiveStreamsTimelineStartsAtItsStartSegment() {
         val formatInfo = videoFormatInfo("0", true, liveAudio(2))
-        `when`(formatInfo.getStartSegmentTimeUs()).thenReturn(START_SEGMENT_TIME_US)
-        `when`(formatInfo.getStartSegmentNum()).thenReturn(391_522)
-        `when`(formatInfo.getSegmentDurationUs()).thenReturn(4_999_839)
+        `when`(formatInfo.startSegmentTimeUs).thenReturn(START_SEGMENT_TIME_US)
+        `when`(formatInfo.startSegmentNum).thenReturn(391_522)
+        `when`(formatInfo.segmentDurationUs).thenReturn(4_999_839)
 
         val manifest = SabrManifestBuilder().build(formatInfo)
 
@@ -140,7 +140,7 @@ class SabrManifestBuilderTest {
     @Test
     fun aLiveSegmentsTargetIsTheFormatsElseTheHeadsAverage() {
         val average = videoFormatInfo("0", true, liveAudio(0))
-        `when`(average.getSegmentDurationUs()).thenReturn(999_986)
+        `when`(average.segmentDurationUs).thenReturn(999_986)
         assertEquals(1, SabrManifestBuilder().build(average).liveSegmentTargetDurationSec)
 
         val none = videoFormatInfo("0", true, liveAudio(0))
@@ -199,12 +199,12 @@ class SabrManifestBuilderTest {
             "https://rr2---sn-new.googlevideo.com/videoplayback", "bmV3", "cG90", "WEB",
             audio("1700000000000000")
         )
-        `when`(otherVideo.getVideoId()).thenReturn("other")
+        `when`(otherVideo.videoId).thenReturn("other")
         val live = sabrFormatInfo(
             "https://rr2---sn-new.googlevideo.com/videoplayback", "bmV3", "cG90", "WEB",
             audio("1700000000000000")
         )
-        `when`(live.isLive()).thenReturn(true)
+        `when`(live.isLive).thenReturn(true)
 
         assertFalse(
             SabrManifestBuilder.refresh(
@@ -242,7 +242,7 @@ class SabrManifestBuilderTest {
     @Test
     fun marksSuperResolutionFormats() {
         val upscaled = audio("123")
-        `when`(upscaled.getXtags()).thenReturn("acont=cont.1;sr=1")
+        `when`(upscaled.xtags).thenReturn("acont=cont.1;sr=1")
 
         val manifest = SabrManifestBuilder().build(videoFormatInfo("60", false, upscaled))
         val format = manifest.getPeriod(0).adaptationSets[0].representations[0].format
@@ -256,14 +256,14 @@ class SabrManifestBuilderTest {
     @Test
     fun videoFormatCarriesColorInfo() {
         val video = mock(MediaFormat::class.java)
-        `when`(video.getITag()).thenReturn("337")
-        `when`(video.getMimeType()).thenReturn("video/webm; codecs=\"vp9.2\"")
-        `when`(video.getBitrate()).thenReturn("12000000")
-        `when`(video.getWidth()).thenReturn(3840)
-        `when`(video.getHeight()).thenReturn(2160)
-        `when`(video.getFps()).thenReturn("60")
-        `when`(video.getGlobalSegmentList()).thenReturn(null)
-        `when`(video.getSegmentUrlList()).thenReturn(null)
+        `when`(video.iTag).thenReturn("337")
+        `when`(video.mimeType).thenReturn("video/webm; codecs=\"vp9.2\"")
+        `when`(video.bitrate).thenReturn("12000000")
+        `when`(video.width).thenReturn(3840)
+        `when`(video.height).thenReturn(2160)
+        `when`(video.fps).thenReturn("60")
+        `when`(video.globalSegmentList).thenReturn(null)
+        `when`(video.segmentUrlList).thenReturn(null)
 
         val manifest = SabrManifestBuilder().build(videoFormatInfo("60", false, video))
         val format = manifest.getPeriod(0).adaptationSets[0].representations[0].format
@@ -279,14 +279,14 @@ class SabrManifestBuilderTest {
     ): MediaItemFormatInfo {
         val formatInfo = videoFormatInfo("60", false, *formats)
         val clientInfo = mock(MediaItemFormatInfo.ClientInfo::class.java)
-        `when`(clientInfo.getClientName()).thenReturn(client)
-        `when`(clientInfo.getClientVersion()).thenReturn("test")
-        `when`(clientInfo.getOsName()).thenReturn("")
-        `when`(clientInfo.getOsVersion()).thenReturn("")
-        `when`(formatInfo.getClientInfo()).thenReturn(clientInfo)
-        `when`(formatInfo.getServerAbrStreamingUrl()).thenReturn(url)
-        `when`(formatInfo.getVideoPlaybackUstreamerConfig()).thenReturn(ustreamerConfig)
-        `when`(formatInfo.getPoToken()).thenReturn(poToken)
+        `when`(clientInfo.clientName).thenReturn(client)
+        `when`(clientInfo.clientVersion).thenReturn("test")
+        `when`(clientInfo.osName).thenReturn("")
+        `when`(clientInfo.osVersion).thenReturn("")
+        `when`(formatInfo.clientInfo).thenReturn(clientInfo)
+        `when`(formatInfo.serverAbrStreamingUrl).thenReturn(url)
+        `when`(formatInfo.videoPlaybackUstreamerConfig).thenReturn(ustreamerConfig)
+        `when`(formatInfo.poToken).thenReturn(poToken)
 
         return formatInfo
     }
@@ -296,12 +296,12 @@ class SabrManifestBuilderTest {
      */
     private fun audio(lmt: String): MediaFormat {
         val format = mock(MediaFormat::class.java)
-        `when`(format.getITag()).thenReturn("140")
-        `when`(format.getMimeType()).thenReturn("audio/mp4; codecs=\"mp4a.40.2\"")
-        `when`(format.getLmt()).thenReturn(lmt)
-        `when`(format.getXtags()).thenReturn("CggKA2RyYxIBMQ")
-        `when`(format.getGlobalSegmentList()).thenReturn(null) // a mock's empty list is an OTF format's
-        `when`(format.getSegmentUrlList()).thenReturn(null)
+        `when`(format.iTag).thenReturn("140")
+        `when`(format.mimeType).thenReturn("audio/mp4; codecs=\"mp4a.40.2\"")
+        `when`(format.lmt).thenReturn(lmt)
+        `when`(format.xtags).thenReturn("CggKA2RyYxIBMQ")
+        `when`(format.globalSegmentList).thenReturn(null) // a mock's empty list is an OTF format's
+        `when`(format.segmentUrlList).thenReturn(null)
 
         return format
     }
@@ -313,19 +313,19 @@ class SabrManifestBuilderTest {
     private fun videoFormatInfo(lengthSeconds: String, isLive: Boolean, vararg formats: MediaFormat): MediaItemFormatInfo {
         val formatInfo = mock(MediaItemFormatInfo::class.java)
         val clientInfo = mock(MediaItemFormatInfo.ClientInfo::class.java)
-        `when`(clientInfo.getClientName()).thenReturn("WEB")
-        `when`(clientInfo.getClientVersion()).thenReturn("test")
-        `when`(clientInfo.getOsName()).thenReturn("")
-        `when`(clientInfo.getOsVersion()).thenReturn("")
-        `when`(formatInfo.getClientInfo()).thenReturn(clientInfo)
-        `when`(formatInfo.getLengthSeconds()).thenReturn(lengthSeconds)
-        `when`(formatInfo.isLive()).thenReturn(isLive)
-        `when`(formatInfo.getMediaDurationMs()).thenAnswer {
-            MediaItemFormatInfo.getMediaDurationMs(formatInfo.getAdaptiveFormats(), formatInfo.getLengthSeconds())
+        `when`(clientInfo.clientName).thenReturn("WEB")
+        `when`(clientInfo.clientVersion).thenReturn("test")
+        `when`(clientInfo.osName).thenReturn("")
+        `when`(clientInfo.osVersion).thenReturn("")
+        `when`(formatInfo.clientInfo).thenReturn(clientInfo)
+        `when`(formatInfo.lengthSeconds).thenReturn(lengthSeconds)
+        `when`(formatInfo.isLive).thenReturn(isLive)
+        `when`(formatInfo.mediaDurationMs).thenAnswer {
+            MediaItemFormatInfo.getMediaDurationMs(formatInfo.adaptiveFormats, formatInfo.lengthSeconds)
         }
-        `when`(formatInfo.getVideoId()).thenReturn("test")
-        `when`(formatInfo.getServerAbrStreamingUrl()).thenReturn("https://media.example/videoplayback")
-        `when`(formatInfo.getAdaptiveFormats()).thenReturn(formats.toList())
+        `when`(formatInfo.videoId).thenReturn("test")
+        `when`(formatInfo.serverAbrStreamingUrl).thenReturn("https://media.example/videoplayback")
+        `when`(formatInfo.adaptiveFormats).thenReturn(formats.toList())
 
         return formatInfo
     }
@@ -335,11 +335,11 @@ class SabrManifestBuilderTest {
      */
     private fun liveAudio(targetDurationSec: Int): MediaFormat {
         val format = mock(MediaFormat::class.java)
-        `when`(format.getITag()).thenReturn("140")
-        `when`(format.getMimeType()).thenReturn("audio/mp4; codecs=\"mp4a.40.2\"")
-        `when`(format.getTargetDurationSec()).thenReturn(targetDurationSec)
-        `when`(format.getGlobalSegmentList()).thenReturn(null) // a mock's empty list is an OTF format's
-        `when`(format.getSegmentUrlList()).thenReturn(null)
+        `when`(format.iTag).thenReturn("140")
+        `when`(format.mimeType).thenReturn("audio/mp4; codecs=\"mp4a.40.2\"")
+        `when`(format.targetDurationSec).thenReturn(targetDurationSec)
+        `when`(format.globalSegmentList).thenReturn(null) // a mock's empty list is an OTF format's
+        `when`(format.segmentUrlList).thenReturn(null)
 
         return format
     }
@@ -349,7 +349,7 @@ class SabrManifestBuilderTest {
      */
     private fun format(approxDurationMs: Int): MediaFormat {
         val format = mock(MediaFormat::class.java)
-        `when`(format.getApproxDurationMs()).thenReturn(approxDurationMs)
+        `when`(format.approxDurationMs).thenReturn(approxDurationMs)
 
         return format
     }

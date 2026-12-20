@@ -18,17 +18,17 @@ class CommentGroupImplTest {
     @Test
     fun anAnswerWithCommentsLacksNothing() {
         assertNull(group(listOf(CommentItemWrapper(CommentItemWrapper.CommentThreadRenderer(
-            CommentItemWrapper.CommentThreadRenderer.Comment(renderer())), null))).getEmptyReason())
+            CommentItemWrapper.CommentThreadRenderer.Comment(renderer())), null))).emptyReason)
     }
 
     @Test
     fun anEmptyAnswerSaysWhatItLacked() {
-        assertEquals("no continuationContents", CommentGroupImpl(CommentsResult(null)).getEmptyReason())
+        assertEquals("no continuationContents", CommentGroupImpl(CommentsResult(null)).emptyReason)
         assertEquals("no continuationContents, onResponseReceivedEndpoints instead",
-            CommentGroupImpl(CommentsResult(null, listOf(mapOf("reloadContinuationItemsCommand" to null)))).getEmptyReason())
-        assertEquals("no itemSectionContinuation", CommentGroupImpl(CommentsResult(ContinuationContents(null))).getEmptyReason())
-        assertEquals("no contents", group(null).getEmptyReason())
-        assertEquals("2 items, none a comment", group(listOf(CommentItemWrapper(null, null), null)).getEmptyReason())
+            CommentGroupImpl(CommentsResult(null, listOf(mapOf("reloadContinuationItemsCommand" to null)))).emptyReason)
+        assertEquals("no itemSectionContinuation", CommentGroupImpl(CommentsResult(ContinuationContents(null))).emptyReason)
+        assertEquals("no contents", group(null).emptyReason)
+        assertEquals("2 items, none a comment", group(listOf(CommentItemWrapper(null, null), null)).emptyReason)
     }
 
     private fun group(contents: List<CommentItemWrapper?>?): CommentGroupImpl {

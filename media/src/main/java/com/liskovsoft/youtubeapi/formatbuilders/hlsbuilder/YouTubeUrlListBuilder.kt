@@ -35,7 +35,7 @@ class YouTubeUrlListBuilder(formatInfo: MediaItemFormatInfo) : UrlListBuilder {
         // Put hq items on top.
         // Note, hq items sometimes cannot be played.
         for (item in mVideos) {
-            list.add(0, item.getUrl()!!)
+            list.add(0, item.url!!)
         }
 
         return list
@@ -47,7 +47,7 @@ class YouTubeUrlListBuilder(formatInfo: MediaItemFormatInfo) : UrlListBuilder {
             val builder: UrlListBuilder = YouTubeUrlListBuilder(formatInfo)
 
             if (formatInfo.containsUrlFormats()) {
-                for (format in formatInfo.getUrlFormats()!!) {
+                for (format in formatInfo.urlFormats!!) {
                     builder.append(format)
                 }
             }

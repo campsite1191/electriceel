@@ -16,11 +16,11 @@ private const val PLAYLIST_GROUP_PREFIX = "p-"
 
 internal data class ItemGroupImpl(
     //private val id: String = Helpers.getRandomNumber(ChannelGroupServiceImpl.SUBSCRIPTION_GROUP_ID + 100, Integer.MAX_VALUE).toString(),
-    private val id: String = ServiceHelper.generateRandomId(GROUP_ID_LENGTH),
-    private val title: String,
-    private val iconUrl: String? = null,
-    private val items: MutableList<Item>,
-    private val badge: String? = null,
+    override val id: String = ServiceHelper.generateRandomId(GROUP_ID_LENGTH),
+    override val title: String,
+    override val iconUrl: String? = null,
+    private val itemList: MutableList<Item>,
+    override val badge: String? = null,
     /**
      * The ids the group had before its id came from its title (see ChannelGroupServiceImpl.normalized): what refers to it by
      * one of them still finds it
@@ -28,18 +28,6 @@ internal data class ItemGroupImpl(
     val aliases: List<String> = emptyList(),
     var onChange: (ItemGroup) -> Unit = { ChannelGroupServiceImpl.persistData() }
 ): ItemGroup {
-    override fun getId(): String {
-        return id
-    }
-
-    override fun getTitle(): String {
-        return title
-    }
-
-    override fun getIconUrl(): String? {
-        return iconUrl
-    }
-
     /**
      * A copy, taken under the lock of the items: a group is edited on several threads (a video's metadata syncs the Subscriptions and
      * the Notifications, the Notifications' sync runs on its own, the subscribe and bell buttons), and the list itself would change
@@ -48,33 +36,29 @@ internal data class ItemGroupImpl(
      * interface method 'ItemGroup$Item.getChannelId()' on a null object reference" (no suggestions, no next video), where it worked
      * till 06:34. A list of its own the caller may change (e.g. the one of a renamed group, see renameChannelGroup).
      */
-    override fun getItems(): List<Item> {
-        return synchronized(items) { ArrayList(items) }
-    }
-
-    override fun getBadge(): String? {
-        return badge
+    override val items: List<Item> get() {
+        return synchronized(itemList) { ArrayList(itemList) }
     }
 
     override fun findItem(channelOrVideoId: String): Item? {
-        return synchronized(items) {
-            Helpers.findFirst(items) { mediaItem -> mediaItem.getChannelId() == channelOrVideoId || mediaItem.getVideoId() == channelOrVideoId }
+        return synchronized(itemList) {
+            Helpers.findFirst(itemList) { mediaItem -> mediaItem.channelId == channelOrVideoId || mediaItem.videoId == channelOrVideoId }
         }
     }
 
     override fun add(item: Item) {
-        synchronized(items) {
-            items.remove(item)
-            items.add(0, item)
+        synchronized(itemList) {
+            itemList.remove(item)
+            itemList.add(0, item)
         }
 
         onChange.invoke(this)
     }
 
     override fun addAll(newItems: List<Item>) {
-        synchronized(items) {
-            items.removeAll(newItems)
-            items.addAll(newItems)
+        synchronized(itemList) {
+            itemList.removeAll(newItems)
+            itemList.addAll(newItems)
         }
 
         onChange.invoke(this)
@@ -88,12 +72,12 @@ internal data class ItemGroupImpl(
     fun update(transform: (Item) -> Item?) {
         var isChanged = false
 
-        synchronized(items) {
-            for (index in items.indices) {
-                val new = transform(items[index])
+        synchronized(itemList) {
+            for (index in itemList.indices) {
+                val new = transform(itemList[index])
 
                 if (new != null) {
-                    items[index] = new
+                    itemList[index] = new
                     isChanged = true
                 }
             }
@@ -105,8 +89,8 @@ internal data class ItemGroupImpl(
     }
 
     override fun remove(channelOrVideoId: String) {
-        val removed = synchronized(items) {
-            Helpers.removeIf(items) { mediaItem -> mediaItem.getChannelId() == channelOrVideoId || mediaItem.getVideoId() == channelOrVideoId }
+        val removed = synchronized(itemList) {
+            Helpers.removeIf(itemList) { mediaItem -> mediaItem.channelId == channelOrVideoId || mediaItem.videoId == channelOrVideoId }
         }
 
         if (!removed.isNullOrEmpty()) {
@@ -122,17 +106,17 @@ internal data class ItemGroupImpl(
             return false
         }
 
-        return synchronized(items) {
-            Helpers.containsIf(items) { mediaItem -> mediaItem.getChannelId() == channelOrVideoId || mediaItem.getVideoId() == channelOrVideoId }
+        return synchronized(itemList) {
+            Helpers.containsIf(itemList) { mediaItem -> mediaItem.channelId == channelOrVideoId || mediaItem.videoId == channelOrVideoId }
         }
     }
 
     override fun isEmpty(): Boolean {
-        return synchronized(items) { items.isEmpty() }
+        return synchronized(itemList) { itemList.isEmpty() }
     }
 
     override fun toString(): String {
-        val mergedItems = synchronized(items) { Helpers.mergeList(LIST_DELIM, items) }
+        val mergedItems = synchronized(itemList) { Helpers.mergeList(LIST_DELIM, itemList) }
 
         // Without aliases, as before them: an older version reads it the same
         return if (aliases.isEmpty()) Helpers.merge(ITEM_DELIM, id, title, iconUrl, mergedItems, badge)
@@ -141,7 +125,7 @@ internal data class ItemGroupImpl(
 
     override fun equals(other: Any?): Boolean {
         if (other is ItemGroup) {
-            return other.getId() == id
+            return other.id == id
         }
 
         return super.equals(other)
@@ -225,23 +209,23 @@ internal data class ItemGroupImpl(
                     return
                 }
 
-                val items = existing.getItems().toMutableList()
-                group.getItems().forEach { item -> if (items.none { it.getChannelId() == item.getChannelId() && it.getVideoId() == item.getVideoId() }) items.add(item) }
-                result[id] = ItemGroupImpl(id, existing.getTitle(), existing.getIconUrl() ?: group.getIconUrl(), items, existing.getBadge() ?: group.getBadge(),
+                val items = existing.items.toMutableList()
+                group.items.forEach { item -> if (items.none { it.channelId == item.channelId && it.videoId == item.videoId }) items.add(item) }
+                result[id] = ItemGroupImpl(id, existing.title, existing.iconUrl ?: group.iconUrl, items, existing.badge ?: group.badge,
                     (aliasesOf(existing) + aliasesOf(group)).distinct())
                 changed = true
             }
 
-            groups.filter(isKept).forEach { put(it.getId(), it) }
+            groups.filter(isKept).forEach { put(it.id, it) }
 
             val order = groups.map { group ->
                 if (isKept(group)) {
-                    group.getId()
+                    group.id
                 } else {
-                    val title = group.getTitle().orEmpty()
+                    val title = group.title.orEmpty()
                     val id = titleId(title) { result[it] }
-                    put(id, ItemGroupImpl(id, title, group.getIconUrl(), group.getItems().toMutableList(), group.getBadge(),
-                        (aliasesOf(group) + listOfNotNull(group.getId())).distinct()))
+                    put(id, ItemGroupImpl(id, title, group.iconUrl, group.items.toMutableList(), group.badge,
+                        (aliasesOf(group) + listOfNotNull(group.id)).distinct()))
                     changed = true
                     id
                 }
@@ -260,7 +244,7 @@ internal data class ItemGroupImpl(
          * It has the id, now or before its id came from its title
          */
         @JvmStatic
-        fun hasId(group: ItemGroup, id: String?): Boolean = id != null && (group.getId() == id || aliasesOf(group).contains(id))
+        fun hasId(group: ItemGroup, id: String?): Boolean = id != null && (group.id == id || aliasesOf(group).contains(id))
 
         /**
          * The title's first id that no group of another title has
@@ -272,7 +256,7 @@ internal data class ItemGroupImpl(
                 val id = prefix + hash("$kind\n$title" + if (n > 1) "\n$n" else "")
                 val group = groupOf(id)
 
-                if (group == null || group.getTitle() == title) {
+                if (group == null || group.title == title) {
                     return id
                 }
 

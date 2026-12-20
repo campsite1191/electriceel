@@ -189,9 +189,9 @@ class ChannelFeedServiceTest {
         }
     }
 
-    private fun getItems(group: MediaGroup?): List<MediaItem> = group!!.mediaItems!!
+    private fun getItems(group: MediaGroup?): List<MediaItem> = group!!.mediaItems!!.filterNotNull()
 
-    private fun getVideoIds(group: MediaGroup?): List<String> = getItems(group).map { it.videoId }
+    private fun getVideoIds(group: MediaGroup?): List<String> = getItems(group).map { it.videoId!! }
 
     /**
      * The playlists of the channels from the files. Another channel has none (404).

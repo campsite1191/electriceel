@@ -24,11 +24,11 @@ internal data class SuggestionsGroup(val shelf: ShelfRenderer): MediaGroup {
         ?.mapIndexed { index, it -> it?.let { WrapperMediaItem(it).apply { setPlaylistIndex(index) } } } }
     private val nextPageKeyVal by lazy { shelf.getContinuationToken() }
 
-    override fun getType(): Int {
+    override val type: Int get() {
         return MediaGroup.TYPE_SUGGESTIONS;
     }
 
-    override fun getMediaItems(): List<MediaItem?>? {
+    override val mediaItems: List<MediaItem?>? get() {
         return _mediaItemList
     }
 
@@ -36,7 +36,7 @@ internal data class SuggestionsGroup(val shelf: ShelfRenderer): MediaGroup {
         _mediaItemList = list
     }
 
-    override fun getTitle(): String? {
+    override val title: String? get() {
         return _titleItem
     }
 
@@ -44,19 +44,19 @@ internal data class SuggestionsGroup(val shelf: ShelfRenderer): MediaGroup {
         _titleItem = title
     }
 
-    override fun getChannelId(): String? {
+    override val channelId: String? get() {
         return null
     }
 
-    override fun getParams(): String? {
+    override val params: String? get() {
         return null
     }
 
-    override fun getReloadPageKey(): String? {
+    override val reloadPageKey: String? get() {
         return null
     }
 
-    override fun getNextPageKey(): String? {
+    override val nextPageKey: String? get() {
         return _nextPageKeyVal
     }
 
@@ -64,31 +64,31 @@ internal data class SuggestionsGroup(val shelf: ShelfRenderer): MediaGroup {
         _nextPageKeyVal = key
     }
 
-    override fun getChannelUrl(): String? {
+    override val channelUrl: String? get() {
         return null
     }
 
     override fun isEmpty(): Boolean {
-        return getMediaItems().isNullOrEmpty()
+        return mediaItems.isNullOrEmpty()
     }
 
-    override fun getTopic(): Int {
+    override val topic: Int get() {
         return MediaGroup.TOPIC_NONE
     }
 
-    override fun isChannelRow(): Boolean {
+    override val isChannelRow: Boolean get() {
         return false
     }
 
-    override fun isSearchTopicRow(): Boolean {
+    override val isSearchTopicRow: Boolean get() {
         return false
     }
 
-    override fun getRowKind(): Int {
+    override val rowKind: Int get() {
         return MediaGroup.ROW_KIND_NONE
     }
 
-    override fun getFilteredVideoCount(): Int {
+    override val filteredVideoCount: Int get() {
         return 0
     }
 
@@ -112,11 +112,11 @@ internal data class SuggestionsGroup(val shelf: ShelfRenderer): MediaGroup {
                         val mediaItem = WrapperMediaItem(itemWrapper)
 
                         // In case can't find a position of item inside browse playlist query. So using position inside group instead.
-                        if (mediaItem.getPlaylistIndex() == -1 && mediaItem.getPlaylistId() != null) {
+                        if (mediaItem.playlistIndex == -1 && mediaItem.playlistId != null) {
                             mediaItem.setPlaylistIndex(i)
                         }
 
-                        mediaItem.setParams(baseGroup.getParams())
+                        mediaItem.setParams(baseGroup.params)
                         mediaItems.add(mediaItem)
                     }
                 }
@@ -126,7 +126,7 @@ internal data class SuggestionsGroup(val shelf: ShelfRenderer): MediaGroup {
             newGroup.setMediaItems(mediaItems.ifEmpty { null })
             val nextKey = continuation.getContinuationToken()
             newGroup.setNextPageKey(nextKey)
-            newGroup.setTitle(baseGroup.getTitle())
+            newGroup.setTitle(baseGroup.title)
 
             return newGroup
         }

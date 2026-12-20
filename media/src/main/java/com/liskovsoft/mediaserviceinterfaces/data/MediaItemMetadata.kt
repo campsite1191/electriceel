@@ -1,56 +1,56 @@
 package com.liskovsoft.mediaserviceinterfaces.data
 
 interface MediaItemMetadata {
-    fun getTitle(): String?
-    fun getSecondTitle(): CharSequence?
-    fun getDescription(): String?
-    fun getAuthor(): String?
+    val title: String?
+    val secondTitle: CharSequence?
+    val description: String?
+    val author: String?
     /**
      * The author has YouTube's verified badge (the check after its name).
      */
-    fun isAuthorVerified(): Boolean = false
-    fun getAuthorImageUrl(): String?
-    fun getViewCount(): String?
-    fun getLikeCount(): String?
-    fun getDislikeCount(): String?
-    fun getSubscriberCount(): String?
-    fun getPublishedDate(): String?
-    fun getVideoId(): String?
-    fun getNextVideo(): MediaItem?
-    fun getShuffleVideo(): MediaItem?
-    fun isSubscribed(): Boolean
-    fun isLive(): Boolean
-    fun getLiveChatKey(): String?
-    fun getCommentsKey(): String?
-    fun isUpcoming(): Boolean
-    fun getChannelId(): String?
-    fun getParams(): String?
-    fun getPercentWatched(): Int
-    fun getLikeStatus(): Int
-    fun getSuggestions(): List<MediaGroup?>?
-    fun getPlaylistInfo(): PlaylistInfo?
-    fun getChapters(): List<ChapterItem>?
-    fun getNotificationStates(): List<NotificationState?>?
-    fun getDurationMs(): Long
-    fun getBadgeText(): String?
+    val isAuthorVerified: Boolean get() = false
+    val authorImageUrl: String?
+    val viewCount: String?
+    val likeCount: String?
+    val dislikeCount: String?
+    val subscriberCount: String?
+    val publishedDate: String?
+    val videoId: String?
+    val nextVideo: MediaItem?
+    val shuffleVideo: MediaItem?
+    val isSubscribed: Boolean
+    val isLive: Boolean
+    val liveChatKey: String?
+    val commentsKey: String?
+    val isUpcoming: Boolean
+    val channelId: String?
+    val params: String?
+    val percentWatched: Int
+    val likeStatus: Int
+    val suggestions: List<MediaGroup?>?
+    val playlistInfo: PlaylistInfo?
+    val chapters: List<ChapterItem>?
+    val notificationStates: List<NotificationState?>?
+    val durationMs: Long
+    val badgeText: String?
 
     /**
      * The video only the channel's members watch, now or before everyone else: the label of its badge (see MediaItem.getMembersLabel).
      * Empty when the badge has no label, null for any other video.
      */
-    fun getMembersLabel(): String? = null
+    val membersLabel: String? get() = null
 
     /**
      * The channels of a collaboration, in the order of the byline: the uploader's first (see getChannelId).
      * Empty for the video of one channel.
      */
-    fun getCollaborators(): List<Collaborator> = emptyList()
+    val collaborators: List<Collaborator> get() = emptyList()
 
     /**
      * The number of comments, as YouTube words it in the language of the app ("212", "1.1K").
      * Null when YouTube doesn't tell it, e.g. comments turned off or a live stream.
      */
-    fun getCommentCount(): String? = null
+    val commentCount: String? get() = null
 
     companion object {
         const val LIKE_STATUS_INDIFFERENT = 0

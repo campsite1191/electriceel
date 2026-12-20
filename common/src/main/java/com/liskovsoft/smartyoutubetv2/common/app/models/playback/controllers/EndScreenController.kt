@@ -56,9 +56,9 @@ class EndScreenController : BasePlayerController(), OnDataChange {
             reset(video.videoId)
         }
 
-        mIsSupported = !formatInfo.isLive() && !video.isLive && !video.isShorts && !video.belongsToShortsGroup()
+        mIsSupported = !formatInfo.isLive && !video.isLive && !video.isShorts && !video.belongsToShortsGroup()
 
-        val items = formatInfo.getEndScreen()
+        val items = formatInfo.endScreen
 
         // A reload from a client that doesn't send them keeps the ones asked for
         if (items != null) {
@@ -84,8 +84,8 @@ class EndScreenController : BasePlayerController(), OnDataChange {
             return
         }
 
-        if (item.getType() == EndScreenItem.TYPE_LINK) {
-            Utils.openLink(getContext(), item.getUrl())
+        if (item.type == EndScreenItem.TYPE_LINK) {
+            Utils.openLink(getContext(), item.url)
             return
         }
 
@@ -234,9 +234,9 @@ class EndScreenController : BasePlayerController(), OnDataChange {
             val result = ArrayList<EndScreenItem>()
 
             for (item in items) {
-                val isStarted = positionMs >= item.getStartMs()
-                val isToTheEnd = item.getEndMs() >= durationMs - END_MARGIN_MS
-                val isOver = positionMs >= item.getEndMs() && !isToTheEnd
+                val isStarted = positionMs >= item.startMs
+                val isToTheEnd = item.endMs >= durationMs - END_MARGIN_MS
+                val isOver = positionMs >= item.endMs && !isToTheEnd
 
                 if (isStarted && !isOver) {
                     result.add(item)
@@ -258,8 +258,8 @@ class EndScreenController : BasePlayerController(), OnDataChange {
             }
 
             for (item in items) {
-                if (item != null && hasTarget(item) && item.getWidth() > 0 && item.getAspectRatio() > 0 &&
-                    item.getStartMs() >= 0 && item.getEndMs() > item.getStartMs()
+                if (item != null && hasTarget(item) && item.width > 0 && item.aspectRatio > 0 &&
+                    item.startMs >= 0 && item.endMs > item.startMs
                 ) {
                     result.add(item)
                 }
@@ -268,11 +268,11 @@ class EndScreenController : BasePlayerController(), OnDataChange {
             return result
         }
 
-        private fun hasTarget(item: EndScreenItem): Boolean = when (item.getType()) {
-            EndScreenItem.TYPE_VIDEO -> item.getVideoId() != null
-            EndScreenItem.TYPE_PLAYLIST -> item.getVideoId() != null || item.getPlaylistId() != null
-            EndScreenItem.TYPE_CHANNEL -> item.getChannelId() != null
-            EndScreenItem.TYPE_LINK -> item.getUrl() != null
+        private fun hasTarget(item: EndScreenItem): Boolean = when (item.type) {
+            EndScreenItem.TYPE_VIDEO -> item.videoId != null
+            EndScreenItem.TYPE_PLAYLIST -> item.videoId != null || item.playlistId != null
+            EndScreenItem.TYPE_CHANNEL -> item.channelId != null
+            EndScreenItem.TYPE_LINK -> item.url != null
             else -> false
         }
 
@@ -283,15 +283,15 @@ class EndScreenController : BasePlayerController(), OnDataChange {
         @JvmStatic
         fun toVideo(item: EndScreenItem): Video? {
             val video = Video()
-            video.title = item.getTitle()
-            video.cardImageUrl = item.getImageUrl()
+            video.title = item.title
+            video.cardImageUrl = item.imageUrl
 
-            when (item.getType()) {
+            when (item.type) {
                 EndScreenItem.TYPE_VIDEO, EndScreenItem.TYPE_PLAYLIST -> {
-                    video.videoId = item.getVideoId()
-                    video.playlistId = item.getPlaylistId()
+                    video.videoId = item.videoId
+                    video.playlistId = item.playlistId
                 }
-                EndScreenItem.TYPE_CHANNEL -> video.channelId = item.getChannelId()
+                EndScreenItem.TYPE_CHANNEL -> video.channelId = item.channelId
                 else -> return null
             }
 

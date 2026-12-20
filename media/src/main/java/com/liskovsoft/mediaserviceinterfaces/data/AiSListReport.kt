@@ -8,21 +8,21 @@ interface AiSListReport {
     /**
      * The report was taken for review
      */
-    fun isAccepted(): Boolean
+    val isAccepted: Boolean
 
     /**
      * The HTTP status, 0 when the server wasn't reached
      */
-    fun getStatus(): Int
+    val status: Int
 
     /**
      * The server's message or null
      */
-    fun getMessage(): String?
+    val message: String?
 
     /**
      * Why it wasn't taken, and the server's host, e.g. "HTTP 503 (api.aisloplist.com)", "timed out (api.aisloplist.com)": null when
      * it was
      */
-    fun getFailure(): String?
+    val failure: String?
 }

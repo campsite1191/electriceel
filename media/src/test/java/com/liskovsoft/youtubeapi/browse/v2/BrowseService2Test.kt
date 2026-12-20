@@ -57,7 +57,7 @@ class BrowseService2Test {
         assertTrue("Channel list not empty", channels?.mediaItems?.size ?: 0 > 30)
 
         assertTrue("Contains new content",
-            channels?.mediaItems?.fold(0) { acc, mediaItem -> acc + if (mediaItem.hasNewContent()) 1 else 0 } ?: 0 > 3
+            channels?.mediaItems?.fold(0) { acc, mediaItem -> acc + if (mediaItem!!.hasNewContent()) 1 else 0 } ?: 0 > 3
         )
 
         BrowseTestHelper.checkGuideMediaItem(channels?.mediaItems?.getOrNull(0)!!)

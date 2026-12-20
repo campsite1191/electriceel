@@ -43,11 +43,11 @@ class ModernPlayerTopBarTest {
         private val resId: Int,
         private val bounds: FloatArray,
     ) : ReplacementSpan(), PlaybackFragment.MetaIcon {
-        override fun getIconResId() = resId
-        override fun getInkLeft() = bounds[0]
-        override fun getInkTop() = bounds[1]
-        override fun getInkRight() = bounds[2]
-        override fun getInkBottom() = bounds[3]
+        override val iconResId get() = resId
+        override val inkLeft get() = bounds[0]
+        override val inkTop get() = bounds[1]
+        override val inkRight get() = bounds[2]
+        override val inkBottom get() = bounds[3]
         override fun getSize(paint: Paint, text: CharSequence, start: Int, end: Int, fm: Paint.FontMetricsInt?) = 0
         override fun draw(canvas: Canvas, text: CharSequence, start: Int, end: Int, x: Float, top: Int, y: Int, bottom: Int, paint: Paint) = Unit
     }

@@ -7,12 +7,12 @@ interface Collaborator : VideoChannel {
     /**
      * The channel's avatar, null when unknown
      */
-    fun getAvatarUrl(): String?
+    val avatarUrl: String?
 
     /**
      * E.g. "286K subscribers", null when the channel hides it
      */
-    fun getSubscriberCount(): String?
+    val subscriberCount: String?
 
-    fun isSubscribed(): Boolean
+    val isSubscribed: Boolean
 }

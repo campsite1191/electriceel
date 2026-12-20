@@ -25,7 +25,7 @@ import io.reactivex.disposables.Disposable
  * has them; a subtitle list shown then is shown again with them (see PlayerUIController#onSubtitlesFound). The video's later loads
  * (e.g. the error fixer's reloads) take them at once, with no request.
  */
-class SubtitlesLookupController : BasePlayerController() {
+open class SubtitlesLookupController : BasePlayerController() {
     private val mBusyState = BusyState()
     private var mVideoId: String? = null
 
@@ -79,7 +79,7 @@ class SubtitlesLookupController : BasePlayerController() {
         mIsReloadDue = false
 
         // Put in by a load before (the format info cached is fetched again, see FormatInfoWrapper): looked at as its client gave it
-        if (mFound != null && formatInfo.getSubtitles() === mFound) {
+        if (mFound != null && formatInfo.subtitles === mFound) {
             formatInfo.setSubtitles(null)
         }
 
@@ -283,7 +283,7 @@ class SubtitlesLookupController : BasePlayerController() {
         @VisibleForTesting
         @JvmStatic
         fun isLookupNeeded(formatInfo: MediaItemFormatInfo, @Nullable client: String?): Boolean =
-            formatInfo.getSubtitles() == null && !formatInfo.isUnplayable() && !formatInfo.isLive() &&
+            formatInfo.subtitles == null && !formatInfo.isUnplayable && !formatInfo.isLive &&
                     (formatInfo.containsSabrFormats() || formatInfo.containsDashFormats()) &&
                     SUBTITLES_CLIENT_NAME != client
 

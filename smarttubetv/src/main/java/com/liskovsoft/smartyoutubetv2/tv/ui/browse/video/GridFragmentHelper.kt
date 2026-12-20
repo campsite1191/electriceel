@@ -192,12 +192,12 @@ object GridFragmentHelper {
             return false
         }
 
-        val lastGroup = adapter.getAll().get(adapter.size() - 1).getGroup()
+        val lastGroup = adapter.all.get(adapter.size() - 1).getGroup()
         return lastGroup != null &&
             lastGroup.getMediaGroup() != null &&
-            lastGroup.getMediaGroup()?.getNextPageKey() == null &&
+            lastGroup.getMediaGroup()?.nextPageKey == null &&
             group.getMediaGroup() != null &&
-            group.getMediaGroup()?.getNextPageKey() == null &&
+            group.getMediaGroup()?.nextPageKey == null &&
             lastGroup.getType() == group.getType() &&
             lastGroup.isShorts() == group.isShorts() &&
             (Helpers.equals(lastGroup.getTitle(), group.getTitle()) || lastGroup.getTitle() == null) // we could set title to null in the previous iteration

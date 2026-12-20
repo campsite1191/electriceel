@@ -1,16 +1,16 @@
 package com.liskovsoft.mediaserviceinterfaces.data
 
 interface MediaItemStoryboard {
-    fun getGroupDurationMS(): Int
-    fun getGroupSize(): Size
+    val groupDurationMS: Int
+    val groupSize: Size
     fun getGroupUrl(imgNum: Int): String
 
     interface Size {
-        fun getDurationEachMS(): Int
-        fun getStartNum(): Int
-        fun getWidth(): Int
-        fun getHeight(): Int
-        fun getRowCount(): Int
-        fun getColCount(): Int
+        val durationEachMS: Int
+        val startNum: Int
+        val width: Int
+        val height: Int
+        val rowCount: Int
+        val colCount: Int
     }
 }

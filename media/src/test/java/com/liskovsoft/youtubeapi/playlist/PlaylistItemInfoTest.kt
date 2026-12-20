@@ -109,7 +109,7 @@ class PlaylistItemInfoTest {
         val row = BrowseService2Wrapper.getCachedGroup(climbing, MediaGroup.TYPE_CHANNEL_UPLOADS)
 
         assertEquals(listOf("Chef • 1.2M views • 1 week ago", "Baker • 9 views • 1 minute ago", "Cook • 5 days ago"),
-            row?.mediaItems?.map { it.secondTitle.toString() })
+            row?.mediaItems?.map { it!!.secondTitle.toString() })
         assertEquals(listOf(listOf("video1", "video2", "video3") to listOf("video1", "video2")), lookups)
 
         restore(*PlaylistGroupServiceImpl.getPlaylistGroups().toTypedArray())
@@ -135,7 +135,7 @@ class PlaylistItemInfoTest {
 
         val row = BrowseService2Wrapper.getCachedGroup(climbing, MediaGroup.TYPE_CHANNEL_UPLOADS)
 
-        assertEquals(listOf("Chef", null, "Cook"), row?.mediaItems?.map { it.author })
+        assertEquals(listOf("Chef", null, "Cook"), row?.mediaItems?.map { it!!.author })
     }
 
     /**
@@ -151,9 +151,9 @@ class PlaylistItemInfoTest {
 
         val videos = BrowseService2Wrapper.getPlaylistVideos(climbing)
 
-        assertEquals(listOf("Pasta", "Soup"), videos?.mediaItems?.map { it.title })
-        assertEquals(listOf(null, "Cook"), videos?.mediaItems?.map { it.author })
-        assertEquals(listOf(climbing, climbing), videos?.mediaItems?.map { it.playlistId })
+        assertEquals(listOf("Pasta", "Soup"), videos?.mediaItems?.map { it!!.title })
+        assertEquals(listOf(null, "Cook"), videos?.mediaItems?.map { it!!.author })
+        assertEquals(listOf(climbing, climbing), videos?.mediaItems?.map { it!!.playlistId })
         assertEquals(emptyList<Pair<List<String>, Collection<String>>>(), lookups)
     }
 
@@ -172,10 +172,10 @@ class PlaylistItemInfoTest {
         restore(group(climbing, "Climbing"))
         found["video1"] = VideoCardDetails("Chef", 5, nowMs - MINUTE_MS)
         PlaylistGroupServiceImpl.cachedItem = YouTubeMediaItem().apply {
-            videoId = "video1"
-            title = "Pasta"
-            secondTitle = "Chef • 5 views • 1 minute ago"
-            author = "Chef"
+            setVideoId("video1")
+            setTitle("Pasta")
+            setSecondTitle("Chef • 5 views • 1 minute ago")
+            setAuthor("Chef")
         }
 
         PlaylistServiceWrapper.instance().addToCachedPlaylist(climbing, "video1")

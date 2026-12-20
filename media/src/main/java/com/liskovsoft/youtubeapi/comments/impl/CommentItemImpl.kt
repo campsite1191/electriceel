@@ -38,25 +38,25 @@ internal data class CommentItemImpl(val commentItemWrapper: CommentItemWrapper):
         } ?: false
     }
 
-    override fun getId(): String? = idItem
+    override val id: String? get() = idItem
 
-    override fun getMessage(): String? = messageIem
+    override val message: String? get() = messageIem
 
-    override fun getAuthorName(): String? = authorNameItem
+    override val authorName: String? get() = authorNameItem
 
-    override fun isAuthorVerified(): Boolean = isAuthorVerifiedItem
+    override val isAuthorVerified: Boolean get() = isAuthorVerifiedItem
 
-    override fun getAuthorPhoto(): String? = authorPhotoItem
+    override val authorPhoto: String? get() = authorPhotoItem
 
-    override fun getPublishedDate(): String? = publishedDateItem
+    override val publishedDate: String? get() = publishedDateItem
 
-    override fun getNestedCommentsKey(): String? = nestedCommentKeyItem
+    override val nestedCommentsKey: String? get() = nestedCommentKeyItem
 
-    override fun isLiked(): Boolean = isLikedItem
+    override val isLiked: Boolean get() = isLikedItem
 
-    override fun getLikeCount(): String? = likeCountItem
+    override val likeCount: String? get() = likeCountItem
 
-    override fun getReplyCount(): String? = replyCountItem
+    override val replyCount: String? get() = replyCountItem
 
     override fun isEmpty(): Boolean = replyCountItem == null || nestedCommentKeyItem == null // empty replies fix
 

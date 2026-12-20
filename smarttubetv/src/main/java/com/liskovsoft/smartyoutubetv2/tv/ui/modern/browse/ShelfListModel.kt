@@ -64,7 +64,7 @@ class ShelfListModel(
                 adapters[group.id]?.let { adapter ->
                     adapter.remove(group)
 
-                    if (adapter.isEmpty) {
+                    if (adapter.isEmpty()) {
                         removeById(group.id)
                     }
                 }

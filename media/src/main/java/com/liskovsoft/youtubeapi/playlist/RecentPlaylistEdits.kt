@@ -56,7 +56,7 @@ internal class RecentPlaylistEdits {
         }
 
         for (playlistInfo in playlistInfos) {
-            val isAdded = get(playlistInfo.getPlaylistId(), videoId)
+            val isAdded = get(playlistInfo.playlistId, videoId)
 
             if (isAdded != null && playlistInfo is YouTubePlaylistInfo) {
                 playlistInfo.setSelected(isAdded)

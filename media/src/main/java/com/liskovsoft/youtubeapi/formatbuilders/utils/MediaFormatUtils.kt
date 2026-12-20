@@ -14,13 +14,13 @@ class MediaFormatUtils {
 
         @JvmStatic
         fun isDash(format: MediaFormat): Boolean {
-            val iTag: String? = format.getITag()
+            val iTag: String? = format.iTag
 
             if (iTag == null) {
                 return false
             }
 
-            if (format.getGlobalSegmentList() != null) {
+            if (format.globalSegmentList != null) {
                 return true
             }
 
@@ -29,13 +29,13 @@ class MediaFormatUtils {
 
         @JvmStatic
         fun checkMediaUrl(format: MediaFormat?): Boolean {
-            return format != null && format.getUrl() != null
+            return format != null && format.url != null
         }
 
         @JvmStatic
         fun extractMimeType(format: MediaFormat): String? {
-            if (format.getGlobalSegmentList() != null) {
-                return format.getMimeType()
+            if (format.globalSegmentList != null) {
+                return format.mimeType
             }
 
             val codecs = extractCodecs(format)
@@ -71,14 +71,14 @@ class MediaFormatUtils {
         @JvmStatic
         fun extractCodecs(format: MediaFormat): String {
             // input example: video/mp4;+codecs="avc1.640033"
-            val matcher = CODECS_PATTERN.matcher(format.getMimeType()!!)
+            val matcher = CODECS_PATTERN.matcher(format.mimeType!!)
             matcher.find()
             return matcher.group(1)
         }
 
         @JvmStatic
         fun isLiveMedia(format: MediaFormat): Boolean {
-            return isLiveMedia(format.getUrl()!!)
+            return isLiveMedia(format.url!!)
         }
 
         @JvmStatic

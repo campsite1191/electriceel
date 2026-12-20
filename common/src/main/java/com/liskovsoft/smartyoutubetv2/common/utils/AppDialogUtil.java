@@ -33,6 +33,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMenuPresenter.VideoMenuCallback;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerCommands;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SubtitleManager.SubtitleStyle;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem.VideoPreset;
@@ -641,6 +642,15 @@ public class AppDialogUtil {
      */
     public static String getClientTitle(Context context, String client) {
         return AppClient.valueOf(client).isAuthSupported() ? context.getString(R.string.client_signed_in, client) : client;
+    }
+
+    /**
+     * The user's pick of the engine, a command of the video playing (see PlayerCommands#onEngine)
+     */
+    private static void onEnginePicked(Context context, int dataSource) {
+        PlaybackView player = PlaybackPresenter.instance(context).getPlayer();
+        PlayerCommands.onEngine(Utils.getNetworkEngineId(dataSource), PlayerCommands.SOURCE_APP,
+                player != null ? player.getPositionMs() : -1);
     }
 
     public static OptionCategory createNetworkEngineCategory(Context context, Runnable onModeSelected) {

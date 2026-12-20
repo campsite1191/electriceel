@@ -50,22 +50,22 @@ internal object PlaylistItemInfo {
      * @return video id -> what's found
      */
     fun refresh(group: ItemGroup): Map<String, VideoCardDetails> {
-        val items = group.getItems().toList()
-        val videoIds = items.mapNotNull { it.getVideoId() }.distinct()
+        val items = group.items.toList()
+        val videoIds = items.mapNotNull { it.videoId }.distinct()
 
         if (videoIds.isEmpty()) {
             return emptyMap()
         }
 
-        val undated = items.filter { getPublishedMs(it) == null }.mapNotNull { it.getVideoId() }.distinct()
+        val undated = items.filter { getPublishedMs(it) == null }.mapNotNull { it.videoId }.distinct()
             .filterNot { mUndatable.contains(it) }.take(MAX_PLAYER_LOOKUPS)
         val result = lookUp(videoIds, undated)
 
         undated.filter { result[it]?.let { details -> details.publishedMs == null } == true }.forEach { mUndatable.add(it) }
 
-        Log.d(TAG, String.format("Playlist %s: %s of %s videos looked up, %s of them without a date before", group.getTitle(), result.size, videoIds.size, undated.size))
+        Log.d(TAG, String.format("Playlist %s: %s of %s videos looked up, %s of them without a date before", group.title, result.size, videoIds.size, undated.size))
 
-        (group as? ItemGroupImpl)?.update { item -> withDetails(item, item.getVideoId()?.let { result[it] }) }
+        (group as? ItemGroupImpl)?.update { item -> withDetails(item, item.videoId?.let { result[it] }) }
 
         return result
     }
@@ -77,7 +77,7 @@ internal object PlaylistItemInfo {
      */
     @JvmStatic
     fun withPublishDate(item: Item): Item {
-        val videoId = item.getVideoId() ?: return item
+        val videoId = item.videoId ?: return item
         val details = lookUp(listOf(videoId), listOf(videoId))[videoId]
 
         return withDetails(item, details) ?: item
@@ -92,7 +92,7 @@ internal object PlaylistItemInfo {
         val author = getAuthor(item, details)
 
         if (publishedMs == null || author == null) {
-            return item.getSubtitle()
+            return item.subtitle
         }
 
         return ServiceHelper.createInfo(author, details?.viewCount?.let { formatViews(it) }, formatAge(publishedMs, nowMs))

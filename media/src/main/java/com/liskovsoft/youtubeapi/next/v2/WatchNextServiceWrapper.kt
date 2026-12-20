@@ -40,28 +40,28 @@ internal object WatchNextServiceWrapper: WatchNextService() {
      * without the "VL" of the playlist opened as a channel.
      */
     private fun isOfPlaylist(metadata: MediaItemMetadata, playlistId: String) =
-        metadata.getSuggestions()?.firstOrNull()?.getMediaItems()?.firstOrNull()?.getPlaylistId() == playlistId ||
-            metadata.getPlaylistInfo()?.getPlaylistId() == playlistId
+        metadata.suggestions?.firstOrNull()?.mediaItems?.firstOrNull()?.playlistId == playlistId ||
+            metadata.playlistInfo?.playlistId == playlistId
 
     private fun transformMetadata(metadata: MediaItemMetadata?, videoId: String?, playlistId: String?, playlistIndex: Int) =
         getCachedGroup(playlistId)?.let { cached ->
-            val currentIdx = cached.getMediaItems()?.indexOfFirst { it?.getVideoId() == videoId }.takeIf { it != -1 } ?: playlistIndex
-            val currentItem = cached.getMediaItems()?.getOrNull(currentIdx)
+            val currentIdx = cached.mediaItems?.indexOfFirst { it?.videoId == videoId }.takeIf { it != -1 } ?: playlistIndex
+            val currentItem = cached.mediaItems?.getOrNull(currentIdx)
             YouTubeMediaItemMetadata().apply {
-                setVideoId(currentItem?.getVideoId())
-                setTitle(currentItem?.getTitle())
-                setSecondTitle(currentItem?.getSecondTitle())
+                setVideoId(currentItem?.videoId)
+                setTitle(currentItem?.title)
+                setSecondTitle(currentItem?.secondTitle)
                 val suggestionList = mutableListOf<MediaGroup>()
                 suggestionList.add(cached)
-                metadata?.getSuggestions()?.let { suggestionList.addAll(it.filterNotNull()) }
+                metadata?.suggestions?.let { suggestionList.addAll(it.filterNotNull()) }
                 setSuggestions(suggestionList)
-                setNextVideo(cached.getMediaItems()?.getOrNull(currentIdx + 1))
+                setNextVideo(cached.mediaItems?.getOrNull(currentIdx + 1))
                 setPlaylistInfo(object : PlaylistInfo {
-                    override fun getTitle() = cached.getTitle()
-                    override fun getPlaylistId() = playlistId
-                    override fun isSelected() = false
-                    override fun getSize() = cached.getMediaItems()?.size ?: -1
-                    override fun getCurrentIndex() = currentIdx
+                    override val title: String? get() = cached.title
+                    override val playlistId: String? get() = playlistId
+                    override val isSelected: Boolean get() = false
+                    override val size: Int get() = cached.mediaItems?.size ?: -1
+                    override val currentIndex: Int get() = currentIdx
                 })
             }
         } ?: metadata
@@ -73,16 +73,16 @@ internal object WatchNextServiceWrapper: WatchNextService() {
             val nowMs = System.currentTimeMillis()
 
             return YouTubeMediaGroup(MediaGroup.TYPE_SUGGESTIONS).apply {
-                setTitle(group.getTitle())
-                setMediaItems(group.getItems()?.map {
+                setTitle(group.title)
+                setMediaItems(group.items?.map {
                     YouTubeMediaItem().apply {
-                        setTitle(it.getTitle())
+                        setTitle(it.title)
                         setSecondTitle(PlaylistItemInfo.getSecondTitle(it, null, nowMs))
-                        setCardImageUrl(it.getIconUrl())
-                        setVideoId(it.getVideoId())
-                        setChannelId(it.getChannelId())
+                        setCardImageUrl(it.iconUrl)
+                        setVideoId(it.videoId)
+                        setChannelId(it.channelId)
                         setPlaylistId(playlistId)
-                        setBadgeText(it.getBadge())
+                        setBadgeText(it.badge)
                     }
                 })
             }

@@ -96,9 +96,9 @@ class StoryboardManager(private val context: Context) {
         get() {
             val storyboard = storyboard ?: return -1
 
-            val groupSize = storyboard.getGroupSize()
+            val groupSize = storyboard.groupSize
 
-            return storyboard.getGroupDurationMS() / (groupSize.getRowCount().toLong() * groupSize.getColCount())
+            return storyboard.groupDurationMS / (groupSize.rowCount.toLong() * groupSize.colCount)
         }
 
     fun getSeekPositions(): LongArray? {
@@ -122,15 +122,15 @@ class StoryboardManager(private val context: Context) {
 
     private fun loadPreview(currentPosition: Long, callback: Callback) {
         val storyboard = storyboard
-        if (storyboard == null || storyboard.getGroupDurationMS() == 0) {
+        if (storyboard == null || storyboard.groupDurationMS == 0) {
             return
         }
 
-        val groupNum = currentPosition.toInt() / storyboard.getGroupDurationMS()
-        val realPosMS = currentPosition % storyboard.getGroupDurationMS()
-        val size = storyboard.getGroupSize()
+        val groupNum = currentPosition.toInt() / storyboard.groupDurationMS
+        val realPosMS = currentPosition % storyboard.groupDurationMS
+        val size = storyboard.groupSize
         val transformation = GlideThumbnailTransformation(
-            realPosMS, size.getWidth(), size.getHeight(), size.getRowCount(), size.getColCount(), size.getDurationEachMS()
+            realPosMS, size.width, size.height, size.rowCount, size.colCount, size.durationEachMS
         )
 
         //Log.d(TAG, "Loading preview. Position: %s, groupNum: %s, groupDurationMS: %s, groupSize", currentPosition, groupNum, mStoryboard.getGroupDurationMS(), size);

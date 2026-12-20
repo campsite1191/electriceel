@@ -61,7 +61,7 @@ class YouTubeMediaItem : MediaItem {
     private var mDescription: String? = null
     private var mViewCount: Int = 0
 
-    override fun getId(): Int {
+    override val id: Int get() {
         if (mId == 0) {
             mId = hashCode()
         }
@@ -69,51 +69,51 @@ class YouTubeMediaItem : MediaItem {
         return mId
     }
 
-    override fun getTitle(): String? = mTitle
+    override val title: String? get() = mTitle
 
     fun setTitle(title: String?) {
         mTitle = title
     }
 
-    override fun getSecondTitle(): CharSequence? = mSecondTitle
+    override val secondTitle: CharSequence? get() = mSecondTitle
 
     fun setSecondTitle(secondTitle: CharSequence?) {
         mSecondTitle = secondTitle
     }
 
-    override fun getType(): Int = mMediaItemType
+    override val type: Int get() = mMediaItemType
 
-    override fun getCardImageUrl(): String? = mCardImageUrl
+    override val cardImageUrl: String? get() = mCardImageUrl
 
     fun setCardImageUrl(cardImageUrl: String?) {
         mCardImageUrl = cardImageUrl
     }
 
-    override fun getBackgroundImageUrl(): String? = mBackgroundImageUrl
+    override val backgroundImageUrl: String? get() = mBackgroundImageUrl
 
-    override fun getVideoId(): String? = mVideoId
+    override val videoId: String? get() = mVideoId
 
     fun setVideoId(videoId: String?) {
         mVideoId = videoId
     }
 
-    override fun getContentType(): String? = mContentType
+    override val contentType: String? get() = mContentType
 
-    override fun isLive(): Boolean = mIsLive
+    override val isLive: Boolean get() = mIsLive
 
     fun setLive(isLive: Boolean) {
         mIsLive = isLive
     }
 
-    override fun isUpcoming(): Boolean = mIsUpcoming
+    override val isUpcoming: Boolean get() = mIsUpcoming
 
     fun setUpcoming(isUpcoming: Boolean) {
         mIsUpcoming = isUpcoming
     }
 
-    override fun isShorts(): Boolean = mIsShorts
+    override val isShorts: Boolean get() = mIsShorts
 
-    override fun getContentFlags(): Int = mContentFlags
+    override val contentFlags: Int get() = mContentFlags
 
     /**
      * What the Hide content filters of its row found it to be (see YouTubeHelper.filterIfNeeded)
@@ -124,47 +124,47 @@ class YouTubeMediaItem : MediaItem {
 
     override fun hasPortraitThumbnail(): Boolean = mHasPortraitThumbnail
 
-    override fun isDateMissing(): Boolean = false
+    override val isDateMissing: Boolean get() = false
 
-    override fun isMovie(): Boolean = mIsMovie
+    override val isMovie: Boolean get() = mIsMovie
 
-    override fun isShow(): Boolean = mIsShow
+    override val isShow: Boolean get() = mIsShow
 
-    override fun getMembersLabel(): String? = mMembersLabel
+    override val membersLabel: String? get() = mMembersLabel
 
-    override fun getWidth(): Int = mWidth
+    override val width: Int get() = mWidth
 
-    override fun getHeight(): Int = mHeight
+    override val height: Int get() = mHeight
 
-    override fun getAudioChannelConfig(): String = mAudioChannelConfig ?: ""
+    override val audioChannelConfig: String get() = mAudioChannelConfig ?: ""
 
-    override fun getPurchasePrice(): String = mPurchasePrice ?: ""
+    override val purchasePrice: String get() = mPurchasePrice ?: ""
 
-    override fun getRentalPrice(): String = mRentalPrice ?: ""
+    override val rentalPrice: String get() = mRentalPrice ?: ""
 
-    override fun getRatingStyle(): Int = mRatingStyle
+    override val ratingStyle: Int get() = mRatingStyle
 
-    override fun getRatingScore(): Double = mRatingScore
+    override val ratingScore: Double get() = mRatingScore
 
-    override fun getProductionDate(): String? = mProductionDate
+    override val productionDate: String? get() = mProductionDate
 
-    override fun getDurationMs(): Long = ServiceHelper.timeTextToMillis(mLengthText)
+    override val durationMs: Long get() = ServiceHelper.timeTextToMillis(mLengthText)
 
-    override fun getChannelId(): String? = mChannelId
+    override val channelId: String? get() = mChannelId
 
     fun setChannelId(channelId: String?) {
         mChannelId = channelId
     }
 
-    override fun getChannelHandle(): String? = mChannelHandle
+    override val channelHandle: String? get() = mChannelHandle
 
-    override fun getPlaylistId(): String? = mPlaylistId
+    override val playlistId: String? get() = mPlaylistId
 
     fun setPlaylistId(playlistId: String?) {
         mPlaylistId = playlistId
     }
 
-    override fun getParams(): String? = mParams
+    override val params: String? get() = mParams
 
     fun setParams(params: String?) {
         if (params != null) {
@@ -172,21 +172,21 @@ class YouTubeMediaItem : MediaItem {
         }
     }
 
-    override fun getPercentWatched(): Int = mPercentWatched
+    override val percentWatched: Int get() = mPercentWatched
 
     fun setPercentWatched(percentWatched: Int) {
         mPercentWatched = percentWatched
     }
 
-    override fun getStartTimeSeconds(): Int = mStartTimeSeconds
+    override val startTimeSeconds: Int get() = mStartTimeSeconds
 
-    override fun getAuthor(): String? = mAuthor
+    override val author: String? get() = mAuthor
 
     fun setAuthor(author: String?) {
         mAuthor = author
     }
 
-    override fun getBadgeText(): String? = mBadgeText
+    override val badgeText: String? get() = mBadgeText
 
     fun setBadgeText(badgeText: String?) {
         mBadgeText = badgeText
@@ -194,38 +194,38 @@ class YouTubeMediaItem : MediaItem {
 
     override fun hasNewContent(): Boolean = mHasNewContent
 
-    override fun getVideoPreviewUrl(): String? = mVideoPreviewUrl
+    override val videoPreviewUrl: String? get() = mVideoPreviewUrl
 
     fun setVideoPreviewUrl(videoPreviewUrl: String?) {
         mVideoPreviewUrl = videoPreviewUrl
     }
 
-    override fun getPlaylistIndex(): Int = mPlaylistIndex
+    override val playlistIndex: Int get() = mPlaylistIndex
 
-    override fun getFeedbackToken(): String? = mFeedbackToken
+    override val feedbackToken: String? get() = mFeedbackToken
 
-    override fun getFeedbackToken2(): String? = null
+    override val feedbackToken2: String? get() = null
 
-    override fun getFeedbackEndpoint(): FeedbackEndpoint? = null
+    override val feedbackEndpoint: FeedbackEndpoint? get() = null
 
     override fun hasUploads(): Boolean = mReloadPageKey != null
 
-    override fun getClickTrackingParams(): String? = mClickTrackingParams
+    override val clickTrackingParams: String? get() = mClickTrackingParams
 
-    override fun getSearchQuery(): String? = null
+    override val searchQuery: String? get() = null
 
     fun sync(metadata: MediaItemMetadata?) {
         if (metadata == null) {
             return
         }
 
-        mTitle = metadata.getTitle()
-        mSecondTitle = metadata.getSecondTitle()
-        mChannelId = metadata.getChannelId()
-        mParams = metadata.getParams()
+        mTitle = metadata.title
+        mSecondTitle = metadata.secondTitle
+        mChannelId = metadata.channelId
+        mParams = metadata.params
     }
 
-    override fun getReloadPageKey(): String? = mReloadPageKey
+    override val reloadPageKey: String? get() = mReloadPageKey
 
     fun setReloadPageKey(reloadPageKey: String?) {
         mReloadPageKey = reloadPageKey
@@ -270,7 +270,7 @@ class YouTubeMediaItem : MediaItem {
         return if (hashCodeAny != -1) hashCodeAny else super.hashCode()
     }
 
-    override fun getPublishedDate(): Long = mPublishedDate
+    override val publishedDate: Long get() = mPublishedDate
 
     fun setPublishedDate(publishedDate: Long) {
         mPublishedDate = publishedDate

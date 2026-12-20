@@ -48,99 +48,99 @@ internal data class MediaFormatImpl(private val streamingFormat: StreamingFormat
     private var _segmentUrlList: List<String>? = null
     private var _globalSegmentList: List<String>? = null
 
-    override fun getFormatType() = _formatType
+    override val formatType: Int get() = _formatType
 
-    override fun getUrl() = urlHolder.getUrl()
+    override val url: String? get() = urlHolder.getUrl()
 
-    override fun getMimeType() = _mimeType
+    override val mimeType: String? get() = _mimeType
 
-    override fun getITag() = _iTag
+    override val iTag: String get() = _iTag
 
-    override fun isDrc() = _isDrc
-    override fun isVb() = _isVb
+    override val isDrc: Boolean get() = _isDrc
+    override val isVb: Boolean get() = _isVb
 
-    override fun getClen() = _clen
+    override val clen: String? get() = _clen
 
-    override fun getBitrate() = _bitrate
+    override val bitrate: String get() = _bitrate
 
-    override fun getProjectionType() = _projectionType
+    override val projectionType: String? get() = _projectionType
 
-    override fun getXtags() = _xtags
+    override val xtags: String? get() = _xtags
 
-    override fun getAudioTrackId() = _audioTrackId
+    override val audioTrackId: String? get() = _audioTrackId
 
-    override fun getWidth() = _width
+    override val width: Int get() = _width
 
-    override fun getHeight() = _height
+    override val height: Int get() = _height
 
-    override fun getIndex() = _indexRange
+    override val index: String? get() = _indexRange
 
-    override fun getInit() = _initRange
+    override val init: String? get() = _initRange
 
-    override fun getFps() = _fps
+    override val fps: String get() = _fps
 
-    override fun getLmt() = _lmt
+    override val lmt: String? get() = _lmt
 
-    override fun getQualityLabel() = _qualityLabel
+    override val qualityLabel: String? get() = _qualityLabel
 
-    override fun getFormat() = _format
+    override val format: String? get() = _format
 
-    override fun isOtf(): Boolean = _isOtf
+    override val isOtf: Boolean get() = _isOtf
 
-    override fun getOtfInitUrl() = urlHolder.getOtfInitUrl()
+    override val otfInitUrl: String? get() = urlHolder.getOtfInitUrl()
 
-    override fun getOtfTemplateUrl() = urlHolder.getOtfTemplateUrl()
+    override val otfTemplateUrl: String? get() = urlHolder.getOtfTemplateUrl()
 
-    override fun getLanguage() = urlHolder.getLanguage() ?: YouTubeHelper.getSabrLanguage(_audioTrackId, _isAutoDubbed, _isDefaultAudio)
+    override val language: String? get() = urlHolder.getLanguage() ?: YouTubeHelper.getSabrLanguage(_audioTrackId, _isAutoDubbed, _isDefaultAudio)
 
-    override fun getTargetDurationSec() = _targetDurationSec
+    override val targetDurationSec: Int get() = _targetDurationSec
 
-    override fun getMaxDvrDurationSec() = _maxDvrDurationSec
+    override val maxDvrDurationSec: Int get() = _maxDvrDurationSec
 
-    override fun getApproxDurationMs() = _approxDurationMs
+    override val approxDurationMs: Int get() = _approxDurationMs
 
-    override fun getCaptionName(): String? = _captionName
+    override val captionName: String? get() = _captionName
 
-    override fun getCaptionVssId(): String? = streamingFormat.captionTrack?.vssId
+    override val captionVssId: String? get() = streamingFormat.captionTrack?.vssId
 
-    override fun getQuality(): String? = null
+    override val quality: String? get() = null
 
-    override fun getSignature(): String? = null
+    override val signature: String? get() = null
 
-    override fun getAudioSamplingRate(): String? = null
+    override val audioSamplingRate: String? get() = null
 
-    override fun getSourceUrl(): String? = _sourceUrl
+    override val sourceUrl: String? get() = _sourceUrl
 
     fun setSourceUrl(sourceUrl: String) {
         _sourceUrl = sourceUrl
     }
 
-    override fun getSegmentUrlList(): List<String>? = _segmentUrlList
+    override val segmentUrlList: List<String>? get() = _segmentUrlList
 
     fun setSegmentUrlList(segmentUrlList: List<String>) {
         _segmentUrlList = segmentUrlList
     }
 
-    override fun getGlobalSegmentList(): List<String>? = _globalSegmentList
+    override val globalSegmentList: List<String>? get() = _globalSegmentList
 
     fun setGlobalSegmentList(globalSegmentList: List<String>) {
         _globalSegmentList = globalSegmentList
     }
 
     override fun compareTo(other: MediaFormat): Int {
-        return ITagUtils.compare(getITag(), other.getITag())
+        return ITagUtils.compare(iTag, other.iTag)
     }
 
     override fun toString(): String {
         return String.format(
             "{Url: %s, Source url: %s, Signature: %s, Clen: %s, Width: %s, Height: %s, ITag: %s}",
-            getUrl(),
-            getSourceUrl(),
-            getSignature(),
-            getClen(),
-            getWidth(),
-            getHeight(),
-            getITag()
+            url,
+            sourceUrl,
+            signature,
+            clen,
+            width,
+            height,
+            iTag
         )
     }
 

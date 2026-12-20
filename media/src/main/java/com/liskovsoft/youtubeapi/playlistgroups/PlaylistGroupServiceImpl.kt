@@ -81,14 +81,14 @@ internal object PlaylistGroupServiceImpl : MediaServicePrefs.ProfileChangeListen
      */
     @JvmStatic
     fun renamePlaylistGroup(itemGroup: ItemGroup, title: String) {
-        addPlaylistGroup(ItemGroupImpl(itemGroup.getId(), title, itemGroup.getIconUrl(), itemGroup.getItems().toMutableList(), aliases = ItemGroupImpl.aliasesOf(itemGroup)))
+        addPlaylistGroup(ItemGroupImpl(itemGroup.id, title, itemGroup.iconUrl, itemGroup.items.toMutableList(), aliases = ItemGroupImpl.aliasesOf(itemGroup)))
     }
 
     @JvmStatic
     fun createPlaylistGroup(title: String, iconUrl: String?, items: List<Item>): ItemGroup {
         // From the title, not random: the same group made on two devices of one account has one id
         return ItemGroupImpl(id = ItemGroupImpl.playlistGroupId(title, ::findPlaylistGroup), title = title, iconUrl = iconUrl,
-            items = items.toMutableList())
+            itemList = items.toMutableList())
     }
 
     /**
@@ -106,7 +106,7 @@ internal object PlaylistGroupServiceImpl : MediaServicePrefs.ProfileChangeListen
 
         // Else by an id the playlist had before its id came from its title: a reference made before, here or on another device
         return synchronized(PlaylistGroupServiceImpl) {
-            mPlaylists.firstOrNull { it.getId() == id } ?: mPlaylists.firstOrNull { ItemGroupImpl.hasId(it, id) }
+            mPlaylists.firstOrNull { it.id == id } ?: mPlaylists.firstOrNull { ItemGroupImpl.hasId(it, id) }
         }
     }
 
@@ -125,7 +125,7 @@ internal object PlaylistGroupServiceImpl : MediaServicePrefs.ProfileChangeListen
         val split = Helpers.splitData(data)
         val (groups, separated) = separated(Helpers.parseList(split, 0, ItemGroupImpl::fromString))
         val (playlists, changed) = ItemGroupImpl.normalized(groups,
-            { !RANDOM_ID.matches(it.getId().orEmpty()) }) { title, groupOf -> ItemGroupImpl.playlistGroupId(title, groupOf) }
+            { !RANDOM_ID.matches(it.id.orEmpty()) }) { title, groupOf -> ItemGroupImpl.playlistGroupId(title, groupOf) }
 
         mPlaylists = playlists
         mPlaylists.forEach {
@@ -149,13 +149,13 @@ internal object PlaylistGroupServiceImpl : MediaServicePrefs.ProfileChangeListen
         var changed = false
 
         val result = groups.map { group ->
-            val id = group.getId()
+            val id = group.id
 
             if (id == null || RANDOM_ID.matches(id) || ItemGroupImpl.isTitleId(id)) {
                 group
             } else {
                 changed = true
-                ItemGroupImpl(ItemGroupImpl.playlistCopyId(id), group.getTitle(), group.getIconUrl(), group.getItems().toMutableList(),
+                ItemGroupImpl(ItemGroupImpl.playlistCopyId(id), group.title, group.iconUrl, group.items.toMutableList(),
                     aliases = ItemGroupImpl.aliasesOf(group))
             }
         }

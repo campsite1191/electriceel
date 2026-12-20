@@ -197,8 +197,8 @@ class AppServiceCoreCachedTest {
         assertEquals(PLAYER_A, used.playerUrl)
         assertTrue(used.validate())
         assertEquals(listOf(PLAYER_A, PLAYER_B, PLAYER_A), core.loaded)
-        assertEquals(null, MediaServiceData.instance().failedAppInfo)
-        assertEquals(PLAYER_A, MediaServiceData.instance().appInfo.playerUrl)
+        assertEquals(null, MediaServiceData.instance().getFailedAppInfo())
+        assertEquals(PLAYER_A, MediaServiceData.instance().getAppInfo()!!.playerUrl)
         assertEquals(PLAYER_A, first.playerUrl)
 
         // Not downloaded again by each call after it
@@ -229,8 +229,8 @@ class AppServiceCoreCachedTest {
 
         assertEquals(PLAYER_B, core.getPlayerDataExtractor(AppClient.TV).playerUrl)
         assertEquals(listOf(PLAYER_A, PLAYER_B, PLAYER_A, PLAYER_B, PLAYER_A, PLAYER_B), core.loaded)
-        assertEquals(null, MediaServiceData.instance().failedAppInfo)
-        assertEquals(PLAYER_B, MediaServiceData.instance().appInfo.playerUrl)
+        assertEquals(null, MediaServiceData.instance().getFailedAppInfo())
+        assertEquals(PLAYER_B, MediaServiceData.instance().getAppInfo()!!.playerUrl)
         // In use: not loaded again
         assertEquals(PLAYER_B, core.getPlayerDataExtractor(AppClient.TV).playerUrl)
         assertEquals(listOf(PLAYER_A, PLAYER_B, PLAYER_A, PLAYER_B, PLAYER_A, PLAYER_B), core.loaded)
@@ -247,7 +247,7 @@ class AppServiceCoreCachedTest {
         core.invalid += PLAYER_B
         core.getPlayerDataExtractor(AppClient.TV)
 
-        assertEquals(PLAYER_B, MediaServiceData.instance().failedAppInfo.playerUrl)
+        assertEquals(PLAYER_B, MediaServiceData.instance().getFailedAppInfo()!!.playerUrl)
 
         core.ageMissingPlayer(MINUTES_11)
 

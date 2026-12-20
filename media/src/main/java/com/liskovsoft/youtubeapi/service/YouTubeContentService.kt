@@ -273,11 +273,11 @@ internal class YouTubeContentService private constructor() : ContentService {
 
     override fun getGroup(mediaItem: MediaItem?): MediaGroup? {
         val item = mediaItem!!
-        val reloadPageKey = item.getReloadPageKey()
+        val reloadPageKey = item.reloadPageKey
         return if (reloadPageKey != null) {
-            getBrowseService2().getGroup(reloadPageKey, item.getType(), item.getTitle())
+            getBrowseService2().getGroup(reloadPageKey, item.type, item.title)
         } else {
-            getBrowseService2().getChannelAsGrid(item.getChannelId())
+            getBrowseService2().getChannelAsGrid(item.channelId)
         }
     }
 
@@ -331,7 +331,7 @@ internal class YouTubeContentService private constructor() : ContentService {
 
             val shorts = getBrowseService2().getShorts()
 
-            if (shorts != null && shorts.getNextPageKey() != null) {
+            if (shorts != null && shorts.nextPageKey != null) {
                 emitGroup(emitter, shorts)
             } else {
                 emitGroupPartial(emitter, shorts)
@@ -427,7 +427,7 @@ internal class YouTubeContentService private constructor() : ContentService {
 
     override fun getChannelObserve(item: MediaItem?): Observable<List<MediaGroup>> {
         val mediaItem = item!!
-        return getChannelObserve(mediaItem.getChannelId(), mediaItem.getTitle(), mediaItem.getParams())
+        return getChannelObserve(mediaItem.channelId, mediaItem.title, mediaItem.params)
     }
 
     private fun getChannelObserve(channelId: String?, title: String?, params: String?): Observable<List<MediaGroup>> {
@@ -465,8 +465,8 @@ internal class YouTubeContentService private constructor() : ContentService {
     }
 
     override fun getChannelSortingOptionsObserve(item: MediaItem?): Observable<List<MediaGroup>> {
-        return if (item != null && item.getChannelId() != null) {
-            getChannelSortingOptionsObserve(item.getChannelId())
+        return if (item != null && item.channelId != null) {
+            getChannelSortingOptionsObserve(item.channelId)
         } else {
             Observable.empty()
         }
@@ -489,7 +489,7 @@ internal class YouTubeContentService private constructor() : ContentService {
     override fun markShortsObserve(group: MediaGroup?): Observable<MediaGroup> {
         return RxHelper.fromCallable {
             val mediaGroup = group!!
-            ShortsProbe.markShorts(mediaGroup.getMediaItems(), MediaServiceData.instance().isLegacyUIEnabled)
+            ShortsProbe.markShorts(mediaGroup.mediaItems, MediaServiceData.instance().isLegacyUIEnabled)
             mediaGroup
         }
     }
@@ -593,7 +593,7 @@ internal class YouTubeContentService private constructor() : ContentService {
                 break
             }
 
-            val nextPage = pages.next(nextKey, firstGroup.getType())
+            val nextPage = pages.next(nextKey, firstGroup.type)
             pageCount++
             groups = nextPage?.first
             nextKey = nextPage?.second
@@ -617,7 +617,7 @@ internal class YouTubeContentService private constructor() : ContentService {
         }
 
         val firstGroup = groups[0]
-        Log.d(TAG, String.format("emitGroupsPartial: begin emitting group of type %s...", firstGroup?.getType()))
+        Log.d(TAG, String.format("emitGroupsPartial: begin emitting group of type %s...", firstGroup?.type))
 
         var collector: MutableList<MediaGroup> = ArrayList()
 
@@ -659,7 +659,7 @@ internal class YouTubeContentService private constructor() : ContentService {
             return
         }
 
-        Log.d(TAG, String.format("emitGroupPartial: begin emitting group of type %s...", group.getType()))
+        Log.d(TAG, String.format("emitGroupPartial: begin emitting group of type %s...", group.type))
 
         emitter.onNext(group)
     }
@@ -686,8 +686,8 @@ internal class YouTubeContentService private constructor() : ContentService {
             return null
         }
 
-        if (Helpers.equals(mediaGroup!!.getMediaItems(), result.getMediaItems()) &&
-            Helpers.equals(mediaGroup.getNextPageKey(), result.getNextPageKey())
+        if (Helpers.equals(mediaGroup!!.mediaItems, result.mediaItems) &&
+            Helpers.equals(mediaGroup.nextPageKey, result.nextPageKey)
         ) {
             // Result group is duplicate of the original. Seems that we've reached the end before. Skipping...
             return null
@@ -703,14 +703,14 @@ internal class YouTubeContentService private constructor() : ContentService {
 
         checkSigned()
 
-        Log.d(TAG, "Continue group " + mediaGroup.getTitle() + "...")
+        Log.d(TAG, "Continue group " + mediaGroup.title + "...")
 
         if (mediaGroup is SuggestionsGroup) {
             return getWatchNextService().continueGroup(mediaGroup)
         }
 
         if (mediaGroup is SearchSectionMediaGroup || mediaGroup is SearchContinuationMediaGroup) {
-            return getSearchService2().continueSearch(mediaGroup.getNextPageKey())
+            return getSearchService2().continueSearch(mediaGroup.nextPageKey)
         }
 
         if (mediaGroup is BaseMediaGroup) {
@@ -730,7 +730,7 @@ internal class YouTubeContentService private constructor() : ContentService {
 
         val nextKey = YouTubeHelper.extractNextKey(mediaGroup)
 
-        return when (mediaGroup.getType()) {
+        return when (mediaGroup.type) {
             MediaGroup.TYPE_SEARCH -> YouTubeMediaGroup.from(
                 getSearchService().continueSearch(nextKey),
                 mediaGroup
@@ -775,14 +775,14 @@ internal class YouTubeContentService private constructor() : ContentService {
 
             val playlists = if (byTitle) getPlaylists() else getPlaylistsByLastEdited()
 
-            if (playlists != null && playlists.getMediaItems() != null) {
-                for (playlist in playlists.getMediaItems()!!) {
+            if (playlists != null && playlists.mediaItems != null) {
+                for (playlist in playlists.mediaItems!!) {
                     val item = playlist!!
-                    val content = getBrowseService2().getChannel(item.getChannelId(), item.getParams())
+                    val content = getBrowseService2().getChannel(item.channelId, item.params)
                     if (content != null && content.first != null) {
                         val mediaGroup = content.first!![0]
                         if (mediaGroup is BaseMediaGroup) {
-                            mediaGroup.setTitle(item.getTitle())
+                            mediaGroup.setTitle(item.title)
                         }
                         emitter.onNext(content.first as List<MediaGroup>)
                     }

@@ -27,6 +27,6 @@ class ItemGroupImplTest {
     }
 
     private fun createGroup(vararg items: ItemImpl): ItemGroupImpl {
-        return ItemGroupImpl(id = "group", title = "Group", items = items.toMutableList(), onChange = {})
+        return ItemGroupImpl(id = "group", title = "Group", itemList = items.toMutableList(), onChange = {})
     }
 }

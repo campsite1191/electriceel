@@ -6153,17 +6153,17 @@ public class ErrorFixerControllerTest {
                 }
 
                 @Override
-                void restartEngine(int delayMs) {
+                public void restartEngine(int delayMs) {
                     mRestarts.add(delayMs);
                 }
 
                 @Override
-                void cancelPendingFixes() {
+                public void cancelPendingFixes() {
                     mCancels++;
                 }
 
                 @Override
-                boolean runPendingReloadNow() {
+                public boolean runPendingReloadNow() {
                     mReloadsNow++;
                     return true;
                 }
@@ -6174,12 +6174,12 @@ public class ErrorFixerControllerTest {
                 }
 
                 @Override
-                boolean isMovedForVideo() {
+                public boolean isMovedForVideo() {
                     return mIsMovedForVideo;
                 }
 
                 @Override
-                String dropClientPick() {
+                public String dropClientPick() {
                     String dropped = mPickToDrop;
                     mPickToDrop = null;
                     return dropped;
@@ -6188,23 +6188,23 @@ public class ErrorFixerControllerTest {
         }
 
         @Override
-        String switchNextClientOrPoToken() {
+        public String switchNextClientOrPoToken() {
             mSwitches++;
             return mSwitchedTo;
         }
 
         @Override
-        boolean isSignedIn() {
+        public boolean isSignedIn() {
             return mIsSignedIn;
         }
 
         @Override
-        boolean hasActiveNetwork() {
+        public boolean hasActiveNetwork() {
             return mHasNetwork;
         }
 
         @Override
-        int getDisplaySize() {
+        public int getDisplaySize() {
             return mDisplaySize;
         }
 
@@ -6212,7 +6212,7 @@ public class ErrorFixerControllerTest {
          * Not the server's: the test answers it
          */
         @Override
-        void loadMetadata(Video video, MediaServiceManager.OnMetadata onMetadata) {
+        public void loadMetadata(Video video, MediaServiceManager.OnMetadata onMetadata) {
             mOnMetadata = onMetadata;
             mMetadataLoads++;
         }

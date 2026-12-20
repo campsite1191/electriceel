@@ -27,6 +27,8 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegme
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.NextRequests
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.Plays
 import com.liskovsoft.smartyoutubetv2.common.misc.BrowseProcessorManager
 import com.liskovsoft.smartyoutubetv2.common.misc.HiddenVideoResolver
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager
@@ -39,7 +41,7 @@ import io.reactivex.Observable
 import io.reactivex.disposables.Disposable
 import java.io.IOException
 
-class SuggestionsController : BasePlayerController() {
+open class SuggestionsController : BasePlayerController() {
     private val mActions: MutableList<Disposable?> = ArrayList()
     private lateinit var mMediaItemService: MediaItemService
     private lateinit var mContentService: ContentService
@@ -91,7 +93,7 @@ class SuggestionsController : BasePlayerController() {
         val video = getVideo()
 
         if (video != null && Helpers.equals(video.videoId, mMetadataVideoId) && !video.isSynced) {
-            loadSuggestions(video)
+            loadSuggestions(video, Plays.METADATA_RETRY)
         }
     }
 
@@ -121,7 +123,7 @@ class SuggestionsController : BasePlayerController() {
      * Improve video load time by running a fetch after load event
      */
     override fun onVideoLoaded(item: Video?) {
-        loadSuggestions(item)
+        loadSuggestions(item, Plays.METADATA_START)
         continueShortsGroupIfNeeded(item)
     }
 
@@ -196,9 +198,9 @@ class SuggestionsController : BasePlayerController() {
         val player = getPlayer() ?: return
 
         val nextChapter = getNextChapter()
-        player.setPositionMs(nextChapter?.getStartTimeMs() ?: player.getDurationMs())
+        player.setPositionMs(nextChapter?.startTimeMs ?: player.getDurationMs())
         if (nextChapter != null) {
-            MessageHelpers.showMessage(getContext(), nextChapter.getTitle())
+            MessageHelpers.showMessage(getContext(), nextChapter.title)
         }
     }
 
@@ -218,7 +220,7 @@ class SuggestionsController : BasePlayerController() {
             return
         }
 
-        loadMetadata(video) { metadata -> syncCurrentVideo(metadata, video) }
+        loadMetadata(video, null) { metadata -> syncCurrentVideo(metadata, video) }
     }
 
     private fun continueGroup(group: VideoGroup?) {
@@ -302,20 +304,29 @@ class SuggestionsController : BasePlayerController() {
     }
 
     fun loadSuggestions(video: Video?) {
+        loadSuggestions(video, Plays.METADATA_OTHER)
+    }
+
+    /**
+     * @param trigger what asked for it, one of the Plays.METADATA_ triggers
+     */
+    private fun loadSuggestions(video: Video?, trigger: String) {
         if (isEmbedPlayer()) {
             return
         }
 
         clearSuggestionsIfNeeded(video)
-        loadMetadata(video) { metadata -> updateSuggestions(metadata, video!!) }
+        loadMetadata(video, trigger) { metadata -> updateSuggestions(metadata, video!!) }
     }
 
     /**
      * The video playing waits for what plays next (its end, the Next button, see VideoLoaderController#waitMetadataSync): its
      * metadata, which says it, is asked now, unless a load of it goes on. A round of loads of its own: asked again after a failure
      * (see METADATA_RETRY_MS) till none is due (see isMetadataPending).
+     *
+     * @param trigger Plays.METADATA_END or Plays.METADATA_NEXT
      */
-    fun requestMetadata(video: Video?) {
+    open fun requestMetadata(video: Video?, trigger: String) {
         if (video == null || isMetadataLoading(video)) {
             return
         }
@@ -324,13 +335,13 @@ class SuggestionsController : BasePlayerController() {
             mMetadataFailures = 0
         }
 
-        loadSuggestions(video)
+        loadSuggestions(video, trigger)
     }
 
     /**
      * A load of the metadata of the video playing goes on, or one is due after a failure (see METADATA_RETRY_MS)
      */
-    fun isMetadataPending(): Boolean {
+    open fun isMetadataPending(): Boolean {
         val video = getVideo()
 
         return video != null && Helpers.equals(video.videoId, mMetadataVideoId) && (mIsMetadataLoading || mIsMetadataRetryDue)
@@ -342,7 +353,7 @@ class SuggestionsController : BasePlayerController() {
      * made.
      */
     @Nullable
-    fun getMetadataError(): String? {
+    open fun getMetadataError(): String? {
         val video = getVideo()
 
         return if (video != null && Helpers.equals(video.videoId, mMetadataVideoId)) mMetadataError else null
@@ -350,7 +361,11 @@ class SuggestionsController : BasePlayerController() {
 
     private fun isMetadataLoading(video: Video): Boolean = mIsMetadataLoading && Helpers.equals(video.videoId, mMetadataVideoId)
 
-    private fun loadMetadata(video: Video?, callback: OnMetadata) {
+    /**
+     * @param trigger what asked for it (one of the Plays.METADATA_ triggers): its load is tracked, asked again after a failure. Null
+     *                for one that isn't (a live video's description, refreshed).
+     */
+    private fun loadMetadata(video: Video?, @Nullable trigger: String?, callback: OnMetadata) {
         disposeActions()
 
         if (video == null) {
@@ -362,12 +377,16 @@ class SuggestionsController : BasePlayerController() {
         // Video might be loaded from Channels section (has playlistParams)
         val observable = mMediaItemService.getMetadataObserve(video.videoId, video.getPlaylistId(), video.playlistIndex, video.playlistParams)
 
-        onMetadataAsked(video)
+        if (trigger != null) {
+            onMetadataAsked(video, trigger)
+        }
 
         val metadataAction = observable
             .subscribe(
                 { metadata ->
-                    onMetadataLoaded(video)
+                    if (trigger != null) {
+                        onMetadataLoaded(video)
+                    }
 
                     callback.onMetadata(metadata)
                 },
@@ -377,11 +396,13 @@ class SuggestionsController : BasePlayerController() {
 
                     // Usual errors here is something with title parsing. One of the network's or the server's is said when the
                     // next video waits for it (see VideoLoaderController#waitMetadataSync), after it's asked again.
-                    if (!isNoAnswer(error) && mMetadataFailures == 0) {
+                    if (!isNoAnswer(error) && (trigger == null || mMetadataFailures == 0)) {
                         MessageHelpers.showLongMessage(getContext(), "loadSuggestions error: %s", reason)
                     }
 
-                    onMetadataFailed(video, reason)
+                    if (trigger != null) {
+                        onMetadataFailed(video, reason)
+                    }
 
                     error.printStackTrace()
                 }
@@ -390,7 +411,7 @@ class SuggestionsController : BasePlayerController() {
         mActions.add(metadataAction)
     }
 
-    private fun onMetadataAsked(video: Video) {
+    private fun onMetadataAsked(video: Video, trigger: String) {
         if (!Helpers.equals(video.videoId, mMetadataVideoId)) {
             mMetadataVideoId = video.videoId
             mMetadataFailures = 0
@@ -398,17 +419,20 @@ class SuggestionsController : BasePlayerController() {
         }
 
         mIsMetadataLoading = true
+        Plays.onMetadataAsked(video.videoId, trigger)
     }
 
     private fun onMetadataLoaded(video: Video) {
         mIsMetadataLoading = false
         mMetadataFailures = 0
         mMetadataError = null
+        Plays.onMetadataDone(video.videoId, Plays.METADATA_OK, null)
     }
 
     private fun onMetadataFailed(video: Video, reason: String) {
         mIsMetadataLoading = false
         mMetadataError = reason
+        Plays.onMetadataDone(video.videoId, Plays.METADATA_FAILED, reason)
 
         if (mMetadataFailures < METADATA_RETRY_MS.size) {
             mIsMetadataRetryDue = true
@@ -432,7 +456,7 @@ class SuggestionsController : BasePlayerController() {
      * after it, else the first suggestion. YouTube's next one is only an id and a title: it's known to be such when a card of it was
      * seen (e.g. the suggestions), or once it was tried.
      */
-    fun getNext(): Video? {
+    open fun getNext(): Video? {
         if (getPlayer() == null || getVideo() == null) {
             return null
         }
@@ -513,7 +537,7 @@ class SuggestionsController : BasePlayerController() {
         val next = Playlist.instance().getNext()
         val shortsGroup = getShortsGroup(current)
         // YouTube's next video, but the one playing (see isSameVideo)
-        val hasNextItem = current.nextMediaItem != null && !isSameVideo(current.nextMediaItem?.getVideoId(), current)
+        val hasNextItem = current.nextMediaItem != null && !isSameVideo(current.nextMediaItem?.videoId, current)
 
         if (next != null && !isSameVideo(next.videoId, current)) {
             next.fromQueue = true
@@ -560,7 +584,7 @@ class SuggestionsController : BasePlayerController() {
     /**
      * The video playing is a Short that goes on with its group (see getShortsGroup)
      */
-    fun isShortsGroupPlaying(): Boolean = getShortsGroup(getVideo()) != null
+    open fun isShortsGroupPlaying(): Boolean = getShortsGroup(getVideo()) != null
 
     /**
      * In its group, the first video after it that plays: not one the Members setting hides (see MembersVideos), nor it again (see
@@ -591,7 +615,7 @@ class SuggestionsController : BasePlayerController() {
      * next Short, while that Short still plays. Asked again meanwhile, only the last callback runs. Without a next Short in the page, the
      * Short stays and it says why: there are no more Shorts, or the page didn't load (asked again, it's loaded again).
      */
-    fun loadNextShort(onNextShort: Runnable) {
+    open fun loadNextShort(onNextShort: Runnable) {
         val video = getVideo()
         val group = getShortsGroup(video)
 
@@ -613,7 +637,7 @@ class SuggestionsController : BasePlayerController() {
         val group = getShortsGroup(video) ?: return
         val mediaGroup = group.getMediaGroup()
 
-        if (mediaGroup == null || mediaGroup.getNextPageKey() == null) {
+        if (mediaGroup == null || mediaGroup.nextPageKey == null) {
             return
         }
 
@@ -685,7 +709,7 @@ class SuggestionsController : BasePlayerController() {
         }
 
         val mediaGroup = group.getMediaGroup()
-        val isEnd = mediaGroup == null || mediaGroup.getNextPageKey() == null
+        val isEnd = mediaGroup == null || mediaGroup.nextPageKey == null
         MessageHelpers.showMessage(getContext(), if (isEnd) R.string.shorts_no_more else R.string.shorts_not_loaded)
     }
 
@@ -696,7 +720,7 @@ class SuggestionsController : BasePlayerController() {
         mNextShortVideo = null
     }
 
-    fun getPrevious(): Video? {
+    open fun getPrevious(): Video? {
         if (getPlayer() == null || getVideo() == null) {
             return null
         }
@@ -753,7 +777,7 @@ class SuggestionsController : BasePlayerController() {
     }
 
     private fun updateSuggestions(mediaItemMetadata: MediaItemMetadata, video: Video) {
-        mSuggestions = mediaItemMetadata.getSuggestions()
+        mSuggestions = mediaItemMetadata.suggestions
 
         if (!syncCurrentVideo(mediaItemMetadata, video)) {
             return
@@ -784,7 +808,7 @@ class SuggestionsController : BasePlayerController() {
 
         appendSectionPlaylistIfNeeded(video)
 
-        val suggestions = mediaItemMetadata.getSuggestions()
+        val suggestions = mediaItemMetadata.suggestions
 
         if (suggestions == null) {
             val msg = "loadSuggestions: Can't obtain suggestions for video: " + video.getTitle()
@@ -857,7 +881,7 @@ class SuggestionsController : BasePlayerController() {
         if (video.isRemote && video.remotePlaylistId != null) {
             // Create user queue from remote queue
 
-            val suggestions = metadata.getSuggestions()
+            val suggestions = metadata.suggestions
 
             if (suggestions != null && suggestions.isNotEmpty()) {
                 val remoteRow = suggestions[0]
@@ -980,12 +1004,12 @@ class SuggestionsController : BasePlayerController() {
         val chapter = getNextChapter()
 
         if (chapter != null) {
-            Utils.postDelayed(mChapterHandler, ((chapter.getStartTimeMs() - positionMs) * player.getSpeed()).toLong())
+            Utils.postDelayed(mChapterHandler, ((chapter.startTimeMs - positionMs) * player.getSpeed()).toLong())
         }
     }
 
     private fun appendChaptersIfNeeded(mediaItemMetadata: MediaItemMetadata) {
-        mChapters = mediaItemMetadata.getChapters()
+        mChapters = mediaItemMetadata.chapters
 
         addChapterMarkersIfNeeded()
         appendChapterSuggestionsIfNeeded()
@@ -1046,7 +1070,7 @@ class SuggestionsController : BasePlayerController() {
 
         if (currentChapter != null) {
             player.focusSuggestedItem(currentChapter.second)
-            player.setSeekPreviewTitle(currentChapter.first.getTitle())
+            player.setSeekPreviewTitle(currentChapter.first.title)
         }
     }
 
@@ -1059,7 +1083,7 @@ class SuggestionsController : BasePlayerController() {
         val currentChapter = getCurrentChapter(positionMs)
 
         if (currentChapter != null) {
-            player.setSeekPreviewTitle(currentChapter.first.getTitle())
+            player.setSeekPreviewTitle(currentChapter.first.title)
         }
     }
 
@@ -1075,13 +1099,13 @@ class SuggestionsController : BasePlayerController() {
         val markLengthMs = player.getDurationMs() / 10000
 
         for (chapter in chapters) {
-            if (chapter.getStartTimeMs() == 0L) {
+            if (chapter.startTimeMs == 0L) {
                 continue
             }
 
             val seekBarSegment = SeekBarSegment()
-            val startRatio = chapter.getStartTimeMs().toFloat() / player.getDurationMs() // Range: [0, 1]
-            val endRatio = (chapter.getStartTimeMs() + markLengthMs).toFloat() / player.getDurationMs() // Range: [0, 1]
+            val startRatio = chapter.startTimeMs.toFloat() / player.getDurationMs() // Range: [0, 1]
+            val endRatio = (chapter.startTimeMs + markLengthMs).toFloat() / player.getDurationMs() // Range: [0, 1]
             seekBarSegment.startProgress = startRatio
             seekBarSegment.endProgress = endRatio
             seekBarSegment.color = ContextCompat.getColor(context, R.color.black)
@@ -1130,7 +1154,8 @@ class SuggestionsController : BasePlayerController() {
             mFocusCount = 0
             onDone.run()
         } else {
-            // load more and repeat.
+            // load more and repeat. Each page is a /next: the report tells how long before each /next the last walk was.
+            NextRequests.onPlaylistWalkPage(mFocusCount == 0)
             continueGroup(group, { newGroup -> focusAndContinueIfNeeded(newGroup, onDone) }, player.isSuggestionsShown())
             mFocusCount++
         }
@@ -1219,7 +1244,7 @@ class SuggestionsController : BasePlayerController() {
         }
 
         val acceptOption = UiOptionItem.from(
-            chapter.getTitle(),
+            chapter.title,
             {
                 // return to previous dialog or close if no other dialogs in stack
                 dialogPresenter.closeDialog()
@@ -1242,7 +1267,7 @@ class SuggestionsController : BasePlayerController() {
 
         val positionMs = player.getPositionMs()
         for (chapter in chapters) {
-            if (chapter.getStartTimeMs() > (positionMs + 3_000)) {
+            if (chapter.startTimeMs > (positionMs + 3_000)) {
                 return chapter
             }
         }
@@ -1266,7 +1291,7 @@ class SuggestionsController : BasePlayerController() {
         var idx = -1
 
         for (chapter in chapters) {
-            if (chapter.getStartTimeMs() > (positionMs + 3_000)) {
+            if (chapter.startTimeMs > (positionMs + 3_000)) {
                 break
             }
             currentChapter = chapter
@@ -1288,6 +1313,7 @@ class SuggestionsController : BasePlayerController() {
         // Dropped: asked again when the next video waits for it (see requestMetadata)
         if (mIsMetadataLoading) {
             mIsMetadataLoading = false
+            Plays.onMetadataDone(mMetadataVideoId, Plays.METADATA_CANCELLED, null)
         }
 
         mChapters = null

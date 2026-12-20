@@ -96,11 +96,11 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
 
         val videoIds: MutableList<String> = ArrayList()
 
-        for (item in playlist.getItems()) {
-            item.getVideoId()?.let { videoIds.add(it) }
+        for (item in playlist.items) {
+            item.videoId?.let { videoIds.add(it) }
         }
 
-        super.createPlaylist(playlist.getTitle(), videoIds)
+        super.createPlaylist(playlist.title, videoIds)
     }
 
     /**
@@ -133,14 +133,14 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
             throw IllegalStateException("Can't read the playlist on YouTube: $youTubePlaylistId")
         }
 
-        val items = playlist.getItems()
+        val items = playlist.items
         val recentEdits: MutableMap<String, Boolean> = HashMap()
 
         for (item in items) {
-            val edit = if (item.getVideoId() != null) mRecentEdits.get(youTubePlaylistId, item.getVideoId()) else null
+            val edit = if (item.videoId != null) mRecentEdits.get(youTubePlaylistId, item.videoId) else null
 
             if (edit != null) {
-                recentEdits[item.getVideoId()!!] = edit
+                recentEdits[item.videoId!!] = edit
             }
         }
 
@@ -178,7 +178,7 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
         val result: MutableSet<String?> = HashSet()
 
         for (playlist in PlaylistGroupServiceImpl.getPlaylistGroups()) {
-            result.add(playlist.getTitle())
+            result.add(playlist.title)
         }
 
         if (YouTubeSignInService.instance().isSigned()) {
@@ -189,15 +189,15 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
             }
 
             for (info in playlistInfos) {
-                result.add(info.getTitle())
+                result.add(info.title)
             }
 
             // The saved playlists of other channels are in the Playlists section only
             val myPlaylists = BrowseService2Wrapper.getMyPlaylists()
 
-            if (myPlaylists != null && myPlaylists.getMediaItems() != null) {
-                for (playlist in myPlaylists.getMediaItems()!!) {
-                    result.add(playlist?.getTitle())
+            if (myPlaylists != null && myPlaylists.mediaItems != null) {
+                for (playlist in myPlaylists.mediaItems!!) {
+                    result.add(playlist?.title)
                 }
             }
         }
@@ -214,7 +214,7 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
         val result: MutableList<ItemGroup> = ArrayList()
 
         for (playlist in playlists) {
-            val title = playlist.getTitle() ?: playlist.getChannelId() ?: ""
+            val title = playlist.title ?: playlist.channelId ?: ""
             result.add(PlaylistGroupServiceImpl.createPlaylistGroup(title, null, getPlaylistItems(playlist)))
         }
 
@@ -228,12 +228,12 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
      */
     fun importPlaylists(playlists: Map<String, ItemGroup>, toYouTube: Boolean) {
         for ((title, itemGroup) in playlists) {
-            val items = addMetadata(itemGroup.getItems())
+            val items = addMetadata(itemGroup.items)
             if (toYouTube) {
                 val videoIds: MutableList<String> = ArrayList()
 
                 for (item in items) {
-                    item.getVideoId()?.let { videoIds.add(it) }
+                    item.videoId?.let { videoIds.add(it) }
                 }
 
                 // YouTube's only: none is kept here too (see createPlaylist)
@@ -254,7 +254,7 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
 
         // The ones kept on this device after YouTube's (see getCachedPlaylistInfo), unless a video was added to them in the app
         return PlaylistOrder.sortByEdit(
-            playlistInfos, PlaylistInfo::getPlaylistId, mRecentEdits.getLastAdded(),
+            playlistInfos, PlaylistInfo::playlistId, mRecentEdits.getLastAdded(),
             { isWatchLater(it) }, { isLiked(it) }
         )
     }
@@ -306,16 +306,16 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
         val cachedVideo = PlaylistGroupServiceImpl.cachedItem
 
         // With its publish date: the age on its card comes from it (see PlaylistItemInfo)
-        if (cachedVideo != null && Helpers.equals(cachedVideo.getVideoId(), videoId)) {
+        if (cachedVideo != null && Helpers.equals(cachedVideo.videoId, videoId)) {
             playlistGroup.add(PlaylistItemInfo.withPublishDate(ItemImpl.fromMediaItem(cachedVideo)))
             PlaylistGroupServiceImpl.addPlaylistGroup(playlistGroup) // move to the top
         } else { // Google api quota exceeded
             val ytMetadata = getWatchNextService().getMetadata(videoId!!)
-            val title = ytMetadata?.getTitle()
-            val subtitle = ytMetadata?.getSecondTitle()
-            val badgeText = ytMetadata?.getBadgeText()
-            val channelId = ytMetadata?.getChannelId()
-            val author = ytMetadata?.getAuthor()
+            val title = ytMetadata?.title
+            val subtitle = ytMetadata?.secondTitle
+            val badgeText = ytMetadata?.badgeText
+            val channelId = ytMetadata?.channelId
+            val author = ytMetadata?.author
             playlistGroup.add(
                 PlaylistItemInfo.withPublishDate(ItemImpl(channelId, title, null, videoId, subtitle, badgeText, -1, -1, author))
             )
@@ -343,7 +343,7 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
         // NOTE: getPlaylistInfo doesn't contain foreign (imported) playlists. Use browse instead.
         val myPlaylists = BrowseService2Wrapper.getMyPlaylists()
         if (myPlaylists != null &&
-            Helpers.containsIf(myPlaylists.getMediaItems()) { group -> Helpers.equals(group?.getPlaylistId(), playlistId) }
+            Helpers.containsIf(myPlaylists.mediaItems) { group -> Helpers.equals(group?.playlistId, playlistId) }
         ) {
             super.removePlaylist(playlistId)
         }
@@ -402,19 +402,19 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
             if (videoId == null) {
                 val playlist = PlaylistGroupServiceImpl.createPlaylistGroup(playlistName ?: "", null, Collections.emptyList())
                 PlaylistGroupServiceImpl.addPlaylistGroup(playlist)
-            } else if (cachedVideo != null && Helpers.equals(cachedVideo.getVideoId(), videoId)) {
+            } else if (cachedVideo != null && Helpers.equals(cachedVideo.videoId, videoId)) {
                 val playlist = PlaylistGroupServiceImpl.createPlaylistGroup(
-                    playlistName ?: "", cachedVideo.getCardImageUrl(),
+                    playlistName ?: "", cachedVideo.cardImageUrl,
                     Collections.singletonList(PlaylistItemInfo.withPublishDate(ItemImpl.fromMediaItem(cachedVideo)))
                 )
                 PlaylistGroupServiceImpl.addPlaylistGroup(playlist)
             } else {
                 val ytMetadata = getWatchNextService().getMetadata(videoId)
-                val title = ytMetadata?.getTitle()
-                val subtitle = ytMetadata?.getSecondTitle()
-                val badgeText = ytMetadata?.getBadgeText()
-                val channelId = ytMetadata?.getChannelId()
-                val author = ytMetadata?.getAuthor()
+                val title = ytMetadata?.title
+                val subtitle = ytMetadata?.secondTitle
+                val badgeText = ytMetadata?.badgeText
+                val channelId = ytMetadata?.channelId
+                val author = ytMetadata?.author
                 val playlist = PlaylistGroupServiceImpl.createPlaylistGroup(
                     playlistName ?: "", null,
                     Collections.singletonList(
@@ -450,7 +450,7 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
             val skipped: MutableSet<String> = HashSet()
 
             for (video in youTubeVideos) {
-                video?.getVideoId()?.let { skipped.add(it) }
+                video?.videoId?.let { skipped.add(it) }
             }
 
             for ((videoId, isAdded) in recentEdits) {
@@ -464,7 +464,7 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
             val result: MutableList<String> = ArrayList()
 
             for (item in items) {
-                val videoId = item.getVideoId()
+                val videoId = item.videoId
 
                 if (videoId != null && skipped.add(videoId)) {
                     result.add(videoId)
@@ -493,7 +493,7 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
             val result: MutableSet<String> = HashSet()
 
             for (item in items) {
-                item.getVideoId()?.let { result.add(it) }
+                item.videoId?.let { result.add(it) }
             }
 
             return result.size
@@ -505,7 +505,7 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
          */
         @JvmStatic
         fun isKeptOnDevice(playlist: MediaItem): Boolean {
-            return PlaylistGroupServiceImpl.findPlaylistGroup(playlist.getChannelId()) != null
+            return PlaylistGroupServiceImpl.findPlaylistGroup(playlist.channelId) != null
         }
 
         /**
@@ -526,18 +526,18 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
 
         private fun getPlaylistItems(playlist: MediaItem): List<ItemGroup.Item> {
             // Kept on this device (see isKeptOnDevice)
-            val cachedPlaylist = PlaylistGroupServiceImpl.findPlaylistGroup(playlist.getChannelId())
+            val cachedPlaylist = PlaylistGroupServiceImpl.findPlaylistGroup(playlist.channelId)
 
             if (cachedPlaylist != null) {
-                return cachedPlaylist.getItems()
+                return cachedPlaylist.items
             }
 
             // On YouTube, opened as a channel ("VL" + the playlist id), all of it
-            val channelId = playlist.getChannelId()
+            val channelId = playlist.channelId
             val videos = if (channelId != null && channelId.startsWith("VL")) BrowseService2Wrapper.getPlaylistItems(channelId) else null
 
             if (videos == null) {
-                throw IllegalStateException("Can't read the playlist: " + playlist.getTitle())
+                throw IllegalStateException("Can't read the playlist: " + playlist.title)
             }
 
             val result: MutableList<ItemGroup.Item> = ArrayList()
@@ -558,8 +558,8 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
             val videoIds: MutableList<String> = ArrayList()
 
             for (item in items) {
-                if (item.getTitle() == null) {
-                    item.getVideoId()?.let { videoIds.add(it) }
+                if (item.title == null) {
+                    item.videoId?.let { videoIds.add(it) }
                 }
             }
 
@@ -580,13 +580,13 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
             val result: MutableList<ItemGroup.Item> = ArrayList()
 
             for (item in items) {
-                var withMetadata: ItemGroup.Item? = if (item.getTitle() == null) found[item.getVideoId()] else item
+                var withMetadata: ItemGroup.Item? = if (item.title == null) found[item.videoId] else item
 
                 if (withMetadata == null) { // Google api quota exceeded
-                    val ytMetadata = getWatchNextService().getMetadata(item.getVideoId()!!)
+                    val ytMetadata = getWatchNextService().getMetadata(item.videoId!!)
                     withMetadata = if (ytMetadata == null) item else ItemImpl(
-                        ytMetadata.getChannelId(), ytMetadata.getTitle(), null,
-                        item.getVideoId(), ytMetadata.getSecondTitle(), ytMetadata.getBadgeText(), -1
+                        ytMetadata.channelId, ytMetadata.title, null,
+                        item.videoId, ytMetadata.secondTitle, ytMetadata.badgeText, -1
                     )
                 }
 
@@ -597,11 +597,11 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
         }
 
         private fun isWatchLater(playlistInfo: PlaylistInfo): Boolean {
-            return BrowseApiHelper.WATCH_LATER_PLAYLIST == playlistInfo.getPlaylistId()
+            return BrowseApiHelper.WATCH_LATER_PLAYLIST == playlistInfo.playlistId
         }
 
         private fun isLiked(playlistInfo: PlaylistInfo): Boolean {
-            return BrowseApiHelper.LIKED_PLAYLIST == playlistInfo.getPlaylistId()
+            return BrowseApiHelper.LIKED_PLAYLIST == playlistInfo.playlistId
         }
 
         /**
@@ -610,7 +610,7 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
          */
         @JvmStatic
         fun sortByTitle(playlistInfos: List<PlaylistInfo>): List<PlaylistInfo> {
-            return PlaylistOrder.sort(playlistInfos, { it.getTitle() }, { isWatchLater(it) }, { isLiked(it) })
+            return PlaylistOrder.sort(playlistInfos, { it.title }, { isWatchLater(it) }, { isLiked(it) })
         }
 
         private fun renameCachedPlaylist(playlistId: String?, newName: String?) {

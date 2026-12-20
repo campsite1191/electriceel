@@ -482,12 +482,12 @@ public class NextVideoPrefetchTest {
         }
 
         @Override
-        boolean isPrefetchAllowed() {
+        public boolean isPrefetchAllowed() {
             return mIsAllowed;
         }
 
         @Override
-        Observable<Void> getPrefetchObserve(String videoId) {
+        public Observable<Void> getPrefetchObserve(String videoId) {
             mFetched.add(videoId);
             return mFetch;
         }

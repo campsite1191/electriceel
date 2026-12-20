@@ -47,9 +47,9 @@ internal object AiSListService {
         val updatedTimeMs = maxOf(blocklistFile?.lastModified() ?: 0, warnlistFile?.lastModified() ?: 0)
 
         return object : AiSListData {
-            override fun getBlocklist(): Set<String> = blocklist
-            override fun getWarnlist(): Set<String> = warnlist
-            override fun getUpdatedTimeMs(): Long = updatedTimeMs
+            override val blocklist: Set<String> get() = blocklist
+            override val warnlist: Set<String> get() = warnlist
+            override val updatedTimeMs: Long get() = updatedTimeMs
         }
     }
 
@@ -112,10 +112,10 @@ internal object AiSListService {
 
     private fun createReport(status: Int, message: String?, failure: String?): AiSListReport {
         return object : AiSListReport {
-            override fun isAccepted(): Boolean = status in 200..299
-            override fun getStatus(): Int = status
-            override fun getMessage(): String? = message
-            override fun getFailure(): String? = failure
+            override val isAccepted: Boolean get() = status in 200..299
+            override val status: Int get() = status
+            override val message: String? get() = message
+            override val failure: String? get() = failure
         }
     }
 

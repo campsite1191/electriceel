@@ -41,16 +41,16 @@ class ChatItemMessageBadgeTest {
     }
 
     private fun comment(verified: Boolean): CommentItem = object : CommentItem {
-        override fun getId(): String = "1"
-        override fun getMessage(): String = "Nice video"
-        override fun getAuthorName(): String = "Blender"
-        override fun isAuthorVerified(): Boolean = verified
-        override fun getAuthorPhoto(): String? = null
-        override fun getPublishedDate(): String = "1 day ago"
-        override fun getNestedCommentsKey(): String? = null
-        override fun isLiked(): Boolean = false
-        override fun getLikeCount(): String? = null
-        override fun getReplyCount(): String? = null
+        override val id: String get() = "1"
+        override val message: String get() = "Nice video"
+        override val authorName: String get() = "Blender"
+        override val isAuthorVerified: Boolean get() = verified
+        override val authorPhoto: String? get() = null
+        override val publishedDate: String get() = "1 day ago"
+        override val nestedCommentsKey: String? get() = null
+        override val isLiked: Boolean get() = false
+        override val likeCount: String? get() = null
+        override val replyCount: String? get() = null
         override fun isEmpty(): Boolean = false
     }
 }

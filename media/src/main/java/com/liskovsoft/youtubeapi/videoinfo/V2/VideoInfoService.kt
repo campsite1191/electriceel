@@ -837,24 +837,6 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
      *
      * @return false when it hadn't ended by then
      */
-    private fun awaitCheck(check: FutureTask<Void>?, timeoutMs: Long): Boolean {
-        if (check == null) {
-            return true
-        }
-
-        try {
-            check.get(timeoutMs, TimeUnit.MILLISECONDS)
-        } catch (e: TimeoutException) {
-            Log.d(TAG, String.format("The translation languages' check goes on after %s ms without the fetch", timeoutMs))
-            return false
-        } catch (e: InterruptedException) {
-            Thread.currentThread().interrupt()
-        } catch (e: Exception) {
-            Log.e(TAG, String.format("Can't check the translation languages: %s", e.message))
-        }
-
-        return true
-    }
 
     /**
      * The client switched to (tried first next), else the one the last formats came from, else the first of the order
@@ -1304,6 +1286,31 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
          * 4.3 s for it with subtitles off (the warm-up's check took 18.0 s).
          */
         private const val TRANSLATION_LANGUAGES_WAIT_MS = 1_000L
+
+        /**
+         * Waits no longer than the bound: the check goes on without the caller, and keeps the languages for the next fetch
+         *
+         * @return false when it hadn't ended by then
+         */
+        @JvmStatic
+        private fun awaitCheck(check: FutureTask<Void>?, timeoutMs: Long): Boolean {
+            if (check == null) {
+                return true
+            }
+
+            try {
+                check.get(timeoutMs, TimeUnit.MILLISECONDS)
+            } catch (e: TimeoutException) {
+                Log.d(TAG, String.format("The translation languages' check goes on after %s ms without the fetch", timeoutMs))
+                return false
+            } catch (e: InterruptedException) {
+                Thread.currentThread().interrupt()
+            } catch (e: Exception) {
+                Log.e(TAG, String.format("Can't check the translation languages: %s", e.message))
+            }
+
+            return true
+        }
 
         /**
          * After the subtitles stage's detail when the check wasn't waited for to its end (see TRANSLATION_LANGUAGES_WAIT_MS)

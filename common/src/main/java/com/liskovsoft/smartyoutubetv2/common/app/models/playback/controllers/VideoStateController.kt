@@ -19,7 +19,7 @@ import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils
 import java.util.HashSet
 
-class VideoStateController : BasePlayerController() {
+open class VideoStateController : BasePlayerController() {
     private var mIsPlayEnabled = false
 
     /**

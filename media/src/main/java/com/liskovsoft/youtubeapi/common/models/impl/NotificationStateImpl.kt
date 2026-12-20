@@ -16,11 +16,11 @@ internal open class NotificationStateImpl(
     private var _selected: Boolean? = null
     lateinit var allStates: List<NotificationStateImpl>
 
-    override fun isSelected(): Boolean {
+    override val isSelected: Boolean get() {
         return _selected ?: (notificationStateItem.getStateId() == selectedSateId)
     }
 
-    override fun getTitle(): String? {
+    override val title: String? get() {
         return notificationStateItem.getTitle()
     }
 

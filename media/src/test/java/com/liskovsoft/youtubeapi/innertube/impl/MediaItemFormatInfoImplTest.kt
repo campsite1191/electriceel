@@ -16,14 +16,14 @@ class MediaItemFormatInfoImplTest {
         val formatInfo = MediaItemFormatInfoImpl(
             parsePlayerResponse("player/web/2025.11.10_player_sabr_only.json")
         )
-        val audioFormat = formatInfo.getAdaptiveFormats()
-            ?.firstOrNull { it.getAudioTrackId() != null }
+        val audioFormat = formatInfo.adaptiveFormats
+            ?.firstOrNull { it.audioTrackId != null }
 
         assertTrue(formatInfo.containsSabrFormats())
         assertFalse(formatInfo.containsDashFormats())
         assertNotNull(audioFormat)
-        assertNotNull(audioFormat?.getXtags())
-        assertNotNull(audioFormat?.getAudioTrackId())
+        assertNotNull(audioFormat?.xtags)
+        assertNotNull(audioFormat?.audioTrackId)
     }
 
     @Test
@@ -46,7 +46,7 @@ class MediaItemFormatInfoImplTest {
 
         assertFalse(formatInfo.containsSabrFormats())
         assertTrue(formatInfo.containsDashFormats())
-        assertEquals(MediaFormat.FORMAT_TYPE_DASH, formatInfo.getAdaptiveFormats()?.first()?.getFormatType())
+        assertEquals(MediaFormat.FORMAT_TYPE_DASH, formatInfo.adaptiveFormats?.first()?.formatType)
     }
 
     @Test
@@ -74,7 +74,7 @@ class MediaItemFormatInfoImplTest {
 
         assertFalse(formatInfo.containsSabrFormats())
         assertTrue(formatInfo.containsDashFormats())
-        assertEquals(MediaFormat.FORMAT_TYPE_DASH, formatInfo.getAdaptiveFormats()?.first()?.getFormatType())
+        assertEquals(MediaFormat.FORMAT_TYPE_DASH, formatInfo.adaptiveFormats?.first()?.formatType)
     }
 
     private fun parsePlayerResponse(path: String) =

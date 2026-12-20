@@ -57,8 +57,8 @@ internal object FormatInfoWrapper {
             ClientAttempts.recordException(videoId, INNERTUBE_CLIENT) {
                 getFormatInfoInnertube(videoId, clickTrackingParams)
             }.also {
-                mInnertubeResult.isUnplayable = it?.isUnplayable() ?: true
-                mInnertubeResult.client = it?.getClientInfo() as? AppClient
+                mInnertubeResult.isUnplayable = it?.isUnplayable ?: true
+                mInnertubeResult.client = it?.clientInfo as? AppClient
                 persistFormatInfoType(it)
 
                 if (!isCached) {
@@ -296,7 +296,7 @@ internal object FormatInfoWrapper {
      * The URL its formats stream from, the SABR one first, null for none
      */
     private fun getStreamUrl(formatInfo: MediaItemFormatInfo): String? =
-        formatInfo.getServerAbrStreamingUrl() ?: formatInfo.getAdaptiveFormats()?.firstOrNull { it.getUrl() != null }?.getUrl()
+        formatInfo.serverAbrStreamingUrl ?: formatInfo.adaptiveFormats?.firstOrNull { it.url != null }?.url
 
     /**
      * Through the player's resolvers (see resolvePrefetchedHost): OkHttp's, and Cronet's own when its engine is made. Throws nothing: a
@@ -875,8 +875,8 @@ internal object FormatInfoWrapper {
             return
         }
 
-        if (shouldBeSynced(formatInfo) && !formatInfo.isSynced()) {
-            val videoInfo = getVideoInfoService().getAuthVideoInfo(formatInfo.getVideoId(), formatInfo.getClickTrackingParams())
+        if (shouldBeSynced(formatInfo) && !formatInfo.isSynced) {
+            val videoInfo = getVideoInfoService().getAuthVideoInfo(formatInfo.videoId, formatInfo.clickTrackingParams)
             formatInfo.sync(YouTubeMediaItemFormatInfo.from(videoInfo))
         }
 
@@ -886,7 +886,7 @@ internal object FormatInfoWrapper {
     }
 
     private fun shouldBeSynced(formatInfo: MediaItemFormatInfo): Boolean {
-        return !formatInfo.isAuth() && !formatInfo.isUnplayable() && getSignInService().isSigned()
+        return !formatInfo.isAuth && !formatInfo.isUnplayable && getSignInService().isSigned()
     }
 
     private fun selectPlaybackFormatInfo(videoId: String, clickTrackingParams: String?): MediaItemFormatInfo? {
@@ -908,7 +908,7 @@ internal object FormatInfoWrapper {
         val isInnertubeFirst = isInnertubeFirst(videoId)
         var formatInfo = getPrimaryProvider(isInnertubeFirst)(videoId, clickTrackingParams)
 
-        if (formatInfo != null && formatInfo.isUnplayable()) {
+        if (formatInfo != null && formatInfo.isUnplayable) {
             formatInfo = getSecondaryProvider(isInnertubeFirst)(videoId, clickTrackingParams)
         }
 
@@ -961,7 +961,7 @@ internal object FormatInfoWrapper {
             // No response: it couldn't connect, which RetrofitHelper doesn't throw. Not the server answering with nothing.
             formatInfo == null -> RetrofitHelper.takeConnectException()?.let { Attempt.exception(INNERTUBE_CLIENT, it) }
                 ?: Attempt.nullResponse(INNERTUBE_CLIENT)
-            formatInfo.isUnplayable() -> Attempt.unplayable(INNERTUBE_CLIENT, formatInfo.getPlayabilityStatus(), formatInfo.getPlayabilityReason(),
+            formatInfo.isUnplayable -> Attempt.unplayable(INNERTUBE_CLIENT, formatInfo.playabilityStatus, formatInfo.playabilityReason,
                 false, (formatInfo as? MediaItemFormatInfoImpl)?.getUnplayableCause(),
                 (formatInfo as? MediaItemFormatInfoImpl)?.isAgeGated() == true)
             else -> Attempt.ok(INNERTUBE_CLIENT)
@@ -993,7 +993,7 @@ internal object FormatInfoWrapper {
         val formatInfo = FetchStages.time("innertube", null) { InnertubeService.createFormatInfo(videoId) }
 
         // As the legacy clients' response does (see VideoInfoService#getVideoInfo). On the fetch's thread: its URLs are made lazily.
-        if (formatInfo != null && !formatInfo.isUnplayable()) {
+        if (formatInfo != null && !formatInfo.isUnplayable) {
             resolveHostAhead(getStreamUrl(formatInfo))
         }
 
@@ -1030,7 +1030,7 @@ internal object FormatInfoWrapper {
     private fun setCachedFormatInfo(formatInfo: MediaItemFormatInfo?, clickTrackingParams: String?) {
         mCache.put(formatInfo, mFetchClears)
 
-        if (formatInfo != null && !formatInfo.isUnplayable()) {
+        if (formatInfo != null && !formatInfo.isUnplayable) {
             formatInfo.setClickTrackingParams(clickTrackingParams)
         }
     }
@@ -1040,7 +1040,7 @@ internal object FormatInfoWrapper {
             return
         }
 
-        val appClient = formatInfo?.getClientInfo() as? AppClient
+        val appClient = formatInfo?.clientInfo as? AppClient
 
         val videoInfoType = appClient?.ordinal ?: -1
 

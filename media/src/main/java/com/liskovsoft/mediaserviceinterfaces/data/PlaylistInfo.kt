@@ -1,9 +1,9 @@
 package com.liskovsoft.mediaserviceinterfaces.data
 
 interface PlaylistInfo {
-    fun getTitle(): String?
-    fun getPlaylistId(): String?
-    fun isSelected(): Boolean
-    fun getSize(): Int
-    fun getCurrentIndex(): Int
+    val title: String?
+    val playlistId: String?
+    val isSelected: Boolean
+    val size: Int
+    val currentIndex: Int
 }

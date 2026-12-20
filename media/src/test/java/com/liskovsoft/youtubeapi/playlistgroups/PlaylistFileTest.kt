@@ -112,6 +112,6 @@ class PlaylistFileTest {
     }
 
     private fun playlist(title: String, vararg items: ItemImpl): ItemGroup {
-        return ItemGroupImpl(title = title, items = items.toMutableList(), onChange = {})
+        return ItemGroupImpl(title = title, itemList = items.toMutableList(), onChange = {})
     }
 }

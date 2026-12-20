@@ -2,59 +2,59 @@ package com.liskovsoft.mediaserviceinterfaces.data
 
 interface MediaFormat : Comparable<MediaFormat> {
     // Common
-    fun getFormatType(): Int
-    fun getUrl(): String?
-    fun getMimeType(): String?
-    fun getITag(): String
-    fun isDrc(): Boolean
+    val formatType: Int
+    val url: String?
+    val mimeType: String?
+    val iTag: String
+    val isDrc: Boolean
 
     /**
      * Voice boost variant (speech enhanced, music/ambience lowered). YouTube serves it as a separate copy of the same itag.
      */
-    fun isVb(): Boolean
+    val isVb: Boolean
 
     // DASH
-    fun getClen(): String?
-    fun getBitrate(): String
-    fun getProjectionType(): String?
-    fun getXtags(): String?
-    fun getAudioTrackId(): String?
-    fun getWidth(): Int
-    fun getHeight(): Int
-    fun getIndex(): String?
-    fun getInit(): String?
-    fun getFps(): String
-    fun getLmt(): String?
-    fun getQualityLabel(): String?
-    fun getFormat(): String?
-    fun isOtf(): Boolean
-    fun getOtfInitUrl(): String?
-    fun getOtfTemplateUrl(): String?
-    fun getLanguage(): String?
+    val clen: String?
+    val bitrate: String
+    val projectionType: String?
+    val xtags: String?
+    val audioTrackId: String?
+    val width: Int
+    val height: Int
+    val index: String?
+    val init: String?
+    val fps: String
+    val lmt: String?
+    val qualityLabel: String?
+    val format: String?
+    val isOtf: Boolean
+    val otfInitUrl: String?
+    val otfTemplateUrl: String?
+    val language: String?
 
     // DASH LIVE
-    fun getTargetDurationSec(): Int
-    fun getMaxDvrDurationSec(): Int
-    fun getApproxDurationMs(): Int
+    val targetDurationSec: Int
+    val maxDvrDurationSec: Int
+    val approxDurationMs: Int
 
     /**
      * A live stream's captions come as formats of their own, segmented like the audio and video. The name of the caption track
      * such a format carries (as a video's subtitles name it, auto-generated ones ending with the translate marker), or null
      */
-    fun getCaptionName(): String?
+    val captionName: String?
 
     /**
      * The id of the caption track a live caption format carries (see getCaptionName), or null
      */
-    fun getCaptionVssId(): String?
+    val captionVssId: String?
 
     // Other/Regular
-    fun getQuality(): String?
-    fun getSignature(): String?
-    fun getAudioSamplingRate(): String?
-    fun getSourceUrl(): String?
-    fun getSegmentUrlList(): List<String>?
-    fun getGlobalSegmentList(): List<String>?
+    val quality: String?
+    val signature: String?
+    val audioSamplingRate: String?
+    val sourceUrl: String?
+    val segmentUrlList: List<String>?
+    val globalSegmentList: List<String>?
 
     companion object {
         const val FORMAT_TYPE_DASH = 0

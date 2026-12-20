@@ -25,25 +25,25 @@ internal data class MediaSubtitleImpl(private val captionTrack: CaptionTrack, pr
     private val _codecs by lazy { captionTrack.getCodecs() }
     private val _type by lazy { captionTrack.kind }
 
-    override fun getBaseUrl() = _baseUrl
+    override val baseUrl: String? get() = _baseUrl
 
-    override fun isTranslatable() = _isTranslatable
+    override val isTranslatable: Boolean get() = _isTranslatable
 
-    override fun getLanguageCode() = _languageCode
+    override val languageCode: String? get() = _languageCode
 
-    override fun getVssId() = _vssId
+    override val vssId: String? get() = _vssId
 
-    override fun getName() = _name
+    override val name: String? get() = _name
 
-    override fun getMimeType(): String = _mimeType
+    override val mimeType: String get() = _mimeType
 
-    override fun getCodecs(): String = _codecs
+    override val codecs: String get() = _codecs
 
-    override fun getType() = _type
+    override val type: String? get() = _type
 
-    override fun isOriginal() = original
+    override val isOriginal get() = original
 
-    override fun isOriginalAuto() = originalAuto
+    override val isOriginalAuto get() = originalAuto
 
-    override fun isAutoDub() = autoDub
+    override val isAutoDub get() = autoDub
 }

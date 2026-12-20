@@ -35,107 +35,107 @@ class SimpleMediaItem private constructor() : MediaItem {
     private var mFeedbackToken2: String? = null
     private var mFeedbackEndpoint: FeedbackEndpoint? = null
 
-    override fun getType(): Int = mType
+    override val type: Int get() = mType
 
-    override fun isLive(): Boolean = mIsLive
+    override val isLive: Boolean get() = mIsLive
 
-    override fun isUpcoming(): Boolean = mIsUpcoming
+    override val isUpcoming: Boolean get() = mIsUpcoming
 
-    override fun isShorts(): Boolean = false
+    override val isShorts: Boolean get() = false
 
-    override fun isDateMissing(): Boolean = false
+    override val isDateMissing: Boolean get() = false
 
-    override fun isMovie(): Boolean = mIsMovie
+    override val isMovie: Boolean get() = mIsMovie
 
-    override fun isShow(): Boolean = mIsShow
+    override val isShow: Boolean get() = mIsShow
 
-    override fun getMembersLabel(): String? = mMembersLabel
+    override val membersLabel: String? get() = mMembersLabel
 
-    override fun getPercentWatched(): Int = mPercentWatched
+    override val percentWatched: Int get() = mPercentWatched
 
-    override fun getStartTimeSeconds(): Int = mStartTimeSeconds
+    override val startTimeSeconds: Int get() = mStartTimeSeconds
 
-    override fun getAuthor(): String? = mAuthor
+    override val author: String? get() = mAuthor
 
-    override fun getFeedbackToken(): String? = mFeedbackToken
+    override val feedbackToken: String? get() = mFeedbackToken
 
-    override fun getFeedbackToken2(): String? = mFeedbackToken2
+    override val feedbackToken2: String? get() = mFeedbackToken2
 
-    override fun getFeedbackEndpoint(): FeedbackEndpoint? = mFeedbackEndpoint
+    override val feedbackEndpoint: FeedbackEndpoint? get() = mFeedbackEndpoint
 
-    override fun getPlaylistId(): String? = mPlaylistId
+    override val playlistId: String? get() = mPlaylistId
 
-    override fun getPlaylistIndex(): Int = mPlaylistIndex
+    override val playlistIndex: Int get() = mPlaylistIndex
 
-    override fun getParams(): String? = mParams
+    override val params: String? get() = mParams
 
-    override fun getReloadPageKey(): String? = mReloadPageKey
+    override val reloadPageKey: String? get() = mReloadPageKey
 
     override fun hasNewContent(): Boolean = mHasNewContent
 
-    override fun getId(): Int = mId
+    override val id: Int get() = mId
 
-    override fun getTitle(): String? = mTitle
+    override val title: String? get() = mTitle
 
-    override fun getSecondTitle(): CharSequence? = mSecondTitle
+    override val secondTitle: CharSequence? get() = mSecondTitle
 
-    override fun getVideoId(): String? = mVideoId
+    override val videoId: String? get() = mVideoId
 
-    override fun getContentType(): String? = mContentType
+    override val contentType: String? get() = mContentType
 
-    override fun getDurationMs(): Long = 0
+    override val durationMs: Long get() = 0
 
-    override fun getBadgeText(): String? = mBadgeText
+    override val badgeText: String? get() = mBadgeText
 
-    override fun getProductionDate(): String? = null
+    override val productionDate: String? get() = null
 
-    override fun getPublishedDate(): Long = 0
+    override val publishedDate: Long get() = 0
 
-    override fun getCardImageUrl(): String? = mCardImageUrl
+    override val cardImageUrl: String? get() = mCardImageUrl
 
-    override fun getBackgroundImageUrl(): String? = mBackgroundImageUrl
+    override val backgroundImageUrl: String? get() = mBackgroundImageUrl
 
-    override fun getWidth(): Int = 0
+    override val width: Int get() = 0
 
-    override fun getHeight(): Int = 0
+    override val height: Int get() = 0
 
-    override fun getChannelId(): String? = mChannelId
+    override val channelId: String? get() = mChannelId
 
-    override fun getChannelHandle(): String? = null
+    override val channelHandle: String? get() = null
 
-    override fun getVideoPreviewUrl(): String? = mVideoPreviewUrl
+    override val videoPreviewUrl: String? get() = mVideoPreviewUrl
 
-    override fun getAudioChannelConfig(): String = ""
+    override val audioChannelConfig: String get() = ""
 
-    override fun getPurchasePrice(): String = ""
+    override val purchasePrice: String get() = ""
 
-    override fun getRentalPrice(): String = ""
+    override val rentalPrice: String get() = ""
 
-    override fun getRatingStyle(): Int = 0
+    override val ratingStyle: Int get() = 0
 
-    override fun getRatingScore(): Double = 0.0
+    override val ratingScore: Double get() = 0.0
 
     override fun hasUploads(): Boolean = false
 
-    override fun getClickTrackingParams(): String? = mClickTrackingParams
+    override val clickTrackingParams: String? get() = mClickTrackingParams
 
-    override fun getSearchQuery(): String? = mSearchQuery
+    override val searchQuery: String? get() = mSearchQuery
 
     companion object {
         @JvmStatic
         fun from(metadata: MediaItemMetadata): MediaItem {
             val mediaItem = SimpleMediaItem()
 
-            mediaItem.mTitle = metadata.getTitle()
-            mediaItem.mSecondTitle = metadata.getSecondTitle()
-            mediaItem.mVideoId = metadata.getVideoId()
+            mediaItem.mTitle = metadata.title
+            mediaItem.mSecondTitle = metadata.secondTitle
+            mediaItem.mVideoId = metadata.videoId
 
-            val playlistInfo = metadata.getPlaylistInfo()
-            val nextVideo = metadata.getNextVideo()
-            mediaItem.mPlaylistId = if (playlistInfo != null) playlistInfo.getPlaylistId() else nextVideo?.getPlaylistId()
+            val playlistInfo = metadata.playlistInfo
+            val nextVideo = metadata.nextVideo
+            mediaItem.mPlaylistId = if (playlistInfo != null) playlistInfo.playlistId else nextVideo?.playlistId
 
-            mediaItem.mParams = metadata.getParams()
-            mediaItem.mChannelId = metadata.getChannelId()
+            mediaItem.mParams = metadata.params
+            mediaItem.mChannelId = metadata.channelId
 
             return mediaItem
         }
@@ -172,9 +172,9 @@ class SimpleMediaItem private constructor() : MediaItem {
             mediaItem.mClickTrackingParams = video.clickTrackingParams
             val videoMediaItem = video.mediaItem
             if (videoMediaItem != null) {
-                mediaItem.mFeedbackToken = videoMediaItem.getFeedbackToken()
-                mediaItem.mFeedbackToken2 = videoMediaItem.getFeedbackToken2()
-                mediaItem.mFeedbackEndpoint = videoMediaItem.getFeedbackEndpoint()
+                mediaItem.mFeedbackToken = videoMediaItem.feedbackToken
+                mediaItem.mFeedbackToken2 = videoMediaItem.feedbackToken2
+                mediaItem.mFeedbackEndpoint = videoMediaItem.feedbackEndpoint
             }
 
             return mediaItem

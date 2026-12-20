@@ -19,7 +19,7 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions): 
         set(value) { field = value ?: "" }
 
     // The videos the filters left out, counted while the items are made
-    private var filteredVideoCount = 0
+    private var filteredCount = 0
     // Every item, also the ones the filters left out, while some are (see getAllMediaItems)
     private var allItemList: List<MediaItem?>? = null
     // The items were given (see setMediaItems): the ones made here aren't the row's any more
@@ -38,7 +38,7 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions): 
                 setPlaylistIndex(index)
                 // A short as everything tells one, with the guess for the tiles of its client (see YouTubeHelper.isShort): the card
                 // and the player read the mark (see Video.from), which can't tell the legacy UI's tiles
-                if (getVideoId() in probedShortIds || YouTubeHelper.isShort(this, options.enableLegacyUI)) setShorts(true)
+                if (videoId in probedShortIds || YouTubeHelper.isShort(this, options.enableLegacyUI)) setShorts(true)
                 setContentFlags(findContentFlags(it, this))
             } }
         } ?: return@lazy null
@@ -49,8 +49,8 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions): 
 
         for (item in items) {
             // Counted though it's on the other row, as it was before it's looked at there
-            if ((item.getContentFlags() and hiddenFlags) != 0) {
-                countFiltered(item.getVideoId())
+            if ((item.contentFlags and hiddenFlags) != 0) {
+                countFiltered(item.videoId)
 
                 if (!isOnOtherPart(item)) all.add(item)
 
@@ -91,15 +91,15 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions): 
      */
     protected open fun createMediaItem(itemWrapper: ItemWrapper): WrapperMediaItem = WrapperMediaItem(itemWrapper)
 
-    override fun getType(): Int {
+    override val type: Int get() {
         return options.groupType
     }
 
-    override fun getMediaItems(): List<MediaItem?>? {
+    override val mediaItems: List<MediaItem?>? get() {
         return _mediaItemList
     }
 
-    override fun getAllMediaItems(): List<MediaItem?>? {
+    override val allMediaItems: List<MediaItem?>? get() {
         if (isMediaItemListSet) {
             return null
         }
@@ -113,7 +113,7 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions): 
         isMediaItemListSet = true
     }
 
-    override fun getTitle(): String? {
+    override val title: String? get() {
         return _titleItem
     }
 
@@ -121,19 +121,19 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions): 
         _titleItem = title
     }
 
-    override fun getChannelId(): String? {
+    override val channelId: String? get() {
         return channelIdItem
     }
 
-    override fun getParams(): String? {
+    override val params: String? get() {
         return paramsItem
     }
 
-    override fun getReloadPageKey(): String? {
+    override val reloadPageKey: String? get() {
         return null
     }
 
-    override fun getNextPageKey(): String? {
+    override val nextPageKey: String? get() {
         return _nextPageKeyVal
     }
 
@@ -141,11 +141,11 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions): 
         _nextPageKeyVal = key
     }
 
-    override fun getChannelUrl(): String? {
+    override val channelUrl: String? get() {
         return null
     }
 
-    override fun getChannelBannerUrl(): String? {
+    override val channelBannerUrl: String? get() {
         return _channelBannerUrl
     }
 
@@ -153,7 +153,7 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions): 
         _channelBannerUrl = url
     }
 
-    override fun isChannelSubscribed(): Boolean? {
+    override val isChannelSubscribed: Boolean? get() {
         return _channelSubscribed
     }
 
@@ -165,19 +165,19 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions): 
         return _mediaItemList.isNullOrEmpty()
     }
 
-    override fun getTopic(): Int {
+    override val topic: Int get() {
         return getTopicInt()
     }
 
-    override fun isChannelRow(): Boolean {
+    override val isChannelRow: Boolean get() {
         return isChannelRowInt()
     }
 
-    override fun isSearchTopicRow(): Boolean {
+    override val isSearchTopicRow: Boolean get() {
         return isSearchTopicRowInt()
     }
 
-    override fun getRowKind(): Int {
+    override val rowKind: Int get() {
         // The row of shorts of a feed split by kind (e.g. History's)
         return if (options.part == FeedPart.SHORTS) MediaGroup.ROW_KIND_SHORTS else getRowKindInt()
     }
@@ -213,7 +213,7 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions): 
      * The items the filters kept, as they came (e.g. to be kept between the runs, see HistoryShortsCache)
      */
     internal fun getKeptItemWrappers(): List<ItemWrapper> =
-        getMediaItems()?.mapNotNull { (it as? WrapperMediaItem)?.itemWrapper } ?: emptyList()
+        mediaItems?.mapNotNull { (it as? WrapperMediaItem)?.itemWrapper } ?: emptyList()
 
     /**
      * What the filters look at in the item (see MediaItem.getContentFlags). A short as everything tells one (see YouTubeHelper.isShort),
@@ -252,14 +252,14 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions): 
         return isShorts != (options.part == FeedPart.SHORTS)
     }
 
-    override fun getFilteredVideoCount(): Int {
+    override val filteredVideoCount: Int get() {
         // The items are made first
-        return if (mediaItemList == null) 0 else filteredVideoCount
+        return if (mediaItemList == null) 0 else filteredCount
     }
 
     private fun countFiltered(videoId: String?) {
         if (videoId != null) {
-            filteredVideoCount++
+            filteredCount++
         }
     }
 }

@@ -172,7 +172,7 @@ class VideoGroup {
         }
     }
 
-    fun getType(): Int = if (mType != -1) mType else if (mMediaGroup != null) mMediaGroup!!.getType() else if (mSection != null) mSection!!.id else -1
+    fun getType(): Int = if (mType != -1) mType else if (mMediaGroup != null) mMediaGroup!!.type else if (mSection != null) mSection!!.id else -1
 
     fun setType(type: Int) {
         mType = type
@@ -180,10 +180,10 @@ class VideoGroup {
 
     fun getReloadPageKey(): String? {
         val mediaGroup = mMediaGroup // read once: the history is written off the main thread
-        return mediaGroup?.getReloadPageKey()
+        return mediaGroup?.reloadPageKey
     }
 
-    fun getNextPageKey(): String? = mMediaGroup?.getNextPageKey()
+    fun getNextPageKey(): String? = mMediaGroup?.nextPageKey
 
     /**
      * Lightweight copy (without nested videos)
@@ -682,11 +682,11 @@ class VideoGroup {
     private fun isServiceHidden(video: Video): Boolean {
         val mediaItem = video.mediaItem ?: return false
         // No context before the app is initialized (GlobalPreferences)
-        if (mediaItem.getContentFlags() == 0 || GlobalPreferences.context() == null) {
+        if (mediaItem.contentFlags == 0 || GlobalPreferences.context() == null) {
             return false
         }
 
-        return ContentFilter.isHidden(mediaItem, mMediaGroup?.getType() ?: getType())
+        return ContentFilter.isHidden(mediaItem, mMediaGroup?.type ?: getType())
     }
 
     /**
@@ -1331,7 +1331,7 @@ class VideoGroup {
         return data.isHidden(video.title) || data.isHidden(video.deArrowTitle) || data.isHidden(video.unlocalizedTitle)
     }
 
-    fun getAiSListSection(): Int = getAiSListSection(getType(), getSection(), mMediaGroup?.getChannelId())
+    fun getAiSListSection(): Int = getAiSListSection(getType(), getSection(), mMediaGroup?.channelId)
 
     /**
      * The section id the Collaborations, Watch later, Shows, Members and Streamed settings know the group by
@@ -1383,17 +1383,17 @@ class VideoGroup {
     }
 
     private fun addPage(mediaGroup: MediaGroup): Boolean {
-        val allItems = if (mAllVideos != null) mediaGroup.getAllMediaItems() else null
-        val items = allItems ?: mediaGroup.getMediaItems()
+        val allItems = if (mAllVideos != null) mediaGroup.allMediaItems else null
+        val items = allItems ?: mediaGroup.mediaItems
 
         if (allItems == null) {
-            val filteredCount = mediaGroup.getFilteredVideoCount()
+            val filteredCount = mediaGroup.filteredVideoCount
             mHiddenVideoCount += filteredCount
             mServiceHiddenCount += filteredCount
         }
 
         if (items == null) {
-            Log.e(TAG, "MediaGroup doesn't contain media items. Title: " + mediaGroup.getTitle())
+            Log.e(TAG, "MediaGroup doesn't contain media items. Title: " + mediaGroup.title)
             return false
         }
 
@@ -1511,7 +1511,7 @@ class VideoGroup {
             videoGroup.mVideos = ArrayList()
             videoGroup.mAllVideos = ArrayList()
             videoGroup.mMediaGroup = mediaGroup
-            videoGroup.title = mediaGroup?.getTitle() ?: section?.getTitle()
+            videoGroup.title = mediaGroup?.title ?: section?.getTitle()
             // Fix duplicated rows e.g. Shorts
             //videoGroup.mId = !TextUtils.isEmpty(videoGroup.mTitle) ? videoGroup.mTitle.hashCode() : videoGroup.hashCode();
             videoGroup.id = videoGroup.hashCode()
@@ -1525,11 +1525,11 @@ class VideoGroup {
             videoGroup.initLookups()
 
             // Before the items: they're marked or hidden by it
-            videoGroup.mIsChannelRow = mediaGroup.isChannelRow()
-            videoGroup.mIsSearchTopicRow = mediaGroup.isSearchTopicRow()
+            videoGroup.mIsChannelRow = mediaGroup.isChannelRow
+            videoGroup.mIsSearchTopicRow = mediaGroup.isSearchTopicRow
             videoGroup.mAddedHomeRowType = addedHomeRow?.type ?: -1
-            videoGroup.mRowKind = mediaGroup.getRowKind()
-            videoGroup.mTopic = mediaGroup.getTopic()
+            videoGroup.mRowKind = mediaGroup.rowKind
+            videoGroup.mTopic = mediaGroup.topic
 
             videoGroup.addPage(mediaGroup)
 

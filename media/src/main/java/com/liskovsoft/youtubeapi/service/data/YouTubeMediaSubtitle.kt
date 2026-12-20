@@ -16,27 +16,27 @@ class YouTubeMediaSubtitle : MediaSubtitle {
     private var mIsOriginalAuto: Boolean = false
     private var mIsAutoDub: Boolean = false
 
-    override fun getBaseUrl(): String? = mBaseUrl
+    override val baseUrl: String? get() = mBaseUrl
 
-    override fun isTranslatable(): Boolean = mIsTranslatable
+    override val isTranslatable: Boolean get() = mIsTranslatable
 
-    override fun getLanguageCode(): String? = mLanguageCode
+    override val languageCode: String? get() = mLanguageCode
 
-    override fun getVssId(): String? = mVssId
+    override val vssId: String? get() = mVssId
 
-    override fun getName(): String? = mName
+    override val name: String? get() = mName
 
-    override fun getMimeType(): String = mMimeType ?: ""
+    override val mimeType: String get() = mMimeType ?: ""
 
-    override fun getCodecs(): String = mCodecs ?: ""
+    override val codecs: String get() = mCodecs ?: ""
 
-    override fun getType(): String? = mType
+    override val type: String? get() = mType
 
-    override fun isOriginal(): Boolean = mIsOriginal
+    override val isOriginal: Boolean get() = mIsOriginal
 
-    override fun isOriginalAuto(): Boolean = mIsOriginalAuto
+    override val isOriginalAuto: Boolean get() = mIsOriginalAuto
 
-    override fun isAutoDub(): Boolean = mIsAutoDub
+    override val isAutoDub: Boolean get() = mIsAutoDub
 
     companion object {
         @JvmStatic

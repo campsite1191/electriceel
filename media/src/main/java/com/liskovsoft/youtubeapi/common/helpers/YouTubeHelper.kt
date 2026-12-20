@@ -90,7 +90,7 @@ object YouTubeHelper {
         if (mediaGroup is YouTubeMediaGroup) {
             result = mediaGroup.mNextPageKey
         } else if (mediaGroup is SuggestionsGroup) {
-            result = mediaGroup.getNextPageKey()
+            result = mediaGroup.nextPageKey
         }
 
         return result
@@ -102,18 +102,18 @@ object YouTubeHelper {
             return
         }
 
-        val rawItems = mediaGroup.getMediaItems() ?: return
+        val rawItems = mediaGroup.mediaItems ?: return
 
         @Suppress("UNCHECKED_CAST")
         val mediaItems = rawItems as MutableList<MediaItem?>
 
-        if (mediaGroup.getType() == MediaGroup.TYPE_SUBSCRIPTIONS) {
+        if (mediaGroup.type == MediaGroup.TYPE_SUBSCRIPTIONS) {
             // LIVE & UPCOMING videos always on top
             Collections.sort(mediaItems, Comparator { o1, o2 ->
                 val item1 = o1!!
                 val item2 = o2!!
-                if (item1.isLive() == item2.isLive() && item1.isUpcoming() == item2.isUpcoming()) 0
-                else if (item1.isLive() || (item1.isUpcoming() && !item2.isLive())) -1 else 1
+                if (item1.isLive == item2.isLive && item1.isUpcoming == item2.isUpcoming) 0
+                else if (item1.isLive || (item1.isUpcoming && !item2.isLive)) -1 else 1
             })
         }
 
@@ -123,7 +123,7 @@ object YouTubeHelper {
         }
 
         if (GlobalPreferences.isInitialized()) {
-            val type = mediaGroup.getType()
+            val type = mediaGroup.type
 
             for (mediaItem in mediaItems) {
                 if (mediaItem is YouTubeMediaItem) {
@@ -140,7 +140,7 @@ object YouTubeHelper {
                 // Remove Shorts and/or Upcoming
                 // NOTE: Predicate replacement function for devices with Android 6.0 and below.
                 Helpers.removeIf(mediaItems, Helpers.Filter { mediaItem ->
-                    mediaItem != null && (mediaItem.getContentFlags() and hiddenFlags) != 0
+                    mediaItem != null && (mediaItem.contentFlags and hiddenFlags) != 0
                 })
 
                 // Kept, so a change of the filters can show them without a reload (see MediaGroup.getAllMediaItems)
@@ -165,11 +165,11 @@ object YouTubeHelper {
             flags = flags or MediaItem.CONTENT_FLAG_SHORTS
         }
 
-        if ((type == MediaGroup.TYPE_SUBSCRIPTIONS || type == MediaGroup.TYPE_CHANNEL_UPLOADS) && mediaItem.isUpcoming()) {
+        if ((type == MediaGroup.TYPE_SUBSCRIPTIONS || type == MediaGroup.TYPE_CHANNEL_UPLOADS) && mediaItem.isUpcoming) {
             flags = flags or MediaItem.CONTENT_FLAG_UPCOMING
         }
 
-        if (type == MediaGroup.TYPE_SUBSCRIPTIONS && mediaItem.isLive()) {
+        if (type == MediaGroup.TYPE_SUBSCRIPTIONS && mediaItem.isLive) {
             flags = flags or MediaItem.CONTENT_FLAG_LIVE
         }
 
@@ -191,19 +191,19 @@ object YouTubeHelper {
      */
     @JvmStatic
     fun isShort(mediaItem: MediaItem?, isLegacyUI: Boolean): Boolean =
-        mediaItem != null && (mediaItem.isShorts() || looksLikeShort(mediaItem, isLegacyUI))
+        mediaItem != null && (mediaItem.isShorts || looksLikeShort(mediaItem, isLegacyUI))
 
     /**
      * An item that isn't marked as a short but looks like one (see isShort): the thumbnail of a short, or by its length with a portrait
      * thumbnail, or a hashtag in the title of one of three minutes at most
      */
     private fun looksLikeShort(mediaItem: MediaItem, isLegacyUiEnabled: Boolean): Boolean {
-        val title = mediaItem.getTitle() ?: return false
+        val title = mediaItem.title ?: return false
 
         // The thumbnail of a short, whatever its length: YouTube leaves some of a minute or less unmarked, e.g. all five shorts of a
         // Watch later on 2026-12-13 (0:25 and 0:28 among them), whose tiles had only this. In the test files every item of a minute or
         // less with it is a short (10 of 10).
-        val imageUrl = mediaItem.getCardImageUrl()
+        val imageUrl = mediaItem.cardImageUrl
 
         if (imageUrl != null && (imageUrl.contains("-AG2CIACgA-") || imageUrl.contains("-oaymwEmCIAFEOAD8quKqQMa8AEB-AHOBYAC"))) {
             return true
@@ -211,7 +211,7 @@ object YouTubeHelper {
 
         val lowerTitle = title.lowercase(Locale.getDefault())
 
-        val lengthMs = mediaItem.getDurationMs()
+        val lengthMs = mediaItem.durationMs
 
         // YT already able to mark shorts shorter than one minute (but not more than that)
         if (!isLegacyUiEnabled && lengthMs > 0L && lengthMs <= 60_000L) {
@@ -231,12 +231,12 @@ object YouTubeHelper {
 
     @JvmStatic
     fun isMix(mediaItem: MediaItem?): Boolean {
-        if (mediaItem == null || mediaItem.getTitle() == null) {
+        if (mediaItem == null || mediaItem.title == null) {
             return false
         }
 
-        return !mediaItem.isLive() && Helpers.hasWords(mediaItem.getBadgeText()) && mediaItem.getDurationMs() <= 0L &&
-                (mediaItem.getPlaylistId() != null || mediaItem.getChannelId() != null || mediaItem.hasUploads())
+        return !mediaItem.isLive && Helpers.hasWords(mediaItem.badgeText) && mediaItem.durationMs <= 0L &&
+                (mediaItem.playlistId != null || mediaItem.channelId != null || mediaItem.hasUploads())
     }
 
     /**
@@ -257,7 +257,7 @@ object YouTubeHelper {
         }
 
         return Helpers.allNulls(
-            item.getVideoId(), item.getPlaylistId(), item.getReloadPageKey(), item.getParams(), item.getChannelId(), item.getSearchQuery()
+            item.videoId, item.playlistId, item.reloadPageKey, item.params, item.channelId, item.searchQuery
         )
     }
 
@@ -268,7 +268,7 @@ object YouTubeHelper {
         }
 
         return Helpers.hashCodeAny(
-            item.getVideoId(), item.getPlaylistId(), item.getReloadPageKey(), item.getParams(), item.getChannelId()
+            item.videoId, item.playlistId, item.reloadPageKey, item.params, item.channelId
         )
     }
 

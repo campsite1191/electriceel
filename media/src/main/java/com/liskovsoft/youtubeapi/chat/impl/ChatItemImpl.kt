@@ -11,19 +11,19 @@ internal data class ChatItemImpl(val liveChatAction: LiveChatAction): ChatItem {
         liveChatAction.addBannerToLiveChatCommand?.bannerRenderer?.liveChatBannerRenderer?.contents?.liveChatTextMessageRenderer
     }
 
-    override fun getId(): String? {
+    override val id: String? get() {
         return messageRenderer?.id
     }
 
-    override fun getMessage(): String? {
+    override val message: String? get() {
         return messageRenderer?.message?.getText()
     }
 
-    override fun getAuthorName(): String? {
+    override val authorName: String? get() {
         return messageRenderer?.authorName?.getText()
     }
 
-    override fun getAuthorPhoto(): String? {
+    override val authorPhoto: String? get() {
         return messageRenderer?.authorPhoto?.getOptimalResThumbnailUrl()
     }
 }

@@ -5,68 +5,68 @@ package com.liskovsoft.mediaserviceinterfaces.data
  * a channel or a link. Where it sits is given in fractions of the video's frame, as the creator placed it.
  */
 interface EndScreenItem {
-    fun getType(): Int
-    fun getTitle(): String?
+    val type: Int
+    val title: String?
 
     /**
      * E.g. the views of a video, the author of a playlist, the site of a link or the description of a channel
      */
-    fun getMetadata(): String?
+    val metadata: String?
 
     /**
      * The length of a video (e.g. 36:54) or the size of a playlist (e.g. 104 videos), null for the others
      */
-    fun getBadge(): String?
+    val badge: String?
 
-    fun getImageUrl(): String?
-    fun getVideoId(): String?
+    val imageUrl: String?
+    val videoId: String?
 
     /**
      * The playlist a playlist card plays its video in
      */
-    fun getPlaylistId(): String?
+    val playlistId: String?
 
-    fun getChannelId(): String?
+    val channelId: String?
 
     /**
      * Where a link card goes (the site itself, not YouTube's redirect to it)
      */
-    fun getUrl(): String?
+    val url: String?
 
     /**
      * A channel card that subscribes to the channel (the video's own channel)
      */
-    fun isSubscribe(): Boolean
+    val isSubscribe: Boolean
 
     /**
      * Left edge, a fraction of the frame's width
      */
-    fun getLeft(): Float
+    val left: Float
 
     /**
      * Top edge, a fraction of the frame's height
      */
-    fun getTop(): Float
+    val top: Float
 
     /**
      * A fraction of the frame's width
      */
-    fun getWidth(): Float
+    val width: Float
 
     /**
      * Width to height, e.g. 1.78 for a video and 1 for a channel
      */
-    fun getAspectRatio(): Float
+    val aspectRatio: Float
 
     /**
      * When the card appears, on the video's time
      */
-    fun getStartMs(): Long
+    val startMs: Long
 
     /**
      * When the card goes, on the video's time
      */
-    fun getEndMs(): Long
+    val endMs: Long
 
     companion object {
         const val TYPE_VIDEO = 0

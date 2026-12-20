@@ -151,8 +151,8 @@ class PlaylistCopyTest {
         assertEquals(3, result?.playlistInfo?.size)
         assertEquals(1, result?.playlistInfo?.currentIndex)
         assertEquals("video3", result?.nextVideo?.videoId)
-        assertEquals(listOf("video1", "video2", "video3"), result?.suggestions?.get(0)?.mediaItems?.map { it.videoId })
-        assertSame(youTubes.suggestions[0], result?.suggestions?.get(1))
+        assertEquals(listOf("video1", "video2", "video3"), result?.suggestions?.get(0)?.mediaItems?.map { it!!.videoId })
+        assertSame(youTubes.suggestions!![0], result?.suggestions?.get(1))
         assertEquals(3, WatchNextServiceWrapper.withCachedPlaylist(null, "video1", climbing, 0)?.playlistInfo?.size)
     }
 
@@ -164,15 +164,15 @@ class PlaylistCopyTest {
     fun playlistsSectionHasBoth() {
         restore(group(WATCH_LATER, "Watch later", "video1"), group(BIG, "Big", "video1"), group(music, "Music", "video2"))
         val youTubes = YouTubeMediaGroup(MediaGroup.TYPE_USER_PLAYLISTS).apply {
-            mediaItems = listOf(playlistItem("VLWL", "Watch later"), playlistItem("VL$BIG", "Big"), playlistItem("VL$MUSIC", "Music"))
+            setMediaItems(listOf(playlistItem("VLWL", "Watch later"), playlistItem("VL$BIG", "Big"), playlistItem("VL$MUSIC", "Music")))
         }
 
         val result = BrowseService2Wrapper.getCachedPlaylists(youTubes)?.mediaItems.orEmpty()
 
-        assertEquals(listOf("Watch later", "Big", "Big", "Music", "Music", "Watch later"), result.map { it.title })
+        assertEquals(listOf("Watch later", "Big", "Big", "Music", "Music", "Watch later"), result.map { it!!.title })
         assertEquals(listOf("VLWL", "VL$BIG", ItemGroupImpl.playlistCopyId(BIG), "VL$MUSIC", music, ItemGroupImpl.playlistCopyId(WATCH_LATER)),
-            result.map { it.channelId })
-        assertEquals(listOf(false, false, true, false, true, true), result.map { PlaylistServiceWrapper.isKeptOnDevice(it) })
+            result.map { it!!.channelId })
+        assertEquals(listOf(false, false, true, false, true, true), result.map { PlaylistServiceWrapper.isKeptOnDevice(it!!) })
     }
 
     /**
@@ -182,12 +182,12 @@ class PlaylistCopyTest {
     fun playlistsSectionByLastEditedHasThoseOfThisDeviceAfter() {
         restore(group(music, "Music", "video2"), group(climbing, "Climbing", "video1"))
         val youTubes = YouTubeMediaGroup(MediaGroup.TYPE_USER_PLAYLISTS).apply {
-            mediaItems = listOf(playlistItem("VL$MUSIC", "Music"), playlistItem("VLWL", "Watch later"), playlistItem("VL$BIG", "Big"))
+            setMediaItems(listOf(playlistItem("VL$MUSIC", "Music"), playlistItem("VLWL", "Watch later"), playlistItem("VL$BIG", "Big")))
         }
 
         val result = BrowseService2Wrapper.getCachedPlaylists(youTubes, byTitle = false)?.mediaItems.orEmpty()
 
-        assertEquals(listOf("VLWL", "VL$MUSIC", "VL$BIG", music, climbing), result.map { it.channelId })
+        assertEquals(listOf("VLWL", "VL$MUSIC", "VL$BIG", music, climbing), result.map { it!!.channelId })
     }
 
     /**
@@ -200,14 +200,14 @@ class PlaylistCopyTest {
 
         val row = BrowseService2Wrapper.getCachedGroup(climbing, MediaGroup.TYPE_CHANNEL_UPLOADS)
 
-        assertEquals(listOf("video1"), row?.mediaItems?.map { it.videoId })
+        assertEquals(listOf("video1"), row?.mediaItems?.map { it!!.videoId })
         assertEquals(true, row?.let { PlaylistServiceWrapper.isKeptOnDevice(it) })
         assertFalse(PlaylistServiceWrapper.isKeptOnDevice(YouTubeMediaGroup(MediaGroup.TYPE_CHANNEL_UPLOADS)))
 
         val copy = BrowseService2Wrapper.getCachedGroup(BIG, MediaGroup.TYPE_CHANNEL_UPLOADS)
 
-        assertEquals(listOf("video2"), copy?.mediaItems?.map { it.videoId })
-        assertEquals(listOf(ItemGroupImpl.playlistCopyId(BIG)), copy?.mediaItems?.map { it.playlistId })
+        assertEquals(listOf("video2"), copy?.mediaItems?.map { it!!.videoId })
+        assertEquals(listOf(ItemGroupImpl.playlistCopyId(BIG)), copy?.mediaItems?.map { it!!.playlistId })
         assertNull(BrowseService2Wrapper.getCachedGroup(MUSIC, MediaGroup.TYPE_CHANNEL_UPLOADS))
     }
 
@@ -219,7 +219,7 @@ class PlaylistCopyTest {
     fun dialogHasBothPlaylistsOfTheTitle() {
         restore(group(music, "Music", "video1"))
 
-        val result = PlaylistServiceWrapper.instance().getCachedPlaylistInfo(listOf(info(WATCH_LATER, "Watch later"), info(MUSIC, "Music")), "video1")
+        val result = PlaylistServiceWrapper.instance().getCachedPlaylistInfo(listOf(info(WATCH_LATER, "Watch later"), info(MUSIC, "Music")), "video1")!!
 
         assertEquals(listOf(WATCH_LATER, MUSIC, music), result.map { it.playlistId })
         assertEquals(listOf(false, false, true), result.map { it.isSelected })
@@ -228,7 +228,7 @@ class PlaylistCopyTest {
 
     private fun add(playlistId: String, videoId: String) {
         // The card the video was added from: its title, without asking YouTube
-        PlaylistGroupServiceImpl.cachedItem = YouTubeMediaItem().apply { this.videoId = videoId; title = videoId }
+        PlaylistGroupServiceImpl.cachedItem = YouTubeMediaItem().apply { setVideoId(videoId); setTitle(videoId) }
         PlaylistServiceWrapper.instance().addToCachedPlaylist(playlistId, videoId)
     }
 
@@ -236,11 +236,11 @@ class PlaylistCopyTest {
      * A playlist of YouTube's list, not selected
      */
     private fun info(id: String, title: String): PlaylistInfo = object : PlaylistInfo {
-        override fun getTitle() = title
-        override fun getPlaylistId() = id
-        override fun isSelected() = false
-        override fun getSize() = -1
-        override fun getCurrentIndex() = -1
+        override val title: String? get() = title
+        override val playlistId: String? get() = id
+        override val isSelected: Boolean get() = false
+        override val size: Int get() = -1
+        override val currentIndex: Int get() = -1
     }
 
     private fun group(id: String, title: String, vararg videoIds: String, badge: String? = null): ItemGroup =
@@ -255,24 +255,24 @@ class PlaylistCopyTest {
         PlaylistGroupServiceImpl.findPlaylistGroup(playlistId)?.items?.map { it.videoId }
 
     private fun playlistInfo(playlistId: String, size: Int, currentIndex: Int): PlaylistInfo = object : PlaylistInfo {
-        override fun getTitle() = playlistId
-        override fun getPlaylistId() = playlistId
-        override fun isSelected() = false
-        override fun getSize() = size
-        override fun getCurrentIndex() = currentIndex
+        override val title: String? get() = playlistId
+        override val playlistId: String? get() = playlistId
+        override val isSelected: Boolean get() = false
+        override val size: Int get() = size
+        override val currentIndex: Int get() = currentIndex
     }
 
     private fun row(playlistId: String?, vararg videoIds: String): MediaGroup = YouTubeMediaGroup(MediaGroup.TYPE_SUGGESTIONS).apply {
-        mediaItems = videoIds.map { videoId -> YouTubeMediaItem().apply { this.videoId = videoId; this.playlistId = playlistId } }
+        setMediaItems(videoIds.map { videoId -> YouTubeMediaItem().apply { setVideoId(videoId); setPlaylistId(playlistId) } })
     }
 
     private fun metadata(playlistInfo: PlaylistInfo?, vararg rows: MediaGroup): MediaItemMetadata = YouTubeMediaItemMetadata().apply {
-        this.playlistInfo = playlistInfo
-        suggestions = rows.toMutableList()
+        setPlaylistInfo(playlistInfo)
+        setSuggestions(rows.toMutableList())
     }
 
     private fun playlistItem(channelId: String, title: String): MediaItem = YouTubeMediaItem().apply {
-        this.channelId = channelId
-        this.title = title
+        setChannelId(channelId)
+        setTitle(title)
     }
 }

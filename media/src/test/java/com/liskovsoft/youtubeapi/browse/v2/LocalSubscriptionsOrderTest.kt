@@ -38,14 +38,14 @@ class LocalSubscriptionsOrderTest {
         val channels = BrowseService2Wrapper.getCachedChannels(null, byName = true)?.mediaItems.orEmpty()
 
         // Of the language, not of the code points: É with the E's, a with the A's
-        assertEquals(listOf("apple", "Éclair", "Mango", "Zebra"), channels.map { it.title })
-        assertEquals(listOf("UCapple", "UCÉclair", "UCMango", "UCZebra"), channels.map { it.channelId })
+        assertEquals(listOf("apple", "Éclair", "Mango", "Zebra"), channels.map { it!!.title })
+        assertEquals(listOf("UCapple", "UCÉclair", "UCMango", "UCZebra"), channels.map { it!!.channelId })
     }
 
     @Test
     fun theOtherSortingsKeepTheOrderOfSubscribing() {
         val channels = BrowseService2Wrapper.getCachedChannels(null)?.mediaItems.orEmpty()
 
-        assertEquals(listOf("Mango", "Éclair", "apple", "Zebra"), channels.map { it.title })
+        assertEquals(listOf("Mango", "Éclair", "apple", "Zebra"), channels.map { it!!.title })
     }
 }

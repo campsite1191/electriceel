@@ -111,7 +111,7 @@ class PlaylistMergeTest {
 
     private fun items(vararg videoIds: String?): List<ItemGroup.Item> = videoIds.map { ItemImpl(videoId = it, title = it) }
 
-    private fun videos(vararg videoIds: String?): List<MediaItem> = videoIds.map { YouTubeMediaItem().apply { this.videoId = it } }
+    private fun videos(vararg videoIds: String?): List<MediaItem> = videoIds.map { YouTubeMediaItem().apply { setVideoId(it) } }
 
     private fun group(id: String, title: String, vararg videoIds: String): ItemGroup =
         ItemGroupImpl(id, title, null, videoIds.map { ItemImpl(videoId = it, title = it) }.toMutableList<ItemGroup.Item>(), null,

@@ -1,18 +1,18 @@
 package com.liskovsoft.mediaserviceinterfaces.data
 
 interface Command {
-    fun getType(): Int
-    fun getVideoId(): String?
-    fun getPlaylistId(): String?
-    fun getCurrentTimeMs(): Long
-    fun getDeviceName(): String?
-    fun getDeviceId(): String?
-    fun getPlaylistIndex(): Int
-    fun getVolume(): Int
-    fun getDelta(): Int
-    fun getKey(): Int
-    fun isVoiceStarted(): Boolean
-    fun getSubLanguageCode(): String?
+    val type: Int
+    val videoId: String?
+    val playlistId: String?
+    val currentTimeMs: Long
+    val deviceName: String?
+    val deviceId: String?
+    val playlistIndex: Int
+    val volume: Int
+    val delta: Int
+    val key: Int
+    val isVoiceStarted: Boolean
+    val subLanguageCode: String?
 
     companion object {
         const val TYPE_UNDEFINED = -1

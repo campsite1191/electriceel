@@ -29,8 +29,8 @@ class KidsSectionMediaGroupTest {
             val endpoint = item!!.feedbackEndpoint
 
             assertNotNull(item.videoId, endpoint)
-            assertEquals(PanelApiHelper.CONTEXT_MENU_PANEL_ID, endpoint.panelId)
-            assertEquals(PanelApiHelper.getHomeContextMenuParams(item.videoId), endpoint.params)
+            assertEquals(PanelApiHelper.CONTEXT_MENU_PANEL_ID, endpoint!!.panelId)
+            assertEquals(PanelApiHelper.getHomeContextMenuParams(item.videoId!!), endpoint!!.params)
         }
     }
 

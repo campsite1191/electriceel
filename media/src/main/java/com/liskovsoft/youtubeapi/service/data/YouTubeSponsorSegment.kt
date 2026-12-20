@@ -10,13 +10,13 @@ class YouTubeSponsorSegment : SponsorSegment {
     private var mCategory: String? = null
     private var mAction: String? = null
 
-    override fun getStartMs(): Long = mStartMs
+    override val startMs: Long get() = mStartMs
 
-    override fun getEndMs(): Long = mEndMs
+    override val endMs: Long get() = mEndMs
 
-    override fun getCategory(): String? = mCategory
+    override val category: String? get() = mCategory
 
-    override fun getAction(): String? = mAction
+    override val action: String? get() = mAction
 
     companion object {
         @JvmStatic

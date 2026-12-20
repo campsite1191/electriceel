@@ -101,7 +101,7 @@ import java.util.Locale
 import java.util.regex.Matcher
 import java.util.regex.Pattern
 
-class ErrorFixerController : BasePlayerController(), OnLongBuffering {
+open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
     private val mBufferingDetector = BufferingDetector(this)
     private var mVideoLoaderController: VideoLoaderController? = null
 
@@ -3380,7 +3380,7 @@ class ErrorFixerController : BasePlayerController(), OnLongBuffering {
     /**
      * An account is signed in. Not the account manager's: a test's.
      */
-    fun isSignedIn(): Boolean = YouTubeSignInService.instance().isSigned()
+    open fun isSignedIn(): Boolean = YouTubeSignInService.instance().isSigned()
 
     /**
      * SABR's server refused the request with a SabrError (see SabrProtocolError), e.g. sabr.malformed_config: the player response's
@@ -4479,7 +4479,7 @@ class ErrorFixerController : BasePlayerController(), OnLongBuffering {
     /**
      * Not the player's own metadata load: a test's
      */
-    fun loadMetadata(video: Video, onMetadata: MediaServiceManager.OnMetadata) {
+    open fun loadMetadata(video: Video, onMetadata: MediaServiceManager.OnMetadata) {
         // A load of its own: MediaServiceManager's are one at a time, a check as it buffers would drop a video menu's (e.g. a like's),
         // and a menu opened would drop the check
         RxHelper.disposeActions(mLiveEndMetadataAction)
@@ -4498,7 +4498,7 @@ class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      * is of a stream with nothing left to play
      */
     private fun onLiveEndChecked(video: Video, @Nullable metadata: MediaItemMetadata?) {
-        if (metadata == null || metadata.isLive() || getVideo() !== video) {
+        if (metadata == null || metadata.isLive || getVideo() !== video) {
             return
         }
 
@@ -5062,7 +5062,7 @@ class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      * The longest side of the biggest picture the display shows, of the modes it can switch to (see DeviceCapabilities): -1 when it
      * can't be told. Not the device's: a test's.
      */
-    fun getDisplaySize(): Int {
+    open fun getDisplaySize(): Int {
         val context = getContext()
 
         return if (context != null) DeviceCapabilities.getLargestModeSize(context) else -1
@@ -5685,7 +5685,7 @@ class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      * The device has a network, validated or not (a network that never validates, its check blocked, still plays): true when it can't
      * be told. Not the system's: a test's.
      */
-    fun hasActiveNetwork(): Boolean {
+    open fun hasActiveNetwork(): Boolean {
         val context = getContext()
         val manager = context?.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
 
@@ -5993,7 +5993,7 @@ class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      * See YouTubeServiceManager#switchNextClientOrPoToken. Not the service's: a test's.
      */
     @Nullable
-    fun switchNextClientOrPoToken(): String? = YouTubeServiceManager.instance().switchNextClientOrPoToken()
+    open fun switchNextClientOrPoToken(): String? = YouTubeServiceManager.instance().switchNextClientOrPoToken()
 
     companion object {
         private val TAG = ErrorFixerController::class.java.simpleName

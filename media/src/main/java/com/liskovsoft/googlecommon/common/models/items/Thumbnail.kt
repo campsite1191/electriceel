@@ -5,7 +5,7 @@ import com.liskovsoft.googlecommon.common.helpers.YouTubeHelper
 
 class Thumbnail {
     @JsonPath("$.url")
-    private var mUrl: String? = null
+    private var url: String? = null
 
     @JsonPath("$.width")
     private var mWidth: Int = 0
@@ -15,15 +15,15 @@ class Thumbnail {
 
     fun getUrl(): String? {
         // Glide: fix urls without prefix
-        val url = mUrl
+        val url = this.url
 
         if (url != null && url.startsWith("//")) {
-            mUrl = "https:$url"
+            this.url = "https:$url"
         }
 
-        mUrl = YouTubeHelper.avatarBlockFix(mUrl)
+        this.url = YouTubeHelper.avatarBlockFix(this.url)
 
-        return mUrl
+        return this.url
     }
 
     fun getWidth(): Int = mWidth

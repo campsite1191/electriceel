@@ -1,8 +1,8 @@
 package com.liskovsoft.youtubeapi.actions
 
-import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata.LIKE_STATUS_DISLIKE
-import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata.LIKE_STATUS_INDIFFERENT
-import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata.LIKE_STATUS_LIKE
+import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata.Companion.LIKE_STATUS_DISLIKE
+import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata.Companion.LIKE_STATUS_INDIFFERENT
+import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata.Companion.LIKE_STATUS_LIKE
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame

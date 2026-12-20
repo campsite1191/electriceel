@@ -98,15 +98,15 @@ open class BaseMediaItem : MediaItem {
         }
     }
 
-    override fun getId(): Int {
+    override val id: Int get() {
         return abs(_id)
     }
 
-    override fun getType(): Int {
+    override val type: Int get() {
         return typeItem
     }
 
-    override fun getTitle(): String? {
+    override val title: String? get() {
         return _titleItem
     }
 
@@ -114,7 +114,7 @@ open class BaseMediaItem : MediaItem {
         _titleItem = title
     }
 
-    override fun getSecondTitle(): CharSequence? {
+    override val secondTitle: CharSequence? get() {
         return _secondTitleItem
     }
 
@@ -123,27 +123,27 @@ open class BaseMediaItem : MediaItem {
         isSecondTitleSet = true
     }
 
-    override fun getVideoId(): String? {
+    override val videoId: String? get() {
         return _videoIdItem
     }
 
-    override fun getProductionDate(): String? {
+    override val productionDate: String? get() {
         return publishedTime
     }
 
-    override fun getPublishedDate(): Long {
+    override val publishedDate: Long get() {
         return -1
     }
 
-    override fun getCardImageUrl(): String? {
+    override val cardImageUrl: String? get() {
         return _cardThumbImageUrl
     }
 
-    override fun getBackgroundImageUrl(): String? {
+    override val backgroundImageUrl: String? get() {
         return _backgroundThumbImageUrl
     }
 
-    override fun getParams(): String? {
+    override val params: String? get() {
         return _paramsItem
     }
 
@@ -151,23 +151,23 @@ open class BaseMediaItem : MediaItem {
         _paramsItem = params
     }
 
-    override fun getReloadPageKey(): String? {
+    override val reloadPageKey: String? get() {
         return _reloadPageKeyItem
     }
 
-    override fun getDurationMs(): Long {
+    override val durationMs: Long get() {
         return durationMsItem
     }
 
-    override fun getBadgeText(): String? {
+    override val badgeText: String? get() {
         return lengthText ?: badgeTextItem
     }
 
-    override fun getPlaylistId(): String? {
+    override val playlistId: String? get() {
         return _playlistIdItem
     }
 
-    override fun getChannelId(): String? {
+    override val channelId: String? get() {
         return _channelIdItem
     }
 
@@ -175,11 +175,11 @@ open class BaseMediaItem : MediaItem {
         _channelIdItem = channelId
     }
 
-    override fun getChannelHandle(): String? {
+    override val channelHandle: String? get() {
         return channelHandleItem
     }
 
-    override fun getPlaylistIndex(): Int {
+    override val playlistIndex: Int get() {
         return _playlistIndexItem ?: -1
     }
 
@@ -187,15 +187,15 @@ open class BaseMediaItem : MediaItem {
         _playlistIndexItem = index
     }
 
-    override fun isLive(): Boolean {
+    override val isLive: Boolean get() {
         return isLiveItem ?: false
     }
 
-    override fun isUpcoming(): Boolean {
+    override val isUpcoming: Boolean get() {
         return isUpcomingItem ?: false
     }
 
-    override fun isShorts(): Boolean {
+    override val isShorts: Boolean get() {
         return _isShortsItem ?: false
     }
 
@@ -203,7 +203,7 @@ open class BaseMediaItem : MediaItem {
         _isShortsItem = isShorts
     }
 
-    override fun getContentFlags(): Int {
+    override val contentFlags: Int get() {
         return _contentFlags
     }
 
@@ -218,24 +218,24 @@ open class BaseMediaItem : MediaItem {
         return hasPortraitThumbnailItem ?: false
     }
 
-    override fun isDateMissing(): Boolean {
+    override val isDateMissing: Boolean get() {
         // A second title given afterwards (e.g. the metadata of the video, see sync) has the date
-        return isShorts() && !isLive() && !isUpcoming() && isDateMissingItem == true && !isSecondTitleSet
+        return isShorts && !isLive && !isUpcoming && isDateMissingItem == true && !isSecondTitleSet
     }
 
-    override fun isMovie(): Boolean {
+    override val isMovie: Boolean get() {
         return isMovieItem ?: false
     }
 
-    override fun isShow(): Boolean {
+    override val isShow: Boolean get() {
         return isShowItem ?: false
     }
 
-    override fun getMembersLabel(): String? {
+    override val membersLabel: String? get() {
         return membersLabelItem
     }
 
-    override fun getChannelTab(): Int {
+    override val channelTab: Int get() {
         return channelTabItem ?: MediaItem.CHANNEL_TAB_NONE
     }
 
@@ -247,73 +247,73 @@ open class BaseMediaItem : MediaItem {
         return hasUploadsItem ?: false
     }
 
-    override fun getPercentWatched(): Int {
+    override val percentWatched: Int get() {
         return percentWatchedItem ?: -1
     }
 
-    override fun getStartTimeSeconds(): Int {
+    override val startTimeSeconds: Int get() {
         return startTimeSecondsItem ?: -1
     }
 
-    override fun getAuthor(): String? {
+    override val author: String? get() {
         return subTitle?.toString()
     }
 
-    override fun getFeedbackToken(): String? {
+    override val feedbackToken: String? get() {
         return feedbackTokenItem
     }
 
-    override fun getFeedbackToken2(): String? {
+    override val feedbackToken2: String? get() {
         return feedbackTokenItem2
     }
 
-    override fun getFeedbackEndpoint(): FeedbackEndpoint? {
+    override val feedbackEndpoint: FeedbackEndpoint? get() {
         return feedbackEndpointItem
     }
 
-    override fun getContentType(): String? {
+    override val contentType: String? get() {
         return null
     }
 
-    override fun getVideoPreviewUrl(): String? {
+    override val videoPreviewUrl: String? get() {
         return previewUrl
     }
 
-    override fun getClickTrackingParams(): String? {
+    override val clickTrackingParams: String? get() {
         return null
     }
 
-    override fun getSearchQuery(): String? {
+    override val searchQuery: String? get() {
         return searchQueryItem
     }
 
     // Fake params
 
-    override fun getWidth(): Int {
+    override val width: Int get() {
         return 1280
     }
 
-    override fun getHeight(): Int {
+    override val height: Int get() {
         return 720
     }
 
-    override fun getAudioChannelConfig(): String {
+    override val audioChannelConfig: String get() {
         return "2.0"
     }
 
-    override fun getPurchasePrice(): String {
+    override val purchasePrice: String get() {
         return "$5.99"
     }
 
-    override fun getRentalPrice(): String {
+    override val rentalPrice: String get() {
         return "$4.99"
     }
 
-    override fun getRatingStyle(): Int {
+    override val ratingStyle: Int get() {
         return 5
     }
 
-    override fun getRatingScore(): Double {
+    override val ratingScore: Double get() {
         return 4.0
     }
 
@@ -323,28 +323,28 @@ open class BaseMediaItem : MediaItem {
         if (metadata == null) {
             return
         }
-        setTitle(metadata.getTitle())
-        setSecondTitle(metadata.getSecondTitle())
-        setChannelId(metadata.getChannelId())
+        setTitle(metadata.title)
+        setSecondTitle(metadata.secondTitle)
+        setChannelId(metadata.channelId)
     }
 
     override fun toString(): String {
-        return String.format("%s&mi;%s&mi;%s&mi;%s&mi;%s&mi;%s&mi;%s", getReloadPageKey(), getTitle(), getSecondTitle(), getCardImageUrl(), getVideoId(), getPlaylistId(), getChannelId())
+        return String.format("%s&mi;%s&mi;%s&mi;%s&mi;%s&mi;%s&mi;%s", reloadPageKey, title, secondTitle, cardImageUrl, videoId, playlistId, channelId)
     }
 
     override fun equals(other: Any?): Boolean {
         if (other is MediaItem) {
-            if (getVideoId() != null) {
-                return getVideoId() == other.getVideoId()
+            if (videoId != null) {
+                return videoId == other.videoId
             }
-            if (getPlaylistId() != null) {
-                return getPlaylistId() == other.getPlaylistId()
+            if (playlistId != null) {
+                return playlistId == other.playlistId
             }
-            if (getChannelId() != null) {
-                return getChannelId() == other.getChannelId()
+            if (channelId != null) {
+                return channelId == other.channelId
             }
-            if (getReloadPageKey() != null) {
-                return getReloadPageKey() == other.getReloadPageKey()
+            if (reloadPageKey != null) {
+                return reloadPageKey == other.reloadPageKey
             }
         }
         return false

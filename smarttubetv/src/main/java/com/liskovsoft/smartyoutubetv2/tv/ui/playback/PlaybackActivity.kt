@@ -167,7 +167,7 @@ open class PlaybackActivity : LeanbackActivity() {
                 getViewManager().startParentView(this)
 
                 // Player with TextureView keeps running in background because onStop() fired with huge delay (~5sec).
-                playbackFragment!!.maybeReleasePlayer(null)
+                playbackFragment!!.maybeReleasePlayer()
             } else {
                 super.finish()
             }

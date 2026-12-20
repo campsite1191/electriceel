@@ -5,57 +5,57 @@ package com.liskovsoft.mediaserviceinterfaces.data
  * video, a playlist, a channel or a link.
  */
 interface InfoCardItem {
-    fun getType(): Int
+    val type: Int
 
     /**
      * What the teaser says, as the creator wrote it: the title of a video by default, or something else (e.g. "Like + Subscribe!")
      */
-    fun getTeaser(): String?
+    val teaser: String?
 
     /**
      * The title of the video, playlist, channel or link the card opens
      */
-    fun getTitle(): String?
+    val title: String?
 
     /**
      * E.g. the author of a video ("by ..."), the subscribers of a channel or the description of a link
      */
-    fun getMetadata(): String?
+    val metadata: String?
 
     /**
      * The length of a video (e.g. 23:32), null for the others
      */
-    fun getBadge(): String?
+    val badge: String?
 
-    fun getImageUrl(): String?
-    fun getVideoId(): String?
+    val imageUrl: String?
+    val videoId: String?
 
     /**
      * The playlist a playlist card plays its video in
      */
-    fun getPlaylistId(): String?
+    val playlistId: String?
 
-    fun getChannelId(): String?
+    val channelId: String?
 
     /**
      * Where a link card goes (the site itself, not YouTube's redirect to it)
      */
-    fun getUrl(): String?
+    val url: String?
 
     /**
      * When the card starts, on the video's time
      */
-    fun getStartMs(): Long
+    val startMs: Long
 
     /**
      * When the card goes, on the video's time. -1 when it stays to the end.
      */
-    fun getEndMs(): Long
+    val endMs: Long
 
     /**
      * How long the teaser shows from the start. 0 for a card without one.
      */
-    fun getTeaserDurationMs(): Long
+    val teaserDurationMs: Long
 
     companion object {
         const val TYPE_VIDEO = 0

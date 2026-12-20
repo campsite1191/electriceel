@@ -59,7 +59,7 @@ internal class SearchService2Test : SearchServiceTestBase() {
         val result = RetrofitHelper.get(wrapper)
         checkSearchResult(result)
 
-        val nextPageKey = result.getNextPageKey()
+        val nextPageKey = result!!.getNextPageKey()
         val wrapper2 = mSearchApi.continueSearchResult(
             SearchApiHelper.getContinuationQuery(nextPageKey))
         val result2 = RetrofitHelper.get(wrapper2)
@@ -75,7 +75,7 @@ internal class SearchService2Test : SearchServiceTestBase() {
         val searchTags = RetrofitHelper.get(wrapper)
 
         Assert.assertNotNull("Search tags not empty", searchTags)
-        Assert.assertTrue("Contains multiple tags", searchTags!!.searchTags.size > 3)
+        Assert.assertTrue("Contains multiple tags", searchTags!!.searchTags!!.size > 3)
     }
 
     @Test
@@ -87,7 +87,7 @@ internal class SearchService2Test : SearchServiceTestBase() {
         val searchTags = RetrofitHelper.get(wrapper)
 
         Assert.assertNotNull("Search tags not empty", searchTags)
-        Assert.assertTrue("Contains multiple tags", searchTags!!.searchTags.size > 3)
+        Assert.assertTrue("Contains multiple tags", searchTags!!.searchTags!!.size > 3)
     }
 
     @Test

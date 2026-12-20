@@ -31,14 +31,14 @@ class YouTubeMediaGroup(type: Int) : MediaGroup {
     private var mParams: String? = null
     private var mReloadPageKey: String? = null
 
-    override fun getMediaItems(): List<MediaItem?>? = mMediaItems
+    override val mediaItems: List<MediaItem?>? get() = mMediaItems
 
     fun setMediaItems(items: List<MediaItem?>?) {
         mMediaItems = items
         mAllMediaItems = null // not the ones of the items given
     }
 
-    override fun getAllMediaItems(): List<MediaItem?>? = mAllMediaItems
+    override val allMediaItems: List<MediaItem?>? get() = mAllMediaItems
 
     /**
      * Every item of the row, also the ones the Hide content filters left out of the items (see YouTubeHelper.filterIfNeeded).
@@ -48,28 +48,28 @@ class YouTubeMediaGroup(type: Int) : MediaGroup {
         mAllMediaItems = items
     }
 
-    override fun getTitle(): String? = mTitle
+    override val title: String? get() = mTitle
 
     fun setTitle(title: String?) {
         mTitle = title
     }
 
-    override fun getType(): Int = mType
+    override val type: Int get() = mType
 
-    override fun getChannelId(): String? = mChannelId
+    override val channelId: String? get() = mChannelId
 
-    override fun getChannelUrl(): String? = mChannelUrl
+    override val channelUrl: String? get() = mChannelUrl
 
-    override fun getParams(): String? = mParams
+    override val params: String? get() = mParams
 
-    override fun getReloadPageKey(): String? = mReloadPageKey
+    override val reloadPageKey: String? get() = mReloadPageKey
 
     /**
      * The videos of a playlist kept on this device, read from here (see BrowseService2Wrapper)
      */
     var isKeptOnDevice: Boolean = false
 
-    override fun getNextPageKey(): String? = mNextPageKey
+    override val nextPageKey: String? get() = mNextPageKey
 
     fun setNextPageKey(nextPageKey: String?) {
         mNextPageKey = nextPageKey
@@ -77,15 +77,15 @@ class YouTubeMediaGroup(type: Int) : MediaGroup {
 
     override fun isEmpty(): Boolean = mMediaItems == null || mMediaItems!!.isEmpty()
 
-    override fun getTopic(): Int = MediaGroup.TOPIC_NONE
+    override val topic: Int get() = MediaGroup.TOPIC_NONE
 
-    override fun isChannelRow(): Boolean = false
+    override val isChannelRow: Boolean get() = false
 
-    override fun isSearchTopicRow(): Boolean = false
+    override val isSearchTopicRow: Boolean get() = false
 
-    override fun getRowKind(): Int = MediaGroup.ROW_KIND_NONE
+    override val rowKind: Int get() = MediaGroup.ROW_KIND_NONE
 
-    override fun getFilteredVideoCount(): Int = 0
+    override val filteredVideoCount: Int get() = 0
 
     companion object {
         @JvmStatic
@@ -114,8 +114,8 @@ class YouTubeMediaGroup(type: Int) : MediaGroup {
                 return null
             }
 
-            val newGroup = YouTubeMediaGroup(baseGroup.getType())
-            newGroup.mTitle = baseGroup.getTitle()
+            val newGroup = YouTubeMediaGroup(baseGroup.type)
+            newGroup.mTitle = baseGroup.title
 
             // Subscribed channel view. Add details.
             if (continuation.getBrowseId() != null) {
@@ -137,8 +137,8 @@ class YouTubeMediaGroup(type: Int) : MediaGroup {
                 return null
             }
 
-            val newGroup = YouTubeMediaGroup(baseGroup.getType())
-            newGroup.mTitle = baseGroup.getTitle()
+            val newGroup = YouTubeMediaGroup(baseGroup.type)
+            newGroup.mTitle = baseGroup.title
 
             return create(newGroup, continuation.getItemWrappers(), continuation.getNextPageKey())
         }
@@ -175,8 +175,8 @@ class YouTubeMediaGroup(type: Int) : MediaGroup {
                 return null
             }
 
-            val newGroup = YouTubeMediaGroup(baseGroup.getType())
-            newGroup.mTitle = baseGroup.getTitle()
+            val newGroup = YouTubeMediaGroup(baseGroup.type)
+            newGroup.mTitle = baseGroup.title
 
             return create(newGroup, continuation.getItemWrappers(), continuation.getNextPageKey())
         }
@@ -214,8 +214,8 @@ class YouTubeMediaGroup(type: Int) : MediaGroup {
                 return null
             }
 
-            val newGroup = YouTubeMediaGroup(baseGroup.getType())
-            newGroup.mTitle = baseGroup.getTitle()
+            val newGroup = YouTubeMediaGroup(baseGroup.type)
+            newGroup.mTitle = baseGroup.title
 
             return create(newGroup, continuation.getItemWrappers(), continuation.getNextPageKey())
         }
@@ -280,7 +280,7 @@ class YouTubeMediaGroup(type: Int) : MediaGroup {
                         continue
                     }
 
-                    val item = YouTubeMediaItem.from(tab, baseGroup.getType())
+                    val item = YouTubeMediaItem.from(tab, baseGroup.type)
 
                     mediaItems.add(item)
                 }

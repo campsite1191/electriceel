@@ -22,14 +22,14 @@ internal data class CommentGroupImpl(val commentsResult: CommentsResult): Commen
         commentItemWrappers?.mapNotNull { it?.let { CommentItemImpl(it) } }
     }
 
-    override fun getComments(): List<CommentItem?>? = commentItems
+    override val comments: List<CommentItem?>? get() = commentItems
 
-    override fun getNextCommentsKey(): String? = nextCommentsKeyItem
+    override val nextCommentsKey: String? get() = nextCommentsKeyItem
 
     /**
      * What the answer lacked, from the outside in. An answer that failed isn't one: no group is made of it (see CommentsServiceInt).
      */
-    override fun getEmptyReason(): String? {
+    override val emptyReason: String? get() {
         val wrappers = commentItemWrappers
 
         return when {

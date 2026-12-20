@@ -31,11 +31,11 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
             val builder: MPDBuilder = YouTubeMPDBuilder(formatInfo)
 
             if (formatInfo.containsDashFormats()) {
-                for (format in formatInfo.getAdaptiveFormats()!!) {
+                for (format in formatInfo.adaptiveFormats!!) {
                     builder.append(format)
                 }
 
-                val subtitles = formatInfo.getSubtitles()
+                val subtitles = formatInfo.subtitles
 
                 if (subtitles != null) {
                     builder.append(subtitles)
@@ -86,10 +86,10 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
      * (lengthSeconds, e.g. 1972) are past its end, where the player doesn't get ready
      */
     private fun getDurationParam(): String {
-        val durationMs = mInfo.getMediaDurationMs()
+        val durationMs = mInfo.mediaDurationMs
 
         if (durationMs <= 0) {
-            return String.format("PT%sS", mInfo.getLengthSeconds())
+            return String.format("PT%sS", mInfo.lengthSeconds)
         }
 
         return String.format(Locale.US, "PT%d.%03dS", durationMs / 1_000, durationMs % 1_000)
@@ -183,19 +183,19 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
 
         val firstItem = filtered[0]
 
-        writeMediaListPrologue((mId++).toString(), MediaFormatUtils.extractMimeType(firstItem), firstItem.getLanguage())
+        writeMediaListPrologue((mId++).toString(), MediaFormatUtils.extractMimeType(firstItem), firstItem.language)
 
         // Representation
         for (item in filtered) {
-            if (mLimitVideoCodec != null && isVideo(item) && item.getMimeType()?.contains(mLimitVideoCodec!!) != true) {
+            if (mLimitVideoCodec != null && isVideo(item) && item.mimeType?.contains(mLimitVideoCodec!!) != true) {
                 continue
             }
 
-            if (mLimitAudioCodec != null && isAudio(item) && item.getMimeType()?.contains(mLimitAudioCodec!!) != true) {
+            if (mLimitAudioCodec != null && isAudio(item) && item.mimeType?.contains(mLimitAudioCodec!!) != true) {
                 continue
             }
 
-            if (item.getGlobalSegmentList() != null) {
+            if (item.globalSegmentList != null) {
                 writeGlobalSegmentList(item)
                 continue
             }
@@ -215,7 +215,7 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
         startTag("", "SegmentTimeline")
 
         // SegmentURL tag
-        for (segment in format.getGlobalSegmentList()!!) {
+        for (segment in format.globalSegmentList!!) {
             startTag("", "S")
             attribute("", "d", segment)
             endTag("", "S")
@@ -298,8 +298,8 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
 
         startTag("", "AdaptationSet")
         attribute("", "id", id)
-        attribute("", "mimeType", sub.getMimeType())
-        attribute("", "lang", if (sub.getName() == null) sub.getLanguageCode() else sub.getName())
+        attribute("", "mimeType", sub.mimeType)
+        attribute("", "lang", if (sub.name == null) sub.languageCode else sub.name)
 
         startTag("", "Role")
         attribute("", "schemeIdUri", "urn:mpeg:DASH:role:2011")
@@ -309,7 +309,7 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
         // In the language the video was made in: the player's track takes the main role (C.ROLE_FLAG_MAIN, see MediaSubtitle#isOriginal).
         // An Accessibility, not a Role: a main Role also makes the track a default one, and ExoPlayer shows that by itself when the
         // app selects none (subtitles off).
-        if (sub.isOriginal()) {
+        if (sub.isOriginal) {
             startTag("", "Accessibility")
             attribute("", "schemeIdUri", "urn:mpeg:DASH:role:2011")
             attribute("", "value", "main")
@@ -317,7 +317,7 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
         }
 
         // The same, for the auto-generated subtitles: the alternate role (C.ROLE_FLAG_ALTERNATE, see MediaSubtitle#isOriginalAuto)
-        if (sub.isOriginalAuto()) {
+        if (sub.isOriginalAuto) {
             startTag("", "Accessibility")
             attribute("", "schemeIdUri", "urn:mpeg:DASH:role:2011")
             attribute("", "value", "alternate")
@@ -325,7 +325,7 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
         }
 
         // An auto-dub's transcript: the dub role (C.ROLE_FLAG_DUB, see MediaSubtitle#isAutoDub)
-        if (sub.isAutoDub()) {
+        if (sub.isAutoDub) {
             startTag("", "Accessibility")
             attribute("", "schemeIdUri", "urn:mpeg:DASH:role:2011")
             attribute("", "value", "dub")
@@ -356,8 +356,8 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
             when (mimeType) {
                 MediaFormatUtils.MIME_MP4_VIDEO -> placeholder = mMP4Videos
                 MediaFormatUtils.MIME_WEBM_VIDEO -> placeholder = mWEBMVideos
-                MediaFormatUtils.MIME_MP4_AUDIO -> placeholder = getMP4Audios(mediaItem.getLanguage())
-                MediaFormatUtils.MIME_WEBM_AUDIO -> placeholder = getWEBMAudios(mediaItem.getLanguage())
+                MediaFormatUtils.MIME_MP4_AUDIO -> placeholder = getMP4Audios(mediaItem.language)
+                MediaFormatUtils.MIME_WEBM_AUDIO -> placeholder = getWEBMAudios(mediaItem.language)
             }
         }
 
@@ -380,31 +380,31 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
         attribute("", "id", createRepresentationId(format))
         attribute("", "codecs", MediaFormatUtils.extractCodecs(format))
         attribute("", "startWithSAP", "1")
-        attribute("", "bandwidth", format.getBitrate())
+        attribute("", "bandwidth", format.bitrate)
 
         if (isVideo(format)) {
             // video attrs
-            attribute("", "width", format.getWidth().toString())
-            attribute("", "height", format.getHeight().toString())
+            attribute("", "width", format.width.toString())
+            attribute("", "height", format.height.toString())
             attribute("", "maxPlayoutRate", "1")
-            attribute("", "frameRate", format.getFps())
+            attribute("", "frameRate", format.fps)
         } else {
             // audio attrs
-            attribute("", "audioSamplingRate", ITagUtils.getAudioRateByTag(format.getITag()))
+            attribute("", "audioSamplingRate", ITagUtils.getAudioRateByTag(format.iTag))
         }
 
-        if (format.isOtf()) {
+        if (format.isOtf) {
             writeOtfSegmentTemplate(format)
         } else {
             startTag("", "BaseURL")
 
-            val contentLength = format.getClen()
+            val contentLength = format.clen
 
             if (contentLength != null && contentLength != NULL_CONTENT_LENGTH) {
                 attribute("", "yt:contentLength", contentLength)
             }
 
-            text(format.getUrl())
+            text(format.url)
 
             endTag("", "BaseURL")
         }
@@ -412,10 +412,10 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
         // SegmentList tag
         if (isLive()) {
             writeLiveMediaSegmentList(format)
-        } else if (format.getSegmentUrlList() != null) {
+        } else if (format.segmentUrlList != null) {
             writeSegmentList(format)
-        } else if (format.getIndex() != null &&
-            format.getIndex() != NULL_INDEX_RANGE
+        } else if (format.index != null &&
+            format.index != NULL_INDEX_RANGE
         ) { // json format fix: index is null
             writeSegmentBase(format)
         }
@@ -428,13 +428,13 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
      * "-drc" stays last, the player detects it as an id ending.
      */
     private fun createRepresentationId(format: MediaFormat): String {
-        var id = format.getITag()
+        var id = format.iTag
 
-        if (format.isVb()) {
+        if (format.isVb) {
             id += "-vb"
         }
 
-        if (format.isDrc()) {
+        if (format.isDrc) {
             id += "-drc"
         }
 
@@ -445,7 +445,7 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
         // SegmentBase
         startTag("", "SegmentBase")
 
-        val index = item.getIndex()
+        val index = item.index
 
         if (index != null) {
             attribute("", "indexRange", index)
@@ -454,7 +454,7 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
 
         startTag("", "Initialization")
 
-        attribute("", "range", item.getInit())
+        attribute("", "range", item.init)
 
         endTag("", "Initialization")
 
@@ -465,7 +465,7 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
         startTag("", "SegmentList")
 
         // Initialization tag
-        val sourceUrl = item.getSourceUrl()
+        val sourceUrl = item.sourceUrl
 
         if (sourceUrl != null) {
             startTag("", "Initialization")
@@ -474,7 +474,7 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
         }
 
         // SegmentURL tag
-        for (url in item.getSegmentUrlList()!!) {
+        for (url in item.segmentUrlList!!) {
             startTag("", "SegmentURL")
             attribute("", "media", url)
             endTag("", "SegmentURL")
@@ -491,16 +491,16 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
         val unitsPerSecond = 1_000_000
 
         // Present on live streams only.
-        var segmentDurationUs = mInfo.getSegmentDurationUs()
+        var segmentDurationUs = mInfo.segmentDurationUs
 
         if (segmentDurationUs <= 0) {
             // Inaccurate. Present on past (!) live streams.
-            segmentDurationUs = format.getTargetDurationSec() * 1_000_000
+            segmentDurationUs = format.targetDurationSec * 1_000_000
         }
 
-        var lengthSeconds = Integer.parseInt(mInfo.getLengthSeconds()!!)
+        var lengthSeconds = Integer.parseInt(mInfo.lengthSeconds!!)
 
-        if (mInfo.isLive() || lengthSeconds <= 0) {
+        if (mInfo.isLive || lengthSeconds <= 0) {
             // For premiere streams (length > 0) or regular streams (length == 0) set window that exceeds normal limits - 48hrs
             lengthSeconds = MAX_DURATION_SEC
         }
@@ -509,9 +509,9 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
         val segmentDurationUnits = (segmentDurationUs * unitsPerSecond.toLong() / 1_000_000).toInt()
         val segmentCount = Math.ceil(lengthSeconds * unitsPerSecond.toDouble() / segmentDurationUnits).toInt()
         // The start segment's media time: the samples' times less it are the timeline's (see MediaItemFormatInfo#getStartSegmentTimeUs)
-        val startSegmentTimeUs = mInfo.getStartSegmentTimeUs()
+        val startSegmentTimeUs = mInfo.startSegmentTimeUs
         // The units are microseconds (unitsPerSecond): not scaled, the product overflows on a long stream (20 million s)
-        val offsetUnits = if (startSegmentTimeUs >= 0) startSegmentTimeUs else segmentDurationUnits.toLong() * mInfo.getStartSegmentNum()
+        val offsetUnits = if (startSegmentTimeUs >= 0) startSegmentTimeUs else segmentDurationUnits.toLong() * mInfo.startSegmentNum
 
         val segmentDurationUnitsStr = segmentDurationUnits.toString()
         // Use offset to sync player timeline with MPD timeline!!!
@@ -521,8 +521,8 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
 
         attribute("", "duration", segmentDurationUnitsStr) // segment duration in units (could be safely omitted)
         attribute("", "timescale", unitsPerSecond.toString()) // units per second
-        attribute("", "media", format.getUrl() + "&sq=\$Number\$")
-        attribute("", "startNumber", mInfo.getStartSegmentNum().toString())
+        attribute("", "media", format.url + "&sq=\$Number\$")
+        attribute("", "startNumber", mInfo.startSegmentNum.toString())
         // Used in SegmentBase, SegmentTemplate or BaseURL
         attribute("", "presentationTimeOffset", offsetUnitsStr) // in units
 
@@ -555,11 +555,11 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
 
         attribute("", "bandwidth", bandwidth)
 
-        attribute("", "codecs", sub.getCodecs())
+        attribute("", "codecs", sub.codecs)
 
         startTag("", "BaseURL")
 
-        text(sub.getBaseUrl())
+        text(sub.baseUrl)
 
         endTag("", "BaseURL")
 
@@ -567,11 +567,11 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
     }
 
     private fun isVideo(item: MediaFormat): Boolean {
-        return item.getWidth() > 0 && item.getHeight() > 0
+        return item.width > 0 && item.height > 0
     }
 
     private fun isAudio(item: MediaFormat): Boolean {
-        return item.getMimeType() != null && item.getMimeType()!!.contains("audio")
+        return item.mimeType != null && item.mimeType!!.contains("audio")
     }
 
     private fun text(url: String?): XmlSerializer {
@@ -597,7 +597,7 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
      * MPD file is not valid without duration
      */
     private fun ensureLengthIsSet(): Boolean {
-        if (mInfo.getLengthSeconds() == null) {
+        if (mInfo.lengthSeconds == null) {
             Log.e(TAG, "FormatInfo doesn't contain duration")
             return false
         }
@@ -660,9 +660,9 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
         //  </SegmentTimeline>
         //</SegmentTemplate>
 
-        val segments = mSegmentParser.parse(item.getOtfInitUrl())
+        val segments = mSegmentParser.parse(item.otfInitUrl)
 
-        writeOtfSegmentTemplate(item.getOtfTemplateUrl(), item.getOtfInitUrl(), "1", segments)
+        writeOtfSegmentTemplate(item.otfTemplateUrl, item.otfInitUrl, "1", segments)
     }
 
     private fun writeOtfSegmentTemplate(mediaUrl: String?, initUrl: String?, startNumber: String, segments: List<OtfSegment>?) {
@@ -713,7 +713,7 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
         val result: MutableList<MediaFormat> = ArrayList()
 
         for (item in items) {
-            if (item.isOtf() && mSegmentParser.parse(item.getOtfInitUrl()) == null) {
+            if (item.isOtf && mSegmentParser.parse(item.otfInitUrl) == null) {
                 continue
             }
 

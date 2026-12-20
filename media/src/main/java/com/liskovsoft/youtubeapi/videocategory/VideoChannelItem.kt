@@ -2,8 +2,5 @@ package com.liskovsoft.youtubeapi.videocategory
 
 import com.liskovsoft.mediaserviceinterfaces.data.VideoChannel
 
-internal data class VideoChannelItem(private val channelId: String, private val handle: String, private val title: String?) : VideoChannel {
-    override fun getChannelId(): String = channelId
-    override fun getHandle(): String = handle
-    override fun getTitle(): String? = title
+internal data class VideoChannelItem(override val channelId: String, override val handle: String, override val title: String?) : VideoChannel {
 }

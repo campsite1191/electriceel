@@ -18,8 +18,8 @@ class MediaFormatComparator @JvmOverloads constructor(
         var leftItem = left
         var rightItem = right
 
-        if (leftItem.getGlobalSegmentList() != null ||
-            rightItem.getGlobalSegmentList() != null
+        if (leftItem.globalSegmentList != null ||
+            rightItem.globalSegmentList != null
         ) {
             return 1
         }
@@ -30,11 +30,11 @@ class MediaFormatComparator @JvmOverloads constructor(
             rightItem = tmpItem
         }
 
-        val leftItemBitrate = parseInt(leftItem.getBitrate())
-        val rightItemBitrate = parseInt(rightItem.getBitrate())
+        val leftItemBitrate = parseInt(leftItem.bitrate)
+        val rightItemBitrate = parseInt(rightItem.bitrate)
 
-        val leftItemHeight = leftItem.getHeight()
-        val rightItemHeight = rightItem.getHeight()
+        val leftItemHeight = leftItem.height
+        val rightItemHeight = rightItem.height
 
         var delta = rightItemHeight - leftItemHeight
 

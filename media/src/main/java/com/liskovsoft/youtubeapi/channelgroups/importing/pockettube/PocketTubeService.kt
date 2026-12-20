@@ -41,7 +41,7 @@ internal object PocketTubeService: GroupImportService {
             // channel id: UCsjTlfV61bBwzLLmenR5zmg
             channelIds.forEach { items.add(ItemImpl(channelId = it)) }
 
-            result.add(ItemGroupImpl(title = groupName, items = items))
+            result.add(ItemGroupImpl(title = groupName, itemList = items))
         }
 
         return result

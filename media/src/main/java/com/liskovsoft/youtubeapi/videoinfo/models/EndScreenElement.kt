@@ -125,7 +125,7 @@ class EndScreenElement : EndScreenItem {
     @JsonPath("$.endMs")
     private var mEndMs: String? = null
 
-    override fun getType(): Int {
+    override val type: Int get() {
         if (mUrl != null) {
             return EndScreenItem.TYPE_LINK
         }
@@ -141,23 +141,23 @@ class EndScreenElement : EndScreenItem {
         return -1
     }
 
-    override fun getTitle(): String? {
+    override val title: String? get() {
         return mTitle?.let { Helpers.toString(it.getText()) }
     }
 
-    override fun getMetadata(): String? {
+    override val metadata: String? get() {
         return mMetadata?.let { Helpers.toString(it.getText()) }
     }
 
-    override fun getBadge(): String? {
-        val type = getType()
+    override val badge: String? get() {
+        val type = type
         return if (mBadge != null && (type == EndScreenItem.TYPE_VIDEO || type == EndScreenItem.TYPE_PLAYLIST)) Helpers.toString(mBadge!!.getText()) else null
     }
 
     /**
      * The smallest image at least [MIN_IMAGE_WIDTH] wide, else the largest
      */
-    override fun getImageUrl(): String? {
+    override val imageUrl: String? get() {
         val thumbnails = mThumbnails ?: return null
         var result: Thumbnail? = null
 
@@ -174,11 +174,11 @@ class EndScreenElement : EndScreenItem {
         return result?.getUrl()
     }
 
-    override fun getVideoId(): String? {
+    override val videoId: String? get() {
         return mVideoId
     }
 
-    override fun getPlaylistId(): String? {
+    override val playlistId: String? get() {
         if (mPlaylistId != null) {
             return mPlaylistId
         }
@@ -186,39 +186,39 @@ class EndScreenElement : EndScreenItem {
         return if (mBrowseId != null && mBrowseId!!.startsWith(PLAYLIST_BROWSE_PREFIX)) mBrowseId!!.substring(PLAYLIST_BROWSE_PREFIX.length) else null
     }
 
-    override fun getChannelId(): String? {
-        return if (getType() == EndScreenItem.TYPE_CHANNEL) mBrowseId else null
+    override val channelId: String? get() {
+        return if (type == EndScreenItem.TYPE_CHANNEL) mBrowseId else null
     }
 
-    override fun getUrl(): String? {
+    override val url: String? get() {
         return unwrapRedirect(mUrl)
     }
 
-    override fun isSubscribe(): Boolean {
+    override val isSubscribe: Boolean get() {
         return mIsSubscribe
     }
 
-    override fun getLeft(): Float {
+    override val left: Float get() {
         return mLeft
     }
 
-    override fun getTop(): Float {
+    override val top: Float get() {
         return mTop
     }
 
-    override fun getWidth(): Float {
+    override val width: Float get() {
         return mWidth
     }
 
-    override fun getAspectRatio(): Float {
+    override val aspectRatio: Float get() {
         return mAspectRatio
     }
 
-    override fun getStartMs(): Long {
+    override val startMs: Long get() {
         return parseMs(mStartMs)
     }
 
-    override fun getEndMs(): Long {
+    override val endMs: Long get() {
         return parseMs(mEndMs)
     }
 }

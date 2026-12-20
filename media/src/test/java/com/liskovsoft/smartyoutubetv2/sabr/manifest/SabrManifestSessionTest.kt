@@ -131,17 +131,17 @@ class SabrManifestSessionTest {
     private fun formatInfo(): MediaItemFormatInfo {
         val formatInfo = mock(MediaItemFormatInfo::class.java)
         val clientInfo = mock(MediaItemFormatInfo.ClientInfo::class.java)
-        `when`(clientInfo.getClientName()).thenReturn("TVHTML5")
-        `when`(clientInfo.getClientVersion()).thenReturn("test")
-        `when`(clientInfo.getOsName()).thenReturn("")
-        `when`(clientInfo.getOsVersion()).thenReturn("")
-        `when`(formatInfo.getClientInfo()).thenReturn(clientInfo)
-        `when`(formatInfo.getLengthSeconds()).thenReturn("60")
-        `when`(formatInfo.getVideoId()).thenReturn("Hf-CqpBeDs0")
-        `when`(formatInfo.getServerAbrStreamingUrl()).thenReturn("https://media.example/videoplayback?n=1")
-        `when`(formatInfo.getVideoPlaybackUstreamerConfig()).thenReturn("Cg==")
-        `when`(formatInfo.getAdaptiveFormats()).thenReturn(emptyList())
-        `when`(formatInfo.getSubtitles()).thenReturn(emptyList())
+        `when`(clientInfo.clientName).thenReturn("TVHTML5")
+        `when`(clientInfo.clientVersion).thenReturn("test")
+        `when`(clientInfo.osName).thenReturn("")
+        `when`(clientInfo.osVersion).thenReturn("")
+        `when`(formatInfo.clientInfo).thenReturn(clientInfo)
+        `when`(formatInfo.lengthSeconds).thenReturn("60")
+        `when`(formatInfo.videoId).thenReturn("Hf-CqpBeDs0")
+        `when`(formatInfo.serverAbrStreamingUrl).thenReturn("https://media.example/videoplayback?n=1")
+        `when`(formatInfo.videoPlaybackUstreamerConfig).thenReturn("Cg==")
+        `when`(formatInfo.adaptiveFormats).thenReturn(emptyList())
+        `when`(formatInfo.subtitles).thenReturn(emptyList())
 
         return formatInfo
     }

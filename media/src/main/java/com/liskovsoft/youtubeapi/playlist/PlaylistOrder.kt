@@ -37,7 +37,7 @@ internal object PlaylistOrder {
      */
     @JvmStatic
     fun sort(playlists: List<MediaItem>): List<MediaItem> {
-        return sort(playlists, { it.getTitle() }, ::isWatchLater, ::isLiked)
+        return sort(playlists, { it.title }, ::isWatchLater, ::isLiked)
     }
 
     /**
@@ -50,14 +50,14 @@ internal object PlaylistOrder {
      */
     @JvmStatic
     fun sortByEdit(playlists: List<MediaItem>, lastAdded: Map<String, Long>, keptOnDevice: Set<String>): List<MediaItem> {
-        return sortByEdit(playlists, { it.getChannelId()?.let { id -> if (id in keptOnDevice) id else id.removePrefix(PLAYLIST_BROWSE_PREFIX) } },
+        return sortByEdit(playlists, { it.channelId?.let { id -> if (id in keptOnDevice) id else id.removePrefix(PLAYLIST_BROWSE_PREFIX) } },
             lastAdded, ::isWatchLater, ::isLiked)
     }
 
-    private fun isWatchLater(playlist: MediaItem): Boolean = playlist.getChannelId() == BrowseApiHelper.WATCH_LATER_CHANNEL_ID
+    private fun isWatchLater(playlist: MediaItem): Boolean = playlist.channelId == BrowseApiHelper.WATCH_LATER_CHANNEL_ID
 
     // By the start: the id can go on after VLLL
-    private fun isLiked(playlist: MediaItem): Boolean = playlist.getChannelId()?.startsWith(BrowseApiHelper.LIKED_CHANNEL_ID) == true
+    private fun isLiked(playlist: MediaItem): Boolean = playlist.channelId?.startsWith(BrowseApiHelper.LIKED_CHANNEL_ID) == true
 
     // A playlist of YouTube, opened as a channel ("VL" + the playlist's id)
     private const val PLAYLIST_BROWSE_PREFIX = "VL"

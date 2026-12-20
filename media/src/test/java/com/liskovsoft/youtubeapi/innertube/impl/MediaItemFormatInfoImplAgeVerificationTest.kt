@@ -15,7 +15,7 @@ class MediaItemFormatInfoImplAgeVerificationTest {
     fun anUnverifiedAgeIsUnplayableAndAgeGated() {
         val formatInfo = MediaItemFormatInfoImpl(parse("""{"playabilityStatus": {"status": "AGE_VERIFICATION_REQUIRED"}}"""))
 
-        assertTrue(formatInfo.isUnplayable())
+        assertTrue(formatInfo.isUnplayable)
         assertTrue(formatInfo.isAgeGated())
     }
 

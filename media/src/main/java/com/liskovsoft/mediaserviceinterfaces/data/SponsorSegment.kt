@@ -5,10 +5,10 @@ package com.liskovsoft.mediaserviceinterfaces.data
  * <a href="https://wiki.sponsor.ajay.app/w/API_Docs">Segment API</a><br/>
  */
 interface SponsorSegment {
-    fun getStartMs(): Long
-    fun getEndMs(): Long
-    fun getCategory(): String?
-    fun getAction(): String?
+    val startMs: Long
+    val endMs: Long
+    val category: String?
+    val action: String?
 
     companion object {
         const val CATEGORY_SPONSOR = "sponsor"

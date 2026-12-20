@@ -108,7 +108,7 @@ class YouTubeMediaItemService private constructor() : MediaItemService {
      * Format info is cached because it's supposed to run in multiple methods
      */
     override fun getFormatInfo(item: MediaItem?): MediaItemFormatInfo? {
-        return getFormatInfo(item!!.getVideoId(), item.getClickTrackingParams())
+        return getFormatInfo(item!!.videoId, item.clickTrackingParams)
     }
 
     override fun getFormatInfo(videoId: String?): MediaItemFormatInfo? {
@@ -148,7 +148,7 @@ class YouTubeMediaItemService private constructor() : MediaItemService {
     }
 
     override fun getStoryboard(item: MediaItem?): MediaItemStoryboard? {
-        return getStoryboard(item!!.getVideoId())
+        return getStoryboard(item!!.videoId)
     }
 
     override fun getStoryboard(videoId: String?): MediaItemStoryboard? {
@@ -165,7 +165,7 @@ class YouTubeMediaItemService private constructor() : MediaItemService {
     }
 
     override fun getMetadata(item: MediaItem?): MediaItemMetadata? {
-        return getMetadata(item!!.getVideoId(), item.getPlaylistId(), item.getPlaylistIndex(), item.getParams())
+        return getMetadata(item!!.videoId, item.playlistId, item.playlistIndex, item.params)
     }
 
     override fun getMetadata(videoId: String?, playlistId: String?, playlistIndex: Int, playlistParams: String?): MediaItemMetadata? {
@@ -219,7 +219,7 @@ class YouTubeMediaItemService private constructor() : MediaItemService {
     override fun updateHistoryPosition(item: MediaItem?, positionSec: Float) {
         checkSigned()
 
-        updateHistoryPosition(item!!.getVideoId(), positionSec)
+        updateHistoryPosition(item!!.videoId, positionSec)
     }
 
     override fun updateHistoryPosition(videoId: String?, positionSec: Float) {
@@ -236,8 +236,8 @@ class YouTubeMediaItemService private constructor() : MediaItemService {
         FormatInfoWrapper.syncWithAuthInfoIfNeeded(formatInfo)
 
         getTrackingService().updateWatchTime(
-            formatInfo.getVideoId(), positionSec, Helpers.parseFloat(formatInfo.getLengthSeconds()), formatInfo.getEventId(),
-            formatInfo.getVisitorMonitoringData(), formatInfo.getOfParam()
+            formatInfo.videoId, positionSec, Helpers.parseFloat(formatInfo.lengthSeconds), formatInfo.eventId,
+            formatInfo.visitorMonitoringData, formatInfo.ofParam
         )
     }
 
@@ -284,30 +284,30 @@ class YouTubeMediaItemService private constructor() : MediaItemService {
     override fun setLike(item: MediaItem?) {
         checkSigned()
 
-        getActionsService().setLike(item!!.getVideoId())
+        getActionsService().setLike(item!!.videoId)
     }
 
     override fun removeLike(item: MediaItem?) {
         checkSigned()
 
-        getActionsService().removeLike(item!!.getVideoId())
+        getActionsService().removeLike(item!!.videoId)
     }
 
     override fun setDislike(item: MediaItem?) {
         checkSigned()
 
-        getActionsService().setDislike(item!!.getVideoId())
+        getActionsService().setDislike(item!!.videoId)
     }
 
     override fun removeDislike(item: MediaItem?) {
         checkSigned()
 
-        getActionsService().removeDislike(item!!.getVideoId())
+        getActionsService().removeDislike(item!!.videoId)
     }
 
     override fun subscribe(item: MediaItem?) {
         val mediaItem = item!!
-        subscribe(mediaItem.getChannelId(), mediaItem.getParams())
+        subscribe(mediaItem.channelId, mediaItem.params)
     }
 
     override fun subscribe(channelId: String?) {
@@ -321,7 +321,7 @@ class YouTubeMediaItemService private constructor() : MediaItemService {
     }
 
     override fun unsubscribe(item: MediaItem?) {
-        unsubscribe(item!!.getChannelId())
+        unsubscribe(item!!.channelId)
     }
 
     override fun unsubscribe(channelId: String?) {
@@ -382,7 +382,7 @@ class YouTubeMediaItemService private constructor() : MediaItemService {
         checkSigned()
 
         PlaylistGroupServiceImpl.cachedItem = item
-        getPlaylistService().addToPlaylist(playlistId, item!!.getVideoId())
+        getPlaylistService().addToPlaylist(playlistId, item!!.videoId)
     }
 
     override fun removeFromPlaylist(playlistId: String?, videoId: String?) {
@@ -419,7 +419,7 @@ class YouTubeMediaItemService private constructor() : MediaItemService {
         checkSigned()
 
         PlaylistGroupServiceImpl.cachedItem = item
-        getPlaylistService().savePlaylist(item!!.getPlaylistId())
+        getPlaylistService().savePlaylist(item!!.playlistId)
     }
 
     override fun removePlaylist(playlistId: String?) {
@@ -438,7 +438,7 @@ class YouTubeMediaItemService private constructor() : MediaItemService {
         checkSigned()
 
         PlaylistGroupServiceImpl.cachedItem = item
-        getPlaylistService().createPlaylist(playlistName, item?.getVideoId())
+        getPlaylistService().createPlaylist(playlistName, item?.videoId)
     }
 
     override fun getSponsorSegments(videoId: String?): List<SponsorSegment>? {

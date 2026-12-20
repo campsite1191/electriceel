@@ -90,7 +90,7 @@ class CommentsPreferenceDialogFragment : LeanbackPreferenceDialogFragment() {
 
         receiver.setCallback(object : CommentsReceiver.Callback {
             override fun onCommentGroup(commentGroup: CommentGroup?) {
-                val comments = commentGroup?.getComments()
+                val comments = commentGroup?.comments
                 if (commentGroup == null || comments == null) {
                     chatState.loadingMessage = receiver.errorMessage
                     return
@@ -114,7 +114,7 @@ class CommentsPreferenceDialogFragment : LeanbackPreferenceDialogFragment() {
 
                 // Fix small replies list that can be continued (Show more replies link).
                 // On the such list 'onLoadMore' isn't called.
-                if (chatState.messages.size <= 10 && commentGroup.getNextCommentsKey() != null) {
+                if (chatState.messages.size <= 10 && commentGroup.nextCommentsKey != null) {
                     receiver.onLoadMore(currentGroup)
                 }
             }
@@ -214,7 +214,7 @@ class CommentsPreferenceDialogFragment : LeanbackPreferenceDialogFragment() {
 
     companion object {
         @JvmStatic
-        fun newInstance(commentsReceiver: CommentsReceiver, key: String): CommentsPreferenceDialogFragment {
+        fun newInstance(commentsReceiver: CommentsReceiver?, key: String): CommentsPreferenceDialogFragment {
             val args = Bundle(1)
             args.putString(ARG_KEY, key)
 

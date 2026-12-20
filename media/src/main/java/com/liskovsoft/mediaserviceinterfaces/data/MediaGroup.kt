@@ -1,76 +1,76 @@
 package com.liskovsoft.mediaserviceinterfaces.data
 
 interface MediaGroup {
-    fun getType(): Int
+    val type: Int
 
-    fun getMediaItems(): List<MediaItem?>?
+    val mediaItems: List<MediaItem?>?
 
     /**
      * Every item of the row in its order: the ones of getMediaItems() and the ones the service's Hide content filters left out of
      * them (see MediaItem.getContentFlags), so a change of the filters can show them without loading the row again.<br/>
      * Null when the filters left none out: getMediaItems() is all of it then.
      */
-    fun getAllMediaItems(): List<MediaItem?>? = null
+    val allMediaItems: List<MediaItem?>? get() = null
 
-    fun getTitle(): String?
+    val title: String?
 
     // Below settings for Channel section group
-    fun getChannelId(): String?
+    val channelId: String?
 
-    fun getParams(): String?
+    val params: String?
 
-    fun getReloadPageKey(): String?
+    val reloadPageKey: String?
 
-    fun getNextPageKey(): String?
+    val nextPageKey: String?
 
-    fun getChannelUrl(): String?
+    val channelUrl: String?
 
     fun isEmpty(): Boolean
 
     /**
      * What the whole row is about when the service marks it (e.g. a Home music shelf), one of TOPIC_*
      */
-    fun getTopic(): Int
+    val topic: Int
 
     /**
      * Every item of the row is a channel shown as its avatar (e.g. <b>"Top channels you watch"</b> of Home).
      * Not a row of games (e.g. <b>"Top live games"</b>), though a game is a channel too.<br/>
      * Found by its items, unlike its title, which is translated.
      */
-    fun isChannelRow(): Boolean
+    val isChannelRow: Boolean
 
     /**
      * Every item of the row is a topic that opens a search (e.g. <b>"Explore more topics"</b> of Home).<br/>
      * Found by its items, unlike its title, which is translated.
      */
-    fun isSearchTopicRow(): Boolean
+    val isSearchTopicRow: Boolean
 
     /**
      * Which of the rows the service shows on every load the row is (e.g. <b>"Recently uploaded"</b> of Home), one of ROW_KIND_*,
      * or ROW_KIND_NONE (e.g. a row about a topic).<br/>
      * Found by its items, unlike its title, which is translated.
      */
-    fun getRowKind(): Int
+    val rowKind: Int
 
     /**
      * The videos the service left out of the row before its items (e.g. the watched ones of <b>"Hide watched videos from Home"</b>).
      * Not the cards without a video.<br/>
      * A row left with cards only (e.g. <b>"More music"</b> of <b>"Listen again"</b>) has lost its videos.
      */
-    fun getFilteredVideoCount(): Int
+    val filteredVideoCount: Int
 
     /**
      * The art of the channel behind its page, whole (16:9, not the strip of the website), on the rows of a channel's page.<br/>
      * Null on any other row, or when the channel has none.
      */
-    fun getChannelBannerUrl(): String? = null
+    val channelBannerUrl: String? get() = null
 
     /**
      * Whether the account is subscribed to the channel, on the rows of a channel's page (signed out: the channels kept on the
      * device).<br/>
      * Null on any other row, or when it isn't known.
      */
-    fun isChannelSubscribed(): Boolean? = null
+    val isChannelSubscribed: Boolean? get() = null
 
     companion object {
         const val TYPE_UNDEFINED = -1

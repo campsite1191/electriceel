@@ -74,7 +74,7 @@ class VideoGroupObjectAdapterTest {
         adapter.add(group)
 
         assertEquals(listOf("b", "a"), ids(adapter))
-        assertNull(adapter.getAll()[1].playlistId)
+        assertNull(adapter.all[1].playlistId)
     }
 
     /**
@@ -164,7 +164,7 @@ class VideoGroupObjectAdapterTest {
     private fun ids(adapter: VideoGroupObjectAdapter): List<String> {
         val result = ArrayList<String>()
 
-        for (video in adapter.getAll()) {
+        for (video in adapter.all) {
             result.add(video.videoId!!)
         }
 

@@ -29,7 +29,7 @@ internal class FormatInfoCache {
      * the clear was for (e.g. the formats of a client picked away from, see FormatInfoWrapper#pickClient), and the next fetch would take it.
      */
     fun put(formatInfo: MediaItemFormatInfo?, clears: Int? = null) {
-        val kept = formatInfo?.takeUnless { it.isUnplayable() }
+        val kept = formatInfo?.takeUnless { it.isUnplayable }
 
         synchronized(this) {
             if (clears == null || clears == mClears) {
@@ -95,7 +95,7 @@ internal class FormatInfoCache {
         } finally {
             synchronized(this) {
                 if (mClears == clears) {
-                    mPrefetched = if (isFetched) mCached?.takeIf { it.getVideoId() == videoId } else null
+                    mPrefetched = if (isFetched) mCached?.takeIf { it.videoId == videoId } else null
                     mCached = cached
                 } else {
                     // Cleared meanwhile (e.g. another account): neither is used
@@ -114,5 +114,5 @@ internal class FormatInfoCache {
     }
 
     private fun isUsableFor(formatInfo: MediaItemFormatInfo, videoId: String?): Boolean =
-        videoId != null && formatInfo.getVideoId() == videoId && formatInfo.isCacheActual()
+        videoId != null && formatInfo.videoId == videoId && formatInfo.isCacheActual
 }

@@ -42,127 +42,127 @@ class YouTubeMediaFormat : MediaFormat {
     private var mCaptionName: String? = null
     private var mCaptionVssId: String? = null
 
-    override fun getUrl(): String? = mUrl
+    override val url: String? get() = mUrl
 
     fun setUrl(url: String?) {
         mUrl = url
     }
 
-    override fun getMimeType(): String? = mMimeType
+    override val mimeType: String? get() = mMimeType
 
     fun setMimeType(mimeType: String?) {
         mMimeType = mimeType
     }
 
-    override fun getITag(): String = mITag ?: ""
+    override val iTag: String get() = mITag ?: ""
 
     fun setITag(itag: String?) {
         mITag = itag
     }
 
-    override fun isDrc(): Boolean = mIsDrc
+    override val isDrc: Boolean get() = mIsDrc
 
-    override fun isVb(): Boolean = mIsVb
+    override val isVb: Boolean get() = mIsVb
 
-    override fun getClen(): String? = mClen
+    override val clen: String? get() = mClen
 
     fun setClen(clen: String?) {
         mClen = clen
     }
 
-    override fun getBitrate(): String = mBitrate ?: ""
+    override val bitrate: String get() = mBitrate ?: ""
 
     fun setBitrate(bitrate: String?) {
         mBitrate = bitrate
     }
 
-    override fun getProjectionType(): String? = mProjectionType
+    override val projectionType: String? get() = mProjectionType
 
-    override fun getXtags(): String? = mXtags
+    override val xtags: String? get() = mXtags
 
-    override fun getAudioTrackId(): String? = mAudioTrackId
+    override val audioTrackId: String? get() = mAudioTrackId
 
-    override fun getWidth(): Int = mWidth
+    override val width: Int get() = mWidth
 
     fun setWidth(width: Int) {
         mWidth = width
     }
 
-    override fun getHeight(): Int = mHeight
+    override val height: Int get() = mHeight
 
     fun setHeight(height: Int) {
         mHeight = height
     }
 
-    override fun getIndex(): String? = mIndex
+    override val index: String? get() = mIndex
 
     fun setIndex(index: String?) {
         mIndex = index
     }
 
-    override fun getInit(): String? = mInit
+    override val init: String? get() = mInit
 
     fun setInit(init: String?) {
         mInit = init
     }
 
-    override fun getFps(): String = mFps ?: ""
+    override val fps: String get() = mFps ?: ""
 
     fun setFps(fps: String?) {
         mFps = fps
     }
 
-    override fun getLmt(): String? = mLmt
+    override val lmt: String? get() = mLmt
 
-    override fun getQualityLabel(): String? = mQualityLabel
+    override val qualityLabel: String? get() = mQualityLabel
 
-    override fun getFormat(): String? = mFormat
+    override val format: String? get() = mFormat
 
-    override fun isOtf(): Boolean = mIsOtf
+    override val isOtf: Boolean get() = mIsOtf
 
-    override fun getOtfInitUrl(): String? = mOtfInitUrl
+    override val otfInitUrl: String? get() = mOtfInitUrl
 
-    override fun getOtfTemplateUrl(): String? = mOtfTemplateUrl
+    override val otfTemplateUrl: String? get() = mOtfTemplateUrl
 
-    override fun getQuality(): String? = null
+    override val quality: String? get() = null
 
-    override fun getSignature(): String? = null
+    override val signature: String? get() = null
 
     fun setAudioSamplingRate(audioSamplingRate: String?) {
         // Not used: the audio sampling rate comes from the itag (see ITagUtils.getAudioRateByTag)
     }
 
-    override fun getAudioSamplingRate(): String? = null
+    override val audioSamplingRate: String? get() = null
 
     fun setSourceUrl(sourceUrl: String?) {
         mSourceUrl = sourceUrl
     }
 
-    override fun getSourceUrl(): String? = mSourceUrl
+    override val sourceUrl: String? get() = mSourceUrl
 
-    override fun getSegmentUrlList(): List<String>? = mSegmentUrlList
+    override val segmentUrlList: List<String>? get() = mSegmentUrlList
 
     fun setSegmentUrlList(urls: List<String>?) {
         mSegmentUrlList = urls
     }
 
-    override fun getGlobalSegmentList(): List<String>? = mGlobalSegmentList
+    override val globalSegmentList: List<String>? get() = mGlobalSegmentList
 
     fun setGlobalSegmentList(segments: List<String>?) {
         mGlobalSegmentList = segments
     }
 
-    override fun getLanguage(): String? = mLanguage
+    override val language: String? get() = mLanguage
 
-    override fun getTargetDurationSec(): Int = mTargetDurationSec
+    override val targetDurationSec: Int get() = mTargetDurationSec
 
-    override fun getMaxDvrDurationSec(): Int = mMaxDvrDurationSec
+    override val maxDvrDurationSec: Int get() = mMaxDvrDurationSec
 
-    override fun getApproxDurationMs(): Int = mApproxDurationMs
+    override val approxDurationMs: Int get() = mApproxDurationMs
 
-    override fun getCaptionName(): String? = mCaptionName
+    override val captionName: String? get() = mCaptionName
 
-    override fun getCaptionVssId(): String? = mCaptionVssId
+    override val captionVssId: String? get() = mCaptionVssId
 
     fun getIndexRange(): String? = mIndexRange
 
@@ -171,25 +171,25 @@ class YouTubeMediaFormat : MediaFormat {
     }
 
     override fun compareTo(other: MediaFormat): Int {
-        return ITagUtils.compare(getITag(), other.getITag())
+        return ITagUtils.compare(iTag, other.iTag)
     }
 
     override fun toString(): String {
         return String.format(
             "{Url: %s, Source url: %s, Signature: %s, Clen: %s, Width: %s, Height: %s, ITag: %s}",
-            getUrl(),
-            getSourceUrl(),
-            getSignature(),
-            getClen(),
-            getWidth(),
-            getHeight(),
-            getITag()
+            url,
+            sourceUrl,
+            signature,
+            clen,
+            width,
+            height,
+            iTag
         )
     }
 
     fun getAudioQuality(): String? = mAudioQuality
 
-    override fun getFormatType(): Int = mFormatType
+    override val formatType: Int get() = mFormatType
 
     companion object {
         @JvmStatic

@@ -79,14 +79,14 @@ open class SabrManifestBuilder {
             suggestedPresentationDelayMs,
             publishTimeMs,
             periods,
-            formatInfo.getServerAbrStreamingUrl()!!,
-            formatInfo.getVideoPlaybackUstreamerConfig(),
-            formatInfo.getPoToken(),
-            formatInfo.getVideoId()!!,
+            formatInfo.serverAbrStreamingUrl!!,
+            formatInfo.videoPlaybackUstreamerConfig,
+            formatInfo.poToken,
+            formatInfo.videoId!!,
             createClientInfo(formatInfo),
-            formatInfo.getVisitorCookie(),
-            if (formatInfo.isLive()) getLiveSegmentTargetDurationSec(formatInfo) else SabrManifest.NOT_LIVE,
-            formatInfo.isLiveDvrDisabled()
+            formatInfo.visitorCookie,
+            if (formatInfo.isLive) getLiveSegmentTargetDurationSec(formatInfo) else SabrManifest.NOT_LIVE,
+            formatInfo.isLiveDvrDisabled
         )
     }
 
@@ -96,15 +96,15 @@ open class SabrManifestBuilder {
      * else a normal latency stream's
      */
     private fun getLiveSegmentTargetDurationSec(formatInfo: MediaItemFormatInfo): Int {
-        if (formatInfo.getAdaptiveFormats() != null) {
-            for (format in formatInfo.getAdaptiveFormats()!!) {
-                if (format.getTargetDurationSec() > 0) {
-                    return format.getTargetDurationSec()
+        if (formatInfo.adaptiveFormats != null) {
+            for (format in formatInfo.adaptiveFormats!!) {
+                if (format.targetDurationSec > 0) {
+                    return format.targetDurationSec
                 }
             }
         }
 
-        val segmentDurationUs = formatInfo.getSegmentDurationUs()
+        val segmentDurationUs = formatInfo.segmentDurationUs
 
         return if (segmentDurationUs > 0) Math.max(1, Math.round(segmentDurationUs / 1_000_000f)) else DEFAULT_LIVE_SEGMENT_DURATION_SEC
     }
@@ -116,33 +116,33 @@ open class SabrManifestBuilder {
      * to take it from (see PeriodSeekInfo), and the app's live position is the player's duration less a buffer.
      */
     private fun getDurationMs(formatInfo: MediaItemFormatInfo): Long {
-        if (formatInfo.isLive()) {
+        if (formatInfo.isLive) {
             return MAX_DURATION_SEC * 1_000L
         }
 
-        val lenSeconds = Helpers.parseLong(formatInfo.getLengthSeconds())
+        val lenSeconds = Helpers.parseLong(formatInfo.lengthSeconds)
 
         if (lenSeconds <= 0) {
             return C.TIME_UNSET
         }
 
-        val durationMs = formatInfo.getMediaDurationMs()
+        val durationMs = formatInfo.mediaDurationMs
 
         return if (durationMs > 0) durationMs else lenSeconds * 1_000
     }
 
     private fun parsePeriod(formatInfo: MediaItemFormatInfo): Pair<Period, Long> {
-        val id = formatInfo.getVideoId()
+        val id = formatInfo.videoId
         val startMs = 0L // Should add real start time or make it unset?
         val durationMs = getDurationMs(formatInfo)
         val adaptationSets = ArrayList<AdaptationSet>()
 
-        for (format in formatInfo.getAdaptiveFormats()!!) {
+        for (format in formatInfo.adaptiveFormats!!) {
             append(format)
         }
 
-        if (formatInfo.getSubtitles() != null) {
-            append(formatInfo.getSubtitles()!!)
+        if (formatInfo.subtitles != null) {
+            append(formatInfo.subtitles!!)
         }
 
         // MXPlayer fix: write high quality formats first
@@ -236,17 +236,17 @@ open class SabrManifestBuilder {
         val unitsPerSecond = 1_000_000
 
         // Present on live streams only.
-        var segmentDurationUs = formatInfo.getSegmentDurationUs()
+        var segmentDurationUs = formatInfo.segmentDurationUs
 
         if (segmentDurationUs <= 0) {
             // Inaccurate. Present on past (!) live streams.
-            segmentDurationUs = format.getTargetDurationSec() * 1_000_000
+            segmentDurationUs = format.targetDurationSec * 1_000_000
         }
 
         // Not a number (none given): as a live stream's 0, not a NumberFormatException that fails the open
-        var lengthSeconds = Helpers.parseInt(formatInfo.getLengthSeconds(), 0)
+        var lengthSeconds = Helpers.parseInt(formatInfo.lengthSeconds, 0)
 
-        if (formatInfo.isLive() || lengthSeconds <= 0) {
+        if (formatInfo.isLive || lengthSeconds <= 0) {
             // For premiere streams (length > 0) or regular streams (length == 0) set window that exceeds normal limits - 48hrs
             lengthSeconds = MAX_DURATION_SEC
         }
@@ -258,19 +258,19 @@ open class SabrManifestBuilder {
         // headers, samples) less it are the timeline's, so a live stream plays at the same positions over SABR as over DASH. Not the
         // number × the average duration, which is seconds off on a stream with millions of segments (see
         // MediaItemFormatInfo#getStartSegmentTimeUs). The units are microseconds: not scaled, the product overflows on a long stream.
-        val startSegmentTimeUs = formatInfo.getStartSegmentTimeUs()
-        val offsetUnits = if (startSegmentTimeUs >= 0) startSegmentTimeUs else segmentDurationUnits.toLong() * formatInfo.getStartSegmentNum()
+        val startSegmentTimeUs = formatInfo.startSegmentTimeUs
+        val offsetUnits = if (startSegmentTimeUs >= 0) startSegmentTimeUs else segmentDurationUnits.toLong() * formatInfo.startSegmentNum
 
         val timescale = unitsPerSecond.toLong()
         val presentationTimeOffset = offsetUnits
         val duration = segmentDurationUnits.toLong()
-        val startNumber = formatInfo.getStartSegmentNum().toLong()
+        val startNumber = formatInfo.startSegmentNum.toLong()
         val endNumber = C.INDEX_UNSET.toLong()
-        val url = formatInfo.getServerAbrStreamingUrl()
+        val url = formatInfo.serverAbrStreamingUrl
         val mediaTemplate = UrlTemplate.compile(url + "&sq=\$Number\$")
         val initializationTemplate: UrlTemplate? = null // ?
 
-        val initialization = parseRangedUrl(format.getSourceUrl(), format.getInit())
+        val initialization = parseRangedUrl(format.sourceUrl, format.init)
 
         val timeline = parseSegmentTimeline(offsetUnits, segmentDurationUnits.toLong(), segmentCount)
 
@@ -293,7 +293,7 @@ open class SabrManifestBuilder {
         val duration = C.TIME_UNSET
         val startNumber = 1L
 
-        val initialization = parseRangedUrl(format.getSourceUrl(), format.getInit())
+        val initialization = parseRangedUrl(format.sourceUrl, format.init)
 
         val timeline = parseSegmentTimeline(format)
 
@@ -322,7 +322,7 @@ open class SabrManifestBuilder {
     private fun parseSegmentTimeline(format: MediaFormat): MutableList<SegmentTimelineElement> {
         val timeline = ArrayList<SegmentTimelineElement>()
 
-        if (format.getGlobalSegmentList() == null) {
+        if (format.globalSegmentList == null) {
             return timeline
         }
 
@@ -330,7 +330,7 @@ open class SabrManifestBuilder {
         var elapsedTime = 0L
 
         // SegmentURL tag
-        for (segment in format.getGlobalSegmentList()!!) {
+        for (segment in format.globalSegmentList!!) {
             val duration = Helpers.parseLong(segment, C.TIME_UNSET)
             val count = 1
             for (i in 0 until count) {
@@ -361,12 +361,12 @@ open class SabrManifestBuilder {
     private fun parseSegmentUrl(format: MediaFormat): MutableList<RangedUri> {
         val segments = ArrayList<RangedUri>()
 
-        if (format.getSegmentUrlList() == null) {
+        if (format.segmentUrlList == null) {
             return segments
         }
 
         // SegmentURL tag
-        for (url in format.getSegmentUrlList()!!) {
+        for (url in format.segmentUrlList!!) {
             segments.add(parseRangedUrl(url, null))
         }
 
@@ -379,14 +379,14 @@ open class SabrManifestBuilder {
 
         var indexStart = 0L
         var indexLength = 0L
-        val indexRangeText = format.getIndex()
+        val indexRangeText = format.index
         if (indexRangeText != null) {
             val indexRange = indexRangeText.split("-".toRegex()).toTypedArray()
             indexStart = indexRange[0].toLong()
             indexLength = indexRange[1].toLong() - indexStart + 1
         }
 
-        val initialization = parseRangedUrl(format.getSourceUrl(), format.getInit())
+        val initialization = parseRangedUrl(format.sourceUrl, format.init)
 
 
         return SingleSegmentBase(
@@ -398,21 +398,21 @@ open class SabrManifestBuilder {
     private fun parseRepresentation(mediaFormat: MediaFormat): RepresentationInfo {
         val roleFlags = C.ROLE_FLAG_MAIN
         val selectionFlags = C.SELECTION_FLAG_DEFAULT
-        val id = mediaFormat.getITag()
-        val bandwidth = Helpers.parseInt(mediaFormat.getBitrate(), Format.NO_VALUE)
+        val id = mediaFormat.iTag
+        val bandwidth = Helpers.parseInt(mediaFormat.bitrate, Format.NO_VALUE)
         val mimeType = MediaFormatUtils.extractMimeType(mediaFormat)
         val codecs = MediaFormatUtils.extractCodecs(mediaFormat)
-        val width = mediaFormat.getWidth()
-        val height = mediaFormat.getHeight()
-        val frameRate = Helpers.parseFloat(mediaFormat.getFps(), Format.NO_VALUE.toFloat())
+        val width = mediaFormat.width
+        val height = mediaFormat.height
+        val frameRate = Helpers.parseFloat(mediaFormat.fps, Format.NO_VALUE.toFloat())
         val audioChannels = Format.NO_VALUE
-        val audioSamplingRate = Helpers.parseInt(ITagUtils.getAudioRateByTag(mediaFormat.getITag()), Format.NO_VALUE)
-        val language = mediaFormat.getLanguage()
-        val baseUrl = formatInfo.getServerAbrStreamingUrl()!!
-        val label = mediaFormat.getQualityLabel()
-        val isDrc = mediaFormat.isDrc()
-        val isVb = mediaFormat.isVb()
-        val lastModified = Helpers.parseLong(mediaFormat.getLmt())
+        val audioSamplingRate = Helpers.parseInt(ITagUtils.getAudioRateByTag(mediaFormat.iTag), Format.NO_VALUE)
+        val language = mediaFormat.language
+        val baseUrl = formatInfo.serverAbrStreamingUrl!!
+        val label = mediaFormat.qualityLabel
+        val isDrc = mediaFormat.isDrc
+        val isVb = mediaFormat.isVb
+        val lastModified = Helpers.parseLong(mediaFormat.lmt)
         val drmSchemeType: String? = null
         val drmSchemeDatas = ArrayList<SchemeData>()
 
@@ -436,20 +436,20 @@ open class SabrManifestBuilder {
                 lastModified
             )
 
-        if (!TextUtils.isEmpty(mediaFormat.getXtags()) ||
-            !TextUtils.isEmpty(mediaFormat.getAudioTrackId())
+        if (!TextUtils.isEmpty(mediaFormat.xtags) ||
+            !TextUtils.isEmpty(mediaFormat.audioTrackId)
         ) {
             val sabrMetadata = SabrFormatMetadata.from(format)
 
             format = format.buildUpon().setMetadata(
                 Metadata(
                     SabrFormatMetadata(
-                        mediaFormat.getXtags(),
-                        mediaFormat.getAudioTrackId(),
+                        mediaFormat.xtags,
+                        mediaFormat.audioTrackId,
                         if (sabrMetadata != null) sabrMetadata.lastModified else Format.NO_VALUE.toLong(),
                         sabrMetadata != null && sabrMetadata.isDrc,
                         sabrMetadata != null && sabrMetadata.isVb,
-                        isSuperResolution(mediaFormat.getXtags())
+                        isSuperResolution(mediaFormat.xtags)
                     )
                 )
             ).build()
@@ -458,12 +458,12 @@ open class SabrManifestBuilder {
         var segmentBase: SegmentBase? = null
 
         // Of the stream, not its URL: the SABR URL of a live stream doesn't say it (no live=1), and a finished one's may
-        if (formatInfo.isLive()) {
+        if (formatInfo.isLive) {
             segmentBase = parseSegmentTemplate(mediaFormat)
-        } else if (mediaFormat.getSegmentUrlList() != null) {
+        } else if (mediaFormat.segmentUrlList != null) {
             segmentBase = parseSegmentList(mediaFormat)
-        } else if (mediaFormat.getIndex() != null &&
-            mediaFormat.getIndex() != NULL_INDEX_RANGE
+        } else if (mediaFormat.index != null &&
+            mediaFormat.index != NULL_INDEX_RANGE
         ) { // json mediaFormat fix: index is null
             segmentBase = parseSegmentBase(mediaFormat)
         }
@@ -477,23 +477,23 @@ open class SabrManifestBuilder {
         // In the language the video was made in: the main role, the alternate one for the auto-generated subtitles, as
         // YouTubeDashManifestFactory's (see MediaSubtitle#isOriginal, MediaSubtitle#isOriginalAuto). Not a default selection: ExoPlayer would
         // show it by itself when the app selects none. An auto-dub's transcript: the dub role (see MediaSubtitle#isAutoDub).
-        val roleFlags = C.ROLE_FLAG_SUBTITLE or (if (sub.isOriginal()) C.ROLE_FLAG_MAIN else 0) or (if (sub.isOriginalAuto()) C.ROLE_FLAG_ALTERNATE else 0) or
-                (if (sub.isAutoDub()) C.ROLE_FLAG_DUB else 0)
+        val roleFlags = C.ROLE_FLAG_SUBTITLE or (if (sub.isOriginal) C.ROLE_FLAG_MAIN else 0) or (if (sub.isOriginalAuto) C.ROLE_FLAG_ALTERNATE else 0) or
+                (if (sub.isAutoDub) C.ROLE_FLAG_DUB else 0)
         val selectionFlags = 0
         // The counter still increments, but the vssId is the id: unique and more meaningful
         idCounter++
         val bandwidth = 268
-        val mimeType = sub.getMimeType()
-        val codecs = sub.getCodecs()
+        val mimeType = sub.mimeType
+        val codecs = sub.codecs
         val width = Format.NO_VALUE
         val height = Format.NO_VALUE
         val frameRate = Format.NO_VALUE.toFloat()
         val audioChannels = Format.NO_VALUE
         val audioSamplingRate = Format.NO_VALUE
-        val language = if (sub.getName() == null) sub.getLanguageCode() else sub.getName()
-        val baseUrl = sub.getBaseUrl()
+        val language = if (sub.name == null) sub.languageCode else sub.name
+        val baseUrl = sub.baseUrl
         // Its name as YouTube gives it, for the lists: the language is kept in lower case (see Util#normalizeLanguageCode)
-        val label = sub.getName()
+        val label = sub.name
         val isDrc = false
         val isVb = false
         val lastModified = Format.NO_VALUE.toLong()
@@ -504,7 +504,7 @@ open class SabrManifestBuilder {
             buildFormat(
                 //id,
                 // use vssId as id to make it unique
-                sub.getVssId(),
+                sub.vssId,
                 label,
                 mimeType,
                 width,
@@ -671,8 +671,8 @@ open class SabrManifestBuilder {
             when (mimeType) {
                 MediaFormatUtils.MIME_MP4_VIDEO -> placeholder = mp4Videos
                 MediaFormatUtils.MIME_WEBM_VIDEO -> placeholder = webmVideos
-                MediaFormatUtils.MIME_MP4_AUDIO -> placeholder = getMP4Audios(mediaItem.getLanguage())
-                MediaFormatUtils.MIME_WEBM_AUDIO -> placeholder = getWEBMAudios(mediaItem.getLanguage())
+                MediaFormatUtils.MIME_MP4_AUDIO -> placeholder = getMP4Audios(mediaItem.language)
+                MediaFormatUtils.MIME_WEBM_AUDIO -> placeholder = getWEBMAudios(mediaItem.language)
             }
         }
 
@@ -711,18 +711,18 @@ open class SabrManifestBuilder {
          */
         @JvmStatic
         fun refresh(manifest: SabrManifest, formatInfo: MediaItemFormatInfo): Boolean {
-            val url = formatInfo.getServerAbrStreamingUrl()
-            val config = formatInfo.getVideoPlaybackUstreamerConfig()
+            val url = formatInfo.serverAbrStreamingUrl
+            val config = formatInfo.videoPlaybackUstreamerConfig
 
-            if (url == null || config == null || formatInfo.isLive() || manifest.isLive() || formatInfo.getClientInfo() == null ||
-                !Helpers.equals(manifest.getVideoId(), formatInfo.getVideoId()) ||
+            if (url == null || config == null || formatInfo.isLive || manifest.isLive() || formatInfo.clientInfo == null ||
+                !Helpers.equals(manifest.getVideoId(), formatInfo.videoId) ||
                 createClientInfo(formatInfo) != manifest.getClientInfo() ||
-                !hasFormats(manifest, formatInfo.getAdaptiveFormats())
+                !hasFormats(manifest, formatInfo.adaptiveFormats)
             ) {
                 return false
             }
 
-            manifest.refreshSession(url, config, formatInfo.getPoToken())
+            manifest.refreshSession(url, config, formatInfo.poToken)
 
             return true
         }
@@ -739,7 +739,7 @@ open class SabrManifestBuilder {
             val keys = HashSet<String>()
 
             for (format in formats) {
-                keys.add(getFormatKey(format.getITag(), Helpers.parseLong(format.getLmt()), format.getXtags()))
+                keys.add(getFormatKey(format.iTag, Helpers.parseLong(format.lmt), format.xtags))
             }
 
             for (i in 0 until manifest.getPeriodCount()) {
@@ -887,7 +887,7 @@ open class SabrManifestBuilder {
         }
 
         private fun createClientInfo(formatInfo: MediaItemFormatInfo): ClientInfo {
-            return createClientInfo(formatInfo.getClientInfo())
+            return createClientInfo(formatInfo.clientInfo)
         }
 
         /**
@@ -895,8 +895,8 @@ open class SabrManifestBuilder {
          */
         @JvmStatic
         fun parseSession(formatInfo: MediaItemFormatInfo?): SabrSession? {
-            if (formatInfo == null || formatInfo.getServerAbrStreamingUrl() == null || formatInfo.getVideoPlaybackUstreamerConfig() == null ||
-                formatInfo.getClientInfo() == null || formatInfo.getAdaptiveFormats() == null
+            if (formatInfo == null || formatInfo.serverAbrStreamingUrl == null || formatInfo.videoPlaybackUstreamerConfig == null ||
+                formatInfo.clientInfo == null || formatInfo.adaptiveFormats == null
             ) {
                 return null
             }
@@ -904,15 +904,15 @@ open class SabrManifestBuilder {
             val clientInfo: ClientInfo
 
             try {
-                clientInfo = createClientInfo(formatInfo.getClientInfo())
+                clientInfo = createClientInfo(formatInfo.clientInfo)
             } catch (e: RuntimeException) {
                 return null // not a client the requests know (see ClientName)
             }
 
             val itags = HashSet<Int>()
 
-            for (format in formatInfo.getAdaptiveFormats()!!) {
-                val itag = Helpers.parseInt(format.getITag())
+            for (format in formatInfo.adaptiveFormats!!) {
+                val itag = Helpers.parseInt(format.iTag)
 
                 if (itag > 0) {
                     itags.add(itag)
@@ -920,8 +920,8 @@ open class SabrManifestBuilder {
             }
 
             return SabrSession(
-                formatInfo.getServerAbrStreamingUrl()!!, formatInfo.getVideoPlaybackUstreamerConfig()!!,
-                formatInfo.getPoToken(), clientInfo, itags
+                formatInfo.serverAbrStreamingUrl!!, formatInfo.videoPlaybackUstreamerConfig!!,
+                formatInfo.poToken, clientInfo, itags
             )
         }
 
@@ -931,10 +931,10 @@ open class SabrManifestBuilder {
         @JvmStatic
         fun createClientInfo(clientInfo: MediaItemFormatInfo.ClientInfo): ClientInfo {
             return ClientInfo.newBuilder()
-                .setClientName(ClientName.valueOf(clientInfo.getClientName().uppercase(Locale.ROOT)))
-                .setClientVersion(clientInfo.getClientVersion())
-                .setOsName(clientInfo.getOsName())
-                .setOsVersion(clientInfo.getOsVersion())
+                .setClientName(ClientName.valueOf(clientInfo.clientName.uppercase(Locale.ROOT)))
+                .setClientVersion(clientInfo.clientVersion)
+                .setOsName(clientInfo.osName)
+                .setOsVersion(clientInfo.osVersion)
                 .build()
         }
     }

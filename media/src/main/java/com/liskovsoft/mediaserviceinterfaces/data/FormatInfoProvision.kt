@@ -1,13 +1,13 @@
 package com.liskovsoft.mediaserviceinterfaces.data
 
 interface FormatInfoProvision {
-    fun isSynced(): Boolean
-    fun isAuth(): Boolean
-    fun getEventId(): String?
-    fun getVisitorMonitoringData(): String?
-    fun getOfParam(): String?
-    fun getClickTrackingParams(): String?
+    val isSynced: Boolean
+    val isAuth: Boolean
+    val eventId: String?
+    val visitorMonitoringData: String?
+    val ofParam: String?
+    val clickTrackingParams: String?
     fun setClickTrackingParams(clickTrackingParams: String?)
-    fun isCacheActual(): Boolean
+    val isCacheActual: Boolean
     fun sync(formatInfo: MediaItemFormatInfo?)
 }

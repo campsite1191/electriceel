@@ -2155,17 +2155,17 @@ public class AutoFrameRateControllerTest {
         }
 
         @Override
-        boolean isModeSwitchComing(Mode targetMode) {
+        public boolean isModeSwitchComing(Mode targetMode) {
             return mIsModeSwitchComing;
         }
 
         @Override
-        boolean isVideoModeMissing() {
+        public boolean isVideoModeMissing() {
             return mIsVideoModeMissing;
         }
 
         @Override
-        boolean isAppAfrActive() {
+        public boolean isAppAfrActive() {
             return mIsAppAfrActive;
         }
 
@@ -2175,50 +2175,50 @@ public class AutoFrameRateControllerTest {
         }
 
         @Override
-        boolean isPlayerShown() {
+        public boolean isPlayerShown() {
             return mIsPlayerShown;
         }
 
         @Override
-        void cancelPendingSwitch() {
+        public void cancelPendingSwitch() {
             mSwitchesCancelled++;
             super.cancelPendingSwitch();
         }
 
         @Override
-        Mode getCurrentMode() {
+        public Mode getCurrentMode() {
             return mCurrentMode;
         }
 
         @Override
-        Mode updateHintAndBackend() {
+        public Mode updateHintAndBackend() {
             Mode targetMode = super.updateHintAndBackend();
 
             return mHintTarget != null ? mHintTarget : targetMode;
         }
 
         @Override
-        boolean isFrameRateHintSent() {
+        public boolean isFrameRateHintSent() {
             return mHintSent != null ? mHintSent : super.isFrameRateHintSent();
         }
 
         @Override
-        Mode getTargetMode(FormatItem format) {
+        public Mode getTargetMode(FormatItem format) {
             return mTargetMode;
         }
 
         @Override
-        boolean isPlayedEvenly(FormatItem format) {
+        public boolean isPlayedEvenly(FormatItem format) {
             return mPlayedEvenly;
         }
 
         @Override
-        long getSwitchStartDelayMs() {
+        public long getSwitchStartDelayMs() {
             return mSwitchStartDelayMs;
         }
 
         @Override
-        String getModesSignature() {
+        public String getModesSignature() {
             return mModesSignature;
         }
 

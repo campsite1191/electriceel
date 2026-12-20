@@ -51,7 +51,7 @@ class KeptTokensTest {
     fun theRefreshTokenIsNotKeptInTheClear() {
         KeptTokens.storeAuthHeader("refresh1", AuthHeader.of("Bearer abc", System.currentTimeMillis(), 3599))
 
-        assertEquals(false, MediaServiceData.instance().keptAuthHeader.contains("refresh1"))
+        assertEquals(false, MediaServiceData.instance().keptAuthHeader!!.contains("refresh1"))
     }
 
     /**
@@ -88,9 +88,9 @@ class KeptTokensTest {
     @Test
     fun aHeaderKeptWithNoExpiryIsMadeAgain() {
         KeptTokens.storeAuthHeader("refresh1", AuthHeader.of("Bearer abc", System.currentTimeMillis(), 3600))
-        MediaServiceData.instance().keptAuthHeader = MediaServiceData.instance().keptAuthHeader.replace(Regex(",\"expiresMs\":\\d+"), "")
+        MediaServiceData.instance().keptAuthHeader = MediaServiceData.instance().keptAuthHeader!!.replace(Regex(",\"expiresMs\":\\d+"), "")
 
-        assertEquals(false, MediaServiceData.instance().keptAuthHeader.contains("expiresMs"))
+        assertEquals(false, MediaServiceData.instance().keptAuthHeader!!.contains("expiresMs"))
         assertNull(KeptTokens.loadAuthHeader("refresh1"))
     }
 

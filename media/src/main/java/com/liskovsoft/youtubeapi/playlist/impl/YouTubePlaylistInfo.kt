@@ -11,15 +11,15 @@ class YouTubePlaylistInfo : PlaylistInfo {
     private var mIsSelected: Boolean = false
     private var mIsKeptOnDevice: Boolean = false
 
-    override fun getTitle(): String? = mTitle
+    override val title: String? get() = mTitle
 
-    override fun getPlaylistId(): String? = mPlaylistId
+    override val playlistId: String? get() = mPlaylistId
 
-    override fun isSelected(): Boolean = mIsSelected
+    override val isSelected: Boolean get() = mIsSelected
 
-    override fun getSize(): Int = -1
+    override val size: Int get() = -1
 
-    override fun getCurrentIndex(): Int = -1
+    override val currentIndex: Int get() = -1
 
     /**
      * A playlist kept on this device, not one of YouTube's list
@@ -60,8 +60,8 @@ class YouTubePlaylistInfo : PlaylistInfo {
         fun from(itemGroup: ItemGroup, isSelected: Boolean): YouTubePlaylistInfo {
             val info = YouTubePlaylistInfo()
 
-            info.mTitle = itemGroup.getTitle()
-            info.mPlaylistId = itemGroup.getId().toString()
+            info.mTitle = itemGroup.title
+            info.mPlaylistId = itemGroup.id.toString()
             info.mIsSelected = isSelected
             info.mIsKeptOnDevice = true
 

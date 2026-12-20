@@ -123,7 +123,7 @@ internal data class ItemSectionMediaGroup(
     private val options: MediaGroupOptions
 ): BaseMediaGroup(options) {
     // Fix row continuation (no next key but has channel) by reporting empty content (will be continued as a chip). Example https://www.youtube.com/@hdtvtest
-    private val fixContinuation = getNextPageKey() == null && getChannelId() != null
+    private val fixContinuation = nextPageKey == null && channelId != null
     override fun getItemWrappersInt(): List<ItemWrapper?>? = if (fixContinuation) null else itemSectionRenderer.getItems()
     override fun getNextPageKeyInt(): String? = if (fixContinuation) null else itemSectionRenderer.getContinuationToken()
     override fun getTitleInt(): String? = itemSectionRenderer.getTitle()
@@ -190,7 +190,7 @@ internal data class GuideMediaGroup(
             it?.let { if (it.thumbnail != null) result.add(GuideMediaItem(it)) } // exclude 'special' items
         }
 
-        if (sort == SORT_BY_NAME) result.sortBy { it.getTitle()?.lowercase() }
+        if (sort == SORT_BY_NAME) result.sortBy { it.title?.lowercase() }
 
         result
     }
@@ -218,7 +218,7 @@ internal data class ChannelListMediaGroup(
 
             // The recent channels are listed again among the ones by name. Every tab opens the Subscriptions (FEsubscriptions):
             // the channel id in its params tells them apart, else the name.
-            val key = it.getSubscribedChannelId() ?: it.getTitle()
+            val key = it.getSubscribedChannelId() ?: it.title
 
             if (key != null && !added.add(key)) {
                 return@forEach
@@ -227,10 +227,10 @@ internal data class ChannelListMediaGroup(
             result.add(TabMediaItem(it, options.groupType, withChannelIds))
         }
 
-        if (sortBy == SORT_BY_NAME) result.sortBy { it.getTitle()?.lowercase() }
+        if (sortBy == SORT_BY_NAME) result.sortBy { it.title?.lowercase() }
 
         if (sortBy == SORT_BY_NEW_CONTENT) {
-            result.sortBy { it.getTitle()?.lowercase() }
+            result.sortBy { it.title?.lowercase() }
             result.sortByDescending { it.hasNewContent() }
         }
 
@@ -278,13 +278,13 @@ internal data class SubscribedShortsMediaGroup(
 }
 
 internal data class EmptyMediaGroup(
-    private val reloadPageKey: String,
-    private val type: Int,
-    private val title: String? = null
-): BaseMediaGroup(MediaGroupOptions.create(groupType = type)) {
+    private val key: String,
+    private val groupType: Int,
+    private val groupTitle: String? = null
+): BaseMediaGroup(MediaGroupOptions.create(groupType = groupType)) {
     override fun getItemWrappersInt(): List<ItemWrapper?>? = null
-    override fun getNextPageKeyInt(): String = reloadPageKey
-    override fun getTitleInt(): String? = title
+    override fun getNextPageKeyInt(): String = key
+    override fun getTitleInt(): String? = groupTitle
 }
 
 internal data class MergedMediaGroup(
@@ -293,12 +293,12 @@ internal data class MergedMediaGroup(
     private val live: MediaGroup?
 ): BaseMediaGroup(options) {
     init {
-        setMediaItems(listOfNotNull(live?.getMediaItems(), videos?.getMediaItems()).flatten())
+        setMediaItems(listOfNotNull(live?.mediaItems, videos?.mediaItems).flatten())
     }
 
     override fun getItemWrappersInt(): List<ItemWrapper?>? = null
-    override fun getNextPageKeyInt(): String? = videos?.getNextPageKey()
-    override fun getTitleInt(): String? = videos?.getTitle()
+    override fun getNextPageKeyInt(): String? = videos?.nextPageKey
+    override fun getTitleInt(): String? = videos?.title
 }
 
 internal data class SearchSectionMediaGroup(

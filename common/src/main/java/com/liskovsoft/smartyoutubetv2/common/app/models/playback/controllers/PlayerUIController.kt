@@ -65,7 +65,7 @@ import java.util.Collections
 import java.util.Locale
 import java.util.regex.Pattern
 
-class PlayerUIController : BasePlayerController() {
+open class PlayerUIController : BasePlayerController() {
     private val mHandler: Handler
     private val mMediaItemService: MediaItemService
     private var mSuggestionsController: SuggestionsController? = null
@@ -488,7 +488,7 @@ class PlayerUIController : BasePlayerController() {
     private fun getOriginalSubtitlesTitle(): String? {
         val video = getVideo()
         val subtitles = if (video != null && Helpers.equals(video.videoId, mOriginalSubtitlesVideoId)) mOriginalSubtitles else null
-        val languageCode = subtitles?.getLanguageCode()
+        val languageCode = subtitles?.languageCode
 
         if (languageCode == null || languageCode.isEmpty()) {
             return null
@@ -521,11 +521,11 @@ class PlayerUIController : BasePlayerController() {
     fun onFormatInfo(video: Video, formatInfo: MediaItemFormatInfo) {
         mOriginalSubtitlesVideoId = video.videoId
         mOriginalSubtitles = null
-        val subtitles = formatInfo.getSubtitles() ?: return
+        val subtitles = formatInfo.subtitles ?: return
 
         // Either: they're in one language (see VideoInfo#markOriginalTrack)
         for (subtitle in subtitles) {
-            if (subtitle != null && (subtitle.isOriginal() || subtitle.isOriginalAuto())) {
+            if (subtitle != null && (subtitle.isOriginal || subtitle.isOriginalAuto)) {
                 mOriginalSubtitles = subtitle
                 return
             }
@@ -536,20 +536,6 @@ class PlayerUIController : BasePlayerController() {
      * "Subtitles disabled" (the default) shows the spinner of the lookup (see SubtitlesLookupController#getBusyState). Every time,
      * not only while it runs: the row keeps the spinner's room in both states, so nothing moves when it ends.
      */
-    @VisibleForTesting
-    fun markTentative(@Nullable options: List<OptionItem>?, lookup: BusyState?) {
-        if (options == null) {
-            return
-        }
-
-        for (option in options) {
-            val format = UiOptionItem.toFormat(option)
-
-            if (format != null && format.isDefault) {
-                option.setBusyState(lookup)
-            }
-        }
-    }
 
     /**
      * Subtitles the client's answer left out were found, and the player has them now (see SubtitlesLookupController): a subtitle
@@ -743,13 +729,13 @@ class PlayerUIController : BasePlayerController() {
         }
         mMetadata = metadata
         mConfirmedLikeStatus = -1
-        setLikeButtons(metadata?.getLikeStatus() ?: 0)
+        setLikeButtons(metadata?.likeStatus ?: 0)
         if (getPlayerTweaksData().isRealChannelIconEnabled) {
             player.setChannelIcons(getChannelIconUrls(metadata))
         }
         setPlaylistAddButtonStateCached()
         setSubtitleButtonState()
-        player.setButtonState(R.id.action_subscribe, if (metadata?.isSubscribed() == true) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
+        player.setButtonState(R.id.action_subscribe, if (metadata?.isSubscribed == true) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
         player.setButtonState(R.id.action_afr, if (getPlayerData().isAfrEnabled) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
     }
 
@@ -895,8 +881,8 @@ class PlayerUIController : BasePlayerController() {
     private fun setYouTubeLikeButtons(videoId: String?) {
         if (mConfirmedLikeStatus != -1) {
             setLikeButtons(mConfirmedLikeStatus)
-        } else if (mMetadata != null && Helpers.equals(mMetadata!!.getVideoId(), videoId)) {
-            setLikeButtons(mMetadata!!.getLikeStatus())
+        } else if (mMetadata != null && Helpers.equals(mMetadata!!.videoId, videoId)) {
+            setLikeButtons(mMetadata!!.likeStatus)
         }
     }
 
@@ -1666,7 +1652,7 @@ class PlayerUIController : BasePlayerController() {
 
         for (item in notificationStates) {
             items.add(
-                UiOptionItem.from(item.getTitle(), { optionItem ->
+                UiOptionItem.from(item.title, { optionItem ->
                     if (optionItem.isSelected()) {
                         MediaServiceManager.instance().setNotificationState(item) { error ->
                             MessageHelpers.showMessage(getContext(), ErrorMessages.describe(error))
@@ -1679,7 +1665,7 @@ class PlayerUIController : BasePlayerController() {
                         }
                         getPlayer()?.setButtonState(R.id.action_subscribe, PlayerUI.BUTTON_ON)
                     }
-                }, item.isSelected())
+                }, item.isSelected)
             )
         }
 
@@ -1754,14 +1740,14 @@ class PlayerUIController : BasePlayerController() {
     private fun getChannelIconUrls(metadata: MediaItemMetadata?): List<String> {
         val urls = ArrayList<String>()
 
-        for (collaborator in metadata?.getCollaborators() ?: emptyList<Collaborator>()) {
-            collaborator.getAvatarUrl()?.let { urls.add(it) }
+        for (collaborator in metadata?.collaborators ?: emptyList<Collaborator>()) {
+            collaborator.avatarUrl?.let { urls.add(it) }
         }
 
         if (urls.size < 2) {
             urls.clear()
 
-            metadata?.getAuthorImageUrl()?.let { urls.add(it) }
+            metadata?.authorImageUrl?.let { urls.add(it) }
         }
 
         return urls
@@ -1779,5 +1765,21 @@ class PlayerUIController : BasePlayerController() {
          * Of "English (auto-generated)", YouTube's last parenthesis (half or full width, e.g. "英语（自动生成）"): the language's name left
          */
         private val AUTO_NAME_SUFFIX = Pattern.compile("\\s*[(（][^()（）]*[)）]\\s*$")
+
+        @JvmStatic
+        @VisibleForTesting
+        fun markTentative(@Nullable options: List<OptionItem>?, lookup: BusyState?) {
+            if (options == null) {
+                return
+            }
+
+            for (option in options) {
+                val format = UiOptionItem.toFormat(option)
+
+                if (format != null && format.isDefault) {
+                    option.setBusyState(lookup)
+                }
+            }
+        }
     }
 }

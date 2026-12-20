@@ -68,7 +68,7 @@ internal object ShortsProbe {
             return
         }
 
-        items?.forEach { if (it is BaseMediaItem && it.getVideoId() in shorts) it.setShorts(true) }
+        items?.forEach { if (it is BaseMediaItem && it.videoId in shorts) it.setShorts(true) }
     }
 
     /**
@@ -76,7 +76,7 @@ internal object ShortsProbe {
      * take for shorts (see [isCandidate])
      */
     fun findShorts(items: List<MediaItem?>?, isLegacyUI: Boolean): Set<String> {
-        val ids = items?.mapNotNullTo(LinkedHashSet()) { item -> item?.takeIf { isCandidate(it, isLegacyUI) }?.getVideoId() }
+        val ids = items?.mapNotNullTo(LinkedHashSet()) { item -> item?.takeIf { isCandidate(it, isLegacyUI) }?.videoId }
 
         if (ids.isNullOrEmpty()) {
             return emptySet()
@@ -117,7 +117,7 @@ internal object ShortsProbe {
      * is a live stream or a card without a video
      */
     private fun isCandidate(item: MediaItem, isLegacyUI: Boolean): Boolean {
-        return item.getVideoId() != null && !item.isLive() && !item.isUpcoming() && item.getDurationMs() in 1..SHORT_MAX_MS &&
+        return item.videoId != null && !item.isLive && !item.isUpcoming && item.durationMs in 1..SHORT_MAX_MS &&
                 !YouTubeHelper.isShort(item, isLegacyUI)
     }
 

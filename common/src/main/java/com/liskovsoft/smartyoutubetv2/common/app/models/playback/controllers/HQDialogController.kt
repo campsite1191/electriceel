@@ -11,7 +11,7 @@ import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData
 import java.util.LinkedHashMap
 
-class HQDialogController : BasePlayerController() {
+open class HQDialogController : BasePlayerController() {
     private val mCategories = LinkedHashMap<Int, OptionCategory>()
     private val mCategoriesInt = LinkedHashMap<Int, OptionCategory>()
     private val mHideListeners = HashSet<Runnable>()

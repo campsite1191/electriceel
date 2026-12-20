@@ -29,7 +29,7 @@ import static org.robolectric.Shadows.shadowOf;
  * sources deliver on the main thread.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 28)
+@Config(sdk = 31)
 public class RetrofitHelperErrorsTest {
     @Before
     public void setUp() {

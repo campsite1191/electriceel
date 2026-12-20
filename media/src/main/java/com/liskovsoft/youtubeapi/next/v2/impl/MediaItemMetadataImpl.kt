@@ -153,19 +153,19 @@ internal data class MediaItemMetadataImpl(private val watchNextResult: WatchNext
             ?.filter { it.getItemWrappers() != null }
             ?.mapIndexed { idx, it -> SuggestionsGroup(it).apply {
                 // Replace "Up Next" with real playlist name
-                if (idx == 0 && getPlaylistInfo()?.getTitle() != null) {
-                    setTitle(getPlaylistInfo()?.getTitle())
+                if (idx == 0 && playlistInfo?.title != null) {
+                    setTitle(playlistInfo?.title)
                 }
                 // Unnamed sections have space in names " ". Remove spaces to improve further parsing
-                setTitle(getTitle()?.trim())
+                setTitle(title?.trim())
             }}
         if (list?.isNotEmpty() == true)
             list
         else
             // In rare cases first chip item contains all shelfs
             suggestedSections?.firstOrNull()?.getChipItems()?.firstOrNull()?.run {
-                val chipTitle = getTitle() // shelfs inside a chip aren't have a titles
-                getShelfItems()?.map { it?.let { SuggestionsGroup(it).apply { setTitle(getTitle() ?: chipTitle) } } }
+                val chipTitle = title // shelfs inside a chip aren't have a titles
+                getShelfItems()?.map { it?.let { SuggestionsGroup(it).apply { setTitle(title ?: chipTitle) } } }
             }
     }
 
@@ -194,11 +194,11 @@ internal data class MediaItemMetadataImpl(private val watchNextResult: WatchNext
     private val playlistInfoItem by lazy {
         watchNextResult.getPlaylistInfo()?.let {
             object: PlaylistInfo {
-                override fun getTitle() = it.title
-                override fun getPlaylistId() = it.playlistId
-                override fun isSelected() = false
-                override fun getSize() = it.totalVideos ?: -1
-                override fun getCurrentIndex() = it.currentIndex ?: -1
+                override val title: String? get() = it.title
+                override val playlistId: String? get() = it.playlistId
+                override val isSelected: Boolean get() = false
+                override val size: Int get() = it.totalVideos ?: -1
+                override val currentIndex: Int get() = it.currentIndex ?: -1
             }
         }
     }
@@ -206,9 +206,9 @@ internal data class MediaItemMetadataImpl(private val watchNextResult: WatchNext
     private val chapterList by lazy {
         watchNextResult.getChapters()?.map {
             object: ChapterItem {
-                override fun getTitle() = it?.getTitle()
-                override fun getStartTimeMs() = it?.getStartTimeMs() ?: -1
-                override fun getCardImageUrl() = it?.getThumbnailUrl()
+                override val title: String? get() = it?.getTitle()
+                override val startTimeMs: Long get() = it?.getStartTimeMs() ?: -1
+                override val cardImageUrl: String? get() = it?.getThumbnailUrl()
             }
         }
     }
@@ -216,7 +216,7 @@ internal data class MediaItemMetadataImpl(private val watchNextResult: WatchNext
     private val notificationStateList by lazy {
         val currentId = notificationPreference?.getCurrentStateId()
         val result = notificationPreference?.getItems()?.mapNotNull {
-            it?.let { NotificationStateImpl(it, currentId, getChannelId(), getParams(), isSubscribed()) }
+            it?.let { NotificationStateImpl(it, currentId, channelId, params, isSubscribed) }
         }
 
         result?.forEach { it.allStates = result }
@@ -228,7 +228,7 @@ internal data class MediaItemMetadataImpl(private val watchNextResult: WatchNext
         videoMetadata?.getLikeCountInt()?.let { ServiceHelper.prettyCount(it) } ?: descriptionPanel?.getLikeCount()
     }
 
-    override fun getDislikeCount(): String? {
+    override val dislikeCount: String? get() {
         // Only Return YouTube Dislike has the real count (see Video#sync(DislikeData)): YouTube stopped exposing it
         return null
     }
@@ -237,128 +237,128 @@ internal data class MediaItemMetadataImpl(private val watchNextResult: WatchNext
 
     private val badgeTextItem by lazy { videoDetails?.getLengthText() }
 
-    override fun getTitle(): String? {
+    override val title: String? get() {
         return videoTitle
     }
 
-    override fun getSecondTitle(): CharSequence? {
+    override val secondTitle: CharSequence? get() {
         return videoSecondTitle
     }
 
-    override fun getDescription(): String? {
+    override val description: String? get() {
         return videoDescription
     }
 
-    override fun getAuthor(): String? {
+    override val author: String? get() {
         return videoAuthor
     }
 
-    override fun isAuthorVerified(): Boolean {
+    override val isAuthorVerified: Boolean get() {
         return videoOwner?.badges.hasVerifiedBadge()
     }
 
-    override fun getAuthorImageUrl(): String? {
+    override val authorImageUrl: String? get() {
         return videoAuthorImageUrl
     }
 
-    override fun getViewCount(): String? {
+    override val viewCount: String? get() {
         return viewCountText
     }
 
-    override fun getPublishedDate(): String? {
+    override val publishedDate: String? get() {
         return publishedTime
     }
 
-    override fun getVideoId(): String? {
+    override val videoId: String? get() {
         return videoIdItem
     }
 
-    override fun getNextVideo(): MediaItem? {
+    override val nextVideo: MediaItem? get() {
         return nextMediaItem
     }
 
-    override fun getShuffleVideo(): MediaItem? {
+    override val shuffleVideo: MediaItem? get() {
         return shuffleMediaItem
     }
 
-    override fun isSubscribed(): Boolean {
+    override val isSubscribed: Boolean get() {
         return isSubscribedOverrideItem ?: isSubscribedItem
     }
 
-    override fun getParams(): String? {
+    override val params: String? get() {
         return paramsItem
     }
 
-    override fun isLive(): Boolean {
+    override val isLive: Boolean get() {
         return isLiveStream
     }
 
-    override fun getLiveChatKey(): String? {
+    override val liveChatKey: String? get() {
         return liveChatKeyItem
     }
 
-    override fun getCommentsKey(): String? {
+    override val commentsKey: String? get() {
         return commentsKeyItem
     }
 
-    override fun getCommentCount(): String? {
+    override val commentCount: String? get() {
         return commentCountItem
     }
 
-    override fun getMembersLabel(): String? {
+    override val membersLabel: String? get() {
         return videoMetadata?.getMembersLabel()
     }
 
-    override fun isUpcoming(): Boolean {
+    override val isUpcoming: Boolean get() {
         return isUpcomingItem
     }
 
-    override fun getChannelId(): String? {
+    override val channelId: String? get() {
         return channelIdItem
     }
 
-    override fun getPercentWatched(): Int {
+    override val percentWatched: Int get() {
         return percentWatchedItem
     }
 
-    override fun getLikeStatus(): Int {
+    override val likeStatus: Int get() {
         // YouTube tells about the rating given in the app only a while after it's saved
         return ActionsServiceWrapper.getRecentLikeStatus(videoIdItem) ?: likeStatusItem
     }
 
-    override fun getLikeCount(): String? {
+    override val likeCount: String? get() {
         return likeCountItem
     }
 
-    override fun getSubscriberCount(): String? {
+    override val subscriberCount: String? get() {
         return subscriberCountItem
     }
 
-    override fun getCollaborators(): List<Collaborator> {
+    override val collaborators: List<Collaborator> get() {
         return collaboratorList
     }
 
-    override fun getSuggestions(): List<MediaGroup?>? {
+    override val suggestions: List<MediaGroup?>? get() {
         return suggestionList
     }
 
-    override fun getPlaylistInfo(): PlaylistInfo? {
+    override val playlistInfo: PlaylistInfo? get() {
         return playlistInfoItem
     }
 
-    override fun getChapters(): List<ChapterItem>? {
+    override val chapters: List<ChapterItem>? get() {
         return chapterList
     }
 
-    override fun getNotificationStates(): List<NotificationState?>? {
+    override val notificationStates: List<NotificationState?>? get() {
         return notificationStateList
     }
 
-    override fun getDurationMs(): Long {
+    override val durationMs: Long get() {
         return durationMsItem
     }
 
-    override fun getBadgeText(): String? {
+    override val badgeText: String? get() {
         return badgeTextItem
     }
 }

@@ -67,7 +67,7 @@ abstract class SearchTagsFragmentBase : SearchSupportFragment(),
         resultsPresenter.enableChildRoundedCorners(getMainUIData().isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS))
         resultsAdapter = ArrayObjectAdapter(resultsPresenter)
         tagsPresenter = TagPresenter()
-        searchTagsAdapter = TagAdapter(context, tagsPresenter, "")
+        searchTagsAdapter = TagAdapter(requireContext(), tagsPresenter, "")
         setSearchResultProvider(this)
         setupListenersAndPermissions()
     }

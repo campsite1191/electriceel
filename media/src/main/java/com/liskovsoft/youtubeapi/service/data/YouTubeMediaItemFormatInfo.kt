@@ -225,39 +225,39 @@ class YouTubeMediaItemFormatInfo private constructor() : MediaItemFormatInfo {
      */
     private val mCreatedTimeMs: Long = System.currentTimeMillis()
 
-    override fun getAdaptiveFormats(): List<MediaFormat>? = mAdaptiveFormats
+    override val adaptiveFormats: List<MediaFormat>? get() = mAdaptiveFormats
 
-    override fun getUrlFormats(): List<MediaFormat>? = mUrlFormats
+    override val urlFormats: List<MediaFormat>? get() = mUrlFormats
 
-    override fun getSubtitles(): List<MediaSubtitle>? = mSetSubtitles ?: mSubtitles
+    override val subtitles: List<MediaSubtitle>? get() = mSetSubtitles ?: mSubtitles
 
     override fun setSubtitles(subtitles: List<MediaSubtitle>?) {
         mSetSubtitles = subtitles
     }
 
-    override fun getLengthSeconds(): String? {
+    override val lengthSeconds: String? get() {
         ensureLengthIsSet()
 
         return mLengthSeconds
     }
 
-    override fun getTitle(): String? = mTitle
+    override val title: String? get() = mTitle
 
-    override fun getAuthor(): String? = mAuthor
+    override val author: String? get() = mAuthor
 
-    override fun getViewCount(): String? = mViewCount
+    override val viewCount: String? get() = mViewCount
 
-    override fun getDescription(): String? = mDescription
+    override val description: String? get() = mDescription
 
-    override fun getVideoId(): String? = mVideoId
+    override val videoId: String? get() = mVideoId
 
-    override fun getChannelId(): String? = mChannelId
+    override val channelId: String? get() = mChannelId
 
-    override fun isLive(): Boolean = mIsLive
+    override val isLive: Boolean get() = mIsLive
 
-    override fun isLiveContent(): Boolean = mIsLiveContent
+    override val isLiveContent: Boolean get() = mIsLiveContent
 
-    override fun isLiveDvrDisabled(): Boolean = mIsLiveDvrDisabled
+    override val isLiveDvrDisabled: Boolean get() = mIsLiveDvrDisabled
 
     fun isLowLatencyStream(): Boolean = mIsLowLatencyLiveStream
 
@@ -267,12 +267,12 @@ class YouTubeMediaItemFormatInfo private constructor() : MediaItemFormatInfo {
 
     override fun containsSabrFormats(): Boolean {
         return mContainsAdaptiveVideoFormats &&
-                (mAdaptiveFormats!![0].getFormatType() == MediaFormat.FORMAT_TYPE_SABR ||
+                (mAdaptiveFormats!![0].formatType == MediaFormat.FORMAT_TYPE_SABR ||
                         (mServerAbrStreamingUrl != null && mVideoPlaybackUstreamerConfig != null))
     }
 
     override fun containsDashFormats(): Boolean {
-        return mContainsAdaptiveVideoFormats && mAdaptiveFormats!![0].getFormatType() == MediaFormat.FORMAT_TYPE_DASH
+        return mContainsAdaptiveVideoFormats && mAdaptiveFormats!![0].formatType == MediaFormat.FORMAT_TYPE_DASH
     }
 
     private fun containsAdaptiveVideoFormats(): Boolean {
@@ -287,7 +287,7 @@ class YouTubeMediaItemFormatInfo private constructor() : MediaItemFormatInfo {
 
     override fun hasExtendedHlsFormats(): Boolean = mHasExtendedHlsFormats
 
-    override fun getVolumeLevel(): Float {
+    override val volumeLevel: Float get() {
         var result = 1.0f // the live loudness
 
         if (mLoudnessDb != 0f) {
@@ -307,9 +307,9 @@ class YouTubeMediaItemFormatInfo private constructor() : MediaItemFormatInfo {
         return result / 2
     }
 
-    override fun getHlsManifestUrl(): String? = mHlsManifestUrl
+    override val hlsManifestUrl: String? get() = mHlsManifestUrl
 
-    override fun getDashManifestUrl(): String? = mDashManifestUrl
+    override val dashManifestUrl: String? get() = mDashManifestUrl
 
     override fun createMpdStream(): InputStream? {
         return YouTubeMPDBuilder.from(this).build()
@@ -327,51 +327,51 @@ class YouTubeMediaItemFormatInfo private constructor() : MediaItemFormatInfo {
         val storyboardSpec = mStoryboardSpec ?: return null
 
         val storyParser = YouTubeStoryParser.from(storyboardSpec)
-        storyParser.setSegmentDurationUs(getSegmentDurationUs())
+        storyParser.setSegmentDurationUs(segmentDurationUs)
         // TODO: need to calculate real segment shift for 60 hrs streams (e.g. euronews live)
-        storyParser.setStartSegmentNum(getStartSegmentNum())
+        storyParser.setStartSegmentNum(startSegmentNum)
         val storyboard = storyParser.extractStory()
 
         return YouTubeMediaItemStoryboard.from(storyboard)
     }
 
-    override fun isUnplayable(): Boolean = mIsUnplayable
+    override val isUnplayable: Boolean get() = mIsUnplayable
 
-    override fun isAuth(): Boolean = mIsAuth
+    override val isAuth: Boolean get() = mIsAuth
 
-    override fun isSynced(): Boolean = mIsSynced
+    override val isSynced: Boolean get() = mIsSynced
 
-    override fun isUnknownError(): Boolean = mIsUnknownError
+    override val isUnknownError: Boolean get() = mIsUnknownError
 
-    override fun getPlayabilityReason(): String? = mPlayabilityReason
+    override val playabilityReason: String? get() = mPlayabilityReason
 
-    override fun getPlayabilityStatus(): String? = mPlayabilityStatus
+    override val playabilityStatus: String? get() = mPlayabilityStatus
 
-    override fun isStreamSeekable(): Boolean = mIsStreamSeekable
+    override val isStreamSeekable: Boolean get() = mIsStreamSeekable
 
-    override fun getStartTimestamp(): String? = mStartTimestamp
+    override val startTimestamp: String? get() = mStartTimestamp
 
-    override fun getUploadDate(): String? = mUploadDate
+    override val uploadDate: String? get() = mUploadDate
 
-    override fun getStartTimeMs(): Long = mStartTimeMs
+    override val startTimeMs: Long get() = mStartTimeMs
 
-    override fun getStartSegmentNum(): Int = mStartSegmentNum
+    override val startSegmentNum: Int get() = mStartSegmentNum
 
-    override fun getStartSegmentTimeUs(): Long = mStartSegmentTimeUs
+    override val startSegmentTimeUs: Long get() = mStartSegmentTimeUs
 
-    override fun getSegmentDurationUs(): Int = mSegmentDurationUs
+    override val segmentDurationUs: Int get() = mSegmentDurationUs
 
-    override fun getPaidContentText(): String? = mPaidContentText
+    override val paidContentText: String? get() = mPaidContentText
 
-    override fun getEndScreen(): List<EndScreenItem>? = mEndScreen
+    override val endScreen: List<EndScreenItem>? get() = mEndScreen
 
-    override fun getVideoPlaybackUstreamerConfig(): String? = mVideoPlaybackUstreamerConfig
+    override val videoPlaybackUstreamerConfig: String? get() = mVideoPlaybackUstreamerConfig
 
-    override fun getServerAbrStreamingUrl(): String? = mServerAbrStreamingUrl
+    override val serverAbrStreamingUrl: String? get() = mServerAbrStreamingUrl
 
-    override fun getCreatedTimeMs(): Long = mCreatedTimeMs
+    override val createdTimeMs: Long get() = mCreatedTimeMs
 
-    override fun getStreamsExpireTimeMs(): Long {
+    override val streamsExpireTimeMs: Long get() {
         val lifetimeMs = getStreamsLifetimeMs(getStreamsUrl())
 
         return if (lifetimeMs > 0) mCreatedTimeMs + lifetimeMs else 0
@@ -393,7 +393,7 @@ class YouTubeMediaItemFormatInfo private constructor() : MediaItemFormatInfo {
             }
 
             for (format in formats) {
-                val url = format.getUrl()
+                val url = format.url
 
                 if (url != null) {
                     return url
@@ -404,19 +404,19 @@ class YouTubeMediaItemFormatInfo private constructor() : MediaItemFormatInfo {
         return mDashManifestUrl ?: mHlsManifestUrl
     }
 
-    override fun getPoToken(): String? = mPoToken
+    override val poToken: String? get() = mPoToken
 
-    override fun getVisitorCookie(): String? = mVisitorCookie
+    override val visitorCookie: String? get() = mVisitorCookie
 
-    override fun getClientInfo(): MediaItemFormatInfo.ClientInfo = mClient!!
+    override val clientInfo: MediaItemFormatInfo.ClientInfo get() = mClient!!
 
-    override fun getEventId(): String? = mEventId
+    override val eventId: String? get() = mEventId
 
-    override fun getVisitorMonitoringData(): String? = mVisitorMonitoringData
+    override val visitorMonitoringData: String? get() = mVisitorMonitoringData
 
-    override fun getOfParam(): String? = mOfParam
+    override val ofParam: String? get() = mOfParam
 
-    override fun getClickTrackingParams(): String? = mClickTrackingParams
+    override val clickTrackingParams: String? get() = mClickTrackingParams
 
     override fun setClickTrackingParams(clickTrackingParams: String?) {
         mClickTrackingParams = clickTrackingParams
@@ -425,7 +425,7 @@ class YouTubeMediaItemFormatInfo private constructor() : MediaItemFormatInfo {
     /**
      * Format is used between multiple functions. Do a little cache.
      */
-    override fun isCacheActual(): Boolean {
+    override val isCacheActual: Boolean get() {
         // NOTE: Musical live streams are ciphered too!
 
         // Check app cipher first. It's not robust check (cipher may be updated not by us).
@@ -436,7 +436,7 @@ class YouTubeMediaItemFormatInfo private constructor() : MediaItemFormatInfo {
     }
 
     private fun isStreamsExpiring(): Boolean {
-        return isStreamsExpiring(getStreamsExpireTimeMs())
+        return isStreamsExpiring(streamsExpireTimeMs)
     }
 
     /**
@@ -447,16 +447,16 @@ class YouTubeMediaItemFormatInfo private constructor() : MediaItemFormatInfo {
         mIsSynced = true
 
         if (formatInfo == null ||
-            Helpers.anyNull(formatInfo.getEventId(), formatInfo.getVisitorMonitoringData(), formatInfo.getOfParam())
+            Helpers.anyNull(formatInfo.eventId, formatInfo.visitorMonitoringData, formatInfo.ofParam)
         ) {
             return
         }
 
         // Intended to merge signed and unsigned infos (no-playback fix)
-        mEventId = formatInfo.getEventId()
-        mVisitorMonitoringData = formatInfo.getVisitorMonitoringData()
-        mOfParam = formatInfo.getOfParam()
-        mIsAuth = formatInfo.isAuth()
+        mEventId = formatInfo.eventId
+        mVisitorMonitoringData = formatInfo.visitorMonitoringData
+        mOfParam = formatInfo.ofParam
+        mIsAuth = formatInfo.isAuth
     }
 
     /**
@@ -490,7 +490,7 @@ class YouTubeMediaItemFormatInfo private constructor() : MediaItemFormatInfo {
         // mMP4Videos
         val videos: List<MediaFormat> = mAdaptiveFormats ?: mUrlFormats!!
         for (item in videos) {
-            url = item.getUrl()
+            url = item.url
             break // get first item
         }
         val result = Helpers.runMultiMatcher(url, durationPattern1, durationPattern2)
@@ -507,10 +507,10 @@ class YouTubeMediaItemFormatInfo private constructor() : MediaItemFormatInfo {
      * Apply the fix right after creation of a MediaFormat
      */
     private fun fixOTF(mediaItem: YouTubeMediaFormat) {
-        if (mediaItem.isOtf()) {
-            if (mediaItem.getUrl() != null) {
+        if (mediaItem.isOtf) {
+            if (mediaItem.url != null) {
                 // exo: fix 404 code
-                mediaItem.setUrl(mediaItem.getUrl() + "&sq=7")
+                mediaItem.setUrl(mediaItem.url + "&sq=7")
                 //mediaItem.setInit("0-740");
                 //mediaItem.setIndex("741-2296");
                 //mediaItem.setClen("105557711");

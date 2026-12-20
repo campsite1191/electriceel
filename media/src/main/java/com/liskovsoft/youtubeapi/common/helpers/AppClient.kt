@@ -29,7 +29,7 @@ private const val CLIENT_SCREEN_EMBED = "EMBED" // no 18+ restriction but not al
  * https://github.com/gamer191/yt-dlp/blob/3ad3676e585d144c16a2c5945eb6e422fb918d44/yt_dlp/extractor/youtube/_base.py#L41
  */
 enum class AppClient(
-    @JvmField val clientName: String, @JvmField val clientVersion: String, val innerTubeName: String?, @JvmField val userAgent: String, val referer: String?,
+    override val clientName: String, override val clientVersion: String, val innerTubeName: String?, override val userAgent: String, val referer: String?,
     val clientScreen: String = CLIENT_SCREEN_WATCH, val params: String? = null, val postData: String? = null, val postDataBrowse: String? = null
 ): MediaItemFormatInfo.ClientInfo {
     // Doesn't support 8AEB2AMB param if X-Goog-Pageid is set!
@@ -86,12 +86,9 @@ enum class AppClient(
         userAgent ?: baseClient.userAgent, baseClient.referer, baseClient.clientScreen, baseClient.params,
         postData ?: baseClient.postData, postDataBrowse ?: baseClient.postDataBrowse)
 
-    override fun getClientName() = clientName
-    override fun getClientVersion() = clientVersion
     // WEB's (and so INITIAL's and GEO's) are its user agent's (see BotGuardIdentity)
-    override fun getOsName() = if (userAgent == BotGuardIdentity.userAgent) "Android" else "Macintosh" // TODO: change later
-    override fun getOsVersion() = if (userAgent == BotGuardIdentity.userAgent) BotGuardIdentity.ANDROID_VERSION else "10_15_7" // TODO: change later
-    override fun getUserAgent() = userAgent
+    override val osName: String get() = if (userAgent == BotGuardIdentity.userAgent) "Android" else "Macintosh" // TODO: change later
+    override val osVersion: String get() = if (userAgent == BotGuardIdentity.userAgent) BotGuardIdentity.ANDROID_VERSION else "10_15_7" // TODO: change later
 
     fun getRefererUrl(videoId: String?): String? {
         if (videoId == null || referer == null)

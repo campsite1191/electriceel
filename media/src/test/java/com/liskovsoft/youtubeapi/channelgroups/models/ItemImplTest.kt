@@ -13,9 +13,9 @@ class ItemImplTest {
     fun videoWithoutAnImageHasItsThumbnail() {
         val image = "https://i.ytimg.com/vi/9bZkp7q19f0/hq720.jpg?sqp=abc"
 
-        assertEquals("https://i.ytimg.com/vi/9bZkp7q19f0/hqdefault.jpg", ItemImpl(videoId = "9bZkp7q19f0", title = "Video").getIconUrl())
-        assertEquals(image, ItemImpl(videoId = "9bZkp7q19f0", iconUrl = image).getIconUrl())
+        assertEquals("https://i.ytimg.com/vi/9bZkp7q19f0/hqdefault.jpg", ItemImpl(videoId = "9bZkp7q19f0", title = "Video").iconUrl)
+        assertEquals(image, ItemImpl(videoId = "9bZkp7q19f0", iconUrlValue = image).iconUrl)
         // A channel (of a subscription group) has no video to take one from
-        assertNull(ItemImpl(channelId = "UCchannel", title = "Channel").getIconUrl())
+        assertNull(ItemImpl(channelId = "UCchannel", title = "Channel").iconUrl)
     }
 }

@@ -1,7 +1,7 @@
 package com.liskovsoft.mediaserviceinterfaces.data
 
 interface ChapterItem {
-    fun getTitle(): String?
-    fun getStartTimeMs(): Long
-    fun getCardImageUrl(): String?
+    val title: String?
+    val startTimeMs: Long
+    val cardImageUrl: String?
 }

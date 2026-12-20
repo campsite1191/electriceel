@@ -71,10 +71,10 @@ class CommentsController : BasePlayerController {
 
     override fun onMetadata(metadata: MediaItemMetadata?) {
         mIsMetadataLoaded = true
-        mLiveChatKey = metadata?.getLiveChatKey()
-        mCommentsKey = metadata?.getCommentsKey()
-        mCommentCount = metadata?.getCommentCount()
-        mTitle = metadata?.getTitle()
+        mLiveChatKey = metadata?.liveChatKey
+        mCommentsKey = metadata?.commentsKey
+        mCommentCount = metadata?.commentCount
+        mTitle = metadata?.title
         if (mBackup != null && !Helpers.equals(mBackup!!.first, mCommentsKey)) {
             mBackup = null
         }
@@ -101,7 +101,7 @@ class CommentsController : BasePlayerController {
                     return
                 }
 
-                loadComments(this, commentGroup.getNextCommentsKey())
+                loadComments(this, commentGroup.nextCommentsKey)
             }
 
             override fun onStart() {
@@ -121,11 +121,11 @@ class CommentsController : BasePlayerController {
 
                 val nestedReceiver = object : AbstractCommentsReceiver(getContext()) {
                     override fun onLoadMore(commentGroup: CommentGroup?) {
-                        loadComments(this, commentGroup?.getNextCommentsKey())
+                        loadComments(this, commentGroup?.nextCommentsKey)
                     }
 
                     override fun onStart() {
-                        loadComments(this, commentItem.getNestedCommentsKey())
+                        loadComments(this, commentItem.nestedCommentsKey)
                     }
 
                     override fun onCommentLongClicked(commentItem: CommentItem?) {
@@ -282,12 +282,12 @@ class CommentsController : BasePlayerController {
         }
 
         val myCommentItem = MyCommentItem.from(commentItem)
-        myCommentItem.setLiked(!myCommentItem.isLiked())
+        myCommentItem.setLiked(!myCommentItem.isLiked)
 
         receiver.sync(myCommentItem)
 
         RxHelper.execute(
-            getCommentsService().toggleLikeObserve(commentItem.getNestedCommentsKey()),
+            getCommentsService().toggleLikeObserve(commentItem.nestedCommentsKey),
             { e -> MessageHelpers.showMessage(getContext(), ErrorMessages.describe(e)) }
         )
     }
@@ -304,19 +304,19 @@ class CommentsController : BasePlayerController {
         private val mReplyCount: String?,
         private val mIsEmpty: Boolean
     ) : CommentItem {
-        override fun getId(): String? = mId
+        override val id: String? get() = mId
 
-        override fun getMessage(): String? = mMessage
+        override val message: String? get() = mMessage
 
-        override fun getAuthorName(): String? = mAuthorName
+        override val authorName: String? get() = mAuthorName
 
-        override fun getAuthorPhoto(): String? = mAuthorPhoto
+        override val authorPhoto: String? get() = mAuthorPhoto
 
-        override fun getPublishedDate(): String? = mPublishedDate
+        override val publishedDate: String? get() = mPublishedDate
 
-        override fun getNestedCommentsKey(): String? = mNestedCommentsKey
+        override val nestedCommentsKey: String? get() = mNestedCommentsKey
 
-        override fun isLiked(): Boolean = mIsLiked
+        override val isLiked: Boolean get() = mIsLiked
 
         fun setLiked(isLiked: Boolean) {
             if (mIsLiked == isLiked) {
@@ -329,25 +329,25 @@ class CommentsController : BasePlayerController {
                 mLikeCount = (0).toString()
             }
 
-            if (Helpers.isInteger(getLikeCount())) {
-                var likeCount = Helpers.parseInt(getLikeCount())
+            if (Helpers.isInteger(likeCount)) {
+                var likeCount = Helpers.parseInt(likeCount)
                 val count = if (isLiked) ++likeCount else --likeCount
                 mLikeCount = if (count > 0) count.toString() else null
             }
         }
 
-        override fun getLikeCount(): String? = mLikeCount
+        override val likeCount: String? get() = mLikeCount
 
-        override fun getReplyCount(): String? = mReplyCount
+        override val replyCount: String? get() = mReplyCount
 
         override fun isEmpty(): Boolean = mIsEmpty
 
         companion object {
             @JvmStatic
             fun from(commentItem: CommentItem): MyCommentItem = MyCommentItem(
-                commentItem.getId(), commentItem.getMessage(), commentItem.getAuthorName(),
-                commentItem.getAuthorPhoto(), commentItem.getPublishedDate(), commentItem.getNestedCommentsKey(),
-                commentItem.isLiked(), commentItem.getLikeCount(), commentItem.getReplyCount(), commentItem.isEmpty()
+                commentItem.id, commentItem.message, commentItem.authorName,
+                commentItem.authorPhoto, commentItem.publishedDate, commentItem.nestedCommentsKey,
+                commentItem.isLiked, commentItem.likeCount, commentItem.replyCount, commentItem.isEmpty()
             )
         }
     }
@@ -371,12 +371,12 @@ class CommentsController : BasePlayerController {
          * Its items that are comments: an item with no text isn't one
          */
         private fun countComments(commentGroup: CommentGroup): Int {
-            val comments = commentGroup.getComments()
+            val comments = commentGroup.comments
             var count = 0
 
             if (comments != null) {
                 for (comment in comments) {
-                    if (comment != null && comment.getMessage() != null) {
+                    if (comment != null && comment.message != null) {
                         count++
                     }
                 }

@@ -14,7 +14,7 @@ internal object PanelService {
     )
 
     fun getFeedbackTokens(endpoint: FeedbackEndpoint): List<String>? {
-        return getFeedbackTokens(endpoint.getPanelId(), endpoint.getParams())
+        return getFeedbackTokens(endpoint.panelId, endpoint.params)
     }
 
     /**
@@ -25,8 +25,8 @@ internal object PanelService {
         val params = PanelApiHelper.getHomeContextMenuParams(videoId)
 
         return object : FeedbackEndpoint {
-            override fun getPanelId(): String = PanelApiHelper.CONTEXT_MENU_PANEL_ID
-            override fun getParams(): String = params
+            override val panelId: String get() = PanelApiHelper.CONTEXT_MENU_PANEL_ID
+            override val params: String get() = params
         }
     }
 

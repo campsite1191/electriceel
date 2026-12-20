@@ -1,11 +1,11 @@
 package com.liskovsoft.mediaserviceinterfaces.data
 
 interface ItemGroup {
-    fun getId(): String
-    fun getTitle(): String
-    fun getIconUrl(): String?
-    fun getItems(): List<Item>
-    fun getBadge(): String?
+    val id: String
+    val title: String
+    val iconUrl: String?
+    val items: List<Item>
+    val badge: String?
     fun findItem(channelOrVideoId: String): Item?
     fun add(mediaItem: Item)
     fun addAll(newMediaItems: List<Item>)
@@ -14,12 +14,12 @@ interface ItemGroup {
     fun isEmpty(): Boolean
 
     interface Item {
-        fun getTitle(): String?
-        fun getSubtitle(): CharSequence?
-        fun getIconUrl(): String?
-        fun getChannelId(): String?
-        fun getVideoId(): String?
-        fun getBadge(): String?
-        fun getLikeCount(): Int
+        val title: String?
+        val subtitle: CharSequence?
+        val iconUrl: String?
+        val channelId: String?
+        val videoId: String?
+        val badge: String?
+        val likeCount: Int
     }
 }

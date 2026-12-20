@@ -165,86 +165,86 @@ class YouTubeMediaItemMetadata : MediaItemMetadata {
     private var mIsUpcoming: Boolean = false
     private var mPlaylistInfo: PlaylistInfo? = null
 
-    override fun getTitle(): String? = mTitle
+    override val title: String? get() = mTitle
 
     fun setTitle(title: String?) {
         mTitle = title
     }
 
-    override fun getSecondTitle(): CharSequence? = mSecondTitle
+    override val secondTitle: CharSequence? get() = mSecondTitle
 
     fun setSecondTitle(secondTitle: CharSequence?) {
         mSecondTitle = secondTitle
     }
 
-    override fun getDescription(): String? = mDescription
+    override val description: String? get() = mDescription
 
-    override fun getAuthor(): String? = mAuthor
+    override val author: String? get() = mAuthor
 
-    override fun isAuthorVerified(): Boolean = mIsAuthorVerified
+    override val isAuthorVerified: Boolean get() = mIsAuthorVerified
 
-    override fun getAuthorImageUrl(): String? = mAuthorImageUrl
+    override val authorImageUrl: String? get() = mAuthorImageUrl
 
-    override fun getViewCount(): String? = mViewCount
+    override val viewCount: String? get() = mViewCount
 
-    override fun getLikeCount(): String? = mLikesCount
+    override val likeCount: String? get() = mLikesCount
 
-    override fun getDislikeCount(): String? = mDislikesCount
+    override val dislikeCount: String? get() = mDislikesCount
 
-    override fun getSubscriberCount(): String? = null
+    override val subscriberCount: String? get() = null
 
-    override fun getPublishedDate(): String? = mPublishedDate
+    override val publishedDate: String? get() = mPublishedDate
 
-    override fun getVideoId(): String? = mVideoId
+    override val videoId: String? get() = mVideoId
 
     fun setVideoId(videoId: String?) {
         mVideoId = videoId
     }
 
-    override fun getNextVideo(): MediaItem? = mNextVideo
+    override val nextVideo: MediaItem? get() = mNextVideo
 
     fun setNextVideo(nextVideo: MediaItem?) {
         mNextVideo = nextVideo
     }
 
-    override fun getShuffleVideo(): MediaItem? = null
+    override val shuffleVideo: MediaItem? get() = null
 
-    override fun isSubscribed(): Boolean = mIsSubscribed
+    override val isSubscribed: Boolean get() = mIsSubscribed
 
-    override fun isLive(): Boolean = mIsLive
+    override val isLive: Boolean get() = mIsLive
 
-    override fun getLiveChatKey(): String? = null
+    override val liveChatKey: String? get() = null
 
-    override fun getCommentsKey(): String? = null
+    override val commentsKey: String? get() = null
 
-    override fun isUpcoming(): Boolean = mIsUpcoming
+    override val isUpcoming: Boolean get() = mIsUpcoming
 
-    override fun getChannelId(): String? = mChannelId
+    override val channelId: String? get() = mChannelId
 
-    override fun getParams(): String? = mParams
+    override val params: String? get() = mParams
 
-    override fun getPercentWatched(): Int = mPercentWatched
+    override val percentWatched: Int get() = mPercentWatched
 
-    override fun getLikeStatus(): Int = mLikeStatus
+    override val likeStatus: Int get() = mLikeStatus
 
-    override fun getSuggestions(): List<MediaGroup?>? = mSuggestions
+    override val suggestions: List<MediaGroup?>? get() = mSuggestions
 
     fun setSuggestions(suggestions: List<MediaGroup?>?) {
         @Suppress("UNCHECKED_CAST")
         mSuggestions = suggestions as MutableList<MediaGroup?>?
     }
 
-    override fun getPlaylistInfo(): PlaylistInfo? = mPlaylistInfo
+    override val playlistInfo: PlaylistInfo? get() = mPlaylistInfo
 
     fun setPlaylistInfo(playlistInfo: PlaylistInfo?) {
         mPlaylistInfo = playlistInfo
     }
 
-    override fun getChapters(): List<ChapterItem>? = null
+    override val chapters: List<ChapterItem>? get() = null
 
-    override fun getNotificationStates(): List<NotificationState?>? = null
+    override val notificationStates: List<NotificationState?>? get() = null
 
-    override fun getDurationMs(): Long = -1
+    override val durationMs: Long get() = -1
 
-    override fun getBadgeText(): String? = null
+    override val badgeText: String? get() = null
 }

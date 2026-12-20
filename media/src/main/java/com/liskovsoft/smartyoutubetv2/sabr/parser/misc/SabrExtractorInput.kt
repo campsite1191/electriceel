@@ -309,8 +309,9 @@ class SabrExtractorInput : ExtractorInput {
     }
 
     /**
-     * A debug line of an init request's response, once read as far as it is: how it ended and its bytes read. Live init responses
-     * carried media past where the cut should be (see endInitResponseAtSample).
+     * A debug line of an init request's response, once read as far as it is: how it ended, its bytes read and its parts (see
+     * SabrStream#getInitResponseParts). Live init responses carried media past where the cut should be (see endInitResponseAtSample),
+     * and nothing told whether they had an init segment, or what came before it.
      */
     private fun tellInitResponse(howEnded: String) {
         if (isInitResponseTold) {
@@ -318,7 +319,7 @@ class SabrExtractorInput : ExtractorInput {
         }
 
         isInitResponseTold = true
-        Log.d(TAG, String.format("Init response %s: %s bytes", howEnded, if (input != null) input!!.position - basePosition else -1))
+        Log.d(TAG, String.format("Init response %s: %s bytes, parts: %s", howEnded, if (input != null) input!!.position - basePosition else -1, sabrStream.getInitResponseParts()))
     }
 
     private fun interface ForwardCallback {

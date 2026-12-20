@@ -49,9 +49,9 @@ class FeedbackService private constructor() {
             val feedbackItems: List<FeedbackItem> = getFeedbackItems(reasons)
 
             return object : FeedbackReasons {
-                override fun getTitle(): String? = feedbackResponse.getTitle()
+                override val title: String? get() = feedbackResponse.getTitle()
 
-                override fun getItems(): List<FeedbackItem>? = feedbackItems
+                override val items: List<FeedbackItem>? get() = feedbackItems
             }
         }
 
@@ -60,9 +60,9 @@ class FeedbackService private constructor() {
 
             for (reason in reasons) {
                 feedbackItems.add(object : FeedbackItem {
-                    override fun getTitle(): String? = reason.getTitle()
+                    override val title: String? get() = reason.getTitle()
 
-                    override fun getToken(): String? = reason.getToken()
+                    override val token: String? get() = reason.getToken()
                 })
             }
 
@@ -71,9 +71,9 @@ class FeedbackService private constructor() {
 
         private fun emptyReasons(): FeedbackReasons {
             return object : FeedbackReasons {
-                override fun getTitle(): String? = null
+                override val title: String? get() = null
 
-                override fun getItems(): List<FeedbackItem>? = null
+                override val items: List<FeedbackItem>? get() = null
             }
         }
     }

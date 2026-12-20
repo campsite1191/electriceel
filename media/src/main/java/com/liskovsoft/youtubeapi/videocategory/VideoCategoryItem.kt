@@ -2,7 +2,5 @@ package com.liskovsoft.youtubeapi.videocategory
 
 import com.liskovsoft.mediaserviceinterfaces.data.VideoCategory
 
-internal data class VideoCategoryItem(private val category: String, private val topics: List<String>?) : VideoCategory {
-    override fun getCategory(): String = category
-    override fun getTopics(): List<String>? = topics
+internal data class VideoCategoryItem(override val category: String, override val topics: List<String>?) : VideoCategory {
 }

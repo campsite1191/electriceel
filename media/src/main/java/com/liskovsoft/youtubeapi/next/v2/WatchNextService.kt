@@ -41,7 +41,7 @@ internal open class WatchNextService {
     }
 
     fun getMetadata(item: MediaItem): MediaItemMetadata? {
-        return getMetadata(item.getVideoId(), item.getPlaylistId(), item.getPlaylistIndex())
+        return getMetadata(item.videoId, item.playlistId, item.playlistIndex)
     }
 
     open fun getMetadata(videoId: String?, playlistId: String?, playlistIndex: Int): MediaItemMetadata? {
@@ -59,18 +59,18 @@ internal open class WatchNextService {
         }
 
         return MediaItemMetadataImpl(watchNext).apply {
-            getChannelId()?.let {
-                ChannelGroupServiceImpl.cachedChannel = ItemImpl(it, getAuthor(), getAuthorImageUrl())
+            channelId?.let {
+                ChannelGroupServiceImpl.cachedChannel = ItemImpl(it, author, authorImageUrl)
                 // Signed out, or answered without the account (see getWatchNext): its subscription says nothing of the account's, and
                 // the one kept on the device is shown
                 if (!YouTubeSignInService.instance().isSigned() || answer.isSignedOut) {
                     isSubscribedOverrideItem = ChannelGroupServiceImpl.isSubscribed(it)
                     collaboratorList.forEach { collaborator ->
-                        collaborator.isSubscribedOverride = ChannelGroupServiceImpl.isSubscribed(collaborator.getChannelId())
+                        collaborator.isSubscribedOverride = ChannelGroupServiceImpl.isSubscribed(collaborator.channelId)
                     }
                 } else {
-                    if (isSubscribed() != ChannelGroupServiceImpl.isSubscribed(it)) {
-                        ChannelGroupServiceImpl.subscribe(isSubscribed(), it, getAuthor(), getAuthorImageUrl())
+                    if (isSubscribed != ChannelGroupServiceImpl.isSubscribed(it)) {
+                        ChannelGroupServiceImpl.subscribe(isSubscribed, it, author, authorImageUrl)
                     }
 
                     // The Notifications kept on the device are the selected account's
@@ -101,19 +101,19 @@ internal open class WatchNextService {
     fun getDislikeData(videoId: String?): DislikeData? {
         return getDislikesResult(videoId)?.let {
              object : DislikeData {
-                 override fun getVideoId(): String? {
+                 override val videoId: String? get() {
                      return it.id
                  }
 
-                 override fun getLikeCount(): String? {
+                 override val likeCount: String? get() {
                      return it.getLikeCount()
                  }
 
-                 override fun getDislikeCount(): String? {
+                 override val dislikeCount: String? get() {
                      return it.getDislikeCount()
                  }
 
-                 override fun getViewCount(): Long {
+                 override val viewCount: Long get() {
                      return it.viewCount ?: 0
                  }
              }

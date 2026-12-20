@@ -28,8 +28,11 @@ import java.io.ByteArrayOutputStream
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [31])
 class SabrStreamBrokenResponseTest {
+    /**
+     * The parts read before it, with their sizes, and the bytes the parts were read to: a read that went out of step in the middle
+     */
     @Test
-    fun anUnknownPartTellsThePartItFailedOn() {
+    fun anUnknownPartTellsThePartsBeforeIt() {
         val out = ByteArrayOutputStream()
         part(out, UMPPartId.FORMAT_INITIALIZATION_METADATA, formatMetadata())
         part(out, UNKNOWN_PART_ID, byteArrayOf(1, 2, 3))
@@ -43,6 +46,47 @@ class SabrStreamBrokenResponseTest {
                 "Unknown part encountered: id=" + UNKNOWN_PART_ID + " (" + UMPPartId.nameOf(UNKNOWN_PART_ID) + "), size=3"
             )
         )
+        assertTrue(
+            error.message,
+            error.message!!.contains(
+                ", after parts " + UMPPartId.FORMAT_INITIALIZATION_METADATA + ":" +
+                    formatMetadata().size + " " + UNKNOWN_PART_ID + ":3"
+            )
+        )
+    }
+
+    /**
+     * A response that isn't UMP from its first byte (a page, bytes the connection should have decoded) has no part before it
+     */
+    @Test
+    fun aFirstPartThatIsUnknownHasOnlyItselfInTheTrail() {
+        val out = ByteArrayOutputStream()
+        part(out, UNKNOWN_PART_ID, byteArrayOf(60, 33, 68))
+
+        val error = readFailure(out.toByteArray())
+
+        assertTrue(error.message, error.message!!.contains(", after parts " + UNKNOWN_PART_ID + ":3"))
+    }
+
+    /**
+     * The next response's parts start the trail again: the first part of this one isn't told after the last one's
+     */
+    @Test
+    fun theTrailStartsAgainWithAResponse() {
+        val sabrStream = newStream()
+        val first = ByteArrayOutputStream()
+        part(first, UMPPartId.FORMAT_INITIALIZATION_METADATA, formatMetadata())
+        read(sabrStream, first.toByteArray())
+
+        val second = ByteArrayOutputStream()
+        part(second, UNKNOWN_PART_ID, byteArrayOf(9))
+
+        try {
+            read(sabrStream, second.toByteArray())
+            fail("An unknown part is a broken response")
+        } catch (error: BrokenResponseError) {
+            assertTrue(error.message, error.message!!.contains(", after parts " + UNKNOWN_PART_ID + ":1"))
+        }
     }
 
     /**
@@ -59,6 +103,7 @@ class SabrStreamBrokenResponseTest {
 
         assertTrue(error is BrokenPartError)
         assertTrue(error.message, error.message!!.contains("InvalidProtocolBufferException"))
+        assertTrue(error.message, error.message!!.contains(", after parts " + UMPPartId.NEXT_REQUEST_POLICY + ":1"))
     }
 
     /**
@@ -80,19 +125,20 @@ class SabrStreamBrokenResponseTest {
      * What the chunk source adds: what the response was
      */
     @Test
-    fun theResponseIsToldAndLeavesOutWhatIsNotKnown() {
+    fun theResponseIsToldAfterThePartsAndLeavesOutWhatIsNotKnown() {
         val error = UnknownPartError("Unknown part encountered: id=120, size=3, position=5")
+        error.setPartTrail("120:3")
         error.setResponse("application/vnd.yt-ump", "gzip", 4_096, 1_024)
 
         assertEquals(
-            "Unknown part encountered: id=120, size=3, position=5, content type: application/vnd.yt-ump" +
+            "Unknown part encountered: id=120, size=3, position=5, after parts 120:3, content type: application/vnd.yt-ump" +
                 ", content encoding: gzip, content length: 4096, loaded: 1024",
             error.message
         )
 
         error.setResponse(null, null, -1, -1)
 
-        assertEquals("Unknown part encountered: id=120, size=3, position=5", error.message)
+        assertEquals("Unknown part encountered: id=120, size=3, position=5, after parts 120:3", error.message)
     }
 
     private fun readFailure(response: ByteArray): BrokenResponseError {

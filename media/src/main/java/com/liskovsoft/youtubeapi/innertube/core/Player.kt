@@ -40,13 +40,13 @@ internal class Player private constructor(
     fun getSignatureTimestamp(appClient: AppClient): String? = appService.getSignatureTimestamp(appClient)
 
     fun decipher(formatInfo: MediaItemFormatInfoImpl) {
-        if (formatInfo.isUnplayable()) {
+        if (formatInfo.isUnplayable) {
             return
         }
 
         decipherFormats(formatInfo)
 
-        if (formatInfo.isLive()) {
+        if (formatInfo.isLive) {
             Log.d(TAG, "Enable seeking support on live streams...")
             formatInfo.sync(getDashInfo(formatInfo))
         }
@@ -58,8 +58,8 @@ internal class Player private constructor(
     //////////////// DECIPHER //////////////////
 
     private fun decipherFormats(formatInfo: MediaItemFormatInfoImpl) {
-        val adaptiveFormats: List<MediaFormatImpl>? = formatInfo.getAdaptiveFormats()
-        val regularFormats: List<MediaFormatImpl>? = formatInfo.getUrlFormats()
+        val adaptiveFormats: List<MediaFormatImpl>? = formatInfo.adaptiveFormats
+        val regularFormats: List<MediaFormatImpl>? = formatInfo.urlFormats
 
         val urlHolders: MutableList<VideoUrlHolder> = mutableListOf()
         if (adaptiveFormats != null) for (videoFormat in adaptiveFormats) {
@@ -71,7 +71,7 @@ internal class Player private constructor(
         urlHolders.add(formatInfo.sabrUrlHolder)
 
         val result: Pair<List<String?>?, List<String?>?>? =
-            appService.bulkSigExtract(formatInfo.getClientInfo(),extractNParams(urlHolders), extractSParams(urlHolders))
+            appService.bulkSigExtract(formatInfo.clientInfo,extractNParams(urlHolders), extractSParams(urlHolders))
 
         if (result != null) {
             val nParams = result.first
@@ -83,7 +83,7 @@ internal class Player private constructor(
 
         applyClientVer(urlHolders)
 
-        val poToken = PoTokenGate.getPoToken(formatInfo.getClientInfo(), formatInfo.getVideoId())
+        val poToken = PoTokenGate.getPoToken(formatInfo.clientInfo, formatInfo.videoId)
         formatInfo.setPoToken(poToken)
         applySessionPoToken(urlHolders, poToken)
     }
@@ -152,7 +152,7 @@ internal class Player private constructor(
     //////////// DASH INFO ///////////////
 
     private fun getDashInfo(formatInfo: MediaItemFormatInfoImpl): DashInfo? {
-        if (formatInfo.getAdaptiveFormats().isNullOrEmpty()) {
+        if (formatInfo.adaptiveFormats.isNullOrEmpty()) {
             return null
         }
 
@@ -183,12 +183,12 @@ internal class Player private constructor(
         }
 
         // Only the SABR URL: its stream tells the head (see SabrLiveHead)
-        if (format.getUrl() == null) {
+        if (format.url == null) {
             return getDashInfoSabr(formatInfo, format, probe)
         }
 
         return try {
-            getDashInfoHeaders(format.getUrl())
+            getDashInfoHeaders(format.url)
         } catch (_: FormatUrlRefusedException) {
             // The format URLs are refused: the SABR URL's head (see VideoInfoServiceBase#getDashInfoRefused). Live formats have no range
             // here, so the answer is played from the SABR URL anyway.
@@ -200,17 +200,17 @@ internal class Player private constructor(
 
     private fun getDashInfoSabr(formatInfo: MediaItemFormatInfoImpl, audio: MediaFormatImpl, probe: SabrHeadProbe): DashInfo? {
         val source = SabrLiveHead.getSource() ?: return null
-        val sabrUrl = formatInfo.getServerAbrStreamingUrl() ?: return null
-        val ustreamerConfig = formatInfo.getVideoPlaybackUstreamerConfig() ?: return null
-        val clientInfo = formatInfo.getClientInfo() ?: return null
+        val sabrUrl = formatInfo.serverAbrStreamingUrl ?: return null
+        val ustreamerConfig = formatInfo.videoPlaybackUstreamerConfig ?: return null
+        val clientInfo = formatInfo.clientInfo ?: return null
 
-        val video = Helpers.findLast(formatInfo.getAdaptiveFormats(),
-            Helpers.Filter { item -> MediaFormatUtils.isVideo(item!!.getMimeType()) }) // smallest format
+        val video = Helpers.findLast(formatInfo.adaptiveFormats,
+            Helpers.Filter { item -> MediaFormatUtils.isVideo(item!!.mimeType) }) // smallest format
 
         // A first try that times out is made again at once, with longer (see VideoInfoServiceBase#getDashInfoSabr)
         for (timeoutMs in SABR_HEAD_TRY_TIMEOUTS_MS) {
             try {
-                return source.fetch(sabrUrl, ustreamerConfig, formatInfo.getPoToken(), clientInfo, toSabrFormat(audio),
+                return source.fetch(sabrUrl, ustreamerConfig, formatInfo.poToken, clientInfo, toSabrFormat(audio),
                     video?.let { toSabrFormat(it) }, timeoutMs)?.let { DashInfoSabr(it) }
             } catch (e: InterruptedIOException) {
                 Log.e(TAG, "SABR live head timed out after $timeoutMs ms: ${e.message}")
@@ -229,22 +229,22 @@ internal class Player private constructor(
         return null
     }
 
-    private fun toSabrFormat(format: MediaFormatImpl) = SabrLiveHead.Format(Helpers.parseInt(format.getITag()),
-        Helpers.parseLong(format.getLmt()), format.getXtags(), Helpers.parseInt(format.getBitrate()))
+    private fun toSabrFormat(format: MediaFormatImpl) = SabrLiveHead.Format(Helpers.parseInt(format.iTag),
+        Helpers.parseLong(format.lmt), format.xtags, Helpers.parseInt(format.bitrate))
 
     private fun fallbackDashInfo(format: MediaFormatImpl): DashInfo? {
         return try {
-            getDashInfoUrl(format.getUrl())
+            getDashInfoUrl(format.url)
         } catch (_: Exception) {
             // Empty results received. Url isn't available or something like that
-            getDashInfoContent(format.getUrl())
+            getDashInfoContent(format.url)
         }
     }
 
     private fun getSmallestAudio(formatInfo: MediaItemFormatInfoImpl): MediaFormatImpl? {
         val format = Helpers.findFirst(
-            formatInfo.getAdaptiveFormats(),
-            Helpers.Filter { item -> MediaFormatUtils.isAudio(item!!.getMimeType()) }) // smallest format
+            formatInfo.adaptiveFormats,
+            Helpers.Filter { item -> MediaFormatUtils.isAudio(item!!.mimeType) }) // smallest format
         return format
     }
 
