@@ -1032,7 +1032,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             builder.setArtworkUri(android.net.Uri.parse(video.getCardImageUrl()));
         }
 
-        mExoPlayerController.setMediaMetadata(builder.build());
+        mPlayer.setPlaylistMetadata(builder.build());
     }
 
     /**
