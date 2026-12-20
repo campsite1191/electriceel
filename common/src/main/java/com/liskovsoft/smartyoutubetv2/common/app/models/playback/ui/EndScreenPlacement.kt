@@ -12,10 +12,10 @@ object EndScreenPlacement {
      */
     @JvmStatic
     fun place(item: EndScreenItem, frameLeft: Int, frameTop: Int, frameWidth: Int, frameHeight: Int): IntArray {
-        val left = frameLeft + Math.round(item.left * frameWidth)
-        val top = frameTop + Math.round(item.top * frameHeight)
-        val width = Math.round(item.width * frameWidth)
-        val height = if (item.aspectRatio > 0) Math.round(width / item.aspectRatio) else 0
+        val left = frameLeft + Math.round(item.getLeft() * frameWidth)
+        val top = frameTop + Math.round(item.getTop() * frameHeight)
+        val width = Math.round(item.getWidth() * frameWidth)
+        val height = if (item.getAspectRatio() > 0) Math.round(width / item.getAspectRatio()) else 0
 
         return intArrayOf(left, top, left + width, top + height)
     }

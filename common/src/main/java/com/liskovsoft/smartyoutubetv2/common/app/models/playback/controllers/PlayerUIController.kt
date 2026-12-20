@@ -133,7 +133,7 @@ class PlayerUIController : BasePlayerController() {
         mHandler = Handler(Looper.getMainLooper())
 
         val service = YouTubeServiceManager.instance()
-        mMediaItemService = service.mediaItemService
+        mMediaItemService = service.getMediaItemService()
     }
 
     override fun onInit() {
@@ -494,7 +494,7 @@ class PlayerUIController : BasePlayerController() {
     private fun getOriginalSubtitlesTitle(): String? {
         val video = getVideo()
         val subtitles = if (video != null && Helpers.equals(video.videoId, mOriginalSubtitlesVideoId)) mOriginalSubtitles else null
-        val languageCode = subtitles?.languageCode
+        val languageCode = subtitles?.getLanguageCode()
 
         if (languageCode == null || languageCode.isEmpty()) {
             return null
@@ -527,7 +527,7 @@ class PlayerUIController : BasePlayerController() {
     fun onFormatInfo(video: Video, formatInfo: MediaItemFormatInfo) {
         mOriginalSubtitlesVideoId = video.videoId
         mOriginalSubtitles = null
-        val subtitles = formatInfo.subtitles ?: return
+        val subtitles = formatInfo.getSubtitles() ?: return
 
         // Either: they're in one language (see VideoInfo#markOriginalTrack)
         for (subtitle in subtitles) {
@@ -764,13 +764,13 @@ class PlayerUIController : BasePlayerController() {
         }
         mMetadata = metadata
         mConfirmedLikeStatus = -1
-        setLikeButtons(metadata?.likeStatus ?: 0)
+        setLikeButtons(metadata?.getLikeStatus() ?: 0)
         if (getPlayerTweaksData().isRealChannelIconEnabled) {
             player.setChannelIcons(getChannelIconUrls(metadata))
         }
         setPlaylistAddButtonStateCached()
         setSubtitleButtonState()
-        player.setButtonState(R.id.action_subscribe, if (metadata?.isSubscribed == true) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
+        player.setButtonState(R.id.action_subscribe, if (metadata?.isSubscribed() == true) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
         player.setButtonState(R.id.action_afr, if (getPlayerData().isAfrEnabled) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
     }
 
@@ -916,8 +916,8 @@ class PlayerUIController : BasePlayerController() {
     private fun setYouTubeLikeButtons(videoId: String?) {
         if (mConfirmedLikeStatus != -1) {
             setLikeButtons(mConfirmedLikeStatus)
-        } else if (mMetadata != null && Helpers.equals(mMetadata!!.videoId, videoId)) {
-            setLikeButtons(mMetadata!!.likeStatus)
+        } else if (mMetadata != null && Helpers.equals(mMetadata!!.getVideoId(), videoId)) {
+            setLikeButtons(mMetadata!!.getLikeStatus())
         }
     }
 
@@ -1401,7 +1401,7 @@ class PlayerUIController : BasePlayerController() {
         // The answer for the previous video, when it comes late, isn't this one's
         RxHelper.disposeActions(mPlaylistInfosAction)
         mPlaylistInfosAction =
-            YouTubeServiceManager.instance().mediaItemService.getPlaylistsInfoObserve(videoId)
+            YouTubeServiceManager.instance().getMediaItemService().getPlaylistsInfoObserve(videoId)
                 .subscribe(
                     { videoPlaylistInfos ->
                         val currentVideo = getVideo()
@@ -1703,7 +1703,7 @@ class PlayerUIController : BasePlayerController() {
                         }
                         getPlayer()?.setButtonState(R.id.action_subscribe, PlayerUI.BUTTON_ON)
                     }
-                }, item.isSelected)
+                }, item.isSelected())
             )
         }
 
@@ -1778,14 +1778,14 @@ class PlayerUIController : BasePlayerController() {
     private fun getChannelIconUrls(metadata: MediaItemMetadata?): List<String> {
         val urls = ArrayList<String>()
 
-        for (collaborator in metadata?.collaborators ?: emptyList<Collaborator>()) {
-            collaborator.avatarUrl?.let { urls.add(it) }
+        for (collaborator in metadata?.getCollaborators() ?: emptyList<Collaborator>()) {
+            collaborator.getAvatarUrl()?.let { urls.add(it) }
         }
 
         if (urls.size < 2) {
             urls.clear()
 
-            metadata?.authorImageUrl?.let { urls.add(it) }
+            metadata?.getAuthorImageUrl()?.let { urls.add(it) }
         }
 
         return urls

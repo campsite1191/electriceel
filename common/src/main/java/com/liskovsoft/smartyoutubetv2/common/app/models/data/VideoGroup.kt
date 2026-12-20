@@ -682,7 +682,7 @@ class VideoGroup {
     private fun isServiceHidden(video: Video): Boolean {
         val mediaItem = video.mediaItem ?: return false
         // No context before the app is initialized (GlobalPreferences)
-        if (mediaItem.contentFlags == 0 || GlobalPreferences.context() == null) {
+        if (mediaItem.getContentFlags() == 0 || GlobalPreferences.context() == null) {
             return false
         }
 
@@ -947,7 +947,7 @@ class VideoGroup {
         // No context before the app is initialized (GlobalPreferences)
         if (video.isChapter || video.videoId == null || video.isLive || !isChannelGroup() || context == null
             || !ChannelGroupFilterData.instance(context).isWatchedHidden
-            || MediaServiceData.instance().isWatchedQuickToggleShowing
+            || MediaServiceData.instance().isWatchedQuickToggleShowing()
         ) {
             return false
         }
@@ -989,7 +989,7 @@ class VideoGroup {
         // No context before the app is initialized (GlobalPreferences)
         if (video.isChapter || video.videoId == null || video.isLive || context == null
             || !OpenedVideosData.instance(context).isHidden || !isOpenedVideoSection()
-            || MediaServiceData.instance().isWatchedQuickToggleShowing
+            || MediaServiceData.instance().isWatchedQuickToggleShowing()
         ) {
             return false
         }
@@ -1384,10 +1384,10 @@ class VideoGroup {
 
     private fun addPage(mediaGroup: MediaGroup): Boolean {
         val allItems = if (mAllVideos != null) mediaGroup.getAllMediaItems() else null
-        val items = allItems ?: mediaGroup.mediaItems
+        val items = allItems ?: mediaGroup.getMediaItems()
 
         if (allItems == null) {
-            val filteredCount = mediaGroup.filteredVideoCount
+            val filteredCount = mediaGroup.getFilteredVideoCount()
             mHiddenVideoCount += filteredCount
             mServiceHiddenCount += filteredCount
         }

@@ -77,10 +77,10 @@ class CommentsController : BasePlayerController {
 
     override fun onMetadata(metadata: MediaItemMetadata?) {
         mIsMetadataLoaded = true
-        mLiveChatKey = metadata?.liveChatKey
-        mCommentsKey = metadata?.commentsKey
-        mCommentCount = metadata?.commentCount
-        mTitle = metadata?.title
+        mLiveChatKey = metadata?.getLiveChatKey()
+        mCommentsKey = metadata?.getCommentsKey()
+        mCommentCount = metadata?.getCommentCount()
+        mTitle = metadata?.getTitle()
         if (mBackup != null && !Helpers.equals(mBackup!!.first, mCommentsKey)) {
             mBackup = null
         }
@@ -107,7 +107,7 @@ class CommentsController : BasePlayerController {
                     return
                 }
 
-                loadComments(this, commentGroup.nextCommentsKey, Plays.COMMENTS_MORE)
+                loadComments(this, commentGroup.getNextCommentsKey(), Plays.COMMENTS_MORE)
             }
 
             override fun onStart() {
@@ -127,11 +127,11 @@ class CommentsController : BasePlayerController {
 
                 val nestedReceiver = object : AbstractCommentsReceiver(getContext()) {
                     override fun onLoadMore(commentGroup: CommentGroup?) {
-                        loadComments(this, commentGroup?.nextCommentsKey, Plays.COMMENTS_MORE)
+                        loadComments(this, commentGroup?.getNextCommentsKey(), Plays.COMMENTS_MORE)
                     }
 
                     override fun onStart() {
-                        loadComments(this, commentItem.nestedCommentsKey, Plays.COMMENTS_REPLIES)
+                        loadComments(this, commentItem.getNestedCommentsKey(), Plays.COMMENTS_REPLIES)
                     }
 
                     override fun onCommentLongClicked(commentItem: CommentItem?) {
@@ -255,7 +255,7 @@ class CommentsController : BasePlayerController {
                     val count = countComments(commentGroup)
                     Plays.onCommentsDone(
                         videoId, if (count > 0) Plays.COMMENTS_OK else Plays.COMMENTS_EMPTY, count,
-                        if (count > 0) null else commentGroup.emptyReason, null
+                        if (count > 0) null else commentGroup.getEmptyReason(), null
                     )
                     receiver.addCommentGroup(commentGroup)
                 },
@@ -402,7 +402,7 @@ class CommentsController : BasePlayerController {
          * Its items that are comments: an item with no text isn't one
          */
         private fun countComments(commentGroup: CommentGroup): Int {
-            val comments = commentGroup.comments
+            val comments = commentGroup.getComments()
             var count = 0
 
             if (comments != null) {

@@ -489,7 +489,7 @@ class VideoLoaderController : BasePlayerController() {
      * they expire.
      */
     override fun onStreamsRefreshed(formatInfo: MediaItemFormatInfo?) {
-        if (formatInfo != null && isFormatOfVideo() && Helpers.equals(formatInfo.videoId, mFormatVideoId)) {
+        if (formatInfo != null && isFormatOfVideo() && Helpers.equals(formatInfo.getVideoId(), mFormatVideoId)) {
             setStreamsExpireTime(formatInfo)
             scheduleStreamsRefresh()
             // The fetch cleared the cache (see SabrSessionRefresher#fetchFormatInfo): the next video's formats fetched ahead too, as
@@ -574,9 +574,9 @@ class VideoLoaderController : BasePlayerController() {
     }
 
     private fun setStreamsExpireTime(formatInfo: MediaItemFormatInfo) {
-        mStreamsExpireTimeMs = formatInfo.streamsExpireTimeMs
-        mStreamsLifetimeMs = if (mStreamsExpireTimeMs > 0 && formatInfo.createdTimeMs > 0)
-            mStreamsExpireTimeMs - formatInfo.createdTimeMs else 0
+        mStreamsExpireTimeMs = formatInfo.getStreamsExpireTimeMs()
+        mStreamsLifetimeMs = if (mStreamsExpireTimeMs > 0 && formatInfo.getCreatedTimeMs() > 0)
+            mStreamsExpireTimeMs - formatInfo.getCreatedTimeMs() else 0
     }
 
     @VisibleForTesting
@@ -920,11 +920,11 @@ class VideoLoaderController : BasePlayerController() {
 
         var bgImageUrl: String? = null
 
-        VideoStarts.onFormats(video.videoId, getClientName(formatInfo), formatInfo.createdTimeMs)
+        VideoStarts.onFormats(video.videoId, getClientName(formatInfo), formatInfo.getCreatedTimeMs())
         // Before the video takes its formats' live state (see Video#sync): whether it was listed live
         VideoStarts.onLiveState(
             video.videoId,
-            VideoStarts.describeLiveState(formatInfo.isLive, formatInfo.isLiveContent, video.isLive)
+            VideoStarts.describeLiveState(formatInfo.isLive(), formatInfo.isLiveContent(), video.isLive)
         )
         VideoStarts.onClientReason(video.videoId, describeClientReason(video.videoId, getClientName(formatInfo)))
         video.sync(formatInfo)
@@ -956,11 +956,11 @@ class VideoLoaderController : BasePlayerController() {
         // Fix stretched video for a couple milliseconds (before the onVideoSizeChanged gets called)
         applyAspectRatio(formatInfo)
 
-        if (formatInfo.paidContentText != null && getSponsorBlockData().isPaidContentNotificationEnabled) {
-            MessageHelpers.showMessage(getContext(), formatInfo.paidContentText)
+        if (formatInfo.getPaidContentText() != null && getSponsorBlockData().isPaidContentNotificationEnabled) {
+            MessageHelpers.showMessage(getContext(), formatInfo.getPaidContentText())
         }
 
-        if (formatInfo.isUnplayable) {
+        if (formatInfo.isUnplayable()) {
             val failure = newFailure(PlayerFailure.KIND_UNPLAYABLE, formatInfo)
 
             if (isEmbedPlayer()) {
@@ -971,7 +971,7 @@ class VideoLoaderController : BasePlayerController() {
 
             failure.action("load_next_video").record()
 
-            player.setTitle(formatInfo.playabilityReason)
+            player.setTitle(formatInfo.getPlayabilityReason())
             player.showProgressBar(false)
             mSuggestionsController?.loadSuggestions(getVideo())
             bgImageUrl = getVideo()?.getBackgroundUrl()
@@ -994,7 +994,7 @@ class VideoLoaderController : BasePlayerController() {
 
             if (formatInfo.hasExtendedHlsFormats() && isHlsMergeAllowed() && !hasNativePremiumFormats(formatInfo)) {
                 mFormatProtocol = PlayerFailure.PROTOCOL_DASH + "+" + PlayerFailure.PROTOCOL_HLS
-                player.openMerged(formatInfo, formatInfo.hlsManifestUrl)
+                player.openMerged(formatInfo, formatInfo.getHlsManifestUrl()!!)
             } else {
                 mFormatProtocol = PlayerFailure.PROTOCOL_DASH
                 player.openDash(formatInfo)
@@ -1002,15 +1002,15 @@ class VideoLoaderController : BasePlayerController() {
         } else if (acceptDashLive(formatInfo)) {
             Log.d(TAG, "Loading live video (current or past live stream) in dash format...")
             mFormatProtocol = PlayerFailure.PROTOCOL_DASH_LIVE
-            player.openDashUrl(formatInfo.dashManifestUrl)
-        } else if (formatInfo.isLive && formatInfo.containsHlsUrl()) {
+            player.openDashUrl(formatInfo.getDashManifestUrl()!!)
+        } else if (formatInfo.isLive() && formatInfo.containsHlsUrl()) {
             Log.d(TAG, "Loading live video (current or past live stream) in hls format...")
             mFormatProtocol = PlayerFailure.PROTOCOL_HLS
-            player.openHlsUrl(formatInfo.hlsManifestUrl)
+            player.openHlsUrl(formatInfo.getHlsManifestUrl()!!)
         } else if (formatInfo.containsUrlFormats()) {
             Log.d(TAG, "Loading url list video. This is always LQ...")
             mFormatProtocol = PlayerFailure.PROTOCOL_URL_LIST
-            player.openUrlList(formatInfo.createUrlList())
+            player.openUrlList(formatInfo.createUrlList() ?: emptyList())
         } else {
             Log.d(TAG, "Empty format info received. Seems future live translation. No video data to pass to the player.")
             val failure = newFailure(PlayerFailure.KIND_EMPTY_FORMATS, formatInfo)
@@ -1035,7 +1035,7 @@ class VideoLoaderController : BasePlayerController() {
                     VideoStarts.onUpcoming(video.videoId)
                 }
 
-                val reason = formatInfo.playabilityReason
+                val reason = formatInfo.getPlayabilityReason()
                 player.setTitle(reason ?: getContext()!!.getString(R.string.msg_no_media_retry))
                 player.showProgressBar(false)
                 mSuggestionsController?.loadSuggestions(getVideo())
@@ -1051,7 +1051,7 @@ class VideoLoaderController : BasePlayerController() {
             val isMadeOfFormats = PlayerFailure.PROTOCOL_SABR == mFormatProtocol || PlayerFailure.PROTOCOL_DASH == mFormatProtocol
             stateController.setLiveSegmentDurationUs(
                 getVideo()?.videoId,
-                if (formatInfo.isLive && isMadeOfFormats) formatInfo.segmentDurationUs.toLong() else -1L
+                if (formatInfo.isLive() && isMadeOfFormats) formatInfo.getSegmentDurationUs().toLong() else -1L
             )
         }
 
@@ -1066,9 +1066,9 @@ class VideoLoaderController : BasePlayerController() {
         }
 
         // Their average bitrates, before the player's tracks are known (see FormatAttempts#onTracks)
-        FormatAttempts.onFormats(if (mFormatProtocol != null) formatInfo.adaptiveFormats else null)
+        FormatAttempts.onFormats(if (mFormatProtocol != null) formatInfo.getAdaptiveFormats() else null)
         FormatAttempts.onSource(mFormatClient, mFormatProtocol)
-        FormatAttempts.onFormatsMade(formatInfo.createdTimeMs, mFormatsAskedMs)
+        FormatAttempts.onFormatsMade(formatInfo.getCreatedTimeMs(), mFormatsAskedMs)
         player.showBackground(bgImageUrl) // remove bg (if video playing) or set another bg
     }
 
@@ -1125,7 +1125,7 @@ class VideoLoaderController : BasePlayerController() {
      * formats): nothing for the legacy HLS merge to add then
      */
     private fun hasNativePremiumFormats(formatInfo: MediaItemFormatInfo): Boolean {
-        val adaptiveFormats = formatInfo.adaptiveFormats ?: return false
+        val adaptiveFormats = formatInfo.getAdaptiveFormats() ?: return false
 
         for (format in adaptiveFormats) {
             if (TrackSelectorUtil.isHighBitrateITag(format.getITag())) {
@@ -1171,7 +1171,7 @@ class VideoLoaderController : BasePlayerController() {
      * The YouTube client's name, e.g. TV
      */
     private fun getClientName(formatInfo: MediaItemFormatInfo): String? {
-        val client = formatInfo.clientInfo ?: return null
+        val client = formatInfo.getClientInfo() ?: return null
 
         return if (client is Enum<*>) client.name else client.getClientName()
     }
@@ -1182,7 +1182,7 @@ class VideoLoaderController : BasePlayerController() {
     private fun isLiveClientToSwitch(formatInfo: MediaItemFormatInfo): Boolean {
         val video = getVideo() ?: return false
 
-        if (!formatInfo.isLive || "OK" != formatInfo.playabilityStatus) {
+        if (!formatInfo.isLive() || "OK" != formatInfo.getPlayabilityStatus()) {
             return false
         }
 
@@ -1193,7 +1193,7 @@ class VideoLoaderController : BasePlayerController() {
 
         val isToSwitch = ++mLiveClientSwitches <= MAX_LIVE_CLIENT_SWITCHES
         rememberLiveSwitches(video.videoId, isToSwitch)
-        rememberLiveSwitches(formatInfo.channelId, isToSwitch)
+        rememberLiveSwitches(formatInfo.getChannelId(), isToSwitch)
 
         return isToSwitch
     }
@@ -1214,15 +1214,15 @@ class VideoLoaderController : BasePlayerController() {
      * What the formats had, of the ones the player plays from: a live stream's answer may have none of them
      */
     private fun addMediaDetails(failure: PlayerFailure, formatInfo: MediaItemFormatInfo) {
-        failure.detail("live", formatInfo.isLive)
-            .detail("liveContent", formatInfo.isLiveContent)
-            .detail("startTimeMs", formatInfo.startTimeMs)
+        failure.detail("live", formatInfo.isLive())
+            .detail("liveContent", formatInfo.isLiveContent())
+            .detail("startTimeMs", formatInfo.getStartTimeMs())
             .detail("sabrFormats", formatInfo.containsSabrFormats())
             .detail("dashFormats", formatInfo.containsDashFormats())
             .detail("hlsManifest", formatInfo.containsHlsUrl())
             .detail("dashManifest", formatInfo.containsDashUrl())
             .detail("urlFormats", formatInfo.containsUrlFormats())
-            .detail("serverAbrUrl", formatInfo.serverAbrStreamingUrl != null)
+            .detail("serverAbrUrl", formatInfo.getServerAbrStreamingUrl() != null)
     }
 
     /**
@@ -1510,7 +1510,7 @@ class VideoLoaderController : BasePlayerController() {
     private fun showPickedClientFallback(formatInfo: MediaItemFormatInfo) {
         val picked = getPickedClient()
 
-        if (picked == null || picked == mFormatClient || formatInfo.isUnplayable || mIsPickedClientFallbackShown) {
+        if (picked == null || picked == mFormatClient || formatInfo.isUnplayable() || mIsPickedClientFallbackShown) {
             return
         }
 
@@ -1588,7 +1588,7 @@ class VideoLoaderController : BasePlayerController() {
                 .video(video)
                 .embed(isEmbedPlayer())
                 .source(mFormatClient, null)
-                .playability(formatInfo.playabilityStatus, formatInfo.playabilityReason)
+                .playability(formatInfo.getPlayabilityStatus(), formatInfo.getPlayabilityReason())
                 .clientAttempts(if (video != null) ClientAttempts.get(video.videoId) else null)
         )
     }
@@ -2156,7 +2156,7 @@ class VideoLoaderController : BasePlayerController() {
 
     @VisibleForTesting
     fun getPrefetchObserve(videoId: String): Observable<Void> =
-        YouTubeServiceManager.instance().mediaItemService.prefetchFormatInfoObserve(videoId)
+        YouTubeServiceManager.instance().getMediaItemService().prefetchFormatInfoObserve(videoId)
 
     /**
      * The mode goes on to the next video (the queue aside). The reverse order is the next video too outside a playlist or a channel.
@@ -2313,22 +2313,22 @@ class VideoLoaderController : BasePlayerController() {
             return false
         }
 
-        if (getPlayerTweaksData().isHlsStreamsForced && formatInfo.isLive && formatInfo.containsHlsUrl()) {
+        if (getPlayerTweaksData().isHlsStreamsForced && formatInfo.isLive() && formatInfo.containsHlsUrl()) {
             return false
         }
 
         // Not enough info for full length live streams
-        if (formatInfo.isLive && formatInfo.startTimeMs == 0L) {
+        if (formatInfo.isLive() && formatInfo.getStartTimeMs() == 0L) {
             return false
         }
 
         // Live dash url doesn't work with None buffer
         //if (formatInfo.isLive() && (getPlayerTweaksData().isDashUrlStreamsForced() || getPlayerData().getVideoBufferType() == PlayerData.BUFFER_NONE)) {
-        if (formatInfo.isLive && getPlayerTweaksData().isDashUrlStreamsForced && formatInfo.containsDashUrl()) {
+        if (formatInfo.isLive() && getPlayerTweaksData().isDashUrlStreamsForced && formatInfo.containsDashUrl()) {
             return false
         }
 
-        if (formatInfo.isLive && getPlayerTweaksData().isHlsStreamsForced && formatInfo.containsHlsUrl()) {
+        if (formatInfo.isLive() && getPlayerTweaksData().isHlsStreamsForced && formatInfo.containsHlsUrl()) {
             return false
         }
 
@@ -2336,11 +2336,11 @@ class VideoLoaderController : BasePlayerController() {
     }
 
     private fun acceptDashLive(formatInfo: MediaItemFormatInfo): Boolean {
-        if (getPlayerTweaksData().isHlsStreamsForced && formatInfo.isLive && formatInfo.containsHlsUrl()) {
+        if (getPlayerTweaksData().isHlsStreamsForced && formatInfo.isLive() && formatInfo.containsHlsUrl()) {
             return false
         }
 
-        return formatInfo.isLive && formatInfo.containsDashUrl()
+        return formatInfo.isLive() && formatInfo.containsDashUrl()
     }
 
     override fun onMetadata(metadata: MediaItemMetadata?) {
@@ -2376,7 +2376,7 @@ class VideoLoaderController : BasePlayerController() {
 
         if (playlistInfo != null) {
             mWholePlaylist = findWholePlaylist(
-                metadata?.suggestions, getShufflePlaylistId(current), current.videoId,
+                metadata?.getSuggestions()?.filterNotNull(), getShufflePlaylistId(current), current.videoId,
                 playlistInfo.getSize()
             )
         }
@@ -2453,8 +2453,8 @@ class VideoLoaderController : BasePlayerController() {
                 }
 
                 // Not the playlist's, or the one playing (its index unknown)
-                if (metadata.nextVideo == null || metadata.videoId == null ||
-                    metadata.videoId == current.videoId
+                if (metadata.getNextVideo() == null || metadata.getVideoId() == null ||
+                    metadata.getVideoId() == current.videoId
                 ) {
                     return@execute
                 }
@@ -2470,7 +2470,7 @@ class VideoLoaderController : BasePlayerController() {
      */
     @VisibleForTesting
     fun getShuffleObserve(playlistId: String, index: Int): Observable<MediaItemMetadata> =
-        YouTubeServiceManager.instance().mediaItemService.getMetadataObserve(null, playlistId, index, null)
+        YouTubeServiceManager.instance().getMediaItemService().getMetadataObserve(null, playlistId, index, null)
 
     private fun setShuffledNext(current: Video, next: MediaItem) {
         current.nextMediaItem = next
@@ -2540,9 +2540,9 @@ class VideoLoaderController : BasePlayerController() {
 
         // Fix stretched video for a couple milliseconds (before the onVideoSizeChanged gets called)
         if (formatInfo.containsDashFormats()) {
-            val format = formatInfo.adaptiveFormats!![0]
-            val width = format.width
-            val height = format.height
+            val format = formatInfo.getAdaptiveFormats()!![0]
+            val width = format.getWidth()
+            val height = format.getHeight()
             val isShorts = width < height
             if (width > 0 && height > 0 && (getPlayerData().aspectRatio == PlayerConstants.ASPECT_RATIO_DEFAULT || isShorts)) {
                 player.setAspectRatio(width.toFloat() / height)
@@ -2559,7 +2559,7 @@ class VideoLoaderController : BasePlayerController() {
     @VisibleForTesting
     @JvmStatic
     fun isUpcoming(formatInfo: MediaItemFormatInfo): Boolean =
-        STATUS_LIVE_STREAM_OFFLINE == formatInfo.playabilityStatus
+        STATUS_LIVE_STREAM_OFFLINE == formatInfo.getPlayabilityStatus()
 
     /**
      * Of one with no formats: every 30 s. Of a premiere or a live stream that starts later, half the time till it's to start, between
@@ -2569,7 +2569,7 @@ class VideoLoaderController : BasePlayerController() {
     @VisibleForTesting
     @JvmStatic
     fun getEmptyFormatsReloadMs(formatInfo: MediaItemFormatInfo, nowMs: Long): Int {
-        val startMs = if (isUpcoming(formatInfo)) DateHelper.toUnixTimeMs(formatInfo.startTimestamp) else 0
+        val startMs = if (isUpcoming(formatInfo)) DateHelper.toUnixTimeMs(formatInfo.getStartTimestamp()) else 0
 
         if (startMs <= nowMs) {
             return EMPTY_FORMATS_RELOAD_MS
@@ -2619,7 +2619,7 @@ class VideoLoaderController : BasePlayerController() {
         }
 
         for (group in groups) {
-            val items = group?.mediaItems
+            val items = group.getMediaItems()
 
             if (items == null) {
                 continue
@@ -2629,9 +2629,9 @@ class VideoLoaderController : BasePlayerController() {
             var hasCurrent = false
 
             for (item in items) {
-                if (item != null && item.videoId != null && playlistId == item.playlistId) {
+                if (item != null && item.getVideoId() != null && playlistId == item.getPlaylistId()) {
                     playlist.add(item)
-                    hasCurrent = hasCurrent or (videoId == item.videoId)
+                    hasCurrent = hasCurrent or (videoId == item.getVideoId())
                 }
             }
 
@@ -2654,7 +2654,7 @@ class VideoLoaderController : BasePlayerController() {
         val others = ArrayList<MediaItem>()
 
         for (item in items) {
-            if (!Helpers.equals(item.videoId, videoId) && !item.isUpcoming()) {
+            if (!Helpers.equals(item.getVideoId(), videoId) && !item.isUpcoming()) {
                 others.add(item)
             }
         }
@@ -2840,7 +2840,7 @@ class VideoLoaderController : BasePlayerController() {
             Log.d(TAG, String.format("Fetching the formats of the focused video: %s", videoId))
             sFocusPrefetchVideoId = videoId
             // Named as the focused card's in a start's lock wait (see FormatInfoWrapper#LOCK_FOCUS_PREFETCH in MediaServiceCore)
-            val prefetch = YouTubeServiceManager.instance().mediaItemService.prefetchFocusedFormatInfoObserve(videoId)
+            val prefetch = YouTubeServiceManager.instance().getMediaItemService().prefetchFocusedFormatInfoObserve(videoId)
             sFocusPrefetchAction = RxHelper.execute(
                 prefetch,
                 null,

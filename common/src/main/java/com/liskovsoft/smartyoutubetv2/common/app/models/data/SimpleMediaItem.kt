@@ -105,11 +105,11 @@ class SimpleMediaItem private constructor() : MediaItem {
 
     override fun getVideoPreviewUrl(): String? = mVideoPreviewUrl
 
-    override fun getAudioChannelConfig(): String? = null
+    override fun getAudioChannelConfig(): String = ""
 
-    override fun getPurchasePrice(): String? = null
+    override fun getPurchasePrice(): String = ""
 
-    override fun getRentalPrice(): String? = null
+    override fun getRentalPrice(): String = ""
 
     override fun getRatingStyle(): Int = 0
 
@@ -126,16 +126,16 @@ class SimpleMediaItem private constructor() : MediaItem {
         fun from(metadata: MediaItemMetadata): MediaItem {
             val mediaItem = SimpleMediaItem()
 
-            mediaItem.mTitle = metadata.title
-            mediaItem.mSecondTitle = metadata.secondTitle
-            mediaItem.mVideoId = metadata.videoId
+            mediaItem.mTitle = metadata.getTitle()
+            mediaItem.mSecondTitle = metadata.getSecondTitle()
+            mediaItem.mVideoId = metadata.getVideoId()
 
-            val playlistInfo = metadata.playlistInfo
-            val nextVideo = metadata.nextVideo
-            mediaItem.mPlaylistId = if (playlistInfo != null) playlistInfo.playlistId else nextVideo?.playlistId
+            val playlistInfo = metadata.getPlaylistInfo()
+            val nextVideo = metadata.getNextVideo()
+            mediaItem.mPlaylistId = if (playlistInfo != null) playlistInfo.getPlaylistId() else nextVideo?.getPlaylistId()
 
-            mediaItem.mParams = metadata.params
-            mediaItem.mChannelId = metadata.channelId
+            mediaItem.mParams = metadata.getParams()
+            mediaItem.mChannelId = metadata.getChannelId()
 
             return mediaItem
         }
@@ -172,9 +172,9 @@ class SimpleMediaItem private constructor() : MediaItem {
             mediaItem.mClickTrackingParams = video.clickTrackingParams
             val videoMediaItem = video.mediaItem
             if (videoMediaItem != null) {
-                mediaItem.mFeedbackToken = videoMediaItem.feedbackToken
-                mediaItem.mFeedbackToken2 = videoMediaItem.feedbackToken2
-                mediaItem.mFeedbackEndpoint = videoMediaItem.feedbackEndpoint
+                mediaItem.mFeedbackToken = videoMediaItem.getFeedbackToken()
+                mediaItem.mFeedbackToken2 = videoMediaItem.getFeedbackToken2()
+                mediaItem.mFeedbackEndpoint = videoMediaItem.getFeedbackEndpoint()
             }
 
             return mediaItem

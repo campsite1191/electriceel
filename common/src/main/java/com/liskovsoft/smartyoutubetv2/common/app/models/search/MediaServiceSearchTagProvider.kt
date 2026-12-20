@@ -14,7 +14,7 @@ class MediaServiceSearchTagProvider(private val mIgnoreEmptyQuery: Boolean) : Se
 
     init {
         val service = YouTubeServiceManager.instance()
-        mContentService = service.contentService
+        mContentService = service.getContentService()
     }
 
     override fun search(query: String?, callback: SearchTagsProvider.ResultsCallback?) {

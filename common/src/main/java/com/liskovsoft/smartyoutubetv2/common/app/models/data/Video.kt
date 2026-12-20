@@ -498,7 +498,7 @@ class Video {
 
     fun hasNextPlaylist(): Boolean {
         val playlistId = getPlaylistId()
-        return hasNextItem() && playlistId != null && playlistId == nextMediaItem?.playlistId
+        return hasNextItem() && playlistId != null && playlistId == nextMediaItem?.getPlaylistId()
     }
 
     /**
@@ -704,7 +704,7 @@ class Video {
             return
         }
 
-        if (isLive && !metadata.isLive) {
+        if (isLive && !metadata.isLive()) {
             isLiveEnd = true
         }
 
@@ -713,41 +713,41 @@ class Video {
         // NOTE: Upcoming videos metadata wrongly reported as live
         val keepExistingTitle = mMetadataTitle != null && (isUnplayable || isUpcoming)
         if (!keepExistingTitle) {
-            mMetadataTitle = metadata.title
+            mMetadataTitle = metadata.getTitle()
         }
-        mMetadataSecondTitle = metadata.secondTitle
+        mMetadataSecondTitle = metadata.getSecondTitle()
         // A video opened by its id alone (e.g. a link, a cast, the launcher's channels) has no card: else it's kept in the history
         // played here without a title (see VideoStateService). The image comes from the id (see CardImageUrls).
         if (title == null) {
-            title = metadata.title
+            title = metadata.getTitle()
         }
         if (secondTitle == null) {
-            secondTitle = metadata.secondTitle
+            secondTitle = metadata.getSecondTitle()
         }
         // NOTE: Upcoming videos metadata wrongly reported as live (live == true, upcoming == false)
         //isLive = metadata.isLive();
         //isUpcoming = metadata.isUpcoming();
 
         // No checks. This data wasn't existed before sync.
-        if (metadata.description != null) {
-            description = metadata.description
+        if (metadata.getDescription() != null) {
+            description = metadata.getDescription()
         }
-        channelId = metadata.channelId
+        channelId = metadata.getChannelId()
         nextMediaItem = findNextVideo(metadata)
-        shuffleMediaItem = metadata.shuffleVideo
-        playlistInfo = metadata.playlistInfo
-        isSubscribed = metadata.isSubscribed
-        likeCount = metadata.likeCount
-        commentCount = metadata.commentCount
-        subscriberCount = metadata.subscriberCount
-        notificationStates = metadata.notificationStates
-        author = metadata.author
-        isVerified = metadata.isAuthorVerified
-        collaborators = fromCollaborators(metadata.collaborators)
-        mDurationMs = metadata.durationMs
+        shuffleMediaItem = metadata.getShuffleVideo()
+        playlistInfo = metadata.getPlaylistInfo()
+        isSubscribed = metadata.isSubscribed()
+        likeCount = metadata.getLikeCount()
+        commentCount = metadata.getCommentCount()
+        subscriberCount = metadata.getSubscriberCount()
+        notificationStates = metadata.getNotificationStates()?.filterNotNull()
+        author = metadata.getAuthor()
+        isVerified = metadata.isAuthorVerified()
+        collaborators = fromCollaborators(metadata.getCollaborators())
+        mDurationMs = metadata.getDurationMs()
         // A card may not say it (e.g. the next video of autoplay, a link): the video's own badge does
-        if (metadata.membersLabel != null) {
-            membersLabel = metadata.membersLabel
+        if (metadata.getMembersLabel() != null) {
+            membersLabel = metadata.getMembersLabel()
         }
         mediaItem = toMediaItem() // Fix subscribe during playback (see PlayerUIController.callMediaItemObservable)
         isSynced = true
@@ -770,25 +770,25 @@ class Video {
             return
         }
 
-        mMetadataTitle = formatInfo.playabilityReason // null if has media formats
+        mMetadataTitle = formatInfo.getPlayabilityReason() // null if has media formats
 
-        isLive = formatInfo.isLive
+        isLive = formatInfo.isLive()
         if (isLive) {
             isUpcoming = false
         }
 
         if (description == null) {
-            description = formatInfo.description
+            description = formatInfo.getDescription()
         }
 
         // Published time used on live videos only
-        if (formatInfo.isLive) {
-            startTimeMs = if (formatInfo.startTimeMs > 0) formatInfo.startTimeMs else DateHelper.toUnixTimeMs(formatInfo.startTimestamp)
-            mStartSegmentNum = formatInfo.startSegmentNum
+        if (formatInfo.isLive()) {
+            startTimeMs = if (formatInfo.getStartTimeMs() > 0) formatInfo.getStartTimeMs() else DateHelper.toUnixTimeMs(formatInfo.getStartTimestamp())
+            mStartSegmentNum = formatInfo.getStartSegmentNum()
         }
 
-        volume = formatInfo.volumeLevel
-        isUnplayable = formatInfo.isUnplayable
+        volume = formatInfo.getVolumeLevel()
+        isUnplayable = formatInfo.isUnplayable()
     }
 
     fun sync(dislikeData: DislikeData?) {
@@ -796,8 +796,8 @@ class Video {
             return
         }
 
-        val likeCountNew = dislikeData.likeCount
-        val dislikeCountNew = dislikeData.dislikeCount
+        val likeCountNew = dislikeData.getLikeCount()
+        val dislikeCountNew = dislikeData.getDislikeCount()
         if (likeCountNew != null) {
             likeCount = likeCountNew
         }
@@ -845,19 +845,19 @@ class Video {
             return null
         }
 
-        var nextVideo = metadata.nextVideo
+        var nextVideo = metadata.getNextVideo()
 
         // BUGFIX: player closed after last video from the remote queue
         if (nextVideo == null && isRemote) {
-            val suggestions = metadata.suggestions
+            val suggestions = metadata.getSuggestions()
 
             if (suggestions != null && suggestions.size > 1) {
-                val mediaItems = suggestions[1].mediaItems
+                val mediaItems = suggestions[1]?.getMediaItems()
                 val blockedChannelData = BlockedChannelData.instance(GlobalPreferences.context())
                 val aiSListManager = AiSListManager.instance(GlobalPreferences.context())
                 nextVideo = Helpers.findFirst(mediaItems) { item ->
                     // TV cards carry only the channel name: its handle was looked up with the suggestions (see HiddenVideoResolver)
-                    val handle = item?.channelHandle ?: aiSListManager.getCachedHandle(
+                    val handle = item?.getChannelHandle() ?: aiSListManager.getCachedHandle(
                         AiSListManager.getLookupKey(Video.from(item)),
                         AiSListFilterData.SECTION_SUGGESTIONS
                     )
@@ -867,7 +867,7 @@ class Video {
                     }
 
                     if (blockedChannelData.isEmpty) {
-                        return@findFirst item?.videoId != null
+                        return@findFirst item?.getVideoId() != null
                     }
 
                     val video = item?.let { Video.from(it) }
@@ -1002,38 +1002,38 @@ class Video {
 
             val video = Video()
 
-            video.id = item.id
-            video.title = item.title
-            video.secondTitle = item.secondTitle
-            video.category = item.contentType
-            video.itemType = item.type
-            video.videoId = item.videoId
-            video.channelId = item.channelId
-            video.channelHandle = item.channelHandle
-            video.bgImageUrl = item.backgroundImageUrl
-            video.cardImageUrl = item.cardImageUrl
-            video.author = item.author
-            video.percentWatched = item.percentWatched.toFloat()
-            video.startTimeSeconds = item.startTimeSeconds
-            video.badge = item.badgeText
+            video.id = item.getId()
+            video.title = item.getTitle()
+            video.secondTitle = item.getSecondTitle()
+            video.category = item.getContentType()
+            video.itemType = item.getType()
+            video.videoId = item.getVideoId()
+            video.channelId = item.getChannelId()
+            video.channelHandle = item.getChannelHandle()
+            video.bgImageUrl = item.getBackgroundImageUrl()
+            video.cardImageUrl = item.getCardImageUrl()
+            video.author = item.getAuthor()
+            video.percentWatched = item.getPercentWatched().toFloat()
+            video.startTimeSeconds = item.getStartTimeSeconds()
+            video.badge = item.getBadgeText()
             video.hasNewContent = item.hasNewContent()
-            video.previewUrl = item.videoPreviewUrl
-            video.playlistId = item.playlistId
-            video.playlistIndex = item.playlistIndex
-            video.playlistParams = item.params
-            video.reloadPageKey = item.reloadPageKey
-            video.isLive = item.isLive
-            video.isUpcoming = item.isUpcoming
+            video.previewUrl = item.getVideoPreviewUrl()
+            video.playlistId = item.getPlaylistId()
+            video.playlistIndex = item.getPlaylistIndex()
+            video.playlistParams = item.getParams()
+            video.reloadPageKey = item.getReloadPageKey()
+            video.isLive = item.isLive()
+            video.isUpcoming = item.isUpcoming()
             // As everything tells a short (see YouTubeHelper.isShort): its card, the row of shorts it makes and the player's Shorts behaviours.
             // Not with the legacy UI's guess: the service marks the shorts of its tiles (see BaseMediaGroup), the others are modern tiles.
             video.isShorts = YouTubeHelper.isShort(item, false)
-            video.isMovie = item.isMovie
-            video.isShow = item.isShow
-            video.membersLabel = item.membersLabel
-            video.channelTab = item.channelTab
-            video.clickTrackingParams = item.clickTrackingParams
-            video.mDurationMs = item.durationMs
-            video.searchQuery = item.searchQuery
+            video.isMovie = item.isMovie()
+            video.isShow = item.isShow()
+            video.membersLabel = item.getMembersLabel()
+            video.channelTab = item.getChannelTab()
+            video.clickTrackingParams = item.getClickTrackingParams()
+            video.mDurationMs = item.getDurationMs()
+            video.searchQuery = item.getSearchQuery()
             video.mediaItem = item
 
             return video
@@ -1097,28 +1097,28 @@ class Video {
         fun from(chapter: ChapterItem): Video {
             val video = Video()
             video.isChapter = true
-            video.title = chapter.title
-            video.cardImageUrl = chapter.cardImageUrl
-            video.startTimeMs = chapter.startTimeMs
-            video.badge = ServiceHelper.millisToTimeText(chapter.startTimeMs)
+            video.title = chapter.getTitle()
+            video.cardImageUrl = chapter.getCardImageUrl()
+            video.startTimeMs = chapter.getStartTimeMs()
+            video.badge = ServiceHelper.millisToTimeText(chapter.getStartTimeMs())
             return video
         }
 
         @JvmStatic
         fun from(group: ItemGroup): Video {
             val video = Video()
-            video.title = group.title
-            video.cardImageUrl = group.iconUrl
-            video.channelGroupId = group.id
+            video.title = group.getTitle()
+            video.cardImageUrl = group.getIconUrl()
+            video.channelGroupId = group.getId()
             return video
         }
 
         @JvmStatic
         fun from(channel: ItemGroup.Item): Video {
             val video = Video()
-            video.title = channel.title
-            video.cardImageUrl = channel.iconUrl
-            video.channelId = channel.channelId
+            video.title = channel.getTitle()
+            video.cardImageUrl = channel.getIconUrl()
+            video.channelId = channel.getChannelId()
             return video
         }
 
@@ -1128,13 +1128,13 @@ class Video {
         @JvmStatic
         fun from(collaborator: Collaborator): Video {
             val video = Video()
-            video.channelId = collaborator.channelId
-            video.title = collaborator.title
-            video.author = collaborator.title
-            video.channelHandle = collaborator.handle
-            video.cardImageUrl = collaborator.avatarUrl
-            video.subscriberCount = collaborator.subscriberCount
-            video.isSubscribed = collaborator.isSubscribed
+            video.channelId = collaborator.getChannelId()
+            video.title = collaborator.getTitle()
+            video.author = collaborator.getTitle()
+            video.channelHandle = collaborator.getHandle()
+            video.cardImageUrl = collaborator.getAvatarUrl()
+            video.subscriberCount = collaborator.getSubscriberCount()
+            video.isSubscribed = collaborator.isSubscribed()
             return video
         }
 
@@ -1297,7 +1297,7 @@ class Video {
             val result = ArrayList<Video>()
 
             for (collaborator in collaborators) {
-                if (collaborator != null && collaborator.channelId != null) {
+                if (collaborator != null && collaborator.getChannelId() != null) {
                     result.add(from(collaborator))
                 }
             }

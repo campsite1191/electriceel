@@ -52,7 +52,7 @@ class CensoredWordsController : BasePlayerController(), OnDataChange {
             mRanges = null
         }
 
-        mCaptionUrl = if (formatInfo.isLive) null else findCaptionUrl(formatInfo.subtitles)
+        mCaptionUrl = if (formatInfo.isLive()) null else findCaptionUrl(formatInfo.getSubtitles())
         loadRanges()
     }
 
@@ -131,9 +131,9 @@ class CensoredWordsController : BasePlayerController(), OnDataChange {
         }
 
         for (subtitle in subtitles) {
-            val url = subtitle.baseUrl
+            val url = subtitle.getBaseUrl()
 
-            if (TYPE_ASR == subtitle.type && url != null && !url.contains(PARAM_TRANSLATED) && !url.contains(PARAM_VARIANT_DUB)) {
+            if (TYPE_ASR == subtitle.getType() && url != null && !url.contains(PARAM_TRANSLATED) && !url.contains(PARAM_VARIANT_DUB)) {
                 val query = UrlQueryStringFactory.parse(url)
                 query.set("fmt", CensoredWords.CAPTION_FORMAT)
                 return query.toString()

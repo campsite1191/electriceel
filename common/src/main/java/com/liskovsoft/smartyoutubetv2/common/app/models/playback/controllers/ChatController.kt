@@ -23,7 +23,7 @@ class ChatController : BasePlayerController() {
     private var mLiveChatKey: String? = null
 
     override fun onInit() {
-        mChatService = YouTubeServiceManager.instance().liveChatService
+        mChatService = YouTubeServiceManager.instance().getLiveChatService()
     }
 
     /**
@@ -38,7 +38,7 @@ class ChatController : BasePlayerController() {
     override fun onMetadata(metadata: MediaItemMetadata?) {
         val player = getPlayer() ?: return
 
-        mLiveChatKey = metadata?.liveChatKey
+        mLiveChatKey = metadata?.getLiveChatKey()
 
         if (mLiveChatKey != null) {
             player.setButtonState(R.id.action_chat, if (getPlayerData().isLiveChatEnabled) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
@@ -61,7 +61,7 @@ class ChatController : BasePlayerController() {
         mChatAction = mChatService.openLiveChatObserve(liveChatKey)
             .subscribe(
                 { chatItem ->
-                    Log.d(TAG, chatItem.message)
+                    Log.d(TAG, chatItem.getMessage() ?: "null")
                     if (checkItem(chatItem)) {
                         chatReceiver.addChatItem(chatItem)
                     }
@@ -148,7 +148,7 @@ class ChatController : BasePlayerController() {
     }
 
     private fun checkItem(chatItem: ChatItem?): Boolean {
-        val authorName = chatItem?.authorName ?: return false
+        val authorName = chatItem?.getAuthorName() ?: return false
 
         for (spammer in BLACK_LIST) {
             if (authorName.lowercase().contains(spammer.lowercase())) {

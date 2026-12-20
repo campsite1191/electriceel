@@ -4483,7 +4483,7 @@ class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         // A load of its own: MediaServiceManager's are one at a time, a check as it buffers would drop a video menu's (e.g. a like's),
         // and a menu opened would drop the check
         RxHelper.disposeActions(mLiveEndMetadataAction)
-        val service = YouTubeServiceManager.instance().mediaItemService
+        val service = YouTubeServiceManager.instance().getMediaItemService()
         val mediaItem = video.mediaItem
         val observable: Observable<MediaItemMetadata> = if (mediaItem != null) service.getMetadataObserve(mediaItem)
         else service.getMetadataObserve(video.videoId, video.getPlaylistId(), video.playlistIndex, video.playlistParams)
@@ -4498,7 +4498,7 @@ class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      * is of a stream with nothing left to play
      */
     private fun onLiveEndChecked(video: Video, @Nullable metadata: MediaItemMetadata?) {
-        if (metadata == null || metadata.isLive || getVideo() !== video) {
+        if (metadata == null || metadata.isLive() || getVideo() !== video) {
             return
         }
 

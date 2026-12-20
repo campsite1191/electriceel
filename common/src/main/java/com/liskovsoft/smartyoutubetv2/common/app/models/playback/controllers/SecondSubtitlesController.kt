@@ -110,9 +110,9 @@ class SecondSubtitlesController : BasePlayerController(), OnDataChange {
         constructor(url: String, mimeType: String, first: MediaSubtitle?, isOwn: Boolean) : this(
             url,
             mimeType,
-            first?.baseUrl,
-            first?.mimeType,
-            first != null && TYPE_ASR == first.type && !isTranslation(first),
+            first?.getBaseUrl(),
+            first?.getMimeType(),
+            first != null && TYPE_ASR == first.getType() && !isTranslation(first),
             isOwn
         )
     }
@@ -131,9 +131,9 @@ class SecondSubtitlesController : BasePlayerController(), OnDataChange {
             reset(video.videoId)
         }
 
-        mSubtitles = formatInfo.subtitles
-        mIsLive = formatInfo.isLive
-        mVisitorCookie = formatInfo.visitorCookie
+        mSubtitles = formatInfo.getSubtitles()
+        mIsLive = formatInfo.isLive()
+        mVisitorCookie = formatInfo.getVisitorCookie()
         update(false)
     }
 
@@ -311,35 +311,38 @@ class SecondSubtitlesController : BasePlayerController(), OnDataChange {
             }
 
             val first = findFirst(subtitles, firstLanguage)
+            val firstUrl = first?.getBaseUrl()
 
             // Shown already
-            if (first == null || first.baseUrl == null || isSameLanguage(first.languageCode, language)) {
+            if (first == null || firstUrl == null || isSameLanguage(first.getLanguageCode(), language)) {
                 return null
             }
 
             // The video's own in that language: written by people, not translated. Shifted into step with a first caption track when
             // they're off by one time (measured under people's captions only, see SubtitleAligner#shift).
             for (subtitle in subtitles) {
-                if (subtitle !== first && subtitle.baseUrl != null && !isTranslation(subtitle) && TYPE_ASR != subtitle.type
-                    && language.equals(subtitle.languageCode, ignoreCase = true)
+                val subtitleUrl = subtitle.getBaseUrl()
+                if (subtitle !== first && subtitleUrl != null && !isTranslation(subtitle) && TYPE_ASR != subtitle.getType()
+                    && language.equals(subtitle.getLanguageCode(), ignoreCase = true)
                 ) {
-                    val isCaptionTrack = TYPE_ASR != first.type && !isTranslation(first)
-                    return Source(subtitle.baseUrl, subtitle.mimeType, if (isCaptionTrack) first else null, true)
+                    val isCaptionTrack = TYPE_ASR != first.getType() && !isTranslation(first)
+                    return Source(subtitleUrl, subtitle.getMimeType(), if (isCaptionTrack) first else null, true)
                 }
             }
 
             // The first's translation: its times, put in step with its lines (see SubtitleAligner)
             if (first.isTranslatable()) {
-                val url = translate(first.baseUrl, language)
+                val url = translate(firstUrl, language)
                 // The original under its translation: as it was made, not a translation
-                return Source(url, first.mimeType, if (url.contains(PARAM_TRANSLATED + "=")) first else null)
+                return Source(url, first.getMimeType(), if (url.contains(PARAM_TRANSLATED + "=")) first else null)
             }
 
             // Any other in that language, e.g. the translation of the automatic captions
             for (subtitle in subtitles) {
-                if (subtitle !== first && subtitle.baseUrl != null && language.equals(subtitle.languageCode, ignoreCase = true)) {
+                val subtitleUrl = subtitle.getBaseUrl()
+                if (subtitle !== first && subtitleUrl != null && language.equals(subtitle.getLanguageCode(), ignoreCase = true)) {
                     // Put in step only with the first it's a translation of: one of the automatic captions has other sentences
-                    return Source(subtitle.baseUrl, subtitle.mimeType, if (isTranslationOf(subtitle, first)) first else null)
+                    return Source(subtitleUrl, subtitle.getMimeType(), if (isTranslationOf(subtitle, first)) first else null)
                 }
             }
 
@@ -363,7 +366,7 @@ class SecondSubtitlesController : BasePlayerController(), OnDataChange {
             val automatic = ArrayList<MediaSubtitle>()
 
             for (subtitle in subtitles) {
-                if (TYPE_ASR == subtitle.type && !isTranslation(subtitle)) {
+                if (TYPE_ASR == subtitle.getType() && !isTranslation(subtitle)) {
                     automatic.add(subtitle)
                 } else {
                     addLanguage(languages, subtitle)
@@ -371,7 +374,7 @@ class SecondSubtitlesController : BasePlayerController(), OnDataChange {
             }
 
             for (subtitle in automatic) {
-                val code = subtitle.languageCode
+                val code = subtitle.getLanguageCode()
 
                 if (code != null && !containsMainLanguage(languages, code)) {
                     addLanguage(languages, subtitle)
@@ -389,7 +392,7 @@ class SecondSubtitlesController : BasePlayerController(), OnDataChange {
          * A translation's name over a caption track's
          */
         private fun addLanguage(languages: MutableMap<String, Language>, subtitle: MediaSubtitle) {
-            val code = subtitle.languageCode ?: return
+            val code = subtitle.getLanguageCode() ?: return
             val name = getName(subtitle) ?: return
 
             if (code.isEmpty() || name.isEmpty()) {
@@ -425,7 +428,7 @@ class SecondSubtitlesController : BasePlayerController(), OnDataChange {
         @Nullable
         private fun findFirst(subtitles: List<MediaSubtitle>, firstLanguage: String): MediaSubtitle? {
             for (subtitle in subtitles) {
-                val name = subtitle.name ?: subtitle.languageCode
+                val name = subtitle.getName() ?: subtitle.getLanguageCode() ?: continue
 
                 if (firstLanguage == Util.normalizeLanguageCode(name)) {
                     return subtitle
@@ -455,13 +458,13 @@ class SecondSubtitlesController : BasePlayerController(), OnDataChange {
          * A translation of the first's file (see TranslatedCaptionTrack#getBaseUrl)
          */
         private fun isTranslationOf(subtitle: MediaSubtitle, first: MediaSubtitle): Boolean {
-            val url = subtitle.baseUrl
-            val firstUrl = first.baseUrl
+            val url = subtitle.getBaseUrl()
+            val firstUrl = first.getBaseUrl()
             return url != null && firstUrl != null && url.startsWith(firstUrl + "&" + PARAM_TRANSLATED + "=")
         }
 
         private fun isTranslation(subtitle: MediaSubtitle): Boolean {
-            val url = subtitle.baseUrl
+            val url = subtitle.getBaseUrl()
             return url != null && url.contains(PARAM_TRANSLATED + "=")
         }
 
@@ -470,13 +473,13 @@ class SecondSubtitlesController : BasePlayerController(), OnDataChange {
          */
         @Nullable
         private fun getName(subtitle: MediaSubtitle): String? {
-            var name = subtitle.name ?: return null
+            var name = subtitle.getName() ?: return null
 
             if (name.endsWith(MARKER)) {
                 name = name.substring(0, name.length - MARKER.length)
             }
 
-            if (TYPE_ASR == subtitle.type && !isTranslation(subtitle)) {
+            if (TYPE_ASR == subtitle.getType() && !isTranslation(subtitle)) {
                 name = AUTO_PATTERN.matcher(name).replaceFirst("")
             }
 

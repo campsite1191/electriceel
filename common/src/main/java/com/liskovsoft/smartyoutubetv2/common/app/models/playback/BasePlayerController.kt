@@ -278,15 +278,15 @@ abstract class BasePlayerController : PlayerEventListener {
 
     protected open fun getAppDialogPresenter(): AppDialogPresenter = AppDialogPresenter.instance(getContext())
 
-    protected open fun getCommentsService(): CommentsService = YouTubeServiceManager.instance().commentsService
+    protected open fun getCommentsService(): CommentsService = YouTubeServiceManager.instance().getCommentsService()
 
-    protected open fun getContentService(): ContentService = YouTubeServiceManager.instance().contentService
+    protected open fun getContentService(): ContentService = YouTubeServiceManager.instance().getContentService()
 
-    protected open fun getSignInService(): SignInService = YouTubeServiceManager.instance().signInService
+    protected open fun getSignInService(): SignInService = YouTubeServiceManager.instance().getSignInService()
 
-    protected open fun getNotificationsService(): NotificationsService = YouTubeServiceManager.instance().notificationsService
+    protected open fun getNotificationsService(): NotificationsService = YouTubeServiceManager.instance().getNotificationsService()
 
-    protected open fun getMediaItemService(): MediaItemService = YouTubeServiceManager.instance().mediaItemService
+    protected open fun getMediaItemService(): MediaItemService = YouTubeServiceManager.instance().getMediaItemService()
 
     protected open fun getSearchPresenter(): SearchPresenter = SearchPresenter.instance(getContext())
 

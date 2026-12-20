@@ -80,8 +80,8 @@ class SubtitlesLookupController : BasePlayerController() {
         mIsReloadDue = false
 
         // Put in by a load before (the format info cached is fetched again, see FormatInfoWrapper): looked at as its client gave it
-        if (mFound != null && formatInfo.subtitles === mFound) {
-            formatInfo.subtitles = null
+        if (mFound != null && formatInfo.getSubtitles() === mFound) {
+            formatInfo.setSubtitles(null)
         }
 
         if (!isLookupNeeded(formatInfo, client)) {
@@ -99,7 +99,7 @@ class SubtitlesLookupController : BasePlayerController() {
 
         if (found != null) {
             if (found.isNotEmpty()) {
-                formatInfo.subtitles = found
+                formatInfo.setSubtitles(found)
                 mIsLoadPending = true
             }
 
@@ -284,7 +284,7 @@ class SubtitlesLookupController : BasePlayerController() {
         @VisibleForTesting
         @JvmStatic
         fun isLookupNeeded(formatInfo: MediaItemFormatInfo, @Nullable client: String?): Boolean =
-            formatInfo.subtitles == null && !formatInfo.isUnplayable && !formatInfo.isLive &&
+            formatInfo.getSubtitles() == null && !formatInfo.isUnplayable() && !formatInfo.isLive() &&
                     (formatInfo.containsSabrFormats() || formatInfo.containsDashFormats()) &&
                     SUBTITLES_CLIENT_NAME != client
 

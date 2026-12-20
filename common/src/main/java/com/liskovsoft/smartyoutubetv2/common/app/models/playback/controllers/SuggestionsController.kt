@@ -51,7 +51,7 @@ class SuggestionsController : BasePlayerController() {
     /**
      * Of the video playing, as its metadata gave them: a video to play instead of the next one the Members setting hides (see getNext)
      */
-    private var mSuggestions: List<MediaGroup>? = null
+    private var mSuggestions: List<MediaGroup?>? = null
     private var mFocusCount = 0
     private var mNextRetryCount = 0
     private var mChapters: List<ChapterItem>? = null
@@ -107,8 +107,8 @@ class SuggestionsController : BasePlayerController() {
 
     override fun onInit() {
         mBrowseProcessor = BrowseProcessorManager(getContext(), PlaybackPresenter.instance(getContext())::syncItem)
-        mMediaItemService = YouTubeServiceManager.instance().mediaItemService
-        mContentService = YouTubeServiceManager.instance().contentService
+        mMediaItemService = YouTubeServiceManager.instance().getMediaItemService()
+        mContentService = YouTubeServiceManager.instance().getContentService()
     }
 
     override fun onNewVideo(video: Video?) {
@@ -537,7 +537,7 @@ class SuggestionsController : BasePlayerController() {
         val next = Playlist.instance().getNext()
         val shortsGroup = getShortsGroup(current)
         // YouTube's next video, but the one playing (see isSameVideo)
-        val hasNextItem = current.nextMediaItem != null && !isSameVideo(current.nextMediaItem?.videoId, current)
+        val hasNextItem = current.nextMediaItem != null && !isSameVideo(current.nextMediaItem?.getVideoId(), current)
 
         if (next != null && !isSameVideo(next.videoId, current)) {
             next.fromQueue = true
@@ -824,7 +824,8 @@ class SuggestionsController : BasePlayerController() {
 
         // Only the rows shown
         val shown: List<MediaGroup> =
-            if (suggestRows != -1 && suggestRows < suggestions.size) ArrayList(suggestions.subList(0, suggestRows)) else suggestions
+            (if (suggestRows != -1 && suggestRows < suggestions.size) ArrayList(suggestions.subList(0, suggestRows)) else suggestions)
+                .filterNotNull()
 
         // Held until the channels AiSList hides are known, so their videos never appear (see HiddenVideoResolver).
         // A new video disposes it with the rest.
@@ -887,8 +888,7 @@ class SuggestionsController : BasePlayerController() {
 
                 val remoteGroup = VideoGroup.from(remoteRow)
 
-                suggestions.remove(remoteRow)
-
+                (suggestions as MutableList<MediaGroup?>).remove(remoteRow)
                 appendRemoteQueueIfNeeded(video, remoteGroup)
             }
         } else {
