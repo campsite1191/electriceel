@@ -30,7 +30,7 @@ class CollaboratorsPresenter private constructor(context: Context?) : BasePresen
     private val dialogPresenter: AppDialogPresenter = AppDialogPresenter.instance(checkNotNull(context))
     private val mediaItemService: MediaItemService = YouTubeServiceManager.instance().getMediaItemService()
 
-    interface ChannelCallback {
+    fun interface ChannelCallback {
         fun onChannel(channel: Video)
     }
 
