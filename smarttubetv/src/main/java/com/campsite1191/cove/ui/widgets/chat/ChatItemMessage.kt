@@ -38,7 +38,7 @@ class ChatItemMessage {
             val chatMessage = chatItem.message
 
             if (chatMessage != null && chatMessage.trim().isNotEmpty()) {
-                message.text = TextUtils.concat(Utils.bold(chatItem.authorName), ": ", chatMessage)
+                message.text = TextUtils.concat(Utils.bold(chatItem.authorName!!), ": ", chatMessage)
             }
 
             message.user = ChatItemAuthor.from(chatItem)
@@ -62,7 +62,7 @@ class ChatItemMessage {
                     commentItem.replyCount,
                     if (commentItem.isLiked) "(%s)".format(context.getString(CommonR.string.you_liked)) else null
                 )
-                message.text = TextUtils.concat(Utils.bold(header), "\n", Utils.createSmallNewLine(), comment)
+                message.text = TextUtils.concat(Utils.bold(header!!), "\n", Utils.createSmallNewLine(), comment)
             }
 
             message.user = ChatItemAuthor.from(commentItem)

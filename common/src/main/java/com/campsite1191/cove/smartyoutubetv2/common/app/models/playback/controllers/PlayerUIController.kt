@@ -291,23 +291,23 @@ open class PlayerUIController : BasePlayerController() {
             )
         )
 
-        settingsPresenter.appendSingleSwitch(AppDialogUtil.createSubtitleChannelOption(getContext()))
-        settingsPresenter.appendSingleSwitch(AppDialogUtil.createSentenceSubtitlesOption(getContext()))
+        settingsPresenter.appendSingleSwitch(AppDialogUtil.createSubtitleChannelOption(getContext()!!))
+        settingsPresenter.appendSingleSwitch(AppDialogUtil.createSentenceSubtitlesOption(getContext()!!))
         settingsPresenter.appendSingleSwitch(
             AppDialogUtil.createCaptionStylesOption(
-                getContext(),
+                getContext()!!,
                 isSubtitleSelected() && StyledCaptions.isTrackStyled()
             )
         )
-        settingsPresenter.appendSingleSwitch(AppDialogUtil.createMuteCensoredWordsOption(getContext()))
+        settingsPresenter.appendSingleSwitch(AppDialogUtil.createMuteCensoredWordsOption(getContext()!!))
 
-        val stylesCategory = AppDialogUtil.createSubtitleStylesCategory(getContext())
+        val stylesCategory = AppDialogUtil.createSubtitleStylesCategory(getContext()!!)
         settingsPresenter.appendRadioCategory(stylesCategory.title, stylesCategory.options)
 
-        val sizeCategory = AppDialogUtil.createSubtitleSizeCategory(getContext())
+        val sizeCategory = AppDialogUtil.createSubtitleSizeCategory(getContext()!!)
         settingsPresenter.appendRadioCategory(sizeCategory.title, sizeCategory.options)
 
-        val positionCategory = AppDialogUtil.createSubtitlePositionCategory(getContext())
+        val positionCategory = AppDialogUtil.createSubtitlePositionCategory(getContext()!!)
         settingsPresenter.appendRadioCategory(positionCategory.title, positionCategory.options)
 
         settingsPresenter.showDialog(subtitlesOrigCategoryTitle, mSetSubtitleButtonState)
@@ -616,9 +616,9 @@ open class PlayerUIController : BasePlayerController() {
         fitVideoIntoDialog()
 
         if (mPlaylistInfos == null) {
-            AppDialogUtil.showAddToPlaylistDialog(getContext(), getVideo(), null)
+            AppDialogUtil.showAddToPlaylistDialog(getContext()!!, getVideo(), null)
         } else {
-            AppDialogUtil.showAddToPlaylistDialog(getContext(), getVideo(), null, mPlaylistInfos, mSetPlaylistAddButtonState)
+            AppDialogUtil.showAddToPlaylistDialog(getContext()!!, getVideo(), null, mPlaylistInfos, mSetPlaylistAddButtonState)
         }
     }
 
@@ -902,7 +902,7 @@ open class PlayerUIController : BasePlayerController() {
 
         val settingsPresenter = getAppDialogPresenter()
 
-        AppDialogUtil.appendSeekIntervalDialogItems(getContext(), settingsPresenter, getPlayerData(), true)
+        AppDialogUtil.appendSeekIntervalDialogItems(getContext()!!, settingsPresenter, getPlayerData(), true)
 
         settingsPresenter.showDialog()
     }
@@ -1061,7 +1061,7 @@ open class PlayerUIController : BasePlayerController() {
                 openChannel()
             }
         } else if (buttonId == R.id.action_playback_queue) {
-            AppDialogUtil.showPlaybackQueueDialog(getContext()) { item ->
+            AppDialogUtil.showPlaybackQueueDialog(getContext()!!) { item ->
                 getMainController()?.onNewVideo(item)
             }
         } else if (buttonId == R.id.action_seek_interval) {
@@ -1387,7 +1387,7 @@ open class PlayerUIController : BasePlayerController() {
         val player = getPlayer() ?: return
         val playlistInfos = mPlaylistInfos ?: return
 
-        val isSelected = AppDialogUtil.isInAnyPlaylist(getContext(), getVideo(), playlistInfos)
+        val isSelected = AppDialogUtil.isInAnyPlaylist(getContext()!!, getVideo(), playlistInfos)
 
         player.setButtonState(R.id.action_playlist_add, if (isSelected) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
     }
@@ -1592,7 +1592,7 @@ open class PlayerUIController : BasePlayerController() {
         }
 
         val category = AppDialogUtil.createPlaybackModeCategory(
-            getContext(), getVideo()
+            getContext()!!, getVideo()
         ) {
             // Picked later: the player may be gone (e.g. the opaque dialog of Android 8 stops it)
             if (getPlayer() == null) {
@@ -1680,11 +1680,11 @@ open class PlayerUIController : BasePlayerController() {
         }
 
         val settingsPresenter = getAppDialogPresenter()
-        val audioVolumeCategory = AppDialogUtil.createAudioVolumeCategory(getContext()) {
+        val audioVolumeCategory = AppDialogUtil.createAudioVolumeCategory(getContext()!!) {
             applySoundOff(if (getPlayerData().getPlayerVolume() == 0f) PlayerUI.BUTTON_OFF else PlayerUI.BUTTON_ON)
             getPlayer()?.setVolume(getPlayerData().getPlayerVolume())
         }
-        val pitchEffectCategory = AppDialogUtil.createPitchEffectCategory(getContext())
+        val pitchEffectCategory = AppDialogUtil.createPitchEffectCategory(getContext()!!)
         settingsPresenter.appendCategory(audioVolumeCategory)
         settingsPresenter.appendCategory(pitchEffectCategory)
         settingsPresenter.showDialog(getContext()!!.getString(R.string.player_volume))

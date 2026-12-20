@@ -5721,7 +5721,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         var engine: String? = null
 
         try {
-            engine = Utils.getEffectiveNetworkEngine(getContext())
+            engine = Utils.getEffectiveNetworkEngine(getContext()!!)
         } catch (e: RuntimeException) {
             // Cronet couldn't be checked: it's not OkHttp that's in use
         }
