@@ -27,13 +27,13 @@ public class FrameDropCodecsTest {
 
     @Before
     public void setUp() {
-        FrameDropCodecs.sClock = () -> mNow[0];
+        FrameDropCodecs.clock = () -> mNow[0];
         FrameDropCodecs.resetForTesting();
     }
 
     @After
     public void tearDown() {
-        FrameDropCodecs.sClock = System::currentTimeMillis;
+        FrameDropCodecs.clock = System::currentTimeMillis;
     }
 
     @Test

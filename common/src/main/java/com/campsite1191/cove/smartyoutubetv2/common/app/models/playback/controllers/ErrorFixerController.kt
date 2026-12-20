@@ -1484,13 +1484,13 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      */
     private fun isDroppingOnVideoAfterVideo(@Nullable format: FormatItem?, dropKinds: MutableList<String>): Boolean {
         val kind = getFrameDropKind(format, getCodecName(format))
-        val video = getVideo()
+        val videoId = getVideo()?.videoId
 
-        if (kind == null || video == null || video.videoId == null) {
+        if (kind == null || videoId == null) {
             return false
         }
 
-        val videos = FrameDropCodecs.add(getContext(), kind, video.videoId)
+        val videos = FrameDropCodecs.add(getContext(), kind, videoId)
         addFrameDropKind(dropKinds, kind, "playing, dropped $videos")
 
         return videos >= FRAME_DROP_VIDEOS
@@ -2794,7 +2794,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
 
         if (kind != null) {
             Log.d(TAG, String.format("%s left by the user after %s dropped frames: counted", kind, attempt.droppedFrames))
-            FrameDropCodecs.add(getContext(), kind, video.videoId)
+            video.videoId?.let { FrameDropCodecs.add(getContext(), kind, it) }
         }
     }
 
