@@ -40,7 +40,6 @@ dependencies {
 
     testImplementation 'junit:junit:' + junitVersion
     testImplementation 'org.robolectric:robolectric:' + robolectricVersion
-    testImplementation project(path: ':sharedtests')
     testImplementation project(path: ':sharedutils')
 
     implementation 'commons-io:commons-io:' + commonsIoVersion

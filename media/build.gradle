@@ -58,13 +58,13 @@ android {
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
 
-    testImplementation project(':sharedtests')
+    testImplementation project(':sharedutils')
     testImplementation 'co.infinum:retromock:' + retromockVersion
     testImplementation 'junit:junit:' + junitVersion
     testImplementation 'org.robolectric:robolectric:' + robolectricVersion
     testImplementation 'androidx.media3:media3-test-utils:' + media3Version
 
-    androidTestImplementation project(':sharedtests')
+    androidTestImplementation project(':sharedutils')
     androidTestImplementation 'junit:junit:' + junitVersion
     androidTestImplementation 'androidx.test:runner:' + testXSupportVersion
     androidTestImplementation 'androidx.test:rules:' + testXSupportVersion
