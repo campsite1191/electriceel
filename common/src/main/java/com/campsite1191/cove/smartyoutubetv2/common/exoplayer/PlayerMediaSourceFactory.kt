@@ -230,7 +230,7 @@ class PlayerMediaSourceFactory(appContext: Context) {
                     getMediaDataSourceFactory()
                 )
                     // Don't make static! Need state reset for each live source.
-                    .setManifestParser(StaticDashManifestParser())
+                    .setManifestParser(LiveDashManifestParser())
                     .setLoadErrorHandlingPolicy(DashDefaultLoadErrorHandlingPolicy())
                     .createMediaSource(createMediaItem(uri))
                 trackErrorFixer?.let { dashSource.addEventListener(Utils.sHandler, it) }
