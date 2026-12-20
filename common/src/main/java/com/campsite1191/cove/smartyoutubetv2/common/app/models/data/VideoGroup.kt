@@ -1323,7 +1323,7 @@ class VideoGroup {
 
         val data = KeywordFilterData.instance(GlobalPreferences.context())
 
-        if (data.isEmpty || !KeywordFilter.isSupportedSection(getAiSListSection())) {
+        if (data.isEmpty() || !KeywordFilter.isSupportedSection(getAiSListSection())) {
             return false
         }
 
