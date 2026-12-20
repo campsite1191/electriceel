@@ -692,28 +692,27 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         exoPlayerController.setTrackSelector(trackSelector)
 
         val renderersFactory = TvRenderersFactory(context!!)
-        val newPlayer = playerInitializer.createPlayer(context!!, renderersFactory, trackSelector)
-        player = newPlayer
+        player = playerInitializer.createPlayer(context!!, renderersFactory, trackSelector)
         // The video is decoded onto the SurfaceView (or TextureView) of the playback layout: Media3 follows its
         // holder's lifecycle itself (surface made, changed, destroyed)
         val videoSurface = getSurfaceView()
         if (videoSurface is SurfaceView) {
-            newPlayer.setVideoSurfaceView(videoSurface)
+            player!!.setVideoSurfaceView(videoSurface)
         } else if (videoSurface is TextureView) {
-            newPlayer.setVideoTextureView(videoSurface)
+            player!!.setVideoTextureView(videoSurface)
         }
-        newPlayer.addListener(object : Player.Listener {
+        player!!.addListener(object : Player.Listener {
             override fun onRenderedFirstFrame() {
                 this@PlaybackFragment.onRenderedFirstFrame()
             }
         })
 
-        exoPlayerController.setPlayer(newPlayer)
+        exoPlayerController.setPlayer(player!!)
         exoPlayerController.setVideoRenderer(renderersFactory.getVideoRenderer())
-        renderersFactory.getSentenceSubtitles().setPlayer(newPlayer)
+        renderersFactory.getSentenceSubtitles().setPlayer(player)
         exoPlayerController.setSentenceSubtitles(renderersFactory.getSentenceSubtitles())
 
-        onPlayerCreated(newPlayer)
+        onPlayerCreated(player!!)
     }
 
     /**

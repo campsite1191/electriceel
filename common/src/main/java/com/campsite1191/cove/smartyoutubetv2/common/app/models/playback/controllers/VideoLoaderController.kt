@@ -1025,7 +1025,7 @@ open class VideoLoaderController : BasePlayerController() {
                     getContext()!!.getString(R.string.msg_live_no_media, mFormatClient ?: "YouTube")
                 )
                 YouTubeServiceManager.instance().switchNextClientNow()
-                reloadVideo(0, failure.getKind())
+                reloadVideo(0, failure.kind)
                 isRefetched = true
             } else {
                 // Not started yet: a reload when it does is all there is to do
@@ -1041,7 +1041,7 @@ open class VideoLoaderController : BasePlayerController() {
                 mSuggestionsController?.loadSuggestions(getVideo())
                 bgImageUrl = getVideo()?.getBackgroundUrl()
                 player.showOverlay(true)
-                reloadVideo(getEmptyFormatsReloadMs(formatInfo, System.currentTimeMillis()), failure.getKind())
+                reloadVideo(getEmptyFormatsReloadMs(formatInfo, System.currentTimeMillis()), failure.kind)
             }
         }
 
@@ -1573,7 +1573,7 @@ open class VideoLoaderController : BasePlayerController() {
         val video = getVideo()
 
         return addPickedClient(
-            PlayerFailure.create(getContext(), kind)
+            PlayerFailure.create(getContext()!!, kind)
                 .video(video)
                 .embed(isEmbedPlayer())
                 .source(mFormatClient, null)

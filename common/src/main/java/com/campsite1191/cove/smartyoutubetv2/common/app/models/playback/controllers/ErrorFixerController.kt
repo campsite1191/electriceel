@@ -2627,7 +2627,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         endLiveHeadStand(if (item != null && Helpers.equals(item.videoId, mLiveHeadStandVideoId)) "reload" else "other_video")
         // The format left is of the video before
         mTrackedVideoFormat = null
-        FormatAttempts.onNewVideo(getContext(), item?.videoId)
+        FormatAttempts.onNewVideo(getContext()!!, item?.videoId)
         PlayerCommands.onNewVideo(item?.videoId)
         Plays.onNewVideo(item?.videoId)
         // OkHttp was for the video it was asked for: the chosen engine again for another one
@@ -2698,7 +2698,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         mLiveEndSeekVideoId = null
         mLiveEndSeekSpentVideoId = null
         Utils.removeCallbacks(mCheckAudioPlayed)
-        FormatAttempts.end(getContext())
+        FormatAttempts.end(getContext()!!)
         Plays.onFinish(getPositionMs())
     }
 
@@ -4734,7 +4734,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      */
     private fun newFailure(kind: String): PlayerFailure {
         val video = getVideo()
-        val failure = PlayerFailure.create(getContext(), kind).video(video).embed(isEmbedPlayer())
+        val failure = PlayerFailure.create(getContext()!!, kind).video(video).embed(isEmbedPlayer())
 
         if (video == null) {
             // None at hand, e.g. the player is gone: the one the formats tried are of (DMQEWB9B #1 had no video ID at all)
