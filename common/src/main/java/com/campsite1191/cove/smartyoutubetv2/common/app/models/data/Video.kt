@@ -858,7 +858,7 @@ class Video {
                 nextVideo = Helpers.findFirst(mediaItems) { item ->
                     // TV cards carry only the channel name: its handle was looked up with the suggestions (see HiddenVideoResolver)
                     val handle = item?.channelHandle ?: aiSListManager.getCachedHandle(
-                        AiSListManager.getLookupKey(Video.from(item)),
+                        AiSListManager.getLookupKey(Video.from(item)!!),
                         AiSListFilterData.SECTION_SUGGESTIONS
                     )
 

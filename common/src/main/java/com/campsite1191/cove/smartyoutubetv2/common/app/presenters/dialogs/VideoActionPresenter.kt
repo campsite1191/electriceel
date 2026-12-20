@@ -40,8 +40,9 @@ class VideoActionPresenter private constructor(context: Context?) : BasePresente
             item,
             { mediaGroup ->
                 LoadingManager.showLoading(context, false)
-                if (!mediaGroup.isEmpty()) {
-                    PlaybackPresenter.instance(context).openVideo(Video.from(mediaGroup.mediaItems?.get(0)))
+                val group = mediaGroup!!
+                if (!group.isEmpty()) {
+                    PlaybackPresenter.instance(context).openVideo(Video.from(group.mediaItems?.get(0)))
                 }
             },
             { LoadingManager.showLoading(context, false) },

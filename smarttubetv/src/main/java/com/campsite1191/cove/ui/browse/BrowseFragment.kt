@@ -123,7 +123,7 @@ open class BrowseFragment : BrowseSupportFragment(), BrowseView {
         // Restore state after crash
         crashRestorer.restoreHeader { idx, video ->
             selectSection(idx, true)
-            selectSectionItem(video)
+            selectSectionItem(video!!)
         }
         crashRestorer.restorePlayback()
     }

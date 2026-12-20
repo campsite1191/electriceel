@@ -935,7 +935,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
                 // Custom as any other: its theme, the default one until one is made (Customize theme, below the list).
                 {
                     mMainUIData.setColorScheme(colorScheme)
-                    MotherActivity.onThemePicked(context)
+                    MotherActivity.onThemePicked(context!!)
                 },
                 colorScheme == mMainUIData.getColorScheme()
             )

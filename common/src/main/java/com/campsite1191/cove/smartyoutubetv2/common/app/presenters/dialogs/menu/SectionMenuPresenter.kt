@@ -225,7 +225,7 @@ class SectionMenuPresenter private constructor(context: Context) : BaseMenuPrese
                 MessageHelpers.showMessage(context, R.string.wait_data_loading)
 
                 serviceManager.loadSubscribedChannels { group ->
-                    processNextChannel(serviceManager, checkNotNull(group.mediaItems).iterator())
+                    processNextChannel(serviceManager, checkNotNull(group!!.mediaItems).iterator())
                 }
             }
         )

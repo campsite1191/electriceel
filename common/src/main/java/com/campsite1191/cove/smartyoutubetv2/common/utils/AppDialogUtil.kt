@@ -1113,7 +1113,7 @@ class AppDialogUtil private constructor() {
                 showPlaylistOrderDialog(context, video.playlistId, onClose)
             } else if (video.belongsToUserPlaylists()) {
                 MediaServiceManager.instance().loadChannelUploads(video) { group ->
-                    val mediaItems = group.mediaItems
+                    val mediaItems = group!!.mediaItems
                     if (mediaItems == null || mediaItems.isEmpty()) {
                         return@loadChannelUploads
                     }

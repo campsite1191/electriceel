@@ -332,7 +332,7 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
             return
         }
 
-        val current = MediaServiceManager.instance().selectedAccount
+        val current = MediaServiceManager.instance().getSelectedAccount()
 
         if (current != null && current.avatarImageUrl != null) {
             loadIcon(accountView, current.avatarImageUrl!!, false)

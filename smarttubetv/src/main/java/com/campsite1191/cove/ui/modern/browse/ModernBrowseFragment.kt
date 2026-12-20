@@ -219,7 +219,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
 
         crashRestorer.restoreHeader { idx, video ->
             selectSection(idx, true)
-            selectSectionItem(video)
+            selectSectionItem(video!!)
         }
         crashRestorer.restorePlayback()
     }

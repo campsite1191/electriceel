@@ -386,7 +386,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
 
     private fun toggleSaveRemovePlaylist(video: Video) {
         serviceManager.loadPlaylists(video) { group ->
-            val items = group.mediaItems ?: return@loadPlaylists
+            val items = group!!.mediaItems ?: return@loadPlaylists
 
             var isSaved = false
 
@@ -788,7 +788,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
         serviceManager.loadChannelUploads(
             video,
             { mediaGroup ->
-                val mediaItems = mediaGroup.mediaItems ?: return@loadChannelUploads // crash fix
+                val mediaItems = mediaGroup!!.mediaItems ?: return@loadChannelUploads // crash fix
 
                 val firstItem = mediaItems[0]
                 video.playlistId = firstItem?.playlistId

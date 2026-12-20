@@ -70,7 +70,7 @@ abstract class LeanbackActivity : MotherActivity() {
 
         // Replaced by the activity of another skin (see Skins)
         if (!isFinishing) {
-            viewManager.addTop(this)
+            getViewManager().addTop(this)
         }
 
         Utils.postDelayed(restoreWindowFocus, WINDOW_FOCUS_CHECK_MS)
@@ -112,18 +112,18 @@ abstract class LeanbackActivity : MotherActivity() {
 
     override fun finish() {
         // user pressed back key
-        if (!viewManager.hasParentView(this)) {
-            when (generalData.appExitShortcut) {
+        if (!getViewManager().hasParentView(this)) {
+            when (getGeneralData().appExitShortcut) {
                 GeneralData.EXIT_DOUBLE_BACK -> doubleBackManager.enableDoubleBackExit(Runnable { finishTheApp() })
                 GeneralData.EXIT_SINGLE_BACK -> finishTheApp()
             }
         } else if (this is PlaybackActivity) {
-            when (generalData.playerExitShortcut) {
+            when (getGeneralData().playerExitShortcut) {
                 GeneralData.EXIT_DOUBLE_BACK -> doubleBackManager.enableDoubleBackExit(Runnable { finishReally() })
                 GeneralData.EXIT_SINGLE_BACK -> finishReally()
             }
         } else if (isSearchScreen()) {
-            when (generalData.searchExitShortcut) {
+            when (getGeneralData().searchExitShortcut) {
                 GeneralData.EXIT_DOUBLE_BACK -> doubleBackManager.enableDoubleBackExit(Runnable { finishReally() })
                 GeneralData.EXIT_SINGLE_BACK -> finishReally()
             }
@@ -141,12 +141,12 @@ abstract class LeanbackActivity : MotherActivity() {
 
     override fun finishReally() {
         // Mandatory line. Fix un-proper view order (especially for playback view).
-        viewManager.startParentView(this)
+        getViewManager().startParentView(this)
         super.finishReally()
     }
 
     private fun finishTheApp() {
-        viewManager.addOnFinish(onFinish)
+        getViewManager().addOnFinish(onFinish)
 
         Utils.properlyFinishTheApp(this)
     }
