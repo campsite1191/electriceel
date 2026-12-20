@@ -70,7 +70,7 @@ class MainApplication : Application(), SingletonImageLoader.Factory {
             // UnsatisfiedLinkError
         }
 
-        if (conscryptProvider != null && NetworkData.instance(this).isConscryptEnabled) {
+        if (conscryptProvider != null && NetworkData.instance(this).isConscryptEnabled()) {
             try {
                 Security.insertProviderAt(conscryptProvider, 1)
             } catch (e: Throwable) {
@@ -195,7 +195,7 @@ class MainApplication : Application(), SingletonImageLoader.Factory {
                 section = BrowsePresenter.instance(applicationContext).currentSection
             }
 
-            e = RuntimeException("A crash in the view " + view.simpleName + ", section id " + (section?.id ?: "-1"), e)
+            e = RuntimeException("A crash in the view " + (view?.simpleName ?: "null") + ", section id " + (section?.id ?: "-1"), e)
         }
         return e
     }

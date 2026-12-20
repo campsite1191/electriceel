@@ -146,9 +146,8 @@ open class VideoGridFragment : GridFragment(), VideoSection {
         setAdapter(gridAdapter)
     }
 
-    override fun getPosition(): Int {
-        return getSelectedPosition()
-    }
+    override val position: Int
+        get() = selectedPosition
 
     override fun setPosition(index: Int) {
         if (index < 0) {

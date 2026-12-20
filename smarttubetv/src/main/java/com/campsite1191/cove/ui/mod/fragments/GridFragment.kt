@@ -33,7 +33,10 @@ open class GridFragment : Fragment(), BrowseSupportFragment.MainFragmentAdapterP
     private var onItemViewSelectedListener: OnItemViewSelectedListener? = null
     private var onItemViewClickedListener: OnItemViewClickedListener? = null
     private var sceneAfterEntranceTransition: Any? = null
-    private var selectedPosition = -1
+    private var selectedPositionValue = -1
+
+    val selectedPosition: Int
+        get() = selectedPositionValue
 
     private val mainAdapter: BrowseSupportFragment.MainFragmentAdapter<Fragment> =
         object : BrowseSupportFragment.MainFragmentAdapter<Fragment>(this@GridFragment) {
@@ -120,20 +123,20 @@ open class GridFragment : Fragment(), BrowseSupportFragment.MainFragmentAdapterP
     }
 
     private fun gridOnItemSelected(position: Int) {
-        if (position != selectedPosition) {
-            selectedPosition = position
+        if (position != selectedPositionValue) {
+            selectedPositionValue = position
             showOrHideTitle()
         }
     }
 
     protected open fun showOrHideTitle() {
         val holder = gridViewHolder ?: return
-        if (holder.gridView.findViewHolderForAdapterPosition(selectedPosition) == null ||
+        if (holder.gridView.findViewHolderForAdapterPosition(selectedPositionValue) == null ||
             mainAdapter.fragmentHost == null
         ) {
             return
         }
-        val show = !holder.gridView.hasPreviousViewInSameRow(selectedPosition)
+        val show = !holder.gridView.hasPreviousViewInSameRow(selectedPositionValue)
         mainAdapter.fragmentHost?.showTitleView(show)
         showMessage(show)
     }
@@ -208,20 +211,18 @@ open class GridFragment : Fragment(), BrowseSupportFragment.MainFragmentAdapterP
      * Sets the selected item position.
      */
     fun setSelectedPosition(position: Int) {
-        selectedPosition = position
+        selectedPositionValue = position
         val holder = gridViewHolder
         if (holder != null && holder.gridView.adapter != null) {
             holder.gridView.setSelectedPosition(position)
         }
     }
 
-    fun getSelectedPosition(): Int = selectedPosition
-
     private fun updateAdapter() {
         val holder = gridViewHolder ?: return
         gridPresenter.onBindViewHolder(holder, adapter)
-        if (selectedPosition != -1) {
-            holder.gridView.setSelectedPosition(selectedPosition)
+        if (selectedPositionValue != -1) {
+            holder.gridView.setSelectedPosition(selectedPositionValue)
         }
     }
 

@@ -146,7 +146,7 @@ class BrowseSectionFragmentFactory(
     fun getCurrentFragmentItemIndex(): Int {
         val currentFragment = currentFragment
         if (currentFragment is VideoSection) {
-            return currentFragment.getPosition()
+            return currentFragment.position
         }
 
         return -1

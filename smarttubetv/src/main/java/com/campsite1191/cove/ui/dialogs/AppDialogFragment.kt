@@ -48,9 +48,9 @@ class AppDialogFragment : LeanbackSettingsFragment(), AppDialogView {
      * The lists built (the one shown and the ones Back goes to): their states follow a settings change (see refreshStates)
      */
     private val builtLists = ArrayList<WeakReference<AppPreferenceFragment>>()
-    private var isTransparent = false
-    private var isOverlay = false
-    private var isPaused = false
+    override var isTransparent = false
+    override var isOverlay = false
+    override var isPaused = false
     private var id = 0
     // The title (without its parent) of each list on the stack: the next one is titled "<Parent> - <Title>"
     private val baseTitles = ArrayList<CharSequence?>()
@@ -132,8 +132,8 @@ class AppDialogFragment : LeanbackSettingsFragment(), AppDialogView {
     }
 
     override fun show(
-        categories: List<OptionCategory>?,
-        title: CharSequence?,
+        categories: List<OptionCategory>,
+        title: CharSequence,
         isExpandable: Boolean,
         isTransparent: Boolean,
         isOverlay: Boolean,
@@ -361,25 +361,11 @@ class AppDialogFragment : LeanbackSettingsFragment(), AppDialogView {
         return isVisible && userVisibleHint
     }
 
-    override fun isTransparent(): Boolean {
-        return isTransparent
-    }
+    override val isPage: Boolean
+        get() = false
 
-    override fun isOverlay(): Boolean {
-        return isOverlay
-    }
-
-    override fun isPaused(): Boolean {
-        return isPaused
-    }
-
-    override fun isPage(): Boolean {
-        return false
-    }
-
-    override fun getViewId(): Int {
-        return id
-    }
+    override val viewId: Int
+        get() = id
 
     /**
      * The items' states changed (see AppDialogPresenter.onSettingsSynced): the preferences of the lists built take them, then a
@@ -408,7 +394,7 @@ class AppDialogFragment : LeanbackSettingsFragment(), AppDialogView {
     /**
      * The list shown over the preference made of the category (its key, see AppPreferenceManager#initDialogPreference)
      */
-    override fun isListShown(category: OptionCategory?): Boolean {
+    override fun isListShown(category: OptionCategory): Boolean {
         val shown = childFragmentManager.findFragmentByTag(PREFERENCE_FRAGMENT_TAG)
 
         if (shown !is LeanbackListPreferenceDialogFragment) {

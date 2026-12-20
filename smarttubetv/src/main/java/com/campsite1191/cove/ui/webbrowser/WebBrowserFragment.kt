@@ -59,7 +59,7 @@ class WebBrowserFragment : Fragment(), WebBrowserView {
         webBrowserPresenter.onViewInitialized()
     }
 
-    override fun loadUrl(url: String?) {
-        webView.loadUrl(url!!)
+    override fun loadUrl(url: String) {
+        webView.loadUrl(url)
     }
 }

@@ -295,7 +295,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
 
     // BrowseView
 
-    override fun addSection(index: Int, section: BrowseSection?) {
+    override fun addSection(index: Int, section: BrowseSection) {
         if (section == null) {
             return
         }
@@ -310,7 +310,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
         updateRailModel()
     }
 
-    override fun removeSection(section: BrowseSection?) {
+    override fun removeSection(section: BrowseSection) {
         if (section == null) {
             return
         }
@@ -334,7 +334,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
         showSection(railModel.get(fixedIndex))
     }
 
-    override fun updateSection(group: VideoGroup?) {
+    override fun updateSection(group: VideoGroup) {
         // Fast scrolling in the rail: drop late results of a section that isn't shown anymore
         if (group != null && !isShown(group.getSection())) {
             return
@@ -355,7 +355,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
         }
     }
 
-    override fun updateSection(group: SettingsGroup?) {
+    override fun updateSection(group: SettingsGroup) {
         if (group != null && !isShown(group.getCategory())) {
             return
         }
@@ -368,7 +368,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
         }
     }
 
-    override fun clearSection(section: BrowseSection?) {
+    override fun clearSection(section: BrowseSection) {
         val shown = this.section
         if (shown != null && isShown(section)) {
             shown.clear()
@@ -385,7 +385,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
         applyPendingSelection()
     }
 
-    override fun selectSectionItem(item: Video?) {
+    override fun selectSectionItem(item: Video) {
         if (item == null) {
             return
         }
@@ -395,7 +395,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
         applyPendingSelection()
     }
 
-    override fun showError(data: ErrorFragmentData?) {
+    override fun showError(data: ErrorFragmentData) {
         showErrorView(data)
     }
 
@@ -428,7 +428,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
         updateSearchBox()
     }
 
-    override fun recreateSection(section: BrowseSection?) {
+    override fun recreateSection(section: BrowseSection) {
         // The page shown, made again for its type: it loads it (see showSection)
         if (section != null && section.id == sectionId) {
             showSection(section)
@@ -593,7 +593,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
     }
 
     override fun onAccountLongClicked() {
-        AccountSettingsPresenter.instance(context).show()
+        AccountSettingsPresenter.instance(requireContext()).show()
     }
 
     override fun onExpandChanged(fraction: Float) {
@@ -625,7 +625,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
     }
 
     override fun onQuickToggleClicked() {
-        QuickTogglePresenter.instance(context).onClick()
+        QuickTogglePresenter.instance(requireContext()).onClick()
         updateQuickToggle()
     }
 
@@ -791,7 +791,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
             accountPicker.setListener(object : ModernAccountPickerView.Listener {
                 override fun onAccountSelected(@Nullable account: Account?) {
                     val selected = MediaServiceManager.instance().getSelectedAccount()
-                    AccountSelectionPresenter.instance(context).selectAccount(account)
+                    AccountSelectionPresenter.instance(requireContext()).selectAccount(account)
 
                     // The top of the sidebar, not the section shown before
                     if (!Helpers.equals(account, selected)) {
@@ -807,7 +807,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
                 }
 
                 override fun onAccountSettings() {
-                    AccountSettingsPresenter.instance(context).show()
+                    AccountSettingsPresenter.instance(requireContext()).show()
                 }
 
                 override fun onAddAccount() {
@@ -1044,7 +1044,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
             return
         }
 
-        val presenter = QuickTogglePresenter.instance(context)
+        val presenter = QuickTogglePresenter.instance(requireContext())
         val isShown = !isChildMode && presenter.isEnabled()
         shellState.quickToggleVisible = isShown
 

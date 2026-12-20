@@ -16,7 +16,7 @@ interface AppDialogView {
     fun goBack()
     fun clearBackstack()
     fun canGoBack(): Boolean
-    val isShown: Boolean
+    fun isShown(): Boolean
     val isTransparent: Boolean
     val isOverlay: Boolean
     val isPaused: Boolean

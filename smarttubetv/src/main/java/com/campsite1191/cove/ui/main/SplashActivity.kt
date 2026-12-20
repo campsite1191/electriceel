@@ -10,7 +10,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.autoframerate.ModeSyncManage
 import com.campsite1191.cove.smartyoutubetv2.common.misc.MotherActivity
 
 class SplashActivity : MotherActivity(), SplashView {
-    private var newIntent: Intent? = null
+    override var newIntent: Intent? = null
     private lateinit var presenter: SplashPresenter
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -49,10 +49,6 @@ class SplashActivity : MotherActivity(), SplashView {
         super.onDestroy()
         ModeSyncManager.instance().unregister(this)
         presenter.onViewDestroyed()
-    }
-
-    override fun getNewIntent(): Intent? {
-        return newIntent
     }
 
     override fun finishView() {

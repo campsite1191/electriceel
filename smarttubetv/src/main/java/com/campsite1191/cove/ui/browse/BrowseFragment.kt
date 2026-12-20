@@ -323,7 +323,7 @@ open class BrowseFragment : BrowseSupportFragment(), BrowseView {
         }
     }
 
-    override fun addSection(index: Int, section: BrowseSection?) {
+    override fun addSection(index: Int, section: BrowseSection) {
         if (section == null) {
             return
         }
@@ -338,7 +338,7 @@ open class BrowseFragment : BrowseSupportFragment(), BrowseView {
         createHeader(index, section)
     }
 
-    override fun removeSection(section: BrowseSection?) {
+    override fun removeSection(section: BrowseSection) {
         if (section == null) {
             return
         }
@@ -417,7 +417,7 @@ open class BrowseFragment : BrowseSupportFragment(), BrowseView {
         }
     }
 
-    override fun selectSectionItem(item: Video?) {
+    override fun selectSectionItem(item: Video) {
         if (item != null) {
             sectionFragmentFactory!!.selectCurrentFragmentItem(item)
         }
@@ -476,7 +476,7 @@ open class BrowseFragment : BrowseSupportFragment(), BrowseView {
         }
     }
 
-    override fun clearSection(section: BrowseSection?) {
+    override fun clearSection(section: BrowseSection) {
         sectionFragmentFactory!!.clearCurrentFragment()
     }
 
@@ -602,7 +602,7 @@ open class BrowseFragment : BrowseSupportFragment(), BrowseView {
      * does for another section (see BrowseSupportFragment.createMainFragment), with the host that hides the title as it scrolls.
      * Not while the state is saved (e.g. the settings are on top): its transaction can't commit then, it's made on resume.
      */
-    override fun recreateSection(section: BrowseSection?) {
+    override fun recreateSection(section: BrowseSection) {
         if (isStateSaved) {
             pendingSection = section
             return

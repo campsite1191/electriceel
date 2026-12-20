@@ -43,11 +43,11 @@ class SignInFragment : GuidedStepSupportFragment(), SignInView {
         }
     }
 
-    override fun showCode(userCode: String?, signInUrl: String?) {
+    override fun showCode(userCode: String, signInUrl: String) {
         setTitle(userCode, signInUrl, null)
     }
 
-    override fun showCode(userCode: String?, signInUrl: String?, fullSignInUrl: String?) {
+    override fun showCode(userCode: String, signInUrl: String, fullSignInUrl: String) {
         setTitle(userCode, signInUrl, fullSignInUrl)
     }
 

@@ -144,14 +144,14 @@ class ModernSignInFragment : Fragment(), SignInView {
     }
 
     override fun showCode(userCode: String, signInUrl: String) {
-        showCode(userCode, signInUrl, null)
+        showCode(userCode, signInUrl, signInUrl)
     }
 
-    override fun showCode(userCode: String, signInUrl: String?, fullSignInUrl: String?) {
+    override fun showCode(userCode: String, signInUrl: String, fullSignInUrl: String) {
         val context = context ?: return
         val code = if (TextUtils.isEmpty(userCode)) context.getString(CommonR.string.signin_view_error) else userCode
-        val url = signInUrl ?: ""
-        val full = fullSignInUrl ?: url
+        val url = signInUrl
+        val full = fullSignInUrl
         val description = context.getString(CommonR.string.signin_view_description, url)
         mutableState.update {
             it.copy(

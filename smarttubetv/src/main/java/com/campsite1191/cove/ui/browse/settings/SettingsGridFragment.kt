@@ -67,7 +67,7 @@ class SettingsGridFragment : GridFragment(), SettingsSection {
         GridFragmentHelper.enableDownToShorterRow(
             getBrowseGrid(), columns
         ) { event ->
-            searchBar != null && searchBar!!.onGridKey(event, getBrowseGrid().getSelectedPosition() < columns)
+            searchBar != null && searchBar!!.onGridKey(event, getBrowseGrid().selectedPosition < columns)
         }
     }
 

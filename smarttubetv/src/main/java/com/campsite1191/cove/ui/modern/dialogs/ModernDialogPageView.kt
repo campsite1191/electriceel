@@ -120,9 +120,12 @@ class ModernDialogPageView(
      * The search bar of the settings screens, under the title (see SettingsSearchBar): while the page is on the window
      */
     private var searchBar: SettingsSearchBar? = null
-    private var isTransparent = false
-    private var isOverlay = false
-    private var isPaused = false
+    override var isTransparent = false
+    override var isOverlay = false
+    private var paused = false
+
+    override val isPaused: Boolean
+        get() = paused
     /**
      * The page's options are color scheme tiles (see #isSwatchList, #fitOptions)
      */
@@ -532,8 +535,8 @@ class ModernDialogPageView(
     // AppDialogView
 
     override fun show(
-        categories: List<OptionCategory>?,
-        title: CharSequence?,
+        categories: List<OptionCategory>,
+        title: CharSequence,
         isExpandable: Boolean,
         isTransparent: Boolean,
         isOverlay: Boolean,
@@ -736,25 +739,11 @@ class ModernDialogPageView(
         return ViewCompat.isAttachedToWindow(this) && visibility == View.VISIBLE
     }
 
-    override fun isTransparent(): Boolean {
-        return isTransparent
-    }
+    override val isPage: Boolean
+        get() = true
 
-    override fun isOverlay(): Boolean {
-        return isOverlay
-    }
-
-    override fun isPaused(): Boolean {
-        return isPaused
-    }
-
-    override fun isPage(): Boolean {
-        return true
-    }
-
-    override fun getViewId(): Int {
-        return id
-    }
+    override val viewId: Int
+        get() = id
 
     /**
      * The items' states changed under the rows (see AppDialogPresenter.onSettingsSynced): the rows of the page shown take them,
@@ -767,7 +756,7 @@ class ModernDialogPageView(
     }
 
     fun setPaused(paused: Boolean) {
-        isPaused = paused
+        this.paused = paused
     }
 
     /**
@@ -790,7 +779,7 @@ class ModernDialogPageView(
         return true
     }
 
-    override fun isListShown(category: OptionCategory?): Boolean {
+    override fun isListShown(category: OptionCategory): Boolean {
         val page = top()
 
         return page != null && page.list == category

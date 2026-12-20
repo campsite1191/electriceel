@@ -331,13 +331,13 @@ open class VideoPlayerGlue(
         invalidateUi(skipNextAction)
     }
 
-    override fun setVideo(video: Video?) {
+    override fun setVideo(video: Video) {
         super.setVideo(video)
 
         // The comment count on the label of the comments button (shown on focus with the button tooltips)
         val chatAction = actions[com.campsite1191.cove.smartyoutubetv2.common.R.id.action_chat] as ChatAction?
 
-        if (chatAction != null && chatAction.setCount(if (video != null) video.commentCount else null)) {
+        if (chatAction != null && chatAction.setCount(video.commentCount)) {
             invalidateUi(chatAction)
         }
     }

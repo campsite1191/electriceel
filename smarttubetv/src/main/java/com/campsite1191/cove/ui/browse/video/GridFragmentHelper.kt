@@ -234,7 +234,7 @@ object GridFragmentHelper {
             }
 
             val adapter: RecyclerView.Adapter<*>? = grid.getAdapter()
-            val selected = grid.getSelectedPosition()
+            val selected = grid.selectedPosition
 
             if (adapter == null || selected < 0) {
                 return@setOnKeyInterceptListener false

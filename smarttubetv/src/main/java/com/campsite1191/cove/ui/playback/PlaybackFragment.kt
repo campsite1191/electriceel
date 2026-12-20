@@ -692,7 +692,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         exoPlayerController.setTrackSelector(trackSelector)
 
         val renderersFactory = TvRenderersFactory(context!!)
-        player = playerInitializer.createPlayer(context, renderersFactory, trackSelector)
+        player = playerInitializer.createPlayer(context!!, renderersFactory, trackSelector)
         // The video is decoded onto the SurfaceView (or TextureView) of the playback layout: Media3 follows its
         // holder's lifecycle itself (surface made, changed, destroyed)
         val videoSurface = getSurfaceView()

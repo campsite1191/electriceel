@@ -412,7 +412,7 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
      * Not in Child mode: the filters are set by the parent
      */
     private val isQuickToggleShown: Boolean
-        get() = !isChildMode && QuickTogglePresenter.instance(context).isEnabled
+        get() = !isChildMode && QuickTogglePresenter.instance(context).isEnabled()
 
     /**
      * Turning it on or off changes the top buttons too (see GeneralSettingsPresenter.enableChildMode), so the buttons are updated
@@ -430,7 +430,7 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
         }
 
         val presenter = QuickTogglePresenter.instance(context)
-        val toggle = presenter.singleToggle
+        val toggle = presenter.getSingleToggle()
 
         quickToggleView.setOrbIcon(ContextCompat.getDrawable(context, R.drawable.browse_title_quick_toggles))
         TooltipCompatHandler.setTooltipText(

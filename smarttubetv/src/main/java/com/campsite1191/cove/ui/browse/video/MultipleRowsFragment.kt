@@ -390,9 +390,8 @@ abstract class MultipleRowsFragment : RowsSupportFragment(), VideoSection {
         // Maybe we don't need to load next group since all rows already fetched?
     }
 
-    override fun getPosition(): Int {
-        return getSelectedPosition()
-    }
+    override val position: Int
+        get() = getSelectedPosition()
 
     override fun setPosition(index: Int) {
         if (index < 0) {

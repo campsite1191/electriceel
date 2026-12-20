@@ -62,7 +62,7 @@ class ChannelUploadsFragment : VideoGridFragment(), ChannelUploadsView {
         super.onSaveInstanceState(outState)
 
         // Not robust. Because tab content often changed after reloading.
-        outState.putInt(SELECTED_ITEM_INDEX, getPosition())
+        outState.putInt(SELECTED_ITEM_INDEX, position)
     }
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {
@@ -187,7 +187,7 @@ class ChannelUploadsFragment : VideoGridFragment(), ChannelUploadsView {
         super.showOrHideTitle()
 
         val grid: VerticalGridView? = getBrowseGrid()
-        val position = getSelectedPosition()
+        val position = selectedPosition
         val title = mTitle
 
         if (title == null || grid == null || grid.findViewHolderForAdapterPosition(position) == null) {

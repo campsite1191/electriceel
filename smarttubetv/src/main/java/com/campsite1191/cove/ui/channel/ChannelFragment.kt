@@ -60,7 +60,7 @@ class ChannelFragment : MultipleRowsFragment(), ChannelView {
         super.onSaveInstanceState(outState)
 
         // Called when the activity is paused
-        crashRestorer.persistHeaderIndex(outState, getPosition())
+        crashRestorer.persistHeaderIndex(outState, position)
     }
 
     override fun onActivityCreated(@Nullable savedInstanceState: Bundle?) {

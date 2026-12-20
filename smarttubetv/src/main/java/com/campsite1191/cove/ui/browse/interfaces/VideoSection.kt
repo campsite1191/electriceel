@@ -6,7 +6,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.VideoGroup
 interface VideoSection : Section {
     fun update(group: VideoGroup)
 
-    fun getPosition(): Int
+    val position: Int
 
     fun setPosition(index: Int)
 

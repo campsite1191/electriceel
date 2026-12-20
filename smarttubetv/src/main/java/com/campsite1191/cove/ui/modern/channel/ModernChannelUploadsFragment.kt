@@ -252,9 +252,8 @@ class ModernChannelUploadsFragment : Fragment(), ChannelUploadsView {
         grid.clear()
     }
 
-    override fun getPosition(): Int {
-        return grid.getPosition()
-    }
+    override val position: Int
+        get() = grid.getPosition()
 
     override fun setPosition(index: Int) {
         // Once the cards just added are laid out (the post runs after the layout they asked for). Selected before, a card past the

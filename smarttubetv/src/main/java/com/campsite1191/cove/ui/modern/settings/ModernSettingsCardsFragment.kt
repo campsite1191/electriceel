@@ -24,7 +24,6 @@ import com.campsite1191.cove.ui.modern.common.ModernTheme
 import com.campsite1191.cove.ui.modern.dialogs.ModernDialogActivity
 import com.campsite1191.cove.ui.settingscards.SettingsSearchBar
 import java.util.ArrayList
-import java.util.List
 
 /**
  * A settings section on its own screen, like the Settings page of the modern skin: the cards as a list on the start side, the
@@ -42,7 +41,7 @@ class ModernSettingsCardsFragment : Fragment(), SettingsCardsView {
     private lateinit var previewTitle: TextView
     private lateinit var previewDescription: TextView
     private var cardsTitle: String? = null
-    private var selectedPosition = 0
+    override var selectedPosition = 0
 
     override fun onCreate(@Nullable savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -94,7 +93,7 @@ class ModernSettingsCardsFragment : Fragment(), SettingsCardsView {
         presenter.onViewSaved(selectedPosition)
     }
 
-    override fun update(title: String, cardsTitle: String, items: MutableList<SettingsItem>, selectedPosition: Int) {
+    override fun update(title: String, cardsTitle: String, items: List<SettingsItem>, selectedPosition: Int) {
         if (!this::list.isInitialized) {
             return
         }
@@ -132,10 +131,6 @@ class ModernSettingsCardsFragment : Fragment(), SettingsCardsView {
         }
 
         return TextUtils.join(SECTION_SEPARATOR, sections)
-    }
-
-    override fun getSelectedPosition(): Int {
-        return selectedPosition
     }
 
     override fun finish() {

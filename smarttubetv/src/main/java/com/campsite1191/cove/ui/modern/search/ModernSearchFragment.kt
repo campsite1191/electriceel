@@ -261,7 +261,7 @@ class ModernSearchFragment : Fragment(), SearchView {
         }
     }
 
-    override fun setTagsProvider(provider: MediaServiceSearchTagProvider?) {
+    override fun setTagsProvider(provider: MediaServiceSearchTagProvider) {
         tagsProvider = provider
         loadSuggestions(query)
     }
@@ -270,7 +270,11 @@ class ModernSearchFragment : Fragment(), SearchView {
         progress?.visibility = if (show) View.VISIBLE else View.GONE
     }
 
-    override fun startSearch(searchText: String?) {
+    override fun startSearch(searchText: String) {
+        startSearchOrFocus(searchText)
+    }
+
+    private fun startSearchOrFocus(searchText: String?) {
         if (searchText != null) {
             setQuery(searchText)
             submit()
@@ -280,9 +284,8 @@ class ModernSearchFragment : Fragment(), SearchView {
         }
     }
 
-    override fun getSearchText(): String {
-        return query
-    }
+    override val searchText: String
+        get() = query
 
     override fun startVoiceRecognition() {
         // The recognizer and the permission prompt need the screen in front
@@ -395,7 +398,7 @@ class ModernSearchFragment : Fragment(), SearchView {
         val item = LayoutInflater.from(context).inflate(R.layout.modern_search_suggestion, suggestionsView, false)
         (item.findViewById<TextView>(R.id.modern_suggestion_text)).text = tag.tag
         item.tag = tag
-        item.setOnClickListener { startSearch(tag.tag) }
+        item.setOnClickListener { startSearchOrFocus(tag.tag) }
         item.setOnLongClickListener {
             presenter.onTagLongClicked(tag)
             true

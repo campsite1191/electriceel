@@ -144,7 +144,7 @@ class SettingsCardsFragment : GridFragment(), SettingsCardsView {
     override fun onSaveInstanceState(@NonNull outState: Bundle) {
         super.onSaveInstanceState(outState)
 
-        presenter.onViewSaved(getSelectedPosition())
+        presenter.onViewSaved(selectedPosition)
     }
 
     override fun update(title: String, cardsTitle: String, items: List<SettingsItem>, selectedPosition: Int) {
@@ -172,7 +172,7 @@ class SettingsCardsFragment : GridFragment(), SettingsCardsView {
      * The activity of another skin takes the place of this one (see SettingsCardsActivity.onReplaced)
      */
     fun saveSelectedPosition() {
-        presenter.onViewSaved(getSelectedPosition())
+        presenter.onViewSaved(selectedPosition)
     }
 
     /**

@@ -75,9 +75,8 @@ open class MultiVideoGridFragment : MultiGridFragment(), VideoSection {
         removePadding()
     }
 
-    override fun getPosition(): Int {
-        return getSelectedPosition1()
-    }
+    override val position: Int
+        get() = getSelectedPosition1()
 
     override fun setPosition(index: Int) {
         if (index < 0) {

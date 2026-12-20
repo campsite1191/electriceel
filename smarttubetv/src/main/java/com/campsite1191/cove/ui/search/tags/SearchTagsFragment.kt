@@ -183,17 +183,16 @@ class SearchTagsFragment : SearchTagsFragmentBase() {
         removeTag(tag)
     }
 
-    override fun setTagsProvider(provider: MediaServiceSearchTagProvider?) {
+    override fun setTagsProvider(provider: MediaServiceSearchTagProvider) {
         setSearchTagsProvider(provider)
     }
 
-    override fun startSearch(searchText: String?) {
+    override fun startSearch(searchText: String) {
         startSearch(searchText, false)
     }
 
-    override fun getSearchText(): String? {
-        return getSearchBarText()
-    }
+    override val searchText: String
+        get() = getSearchBarText()
 
     override fun startVoiceRecognition() {
         startSearch(null, true)
