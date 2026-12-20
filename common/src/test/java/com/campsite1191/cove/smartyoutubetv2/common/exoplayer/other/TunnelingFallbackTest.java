@@ -31,7 +31,7 @@ public class TunnelingFallbackTest {
     public void tearDown() {
         TunnelingFallback.clearForTesting(getContext());
         TunnelingFallback.newRunForTesting();
-        TunnelingFallback.sClock = System::currentTimeMillis;
+        TunnelingFallback.clock = System::currentTimeMillis;
     }
 
     @Test
@@ -97,9 +97,9 @@ public class TunnelingFallbackTest {
         TunnelingFallback.turnOff(getContext());
         TunnelingFallback.newRunForTesting();
 
-        TunnelingFallback.sClock = () -> 1_795_545_600_000L;
+        TunnelingFallback.clock = () -> 1_795_545_600_000L;
         TunnelingFallback.reset(getContext());
-        TunnelingFallback.sClock = () -> 1_795_545_605_000L;
+        TunnelingFallback.clock = () -> 1_795_545_605_000L;
         TunnelingFallback.reset(getContext());
 
         assertFalse(TunnelingFallback.isOff(getContext()));
