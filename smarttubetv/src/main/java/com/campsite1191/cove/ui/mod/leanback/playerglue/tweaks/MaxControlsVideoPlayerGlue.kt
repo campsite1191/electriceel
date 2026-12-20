@@ -132,8 +132,8 @@ abstract class MaxControlsVideoPlayerGlue<T : PlayerAdapter>(
         }
 
         val track = format
-        val isHdr = track != null && track.getTrack() != null
-                && TrackSelectorUtil.getHdrTier(track.getTrack()!!.format) > 0
+        val isHdr = track != null && track.track != null
+                && TrackSelectorUtil.getHdrTier(track.track!!.format) > 0
 
         (host as SurfacePlaybackFragmentGlueHost).setHdrPlayback(isHdr)
     }

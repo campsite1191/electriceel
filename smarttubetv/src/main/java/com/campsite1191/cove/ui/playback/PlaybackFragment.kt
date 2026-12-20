@@ -1662,8 +1662,8 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
 
     override fun setFormat(formatItem: FormatItem) {
         // No video track (audio only): its last frame doesn't stay on the screen
-        if (formatItem.getType() == FormatItem.TYPE_VIDEO) {
-            setSurfaceVisible(!formatItem.isDefault())
+        if (formatItem.type == FormatItem.TYPE_VIDEO) {
+            setSurfaceVisible(!formatItem.isDefault)
         }
 
         // Android 4.4 fix for format selection dialog (player destroyed when dialog is focused)
