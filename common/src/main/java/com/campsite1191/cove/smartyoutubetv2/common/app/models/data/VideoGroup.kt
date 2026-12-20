@@ -946,7 +946,7 @@ class VideoGroup {
         val context = GlobalPreferences.context()
         // No context before the app is initialized (GlobalPreferences)
         if (video.isChapter || video.videoId == null || video.isLive || !isChannelGroup() || context == null
-            || !ChannelGroupFilterData.instance(context).isWatchedHidden
+            || !ChannelGroupFilterData.instance(context).isWatchedHidden()
             || MediaServiceData.instance().isWatchedQuickToggleShowing()
         ) {
             return false
