@@ -26,13 +26,13 @@ public class LineCapsTest {
 
     @Before
     public void setUp() {
-        LineCaps.sClock = () -> mNow[0];
+        LineCaps.clock = () -> mNow[0];
         LineCaps.resetForTesting(getContext());
     }
 
     @After
     public void tearDown() {
-        LineCaps.sClock = System::currentTimeMillis;
+        LineCaps.clock = System::currentTimeMillis;
     }
 
     @Test
