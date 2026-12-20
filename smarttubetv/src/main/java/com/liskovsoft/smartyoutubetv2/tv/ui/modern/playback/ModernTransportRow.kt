@@ -55,6 +55,7 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.liskovsoft.sharedutils.helpers.DateHelper
+import com.liskovsoft.smartyoutubetv2.common.R as CommonR
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData
 import com.liskovsoft.smartyoutubetv2.tv.R
@@ -179,7 +180,7 @@ private fun TimeLine(
                 when {
                     playerData.isRemainingTimeEnabled() -> TimeLabel("- ${formatTime(remainingMs)}", style, palette)
                     playerData.isEndingTimeEnabled() -> TimeLabel(
-                        stringResource(R.string.player_ending_time, DateHelper.toShortTime(System.currentTimeMillis() + remainingMs)),
+                        stringResource(CommonR.string.player_ending_time, DateHelper.toShortTime(System.currentTimeMillis() + remainingMs)),
                         style, palette,
                     )
                 }
@@ -201,7 +202,7 @@ private fun TimeLine(
                 )
                 Separator(style, palette)
             }
-            TimeLabel(if (isLive) stringResource(R.string.badge_live) else formatTime(durationMs), style, palette)
+            TimeLabel(if (isLive) stringResource(CommonR.string.badge_live) else formatTime(durationMs), style, palette)
         }
     }
 }
@@ -419,7 +420,11 @@ private fun PlayPause(
                     if (playPause.showPlay) R.drawable.modern_ic_play_arrow_filled else R.drawable.modern_ic_pause_filled,
                 ),
                 contentDescription = stringResource(
-                    if (playPause.showPlay) R.string.lb_playback_controls_play else R.string.lb_playback_controls_pause,
+                    if (playPause.showPlay) {
+                        androidx.leanback.R.string.lb_playback_controls_play
+                    } else {
+                        androidx.leanback.R.string.lb_playback_controls_pause
+                    },
                 ),
                 tint = if (focused) palette.onFocusedPill else palette.primary,
                 modifier = Modifier.size(dimensionResource(R.dimen.modern_player_transport_icon)),
@@ -431,7 +436,11 @@ private fun PlayPause(
         if (focused) {
             Text(
                 text = stringResource(
-                    if (playPause.showPlay) R.string.lb_playback_controls_play else R.string.lb_playback_controls_pause,
+                    if (playPause.showPlay) {
+                        androidx.leanback.R.string.lb_playback_controls_play
+                    } else {
+                        androidx.leanback.R.string.lb_playback_controls_pause
+                    },
                 ),
                 style = MaterialTheme.typography.labelSmall,
                 color = palette.primary,
