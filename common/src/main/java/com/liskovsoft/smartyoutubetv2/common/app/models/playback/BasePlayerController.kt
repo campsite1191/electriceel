@@ -22,7 +22,6 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager
-import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerCommands
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData
@@ -250,7 +249,6 @@ abstract class BasePlayerController : PlayerEventListener {
             return false
         }
 
-        PlayerCommands.onSeekRefused(PlayerCommands.SOURCE_APP, positionMs)
         MessageHelpers.showMessage(getContext(), R.string.msg_live_no_rewind)
 
         return true

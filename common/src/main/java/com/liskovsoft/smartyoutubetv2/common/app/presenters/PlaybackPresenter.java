@@ -25,17 +25,12 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.HQD
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.PlayerUIController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.SuggestionsController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoLoaderController;
-import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoStartController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.VideoStateController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.listener.PlayerEventListener;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.listener.ViewEventListener;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMenuPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
-import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailure;
-import com.liskovsoft.smartyoutubetv2.common.diagnostics.Plays;
-import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStart;
-import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -83,7 +78,6 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
         mEventListeners.add(new HQDialogController());
         mEventListeners.add(new ChatController());
         mEventListeners.add(new CommentsController());
-        mEventListeners.add(new VideoStartController());
     }
 
     public static PlaybackPresenter instance(Context context) {
@@ -109,15 +103,13 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
     }
 
     public void openVideo(String videoId) {
-        openVideo(videoId, false, -1, false, VideoStart.TRIGGER_OPEN);
+        openVideo(videoId, false, -1, false);
     }
 
     /**
      * Opens video item from splash view
-     *
-     * @param trigger of the start of the video, e.g. VideoStart#TRIGGER_INTENT (see VideoStarts)
      */
-    public void openVideo(String videoId, boolean finishOnEnded, long timeMs, boolean incognito, String trigger) {
+    public void openVideo(String videoId, boolean finishOnEnded, long timeMs, boolean incognito) {
         if (videoId == null) {
             return;
         }
@@ -126,25 +118,12 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
         video.finishOnEnded = finishOnEnded;
         video.pendingPosMs = timeMs;
         video.incognito = incognito;
-        openVideo(video, trigger);
+        openVideo(video);
     }
 
     public void openVideo(Video video) {
-        if (video != null) {
-            openVideo(video, video.isRemote ? VideoStart.TRIGGER_REMOTE : VideoStart.TRIGGER_OPEN);
-        }
-    }
-
-    private void openVideo(Video video, String trigger) {
         if (video == null) {
             return;
-        }
-
-        if (video.fromCrashRestorer) {
-            VideoStarts.cancel(); // Not the user's
-        } else {
-            // The row or the grid it was opened from, when it was (see VideoStart#origin)
-            VideoStarts.start(video.videoId, trigger, video.getGroup() != null ? VideoStart.originOf(video.getGroup().getType()) : null);
         }
 
         // While its player screen comes up and its formats are fetched, not on the main thread once they're there
@@ -330,9 +309,7 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
 
     @Override
     public void onSourceChanged(Video item) {
-        // Each one's time, a step of the start's open stage (see VideoStarts#timeOpenStep)
-        process(listener -> VideoStarts.timeOpenStep(VideoStarts.STAGE_CONTROLLER, listener.getClass().getSimpleName(),
-                () -> listener.onSourceChanged(item)));
+        process(listener -> listener.onSourceChanged(item));
     }
 
     @Override
@@ -357,21 +334,6 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
     @Override
     public void onStreamsRefreshed(MediaItemFormatInfo formatInfo) {
         process(listener -> listener.onStreamsRefreshed(formatInfo));
-    }
-
-    @Override
-    public void onHealthFailure(String kind, PlayerFailure failure) {
-        process(listener -> listener.onHealthFailure(kind, failure));
-    }
-
-    @Override
-    public void onLiveSegmentsGone(PlayerFailure failure) {
-        process(listener -> listener.onLiveSegmentsGone(failure));
-    }
-
-    @Override
-    public void onSubtitleLoadError(PlayerFailure failure, int responseCode) {
-        process(listener -> listener.onSubtitleLoadError(failure, responseCode));
     }
 
     @Override
@@ -411,9 +373,6 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
 
     @Override
     public void onPlayEnd() {
-        // Before the controllers: the next video is loaded by one of them (see VideoLoaderController#onPlayEnd), and this one's play
-        // would have ended by that
-        Plays.onEnded(getView() != null ? getView().getPositionMs() : -1);
         process(PlayerEventListener::onPlayEnd);
     }
 

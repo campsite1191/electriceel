@@ -44,7 +44,7 @@ public class PlayerFactoryTest {
 
     /**
      * HD8DF2S4 #2: High kept 50 s ahead and 50 s behind with no byte limit, and a 4K60 video at 44 Mbps ran a 384 MB heap out of
-     * memory. Held to the heap's bytes, below the minimum duration too, with only the keyframe behind.
+     * memory. Held to the heap's bytes, below the minimum duration too.
      */
     @Test
     public void highIsHeldToTheHeapsBytes() throws Exception {
@@ -55,13 +55,11 @@ public class PlayerFactoryTest {
 
         assertEquals(getMaxBufferBytes(initializer), getField(control, "targetBufferBytesOverwrite"));
         assertFalse((Boolean) getField(control, "prioritizeTimeOverSizeThresholds"));
-        assertEquals(0L, control.getBackBufferDurationUs(PlayerId.UNSET));
-        assertTrue(control.retainBackBufferFromKeyframe(PlayerId.UNSET));
         assertEquals(50_000_000L, getField(control, "minBufferUs"));
     }
 
     /**
-     * Highest's limit applied only past 50 s: now below it too, with only the keyframe behind
+     * Highest's limit applied only past 50 s: now below it too
      */
     @Test
     public void highestIsHeldToTheHeapsBytesBelowItsMinimumToo() throws Exception {
@@ -72,22 +70,21 @@ public class PlayerFactoryTest {
 
         assertEquals(getMaxBufferBytes(initializer), getField(control, "targetBufferBytesOverwrite"));
         assertFalse((Boolean) getField(control, "prioritizeTimeOverSizeThresholds"));
-        assertEquals(0L, control.getBackBufferDurationUs(PlayerId.UNSET));
         assertEquals(100_000_000L, getField(control, "maxBufferUs"));
     }
 
     /**
-     * Medium is as before: the time first, ExoPlayer's default bytes
+     * Medium is held to the heap's bytes as High: the time alone would let a 4K60 video hold more than the heap has room for
      */
     @Test
-    public void mediumIsAsBefore() throws Exception {
+    public void mediumIsHeldToTheHeapsBytesToo() throws Exception {
         getPlayerData().setVideoBufferType(PlayerData.BUFFER_MEDIUM);
         PlayerFactory initializer = new PlayerFactory(RuntimeEnvironment.getApplication());
 
         DefaultLoadControl control = createLoadControl(initializer);
 
-        assertTrue((Boolean) getField(control, "prioritizeTimeOverSizeThresholds"));
-        assertEquals(0L, control.getBackBufferDurationUs(PlayerId.UNSET));
+        assertEquals(getMaxBufferBytes(initializer), getField(control, "targetBufferBytesOverwrite"));
+        assertFalse((Boolean) getField(control, "prioritizeTimeOverSizeThresholds"));
         assertEquals(30_000_000L, getField(control, "maxBufferUs"));
     }
 

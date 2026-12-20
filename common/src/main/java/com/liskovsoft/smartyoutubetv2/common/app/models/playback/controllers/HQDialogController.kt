@@ -6,8 +6,6 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCatego
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter
-import com.liskovsoft.smartyoutubetv2.common.diagnostics.FormatAttempts
-import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerCommands
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData
@@ -90,9 +88,6 @@ class HQDialogController : BasePlayerController() {
         val player = getPlayer() ?: return
 
         val formatItem = UiOptionItem.toFormat(option) ?: return
-        // The user's pick: the formats it changes to aren't a fallback of the app's (see FormatAttempts#REASON_USER_SELECTED)
-        FormatAttempts.onSelected(FormatAttempts.REASON_USER_SELECTED)
-        PlayerCommands.onFormat(PlayerCommands.SOURCE_APP, FormatAttempts.REASON_USER_SELECTED, formatItem, player.getPositionMs())
         player.setFormat(formatItem)
         applyPickedFormat(formatItem)
 

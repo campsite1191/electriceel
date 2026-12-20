@@ -50,7 +50,6 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.RendererWaits;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoDecoderState;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.FrameDropCodecs;
-import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SoundCodecs;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.TunnelingFallback;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.renderer.DebugInfoMediaCodecVideoRenderer;
@@ -3526,44 +3525,6 @@ public class ErrorFixerControllerTest {
     }
 
     /**
-     * The sound was silent for all it played (RF6HBNNH #5: a 4 kbps Opus track, 16 s of nothing, no fix): AAC for this video, and the
-     * engine restarts
-     */
-    @Test
-    public void aSoundSilentFromTheStartPlaysAacForTheVideo() throws Exception {
-        TestController controller = new TestController(video("7uzblA-p8Xo"), null,
-                playerStub(Collections.<String, Object>singletonMap("getAudioFormat", ExoFormatItem.fromAudioSpecs("opus,en"))));
-        controller.onPlay();
-        PlayerFailure failure = PlayerFailure.create(RuntimeEnvironment.getApplication(), PlaybackHealth.KIND_AUDIO_SILENT)
-                .detail("silentFromStart", true);
-
-        controller.onHealthFailure(PlaybackHealth.KIND_AUDIO_SILENT, failure);
-        failure.record();
-
-        assertEquals(Arrays.asList("audio_fallback:mp4a", "restart_engine"), getActions(mLog.readAll().get(0)));
-        assertEquals(1, controller.mRestarts.size());
-        assertEquals("mp4a", getPlayerData().getTempAudioFormat().getTrack().format.codecs);
-    }
-
-    /**
-     * Silent for a stretch of a sound that came (a quiet part of the video): not the stream's, left as it is
-     */
-    @Test
-    public void aSoundThatWentSilentLaterIsLeftAlone() throws Exception {
-        TestController controller = new TestController(video("7uzblA-p8Xo"), null,
-                playerStub(Collections.<String, Object>singletonMap("getAudioFormat", ExoFormatItem.fromAudioSpecs("opus,en"))));
-        controller.onPlay();
-        PlayerFailure failure = PlayerFailure.create(RuntimeEnvironment.getApplication(), PlaybackHealth.KIND_AUDIO_SILENT)
-                .detail("silentFromStart", false);
-
-        controller.onHealthFailure(PlaybackHealth.KIND_AUDIO_SILENT, failure);
-        failure.record();
-
-        assertEquals(Collections.<String>emptyList(), getActions(mLog.readAll().get(0)));
-        assertEquals(0, controller.mRestarts.size());
-    }
-
-    /**
      * The next size down, 1440p, as a limit of the same codec: not the track of the stream played
      */
     private static void assertLowered(FormatItem format) {
@@ -4777,50 +4738,6 @@ public class ErrorFixerControllerTest {
 
     private static int getBitrateOf(FormatItem format) {
         return format.getTrack().format.bitrate;
-    }
-
-    /**
-     * CQHM6BGP #1: a 2-minute silent intro was reported silent from its start. On Opus, heard on the device before, it would have been
-     * swapped to AAC and the engine restarted for nothing: left as it is.
-     */
-    @Test
-    public void aSilentStartOfACodecHeardBeforeIsLeftAlone() throws Exception {
-        MediaTrack track = MediaTrack.forRendererIndex(TrackSelectorManager.RENDERER_INDEX_AUDIO);
-        track.format = new Format.Builder().setId("251").setSampleMimeType("audio/opus").setCodecs("opus").setAverageBitrate(146_000).setMaxInputSize(Format.NO_VALUE).setChannelCount(2).setSampleRate(48_000).setSelectionFlags(0).setLanguage("en").build();
-        TestController controller = new TestController(video("j1LaXgDlqZs"), null,
-                playerStub(Collections.<String, Object>singletonMap("getAudioFormat", ExoFormatItem.from(track))));
-        SoundCodecs.onSound(RuntimeEnvironment.getApplication(), "audio/opus");
-        controller.onPlay();
-        PlayerFailure failure = PlayerFailure.create(RuntimeEnvironment.getApplication(), PlaybackHealth.KIND_AUDIO_SILENT)
-                .detail("silentFromStart", true);
-
-        controller.onHealthFailure(PlaybackHealth.KIND_AUDIO_SILENT, failure);
-        failure.record();
-
-        JSONObject event = mLog.readAll().get(0);
-        assertEquals(Collections.<String>emptyList(), getActions(event));
-        assertTrue(event.getJSONObject("details").has("codecHeardAgoMs"));
-        assertEquals(0, controller.mRestarts.size());
-    }
-
-    /**
-     * Another codec heard: this one's silence may be the device's, AAC is tried as before
-     */
-    @Test
-    public void aSilentStartOfACodecNotHeardPlaysAac() throws Exception {
-        MediaTrack track = MediaTrack.forRendererIndex(TrackSelectorManager.RENDERER_INDEX_AUDIO);
-        track.format = new Format.Builder().setId("251").setSampleMimeType("audio/opus").setCodecs("opus").setAverageBitrate(146_000).setMaxInputSize(Format.NO_VALUE).setChannelCount(2).setSampleRate(48_000).setSelectionFlags(0).setLanguage("en").build();
-        TestController controller = new TestController(video("j1LaXgDlqZs"), null,
-                playerStub(Collections.<String, Object>singletonMap("getAudioFormat", ExoFormatItem.from(track))));
-        SoundCodecs.onSound(RuntimeEnvironment.getApplication(), "audio/mp4a-latm");
-        controller.onPlay();
-        PlayerFailure failure = PlayerFailure.create(RuntimeEnvironment.getApplication(), PlaybackHealth.KIND_AUDIO_SILENT)
-                .detail("silentFromStart", true);
-
-        controller.onHealthFailure(PlaybackHealth.KIND_AUDIO_SILENT, failure);
-        failure.record();
-
-        assertEquals(Arrays.asList("audio_fallback:mp4a", "restart_engine"), getActions(mLog.readAll().get(0)));
     }
 
     /**

@@ -18,7 +18,6 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.CommentsRece
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.CommentsReceiver.Backup
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter
-import com.liskovsoft.smartyoutubetv2.common.diagnostics.Plays
 import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils
 import io.reactivex.disposables.Disposable
@@ -38,11 +37,6 @@ class CommentsController : BasePlayerController {
     @Nullable
     private var mCommentsReceiver: CommentsReceiver? = null
 
-    /**
-     * The video of the load going on, recorded with its play (see Plays#onCommentsAsked): null for none
-     */
-    @Nullable
-    private var mLoadingVideoId: String? = null
     private var mLiveChatKey: String? = null
     private var mCommentsKey: String? = null
     private var mCommentCount: String? = null
@@ -107,7 +101,7 @@ class CommentsController : BasePlayerController {
                     return
                 }
 
-                loadComments(this, commentGroup.getNextCommentsKey(), Plays.COMMENTS_MORE)
+                loadComments(this, commentGroup.getNextCommentsKey())
             }
 
             override fun onStart() {
@@ -117,7 +111,7 @@ class CommentsController : BasePlayerController {
                     return
                 }
 
-                loadComments(this, mCommentsKey, Plays.COMMENTS_OPEN)
+                loadComments(this, mCommentsKey)
             }
 
             override fun onCommentClicked(commentItem: CommentItem?) {
@@ -127,11 +121,11 @@ class CommentsController : BasePlayerController {
 
                 val nestedReceiver = object : AbstractCommentsReceiver(getContext()) {
                     override fun onLoadMore(commentGroup: CommentGroup?) {
-                        loadComments(this, commentGroup?.getNextCommentsKey(), Plays.COMMENTS_MORE)
+                        loadComments(this, commentGroup?.getNextCommentsKey())
                     }
 
                     override fun onStart() {
-                        loadComments(this, commentItem.getNestedCommentsKey(), Plays.COMMENTS_REPLIES)
+                        loadComments(this, commentItem.getNestedCommentsKey())
                     }
 
                     override fun onCommentLongClicked(commentItem: CommentItem?) {
@@ -200,12 +194,6 @@ class CommentsController : BasePlayerController {
             mCommentsRetry = null
         }
 
-        val loadingVideoId = mLoadingVideoId
-        if (loadingVideoId != null) {
-            Plays.onCommentsDone(loadingVideoId, Plays.COMMENTS_CANCELLED, -1, null, null)
-            mLoadingVideoId = null
-        }
-
         mCommentsReceiver = null
         RxHelper.disposeActions(mCommentsAction)
     }
@@ -219,11 +207,8 @@ class CommentsController : BasePlayerController {
         }
     }
 
-    /**
-     * @param trigger what asked for it, one of the Plays.COMMENTS_ triggers
-     */
-    private fun loadComments(receiver: CommentsReceiver, commentsKey: String?, trigger: String) {
-        loadComments(receiver, commentsKey, trigger, 0)
+    private fun loadComments(receiver: CommentsReceiver, commentsKey: String?) {
+        loadComments(receiver, commentsKey, 0)
     }
 
     /**
@@ -232,46 +217,30 @@ class CommentsController : BasePlayerController {
      *
      * @param failures of the load before this try
      */
-    private fun loadComments(receiver: CommentsReceiver, commentsKey: String?, trigger: String, failures: Int) {
-        // Nothing more to load: the panel asks for more as it's scrolled to the end of the last page, whose next key is null. Asked, it
-        // was recorded as an empty load each time, and a load going on was dropped for it.
+    private fun loadComments(receiver: CommentsReceiver, commentsKey: String?, failures: Int) {
+        // Nothing more to load: the panel asks for more as it's scrolled to the end of the last page, whose next key is null.
         if (commentsKey == null) {
             return
         }
 
         disposeActions()
 
-        val video = getVideo()
-        val videoId = video?.videoId
         mCommentsReceiver = receiver
-        mLoadingVideoId = videoId
-        Plays.onCommentsAsked(videoId, if (failures > 0) Plays.COMMENTS_RETRY else trigger)
 
         mCommentsAction = getCommentsService().getCommentsObserve(commentsKey)
             .subscribe(
                 { commentGroup ->
-                    mLoadingVideoId = null
                     mCommentsReceiver = null
-                    val count = countComments(commentGroup)
-                    Plays.onCommentsDone(
-                        videoId, if (count > 0) Plays.COMMENTS_OK else Plays.COMMENTS_EMPTY, count,
-                        if (count > 0) null else commentGroup.getEmptyReason(), null
-                    )
                     receiver.addCommentGroup(commentGroup)
                 },
                 { error ->
-                    mLoadingVideoId = null
                     // Nothing it could read, and no request of it failed: the panel says there's nothing there
                     val isEmpty = ErrorMessages.isEmptyResult(error)
                     val reason = ErrorMessages.describe(error)
                     Log.e(TAG, String.format("Comments not loaded: %s", reason))
-                    Plays.onCommentsDone(
-                        videoId, if (isEmpty) Plays.COMMENTS_EMPTY else Plays.COMMENTS_FAILED, if (isEmpty) 0 else -1,
-                        if (isEmpty) EMPTY_UNREADABLE else null, if (isEmpty) null else reason
-                    )
 
                     if (!isEmpty && failures < COMMENTS_RETRY_MS.size) {
-                        mCommentsRetry = Runnable { loadComments(receiver, commentsKey, trigger, failures + 1) }
+                        mCommentsRetry = Runnable { loadComments(receiver, commentsKey, failures + 1) }
                         Utils.postDelayed(mCommentsRetry, COMMENTS_RETRY_MS[failures])
                         return@subscribe
                     }

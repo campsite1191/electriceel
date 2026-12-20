@@ -5,13 +5,11 @@ package com.liskovsoft.smartyoutubetv2.sabr.parser.exceptions
  * The bytes of a SABR response don't read as what they should: a part whose id or size no part has, or one that isn't the protobuf
  * its id says. The response is broken or was read out of step, not a connection that failed (that is the data source's own exception
  * under the loader's) or a server that said no. An IllegalStateException, as these were thrown before.<br/>
- * Its message tells what the response was (see #setResponse) and the parts read before it (see #setPartTrail), so a response that
- * isn't UMP at all (e.g. a page, or bytes the connection should have decoded) is told from one that went out of step in the middle,
- * and an engine's from another's.
+ * Its message tells what the response was (see #setResponse), so a response that isn't UMP at all (e.g. a page, or bytes the
+ * connection should have decoded) is told from one that went out of step in the middle, and an engine's from another's.
  */
 open class BrokenResponseError : IllegalStateException {
     private var response: String? = null
-    private var partTrail: String? = null
 
     constructor(msg: String) : super(msg)
 
@@ -47,22 +45,10 @@ open class BrokenResponseError : IllegalStateException {
         response = text.toString()
     }
 
-    /**
-     * The parts read before it, oldest first, as "id:size", e.g. "35:12 20:1500 21:13": see SabrStream#getPartTrail
-     */
-    fun setPartTrail(partTrail: String?) {
-        this.partTrail = partTrail
-    }
-
     override val message: String
         get() {
-            var message = super.message ?: ""
-            val partTrail = this.partTrail
+            val message = super.message ?: ""
             val response = this.response
-
-            if (partTrail != null && !partTrail.isEmpty()) {
-                message += ", after parts " + partTrail
-            }
 
             return if (response != null) message + response else message
         }

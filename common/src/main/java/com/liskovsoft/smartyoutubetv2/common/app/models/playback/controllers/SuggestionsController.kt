@@ -27,8 +27,6 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegme
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter
-import com.liskovsoft.smartyoutubetv2.common.diagnostics.NextRequests
-import com.liskovsoft.smartyoutubetv2.common.diagnostics.Plays
 import com.liskovsoft.smartyoutubetv2.common.misc.BrowseProcessorManager
 import com.liskovsoft.smartyoutubetv2.common.misc.HiddenVideoResolver
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager
@@ -93,7 +91,7 @@ class SuggestionsController : BasePlayerController() {
         val video = getVideo()
 
         if (video != null && Helpers.equals(video.videoId, mMetadataVideoId) && !video.isSynced) {
-            loadSuggestions(video, Plays.METADATA_RETRY)
+            loadSuggestions(video)
         }
     }
 
@@ -123,7 +121,7 @@ class SuggestionsController : BasePlayerController() {
      * Improve video load time by running a fetch after load event
      */
     override fun onVideoLoaded(item: Video?) {
-        loadSuggestions(item, Plays.METADATA_START)
+        loadSuggestions(item)
         continueShortsGroupIfNeeded(item)
     }
 
@@ -220,7 +218,7 @@ class SuggestionsController : BasePlayerController() {
             return
         }
 
-        loadMetadata(video, null) { metadata -> syncCurrentVideo(metadata, video) }
+        loadMetadata(video) { metadata -> syncCurrentVideo(metadata, video) }
     }
 
     private fun continueGroup(group: VideoGroup?) {
@@ -304,29 +302,20 @@ class SuggestionsController : BasePlayerController() {
     }
 
     fun loadSuggestions(video: Video?) {
-        loadSuggestions(video, Plays.METADATA_OTHER)
-    }
-
-    /**
-     * @param trigger what asked for it, one of the Plays.METADATA_ triggers
-     */
-    private fun loadSuggestions(video: Video?, trigger: String) {
         if (isEmbedPlayer()) {
             return
         }
 
         clearSuggestionsIfNeeded(video)
-        loadMetadata(video, trigger) { metadata -> updateSuggestions(metadata, video!!) }
+        loadMetadata(video) { metadata -> updateSuggestions(metadata, video!!) }
     }
 
     /**
      * The video playing waits for what plays next (its end, the Next button, see VideoLoaderController#waitMetadataSync): its
      * metadata, which says it, is asked now, unless a load of it goes on. A round of loads of its own: asked again after a failure
      * (see METADATA_RETRY_MS) till none is due (see isMetadataPending).
-     *
-     * @param trigger Plays.METADATA_END or Plays.METADATA_NEXT
      */
-    fun requestMetadata(video: Video?, trigger: String) {
+    fun requestMetadata(video: Video?) {
         if (video == null || isMetadataLoading(video)) {
             return
         }
@@ -335,7 +324,7 @@ class SuggestionsController : BasePlayerController() {
             mMetadataFailures = 0
         }
 
-        loadSuggestions(video, trigger)
+        loadSuggestions(video)
     }
 
     /**
@@ -361,11 +350,7 @@ class SuggestionsController : BasePlayerController() {
 
     private fun isMetadataLoading(video: Video): Boolean = mIsMetadataLoading && Helpers.equals(video.videoId, mMetadataVideoId)
 
-    /**
-     * @param trigger what asked for it (one of the Plays.METADATA_ triggers): its load is tracked, asked again after a failure. Null
-     *                for one that isn't (a live video's description, refreshed).
-     */
-    private fun loadMetadata(video: Video?, @Nullable trigger: String?, callback: OnMetadata) {
+    private fun loadMetadata(video: Video?, callback: OnMetadata) {
         disposeActions()
 
         if (video == null) {
@@ -377,16 +362,12 @@ class SuggestionsController : BasePlayerController() {
         // Video might be loaded from Channels section (has playlistParams)
         val observable = mMediaItemService.getMetadataObserve(video.videoId, video.getPlaylistId(), video.playlistIndex, video.playlistParams)
 
-        if (trigger != null) {
-            onMetadataAsked(video, trigger)
-        }
+        onMetadataAsked(video)
 
         val metadataAction = observable
             .subscribe(
                 { metadata ->
-                    if (trigger != null) {
-                        onMetadataLoaded(video)
-                    }
+                    onMetadataLoaded(video)
 
                     callback.onMetadata(metadata)
                 },
@@ -396,13 +377,11 @@ class SuggestionsController : BasePlayerController() {
 
                     // Usual errors here is something with title parsing. One of the network's or the server's is said when the
                     // next video waits for it (see VideoLoaderController#waitMetadataSync), after it's asked again.
-                    if (!isNoAnswer(error) && (trigger == null || mMetadataFailures == 0)) {
+                    if (!isNoAnswer(error) && mMetadataFailures == 0) {
                         MessageHelpers.showLongMessage(getContext(), "loadSuggestions error: %s", reason)
                     }
 
-                    if (trigger != null) {
-                        onMetadataFailed(video, reason)
-                    }
+                    onMetadataFailed(video, reason)
 
                     error.printStackTrace()
                 }
@@ -411,7 +390,7 @@ class SuggestionsController : BasePlayerController() {
         mActions.add(metadataAction)
     }
 
-    private fun onMetadataAsked(video: Video, trigger: String) {
+    private fun onMetadataAsked(video: Video) {
         if (!Helpers.equals(video.videoId, mMetadataVideoId)) {
             mMetadataVideoId = video.videoId
             mMetadataFailures = 0
@@ -419,20 +398,17 @@ class SuggestionsController : BasePlayerController() {
         }
 
         mIsMetadataLoading = true
-        Plays.onMetadataAsked(video.videoId, trigger)
     }
 
     private fun onMetadataLoaded(video: Video) {
         mIsMetadataLoading = false
         mMetadataFailures = 0
         mMetadataError = null
-        Plays.onMetadataDone(video.videoId, Plays.METADATA_OK, null)
     }
 
     private fun onMetadataFailed(video: Video, reason: String) {
         mIsMetadataLoading = false
         mMetadataError = reason
-        Plays.onMetadataDone(video.videoId, Plays.METADATA_FAILED, reason)
 
         if (mMetadataFailures < METADATA_RETRY_MS.size) {
             mIsMetadataRetryDue = true
@@ -1154,8 +1130,7 @@ class SuggestionsController : BasePlayerController() {
             mFocusCount = 0
             onDone.run()
         } else {
-            // load more and repeat. Each page is a /next: the report tells how long before each /next the last walk was.
-            NextRequests.onPlaylistWalkPage(mFocusCount == 0)
+            // load more and repeat.
             continueGroup(group, { newGroup -> focusAndContinueIfNeeded(newGroup, onDone) }, player.isSuggestionsShown())
             mFocusCount++
         }
@@ -1313,7 +1288,6 @@ class SuggestionsController : BasePlayerController() {
         // Dropped: asked again when the next video waits for it (see requestMetadata)
         if (mIsMetadataLoading) {
             mIsMetadataLoading = false
-            Plays.onMetadataDone(mMetadataVideoId, Plays.METADATA_CANCELLED, null)
         }
 
         mChapters = null

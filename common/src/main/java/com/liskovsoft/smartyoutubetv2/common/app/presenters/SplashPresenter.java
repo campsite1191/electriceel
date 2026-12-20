@@ -25,9 +25,6 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.BrowseView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.SplashView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.AutoFrameRateHelper;
-import com.liskovsoft.smartyoutubetv2.common.diagnostics.AppExits;
-import com.liskovsoft.smartyoutubetv2.common.diagnostics.DataSubmitter;
-import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStart;
 import com.liskovsoft.smartyoutubetv2.common.misc.AiSListManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.BlockedChannelResolver;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
@@ -244,8 +241,6 @@ public class SplashPresenter extends BasePresenter<SplashView> {
         YouTubeServiceManager.instance().refreshCacheIfNeeded(); // warm up player engine
         if (getContext() != null) {
             Context context = getContext().getApplicationContext();
-            // The ANRs and native crashes since the last start
-            RxHelper.execute(RxHelper.fromRunnable(() -> AppExits.recordNew(context)));
             // The blocked channels without an id (e.g. blocked by a version before the ids) get it, the avatars are found
             BlockedChannelResolver.instance(context).resolve();
         }
@@ -395,9 +390,7 @@ public class SplashPresenter extends BasePresenter<SplashView> {
                 MediaServiceManager.instance().warmUpPlaybackForLink(videoId);
                 boolean finishOnEnded = IntentExtractor.hasFinishOnEndedFlag(intent);
                 boolean incognito = IntentExtractor.isIncognitoIntent(intent);
-                // The intent the app was started with: the video's start is timed from the start of the process (see VideoStarts)
-                playbackPresenter.openVideo(videoId, finishOnEnded, timeMs, incognito,
-                        mIsLaunchIntent ? VideoStart.TRIGGER_COLD_INTENT : VideoStart.TRIGGER_INTENT);
+                playbackPresenter.openVideo(videoId, finishOnEnded, timeMs, incognito);
 
                 enablePlayerOnlyModeIfNeeded(intent);
 

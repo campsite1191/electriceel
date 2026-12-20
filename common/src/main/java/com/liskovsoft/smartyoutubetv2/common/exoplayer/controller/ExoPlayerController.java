@@ -16,6 +16,7 @@ import androidx.media3.common.C;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.VideoFrameRateHint;
 import androidx.media3.exoplayer.ExoPlaybackException;
 import androidx.media3.common.Format;
+import androidx.media3.common.MediaMetadata;
 import androidx.media3.common.PlaybackParameters;
 import androidx.media3.common.Player;
 import androidx.media3.exoplayer.ExoPlayer;
@@ -55,10 +56,7 @@ import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlaybackThreadHolds;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerCommands;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerFailure;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.RendererWaits;
-import com.liskovsoft.smartyoutubetv2.common.diagnostics.SilenceDetector;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.Plays;
-import com.liskovsoft.smartyoutubetv2.common.diagnostics.SilentVideos;
-import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SoundCodecs;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoDecoderState;
 import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.listener.PlayerEventListener;
@@ -181,22 +179,6 @@ public class ExoPlayerController implements Player.Listener {
     @Nullable
     private DecoderCounters mDropCounters;
     private long mToldDrops;
-    /**
-     * The video whose sound is watched (see #checkSilentVideo), the sound buffers decoded before the first sample of its source (more
-     * since, it had a sound), whether it was known silent then (see SilentVideos), and whether this play found it so. Main thread only.
-     */
-    @Nullable
-    private String mSoundVideoId;
-    private long mSoundBuffersAtVideo;
-    private boolean mIsKnownSilent;
-    /**
-     * The format tried the sound buffers are counted from (see PlaybackHealth.Sample#isSoundInAttempt), their count when it began and at
-     * the last sample. Main thread only.
-     */
-    private long mSoundAttempt = -1;
-    private long mSoundBuffersAtAttempt;
-    private long mLastSoundBuffers = -1;
-    private boolean mIsFoundSilent;
     /**
      * Of the player set (see setVideoRenderer): the frames it decoded to reach a position
      */
@@ -611,17 +593,6 @@ public class ExoPlayerController implements Player.Listener {
             sample.isViewInFront = Plays.isViewInFront();
             sample.hasAudio = mPlayer.getAudioFormat() != null;
             sample.isMuted = mIsMuted || mPlayer.getVolume() == 0;
-            sample.silentMs = SilenceDetector.getSilentMs();
-            sample.soundBuffers = SilenceDetector.getSoundBuffers();
-
-            // The sound buffers of the format tried go from where they were before it began
-            if (sample.attempt != mSoundAttempt) {
-                mSoundAttempt = sample.attempt;
-                mSoundBuffersAtAttempt = mLastSoundBuffers >= 0 ? mLastSoundBuffers : sample.soundBuffers;
-            }
-
-            mLastSoundBuffers = sample.soundBuffers;
-            sample.isSoundInAttempt = sample.soundBuffers > mSoundBuffersAtAttempt;
             sample.stalls = FormatAttempts.getStalls();
             sample.stallMs = FormatAttempts.getStallMs();
             sample.longestStallMs = FormatAttempts.getLongestStallMs();
@@ -660,38 +631,9 @@ public class ExoPlayerController implements Player.Listener {
             }
 
             sample.isVideoRendered = FormatAttempts.isVideoRendered();
-            checkSilentVideo(sample);
 
             for (String kind : mHealth.onSample(sample)) {
-                // Its stream has no sound, as plays of it before found (see SilentVideos): not the format's failure, nor one to fix.
-                // 6BX0H5B1's O_UiaNLmAqQ wrote 40 of them, its AAC (the only audio offered) marked failed on every start.
-                if (PlaybackHealth.KIND_AUDIO_SILENT.equals(kind) && mIsKnownSilent) {
-                    Log.d(TAG, String.format("Silent as it's known to be: %s", sample.videoId));
-                    continue;
-                }
-
-                // Another audio track it offers is too small to carry a sound: the video has none, whichever plays. Known from now on.
-                // M51GZPTP #1 (mp4a 133k + opus 5k) and V3Z32SFP #1-#2 (mp4a 130k + opus 3k): silent uploads, their AAC marked failed.
-                if (PlaybackHealth.KIND_AUDIO_SILENT.equals(kind) && PlaybackHealth.isSilentFromStart(sample) && getSoundlessOfferedKbps() >= 0) {
-                    Log.d(TAG, String.format("Silent, a soundless track offered: %s", sample.videoId));
-                    SilentVideos.add(mContext, sample.videoId);
-                    mIsKnownSilent = true;
-                    continue;
-                }
-
-                // Reported again on a codec heard with a sound before: known silent from now on (written this once more)
-                if (PlaybackHealth.KIND_AUDIO_SILENT.equals(kind) && PlaybackHealth.isSilentFromStart(sample) && isAudioCodecHeard()
-                        && SilentVideos.onSilentStart(mContext, sample.videoId)) {
-                    mIsKnownSilent = true;
-                }
-
                 recordHealthFailure(kind, sample);
-            }
-
-            long soundBackMs = mHealth.takeSoundBackMs();
-
-            if (soundBackMs >= 0) {
-                FormatAttempts.onSoundBack(soundBackMs);
             }
 
             onStartFrames(mHealth.takeStartFrames());
@@ -703,49 +645,6 @@ public class ExoPlayerController implements Player.Listener {
             if (mPlayer != null) {
                 postHealthCheck(mHealth.getTickMs());
             }
-        }
-    }
-
-    /**
-     * A video whose sound stays silent from its start through a play of SilentVideos#MIN_PLAYED_MS or more, PCM decoded and none of it
-     * with a sound, has none (see SilentVideos): its next plays aren't failures of its format. One that has a sound after all (e.g. a
-     * silent intro longer than that) is forgotten as soon as a sound is decoded.
-     */
-    private void checkSilentVideo(PlaybackHealth.Sample sample) {
-        String videoId = sample.videoId;
-
-        // Not known: nor its sound
-        if (videoId == null) {
-            mSoundVideoId = null;
-            mIsKnownSilent = false;
-            mIsFoundSilent = false;
-            return;
-        }
-
-        if (!videoId.equals(mSoundVideoId)) {
-            mSoundVideoId = videoId;
-            mSoundBuffersAtVideo = sample.soundBuffers;
-            mIsKnownSilent = SilentVideos.contains(mContext, videoId);
-            mIsFoundSilent = false;
-            return;
-        }
-
-        if (sample.soundBuffers > mSoundBuffersAtVideo) {
-            if (mIsKnownSilent || mIsFoundSilent) {
-                SilentVideos.remove(mContext, videoId);
-                mIsKnownSilent = false;
-                mIsFoundSilent = false;
-            }
-
-            return;
-        }
-
-        // The silence measured (PCM, not passed through) went on for all the format played, from its start (not a quiet part after a
-        // reload or a seek), and nothing of this source had a sound (above)
-        if (!mIsKnownSilent && !mIsFoundSilent && sample.hasAudio && sample.playedMs >= SilentVideos.MIN_PLAYED_MS
-                && sample.silentMs >= SilentVideos.MIN_PLAYED_MS && PlaybackHealth.isSilentFromStart(sample)) {
-            SilentVideos.add(mContext, videoId);
-            mIsFoundSilent = true;
         }
     }
 
@@ -788,7 +687,6 @@ public class ExoPlayerController implements Player.Listener {
                 .detail("droppedToKeyframes", sample.droppedToKeyframes)
                 .detail("inputBuffers", sample.inputBuffers)
                 .detail("bufferedMs", mPlayer.getBufferedPosition() - sample.positionMs)
-                .detail("silentMs", sample.silentMs)
                 .detail("stalls", sample.stalls)
                 .detail("stallMs", sample.stallMs)
                 .detail("longestStallMs", sample.longestStallMs)
@@ -899,26 +797,9 @@ public class ExoPlayerController implements Player.Listener {
         // A tunneled decoder shows the frames itself: where it's at against the position (see TunneledFrames)
         VideoDecoderState.addTunnelingDetails(failure);
 
-        // A track too small to carry a sound (see PlaybackHealth#isSoundlessBitrate): the video has none, the stream worked
-        int soundlessKbps = PlaybackHealth.KIND_AUDIO_SILENT.equals(kind) ? getSoundlessAudioKbps() : -1;
-
-        // Silent for all it played (the stream's), or for a long stretch of a sound that came (a quiet part: the video's): the fix is of the
-        // first (see ErrorFixerController#applySilentAudioFallback)
-        if (PlaybackHealth.KIND_AUDIO_SILENT.equals(kind)) {
-            failure.detail("silentFromStart", PlaybackHealth.isSilentFromStart(sample));
-
-            if (soundlessKbps >= 0) {
-                failure.detail("soundlessAudioKbps", soundlessKbps);
-            }
-        }
-
-        // The stream that didn't work: frame drops and stalls play, worse. A clock that stands still isn't the video stream's. Nor a
-        // soundless track's silence (QNXREAK6 #1-#3: a 35 s Short's Opus at 3 kbps, its audio counted failed each time it was played).
+        // The stream that didn't work: frame drops and stalls play, worse. A clock that stands still isn't the video stream's.
         if (PlaybackHealth.KIND_NO_VIDEO.equals(kind) && mHasSurface || PlaybackHealth.KIND_VIDEO_FROZEN.equals(kind) && !isClockStuck) {
             FormatAttempts.onStreamFailed(true);
-        } else if (PlaybackHealth.KIND_AUDIO_SILENT.equals(kind) && PlaybackHealth.isSilentFromStart(sample) && soundlessKbps < 0) {
-            // Taken back if its sound comes back (see FormatAttempts#onSoundBack): a silent intro is the video's
-            FormatAttempts.onAudioSilent();
         }
 
         try {
@@ -1106,6 +987,13 @@ public class ExoPlayerController implements Player.Listener {
         mTrackSelectorManager.selectTrack(FormatItem.toMediaTrack(playerData.getFormat(FormatItem.TYPE_SUBTITLE)));
     }
 
+    /**
+     * The video's metadata, on the MediaItem of the source opened next (see PlaybackFragment#updateMediaSessionMetadata)
+     */
+    public void setMediaMetadata(@Nullable MediaMetadata mediaMetadata) {
+        mMediaSourceFactory.setMediaMetadata(mediaMetadata);
+    }
+
     public void openSabr(MediaItemFormatInfo formatInfo) {
         MediaSource mediaSource = buildSource(() -> mMediaSourceFactory.fromSabrFormatInfo(formatInfo));
         openMediaSource(mediaSource);
@@ -1197,8 +1085,6 @@ public class ExoPlayerController implements Player.Listener {
         // Of this source: one gone now is still told (see #addSamplingDetails)
         mSurfaceLosses = 0;
         mLastSurfaceLossMs = -1;
-        // A play of its own: whether the video is known silent is read again (see #checkSilentVideo)
-        mSoundVideoId = null;
         mHasPlayedSource = false;
         mSabrManifest = mediaSource instanceof SabrMediaSource ? ((SabrMediaSource) mediaSource).getManifest() : null;
         mPlayer.prepare(mediaSource);
@@ -1324,8 +1210,8 @@ public class ExoPlayerController implements Player.Listener {
     }
 
     /**
-     * The resume goes back to the keyframe: its frames are shown from there at once. Inside the buffer: the samples from the keyframe
-     * before the position are kept (see PlayerFactory#createLoadControl).
+     * The resume goes back to the keyframe: its frames are shown from there at once. The samples before the position aren't kept (see
+     * PlayerFactory#createLoadControl): a resume may load its segment again.
      */
     private void maybeResumeFromKeyframe(long keyframeUs, long positionUs) {
         long resumeMs = mResumePositionMs;
@@ -1846,49 +1732,6 @@ public class ExoPlayerController implements Player.Listener {
 
     public FormatItem getAudioFormat() {
         return getSelectedFormat(TrackSelectorManager.RENDERER_INDEX_AUDIO);
-    }
-
-    /**
-     * Of the audio track playing, when it's too small to carry a sound (see PlaybackHealth#isSoundlessBitrate): its bitrate, in kbps as
-     * the attempts name it (see PlayerFailure#describeAudio: "opus 3k" was 4 rounded), -1 when it isn't or isn't known
-     */
-    private int getSoundlessAudioKbps() {
-        FormatItem audio = getAudioFormat();
-        Format format = audio != null && audio.getTrack() != null ? audio.getTrack().format : null;
-
-        return format != null && PlaybackHealth.isSoundlessBitrate(format.bitrate) ? format.bitrate / 1_000 : -1;
-    }
-
-    /**
-     * The audio playing is of a codec heard with a sound on the device before (see SoundCodecs): its silence is the stream's
-     */
-    private boolean isAudioCodecHeard() {
-        FormatItem audio = getAudioFormat();
-        Format format = audio != null && audio.getTrack() != null ? audio.getTrack().format : null;
-
-        return format != null && SoundCodecs.getHeardAgoMs(mContext, format.sampleMimeType) >= 0;
-    }
-
-    /**
-     * Of the audio tracks the video offers, one too small to carry a sound (see PlaybackHealth#isSoundlessBitrate): its bitrate in kbps,
-     * -1 for none. YouTube encodes a video with no sound as such an Opus beside its AAC (e.g. "mp4a 133k, opus 5k").
-     */
-    private int getSoundlessOfferedKbps() {
-        List<FormatItem> formats = getAudioFormats();
-
-        if (formats == null) {
-            return -1;
-        }
-
-        for (FormatItem audio : formats) {
-            Format format = audio != null && audio.getTrack() != null ? audio.getTrack().format : null;
-
-            if (format != null && PlaybackHealth.isSoundlessBitrate(format.bitrate)) {
-                return format.bitrate / 1_000;
-            }
-        }
-
-        return -1;
     }
 
     public FormatItem getSubtitleFormat() {

@@ -12,12 +12,18 @@ import androidx.media3.datasource.TransferListener;
 import com.liskovsoft.googlecommon.common.helpers.ConnectionErrors;
 
 import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.net.Proxy;
 import java.net.SocketTimeoutException;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+
+import okhttp3.Call;
+import okhttp3.EventListener;
+import okhttp3.Protocol;
 
 /**
  * The read timeout of the media's requests, fitted to the path. Short at first, so a request that hangs at a start is tried again before
@@ -70,6 +76,45 @@ public final class AdaptiveReadTimeout {
      */
     public static final String TIMEOUT_CONNECT = "connect";
     public static final String TIMEOUT_TLS = "TLS handshake";
+
+    /**
+     * The OkHttp {@link EventListener} that keeps this timeout's connection state: when a call begins and connects, and when its
+     * request is sent.
+     */
+    public static final EventListener.Factory LISTENER = call -> new EventListener() {
+        private long mConnectStartMs = -1;
+
+        @Override
+        public void callStart(Call call) {
+            mConnectStartMs = -1;
+            onCallConnecting();
+        }
+
+        @Override
+        public void connectStart(Call call, InetSocketAddress inetSocketAddress, Proxy proxy) {
+            // A retry of the call on a new connection after a request sent on a pooled one that broke
+            onCallConnecting();
+
+            if (mConnectStartMs < 0) {
+                mConnectStartMs = SystemClock.elapsedRealtime();
+            }
+        }
+
+        @Override
+        public void connectEnd(Call call, InetSocketAddress inetSocketAddress, Proxy proxy, Protocol protocol) {
+            // A slow path's: the requests after it wait longer for their answers, and keep their connection
+            if (mConnectStartMs >= 0) {
+                onConnected(SystemClock.elapsedRealtime() - mConnectStartMs);
+                mConnectStartMs = -1;
+            }
+        }
+
+        @Override
+        public void requestHeadersStart(Call call) {
+            // Its connection was made: a timeout from now is its answer's
+            onRequestSent();
+        }
+    };
 
     @VisibleForTesting
     interface Clock {

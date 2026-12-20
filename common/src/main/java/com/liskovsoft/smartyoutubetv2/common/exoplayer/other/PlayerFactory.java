@@ -12,7 +12,6 @@ import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.common.AudioAttributes;
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector;
 import com.liskovsoft.sharedutils.helpers.DeviceHelpers;
-import com.liskovsoft.smartyoutubetv2.common.diagnostics.HeapContents;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 
@@ -23,7 +22,6 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
  */
 public class PlayerFactory {
     private final int mMaxBufferBytes;
-    // The buffer's allocator, counted for the heap's contents (see HeapContents): Media3's load control hands out per-player wrappers of it, so it is kept here as made.
     private androidx.media3.exoplayer.upstream.DefaultAllocator mAllocator;
     private final PlayerData mPlayerData;
     private final PlayerTweaksData mPlayerTweaksData;
@@ -54,7 +52,6 @@ public class PlayerFactory {
         // HDR fix?
         //trackSelector.setParameters(trackSelector.buildUponParameters().setTunnelingAudioSessionId(C.generateAudioSessionIdV21(context)));
 
-        // Its decisions not to load are timed in video starts (see VideoStarts).
         // Media3's stuck-playback detector (a StuckPlayerException arrives as a player error): its 600 s defaults
         // would never fire in a viewing session. A minute buffering, a frozen position while "playing", or two
         // minutes suppressed is a genuine stall our own fixers shouldn't have to outwait.
@@ -79,9 +76,6 @@ public class PlayerFactory {
                 .build();
         // On only during a seek gesture (see ScrubbingMode)
         ScrubbingMode.configure(player);
-        // Its buffer is the heap's: counted with what else the heap holds (see HeapContents)
-        HeapContents.onPlayerMade(player, mAllocator);
-
         //enableAudioFocus(player);
 
         // Lead to numbered errors
@@ -131,12 +125,10 @@ public class PlayerFactory {
         // Default values
         int minBufferMs = 30_000;
         int maxBufferMs = 30_000;
-        int bufferForPlaybackMs = 2_500;
+        // The first frame waits for this much: 1 s starts sooner, the rebuffer below is what guards against a quick stall again
+        int bufferForPlaybackMs = 1_000;
         int bufferForPlaybackAfterRebufferMs = 5_000;
 
-        // The samples from the keyframe before the position are kept: a resume goes back to it inside the buffer, rather than loading
-        // its segment again (see ExoPlayerController#setResumePositionMs). Up to a keyframe interval of video played.
-        baseBuilder.setBackBuffer(0, true);
         // ExoPlayer 2's default, Media3 changed it to false: the time first unless a byte limit is applied (see #applyByteLimit)
         baseBuilder.setPrioritizeTimeOverSizeThresholds(true);
 
@@ -156,6 +148,8 @@ public class PlayerFactory {
             case PlayerData.BUFFER_MEDIUM:
                 //minBufferMs = 30_000;
                 //maxBufferMs = 30_000;
+                // As HIGHEST: the time alone would let a 4K60 video hold more than the heap has room for
+                applyByteLimit(baseBuilder);
                 break;
             case PlayerData.BUFFER_LOW:
                 minBufferMs = 5_000; // LIVE fix
@@ -175,12 +169,10 @@ public class PlayerFactory {
     }
 
     /**
-     * The high buffers' durations, held to the bytes the heap has room for (see mMaxBufferBytes). The durations alone let a 4K60 video
-     * at 44 Mbps buffer 275 MB ahead, and as much again behind with the 50 s back buffer these kept, on a 384 MB heap: HD8DF2S4 #2 ran
-     * out of memory at 383 MB (on the main thread, its subtitles' menu the victim). The byte target is the limit below the minimum
-     * duration too: ExoPlayer's default puts the time first and loads to the minimum whatever the bytes (the target only applied past
-     * 50 s, as HIGHEST's did). The back buffer is only the keyframe before the position, as the others': the bytes behind count toward
-     * the same target, and 50 s of them at such a bitrate would fill it alone, leaving nothing to load ahead.
+     * The buffers' durations, held to the bytes the heap has room for (see mMaxBufferBytes). The durations alone let a 4K60 video at
+     * 44 Mbps buffer 275 MB ahead, on a 384 MB heap: HD8DF2S4 #2 ran out of memory at 383 MB (on the main thread, its subtitles' menu
+     * the victim). The byte target is the limit below the minimum duration too: ExoPlayer's default puts the time first and loads to
+     * the minimum whatever the bytes (the target only applied past 50 s, as HIGHEST's did).
      */
     private void applyByteLimit(DefaultLoadControl.Builder builder) {
         builder.setTargetBufferBytes(mMaxBufferBytes);

@@ -38,9 +38,6 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.Collaborator
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMenuPresenter
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMenuPresenter.VideoMenuCallback
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.AutoFrameRateSettingsPresenter
-import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerCommands
-import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStart
-import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.StyledCaptions
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack
@@ -102,7 +99,6 @@ class PlayerUIController : BasePlayerController() {
     private var mPlaylistInfos: List<PlaylistInfo>? = null
     private var mPlaylistInfosAction: Disposable? = null
     private var mEngineReady = false
-    private var mDebugViewEnabled = false
     private var mIsMetadataLoaded = false
     private var mRatingCount = 0 // the like and dislike presses
     private var mFailedRating = 0 // the latest of the presses that failed
@@ -262,14 +258,12 @@ class PlayerUIController : BasePlayerController() {
     }
 
     /**
-     * The user picked the subtitles of the video, on or off: a command of the player's (see PlayerCommands#onSubtitles), and over the
+     * The user picked the subtitles of the video, on or off, over the
      * error fixer's off for the video (see PlayerData#setSubtitlesOffFor)
      */
     private fun onSubtitlesPicked(format: FormatItem?) {
         val video = getVideo()
         val isOn = format != null && FormatItem.SUBTITLE_NONE != format && !format.isDefault
-        PlayerCommands.onSubtitles(PlayerCommands.SOURCE_APP, isOn, getPlayer()?.getPositionMs() ?: -1)
-
         if (video != null) {
             getPlayerData().clearSubtitlesOffFor(video.videoId)
         }
@@ -641,17 +635,6 @@ class PlayerUIController : BasePlayerController() {
         }
     }
 
-    private fun onDebugInfoClicked(buttonState: Int) {
-        if (getPlayer() == null) {
-            return
-        }
-
-        val enabled = buttonState == PlayerUI.BUTTON_ON
-
-        mDebugViewEnabled = !enabled
-        showDebugInfo()
-    }
-
     override fun onEngineInitialized() {
         if (getPlayer() == null) {
             return
@@ -663,8 +646,6 @@ class PlayerUIController : BasePlayerController() {
             return
         }
 
-        // Activate debug infos/show ui after engine restarting (buffering, sound shift, error?).
-        showDebugInfo()
     }
 
     override fun onVideoLoaded(item: Video?) {
@@ -708,8 +689,6 @@ class PlayerUIController : BasePlayerController() {
         // Reset temp mode.
         getSearchData().setTempBackgroundModeClass(null)
 
-        // Activate debug infos when restoring after PIP.
-        showDebugInfo()
         player.showSubtitles(true)
 
         // Maybe dialog just closed. Reset timeout just in case.
@@ -1045,7 +1024,7 @@ class PlayerUIController : BasePlayerController() {
                     dialogPresenter.closeDialog()
                     // Not by the address, as a link of the description is (see Utils.openUrlInternally): one with a playlist (&list=)
                     // would open the playlist
-                    getPlaybackPresenter().openVideo(link.videoId, false, link.positionMs, false, VideoStart.TRIGGER_OPEN)
+                    getPlaybackPresenter().openVideo(link.videoId, false, link.positionMs, false)
                 })
             )
         }
@@ -1096,7 +1075,6 @@ class PlayerUIController : BasePlayerController() {
             }
         } else if (buttonId == R.id.action_playback_queue) {
             AppDialogUtil.showPlaybackQueueDialog(getContext()) { item ->
-                VideoStarts.start(item.videoId, VideoStart.TRIGGER_QUEUE)
                 getMainController()?.onNewVideo(item)
             }
         } else if (buttonId == R.id.action_seek_interval) {
@@ -1111,8 +1089,6 @@ class PlayerUIController : BasePlayerController() {
             onVideoLinksClicked()
         } else if (buttonId == R.id.action_search) {
             onSearchClicked()
-        } else if (buttonId == R.id.action_video_stats) {
-            onDebugInfoClicked(buttonState)
         } else if (buttonId == R.id.action_playlist_add) {
             onPlaylistAddClicked()
         } else if (buttonId == androidx.leanback.R.id.lb_control_closed_captioning) {
@@ -1789,13 +1765,6 @@ class PlayerUIController : BasePlayerController() {
         }
 
         return urls
-    }
-
-    private fun showDebugInfo() {
-        val player = getPlayer() ?: return
-
-        player.showDebugInfo(mDebugViewEnabled)
-        player.setButtonState(R.id.action_video_stats, if (mDebugViewEnabled) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
     }
 
     private fun interface MediaItemObservable {

@@ -61,7 +61,6 @@ class SabrStream(
     durationMs: Long
 ) {
     private val decoder = UMPDecoder()
-    private val responseDiagnostics = ResponseDiagnostics()
     private val processor = SabrProcessor(
         videoPlaybackUstreamerConfig,
         clientInfo,
@@ -164,26 +163,18 @@ class SabrStream(
     fun parse(extractorInput: ExtractorInput): SabrPart? {
         var result: SabrPart? = null
 
-        try {
-            while (result == null && (multiResult == null || multiResult!!.isEmpty())) {
-                val part = nextKnownUMPPart(extractorInput)
+        while (result == null && (multiResult == null || multiResult!!.isEmpty())) {
+            val part = nextKnownUMPPart(extractorInput)
 
-                if (part == null) {
-                    break
-                }
-
-                result = parsePart(part)
-
-                if (result == null) {
-                    multiResult = parseMultiPart(part)
-                }
+            if (part == null) {
+                break
             }
-        } catch (e: BrokenResponseError) {
-            // Where in the response it went wrong, told with the error: a first part is a response that isn't UMP, a later one a read
-            // that went out of step
-            e.setPartTrail(getPartTrail())
 
-            throw e
+            result = parsePart(part)
+
+            if (result == null) {
+                multiResult = parseMultiPart(part)
+            }
         }
 
         if (result is MediaSegmentDataSabrPart) {
@@ -239,7 +230,6 @@ class SabrStream(
     fun onResponseStart() {
         processor.onResponseStart()
         responseStartPolicyCount = nextRequestPolicyCount
-        responseDiagnostics.onResponseStart(isInitRequest)
     }
 
     /**
@@ -426,8 +416,6 @@ class SabrStream(
         } catch (e: IOException) {
             throw partError(e)
         }
-
-        responseDiagnostics.appendSegment(mediaHeader)
 
         val result: ProcessMediaHeaderResult = processor.processMediaHeader(mediaHeader)
 
@@ -674,8 +662,6 @@ class SabrStream(
                 Log.d(TAG, "The UMP stream is ended.")
                 return null
             }
-
-            responseDiagnostics.rememberPart(part)
 
             // Normal reading: 47, 58. 52, 53, 42, 35, 20, 21, 22, 20...
             val partName = UMPPartId.nameOf(part.partId)

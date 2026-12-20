@@ -50,7 +50,6 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.TwoStateAction
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.VideoInfoAction
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.VideoLinksAction
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.VideoSpeedAction
-import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.VideoStatsAction
 import com.liskovsoft.smartyoutubetv2.tv.util.ChannelAvatars
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil
 import java.util.concurrent.TimeUnit
@@ -108,7 +107,6 @@ open class VideoPlayerGlue(
         putAction(SubscribeAction(context))
         putAction(VideoInfoAction(context))
         putAction(VideoSpeedAction(context))
-        putAction(VideoStatsAction(context))
         putAction(SearchAction(context))
         putAction(AFRAction(context))
         putAction(ChatAction(context))

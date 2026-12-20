@@ -22,8 +22,6 @@ import androidx.media3.exoplayer.upstream.Loader;
 import androidx.media3.datasource.TransferListener;
 import androidx.media3.common.MimeTypes;
 import android.util.Log;
-import com.liskovsoft.smartyoutubetv2.common.diagnostics.FormatAttempts;
-import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlaybackSpeed;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import java.io.IOException;
@@ -112,7 +110,7 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, Sab
     @VisibleForTesting
     static Clock sClock = SystemClock::elapsedRealtime;
     @VisibleForTesting
-    static AverageBitrates sAverageBitrates = FormatAttempts::getFormatAverageKbps;
+    static AverageBitrates sAverageBitrates = id -> -1;
     private final DataSource mUpstream;
     /**
      * Of this source's responses, the ones told (see #close): their bytes, and the time from their headers to their last byte
@@ -334,7 +332,7 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, Sab
             return false;
         }
 
-        float speed = PlaybackSpeed.get();
+        float speed = 1f;
         long neededKbps = Math.round(mAverageKbps * (speed > 0 ? speed : 1));
         long kbps = getKbps(windowMs, from);
 
@@ -357,7 +355,6 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, Sab
         mIsCut = true;
         mCutTimes.addLast(new long[] {now, mSessionId});
         Log.d(TAG, String.format("%s crawled at %s kbps after %s KB, the responses before at %s kbps: ended for the rest to be asked again (session %s)", load, kbps, mBytes / 1024, provenKbps, sessionRenewal));
-        Utils.post(() -> FormatAttempts.onCrawlCut(load, kbps, provenKbps, host, sessionRenewal));
 
         throw new HttpDataSourceException(new CrawlCutException(String.format(Locale.US, "crawled at %d kbps (%s)", kbps, host)),
                 dataSpec, HttpDataSourceException.TYPE_READ);
@@ -403,6 +400,6 @@ final class CrawlCutDataSource implements DataSource, SabrNextHost.Receiver, Sab
             trackType = MimeTypes.getTrackType(format.containerMimeType);
         }
 
-        return trackType == C.TRACK_TYPE_VIDEO ? FormatAttempts.LOAD_VIDEO_CHUNK : trackType == C.TRACK_TYPE_AUDIO ? "audio chunk" : "chunk";
+        return trackType == C.TRACK_TYPE_VIDEO ? "video chunk" : trackType == C.TRACK_TYPE_AUDIO ? "audio chunk" : "chunk";
     }
 }

@@ -22,7 +22,6 @@ import androidx.core.content.ContextCompat;
 
 import android.util.Log;
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.internal.DisplayHolder.Mode;
-import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts;
 
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
@@ -160,7 +159,6 @@ public class UhdHelper {
                     // The requested size and rate under another id is the switch done too (DBRPJG76: none of 12 switches was reported
                     // as the id asked for, each start held 5.5 s)
                     boolean isExpected = mode.getModeId() == mRequestedModeId || isSameMode(mode, mRequestedMode);
-                    VideoStarts.onDisplayModeReported(toResolution(mode) + " id " + mode.getModeId(), isExpected);
 
                     if (isExpected) {
                         Log.i(TAG, "Callback for expected change Id= " + mRequestedModeId);

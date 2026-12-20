@@ -25,7 +25,6 @@ public class PlayerTweaksData implements ProfileChangeListener {
     //public static final int PLAYER_BUTTON_SCREEN_OFF = 1 << 3;
     public static final int PLAYER_BUTTON_PLAYBACK_QUEUE = 1 << 4;
     public static final int PLAYER_BUTTON_VIDEO_SPEED = 1 << 5;
-    public static final int PLAYER_BUTTON_VIDEO_STATS = 1 << 6;
     public static final int PLAYER_BUTTON_OPEN_CHANNEL = 1 << 7;
     public static final int PLAYER_BUTTON_SUBTITLES = 1 << 8;
     public static final int PLAYER_BUTTON_SUBSCRIBE = 1 << 9;
@@ -57,7 +56,7 @@ public class PlayerTweaksData implements ProfileChangeListener {
      * default.
      */
     public static final long PLAYER_BUTTON_AUDIO_ONLY = 1L << 34;
-    public static final long PLAYER_BUTTON_DEFAULT = PLAYER_BUTTON_SEARCH | PLAYER_BUTTON_VIDEO_SPEED | PLAYER_BUTTON_VIDEO_STATS
+    public static final long PLAYER_BUTTON_DEFAULT = PLAYER_BUTTON_SEARCH | PLAYER_BUTTON_VIDEO_SPEED
             | PLAYER_BUTTON_OPEN_CHANNEL | PLAYER_BUTTON_SUBTITLES | PLAYER_BUTTON_PLAY_PAUSE | PLAYER_BUTTON_HIGH_QUALITY
             | PLAYER_BUTTON_VIDEO_INFO | PLAYER_BUTTON_CHAT | PLAYER_BUTTON_TIMESTAMPS;
     /**

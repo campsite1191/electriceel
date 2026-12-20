@@ -10,8 +10,9 @@ import androidx.media3.common.C;
 import androidx.media3.datasource.cronet.CronetDataSource;
 import androidx.media3.datasource.cronet.CronetEngineWrapper;
 import androidx.media3.datasource.okhttp.OkHttpDataSource;
-import androidx.media3.extractor.DefaultExtractorsFactory;
 import androidx.media3.common.MediaItem;
+import androidx.media3.common.MediaMetadata;
+import androidx.media3.exoplayer.source.MediaParserExtractorAdapter;
 import androidx.media3.exoplayer.source.ProgressiveMediaSource;
 import androidx.media3.exoplayer.source.MediaSource;
 import androidx.media3.exoplayer.dash.DashChunkSource;
@@ -43,8 +44,6 @@ import com.liskovsoft.sharedutils.cronet.CronetManager;
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
 import android.util.Log;
 import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
-import com.liskovsoft.smartyoutubetv2.common.diagnostics.Connections;
-import com.liskovsoft.smartyoutubetv2.common.diagnostics.LoadsInFlight;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.errors.DashDefaultLoadErrorHandlingPolicy;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.errors.SabrDefaultLoadErrorHandlingPolicy;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.errors.TrackErrorFixer;
@@ -121,6 +120,11 @@ public class PlayerMediaSourceFactory {
      */
     @Nullable
     private String mBuiltEngine;
+    /**
+     * The video's metadata, on the MediaItem of each source made after it's set (see #createMediaItem): the media session reads it
+     */
+    @Nullable
+    private MediaMetadata mMediaMetadata;
 
     /**
      * At the process start, before any video's formats are fetched: a live stream whose formats have no URLs is asked its head over
@@ -183,19 +187,7 @@ public class PlayerMediaSourceFactory {
             factory.setTransferListener(bandwidthMeter);
         }
 
-        // How far each request got while it's loaded, for a stall to tell (see LoadsInFlight). OkHttp's client times connections and
-        // responses itself (see Connections#LISTENER).
-        if (httpFactory instanceof OkHttpDataSource.Factory) {
-            return () -> LoadsInFlight.track(factory.createDataSource());
-        }
-
-        // The default engine tells nothing of a request's DNS and connect: its lookup is timed apart (see Connections#timeOpeningsWithLookup)
-        if (httpFactory instanceof DefaultHttpDataSource.Factory) {
-            return () -> LoadsInFlight.track(Connections.timeOpeningsWithLookup(factory.createDataSource()));
-        }
-
-        // The video starts' timing of the other engines' requests
-        return () -> LoadsInFlight.track(Connections.timeOpenings(factory.createDataSource()));
+        return factory;
     }
 
     /**
@@ -260,6 +252,23 @@ public class PlayerMediaSourceFactory {
         return mBuiltEngine;
     }
 
+    /**
+     * The video's metadata for the sources made from now on, null to clear it
+     */
+    public void setMediaMetadata(@Nullable MediaMetadata mediaMetadata) {
+        mMediaMetadata = mediaMetadata;
+    }
+
+    /**
+     * The item of a source: its URI's, with the video's metadata when known (see #setMediaMetadata). Null for a source with no URI of its
+     * own (a SABR manifest's, a DASH manifest built in code).
+     */
+    private MediaItem createMediaItem(@Nullable Uri uri) {
+        MediaItem mediaItem = uri != null ? MediaItem.fromUri(uri) : MediaItem.EMPTY;
+
+        return mMediaMetadata != null ? mediaItem.buildUpon().setMediaMetadata(mMediaMetadata).build() : mediaItem;
+    }
+
     @SuppressWarnings("deprecation")
     private MediaSource buildMediaSource(Uri uri, String overrideExtension) {
         int type = TextUtils.isEmpty(overrideExtension) ? Util.inferContentType(uri) : Util.inferContentType("." + overrideExtension);
@@ -270,7 +279,7 @@ public class PlayerMediaSourceFactory {
                                 getSsChunkSourceFactory(),
                                 getMediaDataSourceFactory()
                         )
-                                .createMediaSource(MediaItem.fromUri(uri));
+                                .createMediaSource(createMediaItem(uri));
                 if (mTrackErrorFixer != null) {
                     ssSource.addEventListener(Utils.sHandler, mTrackErrorFixer);
                 }
@@ -283,21 +292,22 @@ public class PlayerMediaSourceFactory {
                         )
                                 .setManifestParser(new LiveDashManifestParser()) // Don't make static! Need state reset for each live source.
                                 .setLoadErrorHandlingPolicy(new DashDefaultLoadErrorHandlingPolicy())
-                                .createMediaSource(MediaItem.fromUri(uri));
+                                .createMediaSource(createMediaItem(uri));
                 if (mTrackErrorFixer != null) {
                     dashSource.addEventListener(Utils.sHandler, mTrackErrorFixer);
                 }
                 return dashSource;
             case C.TYPE_HLS:
-                HlsMediaSource hlsSource = new HlsMediaSource.Factory(getMediaDataSourceFactory()).createMediaSource(MediaItem.fromUri(uri));
+                HlsMediaSource hlsSource = new HlsMediaSource.Factory(getMediaDataSourceFactory()).createMediaSource(createMediaItem(uri));
                 if (mTrackErrorFixer != null) {
                     hlsSource.addEventListener(Utils.sHandler, mTrackErrorFixer);
                 }
                 return hlsSource;
             case C.TYPE_OTHER:
+                // MediaParser, the platform's extractor (API 30+) in place of Media3's default ones
                 ProgressiveMediaSource extractorSource = new ProgressiveMediaSource.Factory(
-                        getMediaDataSourceFactory(), new DefaultExtractorsFactory())
-                        .createMediaSource(MediaItem.fromUri(uri));
+                        getMediaDataSourceFactory(), MediaParserExtractorAdapter.FACTORY)
+                        .createMediaSource(createMediaItem(uri));
                 if (mTrackErrorFixer != null) {
                     extractorSource.addEventListener(Utils.sHandler, mTrackErrorFixer);
                 }
@@ -321,6 +331,7 @@ public class PlayerMediaSourceFactory {
         SabrMediaSource sabrSource = new SabrMediaSource.Factory(
                 getSabrChunkSourceFactory()
         )
+                .setMediaItem(createMediaItem(null))
                 .setLoadErrorHandlingPolicy(new SabrDefaultLoadErrorHandlingPolicy())
                 .createMediaSource(manifest);
         if (mTrackErrorFixer != null) {
@@ -348,7 +359,7 @@ public class PlayerMediaSourceFactory {
                 null
         )
                 .setLoadErrorHandlingPolicy(new DashDefaultLoadErrorHandlingPolicy())
-                .createMediaSource(getManifest(formatInfo));
+                .createMediaSource(getManifest(formatInfo), createMediaItem(Uri.EMPTY));
         if (mTrackErrorFixer != null) {
             dashSource.addEventListener(Utils.sHandler, mTrackErrorFixer);
         }
@@ -362,7 +373,7 @@ public class PlayerMediaSourceFactory {
                 null
         )
                 .setLoadErrorHandlingPolicy(new DashDefaultLoadErrorHandlingPolicy())
-                .createMediaSource(getManifest(uri, mpdContent));
+                .createMediaSource(getManifest(uri, mpdContent), createMediaItem(uri));
         if (mTrackErrorFixer != null) {
             dashSource.addEventListener(Utils.sHandler, mTrackErrorFixer);
         }
@@ -380,7 +391,7 @@ public class PlayerMediaSourceFactory {
                 new DefaultDashChunkSource.Factory(getMediaDataSourceFactory()),
                 null
         )
-                .createMediaSource(getManifest(uri, mpdContent));
+                .createMediaSource(getManifest(uri, mpdContent), createMediaItem(uri));
         if (mTrackErrorFixer != null) {
             dashSource.addEventListener(Utils.sHandler, mTrackErrorFixer);
         }
@@ -426,7 +437,7 @@ public class PlayerMediaSourceFactory {
         // Shares the connection pool
         OkHttpClient client = OkHttpManager.instance().getClient().newBuilder()
                 .readTimeout(readTimeoutMs, TimeUnit.MILLISECONDS)
-                .eventListenerFactory(Connections.LISTENER)
+                .eventListenerFactory(AdaptiveReadTimeout.LISTENER)
                 .build();
         OkHttpDataSource.Factory dataSourceFactory = new OkHttpDataSource.Factory(new CancelableCalls(client))
                 .setUserAgent(USER_AGENT);

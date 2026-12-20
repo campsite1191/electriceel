@@ -469,12 +469,6 @@ open class DefaultSabrChunkSource(
             val trackIndex = trackSelection.indexOf(chunk.trackFormat)
             val representationHolder = representationHolders[trackIndex]
             maybeWaitForInit(representationHolder)
-            // What its response held, for the app's start record (see SabrInitParts): an init asked for again says why
-            val sabrStream = this.sabrStream
-
-            if (sabrStream != null) {
-                SabrInitParts.put(chunk.dataSpec.uri.toString(), sabrStream.getInitResponseParts())
-            }
         }
         recordSegmentStart(chunk)
         maybeWaitForLiveSegment(chunk)

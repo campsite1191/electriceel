@@ -69,13 +69,8 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView
 import com.liskovsoft.smartyoutubetv2.common.autoframerate.VideoFrameRateHint
-import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerCommands
-import com.liskovsoft.smartyoutubetv2.common.diagnostics.Plays
-import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStart
-import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStarts
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.controller.ExoPlayerController
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.CensoredWords.Range
-import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.PlayerDiagnostics
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.PlayerFactory
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SubtitleManager
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.renderer.TvRenderersFactory
@@ -111,7 +106,6 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.playback.previewtimebar.StoryboardSe
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.chat.LiveChatView
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.endscreen.EndScreenView
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.infocard.InfoCardView
-import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.startgraph.StartGraphView
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.CornerClocksUpdater
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.setCornerClocksContent
 import com.liskovsoft.smartyoutubetv2.tv.util.RowContinuation
@@ -130,11 +124,6 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         private val TAG = PlaybackFragment::class.java.simpleName
         private const val SELECTED_VIDEO_ID = "SelectedVideoId"
         private const val SUGGESTIONS_START_INDEX = 1
-
-        /**
-         * A command of the media session this soon after a media key it was given came from that key (see #getMediaSessionSender)
-         */
-        private const val MEDIA_KEY_COMMAND_MS = 1_000L
 
         // The views segment of the line ("23M views", "No views")
         private val VIEWS_PART = Pattern.compile("(?i)^(no|[0-9][0-9.,]*[kmb]?)[\\s\\u00A0]+views?$")
@@ -164,13 +153,6 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
     private var playerAdapter: Media3PlayerAdapter? = null
     private var player: ExoPlayer? = null
 
-    /**
-     * Why the player was last let go, while its video plays on (see Plays#onPlayerRemade), and when (elapsed realtime): null when it
-     * was closed, or made again since
-     */
-    @Nullable
-    private var releasedWhy: String? = null
-    private var releasedAtMs: Long = 0
     private lateinit var playbackPresenter: PlaybackPresenter
     private var rowsAdapter: ArrayObjectAdapter? = null
     private lateinit var rowPresenter: CustomListRowPresenter
@@ -188,7 +170,6 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
      * The player let go had shown subtitles (see showSubtitles): the one made after it shows them at once (see createPlayerObjects)
      */
     private var hadSubtitleManager = false
-    private var playerDiagnostics: PlayerDiagnostics? = null
     private lateinit var backgroundManager: UriBackgroundManager
     private var rowsSupportFragment: RowsSupportFragment? = null
     private var isUIAnimationsEnabled = false
@@ -213,8 +194,6 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
     /**
      * The media key the media session was last given, -1 for none, and when
      */
-    private var mediaKeyCode = -1
-    private var mediaKeyTimeMs: Long = 0
     private var isControlsShownPreviously: Boolean? = null
     private var pendingFocus: Video? = null
     private var selectedVideoId: String? = null
@@ -331,7 +310,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         super.onStop()
 
         if (Util.SDK_INT > 23) {
-            maybeReleasePlayer(Plays.REMADE_SCREEN_STOPPED)
+            maybeReleasePlayer()
         }
     }
 
@@ -357,7 +336,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         playbackPresenter.onViewPaused()
 
         if (Util.SDK_INT <= 23) {
-            maybeReleasePlayer(Plays.REMADE_SCREEN_PAUSED)
+            maybeReleasePlayer()
         }
 
         showHideWidgets(false) // PIP mode fix
@@ -391,7 +370,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
 
     fun onFinish() {
         if (Util.SDK_INT > 23) {
-            maybeReleasePlayer(null)
+            maybeReleasePlayer()
         }
 
         playbackPresenter.onFinish()
@@ -536,9 +515,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
             return
         }
 
-        releasePlayer(Plays.REMADE_ENGINE_RESTART)
-        // A start's restart tells its release apart from the player built after it
-        VideoStarts.onEngineReleaseEnded()
+        releasePlayer()
         // Improve memory usage??? Player may hangs on a second after close
         //Runtime.getRuntime().gc();
         initializePlayer()
@@ -553,26 +530,19 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
 
     /**
      * Internal method. Intended for enclosed Activity.
-     *
-     * @param why let go (see Plays#onPlayerRemade), null when the player is closed
      */
-    fun maybeReleasePlayer(@Nullable why: String?) {
+    fun maybeReleasePlayer() {
         if (isEngineBlocked()) {
             Log.d(TAG, "releasePlayer: Playback activity is blocked. Exiting...")
             return
         }
 
-        releasePlayer(why)
+        releasePlayer()
     }
 
-    /**
-     * @param why let go (see Plays#onPlayerRemade), null when the player is closed
-     */
-    private fun releasePlayer(@Nullable why: String?) {
+    private fun releasePlayer() {
         if (player != null) {
             Log.d(TAG, "releasePlayer: Start releasing player engine...")
-            releasedWhy = why
-            releasedAtMs = SystemClock.elapsedRealtime()
             playbackPresenter.onEngineReleased()
             destroyPlayerObjects()
         }
@@ -582,13 +552,6 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         if (player != null) {
             Log.d(TAG, "Skip player initialization.")
             return
-        }
-
-        // Made again while its video plays: why it was let go, kept with the play (QNXHB8CA: three in a play, none told why)
-        val releasedWhy = releasedWhy
-        if (releasedWhy != null) {
-            Plays.onPlayerRemade(releasedWhy, SystemClock.elapsedRealtime() - releasedAtMs)
-            this.releasedWhy = null
         }
 
         createPlayerObjects()
@@ -731,12 +694,11 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
      *
      * @return whether it was refused
      */
-    private fun refuseRewind(source: String, positionMs: Long): Boolean {
+    private fun refuseRewind(positionMs: Long): Boolean {
         if (!::exoPlayerController.isInitialized || !exoPlayerController.isRewindRefused(positionMs)) {
             return false
         }
 
-        PlayerCommands.onSeekRefused(source, positionMs)
         MessageHelpers.showMessage(getContext(), com.liskovsoft.smartyoutubetv2.common.R.string.msg_live_no_rewind)
 
         return true
@@ -752,7 +714,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
 
         val playerActionListener: OnActionClickedListener = PlayerActionListener()
         playerGlue = onCreatePlayerGlue(context!!, playerAdapter, playerActionListener) // NOTE: possible context memory leak
-        playerGlue!!.setSeekRefuser { positionMs -> refuseRewind(PlayerCommands.SOURCE_APP, positionMs) }
+        playerGlue!!.setSeekRefuser { positionMs -> refuseRewind(positionMs) }
         playerGlue!!.setHost(SurfacePlaybackFragmentGlueHost(this))
         playerGlue!!.setSeekEnabled(true)
         playerGlue!!.setControlsOverlayAutoHideEnabled(false) // don't show controls on some player events like play/pause/end
@@ -784,14 +746,6 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         }
     }
 
-    private fun createDebugManager() {
-        val view = getView() ?: return
-
-        if (playerDiagnostics == null) {
-            playerDiagnostics = PlayerDiagnostics(view.findViewById(R.id.debug_view_group), player, playerInitializer)
-            playerDiagnostics!!.setVideoRenderer(exoPlayerController.getVideoRenderer())
-        }
-    }
 
     override fun onDestroyView() {
         super.onDestroyView()
@@ -933,7 +887,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
 
         val callback = object : MediaSession.Callback {
             // Next and previous are the app's queue, not the player's timeline's (a single item): taken here.
-            // A play or pause in the AFR window is refused (see below), the rest told for a failure (see PlayerCommands).
+            // A play or pause in the AFR window is refused (see below).
             override fun onPlayerCommandRequest(session: MediaSession, controller: MediaSession.ControllerInfo, command: Int): Int {
                 if (command == Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM) {
                     playbackPresenter.onNextClicked()
@@ -953,34 +907,17 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
                         return 0
                     }
 
-                    // E.g. a Bluetooth speaker's play (AVRCP), for a failure and for the video's play (see PlayerCommands), with what
-                    // told the session
-                    val targetPlayWhenReady = !player.playWhenReady
-
-                    if (player.playWhenReady != targetPlayWhenReady) {
-                        PlayerCommands.onPlayWhenReady(
-                            targetPlayWhenReady, PlayerCommands.SOURCE_MEDIA_SESSION, getMediaSessionSender(),
-                            player.currentPosition
-                        )
-                    }
                 }
 
                 // A seek's target isn't told to this callback, so neither its refusal nor its telling can be by position.
                 return command
             }
 
-            // A media key given to the session: the command it makes of it comes right after (see getMediaSessionSender). Handled as
-            // before, but Play/Pause in a dialog (see togglePlayInDialog).
+            // A media key given to the session: Play/Pause in a dialog (see togglePlayInDialog).
             override fun onMediaButtonEvent(session: MediaSession, controller: MediaSession.ControllerInfo, mediaButtonIntent: Intent): Boolean {
                 var event: KeyEvent? = null
 
                 event = mediaButtonIntent.getParcelableExtra(Intent.EXTRA_KEY_EVENT)
-
-                // Its press is what the session makes a command of: its release, told here too, would name the next command after it
-                if (event != null && event.action == KeyEvent.ACTION_DOWN) {
-                    mediaKeyCode = event.keyCode
-                    mediaKeyTimeMs = SystemClock.elapsedRealtime()
-                }
 
                 return event != null && togglePlayInDialog(session.player, event)
             }
@@ -1055,44 +992,10 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
 
         // Its release is taken too, as the press was
         if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
-            val targetPlayWhenReady = !player.playWhenReady
-            PlayerCommands.onPlayWhenReady(
-                targetPlayWhenReady, PlayerCommands.SOURCE_MEDIA_SESSION, getMediaSessionSender(),
-                player.currentPosition
-            )
-            player.playWhenReady = targetPlayWhenReady
+            player.playWhenReady = !player.playWhenReady
         }
 
         return true
-    }
-
-    /**
-     * What told the media session the command it's giving now, in one of its callbacks: the package of the app that did ("android"
-     * for the system, e.g. HDMI-CEC pausing the sessions when the device stops being the active source), then the media key when it
-     * came as one, e.g. "android KEYCODE_MEDIA_PAUSE". Null when not known. Six pauses came from the media session about every 64.5 s
-     * with nothing to say from what (QYZPW0FN).
-     */
-    @Nullable
-    private fun getMediaSessionSender(): String? {
-        var sender: String? = null
-
-        try {
-            val session = PlaybackMediaSessionService.getSessionInstance()
-            val info = session?.getControllerForCurrentRequest()
-            sender = info?.getPackageName()
-        } catch (e: RuntimeException) {
-            // Not in a callback of the session: nobody to name
-        }
-
-        if (mediaKeyCode != -1 && SystemClock.elapsedRealtime() - mediaKeyTimeMs <= MEDIA_KEY_COMMAND_MS) {
-            val key = KeyEvent.keyCodeToString(mediaKeyCode)
-            sender = if (sender != null) "$sender $key" else key
-        }
-
-        // Its command is this one: the next isn't the key's
-        mediaKeyCode = -1
-
-        return sender
     }
 
     private fun initializePlayerRows() {
@@ -1878,7 +1781,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
 
         // Fix situations when engine didn't properly destroyed.
         // E.g. after closing dialogs.
-        releasePlayer(null)
+        releasePlayer()
 
         if (playbackPresenter.getView() === this) {
             playbackPresenter.onViewDestroyed()
@@ -2030,27 +1933,9 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         playerGlue?.setNextTitle(createNextTitle(nextVideo))
     }
 
-    override fun showDebugInfo(show: Boolean) {
-        createDebugManager()
-        playerDiagnostics?.show(show)
-    }
-
-    override fun showStartGraph(@Nullable start: VideoStart?) {
-        val graph: StartGraphView? = getView()?.findViewById(R.id.start_graph_view)
-
-        if (graph != null) {
-            graph.setStart(start)
-        }
-    }
-
     override fun showSubtitles(show: Boolean) {
         createSubtitleManager()
         subtitleManager?.show(show)
-    }
-
-    fun isDebugInfoShown(): Boolean {
-        createDebugManager()
-        return playerDiagnostics != null && playerDiagnostics!!.isShown
     }
 
     override fun updateSuggestions(group: VideoGroup) {
@@ -2339,10 +2224,6 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
                 liveChat.setVisibility(if (show) View.VISIBLE else View.GONE)
             }
 
-            if (!show) {
-                // Shown again by the bug button
-                showStartGraph(null)
-            }
         }
 
         if (show) {

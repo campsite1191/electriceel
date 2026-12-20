@@ -7,7 +7,6 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.ChatReceiver
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment
-import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStart
 
 interface PlayerUI {
     fun updateSuggestions(group: VideoGroup)
@@ -41,13 +40,6 @@ interface PlayerUI {
     fun setChannelIcons(iconUrls: List<String>?)
     fun setSeekPreviewTitle(title: String?)
     fun setNextTitle(nextVideo: Video?)
-    fun showDebugInfo(show: Boolean)
-
-    /**
-     * Where the time of the video's start went, as a graph (see VideoStarts). Null hides it.
-     */
-    fun showStartGraph(@Nullable start: VideoStart?)
-
     fun showSubtitles(show: Boolean)
     fun loadStoryboard()
     fun setTitle(title: String?)

@@ -11,7 +11,6 @@ import com.liskovsoft.sharedutils.rx.RxHelper
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerController
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.BusyState
-import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStart
 import com.liskovsoft.smartyoutubetv2.common.utils.ErrorMessages
 import com.liskovsoft.youtubeapi.videoinfo.V2.VideoInfoService
 import io.reactivex.Observable
@@ -22,7 +21,7 @@ import io.reactivex.disposables.Disposable
  * leaves out the captions of some videos, e.g. UyZ2OXwtpI0's styled ones (#174), and the player listed only "Subtitles disabled".
  * <br/>
  * Till VISIONOS has answered, "Subtitles disabled" is tentative: its rows in the subtitle lists show a spinner (see getBusyState).
- * Found, the video is loaded again with them, where it was (see VideoStart#REASON_SUBTITLES_FOUND), the spinner on till the player
+ * Found, the video is loaded again with them, where it was, the spinner on till the player
  * has them; a subtitle list shown then is shown again with them (see PlayerUIController#onSubtitlesFound). The video's later loads
  * (e.g. the error fixer's reloads) take them at once, with no request.
  */
@@ -231,7 +230,7 @@ class SubtitlesLookupController : BasePlayerController() {
             return false
         }
 
-        loader.reloadVideo(0, VideoStart.REASON_SUBTITLES_FOUND)
+        loader.reloadVideo(0, "subtitles_found")
 
         return true
     }

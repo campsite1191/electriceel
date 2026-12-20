@@ -40,7 +40,8 @@ public class DebugInfoMediaCodecVideoRendererTest {
         session.setAccessible(true);
         session.setInt(renderer, 1);
         // Media3's enable: positionUs, joining, mayRender, startPositionUs (the reset is to it), offsetUs, period
-        renderer.enable(new RendererConfiguration(true), new Format[] {FORMAT}, new EmptySampleStream(), 0, false, false, 1_285_300_000, 0, null);
+        renderer.enable(new RendererConfiguration(true), new Format[] {FORMAT}, new EmptySampleStream(), 0, false, false, 1_285_300_000, 0,
+                new androidx.media3.exoplayer.source.MediaSource.MediaPeriodId(new Object()));
         // The codec the samples are queued to (see MediaCodecVideoRenderer#onQueueInputBuffer): none initializes one here,
         // and enabling cleared it (see MediaCodecRenderer#resetCodecStateForRelease), so it is told after enabling.
         java.lang.reflect.Field codec = androidx.media3.exoplayer.mediacodec.MediaCodecRenderer.class.getDeclaredField("codecInfo");

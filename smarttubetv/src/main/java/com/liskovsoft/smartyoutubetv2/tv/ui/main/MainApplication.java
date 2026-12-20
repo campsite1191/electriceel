@@ -27,13 +27,6 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.SignInView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.SplashView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
 import com.liskovsoft.smartyoutubetv2.common.app.views.WebBrowserView;
-import com.liskovsoft.smartyoutubetv2.common.diagnostics.AppExits;
-import com.liskovsoft.smartyoutubetv2.common.diagnostics.AudioOutputProbe;
-import com.liskovsoft.smartyoutubetv2.common.diagnostics.AudioTracksSinceBoot;
-import com.liskovsoft.smartyoutubetv2.common.diagnostics.DataApiCallLog;
-import com.liskovsoft.smartyoutubetv2.common.diagnostics.HostRecency;
-import com.liskovsoft.smartyoutubetv2.common.diagnostics.LastState;
-import com.liskovsoft.smartyoutubetv2.common.diagnostics.MediaNetworks;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.PlayerMediaSourceFactory;
 import com.liskovsoft.smartyoutubetv2.common.misc.ShownVideoFilter;
 import com.liskovsoft.smartyoutubetv2.common.misc.WatchLaterManager;
@@ -107,18 +100,6 @@ public class MainApplication extends Application implements SingletonImageLoader
         // Here, not in Splash: a process Android brings back straight into a screen (e.g. Browse after a kill) never runs Splash, and an
         // undeliverable error it would swallow (a cancelled request's IOException) crashed it (53M2PA8E)
         RxHelper.setupGlobalErrorHandler();
-        // A process killed before it showed anything (e.g. started for a job) says so on the next start (see AppExits)
-        LastState.onProcessStart(this);
-        // When the TV or the receiver last came or went, for a refused AudioTrack (see ErrorFixerController)
-        AudioOutputProbe.init(this);
-        // The players' AudioTracks counted since the device booted, for a refused one (see DeviceCapabilities#buildState)
-        AudioTracksSinceBoot.init(this);
-        // When each server's name was looked up before, told on a slow lookup (see Connections)
-        HostRecency.init(this);
-        // When each media network last failed or redirected, told on a start's rows; its failures skipped by a new process too
-        MediaNetworks.init(this);
-        // Each YouTube Data API request made with the user's own key, kept for Submit data: Home's lookups come before any video
-        DataApiCallLog.init(this);
         // The versions of the images that changed, read off the main thread before a card needs them (see ImageRefresh)
         ImageRefresh.init(this);
         // The app's own dialogs take the look of the app: the shared code has no UI of its own
@@ -145,7 +126,7 @@ public class MainApplication extends Application implements SingletonImageLoader
 
     /**
      * Hidden, the UI's images only make the process a bigger target for the low memory killer: it kills one with a foreground service
-     * running too (e.g. the remote control's, see AppExits). The images shown stay: Glide keeps the ones in use, and by itself only
+     * running too. The images shown stay: Glide keeps the ones in use, and by itself only
      * halves its cache for a hidden UI. The TV poToken's WebView isn't kept past its token (see TvPoTokenProvider#closeMinted).
      */
     @Override
@@ -191,8 +172,6 @@ public class MainApplication extends Application implements SingletonImageLoader
                 return;
             }
 
-            // To the player failure log, before the app dies (see Settings → Debugging)
-            AppExits.recordCrash(this, t, e);
             applyCrashFixes(e);
             //e = wrapWithAdditionalInfo(e);
 

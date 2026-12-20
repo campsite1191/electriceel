@@ -21,7 +21,6 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegme
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
-import com.liskovsoft.smartyoutubetv2.common.diagnostics.VideoStart;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.controller.ExoPlayerController;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.CensoredWords.Range;
@@ -195,16 +194,6 @@ public class EmbedPlayerView extends PlayerView implements PlaybackView {
 
     @Override
     public void setNextTitle(Video nextVideo) {
-
-    }
-
-    @Override
-    public void showDebugInfo(boolean show) {
-
-    }
-
-    @Override
-    public void showStartGraph(@Nullable VideoStart start) {
 
     }
 

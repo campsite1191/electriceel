@@ -17,7 +17,6 @@ import androidx.media3.exoplayer.upstream.Loader;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.CurrentLoad;
 import androidx.media3.datasource.TransferListener;
 import android.util.Log;
-import com.liskovsoft.smartyoutubetv2.common.diagnostics.InitResends;
 
 import java.io.IOException;
 import java.io.InterruptedIOException;
@@ -190,10 +189,6 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
             cut.onMoved(dataSpec.uri.toString());
         }
 
-        // A row of the start's (see InitResends): on the load's thread, which names the load
-        String nextHost = nextUrl != null ? secondSpec.uri.getHost() : null;
-        cut.onResent(InitResends.onResent(CurrentLoad.getCurrentLoadable(), firstTryMs, isOpened, nextHost));
-
         first.abandon();
         replacePrimary();
         mOpened = mPrimary;
@@ -333,18 +328,8 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
          */
         @Nullable
         private String mMovedFromUrl;
-        /**
-         * The start's row of it (see InitResends), told when the first answered first
-         */
-        @Nullable
-        private InitResends.Resend mResend;
-
         synchronized void onMoved(String firstUrl) {
             mMovedFromUrl = firstUrl;
-        }
-
-        synchronized void onResent(InitResends.Resend resend) {
-            mResend = resend;
         }
 
         synchronized void onSecondOpened() {
@@ -365,10 +350,6 @@ final class SabrInitRetryDataSource implements DataSource, SabrNextHost.Receiver
 
             Log.d(TAG, String.format("A request cut short answered before the one sent again: none cut short for %s ms", CUTS_OFF_MS));
             sCutsOffUntilMs = SystemClock.elapsedRealtime() + CUTS_OFF_MS;
-
-            if (mResend != null) {
-                mResend.onFirstAnswered();
-            }
 
             if (mMovedFromUrl != null) {
                 // Its host answers, slowly: the next playbacks of this run don't skip it for half an hour (the stream stays where it
