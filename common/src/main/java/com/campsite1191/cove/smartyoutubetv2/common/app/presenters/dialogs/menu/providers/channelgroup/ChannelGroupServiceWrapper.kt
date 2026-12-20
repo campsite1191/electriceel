@@ -161,7 +161,7 @@ class ChannelGroupServiceWrapper private constructor(context: Context) : Profile
     private fun restoreState() {
         val data = prefs.channelGroupData
         if (data != null) {
-            prefs.channelGroupData = null
+            prefs.setChannelGroupData(null)
             getService().exportData(data)
         }
 

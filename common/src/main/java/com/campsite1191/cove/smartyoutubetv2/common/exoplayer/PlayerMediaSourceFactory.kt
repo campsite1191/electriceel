@@ -144,7 +144,7 @@ class PlayerMediaSourceFactory(appContext: Context) {
         if (NetworkEngineFallback.isOkHttp()) {
             PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP
         } else {
-            PlayerTweaksData.instance(context).getPlayerDataSource()
+            PlayerTweaksData.instance(context).playerDataSource
         }
 
     /**

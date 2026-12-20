@@ -329,7 +329,7 @@ open class VideoStateController : BasePlayerController() {
             getStateService().save(State(state.video, state.positionMs, state.durationMs, if (enabled) 1.0f else lastSpeed))
         }
 
-        if (Helpers.floatEquals(lastSpeed, 1.0f) || getPlayerTweaksData().isSpeedButtonOldBehaviorEnabled) {
+        if (Helpers.floatEquals(lastSpeed, 1.0f) || getPlayerTweaksData().isSpeedButtonOldBehaviorEnabled()) {
             onSpeedLongClicked(enabled)
         } else {
             player.setSpeed(if (enabled) 1.0f else lastSpeed)
@@ -389,11 +389,11 @@ open class VideoStateController : BasePlayerController() {
 
         // Reset position of music videos
         var isShort = state != null && state.durationMs < MUSIC_VIDEO_MAX_DURATION_MS &&
-                !getPlayerTweaksData().isRememberPositionOfShortVideosEnabled
+                !getPlayerTweaksData().isRememberPositionOfShortVideosEnabled()
         val isVideoEnded = !isReload && state != null && state.durationMs - state.positionMs < 3_000
         var isLive = item.isLive
 
-        if (getPlayerTweaksData().isRememberPositionOfLiveVideosEnabled && item.isFullLive()) {
+        if (getPlayerTweaksData().isRememberPositionOfLiveVideosEnabled() && item.isFullLive()) {
             isLive = false
         }
 
@@ -457,7 +457,7 @@ open class VideoStateController : BasePlayerController() {
         }
 
         // Audio only (see PlayerData#setVideoOff): over the format picked for this video
-        val tempVideoFormat = getPlayerData().getTempVideoFormat()
+        val tempVideoFormat = getPlayerData().tempVideoFormat
         if (tempVideoFormat != null && !getPlayerData().isVideoOff) {
             player.setFormat(tempVideoFormat)
         } else if (getPlayerData().isVideoOff) {
@@ -472,7 +472,7 @@ open class VideoStateController : BasePlayerController() {
         val player = getPlayer() ?: return
 
         // The temp format is cleared per video in onNewVideo (a pick is for that video only)
-        val tempAudioFormat = getPlayerData().getTempAudioFormat()
+        val tempAudioFormat = getPlayerData().tempAudioFormat
         if (tempAudioFormat != null && !getPlayerData().isSoundOff) {
             player.setFormat(tempAudioFormat)
         } else if (getPlayerData().isSoundOff) {
@@ -491,7 +491,7 @@ open class VideoStateController : BasePlayerController() {
 
         if (getPlayerData().isSubtitlesPerChannelEnabled) {
             result = if (getPlayerData().isSubtitlesPerChannelEnabled(video?.channelId))
-                getPlayerData().getLastSubtitleFormat() else FormatItem.SUBTITLE_NONE
+                getPlayerData().lastSubtitleFormat else FormatItem.SUBTITLE_NONE
         }
 
         // Off for this video by the error fixer (e.g. their server answered 429 too many requests), for a while (see
@@ -501,7 +501,7 @@ open class VideoStateController : BasePlayerController() {
             result = FormatItem.SUBTITLE_NONE
         }
 
-        player.setFormat(result)
+        player.setFormat(result!!)
     }
 
     private fun saveState() {
@@ -776,9 +776,9 @@ open class VideoStateController : BasePlayerController() {
         val video = getVideo() ?: return
         val player = getPlayer() ?: return
 
-        var newVolume = getPlayerData().getPlayerVolume()
+        var newVolume = getPlayerData().playerVolume
 
-        if (getPlayerTweaksData().isPlayerAutoVolumeEnabled) {
+        if (getPlayerTweaksData().isPlayerAutoVolumeEnabled()) {
             //newVolume *= getVideo().volume;
             //newVolume = getVideo().volume;
             if (newVolume < 1f) {
@@ -843,7 +843,7 @@ open class VideoStateController : BasePlayerController() {
     private fun syncWithNotifications() {
         val video = getVideo() ?: return
 
-        if (getGeneralData().isHideWatchedFromNotificationsEnabled) { // remove any watched length
+        if (getGeneralData().isHideWatchedFromNotificationsEnabled()) { // remove any watched length
             MediaServiceManager.instance().hideNotification(video)
         }
     }

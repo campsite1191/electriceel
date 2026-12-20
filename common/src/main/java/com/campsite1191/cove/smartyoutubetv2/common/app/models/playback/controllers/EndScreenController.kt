@@ -99,7 +99,7 @@ class EndScreenController : BasePlayerController(), OnDataChange {
 
     private fun isEnabled(): Boolean {
         val data = mData ?: return false
-        return mIsSupported && data.isShowEnabled && !getGeneralData().isChildModeEnabled() && !isEmbedPlayer()
+        return mIsSupported && data.isShowEnabled && !getGeneralData().isChildModeEnabled && !isEmbedPlayer()
     }
 
     private fun reset(videoId: String?) {

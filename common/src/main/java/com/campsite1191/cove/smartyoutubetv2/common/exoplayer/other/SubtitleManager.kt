@@ -91,7 +91,7 @@ class SubtitleManager(view: SubtitleView) : TextOutput, OnDataChange {
     private fun getSubtitleStyle(): SubtitleStyle = playerData.subtitleStyle
 
     private fun setSubtitleStyle(subtitleStyle: SubtitleStyle) {
-        playerData.subtitleStyle = subtitleStyle
+        playerData.setSubtitleStyle(subtitleStyle)
         configureSubtitleView()
     }
 

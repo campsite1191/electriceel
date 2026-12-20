@@ -12,17 +12,16 @@ import com.campsite1191.cove.smartyoutubetv2.common.prefs.common.DataSaverBase
 class AiSListFilterData private constructor(context: Context) :
     // Saved right away: a save still pending when the account changes is dropped
     DataSaverBase(context, true, true) {
+
     /**
      * The list applies to the section (its own switch or Everything)
      */
-    fun isHideEnabled(list: Int, section: Int): Boolean =
-        isEverythingEnabled(list) || isSectionChecked(list, section)
+    fun isHideEnabled(list: Int, section: Int): Boolean = isEverythingEnabled(list) || isSectionChecked(list, section)
 
     /**
      * The section's own switch, regardless of Everything. On by default, except in Search (see the class)
      */
-    fun isSectionChecked(list: Int, section: Int): Boolean =
-        getBoolean(getIndex(list, section), section != SECTION_SEARCH)
+    fun isSectionChecked(list: Int, section: Int): Boolean = getBoolean(getIndex(list, section), section != SECTION_SEARCH)
 
     fun setHideEnabled(list: Int, section: Int, enable: Boolean) {
         setBoolean(getIndex(list, section), enable)
@@ -38,7 +37,7 @@ class AiSListFilterData private constructor(context: Context) :
     }
 
     /**
-     * Where listed videos get a label: [MARK_MODE_OFF], [MARK_MODE_MARK_ONLY_SECTIONS] or [MARK_MODE_ALL]
+     * Where listed videos get a label: [.MARK_MODE_OFF], [.MARK_MODE_MARK_ONLY_SECTIONS] or [.MARK_MODE_ALL]
      */
     fun getMarkMode(list: Int): Int = getInt(MARK_MODE_INDEX + list, MARK_MODE_ALL)
 
@@ -47,7 +46,7 @@ class AiSListFilterData private constructor(context: Context) :
     }
 
     /**
-     * Who a reported channel is credited to: [REPORT_AS_ANONYMOUS] or [REPORT_AS_ACCOUNT_NAME]
+     * Who a reported channel is credited to: [.REPORT_AS_ANONYMOUS] or [.REPORT_AS_ACCOUNT_NAME]
      */
     fun getReportAs(): Int = getInt(REPORT_AS_INDEX, REPORT_AS_ANONYMOUS)
 
@@ -112,7 +111,7 @@ class AiSListFilterData private constructor(context: Context) :
     }
 
     /**
-     * ARGB color of the "AI" marker for the list or [MARK_COLOR_OFF]
+     * ARGB color of the "AI" marker for the list or [.MARK_COLOR_OFF]
      */
     fun getMarkColor(list: Int): Int = getInt(getMarkColorIndex(list), MARK_COLOR_OFF)
 
@@ -157,18 +156,12 @@ class AiSListFilterData private constructor(context: Context) :
         const val REPORT_AS_ANONYMOUS = 0
         const val REPORT_AS_ACCOUNT_NAME = 1 // the name of the selected YouTube account
         const val MARK_COLOR_OFF = 0 // the marker uses the card text color
-        @JvmField
-        val MARK_COLOR_RED = 0xFFFF0000.toInt()
-        @JvmField
-        val MARK_COLOR_ORANGE = 0xFFFF9800.toInt()
-        @JvmField
-        val MARK_COLOR_YELLOW = 0xFFFFEB3B.toInt()
-        @JvmField
-        val MARK_COLOR_GREEN = 0xFF4CAF50.toInt()
-        @JvmField
-        val MARK_COLOR_BLUE = 0xFF2196F3.toInt()
-        @JvmField
-        val MARK_COLOR_PURPLE = 0xFF9C27B0.toInt()
+        const val MARK_COLOR_RED = 0xFFFF0000.toInt()
+        const val MARK_COLOR_ORANGE = 0xFFFF9800.toInt()
+        const val MARK_COLOR_YELLOW = 0xFFFFEB3B.toInt()
+        const val MARK_COLOR_GREEN = 0xFF4CAF50.toInt()
+        const val MARK_COLOR_BLUE = 0xFF2196F3.toInt()
+        const val MARK_COLOR_PURPLE = 0xFF9C27B0.toInt()
 
         /**
          * Saved color (the key, don't change) -> shade on an unselected (dark) card, shade on the selected (light) card.<br></br>

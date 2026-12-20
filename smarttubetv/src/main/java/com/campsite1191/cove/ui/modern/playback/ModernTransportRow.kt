@@ -178,8 +178,8 @@ private fun TimeLine(
             if (durationMs > 0 && !isLive) {
                 Separator(style, palette)
                 when {
-                    playerData.isRemainingTimeEnabled() -> TimeLabel("- ${formatTime(remainingMs)}", style)
-                    playerData.isEndingTimeEnabled() -> TimeLabel(
+                    playerData.isRemainingTimeEnabled -> TimeLabel("- ${formatTime(remainingMs)}", style)
+                    playerData.isEndingTimeEnabled -> TimeLabel(
                         stringResource(CommonR.string.player_ending_time, DateHelper.toShortTime(System.currentTimeMillis() + remainingMs)),
                         style,
                     )

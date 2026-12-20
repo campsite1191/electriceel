@@ -14,7 +14,7 @@ import java.util.TreeSet
  */
 class KeywordFilterData private constructor(context: Context) : ProfileChangeListener {
     private val appPrefs: AppPrefs = AppPrefs.instance(context)
-    private val keywords: MutableSet<String> = TreeSet<String>()
+    private val keywords = TreeSet<String>()
 
     // Read while the videos are added, maybe off the main thread. Replaced on each change.
     @Volatile
@@ -31,10 +31,10 @@ class KeywordFilterData private constructor(context: Context) : ProfileChangeLis
     /**
      * @return false when there's no word in it or it's there already
      */
-    fun addKeyword(keyword: CharSequence): Boolean {
-        val normalized = KeywordFilter.normalize(keyword) ?: return false
+    fun addKeyword(keyword: CharSequence?): Boolean {
+        val normalized = KeywordFilter.normalize(keyword)
 
-        if (!keywords.add(normalized)) {
+        if (normalized == null || !keywords.add(normalized)) {
             return false
         }
 
@@ -45,7 +45,7 @@ class KeywordFilterData private constructor(context: Context) : ProfileChangeLis
     /**
      * Saved once for the whole list. The ones without a word or there already are skipped.
      */
-    fun addKeywords(keywords: Collection<out CharSequence>) {
+    fun addKeywords(keywords: Collection<CharSequence>) {
         var isChanged = false
 
         for (keyword in keywords) {
@@ -61,7 +61,7 @@ class KeywordFilterData private constructor(context: Context) : ProfileChangeLis
         }
     }
 
-    fun removeKeyword(keyword: CharSequence) {
+    fun removeKeyword(keyword: CharSequence?) {
         val normalized = KeywordFilter.normalize(keyword)
 
         if (normalized != null && keywords.remove(normalized)) {
@@ -69,7 +69,7 @@ class KeywordFilterData private constructor(context: Context) : ProfileChangeLis
         }
     }
 
-    fun containsKeyword(keyword: CharSequence): Boolean {
+    fun containsKeyword(keyword: CharSequence?): Boolean {
         val normalized = KeywordFilter.normalize(keyword)
 
         return normalized != null && keywords.contains(normalized)
@@ -80,7 +80,7 @@ class KeywordFilterData private constructor(context: Context) : ProfileChangeLis
      */
     fun getKeywords(): List<String> = ArrayList(keywords)
 
-    fun isEmpty(): Boolean = keywords.isEmpty()
+    val isEmpty: Boolean get() = keywords.isEmpty()
 
     /**
      * The title has one of the keywords
@@ -136,16 +136,16 @@ class KeywordFilterData private constructor(context: Context) : ProfileChangeLis
     private fun restoreState() {
         val split = Helpers.splitData(appPrefs.getProfileData(KEYWORD_FILTER_DATA))
         // Not parsed as strings: that would drop the keyword "null"
-        val keywords = if (split != null && split.isNotEmpty()) Helpers.splitArray(split[0]) else emptyArray()
+        val savedKeywords = if (split != null && split.isNotEmpty()) Helpers.splitArray(split[0]) else emptyArray<String>()
 
-        this.keywords.clear()
+        keywords.clear()
 
-        for (keyword in keywords ?: emptyArray()) {
+        for (keyword in savedKeywords ?: emptyArray()) {
             // Saved normalized. Normalized again in case the rules change.
             val normalized = KeywordFilter.normalize(keyword)
 
             if (normalized != null) {
-                this.keywords.add(normalized)
+                keywords.add(normalized)
             }
         }
 
@@ -170,8 +170,7 @@ class KeywordFilterData private constructor(context: Context) : ProfileChangeLis
     }
 
     companion object {
-        @JvmField
-        val KEYWORD_FILTER_DATA = "keyword_filter_data"
+        const val KEYWORD_FILTER_DATA = "keyword_filter_data"
 
         @SuppressLint("StaticFieldLeak")
         private var instance: KeywordFilterData? = null

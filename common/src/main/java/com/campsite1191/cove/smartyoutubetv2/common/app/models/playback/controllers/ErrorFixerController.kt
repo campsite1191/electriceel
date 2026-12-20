@@ -3787,12 +3787,12 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
             // as before, with the user's engine.
             Log.d(TAG, "Unable to connect, not by its connection: restarted with the engine kept")
         } else if (error is OutOfMemoryError || error?.cause is OutOfMemoryError) {
-            if (getPlayerTweaksData().getPlayerDataSource() == PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP) {
+            if (getPlayerTweaksData().playerDataSource == PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP) {
                 // OkHttp has memory leak problems
                 if (enableFasterDataSource()) {
                     failure.action("switch_engine:" + Utils.getNetworkEngineId(Utils.getFasterDataSource()))
                 }
-            } else if (getPlayerData().getVideoBufferType() == PlayerConstants.BUFFER_HIGH || getPlayerData().getVideoBufferType() == PlayerConstants.BUFFER_HIGHEST) {
+            } else if (getPlayerData().videoBufferType == PlayerConstants.BUFFER_HIGH || getPlayerData().videoBufferType == PlayerConstants.BUFFER_HIGHEST) {
                 failure.action("lower_buffer")
                 getPlayerData().setVideoBufferType(PlayerConstants.BUFFER_MEDIUM)
             } else {
@@ -4310,7 +4310,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      */
     private fun isFasterDataSourceEnabled(): Boolean {
         val fasterDataSource = Utils.getFasterDataSource()
-        return getPlayerTweaksData().getPlayerDataSource() == fasterDataSource
+        return getPlayerTweaksData().playerDataSource == fasterDataSource
     }
 
     private fun isSubtitlesEnabled(): Boolean {
@@ -5714,7 +5714,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      * the player's connections anew (see PlayerMediaSourceFactory#releaseIfEngineChanged).
      */
     private fun applyOkHttpFallback(video: Video, failure: PlayerFailure) {
-        if (getPlayerTweaksData().isNetworkErrorFixingDisabled) {
+        if (getPlayerTweaksData().isNetworkErrorFixingDisabled()) {
             return
         }
 

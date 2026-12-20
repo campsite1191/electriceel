@@ -818,7 +818,7 @@ open class SuggestionsController : BasePlayerController() {
 
         var suggestRows = -1
 
-        if (GeneralData.instance(getContext()).isChildModeEnabled() || getPlayerTweaksData().isSuggestionsDisabled()) {
+        if (GeneralData.instance(getContext()).isChildModeEnabled || getPlayerTweaksData().isSuggestionsDisabled()) {
             suggestRows = if (video.hasPlaylist()) 1 else 0
         }
 
@@ -981,7 +981,7 @@ open class SuggestionsController : BasePlayerController() {
     }
 
     private fun startChapterNotificationServiceIfNeeded() {
-        if (getPlayerTweaksData().isChapterNotificationEnabled) {
+        if (getPlayerTweaksData().isChapterNotificationEnabled()) {
             Utils.postDelayed(mChapterHandler, 1_000) // small delay to give a chance to complete dialog transitions
         }
     }
@@ -1329,7 +1329,7 @@ open class SuggestionsController : BasePlayerController() {
             return
         }
 
-        if (!getPlayerTweaksData().isLikesCounterEnabled) {
+        if (!getPlayerTweaksData().isLikesCounterEnabled()) {
             video.likeCount = null
             video.dislikeCount = null
             getPlayer()?.setVideo(video)

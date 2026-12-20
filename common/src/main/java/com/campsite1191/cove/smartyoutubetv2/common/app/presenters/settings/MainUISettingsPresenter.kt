@@ -160,7 +160,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
                     mGeneralData.setGlobalClockEnabled(option.isSelected())
                     mRestartApp = true
                 },
-                mGeneralData.isGlobalClockEnabled()
+                mGeneralData.isGlobalClockEnabled
             )
         )
 
@@ -225,7 +225,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
             UiOptionItem.from(
                 context!!.getString(R.string.channels_filter),
                 { optionItem -> mMainUIData.setChannelsFilterEnabled(optionItem.isSelected()) },
-                mMainUIData.isChannelsFilterEnabled()
+                mMainUIData.isChannelsFilterEnabled
             )
         )
 
@@ -233,7 +233,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
             UiOptionItem.from(
                 context!!.getString(R.string.channel_search_bar),
                 { optionItem -> mMainUIData.setChannelSearchBarEnabled(optionItem.isSelected()) },
-                mMainUIData.isChannelSearchBarEnabled()
+                mMainUIData.isChannelSearchBarEnabled
             )
         )
 
@@ -241,7 +241,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
             UiOptionItem.from(
                 context!!.getString(R.string.channels_auto_load),
                 { optionItem -> mMainUIData.setUploadsAutoLoadEnabled(optionItem.isSelected()) },
-                mMainUIData.isUploadsAutoLoadEnabled()
+                mMainUIData.isUploadsAutoLoadEnabled
             )
         )
 
@@ -937,7 +937,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
                     mMainUIData.setColorScheme(colorScheme)
                     MotherActivity.onThemePicked(context!!)
                 },
-                colorScheme == mMainUIData.getColorScheme()
+                colorScheme == mMainUIData.colorScheme
             )
             // The modern settings page shows the schemes as tiles of their colors (see ModernDialogPageView)
             schemeOption.setSwatchId(colorScheme.id)
@@ -958,7 +958,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
             options.add(
                 UiOptionItem.from(context!!.getString(pair[0]), {
                     mMainUIData.setCardPreviewType(pair[1])
-                }, mMainUIData.getCardPreviewType() == pair[1])
+                }, mMainUIData.cardPreviewType == pair[1])
             )
         }
 
@@ -971,13 +971,13 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
         val multilineTitle: OptionItem = UiOptionItem.from(
             context!!.getString(R.string.card_multiline_title),
             { option -> mMainUIData.setCardMultilineTitleEnabled(option.isSelected()) },
-            mMainUIData.isCardMultilineTitleEnabled()
+            mMainUIData.isCardMultilineTitleEnabled
         )
 
         val autoScrolledTitle: OptionItem = UiOptionItem.from(
             context!!.getString(R.string.card_auto_scrolled_title),
             { option -> mMainUIData.setCardTextAutoScrollEnabled(option.isSelected()) },
-            mMainUIData.isCardTextAutoScrollEnabled()
+            mMainUIData.isCardTextAutoScrollEnabled
         )
 
         val unlocalizedTitle: OptionItem = UiOptionItem.from(
@@ -1045,7 +1045,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
                 UiOptionItem.from(
                     context!!.getString(pair[0]),
                     { mMainUIData.setThumbQuality(pair[1]) },
-                    mMainUIData.getThumbQuality() == pair[1]
+                    mMainUIData.thumbQuality == pair[1]
                 )
             )
         }
@@ -1158,7 +1158,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
                 UiOptionItem.from(
                     String.format("%sx", Helpers.formatFloat(factor.toDouble())),
                     { mMainUIData.setCardTextScrollSpeed(factor) },
-                    Helpers.floatEquals(factor, mMainUIData.getCardTextScrollSpeed())
+                    Helpers.floatEquals(factor, mMainUIData.cardTextScrollSpeed)
                 )
             )
         }
@@ -1177,7 +1177,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
                         mMainUIData.setVideoGridScale(scale)
                         mRestartApp = true
                     },
-                    Helpers.floatEquals(scale, mMainUIData.getVideoGridScale())
+                    Helpers.floatEquals(scale, mMainUIData.videoGridScale)
                 )
             )
         }

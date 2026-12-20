@@ -313,7 +313,7 @@ object DiagnosticsReport {
         val settings = JSONObject()
 
         val engine = JSONObject()
-        engine.put("selected", Utils.getNetworkEngineId(tweaksData.getPlayerDataSource()))
+        engine.put("selected", Utils.getNetworkEngineId(tweaksData.playerDataSource))
         engine.put("effective", Utils.getEffectiveNetworkEngine(context))
         settings.put("networkEngine", engine)
 
@@ -325,7 +325,7 @@ object DiagnosticsReport {
 
         val video = JSONObject()
         video.put("swDecoderForced", tweaksData.isSWDecoderForced())
-        video.put("legacyCodecsForced", playerData.isLegacyCodecsForced())
+        video.put("legacyCodecsForced", playerData.isLegacyCodecsForced)
         video.put("tunneledPlayback", tweaksData.isTunneledPlaybackEnabled())
         // On, but turned off for the run after it froze the picture or stalled, or for good after it did in two runs (see
         // TunnelingFallback)
@@ -341,57 +341,57 @@ object DiagnosticsReport {
         // On, the formats the device's decoders don't declare are shown and picked too (see Utils#isFormatSupported). HYWXH932's AV1
         // preset on a box with no AV1 decoder could only be told unlocked from the preset itself.
         video.put("allFormatsUnlocked", tweaksData.isAllFormatsUnlocked())
-        video.put("bufferType", getBufferTypeName(playerData.getVideoBufferType()))
+        video.put("bufferType", getBufferTypeName(playerData.videoBufferType))
         // The lowest quality the app's lowerings go to, e.g. 720 (see PlayerData#getMinVideoHeight)
-        video.put("minResolution", playerData.getMinVideoHeight())
+        video.put("minResolution", playerData.minVideoHeight)
         // On, a live stream plays from the end of its window, not 15 s behind it (see LiveEdge): the live starts of 2M1DY5CD and
         // MD8RQZM2, sent to the end again and again, were taken for ones placed 15 s behind it
-        video.put("bufferOnStreamsDisabled", tweaksData.isBufferOnStreamsDisabled())
+        video.put("bufferOnStreamsDisabled", tweaksData.isBufferOnStreamsDisabled)
         video.put("networkErrorFixingDisabled", tweaksData.isNetworkErrorFixingDisabled())
         // The format asked for, as a failure's formats say it (see FormatAttempts#toJson), and whether it's the device's default rather
         // than the user's pick: 1080p on a 720p screen over a slow link (NVHZS7YS) and AV1 on a software decoder (XF9KYTK1) said neither
         val videoFormat = playerData.getFormat(FormatItem.TYPE_VIDEO)
         // Off with audio only, as the audio's with the sound off
-        video.put("requestedFormat", if (playerData.isVideoOff()) "off" else describeRequested(PlayerFailure.describeVideo(videoFormat)))
+        video.put("requestedFormat", if (playerData.isVideoOff) "off" else describeRequested(PlayerFailure.describeVideo(videoFormat)))
         // No pick for this video: the policy ranking's top is what's asked for (see VideoStateController#restoreVideoFormat)
-        video.put("requestedFormatDefault", playerData.getTempVideoFormat() == null)
+        video.put("requestedFormatDefault", playerData.tempVideoFormat == null)
         settings.put("video", video)
 
         val audio = JSONObject()
-        audio.put("delayEnabled", playerData.isAudioDelayEnabled())
-        audio.put("delayMs", playerData.getAudioDelayMs())
+        audio.put("delayEnabled", playerData.isAudioDelayEnabled)
+        audio.put("delayMs", playerData.audioDelayMs)
         audio.put("timeStretching", tweaksData.isAudioTimeStretchingEnabled())
         audio.put("syncFix", tweaksData.isAudioSyncFixEnabled())
         audio.put("unsafeFormats", tweaksData.isUnsafeAudioFormatsEnabled())
-        audio.put("volume", playerData.getPlayerVolume())
+        audio.put("volume", playerData.playerVolume)
         audio.put("autoVolume", tweaksData.isPlayerAutoVolumeEnabled())
         audio.put("audioFocus", tweaksData.isAudioFocusEnabled())
-        audio.put("language", nullable(emptyToNull(playerData.getAudioLanguage())))
+        audio.put("language", nullable(emptyToNull(playerData.audioLanguage)))
         // As the video's: off with the sound off
         val audioFormat = playerData.getFormat(FormatItem.TYPE_AUDIO)
-        audio.put("requestedFormat", if (playerData.isSoundOff()) "off" else describeRequested(PlayerFailure.describeAudio(audioFormat)))
+        audio.put("requestedFormat", if (playerData.isSoundOff) "off" else describeRequested(PlayerFailure.describeAudio(audioFormat)))
         // No pick for this video: the policy ranking's top is what's asked for (see VideoStateController#restoreAudioFormat)
-        audio.put("requestedFormatDefault", playerData.getTempAudioFormat() == null)
+        audio.put("requestedFormatDefault", playerData.tempAudioFormat == null)
         settings.put("audio", audio)
 
         val autoFrameRate = JSONObject()
-        autoFrameRate.put("enabled", playerData.isAfrEnabled())
-        autoFrameRate.put("fpsCorrection", playerData.isAfrFpsCorrectionEnabled())
-        autoFrameRate.put("resolutionSwitch", playerData.isAfrResSwitchEnabled())
-        autoFrameRate.put("pauseMs", playerData.getAfrPauseMs())
+        autoFrameRate.put("enabled", playerData.isAfrEnabled)
+        autoFrameRate.put("fpsCorrection", playerData.isAfrFpsCorrectionEnabled)
+        autoFrameRate.put("resolutionSwitch", playerData.isAfrResSwitchEnabled)
+        autoFrameRate.put("pauseMs", playerData.afrPauseMs)
         // What may skip the AFR for a video, or keep the display's mode after it: a report of no switch reads as the AFR on otherwise
-        autoFrameRate.put("pauseAuto", playerData.getAfrPauseMs() == PlayerData.AFR_PAUSE_AUTO)
-        autoFrameRate.put("doubleRefreshRate", playerData.isDoubleRefreshRateEnabled())
-        autoFrameRate.put("skip24", playerData.isSkip24RateEnabled())
-        autoFrameRate.put("skipShorts", playerData.isSkipShortsEnabled())
-        autoFrameRate.put("skipFrameRates", JSONArray(playerData.getAfrSkipFrameRates()))
-        autoFrameRate.put("skipRefreshRates", JSONArray(playerData.getAfrSkipRefreshRates()))
-        autoFrameRate.put("keepMode", playerData.isAfrKeepModeEnabled())
-        autoFrameRate.put("keepModeMinRate", playerData.getAfrKeepModeMinRate())
+        autoFrameRate.put("pauseAuto", playerData.afrPauseMs == PlayerData.AFR_PAUSE_AUTO)
+        autoFrameRate.put("doubleRefreshRate", playerData.isDoubleRefreshRateEnabled)
+        autoFrameRate.put("skip24", playerData.isSkip24RateEnabled)
+        autoFrameRate.put("skipShorts", playerData.isSkipShortsEnabled)
+        autoFrameRate.put("skipFrameRates", JSONArray(playerData.afrSkipFrameRates))
+        autoFrameRate.put("skipRefreshRates", JSONArray(playerData.afrSkipRefreshRates))
+        autoFrameRate.put("keepMode", playerData.isAfrKeepModeEnabled)
+        autoFrameRate.put("keepModeMinRate", playerData.afrKeepModeMinRate)
         settings.put("autoFrameRate", autoFrameRate)
 
         settings.put("subtitles", buildSubtitleSettings(playerData))
-        settings.put("playbackMode", getPlaybackModeName(playerData.getPlaybackMode()))
+        settings.put("playbackMode", getPlaybackModeName(playerData.playbackMode))
         // What the player does when it goes behind another screen: picture-in-picture's state changes reached a destroyed activity in
         // Android 14's framework crashes (MZX5291X #94, #128, #143, #145), and the settings didn't say whether it was set
         settings.put("backgroundMode", getBackgroundModeName(playerData.getBackgroundMode()))
@@ -409,7 +409,7 @@ object DiagnosticsReport {
         val mainUIData = MainUIData.instance(context)
         val ui = JSONObject()
         ui.put("skin", getSkinName())
-        ui.put("cardPreview", getCardPreviewName(mainUIData.getCardPreviewType()))
+        ui.put("cardPreview", getCardPreviewName(mainUIData.cardPreviewType))
         settings.put("ui", ui)
 
         // The ones YouTube is asked for: the system's (English only, see FR-008)
@@ -436,9 +436,9 @@ object DiagnosticsReport {
     @Throws(JSONException::class)
     internal fun buildSubtitleSettings(playerData: PlayerData): JSONObject {
         val subtitles = JSONObject()
-        val isPerChannel = playerData.isSubtitlesPerChannelEnabled()
+        val isPerChannel = playerData.isSubtitlesPerChannelEnabled
         // Per channel: the channels it's on for play the last one chosen
-        val format = if (isPerChannel) playerData.getLastSubtitleFormat() else playerData.getFormat(FormatItem.TYPE_SUBTITLE)
+        val format = if (isPerChannel) playerData.lastSubtitleFormat else playerData.getFormat(FormatItem.TYPE_SUBTITLE)
         val isEnabled = format != null && FormatItem.SUBTITLE_NONE != format
 
         subtitles.put("enabled", isEnabled)
@@ -483,17 +483,17 @@ object DiagnosticsReport {
         result.put("tunneledPlayback", tweaksData.isTunneledPlaybackEnabled())
         result.put("tunneledPlaybackOff", TunnelingFallback.isOff(context))
         result.put("swDecoderForced", tweaksData.isSWDecoderForced())
-        result.put("legacyCodecsForced", playerData.isLegacyCodecsForced())
+        result.put("legacyCodecsForced", playerData.isLegacyCodecsForced)
         result.put("avcOverVp9", tweaksData.isAvcOverVp9Preferred())
         result.put("highBitrateFormats", tweaksData.isHighBitrateFormatsEnabled())
-        result.put("bufferType", getBufferTypeName(playerData.getVideoBufferType()))
+        result.put("bufferType", getBufferTypeName(playerData.videoBufferType))
         // The lowest quality a lower_quality of the failure could go to (see PlayerData#getMinVideoHeight)
-        result.put("minResolution", playerData.getMinVideoHeight())
-        result.put("autoFrameRate", playerData.isAfrEnabled())
-        result.put("audioDelayMs", if (playerData.isAudioDelayEnabled()) playerData.getAudioDelayMs() else 0)
+        result.put("minResolution", playerData.minVideoHeight)
+        result.put("autoFrameRate", playerData.isAfrEnabled)
+        result.put("audioDelayMs", if (playerData.isAudioDelayEnabled) playerData.audioDelayMs else 0)
         result.put("audioTimeStretching", tweaksData.isAudioTimeStretchingEnabled())
         result.put("audioSyncFix", tweaksData.isAudioSyncFixEnabled())
-        result.put("playbackMode", getPlaybackModeName(playerData.getPlaybackMode()))
+        result.put("playbackMode", getPlaybackModeName(playerData.playbackMode))
         // The player's, not a setting: 50 fps at 1.5x is 75 frames a second to decode (0HCC641V #1, #2)
         result.put("speed", java.lang.Double.parseDouble(java.lang.Float.toString(PlaybackSpeed.get())))
 

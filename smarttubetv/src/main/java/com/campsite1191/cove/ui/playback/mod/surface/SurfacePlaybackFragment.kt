@@ -54,7 +54,7 @@ open class SurfacePlaybackFragment : PlaybackSupportFragment() {
             onComposeSurfaceCreated(videoSurfaceRoot!!)
         } else {
             videoSurfaceWrapper =
-                if (!hdrPlayback && PlayerTweaksData.instance(context).isTextureViewEnabled()) {
+                if (!hdrPlayback && PlayerTweaksData.instance(context).isTextureViewEnabled) {
                     TextureViewWrapper(requireContext(), root)
                 } else {
                     SurfaceViewWrapper(requireContext(), root)

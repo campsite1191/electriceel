@@ -136,7 +136,7 @@ class KeywordFilterSettingsPresenter private constructor(context: Context) : Bas
      * Unchecking removes a keyword. It stays in the list until the list is opened again, so it can be checked back.
      */
     private fun showKeywords() {
-        if (mData.isEmpty()) {
+        if (mData.isEmpty) {
             MessageHelpers.showMessage(context, R.string.keyword_filter_no_keywords)
             return
         }

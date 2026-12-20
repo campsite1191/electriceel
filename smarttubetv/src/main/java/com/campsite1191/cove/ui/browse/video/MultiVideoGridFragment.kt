@@ -58,7 +58,7 @@ open class MultiVideoGridFragment : MultiGridFragment(), VideoSection {
         cardPresenter2.enableImageHold()
         this.cardPresenter2 = cardPresenter2
         backgroundManager = (getActivity() as LeanbackActivity).getBackgroundManager()
-        videoGridScale = MainUIData.instance(getActivity()).getVideoGridScale()
+        videoGridScale = MainUIData.instance(getActivity()).videoGridScale
 
         setupAdapter()
         setupEventListeners()
@@ -331,7 +331,7 @@ open class MultiVideoGridFragment : MultiGridFragment(), VideoSection {
 
     private fun addSearchHeader() {
         val gridAdapter1 = gridAdapter1
-        if (gridAdapter1 == null || gridAdapter1.getHeader() != null || !getMainUIData().isChannelsFilterEnabled()) {
+        if (gridAdapter1 == null || gridAdapter1.getHeader() != null || !getMainUIData().isChannelsFilterEnabled) {
             return
         }
 

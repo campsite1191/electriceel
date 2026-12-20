@@ -61,7 +61,7 @@ open class VideoGridFragment : GridFragment(), VideoSection {
         isShortsCards = isShorts()
         cardPresenter = createCardPresenter()
         backgroundManager = (getActivity() as LeanbackActivity).getBackgroundManager()
-        videoGridScale = MainUIData.instance(getActivity()).getVideoGridScale()
+        videoGridScale = MainUIData.instance(getActivity()).videoGridScale
 
         setupAdapter()
         setupEventListeners()

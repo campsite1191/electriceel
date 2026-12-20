@@ -902,7 +902,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
     private fun showHideBlockedChannelsSection(blockedChannelData: BlockedChannelData) {
         if (blockedChannelData.getChannelCount() == 1) { // show on add first channel
             BrowsePresenter.instance(context).enableSection(MediaGroup.TYPE_BLOCKED_CHANNELS, true)
-        } else if (blockedChannelData.isEmpty()) { // hide on remove all
+        } else if (blockedChannelData.isEmpty) { // hide on remove all
             BrowsePresenter.instance(context).enableSection(MediaGroup.TYPE_BLOCKED_CHANNELS, false)
         }
     }

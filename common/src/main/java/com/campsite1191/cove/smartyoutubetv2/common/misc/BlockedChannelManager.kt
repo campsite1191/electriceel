@@ -88,7 +88,7 @@ class BlockedChannelManager private constructor(context: Context) {
     fun isBlocked(video: Video?): Boolean {
         val data = getData()
 
-        if (video == null || data.isEmpty()) {
+        if (video == null || data.isEmpty) {
             return false
         }
 

@@ -50,7 +50,11 @@ open class MotherActivity : FragmentActivity() {
 
     // Posted, so the data classes have restored the new profile's settings before the check.
     // A field, because AppPrefs holds its listeners weakly.
-    private val mOnProfileChanged = ProfileChangeListener { Utils.post(mRecreateIfThemeOrLocaleChanged) }
+    private val mOnProfileChanged = object : ProfileChangeListener {
+        override fun onProfileChanged() {
+            Utils.post(mRecreateIfThemeOrLocaleChanged)
+        }
+    }
 
     fun interface OnPermissions {
         fun onPermissions(requestCode: Int, permissions: Array<String>, grantResults: IntArray)

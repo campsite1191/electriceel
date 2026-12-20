@@ -530,7 +530,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         // A card's preview is its video, not audio only (see PlayerData#setVideoOff): the video off was picked in the constructor
         val playerData = PlayerData.instance(context)
 
-        if (isEmbed && playerData.isVideoOff()) {
+        if (isEmbed && playerData.isVideoOff) {
             // A preview shows its video (by the policy ranking) even with audio only on
             trackSelectorManager.selectVideoByPolicy()
         }
@@ -1033,13 +1033,13 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
     private fun applyShield720pFix() {
         val playerData = PlayerData.instance(context)
         // No saved video format: the policy ranking unless the video is off (audio only)
-        if (playerData.isVideoOff()) {
+        if (playerData.isVideoOff) {
             trackSelectorManager.selectTrack(FormatItem.toMediaTrack(FormatItem.NO_VIDEO))
         } else {
             trackSelectorManager.selectVideoByPolicy()
         }
         // No saved audio format either: the policy ranking unless the sound is off
-        if (playerData.isSoundOff()) {
+        if (playerData.isSoundOff) {
             trackSelectorManager.selectTrack(FormatItem.toMediaTrack(FormatItem.NO_AUDIO))
         } else {
             trackSelectorManager.selectAudioByPolicy()
@@ -1881,7 +1881,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         if (isPlayPressed) {
             // Audio only (video off, see PlayerData#setVideoOff): no frame comes, the start is timed to its sound. 0PH4WF62 10:46:44: an
             // audio-only open ready in 3.5 s read as a 24 s start, timed to the first frame after the user turned the video on.
-            val isAudioOnly = !isEmbed && PlayerData.instance(context).isVideoOff()
+            val isAudioOnly = !isEmbed && PlayerData.instance(context).isVideoOff
             VideoStarts.onPlaying(hasSurface && !isAudioOnly, getPositionMs())
             onHealthPlaying()
             eventListener.onPlay()

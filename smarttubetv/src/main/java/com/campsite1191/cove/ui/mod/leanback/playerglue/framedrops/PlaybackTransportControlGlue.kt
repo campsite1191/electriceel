@@ -319,7 +319,7 @@ open class PlaybackTransportControlGlue<T : PlayerAdapter>(
             // MOD: the glue's position (a stepped frame may be ahead of the player's)
             mPositionBeforeSeek = if (mSeekProvider == null) getCurrentPosition() else -1
             mLastUserPosition = -1
-            if (!mPlayerData.isSeekConfirmPlayEnabled()) {
+            if (!mPlayerData.isSeekConfirmPlayEnabled) {
                 pause()
             }
         }

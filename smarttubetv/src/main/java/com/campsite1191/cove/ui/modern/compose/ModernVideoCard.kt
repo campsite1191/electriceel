@@ -112,11 +112,11 @@ fun ModernCard(
     val isPlaylist = kind == LegacyCard.KIND_PLAYLIST
 
     val mainUiData = remember(context) { MainUIData.instance(context) }
-    val multilineTitle = mainUiData.isCardMultilineTitleEnabled()
-    val titleAutoScroll = mainUiData.isCardTextAutoScrollEnabled()
+    val multilineTitle = mainUiData.isCardMultilineTitleEnabled
+    val titleAutoScroll = mainUiData.isCardTextAutoScrollEnabled
     val roundedCorners = mainUiData.isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS)
-    val previewType = mainUiData.getCardPreviewType()
-    val thumbQuality = mainUiData.getThumbQuality()
+    val previewType = mainUiData.cardPreviewType
+    val thumbQuality = mainUiData.thumbQuality
 
     val titleLines = if (isChannel || !multilineTitle) 1 else 2
     var focused by remember { mutableStateOf(false) }

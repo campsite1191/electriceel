@@ -731,7 +731,7 @@ open class PlayerUIController : BasePlayerController() {
         mMetadata = metadata
         mConfirmedLikeStatus = -1
         setLikeButtons(metadata?.likeStatus ?: 0)
-        if (getPlayerTweaksData().isRealChannelIconEnabled) {
+        if (getPlayerTweaksData().isRealChannelIconEnabled()) {
             player.setChannelIcons(getChannelIconUrls(metadata))
         }
         setPlaylistAddButtonStateCached()
@@ -1293,8 +1293,8 @@ open class PlayerUIController : BasePlayerController() {
         val video = getVideo() ?: return false
 
         if (player.isOverlayShown() ||
-            (video.belongsToShortsGroup() && !getPlayerTweaksData().isQuickSkipShortsEnabled ||
-                    (!video.belongsToShortsGroup() && !getPlayerTweaksData().isQuickSkipVideosEnabled))
+            (video.belongsToShortsGroup() && !getPlayerTweaksData().isQuickSkipShortsEnabled() ||
+                    (!video.belongsToShortsGroup() && !getPlayerTweaksData().isQuickSkipVideosEnabled()))
         ) {
             return false
         }
@@ -1317,7 +1317,7 @@ open class PlayerUIController : BasePlayerController() {
         val video = getVideo() ?: return false
 
         if (player.isOverlayShown() ||
-            (video.belongsToShortsGroup() && !getPlayerTweaksData().isQuickSkipShortsAltEnabled ||
+            (video.belongsToShortsGroup() && !getPlayerTweaksData().isQuickSkipShortsAltEnabled() ||
                     (!video.belongsToShortsGroup() && !getPlayerTweaksData().isQuickSkipVideosAltEnabled))
         ) {
             return false
@@ -1344,7 +1344,7 @@ open class PlayerUIController : BasePlayerController() {
         val player = getPlayer() ?: return false
         val video = getVideo() ?: return false
 
-        if (player.isOverlayShown() || video.belongsToShortsGroup() || !getPlayerTweaksData().isQuickSkipChaptersEnabled) {
+        if (player.isOverlayShown() || video.belongsToShortsGroup() || !getPlayerTweaksData().isQuickSkipChaptersEnabled()) {
             return false
         }
 
@@ -1504,7 +1504,7 @@ open class PlayerUIController : BasePlayerController() {
         if (player != null && audioFormat != null) {
             player.setButtonState(
                 R.id.action_sound_off,
-                if (audioFormat.isDefault || getPlayerData().getPlayerVolume() == 0f) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF
+                if (audioFormat.isDefault || getPlayerData().playerVolume == 0f) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF
             )
         }
     }
@@ -1681,8 +1681,8 @@ open class PlayerUIController : BasePlayerController() {
 
         val settingsPresenter = getAppDialogPresenter()
         val audioVolumeCategory = AppDialogUtil.createAudioVolumeCategory(getContext()!!) {
-            applySoundOff(if (getPlayerData().getPlayerVolume() == 0f) PlayerUI.BUTTON_OFF else PlayerUI.BUTTON_ON)
-            getPlayer()?.setVolume(getPlayerData().getPlayerVolume())
+            applySoundOff(if (getPlayerData().playerVolume == 0f) PlayerUI.BUTTON_OFF else PlayerUI.BUTTON_ON)
+            getPlayer()?.setVolume(getPlayerData().playerVolume)
         }
         val pitchEffectCategory = AppDialogUtil.createPitchEffectCategory(getContext()!!)
         settingsPresenter.appendCategory(audioVolumeCategory)

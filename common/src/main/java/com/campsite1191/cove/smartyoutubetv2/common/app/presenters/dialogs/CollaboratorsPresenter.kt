@@ -182,7 +182,7 @@ class CollaboratorsPresenter private constructor(context: Context?) : BasePresen
 
         if (data.getChannelCount() == 1) { // show on add first channel
             BrowsePresenter.instance(context).enableSection(MediaGroup.TYPE_BLOCKED_CHANNELS, true)
-        } else if (data.isEmpty()) { // hide on remove all
+        } else if (data.isEmpty) { // hide on remove all
             BrowsePresenter.instance(context).enableSection(MediaGroup.TYPE_BLOCKED_CHANNELS, false)
         }
     }

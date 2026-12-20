@@ -951,7 +951,7 @@ class Video {
      * The section playlist intended (as a backup replacement) for cases when regular playlist not available
      */
     fun isSectionPlaylistEnabled(context: Context?): Boolean =
-        PlayerTweaksData.instance(context).isSectionPlaylistEnabled && !belongsToSuggestions() && !belongsToPlaybackQueue() &&
+        PlayerTweaksData.instance(context).isSectionPlaylistEnabled() && !belongsToSuggestions() && !belongsToPlaybackQueue() &&
                 (!checkAllVideosHasPlaylist() || nextMediaItem == null || !isMix()) // skip hidden playlists (music videos usually)
                 && (!isRemote || remotePlaylistId == null)
 

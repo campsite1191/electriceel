@@ -32,7 +32,7 @@ class MusicAutoplayManager private constructor() {
         @JvmStatic
         fun getPlaybackMode(context: Context?, video: Video?): Int {
             return if (isMusicVideo(context, video)) MusicAutoplayData.instance(context).musicPlaybackMode
-            else PlayerData.instance(context).getPlaybackMode()
+            else PlayerData.instance(context).playbackMode
         }
 
         /**

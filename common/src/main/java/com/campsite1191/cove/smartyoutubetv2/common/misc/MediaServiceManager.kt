@@ -626,7 +626,7 @@ class MediaServiceManager private constructor() : OnAccountChange {
             val service = YouTubeServiceManager.instance()
             val context = GlobalPreferences.context()
 
-            service.allowRestrictedVideos(context == null || !GeneralData.instance(context).isChildModeEnabled())
+            service.allowRestrictedVideos(context == null || !GeneralData.instance(context).isChildModeEnabled)
 
             return service.getMediaItemService().getFormatInfoObserve(videoId)
         }
@@ -640,7 +640,7 @@ class MediaServiceManager private constructor() : OnAccountChange {
             val service = YouTubeServiceManager.instance()
             val context = GlobalPreferences.context()
 
-            service.allowRestrictedVideos(context == null || !GeneralData.instance(context).isChildModeEnabled())
+            service.allowRestrictedVideos(context == null || !GeneralData.instance(context).isChildModeEnabled)
             val itemService = service.getMediaItemService()
 
             return RxHelper.fromCallableNow { itemService.getFormatInfo(videoId) }
@@ -699,7 +699,7 @@ class MediaServiceManager private constructor() : OnAccountChange {
         private fun getMinGroupSize(context: Context?, isGrid: Boolean): Int {
             val mainUIData = MainUIData.instance(context)
 
-            val isScaledUIEnabled = mainUIData.getUIScale() < 0.8f || mainUIData.getVideoGridScale() < 0.8f
+            val isScaledUIEnabled = mainUIData.getUIScale() < 0.8f || mainUIData.videoGridScale < 0.8f
 
             if (isScaledUIEnabled) {
                 return if (isGrid) MIN_SCALED_GRID_GROUP_SIZE else MIN_SCALED_ROW_GROUP_SIZE

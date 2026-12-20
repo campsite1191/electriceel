@@ -249,12 +249,23 @@ public class PlayerDataDefaultFormatTest {
      * @return the one before
      */
     private static Object swapInstance(Class<?> clazz, Object instance) throws Exception {
-        Field field = clazz.getDeclaredField("sInstance");
+        Field field = getInstanceField(clazz);
         field.setAccessible(true);
         Object old = field.get(null);
         field.set(null, instance);
 
         return old;
+    }
+
+    /**
+     * The instance of a Kotlin class is kept in the field of its companion object
+     */
+    private static Field getInstanceField(Class<?> clazz) throws Exception {
+        try {
+            return clazz.getDeclaredField("sInstance");
+        } catch (NoSuchFieldException e) {
+            return clazz.getDeclaredField("instance");
+        }
     }
 
     private static SharedPreferences getSubtitlesOffPrefs() {

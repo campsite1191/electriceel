@@ -45,7 +45,7 @@ abstract class BasePlayerController : PlayerEventListener {
         }
         player.showControls(false)
         player.setVideoGravity(
-            if (settingsPresenter.isComments() && getPlayerTweaksData().isCommentsPlacedLeft())
+            if (settingsPresenter.isComments() && getPlayerTweaksData().isCommentsPlacedLeft)
                 Gravity.END or Gravity.CENTER_VERTICAL
             else
                 Gravity.START or Gravity.CENTER_VERTICAL

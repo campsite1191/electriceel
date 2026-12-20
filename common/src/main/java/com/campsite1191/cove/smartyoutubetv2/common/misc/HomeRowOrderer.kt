@@ -179,7 +179,7 @@ class HomeRowOrderer(private val mHiddenKinds: Set<Int>, order: List<Row>) {
                 .concatWith(Observable.just(completeYouTube)))
 
             for (row in order) {
-                if (!row.isAdded) {
+                if (!row.isAdded()) {
                     continue
                 }
 

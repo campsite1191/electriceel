@@ -232,7 +232,7 @@ class SponsorBlockController : BasePlayerController() {
         applyActions(foundSegments)
 
         // Skip each segment only once
-        if (foundSegments != null && getSponsorBlockData().isDontSkipSegmentAgainEnabled) {
+        if (foundSegments != null && getSponsorBlockData().isDontSkipSegmentAgainEnabled()) {
             segments.removeAll(foundSegments)
         }
     }
@@ -398,7 +398,7 @@ class SponsorBlockController : BasePlayerController() {
         // Fix infinite skip loop by ignoring short segments. TextureView has a seek bug.
         val skipDurationMs = Math.min(skipPosMs, player.getDurationMs()) - player.getPositionMs()
         val isDurationIgnored = (skipDurationMs < 10_000 && getPlayerTweaksData().isTextureViewEnabled) ||
-                (skipDurationMs < getSponsorBlockData().ignoredDurationMs)
+                (skipDurationMs < getSponsorBlockData().getIgnoredDurationMs())
 
         if (!isDurationIgnored) {
             if (type == SponsorBlockData.ACTION_SKIP_ONLY || isEmbedPlayer()) {

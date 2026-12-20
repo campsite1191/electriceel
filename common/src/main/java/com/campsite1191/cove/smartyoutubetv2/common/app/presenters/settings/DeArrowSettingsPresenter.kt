@@ -55,7 +55,7 @@ class DeArrowSettingsPresenter private constructor(context: Context) : BasePrese
                 UiOptionItem.from(
                     context!!.getString(pair[0]),
                     { mMainUIData.setThumbQuality(pair[1]) },
-                    mMainUIData.getThumbQuality() == pair[1]
+                    mMainUIData.thumbQuality == pair[1]
                 )
             )
         }

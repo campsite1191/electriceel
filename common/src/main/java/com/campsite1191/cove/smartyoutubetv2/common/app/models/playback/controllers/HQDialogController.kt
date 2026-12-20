@@ -171,7 +171,7 @@ open class HQDialogController : BasePlayerController() {
         addCategoryInt(
             AppDialogUtil.createAudioLanguageCategory(getContext()!!) {
                 // The format picked for this video goes on in the language chosen
-                val track = FormatItem.toMediaTrack(getPlayerData().getTempAudioFormat())
+                val track = FormatItem.toMediaTrack(getPlayerData().tempAudioFormat)
                 if (track != null) {
                     track.isSaved = true
                 }

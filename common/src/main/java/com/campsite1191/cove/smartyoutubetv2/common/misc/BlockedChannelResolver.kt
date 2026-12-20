@@ -237,7 +237,7 @@ class BlockedChannelResolver private constructor(context: Context) {
             val hasId = BlockedChannelData.isChannelId(channelId)
             val videoId = if (hasId) null else mPendingVideoIds[key]
             val byVideo = videoId != null && !mTriedVideoIds.contains(videoId)
-            val byName = if (hasId) mWantsAvatars && needsAvatar(channelId, now) else !byVideo && needsSearch(key, now)
+            val byName = if (hasId) mWantsAvatars && needsAvatar(channelId!!, now) else !byVideo && needsSearch(key, now)
 
             if (!byVideo && !byName) {
                 continue
@@ -250,7 +250,7 @@ class BlockedChannelResolver private constructor(context: Context) {
             }
 
             searched.add(key)
-            lookups.add(if (byVideo) lookUpVideo(name, videoId!!) else search(name))
+            lookups.add(if (byVideo) lookUpVideo(name!!, videoId!!) else search(name!!))
         }
 
         return lookups
@@ -295,7 +295,7 @@ class BlockedChannelResolver private constructor(context: Context) {
                     mIsAnswered = true
                     setChannelId(name, channelId)
                     // Its avatar: the search finds the channel by the id
-                    if (mWantsAvatars && needsAvatar(channelId, now)) search(name).map { true } else Observable.just(true)
+                    if (mWantsAvatars && needsAvatar(channelId!!, now)) search(name).map { true } else Observable.just(true)
                 } else {
                     if (needsSearch(toKey(name), now)) search(name) else Observable.just(false)
                 }

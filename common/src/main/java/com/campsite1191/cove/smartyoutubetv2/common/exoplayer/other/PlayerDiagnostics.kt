@@ -364,7 +364,7 @@ class PlayerDiagnostics(
             "Volume",
             String.format(
                 "original=%s;normalized=%s",
-                PlayerData.instance(mContext).getPlayerVolume(),
+                PlayerData.instance(mContext).playerVolume,
                 Helpers.formatFloat((boost * mPlayer.volume).toDouble())
             )
         )
@@ -405,7 +405,7 @@ class PlayerDiagnostics(
      * is worked out for the other rows. The status first, the rows the AFR adds under it (see updateAndPost).
      */
     private fun appendAfrInfo() {
-        if (!PlayerData.instance(mContext).isAfrEnabled()) {
+        if (!PlayerData.instance(mContext).isAfrEnabled) {
             appendRow("AFR status", DISABLED)
             return
         }
@@ -495,7 +495,7 @@ class PlayerDiagnostics(
         return if (video != null) {
             AfrStatus.describeFrameRate(
                 video.frameRate, getMeasuredFrameRate(video),
-                PlayerData.instance(mContext).isAfrFpsCorrectionEnabled()
+                PlayerData.instance(mContext).isAfrFpsCorrectionEnabled
             )
         } else {
             null
@@ -528,7 +528,7 @@ class PlayerDiagnostics(
 
         val frameRate = AutoFrameRateHelper.getPlayFrameRate(
             video.frameRate, getMeasuredFrameRate(video),
-            PlayerData.instance(mContext).isAfrFpsCorrectionEnabled()
+            PlayerData.instance(mContext).isAfrFpsCorrectionEnabled
         ) * mPlayer.playbackParameters.speed
 
         return AfrStatus.describeMatch(frameRate, mode.refreshRate)

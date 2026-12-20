@@ -202,7 +202,7 @@ class AppDialogUtil private constructor() {
                     playerData.setVideoBufferType(type)
                     onBufferSelected.run()
                 },
-                playerData.getVideoBufferType() == type
+                playerData.videoBufferType == type
             )
         }
 
@@ -219,7 +219,7 @@ class AppDialogUtil private constructor() {
                     UiOptionItem.from(
                         height.toString() + "p",
                         { _ -> playerData.setMinVideoHeight(height) },
-                        playerData.getMinVideoHeight() == height
+                        playerData.minVideoHeight == height
                     )
                 )
             }
@@ -256,7 +256,7 @@ class AppDialogUtil private constructor() {
                             playerData.setAudioLanguage(languageCode)
                             onSetCallback.run()
                         },
-                        languageCode == playerData.getAudioLanguage()
+                        languageCode == playerData.audioLanguage
                     )
                 )
                 addedCodes.add(languageCode)
@@ -283,7 +283,7 @@ class AppDialogUtil private constructor() {
                             playerData.setAudioLanguage(languageCode)
                             onSetCallback.run()
                         },
-                        languageCode == playerData.getAudioLanguage()
+                        languageCode == playerData.audioLanguage
                     )
                 )
             }
@@ -296,7 +296,7 @@ class AppDialogUtil private constructor() {
                         playerData.setAudioLanguage("")
                         onSetCallback.run()
                     },
-                    "" == playerData.getAudioLanguage()
+                    "" == playerData.audioLanguage
                 )
             )
 
@@ -318,7 +318,7 @@ class AppDialogUtil private constructor() {
 
             val showDelayDialog = Runnable {
                 AppDialogPresenter.instance(context).closeDialog()
-                val delayMs = playerData.getAudioDelayMs()
+                val delayMs = playerData.audioDelayMs
                 val delaySec = delayMs / 1_000f
                 SimpleEditDialog.show(
                     context,
@@ -329,7 +329,7 @@ class AppDialogUtil private constructor() {
 
                     if (newDelayMs == null) {
                         false
-                    } else if (newDelayMs == delayMs && playerData.isAudioDelayEnabled() == (newDelayMs != 0)) {
+                    } else if (newDelayMs == delayMs && playerData.isAudioDelayEnabled == (newDelayMs != 0)) {
                         // The same value turns a delay that's off on again. Else nothing changes: the player isn't restarted for it.
                         true
                     } else {
@@ -344,7 +344,7 @@ class AppDialogUtil private constructor() {
             val enableSwitch = UiOptionItem.from(
                 context.getString(R.string.enable),
                 { item ->
-                    if (playerData.getAudioDelayMs() != 0) {
+                    if (playerData.audioDelayMs != 0) {
                         playerData.setAudioDelayEnabled(item.isSelected())
                         onSetCallback.run()
                     } else if (item.isSelected()) {
@@ -352,10 +352,10 @@ class AppDialogUtil private constructor() {
                         showDelayDialog.run()
                     }
                 },
-                playerData.isAudioDelayEnabled()
+                playerData.isAudioDelayEnabled
             )
 
-            val audioDelay = UiOptionItem.from(title, { _ -> showDelayDialog.run() }, playerData.isAudioDelayEnabled())
+            val audioDelay = UiOptionItem.from(title, { _ -> showDelayDialog.run() }, playerData.isAudioDelayEnabled)
 
             items.add(enableSwitch)
             items.add(audioDelay)
@@ -422,7 +422,7 @@ class AppDialogUtil private constructor() {
 
                             onSetCallback.run()
                         },
-                        Helpers.floatEquals(scale, playerData.getPlayerVolume())
+                        Helpers.floatEquals(scale, playerData.playerVolume)
                     )
                 )
             }
@@ -474,7 +474,7 @@ class AppDialogUtil private constructor() {
             return UiOptionItem.from(
                 context.getString(R.string.subtitle_remember),
                 { optionItem -> playerData.setSubtitlesPerChannelEnabled(optionItem.isSelected()) },
-                playerData.isSubtitlesPerChannelEnabled()
+                playerData.isSubtitlesPerChannelEnabled
             )
         }
 
@@ -528,7 +528,7 @@ class AppDialogUtil private constructor() {
                             playerData.setSubtitleStyle(subtitleStyle)
                             Utils.showPlayerControls(context, false)
                         },
-                        subtitleStyle == playerData.getSubtitleStyle()
+                        subtitleStyle == playerData.subtitleStyle
                     )
                 )
             }
@@ -550,7 +550,7 @@ class AppDialogUtil private constructor() {
                             playerData.setSubtitleScale(scale)
                             Utils.showPlayerControls(context, false)
                         },
-                        Helpers.floatEquals(scale, playerData.getSubtitleScale())
+                        Helpers.floatEquals(scale, playerData.subtitleScale)
                     )
                 )
             }
@@ -572,7 +572,7 @@ class AppDialogUtil private constructor() {
                             playerData.setSubtitlePosition(position)
                             Utils.showPlayerControls(context, false)
                         },
-                        Helpers.floatEquals(position, playerData.getSubtitlePosition())
+                        Helpers.floatEquals(position, playerData.subtitlePosition)
                     )
                 )
             }
@@ -605,7 +605,7 @@ class AppDialogUtil private constructor() {
                             playerData.setAspectRatio(entry.value)
                             onSelectAspectMode.run()
                         },
-                        Helpers.floatEquals(playerData.getAspectRatio(), entry.value)
+                        Helpers.floatEquals(playerData.aspectRatio, entry.value)
                     )
                 )
             }
@@ -634,7 +634,7 @@ class AppDialogUtil private constructor() {
                                 playerData.setSpeed(speed)
                             }
                         },
-                        (if (playbackController != null) playbackController.getSpeed() else playerData.getSpeed()) == speed
+                        (if (playbackController != null) playbackController.getSpeed() else playerData.speed) == speed
                     )
                 )
             }
@@ -655,7 +655,7 @@ class AppDialogUtil private constructor() {
                         playerData.setSpeedPerVideoEnabled(false)
                         playerData.setSpeedPerChannelEnabled(false)
                     },
-                    !playerData.isAllSpeedEnabled() && !playerData.isSpeedPerVideoEnabled()
+                    !playerData.isAllSpeedEnabled && !playerData.isSpeedPerVideoEnabled
                 )
             )
 
@@ -663,7 +663,7 @@ class AppDialogUtil private constructor() {
                 UiOptionItem.from(
                     context.getString(R.string.player_remember_speed_all),
                     { _ -> playerData.setAllSpeedEnabled(true) },
-                    playerData.isAllSpeedEnabled()
+                    playerData.isAllSpeedEnabled
                 )
             )
 
@@ -671,7 +671,7 @@ class AppDialogUtil private constructor() {
                 UiOptionItem.from(
                     context.getString(R.string.player_remember_speed_each),
                     { _ -> playerData.setSpeedPerVideoEnabled(true) },
-                    playerData.isSpeedPerVideoEnabled()
+                    playerData.isSpeedPerVideoEnabled
                 )
             )
 
@@ -796,7 +796,7 @@ class AppDialogUtil private constructor() {
                         onEnginePicked(context, PlayerTweaksData.PLAYER_DATA_SOURCE_DEFAULT)
                         onModeSelected.run()
                     },
-                    playerTweaksData.getPlayerDataSource() == PlayerTweaksData.PLAYER_DATA_SOURCE_DEFAULT
+                    playerTweaksData.playerDataSource == PlayerTweaksData.PLAYER_DATA_SOURCE_DEFAULT
                 )
             )
 
@@ -809,7 +809,7 @@ class AppDialogUtil private constructor() {
                         onEnginePicked(context, PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET)
                         onModeSelected.run()
                     },
-                    playerTweaksData.getPlayerDataSource() == PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET
+                    playerTweaksData.playerDataSource == PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET
                 )
             )
 
@@ -822,7 +822,7 @@ class AppDialogUtil private constructor() {
                         onEnginePicked(context, PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP)
                         onModeSelected.run()
                     },
-                    playerTweaksData.getPlayerDataSource() == PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP
+                    playerTweaksData.playerDataSource == PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP
                 )
             )
 
@@ -904,14 +904,14 @@ class AppDialogUtil private constructor() {
                         context.getString(R.string.seek_interval_sec, Helpers.toString(intervalMs / 1_000f)),
                         { _ ->
                             playerData.setSeekIncrementMs(intervalMs)
-                            if (playerData.getSeekPreviewMode() == PlayerData.SEEK_PREVIEW_CAROUSEL_SLOW) {
+                            if (playerData.seekPreviewMode == PlayerData.SEEK_PREVIEW_CAROUSEL_SLOW) {
                                 Utils.showNotCompatibleMessage(context, R.string.player_seek_preview_carousel_slow)
                             }
                             if (closeOnSelect) {
                                 AppDialogPresenter.instance(context).closeDialog()
                             }
                         },
-                        intervalMs == playerData.getSeekIncrementMs()
+                        intervalMs == playerData.seekIncrementMs
                     )
                 )
             }
@@ -1113,7 +1113,7 @@ class AppDialogUtil private constructor() {
                 showPlaylistOrderDialog(context, video.playlistId, onClose)
             } else if (video.belongsToUserPlaylists()) {
                 MediaServiceManager.instance().loadChannelUploads(video) { group ->
-                    val mediaItems = group!!.mediaItems
+                    val mediaItems = group?.mediaItems
                     if (mediaItems == null || mediaItems.isEmpty()) {
                         return@loadChannelUploads
                     }

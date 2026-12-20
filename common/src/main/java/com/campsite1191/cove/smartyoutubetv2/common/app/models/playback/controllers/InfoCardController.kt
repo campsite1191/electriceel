@@ -95,7 +95,7 @@ class InfoCardController : BasePlayerController(), OnDataChange {
         val data = mData ?: return false
 
         return !video.isLive && !video.isShorts && !video.belongsToShortsGroup() && data.isShowEnabled &&
-                !getGeneralData().isChildModeEnabled() && !isEmbedPlayer()
+                !getGeneralData().isChildModeEnabled && !isEmbedPlayer()
     }
 
     private fun reset(videoId: String?) {

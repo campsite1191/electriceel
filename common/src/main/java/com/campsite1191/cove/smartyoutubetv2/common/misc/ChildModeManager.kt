@@ -99,7 +99,7 @@ class ChildModeManager private constructor(private val mContext: Context) {
 
     private fun isChecked(channelId: String?): Boolean =
         channelId != null && (channelId.startsWith(CHANNEL_ID_PREFIX) || channelId.startsWith(HANDLE_PREFIX))
-                && GeneralData.instance(mContext).isChildModeEnabled()
+                && GeneralData.instance(mContext).isChildModeEnabled
 
     private fun contains(channelId: String?): Boolean {
         val snapshot = getSnapshot(mAccountSource.getAccount())

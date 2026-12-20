@@ -39,7 +39,7 @@ class TvRenderersFactory(activity: Context) : DefaultRenderersFactory(activity) 
         // the device's software decoder takes what its hardware decoder won't.
         setEnableDecoderFallback(true)
 
-        if (mPlayerTweaksData.isSWDecoderForced) {
+        if (mPlayerTweaksData.isSWDecoderForced()) {
             setMediaCodecSelector(SoftwareMediaCodecSelector())
         }
     }
@@ -72,7 +72,7 @@ class TvRenderersFactory(activity: Context) : DefaultRenderersFactory(activity) 
             context, extensionRendererMode, mediaCodecSelector, enableDecoderFallback, audioSink, eventHandler, eventListener, out
         )
 
-        if ((mPlayerData.audioDelayMs == 0 || !mPlayerData.isAudioDelayEnabled) && !mPlayerTweaksData.isAudioSyncFixEnabled) {
+        if ((mPlayerData.audioDelayMs == 0 || !mPlayerData.isAudioDelayEnabled) && !mPlayerTweaksData.isAudioSyncFixEnabled()) {
             return
         }
 
@@ -81,7 +81,7 @@ class TvRenderersFactory(activity: Context) : DefaultRenderersFactory(activity) 
         )
 
         audioRenderer.setAudioDelayMs(if (mPlayerData.isAudioDelayEnabled) mPlayerData.audioDelayMs else 0)
-        audioRenderer.enableAudioSyncFix(mPlayerTweaksData.isAudioSyncFixEnabled)
+        audioRenderer.enableAudioSyncFix(mPlayerTweaksData.isAudioSyncFixEnabled())
 
         replaceAudioRenderer(out, audioRenderer)
     }
@@ -105,7 +105,7 @@ class TvRenderersFactory(activity: Context) : DefaultRenderersFactory(activity) 
             context, mediaCodecSelector, enableDecoderFallback, eventHandler, eventListener, allowedVideoJoiningTimeMs
         )
 
-        if (!mPlayerTweaksData.isAmazonFrameDropFixEnabled && !mPlayerTweaksData.isAmlogicFixEnabled) {
+        if (!mPlayerTweaksData.isAmazonFrameDropFixEnabled() && !mPlayerTweaksData.isAmlogicFixEnabled()) {
             // Improve performance a bit by eliminating some if conditions presented in tweaks.
             // But we need to obtain codec real name somehow. So use interceptor below.
             val videoRenderer = DebugInfoMediaCodecVideoRenderer(builder)
@@ -120,8 +120,8 @@ class TvRenderersFactory(activity: Context) : DefaultRenderersFactory(activity) 
 
         val videoRenderer = TweaksMediaCodecVideoRenderer(builder)
 
-        videoRenderer.enableFrameDropFix(mPlayerTweaksData.isAmazonFrameDropFixEnabled)
-        videoRenderer.enableAmlogicFix(mPlayerTweaksData.isAmlogicFixEnabled)
+        videoRenderer.enableFrameDropFix(mPlayerTweaksData.isAmazonFrameDropFixEnabled())
+        videoRenderer.enableAmlogicFix(mPlayerTweaksData.isAmlogicFixEnabled())
         videoRenderer.enableSetOutputSurfaceWorkaround(true) // Force enable?
 
         replaceVideoRenderer(out, videoRenderer)

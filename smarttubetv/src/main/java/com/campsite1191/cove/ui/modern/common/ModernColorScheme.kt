@@ -73,14 +73,14 @@ object ModernColorScheme {
     fun applyPreferences(activity: Activity) {
         applyKeepingWindow(activity)
 
-        if (isLight(activity, MainUIData.instance(activity).getColorScheme().id)) {
+        if (isLight(activity, MainUIData.instance(activity).colorScheme.id)) {
             activity.getTheme().applyStyle(R.style.ThemeOverlay_Modern_Light, true)
             activity.getTheme().applyStyle(R.style.ThemeOverlay_Modern_Light_Preferences, true)
         }
     }
 
     private fun apply(activity: Activity, windowOverlayResId: Int) {
-        val schemeId = MainUIData.instance(activity).getColorScheme().id
+        val schemeId = MainUIData.instance(activity).colorScheme.id
         applySchemeOverlays(activity, activity.getTheme(), schemeId)
 
         if (windowOverlayResId != 0 && isLight(activity, schemeId)) {
@@ -107,7 +107,7 @@ object ModernColorScheme {
      */
     @JvmStatic
     fun applyToClassicScreen(activity: Activity) {
-        applySchemeOverlays(activity, activity.getTheme(), MainUIData.instance(activity).getColorScheme().id)
+        applySchemeOverlays(activity, activity.getTheme(), MainUIData.instance(activity).colorScheme.id)
 
         activity.getTheme().applyStyle(R.style.ThemeOverlay_Modern_ClassicScreen, true)
 
@@ -181,13 +181,13 @@ object ModernColorScheme {
      * The gradient of the scheme (GradientThemes), null for the other schemes.
      */
     @JvmStatic
-    fun gradient(context: Context): GradientTheme? = gradient(context, MainUIData.instance(context).getColorScheme().id)
+    fun gradient(context: Context): GradientTheme? = gradient(context, MainUIData.instance(context).colorScheme.id)
 
     @JvmStatic
     fun gradient(context: Context, colorSchemeId: Int): GradientTheme? = GradientThemes.find(colorSchemeId)
 
     @JvmStatic
-    fun isLight(context: Context): Boolean = isLight(context, MainUIData.instance(context).getColorScheme().id)
+    fun isLight(context: Context): Boolean = isLight(context, MainUIData.instance(context).colorScheme.id)
 
     @JvmStatic
     fun isLight(context: Context, colorSchemeId: Int): Boolean = isLight(colorSchemeId)
@@ -376,7 +376,7 @@ object ModernColorScheme {
      * The modern theme in the colors of the scheme applied, whatever the context's theme.
      */
     @JvmStatic
-    fun schemeThemed(context: Context): Context = themed(context, MainUIData.instance(context).getColorScheme().id)
+    fun schemeThemed(context: Context): Context = themed(context, MainUIData.instance(context).colorScheme.id)
 
     private fun themed(context: Context, colorSchemeId: Int): Context {
         val themed = ContextThemeWrapper(context, R.style.Theme_Modern)

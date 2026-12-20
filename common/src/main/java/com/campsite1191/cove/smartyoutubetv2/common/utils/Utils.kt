@@ -1277,7 +1277,7 @@ class Utils {
                 return NETWORK_ENGINE_OKHTTP
             }
 
-            val source = PlayerTweaksData.instance(context).getPlayerDataSource()
+            val source = PlayerTweaksData.instance(context).playerDataSource
 
             if (source == PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET && CronetManager.getEngine(context) == null) {
                 return NETWORK_ENGINE_DEFAULT
@@ -1296,7 +1296,7 @@ class Utils {
         fun warmUpNetworkEngine(context: Context?) {
             try {
                 if (context == null || NetworkEngineFallback.isOkHttp()
-                    || PlayerTweaksData.instance(context).getPlayerDataSource() != PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET
+                    || PlayerTweaksData.instance(context).playerDataSource != PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET
                 ) {
                     return
                 }

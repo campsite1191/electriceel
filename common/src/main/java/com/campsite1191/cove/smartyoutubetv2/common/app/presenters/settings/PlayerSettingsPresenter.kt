@@ -256,7 +256,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
             UiOptionItem.from(
                 context!!.getString(R.string.player_show_tooltips),
                 { option -> mPlayerData.setTooltipsEnabled(option.isSelected()) },
-                mPlayerData.isTooltipsEnabled()
+                mPlayerData.isTooltipsEnabled
             )
         )
 
@@ -312,7 +312,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
             UiOptionItem.from(
                 context!!.getString(R.string.place_chat_left),
                 { option -> mPlayerTweaksData.setChatPlacedLeft(option.isSelected()) },
-                mPlayerTweaksData.isChatPlacedLeft()
+                mPlayerTweaksData.isChatPlacedLeft
             )
         )
 
@@ -320,7 +320,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
             UiOptionItem.from(
                 context!!.getString(R.string.place_comments_left),
                 { option -> mPlayerTweaksData.setCommentsPlacedLeft(option.isSelected()) },
-                mPlayerTweaksData.isCommentsPlacedLeft()
+                mPlayerTweaksData.isCommentsPlacedLeft
             )
         )
 
@@ -376,7 +376,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
                 context!!.getString(R.string.disable_stream_buffer),
                 context!!.getString(R.string.disable_stream_buffer_desc),
                 { option -> mPlayerTweaksData.setBufferOnStreamsDisabled(option.isSelected()) },
-                mPlayerTweaksData.isBufferOnStreamsDisabled()
+                mPlayerTweaksData.isBufferOnStreamsDisabled
             )
         )
 
@@ -499,7 +499,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
                         mPlayerTweaksData.setTunneledPlaybackEnabled(false)
                     }
                 },
-                mPlayerTweaksData.isTextureViewEnabled()
+                mPlayerTweaksData.isTextureViewEnabled
             )
         )
 
@@ -616,7 +616,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
             UiOptionItem.from(
                 context!!.getString(R.string.player_number_key_seek),
                 { option -> mPlayerData.setNumberKeySeekEnabled(option.isSelected()) },
-                mPlayerData.isNumberKeySeekEnabled()
+                mPlayerData.isNumberKeySeekEnabled
             )
         )
     }
@@ -715,7 +715,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
             UiOptionItem.from(
                 context!!.getString(R.string.option_never),
                 { mPlayerData.setUiHideTimeoutSec(PlayerData.AUTO_HIDE_NEVER) },
-                mPlayerData.getUiHideTimeoutSec() == PlayerData.AUTO_HIDE_NEVER
+                mPlayerData.uiHideTimeoutSec == PlayerData.AUTO_HIDE_NEVER
             )
         )
 
@@ -725,7 +725,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
                 UiOptionItem.from(
                     context!!.getString(R.string.ui_hide_timeout_sec, i),
                     { mPlayerData.setUiHideTimeoutSec(timeoutSec) },
-                    mPlayerData.getUiHideTimeoutSec() == i
+                    mPlayerData.uiHideTimeoutSec == i
                 )
             )
         }
@@ -739,7 +739,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
      */
     private fun appendSeekUIAutoHideCategory(settingsPresenter: SettingsRows) {
         val options = mutableListOf<OptionItem>()
-        val timeoutMs = mPlayerData.getSeekUiHideTimeoutMs()
+        val timeoutMs = mPlayerData.seekUiHideTimeoutMs
 
         options.add(
             UiOptionItem.from(
@@ -813,7 +813,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
                 UiOptionItem.from(
                     context!!.getString(pair[0]),
                     { mPlayerData.setSeekPreviewMode(pair[1]) },
-                    mPlayerData.getSeekPreviewMode() == pair[1]
+                    mPlayerData.seekPreviewMode == pair[1]
                 )
             )
         }
@@ -947,7 +947,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
                     mPlayerData.setSeekConfirmPauseEnabled(false)
                     mPlayerData.setSeekConfirmPlayEnabled(false)
                 },
-                !mPlayerData.isSeekConfirmPauseEnabled() && !mPlayerData.isSeekConfirmPlayEnabled()
+                !mPlayerData.isSeekConfirmPauseEnabled && !mPlayerData.isSeekConfirmPlayEnabled
             )
         )
 
@@ -958,7 +958,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
                     mPlayerData.setSeekConfirmPauseEnabled(true)
                     mPlayerData.setSeekConfirmPlayEnabled(false)
                 },
-                mPlayerData.isSeekConfirmPauseEnabled()
+                mPlayerData.isSeekConfirmPauseEnabled
             )
         )
 
@@ -969,7 +969,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
                     mPlayerData.setSeekConfirmPauseEnabled(false)
                     mPlayerData.setSeekConfirmPlayEnabled(true)
                 },
-                mPlayerData.isSeekConfirmPlayEnabled()
+                mPlayerData.isSeekConfirmPlayEnabled
             )
         )
 
@@ -986,7 +986,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
                     mPlayerData.setRemainingTimeEnabled(false)
                     mPlayerData.setEndingTimeEnabled(false)
                 },
-                !mPlayerData.isRemainingTimeEnabled() && !mPlayerData.isEndingTimeEnabled()
+                !mPlayerData.isRemainingTimeEnabled && !mPlayerData.isEndingTimeEnabled
             )
         )
 
@@ -997,7 +997,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
                     mPlayerData.setRemainingTimeEnabled(true)
                     mPlayerData.setEndingTimeEnabled(false)
                 },
-                mPlayerData.isRemainingTimeEnabled()
+                mPlayerData.isRemainingTimeEnabled
             )
         )
 
@@ -1008,7 +1008,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
                     mPlayerData.setEndingTimeEnabled(true)
                     mPlayerData.setRemainingTimeEnabled(false)
                 },
-                mPlayerData.isEndingTimeEnabled()
+                mPlayerData.isEndingTimeEnabled
             )
         )
 
@@ -1155,7 +1155,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
                 UiOptionItem.from(
                     context!!.getString(pair[0]),
                     { mGeneralData.setPlayerExitShortcut(pair[1]) },
-                    mGeneralData.getPlayerExitShortcut() == pair[1]
+                    mGeneralData.playerExitShortcut == pair[1]
                 )
             )
         }
@@ -1305,7 +1305,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
                 context!!.getString(R.string.force_legacy_codecs),
                 context!!.getString(R.string.force_legacy_codecs_desc),
                 { option -> mPlayerData.setLegacyCodecsForced(option.isSelected()) },
-                mPlayerData.isLegacyCodecsForced()
+                mPlayerData.isLegacyCodecsForced
             )
         )
 

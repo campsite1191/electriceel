@@ -243,7 +243,8 @@ class BrowsePresenter private constructor(context: Context?) :
         if ((isSubscriptionsSection() && getGeneralData().isRememberSubscriptionsPositionEnabled()) ||
             (isPinnedSection() && getGeneralData().isRememberPinnedPositionEnabled())
         ) {
-            view!!.selectSectionItem(getGeneralData().getSelectedItem(mCurrentSection!!.id))
+            val selected = getGeneralData().getSelectedItem(mCurrentSection!!.id) ?: return
+            view!!.selectSectionItem(selected)
         }
     }
 
@@ -345,7 +346,7 @@ class BrowsePresenter private constructor(context: Context?) :
         val homeRowsData = HomeRowsData.instance(context)
 
         return Observable.defer {
-            if (homeRowsData.isDefault()) {
+            if (homeRowsData.isDefault) {
                 return@defer youTubeRows
             }
 
@@ -396,7 +397,7 @@ class BrowsePresenter private constructor(context: Context?) :
         }
 
         // Child mode: Channels, then Subscriptions first. Settings is last (see SidebarService.keepSettingsLast).
-        if (getGeneralData().isChildModeEnabled()) {
+        if (getGeneralData().isChildModeEnabled) {
             moveSection(MediaGroup.TYPE_SUBSCRIPTIONS)
             moveSection(MediaGroup.TYPE_CHANNEL_UPLOADS)
         }
@@ -504,7 +505,7 @@ class BrowsePresenter private constructor(context: Context?) :
         syncItem(shown)
     }
 
-    private fun isSameChannelNames(videos: List<Video>, channels: List<Pair<String, String>>): Boolean {
+    private fun isSameChannelNames(videos: List<Video>, channels: List<Pair<String?, String?>>): Boolean {
         if (videos.size != channels.size) {
             return false
         }
@@ -754,7 +755,7 @@ class BrowsePresenter private constructor(context: Context?) :
         }
 
         if (belongsToChannelUploadsMultiGrid(item)) {
-            if (getMainUIData().isUploadsAutoLoadEnabled()) {
+            if (getMainUIData().isUploadsAutoLoadEnabled) {
                 updateChannelUploadsMultiGrid(item)
             } else {
                 updateChannelUploadsMultiGrid(null) // clear
@@ -771,7 +772,7 @@ class BrowsePresenter private constructor(context: Context?) :
 
         // Check that channels new look enabled and we're on the first column
         if (belongsToChannelUploadsMultiGrid(item)) {
-            if (getMainUIData().isUploadsAutoLoadEnabled()) {
+            if (getMainUIData().isUploadsAutoLoadEnabled) {
                 VideoActionPresenter.instance(context).apply(item)
             } else {
                 updateChannelUploadsMultiGrid(item)

@@ -386,7 +386,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
 
     private fun toggleSaveRemovePlaylist(video: Video) {
         serviceManager.loadPlaylists(video) { group ->
-            val items = group!!.mediaItems ?: return@loadPlaylists
+            val items = group?.mediaItems ?: return@loadPlaylists
 
             var isSaved = false
 
@@ -788,7 +788,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
         serviceManager.loadChannelUploads(
             video,
             { mediaGroup ->
-                val mediaItems = mediaGroup!!.mediaItems ?: return@loadChannelUploads // crash fix
+                val mediaItems = mediaGroup?.mediaItems ?: return@loadChannelUploads // crash fix
 
                 val firstItem = mediaItems[0]
                 video.playlistId = firstItem?.playlistId
@@ -844,7 +844,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
 
         val generalData = GeneralData.instance(context)
 
-        if (generalData.isHistoryPaused()) {
+        if (generalData.isHistoryPaused) {
             // Enabled where it was disabled: locally only, or on the account globally too
             appendHistoryStateButton(
                 R.string.enable_history,
@@ -908,7 +908,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
         isMergePlaylistEnabled = mainUIData.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_MERGE_PLAYLIST)
         isAddToHomeRowsEnabled = mainUIData.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_ADD_TO_HOME_ROWS)
         // Another account would leave Child mode (it's kept per account)
-        isAccountSelectionEnabled = !GeneralData.instance(context).isChildModeEnabled() &&
+        isAccountSelectionEnabled = !GeneralData.instance(context).isChildModeEnabled &&
             mainUIData.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_SELECT_ACCOUNT)
         isAddToNewPlaylistEnabled = mainUIData.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_ADD_TO_NEW_PLAYLIST)
         isToggleHistoryEnabled = mainUIData.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_TOGGLE_HISTORY)

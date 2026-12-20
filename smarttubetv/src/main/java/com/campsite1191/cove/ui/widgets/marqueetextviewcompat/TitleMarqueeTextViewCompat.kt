@@ -35,7 +35,7 @@ class TitleMarqueeTextViewCompat @JvmOverloads constructor(
         val currentMaxWidth = maxWidth
 
         if (currentMaxWidth != -1) {
-            val uiScale = MainUIData.instance(context).uiScale
+            val uiScale = MainUIData.instance(context).getUIScale()
 
             if (!Helpers.floatEquals(uiScale, 1.0f)) {
                 maxWidth = (currentMaxWidth / uiScale / uiScale).toInt()

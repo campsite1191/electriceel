@@ -278,7 +278,7 @@ class GeneralSettingsPresenter private constructor(context: Context) : BasePrese
             UiOptionItem.from(
                 context!!.getString(R.string.player_exit_shortcut) + ": " + context!!.getString(R.string.app_double_back_exit),
                 { option -> mGeneralData.setPlayerExitShortcut(if (option.isSelected()) GeneralData.EXIT_DOUBLE_BACK else GeneralData.EXIT_SINGLE_BACK) },
-                mGeneralData.getPlayerExitShortcut() == GeneralData.EXIT_DOUBLE_BACK
+                mGeneralData.playerExitShortcut == GeneralData.EXIT_DOUBLE_BACK
             )
         )
 
@@ -286,7 +286,7 @@ class GeneralSettingsPresenter private constructor(context: Context) : BasePrese
             UiOptionItem.from(
                 context!!.getString(R.string.search_exit_shortcut) + ": " + context!!.getString(R.string.app_double_back_exit),
                 { option -> mGeneralData.setSearchExitShortcut(if (option.isSelected()) GeneralData.EXIT_DOUBLE_BACK else GeneralData.EXIT_SINGLE_BACK) },
-                mGeneralData.getSearchExitShortcut() == GeneralData.EXIT_DOUBLE_BACK
+                mGeneralData.searchExitShortcut == GeneralData.EXIT_DOUBLE_BACK
             )
         )
 
@@ -314,7 +314,7 @@ class GeneralSettingsPresenter private constructor(context: Context) : BasePrese
                 UiOptionItem.from(
                     context!!.getString(pair[0]),
                     { mGeneralData.setAppExitShortcut(pair[1]) },
-                    mGeneralData.getAppExitShortcut() == pair[1]
+                    mGeneralData.appExitShortcut == pair[1]
                 )
             )
         }
@@ -368,7 +368,7 @@ class GeneralSettingsPresenter private constructor(context: Context) : BasePrese
                         AppDialogPresenter.instance(context).closeDialog()
                     }
                 },
-                mGeneralData.isChildModeEnabled()
+                mGeneralData.isChildModeEnabled
             )
         )
 

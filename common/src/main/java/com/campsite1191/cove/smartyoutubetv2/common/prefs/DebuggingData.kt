@@ -1,6 +1,7 @@
 package com.campsite1191.cove.smartyoutubetv2.common.prefs
 
 import android.content.Context
+import androidx.annotation.Nullable
 import com.campsite1191.cove.mediaserviceinterfaces.oauth.Account
 import com.campsite1191.cove.sharedutils.helpers.FileHelpers
 import com.campsite1191.cove.sharedutils.helpers.Helpers
@@ -16,16 +17,8 @@ import java.security.NoSuchAlgorithmException
  * Synchronized: read and numbered on the main thread when a failure is recorded, and in the background when the report is built.
  */
 class DebuggingData private constructor(context: Context) : DataSaverBase(context, true) {
-    /**
-     * The submitted player failures have their video IDs. They're always recorded on the device.
-     */
-    @Synchronized
-    fun isVideoIdsIncluded(): Boolean = !getBoolean(VIDEO_IDS_EXCLUDED, false)
-
-    @Synchronized
-    fun setVideoIdsIncluded(include: Boolean) {
-        setBoolean(VIDEO_IDS_EXCLUDED, !include)
-    }
+    // A value not set yet before one that is gets saved as "null", which reads back as false, not as the default (see
+    // DataSaverBase#checkCapacity): every flag here is off by default
 
     /**
      * The bug button in the player shows where the time of the video's start went, with its stats (see VideoStartController)
@@ -39,23 +32,33 @@ class DebuggingData private constructor(context: Context) : DataSaverBase(contex
     }
 
     /**
+     * The submitted player failures have their video IDs. They're always recorded on the device.
+     */
+    @Synchronized
+    fun isVideoIdsIncluded(): Boolean = !getBoolean(VIDEO_IDS_EXCLUDED, false)
+
+    @Synchronized
+    fun setVideoIdsIncluded(include: Boolean) {
+        setBoolean(VIDEO_IDS_EXCLUDED, !include)
+    }
+
+    /**
      * The time of the newest player failure submitted, 0 when none was
      */
     @Synchronized
-    fun getLastSubmittedFailureTs(): Long = Helpers.parseLong(getString(LAST_SUBMITTED_FAILURE_TS, null), 0)
+    fun getLastSubmittedFailureTs(): Long = Helpers.parseLong(getString(LAST_SUBMITTED_FAILURE_TS, null), 0L)
 
     /**
      * The time of the newest video start submitted, 0 when none was
      */
     @Synchronized
-    fun getLastSubmittedStartTs(): Long = Helpers.parseLong(getString(LAST_SUBMITTED_START_TS, null), 0)
+    fun getLastSubmittedStartTs(): Long = Helpers.parseLong(getString(LAST_SUBMITTED_START_TS, null), 0L)
 
     /**
      * The time of the newest YouTube Data API request submitted (see DataApiCallLog), 0 when none was
      */
     @Synchronized
-    fun getLastSubmittedDataApiCallTs(): Long =
-        Helpers.parseLong(getString(LAST_SUBMITTED_DATA_API_CALL_TS, null), 0)
+    fun getLastSubmittedDataApiCallTs(): Long = Helpers.parseLong(getString(LAST_SUBMITTED_DATA_API_CALL_TS, null), 0L)
 
     @Synchronized
     fun setLastSubmittedDataApiCallTs(ts: Long) {
@@ -65,11 +68,12 @@ class DebuggingData private constructor(context: Context) : DataSaverBase(contex
     /**
      * The ID the server gave the last submission, null when there was none
      */
+    @Nullable
     @Synchronized
     fun getLastSubmissionId(): String? = getString(LAST_SUBMISSION_ID, null)
 
     @Synchronized
-    fun getLastSubmissionTime(): Long = Helpers.parseLong(getString(LAST_SUBMISSION_TIME, null), 0)
+    fun getLastSubmissionTime(): Long = Helpers.parseLong(getString(LAST_SUBMISSION_TIME, null), 0L)
 
     @Synchronized
     fun setLastSubmission(id: String?, newestFailureTs: Long, newestStartTs: Long, time: Long) {
@@ -83,7 +87,7 @@ class DebuggingData private constructor(context: Context) : DataSaverBase(contex
      * Of the newest app exit recorded (see AppExits), 0 when none was
      */
     @Synchronized
-    fun getLastAppExitTs(): Long = Helpers.parseLong(getString(LAST_APP_EXIT_TS, null), 0)
+    fun getLastAppExitTs(): Long = Helpers.parseLong(getString(LAST_APP_EXIT_TS, null), 0L)
 
     @Synchronized
     fun setLastAppExitTs(ts: Long) {
@@ -101,9 +105,15 @@ class DebuggingData private constructor(context: Context) : DataSaverBase(contex
     @Synchronized
     fun onBackupRestored(context: Context) {
         val file = getFile(context)
-        val restored = Helpers.splitData(FileHelpers.getFileContents(file)) ?: return
+        val restored = Helpers.splitData(FileHelpers.getFileContents(file))
 
-        val values = ArrayList<Any?>(restored.toList())
+        // None restored: this install's file stayed as it was
+        if (restored == null) {
+            return
+        }
+
+        val values: MutableList<Any?> = ArrayList()
+        values.addAll(restored)
 
         for (index in HISTORY) {
             while (values.size <= index) {
@@ -117,7 +127,7 @@ class DebuggingData private constructor(context: Context) : DataSaverBase(contex
     }
 
     /**
-     * Of the account in use, see [getAccountNumber]
+     * Of the account in use, see [.getAccountNumber]
      */
     fun getAccountNumber(): Int = getAccountNumber(MediaServiceManager.instance().getSelectedAccount())
 
@@ -126,7 +136,7 @@ class DebuggingData private constructor(context: Context) : DataSaverBase(contex
      * Only a hash of the account's profile name is kept, to know it again.
      */
     @Synchronized
-    fun getAccountNumber(account: Account?): Int {
+    fun getAccountNumber(@Nullable account: Account?): Int {
         val profileName = account?.profileName ?: return 0
 
         val key = hash(profileName)
@@ -135,7 +145,7 @@ class DebuggingData private constructor(context: Context) : DataSaverBase(contex
 
         if (index == -1) {
             keys.add(key)
-            setString(ACCOUNT_KEYS, Helpers.join(KEYS_DELIM, *keys.toTypedArray()))
+            setString(ACCOUNT_KEYS, Helpers.join(KEYS_DELIM, *keys.map { it as CharSequence? }.toTypedArray()))
             index = keys.size - 1
         }
 
@@ -145,11 +155,7 @@ class DebuggingData private constructor(context: Context) : DataSaverBase(contex
     private fun getAccountKeys(): MutableList<String> {
         val keys = getString(ACCOUNT_KEYS, null)
 
-        return if (keys.isNullOrEmpty()) {
-            ArrayList()
-        } else {
-            ArrayList(keys.split(KEYS_DELIM))
-        }
+        return if (keys.isNullOrEmpty()) ArrayList() else ArrayList(keys.split(KEYS_DELIM))
     }
 
     companion object {

@@ -508,7 +508,7 @@ class PlayerFailure private constructor(context: Context, kind: String) {
         @JvmStatic
         fun create(context: Context, kind: String): PlayerFailure {
             val failure = createOfApp(context, kind)
-            failure.mEngineSelected = Utils.getNetworkEngineId(PlayerTweaksData.instance(context).getPlayerDataSource())
+            failure.mEngineSelected = Utils.getNetworkEngineId(PlayerTweaksData.instance(context).playerDataSource)
             failure.mCommands = PlayerCommands.snapshot()
 
             try {
