@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.runtime.Composable
@@ -224,6 +225,11 @@ private fun MetaIconGlyph(iconResId: Int, tint: Color, box: TextUnit, inkShift: 
                     x = with(density) { inkShift.toDp() },
                     y = with(density) { inkDrop.toDp() },
                 )
+                // A narrow glyph's placeholder (its ink plus padding) is narrower than the square box:
+                // size would clamp the box to that width and Icon's ContentScale.Fit would shrink the
+                // glyph into it. Unbounded wrap keeps the square and aligns it to the placeholder's
+                // start, as MetaIconSpan draws it.
+                .wrapContentSize(Alignment.TopStart, unbounded = true)
                 .size(with(density) { box.toDp() }),
         )
     }
