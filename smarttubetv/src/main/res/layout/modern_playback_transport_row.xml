@@ -8,7 +8,9 @@
     android:clipChildren="false"
     android:clipToPadding="false">
 
-    <!-- Title and metadata, top start (width set by the row) -->
+    <!-- Title and metadata, top start (width set by the row). Never shown: the Compose top bar
+         (see ModernPlaybackFragment) draws the same lines. The description presenter keeps binding
+         it, so its views stay. Hidden from inflation, not only once the first layout runs. -->
     <LinearLayout
         android:id="@+id/controls_card"
         android:layout_width="wrap_content"
@@ -17,7 +19,8 @@
         android:layout_marginStart="@dimen/modern_player_margin"
         android:layout_marginTop="@dimen/modern_player_margin"
         android:clipToPadding="false"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:visibility="gone">
 
         <ImageView
             android:id="@+id/image"
