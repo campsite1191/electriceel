@@ -299,7 +299,7 @@ class ViewManager private constructor(appContext: Context) {
 
     fun enablePlayerOnlyMode(enable: Boolean) {
         // Ensure that we're not opening tube link from description dialog
-        if (enable && AppDialogPresenter.instance(context).isDialogShown) {
+        if (enable && AppDialogPresenter.instance(context).isDialogShown()) {
             return
         }
 

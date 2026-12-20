@@ -171,7 +171,7 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
         }
 
         val exitPip = exitPip
-        if (exitPip != null && (PlaybackPresenter.instance(context).isRunningInBackground || searchVisibility != View.VISIBLE)) {
+        if (exitPip != null && (PlaybackPresenter.instance(context).isRunningInBackground() || searchVisibility != View.VISIBLE)) {
             exitPip.visibility = searchVisibility
             pipTitle?.visibility = searchVisibility
         }
@@ -316,12 +316,12 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
     private fun applyPipParameters() {
         val exitPip = exitPip
         if (exitPip != null) {
-            val newVisibility = if (PlaybackPresenter.instance(context).isRunningInBackground) searchVisibility else View.INVISIBLE
+            val newVisibility = if (PlaybackPresenter.instance(context).isRunningInBackground()) searchVisibility else View.INVISIBLE
             exitPip.visibility = newVisibility
             pipTitle?.visibility = newVisibility
 
             if (newVisibility == View.VISIBLE) {
-                val video = PlaybackPresenter.instance(context).video
+                val video = PlaybackPresenter.instance(context).getVideo()
                 pipTitle?.text = if (video != null) String.format("%s - %s", video.getTitle(), video.getAuthor()) else ""
             }
         }

@@ -169,7 +169,7 @@ private fun openCard(context: Context, entry: SettingEntry): Boolean {
         dialog.setFocusedItemMatcher { category, item -> entry.matchesMenu(category, item) }
         dialog.setOnStart {
             Utils.post {
-                val menu = dialog.getFocusedItem()
+                val menu = dialog.focusedItem
 
                 if (menu == null || !menu.isMenu() || isDisabled(menu)) {
                     return@post
@@ -188,10 +188,10 @@ private fun openCard(context: Context, entry: SettingEntry): Boolean {
 
     // Titled as the card opens it: "<Section> - <Card>" in a section (see SettingsCardsFragment), its lists "<Parent> - <List>"
     // (see SettingsGridFragment)
-    dialog.setTitlePrefix(if (sections.isEmpty()) null else sections[sections.size - 1].getTitle(context))
+    dialog.titlePrefix = if (sections.isEmpty()) null else sections[sections.size - 1].getTitle(context)
     dialog.enableNestedTitles(true)
     // Where it is, for a page (see ModernDialogPageView): "Settings - <Sections> - <Card>"
-    dialog.setTitlePath(SettingsCardsPresenter.getPath(context, sections, openedCard.title))
+    dialog.titlePath = SettingsCardsPresenter.getPath(context, sections, openedCard.title)
     // As its card opens it: built again unseen when settings change under it (see SettingsItem.setRebuildable)
     dialog.setRebuild(if (openedCard.isRebuildable()) openedCard.onClick else null)
 
@@ -199,8 +199,8 @@ private fun openCard(context: Context, entry: SettingEntry): Boolean {
         openedCard.onClick.run()
     } finally {
         // Only the panel opened right away
-        dialog.setTitlePrefix(null)
-        dialog.setTitlePath(null)
+        dialog.titlePrefix = null
+        dialog.titlePath = null
         dialog.enableNestedTitles(false)
         // Kept by the panel shown (see AppDialogPresenter.showDialog): never another dialog's
         dialog.setRebuild(null)

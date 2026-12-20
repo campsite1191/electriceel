@@ -106,7 +106,7 @@ class SearchTagsFragment : SearchTagsFragmentBase() {
         super.onSaveInstanceState(outState)
 
         // Called when the activity is paused
-        crashRestorer.persistVideo(outState, searchPresenter.getCurrentVideo())
+        crashRestorer.persistVideo(outState, searchPresenter.currentVideo)
     }
 
     override fun onActivityCreated(@Nullable savedInstanceState: Bundle?) {

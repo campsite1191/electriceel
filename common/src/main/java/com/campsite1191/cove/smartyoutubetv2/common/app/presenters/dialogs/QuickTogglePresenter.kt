@@ -211,7 +211,7 @@ class QuickTogglePresenter private constructor(context: Context) : BasePresenter
      */
     private fun applyToSection(changed: List<Int>) {
         val presenter = BrowsePresenter.instance(requireContext())
-        val section = presenter.getCurrentSection() ?: return
+        val section = presenter.currentSection ?: return
 
         for (toggle in changed) {
             if (appliesTo(toggle, section)) {

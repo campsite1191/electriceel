@@ -379,12 +379,12 @@ class EmbedPlayerView : PlayerView, PlaybackView {
 
     private fun initPlayer() {
         if (isEngineInitialized()) {
-            playbackPresenter!!.setView(this)
+            playbackPresenter!!.view = this
             return
         }
 
         playerInitializer = PlayerFactory(context)
-        playbackPresenter!!.setView(this)
+        playbackPresenter!!.view = this
         val controller = ExoPlayerController(context, playbackPresenter!!)
         exoPlayerController = controller
         controller.setEmbed(true)

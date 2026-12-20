@@ -451,7 +451,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
         // The query of the results of its playlist shown, to change it. Not by the top view: this menu is on top.
         val query =
             if (PlaylistSearch.getSearchablePlaylistId(video) == PlaylistSearch.getSearchablePlaylistId(uploads.getChannel())) {
-                uploads.getSearchQuery()
+                uploads.searchQuery
             } else {
                 null
             }
@@ -1089,7 +1089,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
 
         val presenter = BrowsePresenter.instance(context)
 
-        if (!presenter.inForeground() || presenter.getCurrentSection() == null) {
+        if (!presenter.inForeground() || presenter.currentSection == null) {
             return
         }
 

@@ -67,7 +67,7 @@ class ShownVideoFilter {
         private fun getKeptVideo(context: Context?): Video? {
             val playback = PlaybackPresenter.instance(context)
 
-            return if (playback.isEngineInitialized) playback.video else null
+            return if (playback.isEngineInitialized()) playback.getVideo() else null
         }
 
         /**

@@ -444,7 +444,7 @@ class AppDialogUtil private constructor() {
         }
 
         private fun addPitches(context: Context, options: MutableList<OptionItem>, pitchList: FloatArray) {
-            val playerManager = PlaybackPresenter.instance(context).getPlayer()
+            val playerManager = PlaybackPresenter.instance(context).getPlayer()!!
             val playerData = PlayerData.instance(context)
 
             for (pitch in pitchList) {

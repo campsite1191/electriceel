@@ -181,7 +181,7 @@ open class BrowseFragment : BrowseSupportFragment(), BrowseView {
             return
         }
 
-        val section = browsePresenter.getCurrentSection()
+        val section = browsePresenter.currentSection
         val sectionId = section?.id ?: -1
 
         if (browsePresenter.isSearchable(sectionId)) {
@@ -634,7 +634,7 @@ open class BrowseFragment : BrowseSupportFragment(), BrowseView {
             return
         }
 
-        val section = browsePresenter.getCurrentSection()
+        val section = browsePresenter.currentSection
         val sectionId = section?.id ?: -1
 
         titleView.setKindToggle(

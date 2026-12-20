@@ -139,7 +139,7 @@ class ChannelUploadsFragment : VideoGridFragment(), ChannelUploadsView {
         SimpleEditDialog.showSearch(
             context,
             getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.search_in_playlist),
-            mChannelUploadsPresenter.getSearchQuery()
+            mChannelUploadsPresenter.searchQuery
         ) { query ->
             if (!TextUtils.isEmpty(query)) {
                 mChannelUploadsPresenter.onSearchSubmit(query)

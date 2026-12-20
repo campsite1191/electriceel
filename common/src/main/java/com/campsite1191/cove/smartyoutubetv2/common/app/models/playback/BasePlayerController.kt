@@ -69,10 +69,10 @@ abstract class BasePlayerController : PlayerEventListener {
         mMainController?.getController(clazz)
 
     @Nullable
-    open fun getPlayer(): PlaybackView? = mMainController?.player
+    open fun getPlayer(): PlaybackView? = mMainController?.getPlayer()
 
     @Nullable
-    open fun getVideo(): Video? = mMainController?.video
+    open fun getVideo(): Video? = mMainController?.getVideo()
 
     protected open fun setAltContext(context: Context?) {
         mContext = context
