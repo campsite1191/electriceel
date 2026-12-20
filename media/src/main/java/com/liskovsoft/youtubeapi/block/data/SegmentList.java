@@ -11,4 +11,10 @@ public class SegmentList {
     public List<Segment> getSegments() {
         return mSegments;
     }
+
+    public static SegmentList from(List<Segment> segments) {
+        SegmentList list = new SegmentList();
+        list.mSegments = segments;
+        return list;
+    }
 }

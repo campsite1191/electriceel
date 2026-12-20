@@ -3,15 +3,14 @@ package com.liskovsoft.youtubeapi.block;
 import com.liskovsoft.mediaserviceinterfaces.data.SponsorSegment;
 import com.liskovsoft.youtubeapi.block.data.Segment;
 import com.liskovsoft.youtubeapi.block.data.SegmentList;
-import com.liskovsoft.googlecommon.common.helpers.ServiceHelper;
-import com.liskovsoft.googlecommon.common.helpers.RetrofitHelper;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.shadows.ShadowLog;
-import retrofit2.Call;
 
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 
 import static org.junit.Assert.assertNotNull;
@@ -20,7 +19,6 @@ import static org.junit.Assert.assertTrue;
 @RunWith(RobolectricTestRunner.class)
 public class SponsorBlockApiTest {
     private static final String VIDEO_ID = "0e3GPea1Tyg"; // Mr. Beast
-    private SponsorBlockApi mService;
 
     @Before
     public void setUp() {
@@ -29,42 +27,27 @@ public class SponsorBlockApiTest {
         System.setProperty("javax.net.ssl.trustStoreType", "JKS");
 
         ShadowLog.stream = System.out; // catch Log class output
-
-        mService = RetrofitHelper.create(SponsorBlockApi.class);
     }
 
     @Test
     public void testThatSegmentResultNotEmpty() {
-        Call<SegmentList> wrapper = mService.getSegments(VIDEO_ID);
-
-        SegmentList segmentList = RetrofitHelper.get(wrapper);
-
-        List<Segment> segments = segmentList.getSegments();
-
-        assertNotNull("Segment list not empty", segments);
-
-        Segment firstSegment = segments.get(0);
-
-        assertNotNull("Category not empty", firstSegment.getCategory());
-        assertTrue("Start not empty", firstSegment.getStart() > 0);
-        assertTrue("End not empty", firstSegment.getEnd() > 0);
-        assertNotNull("UUID not empty", firstSegment.getUuid());
+        checkSegments(SponsorBlockService.instance().getSegmentList(VIDEO_ID));
     }
 
     @Test
     public void testThatSegmentByCategoryResultNotEmpty() {
-        Call<SegmentList> wrapper = mService.getSegments(
-                VIDEO_ID, ServiceHelper.toJsonArrayString(
-                        SponsorSegment.CATEGORY_SPONSOR, SponsorSegment.CATEGORY_INTRO, SponsorSegment.CATEGORY_OUTRO,
-                        SponsorSegment.CATEGORY_INTERACTION, SponsorSegment.CATEGORY_SELF_PROMO, SponsorSegment.CATEGORY_MUSIC_OFF_TOPIC
-                )
-        );
+        checkSegments(SponsorBlockService.instance().getSegmentList(VIDEO_ID, new HashSet<>(Arrays.asList(
+                SponsorSegment.CATEGORY_SPONSOR, SponsorSegment.CATEGORY_INTRO, SponsorSegment.CATEGORY_OUTRO,
+                SponsorSegment.CATEGORY_INTERACTION, SponsorSegment.CATEGORY_SELF_PROMO, SponsorSegment.CATEGORY_MUSIC_OFF_TOPIC
+        ))));
+    }
 
-        SegmentList segmentList = RetrofitHelper.get(wrapper);
+    private void checkSegments(SegmentList segmentList) {
+        assertNotNull("Segment list not empty", segmentList);
 
         List<Segment> segments = segmentList.getSegments();
 
-        assertNotNull("Segment list not empty", segments);
+        assertNotNull("Segments not empty", segments);
 
         Segment firstSegment = segments.get(0);
 
