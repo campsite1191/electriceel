@@ -22,6 +22,8 @@ class TrackInfoFormatter {
     private var mVbStr: String? = null
 
     fun setFormat(format: Format?) {
+        format ?: return
+
         if (TrackSelectorUtil.isVideo(format)) {
             setVideoFormat(format)
         } else if (TrackSelectorUtil.isAudio(format)) {
