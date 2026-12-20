@@ -1,0 +1,535 @@
+package com.campsite1191.cove.smartyoutubetv2.common.app.presenters.settings
+
+import android.content.Context
+import com.campsite1191.cove.mediaserviceinterfaces.data.MediaGroup
+import com.campsite1191.cove.sharedutils.helpers.MessageHelpers
+import com.campsite1191.cove.sharedutils.rx.RxHelper
+import com.campsite1191.cove.smartyoutubetv2.common.R
+import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.SettingsPanel
+import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.SettingsRows
+import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants
+import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.OptionCategory
+import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.OptionItem
+import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem
+import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.AppDialogPresenter
+import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.BrowsePresenter
+import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.base.BasePresenter
+import com.campsite1191.cove.smartyoutubetv2.common.misc.MediaServiceManager
+import com.campsite1191.cove.smartyoutubetv2.common.prefs.GeneralData
+import com.campsite1191.cove.smartyoutubetv2.common.prefs.MainUIData
+import com.campsite1191.cove.smartyoutubetv2.common.prefs.NetworkData
+import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerData
+import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerTweaksData
+import com.campsite1191.cove.smartyoutubetv2.common.prefs.SearchData
+import com.campsite1191.cove.smartyoutubetv2.common.utils.AppDialogUtil
+import com.campsite1191.cove.smartyoutubetv2.common.utils.SimpleEditDialog
+import com.campsite1191.cove.youtubeapi.service.internal.MediaServiceData
+
+class GeneralSettingsPresenter private constructor(context: Context) : BasePresenter<Void>(context) {
+    private val mGeneralData: GeneralData = GeneralData.instance(context)
+    private val mPlayerData: PlayerData = PlayerData.instance(context)
+    private val mPlayerTweaksData: PlayerTweaksData = PlayerTweaksData.instance(context)
+    private val mMainUIData: MainUIData = MainUIData.instance(context)
+    private val mMediaServiceData: MediaServiceData = MediaServiceData.instance()
+    private val mNetworkData: NetworkData = NetworkData.instance(context)
+    private var mRestartApp = false
+    private val mOnFinish = Runnable {
+        if (mRestartApp) {
+            mRestartApp = false
+            MessageHelpers.showLongMessage(context, R.string.msg_restart_app)
+        }
+    }
+
+    /**
+     * The Background playback card of the System settings, in General (was in the General panel)
+     */
+    fun showBackgroundPlayback() {
+        AppDialogPresenter.instance(context).showPanel(
+            context!!.getString(R.string.category_background_playback),
+            object : SettingsPanel {
+                override fun appendRows(rows: SettingsRows) {
+                    this@GeneralSettingsPresenter.appendBackgroundPlaybackRows(rows)
+                }
+            },
+            mOnFinish
+        )
+    }
+
+    /**
+     * The rows of the panel showBackgroundPlayback shows (see SettingsPanel)
+     */
+    fun appendBackgroundPlaybackRows(settingsPresenter: SettingsRows) {
+        appendBackgroundPlaybackCategory(settingsPresenter)
+    }
+
+    /**
+     * The Network settings card of the System settings, in General (was in the General panel)
+     */
+    fun showNetwork() {
+        AppDialogPresenter.instance(context).showPanel(
+            context!!.getString(R.string.network_settings),
+            object : SettingsPanel {
+                override fun appendRows(rows: SettingsRows) {
+                    this@GeneralSettingsPresenter.appendNetworkRows(rows)
+                }
+            },
+            mOnFinish
+        )
+    }
+
+    /**
+     * The rows of the panel showNetwork shows (see SettingsPanel)
+     */
+    fun appendNetworkRows(settingsPresenter: SettingsRows) {
+        appendInternetCensorship(settingsPresenter)
+    }
+
+    /**
+     * The History card of the System settings, in General (was in the General panel)
+     */
+    fun showHistory() {
+        AppDialogPresenter.instance(context).showPanel(
+            context!!.getString(R.string.header_history),
+            object : SettingsPanel {
+                override fun appendRows(rows: SettingsRows) {
+                    this@GeneralSettingsPresenter.appendHistoryRows(rows)
+                }
+            },
+            mOnFinish
+        )
+    }
+
+    /**
+     * The rows of the panel showHistory shows (see SettingsPanel)
+     */
+    fun appendHistoryRows(settingsPresenter: SettingsRows) {
+        appendHistoryCategory(settingsPresenter)
+    }
+
+    /**
+     * The API keys card of the System settings, in General (was in the General panel)
+     */
+    fun showApiKeys() {
+        AppDialogPresenter.instance(context).showPanel(
+            context!!.getString(R.string.api_keys),
+            object : SettingsPanel {
+                override fun appendRows(rows: SettingsRows) {
+                    this@GeneralSettingsPresenter.appendApiKeysRows(rows)
+                }
+            },
+            mOnFinish
+        )
+    }
+
+    /**
+     * The rows of the panel showApiKeys shows (see SettingsPanel)
+     */
+    fun appendApiKeysRows(settingsPresenter: SettingsRows) {
+        appendDataApiKeySwitch(settingsPresenter)
+        appendDataApiKeyButton(settingsPresenter)
+    }
+
+    /**
+     * The Misc options card of the System settings, in General (was Misc in the General panel)
+     */
+    fun showMisc() {
+        AppDialogPresenter.instance(context).showPanel(
+            context!!.getString(R.string.settings_misc_options),
+            object : SettingsPanel {
+                override fun appendRows(rows: SettingsRows) {
+                    this@GeneralSettingsPresenter.appendMiscRows(rows)
+                }
+            },
+            mOnFinish
+        )
+    }
+
+    /**
+     * The rows of the panel showMisc shows (see SettingsPanel)
+     */
+    fun appendMiscRows(settingsPresenter: SettingsRows) {
+        appendMiscCategory(settingsPresenter)
+    }
+
+    /**
+     * The Child mode card of the System settings, in General (was in Misc options)
+     */
+    fun showChildMode() {
+        AppDialogPresenter.instance(context).showPanel(
+            context!!.getString(R.string.child_mode),
+            object : SettingsPanel {
+                override fun appendRows(rows: SettingsRows) {
+                    this@GeneralSettingsPresenter.appendChildModeRows(rows)
+                }
+            },
+            mOnFinish
+        )
+    }
+
+    /**
+     * The rows of the panel showChildMode shows (see SettingsPanel)
+     */
+    fun appendChildModeRows(settingsPresenter: SettingsRows) {
+        appendChildModeCategory(settingsPresenter)
+    }
+
+    /**
+     * The Remember options card of the System settings, in General (was in the General panel)
+     */
+    fun showRemember() {
+        AppDialogPresenter.instance(context).showPanel(
+            context!!.getString(R.string.settings_remember_options),
+            object : SettingsPanel {
+                override fun appendRows(rows: SettingsRows) {
+                    this@GeneralSettingsPresenter.appendRememberRows(rows)
+                }
+            },
+            mOnFinish
+        )
+    }
+
+    /**
+     * The rows of the panel showRemember shows (see SettingsPanel)
+     */
+    fun appendRememberRows(rows: SettingsRows) {
+        val options = mutableListOf<OptionItem>()
+
+        options.add(
+            UiOptionItem.from(
+                context!!.getString(R.string.remember_position_subscriptions),
+                { option -> mGeneralData.setRememberSubscriptionsPositionEnabled(option.isSelected()) },
+                mGeneralData.isRememberSubscriptionsPositionEnabled()
+            )
+        )
+
+        options.add(
+            UiOptionItem.from(
+                context!!.getString(R.string.remember_position_pinned),
+                { option -> mGeneralData.setRememberPinnedPositionEnabled(option.isSelected()) },
+                mGeneralData.isRememberPinnedPositionEnabled()
+            )
+        )
+
+        rows.appendToggleCategory(context!!.getString(R.string.settings_remember_options), options)
+    }
+
+    /**
+     * The Disable options card of the System settings, in General (was in the General panel)
+     */
+    fun showDisable() {
+        AppDialogPresenter.instance(context).showPanel(
+            context!!.getString(R.string.settings_disable_options),
+            object : SettingsPanel {
+                override fun appendRows(rows: SettingsRows) {
+                    this@GeneralSettingsPresenter.appendDisableRows(rows)
+                }
+            },
+            mOnFinish
+        )
+    }
+
+    /**
+     * The rows of the panel showDisable shows (see SettingsPanel)
+     */
+    fun appendDisableRows(rows: SettingsRows) {
+        val options = mutableListOf<OptionItem>()
+
+        // Disable long press on buggy controllers.
+        options.add(
+            UiOptionItem.from(
+                context!!.getString(R.string.disable_ok_long_press),
+                context!!.getString(R.string.disable_ok_long_press_desc),
+                { option -> mGeneralData.setOkButtonLongPressDisabled(option.isSelected()) },
+                mGeneralData.isOkButtonLongPressDisabled()
+            )
+        )
+
+        rows.appendToggleCategory(context!!.getString(R.string.settings_disable_options), options)
+    }
+
+    /**
+     * The Exit from options card of the System settings, in General (was in the General panel): one list, the app exit opens from it
+     */
+    fun showExit() {
+        AppDialogPresenter.instance(context).showPanel(
+            context!!.getString(R.string.settings_exit_options),
+            object : SettingsPanel {
+                override fun appendRows(rows: SettingsRows) {
+                    this@GeneralSettingsPresenter.appendExitRows(rows)
+                }
+            },
+            mOnFinish
+        )
+    }
+
+    /**
+     * The rows of the panel showExit shows (see SettingsPanel)
+     */
+    fun appendExitRows(settingsPresenter: SettingsRows) {
+        val options = mutableListOf<OptionItem>()
+
+        val appExit: OptionItem = UiOptionItem.from(context!!.getString(R.string.app_exit_shortcut)) { showAppExitMenu() }
+        // Opens a list: its rows are found by the settings search (see setPanel)
+        appExit.setMenu(true)
+        appExit.setPanel(settingsPanel { rows -> appendAppExitCategory(rows) })
+        options.add(appExit)
+
+        options.add(
+            UiOptionItem.from(
+                context!!.getString(R.string.player_exit_shortcut) + ": " + context!!.getString(R.string.app_double_back_exit),
+                { option -> mGeneralData.setPlayerExitShortcut(if (option.isSelected()) GeneralData.EXIT_DOUBLE_BACK else GeneralData.EXIT_SINGLE_BACK) },
+                mGeneralData.getPlayerExitShortcut() == GeneralData.EXIT_DOUBLE_BACK
+            )
+        )
+
+        options.add(
+            UiOptionItem.from(
+                context!!.getString(R.string.search_exit_shortcut) + ": " + context!!.getString(R.string.app_double_back_exit),
+                { option -> mGeneralData.setSearchExitShortcut(if (option.isSelected()) GeneralData.EXIT_DOUBLE_BACK else GeneralData.EXIT_SINGLE_BACK) },
+                mGeneralData.getSearchExitShortcut() == GeneralData.EXIT_DOUBLE_BACK
+            )
+        )
+
+        val title = context!!.getString(R.string.settings_exit_options)
+        settingsPresenter.appendToggleCategory(title, options)
+    }
+
+    private fun showAppExitMenu() {
+        val settingsPresenter: AppDialogPresenter = AppDialogPresenter.instance(context)
+
+        appendAppExitCategory(settingsPresenter)
+
+        settingsPresenter.showDialog(context!!.getString(R.string.app_exit_shortcut))
+    }
+
+    private fun appendAppExitCategory(settingsPresenter: SettingsRows) {
+        val options = mutableListOf<OptionItem>()
+
+        for (pair in arrayOf(
+            intArrayOf(R.string.app_exit_none, GeneralData.EXIT_NONE),
+            intArrayOf(R.string.app_double_back_exit, GeneralData.EXIT_DOUBLE_BACK),
+            intArrayOf(R.string.app_single_back_exit, GeneralData.EXIT_SINGLE_BACK)
+        )) {
+            options.add(
+                UiOptionItem.from(
+                    context!!.getString(pair[0]),
+                    { mGeneralData.setAppExitShortcut(pair[1]) },
+                    mGeneralData.getAppExitShortcut() == pair[1]
+                )
+            )
+        }
+
+        settingsPresenter.appendRadioCategory(context!!.getString(R.string.app_exit_shortcut), options)
+    }
+
+    private fun appendBackgroundPlaybackCategory(settingsPresenter: SettingsRows) {
+        val category: OptionCategory = AppDialogUtil.createBackgroundPlaybackCategory(context!!, mPlayerData, mGeneralData)
+        settingsPresenter.appendRadioCategory(category.title, category.options)
+    }
+
+    private fun appendHistoryCategory(settingsPresenter: SettingsRows) {
+        val options = mutableListOf<OptionItem>()
+
+        for (pair in arrayOf(
+            intArrayOf(R.string.auto_history, GeneralData.HISTORY_AUTO),
+            intArrayOf(R.string.enable_history, GeneralData.HISTORY_ENABLED),
+            intArrayOf(R.string.disable_history_local, GeneralData.HISTORY_DISABLED),
+            intArrayOf(R.string.disable_history_global, GeneralData.HISTORY_PAUSED)
+        )) {
+            options.add(
+                UiOptionItem.from(
+                    context!!.getString(pair[0]),
+                    { MediaServiceManager.instance().applyHistoryState(context, pair[1]) },
+                    mGeneralData.getHistoryState() == pair[1]
+                )
+            )
+        }
+
+        settingsPresenter.appendRadioCategory(context!!.getString(R.string.header_history), options)
+    }
+
+    private fun appendChildModeCategory(settingsPresenter: SettingsRows) {
+        val options = mutableListOf<OptionItem>()
+
+        options.add(
+            UiOptionItem.from(
+                context!!.getString(R.string.child_mode),
+                context!!.getString(R.string.child_mode_desc),
+                { option ->
+                    if (option.isSelected()) {
+                        AppDialogUtil.showConfirmationDialog(
+                            context!!,
+                            context!!.getString(R.string.lost_setting_warning),
+                            Runnable { enableChildMode(true) },
+                            Runnable { AppDialogPresenter.instance(context).closeDialog() }
+                        )
+                    } else {
+                        enableChildMode(false)
+                        AppDialogPresenter.instance(context).closeDialog()
+                    }
+                },
+                mGeneralData.isChildModeEnabled()
+            )
+        )
+
+        settingsPresenter.appendToggleCategory(context!!.getString(R.string.child_mode), options)
+    }
+
+    private fun appendMiscCategory(settingsPresenter: SettingsRows) {
+        val options = mutableListOf<OptionItem>()
+
+        options.add(
+            UiOptionItem.from(
+                context!!.getString(R.string.return_to_launcher),
+                { option -> mGeneralData.setReturnToLauncherEnabled(option.isSelected()) },
+                mGeneralData.isReturnToLauncherEnabled()
+            )
+        )
+
+        options.add(
+            UiOptionItem.from(
+                context!!.getString(R.string.select_channel_section),
+                { option -> mGeneralData.setSelectChannelSectionEnabled(option.isSelected()) },
+                mGeneralData.isSelectChannelSectionEnabled()
+            )
+        )
+
+        settingsPresenter.appendToggleCategory(context!!.getString(R.string.settings_misc_options), options)
+    }
+
+    private fun appendDataApiKeySwitch(settingsPresenter: SettingsRows) {
+        settingsPresenter.appendSingleSwitch(
+            UiOptionItem.from(
+                context!!.getString(R.string.data_api_key),
+                { option ->
+                    if (option.isSelected()) {
+                        showDataApiKeyDialog(AppDialogPresenter.instance(context))
+                    } else {
+                        mMediaServiceData.dataApiKey = null
+                    }
+                },
+                mMediaServiceData.dataApiKey != null
+            )
+        )
+    }
+
+    /**
+     * Opens the key in the editor: the switch can only enter a new key or remove the current one
+     */
+    private fun appendDataApiKeyButton(settingsPresenter: SettingsRows) {
+        settingsPresenter.appendSingleButton(
+            UiOptionItem.from(context!!.getString(R.string.data_api_key_change)) {
+                showDataApiKeyDialog(AppDialogPresenter.instance(context))
+            }
+        )
+    }
+
+    private fun appendInternetCensorship(settingsPresenter: SettingsRows) {
+        val options = mutableListOf<OptionItem>()
+
+        appendConscrypt(settingsPresenter, options)
+
+        settingsPresenter.appendToggleCategory(context!!.getString(R.string.network_settings), options)
+    }
+
+    private fun appendConscrypt(settingsPresenter: SettingsRows, options: MutableList<OptionItem>) {
+        options.add(
+            UiOptionItem.from(
+                context!!.getString(R.string.enable_conscrypt),
+                context!!.getString(R.string.enable_conscrypt_desc),
+                { option ->
+                    mNetworkData.setConscryptEnabled(option.isSelected())
+                    mRestartApp = true
+                },
+                mNetworkData.isConscryptEnabled()
+            )
+        )
+    }
+
+    private fun enableChildMode(enable: Boolean) {
+        mGeneralData.setChildModeEnabled(enable)
+
+        val playerButtons = PlayerTweaksData.PLAYER_BUTTON_PLAY_PAUSE or PlayerTweaksData.PLAYER_BUTTON_NEXT or PlayerTweaksData.PLAYER_BUTTON_PREVIOUS or
+            PlayerTweaksData.PLAYER_BUTTON_DISLIKE or PlayerTweaksData.PLAYER_BUTTON_LIKE or
+            PlayerTweaksData.PLAYER_BUTTON_SEEK_INTERVAL or PlayerTweaksData.PLAYER_BUTTON_PLAYBACK_QUEUE or PlayerTweaksData.PLAYER_BUTTON_OPEN_CHANNEL or
+            PlayerTweaksData.PLAYER_BUTTON_VIDEO_SPEED or PlayerTweaksData.PLAYER_BUTTON_SUBTITLES or
+            PlayerTweaksData.PLAYER_BUTTON_ADD_TO_PLAYLIST
+        val menuItems = MainUIData.MENU_ITEM_SHOW_QUEUE or MainUIData.MENU_ITEM_ADD_TO_QUEUE or MainUIData.MENU_ITEM_PLAY_NEXT or
+            MainUIData.MENU_ITEM_SAVE_REMOVE_PLAYLIST
+
+        val tweaksData: PlayerTweaksData = PlayerTweaksData.instance(context!!)
+        val searchData: SearchData = SearchData.instance(context!!)
+
+        // Remove all
+        mMainUIData.setTopButtonDisabled(Int.MAX_VALUE)
+        tweaksData.setPlayerButtonDisabled(Long.MAX_VALUE)
+        mMainUIData.setAllMenuItemsDisabled()
+        BrowsePresenter.instance(context).enableAllSections(false)
+        searchData.setPopularSearchesDisabled(true)
+
+        if (enable) {
+            // apply child tweaks. No top buttons: no search and no other account (see NavigateTitleView)
+            tweaksData.setPlayerButtonEnabled(playerButtons.toLong())
+            mMainUIData.setMenuItemsEnabled(menuItems)
+            mPlayerData.setPlaybackMode(PlayerConstants.PLAYBACK_MODE_LIST)
+            BrowsePresenter.instance(context).enableSection(MediaGroup.TYPE_HISTORY, true)
+            BrowsePresenter.instance(context).enableSection(MediaGroup.TYPE_USER_PLAYLISTS, true)
+            BrowsePresenter.instance(context).enableSection(MediaGroup.TYPE_SUBSCRIPTIONS, true)
+            BrowsePresenter.instance(context).enableSection(MediaGroup.TYPE_CHANNEL_UPLOADS, true)
+        } else {
+            // apply default tweaks
+            mMainUIData.setTopButtonEnabled(MainUIData.TOP_BUTTON_DEFAULT)
+            tweaksData.setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_DEFAULT)
+            mMainUIData.setDefaultMenuItemsEnabled()
+            BrowsePresenter.instance(context).enableAllSections(true)
+            // Each one is enabled again at its default index in a shorter list (see SidebarService.enableSection), so they're out of order
+            BrowsePresenter.instance(context).sortSectionsByDefault()
+            tweaksData.setSuggestionsDisabled(false)
+            mPlayerData.setPlaybackMode(PlayerConstants.PLAYBACK_MODE_ALL)
+            searchData.setPopularSearchesDisabled(false)
+        }
+    }
+
+    private fun showDataApiKeyDialog(settingsPresenter: AppDialogPresenter) {
+        settingsPresenter.closeDialog()
+        SimpleEditDialog.show(
+            context,
+            context!!.getString(R.string.data_api_key),
+            context!!.getString(R.string.data_api_key_hint),
+            mMediaServiceData.dataApiKey
+        ) { newValue ->
+            mMediaServiceData.dataApiKey = newValue
+            checkDataApiKey(mMediaServiceData.dataApiKey)
+            true
+        }
+    }
+
+    private fun checkDataApiKey(key: String?) {
+        if (key == null) {
+            return
+        }
+
+        val context = context!!
+
+        RxHelper.execute(
+            getMediaItemService().checkDataApiKeyObserve(key),
+            { reason ->
+                MessageHelpers.showLongMessage(
+                    context,
+                    if (reason!!.isEmpty()) context.getString(R.string.data_api_key_works)
+                    else context.getString(R.string.data_api_key_fails, reason)
+                )
+            },
+            { error -> MessageHelpers.showLongMessage(context, context.getString(R.string.data_api_key_fails, error!!.message)) }
+        )
+    }
+
+    companion object {
+        @JvmStatic
+        fun instance(context: Context): GeneralSettingsPresenter = GeneralSettingsPresenter(context)
+    }
+}
+
+private fun settingsPanel(block: (SettingsRows) -> Unit): SettingsPanel = object : SettingsPanel {
+    override fun appendRows(rows: SettingsRows) = block(rows)
+}

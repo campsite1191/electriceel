@@ -1094,7 +1094,7 @@ open class PlayerUIController : BasePlayerController() {
         } else if (buttonId == R.id.action_sound_off) {
             showSoundOffDialog()
         } else if (buttonId == R.id.action_afr) {
-            AutoFrameRateSettingsPresenter.instance(getContext()).show {
+            AutoFrameRateSettingsPresenter.instance(getContext()!!).show {
                 applyAfr(if (getPlayerData().isAfrEnabled) PlayerUI.BUTTON_OFF else PlayerUI.BUTTON_ON)
             }
         } else if (buttonId == R.id.action_repeat) {
