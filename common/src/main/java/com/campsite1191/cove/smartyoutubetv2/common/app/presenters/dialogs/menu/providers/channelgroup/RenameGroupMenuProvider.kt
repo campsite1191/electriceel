@@ -15,10 +15,12 @@ class RenameGroupMenuProvider(context: Context, idx: Int) : ContextMenuProvider(
     override fun getTitleResId(): Int = R.string.rename_group
 
     override fun onClicked(item: Video, callback: VideoMenuCallback?) {
-        AppDialogPresenter.instance(context).closeDialog()
-        SimpleEditDialog.showName(context, context.getString(R.string.rename_group), item.title) { newValue ->
+        val currentContext = context ?: return
+
+        AppDialogPresenter.instance(currentContext).closeDialog()
+        SimpleEditDialog.showName(currentContext, currentContext.getString(R.string.rename_group), item.title) { newValue ->
             item.title = newValue
-            BrowsePresenter.instance(context).renameSection(item)
+            BrowsePresenter.instance(currentContext).renameSection(item)
 
             service.findChannelGroupById(item.channelGroupId)?.let { service.renameChannelGroup(it, newValue) }
 

@@ -15,10 +15,12 @@ class RemoveGroupMenuProvider(context: Context, idx: Int) : ContextMenuProvider(
     override fun getTitleResId(): Int = R.string.unpin_group_from_sidebar
 
     override fun onClicked(item: Video, callback: VideoMenuCallback?) {
-        AppDialogUtil.showConfirmationDialog(context, context.getString(R.string.unpin_group_from_sidebar)) {
+        val currentContext = context ?: return
+
+        AppDialogUtil.showConfirmationDialog(currentContext, currentContext.getString(R.string.unpin_group_from_sidebar)) {
             service.removeChannelGroup(service.findChannelGroupById(item.channelGroupId))
-            BrowsePresenter.instance(context).unpinItem(item)
-            AppDialogPresenter.instance(context).closeDialog()
+            BrowsePresenter.instance(currentContext).unpinItem(item)
+            AppDialogPresenter.instance(currentContext).closeDialog()
         }
     }
 
