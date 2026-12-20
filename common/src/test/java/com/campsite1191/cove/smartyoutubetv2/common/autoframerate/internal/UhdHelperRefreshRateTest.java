@@ -49,7 +49,7 @@ public class UhdHelperRefreshRateTest {
     @After
     public void tearDown() throws Exception {
         // Not known again (see UhdHelper#setDefaultModeSize)
-        for (String name : new String[]{"sDefaultModeWidth", "sDefaultModeHeight"}) {
+        for (String name : new String[]{"defaultModeWidth", "defaultModeHeight"}) {
             Field field = UhdHelper.class.getDeclaredField(name);
             field.setAccessible(true);
             field.setInt(null, 0);

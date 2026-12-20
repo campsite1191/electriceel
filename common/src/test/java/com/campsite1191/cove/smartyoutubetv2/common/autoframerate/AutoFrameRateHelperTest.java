@@ -103,7 +103,7 @@ public class AutoFrameRateHelperTest {
 
         AutoFrameRateHelper.resetInstance();
 
-        Field width = UhdHelper.class.getDeclaredField("sDefaultModeWidth");
+        Field width = UhdHelper.class.getDeclaredField("defaultModeWidth");
         width.setAccessible(true);
         assertEquals(0, width.getInt(null));
     }
