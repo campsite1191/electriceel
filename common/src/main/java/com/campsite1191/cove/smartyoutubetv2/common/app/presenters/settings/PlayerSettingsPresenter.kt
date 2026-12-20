@@ -1103,8 +1103,8 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
         val musicAutoplay: OptionItem = UiOptionItem.from(
             context!!.getString(R.string.music_autoplay_enable),
             context!!.getString(R.string.music_autoplay_description),
-            { option -> musicAutoplayData.setEnabled(option.isSelected()) },
-            musicAutoplayData.isEnabled()
+            { option -> musicAutoplayData.isEnabled = option.isSelected() },
+            musicAutoplayData.isEnabled
         )
         options.add(musicAutoplay)
 

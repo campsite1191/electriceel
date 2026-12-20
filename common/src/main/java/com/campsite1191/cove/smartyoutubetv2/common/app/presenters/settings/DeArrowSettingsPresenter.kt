@@ -71,7 +71,7 @@ class DeArrowSettingsPresenter private constructor(context: Context) : BasePrese
                 context!!.getString(R.string.card_unlocalized_titles),
                 { option ->
                     mMainUIData.setUnlocalizedTitlesEnabled(option.isSelected())
-                    mDeArrowData.setReplaceTitlesEnabled(false)
+                    mDeArrowData.isReplaceTitlesEnabled = false
                 },
                 mMainUIData.isUnlocalizedTitlesEnabled()
             )
@@ -81,18 +81,18 @@ class DeArrowSettingsPresenter private constructor(context: Context) : BasePrese
             UiOptionItem.from(
                 context!!.getString(R.string.crowdsoursed_titles),
                 { optionItem ->
-                    mDeArrowData.setReplaceTitlesEnabled(optionItem.isSelected())
+                    mDeArrowData.isReplaceTitlesEnabled = optionItem.isSelected()
                     mMainUIData.setUnlocalizedTitlesEnabled(false)
                 },
-                mDeArrowData.isReplaceTitlesEnabled()
+                mDeArrowData.isReplaceTitlesEnabled
             )
         )
 
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.crowdsourced_thumbnails),
-                { optionItem -> mDeArrowData.setReplaceThumbnailsEnabled(optionItem.isSelected()) },
-                mDeArrowData.isReplaceThumbnailsEnabled()
+                { optionItem -> mDeArrowData.isReplaceThumbnailsEnabled = optionItem.isSelected() },
+                mDeArrowData.isReplaceThumbnailsEnabled
             )
         )
 
@@ -122,8 +122,8 @@ class DeArrowSettingsPresenter private constructor(context: Context) : BasePrese
         )
         val sponsorBlockOption: OptionItem = UiOptionItem.from(
             title,
-            { option -> mDeArrowData.setDeArrowEnabled(option.isSelected()) },
-            mDeArrowData.isDeArrowEnabled()
+            { option -> mDeArrowData.isDeArrowEnabled = option.isSelected() },
+            mDeArrowData.isDeArrowEnabled
         )
 
         settingsPresenter.appendSingleSwitch(sponsorBlockOption)

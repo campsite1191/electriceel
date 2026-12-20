@@ -61,7 +61,7 @@ class SubtitleManager(view: SubtitleView) : TextOutput, OnDataChange {
         val under = secondLane.align(StyledCaptions.withJoinedLines(second))
 
         // In the colors, italics and places their author gave them (see StyledCaptions)
-        if (captionStylesData.isApplied() && StyledCaptions.containsStyled(first)) {
+        if (captionStylesData.isApplied && StyledCaptions.containsStyled(first)) {
             val placed = StyledCaptions.withUnder(StyledCaptions.place(first), under)
 
             // One at the top and one at the bottom. When the subtitle position setting raises the bottom one near the top one: together
@@ -186,7 +186,7 @@ class SubtitleManager(view: SubtitleView) : TextOutput, OnDataChange {
 
     private fun configureSubtitleView() {
         // Only the colors and italics of the captions that have them (see StyledCaptions), not their sizes: the size setting's kept
-        subtitleView.setApplyEmbeddedStyles(captionStylesData.isApplied())
+        subtitleView.setApplyEmbeddedStyles(captionStylesData.isApplied)
         subtitleView.setApplyEmbeddedFontSizes(false)
 
         val subtitleStyle = getSubtitleStyle()

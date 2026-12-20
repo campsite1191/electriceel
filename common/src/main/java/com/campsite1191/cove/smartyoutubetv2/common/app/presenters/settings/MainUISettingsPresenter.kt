@@ -1193,7 +1193,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
                 context!!.getString(R.string.card_unlocalized_titles),
                 { option ->
                     mMainUIData.setUnlocalizedTitlesEnabled(option.isSelected())
-                    mDeArrowData.setReplaceTitlesEnabled(false)
+                    mDeArrowData.isReplaceTitlesEnabled = false
                 },
                 mMainUIData.isUnlocalizedTitlesEnabled()
             )
