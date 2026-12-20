@@ -29,7 +29,7 @@ class SearchSettingsPresenter(context: Context) : BasePresenter<Void>(context) {
                 }
             },
             Runnable {
-                if (mSearchData.isSearchHistoryDisabled()) {
+                if (mSearchData.isSearchHistoryDisabled) {
                     MediaServiceManager.instance().clearSearchHistory()
                 }
             }
@@ -44,61 +44,61 @@ class SearchSettingsPresenter(context: Context) : BasePresenter<Void>(context) {
 
         //options.add(UiOptionItem.from(getContext().getString(R.string.disable_popular_searches),
         //        option -> mSearchData.disablePopularSearches(option.isSelected()),
-        //        mSearchData.isPopularSearchesDisabled()));
+        //        mSearchData.isPopularSearchesDisabled));
 
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.search_background_playback),
-                { option -> mSearchData.setTempBackgroundModeEnabled(option.isSelected()) },
-                mSearchData.isTempBackgroundModeEnabled()
+                { option -> mSearchData.isTempBackgroundModeEnabled = option.isSelected() },
+                mSearchData.isTempBackgroundModeEnabled
             )
         )
 
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.instant_voice_search),
-                { option -> mSearchData.setInstantVoiceSearchEnabled(option.isSelected()) },
-                mSearchData.isInstantVoiceSearchEnabled()
+                { option -> mSearchData.isInstantVoiceSearchEnabled = option.isSelected() },
+                mSearchData.isInstantVoiceSearchEnabled
             )
         )
 
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.focus_on_search_results),
-                { option -> mSearchData.setFocusOnResultsEnabled(option.isSelected()) },
-                mSearchData.isFocusOnResultsEnabled()
+                { option -> mSearchData.isFocusOnResultsEnabled = option.isSelected() },
+                mSearchData.isFocusOnResultsEnabled
             )
         )
 
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.keyboard_auto_show),
-                { option -> mSearchData.setKeyboardAutoShowEnabled(option.isSelected()) },
-                mSearchData.isKeyboardAutoShowEnabled()
+                { option -> mSearchData.isKeyboardAutoShowEnabled = option.isSelected() },
+                mSearchData.isKeyboardAutoShowEnabled
             )
         )
 
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.keyboard_fix),
-                { option -> mSearchData.setKeyboardFixEnabled(option.isSelected()) },
-                mSearchData.isKeyboardFixEnabled()
+                { option -> mSearchData.isKeyboardFixEnabled = option.isSelected() },
+                mSearchData.isKeyboardFixEnabled
             )
         )
 
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.typing_corrections),
-                { option -> mSearchData.setTypingCorrectionDisabled(option.isSelected()) },
-                mSearchData.isTypingCorrectionDisabled()
+                { option -> mSearchData.isTypingCorrectionDisabled = option.isSelected() },
+                mSearchData.isTypingCorrectionDisabled
             )
         )
 
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.disable_search_history),
-                { option -> mSearchData.setSearchHistoryDisabled(option.isSelected()) },
-                mSearchData.isSearchHistoryDisabled()
+                { option -> mSearchData.isSearchHistoryDisabled = option.isSelected() },
+                mSearchData.isSearchHistoryDisabled
             )
         )
 
@@ -153,8 +153,8 @@ class SearchSettingsPresenter(context: Context) : BasePresenter<Void>(context) {
             options.add(
                 UiOptionItem.from(
                     context!!.getString(pair[0]),
-                    { mSearchData.setSpeechRecognizerType(pair[1]) },
-                    mSearchData.getSpeechRecognizerType() == pair[1]
+                    { mSearchData.speechRecognizerType = pair[1] },
+                    mSearchData.speechRecognizerType == pair[1]
                 )
             )
         }

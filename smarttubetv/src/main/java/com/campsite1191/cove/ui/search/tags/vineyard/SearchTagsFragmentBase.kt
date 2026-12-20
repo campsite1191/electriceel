@@ -152,7 +152,7 @@ abstract class SearchTagsFragmentBase : SearchSupportFragment(),
         // NOTE: External recognizer makes voice search behave unexpectedly (broken by Google app updates).
         // You should avoid using it till there be a solution.
 
-        when (getSearchData().getSpeechRecognizerType()) {
+        when (getSearchData().speechRecognizerType) {
             SearchData.SPEECH_RECOGNIZER_SYSTEM -> {
                 // Don't uncomment. Sometimes system recognizer works on lower api
                 // Do nothing unless we have old api.
@@ -172,7 +172,7 @@ abstract class SearchTagsFragmentBase : SearchSupportFragment(),
     override fun stopSpeechService() {
         // Note: Other services don't need to be stopped
 
-        if (getSearchData().getSpeechRecognizerType() != SearchData.SPEECH_RECOGNIZER_GOTEV) {
+        if (getSearchData().speechRecognizerType != SearchData.SPEECH_RECOGNIZER_GOTEV) {
             return
         }
 

@@ -654,7 +654,11 @@ class ModernPlaybackFragment : PlaybackFragment() {
             }
 
             override fun onShortsMore() {
-                video?.let { VideoMenuPresenter.instance(context).showMenu(it) }
+                val video = video
+                val context = context
+                if (video != null && context != null) {
+                    VideoMenuPresenter.instance(context).showMenu(video)
+                }
             }
 
             override fun isShortsActionActive(actionId: Int): Boolean {

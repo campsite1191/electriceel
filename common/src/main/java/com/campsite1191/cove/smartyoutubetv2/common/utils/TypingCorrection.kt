@@ -26,7 +26,7 @@ class TypingCorrection private constructor() {
          */
         @JvmStatic
         fun applySearchSetting(field: EditText) {
-            if (SearchData.instance(field.context).isTypingCorrectionDisabled()) {
+            if (SearchData.instance(field.context).isTypingCorrectionDisabled) {
                 turnOff(field)
             }
         }

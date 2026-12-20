@@ -465,7 +465,7 @@ class GeneralSettingsPresenter private constructor(context: Context) : BasePrese
         tweaksData.setPlayerButtonDisabled(Long.MAX_VALUE)
         mMainUIData.setAllMenuItemsDisabled()
         BrowsePresenter.instance(context).enableAllSections(false)
-        searchData.setPopularSearchesDisabled(true)
+        searchData.isPopularSearchesDisabled = true
 
         if (enable) {
             // apply child tweaks. No top buttons: no search and no other account (see NavigateTitleView)
@@ -486,7 +486,7 @@ class GeneralSettingsPresenter private constructor(context: Context) : BasePrese
             BrowsePresenter.instance(context).sortSectionsByDefault()
             tweaksData.setSuggestionsDisabled(false)
             mPlayerData.setPlaybackMode(PlayerConstants.PLAYBACK_MODE_ALL)
-            searchData.setPopularSearchesDisabled(false)
+            searchData.isPopularSearchesDisabled = false
         }
     }
 

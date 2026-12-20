@@ -90,9 +90,9 @@ class SearchTagsFragment : SearchTagsFragmentBase() {
         searchData = SearchData.instance(context)
 
         setupEventListeners()
-        setKeyboardAutoShowEnabled(searchData.isKeyboardAutoShowEnabled())
-        setKeyboardFixEnabled(searchData.isKeyboardFixEnabled())
-        setTypingCorrectionDisabled(searchData.isTypingCorrectionDisabled())
+        setKeyboardAutoShowEnabled(searchData.isKeyboardAutoShowEnabled)
+        setKeyboardFixEnabled(searchData.isKeyboardFixEnabled)
+        setTypingCorrectionDisabled(searchData.isTypingCorrectionDisabled)
     }
 
     private fun setupEventListeners() {
@@ -216,7 +216,7 @@ class SearchTagsFragment : SearchTagsFragmentBase() {
     }
 
     override fun focusOnResults() {
-        if (searchData.isFocusOnResultsEnabled() && !TextUtils.isEmpty(newQuery)) {
+        if (searchData.isFocusOnResultsEnabled && !TextUtils.isEmpty(newQuery)) {
             super.focusOnResults()
             val rowsSupportFragment = getRowsSupportFragment()
             if (rowsSupportFragment != null) {

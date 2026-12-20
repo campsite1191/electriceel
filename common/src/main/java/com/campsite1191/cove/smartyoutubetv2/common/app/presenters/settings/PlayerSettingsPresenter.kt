@@ -1201,8 +1201,8 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.search_background_playback),
-                { option -> mSearchData.setTempBackgroundModeEnabled(option.isSelected()) },
-                mSearchData.isTempBackgroundModeEnabled()
+                { option -> mSearchData.isTempBackgroundModeEnabled = option.isSelected() },
+                mSearchData.isTempBackgroundModeEnabled
             )
         )
 

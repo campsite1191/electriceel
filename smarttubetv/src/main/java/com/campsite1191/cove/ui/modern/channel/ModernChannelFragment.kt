@@ -143,7 +143,11 @@ class ModernChannelFragment : Fragment(), ChannelView {
         subscribe.setOnFocusChangeListener { _, _ -> updateSubscribeButton() }
         // The channel's menu, which a press opened before (e.g. subscription groups, blocking the channel)
         subscribe.setOnLongClickListener {
-            presenter.getChannel()?.let { VideoMenuPresenter.instance(context).showMenu(it) }
+            val channel = presenter.getChannel()
+            val context = context
+            if (channel != null && context != null) {
+                VideoMenuPresenter.instance(context).showMenu(channel)
+            }
             true
         }
 

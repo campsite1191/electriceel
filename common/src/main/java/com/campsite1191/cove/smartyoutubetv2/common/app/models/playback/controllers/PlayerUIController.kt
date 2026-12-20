@@ -674,7 +674,7 @@ open class PlayerUIController : BasePlayerController() {
         val player = getPlayer() ?: return
 
         // Reset temp mode.
-        getSearchData().setTempBackgroundModeClass(null)
+        getSearchData().tempBackgroundModeClass = null
 
         player.showSubtitles(true)
 
@@ -1404,7 +1404,7 @@ open class PlayerUIController : BasePlayerController() {
     private fun startTempBackgroundMode(clazz: Class<*>) {
         val searchData = getSearchData()
         if (searchData.isTempBackgroundModeEnabled) {
-            searchData.setTempBackgroundModeClass(clazz)
+            searchData.tempBackgroundModeClass = clazz
             finishToBackground()
         }
     }

@@ -692,27 +692,28 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         exoPlayerController.setTrackSelector(trackSelector)
 
         val renderersFactory = TvRenderersFactory(context!!)
-        player = playerInitializer.createPlayer(context!!, renderersFactory, trackSelector)
+        val newPlayer = playerInitializer.createPlayer(context!!, renderersFactory, trackSelector)
+        player = newPlayer
         // The video is decoded onto the SurfaceView (or TextureView) of the playback layout: Media3 follows its
         // holder's lifecycle itself (surface made, changed, destroyed)
         val videoSurface = getSurfaceView()
         if (videoSurface is SurfaceView) {
-            player!!.setVideoSurfaceView(videoSurface)
+            newPlayer.setVideoSurfaceView(videoSurface)
         } else if (videoSurface is TextureView) {
-            player!!.setVideoTextureView(videoSurface)
+            newPlayer.setVideoTextureView(videoSurface)
         }
-        player!!.addListener(object : Player.Listener {
+        newPlayer.addListener(object : Player.Listener {
             override fun onRenderedFirstFrame() {
                 this@PlaybackFragment.onRenderedFirstFrame()
             }
         })
 
-        exoPlayerController.setPlayer(player)
+        exoPlayerController.setPlayer(newPlayer)
         exoPlayerController.setVideoRenderer(renderersFactory.getVideoRenderer())
-        renderersFactory.getSentenceSubtitles().setPlayer(player)
+        renderersFactory.getSentenceSubtitles().setPlayer(newPlayer)
         exoPlayerController.setSentenceSubtitles(renderersFactory.getSentenceSubtitles())
 
-        onPlayerCreated(player!!)
+        onPlayerCreated(newPlayer)
     }
 
     /**
@@ -858,7 +859,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         }
 
         val context = getContext() ?: return false
-        return PlayerClockData.instance(context).isAutoHideEnabled()
+        return PlayerClockData.instance(context).isAutoHideEnabled
     }
 
     /**
