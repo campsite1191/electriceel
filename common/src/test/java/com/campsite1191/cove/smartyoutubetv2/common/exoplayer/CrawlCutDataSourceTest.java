@@ -69,8 +69,8 @@ public class CrawlCutDataSourceTest {
 
     @Before
     public void setUp() {
-        CrawlCutDataSource.sClock = () -> mNow;
-        CrawlCutDataSource.sAverageBitrates = id -> "313".equals(id) ? AVERAGE_KBPS : -1;
+        CrawlCutDataSource.clock = () -> mNow;
+        CrawlCutDataSource.averageBitrates = id -> "313".equals(id) ? AVERAGE_KBPS : -1;
         mUpstream = new FakeUpstream();
         mSource = CrawlCutDataSource.create(mUpstream);
         CurrentLoad.setCurrentLoad(chunk(VIDEO), Thread.currentThread());
@@ -78,8 +78,8 @@ public class CrawlCutDataSourceTest {
 
     @After
     public void tearDown() {
-        CrawlCutDataSource.sClock = SystemClock::elapsedRealtime;
-        CrawlCutDataSource.sAverageBitrates = FormatAttempts::getFormatAverageKbps;
+        CrawlCutDataSource.clock = SystemClock::elapsedRealtime;
+        CrawlCutDataSource.averageBitrates = FormatAttempts::getFormatAverageKbps;
         CurrentLoad.setCurrentLoad(null, null);
         PlaybackSpeed.onChanged(1f);
     }
@@ -165,7 +165,7 @@ public class CrawlCutDataSourceTest {
      */
     @Test
     public void aFormatWithNoAverageIsntCut() throws Exception {
-        CrawlCutDataSource.sAverageBitrates = id -> -1;
+        CrawlCutDataSource.averageBitrates = id -> -1;
         loadFast(3);
 
         assertNull(read(MEDIA, 3_000, 100, 100));
