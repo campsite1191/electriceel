@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The primary play/pause control: the pill surface (fill and 1dp border) as a circle, the focused pill when focused -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <shape android:shape="oval">
+            <solid android:color="?attr/modernFocusedPill" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="?attr/modernSurface20" />
+            <stroke
+                android:width="@dimen/modern_player_pill_border"
+                android:color="?attr/modernSurface20" />
+        </shape>
+    </item>
+</selector>
