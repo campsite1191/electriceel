@@ -167,7 +167,7 @@ internal fun CaptionTrack.getCodecs() = selectedCaptionFormat.codecs
 internal fun CaptionTrack.getBaseUrl(): String? {
     val baseUrlQuery = getBaseUrlQuery() ?: return null
 
-    baseUrlQuery.set("fmt", selectedCaptionFormat.name)
+    baseUrlQuery.set("fmt", selectedCaptionFormat.formatName)
 
     return baseUrlQuery.toString()
 }

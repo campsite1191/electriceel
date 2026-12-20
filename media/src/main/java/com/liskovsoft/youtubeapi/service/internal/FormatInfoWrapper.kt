@@ -440,7 +440,7 @@ internal object FormatInfoWrapper {
 
     private fun getFetchState(): FetchState = FetchState(
         AppService.instance().peekClientPlaybackNonce(),
-        getVideoInfoService().fetchState,
+        getVideoInfoService().getFetchState(),
         mInnertubeResult.isUnplayable,
         mInnertubeResult.client
     )
@@ -518,7 +518,7 @@ internal object FormatInfoWrapper {
      * The next fetch would wait for its client's poToken being made
      */
     @JvmStatic
-    fun isPoTokenToMake(): Boolean = PoTokenGate.isPoTokenToWaitFor(getVideoInfoService().nextClient)
+    fun isPoTokenToMake(): Boolean = PoTokenGate.isPoTokenToWaitFor(getVideoInfoService().getNextClient())
 
     /**
      * The player data before the poToken: on a slow device its load is the longest step (a new player's preprocess ran 10 s on a Realtek
@@ -526,7 +526,7 @@ internal object FormatInfoWrapper {
      * poToken's WebView runs on the main thread mostly.
      */
     private fun warmUpSteps(videoId: String?, run: WarmUps.Recorder) {
-        val client = getVideoInfoService().nextClient
+        val client = getVideoInfoService().getNextClient()
 
         // Before the player data: its request makes its client the one of the player data got with none
         // (see AppServiceCoreCached#firstValidExtractor)
@@ -630,7 +630,7 @@ internal object FormatInfoWrapper {
      * The poToken expires soon, or BotGuard's cooldown is up (see PoTokenGate#refreshPoToken), and no refresh is under way: it's taken
      */
     private fun isPoTokenRefreshToStart(): Boolean {
-        val client = getVideoInfoService().nextClient
+        val client = getVideoInfoService().getNextClient()
 
         return (PoTokenGate.isPoTokenToRefresh(client) || PoTokenGate.isPoTokenToRetry(client)) && mPoTokenRefresh.compareAndSet(false, true)
     }
@@ -710,7 +710,7 @@ internal object FormatInfoWrapper {
         try {
             // Swapped not while a fetch runs: its request and its streams would have different ones, the living room id taken from the
             // new one (see PoTokenGate#getLivingRoomPoTokenId). A fetch doesn't wait for it being made.
-            PoTokenGate.refreshPoToken(getVideoInfoService().nextClient) { swap -> withLock(LOCK_POTOKEN_SWAP) { swap() } }
+            PoTokenGate.refreshPoToken(getVideoInfoService().getNextClient()) { swap -> withLock(LOCK_POTOKEN_SWAP) { swap() } }
         } catch (e: Exception) {
             Log.e(TAG, String.format("Can't make the poToken again: %s", e.message))
         } finally {
@@ -735,7 +735,7 @@ internal object FormatInfoWrapper {
             RxHelper.runAsync({
                 RxHelper.runAsync {
                     try {
-                        val client = getVideoInfoService().nextClient
+                        val client = getVideoInfoService().getNextClient()
                         // The new player made ready first, while fetches run: its load is what a fetch waited for (BG2Y27G3: 2.3 s, the
                         // refresh 8.4 s into it)
                         AppService.instance().preparePlayerDataRefresh(client)
@@ -813,7 +813,7 @@ internal object FormatInfoWrapper {
      */
     @JvmStatic
     fun getClientName(): String {
-        return if (mTryInnertubeFirst) INNERTUBE_CLIENT else getVideoInfoService().clientName
+        return if (mTryInnertubeFirst) INNERTUBE_CLIENT else getVideoInfoService().getClientName()
     }
 
     /**
@@ -861,12 +861,12 @@ internal object FormatInfoWrapper {
      */
     @JvmStatic
     fun allowRestrictedVideos(allow: Boolean) {
-        if (getVideoInfoService().isRestrictedVideosAllowed == allow) {
+        if (getVideoInfoService().isRestrictedVideosAllowed() == allow) {
             return
         }
 
         invalidateCache()
-        getVideoInfoService().isRestrictedVideosAllowed = allow
+        getVideoInfoService().setRestrictedVideosAllowed(allow)
     }
 
     @JvmStatic
