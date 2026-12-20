@@ -85,7 +85,7 @@ class ModeSyncManager private constructor() {
     fun clearKeptModeIfNotKept(minRateHz: Int, skippedRatesMilli: List<Int>?) {
         val mode = keptMode
 
-        if (mode != null && !isKeptRate(mode.getRefreshRate(), minRateHz, skippedRatesMilli)) {
+        if (mode != null && !isKeptRate(mode.refreshRate, minRateHz, skippedRatesMilli)) {
             clearKeptMode()
         }
     }

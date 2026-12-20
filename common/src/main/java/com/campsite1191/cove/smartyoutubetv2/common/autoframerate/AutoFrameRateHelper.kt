@@ -88,7 +88,7 @@ class AutoFrameRateHelper private constructor(context: Context?) {
     fun getRefreshRate(targetMode: Mode?): Float {
         val mode = targetMode ?: syncHelper.getCurrentMode()
 
-        return mode?.getRefreshRate() ?: 0f
+        return mode?.refreshRate ?: 0f
     }
 
     /**
@@ -122,7 +122,7 @@ class AutoFrameRateHelper private constructor(context: Context?) {
                     syncHelper.setResolutionSwitchEnabled(true)
                     //syncMode(mCurrentFormat.first, mCurrentFormat.second);
                 } else {
-                    //syncMode(originalMode.getPhysicalWidth(), newMode.getRefreshRate());
+                    //syncMode(originalMode.getPhysicalWidth(), newMode.refreshRate);
                     syncHelper.setResolutionSwitchEnabled(false)
                 }
             }
@@ -147,7 +147,7 @@ class AutoFrameRateHelper private constructor(context: Context?) {
             return false
         }
 
-        return DisplaySyncHelper.getCadenceError(currentMode.getRefreshRate(), correctFrameRate(format)) <
+        return DisplaySyncHelper.getCadenceError(currentMode.refreshRate, correctFrameRate(format)) <
             DisplaySyncHelper.MATCH_TOLERANCE
     }
 
