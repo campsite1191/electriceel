@@ -981,7 +981,6 @@ public final class Video {
         playlistInfo = metadata.getPlaylistInfo();
         isSubscribed = metadata.isSubscribed();
         likeCount = metadata.getLikeCount();
-        dislikeCount = metadata.getDislikeCount();
         commentCount = metadata.getCommentCount();
         subscriberCount = metadata.getSubscriberCount();
         notificationStates = metadata.getNotificationStates();

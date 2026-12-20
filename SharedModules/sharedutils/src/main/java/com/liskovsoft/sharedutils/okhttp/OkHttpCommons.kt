@@ -11,7 +11,6 @@ import okhttp3.CipherSuite
 import okhttp3.ConnectionPool
 import okhttp3.ConnectionSpec
 import okhttp3.OkHttpClient
-import okhttp3.Protocol
 import okhttp3.TlsVersion
 import okhttp3.logging.HttpLoggingInterceptor
 import java.security.KeyStore
@@ -246,18 +245,6 @@ internal class OkHttpCommons private constructor() {
             }
         }
 
-        /**
-         * Fix for [okhttp3.internal.http2.StreamResetException]: stream was reset: CANCEL<br></br>
-         * Force HTTP 1.1 protocol<br></br>
-         * Happen when frequently do interrupt/create stream<br></br>
-         * https://stackoverflow.com/questions/53648852/how-to-solve-okhttp3-internal-http2-streamresetexception-stream-was-reset-refu<br/>
-         * https://github.com/square/okhttp/issues/3955
-         */
-        @JvmStatic
-        private fun fixStreamResetError(okBuilder: OkHttpClient.Builder) {
-            okBuilder.protocols(listOf(Protocol.HTTP_1_1))
-        }
-
         @JvmStatic
         fun setupBuilder(okBuilder: OkHttpClient.Builder): OkHttpClient.Builder {
             //if (VERSION.SDK_INT <= 19) { // add TLS 1.2 on old devices
@@ -267,7 +254,6 @@ internal class OkHttpCommons private constructor() {
             setupConnectionFix(okBuilder)
             setupConnectionParams(okBuilder)
             configureToIgnoreCertificate(okBuilder)
-            fixStreamResetError(okBuilder) // Should I move the line to Retrofit utils?
             enableRequestScope(okBuilder)
             enableDecompression(okBuilder)
             //enableRateLimiter(okBuilder)
