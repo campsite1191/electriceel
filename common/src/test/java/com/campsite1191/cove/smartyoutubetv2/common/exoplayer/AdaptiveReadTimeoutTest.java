@@ -37,13 +37,13 @@ public class AdaptiveReadTimeoutTest {
     @Before
     public void setUp() {
         AdaptiveReadTimeout.reset();
-        AdaptiveReadTimeout.sClock = () -> mNow[0];
+        AdaptiveReadTimeout.clock = () -> mNow[0];
     }
 
     @After
     public void tearDown() {
         AdaptiveReadTimeout.reset();
-        AdaptiveReadTimeout.sClock = android.os.SystemClock::elapsedRealtime;
+        AdaptiveReadTimeout.clock = android.os.SystemClock::elapsedRealtime;
     }
 
     /**
