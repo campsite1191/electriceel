@@ -31,7 +31,7 @@ open class DebugInfoMediaCodecVideoRenderer : MediaCodecVideoRenderer {
     /**
      * Told, on the playback thread, of the keyframe the decoder started from to reach a position (see #setKeyframeListener)
      */
-    interface KeyframeListener {
+    fun interface KeyframeListener {
         /**
          * @param keyframeUs its time, as a seek's (the period's)
          * @param positionUs the position it's decoded to, as a seek's

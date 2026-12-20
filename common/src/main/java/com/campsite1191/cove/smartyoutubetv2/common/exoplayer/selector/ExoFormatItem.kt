@@ -8,7 +8,6 @@ import com.campsite1191.cove.sharedutils.helpers.Helpers
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.track.SubtitleTrack
 import com.campsite1191.cove.smartyoutubetv2.sabr.parser.models.SabrFormatMetadata
-import java.util.Set
 
 class ExoFormatItem : FormatItem {
     private var kind = 0
