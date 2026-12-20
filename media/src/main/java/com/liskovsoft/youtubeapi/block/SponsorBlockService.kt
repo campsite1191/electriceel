@@ -40,9 +40,10 @@ class SponsorBlockService private constructor() {
         }
 
         val hashedSegmentList: HashedSegmentList? = RetrofitHelper.get(wrapper)
+        val entries = hashedSegmentList?.getEntries()
 
-        if (hashedSegmentList != null && hashedSegmentList.getEntries() != null) {
-            for (entry in hashedSegmentList.getEntries()) {
+        if (entries != null) {
+            for (entry in entries) {
                 if (videoIdHash == entry.getVideoId()) {
                     return SegmentList.from(entry.getSegments())
                 }
