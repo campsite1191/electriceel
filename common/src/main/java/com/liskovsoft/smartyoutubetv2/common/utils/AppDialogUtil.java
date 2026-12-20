@@ -525,36 +525,6 @@ public class AppDialogUtil {
         return OptionCategory.from(SUBTITLE_STYLES_ID, OptionCategory.TYPE_RADIO_LIST, videoZoomTitle, options);
     }
 
-    public static OptionItem createExcludeFromContentBlockButton(
-            Context context,  Video video, MediaServiceManager serviceManager, Runnable onClose) {
-        return UiOptionItem.from(
-                context.getString(
-                        SponsorBlockData.instance(context).isChannelExcluded(video.channelId) ?
-                                R.string.content_block_stop_excluding_channel :
-                                R.string.content_block_exclude_channel),
-                optionItem -> {
-                    if (video.hasChannel()) {
-                        SponsorBlockData.instance(context).toggleExcludeChannel(video.channelId);
-                        if (onClose != null) {
-                            onClose.run();
-                        }
-                    } else {
-                        MessageHelpers.showMessage(context, R.string.wait_data_loading);
-
-                        serviceManager.loadMetadata(
-                                video,
-                                metadata -> {
-                                    video.sync(metadata);
-                                    SponsorBlockData.instance(context).excludeChannel(video.channelId);
-                                    if (onClose != null) {
-                                        onClose.run();
-                                    }
-                                }
-                        );
-                    }
-                });
-    }
-
     public static OptionCategory createSpeedListCategory(Context context, PlayerManager playbackController) {
         PlayerData playerData = PlayerData.instance(context);
         List<OptionItem> items = new ArrayList<>();

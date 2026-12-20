@@ -44,8 +44,6 @@ public class SponsorBlockSettingsPresenter extends BasePresenter<Void> {
      * The rows of the panel show shows (see SettingsPanel)
      */
     public void appendRows(SettingsRows settingsPresenter) {
-        appendSponsorBlockSwitch(settingsPresenter);
-        appendExcludeChannelButton(settingsPresenter);
         appendActionsCategory(settingsPresenter);
         appendColorMarkersCategory(settingsPresenter);
         appendIgnoreShortSegmentsCategory(settingsPresenter);
@@ -55,27 +53,6 @@ public class SponsorBlockSettingsPresenter extends BasePresenter<Void> {
 
     public void show() {
         show(null);
-    }
-
-    private void appendSponsorBlockSwitch(SettingsRows settingsPresenter) {
-        Video video = null;
-
-        if (getViewManager().getTopView() == PlaybackView.class) {
-            video = PlaybackPresenter.instance(getContext()).getVideo();
-        }
-
-        final String channelId = video != null ? video.channelId : null;
-        boolean isChannelExcluded = mSponsorBlockData.isChannelExcluded(channelId);
-
-        OptionItem sponsorBlockOption = UiOptionItem.from(getContext().getString(R.string.enable) + " SponsorBlock",
-                option -> {
-                    mSponsorBlockData.setSponsorBlockEnabled(option.isSelected());
-                    mSponsorBlockData.stopExcludingChannel(channelId);
-                },
-                !isChannelExcluded && mSponsorBlockData.isSponsorBlockEnabled()
-        );
-
-        settingsPresenter.appendSingleSwitch(sponsorBlockOption);
     }
 
     private void appendActionsCategory(SettingsRows settingsPresenter) {
@@ -165,17 +142,6 @@ public class SponsorBlockSettingsPresenter extends BasePresenter<Void> {
                 mSponsorBlockData.isAltServerEnabled()));
 
         settingsPresenter.appendToggleCategory(getContext().getString(R.string.player_other), options);
-    }
-
-    private void appendExcludeChannelButton(SettingsRows settingsPresenter) {
-        Video video = PlaybackPresenter.instance(getContext()).getVideo();
-
-        if (video == null || getViewManager().getTopView() != PlaybackView.class) {
-            return;
-        }
-
-        settingsPresenter.appendSingleButton(AppDialogUtil.createExcludeFromContentBlockButton(getContext(), video, MediaServiceManager.instance(),
-                () -> AppDialogPresenter.instance(getContext()).closeDialog()));
     }
 
     private CharSequence getColoredString(int strResId, int colorResId) {

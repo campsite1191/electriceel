@@ -40,20 +40,17 @@ public class SponsorBlockDataTest {
 
         prefs.onAccountChanged(TestAccounts.FIRST);
         data.setAction(SponsorSegment.CATEGORY_SPONSOR, SponsorBlockData.ACTION_SHOW_DIALOG);
-        data.excludeChannel(CHANNEL_ID);
 
         prefs.onAccountChanged(TestAccounts.SECOND);
 
         // Starts from the defaults, not the other account's
         assertEquals(SponsorBlockData.ACTION_SKIP_WITH_TOAST, data.getAction(SponsorSegment.CATEGORY_SPONSOR));
-        assertFalse(data.isChannelExcluded(CHANNEL_ID));
 
         data.setIgnoredDurationMs(10_000);
 
         prefs.onAccountChanged(TestAccounts.FIRST);
 
         assertEquals(SponsorBlockData.ACTION_SHOW_DIALOG, data.getAction(SponsorSegment.CATEGORY_SPONSOR));
-        assertTrue(data.isChannelExcluded(CHANNEL_ID));
         assertEquals(5_000, data.getIgnoredDurationMs());
 
         prefs.onAccountChanged(TestAccounts.SECOND);

@@ -31,10 +31,8 @@ public class SponsorBlockData implements ProfileChangeListener {
     @SuppressLint("StaticFieldLeak")
     private static SponsorBlockData sInstance;
     private final AppPrefs mAppPrefs;
-    private boolean mIsSponsorBlockEnabled;
     private final Set<String> mColorCategories = new LinkedHashSet<>();
     private final Set<SegmentAction> mActions = new LinkedHashSet<>();
-    private final Set<String> mExcludedChannels = new LinkedHashSet<>();
     private boolean mIsDontSkipSegmentAgainEnabled;
     private boolean mIsPaidContentNotificationEnabled;
     private long mIgnoredDurationMs;
@@ -142,32 +140,6 @@ public class SponsorBlockData implements ProfileChangeListener {
         return !mColorCategories.isEmpty();
     }
 
-    public void excludeChannel(String channelId) {
-        mExcludedChannels.add(channelId);
-        persistState();
-    }
-
-    public void stopExcludingChannel(String channelId) {
-        mExcludedChannels.remove(channelId);
-        persistState();
-    }
-
-    public boolean isChannelExcluded(String channelId) {
-        return mExcludedChannels.contains(channelId);
-    }
-
-    public void toggleExcludeChannel(String channelId) {
-        if (channelId == null) {
-            return;
-        }
-
-        if (isChannelExcluded(channelId)) {
-            stopExcludingChannel(channelId);
-        } else {
-            excludeChannel(channelId);
-        }
-    }
-
     public Set<SegmentAction> getActions() {
         return Collections.unmodifiableSet(mActions);
     }
@@ -190,15 +162,6 @@ public class SponsorBlockData implements ProfileChangeListener {
             }
         }
 
-        persistState();
-    }
-
-    public boolean isSponsorBlockEnabled() {
-        return mIsSponsorBlockEnabled;
-    }
-
-    public void setSponsorBlockEnabled(boolean enabled) {
-        mIsSponsorBlockEnabled = enabled;
         persistState();
     }
 
@@ -252,14 +215,14 @@ public class SponsorBlockData implements ProfileChangeListener {
 
         String[] split = Helpers.splitData(data);
 
-        mIsSponsorBlockEnabled = Helpers.parseBoolean(split, 0, VERSION.SDK_INT > 19); // Android 4 may have memory problems
+        // index 0: the removed global switch
         // categories: index 2
         // don't skip segment
         // colorMarkers: index 4
         String actions = Helpers.parseStr(split, 6);
         String colorCategories = Helpers.parseStr(split, 7);
         mIsDontSkipSegmentAgainEnabled = Helpers.parseBoolean(split, 8, true);
-        String excludedChannels = Helpers.parseStr(split, 9);
+        // excluded channels: index 9 (removed)
         mIsPaidContentNotificationEnabled = Helpers.parseBoolean(split, 10, true);
         mIgnoredDurationMs = Helpers.parseLong(split, 11, 5_000);
 
@@ -273,16 +236,6 @@ public class SponsorBlockData implements ProfileChangeListener {
             mColorCategories.clear();
 
             mColorCategories.addAll(mAllCategories);
-        }
-
-        if (excludedChannels != null) {
-            String[] channelsArr = Helpers.splitArray(excludedChannels);
-
-            mExcludedChannels.clear();
-
-            mExcludedChannels.addAll(Arrays.asList(channelsArr));
-        } else {
-            mExcludedChannels.clear();
         }
 
         // Another account's are left otherwise
@@ -324,12 +277,11 @@ public class SponsorBlockData implements ProfileChangeListener {
     private void persistState() {
         String colorCategories = Helpers.mergeArray(mColorCategories.toArray());
         String actions = Helpers.mergeArray(mActions.toArray());
-        String excludedChannels = Helpers.mergeArray(mExcludedChannels.toArray());
 
         mAppPrefs.setProfileData(SPONSOR_BLOCK_DATA, Helpers.mergeData(
-                mIsSponsorBlockEnabled, null, null, null,
+                null, null, null, null,
                 null, null, actions, colorCategories, mIsDontSkipSegmentAgainEnabled,
-                excludedChannels, mIsPaidContentNotificationEnabled, mIgnoredDurationMs
+                null, mIsPaidContentNotificationEnabled, mIgnoredDurationMs
         ));
     }
 

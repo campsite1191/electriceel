@@ -44,11 +44,7 @@ public class SponsorBlockController extends BasePlayerController {
     private MediaItemService mMediaItemService;
     private List<SponsorSegment> mActiveSegments;
     private long mLastSkipPosMs;
-    private boolean mSkipExclude;
-    private String mToggledVideoId;
-    private boolean mIsToggledVideoEnabled;
     private Disposable mSegmentsAction;
-    private Observable<List<SponsorSegment>> mCachedSegmentsAction;
     private String mVideoId;
 
     public static class SegmentAction {
@@ -95,11 +91,6 @@ public class SponsorBlockController extends BasePlayerController {
 
     @Override
     public void onNewVideo(Video item) {
-        mSkipExclude = false;
-        // The toggle lasts until a different video is played. Reloads of the same video keep it.
-        if (item == null || !Helpers.equals(mToggledVideoId, item.videoId)) {
-            mToggledVideoId = null;
-        }
         if (getPlayer() != null) {
             getPlayer().setSeekBarSegments(null); // reset colors
         }
@@ -113,25 +104,7 @@ public class SponsorBlockController extends BasePlayerController {
             return;
         }
 
-        boolean enabled = isSponsorBlockEnabled(item, item != null ? item.channelId : null);
-        getPlayer().setButtonState(R.id.action_content_block, enabled ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
-
-        if (enabled) {
-            updateSponsorSegmentsAndWatch(item);
-        }
-    }
-
-    @Override
-    public void onMetadata(MediaItemMetadata metadata) {
-        // Disable sponsor for the live streams.
-        // Fix when using remote control.
-        // Got channel id. Check the exclusions.
-        if (!isSponsorBlockEnabled(getVideo(), metadata.getChannelId())) {
-            if (getPlayer() != null) {
-                getPlayer().setButtonState(R.id.action_content_block, PlayerUI.BUTTON_OFF);
-            }
-            disposeActions();
-        }
+        updateSponsorSegmentsAndWatch(item);
     }
 
     @Override
@@ -139,72 +112,17 @@ public class SponsorBlockController extends BasePlayerController {
         disposeActions();
     }
 
-    @Override
-    public void onButtonClicked(int buttonId, int buttonState) {
-        if (getPlayer() == null) {
-            return;
-        }
-
-        if (buttonId == R.id.action_content_block) {
-            Video video = getVideo();
-
-            // Toggle for the current video only
-            if (video != null && video.videoId != null) {
-                mToggledVideoId = video.videoId;
-                mIsToggledVideoEnabled = buttonState != PlayerUI.BUTTON_ON;
-            }
-
-            onVideoLoaded(video);
-        }
-    }
-
-    @Override
-    public void onButtonLongClicked(int buttonId, int buttonState) {
-        if (buttonId == R.id.action_content_block) {
-            SponsorBlockSettingsPresenter.instance(getContext()).show(() -> {
-                if (getPlayer() != null) {
-                    onVideoLoaded(getVideo());
-                }
-            });
-        }
-    }
-
-    private boolean checkVideo(Video video) {
-        //return video != null && !video.isLive && !video.isUpcoming;
-        return video != null;
-    }
-
-    /**
-     * The per-video toggle wins over the channel exclusion, which wins over the global switch
-     */
-    private boolean isSponsorBlockEnabled(Video video, String channelId) {
-        if (!checkVideo(video)) {
-            return false;
-        }
-
-        if (mToggledVideoId != null && mToggledVideoId.equals(video.videoId)) {
-            return mIsToggledVideoEnabled;
-        }
-
-        return getSponsorBlockData().isSponsorBlockEnabled() && !isChannelExcluded(channelId);
-    }
-
     private void updateSponsorSegmentsAndWatch(Video item) {
         if (item == null || item.videoId == null || item.isLive || getSponsorBlockData().getEnabledCategories().isEmpty()) {
             mActiveSegments = null;
-            mCachedSegmentsAction = null;
             return;
         }
 
-        if (!Helpers.equals(mVideoId, item.videoId) || mCachedSegmentsAction == null) {
-            // NOTE: SponsorBlock (when happened java.net.SocketTimeoutException) could block whole application with Schedulers.io()
-            // Because Schedulers.io() reuses blocked threads in RxJava 2: https://github.com/ReactiveX/RxJava/issues/6542
-            mCachedSegmentsAction = mMediaItemService.getSponsorSegmentsObserve(item.videoId, getSponsorBlockData().getEnabledCategories())
-                    .cache();
-            mVideoId = item.videoId;
-        }
+        mVideoId = item.videoId;
 
-        mSegmentsAction = mCachedSegmentsAction
+        // NOTE: SponsorBlock (when happened java.net.SocketTimeoutException) could block whole application with Schedulers.io()
+        // Because Schedulers.io() reuses blocked threads in RxJava 2: https://github.com/ReactiveX/RxJava/issues/6542
+        mSegmentsAction = mMediaItemService.getSponsorSegmentsObserve(item.videoId, getSponsorBlockData().getEnabledCategories())
                 .flatMap(this::startSponsorWatcher)
                 .subscribe(
                         this::skipSegment,
@@ -501,9 +419,5 @@ public class SponsorBlockController extends BasePlayerController {
         if (dialogPresenter.isDialogShown() && dialogPresenter.getId() == CONTENT_BLOCK_ID) {
             dialogPresenter.closeDialog();
         }
-    }
-
-    private boolean isChannelExcluded(String channelId) {
-        return !mSkipExclude && getSponsorBlockData().isChannelExcluded(channelId);
     }
 }

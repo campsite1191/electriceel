@@ -1503,7 +1503,6 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
         mMenuMapping.put(MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS, new MenuAction(this::appendSearchSubscriptionsButton, true));
         mMenuMapping.put(MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS, new MenuAction(this::appendSearchMyVideosButton, true));
         mMenuMapping.put(MainUIData.MENU_ITEM_SUBSCRIBE, new MenuAction(this::appendSubscribeButton, false));
-        mMenuMapping.put(MainUIData.MENU_ITEM_EXCLUDE_FROM_CONTENT_BLOCK, new MenuAction(this::appendToggleExcludeFromContentBlockButton, false));
         mMenuMapping.put(MainUIData.MENU_ITEM_PIN_TO_SIDEBAR, new MenuAction(this::appendTogglePinVideoToSidebarButton, false));
         mMenuMapping.put(MainUIData.MENU_ITEM_ADD_TO_HOME_ROWS, new MenuAction(this::appendToggleHomeRowButton, false));
         mMenuMapping.put(MainUIData.MENU_ITEM_SAVE_REMOVE_PLAYLIST, new MenuAction(this::appendSaveRemovePlaylistButton, false));

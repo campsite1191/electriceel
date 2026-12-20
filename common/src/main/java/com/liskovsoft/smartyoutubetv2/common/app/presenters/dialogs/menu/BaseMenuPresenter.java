@@ -49,7 +49,6 @@ public abstract class BaseMenuPresenter extends BasePresenter<Void> {
     private boolean mIsAddToNewPlaylistEnabled;
     private boolean mIsToggleHistoryEnabled;
     private boolean mIsClearHistoryEnabled;
-    private boolean mIsExcludeFromContentBlockEnabled;
     private boolean mIsRenamePlaylistEnabled;
     private boolean mIsCopyPlaylistToYouTubeEnabled;
     private boolean mIsMergePlaylistEnabled;
@@ -917,20 +916,6 @@ public abstract class BaseMenuPresenter extends BasePresenter<Void> {
                         })));
     }
 
-    protected void appendToggleExcludeFromContentBlockButton() {
-        if (!mIsExcludeFromContentBlockEnabled) {
-            return;
-        }
-
-        Video original = getVideo();
-
-        if (original == null || !(original.hasChannel() || original.hasVideo())) {
-            return;
-        }
-
-        getDialogPresenter().appendSingleButton(AppDialogUtil.createExcludeFromContentBlockButton(getContext(), original, mServiceManager, this::closeDialog));
-    }
-
     protected void updateEnabledMenuItems() {
         MainUIData mainUIData = MainUIData.instance(getContext());
         int menu = getMenu();
@@ -948,6 +933,5 @@ public abstract class BaseMenuPresenter extends BasePresenter<Void> {
         mIsAddToNewPlaylistEnabled = mainUIData.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_ADD_TO_NEW_PLAYLIST);
         mIsToggleHistoryEnabled = mainUIData.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_TOGGLE_HISTORY);
         mIsClearHistoryEnabled = mainUIData.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_CLEAR_HISTORY);
-        mIsExcludeFromContentBlockEnabled = mainUIData.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_EXCLUDE_FROM_CONTENT_BLOCK);
     }
 }

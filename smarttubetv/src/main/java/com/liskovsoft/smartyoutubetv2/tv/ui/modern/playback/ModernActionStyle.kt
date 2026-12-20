@@ -41,7 +41,6 @@ object ModernActionStyle {
         icon(CommonR.id.action_sound_off, R.drawable.modern_ic_volume_off, R.drawable.modern_ic_volume_off_filled)
         icon(CommonR.id.action_audio_only, R.drawable.modern_ic_headphones, R.drawable.modern_ic_headphones_filled)
         icon(CommonR.id.action_afr, R.drawable.modern_ic_hd, R.drawable.modern_ic_hd_filled)
-        icon(CommonR.id.action_content_block, R.drawable.modern_ic_sponsor_block, R.drawable.modern_ic_sponsor_block_filled)
         icon(CommonR.id.action_video_stats, R.drawable.modern_ic_bar_chart, R.drawable.modern_ic_bar_chart_filled)
         icon(CommonR.id.action_next_frame, R.drawable.modern_ic_next_frame, R.drawable.modern_ic_next_frame_filled)
         icon(CommonR.id.action_timestamps, R.drawable.modern_ic_timestamps, R.drawable.modern_ic_timestamps_filled)
