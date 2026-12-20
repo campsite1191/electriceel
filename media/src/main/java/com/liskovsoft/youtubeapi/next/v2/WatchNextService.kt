@@ -41,7 +41,7 @@ internal open class WatchNextService {
     }
 
     fun getMetadata(item: MediaItem): MediaItemMetadata? {
-        return getMetadata(item.videoId, item.playlistId, item.playlistIndex)
+        return getMetadata(item.getVideoId(), item.getPlaylistId(), item.getPlaylistIndex())
     }
 
     open fun getMetadata(videoId: String?, playlistId: String?, playlistIndex: Int): MediaItemMetadata? {
@@ -59,8 +59,8 @@ internal open class WatchNextService {
         }
 
         return MediaItemMetadataImpl(watchNext).apply {
-            channelId?.let {
-                ChannelGroupServiceImpl.cachedChannel = ItemImpl(it, author, authorImageUrl)
+            getChannelId()?.let {
+                ChannelGroupServiceImpl.cachedChannel = ItemImpl(it, getAuthor(), getAuthorImageUrl())
                 // Signed out, or answered without the account (see getWatchNext): its subscription says nothing of the account's, and
                 // the one kept on the device is shown
                 if (!YouTubeSignInService.instance().isSigned || answer.isSignedOut) {
@@ -69,8 +69,8 @@ internal open class WatchNextService {
                         collaborator.isSubscribedOverride = ChannelGroupServiceImpl.isSubscribed(collaborator.getChannelId())
                     }
                 } else {
-                    if (isSubscribed != ChannelGroupServiceImpl.isSubscribed(it)) {
-                        ChannelGroupServiceImpl.subscribe(isSubscribed, it, author, authorImageUrl)
+                    if (isSubscribed() != ChannelGroupServiceImpl.isSubscribed(it)) {
+                        ChannelGroupServiceImpl.subscribe(isSubscribed(), it, getAuthor(), getAuthorImageUrl())
                     }
 
                     // The Notifications kept on the device are the selected account's

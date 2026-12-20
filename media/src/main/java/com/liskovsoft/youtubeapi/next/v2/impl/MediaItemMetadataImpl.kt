@@ -153,11 +153,11 @@ internal data class MediaItemMetadataImpl(private val watchNextResult: WatchNext
             ?.filter { it.getItemWrappers() != null }
             ?.mapIndexed { idx, it -> SuggestionsGroup(it).apply {
                 // Replace "Up Next" with real playlist name
-                if (idx == 0 && playlistInfo?.title != null) {
-                    title = playlistInfo?.title
+                if (idx == 0 && getPlaylistInfo()?.getTitle() != null) {
+                    setTitle(getPlaylistInfo()?.getTitle())
                 }
                 // Unnamed sections have space in names " ". Remove spaces to improve further parsing
-                title = title?.trim()
+                setTitle(getTitle()?.trim())
             }}
         if (list?.isNotEmpty() == true)
             list
@@ -165,7 +165,7 @@ internal data class MediaItemMetadataImpl(private val watchNextResult: WatchNext
             // In rare cases first chip item contains all shelfs
             suggestedSections?.firstOrNull()?.getChipItems()?.firstOrNull()?.run {
                 val chipTitle = getTitle() // shelfs inside a chip aren't have a titles
-                getShelfItems()?.map { it?.let { SuggestionsGroup(it).apply { title = title ?: chipTitle } } }
+                getShelfItems()?.map { it?.let { SuggestionsGroup(it).apply { setTitle(getTitle() ?: chipTitle) } } }
             }
     }
 
@@ -216,7 +216,7 @@ internal data class MediaItemMetadataImpl(private val watchNextResult: WatchNext
     private val notificationStateList by lazy {
         val currentId = notificationPreference?.getCurrentStateId()
         val result = notificationPreference?.getItems()?.mapNotNull {
-            it?.let { NotificationStateImpl(it, currentId, channelId, params, isSubscribed) }
+            it?.let { NotificationStateImpl(it, currentId, getChannelId(), getParams(), isSubscribed()) }
         }
 
         result?.forEach { it.allStates = result }

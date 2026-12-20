@@ -1,24 +1,24 @@
-package com.liskovsoft.mediaserviceinterfaces.data;
-
-import java.util.Set;
+package com.liskovsoft.mediaserviceinterfaces.data
 
 /**
  * Community lists of channels that publish AI-generated content.<br/>
  * https://github.com/Override92/AiSList
  */
-public interface AiSListData {
+interface AiSListData {
     /**
      * Channels with high confidence of using AI-generated content.<br/>
      * Lowercase handles with the leading "@".
      */
-    Set<String> getBlocklist();
+    fun getBlocklist(): Set<String>
+
     /**
      * Channels with moderate confidence of using AI-generated content.<br/>
      * Lowercase handles with the leading "@".
      */
-    Set<String> getWarnlist();
+    fun getWarnlist(): Set<String>
+
     /**
      * Time of the last successful download or 0.
      */
-    long getUpdatedTimeMs();
+    fun getUpdatedTimeMs(): Long
 }

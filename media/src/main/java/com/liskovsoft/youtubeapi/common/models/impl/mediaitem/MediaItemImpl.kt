@@ -54,7 +54,7 @@ internal open class WrapperMediaItem(internal val itemWrapper: ItemWrapper): Bas
     override val feedbackTokenItem2 by lazy { itemWrapper.getFeedbackToken2() }
     override val feedbackEndpointItem by lazy { itemWrapper.getFeedbackEndpoint()?.let {
             // Ignore endpoint on channels. It mainly contains only channel id (useless)
-            if (videoId == null)
+            if (getVideoId() == null)
                 return@let null
 
             val (tag, params) = it
@@ -76,7 +76,7 @@ internal open class WrapperMediaItem(internal val itemWrapper: ItemWrapper): Bas
  * YouTube gives for any video (see PanelService.getHomeFeedbackEndpoint). Not a playlist: its video id is the first video's.
  */
 internal class HomeFeedbackMediaItem(itemWrapper: ItemWrapper): WrapperMediaItem(itemWrapper) {
-    override val feedbackEndpointItem by lazy { videoId?.takeIf { type == MediaItem.TYPE_VIDEO }?.let { PanelService.getHomeFeedbackEndpoint(it) } }
+    override val feedbackEndpointItem by lazy { getVideoId()?.takeIf { getType() == MediaItem.TYPE_VIDEO }?.let { PanelService.getHomeFeedbackEndpoint(it) } }
 }
 
 internal class NextMediaItem(private val nextVideoItem: NextVideoItem): BaseMediaItem() {

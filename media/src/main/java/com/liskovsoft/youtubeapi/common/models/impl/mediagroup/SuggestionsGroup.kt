@@ -21,7 +21,7 @@ internal data class SuggestionsGroup(val shelf: ShelfRenderer): MediaGroup {
 
     private val titleItem by lazy { shelf.getTitle() }
     private val mediaItemList by lazy { (shelves?.flatMap { it.getItemWrappers() ?: emptyList() } ?: shelf.getItemWrappers())
-        ?.mapIndexed { index, it -> it?.let { WrapperMediaItem(it).apply { playlistIndex = index } } } }
+        ?.mapIndexed { index, it -> it?.let { WrapperMediaItem(it).apply { setPlaylistIndex(index) } } } }
     private val nextPageKeyVal by lazy { shelf.getContinuationToken() }
 
     override fun getType(): Int {
@@ -69,7 +69,7 @@ internal data class SuggestionsGroup(val shelf: ShelfRenderer): MediaGroup {
     }
 
     override fun isEmpty(): Boolean {
-        return mediaItems.isNullOrEmpty()
+        return getMediaItems().isNullOrEmpty()
     }
 
     override fun getTopic(): Int {
@@ -112,21 +112,21 @@ internal data class SuggestionsGroup(val shelf: ShelfRenderer): MediaGroup {
                         val mediaItem = WrapperMediaItem(itemWrapper)
 
                         // In case can't find a position of item inside browse playlist query. So using position inside group instead.
-                        if (mediaItem.playlistIndex == -1 && mediaItem.playlistId != null) {
-                            mediaItem.playlistIndex = i
+                        if (mediaItem.getPlaylistIndex() == -1 && mediaItem.getPlaylistId() != null) {
+                            mediaItem.setPlaylistIndex(i)
                         }
 
-                        mediaItem.params = baseGroup.params
+                        mediaItem.setParams(baseGroup.getParams())
                         mediaItems.add(mediaItem)
                     }
                 }
             }
 
             // Fix duplicated items after previous group reuse
-            newGroup.mediaItems = mediaItems.ifEmpty { null }
+            newGroup.setMediaItems(mediaItems.ifEmpty { null })
             val nextKey = continuation.getContinuationToken()
-            newGroup.nextPageKey = nextKey
-            newGroup.title = baseGroup.title
+            newGroup.setNextPageKey(nextKey)
+            newGroup.setTitle(baseGroup.getTitle())
 
             return newGroup
         }

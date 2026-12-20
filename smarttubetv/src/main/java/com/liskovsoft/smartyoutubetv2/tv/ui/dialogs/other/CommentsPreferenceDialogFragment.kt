@@ -90,7 +90,7 @@ class CommentsPreferenceDialogFragment : LeanbackPreferenceDialogFragment() {
 
         receiver.setCallback(object : CommentsReceiver.Callback {
             override fun onCommentGroup(commentGroup: CommentGroup?) {
-                val comments = commentGroup?.comments
+                val comments = commentGroup?.getComments()
                 if (commentGroup == null || comments == null) {
                     chatState.loadingMessage = receiver.errorMessage
                     return
@@ -98,11 +98,11 @@ class CommentsPreferenceDialogFragment : LeanbackPreferenceDialogFragment() {
 
                 for (commentItem in comments) {
                     if (ChatItemMessage.shouldSplit(commentItem)) {
-                        for (splitItem in ChatItemMessage.fromSplit(view.context, commentItem)) {
+                        for (splitItem in ChatItemMessage.fromSplit(view.context, commentItem!!)) {
                             appendMessage(splitItem)
                         }
                     } else {
-                        appendMessage(ChatItemMessage.from(view.context, commentItem))
+                        appendMessage(ChatItemMessage.from(view.context, commentItem!!))
                     }
                 }
 
@@ -114,7 +114,7 @@ class CommentsPreferenceDialogFragment : LeanbackPreferenceDialogFragment() {
 
                 // Fix small replies list that can be continued (Show more replies link).
                 // On the such list 'onLoadMore' isn't called.
-                if (chatState.messages.size <= 10 && commentGroup.nextCommentsKey != null) {
+                if (chatState.messages.size <= 10 && commentGroup.getNextCommentsKey() != null) {
                     receiver.onLoadMore(currentGroup)
                 }
             }
@@ -143,7 +143,7 @@ class CommentsPreferenceDialogFragment : LeanbackPreferenceDialogFragment() {
             }
 
             override fun onSync(commentItem: CommentItem) {
-                syncMessage(ChatItemMessage.from(view.context, commentItem))
+                syncMessage(ChatItemMessage.from(view.context, commentItem!!))
             }
         })
 

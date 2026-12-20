@@ -1,76 +1,77 @@
-package com.liskovsoft.mediaserviceinterfaces.data;
+package com.liskovsoft.mediaserviceinterfaces.data
 
 /**
  * A card of the end screen a creator puts over the last seconds of a video (YouTube's end screen): a video, a playlist,
  * a channel or a link. Where it sits is given in fractions of the video's frame, as the creator placed it.
  */
-public interface EndScreenItem {
-    int TYPE_VIDEO = 0;
-    int TYPE_PLAYLIST = 1;
-    int TYPE_CHANNEL = 2;
-    int TYPE_LINK = 3;
-
-    /**
-     * One of the TYPE_* constants, -1 for a kind of card this doesn't know
-     */
-    int getType();
-    String getTitle();
+interface EndScreenItem {
+    fun getType(): Int
+    fun getTitle(): String?
 
     /**
      * E.g. the views of a video, the author of a playlist, the site of a link or the description of a channel
      */
-    String getMetadata();
+    fun getMetadata(): String?
 
     /**
      * The length of a video (e.g. 36:54) or the size of a playlist (e.g. 104 videos), null for the others
      */
-    String getBadge();
-    String getImageUrl();
-    String getVideoId();
+    fun getBadge(): String?
+
+    fun getImageUrl(): String?
+    fun getVideoId(): String?
 
     /**
      * The playlist a playlist card plays its video in
      */
-    String getPlaylistId();
-    String getChannelId();
+    fun getPlaylistId(): String?
+
+    fun getChannelId(): String?
 
     /**
      * Where a link card goes (the site itself, not YouTube's redirect to it)
      */
-    String getUrl();
+    fun getUrl(): String?
 
     /**
      * A channel card that subscribes to the channel (the video's own channel)
      */
-    boolean isSubscribe();
+    fun isSubscribe(): Boolean
 
     /**
      * Left edge, a fraction of the frame's width
      */
-    float getLeft();
+    fun getLeft(): Float
 
     /**
      * Top edge, a fraction of the frame's height
      */
-    float getTop();
+    fun getTop(): Float
 
     /**
      * A fraction of the frame's width
      */
-    float getWidth();
+    fun getWidth(): Float
 
     /**
      * Width to height, e.g. 1.78 for a video and 1 for a channel
      */
-    float getAspectRatio();
+    fun getAspectRatio(): Float
 
     /**
      * When the card appears, on the video's time
      */
-    long getStartMs();
+    fun getStartMs(): Long
 
     /**
      * When the card goes, on the video's time
      */
-    long getEndMs();
+    fun getEndMs(): Long
+
+    companion object {
+        const val TYPE_VIDEO = 0
+        const val TYPE_PLAYLIST = 1
+        const val TYPE_CHANNEL = 2
+        const val TYPE_LINK = 3
+    }
 }

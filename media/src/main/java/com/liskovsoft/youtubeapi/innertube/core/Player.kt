@@ -46,12 +46,12 @@ internal class Player private constructor(
 
         decipherFormats(formatInfo)
 
-        if (formatInfo.isLive) {
+        if (formatInfo.isLive()) {
             Log.d(TAG, "Enable seeking support on live streams...")
             formatInfo.sync(getDashInfo(formatInfo))
         }
 
-        formatInfo.visitorCookie = MediaServiceData.instance().visitorCookie
+        formatInfo.setVisitorCookie(MediaServiceData.instance().visitorCookie)
         //formatInfo.setClient(getClient())
     }
 
@@ -71,7 +71,7 @@ internal class Player private constructor(
         urlHolders.add(formatInfo.sabrUrlHolder)
 
         val result: Pair<MutableList<String?>?, MutableList<String?>?>? =
-            appService.bulkSigExtract(formatInfo.clientInfo,extractNParams(urlHolders), extractSParams(urlHolders))
+            appService.bulkSigExtract(formatInfo.getClientInfo(),extractNParams(urlHolders), extractSParams(urlHolders))
 
         if (result != null) {
             val nParams = result.first
@@ -83,8 +83,8 @@ internal class Player private constructor(
 
         applyClientVer(urlHolders)
 
-        val poToken = PoTokenGate.getPoToken(formatInfo.clientInfo, formatInfo.videoId)
-        formatInfo.poToken = poToken
+        val poToken = PoTokenGate.getPoToken(formatInfo.getClientInfo(), formatInfo.getVideoId())
+        formatInfo.setPoToken(poToken)
         applySessionPoToken(urlHolders, poToken)
     }
 

@@ -323,28 +323,28 @@ open class BaseMediaItem : MediaItem {
         if (metadata == null) {
             return
         }
-        title = metadata.title
-        secondTitle = metadata.secondTitle
-        channelId = metadata.channelId
+        setTitle(metadata.getTitle())
+        setSecondTitle(metadata.getSecondTitle())
+        setChannelId(metadata.getChannelId())
     }
 
     override fun toString(): String {
-        return String.format("%s&mi;%s&mi;%s&mi;%s&mi;%s&mi;%s&mi;%s", reloadPageKey, title, secondTitle, cardImageUrl, videoId, playlistId, channelId)
+        return String.format("%s&mi;%s&mi;%s&mi;%s&mi;%s&mi;%s&mi;%s", getReloadPageKey(), getTitle(), getSecondTitle(), getCardImageUrl(), getVideoId(), getPlaylistId(), getChannelId())
     }
 
     override fun equals(other: Any?): Boolean {
         if (other is MediaItem) {
-            if (videoId != null) {
-                return videoId == other.videoId
+            if (getVideoId() != null) {
+                return getVideoId() == other.getVideoId()
             }
-            if (playlistId != null) {
-                return playlistId == other.playlistId
+            if (getPlaylistId() != null) {
+                return getPlaylistId() == other.getPlaylistId()
             }
-            if (channelId != null) {
-                return channelId == other.channelId
+            if (getChannelId() != null) {
+                return getChannelId() == other.getChannelId()
             }
-            if (reloadPageKey != null) {
-                return reloadPageKey == other.reloadPageKey
+            if (getReloadPageKey() != null) {
+                return getReloadPageKey() == other.getReloadPageKey()
             }
         }
         return false

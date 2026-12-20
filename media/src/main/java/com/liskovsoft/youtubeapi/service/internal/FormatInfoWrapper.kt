@@ -57,8 +57,8 @@ internal object FormatInfoWrapper {
             ClientAttempts.recordException(videoId, INNERTUBE_CLIENT) {
                 getFormatInfoInnertube(videoId, clickTrackingParams)
             }.also {
-                mInnertubeResult.isUnplayable = it?.isUnplayable ?: true
-                mInnertubeResult.client = it?.clientInfo as? AppClient
+                mInnertubeResult.isUnplayable = it?.isUnplayable() ?: true
+                mInnertubeResult.client = it?.getClientInfo() as? AppClient
                 persistFormatInfoType(it)
 
                 if (!isCached) {
@@ -296,7 +296,7 @@ internal object FormatInfoWrapper {
      * The URL its formats stream from, the SABR one first, null for none
      */
     private fun getStreamUrl(formatInfo: MediaItemFormatInfo): String? =
-        formatInfo.serverAbrStreamingUrl ?: formatInfo.adaptiveFormats?.firstOrNull { it.url != null }?.url
+        formatInfo.getServerAbrStreamingUrl() ?: formatInfo.getAdaptiveFormats()?.firstOrNull { it.getUrl() != null }?.getUrl()
 
     /**
      * Through the player's resolvers (see resolvePrefetchedHost): OkHttp's, and Cronet's own when its engine is made. Throws nothing: a
@@ -1040,7 +1040,7 @@ internal object FormatInfoWrapper {
             return
         }
 
-        val appClient = formatInfo?.clientInfo as? AppClient
+        val appClient = formatInfo?.getClientInfo() as? AppClient
 
         val videoInfoType = appClient?.ordinal ?: -1
 

@@ -69,7 +69,7 @@ internal data class ItemImpl @JvmOverloads constructor(
 
     override fun equals(other: Any?): Boolean {
         if (other is Item) {
-            return other.channelId == channelId && other.videoId == videoId
+            return other.getChannelId() == channelId && other.getVideoId() == videoId
         }
 
         return super.equals(other)
@@ -115,8 +115,8 @@ internal data class ItemImpl @JvmOverloads constructor(
 
         @JvmStatic
         fun fromMediaItem(mediaItem: MediaItem): Item {
-            return ItemImpl(mediaItem.channelId, mediaItem.title, mediaItem.cardImageUrl, mediaItem.videoId, mediaItem.secondTitle, mediaItem.badgeText,
-                author = mediaItem.author)
+            return ItemImpl(mediaItem.getChannelId(), mediaItem.getTitle(), mediaItem.getCardImageUrl(), mediaItem.getVideoId(), mediaItem.getSecondTitle(), mediaItem.getBadgeText(),
+                author = mediaItem.getAuthor())
         }
     }
 }

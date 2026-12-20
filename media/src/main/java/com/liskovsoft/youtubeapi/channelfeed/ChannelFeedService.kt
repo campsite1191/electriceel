@@ -68,7 +68,7 @@ internal object ChannelFeedService {
             val shown = all.filter { (it.getContentFlags() and hiddenFlags) == 0 }
 
             YouTubeMediaGroup(type).apply {
-                mediaItems = shown
+                setMediaItems(shown)
 
                 if (shown.size != all.size) setAllMediaItems(all)
             }
@@ -98,8 +98,8 @@ internal object ChannelFeedService {
             val playlistVideos = readTwice { mBrowseService.getChannelVideos(channelId) }?.let { toItems(it, channelId) }
             val videos = playlistVideos
                 // E.g. the id isn't one of a channel ("UC...")
-                ?: mBrowseService.getChannelAsGrid(channelId)?.mediaItems?.filterNotNull()
-                    ?.filter { it.videoId != null && !YouTubeHelper.isShort(it, isLegacyUI) }
+                ?: mBrowseService.getChannelAsGrid(channelId)?.getMediaItems()?.filterNotNull()
+                    ?.filter { it.getVideoId() != null && !YouTubeHelper.isShort(it, isLegacyUI) }
             val liveStreams = readTwice { mBrowseService.getChannelLiveStreams(channelId) }?.let { toItems(it, channelId) }
 
             if (videos == null && liveStreams == null) {
@@ -108,9 +108,9 @@ internal object ChannelFeedService {
             }
 
             // A premiere can be in both
-            val videoIds = videos.orEmpty().mapTo(HashSet()) { it.videoId }
+            val videoIds = videos.orEmpty().mapTo(HashSet()) { it.getVideoId() }
 
-            ChannelItems(videos.orEmpty(), liveStreams.orEmpty().filter { it.videoId !in videoIds }, playlistVideos != null)
+            ChannelItems(videos.orEmpty(), liveStreams.orEmpty().filter { it.getVideoId() !in videoIds }, playlistVideos != null)
         } catch (e: Exception) { // e.g. a network error: the other channels are still shown
             Log.e(TAG, String.format("Can't read the channel %s: %s", channelId, e.message))
             null
@@ -126,7 +126,7 @@ internal object ChannelFeedService {
     private fun toItems(items: List<ItemWrapper?>, channelId: String): List<MediaItem> {
         return items.mapNotNull { wrapper ->
             wrapper?.let { ChannelFeedMediaItem(it, channelId).apply { if (it.isStation()) setContentFlags(MediaItem.CONTENT_FLAG_STATION) } }
-        }.filter { it.videoId != null && !YouTubeHelper.isShort(it, isLegacyUI) }
+        }.filter { it.getVideoId() != null && !YouTubeHelper.isShort(it, isLegacyUI) }
     }
 
     // The channel's pages are read with the legacy UI's client while it's on, whose tiles mark no short (see YouTubeHelper.isShort)
@@ -143,17 +143,17 @@ internal object ChannelFeedService {
      */
     private fun order(channels: List<ChannelItems>, nowMs: Long): List<MediaItem> {
         val ages = channels.flatMap { it.videos + it.liveStreams }.mapNotNull { item ->
-            item.videoId?.let { videoId -> RelativeDate.getTimeMs(item.secondTitle, nowMs)?.let { videoId to it } }
+            item.getVideoId()?.let { videoId -> RelativeDate.getTimeMs(item.getSecondTitle(), nowMs)?.let { videoId to it } }
         }.toMap()
         val dates = getDates(channels, ages, nowMs)
         val times = getTimes(channels, dates, ages, nowMs)
-        val timeOf = { item: MediaItem -> item.videoId?.let { times[it] } ?: Long.MIN_VALUE }
+        val timeOf = { item: MediaItem -> item.getVideoId()?.let { times[it] } ?: Long.MIN_VALUE }
         // Without an age (e.g. upcoming, or another language) its time stands in
-        val ageOf = { item: MediaItem -> item.videoId?.let { ages[it] ?: times[it] } ?: Long.MIN_VALUE }
+        val ageOf = { item: MediaItem -> item.getVideoId()?.let { ages[it] ?: times[it] } ?: Long.MIN_VALUE }
         val newestFirst = compareByDescending(ageOf).thenByDescending(timeOf)
 
         val newest = channels.flatMap { channel ->
-            val (onAir, others) = (channel.videos + channel.liveStreams).partition { it.isLive }
+            val (onAir, others) = (channel.videos + channel.liveStreams).partition { it.isLive() }
             // A station doesn't take a video's place: the videos are the same whether the stations are hidden or not
             val (stations, videos) = others.partition { (it.getContentFlags() and MediaItem.CONTENT_FLAG_STATION) != 0 }
             onAir + stations + videos.sortedWith(newestFirst).take(MAX_CHANNEL_VIDEOS)
@@ -161,8 +161,8 @@ internal object ChannelFeedService {
 
         // A video of another channel can come from a channel's page. A video is kept over a station of the same id (e.g. its live
         // stream): the station may be hidden (see getFeed), as it was left out before
-        return newest.sortedBy { (it.getContentFlags() and MediaItem.CONTENT_FLAG_STATION) != 0 }.distinctBy { it.videoId }
-            .sortedWith(compareByDescending<MediaItem> { it.isLive }.then(newestFirst))
+        return newest.sortedBy { (it.getContentFlags() and MediaItem.CONTENT_FLAG_STATION) != 0 }.distinctBy { it.getVideoId() }
+            .sortedWith(compareByDescending<MediaItem> { it.isLive() }.then(newestFirst))
     }
 
     /**
@@ -180,10 +180,10 @@ internal object ChannelFeedService {
                 var previousMs: Long? = null
 
                 for (item in playlist) {
-                    val videoId = item.videoId ?: continue
+                    val videoId = item.getVideoId() ?: continue
                     val timeMs = getTimeMs(dates[videoId], ages[videoId], nowMs)
 
-                    if (!isNewestFirst || item.isLive || item.isUpcoming) {
+                    if (!isNewestFirst || item.isLive() || item.isUpcoming()) {
                         timeMs?.let { result[videoId] = it }
                         continue
                     }
@@ -216,9 +216,9 @@ internal object ChannelFeedService {
      */
     private fun getDates(channels: List<ChannelItems>, ages: Map<String, Long>, nowMs: Long): Map<String, Long> {
         val playlists = channels.flatMap { listOf(it.videos, it.liveStreams) }
-        val known = PublishedDates.getKnown(playlists.flatten().mapNotNull { it.videoId })
+        val known = PublishedDates.getKnown(playlists.flatten().mapNotNull { it.getVideoId() })
         val unknown = playlists.map { items ->
-            items.filter { !it.isLive }.mapNotNull { it.videoId }.filter { videoId ->
+            items.filter { !it.isLive() }.mapNotNull { it.getVideoId() }.filter { videoId ->
                 val ageMs = ages[videoId]?.let { nowMs - it }
                 !PublishedDates.isLookedUp(videoId) && (ageMs == null || ageMs < EXACT_DATE_MAX_AGE_MS)
             }

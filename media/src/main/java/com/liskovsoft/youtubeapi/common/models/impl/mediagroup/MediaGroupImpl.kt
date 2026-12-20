@@ -123,7 +123,7 @@ internal data class ItemSectionMediaGroup(
     private val options: MediaGroupOptions
 ): BaseMediaGroup(options) {
     // Fix row continuation (no next key but has channel) by reporting empty content (will be continued as a chip). Example https://www.youtube.com/@hdtvtest
-    private val fixContinuation = nextPageKey == null && channelId != null
+    private val fixContinuation = getNextPageKey() == null && getChannelId() != null
     override fun getItemWrappersInt(): List<ItemWrapper?>? = if (fixContinuation) null else itemSectionRenderer.getItems()
     override fun getNextPageKeyInt(): String? = if (fixContinuation) null else itemSectionRenderer.getContinuationToken()
     override fun getTitleInt(): String? = itemSectionRenderer.getTitle()
@@ -190,7 +190,7 @@ internal data class GuideMediaGroup(
             it?.let { if (it.thumbnail != null) result.add(GuideMediaItem(it)) } // exclude 'special' items
         }
 
-        if (sort == SORT_BY_NAME) result.sortBy { it.title?.lowercase() }
+        if (sort == SORT_BY_NAME) result.sortBy { it.getTitle()?.lowercase() }
 
         result
     }
@@ -227,10 +227,10 @@ internal data class ChannelListMediaGroup(
             result.add(TabMediaItem(it, options.groupType, withChannelIds))
         }
 
-        if (sortBy == SORT_BY_NAME) result.sortBy { it.title?.lowercase() }
+        if (sortBy == SORT_BY_NAME) result.sortBy { it.getTitle()?.lowercase() }
 
         if (sortBy == SORT_BY_NEW_CONTENT) {
-            result.sortBy { it.title?.lowercase() }
+            result.sortBy { it.getTitle()?.lowercase() }
             result.sortByDescending { it.hasNewContent() }
         }
 
@@ -293,12 +293,12 @@ internal data class MergedMediaGroup(
     private val live: MediaGroup?
 ): BaseMediaGroup(options) {
     init {
-        mediaItems = listOfNotNull(live?.mediaItems, videos?.mediaItems).flatten()
+        setMediaItems(listOfNotNull(live?.getMediaItems(), videos?.getMediaItems()).flatten())
     }
 
     override fun getItemWrappersInt(): List<ItemWrapper?>? = null
-    override fun getNextPageKeyInt(): String? = videos?.nextPageKey
-    override fun getTitleInt(): String? = videos?.title
+    override fun getNextPageKeyInt(): String? = videos?.getNextPageKey()
+    override fun getTitleInt(): String? = videos?.getTitle()
 }
 
 internal data class SearchSectionMediaGroup(

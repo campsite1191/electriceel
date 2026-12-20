@@ -82,7 +82,7 @@ open class SabrManifestBuilder {
             formatInfo.getServerAbrStreamingUrl()!!,
             formatInfo.getVideoPlaybackUstreamerConfig(),
             formatInfo.getPoToken(),
-            formatInfo.getVideoId(),
+            formatInfo.getVideoId()!!,
             createClientInfo(formatInfo),
             formatInfo.getVisitorCookie(),
             if (formatInfo.isLive()) getLiveSegmentTargetDurationSec(formatInfo) else SabrManifest.NOT_LIVE,
@@ -524,7 +524,7 @@ open class SabrManifestBuilder {
 
         val segmentBase: SegmentBase = SingleSegmentBase()
 
-        return RepresentationInfo(format, baseUrl, segmentBase, drmSchemeType, drmSchemeDatas, Representation.REVISION_ID_DEFAULT)
+        return RepresentationInfo(format, baseUrl!!, segmentBase, drmSchemeType, drmSchemeDatas, Representation.REVISION_ID_DEFAULT)
     }
 
     protected open fun buildRepresentation(

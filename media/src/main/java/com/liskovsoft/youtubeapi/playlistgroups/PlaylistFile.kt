@@ -24,7 +24,7 @@ internal object PlaylistFile {
     @JvmStatic
     fun write(playlists: List<ItemGroup>): String {
         val file = FileJson(FORMAT, VERSION, playlists.map { playlist ->
-            PlaylistJson(playlist.title, playlist.items.map { VideoJson(it.videoId, it.title, it.channelId, it.subtitle?.toString(), it.badge, it.iconUrl) })
+            PlaylistJson(playlist.getTitle(), playlist.getItems().map { VideoJson(it.getVideoId(), it.getTitle(), it.getChannelId(), it.getSubtitle()?.toString(), it.getBadge(), it.getIconUrl()) })
         })
 
         return mGson.toJson(file)
@@ -89,7 +89,7 @@ internal object PlaylistFile {
 
     private fun createPlaylist(title: String, items: List<Item>): ItemGroup {
         // Once a video, as a playlist kept on this device holds it (see ItemGroupImpl.add). Not stored until the user picks it.
-        return ItemGroupImpl(title = title, items = items.distinctBy { it.videoId }.toMutableList(), onChange = {})
+        return ItemGroupImpl(title = title, items = items.distinctBy { it.getVideoId() }.toMutableList(), onChange = {})
     }
 
     private data class FileJson(val format: String?, val version: Int?, val playlists: List<PlaylistJson?>?)

@@ -35,7 +35,7 @@ object ContentFilter {
      */
     @JvmStatic
     fun isHidden(item: MediaItem?, groupType: Int): Boolean {
-        val flags = item?.contentFlags ?: 0
+        val flags = item?.getContentFlags() ?: 0
 
         return flags != 0 && (flags and getHiddenFlags(groupType)) != 0
     }

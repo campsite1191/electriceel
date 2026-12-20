@@ -44,7 +44,7 @@ internal object NewPipeService: GroupImportService {
         response.subscriptions?.forEach { items.add(ItemImpl(channelId = YouTubeHelper.extractChannelId(Uri.parse(it.url)), title = it.name)) }
 
         // Get channels thumbs and titles
-        val metadata = YouTubeDataServiceInt.getChannelMetadata(*items.mapNotNull { it.channelId }.toTypedArray())
+        val metadata = YouTubeDataServiceInt.getChannelMetadata(*items.mapNotNull { it.getChannelId() }.toTypedArray())
         val newItems = metadata?.map { ItemImpl(it.channelId, it.title, it.cardImageUrl) }
 
         result.add(ItemGroupImpl(title = NewPipeSubscriptionsGroup::subscriptions.name, items = newItems?.toMutableList() ?: items))

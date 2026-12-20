@@ -58,7 +58,7 @@ internal data class ItemGroupImpl(
 
     override fun findItem(channelOrVideoId: String): Item? {
         return synchronized(items) {
-            Helpers.findFirst(items) { mediaItem -> mediaItem.channelId == channelOrVideoId || mediaItem.videoId == channelOrVideoId }
+            Helpers.findFirst(items) { mediaItem -> mediaItem.getChannelId() == channelOrVideoId || mediaItem.getVideoId() == channelOrVideoId }
         }
     }
 
@@ -106,7 +106,7 @@ internal data class ItemGroupImpl(
 
     override fun remove(channelOrVideoId: String) {
         val removed = synchronized(items) {
-            Helpers.removeIf(items) { mediaItem -> mediaItem.channelId == channelOrVideoId || mediaItem.videoId == channelOrVideoId }
+            Helpers.removeIf(items) { mediaItem -> mediaItem.getChannelId() == channelOrVideoId || mediaItem.getVideoId() == channelOrVideoId }
         }
 
         if (!removed.isNullOrEmpty()) {
@@ -123,7 +123,7 @@ internal data class ItemGroupImpl(
         }
 
         return synchronized(items) {
-            Helpers.containsIf(items) { mediaItem -> mediaItem.channelId == channelOrVideoId || mediaItem.videoId == channelOrVideoId }
+            Helpers.containsIf(items) { mediaItem -> mediaItem.getChannelId() == channelOrVideoId || mediaItem.getVideoId() == channelOrVideoId }
         }
     }
 
@@ -141,7 +141,7 @@ internal data class ItemGroupImpl(
 
     override fun equals(other: Any?): Boolean {
         if (other is ItemGroup) {
-            return other.id == id
+            return other.getId() == id
         }
 
         return super.equals(other)
@@ -225,23 +225,23 @@ internal data class ItemGroupImpl(
                     return
                 }
 
-                val items = existing.items.toMutableList()
-                group.items.forEach { item -> if (items.none { it.channelId == item.channelId && it.videoId == item.videoId }) items.add(item) }
-                result[id] = ItemGroupImpl(id, existing.title, existing.iconUrl ?: group.iconUrl, items, existing.badge ?: group.badge,
+                val items = existing.getItems().toMutableList()
+                group.getItems().forEach { item -> if (items.none { it.getChannelId() == item.getChannelId() && it.getVideoId() == item.getVideoId() }) items.add(item) }
+                result[id] = ItemGroupImpl(id, existing.getTitle(), existing.getIconUrl() ?: group.getIconUrl(), items, existing.getBadge() ?: group.getBadge(),
                     (aliasesOf(existing) + aliasesOf(group)).distinct())
                 changed = true
             }
 
-            groups.filter(isKept).forEach { put(it.id, it) }
+            groups.filter(isKept).forEach { put(it.getId(), it) }
 
             val order = groups.map { group ->
                 if (isKept(group)) {
-                    group.id
+                    group.getId()
                 } else {
-                    val title = group.title.orEmpty()
+                    val title = group.getTitle().orEmpty()
                     val id = titleId(title) { result[it] }
-                    put(id, ItemGroupImpl(id, title, group.iconUrl, group.items.toMutableList(), group.badge,
-                        (aliasesOf(group) + listOfNotNull(group.id)).distinct()))
+                    put(id, ItemGroupImpl(id, title, group.getIconUrl(), group.getItems().toMutableList(), group.getBadge(),
+                        (aliasesOf(group) + listOfNotNull(group.getId())).distinct()))
                     changed = true
                     id
                 }
@@ -260,7 +260,7 @@ internal data class ItemGroupImpl(
          * It has the id, now or before its id came from its title
          */
         @JvmStatic
-        fun hasId(group: ItemGroup, id: String?): Boolean = id != null && (group.id == id || aliasesOf(group).contains(id))
+        fun hasId(group: ItemGroup, id: String?): Boolean = id != null && (group.getId() == id || aliasesOf(group).contains(id))
 
         /**
          * The title's first id that no group of another title has
@@ -272,7 +272,7 @@ internal data class ItemGroupImpl(
                 val id = prefix + hash("$kind\n$title" + if (n > 1) "\n$n" else "")
                 val group = groupOf(id)
 
-                if (group == null || group.title == title) {
+                if (group == null || group.getTitle() == title) {
                     return id
                 }
 

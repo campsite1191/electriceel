@@ -69,7 +69,7 @@ internal object NotificationStorage: MediaServicePrefs.ProfileChangeListener {
     }
 
     fun getChannels(): List<String>? {
-        return ChannelGroupServiceImpl.getNotificationChannelGroup().items.filter { it.likeCount == -1 || it.likeCount > MIN_LIKE_COUNT }.mapNotNull { it.channelId }
+        return ChannelGroupServiceImpl.getNotificationChannelGroup().getItems().filter { it.getLikeCount() == -1 || it.getLikeCount() > MIN_LIKE_COUNT }.mapNotNull { it.getChannelId() }
     }
 
     /**
@@ -81,10 +81,10 @@ internal object NotificationStorage: MediaServicePrefs.ProfileChangeListener {
         val channel: ItemGroup.Item? = notifications.findItem(channelId)
 
         if (stateIndex == STATE_ALL) {
-            if (channel?.likeCount != -1) {
+            if (channel?.getLikeCount() != -1) {
                 notifications.add(ItemImpl(channelId))
             }
-        } else if (channel?.likeCount == -1) {
+        } else if (channel?.getLikeCount() == -1) {
             notifications.remove(channelId)
         }
     }
@@ -170,7 +170,7 @@ internal object NotificationStorage: MediaServicePrefs.ProfileChangeListener {
 
     @JvmStatic
     fun setLike(up: Boolean) {
-        val channelId = ChannelGroupServiceImpl.cachedChannel?.channelId ?: return
+        val channelId = ChannelGroupServiceImpl.cachedChannel?.getChannelId() ?: return
         val notifications = ChannelGroupServiceImpl.getNotificationChannelGroup()
         val channel: ItemGroup.Item? = notifications.findItem(channelId)
 
@@ -180,16 +180,16 @@ internal object NotificationStorage: MediaServicePrefs.ProfileChangeListener {
         }
 
         // Disable filter by likes for manually added channels
-        if (channel.likeCount == -1) {
+        if (channel.getLikeCount() == -1) {
             return
         }
 
         if (up) {
-            notifications.add(ItemImpl(channelId = channelId, likeCount = channel.likeCount.inc()))
-        } else if (channel.likeCount == 1) {
+            notifications.add(ItemImpl(channelId = channelId, likeCount = channel.getLikeCount().inc()))
+        } else if (channel.getLikeCount() == 1) {
             notifications.remove(channelId)
         } else {
-            notifications.add(ItemImpl(channelId = channelId, likeCount = channel.likeCount.dec()))
+            notifications.add(ItemImpl(channelId = channelId, likeCount = channel.getLikeCount().dec()))
         }
     }
 

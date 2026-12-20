@@ -35,10 +35,10 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions): 
         val items = getItemWrappersInt()?.mapIndexedNotNull { index, wrapper -> wrapper
             ?.let { if (it.isEmpty()) { countFiltered(it.getVideoId()); null } else it }
             ?.let { createMediaItem(it).apply {
-                playlistIndex = index
+                setPlaylistIndex(index)
                 // A short as everything tells one, with the guess for the tiles of its client (see YouTubeHelper.isShort): the card
                 // and the player read the mark (see Video.from), which can't tell the legacy UI's tiles
-                if (videoId in probedShortIds || YouTubeHelper.isShort(this, options.enableLegacyUI)) setShorts(true)
+                if (getVideoId() in probedShortIds || YouTubeHelper.isShort(this, options.enableLegacyUI)) setShorts(true)
                 setContentFlags(findContentFlags(it, this))
             } }
         } ?: return@lazy null

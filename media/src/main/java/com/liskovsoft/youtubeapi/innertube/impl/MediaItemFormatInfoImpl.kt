@@ -81,7 +81,7 @@ internal data class MediaItemFormatInfoImpl(private val playerResult: PlayerResu
         val dubTranscripts = playerResult.getDubTranscripts()
         // The very tracks: the translations are tracks of their own (see getMergeCaptionTracks)
         playerResult.getMergeCaptionTracks()?.map { track ->
-            MediaSubtitleImpl(track, poToken, clientInfo, track === original, track === originalAuto,
+            MediaSubtitleImpl(track, getPoToken(), getClientInfo(), track === original, track === originalAuto,
                 dubTranscripts.any { it === track })
         }
     }
@@ -222,7 +222,7 @@ internal data class MediaItemFormatInfoImpl(private val playerResult: PlayerResu
 
     override fun containsSabrFormats() = containsAdaptiveVideoFormats()
             && (getAdaptiveFormats()?.firstOrNull()?.getFormatType() == MediaFormat.FORMAT_TYPE_SABR
-            || (serverAbrStreamingUrl != null && videoPlaybackUstreamerConfig != null))
+            || (getServerAbrStreamingUrl() != null && getVideoPlaybackUstreamerConfig() != null))
 
     override fun containsDashFormats() = containsAdaptiveVideoFormats() && getAdaptiveFormats()?.firstOrNull()?.getFormatType() == MediaFormat.FORMAT_TYPE_DASH
 
@@ -274,10 +274,10 @@ internal data class MediaItemFormatInfoImpl(private val playerResult: PlayerResu
         }
 
         val storyParser = YouTubeStoryParser.from(_storyboardSpec)
-        storyParser.setSegmentDurationUs(segmentDurationUs)
+        storyParser.setSegmentDurationUs(getSegmentDurationUs())
 
         // TODO: need to calculate real segment shift for 60 hrs streams (e.g. euronews live)
-        storyParser.setStartSegmentNum(startSegmentNum)
+        storyParser.setStartSegmentNum(getStartSegmentNum())
         val storyboard = storyParser.extractStory()
 
         return YouTubeMediaItemStoryboard.from(storyboard)
@@ -319,8 +319,8 @@ internal data class MediaItemFormatInfoImpl(private val playerResult: PlayerResu
 
     override fun getStreamsExpireTimeMs(): Long {
         // Of a URL its streams are got by: SABR's, a format's or a manifest's
-        val url = getServerAbrStreamingUrl() ?: getAdaptiveFormats()?.firstNotNullOfOrNull { it.url }
-            ?: getUrlFormats()?.firstNotNullOfOrNull { it.url } ?: getDashManifestUrl() ?: getHlsManifestUrl()
+        val url = getServerAbrStreamingUrl() ?: getAdaptiveFormats()?.firstNotNullOfOrNull { it.getUrl() }
+            ?: getUrlFormats()?.firstNotNullOfOrNull { it.getUrl() } ?: getDashManifestUrl() ?: getHlsManifestUrl()
         val lifetimeMs = YouTubeMediaItemFormatInfo.getStreamsLifetimeMs(url)
 
         return if (lifetimeMs > 0) createdTimeMs + lifetimeMs else 0
@@ -362,7 +362,7 @@ internal data class MediaItemFormatInfoImpl(private val playerResult: PlayerResu
         // So, also check internal cache state.
         // Future translations (no media) should be polled constantly.
 
-        return containsMedia() && AppService.instance().isPlayerCacheActual && !PoTokenGate.isPotExpired(clientInfo)
+        return containsMedia() && AppService.instance().isPlayerCacheActual && !PoTokenGate.isPotExpired(getClientInfo())
                 && !YouTubeMediaItemFormatInfo.isStreamsExpiring(getStreamsExpireTimeMs())
                 && !YouTubeMediaItemFormatInfo.isLiveCacheStale(_isLive, createdTimeMs)
     }
@@ -374,15 +374,15 @@ internal data class MediaItemFormatInfoImpl(private val playerResult: PlayerResu
     override fun sync(formatInfo: MediaItemFormatInfo?) {
         _isSynced = true
 
-        if (formatInfo == null || Helpers.anyNull(formatInfo.eventId, formatInfo.visitorMonitoringData, formatInfo.ofParam)) {
+        if (formatInfo == null || Helpers.anyNull(formatInfo.getEventId(), formatInfo.getVisitorMonitoringData(), formatInfo.getOfParam())) {
             return
         }
 
         // Intended to merge signed and unsigned infos (no-playback fix)
-        _eventId = formatInfo.eventId
-        _visitorMonitoringData = formatInfo.visitorMonitoringData
-        _ofParam = formatInfo.ofParam
-        _isAuth = formatInfo.isAuth
+        _eventId = formatInfo.getEventId()
+        _visitorMonitoringData = formatInfo.getVisitorMonitoringData()
+        _ofParam = formatInfo.getOfParam()
+        _isAuth = formatInfo.isAuth()
     }
 
     /**

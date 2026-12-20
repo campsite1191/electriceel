@@ -2,9 +2,6 @@ package com.liskovsoft.youtubeapi.innertube.impl
 
 import com.liskovsoft.googlecommon.common.helpers.YouTubeHelper
 import com.liskovsoft.mediaserviceinterfaces.data.MediaFormat
-import com.liskovsoft.mediaserviceinterfaces.data.MediaFormat.FORMAT_TYPE_DASH
-import com.liskovsoft.mediaserviceinterfaces.data.MediaFormat.FORMAT_TYPE_SABR
-import com.liskovsoft.mediaserviceinterfaces.data.MediaFormat.FORMAT_TYPE_REGULAR
 import com.liskovsoft.sharedutils.helpers.Helpers
 import com.liskovsoft.youtubeapi.formatbuilders.utils.ITagUtils
 import com.liskovsoft.youtubeapi.innertube.models.StreamingFormat
@@ -19,9 +16,9 @@ import com.liskovsoft.youtubeapi.videoinfo.models.VideoUrlHolder
 internal data class MediaFormatImpl(private val streamingFormat: StreamingFormat): MediaFormat {
     val urlHolder by lazy { VideoUrlHolder(streamingFormat.url, streamingFormat.cipher, streamingFormat.signatureCipher) }
     private val _formatType by lazy {
-        if (streamingFormat.hasRange() && streamingFormat.isBroken()) FORMAT_TYPE_SABR
-        else if (streamingFormat.hasRange()) FORMAT_TYPE_DASH
-        else FORMAT_TYPE_REGULAR
+        if (streamingFormat.hasRange() && streamingFormat.isBroken()) MediaFormat.FORMAT_TYPE_SABR
+        else if (streamingFormat.hasRange()) MediaFormat.FORMAT_TYPE_DASH
+        else MediaFormat.FORMAT_TYPE_REGULAR
     }
     private val _mimeType by lazy { streamingFormat.mimeType }
     private val _iTag by lazy { streamingFormat.itag?.takeIf { it != 0 }?.toString() ?: "" }
@@ -130,11 +127,7 @@ internal data class MediaFormatImpl(private val streamingFormat: StreamingFormat
         _globalSegmentList = globalSegmentList
     }
 
-    override fun compareTo(other: MediaFormat?): Int {
-        if (other == null) {
-            return 1
-        }
-
+    override fun compareTo(other: MediaFormat): Int {
         return ITagUtils.compare(getITag(), other.getITag())
     }
 

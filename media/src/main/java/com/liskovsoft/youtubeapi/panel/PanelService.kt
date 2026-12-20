@@ -14,7 +14,7 @@ internal object PanelService {
     )
 
     fun getFeedbackTokens(endpoint: FeedbackEndpoint): List<String>? {
-        return getFeedbackTokens(endpoint.panelId, endpoint.params)
+        return getFeedbackTokens(endpoint.getPanelId(), endpoint.getParams())
     }
 
     /**

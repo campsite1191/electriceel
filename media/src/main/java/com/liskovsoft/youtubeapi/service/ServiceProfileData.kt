@@ -66,5 +66,5 @@ object ServiceProfileData {
      * doesn't find it (see PlaylistGroupServiceImpl.separated). Null when no playlist here has the id.
      */
     @JvmStatic
-    fun playlistGroupId(id: String?): String? = PlaylistGroupServiceImpl.findPlaylistGroup(id)?.id
+    fun playlistGroupId(id: String?): String? = PlaylistGroupServiceImpl.findPlaylistGroup(id)?.getId()
 }

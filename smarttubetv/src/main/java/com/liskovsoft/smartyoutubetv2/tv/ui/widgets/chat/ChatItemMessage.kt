@@ -34,11 +34,11 @@ class ChatItemMessage {
         @JvmStatic
         fun from(chatItem: ChatItem): ChatItemMessage {
             val message = ChatItemMessage()
-            message.id = chatItem.id
-            val chatMessage = chatItem.message
+            message.id = chatItem.getId()
+            val chatMessage = chatItem.getMessage()
 
             if (chatMessage != null && chatMessage.trim().isNotEmpty()) {
-                message.text = TextUtils.concat(Utils.bold(chatItem.authorName), ": ", chatMessage)
+                message.text = TextUtils.concat(Utils.bold(chatItem.getAuthorName()), ": ", chatMessage)
             }
 
             message.user = ChatItemAuthor.from(chatItem)
@@ -50,17 +50,17 @@ class ChatItemMessage {
         @JvmStatic
         fun from(context: Context, commentItem: CommentItem): ChatItemMessage {
             val message = ChatItemMessage()
-            message.id = commentItem.id
-            val comment = commentItem.message
+            message.id = commentItem.getId()
+            val comment = commentItem.getMessage()
 
             if (comment != null && comment.trim().isNotEmpty()) {
                 val header = ServiceHelper.combineItems(
                     " " + Video.TERTIARY_TEXT_DELIM + " ",
                     authorWithBadge(commentItem),
-                    commentItem.likeCount?.let { likes(it) },
-                    commentItem.publishedDate,
-                    commentItem.replyCount,
-                    if (commentItem.isLiked) "(%s)".format(context.getString(CommonR.string.you_liked)) else null
+                    commentItem.getLikeCount()?.let { likes(it) },
+                    commentItem.getPublishedDate(),
+                    commentItem.getReplyCount(),
+                    if (commentItem.isLiked()) "(%s)".format(context.getString(CommonR.string.you_liked)) else null
                 )
                 message.text = TextUtils.concat(Utils.bold(header), "\n", Utils.createSmallNewLine(), comment)
             }
@@ -88,9 +88,9 @@ class ChatItemMessage {
          * icon (see ChatIconSpan), as the player's line draws its metadata icons.
          */
         private fun authorWithBadge(commentItem: CommentItem): CharSequence? {
-            val authorName = commentItem.authorName
+            val authorName = commentItem.getAuthorName()
 
-            if (!commentItem.isAuthorVerified || authorName == null) {
+            if (!commentItem.isAuthorVerified() || authorName == null) {
                 return authorName
             }
 
@@ -102,7 +102,7 @@ class ChatItemMessage {
 
         @JvmStatic
         fun fromSplit(context: Context, commentItem: CommentItem): List<ChatItemMessage> {
-            val text = commentItem.message
+            val text = commentItem.getMessage()
 
             if (text != null && shouldSplit(commentItem)) {
                 val comments = splitByWidth(text, getRealMaxLen(text))
@@ -117,23 +117,23 @@ class ChatItemMessage {
 
                         override fun getMessage(): String? = comment
 
-                        override fun getAuthorName(): String? = commentItem.authorName
+                        override fun getAuthorName(): String? = commentItem.getAuthorName()
 
-                        override fun isAuthorVerified(): Boolean = commentItem.isAuthorVerified
+                        override fun isAuthorVerified(): Boolean = commentItem.isAuthorVerified()
 
-                        override fun getAuthorPhoto(): String? = commentItem.authorPhoto
+                        override fun getAuthorPhoto(): String? = commentItem.getAuthorPhoto()
 
-                        override fun getPublishedDate(): String? = commentItem.publishedDate
+                        override fun getPublishedDate(): String? = commentItem.getPublishedDate()
 
-                        override fun getNestedCommentsKey(): String? = commentItem.nestedCommentsKey
+                        override fun getNestedCommentsKey(): String? = commentItem.getNestedCommentsKey()
 
-                        override fun isLiked(): Boolean = commentItem.isLiked
+                        override fun isLiked(): Boolean = commentItem.isLiked()
 
-                        override fun getLikeCount(): String? = commentItem.likeCount
+                        override fun getLikeCount(): String? = commentItem.getLikeCount()
 
-                        override fun getReplyCount(): String? = commentItem.replyCount
+                        override fun getReplyCount(): String? = commentItem.getReplyCount()
 
-                        override fun isEmpty(): Boolean = commentItem.isEmpty
+                        override fun isEmpty(): Boolean = commentItem.isEmpty()
                     }))
                 }
 
@@ -145,7 +145,7 @@ class ChatItemMessage {
 
         @JvmStatic
         fun shouldSplit(commentItem: CommentItem?): Boolean {
-            val text = commentItem?.message ?: return false
+            val text = commentItem?.getMessage() ?: return false
 
             return width(text) > getRealMaxLen(text)
         }
