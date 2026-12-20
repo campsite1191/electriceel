@@ -46,7 +46,7 @@ class ModernDialogActivity : AppDialogActivity() {
         }
 
         if (request == null) {
-            return super.onCreateDialogView()
+            return super.onCreateDialogView()!!
         }
 
         overridePendingTransition(android.R.anim.fade_in, 0)
