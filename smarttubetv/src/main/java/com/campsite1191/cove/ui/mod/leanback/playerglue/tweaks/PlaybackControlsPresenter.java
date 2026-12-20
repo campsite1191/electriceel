@@ -124,12 +124,12 @@ class PlaybackControlsPresenter extends ControlBarPresenter {
         }
 
         @Override
-        ObjectAdapter getDisplayedAdapter() {
+        public ObjectAdapter getDisplayedAdapter() {
             return mMoreActionsShowing ? mMoreActionsAdapter : mAdapter;
         }
 
         @Override
-        int getChildMarginFromCenter(Context context, int numControls) {
+        public int getChildMarginFromCenter(Context context, int numControls) {
             int margin = getControlIconWidth(context);
             if (numControls < 4) {
                 margin += getChildMarginBiggest(context);
