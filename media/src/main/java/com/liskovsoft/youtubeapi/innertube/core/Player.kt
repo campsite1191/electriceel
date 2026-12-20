@@ -51,7 +51,7 @@ internal class Player private constructor(
             formatInfo.sync(getDashInfo(formatInfo))
         }
 
-        formatInfo.setVisitorCookie(MediaServiceData.instance().visitorCookie)
+        formatInfo.setVisitorCookie(MediaServiceData.instance().getVisitorCookie())
         //formatInfo.setClient(getClient())
     }
 

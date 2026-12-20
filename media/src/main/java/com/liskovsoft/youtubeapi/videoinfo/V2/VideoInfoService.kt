@@ -1183,7 +1183,7 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
             return
         }
 
-        VideoInfoServiceBase.getData().setVideoInfoType(mActualInfoType?.ordinal ?: -1)
+        VideoInfoServiceBase.getData().videoInfoType = mActualInfoType?.ordinal ?: -1
     }
 
     private fun persistRecentTypeIfNeeded(videoInfo: VideoInfo?) {
