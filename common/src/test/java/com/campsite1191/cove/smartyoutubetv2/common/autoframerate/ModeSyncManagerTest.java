@@ -234,7 +234,7 @@ public class ModeSyncManagerTest {
     }
 
     private static long getGoingBackMs() throws Exception {
-        Field helperField = AutoFrameRateHelper.class.getDeclaredField("mSyncHelper");
+        Field helperField = AutoFrameRateHelper.class.getDeclaredField("syncHelper");
         helperField.setAccessible(true);
         Object syncHelper = helperField.get(AutoFrameRateHelper.instance(null));
         Field field = DisplaySyncHelper.class.getDeclaredField("mGoingBackMs");

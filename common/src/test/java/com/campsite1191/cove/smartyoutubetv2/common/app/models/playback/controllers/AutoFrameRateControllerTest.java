@@ -2103,7 +2103,7 @@ public class AutoFrameRateControllerTest {
     }
 
     private static void setOriginalMode(Mode mode) throws Exception {
-        Field helperField = AutoFrameRateHelper.class.getDeclaredField("mSyncHelper");
+        Field helperField = AutoFrameRateHelper.class.getDeclaredField("syncHelper");
         helperField.setAccessible(true);
         Object syncHelper = helperField.get(AutoFrameRateHelper.instance(null));
         Field modeField = DisplaySyncHelper.class.getDeclaredField("mOriginalMode");
