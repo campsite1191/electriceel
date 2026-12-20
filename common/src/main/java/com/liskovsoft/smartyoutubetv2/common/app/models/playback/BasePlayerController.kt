@@ -1,0 +1,313 @@
+package com.liskovsoft.smartyoutubetv2.common.app.models.playback
+
+import android.app.Activity
+import android.content.Context
+import android.view.Gravity
+import androidx.annotation.Nullable
+import com.liskovsoft.mediaserviceinterfaces.CommentsService
+import com.liskovsoft.mediaserviceinterfaces.ContentService
+import com.liskovsoft.mediaserviceinterfaces.MediaItemService
+import com.liskovsoft.mediaserviceinterfaces.NotificationsService
+import com.liskovsoft.mediaserviceinterfaces.SignInService
+import com.liskovsoft.mediaserviceinterfaces.data.EndScreenItem
+import com.liskovsoft.mediaserviceinterfaces.data.InfoCardItem
+import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo
+import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata
+import com.liskovsoft.smartyoutubetv2.common.R
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.listener.PlayerEventListener
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter
+import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView
+import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager
+import com.liskovsoft.smartyoutubetv2.common.diagnostics.PlayerCommands
+import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem
+import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager
+import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData
+import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData
+import com.liskovsoft.smartyoutubetv2.common.prefs.SearchData
+import com.liskovsoft.smartyoutubetv2.common.prefs.SponsorBlockData
+import com.liskovsoft.sharedutils.helpers.MessageHelpers
+import com.liskovsoft.youtubeapi.service.YouTubeServiceManager
+import com.liskovsoft.youtubeapi.service.internal.MediaServiceData
+
+abstract class BasePlayerController : PlayerEventListener {
+    private var mMainController: PlaybackPresenter? = null
+    private var mContext: Context? = null
+    private val mFitVideoStart = Runnable {
+        val settingsPresenter = getAppDialogPresenter()
+        val player = getPlayer()
+        if (player == null || settingsPresenter.isOverlay() || getPlayerTweaksData().isDontResizeVideoToFitDialogEnabled()) {
+            return@Runnable
+        }
+        player.showControls(false)
+        player.setVideoGravity(
+            if (settingsPresenter.isComments() && getPlayerTweaksData().isCommentsPlacedLeft())
+                Gravity.END or Gravity.CENTER_VERTICAL
+            else
+                Gravity.START or Gravity.CENTER_VERTICAL
+        )
+    }
+    private val mFitVideoFinish = Runnable {
+        val player = getPlayer()
+        if (player == null || getPlayerTweaksData().isDontResizeVideoToFitDialogEnabled()) {
+            return@Runnable
+        }
+        player.setVideoGravity(Gravity.CENTER)
+    }
+
+    open fun setMainController(mainController: PlaybackPresenter?) {
+        mMainController = mainController
+    }
+
+    protected open fun getMainController(): PlayerEventListener? = mMainController
+
+    protected open fun <T : PlayerEventListener> getController(clazz: Class<T>): T? =
+        mMainController?.getController(clazz)
+
+    @Nullable
+    open fun getPlayer(): PlaybackView? = mMainController?.player
+
+    @Nullable
+    open fun getVideo(): Video? = mMainController?.video
+
+    protected open fun setAltContext(context: Context?) {
+        mContext = context
+    }
+
+    open fun getContext(): Context? = mMainController?.context ?: mContext
+
+    open fun getActivity(): Activity? = mMainController?.activity
+
+    override fun onInit() {
+        // NOP
+    }
+
+    override fun onNewVideo(item: Video?) {
+        // NOP
+    }
+
+    override fun onSuggestionItemClicked(item: Video?) {
+        // NOP
+    }
+
+    override fun onEndScreenItemClicked(item: EndScreenItem?) {
+        // NOP
+    }
+
+    override fun onInfoCardClicked(item: InfoCardItem?) {
+        // NOP
+    }
+
+    override fun onSuggestionItemLongClicked(item: Video?) {
+        // NOP
+    }
+
+    override fun onScrollEnd(item: Video?) {
+        // NOP
+    }
+
+    override fun onScrollNearEnd(item: Video?) {
+        // NOP
+    }
+
+    override fun onPreviousClicked(): Boolean {
+        // NOP
+        return false
+    }
+
+    override fun onNextClicked(): Boolean {
+        // NOP
+        return false
+    }
+
+    override fun onViewCreated() {
+        // NOP
+    }
+
+    override fun onViewDestroyed() {
+        // NOP
+    }
+
+    override fun onViewPaused() {
+        // NOP
+    }
+
+    override fun onViewResumed() {
+        // NOP
+    }
+
+    override fun onFinish() {
+        // NOP
+    }
+
+    override fun onSourceChanged(item: Video?) {
+        // NOP
+    }
+
+    override fun onVideoLoaded(item: Video?) {
+        // NOP
+    }
+
+    override fun onEngineInitialized() {
+        // NOP
+    }
+
+    override fun onEngineReleased() {
+        // NOP
+    }
+
+    override fun onEngineError(type: Int, rendererIndex: Int, error: Throwable?) {
+        // NOP
+    }
+
+    override fun onStreamsRefreshed(formatInfo: MediaItemFormatInfo?) {
+        // NOP
+    }
+
+    override fun onPlay() {
+        // NOP
+    }
+
+    override fun onPause() {
+        // NOP
+    }
+
+    override fun onPlayClicked() {
+        // NOP
+    }
+
+    override fun onPauseClicked() {
+        // NOP
+    }
+
+    override fun onSeekEnd() {
+        // NOP
+    }
+
+    override fun onSeekPositionChanged(positionMs: Long) {
+        // NOP
+    }
+
+    override fun onSpeedChanged(speed: Float) {
+        // NOP
+    }
+
+    override fun onPlayEnd() {
+        // NOP
+    }
+
+    override fun onBuffering() {
+        // NOP
+    }
+
+    override fun onControlsShown(shown: Boolean) {
+        // NOP
+    }
+
+    override fun onKeyDown(keyCode: Int): Boolean {
+        // NOP
+        return false
+    }
+
+    override fun onTrackSelected(track: FormatItem?) {
+        // NOP
+    }
+
+    override fun onTrackChanged(track: FormatItem?) {
+        // NOP
+    }
+
+    override fun onButtonClicked(buttonId: Int, buttonState: Int) {
+        // NOP
+    }
+
+    override fun onButtonLongClicked(buttonId: Int, buttonState: Int) {
+        // NOP
+    }
+
+    override fun onTickle() {
+        // NOP
+    }
+
+    override fun onMetadata(metadata: MediaItemMetadata?) {
+        // NOP
+    }
+
+    /**
+     * A seek the user asked for (e.g. a number key, Previous): back on a live stream that can't be rewound (see
+     * PlayerEngine#isRewindRefused) it isn't to be made, and the user is told why nothing moved
+     *
+     * @return whether it's refused
+     */
+    protected open fun refuseRewind(positionMs: Long): Boolean {
+        val player = getPlayer()
+        if (player == null || !player.isRewindRefused(positionMs)) {
+            return false
+        }
+
+        PlayerCommands.onSeekRefused(PlayerCommands.SOURCE_APP, positionMs)
+        MessageHelpers.showMessage(getContext(), R.string.msg_live_no_rewind)
+
+        return true
+    }
+
+    protected open fun getPlayerData(): PlayerData = PlayerData.instance(getContext())
+
+    protected open fun getGeneralData(): GeneralData = GeneralData.instance(getContext())
+
+    protected open fun getMediaServiceData(): MediaServiceData = MediaServiceData.instance()
+
+    protected open fun getPlayerTweaksData(): PlayerTweaksData = PlayerTweaksData.instance(getContext())
+
+    protected open fun getStateService(): VideoStateService = VideoStateService.instance(getContext())!!
+
+    protected open fun getSponsorBlockData(): SponsorBlockData = SponsorBlockData.instance(getContext())
+
+    protected open fun getSearchData(): SearchData = SearchData.instance(getContext())
+
+    protected open fun getMainUIData(): MainUIData = MainUIData.instance(getContext())
+
+    protected open fun getServiceManager(): MediaServiceManager = MediaServiceManager.instance()
+
+    protected open fun getViewManager(): ViewManager = ViewManager.instance(getContext())
+
+    protected open fun getAppDialogPresenter(): AppDialogPresenter = AppDialogPresenter.instance(getContext())
+
+    protected open fun getCommentsService(): CommentsService = YouTubeServiceManager.instance().commentsService
+
+    protected open fun getContentService(): ContentService = YouTubeServiceManager.instance().contentService
+
+    protected open fun getSignInService(): SignInService = YouTubeServiceManager.instance().signInService
+
+    protected open fun getNotificationsService(): NotificationsService = YouTubeServiceManager.instance().notificationsService
+
+    protected open fun getMediaItemService(): MediaItemService = YouTubeServiceManager.instance().mediaItemService
+
+    protected open fun getSearchPresenter(): SearchPresenter = SearchPresenter.instance(getContext())
+
+    protected open fun getPlaybackPresenter(): PlaybackPresenter = PlaybackPresenter.instance(getContext())
+
+    protected open fun isEmbedPlayer(): Boolean = getPlayer()?.isEmbed() ?: false
+
+    /**
+     * See PlayerManager#isEmbedMuted
+     */
+    protected open fun isEmbedMuted(): Boolean = getPlayer()?.isEmbedMuted() ?: false
+
+    protected open fun fitVideoIntoDialog() {
+        if (getPlayer() == null) {
+            return
+        }
+
+        val settingsPresenter = getAppDialogPresenter()
+
+        settingsPresenter.setOnStart(mFitVideoStart)
+
+        settingsPresenter.setOnFinish(mFitVideoFinish)
+    }
+}
