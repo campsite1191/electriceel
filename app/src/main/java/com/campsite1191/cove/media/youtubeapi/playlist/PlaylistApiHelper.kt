@@ -1,8 +1,9 @@
 package com.campsite1191.cove.media.youtubeapi.playlist
 
-import com.google.gson.Gson
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.common.helpers.PostDataHelper
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 class PlaylistApiHelper {
     companion object {
@@ -93,7 +94,7 @@ class PlaylistApiHelper {
             }
 
             val queryTemplate =
-                String.format(CREATE_PLAYLIST_WITH_VIDEOS_QUERY, toJsonString(playlistName), Gson().toJson(videoIds))
+                String.format(CREATE_PLAYLIST_WITH_VIDEOS_QUERY, toJsonString(playlistName), Json.encodeToString(videoIds))
             return PostDataHelper.createQuery(AppClient.TV_EMBED, queryTemplate)
         }
 
@@ -107,7 +108,8 @@ class PlaylistApiHelper {
          * A quoted JSON string, so quotes or backslashes in a playlist name can't break the request
          */
         private fun toJsonString(text: String?): String {
-            return Gson().toJson(text)
+            // Gson's toJson(null) yields the literal "null"; kotlinx does the same for a nullable serializer
+            return Json.encodeToString(text)
         }
     }
 }
