@@ -1,21 +1,26 @@
 package com.campsite1191.cove.presenter
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.text.TextUtils
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.SettingsItem
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.view.SettingsCardsView
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.text.Collator
 import java.util.ArrayList
 import java.util.Locale
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * A settings section on its own screen: a list of cards instead of the settings panel (e.g. Content Filtering, Player).
  * A card opens the settings panel of its part, or the cards of a part on the same screen (e.g. Player - Options).
  */
-class SettingsCardsPresenter private constructor(context: Context?) : BasePresenter<SettingsCardsView>(context) {
+@Singleton
+class SettingsCardsPresenter @Inject constructor(
+    @ApplicationContext context: Context,
+) : BasePresenter<SettingsCardsView>(context) {
     // The sections open on the screen, the last one is shown. Back goes to the one before.
     private val mStack: MutableList<Cards> = ArrayList()
 
@@ -181,18 +186,6 @@ class SettingsCardsPresenter private constructor(context: Context?) : BasePresen
         getPath(checkNotNull(context) { "No context" }, mStack, card)
 
     companion object {
-        @SuppressLint("StaticFieldLeak")
-        private var sInstance: SettingsCardsPresenter? = null
-
-        @JvmStatic
-        fun instance(context: Context?): SettingsCardsPresenter {
-            val current = sInstance ?: SettingsCardsPresenter(context).also { sInstance = it }
-
-            current.context = context
-
-            return current
-        }
-
         /**
          * @param card a card of the last section, e.g. About on the Settings screen: "Settings - About"
          */

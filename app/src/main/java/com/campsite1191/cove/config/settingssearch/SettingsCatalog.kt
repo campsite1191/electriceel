@@ -8,6 +8,7 @@ import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.playback.models.ui.OptionCategory
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.presenter.AppDialogPresenter
+import com.campsite1191.cove.di.SettingsCardsEntryPoint
 import com.campsite1191.cove.presenter.SettingsCardsPresenter
 import com.campsite1191.cove.manager.AppDataSourceManager
 import com.campsite1191.cove.util.Utils
@@ -154,7 +155,7 @@ private fun openCard(context: Context, entry: SettingEntry): Boolean {
         }
 
         sections.add(section)
-        SettingsCardsPresenter.instance(context).showPath(sections, openers, -1)
+        SettingsCardsEntryPoint.from(context).showPath(sections, openers, -1)
         return true
     }
 

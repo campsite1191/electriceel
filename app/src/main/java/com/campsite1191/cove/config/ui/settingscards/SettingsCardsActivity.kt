@@ -3,7 +3,9 @@ package com.campsite1191.cove.config.ui.settingscards
 import android.os.Bundle
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.common.LeanbackActivity
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class SettingsCardsActivity : LeanbackActivity() {
     private var fragment: SettingsCardsFragment? = null
 

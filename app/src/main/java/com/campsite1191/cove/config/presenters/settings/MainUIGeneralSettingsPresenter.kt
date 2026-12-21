@@ -5,6 +5,7 @@ import com.campsite1191.cove.R
 import com.campsite1191.cove.model.SettingsItem
 import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
+import com.campsite1191.cove.di.SettingsCardsEntryPoint
 import com.campsite1191.cove.presenter.SettingsCardsPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
 
@@ -16,7 +17,7 @@ class MainUIGeneralSettingsPresenter private constructor(context: Context) :
     BasePresenter<Void>(context), SettingsCardsPresenter.Cards {
 
     fun show() {
-        SettingsCardsPresenter.instance(context!!).show(this)
+        SettingsCardsEntryPoint.from(context!!).show(this)
     }
 
     override fun getTitle(context: Context): String = context.getString(R.string.settings_general)

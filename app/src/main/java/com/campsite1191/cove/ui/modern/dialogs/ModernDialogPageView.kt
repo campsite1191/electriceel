@@ -36,7 +36,7 @@ import com.campsite1191.cove.playback.models.ui.BusyState
 import com.campsite1191.cove.playback.models.ui.OptionCategory
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.presenter.AppDialogPresenter
-import com.campsite1191.cove.presenter.SettingsCardsPresenter
+import com.campsite1191.cove.di.SettingsCardsEntryPoint
 import com.campsite1191.cove.view.AppDialogView
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.modern.common.ModernColorScheme
@@ -365,12 +365,12 @@ class ModernDialogPageView(
         // Its listeners are on the window's views
         searchBar = SettingsSearchBar.attach(this, titleView) { open ->
             val pageCount = pages.size
-            val section = SettingsCardsPresenter.instance(activity).path
+            val section = SettingsCardsEntryPoint.from(activity).path
             open.run()
 
             // A section of cards opened on the settings screen under the page: that screen shows. Not when nothing opened (e.g.
             // the setting is gone, the bar tells it).
-            if (pages.size == pageCount && !TextUtils.equals(section, SettingsCardsPresenter.instance(activity).path)) {
+            if (pages.size == pageCount && !TextUtils.equals(section, SettingsCardsEntryPoint.from(activity).path)) {
                 finish()
             }
         }

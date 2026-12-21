@@ -5,10 +5,12 @@ import android.widget.FrameLayout
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.common.LeanbackActivity
 import com.campsite1191.cove.ui.modern.common.ModernColorScheme
+import dagger.hilt.android.AndroidEntryPoint
 
 /**
  * A settings section on its own screen in the modern skin (see the classic SettingsCardsActivity).
  */
+@AndroidEntryPoint
 class ModernSettingsCardsActivity : LeanbackActivity() {
     private var fragment: ModernSettingsCardsFragment? = null
 

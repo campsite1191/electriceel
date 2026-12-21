@@ -3,6 +3,7 @@ package com.campsite1191.cove.config.presenters.settings
 import android.content.Context
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.SettingsItem
+import com.campsite1191.cove.di.SettingsCardsEntryPoint
 import com.campsite1191.cove.presenter.SettingsCardsPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
 
@@ -14,7 +15,7 @@ class SystemSectionSettingsPresenter private constructor(context: Context) :
     BasePresenter<Void>(context), SettingsCardsPresenter.Cards {
 
     fun show() {
-        SettingsCardsPresenter.instance(context!!).show(this)
+        SettingsCardsEntryPoint.from(context!!).show(this)
     }
 
     override fun getTitle(context: Context): String = context.getString(R.string.settings_system)

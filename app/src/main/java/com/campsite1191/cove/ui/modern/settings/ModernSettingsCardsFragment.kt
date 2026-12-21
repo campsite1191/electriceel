@@ -23,15 +23,18 @@ import com.campsite1191.cove.ui.modern.common.ModernText
 import com.campsite1191.cove.ui.modern.common.ModernTheme
 import com.campsite1191.cove.ui.modern.dialogs.ModernDialogActivity
 import com.campsite1191.cove.config.ui.settingscards.SettingsSearchBar
+import dagger.hilt.android.AndroidEntryPoint
 import java.util.ArrayList
+import javax.inject.Inject
 
 /**
  * A settings section on its own screen, like the Settings page of the modern skin: the cards as a list on the start side, the
  * focused one on the end side. A card opens its panel, as in the classic skin (see SettingsCardsFragment). The search bar of
  * the Settings page under the title (see SettingsSearchBar): Up from the first card.
  */
+@AndroidEntryPoint
 class ModernSettingsCardsFragment : Fragment(), SettingsCardsView {
-    private lateinit var presenter: SettingsCardsPresenter
+    @Inject lateinit var presenter: SettingsCardsPresenter
     private var searchBar: SettingsSearchBar? = null
     private val items = ArrayList<SettingsItem>()
     private lateinit var title: TextView
@@ -46,7 +49,6 @@ class ModernSettingsCardsFragment : Fragment(), SettingsCardsView {
     override fun onCreate(@Nullable savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        presenter = SettingsCardsPresenter.instance(context)
         presenter.view = this
     }
 
@@ -99,7 +101,7 @@ class ModernSettingsCardsFragment : Fragment(), SettingsCardsView {
         }
 
         this.cardsTitle = cardsTitle
-        val path = context?.let { SettingsCardsPresenter.instance(it).path }
+        val path = presenter.path
         this.title.text = if (path != null) sectionsTitle(path) else title
         this.items.clear()
         this.items.addAll(items)
@@ -188,7 +190,7 @@ class ModernSettingsCardsFragment : Fragment(), SettingsCardsView {
         val dialogPresenter = AppDialogPresenter.instance(context)
         dialogPresenter.titlePrefix = cardsTitle
         // Where it is, the card included, for a page (see ModernDialogPageView)
-        val path = SettingsCardsPresenter.instance(context).getPath(card)
+        val path = presenter.getPath(card)
         dialogPresenter.titlePath = path
         dialogPresenter.enableNestedTitles(true)
         dialogPresenter.setRebuild(if (isRebuildable) open else null)

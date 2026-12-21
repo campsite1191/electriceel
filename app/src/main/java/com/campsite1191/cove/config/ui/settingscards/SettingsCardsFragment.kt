@@ -22,13 +22,16 @@ import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.browse.ui.video.GridFragmentHelper
 import com.campsite1191.cove.ui.mod.fragments.GridFragment
 import com.campsite1191.cove.util.ViewUtil
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 /**
  * A settings section on its own screen: the Settings cards under the section title, in rows like the Settings section, and the
  * same search bar (see SettingsSearchBar)
  */
+@AndroidEntryPoint
 class SettingsCardsFragment : GridFragment(), SettingsCardsView {
-    private lateinit var presenter: SettingsCardsPresenter
+    @Inject lateinit var presenter: SettingsCardsPresenter
     private lateinit var cardsAdapter: ArrayObjectAdapter
     private var titleText: String? = null
     private var cardsLayout: SettingsCardsLayout? = null
@@ -37,7 +40,6 @@ class SettingsCardsFragment : GridFragment(), SettingsCardsView {
     override fun onCreate(@Nullable savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        presenter = SettingsCardsPresenter.instance(requireContext())
         presenter.view = this
 
         // The same grid as the Settings section (see SettingsGridFragment)

@@ -27,7 +27,7 @@ public class SettingsCardsPresenterTest {
     @Before
     public void setUp() {
         mView = Robolectric.buildActivity(FakeView.class).setup().get();
-        mPresenter = SettingsCardsPresenter.instance(mView);
+        mPresenter = new SettingsCardsPresenter(mView);
         mPresenter.setView(mView);
     }
 
