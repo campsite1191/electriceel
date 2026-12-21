@@ -11,12 +11,13 @@ import android.widget.ImageView.ScaleType
 import android.widget.ProgressBar
 import android.widget.RelativeLayout
 import android.widget.TextView
-import com.bumptech.glide.Glide
+import coil3.dispose
+import coil3.load
+import coil3.request.CachePolicy
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.ui.widgets.embedplayer.EmbedPlayerView
-import com.campsite1191.cove.util.ViewUtil
 import java.lang.ref.WeakReference
 
 class ComplexImageView : RelativeLayout {
@@ -137,10 +138,11 @@ class ComplexImageView : RelativeLayout {
                 previewImage = image
             }
 
-            Glide.with(context.applicationContext) // FIX: "You cannot start a load for a destroyed activity"
-                .load(previewUrl)
-                .apply(ViewUtil.glideOptions())
-                .into(previewImage!!)
+            previewImage!!.load(previewUrl) {
+                // Ensure the preview animation starts at its beginning
+                diskCachePolicy(CachePolicy.DISABLED)
+                memoryCachePolicy(CachePolicy.DISABLED)
+            }
         } else if (video.videoId != null) {
             val runnable = createAndStartPlayerRunnable ?: Runnable { createAndStartPlayer() }.also {
                 createAndStartPlayerRunnable = it
@@ -184,7 +186,7 @@ class ComplexImageView : RelativeLayout {
                 previewContainer.removeView(image)
                 previewContainer.visibility = View.GONE
                 image.setImageDrawable(null)
-                Glide.with(context.applicationContext).clear(image)
+                image.dispose()
                 previewImage = null
             }
         } else if (video.videoId != null) {

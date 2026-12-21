@@ -4,7 +4,7 @@ import androidx.annotation.Nullable
 import java.util.HashSet
 
 /**
- * The urls a card's image is tried from, in order, and the ones that aren't there (404). Only touched on the main thread (see Glide's listeners).
+ * The urls a card's image is tried from, in order, and the ones that aren't there (404). Only touched on the main thread (see Coil's listeners).
  */
 class CardImageUrls {
     // The thumbnail the video has now: there as long as the video is (480x360, 4:3 like the feed's), unlike the url of the feed,
@@ -38,7 +38,7 @@ class CardImageUrls {
         }
 
         if (urls.isEmpty()) {
-            urls.add(null) // Glide shows the error image
+            urls.add(null) // Coil shows the error image
         }
 
         return urls

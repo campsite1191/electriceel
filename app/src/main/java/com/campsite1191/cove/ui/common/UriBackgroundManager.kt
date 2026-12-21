@@ -1,7 +1,6 @@
 package com.campsite1191.cove.ui.common
 
 import android.app.Activity
-import android.graphics.Bitmap
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Handler
@@ -10,15 +9,16 @@ import android.util.Log
 import android.view.View
 import androidx.core.content.ContextCompat
 import androidx.leanback.app.BackgroundManager
-import com.bumptech.glide.Glide
-import com.bumptech.glide.request.RequestOptions
-import com.bumptech.glide.request.target.SimpleTarget
-import com.bumptech.glide.request.transition.Transition
+import coil3.imageLoader
+import coil3.request.CachePolicy
+import coil3.request.Disposable
+import coil3.request.ImageRequest
+import coil3.size.Scale
+import coil3.toBitmap
 import com.campsite1191.cove.R
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.ui.modern.common.ModernGradientDrawable
-import com.campsite1191.cove.util.ViewUtil
 
 class UriBackgroundManager(private val activity: Activity) {
     private var backgroundURI: Uri? = null
@@ -31,7 +31,7 @@ class UriBackgroundManager(private val activity: Activity) {
     /**
      * The last background's load (see #showBackground), stopped when the activity goes (see #onDestroy)
      */
-    private var backgroundTarget: SimpleTarget<Bitmap>? = null
+    private var backgroundTarget: Disposable? = null
 
     init {
         prepareBackgroundManager()
@@ -102,8 +102,8 @@ class UriBackgroundManager(private val activity: Activity) {
 
         val target = backgroundTarget
         if (target != null) {
-            // Not the activity's Glide: it throws once the activity is destroyed. The application's finds the load wherever it is.
-            Glide.with(activity.applicationContext).clear(target)
+            // Not the activity's loader: it throws once the activity is destroyed. The application's finds the load wherever it is.
+            target.dispose()
             backgroundTarget = null
         }
     }
@@ -135,7 +135,7 @@ class UriBackgroundManager(private val activity: Activity) {
     }
 
     fun showBackground(uri: String?) {
-        // Destroyed (see #onDestroy): nothing to show it on, and the activity's Glide would throw
+        // Destroyed (see #onDestroy): nothing to show it on, and the activity's loader would throw
         if (backgroundManager == null) {
             return
         }
@@ -159,24 +159,26 @@ class UriBackgroundManager(private val activity: Activity) {
         val width = Math.min(metrics.widthPixels, MAX_BACKGROUND_WIDTH)
         val height = Math.max(1, Math.round(width * metrics.heightPixels.toFloat() / metrics.widthPixels))
 
-        val options: RequestOptions = ViewUtil.glideOptions()
-            .centerCrop()
-            .error(defaultBackground)
-
-        backgroundTarget = Glide.with(activity)
-            .asBitmap()
-            .load(uri)
-            .apply(options)
-            .into(object : SimpleTarget<Bitmap>(width, height) {
-                override fun onResourceReady(resource: Bitmap, transition: Transition<in Bitmap>?) {
-                    // The bitmap may come after the activity went: its callback was already on its way (CX17FXZW #20, 0.8 s after
-                    // a video that couldn't play closed the player)
-                    val manager = backgroundManager
-                    if (manager != null) {
-                        manager.setBitmap(resource)
+        backgroundTarget = activity.imageLoader.enqueue(
+            ImageRequest.Builder(activity)
+                .data(uri)
+                // Capped width, aspect kept: decode exactly at the window's size
+                .size(width, height)
+                .scale(Scale.FILL)
+                .diskCachePolicy(CachePolicy.DISABLED)
+                .memoryCachePolicy(CachePolicy.DISABLED)
+                .target(
+                    onSuccess = { image ->
+                        // The bitmap may come after the activity went: its callback was already on its way (CX17FXZW #20, 0.8 s after
+                        // a video that couldn't play closed the player)
+                        val manager = backgroundManager
+                        if (manager != null) {
+                            manager.setBitmap(image.toBitmap())
+                        }
                     }
-                }
-            })
+                )
+                .build()
+        )
     }
 
     fun showBackgroundColor(colorResId: Int) {

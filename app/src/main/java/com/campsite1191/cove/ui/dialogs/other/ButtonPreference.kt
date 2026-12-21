@@ -8,13 +8,14 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.annotation.NonNull
-import androidx.annotation.Nullable
 import androidx.core.content.ContextCompat
 import androidx.preference.Preference
 import androidx.preference.PreferenceViewHolder
-import com.bumptech.glide.Glide
-import com.bumptech.glide.request.target.CustomTarget
-import com.bumptech.glide.request.transition.Transition
+import coil3.asDrawable
+import coil3.imageLoader
+import coil3.request.ImageRequest
+import coil3.request.transformations
+import coil3.transform.CircleCropTransformation
 import com.campsite1191.cove.playback.models.ui.BusyState
 import com.campsite1191.cove.R
 
@@ -65,18 +66,17 @@ class ButtonPreference(context: Context) : Preference(context) {
         hasAvatar = true
         setIcon(createPlaceholder(context, size))
 
-        Glide.with(context)
-            .load(url)
-            .circleCrop()
-            .into(object : CustomTarget<Drawable>(size, size) {
-                override fun onResourceReady(@NonNull resource: Drawable, @Nullable transition: Transition<in Drawable>?) {
-                    setIcon(resource)
-                }
-
-                override fun onLoadCleared(@Nullable placeholder: Drawable?) {
-                    // NOP: the row keeps the avatar while it's shown
-                }
-            })
+        context.imageLoader.enqueue(
+            ImageRequest.Builder(context)
+                .data(url)
+                .size(size, size)
+                .transformations(CircleCropTransformation())
+                .target(
+                    onSuccess = { image -> setIcon(image.asDrawable(context.resources)) }
+                    // A row keeps the placeholder circle while it's shown on a failed load
+                )
+                .build()
+        )
     }
 
     override fun onBindViewHolder(holder: PreferenceViewHolder) {

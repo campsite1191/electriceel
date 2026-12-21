@@ -43,15 +43,6 @@
     @**org.jni_zero.CalledByNative <methods>;
 }
 
-# Glide instantiates its manifest modules reflectively, so R8 can't see their constructors.
-# Glide's own rules keep the legacy GlideModule classes, but not these constructors.
--keep public class * implements com.bumptech.glide.module.GlideModule {
-    public <init>();
-}
--keep public class * extends com.bumptech.glide.module.LibraryGlideModule {
-    public <init>();
-}
-
 # j2v8's JNI_OnLoad looks these classes up by name, V8Inspector among them at runtime.
 -keep class com.eclipsesource.v8.** { *; }
 

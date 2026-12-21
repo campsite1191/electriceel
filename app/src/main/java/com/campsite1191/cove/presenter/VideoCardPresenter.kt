@@ -2,7 +2,6 @@ package com.campsite1191.cove.presenter
 
 import android.app.Activity
 import android.content.Context
-import android.graphics.Bitmap
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.os.Build
@@ -19,14 +18,13 @@ import android.widget.TextView
 import androidx.annotation.Nullable
 import androidx.core.content.ContextCompat
 import androidx.leanback.widget.Presenter
-import com.bumptech.glide.Glide
-import com.bumptech.glide.RequestBuilder
-import com.bumptech.glide.load.DataSource
-import com.bumptech.glide.load.HttpException
-import com.bumptech.glide.load.engine.DiskCacheStrategy
-import com.bumptech.glide.load.engine.GlideException
-import com.bumptech.glide.request.RequestListener
-import com.bumptech.glide.request.target.Target
+import coil3.dispose
+import coil3.load
+import coil3.network.HttpException
+import coil3.request.CachePolicy
+import coil3.request.error
+import coil3.request.placeholder
+import coil3.size.Scale
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.controllers.VideoLoaderController
@@ -206,7 +204,7 @@ open class VideoCardPresenter : LongClickPresenter() {
         cardView.setMainImageDimensions(width, height)
 
         if (context is Activity && context.isDestroyed) {
-            // Glide.with(context): IllegalArgumentException: You cannot start a load for a destroyed activity
+            // Coil's ImageView target: no load for a destroyed activity
             return
         }
 
@@ -224,10 +222,10 @@ open class VideoCardPresenter : LongClickPresenter() {
      * Its image changed at its url (see ImageRefresh): the new one, in place of the one it shows, which stays till it's in
      */
     private fun refreshImage(cardView: ComplexImageCardView, video: Video, imageUrl: String?) {
-        // Through the wrappers of the context (e.g. a theme's), as Glide finds it
+        // Through the wrappers of the context (e.g. a theme's), as Coil finds it
         val activity = Utils.findActivity(cardView.context)
 
-        // Not a card recycled for another video, nor one of a closed screen (later than its bind: Glide can't load for it)
+        // Not a card recycled for another video, nor one of a closed screen (later than its bind: Coil can't load for it)
         if (!isImageShown(cardView, imageUrl) || (activity != null && activity.isDestroyed)) {
             return
         }
@@ -251,36 +249,86 @@ open class VideoCardPresenter : LongClickPresenter() {
 
         // Each failed url falls back to the next one, the last to the placeholder
         val urls = imageUrls.get(imageUrl, video.cardImageUrl, video.videoId)
-        var request: RequestBuilder<Drawable>? = null
 
-        for (i in urls.indices.reversed()) {
-            val url = urls[i]
-            // Its version: one that changed at its url is downloaded again (see ImageRefresh)
-            val version = ImageRefresh.getVersion(context, url)
-            val fallback = request
+        loadUrl(cardView, video, imageUrl, urls, 0, shownImage, isHeld)
+    }
 
-            request = Glide.with(context)
-                //.asBitmap() // disable animation (webp, gif)
-                .load(url)
-                .placeholder(shownImage)
-                .apply(ViewUtil.glideOptions())
-                // A still image, unlike the animated ones the options are for: kept in memory, so a card bound again
-                // (e.g. back in a section) shows it at once rather than reading it from disk or downloading it again
-                .skipMemoryCache(false)
-                // improve image compression on low end devices
-                .override(width, height)
-                // com.campsite1191.cove.util.CacheGlideModule
-                // Cache makes app crashing on old android versions
-                .diskCacheStrategy(if (Build.VERSION.SDK_INT > 21) getDiskCacheStrategy(url) else DiskCacheStrategy.NONE)
-                .signature(ImageRefresh.getSignature(version))
-                .listener(errorListener)
-                .addListener(ImageListener(cardView, video, imageUrl, version, isHeld, fallback == null))
+    /**
+     * Tries the url at [index], and the next one when it fails: the last shows the placeholder.
+     */
+    private fun loadUrl(
+        cardView: ComplexImageCardView,
+        video: Video,
+        imageUrl: String?,
+        urls: List<String?>,
+        index: Int,
+        @Nullable shownImage: Drawable?,
+        isHeld: Boolean
+    ) {
+        val context = cardView.context
+        val url = urls[index]
+        // Its version: one that changed at its url is downloaded again (see ImageRefresh)
+        val version = ImageRefresh.getVersion(context, url)
+        val isLast = index == urls.lastIndex
 
-            request = if (fallback != null) request!!.error(fallback)
-            else request!!.error(com.campsite1191.cove.R.drawable.card_placeholder) // androidx.leanback.R.color.lb_grey
+        cardView.getMainImageView().load(url) {
+            if (shownImage != null) {
+                placeholder(shownImage)
+            }
+            scale(Scale.FILL)
+            // A still image, unlike the animated ones the old options were for: kept in memory, so a card bound again
+            // (e.g. back in a section) shows it at once rather than reading it from disk or downloading it again
+            memoryCachePolicy(CachePolicy.ENABLED)
+            // improve image compression on low end devices
+            if (width > 0 && height > 0) {
+                size(width, height)
+            }
+            // Cache makes app crashing on old android versions
+            diskCachePolicy(if (Build.VERSION.SDK_INT > 21) getDiskCachePolicy(url) else CachePolicy.DISABLED)
+            // The plain key for the first version, as before any image changed
+            if (version != 0L) {
+                memoryCacheKeyExtra(ImageRefresh.VERSION_KEY, ImageRefresh.getVersionKey(version))
+                if (url != null) {
+                    diskCacheKey(ImageRefresh.getDiskCacheKey(url, version))
+                }
+            }
+            listener(
+                onError = { request, result ->
+                    Log.e(TAG, "Coil load failed: ${result.throwable}")
+
+                    val model = request.data
+                    if (model is String && isNotFound(result.throwable)) {
+                        imageUrls.setMissing(model)
+                    }
+
+                    if (isLast) {
+                        if (isHeld) {
+                            hold!!.ready(cardView)
+                        }
+                    } else {
+                        loadUrl(cardView, video, imageUrl, urls, index + 1, shownImage, isHeld)
+                    }
+                },
+                onSuccess = { request, result ->
+                    val model = request.data
+                    shownImages[cardView] = Pair(imageUrl, if (model is String) model else null)
+
+                    if (isHeld) {
+                        hold!!.ready(cardView)
+                    }
+
+                    ImageRefresh.onShown(cardView.context, model, version, result.dataSource) {
+                        refreshImage(cardView, video, imageUrl)
+                    }
+                }
+            )
+            if (isLast) {
+                error(com.campsite1191.cove.R.drawable.card_placeholder) // androidx.leanback.R.color.lb_grey
+            } else if (shownImage != null) {
+                // An intermediate failure stays invisible: the next url is tried
+                error(shownImage)
+            }
         }
-
-        request!!.into(cardView.getMainImageView())
     }
 
     override fun onUnbindViewHolder(viewHolder: ViewHolder) {
@@ -296,8 +344,8 @@ open class VideoCardPresenter : LongClickPresenter() {
         cardView.setBadgeImage(null)
         cardView.setMainImage(null)
 
-        // Cleanup Glide resources. https://chatgpt.com/share/682120c5-e428-8010-b848-371b2dec0cd5
-        Glide.with(cardView.context.applicationContext).clear(cardView.getMainImageView())
+        // Cleanup Coil resources. https://chatgpt.com/share/682120c5-e428-8010-b848-371b2dec0cd5
+        cardView.getMainImageView().dispose()
     }
 
     /**
@@ -322,10 +370,11 @@ open class VideoCardPresenter : LongClickPresenter() {
     }
 
     /**
-     * The downloaded image is kept along with the card's size of it
+     * The downloaded image is kept along with the card's size of it. Coil's disk cache only ever keeps the source image, so there is
+     * one policy for all urls.
      */
-    protected open fun getDiskCacheStrategy(url: String?): DiskCacheStrategy {
-        return DiskCacheStrategy.ALL
+    protected open fun getDiskCachePolicy(url: String?): CachePolicy {
+        return CachePolicy.ENABLED
     }
 
     protected open fun getCardDimensPx(context: Context): Pair<Int, Int> {
@@ -368,82 +417,11 @@ open class VideoCardPresenter : LongClickPresenter() {
         return true
     }
 
-    private val errorListener = object : RequestListener<Drawable> {
-        override fun onLoadFailed(
-            @Nullable e: GlideException?,
-            model: Any?,
-            target: Target<Drawable>,
-            isFirstResource: Boolean
-        ): Boolean {
-            Log.e(TAG, "Glide load failed: $e")
-
-            if (model is String && isNotFound(e)) {
-                imageUrls.setMissing(model)
-            }
-
-            return false
-        }
-
-        override fun onResourceReady(
-            resource: Drawable,
-            model: Any?,
-            target: Target<Drawable>,
-            dataSource: DataSource,
-            isFirstResource: Boolean
-        ): Boolean {
-            return false
-        }
-    }
-
     private fun isImageShown(cardView: ComplexImageCardView, imageUrl: String?): Boolean {
         val shown = shownImages[cardView]
 
         return imageUrl != null && shown != null && cardView.getMainImageView().drawable != null &&
                 (imageUrl == shown.first || imageUrl == shown.second)
-    }
-
-    /**
-     * Notes the image the card shows, and shows the held card when it's in. Each url falls back to the next one
-     * (see onBindViewHolder), so only the failure of the last counts. The image shown is checked (see ImageRefresh).
-     */
-    private inner class ImageListener(
-        private val card: ComplexImageCardView,
-        private val video: Video,
-        private val imageUrl: String?,
-        private val version: Long,
-        private val isHeld: Boolean,
-        private val isLast: Boolean
-    ) : RequestListener<Drawable> {
-        override fun onLoadFailed(
-            @Nullable e: GlideException?,
-            model: Any?,
-            target: Target<Drawable>,
-            isFirstResource: Boolean
-        ): Boolean {
-            if (isLast && isHeld) {
-                hold!!.ready(card)
-            }
-
-            return false
-        }
-
-        override fun onResourceReady(
-            resource: Drawable,
-            model: Any?,
-            target: Target<Drawable>,
-            dataSource: DataSource,
-            isFirstResource: Boolean
-        ): Boolean {
-            shownImages[card] = Pair(imageUrl, if (model is String) model else null)
-
-            if (isHeld) {
-                hold!!.ready(card)
-            }
-
-            ImageRefresh.onShown(card.context, model, version, dataSource) { refreshImage(card, video, imageUrl) }
-
-            return false
-        }
     }
 
     companion object {
@@ -641,15 +619,15 @@ open class VideoCardPresenter : LongClickPresenter() {
          * The url isn't there (404): the next one is tried right away from now on (see CardImageUrls)
          */
         @JvmStatic
-        fun isNotFound(@Nullable e: GlideException?): Boolean {
-            if (e == null) {
-                return false
-            }
+        fun isNotFound(@Nullable e: Throwable?): Boolean {
+            var cause: Throwable? = e
+            val seen = HashSet<Throwable>()
 
-            for (cause in e.rootCauses) {
-                if (cause is HttpException && cause.statusCode == 404) {
+            while (cause != null && seen.add(cause)) {
+                if (cause is HttpException && cause.response.code == 404) {
                     return true
                 }
+                cause = cause.cause
             }
 
             return false

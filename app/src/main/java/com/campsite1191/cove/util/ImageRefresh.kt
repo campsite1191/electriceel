@@ -6,48 +6,34 @@ import android.os.Handler
 import android.os.Looper
 import android.os.Process
 import android.util.Log
-import androidx.annotation.NonNull
 import androidx.annotation.Nullable
-import com.bumptech.glide.Glide
-import com.bumptech.glide.load.DataSource
-import com.bumptech.glide.load.Key
-import com.bumptech.glide.load.engine.cache.DiskCache
-import com.bumptech.glide.request.FutureTarget
-import com.bumptech.glide.signature.EmptySignature
-import com.bumptech.glide.signature.ObjectKey
-import java.io.BufferedReader
-import java.io.File
-import java.io.FileInputStream
-import java.io.FileOutputStream
+import coil3.decode.DataSource
+import coil3.disk.DiskCache
+import coil3.imageLoader
+import okhttp3.OkHttpClient
+import okhttp3.Request
 import java.io.IOException
-import java.io.InputStreamReader
-import java.io.OutputStreamWriter
 import java.nio.charset.Charset
-import java.security.MessageDigest
 import java.util.Collections
 import java.util.HashMap
-import java.util.concurrent.ExecutionException
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
-import java.util.concurrent.TimeoutException
-import okhttp3.OkHttpClient
-import okhttp3.Request
 
 /**
- * Checks that an image of Glide's caches is still the one at its url, as a browser does: one that changed there (e.g. a thumbnail its
+ * Checks that an image of Coil's caches is still the one at its url, as a browser does: one that changed there (e.g. a thumbnail its
  * uploader replaced, a live stream's) is downloaded again and replaces it, one that didn't stays. Checked when it's shown and the time
  * the server gave it is over (its max-age: 2 h for a thumbnail, a day for an avatar).<br></br>
- * By the url's ETag, of a HEAD request. Glide's fetcher doesn't hand out the headers of its download: a HEAD notes the ETag right after
+ * By the url's ETag, of a HEAD request. Coil's fetcher doesn't hand out the headers of its download: a HEAD notes the ETag right after
  * it. An image cached without one (before this, or that HEAD failed) is downloaded again, as it can't be told. One whose server gives
  * none stays as it is.<br></br>
- * A changed image is downloaded under a signature of its own (the url's version, see [getVersion]), and shown once it's in:
- * a failed download leaves the cached one. The old one leaves Glide's disk cache by itself, as the least used.<br></br>
- * Its notes are in Glide's disk cache too, an entry per url, kept and dropped with the images (see GlideCachingModule).
+ * A changed image is downloaded under a version of its own (see [getVersion]), and shown once it's in: a failed download leaves the
+ * cached one. The old one leaves Coil's disk cache by itself, as the least used.<br></br>
+ * Its notes are in Coil's disk cache too, an entry per url, kept and dropped with the images.
  */
 class ImageRefresh private constructor() {
     /**
-     * What's known of the cached image of a url: its version (the signature it has), its ETag, and when it's to be checked again
+     * What's known of the cached image of a url: its version (the key it has), its ETag, and when it's to be checked again
      */
     private class Entry(val version: Long, val etag: String, val freshUntil: Long)
 
@@ -55,27 +41,15 @@ class ImageRefresh private constructor() {
 
     private class Head(@Nullable val etag: String?, val freshUntil: Long)
 
-    /**
-     * Its entry in Glide's disk cache, apart from the images' (theirs are of the url as it is)
-     */
-    private class EntryKey(private val mUrl: String) : Key {
-        override fun updateDiskCacheKey(@NonNull messageDigest: MessageDigest) {
-            messageDigest.update(("image_refresh:" + mUrl).toByteArray(CHARSET))
-        }
-
-        override fun equals(obj: Any?): Boolean {
-            return obj is EntryKey && mUrl == obj.mUrl
-        }
-
-        override fun hashCode(): Int {
-            return mUrl.hashCode()
-        }
-    }
-
     companion object {
         private const val TAG = "ImageRefresh"
         private val CHARSET: Charset = Charsets.UTF_8
         private const val VERSIONS_NAME = "image_refresh_versions"
+
+        /**
+         * The extra of a load's memory cache key that holds its version: one that changed at its url is a new entry
+         */
+        const val VERSION_KEY = "image_refresh_version"
 
         // The urls whose image changed, most never do: the ones that changed longest ago are dropped past it (see #setVersion)
         private const val MAX_VERSIONS = 1000
@@ -110,24 +84,18 @@ class ImageRefresh private constructor() {
         private var sClient: OkHttpClient? = null
 
         /**
-         * Glide's, once it's made (see GlideCachingModule). None (e.g. no storage): no checks, the images aren't kept anyway.
-         */
-        @JvmStatic
-        fun setDiskCache(@Nullable diskCache: DiskCache?) {
-            sDiskCache = diskCache
-        }
-
-        /**
-         * The versions start loading, on a thread of their own (SharedPreferences'): the first card doesn't wait for them on the main one
+         * The versions start loading, on a thread of their own (SharedPreferences'): the first card doesn't wait for them on the main
+         * one. The image disk cache is the one of the app: none, so no checks (see MainApplication#newImageLoader).
          */
         @JvmStatic
         fun init(context: Context) {
+            sDiskCache = context.imageLoader.diskCache
             getVersions(context)
         }
 
         /**
-         * The version of the url's image: 0 till it changed, a new one each time it did. Every load of an image that's checked has its
-         * signature ([getSignature]), and tells it when it's shown ([onShown]).
+         * The version of the url's image: 0 till it changed, a new one each time it did. Every load of an image that's checked has it
+         * in its memory cache key ([VERSION_KEY]), and tells it when it's shown ([onShown]).
          */
         @JvmStatic
         fun getVersion(context: Context, @Nullable url: String?): Long {
@@ -135,22 +103,30 @@ class ImageRefresh private constructor() {
         }
 
         /**
-         * The signature of a version of an image in Glide's caches: the plain one for the first
+         * The memory cache key extra of a version: a changed image is a new entry
          */
-        @NonNull
         @JvmStatic
-        fun getSignature(version: Long): Key {
-            return if (version == 0L) EmptySignature.obtain() else ObjectKey(version)
+        fun getVersionKey(version: Long): String {
+            return version.toString()
         }
 
         /**
-         * An image loaded with its version's signature is shown (a listener's onResourceReady). Just downloaded: its ETag is noted. From the
-         * caches: checked when its time is over, and onChanged run when it changed and its new one is in: the load is to be done again, it
-         * has the new version. Main thread.
+         * The disk cache key of a version of an image: the plain one for the first
+         */
+        @JvmStatic
+        fun getDiskCacheKey(url: String, version: Long): String {
+            return "image_refresh_image:$version:$url"
+        }
+
+        /**
+         * An image loaded with its version is shown (a listener's onSuccess). Just downloaded: its ETag is noted. From the caches:
+         * checked when its time is over, and onChanged run when it changed and its new one is in: the load is to be done again, it has
+         * the new version. Main thread.
          */
         @JvmStatic
         fun onShown(context: Context, @Nullable model: Any?, version: Long, dataSource: DataSource, onChanged: Runnable) {
-            if (model !is String || !model.startsWith("http") || dataSource == DataSource.LOCAL) {
+            // In memory: nothing to check, the image is the one that was loaded
+            if (model !is String || !model.startsWith("http") || dataSource == DataSource.MEMORY_CACHE || dataSource == DataSource.MEMORY) {
                 return
             }
 
@@ -158,7 +134,7 @@ class ImageRefresh private constructor() {
             val appContext = context.applicationContext
 
             // Changed while this one loaded (e.g. the same thumbnail on another card): its new one is in already. Posted: no load can
-            // start in Glide's callback.
+            // start in Coil's callback.
             if (version != getVersions(appContext).getLong(url, 0)) {
                 sHandler.post(onChanged)
                 return
@@ -182,7 +158,7 @@ class ImageRefresh private constructor() {
             pending.add(onChanged)
             sPending[url] = pending
 
-            val isDownloaded = dataSource == DataSource.REMOTE
+            val isDownloaded = dataSource == DataSource.NETWORK
 
             sExecutor.execute {
                 val result: Result = try {
@@ -232,7 +208,7 @@ class ImageRefresh private constructor() {
             }
 
             val entry = readEntry(url)
-            // Of the image shown: a version dropped (see #setVersion) has the plain signature again, and its image isn't known
+            // Of the image shown: a version dropped (see #setVersion) has the plain key again, and its image isn't known
             val known = entry?.takeIf { it.version == version }
 
             // Checked in an earlier run of the app
@@ -255,7 +231,7 @@ class ImageRefresh private constructor() {
             // Changed, or not known: downloaded again, as a new version
             val newVersion = Math.max(now, version + 1)
 
-            if (!download(context, url, newVersion)) {
+            if (!download(url, newVersion)) {
                 return Result(false, now + RETRY_MS)
             }
 
@@ -293,24 +269,36 @@ class ImageRefresh private constructor() {
         }
 
         /**
-         * Into Glide's disk cache, with the new signature: the card's load of it reads it from there
+         * Into Coil's disk cache, under the new version: the card's load of it reads it from there (see [getDiskCacheKey])
          */
-        private fun download(context: Context, url: String, version: Long): Boolean {
-            val target: FutureTarget<File> = Glide.with(context).downloadOnly().load(url).signature(ObjectKey(version)).submit()
+        private fun download(url: String, version: Long): Boolean {
+            val diskCache = sDiskCache ?: return false
+            val request = Request.Builder().url(url).build()
 
             try {
-                return target.get(TIMEOUT_MS * 3, TimeUnit.MILLISECONDS) != null
-            } catch (e: ExecutionException) {
+                getClient().newCall(request).execute().use { response ->
+                    if (!response.isSuccessful) {
+                        return false
+                    }
+
+                    val body = response.body ?: return false
+                    val editor = diskCache.openEditor(getDiskCacheKey(url, version)) ?: return false
+
+                    try {
+                        diskCache.fileSystem.write(editor.data) {
+                            write(body.byteStream().readBytes())
+                        }
+                        editor.commit()
+                        return true
+                    } catch (e: IOException) {
+                        Log.e(TAG, String.format("Download of %s failed: %s", url, e))
+                        editor.abort()
+                        return false
+                    }
+                }
+            } catch (e: IOException) {
                 Log.e(TAG, String.format("Download of %s failed: %s", url, e))
                 return false
-            } catch (e: TimeoutException) {
-                Log.e(TAG, String.format("Download of %s failed: %s", url, e))
-                return false
-            } catch (e: InterruptedException) {
-                Thread.currentThread().interrupt()
-                return false
-            } finally {
-                Glide.with(context).clear(target)
             }
         }
 
@@ -354,43 +342,49 @@ class ImageRefresh private constructor() {
             }
         }
 
+        private fun entryKey(url: String): String {
+            return "image_refresh:$url"
+        }
+
         @Nullable
         private fun readEntry(url: String): Entry? {
-            val diskCache = sDiskCache
-            val file = diskCache?.get(EntryKey(url)) ?: return null
+            val diskCache = sDiskCache ?: return null
+            val snapshot = diskCache.openSnapshot(entryKey(url)) ?: return null
 
             try {
-                BufferedReader(InputStreamReader(FileInputStream(file), CHARSET)).use { reader ->
-                    val version = java.lang.Long.parseLong(reader.readLine())
-                    val etag = reader.readLine()
-                    val freshUntil = java.lang.Long.parseLong(reader.readLine())
+                val lines = diskCache.fileSystem.read(snapshot.data) { readUtf8() }.split("\n")
+                val version = java.lang.Long.parseLong(lines[0])
+                val etag = lines[1]
+                val freshUntil = java.lang.Long.parseLong(lines[2])
 
-                    return if (etag != null) Entry(version, etag, freshUntil) else null
-                }
+                return if (etag.isNotEmpty()) Entry(version, etag, freshUntil) else null
             } catch (e: IOException) { // e.g. cut short: as none
                 return null
             } catch (e: NumberFormatException) { // e.g. cut short: as none
                 return null
+            } catch (e: IndexOutOfBoundsException) { // e.g. cut short: as none
+                return null
+            } finally {
+                snapshot.close()
             }
         }
 
         /**
-         * In place of the one it has: Glide's disk cache doesn't write over an entry
+         * In place of the one it has: the disk cache doesn't write over an entry
          */
         private fun writeEntry(url: String, entry: Entry) {
             val diskCache = sDiskCache ?: return
+            val key = entryKey(url)
+            diskCache.remove(key)
+            val editor = diskCache.openEditor(key) ?: return
 
-            val key = EntryKey(url)
-            diskCache.delete(key)
-            diskCache.put(key) { file ->
-                try {
-                    OutputStreamWriter(FileOutputStream(file), CHARSET).use { writer ->
-                        writer.write("${entry.version}\n${entry.etag}\n${entry.freshUntil}\n")
-                        true
-                    }
-                } catch (e: IOException) {
-                    false
+            try {
+                diskCache.fileSystem.write(editor.data) {
+                    writeUtf8("${entry.version}\n${entry.etag}\n${entry.freshUntil}\n")
                 }
+                editor.commit()
+            } catch (e: IOException) {
+                editor.abort()
             }
         }
     }

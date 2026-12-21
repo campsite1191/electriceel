@@ -9,20 +9,16 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
-import androidx.annotation.Nullable
 import androidx.core.content.ContextCompat
 import androidx.leanback.widget.HeaderItem
 import androidx.leanback.widget.ListRow
 import androidx.leanback.widget.PageRow
 import androidx.leanback.widget.Presenter
 import androidx.leanback.widget.RowHeaderPresenter
-import com.bumptech.glide.Glide
-import com.bumptech.glide.load.DataSource
-import com.bumptech.glide.load.engine.GlideException
-import com.bumptech.glide.request.RequestListener
-import com.bumptech.glide.request.target.Target
+import coil3.load
+import coil3.request.CachePolicy
+import coil3.request.error
 import com.campsite1191.cove.R
-import com.campsite1191.cove.util.ViewUtil
 
 class IconHeaderItemPresenter(
     private val resId: Int,
@@ -56,11 +52,14 @@ class IconHeaderItemPresenter(
         if (iconView != null) {
             val iconUrl = iconUrl
             if (iconUrl != null) {
-                Glide.with(rootView.context)
-                    .load(iconUrl)
-                    .apply(ViewUtil.glideOptions().error(defaultIcon))
-                    .listener(errorListener)
-                    .into(iconView)
+                iconView.load(iconUrl) {
+                    diskCachePolicy(CachePolicy.DISABLED)
+                    memoryCachePolicy(CachePolicy.DISABLED)
+                    error(defaultIcon)
+                    listener(
+                        onError = { _, result -> Log.e(TAG, "Coil load failed: ${result.throwable}") }
+                    )
+                }
             } else {
                 val icon = if (resId > 0) ContextCompat.getDrawable(rootView.context, resId) else defaultIcon
                 iconView.setImageDrawable(icon)
@@ -79,28 +78,6 @@ class IconHeaderItemPresenter(
     // mUnselectAlpha, and also assumes the xml inflation will return a RowHeaderView.
     override fun onSelectLevelChanged(holder: RowHeaderPresenter.ViewHolder) {
         holder.view.alpha = unselectedAlpha + holder.selectLevel * (1.0f - unselectedAlpha)
-    }
-
-    private val errorListener = object : RequestListener<Drawable> {
-        override fun onLoadFailed(
-            @Nullable e: GlideException?,
-            model: Any?,
-            target: Target<Drawable>,
-            isFirstResource: Boolean
-        ): Boolean {
-            Log.e(TAG, "Glide load failed: $e")
-            return false
-        }
-
-        override fun onResourceReady(
-            resource: Drawable,
-            model: Any?,
-            target: Target<Drawable>,
-            dataSource: DataSource,
-            isFirstResource: Boolean
-        ): Boolean {
-            return false
-        }
     }
 
     private companion object {

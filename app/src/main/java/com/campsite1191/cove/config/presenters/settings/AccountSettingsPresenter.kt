@@ -19,7 +19,7 @@ import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.config.prefs.AccountsData
 import com.campsite1191.cove.config.prefs.AppPrefs
 import com.campsite1191.cove.util.AppDialogUtil
-import com.campsite1191.cove.util.GlideIconFetcher
+import com.campsite1191.cove.util.IconFetcher
 import com.campsite1191.cove.util.PasswordDialog
 import com.campsite1191.cove.util.Utils
 
@@ -35,7 +35,7 @@ class AccountSettingsPresenter(context: Context) : BasePresenter<Void>(context) 
     }
 
     private fun fetchImagesAndShowDialog(accounts: List<Account>?) {
-        GlideIconFetcher.fetchDrawables(
+        IconFetcher.fetchDrawables(
             context!!,
             Helpers.map(accounts) { account -> account.avatarImageUrl },
             { icons -> createAndShowDialog(accounts, icons) }

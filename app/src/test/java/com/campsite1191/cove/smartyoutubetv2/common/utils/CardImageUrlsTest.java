@@ -75,7 +75,7 @@ public class CardImageUrlsTest {
     }
 
     /**
-     * Nothing to load: a null, so Glide shows the placeholder
+     * Nothing to load: a null, so Coil shows the placeholder
      */
     @Test
     public void noUrlAtAll() {

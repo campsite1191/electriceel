@@ -8,8 +8,10 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.widget.ImageViewCompat
 import androidx.leanback.widget.Presenter
-import com.bumptech.glide.Glide
-import com.bumptech.glide.load.resource.bitmap.CircleCrop
+import coil3.dispose
+import coil3.load
+import coil3.request.transformations
+import coil3.transform.CircleCropTransformation
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.config.prefs.AiSListFilterData
 import com.campsite1191.cove.R
@@ -42,11 +44,11 @@ class ModernChannelItemPresenter : Presenter() {
         }
         val avatar = view.findViewById<ImageView>(R.id.modern_subs_avatar)
         ImageViewCompat.setImageTintList(avatar, null)
-        Glide.with(view.context).load(channel.getCardImageUrl()).transform(CircleCrop()).into(avatar)
+        avatar.load(channel.getCardImageUrl()) { transformations(CircleCropTransformation()) }
     }
 
     override fun onUnbindViewHolder(viewHolder: ViewHolder) {
         val avatar: ImageView = viewHolder.view.findViewById(R.id.modern_subs_avatar)
-        Glide.with(viewHolder.view.context).clear(avatar)
+        avatar.dispose()
     }
 }

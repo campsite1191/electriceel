@@ -22,7 +22,9 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.annotation.NonNull
 import androidx.annotation.Nullable
-import com.bumptech.glide.Glide
+import coil3.dispose
+import coil3.load
+import coil3.size.Scale
 import com.campsite1191.cove.R
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.EndScreenItem
 import com.campsite1191.cove.playback.models.ui.EndScreenPlacement
@@ -346,7 +348,7 @@ class EndScreenView(@NonNull context: Context, @Nullable attrs: AttributeSet?) :
         val image = ImageView(context)
         image.scaleType = ImageView.ScaleType.CENTER_CROP
         view.addView(image, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-        Glide.with(context).load(item.imageUrl).into(image)
+        image.load(item.imageUrl) { scale(Scale.FILL) }
 
         var label: TextView? = null
 
@@ -404,9 +406,9 @@ class EndScreenView(@NonNull context: Context, @Nullable attrs: AttributeSet?) :
             val child = cardView.getChildAt(i)
 
             if (child is ImageView) {
-                // Not the activity's Glide: it throws once the activity is destroyed, and the player released in
+                // Not the activity's loader: it throws once the activity is destroyed, and the player released in
                 // PlaybackFragment#onDestroy takes the cards away (J9T6DZWN, T33S5T0B). The application's finds the load wherever it is.
-                Glide.with(context.applicationContext).clear(child)
+                child.dispose()
             }
         }
 

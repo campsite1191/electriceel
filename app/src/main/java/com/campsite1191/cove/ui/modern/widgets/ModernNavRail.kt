@@ -3,7 +3,6 @@ package com.campsite1191.cove.ui.modern.widgets
 import android.animation.ValueAnimator
 import android.content.Context
 import android.content.res.ColorStateList
-import android.graphics.drawable.Drawable
 import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
@@ -20,13 +19,12 @@ import android.widget.ScrollView
 import android.widget.TextView
 import androidx.annotation.Nullable
 import androidx.core.widget.ImageViewCompat
-import com.bumptech.glide.Glide
-import com.bumptech.glide.RequestBuilder
-import com.bumptech.glide.load.DataSource
-import com.bumptech.glide.load.engine.GlideException
-import com.bumptech.glide.load.resource.bitmap.CircleCrop
-import com.bumptech.glide.request.RequestListener
-import com.bumptech.glide.request.target.Target
+import coil3.dispose
+import coil3.load
+import coil3.request.error
+import coil3.request.placeholder
+import coil3.request.transformations
+import coil3.transform.CircleCropTransformation
 import com.campsite1191.cove.model.BrowseSection
 import com.campsite1191.cove.util.ImageRefresh
 import com.campsite1191.cove.util.NetworkReturn
@@ -238,56 +236,41 @@ class ModernNavRail(context: Context) : FrameLayout(context) {
         isAvatarShown = shown != null
 
         if (url == null) {
-            Glide.with(context).clear(icon)
+            icon.dispose()
             icon.setImageResource(R.drawable.ic_account_circle)
         } else {
             val version = ImageRefresh.getVersion(context, url)
-            var request: RequestBuilder<Drawable> = Glide.with(context)
-                .load(url)
-                .signature(ImageRefresh.getSignature(version))
-                .transform(CircleCrop())
-            request = if (shown != null) request.placeholder(shown) else request.placeholder(R.drawable.ic_account_circle)
-            request.error(R.drawable.ic_account_circle)
-                .listener(object : RequestListener<Drawable> {
-                    override fun onLoadFailed(
-                        @Nullable e: GlideException?,
-                        model: Any?,
-                        target: Target<Drawable>,
-                        isFirstResource: Boolean
-                    ): Boolean {
+            icon.load(url) {
+                if (version != 0L) {
+                    memoryCacheKeyExtra(ImageRefresh.VERSION_KEY, ImageRefresh.getVersionKey(version))
+                }
+                transformations(CircleCropTransformation())
+                if (shown != null) placeholder(shown) else placeholder(R.drawable.ic_account_circle)
+                error(R.drawable.ic_account_circle)
+                listener(
+                    onError = { _, _ ->
                         if (url == avatarUrl) {
                             // The account icon in its place: tinted
                             isAvatarShown = false
                             setAvatarFailed(true)
                             applyState()
                         }
-
-                        return false
-                    }
-
-                    override fun onResourceReady(
-                        resource: Drawable,
-                        model: Any?,
-                        target: Target<Drawable>,
-                        dataSource: DataSource,
-                        isFirstResource: Boolean
-                    ): Boolean {
+                    },
+                    onSuccess = { _, result ->
                         if (url == avatarUrl) {
                             setAvatarFailed(false)
                             // Untinted before the avatar is set, in the same frame
                             isAvatarShown = true
                             applyState()
-                            ImageRefresh.onShown(context, model, version, dataSource) {
+                            ImageRefresh.onShown(context, result.request.data, version, result.dataSource) {
                                 if (isAttachedToWindow && url == avatarUrl) {
                                     loadAvatar(true)
                                 }
                             }
                         }
-
-                        return false
                     }
-                })
-                .into(icon)
+                )
+            }
         }
 
         applyState()

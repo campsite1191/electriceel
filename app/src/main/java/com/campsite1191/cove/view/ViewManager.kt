@@ -9,7 +9,6 @@ import android.content.Intent
 import android.util.Log
 import androidx.annotation.NonNull
 import androidx.lifecycle.Lifecycle
-import com.bumptech.glide.load.engine.cache.DiskCache
 import com.campsite1191.cove.util.helpers.FileHelpers
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
@@ -318,19 +317,13 @@ class ViewManager private constructor(appContext: Context) {
     }
 
     /**
-     * The app's caches but Glide's (see GlideCachingModule, 100 MB at most): the next start shows the avatars and thumbnails from
-     * it, rather than nothing till the network is up to download them again
+     * The app's caches (there is no image disk cache: see MainApplication#newImageLoader)
      */
     private fun deleteCacheButImages() {
         val cacheDir = FileHelpers.getCacheDir(context)
-        val files = cacheDir?.listFiles()
 
-        if (files != null) {
-            for (file in files) {
-                if (DiskCache.Factory.DEFAULT_DISK_CACHE_DIR != file.name) {
-                    FileHelpers.delete(file)
-                }
-            }
+        if (cacheDir != null) {
+            FileHelpers.delete(cacheDir)
         }
 
         FileHelpers.deleteContent(FileHelpers.getExternalCacheDir(context))

@@ -2,18 +2,18 @@ package com.campsite1191.cove.playback.ui.previewtimebar
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.drawable.Drawable
 import android.util.Log
 import androidx.collection.ArraySet
-import com.bumptech.glide.Glide
-import com.bumptech.glide.request.target.CustomTarget
-import com.bumptech.glide.request.target.Target
-import com.bumptech.glide.request.transition.Transition
+import coil3.imageLoader
+import coil3.request.CachePolicy
+import coil3.request.ImageRequest
+import coil3.request.transformations
+import coil3.size.Size
+import coil3.toBitmap
 import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemStoryboard
 import com.campsite1191.cove.util.rx.RxHelper
 import com.campsite1191.cove.model.Video
-import com.campsite1191.cove.util.ViewUtil
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import io.reactivex.Observable
 import io.reactivex.disposables.Disposable
@@ -129,28 +129,27 @@ class StoryboardManager(private val context: Context) {
         val groupNum = currentPosition.toInt() / storyboard.groupDurationMS
         val realPosMS = currentPosition % storyboard.groupDurationMS
         val size = storyboard.groupSize
-        val transformation = GlideThumbnailTransformation(
+        val transformation = StoryboardThumbnailTransformation(
             realPosMS, size.width, size.height, size.rowCount, size.colCount, size.durationEachMS
         )
 
         //Log.d(TAG, "Loading preview. Position: %s, groupNum: %s, groupDurationMS: %s, groupSize", currentPosition, groupNum, mStoryboard.getGroupDurationMS(), size);
 
-        Glide.with(context)
-            .asBitmap()
-            .load(storyboard.getGroupUrl(groupNum))
-            .apply(ViewUtil.glideOptions())
-            .override(Target.SIZE_ORIGINAL, Target.SIZE_ORIGINAL)
-            .transform(transformation)
-            .into(object : CustomTarget<Bitmap>() {
-                override fun onResourceReady(resource: Bitmap, transition: Transition<in Bitmap>?) {
-                    //Log.d(TAG, "onPreviewLoaded: image hashCode: %s", resource.hashCode());
-                    callback.onBitmapLoaded(resource)
-                }
-
-                override fun onLoadCleared(placeholder: Drawable?) {
-                    // NOP
-                }
-            })
+        context.imageLoader.enqueue(
+            ImageRequest.Builder(context)
+                .data(storyboard.getGroupUrl(groupNum))
+                .size(Size.ORIGINAL)
+                .transformations(transformation)
+                .diskCachePolicy(CachePolicy.DISABLED)
+                .memoryCachePolicy(CachePolicy.DISABLED)
+                .target(
+                    onSuccess = { image ->
+                        //Log.d(TAG, "onPreviewLoaded: image hashCode: %s", resource.hashCode());
+                        callback.onBitmapLoaded(image.toBitmap())
+                    }
+                )
+                .build()
+        )
 
         if (currentImgNum != groupNum) {
             seekDirection = if (currentImgNum < groupNum) DIRECTION_RIGHT else DIRECTION_LEFT
@@ -183,8 +182,11 @@ class StoryboardManager(private val context: Context) {
 
         val link = storyboard!!.getGroupUrl(imgNum)
 
-        Glide.with(context)
-            .load(link)
-            .preload()
+        context.imageLoader.enqueue(
+            ImageRequest.Builder(context)
+                .data(link)
+                .target(onSuccess = {}, onError = {})
+                .build()
+        )
     }
 }

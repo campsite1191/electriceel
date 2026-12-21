@@ -9,9 +9,11 @@ import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
-import com.bumptech.glide.Glide
-import com.bumptech.glide.request.target.CustomTarget
-import com.bumptech.glide.request.transition.Transition
+import coil3.imageLoader
+import coil3.request.ImageRequest
+import coil3.request.transformations
+import coil3.toBitmap
+import coil3.transform.CircleCropTransformation
 
 /**
  * The avatar of a collaboration: its first two channels' as a group, as YouTube shows them. The first at the top start, the second
@@ -42,32 +44,28 @@ object ChannelAvatars {
         for (i in 0..1) {
             val index = i
 
-            Glide.with(context)
-                .asBitmap()
-                .load(urls[i])
-                .circleCrop()
-                .into(object : CustomTarget<Bitmap>(avatarSize, avatarSize) {
-                    override fun onResourceReady(resource: Bitmap, transition: Transition<in Bitmap>?) {
-                        // Copied: Glide may reuse the bitmap of a target once it's cleared
-                        avatars[index] = resource.copy(Bitmap.Config.ARGB_8888, false)
-                        onLoaded()
-                    }
+            fun onLoaded() {
+                pending[0]--
+                if (pending[0] == 0) {
+                    callback.onReady(compose(context, avatars, sizePx, avatarSize))
+                }
+            }
 
-                    override fun onLoadFailed(errorDrawable: Drawable?) {
-                        onLoaded()
-                    }
-
-                    override fun onLoadCleared(placeholder: Drawable?) {
-                        // NOP: the avatar was copied
-                    }
-
-                    private fun onLoaded() {
-                        pending[0]--
-                        if (pending[0] == 0) {
-                            callback.onReady(compose(context, avatars, sizePx, avatarSize))
-                        }
-                    }
-                })
+            context.imageLoader.enqueue(
+                ImageRequest.Builder(context)
+                    .data(urls[i])
+                    .size(avatarSize, avatarSize)
+                    .transformations(CircleCropTransformation())
+                    .target(
+                        onSuccess = { image ->
+                            // Copied: Coil may reuse the bitmap of a target once it's cleared
+                            avatars[index] = image.toBitmap().copy(Bitmap.Config.ARGB_8888, false)
+                            onLoaded()
+                        },
+                        onError = { onLoaded() }
+                    )
+                    .build()
+            )
         }
     }
 

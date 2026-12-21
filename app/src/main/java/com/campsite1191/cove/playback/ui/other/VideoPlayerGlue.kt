@@ -15,9 +15,12 @@ import androidx.leanback.widget.ObjectAdapter
 import androidx.leanback.widget.PlaybackControlsRow
 import androidx.leanback.widget.PlaybackControlsRow.MultiAction
 import androidx.leanback.widget.PlaybackRowPresenter
-import com.bumptech.glide.Glide
-import com.bumptech.glide.request.target.SimpleTarget
-import com.bumptech.glide.request.transition.Transition
+import coil3.asDrawable
+import coil3.imageLoader
+import coil3.request.CachePolicy
+import coil3.request.ImageRequest
+import coil3.request.transformations
+import coil3.transform.CircleCropTransformation
 import com.campsite1191.cove.util.helpers.KeyHelpers
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.config.prefs.GeneralData
@@ -51,7 +54,6 @@ import com.campsite1191.cove.playback.ui.actions.VideoInfoAction
 import com.campsite1191.cove.playback.ui.actions.VideoLinksAction
 import com.campsite1191.cove.playback.ui.actions.VideoSpeedAction
 import com.campsite1191.cove.util.ChannelAvatars
-import com.campsite1191.cove.util.ViewUtil
 import java.util.concurrent.TimeUnit
 
 /**
@@ -307,17 +309,22 @@ open class VideoPlayerGlue(
             return
         }
 
-        Glide.with(getContext())
-            .load(iconUrls[0])
-            .apply(ViewUtil.glideOptions())
-            .circleCrop() // resize image
-            .into(object : SimpleTarget<Drawable>(originIcon.intrinsicWidth, originIcon.intrinsicHeight) {
-                override fun onResourceReady(resource: Drawable, transition: Transition<in Drawable>?) {
-                    if (request == channelIconRequest) {
-                        setChannelIcon(channelAction, resource)
+        getContext().imageLoader.enqueue(
+            ImageRequest.Builder(getContext())
+                .data(iconUrls[0])
+                .size(originIcon.intrinsicWidth, originIcon.intrinsicHeight)
+                .transformations(CircleCropTransformation()) // resize image
+                .diskCachePolicy(CachePolicy.DISABLED)
+                .memoryCachePolicy(CachePolicy.DISABLED)
+                .target(
+                    onSuccess = { image ->
+                        if (request == channelIconRequest) {
+                            setChannelIcon(channelAction, image.asDrawable(getContext().resources))
+                        }
                     }
-                }
-            })
+                )
+                .build()
+        )
     }
 
     private fun setChannelIcon(channelAction: ChannelAction, avatar: Drawable) {

@@ -20,13 +20,6 @@
 -keepclassmembers class org.slf4j.LoggerFactory {
     public static org.slf4j.Logger getLogger(java.lang.Class);
 }
--keepclassmembers class com.bumptech.glide.load.resource.bitmap.VideoDecoder {
-    com.bumptech.glide.load.engine.bitmap_recycle.BitmapPool bitmapPool;
-}
--keepclassmembers class com.bumptech.glide.Glide {
-    <init>(...);
-    void registerRequestManager(com.bumptech.glide.RequestManager);
-}
 -keepclassmembers class androidx.work.Logger {
     <clinit>(...);
     static java.lang.String tagWithPrefix(java.lang.String);
@@ -223,5 +216,4 @@
 
 # NOTE: Fdroid: VirusTotal (Google: Detected, Ikarus: Trojan.AndroidOS.Agent)
 #-keep class com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.ContextMenuProvider { *; }
-#-keep class com.bumptech.glide.request.RequestOptions { *; }
 #-keep class com.campsite1191.cove.ui.mod.leanback.playerglue.tooltips.TooltipCompatHandler { *; }

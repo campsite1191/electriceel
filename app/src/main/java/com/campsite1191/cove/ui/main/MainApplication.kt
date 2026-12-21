@@ -7,7 +7,7 @@ import dagger.hilt.android.HiltAndroidApp
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.disk.DiskCache
-import com.bumptech.glide.Glide
+import coil3.imageLoader
 import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
@@ -99,7 +99,7 @@ class MainApplication : Application(), SingletonImageLoader.Factory {
     }
 
     /**
-     * The images are temporary, as for Glide (see GlideCachingModule): no disk cache, the memory one only.
+     * The images are temporary: no disk cache, the memory one only (see ImageRefresh).
      */
     override fun newImageLoader(context: Context): ImageLoader {
         return ImageLoader.Builder(context)
@@ -109,14 +109,14 @@ class MainApplication : Application(), SingletonImageLoader.Factory {
 
     /**
      * Hidden, the UI's images only make the process a bigger target for the low memory killer: it kills one with a foreground service
-     * running too. The images shown stay: Glide keeps the ones in use, and by itself only
+     * running too. The images shown stay: Coil keeps the ones in use, and by itself only
      * halves its cache for a hidden UI. The TV poToken's WebView isn't kept past its token (see TvPoTokenProvider#closeMinted).
      */
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
 
         if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
-            Glide.get(this).clearMemory()
+            imageLoader.memoryCache?.clear()
         }
     }
 

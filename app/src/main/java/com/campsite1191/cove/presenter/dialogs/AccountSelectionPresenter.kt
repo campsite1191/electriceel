@@ -15,7 +15,7 @@ import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.config.presenters.settings.AccountSettingsPresenter
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.config.prefs.AccountsData
-import com.campsite1191.cove.util.GlideIconFetcher
+import com.campsite1191.cove.util.IconFetcher
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 
@@ -32,7 +32,7 @@ class AccountSelectionPresenter(context: Context) : BasePresenter<Void>(context)
             return
         }
 
-        GlideIconFetcher.fetchDrawables(
+        IconFetcher.fetchDrawables(
             requireContext(),
             Helpers.map(signInService.getAccounts()) { account -> account.avatarImageUrl },
             { icons -> createAndShowDialog(signInService.getAccounts(), icons, force) }

@@ -1,6 +1,5 @@
 package com.campsite1191.cove.ui.modern.compose
 
-import com.bumptech.glide.request.target.Target
 import org.junit.Assert.assertArrayEquals
 import org.junit.Test
 
@@ -20,7 +19,7 @@ class ModernThumbnailViewTest {
     @Test
     fun bucketSize_handlesUnknownSize() {
         assertArrayEquals(
-            intArrayOf(Target.SIZE_ORIGINAL, Target.SIZE_ORIGINAL),
+            intArrayOf(ModernThumbnailView.SIZE_ORIGINAL, ModernThumbnailView.SIZE_ORIGINAL),
             ModernThumbnailView.bucketSize(0, 0),
         )
     }

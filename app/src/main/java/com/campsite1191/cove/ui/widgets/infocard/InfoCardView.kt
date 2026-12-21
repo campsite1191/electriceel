@@ -23,7 +23,9 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.NonNull
 import androidx.annotation.Nullable
-import com.bumptech.glide.Glide
+import coil3.dispose
+import coil3.load
+import coil3.size.Scale
 import com.campsite1191.cove.R
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.InfoCardItem
 import com.campsite1191.cove.util.helpers.Helpers
@@ -283,9 +285,9 @@ class InfoCardView(@NonNull context: Context, @Nullable attrs: AttributeSet?) : 
         val currentCard = card
         if (currentCard != null) {
             image?.let {
-                // Not the activity's Glide: it throws once the activity is destroyed, where the player released in
+                // Not the activity's loader: it throws once the activity is destroyed, where the player released in
                 // PlaybackFragment#onDestroy takes the card away (as EndScreenView's did, J9T6DZWN)
-                Glide.with(context.applicationContext).clear(it)
+                it.dispose()
             }
 
             removeView(currentCard)
@@ -379,7 +381,7 @@ class InfoCardView(@NonNull context: Context, @Nullable attrs: AttributeSet?) : 
         imageView.scaleType = ImageView.ScaleType.CENTER_CROP
         image = imageView
         frame.addView(imageView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-        Glide.with(context).load(item.imageUrl).into(imageView)
+        imageView.load(item.imageUrl) { scale(Scale.FILL) }
 
         if (!TextUtils.isEmpty(item.badge)) {
             val badgePadding = resources.getDimensionPixelSize(R.dimen.info_card_badge_padding)

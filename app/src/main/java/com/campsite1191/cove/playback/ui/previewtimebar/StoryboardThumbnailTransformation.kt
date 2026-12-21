@@ -2,22 +2,23 @@ package com.campsite1191.cove.playback.ui.previewtimebar
 
 import android.graphics.Bitmap
 import android.util.Log
-import com.bumptech.glide.load.engine.bitmap_recycle.BitmapPool
-import com.bumptech.glide.load.resource.bitmap.BitmapTransformation
+import coil3.size.Size
+import coil3.transform.Transformation
 import com.campsite1191.cove.BuildConfig
-import java.nio.ByteBuffer
-import java.security.MessageDigest
 
-class GlideThumbnailTransformation(
+/**
+ * Cuts the frame of the position out of a storyboard sprite sheet.
+ */
+class StoryboardThumbnailTransformation(
     position: Long,
     private val width: Int,
     private val height: Int,
     private val maxLines: Int,
     private val maxColumns: Int,
     private val thumbDurationMS: Int // duration of each thumbnail in milliseconds
-) : BitmapTransformation() {
+) : Transformation() {
     private companion object {
-        private val TAG = GlideThumbnailTransformation::class.java.simpleName
+        private val TAG = StoryboardThumbnailTransformation::class.java.simpleName
     }
 
     private val x: Int
@@ -41,15 +42,13 @@ class GlideThumbnailTransformation(
         }
     }
 
-    override fun transform(pool: BitmapPool, groupBitmap: Bitmap, outWidth: Int, outHeight: Int): Bitmap {
-        val width = if (this.width == 0) groupBitmap.width / maxColumns else this.width
-        val height = if (this.height == 0) groupBitmap.height / maxLines else this.height
-        return Bitmap.createBitmap(groupBitmap, x * width, y * height, width, height)
-    }
+    override val cacheKey: String
+        get() = "StoryboardThumbnailTransformation($x,$y)"
 
-    override fun updateDiskCacheKey(messageDigest: MessageDigest) {
-        val data = ByteBuffer.allocate(8).putInt(x).putInt(y).array()
-        messageDigest.update(data)
+    override suspend fun transform(input: Bitmap, size: Size): Bitmap {
+        val width = if (this.width == 0) input.width / maxColumns else this.width
+        val height = if (this.height == 0) input.height / maxLines else this.height
+        return Bitmap.createBitmap(input, x * width, y * height, width, height)
     }
 
     override fun hashCode(): Int {
@@ -57,7 +56,7 @@ class GlideThumbnailTransformation(
     }
 
     override fun equals(other: Any?): Boolean {
-        if (other !is GlideThumbnailTransformation) {
+        if (other !is StoryboardThumbnailTransformation) {
             return false
         }
         return other.x == x && other.y == y

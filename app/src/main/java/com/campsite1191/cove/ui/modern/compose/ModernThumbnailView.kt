@@ -3,20 +3,15 @@ package com.campsite1191.cove.ui.modern.compose
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
-import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.util.AttributeSet
 import android.widget.ImageView
-import com.bumptech.glide.Glide
-import com.bumptech.glide.RequestBuilder
-import com.bumptech.glide.load.DataSource
-import com.bumptech.glide.load.Transformation
-import com.bumptech.glide.load.engine.DiskCacheStrategy
-import com.bumptech.glide.load.engine.GlideException
-import com.bumptech.glide.load.resource.bitmap.CenterCrop
-import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions
-import com.bumptech.glide.request.RequestListener
-import com.bumptech.glide.request.target.Target
+import coil3.dispose
+import coil3.load
+import coil3.request.crossfade
+import coil3.request.placeholder
+import coil3.size.Scale
+import coil3.toBitmap
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.util.ImageRefresh
 import com.campsite1191.cove.util.Utils
@@ -25,7 +20,7 @@ import com.campsite1191.cove.ui.modern.common.ModernTheme
 import com.campsite1191.cove.ui.modern.widgets.ModernVideoCard
 
 /**
- * Thumbnail of a Compose modern card. Loads through Glide with the same fallbacks, size buckets, image
+ * Thumbnail of a Compose modern card. Loads through Coil with the same fallbacks, size buckets, image
  * refresh and playlist stack coloring as ModernVideoCard's card presenter.
  */
 class ModernThumbnailView @JvmOverloads constructor(
@@ -87,7 +82,7 @@ class ModernThumbnailView @JvmOverloads constructor(
         pendingKey = null
         boundVideo = null
         onReady = null
-        Glide.with(context.applicationContext).clear(this)
+        dispose()
         setImageDrawable(null)
     }
 
@@ -105,35 +100,75 @@ class ModernThumbnailView @JvmOverloads constructor(
         pendingKey = key
         loadKey = null
         val shown = if (keepShown) drawable else null
-        val shape: Transformation<Bitmap> = CenterCrop()
-        val transition = DrawableTransitionOptions.withCrossFade(ModernTheme.ANIM_FAST_MS)
 
-        var request: RequestBuilder<Drawable>? = null
-
-        for (i in urls.indices.reversed()) {
-            val url = urls[i]
-            val version = ImageRefresh.getVersion(context, url)
-            val fallback = request
-
-            request = Glide.with(context)
-                .load(url)
-                .placeholder(shown)
-                .override(key.width, key.height)
-                .transform(shape)
-                .transition(transition)
-                .diskCacheStrategy(DiskCacheStrategy.ALL)
-                .signature(ImageRefresh.getSignature(version))
-                .listener(ImageListener(video, key, version, fallback == null))
-
-            if (fallback != null) {
-                request = request.error(fallback)
-            }
-        }
-
-        request?.into(this)
+        loadUrl(video, key, urls, 0, shown)
     }
 
-    private fun markShown(key: LoadKey, model: Any?, dataSource: DataSource, version: Long) {
+    /**
+     * Tries the url at [index], and the next one when it fails.
+     */
+    private fun loadUrl(video: Video, key: LoadKey, urls: List<String?>, index: Int, shown: Drawable?) {
+        val url = urls[index]
+        val version = ImageRefresh.getVersion(context, url)
+        val isLast = index == urls.lastIndex
+
+        load(url) {
+            if (shown != null) {
+                placeholder(shown)
+            }
+            if (key.width > 0 && key.height > 0) {
+                size(key.width, key.height)
+            }
+            scale(Scale.FILL)
+            crossfade(ModernTheme.ANIM_FAST_MS)
+            // The plain key for the first version, as before any image changed
+            if (version != 0L) {
+                memoryCacheKeyExtra(ImageRefresh.VERSION_KEY, ImageRefresh.getVersionKey(version))
+                if (url != null) {
+                    diskCacheKey(ImageRefresh.getDiskCacheKey(url, version))
+                }
+            }
+            listener(
+                onError = { request, result ->
+                    val model = request.data
+                    if (model is String && VideoCardPresenter.isNotFound(result.throwable)) {
+                        VideoCardPresenter.getImageUrls().setMissing(model)
+                    }
+                    if (isLast) {
+                        pendingKey = null
+                        if (loadKey == null) {
+                            loadKey = key
+                        }
+                        onReady?.invoke()
+                        onReady = null
+                    } else {
+                        loadUrl(video, key, urls, index + 1, shown)
+                    }
+                },
+                onSuccess = { request, result ->
+                    val model = request.data
+                    onStackColor?.let { callback ->
+                        val bitmap = result.image.toBitmap()
+                        if (!bitmap.isRecycled) {
+                            val pixel = Bitmap.createScaledBitmap(bitmap, 1, 1, true)
+                            val color = pixel.getPixel(0, 0)
+                            val darken = 0.6f
+                            callback(
+                                Color.rgb(
+                                    (Color.red(color) * darken).toInt(),
+                                    (Color.green(color) * darken).toInt(),
+                                    (Color.blue(color) * darken).toInt(),
+                                ),
+                            )
+                        }
+                    }
+                    markShown(key, model, result.dataSource, version)
+                }
+            )
+        }
+    }
+
+    private fun markShown(key: LoadKey, model: Any?, dataSource: coil3.decode.DataSource, version: Long) {
         loadKey = key
         pendingKey = null
         onReady?.invoke()
@@ -151,71 +186,21 @@ class ModernThumbnailView @JvmOverloads constructor(
     }
 
     override fun onDetachedFromWindow() {
-        Glide.with(context.applicationContext).clear(this)
+        dispose()
         super.onDetachedFromWindow()
-    }
-
-    private inner class ImageListener(
-        private val video: Video,
-        private val key: LoadKey,
-        private val version: Long,
-        private val isLast: Boolean,
-    ) : RequestListener<Drawable> {
-        override fun onLoadFailed(
-            e: GlideException?,
-            model: Any?,
-            target: Target<Drawable>,
-            isFirstResource: Boolean,
-        ): Boolean {
-            if (model is String && VideoCardPresenter.isNotFound(e)) {
-                VideoCardPresenter.getImageUrls().setMissing(model)
-            }
-            if (isLast) {
-                pendingKey = null
-                if (loadKey == null) {
-                    loadKey = key
-                }
-                onReady?.invoke()
-                onReady = null
-            }
-            return false
-        }
-
-        override fun onResourceReady(
-            resource: Drawable,
-            model: Any,
-            target: Target<Drawable>,
-            dataSource: DataSource,
-            isFirstResource: Boolean,
-        ): Boolean {
-            onStackColor?.let { callback ->
-                if (resource is BitmapDrawable) {
-                    val bitmap = resource.bitmap
-                    if (!bitmap.isRecycled) {
-                        val pixel = Bitmap.createScaledBitmap(bitmap, 1, 1, true)
-                        val color = pixel.getPixel(0, 0)
-                        val darken = 0.6f
-                        callback(
-                            Color.rgb(
-                                (Color.red(color) * darken).toInt(),
-                                (Color.green(color) * darken).toInt(),
-                                (Color.blue(color) * darken).toInt(),
-                            ),
-                        )
-                    }
-                }
-            }
-            markShown(key, model, dataSource, version)
-            return false
-        }
     }
 
     companion object {
         private val SIZE_BUCKETS = intArrayOf(360, 720, 1080, 1440, 1920, 2560)
 
+        /**
+         * No size: the source's own
+         */
+        internal const val SIZE_ORIGINAL = -1
+
         internal fun bucketSize(width: Int, height: Int): IntArray {
             if (width <= 0 || height <= 0) {
-                return intArrayOf(Target.SIZE_ORIGINAL, Target.SIZE_ORIGINAL)
+                return intArrayOf(SIZE_ORIGINAL, SIZE_ORIGINAL)
             }
             for (bucket in SIZE_BUCKETS) {
                 if (width <= bucket) {

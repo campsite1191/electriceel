@@ -7,7 +7,6 @@ import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
-import android.graphics.drawable.TransitionDrawable
 import android.os.Build.VERSION
 import android.text.TextUtils.TruncateAt
 import android.view.Gravity
@@ -25,8 +24,7 @@ import androidx.leanback.widget.FocusHighlight
 import androidx.leanback.widget.HorizontalGridView
 import androidx.leanback.widget.ListRow
 import androidx.leanback.widget.VerticalGridView
-import com.bumptech.glide.load.engine.DiskCacheStrategy
-import com.bumptech.glide.request.RequestOptions
+import coil3.transition.CrossfadeDrawable
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.R
 import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
@@ -221,16 +219,16 @@ object ViewUtil {
 
     /**
      * A copy of the image the view shows, or null when it shows none: to show till a new one is in (a load's placeholder). Not the
-     * image itself: its bitmap goes back to Glide's pool when the new load starts.
+     * image itself: its bitmap goes back to Coil's pool when the new load starts.
      */
     @JvmStatic
     @Nullable
     fun copyOfImage(view: ImageView): Drawable? {
         var shown: Drawable? = view.drawable
 
-        // A cross-faded one (e.g. a modern card's thumbnail): the image is its top layer. Its own copy would share the bitmap.
-        while (shown is TransitionDrawable && shown.numberOfLayers > 0) {
-            shown = shown.getDrawable(shown.numberOfLayers - 1)
+        // A cross-faded one (e.g. a modern card's thumbnail): the image is its end layer. Its own copy would share the bitmap.
+        while (shown is CrossfadeDrawable) {
+            shown = shown.end
         }
 
         if (shown is BitmapDrawable) {
@@ -249,13 +247,6 @@ object ViewUtil {
         val state = shown?.constantState
 
         return state?.newDrawable(view.resources)
-    }
-
-    @JvmStatic
-    fun glideOptions(): RequestOptions {
-        return RequestOptions()
-            .diskCacheStrategy(DiskCacheStrategy.NONE) // ensure start animation from beginning
-            .skipMemoryCache(true) // ensure start animation from beginning
     }
 
     @JvmStatic

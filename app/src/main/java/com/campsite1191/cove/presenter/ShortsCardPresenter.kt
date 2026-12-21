@@ -2,7 +2,6 @@ package com.campsite1191.cove.presenter
 
 import android.content.Context
 import android.util.Pair
-import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.util.ClickbaitRemover
@@ -19,8 +18,6 @@ class ShortsCardPresenter : VideoCardPresenter() {
     )
     // The vertical thumbnail in full size (e.g. 1080x1920): only the urls YouTube signs are resized.
     // The one of "hq720_2.jpg" is "oar2.jpg": that short has no "oardefault.jpg".
-    private val originalThumbUrl = Pattern.compile("/oar(?:default|\\d+)\\.jpg$")
-
     /**
      * The vertical thumbnail of the short rather than a landscape one or a frame, unless frames are picked as thumbnails (see ClickbaitRemover).
      * When it doesn't load, the card shows the original. The ones that aren't there (e.g. of a sixth of the shorts of the Shorts section)
@@ -39,12 +36,9 @@ class ShortsCardPresenter : VideoCardPresenter() {
     }
 
     /**
-     * Only the card's size of the full size thumbnail (100 KB to 1 MB) is kept, so it doesn't push the other images out of the small cache
+     * Only the card's size of the full size thumbnail (100 KB to 1 MB) is kept, so it doesn't push the other images out of the small
+     * cache. Coil's disk cache always keeps only the encoded source image, so there is nothing to tune per url.
      */
-    override fun getDiskCacheStrategy(url: String?): DiskCacheStrategy {
-        return if (url != null && originalThumbUrl.matcher(url).find()) DiskCacheStrategy.RESOURCE else super.getDiskCacheStrategy(url)
-    }
-
     override fun getCardDimensPx(context: Context): Pair<Int, Int> {
         return GridFragmentHelper.getCardDimensPx(
             context, R.dimen.shorts_card_width, R.dimen.shorts_card_height,

@@ -14,7 +14,7 @@ class Thumbnail {
     private var mHeight: Int = 0
 
     fun getUrl(): String? {
-        // Glide: fix urls without prefix
+        // Fix urls without prefix
         val url = this.url
 
         if (url != null && url.startsWith("//")) {

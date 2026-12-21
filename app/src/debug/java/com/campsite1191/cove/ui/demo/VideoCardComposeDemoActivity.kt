@@ -41,7 +41,8 @@ import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import androidx.tv.material3.darkColorScheme
-import com.bumptech.glide.Glide
+import coil3.load
+import coil3.size.Scale
 
 /**
  * Before/after demo (debug only): the Leanback video card (VideoCardPresenter + ComplexImageCardView,
@@ -164,7 +165,7 @@ private fun DemoVideoCard(video: DemoVideo, modifier: Modifier = Modifier) {
                     update = { imageView ->
                         if (imageView.tag != video.thumbnailUrl) {
                             imageView.tag = video.thumbnailUrl
-                            Glide.with(imageView).load(video.thumbnailUrl).centerCrop().into(imageView)
+                            imageView.load(video.thumbnailUrl) { scale(Scale.FILL) }
                         }
                     },
                     modifier = Modifier.fillMaxSize(),

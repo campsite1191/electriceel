@@ -4,22 +4,22 @@ import android.app.Activity
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Rect
-import android.graphics.drawable.Drawable
 import android.util.AttributeSet
 import android.view.View
 import android.widget.TextView
 import androidx.annotation.NonNull
-import androidx.annotation.Nullable
 import androidx.compose.ui.platform.ComposeView
 import androidx.core.content.ContextCompat
 import androidx.leanback.widget.SearchOrbView
 import androidx.leanback.widget.SearchOrbView.Colors
 import androidx.leanback.widget.TitleView
 import androidx.leanback.widget.TitleViewAdapter
-import com.bumptech.glide.Glide
-import com.bumptech.glide.load.engine.DiskCacheStrategy
-import com.bumptech.glide.request.target.SimpleTarget
-import com.bumptech.glide.request.transition.Transition
+import coil3.asDrawable
+import coil3.imageLoader
+import coil3.request.CachePolicy
+import coil3.request.ImageRequest
+import coil3.request.transformations
+import coil3.transform.CircleCropTransformation
 import com.campsite1191.cove.R
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
 import com.campsite1191.cove.model.BrowseSection
@@ -466,7 +466,7 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
         try {
             loadIcon(context, view, url, iconWidth, iconHeight, useCache)
         } catch (e: ExceptionInInitializerError) {
-            // Glide Kivi error
+            // Coil Kivi error
             e.printStackTrace()
         }
     }
@@ -490,18 +490,23 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
             iconHeight: Int,
             useCache: Boolean
         ) {
-            Glide.with(context)
-                .load(url)
-                .apply(ViewUtil.glideOptions())
-                .diskCacheStrategy(if (useCache) DiskCacheStrategy.ALL else DiskCacheStrategy.NONE)
-                .circleCrop() // resize image
-                .into(object : SimpleTarget<Drawable>(iconWidth, iconHeight) {
-                    override fun onResourceReady(resource: Drawable, transition: Transition<in Drawable>?) {
-                        val orbColors = view.getOrbColors()
-                        view.setOrbColors(Colors(orbColors.color, orbColors.brightColor, Color.TRANSPARENT))
-                        view.setOrbIcon(resource)
-                    }
-                })
+            context.imageLoader.enqueue(
+                ImageRequest.Builder(context)
+                    .data(url)
+                    .size(iconWidth, iconHeight)
+                    .transformations(CircleCropTransformation()) // resize image
+                    .diskCachePolicy(if (useCache) CachePolicy.ENABLED else CachePolicy.DISABLED)
+                    .memoryCachePolicy(CachePolicy.DISABLED)
+                    .target(
+                        onSuccess = { image ->
+                            val resource = image.asDrawable(context.resources)
+                            val orbColors = view.getOrbColors()
+                            view.setOrbColors(Colors(orbColors.color, orbColors.brightColor, Color.TRANSPARENT))
+                            view.setOrbIcon(resource)
+                        }
+                    )
+                    .build()
+            )
         }
     }
 }

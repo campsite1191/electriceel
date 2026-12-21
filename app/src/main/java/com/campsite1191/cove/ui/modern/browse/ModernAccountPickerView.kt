@@ -4,7 +4,6 @@ import com.campsite1191.cove.R as CommonR
 
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.drawable.Drawable
 import android.util.AttributeSet
 import android.view.FocusFinder
 import android.view.LayoutInflater
@@ -15,13 +14,11 @@ import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import com.bumptech.glide.Glide
-import com.bumptech.glide.RequestBuilder
-import com.bumptech.glide.load.DataSource
-import com.bumptech.glide.load.engine.GlideException
-import com.bumptech.glide.load.resource.bitmap.CircleCrop
-import com.bumptech.glide.request.RequestListener
-import com.bumptech.glide.request.target.Target
+import coil3.load
+import coil3.request.error
+import coil3.request.placeholder
+import coil3.request.transformations
+import coil3.transform.CircleCropTransformation
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
 import com.campsite1191.cove.util.ImageRefresh
 import com.campsite1191.cove.util.NetworkReturn
@@ -150,52 +147,39 @@ class ModernAccountPickerView @JvmOverloads constructor(
     private fun loadAvatar(avatar: ImageView, url: String?, keepShown: Boolean) {
         val shown = if (keepShown) ViewUtil.copyOfImage(avatar) else null
         val version = ImageRefresh.getVersion(context, url)
-        var request: RequestBuilder<Drawable> = Glide.with(context)
-            .load(url)
-            .signature(ImageRefresh.getSignature(version))
-            .transform(CircleCrop())
-        request = if (shown != null) {
-            request.placeholder(shown)
-        } else {
-            request.placeholder(R.drawable.ic_account_circle)
-        }
-        request.error(R.drawable.ic_account_circle)
-            .listener(object : RequestListener<Drawable> {
-                override fun onLoadFailed(
-                    e: GlideException?,
-                    model: Any?,
-                    target: Target<Drawable>,
-                    isFirstResource: Boolean,
-                ): Boolean {
+        avatar.load(url) {
+            if (version != 0L) {
+                memoryCacheKeyExtra(ImageRefresh.VERSION_KEY, ImageRefresh.getVersionKey(version))
+            }
+            transformations(CircleCropTransformation())
+            if (shown != null) {
+                placeholder(shown)
+            } else {
+                placeholder(R.drawable.ic_account_circle)
+            }
+            error(R.drawable.ic_account_circle)
+            listener(
+                onError = { _, _ ->
                     if (url != null && isCurrentTile(avatar)) {
                         failedAvatars[avatar] = url
                         if (isAttachedToWindow) {
                             NetworkReturn.addListener(context, networkListener)
                         }
                     }
-                    return false
-                }
-
-                override fun onResourceReady(
-                    resource: Drawable,
-                    model: Any,
-                    target: Target<Drawable>,
-                    dataSource: DataSource,
-                    isFirstResource: Boolean,
-                ): Boolean {
+                },
+                onSuccess = { _, result ->
                     if (failedAvatars.remove(avatar) != null && failedAvatars.isEmpty()) {
                         NetworkReturn.removeListener(networkListener)
                     }
 
-                    ImageRefresh.onShown(context, model, version, dataSource) {
+                    ImageRefresh.onShown(context, result.request.data, version, result.dataSource) {
                         if (isAttachedToWindow && isCurrentTile(avatar)) {
                             loadAvatar(avatar, url, true)
                         }
                     }
-                    return false
                 }
-            })
-            .into(avatar)
+            )
+        }
     }
 
     private fun isCurrentTile(avatar: ImageView): Boolean {

@@ -1,6 +1,5 @@
 package com.campsite1191.cove.ui.modern.channel
 
-import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.text.Layout
 import android.text.TextUtils
@@ -18,12 +17,13 @@ import androidx.annotation.NonNull
 import androidx.annotation.Nullable
 import androidx.fragment.app.Fragment
 import androidx.leanback.widget.SinglePresenterSelector
-import com.bumptech.glide.Glide
-import com.bumptech.glide.load.DataSource
-import com.bumptech.glide.load.engine.GlideException
-import com.bumptech.glide.load.resource.bitmap.CircleCrop
-import com.bumptech.glide.request.RequestListener
-import com.bumptech.glide.request.target.Target
+import coil3.dispose
+import coil3.load
+import coil3.request.transformations
+import coil3.request.ErrorResult
+import coil3.request.ImageRequest
+import coil3.request.SuccessResult
+import coil3.transform.CircleCropTransformation
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
@@ -284,9 +284,10 @@ class ModernChannelFragment : Fragment(), ChannelView {
         cardsWait = null
         rows.clear()
         // Nor the images of the channel before, if they're still loading
-        Glide.with(this).clear(art)
+        art.dispose()
         art.setImageDrawable(null)
-        Glide.with(this).clear(avatar)
+        avatar.dispose()
+        avatar.setImageDrawable(null)
         showArt(false)
         // Till all of it is in (see showPageIfLoaded)
         showPage(false)
@@ -297,7 +298,7 @@ class ModernChannelFragment : Fragment(), ChannelView {
 
     /**
      * The page shows once all of it is in, at once: nothing pops in after it. No time limit, as for the cards (see CardHold): an image
-     * that failed for good (Glide's timeouts) is left out.
+     * that failed for good (Coil's timeouts) is left out.
      */
     private fun showPageIfLoaded() {
         if (!isLoading && !isArtLoading && !isAvatarLoading && !isCardsLoading) {
@@ -368,9 +369,8 @@ class ModernChannelFragment : Fragment(), ChannelView {
     private fun loadArt(url: String) {
         isArtLoading = true
 
-        Glide.with(this)
-            .load(url)
-            .listener(pageImage { isLoaded ->
+        art.load(url) {
+            listener(pageImage { isLoaded ->
                 // Not the art of a channel opened before (see clear)
                 if (isArtLoading && url == artUrl) {
                     isArtLoading = false
@@ -384,7 +384,7 @@ class ModernChannelFragment : Fragment(), ChannelView {
                     showPageIfLoaded()
                 }
             })
-            .into(art)
+        }
     }
 
     /**
@@ -398,17 +398,16 @@ class ModernChannelFragment : Fragment(), ChannelView {
         avatarUrl = url
         isAvatarLoading = true
 
-        Glide.with(this)
-            .load(url)
-            .transform(CircleCrop())
-            .listener(pageImage { _ ->
+        avatar.load(url) {
+            transformations(CircleCropTransformation())
+            listener(pageImage { _ ->
                 // Not the avatar of a channel opened before (see clear)
                 if (isAvatarLoading && url == avatarUrl) {
                     isAvatarLoading = false
                     showPageIfLoaded()
                 }
             })
-            .into(avatar)
+        }
     }
 
     private fun interface OnPageImage {
@@ -545,27 +544,14 @@ class ModernChannelFragment : Fragment(), ChannelView {
          * An image the page waits for: in, or failed for good. Called before the image is set on its view, in the same pass: the first
          * frame of the page has it. One in the cache is in at once.
          */
-        private fun pageImage(callback: OnPageImage): RequestListener<Drawable> {
-            return object : RequestListener<Drawable> {
-                override fun onLoadFailed(
-                    @Nullable e: GlideException?,
-                    model: Any?,
-                    target: Target<Drawable>,
-                    isFirstResource: Boolean
-                ): Boolean {
+        private fun pageImage(callback: OnPageImage): ImageRequest.Listener {
+            return object : ImageRequest.Listener {
+                override fun onError(request: ImageRequest, result: ErrorResult) {
                     callback.onPageImage(false)
-                    return false
                 }
 
-                override fun onResourceReady(
-                    resource: Drawable,
-                    model: Any?,
-                    target: Target<Drawable>,
-                    dataSource: DataSource,
-                    isFirstResource: Boolean
-                ): Boolean {
+                override fun onSuccess(request: ImageRequest, result: SuccessResult) {
                     callback.onPageImage(true)
-                    return false
                 }
             }
         }

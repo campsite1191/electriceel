@@ -2,7 +2,6 @@ package com.campsite1191.cove.presenter
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.graphics.drawable.Drawable
 import android.util.Log
 import android.util.Pair
 import android.view.LayoutInflater
@@ -10,14 +9,10 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
-import androidx.annotation.Nullable
 import androidx.core.content.ContextCompat
-import com.bumptech.glide.Glide
-import com.bumptech.glide.load.DataSource
-import com.bumptech.glide.load.engine.DiskCacheStrategy
-import com.bumptech.glide.load.engine.GlideException
-import com.bumptech.glide.request.RequestListener
-import com.bumptech.glide.request.target.Target
+import coil3.load
+import coil3.request.CachePolicy
+import coil3.size.Scale
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.config.prefs.AiSListFilterData
@@ -109,17 +104,18 @@ class ChannelCardPresenter : LongClickPresenter() {
         val imageView = viewHolder.view.findViewById<ImageView>(R.id.channel_image)
         imageView.visibility = View.VISIBLE
 
-        Glide.with(context)
-            .load(video.cardImageUrl)
+        imageView.load(video.cardImageUrl) {
             // Decoded at the size it shows (the card's height, the avatar is square) rather than at the source's,
             // which on a 4K screen is many times bigger than the row
-            .override(max(height, 1), max(height, 1))
-            // Kept in memory for a card bound again; no disk cache, as everywhere (see GlideCachingModule)
-            .diskCacheStrategy(DiskCacheStrategy.NONE)
-            .skipMemoryCache(false)
-            .listener(errorListener)
-            //.error(R.drawable.card_placeholder) // R.color.lb_grey
-            .into(imageView)
+            size(max(height, 1), max(height, 1))
+            scale(Scale.FILL)
+            // Kept in memory for a card bound again; no disk cache, as everywhere (see MainApplication#newImageLoader)
+            diskCachePolicy(CachePolicy.DISABLED)
+            listener(
+                onError = { _, result -> Log.e(TAG, "Coil load failed: ${result.throwable}") }
+            )
+            // The placeholder is the card's own background
+        }
     }
 
     override fun onUnbindViewHolder(viewHolder: ViewHolder) {
@@ -150,28 +146,6 @@ class ChannelCardPresenter : LongClickPresenter() {
 
     protected fun getCardTextScrollSpeed(context: Context): Float {
         return MainUIData.instance(context).cardTextScrollSpeed
-    }
-
-    private val errorListener = object : RequestListener<Drawable> {
-        override fun onLoadFailed(
-            @Nullable e: GlideException?,
-            model: Any?,
-            target: Target<Drawable>,
-            isFirstResource: Boolean
-        ): Boolean {
-            Log.e(TAG, "Glide load failed: $e")
-            return false
-        }
-
-        override fun onResourceReady(
-            resource: Drawable,
-            model: Any?,
-            target: Target<Drawable>,
-            dataSource: DataSource,
-            isFirstResource: Boolean
-        ): Boolean {
-            return false
-        }
     }
 
     private companion object {

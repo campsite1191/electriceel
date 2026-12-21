@@ -18,8 +18,10 @@ import android.widget.TextView
 import androidx.annotation.Nullable
 import androidx.core.content.ContextCompat
 import androidx.core.widget.ImageViewCompat
-import com.bumptech.glide.Glide
-import com.bumptech.glide.load.resource.bitmap.CircleCrop
+import coil3.dispose
+import coil3.load
+import coil3.request.transformations
+import coil3.transform.CircleCropTransformation
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.modern.common.ModernColorScheme
@@ -125,12 +127,12 @@ class ModernShortsOverlay(context: Context, @Nullable attrs: AttributeSet?) : Fr
         val avatar = channel.findViewById<ImageView>(R.id.modern_shorts_row_icon)
 
         if (urls.size == 1) {
-            Glide.with(context).load(urls[0]).transform(CircleCrop()).into(avatar)
+            avatar.load(urls[0]) { transformations(CircleCropTransformation()) }
             return
         }
 
         // An avatar still loading would come over the group
-        Glide.with(context).clear(avatar)
+        avatar.dispose()
         ChannelAvatars.loadGroup(context, urls, resources.getDimensionPixelSize(R.dimen.rail_avatar_size)) { group ->
             if (group != null && request == channelIconRequest) {
                 avatar.setImageDrawable(group)

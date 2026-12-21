@@ -108,8 +108,6 @@ project.ext {
     
     multiDexVersion = '2.0.1' // crashlytics fix on Android 4.4
     stethoVersion = '1.5.0' // Chrome Dev Tools
-    glideVersion = '5.0.10'
-    webpDecoderVersion = '2.8.5.0.10' // built against glideVersion
     rxAndroidVersion = '2.1.1'
     rxJavaVersion = '2.2.21'
     diskLruCacheVersion = '2.0.2'

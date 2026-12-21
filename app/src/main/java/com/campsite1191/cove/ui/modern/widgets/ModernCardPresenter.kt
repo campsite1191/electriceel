@@ -4,23 +4,19 @@ import android.app.Activity
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
-import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.util.Pair
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.Nullable
-import com.bumptech.glide.Glide
-import com.bumptech.glide.RequestBuilder
-import com.bumptech.glide.load.DataSource
-import com.bumptech.glide.load.Transformation
-import com.bumptech.glide.load.engine.DiskCacheStrategy
-import com.bumptech.glide.load.engine.GlideException
-import com.bumptech.glide.load.resource.bitmap.CenterCrop
-import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions
-import com.bumptech.glide.request.RequestListener
-import com.bumptech.glide.request.target.Target
+import coil3.dispose
+import coil3.load
+import coil3.request.crossfade
+import coil3.request.error
+import coil3.request.placeholder
+import coil3.size.Scale
+import coil3.toBitmap
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.util.ClickbaitRemover
@@ -112,7 +108,8 @@ class ModernCardPresenter @JvmOverloads constructor(
             shownImages.remove(card)
             pendingImages.remove(card)
             shownSizes.remove(card)
-            Glide.with(context.applicationContext).clear(card.thumbView)
+            card.thumbView.dispose()
+            card.thumbView.setImageDrawable(null)
             return
         }
 
@@ -194,46 +191,126 @@ class ModernCardPresenter @JvmOverloads constructor(
 
         // The card clips the thumbnail with its outline (API 21+): no costly bitmap rounding per image
         // Electric Eel's min SDK is 24: the outline is always there
-        val shape: Transformation<Bitmap> = CenterCrop()
         val size = bucketSize(card.thumbWidth, card.thumbHeight)
         val width = size[0]
         val height = size[1]
 
         // As the classic cards: each failed url falls back to the next one (a dead one is skipped from then on), the last to none
         val urls = VideoCardPresenter.getImageUrls().get(imageUrl, video.cardImageUrl, video.videoId)
-        // Network loads fade in, memory cache hits show at once. A held card shows complete, with the others (see CardHold): a fade
-        // would still be running when they show.
-        val transition = if (isHeld) DrawableTransitionOptions().dontTransition()
-        else DrawableTransitionOptions.withCrossFade(ModernTheme.ANIM_FAST_MS)
-        var request: RequestBuilder<Drawable>? = null
 
-        for (i in urls.indices.reversed()) {
-            val url = urls[i]
-            // Its version: one that changed at its url is downloaded again (see ImageRefresh)
-            val version = ImageRefresh.getVersion(context, url)
-            val fallback = request
+        loadUrl(card, video, imageUrl, urls, 0, shownImage, isHeld, width, height)
+    }
 
-            request = Glide.with(context)
-                .load(url)
-                .placeholder(shownImage)
-                // Decode at a bucket size (see bucketSize): maxres sources are 1280px wide for ~500px cards
-                .override(width, height)
-                .transform(shape)
-                .transition(transition)
-                .diskCacheStrategy(DiskCacheStrategy.ALL)
-                .signature(ImageRefresh.getSignature(version))
-                .listener(ImageListener(card, video, imageUrl, version, width, height, isHeld, fallback == null))
+    /**
+     * Tries the url at [index], and the next one when it fails.
+     */
+    private fun loadUrl(
+        card: ModernVideoCard,
+        video: Video,
+        imageUrl: String?,
+        urls: List<String?>,
+        index: Int,
+        @Nullable shownImage: Drawable?,
+        isHeld: Boolean,
+        width: Int,
+        height: Int
+    ) {
+        val context = card.context
+        val url = urls[index]
+        // Its version: one that changed at its url is downloaded again (see ImageRefresh)
+        val version = ImageRefresh.getVersion(context, url)
+        val isLast = index == urls.lastIndex
 
-            if (card.kind == ModernVideoCard.KIND_PLAYLIST) {
-                request = request.addListener(StackColorListener(card))
+        card.thumbView.load(url) {
+            if (shownImage != null) {
+                placeholder(shownImage)
             }
+            // Decode at a bucket size (see bucketSize): maxres sources are 1280px wide for ~500px cards
+            if (width > 0 && height > 0) {
+                size(width, height)
+            }
+            scale(Scale.FILL)
+            // Network loads fade in, memory cache hits show at once. A held card shows complete, with the others (see CardHold): a fade
+            // would still be running when they show.
+            if (!isHeld) {
+                crossfade(ModernTheme.ANIM_FAST_MS)
+            }
+            // The plain key for the first version, as before any image changed
+            if (version != 0L) {
+                memoryCacheKeyExtra(ImageRefresh.VERSION_KEY, ImageRefresh.getVersionKey(version))
+                if (url != null) {
+                    diskCacheKey(ImageRefresh.getDiskCacheKey(url, version))
+                }
+            }
+            listener(
+                onError = { request, result ->
+                    val model = request.data
+                    if (model is String && VideoCardPresenter.isNotFound(result.throwable)) {
+                        VideoCardPresenter.getImageUrls().setMissing(model)
+                    }
 
-            if (fallback != null) {
-                request = request.error(fallback)
+                    if (isLast && isHeld) {
+                        hold!!.ready(card)
+                    }
+
+                    if (!isLast) {
+                        loadUrl(card, video, imageUrl, urls, index + 1, shownImage, isHeld, width, height)
+                    }
+                },
+                onSuccess = { request, result ->
+                    val model = request.data
+                    shownImages[card] = Pair(imageUrl, if (model is String) model else null)
+                    shownSizes[card] = intArrayOf(width, height)
+
+                    if (isHeld) {
+                        hold!!.ready(card)
+                    }
+
+                    if (card.kind == ModernVideoCard.KIND_PLAYLIST) {
+                        setStackColor(card, result.image)
+                    }
+
+                    ImageRefresh.onShown(card.context, model, version, result.dataSource) {
+                        refreshImage(card, video, imageUrl)
+                    }
+
+                    // The host resized the card while the image was loading (e.g. its shelf took the focus): load it again at that size
+                    if (needsReload(card, width, height)) {
+                        card.post {
+                            val shown = shownImages[card]
+
+                            if (shown != null && imageUrl == shown.first) {
+                                loadImage(card, video, imageUrl, true)
+                            }
+                        }
+                    }
+                }
+            )
+            if (!isLast && shownImage != null) {
+                // An intermediate failure stays invisible: the next url is tried
+                error(shownImage)
             }
         }
+    }
 
-        request!!.into(card.thumbView)
+    /**
+     * Playlist stack takes the darkened average color of the thumbnail.
+     */
+    private fun setStackColor(card: ModernVideoCard, image: coil3.Image) {
+        val bitmap = image.toBitmap()
+        if (bitmap.isRecycled) {
+            return
+        }
+        val pixel = Bitmap.createScaledBitmap(bitmap, 1, 1, true)
+        val color = pixel.getPixel(0, 0)
+        val darken = 0.6f
+        card.setStackColor(
+            Color.rgb(
+                (Color.red(color) * darken).roundToInt(),
+                (Color.green(color) * darken).roundToInt(),
+                (Color.blue(color) * darken).roundToInt()
+            )
+        )
     }
 
     /**
@@ -243,7 +320,8 @@ class ModernCardPresenter @JvmOverloads constructor(
      */
     private fun bucketSize(width: Int, height: Int): IntArray {
         if (width <= 0 || height <= 0) {
-            return intArrayOf(Target.SIZE_ORIGINAL, Target.SIZE_ORIGINAL)
+            // No size: the view's own (see loadUrl)
+            return intArrayOf(0, 0)
         }
 
         for (bucket in SIZE_BUCKETS) {
@@ -296,107 +374,6 @@ class ModernCardPresenter @JvmOverloads constructor(
                 (imageUrl == shown.first || imageUrl == shown.second)
     }
 
-    /**
-     * Notes the image the card shows, and shows the held card when it's in. Only the failure of the last url counts. The image shown
-     * is checked (see ImageRefresh).
-     */
-    private inner class ImageListener(
-        private val card: ModernVideoCard,
-        private val video: Video,
-        private val imageUrl: String?,
-        private val version: Long,
-        private val width: Int,
-        private val height: Int,
-        private val isHeld: Boolean,
-        private val isLast: Boolean
-    ) : RequestListener<Drawable> {
-        override fun onLoadFailed(
-            @Nullable e: GlideException?,
-            model: Any?,
-            target: Target<Drawable>,
-            isFirstResource: Boolean
-        ): Boolean {
-            if (model is String && VideoCardPresenter.isNotFound(e)) {
-                VideoCardPresenter.getImageUrls().setMissing(model)
-            }
-
-            if (isLast && isHeld) {
-                hold!!.ready(card)
-            }
-
-            return false
-        }
-
-        override fun onResourceReady(
-            resource: Drawable,
-            model: Any?,
-            target: Target<Drawable>,
-            dataSource: DataSource,
-            isFirstResource: Boolean
-        ): Boolean {
-            shownImages[card] = Pair(imageUrl, if (model is String) model else null)
-            shownSizes[card] = intArrayOf(width, height)
-
-            if (isHeld) {
-                hold!!.ready(card)
-            }
-
-            ImageRefresh.onShown(card.context, model, version, dataSource) { refreshImage(card, video, imageUrl) }
-
-            // The host resized the card while the image was loading (e.g. its shelf took the focus): load it again at that size
-            if (needsReload(card, width, height)) {
-                card.post {
-                    val shown = shownImages[card]
-
-                    if (shown != null && imageUrl == shown.first) {
-                        loadImage(card, video, imageUrl, true)
-                    }
-                }
-            }
-
-            return false
-        }
-    }
-
-    /**
-     * Playlist stack takes the darkened average color of the thumbnail.
-     */
-    private class StackColorListener(private val card: ModernVideoCard) : RequestListener<Drawable> {
-        override fun onLoadFailed(
-            @Nullable e: GlideException?,
-            model: Any?,
-            target: Target<Drawable>,
-            isFirstResource: Boolean
-        ): Boolean {
-            return false
-        }
-
-        override fun onResourceReady(
-            resource: Drawable,
-            model: Any?,
-            target: Target<Drawable>,
-            dataSource: DataSource,
-            isFirstResource: Boolean
-        ): Boolean {
-            if (resource is BitmapDrawable) {
-                val bitmap = resource.bitmap
-                if (bitmap != null && !bitmap.isRecycled) {
-                    val pixel = Bitmap.createScaledBitmap(bitmap, 1, 1, true)
-                    val color = pixel.getPixel(0, 0)
-                    val darken = 0.6f
-                    card.setStackColor(
-                        Color.rgb(
-                            (Color.red(color) * darken).roundToInt(),
-                            (Color.green(color) * darken).roundToInt(),
-                            (Color.blue(color) * darken).roundToInt()
-                        )
-                    )
-                }
-            }
-            return false
-        }
-    }
-
     override fun onUnbindViewHolder(viewHolder: ViewHolder) {
         super.onUnbindViewHolder(viewHolder)
 
@@ -406,7 +383,7 @@ class ModernCardPresenter @JvmOverloads constructor(
         shownImages.remove(card)
         pendingImages.remove(card)
         shownSizes.remove(card)
-        Glide.with(card.context.applicationContext).clear(card.thumbView)
+        card.thumbView.dispose()
         card.thumbView.setImageDrawable(null)
     }
 

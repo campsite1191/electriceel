@@ -11,7 +11,7 @@ import java.util.HashSet
 /**
  * Keeps the cards bound together (the first screen of a grid or of the rows, a row scrolling in) hidden till all their images are in,
  * so they show complete at once rather than with the images popping in. No time limit: a slow image keeps its cards hidden
- * till it's in, or failed for good (Glide's timeouts, then the placeholder).<br></br>
+ * till it's in, or failed for good (Coil's timeouts, then the placeholder).<br></br>
  * A held card keeps its place and its focus (see ComplexImageCardView.setContentHidden). The title of a row bound with its cards
  * shows with them (see [holdWith]).<br></br>
  * One hold is shared by the presenters of a view (e.g. of the videos, the shorts and the rows), so all it binds together shows together.
