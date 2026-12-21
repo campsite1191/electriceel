@@ -34,7 +34,7 @@ import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.presenter.SplashPresenter
 import com.campsite1191.cove.presenter.SearchPresenter
 import com.campsite1191.cove.presenter.YTSignInPresenter
-import com.campsite1191.cove.presenter.dialogs.AccountSelectionPresenter
+import com.campsite1191.cove.di.AccountSelectionEntryPoint
 import com.campsite1191.cove.presenter.dialogs.QuickTogglePresenter
 import com.campsite1191.cove.config.presenters.settings.AccountSettingsPresenter
 import com.campsite1191.cove.view.BrowseView
@@ -795,7 +795,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
             accountPicker.setListener(object : ModernAccountPickerView.Listener {
                 override fun onAccountSelected(@Nullable account: Account?) {
                     val selected = mediaServiceManager.getSelectedAccount()
-                    AccountSelectionPresenter.instance(requireContext()).selectAccount(account)
+                    AccountSelectionEntryPoint.from(requireContext()).selectAccount(account)
 
                     // The top of the sidebar, not the section shown before
                     if (!Helpers.equals(account, selected)) {

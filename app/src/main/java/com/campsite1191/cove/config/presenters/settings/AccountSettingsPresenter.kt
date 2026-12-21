@@ -15,7 +15,7 @@ import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.YTSignInPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
-import com.campsite1191.cove.presenter.dialogs.AccountSelectionPresenter
+import com.campsite1191.cove.di.AccountSelectionEntryPoint
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.config.prefs.AccountsData
 import com.campsite1191.cove.config.prefs.AppPrefs
@@ -81,7 +81,7 @@ class AccountSettingsPresenter(context: Context) : BasePresenter<Void>(context) 
             UiOptionItem.from(
                 context!!.getString(R.string.dialog_account_none),
                 {
-                    AccountSelectionPresenter.instance(context!!).selectAccount(null)
+                    AccountSelectionEntryPoint.from(context!!).selectAccount(null)
                     settingsPresenter.closeDialog()
                 },
                 !isAccountSelected
@@ -99,7 +99,7 @@ class AccountSettingsPresenter(context: Context) : BasePresenter<Void>(context) 
                 UiOptionItem.from(
                     TextUtils.concat(icon, " ", getFullName(account)),
                     {
-                        AccountSelectionPresenter.instance(context!!).selectAccount(account)
+                        AccountSelectionEntryPoint.from(context!!).selectAccount(account)
                         settingsPresenter.closeDialog()
                     },
                     account.isSelected

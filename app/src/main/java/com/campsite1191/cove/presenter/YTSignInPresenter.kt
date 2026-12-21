@@ -5,7 +5,7 @@ import android.content.Context
 import android.util.Log
 import com.campsite1191.cove.media.mediaserviceinterfaces.ServiceManager
 import com.campsite1191.cove.util.coroutines.Coroutines
-import com.campsite1191.cove.presenter.dialogs.AccountSelectionPresenter
+import com.campsite1191.cove.di.AccountSelectionEntryPoint
 import com.campsite1191.cove.util.ErrorMessages
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import kotlinx.coroutines.Job
@@ -55,7 +55,7 @@ class YTSignInPresenter private constructor(context: Context) : SignInPresenter(
 
                     val context = context
                     if (context != null) {
-                        AccountSelectionPresenter.instance(context).show(true)
+                        AccountSelectionEntryPoint.from(context).show(true)
                     }
                 }
             )

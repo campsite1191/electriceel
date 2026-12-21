@@ -1,6 +1,5 @@
 package com.campsite1191.cove.presenter.dialogs
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.text.TextUtils
@@ -18,11 +17,16 @@ import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.config.prefs.AccountsData
 import com.campsite1191.cove.util.IconFetcher
 import com.campsite1191.cove.util.Utils
-import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class AccountSelectionPresenter(context: Context) : BasePresenter<Void>(context) {
-    private val signInService: SignInService = YouTubeServiceManager.instance().getSignInService()
-
+@Singleton
+class AccountSelectionPresenter @Inject constructor(
+    @ApplicationContext context: Context,
+    private val signInService: SignInService,
+    private val mediaServiceManager: MediaServiceManager,
+) : BasePresenter<Void>(context) {
     fun show() {
         show(false)
     }
@@ -41,11 +45,7 @@ class AccountSelectionPresenter(context: Context) : BasePresenter<Void>(context)
     }
 
     fun nextAccountOrDialog() {
-        getServiceManager().loadAccounts { accounts -> nextAccountOrDialog(accounts) }
-    }
-
-    fun unhold() {
-        instance = null
+        mediaServiceManager.loadAccounts { accounts -> nextAccountOrDialog(accounts) }
     }
 
     private fun createAndShowDialog(accounts: List<Account>, icons: List<Drawable?>?, force: Boolean) {
@@ -57,7 +57,7 @@ class AccountSelectionPresenter(context: Context) : BasePresenter<Void>(context)
 
         appendAccountSelection(accounts, icons, dialogPresenter)
 
-        dialogPresenter.showDialog(requireContext().getString(R.string.settings_accounts)) { unhold() }
+        dialogPresenter.showDialog(requireContext().getString(R.string.settings_accounts))
     }
 
     private fun appendAccountSelection(
@@ -133,18 +133,6 @@ class AccountSelectionPresenter(context: Context) : BasePresenter<Void>(context)
     private fun requireContext(): Context = checkNotNull(context) { "No context" }
 
     companion object {
-        @SuppressLint("StaticFieldLeak")
-        private var instance: AccountSelectionPresenter? = null
-
-        @JvmStatic
-        fun instance(context: Context): AccountSelectionPresenter {
-            val current = instance ?: AccountSelectionPresenter(context).also { instance = it }
-
-            current.context = context
-
-            return current
-        }
-
         /**
          * @return null for None (no account)
          */

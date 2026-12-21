@@ -4,6 +4,7 @@ import android.content.Context
 import com.campsite1191.cove.config.prefs.AppPrefs
 import com.campsite1191.cove.config.prefs.DeArrowData
 import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
+import com.campsite1191.cove.media.mediaserviceinterfaces.SignInService
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import dagger.Module
 import dagger.Provides
@@ -32,6 +33,10 @@ object AppModule {
     @Provides
     @Singleton
     fun provideMediaItemService(): MediaItemService = YouTubeServiceManager.instance().getMediaItemService()
+
+    @Provides
+    @Singleton
+    fun provideSignInService(): SignInService = YouTubeServiceManager.instance().getSignInService()
 
     /**
      * The main thread, where the group filler does its short holds (see GroupFiller). Tests pass their own dispatcher.

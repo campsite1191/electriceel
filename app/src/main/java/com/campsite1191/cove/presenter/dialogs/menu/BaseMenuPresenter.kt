@@ -19,7 +19,7 @@ import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.di.WatchLaterEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
-import com.campsite1191.cove.presenter.dialogs.AccountSelectionPresenter
+import com.campsite1191.cove.di.AccountSelectionEntryPoint
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter.VideoMenuCallback
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.manager.WatchLaterManager
@@ -305,7 +305,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
 
         getDialogPresenter().appendSingleButton(
             UiOptionItem.from(requireContext().getString(R.string.dialog_account_list)) {
-                AccountSelectionPresenter.instance(requireContext()).show(true)
+                AccountSelectionEntryPoint.from(requireContext()).show(true)
             }
         )
     }

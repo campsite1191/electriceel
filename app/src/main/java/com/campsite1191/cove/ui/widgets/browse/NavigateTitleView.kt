@@ -25,7 +25,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
 import com.campsite1191.cove.model.BrowseSection
 import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.di.PlaybackEntryPoint
-import com.campsite1191.cove.presenter.dialogs.AccountSelectionPresenter
+import com.campsite1191.cove.di.AccountSelectionEntryPoint
 import com.campsite1191.cove.presenter.dialogs.QuickTogglePresenter
 import com.campsite1191.cove.config.presenters.settings.AccountSettingsPresenter
 import com.campsite1191.cove.view.PlaybackView
@@ -213,7 +213,7 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
         searchOrbView = findViewById(R.id.title_orb)
 
         accountView = findViewById(R.id.account_orb)
-        accountView.setOnOrbClickedListener { AccountSelectionPresenter.instance(context).nextAccountOrDialog() }
+        accountView.setOnOrbClickedListener { AccountSelectionEntryPoint.from(context).nextAccountOrDialog() }
         accountView.setOnOrbLongClickedListener {
             AccountSettingsPresenter.instance(context).show()
             true

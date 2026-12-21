@@ -16,7 +16,7 @@ import com.campsite1191.cove.model.Playlist
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.service.VideoStateService
 import com.campsite1191.cove.presenter.base.BasePresenter
-import com.campsite1191.cove.presenter.dialogs.AccountSelectionPresenter
+import com.campsite1191.cove.di.AccountSelectionEntryPoint
 import com.campsite1191.cove.view.BrowseView
 import com.campsite1191.cove.view.SplashView
 import com.campsite1191.cove.view.ViewManager
@@ -221,7 +221,7 @@ class SplashPresenter @Inject constructor(
     }
 
     private fun showAccountSelectionIfNeeded() {
-        AccountSelectionPresenter.instance(context!!).show()
+        AccountSelectionEntryPoint.from(context!!).show()
     }
 
     private fun checkAccountPassword() {
@@ -280,7 +280,7 @@ class SplashPresenter @Inject constructor(
                 val accounts = getSignInService().getAccounts()
                 for (account in accounts) {
                     if (Helpers.equals(account.name, accountName)) {
-                        AccountSelectionPresenter.instance(context!!).selectAccount(account)
+                        AccountSelectionEntryPoint.from(context!!).selectAccount(account)
                         break
                     }
                 }
