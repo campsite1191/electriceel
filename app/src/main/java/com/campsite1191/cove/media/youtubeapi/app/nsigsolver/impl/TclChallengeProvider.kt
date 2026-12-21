@@ -2,15 +2,17 @@ package com.campsite1191.cove.media.youtubeapi.app.nsigsolver.impl
 
 import com.eclipsesource.v8.V8
 import com.eclipsesource.v8.V8Value
-import com.google.gson.Gson
-import com.google.gson.JsonSyntaxException
-import com.google.gson.reflect.TypeToken
 import android.util.Log
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CacheService
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CachedData
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.loadScript
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.withLock
 import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.FetchStages
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicReference
 
@@ -37,7 +39,6 @@ internal object TclChallengeProvider {
         "${libPrefix}astring-1.9.0.min.js",
         "${libPrefix}tcl.solver.js"
     )
-    private val solverOutputType = object : TypeToken<SolverOutput>() {}.type
     @Volatile
     private var v8Runtime: V8? = null
     /**
@@ -135,8 +136,20 @@ internal object TclChallengeProvider {
     /**
      * @param timings of a player's preprocess, in ms: parse, extract, compile and prune (null when not pruned), see tcl.solver.js
      */
-    private data class SolverOutput(val type: String?, val results: Map<String, String>?, val error: String?, val preprocessed_player: String?,
-                                    val timings: Map<String, Double?>?)
+    @Serializable
+    private data class SolverOutput(val type: String? = null, val results: Map<String, String>? = null, val error: String? = null,
+                                    val preprocessed_player: String? = null, val timings: Map<String, Double?>? = null)
+
+    /**
+     * The request a preprocess gives the solver, as tcl.solver.js takes it
+     */
+    @Serializable
+    private data class PreprocessRequest(
+        val type: String,
+        val challenges: List<String>,
+        @SerialName("output_preprocessed") val outputPreprocessed: Boolean,
+        val prune: Boolean
+    )
 
     /**
      * Where the loaded player came from
@@ -306,17 +319,17 @@ internal object TclChallengeProvider {
      * functions the n-function runs (see tcl.solver.js, pruneExtract), unless a challenge reached a pruned one.
      */
     private fun preprocessScript(): String {
-        val request = mapOf(
-            "type" to "player",
-            "challenges" to emptyList<String>(),
-            "output_preprocessed" to true,
-            "prune" to !isPruningOff
+        val request = PreprocessRequest(
+            type = "player",
+            challenges = emptyList(),
+            outputPreprocessed = true,
+            prune = !isPruningOff
         )
 
         return """
                 var $PREPROCESSED_GLOBAL;
                 (function () {
-                    var request = ${Gson().toJson(request)};
+                    var request = ${Json.encodeToString(request)};
                     request.player = $SOURCE_GLOBAL;
                     var output = tclSolver(request);
                     $PREPROCESSED_GLOBAL = output.preprocessed_player;
@@ -385,7 +398,7 @@ internal object TclChallengeProvider {
 
                 try {
                     it.add(SOURCE_GLOBAL, code)
-                    val output: SolverOutput? = Gson().fromJson(it.executeStringScript(preprocessScript()), solverOutputType)
+                    val output: SolverOutput? = Json.decodeFromString<SolverOutput>(it.executeStringScript(preprocessScript()))
 
                     if (output?.type != "result") {
                         Log.e(tag, "TCL solver error ahead: ${output?.error}")
@@ -449,7 +462,7 @@ internal object TclChallengeProvider {
     }
 
     private fun solveLoaded(challenges: List<String>): Map<String, String>? {
-        return runSolver("JSON.stringify(tclSolveLoaded(${Gson().toJson(challenges)}));")?.let { it.results ?: emptyMap() }
+        return runSolver("JSON.stringify(tclSolveLoaded(${Json.encodeToString(challenges)}));")?.let { it.results ?: emptyMap() }
     }
 
     /**
@@ -474,8 +487,8 @@ internal object TclChallengeProvider {
         }
 
         val output: SolverOutput = try {
-            Gson().fromJson(stdout, solverOutputType)
-        } catch (e: JsonSyntaxException) {
+            Json.decodeFromString<SolverOutput>(stdout)
+        } catch (e: SerializationException) {
             Log.e(tag, "Cannot parse TCL solver output: ${e.message}")
             lastSolverError = e.message ?: e.javaClass.simpleName
             return null
