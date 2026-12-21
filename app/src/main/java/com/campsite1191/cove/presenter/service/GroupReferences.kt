@@ -30,6 +30,7 @@ class GroupReferences @Inject constructor(
     @ApplicationContext private val context: Context,
     appPrefs: AppPrefs,
     private val sidebarService: SidebarService,
+    private val channelGroupService: ChannelGroupServiceWrapper,
 ) : ProfileChangeListener {
     private val updateAction = Runnable { update() }
 
@@ -54,7 +55,7 @@ class GroupReferences @Inject constructor(
 
     private fun updateInt() {
         val channelGroupId = Function<String, String> { id ->
-            val group: ItemGroup? = checkNotNull(ChannelGroupServiceWrapper.instance(context)).findChannelGroupById(id)
+            val group: ItemGroup? = channelGroupService.findChannelGroupById(id)
             group?.id
         }
         val playlistId = Function<String, String> { id -> ServiceProfileData.playlistGroupId(id) }

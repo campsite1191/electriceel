@@ -27,8 +27,11 @@ import com.campsite1191.cove.util.SimpleEditDialog
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import java.util.Locale
 
-class ChannelGroupMenuProvider(context: Context, idx: Int) : ContextMenuProvider(context, idx) {
-    private val service = checkNotNull(ChannelGroupServiceWrapper.instance(context))
+class ChannelGroupMenuProvider(
+    context: Context,
+    idx: Int,
+    private val service: ChannelGroupServiceWrapper,
+) : ContextMenuProvider(context, idx) {
 
     override fun getTitleResId(): Int = R.string.add_to_subscriptions_group
 

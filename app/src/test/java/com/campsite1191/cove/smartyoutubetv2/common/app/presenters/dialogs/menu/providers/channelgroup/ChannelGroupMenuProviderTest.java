@@ -2,6 +2,7 @@ package com.campsite1191.cove.presenter.dialogs.menu.providers.channelgroup;
 
 import android.content.Context;
 
+import com.campsite1191.cove.di.ChannelGroupServiceWrapperEntryPoint;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem;
 import com.campsite1191.cove.util.prefs.GlobalPreferences;
 import com.campsite1191.cove.model.Video;
@@ -36,7 +37,7 @@ public class ChannelGroupMenuProviderTest {
     public void setUp() {
         GlobalPreferences.instance(mContext);
         SubscriptionsManagerTesting.reset(mContext);
-        mProvider = new ChannelGroupMenuProvider(mContext, 0);
+        mProvider = new ChannelGroupMenuProvider(mContext, 0, ChannelGroupServiceWrapperEntryPoint.from(mContext));
     }
 
     @After

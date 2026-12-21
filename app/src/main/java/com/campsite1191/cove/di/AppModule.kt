@@ -5,6 +5,7 @@ import com.campsite1191.cove.config.prefs.AppPrefs
 import com.campsite1191.cove.config.prefs.DeArrowData
 import com.campsite1191.cove.config.prefs.KeywordFilterData
 import com.campsite1191.cove.media.googleapi.oauth2.impl.GoogleSignInService
+import com.campsite1191.cove.media.mediaserviceinterfaces.ChannelGroupService
 import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
 import com.campsite1191.cove.media.mediaserviceinterfaces.SignInService
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
@@ -44,6 +45,10 @@ object AppModule {
     @Provides
     @Singleton
     fun provideSignInService(): SignInService = YouTubeServiceManager.instance().getSignInService()
+
+    @Provides
+    @Singleton
+    fun provideChannelGroupService(): ChannelGroupService = YouTubeServiceManager.instance().getChannelGroupService()
 
     @Provides
     @Singleton

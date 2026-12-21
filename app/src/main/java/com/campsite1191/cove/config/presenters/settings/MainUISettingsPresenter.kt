@@ -19,6 +19,7 @@ import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.presenter.dialogs.menu.providers.ContextMenuManager
+import com.campsite1191.cove.di.ChannelGroupServiceWrapperEntryPoint
 import com.campsite1191.cove.presenter.dialogs.menu.providers.channelgroup.ChannelGroupServiceWrapper
 import com.campsite1191.cove.presenter.service.SidebarService
 import com.campsite1191.cove.manager.MotherActivity
@@ -42,6 +43,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
     private val mGeneralData: GeneralData = GeneralData.instance(context)
     private val mDeArrowData: DeArrowData = DeArrowData.instance(context)
     private val mSidebarService: SidebarService = getSidebarService()
+    private val mChannelGroupService: ChannelGroupServiceWrapper = ChannelGroupServiceWrapperEntryPoint.from(context)
     private var mRestartApp = false
     private val mOnFinish = Runnable {
         if (mRestartApp) {
@@ -461,7 +463,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
             )
         )
 
-        for (group in ChannelGroupServiceWrapper.instance(context!!)!!.getChannelGroups()) {
+        for (group in mChannelGroupService.getChannelGroups()) {
             if (group != null && group.id != null && listedGroupIds.add(group.id!!)) {
                 groupOptions.add(createHomeRowChannelGroupOption(data, group.id, group.title))
             }
@@ -628,7 +630,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
         Row.TYPE_CHANNEL -> if (row.title != null) row.title else row.channelId
         Row.TYPE_CHANNEL_GROUP -> {
             // It can be renamed
-            val group: ItemGroup? = ChannelGroupServiceWrapper.instance(context!!)!!.findChannelGroupById(row.channelGroupId)
+            val group: ItemGroup? = mChannelGroupService.findChannelGroupById(row.channelGroupId)
             if (group != null) group.title else if (row.title != null) row.title else row.channelGroupId
         }
         else -> context!!.getString(getHomeRowKindTitle(row.kind))
@@ -753,7 +755,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
 
         val groupOptions = mutableListOf<OptionItem>()
 
-        for (group in ChannelGroupServiceWrapper.instance(context!!)!!.getChannelGroups()) {
+        for (group in mChannelGroupService.getChannelGroups()) {
             if (group == null || group.id == null) {
                 continue
             }

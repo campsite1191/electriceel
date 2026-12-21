@@ -9,8 +9,11 @@ import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter.VideoMenu
 import com.campsite1191.cove.presenter.dialogs.menu.providers.ContextMenuProvider
 import com.campsite1191.cove.util.AppDialogUtil
 
-class RemoveGroupMenuProvider(context: Context, idx: Int) : ContextMenuProvider(context, idx) {
-    private val service = checkNotNull(ChannelGroupServiceWrapper.instance(context))
+class RemoveGroupMenuProvider(
+    context: Context,
+    idx: Int,
+    private val service: ChannelGroupServiceWrapper,
+) : ContextMenuProvider(context, idx) {
 
     override fun getTitleResId(): Int = R.string.unpin_group_from_sidebar
 

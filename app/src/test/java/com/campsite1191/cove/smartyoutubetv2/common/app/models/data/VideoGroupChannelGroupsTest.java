@@ -6,6 +6,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem;
 import com.campsite1191.cove.util.prefs.GlobalPreferences;
+import com.campsite1191.cove.di.ChannelGroupServiceWrapperEntryPoint;
 import com.campsite1191.cove.presenter.dialogs.menu.providers.channelgroup.ChannelGroupServiceWrapper;
 import com.campsite1191.cove.manager.SubscriptionsManagerTesting;
 import com.campsite1191.cove.config.prefs.ChannelGroupFilterData;
@@ -52,7 +53,7 @@ public class VideoGroupChannelGroupsTest {
         // per application, so a stale context would resolve another manager than the one injected here.
         GlobalPreferences.sInstance = null;
         GlobalPreferences.instance(context);
-        mService = ChannelGroupServiceWrapper.instance(context);
+        mService = ChannelGroupServiceWrapperEntryPoint.from(context);
         mData = ChannelGroupFilterData.instance(context);
         mClimbing = createGroup("Climbing", "UCclimbing", "World Climbing", "UCifsc", "IFSC");
     }

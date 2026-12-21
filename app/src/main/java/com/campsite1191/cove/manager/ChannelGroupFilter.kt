@@ -20,6 +20,7 @@ class ChannelGroupFilter @Inject constructor(
     @ApplicationContext private val context: Context,
     private val subscriptionsManager: SubscriptionsManager,
     private val collaborationManager: CollaborationManager,
+    private val channelGroupService: ChannelGroupServiceWrapper,
 ) {
     private fun interface Channels {
         /**
@@ -37,8 +38,6 @@ class ChannelGroupFilter @Inject constructor(
         if (!ChannelGroupFilterData.instance(context).isHidden(area)) {
             return false
         }
-
-        val channelGroupService = ChannelGroupServiceWrapper.instance(context)!!
 
         return isChannelOf(Channels { id, name -> channelGroupService.containsChannel(id, name, subscriptionsManager) }, channelId, author)
     }

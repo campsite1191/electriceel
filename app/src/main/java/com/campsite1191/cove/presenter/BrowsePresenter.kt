@@ -108,6 +108,7 @@ class BrowsePresenter @Inject constructor(
     private val mHomeRowOrderer: HomeRowOrderer,
     browseProcessorManager: BrowseProcessorManager,
     private val mGroupReferences: GroupReferences,
+    private val mChannelGroupService: ChannelGroupServiceWrapper,
     private val mSidebarService: SidebarService,
     // A new filter for each section load: the rows of one load share it, other loads don't
     private val mDuplicateFilterProvider: Provider<DuplicateFilter>,
@@ -395,7 +396,7 @@ class BrowsePresenter @Inject constructor(
         // The uploads of its channels, as the grid of the group in the sidebar. Nothing when the group's gone.
         if (row.type == Row.TYPE_CHANNEL_GROUP) {
             return getContentService().getChannelFeedObserve(
-                *ChannelGroupServiceWrapper.instance(context)!!.findChannelIdsForGroup(row.channelGroupId)!!
+                *mChannelGroupService.findChannelIdsForGroup(row.channelGroupId)!!
             )
         }
 
@@ -1705,7 +1706,7 @@ class BrowsePresenter @Inject constructor(
         }
 
         if (row.type == Row.TYPE_CHANNEL_GROUP) {
-            val group: ItemGroup? = ChannelGroupServiceWrapper.instance(context)!!.findChannelGroupById(row.channelGroupId)
+            val group: ItemGroup? = mChannelGroupService.findChannelGroupById(row.channelGroupId)
 
             if (group != null) {
                 return group.title
@@ -2133,7 +2134,7 @@ class BrowsePresenter @Inject constructor(
     private fun createPinnedGridAction(item: Video): Flow<MediaGroup> =
         if (item.channelGroupId != null) {
             getContentService().getChannelFeedObserve(
-                *ChannelGroupServiceWrapper.instance(context)!!.findChannelIdsForGroup(item.channelGroupId)!!
+                *mChannelGroupService.findChannelIdsForGroup(item.channelGroupId)!!
             )
         } else {
             ChannelUploadsEntryPoint.from(context!!).obtainUploadsObservable(item)!!

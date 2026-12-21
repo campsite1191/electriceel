@@ -1,6 +1,5 @@
 package com.campsite1191.cove.presenter.dialogs.menu.providers.channelgroup
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.net.Uri
 import com.campsite1191.cove.media.mediaserviceinterfaces.ChannelGroupService
@@ -12,15 +11,20 @@ import com.campsite1191.cove.config.prefs.AppPrefs
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
 import com.campsite1191.cove.config.prefs.HomeRowsData
 import com.campsite1191.cove.media.youtubeapi.service.ServiceProfileData
-import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.onEach
 import java.util.ConcurrentModificationException
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class ChannelGroupServiceWrapper private constructor(context: Context) : ProfileChangeListener {
+@Singleton
+class ChannelGroupServiceWrapper @Inject constructor(
+    @ApplicationContext context: Context,
+    private val prefs: AppPrefs,
+    private val service: ChannelGroupService,
+) : ProfileChangeListener {
     private val context: Context = context
-    private val prefs: AppPrefs = AppPrefs.instance(context)
-    private var service: ChannelGroupService? = null
 
     // The channels of every group, for the filter of the videos (see containsChannel), or null to read them again. Read off the
     // main thread too.
@@ -65,13 +69,13 @@ class ChannelGroupServiceWrapper private constructor(context: Context) : Profile
         restoreState()
     }
 
-    fun getChannelGroups(): List<ItemGroup> = getService().getChannelGroups()
+    fun getChannelGroups(): List<ItemGroup> = service.getChannelGroups()
 
     /**
      * Also after its channels are changed: they're read again (see containsChannel)
      */
     fun addChannelGroup(group: ItemGroup) {
-        getService().addChannelGroup(group)
+        service.addChannelGroup(group)
         onGroupsChanged()
     }
 
@@ -79,7 +83,7 @@ class ChannelGroupServiceWrapper private constructor(context: Context) : Profile
      * Its row of Home goes with it
      */
     fun removeChannelGroup(group: ItemGroup?) {
-        getService().removeChannelGroup(group)
+        service.removeChannelGroup(group)
         onGroupsChanged()
 
         if (group != null) {
@@ -137,33 +141,33 @@ class ChannelGroupServiceWrapper private constructor(context: Context) : Profile
         groupChannels = null
     }
 
-    fun findChannelIdsForGroup(channelGroupId: String?): Array<String>? = getService().findChannelIdsForGroup(channelGroupId)
+    fun findChannelIdsForGroup(channelGroupId: String?): Array<String>? = service.findChannelIdsForGroup(channelGroupId)
 
-    fun findChannelGroupById(channelGroupId: String?): ItemGroup? = getService().findChannelGroupById(channelGroupId)
+    fun findChannelGroupById(channelGroupId: String?): ItemGroup? = service.findChannelGroupById(channelGroupId)
 
-    fun findChannelGroupByTitle(title: String): ItemGroup? = getService().findChannelGroupByTitle(title)
+    fun findChannelGroupByTitle(title: String): ItemGroup? = service.findChannelGroupByTitle(title)
 
     fun createChannelGroup(title: String, iconUrl: String?, channels: List<Item>): ItemGroup =
-        getService().createChannelGroup(title, iconUrl, channels)
+        service.createChannelGroup(title, iconUrl, channels)
 
     fun createChannel(title: String?, iconUrl: String?, channelId: String): Item =
-        getService().createChannel(channelId, title, iconUrl)
+        service.createChannel(channelId, title, iconUrl)
 
     fun renameChannelGroup(channelGroup: ItemGroup, title: String) {
-        getService().renameChannelGroup(channelGroup, title)
+        service.renameChannelGroup(channelGroup, title)
         onGroupsChanged()
     }
 
     fun importGroupsObserve(uri: Uri): Flow<List<ItemGroup>> =
-        getService().importGroupsObserve(uri).onEach { onGroupsChanged() }
+        service.importGroupsObserve(uri).onEach { onGroupsChanged() }
 
-    fun isEmpty(): Boolean = getService().isEmpty()
+    fun isEmpty(): Boolean = service.isEmpty()
 
     private fun restoreState() {
         val data = prefs.channelGroupData
         if (data != null) {
             prefs.setChannelGroupData(null)
-            getService().exportData(data)
+            service.exportData(data)
         }
 
         onGroupsChanged()
@@ -182,20 +186,4 @@ class ChannelGroupServiceWrapper private constructor(context: Context) : Profile
         }
     }
 
-    private fun getService(): ChannelGroupService =
-        service ?: YouTubeServiceManager.instance().getChannelGroupService().also { service = it }
-
-    companion object {
-        @SuppressLint("StaticFieldLeak")
-        private var instance: ChannelGroupServiceWrapper? = null
-
-        @JvmStatic
-        fun instance(context: Context?): ChannelGroupServiceWrapper? {
-            if (instance == null && context != null) {
-                instance = ChannelGroupServiceWrapper(context.applicationContext)
-            }
-
-            return instance
-        }
-    }
 }
