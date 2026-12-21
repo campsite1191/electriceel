@@ -87,6 +87,7 @@ public class HiddenVideoResolverTest {
 
     private final Context mContext = RuntimeEnvironment.getApplication();
     private HiddenVideoResolver mHiddenVideoResolver;
+    private MembershipManager mMembershipManager;
     private final List<String> mSearches = new ArrayList<>();
     private final List<String> mHandleLookups = new ArrayList<>();
     private int mWatchLaterLoads;
@@ -106,7 +107,8 @@ public class HiddenVideoResolverTest {
         // per application, so a stale context would resolve another manager than the one injected here.
         GlobalPreferences.sInstance = null;
         GlobalPreferences.instance(mContext);
-        mHiddenVideoResolver = new HiddenVideoResolver(mContext, StreamedManagerEntryPoint.from(mContext), ShortsDateManagerEntryPoint.from(mContext));
+        mMembershipManager = new MembershipManager(mContext);
+        mHiddenVideoResolver = new HiddenVideoResolver(mContext, StreamedManagerEntryPoint.from(mContext), ShortsDateManagerEntryPoint.from(mContext), mMembershipManager);
         mCollaborationsData = CollaborationsData.instance(mContext);
         setMode(mCollaborationsData, CollaborationsData.MODE_SHOW);
         CollaborationManager.instance(mContext).resetForTesting(this::search);
@@ -126,7 +128,7 @@ public class HiddenVideoResolverTest {
         BlockedChannelData.instance(mContext).clear();
         BlockedChannelManagerEntryPoint.from(mContext).resetForTesting(this::lookupHandle);
         MembersData.clearForTesting(mContext);
-        MembershipManager.instance(mContext).resetForTesting(this::readMemberships, () -> "one@example.com");
+        mMembershipManager.resetForTesting(this::readMemberships, () -> "one@example.com");
         SubscriptionsEntryPoint.from(mContext).resetForTesting(this::readSubscriptions, () -> "one@example.com");
     }
 

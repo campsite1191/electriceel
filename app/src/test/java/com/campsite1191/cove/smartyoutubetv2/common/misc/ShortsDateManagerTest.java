@@ -147,7 +147,7 @@ public class ShortsDateManagerTest {
         mManager.resetForTesting(videoIds -> lookup);
         List<MediaGroup> shown = new ArrayList<>();
 
-        TestFlows.subscribe(new HiddenVideoResolver(mContext, StreamedManagerEntryPoint.from(mContext), mManager).resolveGroup(TestFlows.just(createRow(createShort("short"))), createSection(MediaGroup.TYPE_SUBSCRIPTIONS)), shown::add);
+        TestFlows.subscribe(new HiddenVideoResolver(mContext, StreamedManagerEntryPoint.from(mContext), mManager, new MembershipManager(mContext)).resolveGroup(TestFlows.just(createRow(createShort("short"))), createSection(MediaGroup.TYPE_SUBSCRIPTIONS)), shown::add);
 
         // Held while the date is looked up
         assertTrue(shown.isEmpty());

@@ -60,7 +60,7 @@ public class MembershipManagerTest {
         MembersData.clearForTesting(mContext);
         mMemberships.put(ACCOUNT, Collections.singletonList(CHANNEL));
         mMemberships.put(OTHER_ACCOUNT, Collections.emptyList());
-        mManager = MembershipManager.instance(mContext);
+        mManager = new MembershipManager(mContext);
         mManager.resetForTesting(this::read, () -> mAccount);
     }
 

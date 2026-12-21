@@ -13,6 +13,7 @@ import com.campsite1191.cove.di.ShortsDateManagerEntryPoint;
 import com.campsite1191.cove.di.StreamedManagerEntryPoint;
 import com.campsite1191.cove.di.VideoCategoryEntryPoint;
 import com.campsite1191.cove.manager.HiddenVideoResolver;
+import com.campsite1191.cove.manager.MembershipManager;
 import com.campsite1191.cove.manager.VideoCategoryManager;
 import com.campsite1191.cove.config.prefs.MusicAutoplayData;
 import com.campsite1191.cove.config.prefs.PlayerData;
@@ -437,7 +438,7 @@ public class NextVideoPrefetchTest {
 
                         return null;
                     });
-            setSuggestions(new SuggestionsController(new HiddenVideoResolver(RuntimeEnvironment.getApplication(), StreamedManagerEntryPoint.from(RuntimeEnvironment.getApplication()), ShortsDateManagerEntryPoint.from(RuntimeEnvironment.getApplication()))) {
+            setSuggestions(new SuggestionsController(new HiddenVideoResolver(RuntimeEnvironment.getApplication(), StreamedManagerEntryPoint.from(RuntimeEnvironment.getApplication()), ShortsDateManagerEntryPoint.from(RuntimeEnvironment.getApplication()), new MembershipManager(RuntimeEnvironment.getApplication()))) {
                 @Override
                 public Video getNext() {
                     return mNext;

@@ -1,10 +1,12 @@
 package com.campsite1191.cove.manager
 
 import com.campsite1191.cove.di.MediaServiceEntryPoint
-import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
 import androidx.annotation.VisibleForTesting
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.config.prefs.MembersData
 import com.campsite1191.cove.config.prefs.SectionFilterData
@@ -30,11 +32,13 @@ import kotlinx.coroutines.flow.flow
  * for [MAX_HOLD_MS] at most. A read that failed changes nothing: the cards are shown as the setting is, and it's read again for
  * later ones after [RETRY_PERIOD_MS].
  */
-class MembershipManager private constructor(private val mContext: Context) {
+@Singleton
+class MembershipManager @Inject constructor(@ApplicationContext private val mContext: Context) {
     private var mLoader: Loader = Loader {
         YouTubeServiceManager.instance().getContentService().getMembershipChannelIdsObserve()
     }
     private var mAccountSource: AccountSource = AccountSource {
+        // An entry point: MediaServiceManager holds this manager's consumer, HiddenVideoResolver, so injecting it would cycle
         WatchLaterManager.getAccountKey(MediaServiceEntryPoint.from(mContext).getSelectedAccount())
     }
     private val mReadAccounts: MutableSet<String> = ConcurrentHashMap.newKeySet<String>()
@@ -184,17 +188,5 @@ class MembershipManager private constructor(private val mContext: Context) {
         private const val RETRY_PERIOD_MS = 60 * 1_000L
         // A single request (the TV guide): the cards aren't held longer than a slow one takes
         private const val MAX_HOLD_MS = 5_000L
-
-        @field:SuppressLint("StaticFieldLeak")
-        private var sInstance: MembershipManager? = null
-
-        @JvmStatic
-        fun instance(context: Context?): MembershipManager {
-            if (sInstance == null) {
-                sInstance = MembershipManager(context!!.applicationContext)
-            }
-
-            return sInstance!!
-        }
     }
 }

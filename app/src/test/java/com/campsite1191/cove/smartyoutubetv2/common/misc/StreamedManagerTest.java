@@ -96,7 +96,7 @@ public class StreamedManagerTest {
         List<MediaGroup> shown = new ArrayList<>();
 
         TestFlows.subscribe(
-                new HiddenVideoResolver(mContext, mManager, ShortsDateManagerEntryPoint.from(mContext)).resolveGroup(TestFlows.just(createGrid(createVideo("stream"), createVideo("video"))), history),
+                new HiddenVideoResolver(mContext, mManager, ShortsDateManagerEntryPoint.from(mContext), new MembershipManager(mContext)).resolveGroup(TestFlows.just(createGrid(createVideo("stream"), createVideo("video"))), history),
                 shown::add);
 
         // Held while it's looked up
@@ -246,7 +246,7 @@ public class StreamedManagerTest {
 
     private List<MediaGroup> resolve(MediaGroup grid, int sectionType) {
         List<MediaGroup> shown = new ArrayList<>();
-        TestFlows.subscribe(new HiddenVideoResolver(mContext, mManager, ShortsDateManagerEntryPoint.from(mContext)).resolveGroup(TestFlows.just(grid), createSection(sectionType)), shown::add);
+        TestFlows.subscribe(new HiddenVideoResolver(mContext, mManager, ShortsDateManagerEntryPoint.from(mContext), new MembershipManager(mContext)).resolveGroup(TestFlows.just(grid), createSection(sectionType)), shown::add);
         return shown;
     }
 

@@ -52,6 +52,7 @@ class HiddenVideoResolver @Inject constructor(
     @ApplicationContext private val context: Context,
     private val streamedManager: StreamedManager,
     private val shortsDateManager: ShortsDateManager,
+    private val membershipManager: MembershipManager,
 ) {
     companion object {
         private val TAG: String = HiddenVideoResolver::class.java.simpleName
@@ -182,7 +183,6 @@ class HiddenVideoResolver @Inject constructor(
 
         val shortsDates = shortsDateManager.resolve(mediaGroups)
         val streamed = streamedManager.resolve(streamedIds)
-        val membershipManager = MembershipManager.instance(context)
         // Hidden members' videos appear when the account is a member (see MembersData.onMembershipsRead)
         val memberships =
             if (membershipManager.isNeededFor(mediaGroups)) membershipManager.resolve() else flowOf(true)
