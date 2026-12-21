@@ -5,6 +5,7 @@ import android.util.Log
 
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
+import com.campsite1191.cove.di.HiddenVideoResolverEntryPoint
 import com.campsite1191.cove.di.PlaybackEntryPoint
 
 import kotlinx.coroutines.Job
@@ -86,7 +87,7 @@ class ShownVideoFilter {
                     continue
                 }
 
-                val now = HiddenVideoResolver.getLookups(context, group)
+                val now = HiddenVideoResolverEntryPoint.from(context).getLookups(group)
 
                 if ((now and lookups.inv()) != 0 || group.isShownAgain()) {
                     // Not looked up again while it's looked up, nor after
@@ -101,7 +102,7 @@ class ShownVideoFilter {
 
             Log.d(TAG, String.format("Looking up the videos of %s groups for the filters", needed.size))
 
-            sLookupAction = HiddenVideoResolver.resolveShown(context, needed).subscribe(
+            sLookupAction = HiddenVideoResolverEntryPoint.from(context).resolveShown(needed).subscribe(
                 { apply(context) },
                 { error -> Log.e(TAG, String.format("Can't look up the videos shown: %s", error.message)) }
             )

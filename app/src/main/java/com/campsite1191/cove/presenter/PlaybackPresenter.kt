@@ -31,6 +31,7 @@ import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter
 import com.campsite1191.cove.view.PlaybackView
 import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
+import com.campsite1191.cove.manager.HiddenVideoResolver
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.util.Utils.ChainProcessor
@@ -45,6 +46,7 @@ import javax.inject.Singleton
 class PlaybackPresenter @Inject constructor(
     @ApplicationContext context: Context,
     private val mMediaServiceManager: MediaServiceManager,
+    private val mHiddenVideoResolver: HiddenVideoResolver,
 ) : BasePresenter<PlaybackView>(context), PlayerEventListener {
     private val mEventListeners: MutableList<PlayerEventListener> =
         object : CopyOnWriteArrayList<PlayerEventListener>() {
@@ -63,7 +65,7 @@ class PlaybackPresenter @Inject constructor(
     init {
         // NOTE: position matters!!!
         mEventListeners.add(VideoStateController())
-        mEventListeners.add(SuggestionsController())
+        mEventListeners.add(SuggestionsController(mHiddenVideoResolver))
         mEventListeners.add(VideoLoaderController())
         mEventListeners.add(ErrorFixerController())
         mEventListeners.add(PlayerUIController())

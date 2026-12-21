@@ -15,6 +15,9 @@ import com.campsite1191.cove.di.AiSListEntryPoint
 import com.campsite1191.cove.di.SubscriptionsEntryPoint
 import com.campsite1191.cove.di.VideoCategoryEntryPoint
 import com.campsite1191.cove.di.WatchLaterEntryPoint
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -43,7 +46,10 @@ import java.util.IdentityHashMap
  * are known (see SubscriptionsManager): a card with the name alone is told by them.<br></br>
  * A failed lookup doesn't hold the group back: its videos are shown.
  */
-class HiddenVideoResolver {
+@Singleton
+class HiddenVideoResolver @Inject constructor(
+    @ApplicationContext private val context: Context,
+) {
     companion object {
         private val TAG: String = HiddenVideoResolver::class.java.simpleName
         // The lookups of an emission start while the one before is still held, they come out in their order.
@@ -59,333 +65,322 @@ class HiddenVideoResolver {
         private const val LOOKUP_MEMBERSHIPS = 1 shl 6
         private const val LOOKUP_SHORTS_DATES = 1 shl 7
         private const val LOOKUP_CATEGORIES = 1 shl 8
+    }
 
-        /**
-         * @param section the sidebar section of the groups built from the emission or null (e.g. search, a channel)
-         */
-        @JvmStatic
-        fun resolveGroups(
-            context: Context?,
-            groups: Flow<List<MediaGroup>>,
-            section: BrowseSection?
-        ): Flow<List<MediaGroup>> {
-            return groups.concatMapEager(MAX_RESOLVING_EMISSIONS) { mediaGroups ->
-                resolve(context, mediaGroups, section).map { mediaGroups }
+    /**
+     * @param section the sidebar section of the groups built from the emission or null (e.g. search, a channel)
+     */
+    fun resolveGroups(
+        groups: Flow<List<MediaGroup>>,
+        section: BrowseSection?
+    ): Flow<List<MediaGroup>> {
+        return groups.concatMapEager(MAX_RESOLVING_EMISSIONS) { mediaGroups ->
+            resolve(mediaGroups, section).map { mediaGroups }
+        }
+    }
+
+    /**
+     * @param section the sidebar section of the group built from the emission or null (e.g. search, a channel)
+     */
+    fun resolveGroup(
+        group: Flow<MediaGroup>,
+        section: BrowseSection?
+    ): Flow<MediaGroup> {
+        return group.flatMapConcat { mediaGroup -> resolve(listOf(mediaGroup), section).map { mediaGroup } }
+    }
+
+    /**
+     * One value once all of them got one, as the old zip: an error of one stops the others.
+     */
+    private fun waitAll(vararg sources: Flow<*>): Flow<Boolean> {
+        return flow {
+            coroutineScope {
+                sources.map { source -> async { source.first() } }.awaitAll()
+            }
+
+            emit(true)
+        }
+    }
+
+    private fun resolve(mediaGroups: List<MediaGroup>?, section: BrowseSection?): Flow<Boolean> {
+        if (mediaGroups == null) {
+            return flowOf(true)
+        }
+
+        val aiSListManager = AiSListEntryPoint.from(context)
+        val collaborationManager = CollaborationManager.instance(context)
+        val watchLaterManager = WatchLaterEntryPoint.from(context)
+        val streamedManager = StreamedManager.instance(context)
+        val blockedChannelManager = BlockedChannelManager.instance(context)
+        // Blocked channels are hidden from every group
+        val isBlockedChannelLookedUp = blockedChannelManager.isEnabled()
+        val videoIdByKey = LinkedHashMap<String, String>()
+        val authors = LinkedHashSet<String>()
+        val streamedIds = LinkedHashSet<String>()
+        val blockedCandidates = ArrayList<Video>()
+        var isAiSListUsed = false
+        var isWatchLaterEnabled = false
+
+        for (mediaGroup in mediaGroups) {
+            if (mediaGroup == null) {
+                continue
+            }
+
+            val mediaItems = mediaGroup.mediaItems ?: continue
+
+            // The sections VideoGroup finds for the group
+            val aiSListSection = VideoGroup.getAiSListSection(mediaGroup.type, section, mediaGroup.channelId)
+            val filterSectionId = VideoGroup.getFilterSectionId(section, aiSListSection)
+            val isAiSListEnabled = aiSListManager.isSectionEnabled(aiSListSection)
+            val isCollaborationEnabled = filterSectionId != -1 && collaborationManager.isEnabled(filterSectionId)
+            isWatchLaterEnabled = isWatchLaterEnabled || (filterSectionId != -1 && watchLaterManager.isEnabled(filterSectionId))
+            val isStreamedLookedUp = filterSectionId != -1 && streamedManager.isLookedUp(filterSectionId)
+
+            if (!isAiSListEnabled && !isCollaborationEnabled && !isStreamedLookedUp && !isBlockedChannelLookedUp) {
+                continue
+            }
+
+            isAiSListUsed = isAiSListUsed || isAiSListEnabled
+
+            for (item in mediaItems) {
+                // The card as the group sees it: the same channel name
+                val video = Video.from(item) ?: continue
+
+                // A channel card has no video to look up by: it uses the handles its name got on videos (see VideoGroup)
+                val videoId = video.videoId ?: continue
+
+                // The name is looked up for the blocked channels too, AiSList left off: it neither marks nor hides then (see VideoGroup).
+                // A collaboration's too when the card has its uploader's id: any of its channels may be the blocked one.
+                val isBlockedCandidate = isBlockedChannelLookedUp &&
+                    (BlockedChannelManager.isCandidate(video) || BlockedChannelManager.isCollaborationCandidate(video))
+
+                if (isBlockedCandidate) {
+                    blockedCandidates.add(video)
+                }
+
+                if ((isAiSListEnabled && video.channelHandle == null) || isBlockedCandidate) {
+                    val key = AiSListManager.getLookupKey(video)
+
+                    if (key != null && !videoIdByKey.containsKey(key)) {
+                        videoIdByKey[key] = videoId
+                    }
+                }
+
+                val author = if (isCollaborationEnabled) video.getAuthor() else null
+
+                if (author != null && CollaborationManager.isCandidate(author)) {
+                    authors.add(author)
+                }
+
+                if (isStreamedLookedUp && StreamedManager.isCandidate(video)) {
+                    streamedIds.add(videoId)
+                }
             }
         }
 
-        /**
-         * @param section the sidebar section of the group built from the emission or null (e.g. search, a channel)
-         */
-        @JvmStatic
-        fun resolveGroup(
-            context: Context?,
-            group: Flow<MediaGroup>,
-            section: BrowseSection?
-        ): Flow<MediaGroup> {
-            return group.flatMapConcat { mediaGroup -> resolve(context, listOf(mediaGroup), section).map { mediaGroup } }
+        val shortsDates = ShortsDateManager.instance(context).resolve(mediaGroups)
+        val streamed = streamedManager.resolve(streamedIds)
+        val membershipManager = MembershipManager.instance(context)
+        // Hidden members' videos appear when the account is a member (see MembersData.onMembershipsRead)
+        val memberships =
+            if (membershipManager.isNeededFor(mediaGroups)) membershipManager.resolve() else flowOf(true)
+        val subscriptions = if (isSubscriptionsNeeded(section)) {
+            SubscriptionsEntryPoint.from(context).resolve()
+        } else {
+            flowOf(true)
         }
 
-        /**
-         * One value once all of them got one, as the old zip: an error of one stops the others.
-         */
-        private fun waitAll(vararg sources: Flow<*>): Flow<Boolean> {
-            return flow {
-                coroutineScope {
-                    sources.map { source -> async { source.first() } }.awaitAll()
-                }
+        if (!isAiSListUsed && authors.isEmpty() && !isWatchLaterEnabled && blockedCandidates.isEmpty()) {
+            return waitAll(shortsDates, streamed, memberships, subscriptions)
+        }
 
+        return waitAll(
+            // Known handles are checked against the lists too, e.g. at the first start
+            if (isAiSListUsed) aiSListManager.awaitLists() else flowOf(true),
+            // The cards that might be of a blocked channel are told once the ids of their names are known
+            aiSListManager.resolveHandles(videoIdByKey).flatMapConcat { blockedChannelManager.resolve(blockedCandidates) },
+            collaborationManager.resolve(authors),
+            if (isWatchLaterEnabled) watchLaterManager.resolve() else flowOf(true),
+            shortsDates,
+            streamed,
+            memberships,
+            subscriptions
+        )
+            // Show the videos rather than nothing
+            .catch { error ->
+                Log.e(TAG, String.format("Can't resolve the hidden videos: %s", error.message))
                 emit(true)
             }
+    }
+
+    /**
+     * The lookups the filters of now need for the group's videos (see resolve), LOOKUP_* bits. A group made before a filter was turned
+     * on didn't have its videos looked up for it: they are when the filters are applied again (see resolveShown).
+     */
+    fun getLookups(group: VideoGroup): Int {
+        val aiSListSection = group.getAiSListSection()
+        val filterSectionId = group.getFilterSectionId()
+        var lookups = 0
+
+        if (AiSListEntryPoint.from(context).isSectionEnabled(aiSListSection)) {
+            lookups = lookups or LOOKUP_AISLIST
         }
 
-        private fun resolve(context: Context?, mediaGroups: List<MediaGroup>?, section: BrowseSection?): Flow<Boolean> {
-            // No context before the app is initialized (GlobalPreferences)
-            if (context == null || mediaGroups == null) {
-                return flowOf(true)
-            }
-
-            val aiSListManager = AiSListEntryPoint.from(context)
-            val collaborationManager = CollaborationManager.instance(context)
-            val watchLaterManager = WatchLaterEntryPoint.from(context)
-            val streamedManager = StreamedManager.instance(context)
-            val blockedChannelManager = BlockedChannelManager.instance(context)
-            // Blocked channels are hidden from every group
-            val isBlockedChannelLookedUp = blockedChannelManager.isEnabled()
-            val videoIdByKey = LinkedHashMap<String, String>()
-            val authors = LinkedHashSet<String>()
-            val streamedIds = LinkedHashSet<String>()
-            val blockedCandidates = ArrayList<Video>()
-            var isAiSListUsed = false
-            var isWatchLaterEnabled = false
-
-            for (mediaGroup in mediaGroups) {
-                if (mediaGroup == null) {
-                    continue
-                }
-
-                val mediaItems = mediaGroup.mediaItems ?: continue
-
-                // The sections VideoGroup finds for the group
-                val aiSListSection = VideoGroup.getAiSListSection(mediaGroup.type, section, mediaGroup.channelId)
-                val filterSectionId = VideoGroup.getFilterSectionId(section, aiSListSection)
-                val isAiSListEnabled = aiSListManager.isSectionEnabled(aiSListSection)
-                val isCollaborationEnabled = filterSectionId != -1 && collaborationManager.isEnabled(filterSectionId)
-                isWatchLaterEnabled = isWatchLaterEnabled || (filterSectionId != -1 && watchLaterManager.isEnabled(filterSectionId))
-                val isStreamedLookedUp = filterSectionId != -1 && streamedManager.isLookedUp(filterSectionId)
-
-                if (!isAiSListEnabled && !isCollaborationEnabled && !isStreamedLookedUp && !isBlockedChannelLookedUp) {
-                    continue
-                }
-
-                isAiSListUsed = isAiSListUsed || isAiSListEnabled
-
-                for (item in mediaItems) {
-                    // The card as the group sees it: the same channel name
-                    val video = Video.from(item) ?: continue
-
-                    // A channel card has no video to look up by: it uses the handles its name got on videos (see VideoGroup)
-                    val videoId = video.videoId ?: continue
-
-                    // The name is looked up for the blocked channels too, AiSList left off: it neither marks nor hides then (see VideoGroup).
-                    // A collaboration's too when the card has its uploader's id: any of its channels may be the blocked one.
-                    val isBlockedCandidate = isBlockedChannelLookedUp &&
-                        (BlockedChannelManager.isCandidate(video) || BlockedChannelManager.isCollaborationCandidate(video))
-
-                    if (isBlockedCandidate) {
-                        blockedCandidates.add(video)
-                    }
-
-                    if ((isAiSListEnabled && video.channelHandle == null) || isBlockedCandidate) {
-                        val key = AiSListManager.getLookupKey(video)
-
-                        if (key != null && !videoIdByKey.containsKey(key)) {
-                            videoIdByKey[key] = videoId
-                        }
-                    }
-
-                    val author = if (isCollaborationEnabled) video.getAuthor() else null
-
-                    if (author != null && CollaborationManager.isCandidate(author)) {
-                        authors.add(author)
-                    }
-
-                    if (isStreamedLookedUp && StreamedManager.isCandidate(video)) {
-                        streamedIds.add(videoId)
-                    }
-                }
-            }
-
-            val shortsDates = ShortsDateManager.instance(context).resolve(mediaGroups)
-            val streamed = streamedManager.resolve(streamedIds)
-            val membershipManager = MembershipManager.instance(context)
-            // Hidden members' videos appear when the account is a member (see MembersData.onMembershipsRead)
-            val memberships =
-                if (membershipManager.isNeededFor(mediaGroups)) membershipManager.resolve() else flowOf(true)
-            val subscriptions = if (isSubscriptionsNeeded(context, section)) {
-                SubscriptionsEntryPoint.from(context).resolve()
-            } else {
-                flowOf(true)
-            }
-
-            if (!isAiSListUsed && authors.isEmpty() && !isWatchLaterEnabled && blockedCandidates.isEmpty()) {
-                return waitAll(shortsDates, streamed, memberships, subscriptions)
-            }
-
-            return waitAll(
-                // Known handles are checked against the lists too, e.g. at the first start
-                if (isAiSListUsed) aiSListManager.awaitLists() else flowOf(true),
-                // The cards that might be of a blocked channel are told once the ids of their names are known
-                aiSListManager.resolveHandles(videoIdByKey).flatMapConcat { blockedChannelManager.resolve(blockedCandidates) },
-                collaborationManager.resolve(authors),
-                if (isWatchLaterEnabled) watchLaterManager.resolve() else flowOf(true),
-                shortsDates,
-                streamed,
-                memberships,
-                subscriptions
-            )
-                // Show the videos rather than nothing
-                .catch { error ->
-                    Log.e(TAG, String.format("Can't resolve the hidden videos: %s", error.message))
-                    emit(true)
-                }
+        if (filterSectionId != -1 && CollaborationManager.instance(context).isEnabled(filterSectionId)) {
+            lookups = lookups or LOOKUP_COLLABORATIONS
         }
 
-        /**
-         * The lookups the filters of now need for the group's videos (see resolve), LOOKUP_* bits. A group made before a filter was turned
-         * on didn't have its videos looked up for it: they are when the filters are applied again (see resolveShown).
-         */
-        @JvmStatic
-        fun getLookups(context: Context?, group: VideoGroup): Int {
-            // No context before the app is initialized (GlobalPreferences): as in Java, a group is only looked up with one
-            val appContext = context!!
-            val aiSListSection = group.getAiSListSection()
-            val filterSectionId = group.getFilterSectionId()
-            var lookups = 0
-
-            if (AiSListEntryPoint.from(appContext).isSectionEnabled(aiSListSection)) {
-                lookups = lookups or LOOKUP_AISLIST
-            }
-
-            if (filterSectionId != -1 && CollaborationManager.instance(appContext).isEnabled(filterSectionId)) {
-                lookups = lookups or LOOKUP_COLLABORATIONS
-            }
-
-            if (filterSectionId != -1 && WatchLaterEntryPoint.from(appContext).isEnabled(filterSectionId)) {
-                lookups = lookups or LOOKUP_WATCH_LATER
-            }
-
-            if (filterSectionId != -1 && StreamedManager.instance(appContext).isLookedUp(filterSectionId)) {
-                lookups = lookups or LOOKUP_STREAMED
-            }
-
-            if (BlockedChannelManager.instance(appContext).isEnabled()) {
-                lookups = lookups or LOOKUP_BLOCKED_CHANNELS
-            }
-
-            if (isSubscriptionsNeeded(appContext, group.getSection())) {
-                lookups = lookups or LOOKUP_SUBSCRIPTIONS
-            }
-
-            if (MembersData.instance(appContext).getMode() == SectionFilterData.MODE_HIDE) {
-                lookups = lookups or LOOKUP_MEMBERSHIPS
-            }
-
-            if (MainUIData.instance(appContext).isShortsDateEnabled()) {
-                lookups = lookups or LOOKUP_SHORTS_DATES
-            }
-
-            if (VideoCategoryEntryPoint.from(appContext).isGroupEnabled(group.getType())) {
-                lookups = lookups or LOOKUP_CATEGORIES
-            }
-
-            return lookups
+        if (filterSectionId != -1 && WatchLaterEntryPoint.from(context).isEnabled(filterSectionId)) {
+            lookups = lookups or LOOKUP_WATCH_LATER
         }
 
-        /**
-         * Looks up what the filters need for the cards shown of groups already made, as the pages they came in are (see resolve and
-         * VideoCategoryManager.resolveGroups): e.g. after a filter that needs a lookup was turned on (see getLookups), or after hidden
-         * cards showed again. A hidden card is looked up when it shows. The ones known already aren't asked again.
-         * Completes on the main thread once they're known, also when a lookup fails.
-         */
-        @JvmStatic
-        fun resolveShown(context: Context?, groups: List<VideoGroup>): Flow<Unit> {
-            // No context before the app is initialized (GlobalPreferences): as in Java, the shown cards are only looked up with one
-            val appContext = context!!
-            // By the sidebar section of the groups (null: e.g. search, a channel), as they're resolved when they're made
-            val bySection = IdentityHashMap<BrowseSection?, MutableList<MediaGroup>>()
+        if (filterSectionId != -1 && StreamedManager.instance(context).isLookedUp(filterSectionId)) {
+            lookups = lookups or LOOKUP_STREAMED
+        }
 
-            for (group in groups) {
-                val mediaGroups = bySection[group.getSection()]
-                    ?: ArrayList<MediaGroup>().also { bySection[group.getSection()] = it }
+        if (BlockedChannelManager.instance(context).isEnabled()) {
+            lookups = lookups or LOOKUP_BLOCKED_CHANNELS
+        }
 
-                mediaGroups.add(ShownGroup(group))
-            }
+        if (isSubscriptionsNeeded(group.getSection())) {
+            lookups = lookups or LOOKUP_SUBSCRIPTIONS
+        }
 
-            return flow {
-                // Started off the main thread, as the lookups of a load are
-                withContext(Dispatchers.IO) {
-                    coroutineScope {
-                        for ((section, mediaGroups) in bySection.entries) {
-                            // Not null for a group: the manager only gives none for no groups
-                            val categorized = VideoCategoryEntryPoint.from(appContext)
-                                .resolveGroups(flowOf(mediaGroups))!!
+        if (MembersData.instance(context).getMode() == SectionFilterData.MODE_HIDE) {
+            lookups = lookups or LOOKUP_MEMBERSHIPS
+        }
 
-                            async {
-                                try {
-                                    resolveGroups(appContext, categorized, section).collect { }
-                                } catch (e: CancellationException) {
-                                    throw e
-                                } catch (e: Throwable) {
-                                    // Applied with what's known
-                                }
+        if (MainUIData.instance(context).isShortsDateEnabled()) {
+            lookups = lookups or LOOKUP_SHORTS_DATES
+        }
+
+        if (VideoCategoryEntryPoint.from(context).isGroupEnabled(group.getType())) {
+            lookups = lookups or LOOKUP_CATEGORIES
+        }
+
+        return lookups
+    }
+
+    /**
+     * Looks up what the filters need for the cards shown of groups already made, as the pages they came in are (see resolve and
+     * VideoCategoryManager.resolveGroups): e.g. after a filter that needs a lookup was turned on (see getLookups), or after hidden
+     * cards showed again. A hidden card is looked up when it shows. The ones known already aren't asked again.
+     * Completes on the main thread once they're known, also when a lookup fails.
+     */
+    fun resolveShown(groups: List<VideoGroup>): Flow<Unit> {
+        // By the sidebar section of the groups (null: e.g. search, a channel), as they're resolved when they're made
+        val bySection = IdentityHashMap<BrowseSection?, MutableList<MediaGroup>>()
+
+        for (group in groups) {
+            val mediaGroups = bySection[group.getSection()]
+                ?: ArrayList<MediaGroup>().also { bySection[group.getSection()] = it }
+
+            mediaGroups.add(ShownGroup(group))
+        }
+
+        return flow {
+            // Started off the main thread, as the lookups of a load are
+            withContext(Dispatchers.IO) {
+                coroutineScope {
+                    for ((section, mediaGroups) in bySection.entries) {
+                        // Not null for a group: the manager only gives none for no groups
+                        val categorized = VideoCategoryEntryPoint.from(context)
+                            .resolveGroups(flowOf(mediaGroups))!!
+
+                        async {
+                            try {
+                                resolveGroups(categorized, section).collect { }
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Throwable) {
+                                // Applied with what's known
                             }
                         }
                     }
                 }
-
-                emit(Unit)
             }
+
+            emit(Unit)
         }
+    }
 
-        /**
-         * The cards shown of a group already made, as the page they came in (see resolveShown)
-         */
-        private class ShownGroup(group: VideoGroup) : MediaGroup {
-            private val mPage: MediaGroup? = group.getMediaGroup()
-            private val mItems = ArrayList<MediaItem>()
-            private val mType: Int
+    /**
+     * The cards shown of a group already made, as the page they came in (see resolveShown)
+     */
+    private class ShownGroup(group: VideoGroup) : MediaGroup {
+        private val mPage: MediaGroup? = group.getMediaGroup()
+        private val mItems = ArrayList<MediaItem>()
+        private val mType: Int
 
-            init {
-                mType = mPage?.type ?: group.getType()
+        init {
+            mType = mPage?.type ?: group.getType()
 
-                for (video in group.videos) {
-                    val mediaItem = video.mediaItem
+            for (video in group.videos) {
+                val mediaItem = video.mediaItem
 
-                    if (mediaItem != null) {
-                        mItems.add(mediaItem)
-                    }
+                if (mediaItem != null) {
+                    mItems.add(mediaItem)
                 }
             }
-
-            override val type: Int
-                get() = mType
-
-            override val mediaItems: List<MediaItem?>?
-                get() = mItems
-
-            override val title: String?
-                get() = mPage?.title
-
-            override val channelId: String?
-                get() = mPage?.channelId
-
-            override val params: String?
-                get() = mPage?.params
-
-            override val reloadPageKey: String?
-                get() = null
-
-            override val nextPageKey: String?
-                get() = null
-
-            override val channelUrl: String?
-                get() = mPage?.channelUrl
-
-            override fun isEmpty(): Boolean {
-                return mItems.isEmpty()
-            }
-
-            override val topic: Int
-                get() = mPage?.topic ?: MediaGroup.TOPIC_NONE
-
-            override val isChannelRow: Boolean
-                get() = mPage?.isChannelRow == true
-
-            override val isSearchTopicRow: Boolean
-                get() = mPage?.isSearchTopicRow == true
-
-            override val rowKind: Int
-                get() = mPage?.rowKind ?: MediaGroup.ROW_KIND_NONE
-
-            override val filteredVideoCount: Int
-                get() = 0
         }
 
-        /**
-         * The section hides the subscribed channels, or the channels of the subscription groups: a card with the name alone is of a group's
-         * channel by the id of the subscribed channel of the name (see ChannelGroupServiceWrapper.containsChannel)
-         */
-        private fun isSubscriptionsNeeded(context: Context, section: BrowseSection?): Boolean {
-            if (section == null) {
-                return false
-            }
+        override val type: Int
+            get() = mType
 
-            val data = ChannelGroupFilterData.instance(context)
-            val sectionId = section.id
+        override val mediaItems: List<MediaItem?>?
+            get() = mItems
 
-            return data.isSubscribedHidden(sectionId) || data.isHidden(sectionId) ||
-                (sectionId == MediaGroup.TYPE_HOME && data.isHidden(ChannelGroupFilterData.AREA_HOME_SUBSCRIPTIONS_ROW))
+        override val title: String?
+            get() = mPage?.title
+
+        override val channelId: String?
+            get() = mPage?.channelId
+
+        override val params: String?
+            get() = mPage?.params
+
+        override val reloadPageKey: String?
+            get() = null
+
+        override val nextPageKey: String?
+            get() = null
+
+        override val channelUrl: String?
+            get() = mPage?.channelUrl
+
+        override fun isEmpty(): Boolean {
+            return mItems.isEmpty()
         }
+
+        override val topic: Int
+            get() = mPage?.topic ?: MediaGroup.TOPIC_NONE
+
+        override val isChannelRow: Boolean
+            get() = mPage?.isChannelRow == true
+
+        override val isSearchTopicRow: Boolean
+            get() = mPage?.isSearchTopicRow == true
+
+        override val rowKind: Int
+            get() = mPage?.rowKind ?: MediaGroup.ROW_KIND_NONE
+
+        override val filteredVideoCount: Int
+            get() = 0
+    }
+
+    /**
+     * The section hides the subscribed channels, or the channels of the subscription groups: a card with the name alone is of a group's
+     * channel by the id of the subscribed channel of the name (see ChannelGroupServiceWrapper.containsChannel)
+     */
+    private fun isSubscriptionsNeeded(section: BrowseSection?): Boolean {
+        if (section == null) {
+            return false
+        }
+
+        val data = ChannelGroupFilterData.instance(context)
+        val sectionId = section.id
+
+        return data.isSubscribedHidden(sectionId) || data.isHidden(sectionId) ||
+            (sectionId == MediaGroup.TYPE_HOME && data.isHidden(ChannelGroupFilterData.AREA_HOME_SUBSCRIPTIONS_ROW))
     }
 }

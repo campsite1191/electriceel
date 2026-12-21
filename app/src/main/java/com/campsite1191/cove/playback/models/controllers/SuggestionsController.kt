@@ -38,7 +38,9 @@ import java.io.IOException
 import kotlinx.coroutines.flow.flowOf
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
-open class SuggestionsController : BasePlayerController() {
+open class SuggestionsController(
+    private val hiddenVideoResolver: HiddenVideoResolver,
+) : BasePlayerController() {
     private val mActions: MutableList<Job?> = ArrayList()
     private lateinit var mMediaItemService: MediaItemService
     private lateinit var mContentService: ContentService
@@ -243,7 +245,7 @@ open class SuggestionsController : BasePlayerController() {
 
         val mediaGroup = group.getMediaGroup()
 
-        val continueAction = HiddenVideoResolver.resolveGroup(getContext(), mContentService.continueGroupObserve(mediaGroup), group.getSection())
+        val continueAction = hiddenVideoResolver.resolveGroup(mContentService.continueGroupObserve(mediaGroup), group.getSection())
             .subscribe(
                 { continueMediaGroup ->
                     getPlayer()?.showProgressBar(false)
@@ -653,8 +655,8 @@ open class SuggestionsController : BasePlayerController() {
 
         Log.d(TAG, String.format("continueShortsGroup: %s", group.getTitle()))
 
-        mShortsContinueAction = HiddenVideoResolver.resolveGroup(
-            getContext(), mContentService.continueGroupObserve(group.getMediaGroup()), group.getSection()
+        mShortsContinueAction = hiddenVideoResolver.resolveGroup(
+            mContentService.continueGroupObserve(group.getMediaGroup()), group.getSection()
         )
             .subscribe(
                 { page -> onShortsPage(group, page) },
@@ -824,7 +826,7 @@ open class SuggestionsController : BasePlayerController() {
         // Held until the channels AiSList hides are known, so their videos never appear (see HiddenVideoResolver).
         // A new video disposes it with the rest.
         mActions.add(
-            HiddenVideoResolver.resolveGroups(getContext(), flowOf(shown), null)
+            hiddenVideoResolver.resolveGroups(flowOf(shown), null)
                 .subscribe(
                     { resolved -> appendSuggestionRows(video, resolved) },
                     { error -> Log.e(TAG, String.format("appendSuggestions error: %s", error.message)) }

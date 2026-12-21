@@ -83,6 +83,7 @@ public class HiddenVideoResolverTest {
     }
 
     private final Context mContext = RuntimeEnvironment.getApplication();
+    private HiddenVideoResolver mHiddenVideoResolver;
     private final List<String> mSearches = new ArrayList<>();
     private final List<String> mHandleLookups = new ArrayList<>();
     private int mWatchLaterLoads;
@@ -102,6 +103,7 @@ public class HiddenVideoResolverTest {
         // per application, so a stale context would resolve another manager than the one injected here.
         GlobalPreferences.sInstance = null;
         GlobalPreferences.instance(mContext);
+        mHiddenVideoResolver = new HiddenVideoResolver(mContext);
         mCollaborationsData = CollaborationsData.instance(mContext);
         setMode(mCollaborationsData, CollaborationsData.MODE_SHOW);
         CollaborationManager.instance(mContext).resetForTesting(this::search);
@@ -153,7 +155,7 @@ public class HiddenVideoResolverTest {
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
-        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createVideo("fexl", "Fexl"), createVideo("human", HUMAN_CHANNEL))),
+        TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(createRow(createVideo("fexl", "Fexl"), createVideo("human", HUMAN_CHANNEL))),
                 home), shown::add);
 
         assertTrue(shown.isEmpty());
@@ -176,7 +178,7 @@ public class HiddenVideoResolverTest {
         ChannelGroupFilterData.instance(mContext).setHidden(ChannelGroupFilterData.AREA_HOME_SUBSCRIPTIONS_ROW, true);
         List<MediaGroup> shown = new ArrayList<>();
 
-        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createVideo("human", HUMAN_CHANNEL))),
+        TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(createRow(createVideo("human", HUMAN_CHANNEL))),
                 createSection(MediaGroup.TYPE_HOME)), shown::add);
 
         assertEquals(1, shown.size());
@@ -188,12 +190,12 @@ public class HiddenVideoResolverTest {
         mPendingSubscriptions = new TestSubject<>();
         List<MediaGroup> shown = new ArrayList<>();
 
-        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createVideo("human", HUMAN_CHANNEL))),
+        TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(createRow(createVideo("human", HUMAN_CHANNEL))),
                 createSection(MediaGroup.TYPE_HOME)), shown::add);
         ChannelGroupFilterData.instance(mContext).setSubscribedHidden(MediaGroup.TYPE_HOME, true);
-        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createVideo("human", HUMAN_CHANNEL))),
+        TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(createRow(createVideo("human", HUMAN_CHANNEL))),
                 createSection(MediaGroup.TYPE_GAMING)), shown::add);
-        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createVideo("human", HUMAN_CHANNEL))), null), shown::add);
+        TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(createRow(createVideo("human", HUMAN_CHANNEL))), null), shown::add);
 
         assertEquals(3, shown.size());
         assertEquals(0, mSubscriptionReads);
@@ -209,7 +211,7 @@ public class HiddenVideoResolverTest {
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
-        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createMembersVideo("members1"), createVideo("human", HUMAN_CHANNEL))),
+        TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(createRow(createMembersVideo("members1"), createVideo("human", HUMAN_CHANNEL))),
                 home), shown::add);
 
         assertTrue(shown.isEmpty());
@@ -229,7 +231,7 @@ public class HiddenVideoResolverTest {
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
-        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createMembersVideo("members1"), createVideo("human", HUMAN_CHANNEL))),
+        TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(createRow(createMembersVideo("members1"), createVideo("human", HUMAN_CHANNEL))),
                 home), shown::add);
 
         assertEquals(1, mMembershipReads);
@@ -247,7 +249,7 @@ public class HiddenVideoResolverTest {
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
-        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createVideo("human", HUMAN_CHANNEL))), home), shown::add);
+        TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(createRow(createVideo("human", HUMAN_CHANNEL))), home), shown::add);
 
         assertEquals(1, shown.size());
         assertEquals(0, mMembershipReads);
@@ -264,7 +266,7 @@ public class HiddenVideoResolverTest {
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
-        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createMembersVideo("members1"), createVideo("collab", COLLABORATION))),
+        TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(createRow(createMembersVideo("members1"), createVideo("collab", COLLABORATION))),
                 home), shown::add);
 
         // The names were searched: held for the memberships alone
@@ -287,7 +289,7 @@ public class HiddenVideoResolverTest {
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
-        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createVideo("collab", COLLABORATION), createVideo("solo", "Sidemen"))), home), shown::add);
+        TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(createRow(createVideo("collab", COLLABORATION), createVideo("solo", "Sidemen"))), home), shown::add);
 
         // Held while the names are searched
         assertTrue(shown.isEmpty());
@@ -307,7 +309,7 @@ public class HiddenVideoResolverTest {
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
-        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createVideo("collab", COLLABORATION), createVideo("duo", DUO))), home), shown::add);
+        TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(createRow(createVideo("collab", COLLABORATION), createVideo("duo", DUO))), home), shown::add);
 
         VideoGroup group = VideoGroup.from(shown.get(0), home);
         assertEquals(2, group.getSize());
@@ -323,7 +325,7 @@ public class HiddenVideoResolverTest {
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
-        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createVideo("later", HUMAN_CHANNEL), createVideo("fresh", HUMAN_CHANNEL))), home), shown::add);
+        TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(createRow(createVideo("later", HUMAN_CHANNEL), createVideo("fresh", HUMAN_CHANNEL))), home), shown::add);
 
         // Held while Watch later is read
         assertTrue(shown.isEmpty());
@@ -343,7 +345,7 @@ public class HiddenVideoResolverTest {
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
-        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createVideo("later", HUMAN_CHANNEL), createVideo("fresh", HUMAN_CHANNEL))), home), shown::add);
+        TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(createRow(createVideo("later", HUMAN_CHANNEL), createVideo("fresh", HUMAN_CHANNEL))), home), shown::add);
 
         VideoGroup group = VideoGroup.from(shown.get(0), home);
         assertEquals(2, group.getSize());
@@ -359,7 +361,7 @@ public class HiddenVideoResolverTest {
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
-        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createVideo("ai", AI_CHANNEL), createVideo("human", HUMAN_CHANNEL))), home), shown::add);
+        TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(createRow(createVideo("ai", AI_CHANNEL), createVideo("human", HUMAN_CHANNEL))), home), shown::add);
 
         // Held while the handles are looked up
         assertTrue(shown.isEmpty());
@@ -382,7 +384,7 @@ public class HiddenVideoResolverTest {
         List<List<MediaGroup>> shown = new ArrayList<>();
 
         TestFlows.subscribe(// The player's rows have no sidebar section (see SuggestionsController)
-        HiddenVideoResolver.resolveGroups(mContext, TestFlows.just(Collections.singletonList(suggestions)), null), shown::add);
+        mHiddenVideoResolver.resolveGroups(TestFlows.just(Collections.singletonList(suggestions)), null), shown::add);
 
         assertTrue(shown.isEmpty());
 
@@ -401,8 +403,8 @@ public class HiddenVideoResolverTest {
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         MediaGroup row = createRow(createVideo("ai", AI_CHANNEL), createVideo("ai2", AI_CHANNEL), createVideo("human", HUMAN_CHANNEL));
 
-        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(row), home));
-        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(row), home));
+        TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(row), home));
+        TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(row), home));
 
         // One lookup per channel name, not per card, and none the second time
         assertEquals(Arrays.asList("ai", "human"), mHandleLookups);
@@ -419,7 +421,7 @@ public class HiddenVideoResolverTest {
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
-        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createVideo("ai", AI_CHANNEL), createVideo("collab", COLLABORATION),
+        TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(createRow(createVideo("ai", AI_CHANNEL), createVideo("collab", COLLABORATION),
                 createVideo("later", HUMAN_CHANNEL))), home), shown::add);
 
         assertEquals(1, shown.size());
@@ -432,16 +434,16 @@ public class HiddenVideoResolverTest {
         List<MediaGroup> shown = new ArrayList<>();
 
         TestFlows.subscribe(// Both are off
-        HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(row), createSection(MediaGroup.TYPE_HOME)), shown::add);
+        mHiddenVideoResolver.resolveGroup(TestFlows.just(row), createSection(MediaGroup.TYPE_HOME)), shown::add);
 
         // Not picked there: collaborations and Watch later only in Home, AiSList only in Search
         setMode(mCollaborationsData, CollaborationsData.MODE_HIDE);
         setMode(mWatchLaterData, WatchLaterData.MODE_HIDE);
         mAiSListData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_SEARCH, true);
-        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(row), createSection(MediaGroup.TYPE_GAMING)), shown::add);
+        TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(row), createSection(MediaGroup.TYPE_GAMING)), shown::add);
 
         TestFlows.subscribe(// No sidebar section, and neither search nor a channel page
-        HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(row), null), shown::add);
+        mHiddenVideoResolver.resolveGroup(TestFlows.just(row), null), shown::add);
 
         assertEquals(3, shown.size());
         assertTrue(mSearches.isEmpty());
@@ -458,7 +460,7 @@ public class HiddenVideoResolverTest {
         List<MediaGroup> second = Collections.singletonList(createRow(createVideo("solo", "Sidemen")));
         List<List<MediaGroup>> shown = new ArrayList<>();
 
-        TestFlows.subscribe(HiddenVideoResolver.resolveGroups(mContext, TestFlows.just(first, second), createSection(MediaGroup.TYPE_HOME)), shown::add);
+        TestFlows.subscribe(mHiddenVideoResolver.resolveGroups(TestFlows.just(first, second), createSection(MediaGroup.TYPE_HOME)), shown::add);
 
         // The second needs nothing but waits for the first
         assertTrue(shown.isEmpty());
@@ -479,7 +481,7 @@ public class HiddenVideoResolverTest {
         List<MediaGroup> third = Collections.singletonList(createRow(createVideo("solo", "Sidemen")));
         List<List<MediaGroup>> shown = new ArrayList<>();
 
-        TestFlows.subscribe(HiddenVideoResolver.resolveGroups(mContext, TestFlows.just(first, second, third), createSection(MediaGroup.TYPE_HOME)), shown::add);
+        TestFlows.subscribe(mHiddenVideoResolver.resolveGroups(TestFlows.just(first, second, third), createSection(MediaGroup.TYPE_HOME)), shown::add);
 
         // The second is looked up meanwhile, the third waits for a place
         assertTrue(shown.isEmpty());
@@ -505,7 +507,7 @@ public class HiddenVideoResolverTest {
         MediaGroup search = createGroup(MediaGroup.TYPE_SEARCH, null, createVideo("collab", COLLABORATION), createVideo("duo", DUO));
         MediaGroup channel = createGroup(MediaGroup.TYPE_CHANNEL, "UCsidemen", createVideo("collab", COLLABORATION));
 
-        TestFlows.subscribe(HiddenVideoResolver.resolveGroups(mContext, TestFlows.just(Arrays.asList(search, channel)), null), shown::add);
+        TestFlows.subscribe(mHiddenVideoResolver.resolveGroups(TestFlows.just(Arrays.asList(search, channel)), null), shown::add);
 
         VideoGroup searchGroup = VideoGroup.from(shown.get(0).get(0));
         assertEquals(2, searchGroup.getSize());
@@ -519,7 +521,7 @@ public class HiddenVideoResolverTest {
         setMode(mCollaborationsData, CollaborationsData.MODE_HIDE);
         List<MediaGroup> shown = new ArrayList<>();
 
-        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createGroup(MediaGroup.TYPE_CHANNEL_UPLOADS, "UCsidemen",
+        TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(createGroup(MediaGroup.TYPE_CHANNEL_UPLOADS, "UCsidemen",
                 createVideo("collab", COLLABORATION), createVideo("solo", "Sidemen"))), null), shown::add);
 
         VideoGroup group = VideoGroup.from(shown.get(0));
@@ -535,8 +537,8 @@ public class HiddenVideoResolverTest {
         List<MediaGroup> shown = new ArrayList<>();
 
         try {
-            TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createGroup(MediaGroup.TYPE_SEARCH, null, createVideo("collab", COLLABORATION))), null), shown::add);
-            TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createGroup(MediaGroup.TYPE_CHANNEL, "UCsidemen", createVideo("collab", COLLABORATION))), null), shown::add);
+            TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(createGroup(MediaGroup.TYPE_SEARCH, null, createVideo("collab", COLLABORATION))), null), shown::add);
+            TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(createGroup(MediaGroup.TYPE_CHANNEL, "UCsidemen", createVideo("collab", COLLABORATION))), null), shown::add);
 
             assertTrue(mSearches.isEmpty());
             assertFalse(VideoGroup.from(shown.get(0)).get(0).isCollaboration);
@@ -556,7 +558,7 @@ public class HiddenVideoResolverTest {
         setMode(mWatchLaterData, WatchLaterData.MODE_HIDE);
         List<MediaGroup> shown = new ArrayList<>();
 
-        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createGroup(MediaGroup.TYPE_CHANNEL_UPLOADS, "VLPLxxxx",
+        TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(createGroup(MediaGroup.TYPE_CHANNEL_UPLOADS, "VLPLxxxx",
                 createVideo("collab", COLLABORATION), createVideo("later", HUMAN_CHANNEL))), null), shown::add);
 
         assertTrue(mSearches.isEmpty());
@@ -578,9 +580,9 @@ public class HiddenVideoResolverTest {
         laterInPlaylist.playlistId = "PLplaying";
         List<MediaGroup> shown = new ArrayList<>();
 
-        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createGroup(MediaGroup.TYPE_SUGGESTIONS, null,
+        TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(createGroup(MediaGroup.TYPE_SUGGESTIONS, null,
                 createVideo("collab", COLLABORATION), createVideo("later", HUMAN_CHANNEL), createVideo("fresh", HUMAN_CHANNEL))), null), shown::add);
-        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createGroup(MediaGroup.TYPE_SUGGESTIONS, null,
+        TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(createGroup(MediaGroup.TYPE_SUGGESTIONS, null,
                 collabInPlaylist, laterInPlaylist)), null), shown::add);
 
         assertTrue(mSearches.contains(COLLABORATION));
@@ -634,7 +636,7 @@ public class HiddenVideoResolverTest {
         setMode(mWatchLaterData, WatchLaterData.MODE_MARK);
         List<MediaGroup> shown = new ArrayList<>();
 
-        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createGroup(MediaGroup.TYPE_SUGGESTIONS, null,
+        TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(createGroup(MediaGroup.TYPE_SUGGESTIONS, null,
                 createVideo("later", HUMAN_CHANNEL), createVideo("fresh", HUMAN_CHANNEL))), null), shown::add);
 
         VideoGroup group = VideoGroup.from(shown.get(0));
@@ -657,7 +659,7 @@ public class HiddenVideoResolverTest {
         setMode(mWatchLaterData, WatchLaterData.MODE_MARK);
         List<MediaGroup> shown = new ArrayList<>();
 
-        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createGroup(MediaGroup.TYPE_SEARCH, null,
+        TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(createGroup(MediaGroup.TYPE_SEARCH, null,
                 createVideo("later", HUMAN_CHANNEL), createVideo("fresh", HUMAN_CHANNEL))), null), shown::add);
 
         VideoGroup group = VideoGroup.from(shown.get(0));
@@ -676,7 +678,7 @@ public class HiddenVideoResolverTest {
         collaboration.channelId = "UChuman"; // the card has the uploader's
         List<MediaGroup> shown = new ArrayList<>();
 
-        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(collaboration, createVideo("human", HUMAN_CHANNEL))), home), shown::add);
+        TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(createRow(collaboration, createVideo("human", HUMAN_CHANNEL))), home), shown::add);
 
         VideoGroup group = VideoGroup.from(shown.get(0), home);
         assertEquals(1, group.getSize());
@@ -697,7 +699,7 @@ public class HiddenVideoResolverTest {
         List<MediaGroup> shown = new ArrayList<>();
 
         try {
-            TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createGroup(MediaGroup.TYPE_SEARCH, null,
+            TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(createGroup(MediaGroup.TYPE_SEARCH, null,
                     createVideo("aicollab", AI_COLLABORATION), createVideo("human", HUMAN_CHANNEL))), null), shown::add);
 
             VideoGroup group = VideoGroup.from(shown.get(0));
@@ -722,7 +724,7 @@ public class HiddenVideoResolverTest {
         channel.title = AI_CHANNEL;
         List<MediaGroup> shown = new ArrayList<>();
 
-        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createVideo("ai", AI_CHANNEL), channel)), home), shown::add);
+        TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(createRow(createVideo("ai", AI_CHANNEL), channel)), home), shown::add);
 
         // The video is hidden, the channel only marked, though the list hides there
         mAiSListData.setMarkMode(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.MARK_MODE_MARK_ONLY_SECTIONS);
@@ -747,7 +749,7 @@ public class HiddenVideoResolverTest {
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
-        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createVideo("renamed", "News Daily"),
+        TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(createRow(createVideo("renamed", "News Daily"),
                 createVideo("human", HUMAN_CHANNEL))), home), shown::add);
 
         VideoGroup group = VideoGroup.from(shown.get(0), home);
@@ -764,7 +766,7 @@ public class HiddenVideoResolverTest {
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
-        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createVideo("fake", NEWS), createVideo("news", NEWS))), home), shown::add);
+        TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(createRow(createVideo("fake", NEWS), createVideo("news", NEWS))), home), shown::add);
 
         VideoGroup group = VideoGroup.from(shown.get(0), home);
         assertEquals(1, group.getSize());
@@ -779,7 +781,7 @@ public class HiddenVideoResolverTest {
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
-        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createVideo("fake", NEWS))), home), shown::add);
+        TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(createRow(createVideo("fake", NEWS))), home), shown::add);
 
         assertTrue(shown.isEmpty());
 
@@ -800,7 +802,7 @@ public class HiddenVideoResolverTest {
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
-        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createVideo("fake", NEWS), createVideo("human", HUMAN_CHANNEL))), home), shown::add);
+        TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(createRow(createVideo("fake", NEWS), createVideo("human", HUMAN_CHANNEL))), home), shown::add);
 
         VideoGroup group = VideoGroup.from(shown.get(0), home);
         assertEquals(1, group.getSize());
@@ -816,7 +818,7 @@ public class HiddenVideoResolverTest {
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
-        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createVideo("ai", AI_CHANNEL), createVideo("human", HUMAN_CHANNEL))), home), shown::add);
+        TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(createRow(createVideo("ai", AI_CHANNEL), createVideo("human", HUMAN_CHANNEL))), home), shown::add);
 
         assertEquals(Arrays.asList("ai", "human"), mHandleLookups);
         VideoGroup group = VideoGroup.from(shown.get(0), home);
@@ -833,7 +835,7 @@ public class HiddenVideoResolverTest {
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
-        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createVideo("fake", NEWS), createVideo("human", HUMAN_CHANNEL))), home), shown::add);
+        TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(createRow(createVideo("fake", NEWS), createVideo("human", HUMAN_CHANNEL))), home), shown::add);
 
         assertTrue(mHandleLookups.isEmpty());
         VideoGroup group = VideoGroup.from(shown.get(0), home);

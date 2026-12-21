@@ -36,6 +36,7 @@ import com.campsite1191.cove.di.AppDialogEntryPoint
 class SearchPresenter @Inject constructor(
     @ApplicationContext context: Context,
     private val mMediaServiceManager: MediaServiceManager,
+    private val mHiddenVideoResolver: HiddenVideoResolver,
 ) : BasePresenter<SearchView>(context), VideoGroupPresenter {
     private val mBrowseProcessor: BrowseProcessorManager = BrowseProcessorManager(context) { video -> syncItem(video) }
     private var mScrollAction: Job? = null
@@ -197,8 +198,7 @@ class SearchPresenter @Inject constructor(
 
         view!!.clearSearch()
 
-        mLoadAction = HiddenVideoResolver.resolveGroups(
-            context,
+        mLoadAction = mHiddenVideoResolver.resolveGroups(
             contentService.getSearchObserve(
                 searchText,
                 mUploadDateOptions or mDurationOptions or mTypeOptions or mFeatureOptions or mSortingOptions
@@ -252,7 +252,7 @@ class SearchPresenter @Inject constructor(
 
         val contentService = getContentService()
 
-        val action = HiddenVideoResolver.resolveGroup(context, contentService.continueGroupObserve(mediaGroup), group.getSection())
+        val action = mHiddenVideoResolver.resolveGroup(contentService.continueGroupObserve(mediaGroup), group.getSection())
             .subscribe(
                 { continueMediaGroup ->
                     val newGroup = VideoGroup.from(group, continueMediaGroup)

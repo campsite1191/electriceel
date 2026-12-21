@@ -52,6 +52,7 @@ import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 class MediaServiceManager @Inject constructor(
     @ApplicationContext context: Context,
     private val mWatchLaterManager: WatchLaterManager,
+    private val mHiddenVideoResolver: HiddenVideoResolver,
 ) : OnAccountChange {
     private val mItemService: MediaItemService
     private val mContentService: ContentService
@@ -236,7 +237,7 @@ class MediaServiceManager @Inject constructor(
         }
 
         // The rows are built without sidebar section (see ChannelPresenter, ChannelUploadsPresenter)
-        mRowsAction = HiddenVideoResolver.resolveGroups(GlobalPreferences.context(), observable, null)
+        mRowsAction = mHiddenVideoResolver.resolveGroups(observable, null)
             .subscribe(
                 { groups -> onMediaGroupList.onMediaGroupList(groups) },
                 { error ->

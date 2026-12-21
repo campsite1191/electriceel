@@ -22,7 +22,7 @@ import com.campsite1191.cove.view.ChannelView
 import com.campsite1191.cove.manager.BrowseProcessorManager
 import com.campsite1191.cove.manager.ChannelUploadsResolver
 import com.campsite1191.cove.di.ChildModeEntryPoint
-import com.campsite1191.cove.manager.HiddenVideoResolver
+import com.campsite1191.cove.di.HiddenVideoResolverEntryPoint
 import com.campsite1191.cove.di.SubscriptionsEntryPoint
 import com.campsite1191.cove.util.LoadingManager
 import kotlinx.coroutines.flow.Flow
@@ -191,7 +191,7 @@ class ChannelPresenter(context: Context?) : BasePresenter<ChannelView>(context),
 
         view!!.showProgressBar(true)
 
-        mUpdateAction = HiddenVideoResolver.resolveGroups(context, group, null)
+        mUpdateAction = HiddenVideoResolverEntryPoint.from(context).resolveGroups(group, null)
             .subscribe(
                 { groups -> updateRows(groups) },
                 { error ->
@@ -270,7 +270,8 @@ class ChannelPresenter(context: Context?) : BasePresenter<ChannelView>(context),
 
         val mediaGroup = group.getMediaGroup()
 
-        val action = HiddenVideoResolver.resolveGroup(context, getContentService().continueGroupObserve(mediaGroup), group.getSection())
+        val action = HiddenVideoResolverEntryPoint.from(context)
+            .resolveGroup(getContentService().continueGroupObserve(mediaGroup), group.getSection())
             .subscribe(
                 { continueMediaGroup ->
                     val newGroup = VideoGroup.from(group, continueMediaGroup)

@@ -15,11 +15,11 @@ import com.campsite1191.cove.manager.BlockedChannelManager
 import com.campsite1191.cove.manager.ChannelGroupFilter
 import com.campsite1191.cove.di.AiSListEntryPoint
 import com.campsite1191.cove.di.ChildModeEntryPoint
+import com.campsite1191.cove.di.HiddenVideoResolverEntryPoint
 import com.campsite1191.cove.di.VideoCategoryEntryPoint
 import com.campsite1191.cove.di.WatchLaterEntryPoint
 import com.campsite1191.cove.manager.CollaborationManager
 import com.campsite1191.cove.manager.DuplicateFilter
-import com.campsite1191.cove.manager.HiddenVideoResolver
 import com.campsite1191.cove.manager.KeywordFilter
 import com.campsite1191.cove.manager.MembersVideos
 import com.campsite1191.cove.manager.NotInterestedManager
@@ -526,7 +526,7 @@ class VideoGroup {
         // No context before the app is initialized (GlobalPreferences)
         val context = GlobalPreferences.context()
         if (context != null) {
-            mLookups = HiddenVideoResolver.getLookups(context, this)
+            mLookups = HiddenVideoResolverEntryPoint.from(context).getLookups(this)
         }
     }
 

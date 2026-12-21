@@ -53,6 +53,7 @@ import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 class ChannelUploadsPresenter @Inject constructor(
     @ApplicationContext context: Context,
     private val mMediaServiceManager: MediaServiceManager,
+    private val mHiddenVideoResolver: HiddenVideoResolver,
 ) : BasePresenter<ChannelUploadsView>(context), VideoGroupPresenter {
     private val mBrowseProcessor: BrowseProcessorManager = BrowseProcessorManager(context) { video -> syncItem(video) }
     private val mScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -89,7 +90,7 @@ class ChannelUploadsPresenter @Inject constructor(
     // Holds the found videos until what hides some of them after a lookup is known (see HiddenVideoResolver). Replaced in tests.
     @JvmField
     var mHiddenResolver: HiddenResolver =
-        HiddenResolver { context, found -> HiddenVideoResolver.resolveGroup(context, found, null) }
+        HiddenResolver { _, found -> mHiddenVideoResolver.resolveGroup(found, null) }
 
     fun interface PlaylistReader {
         fun read(playlistId: String): Flow<MediaGroup>
@@ -265,8 +266,8 @@ class ChannelUploadsPresenter @Inject constructor(
 
         val mediaGroup = group.getMediaGroup()
 
-        val continuation = HiddenVideoResolver.resolveGroup(
-            context, markShorts(getContentService().continueGroupObserve(mediaGroup))!!, group.getSection()
+        val continuation = mHiddenVideoResolver.resolveGroup(
+            markShorts(getContentService().continueGroupObserve(mediaGroup))!!, group.getSection()
         )
 
         mScrollAction = continuation
@@ -309,7 +310,7 @@ class ChannelUploadsPresenter @Inject constructor(
         view!!.showProgressBar(true)
 
         // The uploads group has no sidebar section (see update(MediaGroup))
-        mUpdateAction = HiddenVideoResolver.resolveGroup(context, markShorts(group)!!, null)
+        mUpdateAction = mHiddenVideoResolver.resolveGroup(markShorts(group)!!, null)
             .subscribe(
                 { mediaGroup -> update(mediaGroup) },
                 { error ->

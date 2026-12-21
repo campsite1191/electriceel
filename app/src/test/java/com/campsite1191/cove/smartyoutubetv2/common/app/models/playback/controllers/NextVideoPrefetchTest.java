@@ -10,6 +10,7 @@ import com.campsite1191.cove.model.Video;
 import com.campsite1191.cove.playback.models.manager.PlayerConstants;
 import com.campsite1191.cove.view.PlaybackView;
 import com.campsite1191.cove.di.VideoCategoryEntryPoint;
+import com.campsite1191.cove.manager.HiddenVideoResolver;
 import com.campsite1191.cove.manager.VideoCategoryManager;
 import com.campsite1191.cove.config.prefs.MusicAutoplayData;
 import com.campsite1191.cove.config.prefs.PlayerData;
@@ -434,7 +435,7 @@ public class NextVideoPrefetchTest {
 
                         return null;
                     });
-            setSuggestions(new SuggestionsController() {
+            setSuggestions(new SuggestionsController(new HiddenVideoResolver(RuntimeEnvironment.getApplication())) {
                 @Override
                 public Video getNext() {
                     return mNext;
