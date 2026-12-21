@@ -1,13 +1,18 @@
 package com.campsite1191.cove.media.googlecommon.common.js
 
-import com.google.gson.Gson
-import com.google.gson.JsonSyntaxException
-import com.google.gson.reflect.TypeToken
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonPrimitive
 import java.util.regex.Pattern
 
 internal object JSInterpret {
     private val MATCHING_PARENS = mapOf('(' to ')', '{' to '}', '[' to ']')
     private val QUOTES = setOf('\'', '"', '/')
+
+    // Lenient like Gson's parser, which also read a value written without quotes
+    private val json = Json { isLenient = true }
 
     fun extractFunctionFromCode(argNames: List<String>, code: String): (List<String>) -> String? {
         return { args: List<String> ->
@@ -46,18 +51,23 @@ internal object JSInterpret {
     }
 
     fun interpretExpression(jsCode: String): List<String>? {
-        val result = V8Runtime.instance().evaluate("JSON.stringify($jsCode)")
+        val result = V8Runtime.instance().evaluate("JSON.stringify($jsCode)") ?: return null
 
-        val gson = Gson()
-        val listType = object : TypeToken<List<String>>() {}.type
+        return try {
+            val array = json.parseToJsonElement(result) as? JsonArray ?: return null
 
-        val response: List<String>? = try {
-            gson.fromJson(result, listType)
-        } catch (e: JsonSyntaxException) {
+            // As Gson read it into a List<String>: a null kept, a primitive's text (a number's too), an object or an array fails
+            @Suppress("UNCHECKED_CAST")
+            array.map { element ->
+                when (element) {
+                    is JsonNull -> null
+                    is JsonPrimitive -> element.content
+                    else -> return null
+                }
+            } as List<String>
+        } catch (e: SerializationException) {
             null
         }
-        
-        return response
     }
 
     /**

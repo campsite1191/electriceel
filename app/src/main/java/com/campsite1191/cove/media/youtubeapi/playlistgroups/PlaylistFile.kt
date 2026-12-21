@@ -1,11 +1,14 @@
 package com.campsite1191.cove.media.youtubeapi.playlistgroups
 
-import com.google.gson.GsonBuilder
-import com.google.gson.JsonParseException
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup.Item
 import com.campsite1191.cove.media.youtubeapi.channelgroups.models.ItemGroupImpl
 import com.campsite1191.cove.media.youtubeapi.channelgroups.models.ItemImpl
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import java.io.File
 
 private const val FORMAT = "electriceel-playlists"
@@ -19,7 +22,14 @@ private val VIDEO_ID_IN_LINK = Regex("(?:[?&]v=|youtu\\.be/|/shorts/|/live/|/emb
  * Playlists written to a file and read back: the app's own JSON, or a list of YouTube links or video ids, one a line, read as one playlist
  */
 internal object PlaylistFile {
-    private val mGson = GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create()
+    // Pretty printed as Gson was, without the nulls (a video's subtitle or badge is often none). Lenient like Gson's
+    // parser, which also ignores the keys the models don't declare
+    private val json = Json {
+        prettyPrint = true
+        explicitNulls = false
+        isLenient = true
+        ignoreUnknownKeys = true
+    }
 
     @JvmStatic
     fun write(playlists: List<ItemGroup>): String {
@@ -27,7 +37,7 @@ internal object PlaylistFile {
             PlaylistJson(playlist.title, playlist.items.map { VideoJson(it.videoId, it.title, it.channelId, it.subtitle?.toString(), it.badge, it.iconUrl) })
         })
 
-        return mGson.toJson(file)
+        return json.encodeToString(file)
     }
 
     /**
@@ -57,8 +67,8 @@ internal object PlaylistFile {
 
     private fun readJson(text: String): List<ItemGroup> {
         val file = try {
-            mGson.fromJson(text, FileJson::class.java)
-        } catch (e: JsonParseException) {
+            json.decodeFromString<FileJson>(text)
+        } catch (e: SerializationException) {
             null
         }
 
@@ -92,16 +102,20 @@ internal object PlaylistFile {
         return ItemGroupImpl(title = title, itemList = items.distinctBy { it.videoId }.toMutableList(), onChange = {})
     }
 
-    private data class FileJson(val format: String?, val version: Int?, val playlists: List<PlaylistJson?>?)
+    // Every field can be missing: a file edited by hand, and the nulls Gson left when it read one
+    @Serializable
+    private data class FileJson(val format: String? = null, val version: Int? = null, val playlists: List<PlaylistJson?>? = null)
 
-    private data class PlaylistJson(val title: String?, val videos: List<VideoJson?>?)
+    @Serializable
+    private data class PlaylistJson(val title: String? = null, val videos: List<VideoJson?>? = null)
 
+    @Serializable
     private data class VideoJson(
-        val videoId: String?,
-        val title: String?,
-        val channelId: String?,
-        val subtitle: String?,
-        val badge: String?,
-        val thumbnail: String?
+        val videoId: String? = null,
+        val title: String? = null,
+        val channelId: String? = null,
+        val subtitle: String? = null,
+        val badge: String? = null,
+        val thumbnail: String? = null
     )
 }
