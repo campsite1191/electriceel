@@ -1,9 +1,10 @@
 package com.campsite1191.cove.media.youtubeapi.app.playerdata
 
-import com.google.gson.Gson
 import android.util.Log
 import com.campsite1191.cove.media.googlecommon.common.js.JSInterpret
 import java.util.regex.Pattern
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 internal object CommonExtractor {
     private val TAG = CommonExtractor::class.java.simpleName
@@ -47,7 +48,7 @@ internal object CommonExtractor {
 
         if (varName != null && globalList != null) {
             Log.d(TAG, "Creating global array variable \"$varName\"")
-            varCode = "var $varName=${Gson().toJson(globalList)}"
+            varCode = "var $varName=${Json.encodeToString(globalList)}"
         }
 
         return Triple(varName, globalList, varCode)

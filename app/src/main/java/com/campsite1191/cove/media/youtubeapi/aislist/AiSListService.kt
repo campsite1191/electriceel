@@ -1,7 +1,5 @@
 package com.campsite1191.cove.media.youtubeapi.aislist
 
-import com.google.gson.GsonBuilder
-import com.google.gson.JsonParser
 import com.campsite1191.cove.media.googlecommon.common.helpers.ConnectionErrors
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.AiSListData
@@ -9,6 +7,13 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.AiSListReport
 import com.campsite1191.cove.util.helpers.FileHelpers
 import android.util.Log
 import com.campsite1191.cove.util.prefs.GlobalPreferences
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.ResponseBody
@@ -27,6 +32,15 @@ internal object AiSListService {
     private const val MAX_MESSAGE_LENGTH = 200 // a toast
     private val JSON_TYPE = "application/json; charset=utf-8".toMediaTypeOrNull()
     private val mAiSListApi = RetrofitHelper.create(AiSListApi::class.java)
+    // Lenient like Gson's parser: an error page isn't JSON but must not fail the report either
+    private val json = Json { isLenient = true }
+
+    @Serializable
+    private data class ReportRequest(
+        @SerialName("channel_handle") val channelHandle: String,
+        @SerialName("video_url") val videoUrl: String,
+        val username: String
+    )
 
     /**
      * Returns the cached lists, downloading fresh ones when the cache is older than [REFRESH_PERIOD_MS].<br/>
@@ -87,7 +101,7 @@ internal object AiSListService {
      */
     @JvmStatic
     fun createReportJson(channelHandle: String, videoUrl: String, username: String): String {
-        return GsonBuilder().disableHtmlEscaping().create().toJson(linkedMapOf("channel_handle" to channelHandle, "video_url" to videoUrl, "username" to username))
+        return json.encodeToString(ReportRequest(channelHandle, videoUrl, username))
     }
 
     /**
@@ -100,9 +114,10 @@ internal object AiSListService {
         }
 
         val message = try {
-            val json = JsonParser().parse(content)
-            val field = if (json.isJsonObject) json.asJsonObject.get("message") else null
-            if (field != null && field.isJsonPrimitive) field.asString else null
+            val element = json.parseToJsonElement(content)
+            val field = (element as? JsonObject)?.get("message")
+            // Gson's asString: the literal of a primitive, not JSON null
+            if (field is JsonPrimitive && field !is JsonNull) field.content else null
         } catch (e: RuntimeException) { // not JSON, e.g. the error page of a proxy
             null
         }
