@@ -41,8 +41,6 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.view.inputmethod.InputMethodManager
 import androidx.annotation.NonNull
 import androidx.annotation.Nullable
-import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
 import java.io.BufferedReader
 import java.io.IOException
 import java.io.InputStream
@@ -568,14 +566,6 @@ class Helpers {
             wm.defaultDisplay.getMetrics(metrics)
             metrics.scaledDensity = configuration.fontScale * metrics.density
             ctx.baseContext.resources.updateConfiguration(configuration, metrics)
-        }
-
-        @JvmStatic
-        fun <T> convertToObj(jsonContent: String?): Map<String, T>? {
-            // Gson 2.11+ rejects a TypeToken that captures a type variable (T was read as Object anyway)
-            val type: Type = TypeToken.getParameterized(Map::class.java, String::class.java, Any::class.java).type
-            val gson = Gson()
-            return gson.fromJson(jsonContent, type)
         }
 
         /**
