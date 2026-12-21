@@ -14,13 +14,23 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicReference
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * Puts the rows of Home in the order of HomeRowsData as they come: YouTube's, page after page, and the added ones, each on its own.<br/>
  * A row is let through once the rows before it in the order are. One shown is never moved down by a row that comes later.
  * A row that's first in the order waits for nothing, one after a row of a later page of YouTube waits for that page.
  */
+@Singleton
 class HomeRowOrderer(private val mHiddenKinds: Set<Int>, order: List<Row>) {
+    /**
+     * The instance of the graph: it only runs [order], which builds its own orderer for each load. The orderer of a
+     * load is made with the constructor above, from the rows of HomeRowsData read at that load.
+     */
+    @Inject
+    constructor() : this(emptySet(), emptyList())
+
     private val mPlaces: MutableList<Place> = ArrayList()
     private val mPlacesByKind: MutableMap<Int, Place> = HashMap()
     private val mPlacesByRow: MutableMap<Row, Place> = HashMap()
@@ -171,91 +181,88 @@ class HomeRowOrderer(private val mHiddenKinds: Set<Int>, order: List<Row>) {
         return result
     }
 
-    companion object {
-        /**
-         * YouTube's rows of Home and the added ones in the order. An error of YouTube's comes after the added rows.
-         */
-        @JvmStatic
-        fun order(hiddenKinds: Set<Int>, order: List<Row>, youTubeRows: Flow<List<MediaGroup>>,
-                  source: AddedRowSource): Flow<List<MediaGroup>> {
-            val orderer = HomeRowOrderer(hiddenKinds, order)
-            val steps: MutableList<Flow<Step>> = ArrayList()
+    /**
+     * YouTube's rows of Home and the added ones in the order. An error of YouTube's comes after the added rows.
+     */
+    fun order(hiddenKinds: Set<Int>, order: List<Row>, youTubeRows: Flow<List<MediaGroup>>,
+              source: AddedRowSource): Flow<List<MediaGroup>> {
+        val orderer = HomeRowOrderer(hiddenKinds, order)
+        val steps: MutableList<Flow<Step>> = ArrayList()
 
-            val completeYouTube = Step { orderer.completeYouTube() }
-            steps.add(flow {
-                try {
-                    youTubeRows.collect { rows -> emit(Step { orderer.addYouTubeRows(rows) }) }
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (error: Throwable) {
-                    emit(completeYouTube)
-                    throw error
-                }
-
+        val completeYouTube = Step { orderer.completeYouTube() }
+        steps.add(flow {
+            try {
+                youTubeRows.collect { rows -> emit(Step { orderer.addYouTubeRows(rows) }) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (error: Throwable) {
                 emit(completeYouTube)
-            })
-
-            for (row in order) {
-                if (!row.isAdded()) {
-                    continue
-                }
-
-                val noRow = Step { orderer.addRow(row, null) }
-                val rowSource = source.getRow(row)
-                steps.add(if (rowSource == null) flowOf(noRow) else flow {
-                    var emitted = false
-
-                    rowSource
-                        .take(1)
-                        .map { group -> Step { orderer.addRow(row, group) } }
-                        .catch { emit(noRow) }
-                        .collect { step ->
-                            emitted = true
-                            emit(step)
-                        }
-
-                    if (!emitted) {
-                        emit(noRow)
-                    }
-                })
+                throw error
             }
 
-            // The steps after the merge: one at a time, in the order they come in
-            return channelFlow {
-                val stepsChannel = Channel<Step>(Channel.UNLIMITED)
-                val error = AtomicReference<Throwable?>()
+            emit(completeYouTube)
+        })
 
-                val producers = launch {
-                    coroutineScope {
-                        for (step in steps) {
-                            launch {
-                                try {
-                                    step.collect { stepsChannel.send(it) }
-                                } catch (e: CancellationException) {
-                                    throw e
-                                } catch (e: Throwable) {
-                                    // As mergeDelayError: all the steps end before the error is told
-                                    error.compareAndSet(null, e)
-                                }
+        for (row in order) {
+            if (!row.isAdded()) {
+                continue
+            }
+
+            val noRow = Step { orderer.addRow(row, null) }
+            val rowSource = source.getRow(row)
+            steps.add(if (rowSource == null) flowOf(noRow) else flow {
+                var emitted = false
+
+                rowSource
+                    .take(1)
+                    .map { group -> Step { orderer.addRow(row, group) } }
+                    .catch { emit(noRow) }
+                    .collect { step ->
+                        emitted = true
+                        emit(step)
+                    }
+
+                if (!emitted) {
+                    emit(noRow)
+                }
+            })
+        }
+
+        // The steps after the merge: one at a time, in the order they come in
+        return channelFlow {
+            val stepsChannel = Channel<Step>(Channel.UNLIMITED)
+            val error = AtomicReference<Throwable?>()
+
+            val producers = launch {
+                coroutineScope {
+                    for (step in steps) {
+                        launch {
+                            try {
+                                step.collect { stepsChannel.send(it) }
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Throwable) {
+                                // As mergeDelayError: all the steps end before the error is told
+                                error.compareAndSet(null, e)
                             }
                         }
                     }
-
-                    stepsChannel.close()
                 }
 
-                // One at a time, in the order they come in
-                for (step in stepsChannel) {
-                    val rows = step.run()
-
-                    if (rows.isNotEmpty()) {
-                        send(rows)
-                    }
-                }
-
-                producers.join()
-                error.get()?.let { throw it }
+                stepsChannel.close()
             }
+
+            // One at a time, in the order they come in
+            for (step in stepsChannel) {
+                val rows = step.run()
+
+                if (rows.isNotEmpty()) {
+                    send(rows)
+                }
+            }
+
+            producers.join()
+            error.get()?.let { throw it }
         }
     }
 }

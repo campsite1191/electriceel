@@ -98,6 +98,7 @@ class BrowsePresenter @Inject constructor(
     private val mHiddenVideoResolver: HiddenVideoResolver,
     private val mPlaylistOrderKeeper: PlaylistOrderKeeper,
     private val mBlockedChannelResolver: BlockedChannelResolver,
+    private val mHomeRowOrderer: HomeRowOrderer,
 ) : BasePresenter<BrowseView>(context), SectionPresenter, VideoGroupPresenter, AccountChangeListener {
     private val mSections: MutableList<BrowseSection> = ArrayList()
     private val mErrorSections: MutableList<BrowseSection> = ArrayList()
@@ -367,7 +368,7 @@ class BrowsePresenter @Inject constructor(
             if (homeRowsData.isDefault) {
                 emitAll(youTubeRows)
             } else {
-                emitAll(HomeRowOrderer.order(
+                emitAll(mHomeRowOrderer.order(
                     homeRowsData.getHiddenKinds(), homeRowsData.getRows(), youTubeRows
                 ) { row -> createAddedHomeRowObserve(row).onEach { group -> mAddedHomeRows[group] = row } })
             }

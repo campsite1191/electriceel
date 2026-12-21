@@ -167,7 +167,7 @@ public class HomeRowOrdererTest {
     public void orderedAsTheyComeFromEachSource() {
         TestSubject<List<MediaGroup>> youTube = new TestSubject<>();
         TestSubject<MediaGroup> subscriptions = new TestSubject<>();
-        TestFlowObserver<List<MediaGroup>> observer = new TestFlowObserver<>( HomeRowOrderer.order(NONE_HIDDEN, Arrays.asList(SUBSCRIPTIONS, Row.youTube(), CHANNEL), youTube,
+        TestFlowObserver<List<MediaGroup>> observer = new TestFlowObserver<>( new HomeRowOrderer().order(NONE_HIDDEN, Arrays.asList(SUBSCRIPTIONS, Row.youTube(), CHANNEL), youTube,
                 row -> row.equals(SUBSCRIPTIONS) ? subscriptions : TestFlows.just(row("Channel"))));
 
         youTube.onNext(Collections.singletonList(row("Recommended")));
@@ -189,7 +189,7 @@ public class HomeRowOrdererTest {
     public void addedRowsThatFailAreLeftOut() {
         Row empty = Row.channel("UCempty", "Empty");
         Row missing = Row.channel("UCmissing", "Missing");
-        TestFlowObserver<List<MediaGroup>> observer = new TestFlowObserver<>( HomeRowOrderer.order(NONE_HIDDEN, Arrays.asList(SUBSCRIPTIONS, CHANNEL, empty, missing, Row.youTube()),
+        TestFlowObserver<List<MediaGroup>> observer = new TestFlowObserver<>( new HomeRowOrderer().order(NONE_HIDDEN, Arrays.asList(SUBSCRIPTIONS, CHANNEL, empty, missing, Row.youTube()),
                 TestFlows.just(Collections.singletonList(row("Recommended"))),
                 row -> row.equals(SUBSCRIPTIONS) ? TestFlows.error(new IllegalStateException("Signed out")) :
                         row.equals(empty) ? TestFlows.empty() : row.equals(missing) ? null : TestFlows.just(row("Channel"))));
@@ -209,7 +209,7 @@ public class HomeRowOrdererTest {
                 TestFlows.just(Collections.singletonList(row("Recommended"))),
                 TestFlows.error(error));
         TestSubject<MediaGroup> subscriptions = new TestSubject<>();
-        TestFlowObserver<List<MediaGroup>> observer = new TestFlowObserver<>( HomeRowOrderer.order(NONE_HIDDEN, Arrays.asList(Row.youTube(), SUBSCRIPTIONS), youTube,
+        TestFlowObserver<List<MediaGroup>> observer = new TestFlowObserver<>( new HomeRowOrderer().order(NONE_HIDDEN, Arrays.asList(Row.youTube(), SUBSCRIPTIONS), youTube,
                 row -> subscriptions));
 
         observer.assertNoErrors();
