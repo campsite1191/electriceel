@@ -10,6 +10,7 @@ import androidx.annotation.Nullable
 import coil3.decode.DataSource
 import coil3.disk.DiskCache
 import coil3.imageLoader
+import com.campsite1191.cove.util.okhttp.OkHttpCommons
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.IOException
@@ -337,6 +338,8 @@ class ImageRefresh private constructor() {
                 sClient ?: OkHttpClient.Builder()
                     .connectTimeout(TIMEOUT_MS, TimeUnit.MILLISECONDS)
                     .readTimeout(TIMEOUT_MS, TimeUnit.MILLISECONDS)
+                    // The app's proxy, when it's on: these downloads go through it too
+                    .also { OkHttpCommons.setupProxy(it) }
                     .build()
                     .also { sClient = it }
             }

@@ -146,6 +146,8 @@ object CronetManager {
      */
     @OptIn(DnsOptions.Experimental::class)
     private fun newBuilder(context: Context, withHostCache: Boolean): CronetEngine.Builder {
+        // No proxy is set on the engine: Cronet has no in-app proxy support, it only follows the Android system proxy. The app's
+        // proxy is used by the OkHttp stack, which the player picks when it's on (see PlayerMediaSourceFactory).
         val builder = NativeCronetProvider(context).createBuilder()
 
         builder

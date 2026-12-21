@@ -34,6 +34,7 @@ import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.util.ImageRefresh
 import com.campsite1191.cove.util.SimpleEditDialog
+import com.campsite1191.cove.util.proxy.ProxySettings
 import com.campsite1191.cove.browse.ui.keywords.KeywordWordsActivity
 import com.campsite1191.cove.ui.modern.browse.ModernBrowseActivity
 import com.campsite1191.cove.ui.modern.channel.ModernChannelActivity
@@ -78,6 +79,9 @@ class MainApplication : Application(), SingletonImageLoader.Factory {
                 // UnsatisfiedLinkError
             }
         }
+
+        // The proxy the settings have, for the OkHttp stack, the WebViews and the player: applied now, and at each change
+        ProxySettings.init(this)
 
         setupGlobalExceptionHandler()
         // The versions of the images that changed, read off the main thread before a card needs them (see ImageRefresh)

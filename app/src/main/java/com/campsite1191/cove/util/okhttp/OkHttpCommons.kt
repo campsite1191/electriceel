@@ -3,9 +3,11 @@ package com.campsite1191.cove.util.okhttp
 import android.os.Build
 import android.util.Log
 import com.campsite1191.cove.BuildConfig
+import com.campsite1191.cove.config.prefs.ProxyType
 import com.campsite1191.cove.util.okhttp.interceptors.RateLimitInterceptor
 import com.campsite1191.cove.util.okhttp.interceptors.RequestScopeInterceptor
 import com.campsite1191.cove.util.okhttp.interceptors.UnzippingInterceptor
+import com.campsite1191.cove.util.proxy.ProxySettings
 import com.localebro.okhttpprofiler.OkHttpProfilerInterceptor
 import okhttp3.CipherSuite
 import okhttp3.ConnectionPool
@@ -13,6 +15,8 @@ import okhttp3.ConnectionSpec
 import okhttp3.OkHttpClient
 import okhttp3.TlsVersion
 import okhttp3.logging.HttpLoggingInterceptor
+import java.net.InetSocketAddress
+import java.net.Proxy
 import java.security.KeyStore
 import java.security.SecureRandom
 import java.security.cert.CertificateException
@@ -253,6 +257,7 @@ internal class OkHttpCommons private constructor() {
 
             setupConnectionFix(okBuilder)
             setupConnectionParams(okBuilder)
+            setupProxy(okBuilder)
             configureToIgnoreCertificate(okBuilder)
             enableRequestScope(okBuilder)
             enableDecompression(okBuilder)
@@ -262,6 +267,25 @@ internal class OkHttpCommons private constructor() {
             debugSetup(okBuilder)
 
             return okBuilder
+        }
+
+        /**
+         * The proxy in the settings, when it's on and has a server. None is set otherwise: the system's proxy applies, as before.
+         */
+        @JvmStatic
+        fun setupProxy(okBuilder: OkHttpClient.Builder) {
+            val config = ProxySettings.config
+
+            if (!config.isUsable) {
+                return
+            }
+
+            val type = if (config.type == ProxyType.SOCKS5) Proxy.Type.SOCKS else Proxy.Type.HTTP
+            // Unresolved: the proxy's name is resolved by the proxy connection, not here (e.g. on the main thread)
+            okBuilder.proxy(Proxy(type, InetSocketAddress.createUnresolved(config.host, config.port)))
+
+            // SOCKS5's login is the JDK's (see ProxyAuthenticator)
+            okBuilder.proxyAuthenticator(ProxyAuthenticator())
         }
 
         @JvmStatic

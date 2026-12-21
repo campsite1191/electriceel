@@ -91,6 +91,23 @@ class SimpleEditDialog private constructor() {
         }
 
         /**
+         * A text that may be left empty, e.g. a login's name: an empty field is a value too ("").
+         */
+        @JvmStatic
+        fun showOptional(context: Context?, dialogTitle: String, dialogHint: String?, defaultValue: String?, onChange: OnChange) {
+            show(context, dialogTitle, dialogHint, defaultValue, onChange, null, InputType.TYPE_NULL, null, null, true, false, null, LINE_SEPARATOR)
+        }
+
+        /**
+         * As [showPassword], but it may be left empty: an empty field is a value too, e.g. a proxy with no password.
+         */
+        @JvmStatic
+        fun showPasswordOptional(context: Context?, dialogTitle: String, dialogHint: String?, defaultValue: String?, onChange: OnChange) {
+            show(context, dialogTitle, dialogHint, defaultValue, onChange, null,
+                InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD, null, null, true, false, null, LINE_SEPARATOR)
+        }
+
+        /**
          * A search, e.g. inside a channel: the keyboard's corrections as the search setting has them (off by default)
          */
         @JvmStatic

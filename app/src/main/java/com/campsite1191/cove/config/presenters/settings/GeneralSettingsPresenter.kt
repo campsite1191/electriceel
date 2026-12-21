@@ -20,6 +20,8 @@ import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.config.prefs.NetworkData
 import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.config.prefs.PlayerTweaksData
+import com.campsite1191.cove.config.prefs.ProxyConfig
+import com.campsite1191.cove.config.prefs.ProxyType
 import com.campsite1191.cove.config.prefs.SearchData
 import com.campsite1191.cove.util.AppDialogUtil
 import com.campsite1191.cove.util.SimpleEditDialog
@@ -430,6 +432,8 @@ class GeneralSettingsPresenter private constructor(context: Context) : BasePrese
         appendConscrypt(settingsPresenter, options)
 
         settingsPresenter.appendToggleCategory(context!!.getString(R.string.network_settings), options)
+
+        appendProxy(settingsPresenter)
     }
 
     private fun appendConscrypt(settingsPresenter: SettingsRows, options: MutableList<OptionItem>) {
@@ -444,6 +448,126 @@ class GeneralSettingsPresenter private constructor(context: Context) : BasePrese
                 mNetworkData.isConscryptEnabled()
             )
         )
+    }
+
+    /**
+     * The proxy: what it is (none, HTTP or SOCKS5) and where it is. Its login rows are menus, each opening an edit dialog.
+     */
+    private fun appendProxy(settingsPresenter: SettingsRows) {
+        val proxyConfig = mNetworkData.getProxyConfig()
+
+        val typeOptions = mutableListOf<OptionItem>()
+        for (pair in arrayOf(
+            intArrayOf(R.string.proxy_none, -1),
+            intArrayOf(R.string.proxy_http, ProxyType.HTTP.ordinal),
+            intArrayOf(R.string.proxy_socks5, ProxyType.SOCKS5.ordinal)
+        )) {
+            val typeIndex = pair[1]
+            typeOptions.add(
+                UiOptionItem.from(
+                    context!!.getString(pair[0]),
+                    {
+                        val config = mNetworkData.getProxyConfig()
+                        updateProxyConfig(
+                            if (typeIndex < 0) config.copy(isEnabled = false)
+                            else config.copy(isEnabled = true, type = ProxyType.values()[typeIndex])
+                        )
+                    },
+                    if (typeIndex < 0) !proxyConfig.isEnabled
+                    else proxyConfig.isEnabled && proxyConfig.type.ordinal == typeIndex
+                )
+            )
+        }
+        settingsPresenter.appendRadioCategory(context!!.getString(R.string.proxy_type), typeOptions)
+
+        val editOptions = mutableListOf<OptionItem>()
+        appendProxyEditOption(editOptions, R.string.proxy_host, proxyConfig.host) { showProxyHostDialog() }
+        appendProxyEditOption(editOptions, R.string.proxy_port, if (proxyConfig.port > 0) proxyConfig.port.toString() else "") { showProxyPortDialog() }
+        appendProxyEditOption(editOptions, R.string.proxy_username, proxyConfig.username) { showProxyUsernameDialog() }
+        appendProxyEditOption(editOptions, R.string.proxy_password, if (proxyConfig.password.isNotEmpty()) PASSWORD_MASK else "") { showProxyPasswordDialog() }
+
+        settingsPresenter.appendToggleCategory(context!!.getString(R.string.proxy_server), editOptions)
+    }
+
+    /**
+     * A row that shows the value and opens its dialog when selected (a menu of a list: not a switch)
+     */
+    private fun appendProxyEditOption(options: MutableList<OptionItem>, titleRes: Int, value: String, onClick: () -> Unit) {
+        val shownValue = value.ifEmpty { context!!.getString(R.string.proxy_not_set) }
+        val item = UiOptionItem.from(context!!.getString(titleRes) + ": " + shownValue) { onClick() }
+        item.setMenu(true)
+        options.add(item)
+    }
+
+    private fun showProxyHostDialog() {
+        val config = mNetworkData.getProxyConfig()
+
+        SimpleEditDialog.showUrl(
+            context,
+            context!!.getString(R.string.proxy_host),
+            context!!.getString(R.string.proxy_host_hint),
+            config.host
+        ) { newValue ->
+            updateProxyConfig(config.copy(host = newValue.trim()))
+            true
+        }
+    }
+
+    private fun showProxyPortDialog() {
+        val config = mNetworkData.getProxyConfig()
+
+        SimpleEditDialog.show(
+            context,
+            context!!.getString(R.string.proxy_port),
+            context!!.getString(R.string.proxy_port_hint),
+            if (config.port > 0) config.port.toString() else ""
+        ) { newValue ->
+            val port = newValue.trim().toIntOrNull()
+
+            if (port == null || port !in 1..65535) {
+                MessageHelpers.showMessage(context, R.string.proxy_invalid_port)
+                false
+            } else {
+                updateProxyConfig(config.copy(port = port))
+                true
+            }
+        }
+    }
+
+    private fun showProxyUsernameDialog() {
+        val config = mNetworkData.getProxyConfig()
+
+        SimpleEditDialog.showOptional(
+            context,
+            context!!.getString(R.string.proxy_username),
+            context!!.getString(R.string.proxy_username_hint),
+            config.username
+        ) { newValue ->
+            updateProxyConfig(config.copy(username = newValue.trim()))
+            true
+        }
+    }
+
+    private fun showProxyPasswordDialog() {
+        val config = mNetworkData.getProxyConfig()
+
+        SimpleEditDialog.showPasswordOptional(
+            context,
+            context!!.getString(R.string.proxy_password),
+            context!!.getString(R.string.proxy_password_hint),
+            config.password
+        ) { newValue ->
+            updateProxyConfig(config.copy(password = newValue))
+            true
+        }
+    }
+
+    /**
+     * Saved now: the WebViews take it at once, the OkHttp client and Cronet's engine at the next start
+     */
+    private fun updateProxyConfig(config: ProxyConfig) {
+        mNetworkData.setProxyConfig(config)
+        mRestartApp = true
     }
 
     private fun enableChildMode(enable: Boolean) {
@@ -525,6 +649,9 @@ class GeneralSettingsPresenter private constructor(context: Context) : BasePrese
     }
 
     companion object {
+        // Shown for a password that's set: it isn't shown itself
+        private const val PASSWORD_MASK = "••••"
+
         @JvmStatic
         fun instance(context: Context): GeneralSettingsPresenter = GeneralSettingsPresenter(context)
     }
