@@ -8,4 +8,6 @@
         <item quantity="one">%s view</item>
         <item quantity="other">%s views</item>
     </plurals>
+    <string name="yes_btn">Yes</string>
+    <string name="no_btn">No</string>
 </resources>

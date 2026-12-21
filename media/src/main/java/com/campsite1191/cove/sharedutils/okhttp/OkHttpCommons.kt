@@ -2,7 +2,7 @@ package com.campsite1191.cove.sharedutils.okhttp
 
 import android.os.Build
 import android.util.Log
-import com.campsite1191.cove.sharedutils.BuildConfig
+import com.campsite1191.cove.media.BuildConfig
 import com.campsite1191.cove.sharedutils.okhttp.interceptors.RateLimitInterceptor
 import com.campsite1191.cove.sharedutils.okhttp.interceptors.RequestScopeInterceptor
 import com.campsite1191.cove.sharedutils.okhttp.interceptors.UnzippingInterceptor

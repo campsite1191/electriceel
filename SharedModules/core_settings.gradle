@@ -1,4 +1,2 @@
 def rootDir = gradle.ext.sharedModulesRoot
 
-include ':sharedutils'
-project(':sharedutils').projectDir = new File(rootDir, 'sharedutils')

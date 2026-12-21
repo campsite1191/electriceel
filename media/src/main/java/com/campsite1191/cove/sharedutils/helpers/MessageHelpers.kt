@@ -8,7 +8,7 @@ import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.Toast
 
-import com.campsite1191.cove.sharedutils.R
+import com.campsite1191.cove.media.R
 
 open class MessageHelpers {
     companion object {

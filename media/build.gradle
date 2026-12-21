@@ -58,19 +58,29 @@ android {
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
 
-    testImplementation project(':sharedutils')
+    // From the folded-in shared utils module
+    implementation 'commons-io:commons-io:' + commonsIoVersion
+    implementation 'androidx.appcompat:appcompat:' + appCompatXVersion
+    implementation 'androidx.preference:preference:' + preferenceXVersion
+    implementation 'com.squareup.okhttp3:logging-interceptor:' + okhttpVersion
+    implementation 'com.squareup.okhttp3:okhttp-brotli:' + okhttpBrotliVersion
+    implementation('com.localebro:okhttpprofiler:' + okhttpProfilerVersion) {
+        exclude group: 'com.squareup.okhttp3', module: 'okhttp'
+    }
+    implementation 'org.chromium.net:cronet-bundled:' + cronetApiVersion
+    implementation 'com.jakewharton:disklrucache:' + diskLruCacheVersion
+    implementation 'info.guardianproject.netcipher:netcipher:' + netcipherVersion
+
     testImplementation 'co.infinum:retromock:' + retromockVersion
     testImplementation 'junit:junit:' + junitVersion
     testImplementation 'org.robolectric:robolectric:' + robolectricVersion
     testImplementation 'androidx.media3:media3-test-utils:' + media3Version
 
-    androidTestImplementation project(':sharedutils')
     androidTestImplementation 'junit:junit:' + junitVersion
     androidTestImplementation 'androidx.test:runner:' + testXSupportVersion
     androidTestImplementation 'androidx.test:rules:' + testXSupportVersion
 
     implementation 'commons-io:commons-io:' + commonsIoVersion
-    implementation project(':sharedutils')
 
     implementation 'com.squareup.retrofit2:retrofit:' + retrofitVersion
     implementation 'com.squareup.retrofit2:converter-gson:' + retrofitVersion

@@ -108,7 +108,6 @@ dependencies {
     testImplementation 'junit:junit:' + junitVersion
     testImplementation 'org.robolectric:robolectric:' + robolectricVersion
 
-    implementation project(':sharedutils')
     implementation 'androidx.fragment:fragment:' + fragmentVersion
     implementation project(':media')
 

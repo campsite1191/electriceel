@@ -11,7 +11,7 @@ import android.view.ViewGroup
 import android.widget.CheckedTextView
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
-import com.campsite1191.cove.sharedutils.R
+import com.campsite1191.cove.media.R
 import com.campsite1191.cove.sharedutils.dialogs.GenericSelectorDialog.DialogSourceBase.DialogItem
 import com.campsite1191.cove.sharedutils.dialogs.GenericSelectorDialog.DialogSourceBase.MultiDialogItem
 import com.campsite1191.cove.sharedutils.dialogs.GenericSelectorDialog.DialogSourceBase.SingleDialogItem

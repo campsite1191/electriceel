@@ -3,7 +3,6 @@ include ':smarttubetv', ':common', ':media'
 def rootDir = settingsDir
 
 gradle.ext.sharedModulesRoot = new File(rootDir, 'SharedModules')
-apply from: new File(gradle.ext.sharedModulesRoot, 'core_settings.gradle')
 
 gradle.ext.sharedModulesConstants = new File(gradle.ext.sharedModulesRoot, 'constants.gradle')
 
