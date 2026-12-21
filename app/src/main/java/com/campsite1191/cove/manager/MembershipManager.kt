@@ -1,5 +1,6 @@
 package com.campsite1191.cove.manager
 
+import com.campsite1191.cove.di.MediaServiceEntryPoint
 import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
@@ -34,7 +35,7 @@ class MembershipManager private constructor(private val mContext: Context) {
         YouTubeServiceManager.instance().getContentService().getMembershipChannelIdsObserve()
     }
     private var mAccountSource: AccountSource = AccountSource {
-        WatchLaterManager.getAccountKey(MediaServiceManager.instance().getSelectedAccount())
+        WatchLaterManager.getAccountKey(MediaServiceEntryPoint.from(mContext).getSelectedAccount())
     }
     private val mReadAccounts: MutableSet<String> = ConcurrentHashMap.newKeySet<String>()
     private val mRunningReads = ConcurrentHashMap<String, Flow<Boolean>>() // by account

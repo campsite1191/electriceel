@@ -688,7 +688,7 @@ open class VideoStateController : BasePlayerController() {
             return
         }
 
-        MediaServiceManager.instance().updateHistory(video, maxOf(player.getPositionMs(), 3_000L)) // 0 == fully watched
+        getServiceManager().updateHistory(video, maxOf(player.getPositionMs(), 3_000L)) // 0 == fully watched
     }
 
     /**
@@ -844,7 +844,7 @@ open class VideoStateController : BasePlayerController() {
         val video = getVideo() ?: return
 
         if (getGeneralData().isHideWatchedFromNotificationsEnabled()) { // remove any watched length
-            MediaServiceManager.instance().hideNotification(video)
+            getServiceManager().hideNotification(video)
         }
     }
 

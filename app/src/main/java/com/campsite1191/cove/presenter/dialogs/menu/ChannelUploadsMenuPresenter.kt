@@ -24,7 +24,7 @@ import kotlinx.coroutines.Job
 class ChannelUploadsMenuPresenter private constructor(context: Context) : BaseMenuPresenter(context) {
     private val itemManager: MediaItemService = YouTubeServiceManager.instance().getMediaItemService()
     private val dialogPresenter: AppDialogPresenter = AppDialogEntryPoint.from(context)
-    private val serviceManager: MediaServiceManager = MediaServiceManager.instance()
+    private val serviceManager: MediaServiceManager = getServiceManager()
     private var unsubscribeAction: Job? = null
     private var video: Video? = null
     private var callback: VideoMenuCallback? = null

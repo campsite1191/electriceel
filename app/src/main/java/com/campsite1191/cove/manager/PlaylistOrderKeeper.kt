@@ -1,5 +1,7 @@
 package com.campsite1191.cove.manager
 
+import com.campsite1191.cove.di.MediaServiceEntryPoint
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import android.content.Context
 import android.util.Log
 import com.campsite1191.cove.util.coroutines.OnError
@@ -44,7 +46,7 @@ class PlaylistOrderKeeper private constructor() {
             YouTubeMediaItemService.instance().setPlaylistOrderObserve(playlistId, playlistOrder)
         }
         private var sAccountSource: AccountSource = AccountSource {
-            WatchLaterManager.getAccountKey(MediaServiceManager.instance().getSelectedAccount())
+            WatchLaterManager.getAccountKey(MediaServiceEntryPoint.from(GlobalPreferences.context()).getSelectedAccount())
         }
 
         /**

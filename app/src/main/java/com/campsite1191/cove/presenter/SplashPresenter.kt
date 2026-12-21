@@ -353,7 +353,7 @@ class SplashPresenter private constructor(context: Context?) : BasePresenter<Spl
 
                 // What the video's fetch waits for (the TV poToken, the player's data) is got ready from now, not once the player
                 // screen is up (see MediaServiceManager#warmUpPlaybackForLink)
-                MediaServiceManager.instance().warmUpPlaybackForLink(videoId)
+                getServiceManager().warmUpPlaybackForLink(videoId)
                 val finishOnEnded = IntentExtractor.hasFinishOnEndedFlag(intent)
                 val incognito = IntentExtractor.isIncognitoIntent(intent)
                 playbackPresenter.openVideo(videoId, finishOnEnded, timeMs, incognito)

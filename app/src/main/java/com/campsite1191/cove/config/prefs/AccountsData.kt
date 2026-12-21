@@ -6,17 +6,19 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.manager.MediaServiceManager.AccountChangeListener
+import com.campsite1191.cove.di.MediaServiceEntryPoint
 import java.util.HashMap
 
 class AccountsData private constructor(appContext: Context) : AccountChangeListener {
     private val appPrefs: AppPrefs = AppPrefs.instance(appContext)
+    private val mediaServiceManager: MediaServiceManager = MediaServiceEntryPoint.from(appContext)
     private var isSelectAccountOnBootEnabled = false
     private var isNoneAccountHidden = false
     private var isPasswordAccepted = false
     private val passwords = HashMap<String?, PasswordItem>()
 
     init {
-        MediaServiceManager.instance().addAccountListener(this)
+        mediaServiceManager.addAccountListener(this)
         restoreState()
     }
 
@@ -47,7 +49,7 @@ class AccountsData private constructor(appContext: Context) : AccountChangeListe
 
     val accountPassword: String?
         get() {
-            val account = MediaServiceManager.instance().getSelectedAccount() ?: return null
+            val account = mediaServiceManager.getSelectedAccount() ?: return null
 
             var passwordItem = passwords[account.profileName]
 
@@ -97,7 +99,7 @@ class AccountsData private constructor(appContext: Context) : AccountChangeListe
      * Each account has its own password, even when another has its name (see Account.getProfileName)
      */
     private fun getProfileName(): String? {
-        val account = MediaServiceManager.instance().getSelectedAccount()
+        val account = mediaServiceManager.getSelectedAccount()
         return account?.profileName
     }
 

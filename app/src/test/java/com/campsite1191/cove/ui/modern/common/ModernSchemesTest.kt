@@ -1,6 +1,6 @@
 package com.campsite1191.cove.ui.modern.common
 
-import android.app.Application
+import com.campsite1191.cove.ui.main.MainApplication
 import android.content.Context
 import android.content.res.Resources
 import android.util.TypedValue
@@ -32,7 +32,7 @@ import org.robolectric.shadows.ShadowLog
  * Every color scheme has its modern looks (overlays, dialog) and they differ from each other
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33], application = Application::class)
+@Config(sdk = [33], application = MainApplication::class)
 // The app's Conscrypt has no native library here, and no TLS is used
 @ConscryptMode(ConscryptMode.Mode.OFF)
 // The checkboxes are drawn to read their colors

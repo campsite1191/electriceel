@@ -25,7 +25,7 @@ import com.campsite1191.cove.util.PasswordDialog
 import com.campsite1191.cove.util.Utils
 
 class AccountSettingsPresenter(context: Context) : BasePresenter<Void>(context) {
-    private val mMediaServiceManager: MediaServiceManager = MediaServiceManager.instance()
+    private val mMediaServiceManager: MediaServiceManager = getServiceManager()
 
     fun unhold() {
         sInstance = null

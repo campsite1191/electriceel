@@ -30,7 +30,7 @@ class SearchSettingsPresenter(context: Context) : BasePresenter<Void>(context) {
             },
             Runnable {
                 if (mSearchData.isSearchHistoryDisabled) {
-                    MediaServiceManager.instance().clearSearchHistory()
+                    getServiceManager().clearSearchHistory()
                 }
             }
         )

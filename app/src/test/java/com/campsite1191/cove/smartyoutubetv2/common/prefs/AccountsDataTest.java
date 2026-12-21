@@ -2,6 +2,7 @@ package com.campsite1191.cove.config.prefs;
 
 import com.campsite1191.cove.util.helpers.Helpers;
 import com.campsite1191.cove.manager.MediaServiceManager;
+import com.campsite1191.cove.di.MediaServiceEntryPoint;
 import com.campsite1191.cove.util.Utils;
 
 import org.junit.After;
@@ -96,7 +97,7 @@ public class AccountsDataTest {
         AccountsData old = (AccountsData) field.get(null);
 
         if (old != null) {
-            MediaServiceManager.instance().removeAccountListener(old);
+            MediaServiceEntryPoint.from(RuntimeEnvironment.getApplication()).removeAccountListener(old);
         }
 
         field.set(null, null);

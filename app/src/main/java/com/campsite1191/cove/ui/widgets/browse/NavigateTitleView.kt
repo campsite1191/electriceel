@@ -31,6 +31,7 @@ import com.campsite1191.cove.config.presenters.settings.AccountSettingsPresenter
 import com.campsite1191.cove.view.PlaybackView
 import com.campsite1191.cove.view.ViewManager
 import com.campsite1191.cove.manager.MediaServiceManager
+import com.campsite1191.cove.di.MediaServiceEntryPoint
 import com.campsite1191.cove.manager.MediaServiceManager.AccountChangeListener
 import com.campsite1191.cove.config.prefs.AiSListFilterData
 import com.campsite1191.cove.config.prefs.ChannelGroupFilterData
@@ -186,7 +187,7 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
             return
         }
 
-        MediaServiceManager.instance().addAccountListener(this)
+        MediaServiceEntryPoint.from(context).addAccountListener(this)
 
         setupButtons()
 
@@ -332,7 +333,7 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
             return
         }
 
-        val current = MediaServiceManager.instance().getSelectedAccount()
+        val current = MediaServiceEntryPoint.from(context).getSelectedAccount()
 
         if (current != null && current.avatarImageUrl != null) {
             loadIcon(accountView, current.avatarImageUrl!!, false)

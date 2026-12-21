@@ -19,6 +19,7 @@ import com.campsite1191.cove.presenter.dialogs.menu.providers.ContextMenuProvide
 import com.campsite1191.cove.presenter.service.SidebarService
 import com.campsite1191.cove.manager.CollaborationManager
 import com.campsite1191.cove.manager.MediaServiceManager
+import com.campsite1191.cove.di.MediaServiceEntryPoint
 import com.campsite1191.cove.manager.SubscriptionsManager
 import com.campsite1191.cove.util.ErrorMessages
 import com.campsite1191.cove.util.SimpleEditDialog
@@ -49,7 +50,7 @@ class ChannelGroupMenuProvider(context: Context, idx: Int) : ContextMenuProvider
         } else {
             MessageHelpers.showMessage(context, R.string.wait_data_loading)
 
-            MediaServiceManager.instance().loadMetadata(item, { metadata ->
+            MediaServiceEntryPoint.from(context).loadMetadata(item, { metadata ->
                 item.sync(metadata)
                 showGroupDialog(item, callback)
             }, {

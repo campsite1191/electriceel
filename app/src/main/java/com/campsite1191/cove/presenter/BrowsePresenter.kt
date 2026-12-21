@@ -91,6 +91,7 @@ import javax.inject.Singleton
 @Singleton
 class BrowsePresenter @Inject constructor(
     @ApplicationContext context: Context,
+    private val mMediaServiceManager: MediaServiceManager,
 ) : BasePresenter<BrowseView>(context), SectionPresenter, VideoGroupPresenter, AccountChangeListener {
     private val mSections: MutableList<BrowseSection> = ArrayList()
     private val mErrorSections: MutableList<BrowseSection> = ArrayList()
@@ -154,7 +155,7 @@ class BrowsePresenter @Inject constructor(
 
     init {
         mBrowseProcessor = BrowseProcessorManager(context) { video -> syncItem(video) }
-        MediaServiceManager.instance().addAccountListener(this)
+        mMediaServiceManager.addAccountListener(this)
         BlockedChannelResolver.instance(context).addListener { onBlockedChannelsFound() }
         initSectionMappings()
         // Read above: the Home rows and the pinned items refer to the groups by the ids they have now, before the sections are made
@@ -216,7 +217,7 @@ class BrowsePresenter @Inject constructor(
         }
 
         refreshIfNeeded()
-        MediaServiceManager.instance().warmUpPlaybackIfExpired()
+        mMediaServiceManager.warmUpPlaybackIfExpired()
     }
 
     private fun refreshIfNeeded() {
@@ -1520,7 +1521,7 @@ class BrowsePresenter @Inject constructor(
         }
 
         // While it loads, not after: the first video's player can take longer than the section
-        MediaServiceManager.instance().warmUpPlaybackOnLoad()
+        mMediaServiceManager.warmUpPlaybackOnLoad()
 
         // Not where Home is loaded: a load of its content elsewhere (e.g. the preview of KeywordFilterSettingsPresenter) runs alongside
         if (section.id == MediaGroup.TYPE_HOME) {
@@ -1542,7 +1543,7 @@ class BrowsePresenter @Inject constructor(
             .flatMapConcat { mediaGroups ->
                 val rows = createRowGroups(section, mediaGroups, groupIndex, isTopRowPending, duplicateFilter)
 
-                MediaServiceManager.instance().fillRowGroups(context, getShownRows(rows)) { group ->
+                mMediaServiceManager.fillRowGroups(context, getShownRows(rows)) { group ->
                     continueGroupObserve(group)
                 }.map { rows }
             }
@@ -1566,7 +1567,7 @@ class BrowsePresenter @Inject constructor(
 
                         view!!.updateSection(videoGroup)
                         mBrowseProcessor.process(videoGroup)
-                        MediaServiceManager.instance().warmUpPlaybackIfNeeded(videoGroup)
+                        mMediaServiceManager.warmUpPlaybackIfNeeded(videoGroup)
 
                         continueGroupIfNeeded(videoGroup, false)
                     }
@@ -1737,7 +1738,7 @@ class BrowsePresenter @Inject constructor(
         }
 
         // While it loads, not after: the first video's player can take longer than the section
-        MediaServiceManager.instance().warmUpPlaybackOnLoad()
+        mMediaServiceManager.warmUpPlaybackOnLoad()
         // The first page has no card to show and its next pages are read for some (e.g. Watch later's shorts further down): its end
         // isn't an empty section, the end of that reading is (see continueGroup)
         val isReadOn = AtomicBoolean()
@@ -1765,7 +1766,7 @@ class BrowsePresenter @Inject constructor(
                     )
                     view!!.updateSection(videoGroup)
                     mBrowseProcessor.process(videoGroup)
-                    MediaServiceManager.instance().warmUpPlaybackIfNeeded(videoGroup)
+                    mMediaServiceManager.warmUpPlaybackIfNeeded(videoGroup)
 
                     isReadOn.set(continueGroupIfNeeded(videoGroup) && videoGroup.isEmpty())
                 },
@@ -1924,7 +1925,7 @@ class BrowsePresenter @Inject constructor(
      * @return its next page is read
      */
     private fun continueGroupIfNeeded(group: VideoGroup, showLoading: Boolean): Boolean {
-        if (MediaServiceManager.instance().shouldContinueTheGroup(context, group, isGridSection())) {
+        if (mMediaServiceManager.shouldContinueTheGroup(context, group, isGridSection())) {
             continueGroup(group, showLoading)
             return true
         }

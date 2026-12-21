@@ -1,5 +1,6 @@
 package com.campsite1191.cove.manager
 
+import com.campsite1191.cove.di.MediaServiceEntryPoint
 import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
@@ -68,7 +69,7 @@ class WatchLaterManager private constructor(private val mContext: Context) {
     init {
         mLoader = Loader { YouTubeServiceManager.instance().getContentService().getWatchLaterVideoIdsObserve() }
         mAccountSource = AccountSource {
-            getAccountKey(MediaServiceManager.instance().getSelectedAccount())
+            getAccountKey(MediaServiceEntryPoint.from(mContext).getSelectedAccount())
         }
         mIdsFile = File(FileHelpers.getFilesDir(mContext), IDS_FILE)
         Coroutines.runAsync(Runnable { restoreIds() })

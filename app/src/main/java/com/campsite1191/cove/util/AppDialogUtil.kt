@@ -28,6 +28,7 @@ import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter.VideoMenuCallback
 import com.campsite1191.cove.view.ViewManager
 import com.campsite1191.cove.manager.MediaServiceManager
+import com.campsite1191.cove.di.MediaServiceEntryPoint
 import com.campsite1191.cove.manager.MusicAutoplayManager
 import com.campsite1191.cove.manager.PlaylistOrderKeeper
 import com.campsite1191.cove.manager.WatchLaterManager
@@ -1095,7 +1096,7 @@ class AppDialogUtil private constructor() {
             if (video.hasPlaylist()) {
                 showPlaylistOrderDialog(context, video.playlistId, onClose)
             } else if (video.belongsToUserPlaylists()) {
-                MediaServiceManager.instance().loadChannelUploads(video) { group ->
+                MediaServiceEntryPoint.from(context).loadChannelUploads(video) { group ->
                     val mediaItems = group?.mediaItems
                     if (mediaItems == null || mediaItems.isEmpty()) {
                         return@loadChannelUploads

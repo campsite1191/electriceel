@@ -83,6 +83,7 @@ import kotlin.math.min
 @AndroidEntryPoint
 class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountChangeListener {
     @Inject lateinit var searchPresenter: SearchPresenter
+    @Inject lateinit var mediaServiceManager: MediaServiceManager
     private val railModel = RailModel()
     private val handler = Handler(Looper.getMainLooper())
     @Inject lateinit var presenter: BrowsePresenter
@@ -215,7 +216,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
     override fun onViewCreated(@NonNull view: View, @Nullable savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        MediaServiceManager.instance().addAccountListener(this)
+        mediaServiceManager.addAccountListener(this)
         updateAccount()
 
         presenter.onViewInitialized()
@@ -262,7 +263,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
         if (this::clockUpdater.isInitialized) {
             clockUpdater.setEnabled(false)
         }
-        MediaServiceManager.instance().removeAccountListener(this)
+        mediaServiceManager.removeAccountListener(this)
         handler.removeCallbacksAndMessages(null)
     }
 
@@ -592,7 +593,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
     }
 
     override fun onAccountClicked() {
-        MediaServiceManager.instance().loadAccounts { accounts -> showAccountPicker(accounts) }
+        mediaServiceManager.loadAccounts { accounts -> showAccountPicker(accounts) }
     }
 
     override fun onAccountLongClicked() {
@@ -793,7 +794,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
             val accountPicker = ModernAccountPickerView.inflate(root)
             accountPicker.setListener(object : ModernAccountPickerView.Listener {
                 override fun onAccountSelected(@Nullable account: Account?) {
-                    val selected = MediaServiceManager.instance().getSelectedAccount()
+                    val selected = mediaServiceManager.getSelectedAccount()
                     AccountSelectionPresenter.instance(requireContext()).selectAccount(account)
 
                     // The top of the sidebar, not the section shown before
@@ -1069,7 +1070,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
             return
         }
 
-        val current = MediaServiceManager.instance().getSelectedAccount()
+        val current = mediaServiceManager.getSelectedAccount()
 
         shellState.accountName = if (current != null) current.name ?: current.email ?: ""
         else getString(com.campsite1191.cove.R.string.dialog_add_account)

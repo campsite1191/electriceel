@@ -24,6 +24,7 @@ import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.di.SearchEntryPoint
 import com.campsite1191.cove.di.ChannelUploadsEntryPoint
 import com.campsite1191.cove.manager.MediaServiceManager
+import com.campsite1191.cove.di.MediaServiceEntryPoint
 import com.campsite1191.cove.manager.MotherActivity
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
@@ -308,7 +309,7 @@ class ViewManager private constructor(appContext: Context) {
     fun clearCaches() {
         YouTubeServiceManager.instance().invalidateCache()
         // The poToken went with them: made again by the warm-up when the app is opened again (see MediaServiceManager#onCachesCleared)
-        Utils.post { MediaServiceManager.instance().onCachesCleared() }
+        Utils.post { MediaServiceEntryPoint.from(context).onCachesCleared() }
         // Note, also deletes cached flags (internal cache)
         // Note, deletes cached apks (external cache)
         deleteCacheButImages()

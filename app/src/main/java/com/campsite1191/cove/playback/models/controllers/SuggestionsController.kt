@@ -1115,7 +1115,7 @@ open class SuggestionsController : BasePlayerController() {
     private fun continueGroupIfNeeded(group: VideoGroup) {
         val player = getPlayer() ?: return
 
-        if (MediaServiceManager.instance().shouldContinueRowGroup(getContext(), group)) {
+        if (getServiceManager().shouldContinueRowGroup(getContext(), group)) {
             continueGroup(group, player.isSuggestionsShown())
         }
     }

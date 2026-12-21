@@ -1,5 +1,6 @@
 package com.campsite1191.cove.manager
 
+import com.campsite1191.cove.di.MediaServiceEntryPoint
 import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
@@ -46,7 +47,7 @@ class SubscriptionsManager private constructor(context: Context) {
             .map { toChannels(it) }
     }
     private var mAccountSource: AccountSource = AccountSource {
-        WatchLaterManager.getAccountKey(MediaServiceManager.instance().getSelectedAccount())
+        WatchLaterManager.getAccountKey(MediaServiceEntryPoint.from(context).getSelectedAccount())
     }
     private val mChannelsFile: File = File(FileHelpers.getFilesDir(context), CHANNELS_FILE)
 

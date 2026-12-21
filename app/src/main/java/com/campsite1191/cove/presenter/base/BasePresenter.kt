@@ -23,6 +23,7 @@ import com.campsite1191.cove.view.PlaybackView
 import com.campsite1191.cove.view.SearchView
 import com.campsite1191.cove.view.ViewManager
 import com.campsite1191.cove.manager.MediaServiceManager
+import com.campsite1191.cove.di.MediaServiceEntryPoint
 import com.campsite1191.cove.manager.ShownVideoFilter
 import com.campsite1191.cove.manager.TickleManager
 import com.campsite1191.cove.config.prefs.GeneralData
@@ -235,7 +236,7 @@ abstract class BasePresenter<T>(context: Context?) : Presenter<T> {
 
     protected fun getMediaItemService(): MediaItemService = YouTubeServiceManager.instance().getMediaItemService()
 
-    protected fun getServiceManager(): MediaServiceManager = MediaServiceManager.instance()
+    protected fun getServiceManager(): MediaServiceManager = MediaServiceEntryPoint.from(context)
 
     protected fun getViewManager(): ViewManager = ViewManager.instance(requireContext())
 

@@ -41,7 +41,7 @@ class AccountSelectionPresenter(context: Context) : BasePresenter<Void>(context)
     }
 
     fun nextAccountOrDialog() {
-        MediaServiceManager.instance().loadAccounts { accounts -> nextAccountOrDialog(accounts) }
+        getServiceManager().loadAccounts { accounts -> nextAccountOrDialog(accounts) }
     }
 
     fun unhold() {

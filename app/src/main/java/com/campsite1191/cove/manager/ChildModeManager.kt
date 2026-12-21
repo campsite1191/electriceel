@@ -32,12 +32,15 @@ import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
  * When they can't be read, only the channels known to be subscribed to open (see ContentService.getSubscribedChannelIdsObserve).
  */
 @Singleton
-class ChildModeManager @Inject constructor(@ApplicationContext private val mContext: Context) {
+class ChildModeManager @Inject constructor(
+    @ApplicationContext private val mContext: Context,
+    private val mMediaServiceManager: MediaServiceManager,
+) {
     private var mLoader: Loader = Loader {
         YouTubeServiceManager.instance().getContentService().getSubscribedChannelIdsObserve()
     }
     private var mAccountSource: AccountSource = AccountSource {
-        WatchLaterManager.getAccountKey(MediaServiceManager.instance().getSelectedAccount())
+        WatchLaterManager.getAccountKey(mMediaServiceManager.getSelectedAccount())
     }
     @Volatile
     private var mSnapshot: Snapshot? = null // null while no list is known

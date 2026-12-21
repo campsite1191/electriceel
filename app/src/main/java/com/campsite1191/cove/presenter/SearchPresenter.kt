@@ -35,6 +35,7 @@ import com.campsite1191.cove.di.AppDialogEntryPoint
 @Singleton
 class SearchPresenter @Inject constructor(
     @ApplicationContext context: Context,
+    private val mMediaServiceManager: MediaServiceManager,
 ) : BasePresenter<SearchView>(context), VideoGroupPresenter {
     private val mBrowseProcessor: BrowseProcessorManager = BrowseProcessorManager(context) { video -> syncItem(video) }
     private var mScrollAction: Job? = null
@@ -151,7 +152,7 @@ class SearchPresenter @Inject constructor(
 
     private fun appendRemoveSearchTagButton(settingsPresenter: AppDialogPresenter, item: Tag) {
         settingsPresenter.appendSingleButton(UiOptionItem.from(context!!.getString(R.string.remove_from_search_history)) { _ ->
-            MediaServiceManager.instance().removeSearchTag(item.tag)
+            mMediaServiceManager.removeSearchTag(item.tag)
             view!!.removeSearchTag(item)
             settingsPresenter.closeDialog()
         })
@@ -164,7 +165,7 @@ class SearchPresenter @Inject constructor(
                 currentContext,
                 currentContext.getString(R.string.clear_search_history)
             ) {
-                MediaServiceManager.instance().clearSearchHistory()
+                mMediaServiceManager.clearSearchHistory()
                 view!!.clearSearchTags()
                 settingsPresenter.closeDialog()
             }
@@ -349,7 +350,7 @@ class SearchPresenter @Inject constructor(
             view!!.showProgressBar(false)
         }
         if (getSearchData().isSearchHistoryDisabled) {
-            MediaServiceManager.instance().clearSearchHistory()
+            mMediaServiceManager.clearSearchHistory()
         }
         mBrowseProcessor.dispose()
     }

@@ -225,7 +225,7 @@ class AiSListReportPresenter private constructor(context: Context) : BasePresent
                 return ANONYMOUS
             }
 
-            val account = MediaServiceManager.instance().getSelectedAccount()
+            val account = getServiceManager().getSelectedAccount()
             val name = account?.name?.trim()
 
             return if (!name.isNullOrEmpty()) name else ANONYMOUS

@@ -8,6 +8,7 @@ import com.campsite1191.cove.playback.exoplayer.selector.ExoFormatItem;
 import com.campsite1191.cove.playback.exoplayer.selector.FormatItem;
 import com.campsite1191.cove.playback.exoplayer.selector.TrackSelectorManager;
 import com.campsite1191.cove.manager.MediaServiceManager;
+import com.campsite1191.cove.di.MediaServiceEntryPoint;
 import com.campsite1191.cove.util.Utils;
 
 import org.junit.After;
@@ -64,7 +65,7 @@ public class PlayerDataDefaultFormatTest {
                 prefs.removeListener(data);
             }
 
-            MediaServiceManager.instance().removeAccountListener(prefs);
+            MediaServiceEntryPoint.from(RuntimeEnvironment.getApplication()).removeAccountListener(prefs);
         }
 
         Utils.sHandler.removeCallbacksAndMessages(null);

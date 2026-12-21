@@ -44,6 +44,7 @@ import javax.inject.Singleton
 @Singleton
 class PlaybackPresenter @Inject constructor(
     @ApplicationContext context: Context,
+    private val mMediaServiceManager: MediaServiceManager,
 ) : BasePresenter<PlaybackView>(context), PlayerEventListener {
     private val mEventListeners: MutableList<PlayerEventListener> =
         object : CopyOnWriteArrayList<PlayerEventListener>() {
@@ -269,7 +270,7 @@ class PlaybackPresenter @Inject constructor(
         process(ViewEventListener::onViewResumed)
         // Back after a long time, the next video needn't wait for the poToken or the player's data (see
         // MediaServiceManager#warmUpPlaybackIfExpired), as from the browse screen
-        MediaServiceManager.instance().warmUpPlaybackIfExpired()
+        mMediaServiceManager.warmUpPlaybackIfExpired()
     }
 
     // End common events

@@ -14,6 +14,7 @@ import com.campsite1191.cove.util.prefs.SharedPreferencesBase
 import com.campsite1191.cove.presenter.service.SidebarService
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.manager.MediaServiceManager.AccountChangeListener
+import com.campsite1191.cove.di.MediaServiceEntryPoint
 import java.io.File
 import java.util.LinkedHashMap
 import java.util.LinkedHashSet
@@ -26,6 +27,7 @@ class AppPrefs private constructor(context: Context) : SharedPreferencesBase(con
      */
     private var isNewProfile = false
     private val listeners: WeakHashSet<ProfileChangeListener> = WeakHashSet()
+    private val mediaServiceManager: MediaServiceManager = MediaServiceEntryPoint.from(context)
 
     interface ProfileChangeListener {
         fun onProfileChanged()
@@ -62,7 +64,7 @@ class AppPrefs private constructor(context: Context) : SharedPreferencesBase(con
         migrateToProfileData(DeArrowData::class.java.simpleName)
         migrateToProfileData(SearchData.SEARCH_DATA)
         initSharedSettingsProfile()
-        MediaServiceManager.instance().addAccountListener(this)
+        mediaServiceManager.addAccountListener(this)
         initAccountProfile()
         // Before the owners of the settings read them: one that saves its defaults at once would make the profile look used
         isNewProfile = !hasProfileData()
@@ -106,9 +108,9 @@ class AppPrefs private constructor(context: Context) : SharedPreferencesBase(con
         // The accounts are kept in it
         GlobalPreferences.instance(context)
 
-        copySharedProfiles(MediaServiceManager.instance().getAccounts())
+        copySharedProfiles(mediaServiceManager.getAccounts())
 
-        val account = MediaServiceManager.instance().getSelectedAccount()
+        val account = mediaServiceManager.getSelectedAccount()
 
         takeRestoredSettings(account)
 
@@ -296,7 +298,7 @@ class AppPrefs private constructor(context: Context) : SharedPreferencesBase(con
     }
 
     override fun onAccountChanged(account: Account?) {
-        copySharedProfiles(MediaServiceManager.instance().getAccounts())
+        copySharedProfiles(mediaServiceManager.getAccounts())
         val isFromNone = account != null && isNoneProfile()
 
         if (isFromNone || isUnnamedProfile()) {

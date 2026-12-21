@@ -26,6 +26,10 @@ import com.campsite1191.cove.playback.models.service.VideoStateService
 import com.campsite1191.cove.presenter.ChannelPresenter
 import com.campsite1191.cove.di.ChannelUploadsEntryPoint
 import com.campsite1191.cove.di.ChildModeEntryPoint
+import com.campsite1191.cove.di.MediaServiceEntryPoint
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 import com.campsite1191.cove.config.prefs.AccountsData
 import com.campsite1191.cove.config.prefs.AppPrefs
 import com.campsite1191.cove.config.prefs.GeneralData
@@ -44,7 +48,8 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
-class MediaServiceManager private constructor() : OnAccountChange {
+@Singleton
+class MediaServiceManager @Inject constructor(@ApplicationContext context: Context) : OnAccountChange {
     private val mItemService: MediaItemService
     private val mContentService: ContentService
     private val mSignInService: SignInService
@@ -611,16 +616,6 @@ class MediaServiceManager private constructor() : OnAccountChange {
         private const val MIN_ROW_GROUP_SIZE = 5
         private const val MIN_SCALED_GRID_GROUP_SIZE = 35
         private const val MIN_SCALED_ROW_GROUP_SIZE = 10
-        private var sInstance: MediaServiceManager? = null
-
-        @JvmStatic
-        fun instance(): MediaServiceManager {
-            if (sInstance == null) {
-                sInstance = MediaServiceManager()
-            }
-
-            return sInstance!!
-        }
 
         /**
          * The formats of a video to play. In Child mode they're fetched without the account, so a video only a signed in adult may watch
@@ -671,7 +666,7 @@ class MediaServiceManager private constructor() : OnAccountChange {
 
             val atomicIndex = AtomicInteger(-1)
 
-            MediaServiceManager.instance().loadChannelRows(item, { groups ->
+            MediaServiceEntryPoint.from(context).loadChannelRows(item, { groups ->
                 LoadingManager.showLoading(context, false)
 
                 if (groups == null || groups.isEmpty()) {

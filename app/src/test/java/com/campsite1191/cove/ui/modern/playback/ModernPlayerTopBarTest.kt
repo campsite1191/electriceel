@@ -1,6 +1,6 @@
 package com.campsite1191.cove.ui.modern.playback
 
-import android.app.Application
+import com.campsite1191.cove.ui.main.MainApplication
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -35,7 +35,7 @@ import kotlin.math.abs
  * of the digits, with the same optical gap as the other metadata icons.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [31], application = Application::class, qualifiers = "w960dp-h540dp-xhdpi")
+@Config(sdk = [31], application = MainApplication::class, qualifiers = "w960dp-h540dp-xhdpi")
 @ConscryptMode(ConscryptMode.Mode.OFF)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ModernPlayerTopBarTest {

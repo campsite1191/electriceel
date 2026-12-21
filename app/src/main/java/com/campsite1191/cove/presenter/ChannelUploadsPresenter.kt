@@ -52,6 +52,7 @@ import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 @Singleton
 class ChannelUploadsPresenter @Inject constructor(
     @ApplicationContext context: Context,
+    private val mMediaServiceManager: MediaServiceManager,
 ) : BasePresenter<ChannelUploadsView>(context), VideoGroupPresenter {
     private val mBrowseProcessor: BrowseProcessorManager = BrowseProcessorManager(context) { video -> syncItem(video) }
     private val mScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -241,7 +242,7 @@ class ChannelUploadsPresenter @Inject constructor(
 
     private fun disposeActions() {
         Coroutines.disposeActions(mUpdateAction, mScrollAction)
-        MediaServiceManager.instance().disposeActions()
+        mMediaServiceManager.disposeActions()
         mBrowseProcessor.dispose()
     }
 
@@ -544,7 +545,7 @@ class ChannelUploadsPresenter @Inject constructor(
         val lastPage = group?.getMediaGroup()
 
         if (getKind() != null && view != null && mSearchQuery == null && lastPage != null && lastPage.nextPageKey != null &&
-            MediaServiceManager.instance().shouldContinueTheGroup(context, group, true)
+            mMediaServiceManager.shouldContinueTheGroup(context, group, true)
         ) {
             continueGroup(group)
         }

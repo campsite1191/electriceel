@@ -1,5 +1,7 @@
 package com.campsite1191.cove.manager
 
+import com.campsite1191.cove.di.MediaServiceEntryPoint
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.model.Video
@@ -21,7 +23,7 @@ class NotInterestedManager private constructor() {
     @Volatile
     private var mAccount: String? = null // the one they were marked with
     private var mAccountSource: AccountSource = AccountSource {
-        WatchLaterManager.getAccountKey(MediaServiceManager.instance().getSelectedAccount())
+        WatchLaterManager.getAccountKey(MediaServiceEntryPoint.from(GlobalPreferences.context()).getSelectedAccount())
     }
 
     fun interface AccountSource {

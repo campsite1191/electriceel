@@ -61,7 +61,7 @@ import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresenter(context) {
     private val mediaItemService: MediaItemService = YouTubeServiceManager.instance().getMediaItemService()
     private val dialogPresenter: AppDialogPresenter = AppDialogEntryPoint.from(context)
-    private val serviceManager: MediaServiceManager = MediaServiceManager.instance()
+    private val serviceManager: MediaServiceManager = getServiceManager()
     private var notInterestedAction: Job? = null
     private var subscribeAction: Job? = null
     private var likeAction: Job? = null
@@ -194,7 +194,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
         menu = getCardMenu(video, isInHistorySection, inBrowse && presenter.isPlaylistsSection())
         updateEnabledMenuItems()
 
-        MediaServiceManager.instance().authCheck(
+        getServiceManager().authCheck(
             { bootstrapPrepareAndShowDialogSigned() },
             { prepareAndShowDialogUnsigned() }
         )
@@ -275,7 +275,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
                 if (isInWatchLater && isWatchLaterPlaylist && callback != null) {
                     callback?.onItemAction(video, VideoMenuCallback.ACTION_REMOVE_FROM_PLAYLIST)
                 }
-                MediaServiceManager.instance().addRemoveFromWatchLaterPlaylist(
+                getServiceManager().addRemoveFromWatchLaterPlaylist(
                     video, !isInWatchLater
                 ) { error: Throwable? -> MessageHelpers.showLongMessage(context, ErrorMessages.describe(error)) }
                 dialogPresenter.closeDialog()
@@ -1008,7 +1008,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
 
         dialogPresenter.appendSingleButton(
             UiOptionItem.from(requireContext().getString(R.string.mark_as_watched)) {
-                MediaServiceManager.instance().updateHistory(video, video.getDurationMs())
+                getServiceManager().updateHistory(video, video.getDurationMs())
                 video.markFullyViewed()
                 VideoStateService.instance(context)?.save(State(video, video.getDurationMs()))
                 Playlist.instance().sync(video)

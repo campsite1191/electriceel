@@ -1650,7 +1650,7 @@ open class PlayerUIController : BasePlayerController() {
             items.add(
                 UiOptionItem.from(item.title, { optionItem ->
                     if (optionItem.isSelected()) {
-                        MediaServiceManager.instance().setNotificationState(item) { error ->
+                        getServiceManager().setNotificationState(item) { error ->
                             MessageHelpers.showMessage(getContext(), ErrorMessages.describe(error))
                         }
                         // The player may be gone by the time a row is picked (the video is held weakly, see PlaybackPresenter.getVideo)

@@ -342,7 +342,7 @@ class GeneralSettingsPresenter private constructor(context: Context) : BasePrese
             options.add(
                 UiOptionItem.from(
                     context!!.getString(pair[0]),
-                    { MediaServiceManager.instance().applyHistoryState(context, pair[1]) },
+                    { getServiceManager().applyHistoryState(context, pair[1]) },
                     mGeneralData.getHistoryState() == pair[1]
                 )
             )

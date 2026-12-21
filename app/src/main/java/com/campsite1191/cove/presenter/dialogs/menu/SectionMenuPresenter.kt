@@ -60,7 +60,7 @@ class SectionMenuPresenter private constructor(context: Context) : BaseMenuPrese
         val data = section.getData()
         video = if (data is Video) data else null
 
-        MediaServiceManager.instance().authCheck(
+        getServiceManager().authCheck(
             { obtainPlaylistsAndShowDialogSigned() },
             { prepareAndShowDialogUnsigned() }
         )
@@ -221,7 +221,7 @@ class SectionMenuPresenter private constructor(context: Context) : BaseMenuPrese
             UiOptionItem.from(requireContext().getString(R.string.mark_all_channels_watched)) {
                 dialogPresenter.closeDialog()
 
-                val serviceManager = MediaServiceManager.instance()
+                val serviceManager = getServiceManager()
 
                 MessageHelpers.showMessage(context, R.string.wait_data_loading)
 
@@ -250,7 +250,7 @@ class SectionMenuPresenter private constructor(context: Context) : BaseMenuPrese
                     dialogPresenter.closeDialog()
                     MessageHelpers.showMessage(context, R.string.wait_data_loading)
 
-                    MediaServiceManager.instance().removeWatchedFromWatchLater(
+                    getServiceManager().removeWatchedFromWatchLater(
                         requireContext(),
                         {
                             refreshWatchLaterSection()

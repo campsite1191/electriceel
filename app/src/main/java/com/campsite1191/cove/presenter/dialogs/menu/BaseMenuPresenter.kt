@@ -33,7 +33,7 @@ import com.campsite1191.cove.media.youtubeapi.playlist.PlaylistMergeResult
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeMediaItemService
 
 abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context) {
-    private val serviceManager: MediaServiceManager = MediaServiceManager.instance()
+    private val serviceManager: MediaServiceManager = getServiceManager()
     private var isPinToSidebarEnabled = false
     private var isSaveRemovePlaylistEnabled = false
     private var isCreatePlaylistEnabled = false

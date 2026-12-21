@@ -1700,7 +1700,7 @@ open class VideoLoaderController : BasePlayerController() {
     private fun isActionsRunning(): Boolean = Coroutines.isAnyActionRunning(mFormatInfoAction)
 
     private fun disposeActions() {
-        MediaServiceManager.instance().disposeActions()
+        getServiceManager().disposeActions()
         Coroutines.disposeActions(mFormatInfoAction, mMusicAutoplayAction, mRefreshStreamsAction)
         Utils.removeCallbacks(mReloadVideo, mLoadNext, mRestartEngine, mMetadataSync, mPrefetchNext, mRefreshStreams, mStopEndedLive)
         mReloadDueMs = -1
