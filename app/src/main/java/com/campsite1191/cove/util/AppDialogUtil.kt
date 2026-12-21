@@ -30,7 +30,7 @@ import com.campsite1191.cove.view.ViewManager
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.di.MediaServiceEntryPoint
 import com.campsite1191.cove.manager.MusicAutoplayManager
-import com.campsite1191.cove.manager.PlaylistOrderKeeper
+import com.campsite1191.cove.di.PlaylistOrderKeeperEntryPoint
 import com.campsite1191.cove.manager.WatchLaterManager
 import com.campsite1191.cove.di.WatchLaterEntryPoint
 import com.campsite1191.cove.config.prefs.CaptionStylesData
@@ -1077,7 +1077,7 @@ class AppDialogUtil private constructor() {
                 },
                 {
                     WatchLaterEntryPoint.from(context).onPlaylistEdited(playlistId, video, add)
-                    PlaylistOrderKeeper.onPlaylistEdited(context, playlistId, add)
+                    PlaylistOrderKeeperEntryPoint.from(context).onPlaylistEdited(playlistId, add)
                 }
             )
         }

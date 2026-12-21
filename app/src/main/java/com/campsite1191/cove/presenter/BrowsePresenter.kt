@@ -96,6 +96,7 @@ class BrowsePresenter @Inject constructor(
     private val mVideoCategoryManager: VideoCategoryManager,
     private val mAiSListManager: AiSListManager,
     private val mHiddenVideoResolver: HiddenVideoResolver,
+    private val mPlaylistOrderKeeper: PlaylistOrderKeeper,
 ) : BasePresenter<BrowseView>(context), SectionPresenter, VideoGroupPresenter, AccountChangeListener {
     private val mSections: MutableList<BrowseSection> = ArrayList()
     private val mErrorSections: MutableList<BrowseSection> = ArrayList()
@@ -346,8 +347,8 @@ class BrowsePresenter @Inject constructor(
         // Their videos, or their shorts (see getGridObservable)
         mGridMapping[MediaGroup.TYPE_HISTORY] = getContentService().getHistoryVideosObserve()
         mGridMapping[MediaGroup.TYPE_MY_VIDEOS] = getContentService().getMyVideosGridObserve()
-        mGridMapping[MediaGroup.TYPE_WATCH_LATER] = PlaylistOrderKeeper.beforeLoad(
-            context, WatchLaterManager.WATCH_LATER_PLAYLIST_ID, getContentService().getWatchLaterObserve()
+        mGridMapping[MediaGroup.TYPE_WATCH_LATER] = mPlaylistOrderKeeper.beforeLoad(
+            WatchLaterManager.WATCH_LATER_PLAYLIST_ID, getContentService().getWatchLaterObserve()
         )
         mGridMapping[MediaGroup.TYPE_CHANNEL_UPLOADS] = getContentService().getSubscribedChannelsByNewContentObserve()
         mGridMapping[MediaGroup.TYPE_NOTIFICATIONS] = getNotificationsService().getNotificationItemsObserve()
@@ -725,8 +726,8 @@ class BrowsePresenter @Inject constructor(
             MediaGroup.TYPE_MY_VIDEOS ->
                 if (isShorts) getContentService().getMyShortsObserve() else getContentService().getMyVideosGridObserve()
             MediaGroup.TYPE_WATCH_LATER ->
-                PlaylistOrderKeeper.beforeLoad(
-                    context, WatchLaterManager.WATCH_LATER_PLAYLIST_ID,
+                mPlaylistOrderKeeper.beforeLoad(
+                    WatchLaterManager.WATCH_LATER_PLAYLIST_ID,
                     if (isShorts) getContentService().getWatchLaterShortsObserve() else getContentService().getWatchLaterVideosObserve()
                 )
             else -> mGridMapping[sectionId]

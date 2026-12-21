@@ -2,6 +2,7 @@ package com.campsite1191.cove.manager;
 
 import android.content.Context;
 
+import com.campsite1191.cove.di.PlaylistOrderKeeperEntryPoint;
 import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService;
 import com.campsite1191.cove.util.prefs.GlobalPreferences;
 import com.campsite1191.cove.config.prefs.GeneralData;
@@ -35,6 +36,7 @@ public class PlaylistOrderKeeperTest {
     // What happened, in order: "send <playlist> <order>" and "load"
     private final List<String> mEvents = new ArrayList<>();
     private Context mContext;
+    private PlaylistOrderKeeper mKeeper;
     private GeneralData mGeneralData;
     private String mAccount = ACCOUNT;
     private boolean mIsSendFailing;
@@ -44,7 +46,8 @@ public class PlaylistOrderKeeperTest {
         mContext = RuntimeEnvironment.getApplication();
         GlobalPreferences.instance(mContext);
         mGeneralData = GeneralData.instance(mContext);
-        PlaylistOrderKeeper.setForTesting((playlistId, playlistOrder) -> TestFlows.unit(() -> {
+        mKeeper = PlaylistOrderKeeperEntryPoint.from(mContext);
+        mKeeper.setForTesting((playlistId, playlistOrder) -> TestFlows.unit(() -> {
             mEvents.add("send " + playlistId + " " + playlistOrder);
 
             if (mIsSendFailing) {
@@ -81,7 +84,7 @@ public class PlaylistOrderKeeperTest {
 
         load(WATCH_LATER);
         load(WATCH_LATER);
-        PlaylistOrderKeeper.setSentTimeForTesting(ACCOUNT, WATCH_LATER, 9 * MINUTE_MS);
+        mKeeper.setSentTimeForTesting(ACCOUNT, WATCH_LATER, 9 * MINUTE_MS);
         load(WATCH_LATER);
 
         assertEquals(Arrays.asList("send WL 1", "load", "load", "load"), mEvents);
@@ -90,7 +93,7 @@ public class PlaylistOrderKeeperTest {
     @Test
     public void reloadAfterThePeriod_sendsAgain() {
         mGeneralData.setPlaylistOrder(WATCH_LATER, MediaItemService.PLAYLIST_ORDER_ADDED_DATE_NEWER_FIRST);
-        PlaylistOrderKeeper.setSentTimeForTesting(ACCOUNT, WATCH_LATER, 11 * MINUTE_MS);
+        mKeeper.setSentTimeForTesting(ACCOUNT, WATCH_LATER, 11 * MINUTE_MS);
 
         load(WATCH_LATER);
 
@@ -137,18 +140,17 @@ public class PlaylistOrderKeeperTest {
     public void add_sendsTheOrder_removeDoesNot() {
         mGeneralData.setPlaylistOrder(WATCH_LATER, MediaItemService.PLAYLIST_ORDER_ADDED_DATE_NEWER_FIRST);
 
-        PlaylistOrderKeeper.onPlaylistEdited(mContext, WATCH_LATER, false);
-        PlaylistOrderKeeper.onPlaylistEdited(null, WATCH_LATER, true);
+        mKeeper.onPlaylistEdited(WATCH_LATER, false);
         assertEquals(Collections.emptyList(), mEvents);
 
-        PlaylistOrderKeeper.onPlaylistEdited(mContext, WATCH_LATER, true);
-        PlaylistOrderKeeper.onPlaylistEdited(mContext, WATCH_LATER, true);
+        mKeeper.onPlaylistEdited(WATCH_LATER, true);
+        mKeeper.onPlaylistEdited(WATCH_LATER, true);
         load(WATCH_LATER);
 
         assertEquals(Arrays.asList("send WL 1", "load"), mEvents);
     }
 
     private void load(String playlistId) {
-        TestFlows.collect(PlaylistOrderKeeper.beforeLoad(mContext, playlistId, TestFlows.fromCallable(() -> mEvents.add("load"))));
+        TestFlows.collect(mKeeper.beforeLoad(playlistId, TestFlows.fromCallable(() -> mEvents.add("load"))));
     }
 }

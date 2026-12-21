@@ -54,6 +54,7 @@ class ChannelUploadsPresenter @Inject constructor(
     @ApplicationContext context: Context,
     private val mMediaServiceManager: MediaServiceManager,
     private val mHiddenVideoResolver: HiddenVideoResolver,
+    private val mPlaylistOrderKeeper: PlaylistOrderKeeper,
 ) : BasePresenter<ChannelUploadsView>(context), VideoGroupPresenter {
     private val mBrowseProcessor: BrowseProcessorManager = BrowseProcessorManager(context) { video -> syncItem(video) }
     private val mScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -230,7 +231,7 @@ class ChannelUploadsPresenter @Inject constructor(
         }
 
         // A playlist, e.g. a pinned one or one opened with Open playlist (a card of the Playlists section: see MediaServiceManager.loadChannelRows)
-        return PlaylistOrderKeeper.beforeLoad(context, item.findPlaylistId(), uploads)
+        return mPlaylistOrderKeeper.beforeLoad(item.findPlaylistId(), uploads)
     }
 
     fun getChannel(): Video? = mChannel

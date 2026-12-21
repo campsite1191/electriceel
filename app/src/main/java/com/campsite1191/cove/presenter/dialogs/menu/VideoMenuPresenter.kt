@@ -27,6 +27,7 @@ import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.di.BlockedChannelManagerEntryPoint
 import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.di.NotInterestedManagerEntryPoint
+import com.campsite1191.cove.di.PlaylistOrderKeeperEntryPoint
 import com.campsite1191.cove.presenter.ChannelPresenter
 import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.di.ChannelUploadsEntryPoint
@@ -64,6 +65,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
     private val mediaItemService: MediaItemService = YouTubeServiceManager.instance().getMediaItemService()
     private val dialogPresenter: AppDialogPresenter = AppDialogEntryPoint.from(context)
     private val notInterestedManager: NotInterestedManager = NotInterestedManagerEntryPoint.from(context)
+    private val playlistOrderKeeper: PlaylistOrderKeeper = PlaylistOrderKeeperEntryPoint.from(context)
     private val serviceManager: MediaServiceManager = getServiceManager()
     private var notInterestedAction: Job? = null
     private var subscribeAction: Job? = null
@@ -1372,7 +1374,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
                 { error: Throwable? -> MessageHelpers.showLongMessage(context, ErrorMessages.describe(error)) },
                 {
                     WatchLaterEntryPoint.from(context).onPlaylistEdited(playlistId, video, true)
-                    PlaylistOrderKeeper.onPlaylistEdited(context, playlistId, true)
+                    playlistOrderKeeper.onPlaylistEdited(playlistId, true)
                 }
             )
             dialogPresenter.closeDialog()

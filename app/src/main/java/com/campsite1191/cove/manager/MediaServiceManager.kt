@@ -53,6 +53,7 @@ class MediaServiceManager @Inject constructor(
     @ApplicationContext context: Context,
     private val mWatchLaterManager: WatchLaterManager,
     private val mHiddenVideoResolver: HiddenVideoResolver,
+    private val mPlaylistOrderKeeper: PlaylistOrderKeeper,
 ) : OnAccountChange {
     private val mItemService: MediaItemService
     private val mContentService: ContentService
@@ -223,7 +224,7 @@ class MediaServiceManager @Inject constructor(
             mContentService.getChannelObserve(item.channelId)
         }
         // A playlist opened as a channel, e.g. a card of the Playlists section
-        var observable = PlaylistOrderKeeper.beforeLoad(GlobalPreferences.context(), item.findPlaylistId(), channel)
+        var observable = mPlaylistOrderKeeper.beforeLoad(item.findPlaylistId(), channel)
 
         // A playlist with the Videos/Shorts toggle: its page tells its shorts as its next pages do (see ChannelUploadsPresenter.markShorts)
         if (isShown && PlaylistSearch.getSearchablePlaylistId(item) != null) {
@@ -542,7 +543,7 @@ class MediaServiceManager @Inject constructor(
                         },
                         onFinish = {
                             mWatchLaterManager.onPlaylistEdited(watchLater.playlistId, video, isAdd)
-                            PlaylistOrderKeeper.onPlaylistEdited(GlobalPreferences.context(), watchLater.playlistId, isAdd)
+                            mPlaylistOrderKeeper.onPlaylistEdited(watchLater.playlistId, isAdd)
                         }
                     )
                 },
