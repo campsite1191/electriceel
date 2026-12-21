@@ -11,6 +11,8 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 
 /**
  * App-wide bindings. Bridged from the legacy `instance(context)` accessors first, so they can be removed one by one as
@@ -30,4 +32,11 @@ object AppModule {
     @Provides
     @Singleton
     fun provideMediaItemService(): MediaItemService = YouTubeServiceManager.instance().getMediaItemService()
+
+    /**
+     * The main thread, where the group filler does its short holds (see GroupFiller). Tests pass their own dispatcher.
+     */
+    @Provides
+    @Singleton
+    fun provideMainDispatcher(): CoroutineDispatcher = Dispatchers.Main
 }

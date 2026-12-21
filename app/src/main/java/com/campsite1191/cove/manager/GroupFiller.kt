@@ -2,9 +2,10 @@ package com.campsite1191.cove.manager
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.model.VideoGroup
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -20,15 +21,14 @@ import kotlinx.coroutines.flow.map
  * Gives a group that lost its videos to Hide content its next pages until it has enough cards to fill the screen.<br></br>
  * A group collects its pages (see VideoGroup.from), so its size is all its cards.
  */
-class GroupFiller(private val mDispatcher: CoroutineDispatcher) {
+@Singleton
+class GroupFiller @Inject constructor(private val mDispatcher: CoroutineDispatcher) {
     // Group -> the pages it got while it was short
     private val mPages: MutableMap<VideoGroup, Int> = WeakHashMap()
 
     fun interface Continuation {
         fun continueGroup(group: VideoGroup): Flow<MediaGroup>
     }
-
-    constructor() : this(Dispatchers.Main)
 
     /**
      * Counts the page when the group needs it

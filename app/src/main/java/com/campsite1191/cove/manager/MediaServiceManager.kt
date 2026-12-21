@@ -54,6 +54,7 @@ class MediaServiceManager @Inject constructor(
     private val mWatchLaterManager: WatchLaterManager,
     private val mHiddenVideoResolver: HiddenVideoResolver,
     private val mPlaylistOrderKeeper: PlaylistOrderKeeper,
+    private val mGroupFiller: GroupFiller,
 ) : OnAccountChange {
     private val mItemService: MediaItemService
     private val mContentService: ContentService
@@ -67,7 +68,6 @@ class MediaServiceManager @Inject constructor(
     private var mPlaylistGroupAction: Job? = null
     private var mPlaylistInfosAction: Job? = null
     private var mHistoryAction: Job? = null
-    private val mGroupFiller = GroupFiller()
     private val mAccountListeners: MutableList<AccountChangeListener> = CopyOnWriteArrayList()
     private var mIsPlaybackWarmedUp = false
 
