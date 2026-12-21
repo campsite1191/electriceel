@@ -7,7 +7,6 @@ import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.ChannelPresenter
 import com.campsite1191.cove.presenter.dialogs.CollaboratorsPresenter
@@ -19,13 +18,18 @@ import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.di.ChannelEntryPoint
 import com.campsite1191.cove.di.SubscriptionsEntryPoint
 import com.campsite1191.cove.config.prefs.MainUIData
-import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.Job
 
-class ChannelUploadsMenuPresenter private constructor(context: Context) : BaseMenuPresenter(context) {
-    private val itemManager: MediaItemService = YouTubeServiceManager.instance().getMediaItemService()
-    private val dialogPresenter: AppDialogPresenter = AppDialogEntryPoint.from(context)
-    private val serviceManager: MediaServiceManager = getServiceManager()
+@Singleton
+class ChannelUploadsMenuPresenter @Inject constructor(
+    @ApplicationContext context: Context,
+    private val itemManager: MediaItemService,
+    private val dialogPresenter: AppDialogPresenter,
+    private val serviceManager: MediaServiceManager,
+) : BaseMenuPresenter(context) {
     private var unsubscribeAction: Job? = null
     private var video: Video? = null
     private var callback: VideoMenuCallback? = null
@@ -175,9 +179,4 @@ class ChannelUploadsMenuPresenter private constructor(context: Context) : BaseMe
     }
 
     private fun requireContext(): Context = checkNotNull(context) { "No context" }
-
-    companion object {
-        @JvmStatic
-        fun instance(context: Context): ChannelUploadsMenuPresenter = ChannelUploadsMenuPresenter(context)
-    }
 }

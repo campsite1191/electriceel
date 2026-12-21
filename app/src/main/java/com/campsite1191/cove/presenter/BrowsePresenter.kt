@@ -95,6 +95,7 @@ import javax.inject.Singleton
 class BrowsePresenter @Inject constructor(
     @ApplicationContext context: Context,
     private val mVideoActionPresenter: VideoActionPresenter,
+    private val mChannelUploadsMenuPresenter: ChannelUploadsMenuPresenter,
     private val mMediaServiceManager: MediaServiceManager,
     private val mVideoCategoryManager: VideoCategoryManager,
     private val mAiSListManager: AiSListManager,
@@ -813,7 +814,7 @@ class BrowsePresenter @Inject constructor(
         }
 
         if (belongsToChannelUploads(item)) { // We need to be sure we exactly on Channels section
-            ChannelUploadsMenuPresenter.instance(context!!).showMenu(item) { videoItem, action ->
+            mChannelUploadsMenuPresenter.also { it.context = context }.showMenu(item) { videoItem, action ->
                 if (action == VideoMenuCallback.ACTION_UNSUBSCRIBE) { // works with any uploads section look
                     // The card of the channel unsubscribed from: another one's when it was picked among a collaboration's channels
                     removeItem(videoItem)
