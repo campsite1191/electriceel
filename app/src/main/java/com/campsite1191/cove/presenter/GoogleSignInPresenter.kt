@@ -9,12 +9,12 @@ import com.campsite1191.cove.util.ErrorMessages
 import kotlinx.coroutines.Job
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
-class GoogleSignInPresenter private constructor(context: Context?) : SignInPresenter(context) {
+class GoogleSignInPresenter private constructor(context: Context) : SignInPresenter(context) {
     private val signInService: GoogleSignInService = GoogleSignInService.instance()
     private var signInAction: Job? = null
     private var callback: Runnable? = null
 
-    override fun unhold() {
+    fun unhold() {
         Coroutines.disposeActions(signInAction)
         instance = null
     }
@@ -75,7 +75,7 @@ class GoogleSignInPresenter private constructor(context: Context?) : SignInPrese
 
         @JvmStatic
         fun instance(context: Context?): GoogleSignInPresenter {
-            val current = instance ?: GoogleSignInPresenter(context).also { instance = it }
+            val current = instance ?: GoogleSignInPresenter(checkNotNull(context)).also { instance = it }
 
             current.context = context
 

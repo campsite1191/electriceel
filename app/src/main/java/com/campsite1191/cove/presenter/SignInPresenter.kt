@@ -1,18 +1,18 @@
 package com.campsite1191.cove.presenter
 
-import android.annotation.SuppressLint
 import android.content.Context
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.view.SignInView
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
-open class SignInPresenter protected constructor(context: Context?) : BasePresenter<SignInView>(context) {
+@Singleton
+open class SignInPresenter @Inject constructor(
+    @ApplicationContext context: Context,
+) : BasePresenter<SignInView>(context) {
     private var presenter: SignInPresenter? = null
     private var waiting = false
-
-    override fun onViewDestroyed() {
-        super.onViewDestroyed()
-        unhold()
-    }
 
     override fun onViewInitialized() {
         if (javaClass != SignInPresenter::class.java) {
@@ -67,23 +67,5 @@ open class SignInPresenter protected constructor(context: Context?) : BasePresen
     open fun start() {
         getViewManager().startView(SignInView::class.java)
         doWait(true)
-    }
-
-    open fun unhold() {
-        instance = null
-    }
-
-    companion object {
-        @SuppressLint("StaticFieldLeak")
-        private var instance: SignInPresenter? = null
-
-        @JvmStatic
-        fun instance(context: Context?): SignInPresenter {
-            val current = instance ?: SignInPresenter(context).also { instance = it }
-
-            current.context = context
-
-            return current
-        }
     }
 }

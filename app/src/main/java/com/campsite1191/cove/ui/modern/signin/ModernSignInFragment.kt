@@ -60,6 +60,8 @@ import com.campsite1191.cove.util.QrCodeEncoder
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.modern.compose.rememberModernPalette
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -79,14 +81,14 @@ data class SignInUiState(
  * Sign in: actions on the start side, QR code and user code on the end side, in Compose with a StateFlow
  * driven by the sign-in presenter callbacks.
  */
+@AndroidEntryPoint
 class ModernSignInFragment : Fragment(), SignInView {
-    private lateinit var presenter: SignInPresenter
+    @Inject lateinit var presenter: SignInPresenter
     private lateinit var mutableState: MutableStateFlow<SignInUiState>
     val state: StateFlow<SignInUiState> get() = mutableState.asStateFlow()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        presenter = SignInPresenter.instance(context)
         presenter.view = this
     }
 

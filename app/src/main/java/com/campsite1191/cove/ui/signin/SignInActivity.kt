@@ -4,7 +4,9 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.leanback.app.GuidedStepSupportFragment
 import com.campsite1191.cove.ui.common.LeanbackActivity
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class SignInActivity : LeanbackActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

@@ -17,15 +17,17 @@ import com.campsite1191.cove.presenter.YTSignInPresenter
 import com.campsite1191.cove.view.SignInView
 import com.campsite1191.cove.util.QrCodeEncoder
 import com.campsite1191.cove.util.Utils
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
+@AndroidEntryPoint
 class SignInFragment : GuidedStepSupportFragment(), SignInView {
-    private lateinit var signInPresenter: SignInPresenter
+    @Inject lateinit var signInPresenter: SignInPresenter
     private var fullSignInUrl: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        signInPresenter = SignInPresenter.instance(context)
         signInPresenter.view = this
     }
 

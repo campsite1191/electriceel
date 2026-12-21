@@ -11,11 +11,11 @@ import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import kotlinx.coroutines.Job
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
-class YTSignInPresenter private constructor(context: Context?) : SignInPresenter(context) {
+class YTSignInPresenter private constructor(context: Context) : SignInPresenter(context) {
     private val service: ServiceManager = YouTubeServiceManager.instance()
     private var signInAction: Job? = null
 
-    override fun unhold() {
+    fun unhold() {
         Coroutines.disposeActions(signInAction)
         instance = null
     }
@@ -73,7 +73,7 @@ class YTSignInPresenter private constructor(context: Context?) : SignInPresenter
 
         @JvmStatic
         fun instance(context: Context?): YTSignInPresenter {
-            val current = instance ?: YTSignInPresenter(context).also { instance = it }
+            val current = instance ?: YTSignInPresenter(checkNotNull(context)).also { instance = it }
 
             current.context = context
 
