@@ -88,6 +88,7 @@ import kotlinx.coroutines.flow.flow
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
+import javax.inject.Provider
 import javax.inject.Singleton
 
 @Singleton
@@ -101,6 +102,8 @@ class BrowsePresenter @Inject constructor(
     private val mBlockedChannelResolver: BlockedChannelResolver,
     private val mHomeRowOrderer: HomeRowOrderer,
     browseProcessorManager: BrowseProcessorManager,
+    // A new filter for each section load: the rows of one load share it, other loads don't
+    private val mDuplicateFilterProvider: Provider<DuplicateFilter>,
 ) : BasePresenter<BrowseView>(context), SectionPresenter, VideoGroupPresenter, AccountChangeListener {
     private val mSections: MutableList<BrowseSection> = ArrayList()
     private val mErrorSections: MutableList<BrowseSection> = ArrayList()
@@ -1542,7 +1545,7 @@ class BrowsePresenter @Inject constructor(
         // The top row (Recommended) mixes everything: the categories leave it its single video (see VideoGroup.hideCategoryRowIfNeeded)
         val isTopRowPending = AtomicBoolean(true)
         // The rows of this load share it: a video is kept by the first row that has it
-        val duplicateFilter = if (DuplicatesData.instance(context).isSectionEnabled(section.id)) DuplicateFilter() else null
+        val duplicateFilter = if (DuplicatesData.instance(context).isSectionEnabled(section.id)) mDuplicateFilterProvider.get() else null
 
         val updateAction = mHiddenVideoResolver.resolveGroups(
             mVideoCategoryManager.resolveGroups(groups)!!, section

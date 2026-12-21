@@ -4,13 +4,16 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.model.Video
 
 import java.util.HashSet
+import javax.inject.Inject
 
 /**
  * The videos already in the rows of a section, so each is shown once (see DuplicatesData). A load of the section has its own.<br></br>
  * The first card stays: the rows are created top to bottom, and the pages a row gets later come after the rows below it,
  * so they're left out before they're shown, never taken out of a row.
+ *
+ * Not a singleton: the seen videos belong to one load, and each load gets its own from the graph.
  */
-class DuplicateFilter {
+class DuplicateFilter @Inject constructor() {
     private val mKeys: MutableSet<String> = HashSet()
 
     /**
