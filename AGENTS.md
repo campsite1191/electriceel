@@ -1,7 +1,7 @@
 # ElectricEel working spec
 
-Android TV YouTube client (fork of cygnusx-1-org/electriceel). Mixed Java/Kotlin;
-the modern skin is on Jetpack Compose. Goal: whole monorepo in idiomatic Kotlin.
+Android TV YouTube client (fork of cygnusx-1-org/electriceel). Kotlin throughout;
+the modern skin is on Jetpack Compose.
 
 ## Build & test
 
@@ -11,18 +11,15 @@ export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
 export ANDROID_SDK_ROOT=$ANDROID_HOME
 ```
 
-- Compile: `./gradlew :common:compileDebugKotlin :smarttubetv:compileDebugKotlin`
-- Tests: `:common:testDebugUnitTest`, `:smarttubetv:testDebugUnitTest`,
-  `:sharedutils:testDebugUnitTest`, `:mediaserviceinterfaces:testDebugUnitTest`,
-  `:youtubeapi:testDebugUnitTest` (signed API tests need a signed-in test account).
+- Compile: `./gradlew :app:compileDebugKotlin`
+- Tests: `:app:testDebugUnitTest` (the signed API tests need a signed-in test account).
 - Targeted: add `--tests "*ClassName*"`.
 - Gradle configuration cache is on.
 
 ## Modules
 
-`:smarttubetv` `:common` `:sabr`
-`SharedModules/`: `:sharedutils` `:sharedtests`
-`MediaServiceCore/`: `:youtubeapi` `:mediaserviceinterfaces`
+`:app` is the only Gradle module; its packages (browse, playback, media, diagnostics, config, …)
+carry the old module boundaries.
 No forks left: `androidx.leanback` and `androidx.fragment` are the upstream artifacts.
 
 ## Code rules

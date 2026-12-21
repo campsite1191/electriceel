@@ -1,7 +1,0 @@
-def rootDir = gradle.ext.mediaServiceCoreRoot
-
-// bundled SharedModules beside this directory (or nested in a standalone checkout)
-gradle.ext.sharedModulesRoot = new File(rootDir, '../SharedModules').exists() ? new File(rootDir, '../SharedModules') : new File(rootDir, './SharedModules')
-apply from: new File(gradle.ext.sharedModulesRoot, 'core_settings.gradle')
-
-// The media service modules were merged into the top-level :media module (see ../media).

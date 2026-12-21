@@ -1,45 +1,5 @@
 # Electric Eel
 
-<p align="center" style="margin-top: -2em;">
-<a href="https://discord.gg/vDuSpJEDrW"><picture><source height="24px" media="(prefers-color-scheme: dark)" srcset="/assets/icons/Discord.png" /><img height="24px" src="/assets/icons/Discord.png" /></picture></a>
-<a href="https://t.me/electric_eel_en"><picture><source height="24px" media="(prefers-color-scheme: dark)" srcset="/assets/icons/telegram.png" /><img height="24px" src="/assets/icons/telegram.png" /></picture></a>
-<hr style="display: inline-block; width: 100%; border: 1px dotted #ff00cc;">
-  
-## Screenshots
-![The app collage 1](./images/collage14.png)
-![The app collage 2](./images/collage15.png)
-![The app collage 3](./images/collage16.png)
-![The app collage 4](./images/collage17.png)
-![The app collage 5](./images/collage18.png)
-![The app collage 6](./images/collage19.png)
-![The app collage 7](./images/collage20.png)
-![The app collage 8](./images/collage21.png)
-
-
-## Video comparisons between SmartTube, SmartTube Beta, and Electric Eel
-<table>
-  <tr>
-    <td width="50%" align="center">
-      <b>Regular video</b><br>
-      <a href="https://youtu.be/IjErYIyzDeU"><img src="images/regular-5s.png" width="100%" alt="Regular video"></a>
-    </td>
-    <td width="50%" align="center">
-      <b>Livestream</b><br>
-      <a href="https://youtu.be/c7PjOPakeDM"><img src="images/live-5s.png" width="100%" alt="Livestream"></a>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" align="center">
-      <b>Low latency livestream</b><br>
-      <a href="https://youtu.be/AEc5TQJRbWw"><img src="images/lowlatency-5s.png" width="100%" alt="Low latency livestream"></a>
-    </td>
-    <td width="50%" align="center">
-      <b>Ultra low latency livestream</b><br>
-      <a href="https://youtu.be/XJ779vOEkIA"><img src="images/ultralowlatency-5s.png" width="100%" alt="Ultra low latency livestream"></a>
-    </td>
-  </tr>
-</table>
-
 ## Description
 Electric Eel is a fork of [SmartTube](https://github.com/yuliskov/SmartTube), and is a free and open-source media client for Android TVs and TV boxes.
 
@@ -108,8 +68,6 @@ You can install [Discoverium](https://github.com/cygnusx-1-org/Discoverium/), an
 A method of installation the first time is to use [LocalSend](https://localsend.org/).
 
 ### Downloader codes
-<a href="https://play.google.com/store/apps/details?id=com.esaba.downloader&hl=en_US"><picture><source height="72px" media="(prefers-color-scheme: dark)" srcset="/assets/icons/Downloader.png" /><img height="72px" src="/assets/icons/Downloader.png" /></picture></a>
-
 **8248268** `ElectricEel_stable_arm64-v8a.apk`
 
 **5531853** `ElectricEel_stable_armeabi-v7a.apk`
@@ -120,11 +78,6 @@ The app has a built-in updater. You only need to follow the installation procedu
 
 If the installation fails, either your **disk space is full** or the update didn't download correctly; clear up space and try updating again (_Settings > Updates > Check for updates_).
 
-## Donations
-[<img src="./assets/badges/buymeacoffee_badge.png"
-    alt="Buy me a coffee"
-    height="80">](https://buymeacoffee.com/edgan)
-
 ## Test hardware
 - [Nvidia Shield Pro 2019](https://www.bestbuy.com/product/nvidia-shield-android-tv-pro-16gb-4k-hdr-streaming-device-with-google-assistant-and-geforce-now-black/J3L2TZ9S46/sku/6370425) (3gb RAM, 16gb storage, WiFi 802.11ac, Gigabit Ethernet)
 - [FireTV Stick 4K MAX Gen2](https://www.bestbuy.com/product/amazon-fire-tv-stick-2nd-gen-4k-max-streaming-device-wi-fi-6e-ambient-experience-16-gb-free-live-tv-black/J39HW6PCWK) (2gb RAM, 16gb storage, WiFi 6E)
@@ -134,7 +87,6 @@ If the installation fails, either your **disk space is full** or the update didn
 > [!IMPORTANT]  
 > Starting in October 2025 new Amazon FireTV devices no longer run Android under the hood. Electric Eel will **not** be compatible with the Fire Stick 4k Select and newer devices which run Amazon's own VegaOS.
 
-![Device support image](images/new/compatibility.png)
 * **Supported:** all Android TVs and TV boxes (incl. All FireTV devices released before Oct. 2025, NVIDIA Shield & Chromecast with Google TV), even older ones with Android 7.0 (Nougat).
 * **Not supported:** Smartphones, non-Android platforms like Samsung Tizen, LG webOS, Apple TV, etc.
 

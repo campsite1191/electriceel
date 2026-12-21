@@ -3,7 +3,7 @@ name: Build Debug APK
 on:
   push:
     branches: [ "**" ]
-    # A version tag (the versionName in smarttubetv/build.gradle) publishes a release
+    # A version tag (the versionName in app/build.gradle) publishes a release
     # after the build: see "Create releases" below
     tags: [ "[0-9]*" ]
   workflow_dispatch:
@@ -47,9 +47,9 @@ jobs:
           # The run number is a version part of its own: the update checker compares a
           # part's leading digits and ignores the rest, so "-nightly-63" would equal "-nightly-62".
           if [ "${{ github.ref_type }}" != "tag" ]; then
-            sed -i "s/versionName \"\(.*\)\"/versionName \"\1.${{ github.run_number }}\"/" smarttubetv/build.gradle
+            sed -i "s/versionName \"\(.*\)\"/versionName \"\1.${{ github.run_number }}\"/" app/build.gradle
           fi
-          echo "VERSION_NAME=$(grep "versionName" smarttubetv/build.gradle | head -n 1 | awk -F'"' '{print $2}')" >> $GITHUB_OUTPUT
+          echo "VERSION_NAME=$(grep "versionName" app/build.gradle | head -n 1 | awk -F'"' '{print $2}')" >> $GITHUB_OUTPUT
 
       - name: Configure Build Signing
         if: ${{ env.HAS_SIGNING_KEY == 'true' }}
@@ -77,18 +77,18 @@ jobs:
 
       - name: Unit Tests with Gradle
         if: github.ref == 'refs/heads/master'
-        run: ./gradlew :common:testDebugUnitTest :smarttubetv:testDebugUnitTest
+        run: ./gradlew :app:testDebugUnitTest
 
       # Without the signing key a release APK is unsigned and doesn't install: the debug one is signed with the key of the build
       - name: Build with Gradle
         run: |
           if [ "${{ github.ref_type }}" = "tag" ]; then
             ./gradlew assembleRelease
-            echo "APK_DIR=electriceel/smarttubetv/build/outputs/apk/release" >> $GITHUB_ENV
+            echo "APK_DIR=electriceel/app/build/outputs/apk/release" >> $GITHUB_ENV
           else
             if [ "$HAS_SIGNING_KEY" = "true" ]; then VARIANT=Release; else VARIANT=Debug; fi
             ./gradlew assemble$VARIANT
-            echo "APK_DIR=electriceel/smarttubetv/build/outputs/apk/${VARIANT,,}" >> $GITHUB_ENV
+            echo "APK_DIR=electriceel/app/build/outputs/apk/${VARIANT,,}" >> $GITHUB_ENV
           fi
 
       - name: Check Release Prerequisites
@@ -99,7 +99,7 @@ jobs:
             exit 1
           fi
           if [ "${{ steps.get_version.outputs.VERSION_NAME }}" != "${GITHUB_REF_NAME}" ]; then
-            echo "Tag ${GITHUB_REF_NAME} does not match versionName ${{ steps.get_version.outputs.VERSION_NAME }} in smarttubetv/build.gradle."
+            echo "Tag ${GITHUB_REF_NAME} does not match versionName ${{ steps.get_version.outputs.VERSION_NAME }} in app/build.gradle."
             exit 1
           fi
 
@@ -109,7 +109,7 @@ jobs:
           GH_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
           VERSION_NAME: ${{ steps.get_version.outputs.VERSION_NAME }}
         run: |
-          APK_DIR="smarttubetv/build/outputs/apk/release"
+          APK_DIR="app/build/outputs/apk/release"
           # This fork publishes the 32-bit build only: 64-bit devices install it too.
           APK32="${APK_DIR}/ElectricEel_${VERSION_NAME}_armeabi-v7a.apk"
           test -f "${APK32}"

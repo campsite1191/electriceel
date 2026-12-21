@@ -3,7 +3,7 @@
 Usage: python3 -I gen_gradients.py <discord_themes.json> <electriceel repo>
 Writes:
   common/.../prefs/GradientThemes.java
-  smarttubetv/src/main/res/values/modern_schemes_gradient.xml
+  app/src/main/res/values/modern_schemes_gradient.xml
 and prints the strings and the ModernColorScheme switch cases.
 """
 import colorsys
@@ -243,7 +243,7 @@ for r in rows:
     </style>
 """ % (r["name"], key, r["background"], key, r["brand"], key, r["accent"], key, r["card"], r["camel"], key, key, key, key))
 xml.append("</resources>\n")
-open(REPO + "/smarttubetv/src/main/res/values/modern_schemes_gradient.xml", "w").write("\n".join(xml))
+open(REPO + "/app/src/main/res/values/modern_schemes_gradient.xml", "w").write("\n".join(xml))
 
 print("=== strings")
 for r in rows:

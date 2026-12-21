@@ -1,8 +1,8 @@
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
-apply from: gradle.ext.sharedModulesConstants
+apply from: file('gradle/versions.gradle')
 
 buildscript {
-    apply from: gradle.ext.sharedModulesConstants
+    apply from: file('gradle/versions.gradle')
 
     repositories {
         google()
@@ -17,11 +17,11 @@ buildscript {
         classpath 'com.android.tools.build:gradle-kotlin:9.5.3'
         // It brings Kotlin 2.2.10; this raises the compiler to kotlinVersion, the forced kotlin-stdlib below.
         classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:' + kotlinVersion
-        // Compose compiler plugin (org.jetbrains.kotlin.plugin.compose), applied in smarttubetv
+        // Compose compiler plugin (org.jetbrains.kotlin.plugin.compose), applied in app
         classpath 'org.jetbrains.kotlin:compose-compiler-gradle-plugin:' + kotlinVersion
         // Kotlinx serialization (org.jetbrains.kotlin.plugin.serialization), applied where used
         classpath 'org.jetbrains.kotlin:kotlin-serialization:' + kotlinVersion
-        // Hilt (com.google.dagger.hilt.android) and its KSP processor, applied in smarttubetv
+        // Hilt (com.google.dagger.hilt.android) and its KSP processor, applied in app
         classpath 'com.google.dagger:hilt-android-gradle-plugin:' + hiltVersion
         classpath 'com.google.devtools.ksp:symbol-processing-gradle-plugin:' + kspVersion
 

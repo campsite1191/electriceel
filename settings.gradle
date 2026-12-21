@@ -1,14 +1,1 @@
-include ':smarttubetv'
-
-def rootDir = settingsDir
-
-gradle.ext.sharedModulesRoot = new File(rootDir, 'SharedModules')
-
-gradle.ext.sharedModulesConstants = new File(gradle.ext.sharedModulesRoot, 'constants.gradle')
-
-// The media modules were merged into :media, but the directory is still part of the build id the diagnostics report
-// (see common/build.gradle): keep the path so its commit and dirty state are reported as before.
-gradle.ext.mediaServiceCoreRoot = new File(rootDir, 'MediaServiceCore')
-
-
-
+include ':app'

@@ -37,10 +37,10 @@ build/
 # my other stuff
 /smartyoutubetv2/release
 /smarttube/release
-/smarttubetv/release
+/app/release
 # gradle 6 fix
 /smarttube/output
-/smarttubetv/output
+/app/output
 /smarttubemobile/release
 # google-services.json
 *.hprof

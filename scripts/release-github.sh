@@ -2,7 +2,7 @@
 
 GITHUB_REPO="campsite1191/electriceel"
 
-BUILD_GRADLE_FILENAME="smarttubetv/build.gradle"
+BUILD_GRADLE_FILENAME="app/build.gradle"
 
 VERSION_NAME=$(grep '^[[:space:]]*versionName[[:space:]]*"' "${BUILD_GRADLE_FILENAME}" | head -n1 | awk '{ print $2 }' | tr -d '"')
 
@@ -11,8 +11,8 @@ if [ -z "$VERSION_NAME" ]; then
   exit 1
 fi
 
-APK_DIR="smarttubetv/build/outputs/apk/release"
-ASSEMBLE_TASK=":smarttubetv:assembleRelease"
+APK_DIR="app/build/outputs/apk/release"
+ASSEMBLE_TASK=":app:assembleRelease"
 
 # Only this one goes on the release; the other APKs built next to it, and older
 # versions' APKs, stay behind.

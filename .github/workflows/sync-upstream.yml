@@ -71,7 +71,7 @@ jobs:
           # ls-remote, not fetch --tags: same-named fork tags point at rebased
           # commits, so fetching upstream's would be rejected as clobbering.
           UPSTREAM_TAG=$(git ls-remote upstream 'refs/tags/[0-9]*' | awk -F/ '{print $NF}' | grep -E '^[0-9]+(\.[0-9]+)*$' | sort -V | tail -n 1)
-          VERSION_NAME=$(grep '^[[:space:]]*versionName[[:space:]]*"' smarttubetv/build.gradle | head -n 1 | awk '{ print $2 }' | tr -d '"')
+          VERSION_NAME=$(grep '^[[:space:]]*versionName[[:space:]]*"' app/build.gradle | head -n 1 | awk '{ print $2 }' | tr -d '"')
           if [ -z "${UPSTREAM_TAG}" ] || [ "${UPSTREAM_TAG}" != "${VERSION_NAME}" ]; then
             echo "Newest upstream tag '${UPSTREAM_TAG}' does not match versionName '${VERSION_NAME}'; skipping."
             exit 0

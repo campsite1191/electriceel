@@ -8,7 +8,7 @@ raw.githubusercontent.com on master (common/src/main/res/values/update_urls.xml)
   - downloads the APK listed for the device's primary ABI (downloadUrlList_<abi>), else downloadUrlList, from GitHub;
   - shows the changelog of every entry newer than the installed version, so older entries are kept.
 
-The version comes from smarttubetv/build.gradle, the APKs from the GitHub release tagged with it.
+The version comes from app/build.gradle, the APKs from the GitHub release tagged with it.
 The changelog is the first of:
   - the -m lines;
   - changelog_override.txt at the repo root: one line per entry, "- " or "* " bullets allowed, # comments and
@@ -51,14 +51,14 @@ def git(*args):
 
 
 def read_version():
-    """versionName and versionCode of defaultConfig in smarttubetv/build.gradle"""
-    with open(os.path.join(ROOT, "smarttubetv", "build.gradle"), encoding="utf-8") as fh:
+    """versionName and versionCode of defaultConfig in app/build.gradle"""
+    with open(os.path.join(ROOT, "app", "build.gradle"), encoding="utf-8") as fh:
         gradle = fh.read()
 
     name = re.search(r'^\s*versionName\s+"([^"]+)"', gradle, re.MULTILINE)
     code = re.search(r"^\s*versionCode\s+(\d+)", gradle, re.MULTILINE)
     if not name or not code:
-        fail("no versionName or versionCode in smarttubetv/build.gradle")
+        fail("no versionName or versionCode in app/build.gradle")
 
     return name.group(1), int(code.group(1))
 
@@ -119,8 +119,8 @@ def main():
     parser.add_argument("--flavor", choices=["stable", "beta"], default="stable")
     parser.add_argument("--path", help="manifest to write (default: updates/electriceel_stable_fork.json "
                                          "for stable, updates/electriceel_beta.json for beta)")
-    parser.add_argument("--version", help="versionName (default: smarttubetv/build.gradle)")
-    parser.add_argument("--code", type=int, help="versionCode (default: smarttubetv/build.gradle)")
+    parser.add_argument("--version", help="versionName (default: app/build.gradle)")
+    parser.add_argument("--code", type=int, help="versionCode (default: app/build.gradle)")
     parser.add_argument("-m", "--changelog", action="append", metavar="LINE",
                         help="a changelog line, repeatable (default: changelog_override.txt, "
                              "else the commit subjects since the previous version tag)")

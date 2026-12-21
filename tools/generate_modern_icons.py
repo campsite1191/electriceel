@@ -10,7 +10,7 @@ Each SVG uses a "0 -960 960 960" viewBox (the drawing sits in the negative-y
 half). Android vectors have no viewport offset, so every absolute path
 coordinate is translated into the 0..960 square here.
 
-Output: smarttubetv/src/main/res/drawable/modern_ic_<name>[_filled].xml,
+Output: app/src/main/res/drawable/modern_ic_<name>[_filled].xml,
 24dp, 960 viewport, white fill (tinted at the call site).
 
 Add an icon: fetch its SVG (or let this script do it), add a row to ICONS,
@@ -24,7 +24,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC_DIR = Path(__file__).resolve().parent / "material-symbols"
-OUT_DIR = ROOT / "smarttubetv/src/main/res/drawable"
+OUT_DIR = ROOT / "app/src/main/res/drawable"
 URL = "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/{symbol}/{variant}/48px.svg"
 
 # (drawable name, symbol, filled). Not every file is named after its symbol:

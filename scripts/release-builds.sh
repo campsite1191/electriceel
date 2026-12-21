@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # build.gradle
-BUILD_GRADLE_FILENAME="smarttubetv/build.gradle"
+BUILD_GRADLE_FILENAME="app/build.gradle"
 
 # version name
 VERSION_NAME=$(grep '^[[:space:]]*versionName[[:space:]]*"' "${BUILD_GRADLE_FILENAME}" | head -n1 | awk '{ print $2 }' | tr -d '"')
@@ -56,7 +56,7 @@ require_changelog() {
   fi
 }
 
-# Section 1: everything before "./gradlew :smarttubetv:assembleRelease"
+# Section 1: everything before "./gradlew :app:assembleRelease"
 1() {
   # Check the release notes before anything gets committed or tagged
   require_changelog
@@ -100,10 +100,10 @@ require_changelog() {
   done
 }
 
-# Section 2: "./gradlew :smarttubetv:assembleRelease"
+# Section 2: "./gradlew :app:assembleRelease"
 2() {
-  # Creating apk in smarttubetv/build/outputs/apk/release
-  ./gradlew :smarttubetv:assembleRelease
+  # Creating apk in app/build/outputs/apk/release
+  ./gradlew :app:assembleRelease
 
   RC="${?}"
 
@@ -113,7 +113,7 @@ require_changelog() {
   fi
 }
 
-# Section 3: everything after "./gradlew :smarttubetv:assembleRelease"
+# Section 3: everything after "./gradlew :app:assembleRelease"
 3() {
   require_changelog
 
