@@ -1,9 +1,6 @@
 package com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.typeadapter
 
 import android.util.Log
-import com.google.gson.JsonArray
-import com.google.gson.JsonObject
-import com.google.gson.JsonPrimitive
 import com.jayway.jsonpath.DocumentContext
 import com.jayway.jsonpath.ParseContext
 import com.jayway.jsonpath.PathNotFoundException
@@ -12,10 +9,16 @@ import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.JsonP
 import com.campsite1191.cove.media.googlecommon.common.helpers.ReflectionHelper
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.FetchStages
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import java.io.InputStream
 import java.lang.reflect.Constructor
 import java.lang.reflect.Field
 import java.lang.reflect.Type
+import java.math.BigDecimal
 import java.util.concurrent.ConcurrentHashMap
 
 open class JsonPathTypeAdapter<T>(private val mParser: ParseContext, private val mType: Class<*>) {
@@ -244,7 +247,8 @@ open class JsonPathTypeAdapter<T>(private val mParser: ParseContext, private val
             obj = instance
 
             val parseStartNs = System.nanoTime()
-            val parser = if (json is String) mParser.parse(json) else mParser.parse(json)
+            // A part is a kotlinx element (see processField), the rest of the parse Gson's (the parser's provider): written out as text
+            val parser = mParser.parse(if (json is String) json else json.toString())
             cost.onParsed(System.nanoTime() - parseStartNs)
 
             for (field in info.fields) {
@@ -287,10 +291,14 @@ open class JsonPathTypeAdapter<T>(private val mParser: ParseContext, private val
         }
 
         try {
+            // The parser's provider is Gson's (see RetrofitHelper), so its values are Gson's elements: the same tree, read as
+            // kotlinx's, whose text is what readType parses again.
+            val json = Json.parseToJsonElement(jsonVal.toString())
+
             if (info.isPathObj) {
-                val value = readType(field.type, part(jsonVal, cost), cost)
+                val value = readType(field.type, part(json, cost), cost)
                 field.set(obj, value)
-            } else if (jsonVal is JsonArray) {
+            } else if (json is JsonArray) {
                 var list: MutableList<Any?>? = null
                 val myType = info.itemType
 
@@ -299,8 +307,8 @@ open class JsonPathTypeAdapter<T>(private val mParser: ParseContext, private val
                     return false
                 }
 
-                for (jsonObj in jsonVal) {
-                    val item: Any? = if (jsonObj is JsonPrimitive) parsePrimitive(jsonObj) else readType(myType, part(jsonObj, cost), cost)
+                for (jsonObj in json) {
+                    val item: Any? = if (jsonObj is JsonPrimitive && jsonObj !is JsonNull) parsePrimitive(jsonObj) else readType(myType, part(jsonObj, cost), cost)
 
                     if (item != null) {
                         if (list == null) {
@@ -312,10 +320,10 @@ open class JsonPathTypeAdapter<T>(private val mParser: ParseContext, private val
                 }
 
                 field.set(obj, list)
-            } else if (jsonVal is JsonPrimitive) {
-                field.set(obj, parsePrimitive(jsonVal))
-            } else if (jsonVal is JsonObject) {
-                field.set(obj, readType(field.type, part(jsonVal, cost), cost))
+            } else if (json is JsonPrimitive && json !is JsonNull) {
+                field.set(obj, parsePrimitive(json))
+            } else if (json is JsonObject) {
+                field.set(obj, readType(field.type, part(json, cost), cost))
             }
 
             done = field.get(obj) != null // field is set
@@ -329,16 +337,14 @@ open class JsonPathTypeAdapter<T>(private val mParser: ParseContext, private val
     }
 
     private fun parsePrimitive(jsonVal: JsonPrimitive): Any {
-        return if (jsonVal.isNumber) {
-            if (jsonVal.toString().contains(".")) {
-                jsonVal.asFloat // Float
-            } else {
-                jsonVal.asInt // Integer
-            }
-        } else if (jsonVal.isBoolean) {
-            jsonVal.asBoolean // Boolean
-        } else {
-            jsonVal.asString // String
+        val content = jsonVal.content
+
+        // As Gson's primitive read it: a quoted value is a string, then a boolean, then a number (float when it has a point)
+        return when {
+            jsonVal.isString -> content // String
+            content == "true" || content == "false" -> content.toBoolean() // Boolean
+            content.contains(".") -> BigDecimal(content).toFloat() // Float
+            else -> BigDecimal(content).toInt() // Integer
         }
     }
 }
