@@ -20,6 +20,7 @@ import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.config.prefs.NetworkData
 import com.campsite1191.cove.config.prefs.PlayerData
+import com.campsite1191.cove.di.NetworkDataEntryPoint
 import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.config.prefs.ProxyConfig
 import com.campsite1191.cove.config.prefs.ProxyType
@@ -34,7 +35,7 @@ class GeneralSettingsPresenter private constructor(context: Context) : BasePrese
     private val mPlayerTweaksData: PlayerTweaksData = PlayerTweaksData.instance(context)
     private val mMainUIData: MainUIData = MainUIData.instance(context)
     private val mMediaServiceData: MediaServiceData = MediaServiceData.instance()
-    private val mNetworkData: NetworkData = NetworkData.instance(context)
+    private val mNetworkData: NetworkData = NetworkDataEntryPoint.from(context)
     private var mRestartApp = false
     private val mOnFinish = Runnable {
         if (mRestartApp) {

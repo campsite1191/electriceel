@@ -1,9 +1,9 @@
 package com.campsite1191.cove.util.proxy
 
 import android.content.Context
-import com.campsite1191.cove.config.prefs.NetworkData
 import com.campsite1191.cove.config.prefs.ProxyConfig
 import com.campsite1191.cove.config.prefs.common.DataChangeBase
+import com.campsite1191.cove.di.NetworkDataEntryPoint
 import com.campsite1191.cove.util.okhttp.OkHttpManager
 import com.campsite1191.cove.util.okhttp.ProxyAuthenticator
 
@@ -35,14 +35,14 @@ object ProxySettings {
         update(appContext)
 
         onChange = DataChangeBase.OnDataChange { update(appContext) }
-            .also { NetworkData.instance(appContext).setOnChange(it) }
+            .also { NetworkDataEntryPoint.from(appContext).setOnChange(it) }
 
         // The SOCKS5 login goes through the JDK's authenticator
         ProxyAuthenticator.installSocks5Authenticator()
     }
 
     private fun update(context: Context) {
-        config = NetworkData.instance(context).getProxyConfig()
+        config = NetworkDataEntryPoint.from(context).getProxyConfig()
         WebViewProxy.apply()
         // The clients already made keep their proxy: the next ones are made with this
         OkHttpManager.unhold()

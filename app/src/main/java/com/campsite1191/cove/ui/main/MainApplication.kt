@@ -49,9 +49,14 @@ import com.campsite1191.cove.ui.webbrowser.WebBrowserActivity
 import org.conscrypt.Conscrypt
 import java.security.Provider
 import java.security.Security
+import javax.inject.Inject
 
 @HiltAndroidApp
 class MainApplication : Application(), SingletonImageLoader.Factory {
+    // Lazy: the settings (and AppPrefs under them) must not be read before the Conscrypt provider is set up (see onCreate)
+    @Inject
+    lateinit var networkData: dagger.Lazy<NetworkData>
+
     override fun onCreate() {
         super.onCreate()
 
@@ -72,7 +77,7 @@ class MainApplication : Application(), SingletonImageLoader.Factory {
             // UnsatisfiedLinkError
         }
 
-        if (conscryptProvider != null && NetworkData.instance(this).isConscryptEnabled()) {
+        if (conscryptProvider != null && networkData.get().isConscryptEnabled()) {
             try {
                 Security.insertProviderAt(conscryptProvider, 1)
             } catch (e: Throwable) {

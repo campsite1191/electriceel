@@ -2,6 +2,9 @@ package com.campsite1191.cove.config.prefs
 
 import android.content.Context
 import com.campsite1191.cove.config.prefs.common.DataSaverBase
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * The proxy the app's network stacks use.
@@ -46,7 +49,8 @@ data class ProxyConfig(
     }
 }
 
-class NetworkData private constructor(context: Context) : DataSaverBase(context, true) {
+@Singleton
+class NetworkData @Inject constructor(@ApplicationContext context: Context) : DataSaverBase(context, true) {
     fun isConscryptEnabled(): Boolean = getBoolean(KEY_CONSCRYPT_ENABLED, false)
 
     fun setConscryptEnabled(enable: Boolean) {
@@ -92,11 +96,5 @@ class NetworkData private constructor(context: Context) : DataSaverBase(context,
         private const val KEY_PROXY_PORT = 4
         private const val KEY_PROXY_USERNAME = 5
         private const val KEY_PROXY_PASSWORD = 6
-
-        private var instance: NetworkData? = null
-
-        @JvmStatic
-        fun instance(context: Context?): NetworkData =
-            instance ?: NetworkData(checkNotNull(context)).also { instance = it }
     }
 }
