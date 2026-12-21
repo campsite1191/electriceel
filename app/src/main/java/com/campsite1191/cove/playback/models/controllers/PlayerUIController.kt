@@ -34,7 +34,7 @@ import com.campsite1191.cove.di.ChannelEntryPoint
 import com.campsite1191.cove.presenter.ChannelPresenter
 import com.campsite1191.cove.presenter.SearchPresenter
 import com.campsite1191.cove.presenter.dialogs.CollaboratorsPresenter
-import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter
+import com.campsite1191.cove.di.VideoMenuPresenterEntryPoint
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter.VideoMenuCallback
 import com.campsite1191.cove.config.presenters.settings.AutoFrameRateSettingsPresenter
 import com.campsite1191.cove.playback.exoplayer.other.StyledCaptions
@@ -740,7 +740,7 @@ open class PlayerUIController : BasePlayerController() {
             return
         }
 
-        VideoMenuPresenter.instance(checkNotNull(getContext())).showMenu(item) { videoItem, action ->
+        VideoMenuPresenterEntryPoint.from(getContext()).showMenu(item) { videoItem, action ->
             val itemGroup = item.getGroup() // read once: a weak reference
 
             val player = getPlayer()

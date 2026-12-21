@@ -49,6 +49,7 @@ import com.campsite1191.cove.playback.ui.other.Media3PlayerAdapter
 import com.campsite1191.cove.playback.ui.other.VideoPlayerGlue
 import com.campsite1191.cove.playback.ui.other.VideoPlayerGlue.OnActionClickedListener
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 import java.util.ArrayList
 import kotlin.math.abs
 import kotlin.math.max
@@ -59,6 +60,7 @@ import kotlin.math.min
  */
 @AndroidEntryPoint
 class ModernPlaybackFragment : PlaybackFragment() {
+    @Inject lateinit var videoMenuPresenter: VideoMenuPresenter
     private val styleProgress = ViewTreeObserver.OnGlobalLayoutListener { styleOverlay() }
     private val rowSelected = object : OnChildViewHolderSelectedListener() {
         override fun onChildViewHolderSelected(
@@ -656,7 +658,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
             }
 
             override fun onShortsMore() {
-                video?.let { VideoMenuPresenter.instance(context!!).showMenu(it) }
+                video?.let { videoMenuPresenter.also { menu -> menu.context = context }.showMenu(it) }
             }
 
             override fun isShortsActionActive(actionId: Int): Boolean {

@@ -38,6 +38,7 @@ import javax.inject.Singleton
 class ChannelPresenter @Inject constructor(
     @ApplicationContext context: Context,
     private val videoActionPresenter: VideoActionPresenter,
+    private val videoMenuPresenter: VideoMenuPresenter,
     browseProcessorManager: BrowseProcessorManager,
 ) : BasePresenter<ChannelView>(context), VideoGroupPresenter {
     private val mBrowseProcessor: BrowseProcessor = browseProcessorManager.create { video -> syncItem(video) }
@@ -114,7 +115,7 @@ class ChannelPresenter @Inject constructor(
     }
 
     override fun onVideoItemLongClicked(item: Video) {
-        VideoMenuPresenter.instance(context!!).showMenu(item) { videoItem, action ->
+        videoMenuPresenter.also { it.context = context }.showMenu(item) { videoItem, action ->
             if (action == VideoMenuCallback.ACTION_HIDE) {
                 removeItem(videoItem)
             }

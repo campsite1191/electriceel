@@ -55,6 +55,7 @@ import kotlin.math.max
 class ModernChannelFragment : Fragment(), ChannelView {
     private lateinit var actions: LinearLayout
     @Inject lateinit var presenter: ChannelPresenter
+    @Inject lateinit var videoMenuPresenter: VideoMenuPresenter
     private lateinit var crashRestorer: CrashRestorer
     private lateinit var page: View
     private lateinit var header: View
@@ -145,7 +146,7 @@ class ModernChannelFragment : Fragment(), ChannelView {
         subscribe.setOnFocusChangeListener { _, _ -> updateSubscribeButton() }
         // The channel's menu, which a press opened before (e.g. subscription groups, blocking the channel)
         subscribe.setOnLongClickListener {
-            presenter.getChannel()?.let { VideoMenuPresenter.instance(context!!).showMenu(it) }
+            presenter.getChannel()?.let { videoMenuPresenter.also { menu -> menu.context = context }.showMenu(it) }
             true
         }
 

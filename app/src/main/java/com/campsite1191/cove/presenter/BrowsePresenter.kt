@@ -101,6 +101,7 @@ class BrowsePresenter @Inject constructor(
     private val mAiSListManager: AiSListManager,
     private val mHiddenVideoResolver: HiddenVideoResolver,
     private val mPlaylistOrderKeeper: PlaylistOrderKeeper,
+    private val mVideoMenuPresenter: VideoMenuPresenter,
     private val mBlockedChannelResolver: BlockedChannelResolver,
     private val mHomeRowOrderer: HomeRowOrderer,
     browseProcessorManager: BrowseProcessorManager,
@@ -821,7 +822,7 @@ class BrowsePresenter @Inject constructor(
                 }
             }
         } else {
-            VideoMenuPresenter.instance(context!!).showMenu(item) { videoItem, action ->
+            mVideoMenuPresenter.also { it.context = context }.showMenu(item) { videoItem, action ->
                 if (action == VideoMenuCallback.ACTION_REMOVE || action == VideoMenuCallback.ACTION_HIDE ||
                     action == VideoMenuCallback.ACTION_REMOVE_FROM_PLAYLIST ||
                     (action == VideoMenuCallback.ACTION_REMOVE_FROM_QUEUE && isPlaybackQueueSection())
@@ -834,10 +835,10 @@ class BrowsePresenter @Inject constructor(
                     }
                 } else if (action == VideoMenuCallback.ACTION_UNSUBSCRIBE && isMultiGridChannelUploadsSection()) {
                     removeItem(mCurrentVideo!!)
-                    VideoMenuPresenter.instance(context!!).closeDialog()
+                    mVideoMenuPresenter.also { it.context = context }.closeDialog()
                 } else if (action == VideoMenuCallback.ACTION_UNSUBSCRIBE && isSubscriptionsSection()) {
                     removeItemAuthor(videoItem)
-                    VideoMenuPresenter.instance(context!!).closeDialog()
+                    mVideoMenuPresenter.also { it.context = context }.closeDialog()
                 } else if (action == VideoMenuCallback.ACTION_REMOVE_AUTHOR) {
                     removeItemAuthor(videoItem)
                 }

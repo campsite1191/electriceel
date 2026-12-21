@@ -22,12 +22,9 @@ import com.campsite1191.cove.playback.models.manager.PlayerUI
 import com.campsite1191.cove.playback.models.service.VideoStateService
 import com.campsite1191.cove.playback.models.service.VideoStateService.State
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.di.BlockedChannelManagerEntryPoint
 import com.campsite1191.cove.di.BrowseEntryPoint
-import com.campsite1191.cove.di.NotInterestedManagerEntryPoint
-import com.campsite1191.cove.di.PlaylistOrderKeeperEntryPoint
 import com.campsite1191.cove.presenter.ChannelPresenter
 import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.di.ChannelUploadsEntryPoint
@@ -55,18 +52,23 @@ import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.util.AppDialogUtil
 import com.campsite1191.cove.util.ErrorMessages
 import com.campsite1191.cove.util.SimpleEditDialog
-import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.Job
 import java.lang.ref.WeakReference
+import javax.inject.Inject
+import javax.inject.Singleton
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
-class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresenter(context) {
-    private val mediaItemService: MediaItemService = YouTubeServiceManager.instance().getMediaItemService()
-    private val dialogPresenter: AppDialogPresenter = AppDialogEntryPoint.from(context)
-    private val notInterestedManager: NotInterestedManager = NotInterestedManagerEntryPoint.from(context)
-    private val playlistOrderKeeper: PlaylistOrderKeeper = PlaylistOrderKeeperEntryPoint.from(context)
-    private val serviceManager: MediaServiceManager = getServiceManager()
+@Singleton
+class VideoMenuPresenter @Inject constructor(
+    @ApplicationContext context: Context,
+    private val mediaItemService: MediaItemService,
+    private val dialogPresenter: AppDialogPresenter,
+    private val notInterestedManager: NotInterestedManager,
+    private val playlistOrderKeeper: PlaylistOrderKeeper,
+    private val serviceManager: MediaServiceManager,
+) : BaseMenuPresenter(context) {
     private var notInterestedAction: Job? = null
     private var subscribeAction: Job? = null
     private var likeAction: Job? = null
@@ -123,6 +125,9 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
     private var menu: Int = MainUIData.MENU_VIDEOS
     private var playlistInfos: List<PlaylistInfo>? = null
     private val menuMapping = HashMap<Long, MenuAction>()
+
+    // Added when the menu is shown, with the caller's context: the providers make dialogs, which need an activity's
+    private var areContextMenuProvidersAdded = false
 
     fun interface VideoMenuCallback {
         fun onItemAction(videoItem: Video, action: Int)
@@ -198,6 +203,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
         isInMyVideosSection = inBrowse && presenter.isMyVideosSection()
         menu = getCardMenu(video, isInHistorySection, inBrowse && presenter.isPlaylistsSection())
         updateEnabledMenuItems()
+        addContextMenuProviders()
 
         getServiceManager().authCheck(
             { bootstrapPrepareAndShowDialogSigned() },
@@ -1529,6 +1535,13 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
         menuMapping[MainUIData.MENU_ITEM_TOGGLE_HISTORY] = MenuAction({ appendToggleHistoryButton() }, true)
         menuMapping[MainUIData.MENU_ITEM_CLEAR_HISTORY] = MenuAction({ appendClearHistoryButton() }, true)
         menuMapping[MainUIData.MENU_ITEM_OPEN_COMMENTS] = MenuAction({ appendOpenCommentsButton() }, false)
+    }
+
+    private fun addContextMenuProviders() {
+        if (areContextMenuProvidersAdded) {
+            return
+        }
+        areContextMenuProvidersAdded = true
 
         for (provider in ContextMenuManager(requireContext()).getProviders()) {
             if (provider.getMenuType() != ContextMenuProvider.MENU_TYPE_VIDEO) {
@@ -1557,17 +1570,6 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
 
         @JvmField
         var videoHolder: WeakReference<Video> = WeakReference(null)
-
-        private var instance: VideoMenuPresenter? = null
-
-        @JvmStatic
-        fun instance(context: Context): VideoMenuPresenter {
-            val current = instance ?: VideoMenuPresenter(context).also { instance = it }
-
-            current.context = context
-
-            return current
-        }
 
         /**
          * The menu of the card (see MainUIData.MENU_VIDEOS...), by where it is. The section of the sidebar shown counts as where

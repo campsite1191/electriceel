@@ -57,6 +57,7 @@ class ChannelUploadsPresenter @Inject constructor(
     private val mMediaServiceManager: MediaServiceManager,
     private val mHiddenVideoResolver: HiddenVideoResolver,
     private val mPlaylistOrderKeeper: PlaylistOrderKeeper,
+    private val mVideoMenuPresenter: VideoMenuPresenter,
     browseProcessorManager: BrowseProcessorManager,
 ) : BasePresenter<ChannelUploadsView>(context), VideoGroupPresenter {
     private val mBrowseProcessor: BrowseProcessor = browseProcessorManager.create { video -> syncItem(video) }
@@ -148,7 +149,7 @@ class ChannelUploadsPresenter @Inject constructor(
     }
 
     override fun onVideoItemLongClicked(item: Video) {
-        VideoMenuPresenter.instance(context!!).showMenu(item) { videoItem, action ->
+        mVideoMenuPresenter.also { it.context = context }.showMenu(item) { videoItem, action ->
             if (action == VideoMenuCallback.ACTION_REMOVE_FROM_PLAYLIST || action == VideoMenuCallback.ACTION_HIDE) {
                 removeItem(videoItem)
                 onVideoRemoved(videoItem)

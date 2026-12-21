@@ -39,6 +39,7 @@ class SearchPresenter @Inject constructor(
     private val mVideoActionPresenter: VideoActionPresenter,
     private val mMediaServiceManager: MediaServiceManager,
     private val mHiddenVideoResolver: HiddenVideoResolver,
+    private val mVideoMenuPresenter: VideoMenuPresenter,
     browseProcessorManager: BrowseProcessorManager,
 ) : BasePresenter<SearchView>(context), VideoGroupPresenter {
     private val mBrowseProcessor: BrowseProcessor = browseProcessorManager.create { video -> syncItem(video) }
@@ -115,7 +116,7 @@ class SearchPresenter @Inject constructor(
             return
         }
 
-        VideoMenuPresenter.instance(context!!).showMenu(item) { videoItem, action ->
+        mVideoMenuPresenter.also { it.context = context }.showMenu(item) { videoItem, action ->
             // Removed too, as in Browse: e.g. its channel blocked, or a word of its title hidden
             if (action == VideoMenuCallback.ACTION_REMOVE || action == VideoMenuCallback.ACTION_HIDE) {
                 removeItem(videoItem)
