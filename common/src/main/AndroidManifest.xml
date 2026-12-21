@@ -1,5 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
           xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.BLUETOOTH"/>
+    <uses-feature android:name="android.hardware.usb.host" />
+    <!-- NOTE: use older api -->
+    <uses-sdk tools:overrideLibrary="
+        com.squareup.quickjs,
+        androidx.webkit"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <!-- Android 14 (API 34) -->
     <!-- <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" /> -->
@@ -27,6 +34,10 @@
     <queries>
         <!-- Android 11+: access package info (works only for specified apps) -->
         <package android:name="com.google.android.youtube.tv" />
+        <package android:name="com.amazon.tv.leanbacklauncher" />
+        <package android:name="com.google.android.leanbacklauncher" />
+        <package android:name="com.google.android.tvlauncher" />
+        <package android:name="com.google.android.apps.tv.launcherx" />
         <package android:name="com.amazon.firetv.youtube" />
         <!-- Android 11+: access the main icon (works for all apps) -->
         <intent>

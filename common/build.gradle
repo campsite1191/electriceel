@@ -1,3 +1,7 @@
+plugins {
+    id "com.google.protobuf" version "0.10.0"
+}
+
 apply from: gradle.ext.sharedModulesConstants
 apply plugin: 'com.android.built-in-kotlin'
 apply plugin: 'org.jetbrains.kotlin.plugin.serialization'
@@ -55,6 +59,11 @@ def gitBuildId = {
 }()
 def asJavaString = { String value -> value.isEmpty() ? 'null' : "\"${value}\"" }
 
+ext {
+    // SharedModules' constants have no protobuf version: it was the vendored ExoPlayer tree's (see protobuf below)
+    protobufVersion = '4.37.0'
+}
+
 android {
     namespace 'com.campsite1191.cove.smartyoutubetv2.common'
     // FIX: Default interface methods are only supported starting with Android N (--min-api 24)
@@ -102,6 +111,33 @@ android {
 }
 
 dependencies {
+    implementation 'com.google.protobuf:protobuf-javalite:' + protobufVersion
+    implementation 'commons-io:commons-io:' + commonsIoVersion
+    implementation 'androidx.preference:preference:' + preferenceXVersion
+    implementation 'com.squareup.okhttp3:logging-interceptor:' + okhttpVersion
+    implementation 'com.squareup.okhttp3:okhttp-brotli:' + okhttpBrotliVersion
+    implementation('com.localebro:okhttpprofiler:' + okhttpProfilerVersion) {
+        exclude group: 'com.squareup.okhttp3', module: 'okhttp'
+    }
+    implementation 'org.chromium.net:cronet-bundled:' + cronetApiVersion
+    implementation 'com.jakewharton:disklrucache:' + diskLruCacheVersion
+    implementation 'info.guardianproject.netcipher:netcipher:' + netcipherVersion
+    testImplementation 'co.infinum:retromock:' + retromockVersion
+    testImplementation 'androidx.media3:media3-test-utils:' + media3Version
+    androidTestImplementation 'androidx.test:runner:' + testXSupportVersion
+    androidTestImplementation 'androidx.test:rules:' + testXSupportVersion
+        implementation 'com.squareup.retrofit2:retrofit:' + retrofitVersion
+    implementation 'com.squareup.retrofit2:converter-gson:' + retrofitVersion
+    implementation 'com.google.code.gson:gson:' + gsonVersion
+    implementation 'com.jayway.jsonpath:json-path:' + jsonPathVersion
+    implementation 'com.google.net.cronet:cronet-okhttp:' + cronetOkHttpVersion
+    implementation 'org.chromium.net:cronet:' + cronetApiVersion
+    implementation 'androidx.annotation:annotation:' + annotationXVersion
+    implementation 'com.eclipsesource.j2v8:j2v8:' + j2v8Version + '@aar'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:' + kotlinxVersion
+    implementation 'com.github.florianingerl.util:regex:' + florianingerlRegexVersion
+    implementation 'com.grack:nanojson:' + nanojsonVersion
+    compileOnly 'org.checkerframework:checker-qual:' + checkerframeworkVersion
     implementation 'androidx.leanback:leanback:' + leanbackXVersion
 
     implementation 'androidx.appcompat:appcompat:' + appCompatXVersion
@@ -109,7 +145,6 @@ dependencies {
     testImplementation 'org.robolectric:robolectric:' + robolectricVersion
 
     implementation 'androidx.fragment:fragment:' + fragmentVersion
-    implementation project(':media')
 
     // The typo distance of the settings search (DamerauLevenshteinDistance). The classes used import nothing from
     // commons-lang3, and minifyEnabled is off, so it would ship whole: left out.
@@ -152,4 +187,20 @@ dependencies {
 
 
 
+}
+
+protobuf {
+    protoc {
+        artifact = 'com.google.protobuf:protoc:' + protobufVersion
+    }
+
+    generateProtoTasks {
+        all().configureEach { task ->
+            task.builtins {
+                java {
+                    option "lite"
+                }
+            }
+        }
+    }
 }

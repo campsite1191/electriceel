@@ -19,7 +19,7 @@ class AboutSettingsPresenter(context: Context) : BasePresenter<Void>(context) {
         AppDialogPresenter.instance(context!!).showPanel(
             String.format(
                 "%s %s",
-                context!!.getString(com.campsite1191.cove.media.R.string.app_name),
+                context!!.getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.app_name),
                 AppInfoHelpers.getAppVersionName(context!!)
             ),
             object : SettingsPanel {

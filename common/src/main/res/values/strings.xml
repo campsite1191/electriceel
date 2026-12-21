@@ -1241,4 +1241,13 @@
     <string name="find_setting_gone">This setting isn\'t there anymore. Search again.</string>
     <string name="settings_search_history">Settings search history</string>
     <string name="settings_search_history_empty">No settings searched yet</string>
+<string name="app_name" translatable="false">YouTube API</string>
+<string name="dump_debug_info">Error occurred. Please, send this file to the support team: %s</string>
+<string name="section_trending">Trending</string>
+<plurals name="view_count">
+        <item quantity="one">%s view</item>
+        <item quantity="other">%s views</item>
+    </plurals>
+<string name="yes_btn">Yes</string>
+<string name="no_btn">No</string>
 </resources>

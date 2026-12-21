@@ -7,7 +7,7 @@ import com.campsite1191.cove.mediaserviceinterfaces.data.ItemGroup
 import com.campsite1191.cove.mediaserviceinterfaces.data.ItemGroup.Item
 import android.util.Log
 import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences
-import com.campsite1191.cove.media.R
+import com.campsite1191.cove.smartyoutubetv2.common.R
 import com.campsite1191.cove.youtubeapi.channelgroups.models.ItemGroupImpl
 import com.campsite1191.cove.youtubeapi.channelgroups.models.ItemImpl
 import com.campsite1191.cove.youtubeapi.videocategory.VideoCardDetails

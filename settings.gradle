@@ -1,4 +1,4 @@
-include ':smarttubetv', ':common', ':media'
+include ':smarttubetv', ':common'
 
 def rootDir = settingsDir
 

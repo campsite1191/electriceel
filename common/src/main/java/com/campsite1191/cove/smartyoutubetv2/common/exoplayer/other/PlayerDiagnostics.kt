@@ -115,7 +115,7 @@ class PlayerDiagnostics(
     init {
         mContext = debugViewGroup.context
         mTextSize = mContext.resources.getDimension(R.dimen.debug_text_size)
-        mAppVersion = String.format("%s version", mContext.getString(com.campsite1191.cove.media.R.string.app_name))
+        mAppVersion = String.format("%s version", mContext.getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.app_name))
         inflate()
     }
 

@@ -8,7 +8,7 @@ import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.Toast
 
-import com.campsite1191.cove.media.R
+import com.campsite1191.cove.smartyoutubetv2.common.R
 
 open class MessageHelpers {
     companion object {
