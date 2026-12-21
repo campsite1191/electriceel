@@ -1,9 +1,11 @@
 package com.campsite1191.cove.manager
 
 import com.campsite1191.cove.di.MediaServiceEntryPoint
-import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
@@ -47,7 +49,8 @@ import kotlinx.coroutines.flow.flow
  * when YouTube changed it (see [reload]).<br></br>
  * The cards already shown follow each change, in every row and on every screen that has the video (see [OnChanged]).
  */
-class WatchLaterManager private constructor(private val mContext: Context) {
+@Singleton
+class WatchLaterManager @Inject constructor(@ApplicationContext private val mContext: Context) {
     private val mIdsFile: File
     private var mLoader: Loader
     private var mAccountSource: AccountSource
@@ -65,6 +68,7 @@ class WatchLaterManager private constructor(private val mContext: Context) {
     private val mRestored = MutableSharedFlow<Boolean>(replay = 1)
     private val mScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val mSaveIds: Runnable = Runnable { Coroutines.runAsync(Runnable { saveIds() }) }
+    private var mOnChanged: OnChanged? = null
 
     init {
         mLoader = Loader { YouTubeServiceManager.instance().getContentService().getWatchLaterVideoIdsObserve() }
@@ -409,6 +413,36 @@ class WatchLaterManager private constructor(private val mContext: Context) {
         }
     }
 
+    /**
+     * Told about each change of Watch later, to show it on the cards at once. Called when the app starts.
+     */
+    fun setOnChanged(listener: OnChanged?) {
+        mOnChanged = listener
+    }
+
+    /**
+     * A video was added to a playlist or removed from it in the app, and the change was saved
+     */
+    fun onPlaylistEdited(playlistId: String?, video: Video?, isAdded: Boolean) {
+        val videoId = video?.videoId
+
+        if (WATCH_LATER_PLAYLIST_ID != playlistId || videoId == null) {
+            return
+        }
+
+        onWatchLaterEdited(videoId, isAdded)
+        // Also when the list had it already: a card shown before the list was read again doesn't
+        notifyChanged(Collections.singletonMap(videoId, isAdded))
+    }
+
+    private fun notifyChanged(changes: Map<String, Boolean>) {
+        val listener = mOnChanged
+
+        if (listener != null && changes.isNotEmpty()) {
+            listener.onChanged(changes)
+        }
+    }
+
     companion object {
         private val TAG = WatchLaterManager::class.java.simpleName
         const val WATCH_LATER_PLAYLIST_ID = "WL"
@@ -419,19 +453,6 @@ class WatchLaterManager private constructor(private val mContext: Context) {
         private const val SAVE_DELAY_MS = 10_000L
         // A long list (5000 videos at most) takes a minute to read. The cards aren't held that long.
         private const val MAX_HOLD_MS = 10_000L
-
-        @SuppressLint("StaticFieldLeak")
-        private var sInstance: WatchLaterManager? = null
-        private var sOnChanged: OnChanged? = null
-
-        @JvmStatic
-        fun instance(context: Context?): WatchLaterManager {
-            if (sInstance == null) {
-                sInstance = WatchLaterManager(context!!.applicationContext)
-            }
-
-            return sInstance!!
-        }
 
         /**
          * The cards show the Watch later playlist itself, where every video is in it (e.g. its row in Playlists or in Home)
@@ -455,40 +476,6 @@ class WatchLaterManager private constructor(private val mContext: Context) {
             }
 
             return account.email ?: account.name
-        }
-
-        /**
-         * Told about each change of Watch later, to show it on the cards at once. Called when the app starts.
-         */
-        @JvmStatic
-        fun setOnChanged(listener: OnChanged?) {
-            sOnChanged = listener
-        }
-
-        /**
-         * A video was added to a playlist or removed from it in the app, and the change was saved
-         */
-        @JvmStatic
-        fun onPlaylistEdited(context: Context?, playlistId: String?, video: Video?, isAdded: Boolean) {
-            // No context before the app is initialized (GlobalPreferences)
-            val videoId = video?.videoId
-
-            if (context == null || WATCH_LATER_PLAYLIST_ID != playlistId || videoId == null) {
-                return
-            }
-
-            val manager = instance(context)
-            manager.onWatchLaterEdited(videoId, isAdded)
-            // Also when the list had it already: a card shown before the list was read again doesn't
-            notifyChanged(Collections.singletonMap(videoId, isAdded))
-        }
-
-        private fun notifyChanged(changes: Map<String, Boolean>) {
-            val listener = sOnChanged
-
-            if (listener != null && changes.isNotEmpty()) {
-                listener.onChanged(changes)
-            }
         }
 
         /**

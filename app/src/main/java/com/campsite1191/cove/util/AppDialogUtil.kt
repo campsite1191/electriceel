@@ -32,6 +32,7 @@ import com.campsite1191.cove.di.MediaServiceEntryPoint
 import com.campsite1191.cove.manager.MusicAutoplayManager
 import com.campsite1191.cove.manager.PlaylistOrderKeeper
 import com.campsite1191.cove.manager.WatchLaterManager
+import com.campsite1191.cove.di.WatchLaterEntryPoint
 import com.campsite1191.cove.config.prefs.CaptionStylesData
 import com.campsite1191.cove.config.prefs.CensoredWordsData
 import com.campsite1191.cove.config.prefs.GeneralData
@@ -956,7 +957,7 @@ class AppDialogUtil private constructor() {
         fun createPlaylistOptions(context: Context, video: Video, callback: VideoMenuCallback?, playlistInfos: List<PlaylistInfo>): MutableList<OptionItem> {
             val options: MutableList<OptionItem> = ArrayList()
             // YouTube never marks Watch later as selected
-            val isInWatchLater = WatchLaterManager.instance(context).isInWatchLater(video.videoId)
+            val isInWatchLater = WatchLaterEntryPoint.from(context).isInWatchLater(video.videoId)
             val itemService = YouTubeMediaItemService.instance()
             var watchLater: OptionItem? = null
 
@@ -1015,7 +1016,7 @@ class AppDialogUtil private constructor() {
                 return false
             }
 
-            val isInWatchLater = WatchLaterManager.instance(context).isInWatchLater(video.videoId)
+            val isInWatchLater = WatchLaterEntryPoint.from(context).isInWatchLater(video.videoId)
             val itemService = YouTubeMediaItemService.instance()
 
             for (playlistInfo in playlistInfos) {
@@ -1075,7 +1076,7 @@ class AppDialogUtil private constructor() {
                     MessageHelpers.showLongMessage(context, ErrorMessages.describe(error))
                 },
                 {
-                    WatchLaterManager.onPlaylistEdited(context, playlistId, video, add)
+                    WatchLaterEntryPoint.from(context).onPlaylistEdited(playlistId, video, add)
                     PlaylistOrderKeeper.onPlaylistEdited(context, playlistId, add)
                 }
             )

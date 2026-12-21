@@ -251,7 +251,6 @@ class SectionMenuPresenter private constructor(context: Context) : BaseMenuPrese
                     MessageHelpers.showMessage(context, R.string.wait_data_loading)
 
                     getServiceManager().removeWatchedFromWatchLater(
-                        requireContext(),
                         {
                             refreshWatchLaterSection()
                             MessageHelpers.showMessage(context, R.string.msg_done)

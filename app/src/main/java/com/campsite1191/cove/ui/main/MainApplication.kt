@@ -13,6 +13,7 @@ import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.model.BrowseSection
 import com.campsite1191.cove.di.BrowseEntryPoint
+import com.campsite1191.cove.di.WatchLaterEntryPoint
 import com.campsite1191.cove.view.AppDialogView
 import com.campsite1191.cove.view.BrowseView
 import com.campsite1191.cove.view.ChannelUploadsView
@@ -27,7 +28,6 @@ import com.campsite1191.cove.view.ViewManager
 import com.campsite1191.cove.view.WebBrowserView
 import com.campsite1191.cove.playback.exoplayer.PlayerMediaSourceFactory
 import com.campsite1191.cove.manager.ShownVideoFilter
-import com.campsite1191.cove.manager.WatchLaterManager
 import com.campsite1191.cove.config.prefs.NetworkData
 import com.campsite1191.cove.playback.models.manager.PlayerConstants
 import com.campsite1191.cove.config.prefs.PlayerData
@@ -93,7 +93,7 @@ class MainApplication : Application(), SingletonImageLoader.Factory {
         // A change of what the filters hide or mark shows at once on the cards of every screen (see ShownVideoFilter)
         ShownVideoFilter.setApplier(VideoGroupObjectAdapter::refilterAll)
         // A change of Watch later too
-        WatchLaterManager.setOnChanged { ShownVideoFilter.apply(this) }
+        WatchLaterEntryPoint.from(this).setOnChanged { ShownVideoFilter.apply(this) }
         // A live stream with only a SABR URL is asked its head over it, before the player exists (e.g. a prefetch)
         PlayerMediaSourceFactory.installSabrLiveHead()
     }

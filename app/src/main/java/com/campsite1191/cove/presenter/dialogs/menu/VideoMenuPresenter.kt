@@ -45,6 +45,7 @@ import com.campsite1191.cove.manager.PlaylistOrderKeeper
 import com.campsite1191.cove.manager.PlaylistSearch
 import com.campsite1191.cove.manager.SubscriptionsManager
 import com.campsite1191.cove.manager.WatchLaterManager
+import com.campsite1191.cove.di.WatchLaterEntryPoint
 import com.campsite1191.cove.config.prefs.BlockedChannelData
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.HiddenVideosData
@@ -262,7 +263,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
             return
         }
 
-        val manager = WatchLaterManager.instance(context)
+        val manager = WatchLaterEntryPoint.from(context)
         val isWatchLaterPlaylist = WatchLaterManager.isWatchLaterPlaylist(video.getGroup(), video)
         // A card of the playlist itself is in it, unless the list the app keeps says it went (e.g. removed from the player)
         val isInWatchLater = if (manager.isListKnown()) manager.isInWatchLater(video.videoId) else isWatchLaterPlaylist
@@ -1368,7 +1369,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
                 editObserve,
                 { error: Throwable? -> MessageHelpers.showLongMessage(context, ErrorMessages.describe(error)) },
                 {
-                    WatchLaterManager.onPlaylistEdited(context, playlistId, video, true)
+                    WatchLaterEntryPoint.from(context).onPlaylistEdited(playlistId, video, true)
                     PlaylistOrderKeeper.onPlaylistEdited(context, playlistId, true)
                 }
             )
@@ -1383,7 +1384,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
             Coroutines.execute(
                 editObserve,
                 { error: Throwable? -> MessageHelpers.showLongMessage(context, ErrorMessages.describe(error)) },
-                { WatchLaterManager.onPlaylistEdited(context, playlistId, video, false) }
+                { WatchLaterEntryPoint.from(context).onPlaylistEdited(playlistId, video, false) }
             )
             dialogPresenter.closeDialog()
             MessageHelpers.showMessage(context, context.getString(R.string.removed_from, playlistTitle))

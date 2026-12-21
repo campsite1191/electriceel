@@ -14,6 +14,7 @@ import com.campsite1191.cove.manager.AiSListManager
 import com.campsite1191.cove.manager.BlockedChannelManager
 import com.campsite1191.cove.manager.ChannelGroupFilter
 import com.campsite1191.cove.di.ChildModeEntryPoint
+import com.campsite1191.cove.di.WatchLaterEntryPoint
 import com.campsite1191.cove.manager.CollaborationManager
 import com.campsite1191.cove.manager.DuplicateFilter
 import com.campsite1191.cove.manager.HiddenVideoResolver
@@ -1103,7 +1104,7 @@ class VideoGroup {
      * The card follows the changes made after (see refilter and WatchLaterManager.OnChanged).
      */
     private fun isHiddenWatchLater(video: Video): Boolean {
-        if (!isWatchLaterCard(video) || !WatchLaterManager.instance(GlobalPreferences.context()).contains(video.videoId)) {
+        if (!isWatchLaterCard(video) || !WatchLaterEntryPoint.from(GlobalPreferences.context()).contains(video.videoId)) {
             return false
         }
 
@@ -1132,14 +1133,14 @@ class VideoGroup {
             return false
         }
 
-        return WatchLaterManager.instance(GlobalPreferences.context()).isEnabled(sectionId)
+        return WatchLaterEntryPoint.from(GlobalPreferences.context()).isEnabled(sectionId)
     }
 
     /**
      * Hidden rather than marked, when it's in Watch later
      */
     private fun isHiddenInWatchLater(video: Video): Boolean =
-        WatchLaterManager.instance(GlobalPreferences.context()).isHidden(getFilterSectionId(video))
+        WatchLaterEntryPoint.from(GlobalPreferences.context()).isHidden(getFilterSectionId(video))
                 && !isExcludedChannel(FilterExclusionData.FILTER_WATCH_LATER, video)
 
     /**

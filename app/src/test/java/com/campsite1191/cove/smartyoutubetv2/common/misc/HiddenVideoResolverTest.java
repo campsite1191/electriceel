@@ -16,6 +16,7 @@ import com.campsite1191.cove.config.prefs.CollaborationsData;
 import com.campsite1191.cove.config.prefs.MembersData;
 import com.campsite1191.cove.config.prefs.WatchLaterData;
 import com.campsite1191.cove.config.prefs.SectionFilterData;
+import com.campsite1191.cove.di.WatchLaterEntryPoint;
 import com.campsite1191.cove.util.Utils;
 
 import org.junit.After;
@@ -95,6 +96,9 @@ public class HiddenVideoResolverTest {
 
     @Before
     public void setUp() {
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another manager than the one injected here.
+        GlobalPreferences.sInstance = null;
         GlobalPreferences.instance(mContext);
         mCollaborationsData = CollaborationsData.instance(mContext);
         setMode(mCollaborationsData, CollaborationsData.MODE_SHOW);
@@ -102,7 +106,7 @@ public class HiddenVideoResolverTest {
 
         mWatchLaterData = WatchLaterData.instance(mContext);
         setMode(mWatchLaterData, WatchLaterData.MODE_SHOW);
-        WatchLaterManager.instance(mContext).resetForTesting(this::loadWatchLater, () -> "one@example.com");
+        WatchLaterEntryPoint.from(mContext).resetForTesting(this::loadWatchLater, () -> "one@example.com");
 
         mAiSListData = AiSListFilterData.instance(mContext);
         disableAiSList();
@@ -312,7 +316,7 @@ public class HiddenVideoResolverTest {
     @Test
     public void watchLaterVideoNeverAppears() {
         TestSubject<List<String>> load = new TestSubject<>(); // ends when the test says
-        WatchLaterManager.instance(mContext).resetForTesting(() -> load, () -> "one@example.com");
+        WatchLaterEntryPoint.from(mContext).resetForTesting(() -> load, () -> "one@example.com");
         setMode(mWatchLaterData, WatchLaterData.MODE_HIDE);
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
@@ -603,9 +607,9 @@ public class HiddenVideoResolverTest {
         Video playing = suggestions.get(1);
 
         TestFlows.subscribe(// The list is read, then both are added to it in the app
-        WatchLaterManager.instance(mContext).resolve());
-        WatchLaterManager.onPlaylistEdited(mContext, WatchLaterManager.WATCH_LATER_PLAYLIST_ID, fresh, true);
-        WatchLaterManager.onPlaylistEdited(mContext, WatchLaterManager.WATCH_LATER_PLAYLIST_ID, playing, true);
+        WatchLaterEntryPoint.from(mContext).resolve());
+        WatchLaterEntryPoint.from(mContext).onPlaylistEdited(WatchLaterManager.WATCH_LATER_PLAYLIST_ID, fresh, true);
+        WatchLaterEntryPoint.from(mContext).onPlaylistEdited(WatchLaterManager.WATCH_LATER_PLAYLIST_ID, playing, true);
 
         Set<Video> changed = suggestions.refilter(null);
 

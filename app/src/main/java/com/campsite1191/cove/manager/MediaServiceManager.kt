@@ -49,7 +49,10 @@ import kotlinx.coroutines.flow.map
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
 @Singleton
-class MediaServiceManager @Inject constructor(@ApplicationContext context: Context) : OnAccountChange {
+class MediaServiceManager @Inject constructor(
+    @ApplicationContext context: Context,
+    private val mWatchLaterManager: WatchLaterManager,
+) : OnAccountChange {
     private val mItemService: MediaItemService
     private val mContentService: ContentService
     private val mSignInService: SignInService
@@ -483,16 +486,16 @@ class MediaServiceManager @Inject constructor(@ApplicationContext context: Conte
     /**
      * YouTube removes the watched videos from Watch later, the ones it picks: every one with any of it watched
      */
-    fun removeWatchedFromWatchLater(context: Context?, onSuccess: Runnable, onError: OnError) {
+    fun removeWatchedFromWatchLater(onSuccess: Runnable, onError: OnError) {
         Coroutines.execute(
             mItemService.removeWatchedFromWatchLaterObserve(),
             onError = { error ->
                 // YouTube might have removed them all the same, e.g. from a long list after the request timed out
-                WatchLaterManager.instance(context).reload()
+                mWatchLaterManager.reload()
                 onError.onError(error)
             },
             onFinish = {
-                WatchLaterManager.instance(context).reload()
+                mWatchLaterManager.reload()
                 onSuccess.run()
             }
         )
@@ -537,7 +540,7 @@ class MediaServiceManager @Inject constructor(@ApplicationContext context: Conte
                             onError.onError(error)
                         },
                         onFinish = {
-                            WatchLaterManager.onPlaylistEdited(GlobalPreferences.context(), watchLater.playlistId, video, isAdd)
+                            mWatchLaterManager.onPlaylistEdited(watchLater.playlistId, video, isAdd)
                             PlaylistOrderKeeper.onPlaylistEdited(GlobalPreferences.context(), watchLater.playlistId, isAdd)
                         }
                     )

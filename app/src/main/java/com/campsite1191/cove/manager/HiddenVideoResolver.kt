@@ -11,6 +11,7 @@ import com.campsite1191.cove.config.prefs.ChannelGroupFilterData
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.config.prefs.SectionFilterData
 import com.campsite1191.cove.config.prefs.MembersData
+import com.campsite1191.cove.di.WatchLaterEntryPoint
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -103,7 +104,7 @@ class HiddenVideoResolver {
 
             val aiSListManager = AiSListManager.instance(context)
             val collaborationManager = CollaborationManager.instance(context)
-            val watchLaterManager = WatchLaterManager.instance(context)
+            val watchLaterManager = WatchLaterEntryPoint.from(context)
             val streamedManager = StreamedManager.instance(context)
             val blockedChannelManager = BlockedChannelManager.instance(context)
             // Blocked channels are hidden from every group
@@ -227,7 +228,7 @@ class HiddenVideoResolver {
                 lookups = lookups or LOOKUP_COLLABORATIONS
             }
 
-            if (filterSectionId != -1 && WatchLaterManager.instance(appContext).isEnabled(filterSectionId)) {
+            if (filterSectionId != -1 && WatchLaterEntryPoint.from(appContext).isEnabled(filterSectionId)) {
                 lookups = lookups or LOOKUP_WATCH_LATER
             }
 

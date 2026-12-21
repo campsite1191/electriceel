@@ -10,6 +10,7 @@ import com.campsite1191.cove.model.VideoGroup;
 import com.campsite1191.cove.config.prefs.FilterExclusionData;
 import com.campsite1191.cove.config.prefs.WatchLaterData;
 import com.campsite1191.cove.config.prefs.SectionFilterData;
+import com.campsite1191.cove.di.WatchLaterEntryPoint;
 import com.campsite1191.cove.util.Utils;
 
 import org.junit.After;
@@ -53,12 +54,15 @@ public class WatchLaterManagerTest {
     @Before
     public void setUp() {
         Context context = RuntimeEnvironment.getApplication();
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another manager than the one injected here.
+        GlobalPreferences.sInstance = null;
         GlobalPreferences.instance(context);
         mData = WatchLaterData.instance(context);
         setMode(mData, WatchLaterData.MODE_SHOW);
         mWatchLater.put(ACCOUNT, Arrays.asList("later1", "later2"));
         mWatchLater.put(OTHER_ACCOUNT, Collections.singletonList("other1"));
-        mManager = WatchLaterManager.instance(context);
+        mManager = WatchLaterEntryPoint.from(context);
         mManager.resetForTesting(this::load, () -> mAccount);
     }
 
@@ -200,7 +204,7 @@ public class WatchLaterManagerTest {
     @Test
     public void editsAreReportedForTheCards() {
         List<String> reported = new ArrayList<>();
-        WatchLaterManager.setOnChanged(changes -> {
+        mManager.setOnChanged(changes -> {
             for (Map.Entry<String, Boolean> change : changes.entrySet()) {
                 reported.add(change.getKey() + (change.getValue() ? "+" : "-"));
             }
@@ -210,7 +214,7 @@ public class WatchLaterManagerTest {
         edit(WatchLaterManager.WATCH_LATER_PLAYLIST_ID, "later1", false);
         edit("PLother", "later2", true);
 
-        WatchLaterManager.setOnChanged(null);
+        mManager.setOnChanged(null);
         assertEquals(Arrays.asList("new+", "later1-"), reported);
     }
 
@@ -449,8 +453,8 @@ public class WatchLaterManagerTest {
         return done.equals(Collections.singletonList(true));
     }
 
-    private static void edit(String playlistId, String videoId, boolean isAdded) {
-        WatchLaterManager.onPlaylistEdited(RuntimeEnvironment.getApplication(), playlistId, createVideo(videoId), isAdded);
+    private void edit(String playlistId, String videoId, boolean isAdded) {
+        mManager.onPlaylistEdited(playlistId, createVideo(videoId), isAdded);
     }
 
     private static VideoGroup createGroup(int type) {

@@ -17,6 +17,7 @@ import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.di.BrowseEntryPoint
+import com.campsite1191.cove.di.WatchLaterEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.presenter.dialogs.AccountSelectionPresenter
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter.VideoMenuCallback
@@ -708,7 +709,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
                 val mergeResult = checkNotNull(result)
                 // Into Watch later: its videos count in the app right away, as when added one by one (see AppDialogUtil)
                 for (videoId in mergeResult.getAddedVideoIds()) {
-                    WatchLaterManager.onPlaylistEdited(context, target.playlistId, Video.from(videoId), true)
+                    WatchLaterEntryPoint.from(context).onPlaylistEdited(target.playlistId, Video.from(videoId), true)
                 }
 
                 MessageHelpers.showLongMessage(context, getMergeMessage(video, target, mergeResult))
