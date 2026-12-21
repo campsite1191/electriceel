@@ -6,7 +6,9 @@ import android.widget.FrameLayout
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.common.LeanbackActivity
 import com.campsite1191.cove.ui.modern.common.ModernColorScheme
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class ModernChannelActivity : LeanbackActivity() {
     private var fragment: ModernChannelFragment? = null
 

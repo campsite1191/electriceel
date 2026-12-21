@@ -16,6 +16,7 @@ import com.campsite1191.cove.presenter.dialogs.menu.providers.ContextMenuManager
 import com.campsite1191.cove.presenter.dialogs.menu.providers.channelgroup.ChannelGroupMenuProvider
 import com.campsite1191.cove.manager.ChannelUploadsResolver
 import com.campsite1191.cove.manager.MediaServiceManager
+import com.campsite1191.cove.di.ChannelEntryPoint
 import com.campsite1191.cove.di.SubscriptionsEntryPoint
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
@@ -74,7 +75,7 @@ class ChannelUploadsMenuPresenter private constructor(context: Context) : BaseMe
 
         dialogPresenter.appendSingleButton(
             UiOptionItem.from(requireContext().getString(R.string.open_channel)) {
-                ChannelPresenter.instance(context).openChannel(video)
+                ChannelEntryPoint.from(context).openChannel(video)
             }
         )
     }

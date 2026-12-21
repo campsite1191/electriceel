@@ -9,6 +9,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
+import com.campsite1191.cove.di.ChannelEntryPoint
 import com.campsite1191.cove.di.ChannelUploadsEntryPoint
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
@@ -2124,7 +2125,7 @@ class BrowsePresenter @Inject constructor(
         }
 
     private fun createPinnedRowAction(item: Video): Flow<List<MediaGroup>> =
-        ChannelPresenter.instance(context).obtainChannelObservable(item.channelId)
+        ChannelEntryPoint.from(context).obtainChannelObservable(item.channelId)
 
     /**
      * Is Channels new look enabled?

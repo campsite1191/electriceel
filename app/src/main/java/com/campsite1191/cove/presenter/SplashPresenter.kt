@@ -28,6 +28,7 @@ import com.campsite1191.cove.config.prefs.AccountsData
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.HideContentData
 import com.campsite1191.cove.di.BrowseEntryPoint
+import com.campsite1191.cove.di.ChannelEntryPoint
 import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.di.SearchEntryPoint
 import com.campsite1191.cove.di.ChannelUploadsEntryPoint
@@ -313,7 +314,7 @@ class SplashPresenter @Inject constructor(
             }
 
             if (channelId != null) {
-                val channelPresenter = ChannelPresenter.instance(context)
+                val channelPresenter = ChannelEntryPoint.from(context)
                 channelPresenter.openChannel(channelId)
                 return@add true
             }

@@ -30,6 +30,7 @@ import com.campsite1191.cove.playback.models.ui.OptionCallback
 import com.campsite1191.cove.playback.models.ui.OptionCategory
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
+import com.campsite1191.cove.di.ChannelEntryPoint
 import com.campsite1191.cove.presenter.ChannelPresenter
 import com.campsite1191.cove.presenter.SearchPresenter
 import com.campsite1191.cove.presenter.dialogs.CollaboratorsPresenter
@@ -1696,7 +1697,7 @@ open class PlayerUIController : BasePlayerController() {
         // Child mode keeps to the subscribed channels. Checked before the player goes to the background.
         ChildModeEntryPoint.from(getContext()).checkChannel(getContext(), item?.channelId) {
             startTempBackgroundMode(ChannelPresenter::class.java)
-            ChannelPresenter.instance(getContext()).openChannel(item)
+            ChannelEntryPoint.from(getContext()).openChannel(item)
         }
     }
 

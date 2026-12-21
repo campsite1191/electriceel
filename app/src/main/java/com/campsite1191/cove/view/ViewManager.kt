@@ -16,7 +16,7 @@ import com.campsite1191.cove.util.misc.WeakHashSet
 import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.di.BrowseEntryPoint
-import com.campsite1191.cove.presenter.ChannelPresenter
+import com.campsite1191.cove.di.ChannelEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.playback.autoframerate.ModeSyncManager
 import com.campsite1191.cove.di.PlaybackEntryPoint
@@ -482,7 +482,7 @@ class ViewManager private constructor(appContext: Context) {
             return when (topView) {
                 BrowseView::class.java -> BrowseEntryPoint.from(context)
                 SearchView::class.java -> SearchEntryPoint.from(context)
-                ChannelView::class.java -> ChannelPresenter.instance(context)
+                ChannelView::class.java -> ChannelEntryPoint.from(context)
                 ChannelUploadsView::class.java -> ChannelUploadsEntryPoint.from(context)
                 PlaybackView::class.java -> PlaybackEntryPoint.from(context)
                 else -> null

@@ -41,6 +41,8 @@ import com.campsite1191.cove.ui.modern.common.ModernTheme
 import com.campsite1191.cove.ui.modern.search.ModernVoiceMic
 import com.campsite1191.cove.ui.modern.search.ModernVoiceSearch
 import com.campsite1191.cove.ui.modern.widgets.ModernCardPresenter
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 import kotlin.math.ceil
 import kotlin.math.max
 
@@ -49,9 +51,10 @@ import kotlin.math.max
  * searching inside the channel, header with actions, shelves below. The page shows once its rows, its art, its avatar and the images
  * of its first cards are in, all at once: nothing pops in after it.
  */
+@AndroidEntryPoint
 class ModernChannelFragment : Fragment(), ChannelView {
     private lateinit var actions: LinearLayout
-    private lateinit var presenter: ChannelPresenter
+    @Inject lateinit var presenter: ChannelPresenter
     private lateinit var crashRestorer: CrashRestorer
     private lateinit var page: View
     private lateinit var header: View
@@ -92,7 +95,6 @@ class ModernChannelFragment : Fragment(), ChannelView {
         super.onCreate(null)
         crashRestorer = CrashRestorer(context, savedInstanceState)
         isFragmentCreated = true
-        presenter = ChannelPresenter.instance(context)
         presenter.view = this
     }
 

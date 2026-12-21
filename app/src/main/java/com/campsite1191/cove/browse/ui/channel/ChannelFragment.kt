@@ -14,9 +14,12 @@ import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.browse.ui.video.MultipleRowsFragment
 import com.campsite1191.cove.ui.mod.leanback.misc.ProgressBarManager
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
+@AndroidEntryPoint
 class ChannelFragment : MultipleRowsFragment(), ChannelView {
-    private lateinit var channelPresenter: ChannelPresenter
+    @Inject lateinit var channelPresenter: ChannelPresenter
     private lateinit var progressBarManager: ProgressBarManager
     private var isFragmentCreated = false
     private lateinit var crashRestorer: CrashRestorer
@@ -28,7 +31,6 @@ class ChannelFragment : MultipleRowsFragment(), ChannelView {
 
         crashRestorer = CrashRestorer(context, savedInstanceState)
         isFragmentCreated = true
-        channelPresenter = ChannelPresenter.instance(context)
         channelPresenter.view = this
 
         progressBarManager = ProgressBarManager()
@@ -81,7 +83,7 @@ class ChannelFragment : MultipleRowsFragment(), ChannelView {
     }
 
     override fun getMainPresenter(): VideoGroupPresenter {
-        return ChannelPresenter.instance(context)
+        return channelPresenter
     }
 
     override fun onDestroy() {

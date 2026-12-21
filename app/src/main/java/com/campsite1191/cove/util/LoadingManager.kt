@@ -3,7 +3,7 @@ package com.campsite1191.cove.util
 import android.app.Activity
 import android.content.Context
 import com.campsite1191.cove.di.BrowseEntryPoint
-import com.campsite1191.cove.presenter.ChannelPresenter
+import com.campsite1191.cove.di.ChannelEntryPoint
 import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.di.SearchEntryPoint
 import com.campsite1191.cove.di.ChannelUploadsEntryPoint
@@ -46,7 +46,7 @@ class LoadingManager private constructor() {
                     searchView.showProgressBar(show)
                 }
             } else if (topView == ChannelView::class.java) {
-                val channelView: ChannelView? = ChannelPresenter.instance(context).view
+                val channelView: ChannelView? = ChannelEntryPoint.from(context).view
 
                 if (channelView != null) {
                     channelView.showProgressBar(show)

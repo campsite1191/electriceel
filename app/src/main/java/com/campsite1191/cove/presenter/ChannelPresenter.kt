@@ -1,6 +1,5 @@
 package com.campsite1191.cove.presenter
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
@@ -30,8 +29,14 @@ import kotlinx.coroutines.Job
 import java.util.ArrayList
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 import com.campsite1191.cove.di.AppDialogEntryPoint
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class ChannelPresenter(context: Context?) : BasePresenter<ChannelView>(context), VideoGroupPresenter {
+@Singleton
+class ChannelPresenter @Inject constructor(
+    @ApplicationContext context: Context,
+) : BasePresenter<ChannelView>(context), VideoGroupPresenter {
     private val mBrowseProcessor: BrowseProcessorManager = BrowseProcessorManager(context) { video -> syncItem(video) }
     private var mChannelId: String? = null
     private val mPendingGroups: MutableList<List<MediaGroup>> = ArrayList()
@@ -490,18 +495,6 @@ class ChannelPresenter(context: Context?) : BasePresenter<ChannelView>(context),
 
     companion object {
         private const val TAG = "ChannelPresenter"
-
-        @SuppressLint("StaticFieldLeak")
-        private var sInstance: ChannelPresenter? = null
-
-        @JvmStatic
-        fun instance(context: Context?): ChannelPresenter {
-            val current = sInstance ?: ChannelPresenter(context).also { sInstance = it }
-
-            current.context = context
-
-            return current
-        }
 
         @JvmStatic
         fun canOpenChannel(item: Video?): Boolean {

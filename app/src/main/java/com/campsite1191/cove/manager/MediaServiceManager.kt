@@ -23,7 +23,7 @@ import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.playback.models.service.VideoStateService
-import com.campsite1191.cove.presenter.ChannelPresenter
+import com.campsite1191.cove.di.ChannelEntryPoint
 import com.campsite1191.cove.di.ChannelUploadsEntryPoint
 import com.campsite1191.cove.di.ChildModeEntryPoint
 import com.campsite1191.cove.di.MediaServiceEntryPoint
@@ -657,7 +657,7 @@ class MediaServiceManager @Inject constructor(
         @JvmStatic
         fun chooseChannelPresenter(context: Context?, item: Video) {
             if (item.hasVideo() || item.hasReloadPageKey()) { // a channel item from Channels section
-                ChannelPresenter.instance(context).openChannel(item)
+                ChannelEntryPoint.from(context).openChannel(item)
                 return
             }
 
@@ -689,11 +689,11 @@ class MediaServiceManager @Inject constructor(
                     Utils.postDelayed(Runnable { ChannelUploadsEntryPoint.from(context!!).update(firstGroup) }, 100L)
                 } else if (type == MediaGroup.TYPE_CHANNEL) {
                     if (atomicIndex.incrementAndGet() == 0) {
-                        ChannelPresenter.instance(context).clear()
-                        ChannelPresenter.instance(context).setChannel(item)
+                        ChannelEntryPoint.from(context).clear()
+                        ChannelEntryPoint.from(context).setChannel(item)
                     }
                     // NOTE: Crashes RecycleView IndexOutOfBoundsException when doing add immediately after clear
-                    Utils.postDelayed(Runnable { ChannelPresenter.instance(context).updateRows(groups) }, 100L)
+                    Utils.postDelayed(Runnable { ChannelEntryPoint.from(context).updateRows(groups) }, 100L)
                 } else {
                     MessageHelpers.showMessage(context, "Unknown type of channel")
                 }
