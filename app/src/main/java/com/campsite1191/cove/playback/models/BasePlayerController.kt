@@ -20,6 +20,7 @@ import com.campsite1191.cove.playback.models.service.VideoStateService
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.PlaybackPresenter
 import com.campsite1191.cove.presenter.SearchPresenter
+import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.di.SearchEntryPoint
 import com.campsite1191.cove.view.PlaybackView
 import com.campsite1191.cove.view.ViewManager
@@ -289,7 +290,7 @@ abstract class BasePlayerController : PlayerEventListener {
 
     protected open fun getSearchPresenter(): SearchPresenter = SearchEntryPoint.from(getContext()!!)
 
-    protected open fun getPlaybackPresenter(): PlaybackPresenter = PlaybackPresenter.instance(getContext())
+    protected open fun getPlaybackPresenter(): PlaybackPresenter = PlaybackEntryPoint.from(getContext()!!)
 
     protected open fun isEmbedPlayer(): Boolean = getPlayer()?.isEmbed() ?: false
 

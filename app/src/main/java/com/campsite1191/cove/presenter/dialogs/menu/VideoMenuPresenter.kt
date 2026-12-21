@@ -25,8 +25,8 @@ import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.BrowsePresenter
 import com.campsite1191.cove.presenter.ChannelPresenter
+import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.di.ChannelUploadsEntryPoint
-import com.campsite1191.cove.presenter.PlaybackPresenter
 import com.campsite1191.cove.presenter.dialogs.AiSListReportPresenter
 import com.campsite1191.cove.presenter.dialogs.CollaboratorsPresenter
 import com.campsite1191.cove.presenter.dialogs.menu.providers.ContextMenuManager
@@ -1072,7 +1072,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
 
         dialogPresenter.appendSingleButton(
             UiOptionItem.from(requireContext().getString(R.string.play_video)) {
-                PlaybackPresenter.instance(context).openVideo(video)
+                PlaybackEntryPoint.from(context!!).openVideo(video)
                 dialogPresenter.closeDialog()
             }
         )
@@ -1111,7 +1111,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
         dialogPresenter.appendSingleButton(
             UiOptionItem.from(requireContext().getString(R.string.play_video_incognito)) {
                 video.incognito = true
-                PlaybackPresenter.instance(context).openVideo(video)
+                PlaybackEntryPoint.from(context!!).openVideo(video)
                 dialogPresenter.closeDialog()
             }
         )
@@ -1130,7 +1130,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
                 // The saved position isn't enough: a live stream drops it and opens at the live edge,
                 // and the video already in the player saves its own position over it on open.
                 video.pendingPosMs = VideoStateController.START_POSITION_MS
-                PlaybackPresenter.instance(context).openVideo(video)
+                PlaybackEntryPoint.from(context!!).openVideo(video)
                 dialogPresenter.closeDialog()
             }
         )
@@ -1149,7 +1149,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
 
         dialogPresenter.appendSingleButton(
             UiOptionItem.from(requireContext().getString(R.string.play_as_regular_video)) {
-                PlaybackPresenter.instance(context).openVideo(asRegularVideo(video))
+                PlaybackEntryPoint.from(context!!).openVideo(asRegularVideo(video))
                 dialogPresenter.closeDialog()
             }
         )
@@ -1192,7 +1192,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
     }
 
     private fun appendReturnToBackgroundVideoButton() {
-        if (!isReturnToBackgroundVideoEnabled || !PlaybackPresenter.instance(context).isRunningInBackground()) {
+        if (!isReturnToBackgroundVideoEnabled || !PlaybackEntryPoint.from(context!!).isRunningInBackground()) {
             return
         }
 
@@ -1327,7 +1327,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
 
         dialogPresenter.appendSingleButton(
             UiOptionItem.from(requireContext().getString(R.string.action_playback_queue)) {
-                AppDialogUtil.showPlaybackQueueDialog(requireContext()) { video -> PlaybackPresenter.instance(context).openVideo(video) }
+                AppDialogUtil.showPlaybackQueueDialog(requireContext()) { video -> PlaybackEntryPoint.from(context!!).openVideo(video) }
             }
         )
     }

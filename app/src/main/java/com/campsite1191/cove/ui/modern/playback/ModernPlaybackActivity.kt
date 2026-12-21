@@ -4,7 +4,9 @@ import android.view.KeyEvent
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.modern.common.ModernColorScheme
 import com.campsite1191.cove.playback.ui.PlaybackActivity
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class ModernPlaybackActivity : PlaybackActivity() {
     override fun getContentLayoutId(): Int = R.layout.modern_fragment_playback
 

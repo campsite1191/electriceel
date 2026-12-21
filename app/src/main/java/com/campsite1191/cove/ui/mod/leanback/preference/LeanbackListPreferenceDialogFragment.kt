@@ -34,7 +34,7 @@ import androidx.preference.MultiSelectListPreference
 import androidx.recyclerview.widget.RecyclerView
 import com.campsite1191.cove.R
 import com.campsite1191.cove.playback.models.ui.BusyState
-import com.campsite1191.cove.presenter.PlaybackPresenter
+import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.ui.dialogs.other.DependentListPreference
 import com.campsite1191.cove.ui.dialogs.other.RadioListPreference
@@ -196,7 +196,7 @@ open class LeanbackListPreferenceDialogFragment : LeanbackPreferenceDialogFragme
                 }
 
                 override fun onTimeClick(timeCode: String) {
-                    PlaybackPresenter.instance(context).setPosition(timeCode)
+                    PlaybackEntryPoint.from(context).setPosition(timeCode)
                 }
             })
 

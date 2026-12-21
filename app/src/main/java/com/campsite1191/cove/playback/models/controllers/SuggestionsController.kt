@@ -24,7 +24,7 @@ import com.campsite1191.cove.playback.models.BasePlayerController
 import com.campsite1191.cove.playback.models.ui.SeekBarSegment
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.presenter.AppDialogPresenter
-import com.campsite1191.cove.presenter.PlaybackPresenter
+import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.manager.BrowseProcessorManager
 import com.campsite1191.cove.manager.HiddenVideoResolver
 import com.campsite1191.cove.manager.MediaServiceManager
@@ -103,7 +103,7 @@ open class SuggestionsController : BasePlayerController() {
     }
 
     override fun onInit() {
-        mBrowseProcessor = BrowseProcessorManager(getContext(), PlaybackPresenter.instance(getContext())::syncItem)
+        mBrowseProcessor = BrowseProcessorManager(getContext(), PlaybackEntryPoint.from(getContext()!!)::syncItem)
         mMediaItemService = YouTubeServiceManager.instance().getMediaItemService()
         mContentService = YouTubeServiceManager.instance().getContentService()
     }

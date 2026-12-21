@@ -15,6 +15,7 @@ import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.common.LeanbackActivity
+import dagger.hilt.android.AndroidEntryPoint
 
 /**
  * Loads PlaybackFragment and delegates input from a game controller.
@@ -22,6 +23,7 @@ import com.campsite1191.cove.ui.common.LeanbackActivity
  * For more information on game controller capabilities with leanback, review the
  * [docs](https://developer.android.com/training/game-controllers/controller-input.html).
  */
+@AndroidEntryPoint
 open class PlaybackActivity : LeanbackActivity() {
     private companion object {
         private val TAG = PlaybackActivity::class.java.simpleName

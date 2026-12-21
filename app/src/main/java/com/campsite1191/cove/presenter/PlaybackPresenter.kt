@@ -1,6 +1,5 @@
 package com.campsite1191.cove.presenter
 
-import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
 import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
@@ -36,10 +35,16 @@ import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.util.Utils.ChainProcessor
 import com.campsite1191.cove.util.Utils.Processor
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.lang.ref.WeakReference
 import java.util.concurrent.CopyOnWriteArrayList
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class PlaybackPresenter private constructor(context: Context?) : BasePresenter<PlaybackView>(context), PlayerEventListener {
+@Singleton
+class PlaybackPresenter @Inject constructor(
+    @ApplicationContext context: Context,
+) : BasePresenter<PlaybackView>(context), PlayerEventListener {
     private val mEventListeners: MutableList<PlayerEventListener> =
         object : CopyOnWriteArrayList<PlayerEventListener>() {
             override fun add(listener: PlayerEventListener): Boolean {
@@ -402,20 +407,4 @@ class PlaybackPresenter private constructor(context: Context?) : BasePresenter<P
     }
 
     // End UI events
-
-    companion object {
-        private const val TAG = "PlaybackPresenter"
-
-        @SuppressLint("StaticFieldLeak")
-        private var sInstance: PlaybackPresenter? = null
-
-        @JvmStatic
-        fun instance(context: Context?): PlaybackPresenter {
-            val current = sInstance ?: PlaybackPresenter(context).also { sInstance = it }
-
-            current.context = context
-
-            return current
-        }
-    }
 }

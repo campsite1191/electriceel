@@ -110,15 +110,18 @@ import com.campsite1191.cove.ui.widgets.time.CornerClocksUpdater
 import com.campsite1191.cove.ui.widgets.time.setCornerClocksContent
 import com.campsite1191.cove.util.RowContinuation
 import com.campsite1191.cove.util.ViewUtil
+import dagger.hilt.android.AndroidEntryPoint
 import java.io.InputStream
 import java.util.HashMap
 import java.util.HashSet
 import java.util.regex.Pattern
+import javax.inject.Inject
 
 /**
  * Plays selected video, loads playlist and related videos, and delegates playback to
  * [VideoPlayerGlue].
  */
+@AndroidEntryPoint
 open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
     private companion object {
         private val TAG = PlaybackFragment::class.java.simpleName
@@ -207,7 +210,8 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
     private var playerAdapter: Media3PlayerAdapter? = null
     private var player: ExoPlayer? = null
 
-    private lateinit var playbackPresenter: PlaybackPresenter
+    @Inject
+    lateinit var playbackPresenter: PlaybackPresenter
     private var rowsAdapter: ArrayObjectAdapter? = null
     private lateinit var rowPresenter: CustomListRowPresenter
     private lateinit var cardPresenter: LongClickPresenter
@@ -271,7 +275,6 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         backgroundManager.setBackgroundColor(ContextCompat.getColor(context!!, R.color.player_background))
         playerInitializer = PlayerFactory(context!!)
 
-        playbackPresenter = PlaybackPresenter.instance(context!!)
         playbackPresenter.view = this
         exoPlayerController = ExoPlayerController(context!!, playbackPresenter)
 

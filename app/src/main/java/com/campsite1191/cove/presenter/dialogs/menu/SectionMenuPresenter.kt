@@ -10,7 +10,7 @@ import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.BrowsePresenter
-import com.campsite1191.cove.presenter.PlaybackPresenter
+import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter.MenuAction
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter.VideoMenuCallback
 import com.campsite1191.cove.presenter.dialogs.menu.providers.ContextMenuManager
@@ -194,7 +194,7 @@ class SectionMenuPresenter private constructor(context: Context) : BaseMenuPrese
     }
 
     private fun appendReturnToBackgroundVideoButton() {
-        if (!isReturnToBackgroundVideoEnabled || !PlaybackPresenter.instance(context).isRunningInBackground()) {
+        if (!isReturnToBackgroundVideoEnabled || !PlaybackEntryPoint.from(context!!).isRunningInBackground()) {
             return
         }
 

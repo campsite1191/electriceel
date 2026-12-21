@@ -5,7 +5,7 @@ import android.os.Bundle
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.service.VideoStateService
 import com.campsite1191.cove.playback.models.service.VideoStateService.State
-import com.campsite1191.cove.presenter.PlaybackPresenter
+import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.view.ViewManager
 
 class CrashRestorer(context: Context?, savedState: Bundle?) {
@@ -49,7 +49,7 @@ class CrashRestorer(context: Context?, savedState: Bundle?) {
     }
 
     fun restorePlayback() {
-        if (mIsPlayerInForeground && PlaybackPresenter.instance(mContext).getPlayer() == null) {
+        if (mIsPlayerInForeground && PlaybackEntryPoint.from(mContext).getPlayer() == null) {
             val stateService = VideoStateService.instance(mContext)
             val isVideoStateSynced = mSelectedVideo == null || stateService?.getByVideoId(mSelectedVideo?.videoId) != null
             val lastState: State? = stateService?.getLastState()
@@ -74,7 +74,7 @@ class CrashRestorer(context: Context?, savedState: Bundle?) {
             video.fromCrashRestorer = true // tell the state controller to not reset the position
         }
 
-        PlaybackPresenter.instance(mContext).openVideo(video)
+        PlaybackEntryPoint.from(mContext).openVideo(video)
     }
 
     companion object {

@@ -3,7 +3,7 @@ package com.campsite1191.cove.presenter.dialogs
 import android.content.Context
 import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.model.Video
-import com.campsite1191.cove.presenter.PlaybackPresenter
+import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.di.SearchEntryPoint
 import com.campsite1191.cove.di.ChannelUploadsEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
@@ -16,7 +16,7 @@ class VideoActionPresenter private constructor(context: Context?) : BasePresente
 
         // Show playlist contents in channel instead of instant playback
         if (video.hasVideo() && !video.isBadgePlaylistInChannel()) {
-            PlaybackPresenter.instance(context).openVideo(video)
+            PlaybackEntryPoint.from(context!!).openVideo(video)
         } else if (video.hasChannel() || (video.belongsToChannelUploads() && video.hasNestedItems())) {
             MediaServiceManager.chooseChannelPresenter(context, video)
         } else if (video.hasPlaylist() || video.hasNestedItems()) {
@@ -26,7 +26,7 @@ class VideoActionPresenter private constructor(context: Context?) : BasePresente
                 ChannelUploadsEntryPoint.from(context!!).openChannel(video)
             }
         } else if (video.isChapter) {
-            PlaybackPresenter.instance(context).setPosition(video.startTimeMs)
+            PlaybackEntryPoint.from(context!!).setPosition(video.startTimeMs)
         } else if (video.searchQuery != null) {
             SearchEntryPoint.from(context!!).onSearch(video.searchQuery)
         } else {
@@ -42,7 +42,7 @@ class VideoActionPresenter private constructor(context: Context?) : BasePresente
                 LoadingManager.showLoading(context, false)
                 val group = mediaGroup!!
                 if (!group.isEmpty()) {
-                    PlaybackPresenter.instance(context).openVideo(Video.from(group.mediaItems?.get(0)))
+                    PlaybackEntryPoint.from(context!!).openVideo(Video.from(group.mediaItems?.get(0)))
                 }
             },
             { LoadingManager.showLoading(context, false) },

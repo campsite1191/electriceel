@@ -24,7 +24,7 @@ import com.campsite1191.cove.R
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
 import com.campsite1191.cove.model.BrowseSection
 import com.campsite1191.cove.presenter.BrowsePresenter
-import com.campsite1191.cove.presenter.PlaybackPresenter
+import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.presenter.dialogs.AccountSelectionPresenter
 import com.campsite1191.cove.presenter.dialogs.QuickTogglePresenter
 import com.campsite1191.cove.config.presenters.settings.AccountSettingsPresenter
@@ -171,7 +171,7 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
         }
 
         val exitPip = exitPip
-        if (exitPip != null && (PlaybackPresenter.instance(context).isRunningInBackground() || searchVisibility != View.VISIBLE)) {
+        if (exitPip != null && (PlaybackEntryPoint.from(context).isRunningInBackground() || searchVisibility != View.VISIBLE)) {
             exitPip.visibility = searchVisibility
             pipTitle?.visibility = searchVisibility
         }
@@ -316,12 +316,12 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
     private fun applyPipParameters() {
         val exitPip = exitPip
         if (exitPip != null) {
-            val newVisibility = if (PlaybackPresenter.instance(context).isRunningInBackground()) searchVisibility else View.INVISIBLE
+            val newVisibility = if (PlaybackEntryPoint.from(context).isRunningInBackground()) searchVisibility else View.INVISIBLE
             exitPip.visibility = newVisibility
             pipTitle?.visibility = newVisibility
 
             if (newVisibility == View.VISIBLE) {
-                val video = PlaybackPresenter.instance(context).getVideo()
+                val video = PlaybackEntryPoint.from(context).getVideo()
                 pipTitle?.text = if (video != null) String.format("%s - %s", video.getTitle(), video.getAuthor()) else ""
             }
         }

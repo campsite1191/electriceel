@@ -48,6 +48,7 @@ import com.campsite1191.cove.playback.ui.PlaybackFragment
 import com.campsite1191.cove.playback.ui.other.Media3PlayerAdapter
 import com.campsite1191.cove.playback.ui.other.VideoPlayerGlue
 import com.campsite1191.cove.playback.ui.other.VideoPlayerGlue.OnActionClickedListener
+import dagger.hilt.android.AndroidEntryPoint
 import java.util.ArrayList
 import kotlin.math.abs
 import kotlin.math.max
@@ -56,6 +57,7 @@ import kotlin.math.min
 /**
  * Player with the modern controls overlay. Playback logic is inherited unchanged.
  */
+@AndroidEntryPoint
 class ModernPlaybackFragment : PlaybackFragment() {
     private val styleProgress = ViewTreeObserver.OnGlobalLayoutListener { styleOverlay() }
     private val rowSelected = object : OnChildViewHolderSelectedListener() {

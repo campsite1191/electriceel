@@ -17,10 +17,10 @@ import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.BrowsePresenter
 import com.campsite1191.cove.presenter.ChannelPresenter
-import com.campsite1191.cove.presenter.PlaybackPresenter
 import com.campsite1191.cove.presenter.SplashPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.playback.autoframerate.ModeSyncManager
+import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.di.SearchEntryPoint
 import com.campsite1191.cove.di.ChannelUploadsEntryPoint
 import com.campsite1191.cove.manager.MediaServiceManager
@@ -185,7 +185,7 @@ class ViewManager private constructor(appContext: Context) {
         isPlayerOnlyModeEnabled = false
 
         // Check that PIP window isn't closed by the user
-        val lastActivity: Class<*>? = if (defaultTop != null && PlaybackPresenter.instance(context).isRunningInBackground()) {
+        val lastActivity: Class<*>? = if (defaultTop != null && PlaybackEntryPoint.from(context).isRunningInBackground()) {
             defaultTop
         } else if (activityStack.isNotEmpty()) {
             activityStack.peek()
@@ -347,7 +347,7 @@ class ViewManager private constructor(appContext: Context) {
 
             activity.finishReally()
 
-            PlaybackPresenter.instance(activity).forceFinish()
+            PlaybackEntryPoint.from(activity).forceFinish()
 
             // NOTE: The device may hung (SecurityException: requires android.permission.BIND_ACCESSIBILITY_SERVICE)
             //exitToHomeScreen(); // fix open another app from the history stack
@@ -405,7 +405,7 @@ class ViewManager private constructor(appContext: Context) {
         isFinished = false
         Utils.removeCallbacks(resetPresenters)
 
-        if (PlaybackPresenter.instance(this.context).isEngineBlocked()) { // Android 14 no-pip fix???
+        if (PlaybackEntryPoint.from(this.context).isEngineBlocked()) { // Android 14 no-pip fix???
             Utils.postDelayed({ safeStartActivityInt(context, intent) }, 0L) // 50 ms old val
         } else {
             safeStartActivityInt(context, intent)
@@ -486,7 +486,7 @@ class ViewManager private constructor(appContext: Context) {
                 SearchView::class.java -> SearchEntryPoint.from(context)
                 ChannelView::class.java -> ChannelPresenter.instance(context)
                 ChannelUploadsView::class.java -> ChannelUploadsEntryPoint.from(context)
-                PlaybackView::class.java -> PlaybackPresenter.instance(context)
+                PlaybackView::class.java -> PlaybackEntryPoint.from(context)
                 else -> null
             }
         }

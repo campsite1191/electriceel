@@ -64,8 +64,8 @@ import com.campsite1191.cove.R
 import com.campsite1191.cove.playback.models.manager.PlayerConstants
 import com.campsite1191.cove.playback.models.manager.PlayerManager
 import com.campsite1191.cove.playback.models.service.VideoStateService
-import com.campsite1191.cove.presenter.PlaybackPresenter
 import com.campsite1191.cove.presenter.SplashPresenter
+import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.di.WebBrowserEntryPoint
 import com.campsite1191.cove.view.PlaybackView
 import com.campsite1191.cove.view.ViewManager
@@ -840,7 +840,7 @@ class Utils {
 
         @JvmStatic
         fun showPlayerControls(context: Context, show: Boolean) {
-            val view: PlaybackView? = PlaybackPresenter.instance(context).view
+            val view: PlaybackView? = PlaybackEntryPoint.from(context).view
             if (view != null) {
                 view.showOverlay(show)
             }

@@ -30,7 +30,7 @@ import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.model.errors.ErrorFragmentData
 import com.campsite1191.cove.presenter.BrowsePresenter
-import com.campsite1191.cove.presenter.PlaybackPresenter
+import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.presenter.SplashPresenter
 import com.campsite1191.cove.presenter.SearchPresenter
 import com.campsite1191.cove.presenter.YTSignInPresenter
@@ -1030,7 +1030,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
             clockUpdater.setEnabled(clockEnabled)
         }
 
-        val playback = PlaybackPresenter.instance(context)
+        val playback = PlaybackEntryPoint.from(context!!)
         val video = if (playback.isRunningInBackground()) playback.getVideo() else null
         shellState.backgroundVideoTitle = video?.getTitle()
     }

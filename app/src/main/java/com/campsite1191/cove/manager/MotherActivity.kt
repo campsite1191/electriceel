@@ -20,7 +20,7 @@ import androidx.lifecycle.Lifecycle
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.KeyHelpers
 import com.campsite1191.cove.R
-import com.campsite1191.cove.presenter.PlaybackPresenter
+import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.view.ViewManager
 import com.campsite1191.cove.config.prefs.AppPrefs
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
@@ -161,7 +161,7 @@ open class MotherActivity : FragmentActivity() {
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         if (keyCode == KeyEvent.KEYCODE_MEDIA_STOP) { // shortcut for closing PIP
-            PlaybackPresenter.instance(this).forceFinish()
+            PlaybackEntryPoint.from(this).forceFinish()
             return true
         }
 

@@ -23,7 +23,7 @@ import com.campsite1191.cove.playback.models.ui.OptionCategory
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.presenter.AppDialogPresenter
-import com.campsite1191.cove.presenter.PlaybackPresenter
+import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter.VideoMenuCallback
 import com.campsite1191.cove.view.ViewManager
 import com.campsite1191.cove.manager.MediaServiceManager
@@ -440,7 +440,7 @@ class AppDialogUtil private constructor() {
         }
 
         private fun addPitches(context: Context, options: MutableList<OptionItem>, pitchList: FloatArray) {
-            val playerManager = PlaybackPresenter.instance(context).getPlayer()!!
+            val playerManager = PlaybackEntryPoint.from(context).getPlayer()!!
             val playerData = PlayerData.instance(context)
 
             for (pitch in pitchList) {

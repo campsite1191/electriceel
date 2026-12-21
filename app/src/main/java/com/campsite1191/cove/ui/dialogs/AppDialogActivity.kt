@@ -9,7 +9,7 @@ import androidx.fragment.app.Fragment
 import com.campsite1191.cove.R
 import com.campsite1191.cove.util.helpers.KeyHelpers
 import com.campsite1191.cove.presenter.AppDialogPresenter
-import com.campsite1191.cove.presenter.PlaybackPresenter
+import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.view.AppDialogView
 import com.campsite1191.cove.view.PlaybackView
 import com.campsite1191.cove.view.ViewManager
@@ -90,7 +90,7 @@ open class AppDialogActivity : MotherActivity() {
             if (event.action == KeyEvent.ACTION_DOWN) {
                 finish()
             }
-            val view = PlaybackPresenter.instance(this).view
+            val view = PlaybackEntryPoint.from(this).view
             if (view is Fragment) {
                 val activity = view.activity
                 activity?.dispatchKeyEvent(event)
@@ -130,9 +130,9 @@ open class AppDialogActivity : MotherActivity() {
 
         // Respect PIP mode
         if (ViewManager.instance(this).topView == PlaybackView::class.java &&
-            PlaybackPresenter.instance(this).context is PlaybackActivity
+            PlaybackEntryPoint.from(this).context is PlaybackActivity
         ) {
-            (PlaybackPresenter.instance(this).context as PlaybackActivity).onUserLeaveHint()
+            (PlaybackEntryPoint.from(this).context as PlaybackActivity).onUserLeaveHint()
         }
 
         finish()

@@ -5,7 +5,7 @@ import android.util.Log
 
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
-import com.campsite1191.cove.presenter.PlaybackPresenter
+import com.campsite1191.cove.di.PlaybackEntryPoint
 
 import kotlinx.coroutines.Job
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
@@ -65,8 +65,8 @@ class ShownVideoFilter {
          * player may take the next one from its row (see SuggestionsController.findNextSectionVideo). None once the player is closed:
          * its engine is released before the screen behind it is back (see PlaybackFragment.onFinish).
          */
-        private fun getKeptVideo(context: Context?): Video? {
-            val playback = PlaybackPresenter.instance(context)
+        private fun getKeptVideo(context: Context): Video? {
+            val playback = PlaybackEntryPoint.from(context)
 
             return if (playback.isEngineInitialized()) playback.getVideo() else null
         }

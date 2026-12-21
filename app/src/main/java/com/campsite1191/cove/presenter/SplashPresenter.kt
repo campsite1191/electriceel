@@ -28,6 +28,7 @@ import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.config.prefs.AccountsData
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.HideContentData
+import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.di.SearchEntryPoint
 import com.campsite1191.cove.di.ChannelUploadsEntryPoint
 import com.campsite1191.cove.util.IntentExtractor
@@ -97,7 +98,7 @@ class SplashPresenter private constructor(context: Context?) : BasePresenter<Spl
             return false
         }
 
-        val playbackPresenter = PlaybackPresenter.instance(context)
+        val playbackPresenter = PlaybackEntryPoint.from(context!!)
 
         if (!AutoFrameRateHelper.instance(null).releaseMode(ViewManager.getMotherActivity(playbackPresenter.view))) {
             return false
@@ -135,7 +136,7 @@ class SplashPresenter private constructor(context: Context?) : BasePresenter<Spl
             return false
         }
 
-        val playbackPresenter = PlaybackPresenter.instance(context)
+        val playbackPresenter = PlaybackEntryPoint.from(context!!)
 
         // Queued: the video playing goes on, in its mode
         return !(IntentExtractor.isAddToQueueIntent(intent) && playbackPresenter.view != null && playbackPresenter.getVideo() != null)
@@ -217,7 +218,7 @@ class SplashPresenter private constructor(context: Context?) : BasePresenter<Spl
         // Block even if the password was accepted before
         if (data.accountPassword != null) {
             data.setPasswordAccepted(false)
-            PlaybackPresenter.instance(context).forceFinish()
+            PlaybackEntryPoint.from(context!!).forceFinish()
             BrowsePresenter.instance(context).updateSections()
         }
     }
@@ -341,7 +342,7 @@ class SplashPresenter private constructor(context: Context?) : BasePresenter<Spl
 
             if (videoId != null) {
                 val timeMs = IntentExtractor.extractVideoTimeMs(intent)
-                val playbackPresenter = PlaybackPresenter.instance(context)
+                val playbackPresenter = PlaybackEntryPoint.from(context!!)
 
                 // Something is playing (or paused) in the player: queue it instead of replacing it
                 if (IntentExtractor.isAddToQueueIntent(intent) && playbackPresenter.view != null && playbackPresenter.getVideo() != null) {

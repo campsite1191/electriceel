@@ -18,7 +18,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.campsite1191.cove.util.helpers.DateHelper
-import com.campsite1191.cove.presenter.PlaybackPresenter
+import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.view.PlaybackView
 import com.campsite1191.cove.manager.TickleManager
 import com.campsite1191.cove.config.prefs.PlayerData
@@ -125,7 +125,7 @@ class CornerClocksUpdater(context: Context) : TickleManager.TickleListener, OnDa
     }
 
     private fun endingTimeText(): String? {
-        val playbackView: PlaybackView = PlaybackPresenter.instance(appContext).view ?: return null
+        val playbackView: PlaybackView = PlaybackEntryPoint.from(appContext).view ?: return null
         val video = playbackView.getVideo() ?: return null
 
         if (video.isLive) {

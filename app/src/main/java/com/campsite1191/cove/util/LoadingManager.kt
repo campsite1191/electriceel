@@ -4,7 +4,7 @@ import android.app.Activity
 import android.content.Context
 import com.campsite1191.cove.presenter.BrowsePresenter
 import com.campsite1191.cove.presenter.ChannelPresenter
-import com.campsite1191.cove.presenter.PlaybackPresenter
+import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.di.SearchEntryPoint
 import com.campsite1191.cove.di.ChannelUploadsEntryPoint
 import com.campsite1191.cove.view.BrowseView
@@ -58,7 +58,7 @@ class LoadingManager private constructor() {
                     uploadsView.showProgressBar(show)
                 }
             } else if (topView == PlaybackView::class.java) {
-                val playbackView: PlaybackView? = PlaybackPresenter.instance(context).view
+                val playbackView: PlaybackView? = PlaybackEntryPoint.from(context).view
 
                 if (playbackView != null) {
                     playbackView.showProgressBar(show)

@@ -29,6 +29,7 @@ import java.util.ArrayList
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
+import com.campsite1191.cove.di.PlaybackEntryPoint
 
 @Singleton
 class SearchPresenter @Inject constructor(
@@ -512,7 +513,7 @@ class SearchPresenter @Inject constructor(
 
         for (video in group.videos) {
             if (video.videoId != null) {
-                PlaybackPresenter.instance(context).openVideo(video)
+                PlaybackEntryPoint.from(context!!).openVideo(video)
                 break
             }
         }

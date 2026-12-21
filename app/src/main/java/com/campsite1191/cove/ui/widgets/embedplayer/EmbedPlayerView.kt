@@ -17,6 +17,7 @@ import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.playback.models.ui.ChatReceiver
 import com.campsite1191.cove.playback.models.ui.SeekBarSegment
 import com.campsite1191.cove.presenter.PlaybackPresenter
+import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.view.PlaybackView
 import com.campsite1191.cove.view.ViewManager
@@ -367,7 +368,7 @@ class EmbedPlayerView : PlayerView, PlaybackView {
             return
         }
 
-        val presenter = playbackPresenter ?: PlaybackPresenter.instance(context).also { playbackPresenter = it }
+        val presenter = playbackPresenter ?: PlaybackEntryPoint.from(context).also { playbackPresenter = it }
 
         if (canOpen(context)) {
             initPlayer()
@@ -480,7 +481,7 @@ class EmbedPlayerView : PlayerView, PlaybackView {
     companion object {
         @JvmStatic
         fun canOpen(context: Context): Boolean {
-            val presenter = PlaybackPresenter.instance(context)
+            val presenter = PlaybackEntryPoint.from(context)
             val view = presenter.view
             // Fix Android TV 12 playing on Home (top view check)
             return view == null || view is EmbedPlayerView ||

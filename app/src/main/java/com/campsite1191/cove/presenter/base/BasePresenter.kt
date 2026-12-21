@@ -13,6 +13,7 @@ import com.campsite1191.cove.model.Playlist
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.presenter.PlaybackPresenter
+import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.presenter.interfaces.Presenter
 import com.campsite1191.cove.presenter.service.SidebarService
 import com.campsite1191.cove.view.BrowseView
@@ -240,7 +241,7 @@ abstract class BasePresenter<T>(context: Context?) : Presenter<T> {
 
     protected fun getTickleManager(): TickleManager = TickleManager.instance()
 
-    protected fun getPlaybackPresenter(): PlaybackPresenter = PlaybackPresenter.instance(requireContext())
+    protected fun getPlaybackPresenter(): PlaybackPresenter = PlaybackEntryPoint.from(requireContext())
 
     protected fun getPlayerTweaksData(): PlayerTweaksData = PlayerTweaksData.instance(requireContext())
 
