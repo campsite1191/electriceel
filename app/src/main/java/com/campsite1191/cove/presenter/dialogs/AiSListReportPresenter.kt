@@ -11,18 +11,20 @@ import com.campsite1191.cove.R
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.di.AiSListEntryPoint
-import com.campsite1191.cove.di.AppDialogEntryPoint
-import com.campsite1191.cove.di.BlockedChannelManagerEntryPoint
-import com.campsite1191.cove.di.BrowseEntryPoint
+import com.campsite1191.cove.presenter.AppDialogPresenter
+import com.campsite1191.cove.presenter.BrowsePresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.manager.AiSListManager
+import com.campsite1191.cove.manager.BlockedChannelManager
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.config.prefs.AiSListFilterData
 import com.campsite1191.cove.config.prefs.BlockedChannelData
 import com.campsite1191.cove.util.AppDialogUtil
 import com.campsite1191.cove.util.ErrorMessages
-import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Provider
+import javax.inject.Singleton
 import kotlinx.coroutines.Job
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
@@ -31,10 +33,18 @@ import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
  * the video is the evidence, and a channel on the blocklist or reported from this device before isn't sent again.<br></br>
  * Each report is confirmed first, the dialog showing the handle and who the report is credited to.
  */
-class AiSListReportPresenter private constructor(context: Context) : BasePresenter<Void>(context) {
-    private val manager: AiSListManager = AiSListEntryPoint.from(context)
+@Singleton
+class AiSListReportPresenter @Inject constructor(
+    @ApplicationContext context: Context,
+    private val manager: AiSListManager,
+    private val itemService: MediaItemService,
+    private val dialogPresenter: AppDialogPresenter,
+    private val blockedChannelManager: BlockedChannelManager,
+    // Lazy: the browse presenter holds the video menu presenter, which holds this one
+    private val browsePresenter: Provider<BrowsePresenter>,
+    private val serviceManager: MediaServiceManager,
+) : BasePresenter<Void>(context) {
     private val filterData: AiSListFilterData = AiSListFilterData.instance(context)
-    private val itemService: MediaItemService = YouTubeServiceManager.instance().getMediaItemService()
     private var action: Job? = null
 
     /**
@@ -64,7 +74,7 @@ class AiSListReportPresenter private constructor(context: Context) : BasePresent
     }
 
     private fun pickChannel(video: Video, handles: Map<String, String>, onBlocked: Runnable?) {
-        val dialogPresenter = AppDialogEntryPoint.from(requireContext())
+        dialogPresenter.context = requireContext()
         val options = ArrayList<OptionItem>()
 
         for (handle in handles.keys) {
@@ -135,7 +145,7 @@ class AiSListReportPresenter private constructor(context: Context) : BasePresent
         onBlocked: Runnable?
     ) {
         // Like Block the channel: the menu is closed at once, the answer comes as a message
-        AppDialogEntryPoint.from(requireContext()).closeDialog()
+        dialogPresenter.also { it.context = requireContext() }.closeDialog()
 
         Coroutines.disposeActions(action)
         action = itemService.reportAiSListChannelObserve(
@@ -191,8 +201,6 @@ class AiSListReportPresenter private constructor(context: Context) : BasePresent
      * @return the channel wasn't blocked before
      */
     private fun block(video: Video): Boolean {
-        val blockedChannelManager = BlockedChannelManagerEntryPoint.from(requireContext())
-
         if (video.getAuthor() == null || blockedChannelManager.isBlocked(video)) {
             return false
         }
@@ -200,7 +208,8 @@ class AiSListReportPresenter private constructor(context: Context) : BasePresent
         blockedChannelManager.block(video)
 
         if (BlockedChannelData.instance(requireContext()).getChannelCount() == 1) { // show on add first channel
-            BrowseEntryPoint.from(requireContext()).enableSection(MediaGroup.TYPE_BLOCKED_CHANNELS, true)
+            browsePresenter.get().also { it.context = requireContext() }
+                .enableSection(MediaGroup.TYPE_BLOCKED_CHANNELS, true)
         }
 
         return true
@@ -226,7 +235,7 @@ class AiSListReportPresenter private constructor(context: Context) : BasePresent
                 return ANONYMOUS
             }
 
-            val account = getServiceManager().getSelectedAccount()
+            val account = serviceManager.getSelectedAccount()
             val name = account?.name?.trim()
 
             return if (!name.isNullOrEmpty()) name else ANONYMOUS
@@ -240,8 +249,5 @@ class AiSListReportPresenter private constructor(context: Context) : BasePresent
         @JvmField
         val ANONYMOUS = "Anonymous" // what the AiBlock extension sends without a name
         private const val VIDEO_URL = "https://www.youtube.com/watch?v=%s"
-
-        @JvmStatic
-        fun instance(context: Context): AiSListReportPresenter = AiSListReportPresenter(context)
     }
 }

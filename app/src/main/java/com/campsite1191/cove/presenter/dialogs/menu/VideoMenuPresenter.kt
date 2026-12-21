@@ -68,6 +68,7 @@ class VideoMenuPresenter @Inject constructor(
     private val notInterestedManager: NotInterestedManager,
     private val playlistOrderKeeper: PlaylistOrderKeeper,
     private val serviceManager: MediaServiceManager,
+    private val aiSListReportPresenter: AiSListReportPresenter,
 ) : BaseMenuPresenter(context) {
     private var notInterestedAction: Job? = null
     private var subscribeAction: Job? = null
@@ -831,7 +832,7 @@ class VideoMenuPresenter @Inject constructor(
 
         dialogPresenter.appendSingleButton(
             UiOptionItem.from(requireContext().getString(R.string.report_ai_channel)) {
-                AiSListReportPresenter.instance(requireContext()).report(video) {
+                aiSListReportPresenter.also { it.context = requireContext() }.report(video) {
                     // Blocked too: the video goes now, as with Block the channel
                     callback?.onItemAction(video, VideoMenuCallback.ACTION_REMOVE)
                 }
