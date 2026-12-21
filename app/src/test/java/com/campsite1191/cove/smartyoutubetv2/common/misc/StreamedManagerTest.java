@@ -12,8 +12,10 @@ import com.campsite1191.cove.model.Video;
 import com.campsite1191.cove.model.VideoGroup;
 import com.campsite1191.cove.config.prefs.AiSListFilterData;
 import com.campsite1191.cove.config.prefs.CollaborationsData;
+import com.campsite1191.cove.config.prefs.MainUIData;
 import com.campsite1191.cove.config.prefs.StreamedData;
 import com.campsite1191.cove.config.prefs.WatchLaterData;
+import com.campsite1191.cove.di.StreamedManagerEntryPoint;
 import com.campsite1191.cove.util.Utils;
 
 import org.junit.After;
@@ -55,15 +57,19 @@ public class StreamedManagerTest {
     private StreamedData mData;
     private int mCollaborationsMode;
     private int mWatchLaterMode;
+    private boolean mShortsDateEnabled;
     private StreamedManager mManager;
 
     @Before
     public void setUp() {
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another manager than the one injected here.
+        GlobalPreferences.sInstance = null;
         GlobalPreferences.instance(mContext);
         mData = StreamedData.instance(mContext);
         mData.setMode(StreamedData.MODE_MARK);
         disableOtherLookups();
-        mManager = StreamedManager.instance(mContext);
+        mManager = StreamedManagerEntryPoint.from(mContext);
         mManager.resetForTesting(this::lookup);
         deleteVideosFile();
         mStreams.put("stream", true);
@@ -76,6 +82,7 @@ public class StreamedManagerTest {
         mData.setMode(StreamedData.MODE_MARK);
         CollaborationsData.instance(mContext).setMode(mCollaborationsMode);
         WatchLaterData.instance(mContext).setMode(mWatchLaterMode);
+        MainUIData.instance(mContext).setShortsDateEnabled(mShortsDateEnabled);
         deleteVideosFile();
         Utils.sHandler.removeCallbacksAndMessages(null);
     }
@@ -88,7 +95,7 @@ public class StreamedManagerTest {
         List<MediaGroup> shown = new ArrayList<>();
 
         TestFlows.subscribe(
-                new HiddenVideoResolver(mContext).resolveGroup(TestFlows.just(createGrid(createVideo("stream"), createVideo("video"))), history),
+                new HiddenVideoResolver(mContext, mManager).resolveGroup(TestFlows.just(createGrid(createVideo("stream"), createVideo("video"))), history),
                 shown::add);
 
         // Held while it's looked up
@@ -238,7 +245,7 @@ public class StreamedManagerTest {
 
     private List<MediaGroup> resolve(MediaGroup grid, int sectionType) {
         List<MediaGroup> shown = new ArrayList<>();
-        TestFlows.subscribe(new HiddenVideoResolver(mContext).resolveGroup(TestFlows.just(grid), createSection(sectionType)), shown::add);
+        TestFlows.subscribe(new HiddenVideoResolver(mContext, mManager).resolveGroup(TestFlows.just(grid), createSection(sectionType)), shown::add);
         return shown;
     }
 
@@ -252,6 +259,9 @@ public class StreamedManagerTest {
         WatchLaterData watchLaterData = WatchLaterData.instance(mContext);
         mWatchLaterMode = watchLaterData.getMode();
         watchLaterData.setMode(WatchLaterData.MODE_SHOW);
+        MainUIData mainUIData = MainUIData.instance(mContext);
+        mShortsDateEnabled = mainUIData.isShortsDateEnabled();
+        mainUIData.setShortsDateEnabled(false);
         AiSListFilterData aiSListData = AiSListFilterData.instance(mContext);
 
         for (int list : new int[] {AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.LIST_WARNLIST}) {

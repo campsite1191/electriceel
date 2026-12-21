@@ -50,6 +50,7 @@ import java.util.IdentityHashMap
 @Singleton
 class HiddenVideoResolver @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val streamedManager: StreamedManager,
 ) {
     companion object {
         private val TAG: String = HiddenVideoResolver::class.java.simpleName
@@ -111,7 +112,6 @@ class HiddenVideoResolver @Inject constructor(
         val aiSListManager = AiSListEntryPoint.from(context)
         val collaborationManager = CollaborationManager.instance(context)
         val watchLaterManager = WatchLaterEntryPoint.from(context)
-        val streamedManager = StreamedManager.instance(context)
         val blockedChannelManager = BlockedChannelManagerEntryPoint.from(context)
         // Blocked channels are hidden from every group
         val isBlockedChannelLookedUp = blockedChannelManager.isEnabled()
@@ -235,7 +235,7 @@ class HiddenVideoResolver @Inject constructor(
             lookups = lookups or LOOKUP_WATCH_LATER
         }
 
-        if (filterSectionId != -1 && StreamedManager.instance(context).isLookedUp(filterSectionId)) {
+        if (filterSectionId != -1 && streamedManager.isLookedUp(filterSectionId)) {
             lookups = lookups or LOOKUP_STREAMED
         }
 

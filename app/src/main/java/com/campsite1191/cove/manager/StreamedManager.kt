@@ -1,6 +1,5 @@
 package com.campsite1191.cove.manager
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
@@ -10,6 +9,9 @@ import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.config.prefs.StreamedData
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
@@ -27,7 +29,8 @@ import java.io.File
  * It's looked up before the cards are shown (see HiddenVideoResolver), a player request per video, while the setting applies to History.
  * It never changes once the stream ended, so it's kept on disk by the video id and looked up once.
  */
-class StreamedManager private constructor(context: Context) {
+@Singleton
+class StreamedManager @Inject constructor(@ApplicationContext context: Context) {
     private val mContext: Context = context
     private val mVideosFile: File
     private var mLookup: Lookup
@@ -221,24 +224,6 @@ class StreamedManager private constructor(context: Context) {
         private const val NOT_STREAMED = "0"
         private const val MAX_VIDEOS = 5_000
         private const val SAVE_DELAY_MS = 10_000L
-        @SuppressLint("StaticFieldLeak")
-        private var sInstance: StreamedManager? = null
-
-        /**
-         * Synchronized: the groups are resolved off the main thread (see HiddenVideoResolver) and built on it (see VideoGroup)
-         */
-        @JvmStatic
-        @Synchronized
-        fun instance(context: Context?): StreamedManager {
-            var instance = sInstance
-
-            if (instance == null) {
-                instance = StreamedManager(context!!.applicationContext)
-                sInstance = instance
-            }
-
-            return instance
-        }
 
         /**
          * A video card the setting reads: the live and upcoming ones are left alone (see VideoGroup), shorts are never streams

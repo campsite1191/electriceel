@@ -19,6 +19,7 @@ import com.campsite1191.cove.config.prefs.SectionFilterData;
 import com.campsite1191.cove.di.AiSListEntryPoint;
 import com.campsite1191.cove.di.BlockedChannelManagerEntryPoint;
 import com.campsite1191.cove.di.SubscriptionsEntryPoint;
+import com.campsite1191.cove.di.StreamedManagerEntryPoint;
 import com.campsite1191.cove.di.WatchLaterEntryPoint;
 import com.campsite1191.cove.util.Utils;
 
@@ -104,7 +105,7 @@ public class HiddenVideoResolverTest {
         // per application, so a stale context would resolve another manager than the one injected here.
         GlobalPreferences.sInstance = null;
         GlobalPreferences.instance(mContext);
-        mHiddenVideoResolver = new HiddenVideoResolver(mContext);
+        mHiddenVideoResolver = new HiddenVideoResolver(mContext, StreamedManagerEntryPoint.from(mContext));
         mCollaborationsData = CollaborationsData.instance(mContext);
         setMode(mCollaborationsData, CollaborationsData.MODE_SHOW);
         CollaborationManager.instance(mContext).resetForTesting(this::search);

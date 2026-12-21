@@ -16,6 +16,7 @@ import com.campsite1191.cove.di.AiSListEntryPoint
 import com.campsite1191.cove.di.BlockedChannelManagerEntryPoint
 import com.campsite1191.cove.di.ChildModeEntryPoint
 import com.campsite1191.cove.di.HiddenVideoResolverEntryPoint
+import com.campsite1191.cove.di.StreamedManagerEntryPoint
 import com.campsite1191.cove.di.VideoCategoryEntryPoint
 import com.campsite1191.cove.di.WatchLaterEntryPoint
 import com.campsite1191.cove.manager.CollaborationManager
@@ -25,7 +26,6 @@ import com.campsite1191.cove.manager.MembersVideos
 import com.campsite1191.cove.manager.NotInterestedManager
 import com.campsite1191.cove.manager.OldVideoFilter
 import com.campsite1191.cove.manager.ShortsDateManager
-import com.campsite1191.cove.manager.StreamedManager
 import com.campsite1191.cove.manager.WatchLaterManager
 import com.campsite1191.cove.config.prefs.AiSListFilterData
 import com.campsite1191.cove.config.prefs.BlockedChannelData
@@ -1233,7 +1233,7 @@ class VideoGroup {
      * The date on the card says it, or a lookup found it (see StreamedManager)
      */
     private fun isStreamed(video: Video): Boolean =
-        CompactInfo.isStreamed(video.getSecondTitle()) || StreamedManager.instance(GlobalPreferences.context()).isStreamed(video.videoId)
+        CompactInfo.isStreamed(video.getSecondTitle()) || StreamedManagerEntryPoint.from(GlobalPreferences.context()).isStreamed(video.videoId)
 
     /**
      * The channel of the video is excluded from the hiding of the filter (see FilterExclusionData): the video is marked instead

@@ -10,6 +10,7 @@ import com.campsite1191.cove.playback.models.listener.PlayerEventListener;
 import com.campsite1191.cove.playback.models.manager.PlayerConstants;
 import com.campsite1191.cove.playback.models.service.VideoStateService;
 import com.campsite1191.cove.view.PlaybackView;
+import com.campsite1191.cove.di.StreamedManagerEntryPoint;
 import com.campsite1191.cove.manager.HiddenVideoResolver;
 import com.campsite1191.cove.manager.VideoClientPicks;
 import com.campsite1191.cove.config.prefs.PlayerTweaksData;
@@ -1082,7 +1083,7 @@ public class VideoLoaderControllerTest {
         }
 
         private NextSuggestions(boolean isShortsGroupPlaying) {
-            super(new HiddenVideoResolver(RuntimeEnvironment.getApplication()));
+            super(new HiddenVideoResolver(RuntimeEnvironment.getApplication(), StreamedManagerEntryPoint.from(RuntimeEnvironment.getApplication())));
             mIsShortsGroupPlaying = isShortsGroupPlaying;
         }
 
