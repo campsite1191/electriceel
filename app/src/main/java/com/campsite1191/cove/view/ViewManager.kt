@@ -14,7 +14,7 @@ import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.util.misc.WeakHashSet
 import com.campsite1191.cove.util.coroutines.Coroutines
-import com.campsite1191.cove.presenter.AppDialogPresenter
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.ChannelPresenter
 import com.campsite1191.cove.presenter.SplashPresenter
@@ -296,7 +296,7 @@ class ViewManager private constructor(appContext: Context) {
 
     fun enablePlayerOnlyMode(enable: Boolean) {
         // Ensure that we're not opening tube link from description dialog
-        if (enable && AppDialogPresenter.instance(context).isDialogShown()) {
+        if (enable && AppDialogEntryPoint.from(context).isDialogShown()) {
             return
         }
 

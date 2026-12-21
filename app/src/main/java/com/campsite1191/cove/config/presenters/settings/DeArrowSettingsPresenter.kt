@@ -6,7 +6,7 @@ import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.presenter.AppDialogPresenter
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.config.prefs.DeArrowData
 import com.campsite1191.cove.config.prefs.MainUIData
@@ -18,7 +18,7 @@ class DeArrowSettingsPresenter private constructor(context: Context) : BasePrese
     private val mDeArrowData: DeArrowData = DeArrowData.instance(context)
 
     fun show(onFinish: Runnable?) {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.dearrow_provider),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {

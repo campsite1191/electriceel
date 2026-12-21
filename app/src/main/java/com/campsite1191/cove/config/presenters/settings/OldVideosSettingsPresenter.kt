@@ -7,6 +7,7 @@ import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.presenter.service.SidebarService
@@ -24,7 +25,7 @@ class OldVideosSettingsPresenter private constructor(context: Context) : BasePre
      * The periods are radio buttons. Pressing the checked one turns the filter off and keeps the period for the quick toggle.
      */
     fun show() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.hide_old_videos),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -94,7 +95,7 @@ class OldVideosSettingsPresenter private constructor(context: Context) : BasePre
      * (see SectionFilterData.SECTION_CHANNEL_GROUPS)
      */
     private fun showOldVideosSectionsMenu() {
-        val presenter: AppDialogPresenter = AppDialogPresenter.instance(context)
+        val presenter: AppDialogPresenter = AppDialogEntryPoint.from(context)
         val data: OldVideosData = OldVideosData.instance(context!!)
 
         val options = mutableListOf<OptionItem>()

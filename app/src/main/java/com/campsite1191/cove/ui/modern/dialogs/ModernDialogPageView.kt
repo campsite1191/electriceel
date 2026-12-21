@@ -63,9 +63,9 @@ import kotlin.math.min
 @SuppressLint("ViewConstructor") // created from code with its presenter, never inflated from a layout
 class ModernDialogPageView(
     private val activity: Activity,
-    val requestedPath: CharSequence?
+    val requestedPath: CharSequence?,
+    private val presenter: AppDialogPresenter
 ) : FrameLayout(activity), AppDialogView {
-    private val presenter: AppDialogPresenter = AppDialogPresenter.instance(activity)
     private val pages = ArrayList<Page>()
     private val titleView: TextView
     /**

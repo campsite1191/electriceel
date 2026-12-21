@@ -9,7 +9,7 @@ import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.playback.models.ui.OptionCategory
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.presenter.AppDialogPresenter
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.presenter.service.SidebarService
 import com.campsite1191.cove.config.prefs.CategoryFilterData
@@ -49,7 +49,7 @@ class SectionFilterSettingsPresenter private constructor(
     )
 
     fun show() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(mTitleResId),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {

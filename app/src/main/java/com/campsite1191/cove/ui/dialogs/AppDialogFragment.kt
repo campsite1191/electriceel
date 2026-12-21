@@ -21,6 +21,7 @@ import androidx.preference.PreferenceScreen
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.playback.models.ui.OptionCategory
 import com.campsite1191.cove.playback.models.ui.OptionItem
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.view.AppDialogView
 import com.campsite1191.cove.manager.MotherActivity
@@ -63,7 +64,7 @@ class AppDialogFragment : LeanbackSettingsFragment(), AppDialogView {
     override fun onCreate(@Nullable savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        presenter = AppDialogPresenter.instance(activity)
+        presenter = AppDialogEntryPoint.from(activity)
         presenter.view = this
         manager = AppPreferenceManager(activity)
 

@@ -1,6 +1,5 @@
 package com.campsite1191.cove.presenter
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
@@ -12,10 +11,16 @@ import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.view.AppDialogView
 import com.campsite1191.cove.util.Utils
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.ArrayList
 import java.util.HashSet
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class AppDialogPresenter(context: Context?) : BasePresenter<AppDialogView>(context), SettingsRows {
+@Singleton
+class AppDialogPresenter @Inject constructor(
+    @ApplicationContext context: Context,
+) : BasePresenter<AppDialogView>(context), SettingsRows {
     private val mHandler = Handler(Looper.getMainLooper())
     private val mCloseDialog = Runnable { closeDialog() }
     private val mOnStart: MutableSet<Runnable> = HashSet()
@@ -481,18 +486,6 @@ class AppDialogPresenter(context: Context?) : BasePresenter<AppDialogView>(conte
     }
 
     companion object {
-        @SuppressLint("StaticFieldLeak")
-        private var sInstance: AppDialogPresenter? = null
-
-        @JvmStatic
-        fun instance(context: Context?): AppDialogPresenter {
-            val current = sInstance ?: AppDialogPresenter(context).also { sInstance = it }
-
-            current.context = context
-
-            return current
-        }
-
         /**
          * @return the first item it matches, null for none
          */
@@ -516,9 +509,8 @@ class AppDialogPresenter(context: Context?) : BasePresenter<AppDialogView>(conte
          * they had when it opened: the card's dialog is built again, unseen, and the shown rows take the states of the new rows of the
          * same category and title, in place (the focus and the scroll don't move). Other dialogs are left as they are.
          */
-        @JvmStatic
-        fun onSettingsSynced() {
-            sInstance?.refreshFromSettings()
+        fun onSettingsSynced(presenter: AppDialogPresenter) {
+            presenter.refreshFromSettings()
         }
 
         /**

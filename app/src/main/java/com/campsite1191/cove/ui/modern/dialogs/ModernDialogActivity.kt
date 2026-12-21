@@ -3,7 +3,7 @@ package com.campsite1191.cove.ui.modern.dialogs
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.KeyEvent
-import com.campsite1191.cove.presenter.AppDialogPresenter
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.view.AppDialogView
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.dialogs.AppDialogActivity
@@ -39,7 +39,7 @@ class ModernDialogActivity : AppDialogActivity() {
 
     override fun onCreateDialogView(): AppDialogView {
         var request: PageRequest? = if (isRecreatedPage) PageRequest(recreatedPath) else consumePageRequest()
-        val presenter = AppDialogPresenter.instance(this)
+        val presenter = AppDialogEntryPoint.from(this)
 
         if (request == null && presenter.isPageEnabled()) {
             request = PageRequest(presenter.titlePath)
@@ -50,7 +50,7 @@ class ModernDialogActivity : AppDialogActivity() {
         }
 
         overridePendingTransition(android.R.anim.fade_in, 0)
-        val dialogPage = ModernDialogPageView(this, request.path)
+        val dialogPage = ModernDialogPageView(this, request.path, presenter)
         page = dialogPage
         setContentView(dialogPage)
 
@@ -108,7 +108,7 @@ class ModernDialogActivity : AppDialogActivity() {
         super.onDestroy()
         val dialogPage = page
         if (dialogPage != null && !isChangingConfigurations) {
-            val presenter = AppDialogPresenter.instance(this)
+            val presenter = AppDialogEntryPoint.from(this)
             if (presenter.view === dialogPage) {
                 presenter.onViewDestroyed()
             }

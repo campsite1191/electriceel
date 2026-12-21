@@ -19,6 +19,7 @@ import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.KeywordWordsPresenter
@@ -54,7 +55,7 @@ class KeywordFilterSettingsPresenter private constructor(context: Context) : Bas
     }
 
     fun show() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.keyword_filtering),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -86,7 +87,7 @@ class KeywordFilterSettingsPresenter private constructor(context: Context) : Bas
      * @param onFinish runs when the whole dialog closes
      */
     fun showWords(title: CharSequence, words: List<String>, onFinish: Runnable?) {
-        val presenter: AppDialogPresenter = AppDialogPresenter.instance(context)
+        val presenter: AppDialogPresenter = AppDialogEntryPoint.from(context)
 
         val options = mutableListOf<OptionItem>()
 
@@ -114,7 +115,7 @@ class KeywordFilterSettingsPresenter private constructor(context: Context) : Bas
      * Over the Keyword filtering menu, so Back goes there. The menu opens again when the settings were closed (e.g. for the mic prompt).
      */
     private fun showOverMenu(showList: Runnable) {
-        val presenter: AppDialogPresenter = AppDialogPresenter.instance(context)
+        val presenter: AppDialogPresenter = AppDialogEntryPoint.from(context)
 
         if (presenter.isDialogShown()) {
             showList.run()
@@ -155,7 +156,7 @@ class KeywordFilterSettingsPresenter private constructor(context: Context) : Bas
      */
     private fun showKeywordEditor() {
         // The dialog's own activity: the keyboard dialog opens behind the settings otherwise
-        val context: Context = AppDialogPresenter.instance(context).context!!
+        val context: Context = AppDialogEntryPoint.from(context).context!!
 
         SimpleEditDialog.showList(
             context,
@@ -184,7 +185,7 @@ class KeywordFilterSettingsPresenter private constructor(context: Context) : Bas
             return
         }
 
-        val presenter: AppDialogPresenter = AppDialogPresenter.instance(context)
+        val presenter: AppDialogPresenter = AppDialogEntryPoint.from(context)
 
         val options = mutableListOf<OptionItem>()
 
@@ -245,7 +246,7 @@ class KeywordFilterSettingsPresenter private constructor(context: Context) : Bas
 
     private fun showFeedWords(feed: BrowseSection, titles: List<String>) {
         // Closed while loading
-        if (!AppDialogPresenter.instance(context).isDialogShown()) {
+        if (!AppDialogEntryPoint.from(context).isDialogShown()) {
             return
         }
 
@@ -286,7 +287,7 @@ class KeywordFilterSettingsPresenter private constructor(context: Context) : Bas
         val activity: MotherActivity = context
 
         // The prompt opens behind the settings otherwise
-        AppDialogPresenter.instance(context).closeDialog()
+        AppDialogEntryPoint.from(context).closeDialog()
 
         activity.addOnPermissions { requestCode, _, grantResults ->
             if (requestCode != PermissionHelpers.REQUEST_MIC) {

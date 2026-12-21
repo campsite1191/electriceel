@@ -45,6 +45,7 @@ import org.robolectric.annotation.ConscryptMode
 @ConscryptMode(ConscryptMode.Mode.OFF)
 class ModernDialogPageViewTest {
     private lateinit var page: ModernDialogPageView
+    private lateinit var presenter: AppDialogPresenter
 
     /**
      * The page in a dark scheme, as ModernDialogActivity shows it: a tile of a dark scheme, the one in use, and one of a light
@@ -53,7 +54,8 @@ class ModernDialogPageViewTest {
     fun setUp() {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
         activity.setTheme(R.style.Theme_Modern_Preferences)
-        page = ModernDialogPageView(activity, null)
+        presenter = AppDialogPresenter(activity)
+        page = ModernDialogPageView(activity, null, presenter)
         activity.setContentView(page)
 
         val schemes = ArrayList<OptionItem>()
@@ -97,7 +99,6 @@ class ModernDialogPageViewTest {
      */
     @Test
     fun pageIsADialogShownWhileItsScreenIsInFront() {
-        val presenter = AppDialogPresenter.instance(page.context)
         presenter.view = page
 
         assertTrue("A page", presenter.isPage())

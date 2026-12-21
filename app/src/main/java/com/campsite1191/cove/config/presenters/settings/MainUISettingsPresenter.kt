@@ -14,6 +14,7 @@ import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
@@ -53,7 +54,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
      * The Button options card of the User interface settings, in General: the buttons at the top of the main window (were in General)
      */
     fun showButtons() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.settings_buttons_options),
             panel { appendButtonsRows(it) },
             mOnFinish
@@ -71,7 +72,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
      * The Theme card of the User interface settings (was Color scheme options, in General)
      */
     fun showColors() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.color_scheme),
             panel { appendColorsRows(it) },
             mOnFinish
@@ -89,7 +90,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
      * The Scale options card of the User interface settings, in General: the UI scale and the video grid scale (were in General)
      */
     fun showScale() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.settings_scale_options),
             panel { appendScaleRows(it) },
             mOnFinish
@@ -110,7 +111,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
      * The Card options card of the User interface settings, in General: the cards and where their thumbnails come from (were in General)
      */
     fun showCards() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.settings_cards_options),
             panel { appendCardsRows(it) },
             mOnFinish
@@ -134,7 +135,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
      * clocks of the player are in its own Time options (see PlayerSettingsPresenter.showTime).
      */
     fun showTime() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.settings_time_options),
             panel { appendTimeRows(it) },
             mOnFinish
@@ -170,7 +171,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
      * Misc). Its sorting is in Sort options (see showSorting).
      */
     fun showChannels() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.settings_channels_options),
             panel { appendChannelsRows(it) },
             mOnFinish
@@ -189,7 +190,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
      * of the Playlists section and of the playlists of Add/Remove from playlist
      */
     fun showSorting() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.settings_sort_options),
             panel { appendSortingRows(it) },
             mOnFinish
@@ -250,7 +251,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
      * The Misc options card of the User interface settings, in General (was Misc in the General panel)
      */
     fun showMisc() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.settings_misc_options),
             panel { appendMiscRows(it) },
             mOnFinish
@@ -269,7 +270,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
      * sections, their order and the one booted to
      */
     fun showSidebar() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.sidebar),
             panel { appendSidebarRows(it) },
             null
@@ -309,7 +310,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
      * each time it's opened. Not Settings: it's always last (see SidebarService.keepSettingsLast).
      */
     private fun showSidebarOrder() {
-        val dialog: AppDialogPresenter = AppDialogPresenter.instance(context)
+        val dialog: AppDialogPresenter = AppDialogEntryPoint.from(context)
         appendSidebarOrderRows(dialog)
         dialog.showDialog()
     }
@@ -363,7 +364,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
      * Home is loaded again once it's closed.
      */
     fun showHome() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.header_home),
             panel { appendHomeRows(it) },
             Runnable { BrowseEntryPoint.from(context).updateHomeRows() }
@@ -424,7 +425,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
     private fun showHomeRows(subscribedChannels: MediaGroup?) {
         MessageHelpers.cancelToasts()
 
-        val dialog: AppDialogPresenter = AppDialogPresenter.instance(context)
+        val dialog: AppDialogPresenter = AppDialogEntryPoint.from(context)
         appendHomeRowsMenuRows(dialog, subscribedChannels)
         dialog.showDialog()
     }
@@ -594,7 +595,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
      * The rows put in order with the remote (see OptionCategory.reorderList). Read again each time it's opened.
      */
     private fun showHomeRowsOrder() {
-        val dialog: AppDialogPresenter = AppDialogPresenter.instance(context)
+        val dialog: AppDialogPresenter = AppDialogEntryPoint.from(context)
         appendHomeRowsOrderRows(dialog)
         dialog.showDialog()
     }
@@ -638,7 +639,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
      * items and their order (see MainUIData.MENU_VIDEOS...)
      */
     fun showContextMenuItems() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.context_menu),
             panel { appendContextMenuItemsRows(it) },
             null
@@ -667,7 +668,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
     }
 
     private fun showContextMenu(menu: Int, title: String) {
-        val dialog: AppDialogPresenter = AppDialogPresenter.instance(context)
+        val dialog: AppDialogPresenter = AppDialogEntryPoint.from(context)
         appendContextMenuRows(dialog, menu)
         dialog.showDialog(title)
     }
@@ -688,7 +689,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
     }
 
     private fun showContextMenuItemsList(menu: Int) {
-        val dialog: AppDialogPresenter = AppDialogPresenter.instance(context)
+        val dialog: AppDialogPresenter = AppDialogEntryPoint.from(context)
         appendContextMenuItemsCategory(dialog, menu)
         dialog.showDialog()
     }
@@ -710,7 +711,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
             }
         }
 
-        val dialog: AppDialogPresenter = AppDialogPresenter.instance(context)
+        val dialog: AppDialogPresenter = AppDialogEntryPoint.from(context)
         dialog.appendReorderCategory(context!!.getString(R.string.context_menu_order), options) { items ->
             val menuItems = mutableListOf<Long>()
 
@@ -724,7 +725,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
     }
 
     private fun showCategory(titleResId: Int, panel: SettingsPanel) {
-        AppDialogPresenter.instance(context).showPanel(context!!.getString(titleResId), panel, mOnFinish)
+        AppDialogEntryPoint.from(context).showPanel(context!!.getString(titleResId), panel, mOnFinish)
     }
 
     /**

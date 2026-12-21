@@ -6,7 +6,7 @@ import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.presenter.AppDialogPresenter
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.manager.VideoCategoryManager
 import com.campsite1191.cove.config.prefs.CategoryFilterData
@@ -18,7 +18,7 @@ import com.campsite1191.cove.config.prefs.CategoryFilterData
 class FilteringSettingsPresenter private constructor(context: Context) : BasePresenter<Void>(context) {
 
     fun show() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.content_filtering_filtering),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -108,7 +108,7 @@ class FilteringSettingsPresenter private constructor(context: Context) : BasePre
      * Music, gaming, sports, news and tech in Home. Only with the user's own Data API key (see VideoCategoryManager).
      */
     private fun showCategoriesMenu() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.hide_content_categories),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {

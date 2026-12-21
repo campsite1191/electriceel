@@ -9,6 +9,7 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import com.campsite1191.cove.playback.models.manager.PlayerConstants
 import com.campsite1191.cove.presenter.AppDialogPresenter
+import javax.inject.Inject
 import com.campsite1191.cove.view.PlaybackView
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.MainUIData
@@ -25,6 +26,7 @@ import dagger.hilt.android.AndroidEntryPoint
  */
 @AndroidEntryPoint
 open class PlaybackActivity : LeanbackActivity() {
+    @Inject lateinit var appDialogPresenter: AppDialogPresenter
     private companion object {
         private val TAG = PlaybackActivity::class.java.simpleName
         private const val GAMEPAD_TRIGGER_INTENSITY_ON = 0.5f
@@ -183,7 +185,7 @@ open class PlaybackActivity : LeanbackActivity() {
     }
 
     override fun onPause() {
-        val hasDialogBug = AppDialogPresenter.instance(this).isDialogShown() && Build.VERSION.SDK_INT <= 23
+        val hasDialogBug = appDialogPresenter.isDialogShown() && Build.VERSION.SDK_INT <= 23
         val isScreenOff = getPlayerData().getBackgroundMode() != PlayerConstants.BACKGROUND_MODE_DEFAULT && Utils.isHardScreenOff(this)
 
         if (hasDialogBug || isScreenOff) {

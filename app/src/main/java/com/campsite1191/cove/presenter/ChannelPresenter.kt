@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.Job
 import java.util.ArrayList
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
+import com.campsite1191.cove.di.AppDialogEntryPoint
 
 class ChannelPresenter(context: Context?) : BasePresenter<ChannelView>(context), VideoGroupPresenter {
     private val mBrowseProcessor: BrowseProcessorManager = BrowseProcessorManager(context) { video -> syncItem(video) }
@@ -355,7 +356,7 @@ class ChannelPresenter(context: Context?) : BasePresenter<ChannelView>(context),
                     override fun onCollaborators(collaborators: List<Video>) {
                         // The channel picked is the one shown (see getChannel)
                         CollaboratorsPresenter.instance(context).pickChannel(collaborators, context!!.getString(R.string.open_channel)) { channel ->
-                            AppDialogPresenter.instance(context).closeDialog()
+                            AppDialogEntryPoint.from(context).closeDialog()
                             openChannel(channel)
                         }
                     }
@@ -368,7 +369,7 @@ class ChannelPresenter(context: Context?) : BasePresenter<ChannelView>(context),
         val sorting = getContentService().getChannelSortingOptionsObserve(getChannelId())
         sorting.subscribe(
             { items ->
-                val dialogPresenter = AppDialogPresenter.instance(context)
+                val dialogPresenter = AppDialogEntryPoint.from(context)
                 val options: MutableList<OptionItem> = ArrayList()
                 var idx = 0
                 for (group in items) {

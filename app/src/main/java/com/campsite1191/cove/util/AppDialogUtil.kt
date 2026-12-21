@@ -22,6 +22,7 @@ import com.campsite1191.cove.playback.models.manager.PlayerManager
 import com.campsite1191.cove.playback.models.ui.OptionCategory
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter.VideoMenuCallback
@@ -313,7 +314,7 @@ class AppDialogUtil private constructor() {
             val items: MutableList<OptionItem> = ArrayList()
 
             val showDelayDialog = Runnable {
-                AppDialogPresenter.instance(context).closeDialog()
+                AppDialogEntryPoint.from(context).closeDialog()
                 val delayMs = playerData.audioDelayMs
                 val delaySec = delayMs / 1_000f
                 SimpleEditDialog.show(
@@ -853,7 +854,7 @@ class AppDialogUtil private constructor() {
 
         @JvmStatic
         fun showConfirmationDialog(context: Context, title: String, onConfirm: Runnable, onCancel: Runnable) {
-            val settingsPresenter = AppDialogPresenter.instance(context)
+            val settingsPresenter = AppDialogEntryPoint.from(context)
 
             val options: MutableList<OptionItem> = ArrayList()
 
@@ -890,7 +891,7 @@ class AppDialogUtil private constructor() {
                                 Utils.showNotCompatibleMessage(context, R.string.player_seek_preview_carousel_slow)
                             }
                             if (closeOnSelect) {
-                                AppDialogPresenter.instance(context).closeDialog()
+                                AppDialogEntryPoint.from(context).closeDialog()
                             }
                         },
                         intervalMs == playerData.seekIncrementMs
@@ -931,7 +932,7 @@ class AppDialogUtil private constructor() {
                 return
             }
 
-            val dialogPresenter = AppDialogPresenter.instance(context)
+            val dialogPresenter = AppDialogEntryPoint.from(context)
 
             appendPlaylistDialogContent(context, video, callback, dialogPresenter, playlistInfos)
             dialogPresenter.showDialog(context.getString(R.string.dialog_add_to_playlist), onFinish)
@@ -1109,7 +1110,7 @@ class AppDialogUtil private constructor() {
 
         @JvmStatic
         fun showPlaylistOrderDialog(context: Context, playlistId: String?, onClose: Runnable?) {
-            val dialogPresenter = AppDialogPresenter.instance(context)
+            val dialogPresenter = AppDialogEntryPoint.from(context)
 
             val generalData = GeneralData.instance(context)
 
@@ -1152,7 +1153,7 @@ class AppDialogUtil private constructor() {
         fun showPlaybackQueueDialog(context: Context, onClick: OnVideoClick) {
             val playbackQueueCategoryTitle = context.getString(R.string.playback_queue_category_title)
 
-            val settingsPresenter = AppDialogPresenter.instance(context)
+            val settingsPresenter = AppDialogEntryPoint.from(context)
 
             val options: MutableList<OptionItem> = ArrayList()
 

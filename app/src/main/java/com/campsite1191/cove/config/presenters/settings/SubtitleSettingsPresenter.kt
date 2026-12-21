@@ -6,7 +6,7 @@ import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.playback.models.ui.OptionCategory
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.presenter.AppDialogPresenter
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.util.AppDialogUtil
@@ -16,7 +16,7 @@ class SubtitleSettingsPresenter(context: Context) : BasePresenter<Void>(context)
     private val mPlayerData: PlayerData = PlayerData.instance(context!!)
 
     fun show() {
-        AppDialogPresenter.instance(context!!).showPanel(
+        AppDialogEntryPoint.from(context!!).showPanel(
             context!!.getString(R.string.subtitle_category_title),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {

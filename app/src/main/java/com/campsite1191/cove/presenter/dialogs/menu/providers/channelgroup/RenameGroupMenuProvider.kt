@@ -3,7 +3,7 @@ package com.campsite1191.cove.presenter.dialogs.menu.providers.channelgroup
 import android.content.Context
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.Video
-import com.campsite1191.cove.presenter.AppDialogPresenter
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter.VideoMenuCallback
 import com.campsite1191.cove.presenter.dialogs.menu.providers.ContextMenuProvider
@@ -17,7 +17,7 @@ class RenameGroupMenuProvider(context: Context, idx: Int) : ContextMenuProvider(
     override fun onClicked(item: Video, callback: VideoMenuCallback?) {
         val currentContext = context ?: return
 
-        AppDialogPresenter.instance(currentContext).closeDialog()
+        AppDialogEntryPoint.from(currentContext).closeDialog()
         SimpleEditDialog.showName(currentContext, currentContext.getString(R.string.rename_group), item.title) { newValue ->
             item.title = newValue
             BrowseEntryPoint.from(currentContext).renameSection(item)

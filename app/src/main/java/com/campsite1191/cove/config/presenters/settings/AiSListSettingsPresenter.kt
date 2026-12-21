@@ -6,6 +6,7 @@ import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.manager.AiSListManager
@@ -18,7 +19,7 @@ class AiSListSettingsPresenter private constructor(context: Context) : BasePrese
     fun show(onFinish: Runnable?) {
         // As it opens, not as its rows are made (the settings search makes them too): e.g. the download at start failed
         AiSListManager.instance(context!!).loadIfNeeded()
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.aislist_provider),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -79,7 +80,7 @@ class AiSListSettingsPresenter private constructor(context: Context) : BasePrese
     }
 
     private fun showListMenu(list: Int, title: String) {
-        val dialogPresenter: AppDialogPresenter = AppDialogPresenter.instance(context)
+        val dialogPresenter: AppDialogPresenter = AppDialogEntryPoint.from(context)
         appendListMenuRows(dialogPresenter, list)
         dialogPresenter.showDialog(title)
     }
@@ -181,7 +182,7 @@ class AiSListSettingsPresenter private constructor(context: Context) : BasePrese
     }
 
     private fun showReportsMenu(title: String) {
-        val dialogPresenter: AppDialogPresenter = AppDialogPresenter.instance(context)
+        val dialogPresenter: AppDialogPresenter = AppDialogEntryPoint.from(context)
         appendReportsMenuRows(dialogPresenter)
         dialogPresenter.showDialog(title)
     }

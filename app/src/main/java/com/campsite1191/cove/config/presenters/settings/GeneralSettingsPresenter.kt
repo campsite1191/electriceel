@@ -11,6 +11,7 @@ import com.campsite1191.cove.playback.models.manager.PlayerConstants
 import com.campsite1191.cove.playback.models.ui.OptionCategory
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
@@ -46,7 +47,7 @@ class GeneralSettingsPresenter private constructor(context: Context) : BasePrese
      * The Background playback card of the System settings, in General (was in the General panel)
      */
     fun showBackgroundPlayback() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.category_background_playback),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -68,7 +69,7 @@ class GeneralSettingsPresenter private constructor(context: Context) : BasePrese
      * The Network settings card of the System settings, in General (was in the General panel)
      */
     fun showNetwork() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.network_settings),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -90,7 +91,7 @@ class GeneralSettingsPresenter private constructor(context: Context) : BasePrese
      * The History card of the System settings, in General (was in the General panel)
      */
     fun showHistory() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.header_history),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -112,7 +113,7 @@ class GeneralSettingsPresenter private constructor(context: Context) : BasePrese
      * The API keys card of the System settings, in General (was in the General panel)
      */
     fun showApiKeys() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.api_keys),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -135,7 +136,7 @@ class GeneralSettingsPresenter private constructor(context: Context) : BasePrese
      * The Misc options card of the System settings, in General (was Misc in the General panel)
      */
     fun showMisc() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.settings_misc_options),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -157,7 +158,7 @@ class GeneralSettingsPresenter private constructor(context: Context) : BasePrese
      * The Child mode card of the System settings, in General (was in Misc options)
      */
     fun showChildMode() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.child_mode),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -179,7 +180,7 @@ class GeneralSettingsPresenter private constructor(context: Context) : BasePrese
      * The Remember options card of the System settings, in General (was in the General panel)
      */
     fun showRemember() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.settings_remember_options),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -219,7 +220,7 @@ class GeneralSettingsPresenter private constructor(context: Context) : BasePrese
      * The Disable options card of the System settings, in General (was in the General panel)
      */
     fun showDisable() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.settings_disable_options),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -253,7 +254,7 @@ class GeneralSettingsPresenter private constructor(context: Context) : BasePrese
      * The Exit from options card of the System settings, in General (was in the General panel): one list, the app exit opens from it
      */
     fun showExit() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.settings_exit_options),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -297,7 +298,7 @@ class GeneralSettingsPresenter private constructor(context: Context) : BasePrese
     }
 
     private fun showAppExitMenu() {
-        val settingsPresenter: AppDialogPresenter = AppDialogPresenter.instance(context)
+        val settingsPresenter: AppDialogPresenter = AppDialogEntryPoint.from(context)
 
         appendAppExitCategory(settingsPresenter)
 
@@ -363,11 +364,11 @@ class GeneralSettingsPresenter private constructor(context: Context) : BasePrese
                             context!!,
                             context!!.getString(R.string.lost_setting_warning),
                             Runnable { enableChildMode(true) },
-                            Runnable { AppDialogPresenter.instance(context).closeDialog() }
+                            Runnable { AppDialogEntryPoint.from(context).closeDialog() }
                         )
                     } else {
                         enableChildMode(false)
-                        AppDialogPresenter.instance(context).closeDialog()
+                        AppDialogEntryPoint.from(context).closeDialog()
                     }
                 },
                 mGeneralData.isChildModeEnabled
@@ -405,7 +406,7 @@ class GeneralSettingsPresenter private constructor(context: Context) : BasePrese
                 context!!.getString(R.string.data_api_key),
                 { option ->
                     if (option.isSelected()) {
-                        showDataApiKeyDialog(AppDialogPresenter.instance(context))
+                        showDataApiKeyDialog(AppDialogEntryPoint.from(context))
                     } else {
                         mMediaServiceData.dataApiKey = null
                     }
@@ -421,7 +422,7 @@ class GeneralSettingsPresenter private constructor(context: Context) : BasePrese
     private fun appendDataApiKeyButton(settingsPresenter: SettingsRows) {
         settingsPresenter.appendSingleButton(
             UiOptionItem.from(context!!.getString(R.string.data_api_key_change)) {
-                showDataApiKeyDialog(AppDialogPresenter.instance(context))
+                showDataApiKeyDialog(AppDialogEntryPoint.from(context))
             }
         )
     }

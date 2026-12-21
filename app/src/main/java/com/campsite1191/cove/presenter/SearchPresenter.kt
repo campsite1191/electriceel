@@ -30,6 +30,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 import com.campsite1191.cove.di.PlaybackEntryPoint
+import com.campsite1191.cove.di.AppDialogEntryPoint
 
 @Singleton
 class SearchPresenter @Inject constructor(
@@ -122,7 +123,7 @@ class SearchPresenter @Inject constructor(
             return
         }
 
-        val settingsPresenter = AppDialogPresenter.instance(context)
+        val settingsPresenter = AppDialogEntryPoint.from(context)
 
         appendEditSearchTagButton(settingsPresenter, item)
         appendRemoveSearchTagButton(settingsPresenter, item)
@@ -354,7 +355,7 @@ class SearchPresenter @Inject constructor(
     }
 
     private fun showSettingsDialog() {
-        val settingsPresenter = AppDialogPresenter.instance(context)
+        val settingsPresenter = AppDialogEntryPoint.from(context)
 
         appendFilterByDateCategory(settingsPresenter)
         appendFilterByDurationCategory(settingsPresenter)

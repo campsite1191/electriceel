@@ -12,6 +12,7 @@ import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.ui.OptionCallback
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
@@ -27,7 +28,7 @@ import kotlinx.coroutines.flow.Flow
  * or unsubscribe, block or unblock it. After a change the panel is shown again, the channel's row focused.
  */
 class CollaboratorsPresenter private constructor(context: Context?) : BasePresenter<Void>(context) {
-    private val dialogPresenter: AppDialogPresenter = AppDialogPresenter.instance(checkNotNull(context))
+    private val dialogPresenter: AppDialogPresenter = AppDialogEntryPoint.from(checkNotNull(context))
     private val mediaItemService: MediaItemService = YouTubeServiceManager.instance().getMediaItemService()
 
     fun interface ChannelCallback {

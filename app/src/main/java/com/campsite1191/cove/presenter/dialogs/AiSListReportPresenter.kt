@@ -11,7 +11,7 @@ import com.campsite1191.cove.R
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.presenter.AppDialogPresenter
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.manager.AiSListManager
@@ -63,7 +63,7 @@ class AiSListReportPresenter private constructor(context: Context) : BasePresent
     }
 
     private fun pickChannel(video: Video, handles: Map<String, String>, onBlocked: Runnable?) {
-        val dialogPresenter = AppDialogPresenter.instance(requireContext())
+        val dialogPresenter = AppDialogEntryPoint.from(requireContext())
         val options = ArrayList<OptionItem>()
 
         for (handle in handles.keys) {
@@ -134,7 +134,7 @@ class AiSListReportPresenter private constructor(context: Context) : BasePresent
         onBlocked: Runnable?
     ) {
         // Like Block the channel: the menu is closed at once, the answer comes as a message
-        AppDialogPresenter.instance(requireContext()).closeDialog()
+        AppDialogEntryPoint.from(requireContext()).closeDialog()
 
         Coroutines.disposeActions(action)
         action = itemService.reportAiSListChannelObserve(

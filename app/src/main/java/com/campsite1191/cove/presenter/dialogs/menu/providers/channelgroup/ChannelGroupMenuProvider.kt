@@ -12,7 +12,7 @@ import com.campsite1191.cove.R
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.presenter.AppDialogPresenter
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter.VideoMenuCallback
 import com.campsite1191.cove.presenter.dialogs.menu.providers.ContextMenuProvider
@@ -157,7 +157,7 @@ class ChannelGroupMenuProvider(context: Context, idx: Int) : ContextMenuProvider
         val video = item ?: return
         val channelId = video.channelId ?: return
 
-        val dialogPresenter = AppDialogPresenter.instance(currentContext)
+        val dialogPresenter = AppDialogEntryPoint.from(currentContext)
 
         val groups = service.getChannelGroups()
 

@@ -32,6 +32,7 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class SettingsCardsFragment : GridFragment(), SettingsCardsView {
     @Inject lateinit var presenter: SettingsCardsPresenter
+    @Inject lateinit var appDialogPresenter: AppDialogPresenter
     private lateinit var cardsAdapter: ArrayObjectAdapter
     private var titleText: String? = null
     private var cardsLayout: SettingsCardsLayout? = null
@@ -89,7 +90,7 @@ class SettingsCardsFragment : GridFragment(), SettingsCardsView {
             return false
         }
 
-        val dialogPresenter = AppDialogPresenter.instance(context)
+        val dialogPresenter = appDialogPresenter.also { it.context = context }
         dialogPresenter.titlePrefix = titleText
         dialogPresenter.enableNestedTitles(true)
         dialogPresenter.setRebuild(if (isRebuildable) open else null)

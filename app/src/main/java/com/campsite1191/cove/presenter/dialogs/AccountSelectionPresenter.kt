@@ -10,6 +10,7 @@ import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.R
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.config.presenters.settings.AccountSettingsPresenter
@@ -52,7 +53,7 @@ class AccountSelectionPresenter(context: Context) : BasePresenter<Void>(context)
             return
         }
 
-        val dialogPresenter = AppDialogPresenter.instance(context)
+        val dialogPresenter = AppDialogEntryPoint.from(context)
 
         appendAccountSelection(accounts, icons, dialogPresenter)
 

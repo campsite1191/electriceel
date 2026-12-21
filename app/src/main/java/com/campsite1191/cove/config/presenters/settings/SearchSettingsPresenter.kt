@@ -7,7 +7,7 @@ import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.presenter.AppDialogPresenter
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.presenter.dialogs.ATVBridgePresenter
 import com.campsite1191.cove.presenter.dialogs.AmazonBridgePresenter
@@ -21,7 +21,7 @@ class SearchSettingsPresenter(context: Context) : BasePresenter<Void>(context) {
      * The General card of the Search settings (was Misc). The disables were the Disables card.
      */
     fun showGeneral() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.settings_general),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -128,7 +128,7 @@ class SearchSettingsPresenter(context: Context) : BasePresenter<Void>(context) {
      * The Voice engine card of the Search settings
      */
     fun showVoiceEngine() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.settings_voice_engine),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {

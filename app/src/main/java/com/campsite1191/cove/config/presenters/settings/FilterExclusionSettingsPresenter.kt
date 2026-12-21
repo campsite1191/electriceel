@@ -4,6 +4,7 @@ import android.content.Context
 import com.campsite1191.cove.R
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.config.prefs.CollaborationsData
@@ -25,7 +26,7 @@ class FilterExclusionSettingsPresenter private constructor(context: Context) : B
      * @param onChanged runs when the whole dialog closes, if the channel was excluded from a filter or included again. Might be null.
      */
     fun show(channelId: String, channelName: String, onChanged: Runnable?) {
-        val presenter: AppDialogPresenter = AppDialogPresenter.instance(context)
+        val presenter: AppDialogPresenter = AppDialogEntryPoint.from(context)
         val excludedBefore = getExcludedFilters(channelId, channelName)
 
         val options = mutableListOf<OptionItem>()

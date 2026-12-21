@@ -10,6 +10,7 @@ import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.R
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.YTSignInPresenter
@@ -43,7 +44,7 @@ class AccountSettingsPresenter(context: Context) : BasePresenter<Void>(context) 
     }
 
     private fun createAndShowDialog(accounts: List<Account>?, icons: MutableList<Drawable?>?) {
-        val settingsPresenter: AppDialogPresenter = AppDialogPresenter.instance(context)
+        val settingsPresenter: AppDialogPresenter = AppDialogEntryPoint.from(context)
 
         appendSelectAccountSection(accounts, icons, settingsPresenter)
         appendSignInButton(settingsPresenter)

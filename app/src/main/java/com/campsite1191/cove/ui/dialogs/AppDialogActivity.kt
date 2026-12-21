@@ -8,7 +8,7 @@ import android.view.KeyEvent
 import androidx.fragment.app.Fragment
 import com.campsite1191.cove.R
 import com.campsite1191.cove.util.helpers.KeyHelpers
-import com.campsite1191.cove.presenter.AppDialogPresenter
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.view.AppDialogView
 import com.campsite1191.cove.view.PlaybackView
@@ -118,7 +118,7 @@ open class AppDialogActivity : MotherActivity() {
                 return
             }
 
-            AppDialogPresenter.instance(this).onFinish()
+            AppDialogEntryPoint.from(this).onFinish()
         }
 
         // Destroy dialog when BACK is pressed. NoHistory isn't reliable if combined with singleInstance

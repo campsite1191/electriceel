@@ -14,6 +14,7 @@ import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.ui.OptionCallback
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
@@ -680,7 +681,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
         }
 
         MessageHelpers.cancelToasts()
-        val dialogPresenter = AppDialogPresenter.instance(context)
+        val dialogPresenter = AppDialogEntryPoint.from(context)
         val title = requireContext().getString(R.string.merge_playlist_into, video.title)
         dialogPresenter.appendStringsCategory(title, options)
         dialogPresenter.showDialog(title)

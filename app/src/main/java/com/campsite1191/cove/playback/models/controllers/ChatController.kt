@@ -13,7 +13,7 @@ import com.campsite1191.cove.playback.models.ui.ChatReceiver
 import com.campsite1191.cove.playback.models.ui.ChatReceiverImpl
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.presenter.AppDialogPresenter
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import kotlinx.coroutines.Job
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
@@ -88,7 +88,7 @@ class ChatController : BasePlayerController() {
             val context = getContext() ?: return
             val chatCategoryTitle = context.getString(R.string.open_chat)
 
-            val settingsPresenter = AppDialogPresenter.instance(context)
+            val settingsPresenter = AppDialogEntryPoint.from(context)
 
             val options = ArrayList<OptionItem>()
 

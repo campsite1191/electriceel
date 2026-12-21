@@ -212,6 +212,8 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
 
     @Inject
     lateinit var playbackPresenter: PlaybackPresenter
+    @Inject
+    lateinit var appDialogPresenter: AppDialogPresenter
     private var rowsAdapter: ArrayObjectAdapter? = null
     private lateinit var rowPresenter: CustomListRowPresenter
     private lateinit var cardPresenter: LongClickPresenter
@@ -1039,7 +1041,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
 
         val context = getContext()
 
-        if (context == null || player.playbackState == Player.STATE_ENDED || !AppDialogPresenter.instance(context).isDialogShown()) {
+        if (context == null || player.playbackState == Player.STATE_ENDED || !appDialogPresenter.also { it.context = context }.isDialogShown()) {
             return false
         }
 

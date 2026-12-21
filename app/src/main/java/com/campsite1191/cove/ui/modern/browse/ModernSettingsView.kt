@@ -12,7 +12,7 @@ import com.campsite1191.cove.model.SettingsGroup
 import com.campsite1191.cove.model.SettingsItem
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
-import com.campsite1191.cove.presenter.AppDialogPresenter
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.SettingsCardsPresenter
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.modern.common.ModernIcons
@@ -134,7 +134,7 @@ class ModernSettingsView(context: Context, title: CharSequence) : FrameLayout(co
         // A category opens its cards (SettingsCardsView), their panels as the classic ones: every kind of option works there.
         // The lists inside a panel are titled "<Parent> - <List>", e.g. "About - Changelog", as in the classic grid and from the
         // search (see SettingsGridFragment, SettingsCatalog.open)
-        val dialogPresenter = AppDialogPresenter.instance(context)
+        val dialogPresenter = AppDialogEntryPoint.from(context)
         dialogPresenter.enableNestedTitles(true)
         // Where it is, for a page: e.g. "Settings - About"
         val path = SettingsCardsPresenter.getPath(context, emptyList(), item.title)

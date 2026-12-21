@@ -11,6 +11,7 @@ import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.playback.models.ui.OptionCategory
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.presenter.service.SidebarService
@@ -50,7 +51,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
      * The Playback mode card of the Player settings, in General (was in the General panel)
      */
     fun showPlaybackMode() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.action_repeat_mode),
             panel { appendPlaybackModeRows(it) },
             mOnFinish
@@ -68,7 +69,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
      * The Music autoplay card of the Player settings, in General. Plays on from a music video where the playback mode stops.
      */
     fun showMusicAutoplay() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.music_autoplay),
             panel { appendMusicAutoplayRows(it) },
             mOnFinish
@@ -86,7 +87,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
      * The Network engine card of the Player settings, in General (was in the General panel)
      */
     fun showNetworkEngine() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.player_network_stack),
             panel { appendNetworkEngineRows(it) },
             mOnFinish
@@ -105,7 +106,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
      * video, until one plays
      */
     fun showClientOrder() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.client_order),
             panel { appendClientOrderRows(it) },
             mOnFinish
@@ -123,7 +124,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
      * The Auto-hide UI card of the Player settings, in General (was in the General panel)
      */
     fun showUIAutoHide() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.player_ui_hide_behavior),
             panel { appendUIAutoHideRows(it) },
             mOnFinish
@@ -142,7 +143,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
      * The Pixel ratio card of the Player settings, in General (was in the General panel)
      */
     fun showPixelRatio() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.player_pixel_ratio),
             panel { appendPixelRatioRows(it) },
             mOnFinish
@@ -161,7 +162,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
      * right corner clocks (were in the Time options of the User interface)
      */
     fun showTime() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.settings_time_options),
             panel { appendTimeRows(it) },
             mOnFinish
@@ -180,7 +181,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
      * The Video card of the Player settings (was in General)
      */
     fun showVideo() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.settings_video),
             panel { appendVideoRows(it) },
             mOnFinish
@@ -200,7 +201,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
      * The Audio card of the Player settings (was in General and its Misc)
      */
     fun showAudio() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.settings_audio),
             panel { appendAudioRows(it) },
             mOnFinish
@@ -221,7 +222,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
      * The Show options card of the Player settings: what the controls show (was in General and its Misc)
      */
     fun showShows() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.settings_show_options),
             panel { appendShowsRows(it) },
             mOnFinish
@@ -295,7 +296,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
      * The Place to the left card of the Player settings, in General: chat and comments on the left (was in Misc)
      */
     fun showPlaces() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.settings_places),
             panel { appendPlacesRows(it) },
             mOnFinish
@@ -332,7 +333,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
      * The Disable options card of the Player settings (was in General: Misc and Developer options)
      */
     fun showDisables() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.settings_disable_options),
             panel { appendDisablesRows(it) },
             mOnFinish
@@ -396,7 +397,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
      * The Unlock options card of the Player settings (was in General: Misc and Developer options)
      */
     fun showUnlocks() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.settings_unlock_options),
             panel { appendUnlocksRows(it) },
             mOnFinish
@@ -425,7 +426,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
      * The Frame options card of the Player settings (was in General: Misc and Developer options)
      */
     fun showFrameDrops() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.settings_frame_options),
             panel { appendFrameDropsRows(it) },
             mOnFinish
@@ -463,7 +464,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
      * The Fix options card of the Player settings (was in General: Misc and Developer options)
      */
     fun showFixes() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.settings_fix_options),
             panel { appendFixesRows(it) },
             mOnFinish
@@ -540,7 +541,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
      * The Button options card of the Player settings, in General: the player buttons and what OK does (was in General)
      */
     fun showButtons() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.settings_button_options),
             panel { appendButtonsRows(it) },
             mOnFinish
@@ -560,7 +561,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
      * The Misc options card of the Player settings, in General (was Misc in General)
      */
     fun showMisc() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.settings_misc_options),
             panel { appendMiscRows(it) },
             mOnFinish
@@ -578,7 +579,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
      * The Developer options card of the Player settings, in General (was Developer options in General)
      */
     fun showDeveloper() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.player_tweaks),
             panel { appendDeveloperRows(it) },
             mOnFinish
@@ -596,7 +597,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
      * The Seek options card of the Player settings (was in General and its Misc)
      */
     fun showSeeks() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.settings_seek_options),
             panel { appendSeeksRows(it) },
             mOnFinish
@@ -831,7 +832,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
         settingsPresenter.appendSingleButton(
             UiOptionItem.menu(
                 UiOptionItem.from(context!!.getString(R.string.video_speed)) {
-                    val settingsPresenter2: AppDialogPresenter = AppDialogPresenter.instance(context)
+                    val settingsPresenter2: AppDialogPresenter = AppDialogEntryPoint.from(context)
                     settingsPresenter2.appendCategory(AppDialogUtil.createSpeedListCategory(context!!, null))
                     settingsPresenter2.appendCategory(AppDialogUtil.createRememberSpeedCategory(context!!))
                     settingsPresenter2.appendCategory(AppDialogUtil.createSpeedMiscCategory(context!!))
@@ -901,7 +902,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
      * the skin: each player has its own order (see PlayerButtons). Read again each time it's opened.
      */
     private fun showPlayerButtonsOrder() {
-        val dialog: AppDialogPresenter = AppDialogPresenter.instance(context)
+        val dialog: AppDialogPresenter = AppDialogEntryPoint.from(context)
         appendPlayerButtonsOrderRows(dialog)
         dialog.showDialog(context!!.getString(R.string.player_buttons_order))
     }

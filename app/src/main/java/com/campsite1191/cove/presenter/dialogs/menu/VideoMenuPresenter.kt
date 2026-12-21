@@ -22,6 +22,7 @@ import com.campsite1191.cove.playback.models.manager.PlayerUI
 import com.campsite1191.cove.playback.models.service.VideoStateService
 import com.campsite1191.cove.playback.models.service.VideoStateService.State
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.ChannelPresenter
@@ -59,7 +60,7 @@ import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
 class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresenter(context) {
     private val mediaItemService: MediaItemService = YouTubeServiceManager.instance().getMediaItemService()
-    private val dialogPresenter: AppDialogPresenter = AppDialogPresenter.instance(context)
+    private val dialogPresenter: AppDialogPresenter = AppDialogEntryPoint.from(context)
     private val serviceManager: MediaServiceManager = MediaServiceManager.instance()
     private var notInterestedAction: Job? = null
     private var subscribeAction: Job? = null

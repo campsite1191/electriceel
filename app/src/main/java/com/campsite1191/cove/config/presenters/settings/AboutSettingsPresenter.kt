@@ -8,7 +8,7 @@ import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.presenter.AppDialogPresenter
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.presenter.dialogs.ATVBridgePresenter
 import com.campsite1191.cove.presenter.dialogs.AmazonBridgePresenter
@@ -16,7 +16,7 @@ import com.campsite1191.cove.presenter.dialogs.AmazonBridgePresenter
 class AboutSettingsPresenter(context: Context) : BasePresenter<Void>(context) {
 
     fun show() {
-        AppDialogPresenter.instance(context!!).showPanel(
+        AppDialogEntryPoint.from(context!!).showPanel(
             String.format(
                 "%s %s",
                 context!!.getString(com.campsite1191.cove.R.string.app_name),

@@ -8,6 +8,7 @@ import com.campsite1191.cove.R
 import com.campsite1191.cove.model.BrowseSection
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.di.PlaybackEntryPoint
@@ -23,7 +24,7 @@ import com.campsite1191.cove.util.ErrorMessages
 import com.campsite1191.cove.util.SimpleEditDialog
 
 class SectionMenuPresenter private constructor(context: Context) : BaseMenuPresenter(context) {
-    private val dialogPresenter: AppDialogPresenter = AppDialogPresenter.instance(context)
+    private val dialogPresenter: AppDialogPresenter = AppDialogEntryPoint.from(context)
     private var video: Video? = null
     private var section: BrowseSection? = null
     private var isReturnToBackgroundVideoEnabled = false

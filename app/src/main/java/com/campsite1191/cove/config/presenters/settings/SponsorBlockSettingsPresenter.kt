@@ -10,6 +10,7 @@ import com.campsite1191.cove.playback.models.controllers.SponsorBlockController.
 import com.campsite1191.cove.playback.models.ui.OptionCategory
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.config.prefs.SponsorBlockData
@@ -20,7 +21,7 @@ class SponsorBlockSettingsPresenter(context: Context) : BasePresenter<Void>(cont
     private val mSponsorBlockData: SponsorBlockData = SponsorBlockData.instance(context)
 
     fun show(onFinish: Runnable?) {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.content_block_provider),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -61,7 +62,7 @@ class SponsorBlockSettingsPresenter(context: Context) : BasePresenter<Void>(cont
                             mSponsorBlockData.getColorRes(action.segmentCategory)
                         )
                     ) { _ ->
-                        val dialogPresenter: AppDialogPresenter = AppDialogPresenter.instance(context)
+                        val dialogPresenter: AppDialogPresenter = AppDialogEntryPoint.from(context)
 
                         val nestedOptions = mutableListOf<OptionItem>()
                         nestedOptions.add(

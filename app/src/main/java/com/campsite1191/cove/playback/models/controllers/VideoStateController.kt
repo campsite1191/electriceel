@@ -12,7 +12,7 @@ import com.campsite1191.cove.playback.models.BasePlayerController
 import com.campsite1191.cove.playback.models.manager.PlayerUI
 import com.campsite1191.cove.playback.models.service.VideoStateService
 import com.campsite1191.cove.playback.models.service.VideoStateService.State
-import com.campsite1191.cove.presenter.AppDialogPresenter
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.util.AppDialogUtil
@@ -340,7 +340,7 @@ open class VideoStateController : BasePlayerController() {
         fitVideoIntoDialog()
 
         val context = getContext() ?: return
-        val settingsPresenter = AppDialogPresenter.instance(context)
+        val settingsPresenter = AppDialogEntryPoint.from(context)
 
         // suppose live stream if buffering near the end
         // boolean isStream = Math.abs(player.getDuration() - player.getCurrentPosition()) < 10_000;

@@ -14,7 +14,7 @@ import androidx.leanback.widget.RowPresenter
 import androidx.leanback.widget.VerticalGridPresenter
 import com.campsite1191.cove.model.SettingsGroup
 import com.campsite1191.cove.model.SettingsItem
-import com.campsite1191.cove.presenter.AppDialogPresenter
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.R
 import com.campsite1191.cove.presenter.SettingsCardPresenter
@@ -159,7 +159,7 @@ class SettingsGridFragment : GridFragment(), SettingsSection {
         ) {
             if (item is SettingsItem) {
                 // The lists inside the panel are titled "<Parent> - <List>", e.g. "About - Changelog"
-                val dialogPresenter = AppDialogPresenter.instance(getContext())
+                val dialogPresenter = AppDialogEntryPoint.from(getContext())
                 dialogPresenter.enableNestedTitles(true)
                 try {
                     item.onClick.run()

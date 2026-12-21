@@ -16,7 +16,7 @@ import com.campsite1191.cove.playback.models.BasePlayerController
 import com.campsite1191.cove.playback.models.ui.OptionCategory
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.presenter.AppDialogPresenter
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.playback.autoframerate.AutoFrameRateHelper
 import com.campsite1191.cove.playback.autoframerate.ModeSyncManager
 import com.campsite1191.cove.playback.autoframerate.VideoFrameRateHint
@@ -708,7 +708,7 @@ open class AutoFrameRateController : BasePlayerController(), AutoFrameRateListen
 
     private fun applyAfrWrapper() {
         if (getPlayerData().isAfrEnabled) {
-            AppDialogPresenter.instance(getContext()).showDialogMessage("Applying AFR...", mApplyAfr, 1_000)
+            AppDialogEntryPoint.from(getContext()).showDialogMessage("Applying AFR...", mApplyAfr, 1_000)
         }
     }
 
@@ -1345,24 +1345,24 @@ open class AutoFrameRateController : BasePlayerController(), AutoFrameRateListen
 
             val options = ArrayList<OptionItem>()
             options.add(UiOptionItem.from(afrCategory.title) {
-                val dialogPresenter = AppDialogPresenter.instance(context)
+                val dialogPresenter = AppDialogEntryPoint.from(context)
                 dialogPresenter.appendCategory(afrCategory)
                 dialogPresenter.showDialog(afrCategory.title)
             })
             options.add(UiOptionItem.from(afrPauseCategory.title) {
-                val dialogPresenter = AppDialogPresenter.instance(context)
+                val dialogPresenter = AppDialogEntryPoint.from(context)
                 dialogPresenter.appendCategory(afrPauseCategory)
                 dialogPresenter.showDialog(afrPauseCategory.title)
             })
             for (category in arrayOf(keepModeCategory, skipFrameRatesCategory, skipRefreshRatesCategory)) {
                 options.add(UiOptionItem.from(category.title) {
-                    val dialogPresenter = AppDialogPresenter.instance(context)
+                    val dialogPresenter = AppDialogEntryPoint.from(context)
                     dialogPresenter.appendCategory(category)
                     dialogPresenter.showDialog(category.title)
                 })
             }
             options.add(UiOptionItem.from(modesCategory.title) {
-                val dialogPresenter = AppDialogPresenter.instance(context)
+                val dialogPresenter = AppDialogEntryPoint.from(context)
                 dialogPresenter.appendCategory(modesCategory)
                 dialogPresenter.showDialog(modesCategory.title)
             })

@@ -11,7 +11,7 @@ import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.R
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.presenter.AppDialogPresenter
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.manager.MotherActivity
 import com.campsite1191.cove.config.prefs.GeneralData
@@ -39,7 +39,7 @@ abstract class BridgePresenter(context: Context) : BasePresenter<Void>(context),
 
     private fun startDialog() {
         val context = requireContext()
-        val settingsPresenter = AppDialogPresenter.instance(context)
+        val settingsPresenter = AppDialogEntryPoint.from(context)
 
         val updateCheckOption = UiOptionItem.from(
             context.getString(R.string.enable_voice_search)

@@ -35,6 +35,7 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class ModernSettingsCardsFragment : Fragment(), SettingsCardsView {
     @Inject lateinit var presenter: SettingsCardsPresenter
+    @Inject lateinit var appDialogPresenter: AppDialogPresenter
     private var searchBar: SettingsSearchBar? = null
     private val items = ArrayList<SettingsItem>()
     private lateinit var title: TextView
@@ -187,7 +188,7 @@ class ModernSettingsCardsFragment : Fragment(), SettingsCardsView {
      *                      (see SettingsItem.setRebuildable)
      */
     private fun openWithTitles(open: Runnable, isRebuildable: Boolean, card: CharSequence): Boolean {
-        val dialogPresenter = AppDialogPresenter.instance(context)
+        val dialogPresenter = appDialogPresenter.also { it.context = context }
         dialogPresenter.titlePrefix = cardsTitle
         // Where it is, the card included, for a page (see ModernDialogPageView)
         val path = presenter.getPath(card)

@@ -7,7 +7,7 @@ import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.presenter.AppDialogPresenter
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.presenter.service.SidebarService
@@ -30,7 +30,7 @@ class HideContentSettingsPresenter private constructor(context: Context) : BaseP
      * A submenu per kind of content
      */
     fun show() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.hide_unwanted_content),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -81,7 +81,7 @@ class HideContentSettingsPresenter private constructor(context: Context) : BaseP
      * With the quick toggle enabled, its button on the main screen turns the other options off and on, as they're set
      */
     private fun showShortsMenu() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.header_shorts),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -160,7 +160,7 @@ class HideContentSettingsPresenter private constructor(context: Context) : BaseP
     }
 
     private fun showMixesMenu() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.hide_content_mixes),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -186,7 +186,7 @@ class HideContentSettingsPresenter private constructor(context: Context) : BaseP
      * The live streams YouTube marks "STATION" (e.g. an artist's station, a "24/7" radio), in every section as the mixes
      */
     private fun showStationsMenu() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.hide_content_stations),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -213,7 +213,7 @@ class HideContentSettingsPresenter private constructor(context: Context) : BaseP
      * Notifications: it removes the notification on YouTube once the video is played, which the toggle couldn't bring back.
      */
     private fun showWatchedMenu() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.hide_content_watched),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -276,7 +276,7 @@ class HideContentSettingsPresenter private constructor(context: Context) : BaseP
     }
 
     private fun showUpcomingMenu() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.hide_content_upcoming),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -304,7 +304,7 @@ class HideContentSettingsPresenter private constructor(context: Context) : BaseP
      * The sections of rows from the feeds (see DuplicatesData), in the sidebar's order
      */
     private fun showDuplicatesMenu() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.hide_content_duplicates),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -349,7 +349,7 @@ class HideContentSettingsPresenter private constructor(context: Context) : BaseP
      * The areas every subscribed channel is hidden from (see ChannelGroupFilterData.isSupportedSubscribedArea), in the sidebar's order
      */
     private fun showSubscribedChannelsMenu() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.subscribed_channels),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -393,7 +393,7 @@ class HideContentSettingsPresenter private constructor(context: Context) : BaseP
      * the Subscriptions row of Home after Home
      */
     private fun showChannelGroupsMenu() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.subscription_groups),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -450,7 +450,7 @@ class HideContentSettingsPresenter private constructor(context: Context) : BaseP
      * Only with the user's own Data API key (see VideoCategoryManager).
      */
     private fun showCategoriesMenu() {
-        AppDialogPresenter.instance(context).showPanel(
+        AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.hide_content_categories),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {

@@ -7,6 +7,7 @@ import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.ChannelPresenter
 import com.campsite1191.cove.presenter.dialogs.CollaboratorsPresenter
@@ -22,7 +23,7 @@ import kotlinx.coroutines.Job
 
 class ChannelUploadsMenuPresenter private constructor(context: Context) : BaseMenuPresenter(context) {
     private val itemManager: MediaItemService = YouTubeServiceManager.instance().getMediaItemService()
-    private val dialogPresenter: AppDialogPresenter = AppDialogPresenter.instance(context)
+    private val dialogPresenter: AppDialogPresenter = AppDialogEntryPoint.from(context)
     private val serviceManager: MediaServiceManager = MediaServiceManager.instance()
     private var unsubscribeAction: Job? = null
     private var video: Video? = null

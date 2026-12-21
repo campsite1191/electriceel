@@ -8,7 +8,7 @@ import com.campsite1191.cove.R
 import com.campsite1191.cove.model.BrowseSection
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.presenter.AppDialogPresenter
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.manager.AiSListManager
@@ -176,7 +176,7 @@ class QuickTogglePresenter private constructor(context: Context) : BasePresenter
      * A switch per filter. The cards follow when the panel closes, if a switch of the section has changed (see applyToSection).
      */
     private fun showToggles(toggles: List<Int>) {
-        val presenter = AppDialogPresenter.instance(requireContext())
+        val presenter = AppDialogEntryPoint.from(requireContext())
         val isHidingBefore = BooleanArray(toggles.size)
 
         for (i in toggles.indices) {

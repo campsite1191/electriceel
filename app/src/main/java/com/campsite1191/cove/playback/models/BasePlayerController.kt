@@ -17,6 +17,7 @@ import com.campsite1191.cove.R
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.listener.PlayerEventListener
 import com.campsite1191.cove.playback.models.service.VideoStateService
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.PlaybackPresenter
 import com.campsite1191.cove.presenter.SearchPresenter
@@ -276,7 +277,7 @@ abstract class BasePlayerController : PlayerEventListener {
 
     protected open fun getViewManager(): ViewManager = ViewManager.instance(getContext()!!)
 
-    protected open fun getAppDialogPresenter(): AppDialogPresenter = AppDialogPresenter.instance(getContext())
+    protected open fun getAppDialogPresenter(): AppDialogPresenter = AppDialogEntryPoint.from(getContext())
 
     protected open fun getCommentsService(): CommentsService = YouTubeServiceManager.instance().getCommentsService()
 

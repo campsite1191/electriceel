@@ -7,6 +7,7 @@ import com.campsite1191.cove.model.SettingsItem
 import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.playback.models.ui.OptionCategory
 import com.campsite1191.cove.playback.models.ui.OptionItem
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.di.SettingsCardsEntryPoint
 import com.campsite1191.cove.presenter.SettingsCardsPresenter
@@ -163,7 +164,7 @@ private fun openCard(context: Context, entry: SettingEntry): Boolean {
         return false
     }
 
-    val dialog = AppDialogPresenter.instance(context)
+    val dialog = AppDialogEntryPoint.from(context)
 
     if (entry.menuItemTitle != null) {
         // The panel with the row of the menu focused, then the menu over it, once the panel is shown (Back goes to it)

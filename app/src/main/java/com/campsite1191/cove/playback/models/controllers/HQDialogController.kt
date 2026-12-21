@@ -5,6 +5,7 @@ import com.campsite1191.cove.playback.models.BasePlayerController
 import com.campsite1191.cove.playback.models.ui.OptionCategory
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
 import com.campsite1191.cove.util.AppDialogUtil
@@ -19,7 +20,7 @@ open class HQDialogController : BasePlayerController() {
     private var mVideoLoaderController: VideoLoaderController? = null
 
     override fun onInit() {
-        mAppDialogPresenter = AppDialogPresenter.instance(getContext())
+        mAppDialogPresenter = AppDialogEntryPoint.from(getContext())
         mVideoLoaderController = getController(VideoLoaderController::class.java)
     }
 

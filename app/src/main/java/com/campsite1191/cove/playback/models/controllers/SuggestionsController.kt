@@ -23,7 +23,7 @@ import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.playback.models.BasePlayerController
 import com.campsite1191.cove.playback.models.ui.SeekBarSegment
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.presenter.AppDialogPresenter
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.manager.BrowseProcessorManager
 import com.campsite1191.cove.manager.HiddenVideoResolver
@@ -1219,7 +1219,7 @@ open class SuggestionsController : BasePlayerController() {
     }
 
     private fun showChapterDialog(chapter: ChapterItem?) {
-        val dialogPresenter = AppDialogPresenter.instance(getContext())
+        val dialogPresenter = AppDialogEntryPoint.from(getContext())
 
         if (dialogPresenter.isDialogShown() && dialogPresenter.id != CHAPTER_NOTIFICATION_Id) {
             // Another dialog is opened. Don't distract a user.

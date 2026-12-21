@@ -3,7 +3,7 @@ package com.campsite1191.cove.presenter.dialogs.menu.providers.channelgroup
 import android.content.Context
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.Video
-import com.campsite1191.cove.presenter.AppDialogPresenter
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter.VideoMenuCallback
 import com.campsite1191.cove.presenter.dialogs.menu.providers.ContextMenuProvider
@@ -20,7 +20,7 @@ class RemoveGroupMenuProvider(context: Context, idx: Int) : ContextMenuProvider(
         AppDialogUtil.showConfirmationDialog(currentContext, currentContext.getString(R.string.unpin_group_from_sidebar)) {
             service.removeChannelGroup(service.findChannelGroupById(item.channelGroupId))
             BrowseEntryPoint.from(currentContext).unpinItem(item)
-            AppDialogPresenter.instance(currentContext).closeDialog()
+            AppDialogEntryPoint.from(currentContext).closeDialog()
         }
     }
 

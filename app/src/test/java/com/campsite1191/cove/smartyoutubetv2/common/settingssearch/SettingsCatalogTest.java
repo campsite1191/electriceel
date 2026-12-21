@@ -4,7 +4,7 @@ import android.app.Application;
 
 import com.campsite1191.cove.R;
 import com.campsite1191.cove.model.SettingsItem;
-import com.campsite1191.cove.presenter.AppDialogPresenter;
+import com.campsite1191.cove.di.AppDialogEntryPoint;
 import com.campsite1191.cove.manager.AppDataSourceManager;
 
 import org.junit.Test;
@@ -48,7 +48,7 @@ public class SettingsCatalogTest {
 
         assertNull(Shadows.shadowOf(app).getNextStartedActivity());
         assertEquals(0, ShadowToast.shownToastCount());
-        assertTrue(AppDialogPresenter.instance(app).isEmpty());
+        assertTrue(AppDialogEntryPoint.from(app).isEmpty());
     }
 
     /**

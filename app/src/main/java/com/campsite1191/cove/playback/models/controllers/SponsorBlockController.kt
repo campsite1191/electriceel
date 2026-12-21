@@ -14,7 +14,7 @@ import com.campsite1191.cove.playback.models.BasePlayerController
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.SeekBarSegment
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.presenter.AppDialogPresenter
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.config.prefs.SponsorBlockData
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
@@ -283,7 +283,7 @@ class SponsorBlockController : BasePlayerController() {
 
         val context = getContext() ?: return
         val player = getPlayer() ?: return
-        val dialogPresenter = AppDialogPresenter.instance(context)
+        val dialogPresenter = AppDialogEntryPoint.from(context)
 
         if (dialogPresenter.isDialogShown() || player.isSuggestionsShown()) {
             // Another dialog is opened. Don't distract a user.
@@ -417,7 +417,7 @@ class SponsorBlockController : BasePlayerController() {
     }
 
     private fun closeTransparentDialog() {
-        val dialogPresenter = AppDialogPresenter.instance(getContext())
+        val dialogPresenter = AppDialogEntryPoint.from(getContext())
 
         if (dialogPresenter.isDialogShown() && dialogPresenter.id == CONTENT_BLOCK_ID) {
             dialogPresenter.closeDialog()
