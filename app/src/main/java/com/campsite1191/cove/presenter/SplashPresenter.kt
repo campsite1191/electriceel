@@ -46,6 +46,8 @@ class SplashPresenter @Inject constructor(
     @ApplicationContext context: Context,
     // Lazy: the manager reads the settings, which are initialized in runOnceTasks first (see initAiSList)
     private val mAiSListManager: Lazy<AiSListManager>,
+    // Lazy: created when the background tasks run, as before
+    private val mBlockedChannelResolver: Lazy<BlockedChannelResolver>,
 ) : BasePresenter<SplashView>(context) {
     private var mRunPerInstance = false
 
@@ -212,10 +214,9 @@ class SplashPresenter @Inject constructor(
 
     private fun runBackgroundTasks() {
         YouTubeServiceManager.instance().refreshCacheIfNeeded() // warm up player engine
-        val context = context
         if (context != null) {
             // The blocked channels without an id (e.g. blocked by a version before the ids) get it, the avatars are found
-            BlockedChannelResolver.instance(context.applicationContext).resolve()
+            mBlockedChannelResolver.get().resolve()
         }
     }
 

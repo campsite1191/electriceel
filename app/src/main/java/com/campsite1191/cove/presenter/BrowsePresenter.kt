@@ -97,6 +97,7 @@ class BrowsePresenter @Inject constructor(
     private val mAiSListManager: AiSListManager,
     private val mHiddenVideoResolver: HiddenVideoResolver,
     private val mPlaylistOrderKeeper: PlaylistOrderKeeper,
+    private val mBlockedChannelResolver: BlockedChannelResolver,
 ) : BasePresenter<BrowseView>(context), SectionPresenter, VideoGroupPresenter, AccountChangeListener {
     private val mSections: MutableList<BrowseSection> = ArrayList()
     private val mErrorSections: MutableList<BrowseSection> = ArrayList()
@@ -161,7 +162,7 @@ class BrowsePresenter @Inject constructor(
     init {
         mBrowseProcessor = BrowseProcessorManager(context) { video -> syncItem(video) }
         mMediaServiceManager.addAccountListener(this)
-        BlockedChannelResolver.instance(context).addListener { onBlockedChannelsFound() }
+        mBlockedChannelResolver.addListener { onBlockedChannelsFound() }
         initSectionMappings()
         // Read above: the Home rows and the pinned items refer to the groups by the ids they have now, before the sections are made
         GroupReferences.instance(context!!).update()
@@ -469,13 +470,13 @@ class BrowsePresenter @Inject constructor(
 
         mBlockedChannels = videos
         // The ones without an id or an avatar yet: the cards are filled in once they're found
-        BlockedChannelResolver.instance(context).onSectionShown()
+        mBlockedChannelResolver.onSectionShown()
 
         return videos
     }
 
     private fun applyBlockedChannel(video: Video, channelId: String?, channelName: String?) {
-        val resolver = BlockedChannelResolver.instance(context)
+        val resolver = mBlockedChannelResolver
         // Not a playlist page's "VL..." id (blocked from a playlist's card by the name): it would open the playlist
         val hasId = BlockedChannelData.isChannelId(channelId)
 

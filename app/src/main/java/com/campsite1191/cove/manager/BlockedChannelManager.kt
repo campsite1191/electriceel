@@ -6,6 +6,7 @@ import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.coroutines.Coroutines.cacheIn
 import com.campsite1191.cove.di.AiSListEntryPoint
 import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.Lazy
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.campsite1191.cove.model.Video
@@ -42,7 +43,11 @@ import kotlinx.coroutines.flow.map
  * by the ids its video was found to have, otherwise by the ones its name was.
  */
 @Singleton
-class BlockedChannelManager @Inject constructor(@ApplicationContext context: Context) {
+class BlockedChannelManager @Inject constructor(
+    @ApplicationContext context: Context,
+    // Lazy: the resolver is created when a channel is blocked, as before
+    private val mBlockedChannelResolver: Lazy<BlockedChannelResolver>,
+) {
     private val mContext: Context = context
 
     // The service's map may hold null channel ids, which the Java-visible Map<String, String> allows: the types are erased
@@ -140,7 +145,7 @@ class BlockedChannelManager @Inject constructor(@ApplicationContext context: Con
         val channelId = getChannelId(video)
 
         // Before the list changes, which starts the resolver
-        BlockedChannelResolver.instance(mContext).onBlocked(video, channelId)
+        mBlockedChannelResolver.get().onBlocked(video, channelId)
         getData().addChannel(channelId, channelName)
 
         if (BlockedChannelData.isChannelId(channelId) || !isCandidate(video)) {

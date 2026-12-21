@@ -1,6 +1,5 @@
 package com.campsite1191.cove.manager
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
@@ -12,6 +11,9 @@ import com.campsite1191.cove.config.prefs.BlockedChannelData
 import com.campsite1191.cove.util.ErrorMessages
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -52,7 +54,8 @@ import kotlinx.coroutines.flow.map
  * What's found is kept on the device, not synced: the ids reach the other devices with the list, which find the avatars themselves.
  * Used on the main thread.
  */
-class BlockedChannelResolver private constructor(context: Context) {
+@Singleton
+class BlockedChannelResolver @Inject constructor(@ApplicationContext context: Context) {
     private val mContext: Context = context
     private val mScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val mFileDispatcher = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
@@ -586,14 +589,6 @@ class BlockedChannelResolver private constructor(context: Context) {
 
         // The search failed: neither found nor not found
         private val SEARCH_FAILED: List<MediaItem> = ArrayList()
-
-        @SuppressLint("StaticFieldLeak")
-        private var sInstance: BlockedChannelResolver? = null
-
-        @JvmStatic
-        fun instance(context: Context?): BlockedChannelResolver {
-            return sInstance ?: BlockedChannelResolver(context!!.applicationContext).also { sInstance = it }
-        }
 
         /**
          * The channel a name no channel has now was renamed to: the top channel found, when its name is that name but for a letter
