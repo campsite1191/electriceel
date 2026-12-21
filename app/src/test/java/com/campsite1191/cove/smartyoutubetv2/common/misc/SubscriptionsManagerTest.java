@@ -22,9 +22,10 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 
-import io.reactivex.Observable;
-import io.reactivex.subjects.PublishSubject;
 
+import com.campsite1191.cove.coroutines.TestFlows;
+import com.campsite1191.cove.coroutines.TestSubject;
+import kotlinx.coroutines.flow.Flow;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
@@ -46,7 +47,7 @@ public class SubscriptionsManagerTest {
     private SubscriptionsManager mManager;
     private String mAccount = ACCOUNT;
     private boolean mIsNetworkDown;
-    private PublishSubject<Map<String, String>> mPendingRead; // the next reads end when the test says
+    private TestSubject<Map<String, String>> mPendingRead; // the next reads end when the test says
 
     @Before
     public void setUp() {
@@ -126,7 +127,7 @@ public class SubscriptionsManagerTest {
     public void oldListIsReadAgainInTheBackground() {
         resolve();
         mSubscriptions.put(ACCOUNT, Collections.singletonMap("UCnew", "New"));
-        PublishSubject<Map<String, String>> read = PublishSubject.create();
+        TestSubject<Map<String, String>> read = new TestSubject<>();
         mPendingRead = read;
         mManager.setLoadedTimeForTesting(31 * MINUTE_MS);
 
@@ -203,10 +204,10 @@ public class SubscriptionsManagerTest {
      */
     @Test
     public void readOfAnAccountLeftMeanwhileIsDropped() {
-        PublishSubject<Map<String, String>> read = PublishSubject.create();
+        TestSubject<Map<String, String>> read = new TestSubject<>();
         mPendingRead = read;
         List<Boolean> done = new ArrayList<>();
-        mManager.resolve().subscribe(done::add);
+        TestFlows.subscribe(mManager.resolve(), done::add);
 
         mAccount = OTHER_ACCOUNT;
         read.onNext(mSubscriptions.get(ACCOUNT));
@@ -221,12 +222,12 @@ public class SubscriptionsManagerTest {
      */
     @Test
     public void groupsWaitingAtOnceShareTheRead() {
-        PublishSubject<Map<String, String>> read = PublishSubject.create();
+        TestSubject<Map<String, String>> read = new TestSubject<>();
         mPendingRead = read;
         List<Boolean> done = new ArrayList<>();
 
-        mManager.resolve().subscribe(done::add);
-        mManager.resolve().subscribe(done::add);
+        TestFlows.subscribe(mManager.resolve(), done::add);
+        TestFlows.subscribe(mManager.resolve(), done::add);
 
         assertTrue(done.isEmpty());
 
@@ -309,12 +310,12 @@ public class SubscriptionsManagerTest {
 
     private boolean resolve() {
         List<Boolean> done = new ArrayList<>();
-        mManager.resolve().subscribe(done::add);
+        TestFlows.subscribe(mManager.resolve(), done::add);
 
         return done.size() == 1 && done.get(0);
     }
 
-    private Observable<Map<String, String>> read() {
+    private Flow<Map<String, String>> read() {
         mReads.add(mAccount);
 
         if (mPendingRead != null) {
@@ -322,9 +323,9 @@ public class SubscriptionsManagerTest {
         }
 
         if (mIsNetworkDown) {
-            return Observable.error(new IllegalStateException("No network"));
+            return TestFlows.error(new IllegalStateException("No network"));
         }
 
-        return Observable.just(mSubscriptions.get(mAccount));
+        return TestFlows.just(mSubscriptions.get(mAccount));
     }
 }

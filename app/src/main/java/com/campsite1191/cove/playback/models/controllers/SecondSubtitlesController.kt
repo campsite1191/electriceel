@@ -1,6 +1,5 @@
 package com.campsite1191.cove.playback.models.controllers
 
-import android.content.Context
 import android.util.Log
 import androidx.annotation.NonNull
 import androidx.annotation.Nullable
@@ -13,7 +12,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaSubtitle
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.util.querystringparser.UrlQueryStringFactory
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.BasePlayerController
@@ -24,7 +23,7 @@ import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
 import com.campsite1191.cove.config.prefs.SecondSubtitlesData
 import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
 import com.campsite1191.cove.util.ErrorMessages
-import io.reactivex.disposables.Disposable
+import kotlinx.coroutines.Job
 import java.io.IOException
 import java.text.Collator
 import java.util.ArrayList
@@ -32,6 +31,7 @@ import java.util.Collections
 import java.util.LinkedHashMap
 import java.util.Locale
 import java.util.regex.Pattern
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
 /**
  * Second subtitles, in another language, shown under the subtitles the player shows (see SecondSubtitles, SecondSubtitlesData):
@@ -61,7 +61,7 @@ class SecondSubtitlesController : BasePlayerController(), OnDataChange {
     // Of mKey, null till loaded
     @Nullable
     private var mLoaded: Subtitle? = null
-    private var mLoadAction: Disposable? = null
+    private var mLoadAction: Job? = null
 
     /**
      * A language the second subtitles can be shown in
@@ -168,7 +168,7 @@ class SecondSubtitlesController : BasePlayerController(), OnDataChange {
     fun getLanguages(): List<Language> = listLanguages(mSubtitles)
 
     private fun reset(@Nullable videoId: String?) {
-        RxHelper.disposeActions(mLoadAction)
+        Coroutines.disposeActions(mLoadAction)
         mVideoId = videoId
         mSubtitles = null
         mIsLive = false
@@ -188,7 +188,7 @@ class SecondSubtitlesController : BasePlayerController(), OnDataChange {
 
         if (source == null) {
             if (mKey != null) {
-                RxHelper.disposeActions(mLoadAction)
+                Coroutines.disposeActions(mLoadAction)
                 mKey = null
                 mLoaded = null
                 apply()
@@ -200,11 +200,11 @@ class SecondSubtitlesController : BasePlayerController(), OnDataChange {
         // The video's loaded again (e.g. the error fixer's reload): the second subtitles are the same, with other URLs
         val key = mFirstLanguage + "|" + language
 
-        if (key == mKey && (mLoaded != null || RxHelper.isAnyActionRunning(mLoadAction) || !retry)) {
+        if (key == mKey && (mLoaded != null || Coroutines.isAnyActionRunning(mLoadAction) || !retry)) {
             return
         }
 
-        RxHelper.disposeActions(mLoadAction)
+        Coroutines.disposeActions(mLoadAction)
 
         // Not under other first subtitles than theirs
         if (key != mKey && mLoaded != null) {
@@ -217,7 +217,7 @@ class SecondSubtitlesController : BasePlayerController(), OnDataChange {
         val visitorCookie = mVisitorCookie
         val context = getContext()
 
-        mLoadAction = RxHelper.fromCallable { load(source, visitorCookie) }
+        mLoadAction = Coroutines.fromCallable { load(source, visitorCookie) }
             .subscribe(
                 { subtitle ->
                     Log.d(TAG, String.format("%s: %s second subtitle events", videoId, subtitle.eventTimeCount))

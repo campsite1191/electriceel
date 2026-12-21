@@ -35,9 +35,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import io.reactivex.Observable;
-import io.reactivex.subjects.PublishSubject;
 
+import com.campsite1191.cove.coroutines.TestFlows;
+import com.campsite1191.cove.coroutines.TestSubject;
+import kotlinx.coroutines.flow.Flow;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -139,12 +140,11 @@ public class ShortsDateManagerTest {
     @Test
     public void shortNeverAppearsWithoutItsDate() {
         disableOtherLookups();
-        PublishSubject<Map<String, Long>> lookup = PublishSubject.create(); // ends when the test says
+        TestSubject<Map<String, Long>> lookup = new TestSubject<>(); // ends when the test says
         mManager.resetForTesting(videoIds -> lookup);
         List<MediaGroup> shown = new ArrayList<>();
 
-        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createRow(createShort("short"))), createSection(MediaGroup.TYPE_SUBSCRIPTIONS))
-                .subscribe(shown::add);
+        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createShort("short"))), createSection(MediaGroup.TYPE_SUBSCRIPTIONS)), shown::add);
 
         // Held while the date is looked up
         assertTrue(shown.isEmpty());
@@ -203,7 +203,7 @@ public class ShortsDateManagerTest {
     public void failedLookupShowsTheCardsAndIsTriedAgain() {
         mManager.resetForTesting(videoIds -> {
             mLookups.add(videoIds);
-            return Observable.error(new IllegalStateException("No network"));
+            return TestFlows.error(new IllegalStateException("No network"));
         });
         MediaGroup row = createRow(createShort("short"));
 
@@ -285,7 +285,7 @@ public class ShortsDateManagerTest {
         assertEquals(Collections.singletonList(Arrays.asList("broken", "empty", "nodate")), mLookups);
     }
 
-    private Observable<Map<String, Long>> lookup(List<String> videoIds) {
+    private Flow<Map<String, Long>> lookup(List<String> videoIds) {
         mLookups.add(videoIds);
         Map<String, Long> result = new HashMap<>();
 
@@ -295,12 +295,12 @@ public class ShortsDateManagerTest {
             }
         }
 
-        return Observable.just(result);
+        return TestFlows.just(result);
     }
 
     private List<MediaGroup> resolve(MediaGroup row) {
         List<MediaGroup> shown = new ArrayList<>();
-        mManager.resolve(Collections.singletonList(row)).subscribe(unused -> shown.add(row));
+        TestFlows.subscribe(mManager.resolve(Collections.singletonList(row)), unused -> shown.add(row));
         return shown;
     }
 

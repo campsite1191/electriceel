@@ -6,7 +6,7 @@ import android.util.Log
 
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.util.LoadingManager
@@ -15,8 +15,12 @@ import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import java.util.Collections
 import java.util.HashSet
 
-import io.reactivex.Observable
-import io.reactivex.disposables.Disposable
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.map
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
 /**
  * Keeps Child mode to the channels the account is subscribed to: another channel doesn't open (e.g. from the featured
@@ -34,13 +38,13 @@ class ChildModeManager private constructor(private val mContext: Context) {
     }
     @Volatile
     private var mSnapshot: Snapshot? = null // null while no list is known
-    private var mCheckAction: Disposable? = null
+    private var mCheckAction: Job? = null
 
     fun interface Loader {
         /**
          * @return the ids of the subscribed channels, an error when they can't be read
          */
-        fun getChannelIds(): Observable<List<String>>
+        fun getChannelIds(): Flow<List<String>>
     }
 
     fun interface AccountSource {
@@ -66,7 +70,7 @@ class ChildModeManager private constructor(private val mContext: Context) {
      * A new check drops the one still waiting for the subscriptions.
      */
     fun checkChannel(context: Context?, channelId: String?, onAllowed: Runnable) {
-        RxHelper.disposeActions(mCheckAction)
+        Coroutines.disposeActions(mCheckAction)
 
         if (!isChecked(channelId)) {
             onAllowed.run()
@@ -86,7 +90,7 @@ class ChildModeManager private constructor(private val mContext: Context) {
         LoadingManager.showLoading(context, true)
 
         mCheckAction = load(account)
-            .doOnDispose { LoadingManager.showLoading(context, false) }
+            .onCompletion { LoadingManager.showLoading(context, false) }
             .subscribe(
                 { _ ->
                     // Before the action: it might show a loading of its own (e.g. of the channel rows)
@@ -119,7 +123,7 @@ class ChildModeManager private constructor(private val mContext: Context) {
     /**
      * Completes with whether they were read. When they weren't, the ones known before stay.
      */
-    private fun load(account: String?): Observable<Boolean> =
+    private fun load(account: String?): Flow<Boolean> =
         mLoader.getChannelIds()
             .map { channelIds ->
                 // Another account was picked while it loaded
@@ -129,16 +133,16 @@ class ChildModeManager private constructor(private val mContext: Context) {
 
                 true
             }
-            .onErrorReturn { error ->
+            .catch { error ->
                 Log.e(TAG, String.format("Can't read the subscriptions: %s", error.message))
-                false
+                emit(false)
             }
 
     /**
      * Reads with the given ones from now on and forgets the subscriptions
      */
     fun resetForTesting(loader: Loader, accountSource: AccountSource) {
-        RxHelper.disposeActions(mCheckAction)
+        Coroutines.disposeActions(mCheckAction)
         mLoader = loader
         mAccountSource = accountSource
         mSnapshot = null

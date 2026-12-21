@@ -7,7 +7,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
@@ -18,7 +18,6 @@ import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.BrowsePresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.presenter.dialogs.menu.providers.ContextMenuManager
-import com.campsite1191.cove.presenter.dialogs.menu.providers.ContextMenuProvider
 import com.campsite1191.cove.presenter.dialogs.menu.providers.channelgroup.ChannelGroupServiceWrapper
 import com.campsite1191.cove.presenter.service.SidebarService
 import com.campsite1191.cove.manager.MotherActivity
@@ -33,7 +32,6 @@ import com.campsite1191.cove.config.prefs.ShowsData
 import com.campsite1191.cove.config.prefs.TopChannelsData
 import com.campsite1191.cove.config.prefs.WatchLaterData
 import com.campsite1191.cove.util.ClickbaitRemover
-import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import java.util.HashMap
 import java.util.HashSet
@@ -410,7 +408,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
     private fun showHomeRows() {
         MessageHelpers.showMessage(context, R.string.wait_data_loading)
 
-        RxHelper.execute(
+        Coroutines.execute(
             getContentService().getSubscribedChannelsWithIdsObserve(),
             { channels: MediaGroup? -> showHomeRows(channels) },
             { showHomeRows(null) } // the added ones still can be removed

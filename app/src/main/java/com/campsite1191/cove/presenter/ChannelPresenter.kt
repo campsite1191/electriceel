@@ -6,7 +6,7 @@ import android.util.Log
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
@@ -25,19 +25,20 @@ import com.campsite1191.cove.manager.ChildModeManager
 import com.campsite1191.cove.manager.HiddenVideoResolver
 import com.campsite1191.cove.manager.SubscriptionsManager
 import com.campsite1191.cove.util.LoadingManager
-import io.reactivex.Observable
-import io.reactivex.disposables.Disposable
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.Job
 import java.util.ArrayList
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
 class ChannelPresenter(context: Context?) : BasePresenter<ChannelView>(context), VideoGroupPresenter {
     private val mBrowseProcessor: BrowseProcessorManager = BrowseProcessorManager(context) { video -> syncItem(video) }
     private var mChannelId: String? = null
     private val mPendingGroups: MutableList<List<MediaGroup>> = ArrayList()
-    private var mUpdateAction: Disposable? = null
-    private var mScrollAction: Disposable? = null
+    private var mUpdateAction: Job? = null
+    private var mScrollAction: Job? = null
 
     // Loads a row's next page before it's needed. Apart, so it never holds up the one the user waits for.
-    private var mPreloadAction: Disposable? = null
+    private var mPreloadAction: Job? = null
     private var mSortIdx = 0
     private var mChannel: Video? = null
 
@@ -45,14 +46,14 @@ class ChannelPresenter(context: Context?) : BasePresenter<ChannelView>(context),
     private var mIsSubscribed: Boolean? = null
 
     // Not disposed with the page: leaving it doesn't take the change back
-    private var mSubscribeAction: Disposable? = null
+    private var mSubscribeAction: Job? = null
 
     private fun interface OnChannelId {
         fun onChannelId(channelId: String?)
     }
 
     interface OnUploadsRow {
-        fun onUploadsRow(row: Observable<MediaGroup>)
+        fun onUploadsRow(row: Flow<MediaGroup>)
     }
 
     /**
@@ -132,7 +133,7 @@ class ChannelPresenter(context: Context?) : BasePresenter<ChannelView>(context),
         continueGroup(group, false)
     }
 
-    override fun hasPendingActions(): Boolean = RxHelper.isAnyActionRunning(mScrollAction, mUpdateAction)
+    override fun hasPendingActions(): Boolean = Coroutines.isAnyActionRunning(mScrollAction, mUpdateAction)
 
     /**
      * Whether the account is subscribed to the channel: as its page has it (or as it was changed here), before that as the item it
@@ -162,8 +163,8 @@ class ChannelPresenter(context: Context?) : BasePresenter<ChannelView>(context),
         setSubscribed(subscribe)
         SubscriptionsManager.instance(context).onSubscriptionChanged(channelId, mChannel?.getAuthor(), subscribe)
 
-        RxHelper.disposeActions(mSubscribeAction)
-        mSubscribeAction = RxHelper.execute(
+        Coroutines.disposeActions(mSubscribeAction)
+        mSubscribeAction = Coroutines.execute(
             if (subscribe) getMediaItemService().subscribeObserve(channelId) else getMediaItemService().unsubscribeObserve(channelId)
         )
     }
@@ -176,13 +177,13 @@ class ChannelPresenter(context: Context?) : BasePresenter<ChannelView>(context),
     }
 
     private fun disposeActions() {
-        RxHelper.disposeActions(mUpdateAction, mScrollAction, mPreloadAction)
+        Coroutines.disposeActions(mUpdateAction, mScrollAction, mPreloadAction)
         getServiceManager().disposeActions()
         mSortIdx = 0
         mBrowseProcessor.dispose()
     }
 
-    private fun updateRows(group: Observable<List<MediaGroup>>) {
+    private fun updateRows(group: Flow<List<MediaGroup>>) {
         Log.d(TAG, "updateRows: Start loading...")
 
         disposeActions()
@@ -205,7 +206,7 @@ class ChannelPresenter(context: Context?) : BasePresenter<ChannelView>(context),
             )
     }
 
-    fun obtainChannelObservable(channelId: String?): Observable<List<MediaGroup>> =
+    fun obtainChannelObservable(channelId: String?): Flow<List<MediaGroup>> =
         getContentService().getChannelObserve(channelId)
 
     fun updateRows(mediaGroups: List<MediaGroup>) {
@@ -244,7 +245,7 @@ class ChannelPresenter(context: Context?) : BasePresenter<ChannelView>(context),
 
     private fun continueGroup(group: VideoGroup?, showLoading: Boolean) {
         val runningAction = if (showLoading) mScrollAction else mPreloadAction
-        val scrollInProgress = runningAction != null && !runningAction.isDisposed
+        val scrollInProgress = runningAction != null && !runningAction.isActive
 
         if (scrollInProgress) {
             return

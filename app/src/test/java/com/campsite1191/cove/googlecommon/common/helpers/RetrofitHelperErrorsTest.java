@@ -2,7 +2,8 @@ package com.campsite1191.cove.media.googlecommon.common.helpers;
 
 import android.os.Looper;
 
-import com.campsite1191.cove.util.rx.RxHelper;
+import com.campsite1191.cove.util.coroutines.Coroutines;
+import com.campsite1191.cove.coroutines.TestFlows;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -12,7 +13,6 @@ import org.robolectric.annotation.Config;
 
 import java.lang.reflect.Proxy;
 
-import io.reactivex.observers.TestObserver;
 import okhttp3.Protocol;
 import okhttp3.Request;
 import okhttp3.ResponseBody;
@@ -25,7 +25,7 @@ import static org.robolectric.Shadows.shadowOf;
 
 /**
  * The errors of requests say why and from which host (electriceel#157: a proxy refused YouTube's /next, and the end of each video
- * waited for it, saying "fromNullable result is null" to no one). Under Robolectric: the server's errors are logged, and RxHelper's
+ * waited for it, saying "fromNullable result is null" to no one). Under Robolectric: the server's errors are logged, and Coroutines's
  * sources deliver on the main thread.
  */
 @RunWith(RobolectricTestRunner.class)
@@ -37,22 +37,17 @@ public class RetrofitHelperErrorsTest {
     }
 
     /**
-     * A source whose request the server refused says why and from where after RxHelper#NULL_RESULT, which the code that tells an
+     * A source whose request the server refused says why and from where after Coroutines#NULL_RESULT, which the code that tells an
      * empty result by it still matches
      */
     @Test
     public void aSourceWhoseRequestWasRefusedSaysWhyAfterTheNullResult() throws Exception {
-        TestObserver<Object> observer = RxHelper.fromCallable(() -> {
+        Throwable error = TestFlows.awaitError(TestFlows.fromNullable(() -> {
             RetrofitHelper.get(answeringCall(Response.error(ResponseBody.create(null, ""), raw(429))));
             return null;
-        }).test();
+        }));
 
-        for (int i = 0; i < 100 && observer.errorCount() == 0; i++) {
-            Thread.sleep(20);
-            shadowOf(Looper.getMainLooper()).idle();
-        }
-
-        assertEquals(RxHelper.NULL_RESULT + ": HTTP 429 (www.youtube.com)", observer.errors().get(0).getMessage());
+        assertEquals(Coroutines.NULL_RESULT + ": HTTP 429 (www.youtube.com)", error.getMessage());
     }
 
     /**
@@ -60,17 +55,12 @@ public class RetrofitHelperErrorsTest {
      */
     @Test
     public void anEmptyAnswerIsAPlainNullResult() throws Exception {
-        TestObserver<Object> observer = RxHelper.fromCallable(() -> {
+        Throwable error = TestFlows.awaitError(TestFlows.fromNullable(() -> {
             RetrofitHelper.get(answeringCall(Response.success(null, raw(200))));
             return null;
-        }).test();
+        }));
 
-        for (int i = 0; i < 100 && observer.errorCount() == 0; i++) {
-            Thread.sleep(20);
-            shadowOf(Looper.getMainLooper()).idle();
-        }
-
-        assertEquals(RxHelper.NULL_RESULT, observer.errors().get(0).getMessage());
+        assertEquals(Coroutines.NULL_RESULT, error.getMessage());
     }
 
     /**

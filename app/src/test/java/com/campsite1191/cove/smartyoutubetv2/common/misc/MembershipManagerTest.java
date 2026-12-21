@@ -26,9 +26,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
-import io.reactivex.Observable;
-import io.reactivex.subjects.PublishSubject;
 
+import com.campsite1191.cove.coroutines.TestFlows;
+import com.campsite1191.cove.coroutines.TestSubject;
+import kotlinx.coroutines.flow.Flow;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -50,7 +51,7 @@ public class MembershipManagerTest {
     private MembershipManager mManager;
     private String mAccount = ACCOUNT;
     private boolean mIsNetworkDown;
-    private PublishSubject<List<String>> mPendingRead; // the next reads end when the test says
+    private TestSubject<List<String>> mPendingRead; // the next reads end when the test says
 
     @Before
     public void setUp() {
@@ -124,12 +125,12 @@ public class MembershipManagerTest {
 
     @Test
     public void runningReadIsShared() {
-        PublishSubject<List<String>> read = PublishSubject.create();
+        TestSubject<List<String>> read = new TestSubject<>();
         mPendingRead = read;
 
         List<Boolean> done = new ArrayList<>();
-        mManager.resolve().subscribe(done::add);
-        mManager.resolve().subscribe(done::add);
+        TestFlows.subscribe(mManager.resolve(), done::add);
+        TestFlows.subscribe(mManager.resolve(), done::add);
 
         // Held while they're read
         assertTrue(done.isEmpty());
@@ -177,11 +178,11 @@ public class MembershipManagerTest {
      */
     @Test
     public void slowReadHoldsTheCardsForAWhileOnly() {
-        PublishSubject<List<String>> read = PublishSubject.create();
+        TestSubject<List<String>> read = new TestSubject<>();
         mPendingRead = read;
 
         List<Boolean> done = new ArrayList<>();
-        mManager.resolve().subscribe(done::add);
+        TestFlows.subscribe(mManager.resolve(), done::add);
         ShadowLooper.idleMainLooper(5, TimeUnit.SECONDS);
 
         assertEquals(Collections.singletonList(true), done);
@@ -198,9 +199,9 @@ public class MembershipManagerTest {
      */
     @Test
     public void readOfAnAccountLeftIsDropped() {
-        PublishSubject<List<String>> read = PublishSubject.create();
+        TestSubject<List<String>> read = new TestSubject<>();
         mPendingRead = read;
-        mManager.resolve().subscribe();
+        TestFlows.subscribe(mManager.resolve());
 
         mAccount = OTHER_ACCOUNT;
         read.onNext(mMemberships.get(ACCOUNT));
@@ -242,12 +243,12 @@ public class MembershipManagerTest {
 
     private boolean resolve() {
         List<Boolean> done = new ArrayList<>();
-        mManager.resolve().subscribe(done::add);
+        TestFlows.subscribe(mManager.resolve(), done::add);
 
         return done.size() == 1 && done.get(0);
     }
 
-    private Observable<List<String>> read() {
+    private Flow<List<String>> read() {
         mReads.add(mAccount);
 
         if (mPendingRead != null) {
@@ -255,10 +256,10 @@ public class MembershipManagerTest {
         }
 
         if (mIsNetworkDown) {
-            return Observable.error(new IllegalStateException("No network"));
+            return TestFlows.error(new IllegalStateException("No network"));
         }
 
-        return Observable.just(mMemberships.get(mAccount));
+        return TestFlows.just(mMemberships.get(mAccount));
     }
 
     private MembersData getData() {

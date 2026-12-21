@@ -272,7 +272,7 @@ internal class OkHttpCommons private constructor() {
         }
 
         /**
-         * Disposing an RxHelper task cancels its calls (see RequestScope)
+         * Disposing an Coroutines task cancels its calls (see RequestScope)
          */
         @JvmStatic
         private fun enableRequestScope(builder: OkHttpClient.Builder) {

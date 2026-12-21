@@ -23,8 +23,9 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import io.reactivex.Observable;
 
+import com.campsite1191.cove.coroutines.TestFlows;
+import kotlinx.coroutines.flow.Flow;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -120,10 +121,10 @@ public class BlockedChannelManagerTest {
     @Test
     public void renamedChannelIsBlockedWhenItsVideoIsNotFound() {
         getData().addChannel(NEWS_ID, "News");
-        AiSListManager.instance(mContext).resolveHandles(Collections.singletonMap("News Daily", "renamed")).subscribe();
+        TestFlows.subscribe(AiSListManager.instance(mContext).resolveHandles(Collections.singletonMap("News Daily", "renamed")));
         Video unknown = createVideo("unknown", "News Daily");
 
-        getManager().resolve(Collections.singletonList(unknown)).subscribe();
+        TestFlows.subscribe(getManager().resolve(Collections.singletonList(unknown)));
 
         assertTrue(getManager().isBlocked(unknown));
     }
@@ -208,10 +209,10 @@ public class BlockedChannelManagerTest {
     @Test
     public void collaborationIsBlockedWhenItsVideoIsNotFound() {
         getData().addChannel(FREQUENSI_ID, "Frequensi");
-        AiSListManager.instance(mContext).resolveHandles(Collections.singletonMap(COLLABORATION, "collab")).subscribe();
+        TestFlows.subscribe(AiSListManager.instance(mContext).resolveHandles(Collections.singletonMap(COLLABORATION, "collab")));
         Video unknown = createVideo("unknown", COLLABORATION);
 
-        getManager().resolve(Collections.singletonList(unknown)).subscribe();
+        TestFlows.subscribe(getManager().resolve(Collections.singletonList(unknown)));
 
         assertTrue(getManager().isBlocked(unknown));
     }
@@ -266,14 +267,14 @@ public class BlockedChannelManagerTest {
             videoIdByKey.putIfAbsent(AiSListManager.getLookupKey(video), video.videoId);
         }
 
-        AiSListManager.instance(mContext).resolveHandles(videoIdByKey).subscribe();
-        getManager().resolve(Arrays.asList(videos)).subscribe();
+        TestFlows.subscribe(AiSListManager.instance(mContext).resolveHandles(videoIdByKey));
+        TestFlows.subscribe(getManager().resolve(Arrays.asList(videos)));
     }
 
-    private Observable<Map<String, String>> lookUp(String videoId) {
+    private Flow<Map<String, String>> lookUp(String videoId) {
         Map<String, String> handles = HANDLES.get(videoId);
 
-        return handles != null ? Observable.just(handles) : Observable.error(new IllegalStateException("No handle"));
+        return handles != null ? TestFlows.just(handles) : TestFlows.error(new IllegalStateException("No handle"));
     }
 
     private BlockedChannelManager getManager() {

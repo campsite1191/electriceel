@@ -7,18 +7,29 @@ import androidx.annotation.VisibleForTesting
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.util.helpers.FileHelpers
 import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.coroutines.Coroutines.cacheIn
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
-import io.reactivex.Observable
-import io.reactivex.android.schedulers.AndroidSchedulers
-import io.reactivex.subjects.BehaviorSubject
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapConcat
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.util.Collections
 import java.util.HashMap
 import java.util.HashSet
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.flow.flow
 
 /**
  * Knows the channels the signed-in account is subscribed to, by id and by name, for the filters of the channels (see ChannelGroupFilter):
@@ -41,24 +52,25 @@ class SubscriptionsManager private constructor(context: Context) {
 
     @Volatile
     private var mSnapshot: Snapshot? = null // null while no list is known
-    private val mRunningLoads = ConcurrentHashMap<String, Observable<Boolean>>() // by account
+    private val mRunningLoads = ConcurrentHashMap<String, Flow<Boolean>>() // by account
     private val mLoadStartTimes = ConcurrentHashMap<String, Long>() // by account
     private var mFailedAccount: String? = null
     private var mFailedTimeMs: Long = 0
 
     // The list saved on disk is known
-    private val mRestored = BehaviorSubject.create<Boolean>()
-    private val mSaveChannels = Runnable { RxHelper.runAsync { saveChannels() } }
+    private val mRestored = MutableSharedFlow<Boolean>(replay = 1)
+    private val mScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val mSaveChannels = Runnable { Coroutines.runAsync { saveChannels() } }
 
     init {
-        RxHelper.runAsync { restoreChannels() }
+        Coroutines.runAsync { restoreChannels() }
     }
 
     fun interface Loader {
         /**
          * @return the name of each subscribed channel (or null) by its id, an error when they can't be read
          */
-        fun getChannels(): Observable<Map<String, String?>>
+        fun getChannels(): Flow<Map<String, String?>>
     }
 
     fun interface AccountSource {
@@ -139,16 +151,16 @@ class SubscriptionsManager private constructor(context: Context) {
      * Completes once the list is known, can't be read, or [MAX_HOLD_MS] after the read started: the read goes on, and applies
      * to the cards after.
      */
-    fun resolve(): Observable<Boolean> {
-        return mRestored.take(1).concatMap { resolveNow() }
+    fun resolve(): Flow<Boolean> {
+        return mRestored.take(1).flatMapConcat { resolveNow() }
     }
 
-    private fun resolveNow(): Observable<Boolean> {
+    private fun resolveNow(): Flow<Boolean> {
         val account = mAccountSource.getAccount()
 
         // Signed out: subscribed to nothing
         if (account == null) {
-            return Observable.just(true)
+            return flowOf(true)
         }
 
         val snapshot = mSnapshot
@@ -156,15 +168,15 @@ class SubscriptionsManager private constructor(context: Context) {
 
         if (snapshot != null && account == snapshot.account) {
             if (now - snapshot.loadedTimeMs >= REFRESH_PERIOD_MS && !isRetryPending(account, now)) {
-                RxHelper.execute(load(account))
+                Coroutines.execute(load(account))
             }
 
-            return Observable.just(true)
+            return flowOf(true)
         }
 
         // Show the cards rather than wait again for a list that just failed
         if (isRetryPending(account, now)) {
-            return Observable.just(true)
+            return flowOf(true)
         }
 
         val loadObservable = load(account)
@@ -173,11 +185,14 @@ class SubscriptionsManager private constructor(context: Context) {
         val leftMs = if (startTimeMs != null) MAX_HOLD_MS - (System.currentTimeMillis() - startTimeMs) else MAX_HOLD_MS
 
         if (leftMs <= 0) {
-            return Observable.just(true)
+            return flowOf(true)
         }
 
         // The load goes on after the wait ends (see load)
-        return loadObservable.timeout(leftMs, TimeUnit.MILLISECONDS, AndroidSchedulers.mainThread(), Observable.just(true))
+        return flow {
+            // The same end for every group that waits; the load goes on (see load)
+            emit(withTimeoutOrNull(leftMs) { loadObservable.first() } ?: true)
+        }
     }
 
     private fun isRetryPending(account: String, now: Long): Boolean {
@@ -187,7 +202,7 @@ class SubscriptionsManager private constructor(context: Context) {
     /**
      * One load per account at a time, shared by the groups that need it. It ends even when nobody waits for it anymore (cache).
      */
-    private fun load(account: String): Observable<Boolean> {
+    private fun load(account: String): Flow<Boolean> {
         return mRunningLoads.computeIfAbsent(account) {
             mLoadStartTimes[account] = System.currentTimeMillis()
 
@@ -196,17 +211,17 @@ class SubscriptionsManager private constructor(context: Context) {
                     apply(account, channels)
                     true
                 }
-                .onErrorReturn { error ->
+                .catch { error ->
                     Log.e(TAG, String.format("Can't read the subscriptions: %s", error.message))
                     mFailedAccount = account
                     mFailedTimeMs = System.currentTimeMillis()
-                    true
+                    emit(true)
                 }
-                .doFinally {
+                .onCompletion {
                     mRunningLoads.remove(account)
                     mLoadStartTimes.remove(account)
                 }
-                .cache()
+                .cacheIn(mScope)
         }
     }
 
@@ -270,7 +285,7 @@ class SubscriptionsManager private constructor(context: Context) {
         mLoadStartTimes.clear()
         mFailedAccount = null
         mFailedTimeMs = 0
-        mRestored.onNext(true)
+        mRestored.tryEmit(true)
     }
 
     /**
@@ -319,7 +334,7 @@ class SubscriptionsManager private constructor(context: Context) {
                 mSnapshot = result
             }
 
-            mRestored.onNext(true)
+            mRestored.tryEmit(true)
         }
     }
 

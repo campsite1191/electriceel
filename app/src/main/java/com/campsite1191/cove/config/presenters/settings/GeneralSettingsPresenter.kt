@@ -3,7 +3,7 @@ package com.campsite1191.cove.config.presenters.settings
 import android.content.Context
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
@@ -511,7 +511,7 @@ class GeneralSettingsPresenter private constructor(context: Context) : BasePrese
 
         val context = context!!
 
-        RxHelper.execute(
+        Coroutines.execute(
             getMediaItemService().checkDataApiKeyObserve(key),
             { reason ->
                 MessageHelpers.showLongMessage(

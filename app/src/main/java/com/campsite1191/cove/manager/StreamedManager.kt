@@ -5,13 +5,20 @@ import android.content.Context
 import android.util.Log
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.util.helpers.FileHelpers
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.config.prefs.StreamedData
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
-import io.reactivex.Observable
-import io.reactivex.subjects.BehaviorSubject
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flatMapConcat
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.MutableSharedFlow
 import java.io.File
 
 /**
@@ -31,14 +38,14 @@ class StreamedManager private constructor(context: Context) {
         }
     }
     // The videos saved on disk are known
-    private val mRestored: BehaviorSubject<Boolean> = BehaviorSubject.create<Boolean>()
-    private val mSaveVideos: Runnable = Runnable { RxHelper.runAsync(Runnable { saveVideos() }) }
+    private val mRestored = MutableSharedFlow<Boolean>(replay = 1)
+    private val mSaveVideos: Runnable = Runnable { Coroutines.runAsync(Runnable { saveVideos() }) }
 
     fun interface Lookup {
         /**
          * @return video id -> it's a live stream that ended. The live, upcoming and failed videos are left out.
          */
-        fun getStreamed(videoIds: List<String>?): Observable<Map<String, Boolean>>
+        fun getStreamed(videoIds: List<String>?): Flow<Map<String, Boolean>>
     }
 
     init {
@@ -46,7 +53,7 @@ class StreamedManager private constructor(context: Context) {
             YouTubeServiceManager.instance().getMediaItemService().getStreamedObserve(videoIds)
         }
         mVideosFile = File(FileHelpers.getFilesDir(context), VIDEOS_FILE)
-        RxHelper.runAsync(Runnable { restoreVideos() })
+        Coroutines.runAsync(Runnable { restoreVideos() })
     }
 
     /**
@@ -61,16 +68,16 @@ class StreamedManager private constructor(context: Context) {
      * Holds until the videos are known (see HiddenVideoResolver).
      * A failed lookup doesn't hold the cards back: they're shown unmarked, and it's tried again with the next ones.
      */
-    fun resolve(videoIds: Collection<String?>?): Observable<Boolean> {
+    fun resolve(videoIds: Collection<String?>?): Flow<Boolean> {
         if (videoIds == null || videoIds.isEmpty()) {
-            return Observable.just(true)
+            return flowOf(true)
         }
 
-        return mRestored.take(1).concatMap {
+        return mRestored.take(1).flatMapConcat {
             val unknownIds = getUnknownVideoIds(videoIds)
 
             if (unknownIds.isEmpty()) {
-                Observable.just(true)
+                flowOf(true)
             } else {
                 mLookup.getStreamed(unknownIds)
                     .map { streamed ->
@@ -78,9 +85,9 @@ class StreamedManager private constructor(context: Context) {
                         true
                     }
                     // Show the cards rather than nothing
-                    .onErrorReturn { error: Throwable ->
+                    .catch { error ->
                         Log.e(TAG, String.format("Can't find the live streams: %s", error.message))
-                        true
+                        emit(true)
                     }
             }
         }
@@ -135,7 +142,7 @@ class StreamedManager private constructor(context: Context) {
             mIsStreamedById.clear()
         }
 
-        mRestored.onNext(true)
+        mRestored.tryEmit(true)
     }
 
     fun getVideosFileForTesting(): File = mVideosFile
@@ -181,7 +188,7 @@ class StreamedManager private constructor(context: Context) {
                 }
             }
 
-            mRestored.onNext(true)
+            mRestored.tryEmit(true)
         })
     }
 

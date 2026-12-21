@@ -8,21 +8,36 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.AiSListData
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.VideoChannel
 import com.campsite1191.cove.util.helpers.FileHelpers
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.coroutines.Coroutines.cacheIn
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.config.prefs.AiSListFilterData
 import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
-import io.reactivex.Completable
-import io.reactivex.Observable
-import io.reactivex.disposables.Disposable
-import io.reactivex.schedulers.Schedulers
-import io.reactivex.subjects.BehaviorSubject
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asFlow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flatMapConcat
+import kotlinx.coroutines.flow.flatMapMerge
+import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.launch
+import java.util.concurrent.Executors
 import java.io.File
 import java.util.Collections
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 
 /**
  * Hides videos from channels listed by AiSList (https://github.com/Override92/AiSList).<br></br>
@@ -52,9 +67,9 @@ class AiSListManager private constructor(context: Context) : OnDataChange {
     private val mHandlesByAuthor: ConcurrentHashMap<String, Map<String, String>> = ConcurrentHashMap()
 
     // see resolveHandles
-    private val mRunningLookups: ConcurrentHashMap<String, Observable<Map<String, String>>> = ConcurrentHashMap()
+    private val mRunningLookups: ConcurrentHashMap<String, Flow<Map<String, String>>> = ConcurrentHashMap()
 
-    private val mSaveHandles: Runnable = Runnable { RxHelper.runAsync(Runnable { saveHandles() }) }
+    private val mSaveHandles: Runnable = Runnable { Coroutines.runAsync(Runnable { saveHandles() }) }
 
     @Volatile
     private var mBlocklist: Set<String> = emptySet()
@@ -66,10 +81,13 @@ class AiSListManager private constructor(context: Context) : OnDataChange {
 
     private var mLastCheckMs: Long = 0
 
-    private var mLoadAction: Disposable? = null
+    private var mLoadAction: Job? = null
 
     // The first download ended, well or not: the lists the cards are checked against are known
-    private val mFirstLoadEnded: BehaviorSubject<Boolean> = BehaviorSubject.create<Boolean>()
+    private val mFirstLoadEnded = MutableSharedFlow<Boolean>(replay = 1)
+    private val mScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    // The file is read before it's written: both run on one thread, in the order they're asked
+    private val mFileDispatcher = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
 
     private var mIsBlocklistMarked: Boolean = false
     private var mIsWarnlistMarked: Boolean = false
@@ -86,7 +104,7 @@ class AiSListManager private constructor(context: Context) : OnDataChange {
          * @return the handles of the video's owners (one per channel of a collaboration) -> their channel ids or null,
          * an error when none is found
          */
-        fun getChannelHandles(videoId: String?): Observable<Map<String, String>>
+        fun getChannelHandles(videoId: String?): Flow<Map<String, String>>
     }
 
     fun interface BatchHandleLookup {
@@ -94,7 +112,7 @@ class AiSListManager private constructor(context: Context) : OnDataChange {
          * @return video id -> the channel that uploaded it. The videos it doesn't find are left out,
          * all of them without the user's Data API key.
          */
-        fun getVideoChannels(videoIds: List<String>): Observable<Map<String, VideoChannel>>
+        fun getVideoChannels(videoIds: List<String>): Flow<Map<String, VideoChannel>>
     }
 
     init {
@@ -107,14 +125,14 @@ class AiSListManager private constructor(context: Context) : OnDataChange {
         // The service's map may hold null channel ids, which the Java-visible Map<String, String> allows: the types are erased
         @Suppress("UNCHECKED_CAST")
         val handleLookup = HandleLookup { videoId ->
-            mItemService.getChannelHandlesObserve(videoId) as Observable<Map<String, String>>
+            mItemService.getChannelHandlesObserve(videoId) as Flow<Map<String, String>>
         }
 
         mHandleLookup = handleLookup
         mBatchHandleLookup = BatchHandleLookup { videoIds -> mItemService.getVideoChannelsObserve(videoIds) }
         mHandlesFile = File(FileHelpers.getFilesDir(context), HANDLES_FILE)
         mReportedFile = File(FileHelpers.getFilesDir(context), REPORTED_FILE)
-        RxHelper.runAsync(Runnable { restoreHandles() })
+        Coroutines.runAsync(Runnable { restoreHandles() })
         runInOrder(Runnable { restoreReported() })
         loadIfNeeded()
     }
@@ -290,13 +308,13 @@ class AiSListManager private constructor(context: Context) : OnDataChange {
      * The handles of the video's channels (one per channel of a collaboration) -> their channel ids or null.
      * Looked up when not known yet. Empty when none is found.
      */
-    fun getChannelHandles(video: Video): Observable<Map<String, String>> {
+    fun getChannelHandles(video: Video): Flow<Map<String, String>> {
         val key = getLookupKey(video)
         val handles = if (key != null) mHandlesByAuthor[key] else null
 
         // The card of a collaboration has the handle of one of its channels at most
         if (handles != null && handles.isNotEmpty() && (handles.size > 1 || video.channelHandle == null)) {
-            return Observable.just(handles)
+            return flowOf(handles)
         }
 
         val channelHandle = video.channelHandle
@@ -309,15 +327,15 @@ class AiSListManager private constructor(context: Context) : OnDataChange {
         val mayBeCollaboration = handles == null && CollaborationManager.isCandidate(video.getAuthor())
 
         if ((cardHandles.isNotEmpty() && !mayBeCollaboration) || video.videoId == null) {
-            return Observable.just(cardHandles)
+            return flowOf(cardHandles)
         }
 
-        val lookup: Observable<Map<String, String>> = if (key != null) {
+        val lookup: Flow<Map<String, String>> = if (key != null) {
             getHandleLookup(key, video.videoId)
         } else {
             mHandleLookup.getChannelHandles(video.videoId) // nothing to keep it by
                 .map { found -> copyHandles(found) }
-                .onErrorReturnItem(NO_HANDLES)
+                .catch { emit(NO_HANDLES) }
         }
 
         return lookup.map { found -> if (found.isEmpty()) cardHandles else found }
@@ -467,7 +485,7 @@ class AiSListManager private constructor(context: Context) : OnDataChange {
      * (see HiddenVideoResolver). Completes once every lookup is done, the failed ones too.
      * @param videoIdByKey the key of the handle cache (see [getLookupKey]) -> a video of the channel
      */
-    fun resolveHandles(videoIdByKey: Map<String, String>): Observable<Boolean> {
+    fun resolveHandles(videoIdByKey: Map<String, String>): Flow<Boolean> {
         val unknown = LinkedHashMap<String, String>()
 
         for ((key, videoId) in videoIdByKey) {
@@ -477,22 +495,24 @@ class AiSListManager private constructor(context: Context) : OnDataChange {
         }
 
         if (unknown.isEmpty()) {
-            return Observable.just(true)
+            return flowOf(true)
         }
 
         startBatchLookup(unknown)
 
-        val lookups: MutableList<Observable<Map<String, String>>> = ArrayList()
+        val lookups: MutableList<Flow<Map<String, String>>> = ArrayList()
 
         for ((key, videoId) in unknown) {
             lookups.add(getHandleLookup(key, videoId))
         }
 
-        return Observable.fromIterable(lookups)
-            .flatMap({ lookup -> lookup }, MAX_PARALLEL_LOOKUPS)
-            .toList()
-            .map { true }
-            .toObservable()
+        return flow {
+            lookups.asFlow()
+                .flatMapMerge(MAX_PARALLEL_LOOKUPS) { lookup -> lookup }
+                .collect { }
+
+            emit(true)
+        }
     }
 
     /**
@@ -521,18 +541,18 @@ class AiSListManager private constructor(context: Context) : OnDataChange {
         }
 
         val batch = batchLookup.getVideoChannels(ArrayList(batched.values))
-            .onErrorReturn { error ->
+            .catch { error ->
                 Log.e(TAG, String.format("Can't find the handles of %s channels: %s", batched.size, error.message))
-                emptyMap()
+                emit(emptyMap())
             }
-            .cache()
+            .cacheIn(mScope)
 
         for ((key, videoId) in batched) {
             mRunningLookups.computeIfAbsent(key) {
-                createLookup(key, batch.concatMap { found ->
+                createLookup(key, batch.flatMapConcat { found ->
                     val handles = getBatchHandles(key, found[videoId])
 
-                    if (handles != null) Observable.just(handles) else mHandleLookup.getChannelHandles(videoId)
+                    if (handles != null) flowOf(handles) else mHandleLookup.getChannelHandles(videoId)
                 })
             }
         }
@@ -583,7 +603,7 @@ class AiSListManager private constructor(context: Context) : OnDataChange {
     /**
      * One lookup per channel name at a time, shared by the groups that need it
      */
-    private fun getHandleLookup(author: String, videoId: String?): Observable<Map<String, String>> {
+    private fun getHandleLookup(author: String, videoId: String?): Flow<Map<String, String>> {
         return mRunningLookups.computeIfAbsent(author) {
             createLookup(author, mHandleLookup.getChannelHandles(videoId))
         }
@@ -592,22 +612,22 @@ class AiSListManager private constructor(context: Context) : OnDataChange {
     /**
      * Keeps what the lookup finds for the channel name, on disk unless it failed
      */
-    private fun createLookup(author: String, lookup: Observable<Map<String, String>>): Observable<Map<String, String>> {
+    private fun createLookup(author: String, lookup: Flow<Map<String, String>>): Flow<Map<String, String>> {
         return lookup
             .map { handles -> copyHandles(handles) }
-            .onErrorReturn { error ->
+            .catch { error ->
                 Log.e(TAG, String.format("Can't find the handle of %s: %s", author, error.message))
-                NO_HANDLES
+                emit(NO_HANDLES)
             }
-            .doOnNext { handles ->
+            .onEach { handles ->
                 mHandlesByAuthor[author] = handles
 
                 if (handles.isNotEmpty()) {
                     Utils.postDelayed(mSaveHandles, SAVE_DELAY_MS)
                 }
             }
-            .doFinally { mRunningLookups.remove(author) }
-            .cache()
+            .onCompletion { mRunningLookups.remove(author) }
+            .cacheIn(mScope)
     }
 
     private fun restoreHandles() {
@@ -646,9 +666,13 @@ class AiSListManager private constructor(context: Context) : OnDataChange {
      * The file is read before it's written: both run on one thread, in the order they're asked
      */
     private fun runInOrder(task: Runnable) {
-        Completable.fromRunnable(task)
-            .subscribeOn(Schedulers.single())
-            .subscribe({}, { error -> Log.e(TAG, String.format("Reported channels error: %s", error.message)) })
+        mScope.launch(mFileDispatcher) {
+            try {
+                task.run()
+            } catch (error: Throwable) {
+                Log.e(TAG, String.format("Reported channels error: %s", error.message))
+            }
+        }
     }
 
     /**
@@ -735,7 +759,7 @@ class AiSListManager private constructor(context: Context) : OnDataChange {
      * Downloads the lists unless they're fresh (the service caches them on disk for 4 hours)
      */
     fun loadIfNeeded() {
-        if (RxHelper.isAnyActionRunning(mLoadAction)) {
+        if (Coroutines.isAnyActionRunning(mLoadAction)) {
             return
         }
 
@@ -748,15 +772,15 @@ class AiSListManager private constructor(context: Context) : OnDataChange {
 
         mLastCheckMs = now
 
-        mLoadAction = RxHelper.execute(
+        mLoadAction = Coroutines.execute(
             mItemService.getAiSListDataObserve(),
             { data ->
                 applyData(data!!)
-                mFirstLoadEnded.onNext(true)
+                mFirstLoadEnded.tryEmit(true)
             },
             { error ->
                 Log.e(TAG, String.format("Can't load AiSList: %s", error?.message))
-                mFirstLoadEnded.onNext(true)
+                mFirstLoadEnded.tryEmit(true)
             }
         )
     }
@@ -764,7 +788,7 @@ class AiSListManager private constructor(context: Context) : OnDataChange {
     /**
      * Completes once the first download ended (see HiddenVideoResolver), right away after that
      */
-    fun awaitLists(): Observable<Boolean> {
+    fun awaitLists(): Flow<Boolean> {
         return mFirstLoadEnded.take(1)
     }
 
@@ -790,12 +814,12 @@ class AiSListManager private constructor(context: Context) : OnDataChange {
      * Replaces the lists without a download.
      */
     fun setListsForTesting(blocklist: Set<String>, warnlist: Set<String>) {
-        RxHelper.disposeActions(mLoadAction) // the download started at creation would replace them
+        Coroutines.disposeActions(mLoadAction) // the download started at creation would replace them
         mBlocklist = blocklist
         mWarnlist = warnlist
         mUpdatedTimeMs = System.currentTimeMillis()
         mLastCheckMs = mUpdatedTimeMs
-        mFirstLoadEnded.onNext(true)
+        mFirstLoadEnded.tryEmit(true)
     }
 
     private fun applyData(data: AiSListData) {

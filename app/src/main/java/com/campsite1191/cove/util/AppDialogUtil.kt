@@ -8,11 +8,10 @@ import android.util.Log
 import androidx.annotation.Nullable
 import androidx.annotation.VisibleForTesting
 import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.PlaylistInfo
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.Playlist
 import com.campsite1191.cove.model.SettingsRows
@@ -26,10 +25,7 @@ import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.PlaybackPresenter
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter.VideoMenuCallback
-import com.campsite1191.cove.view.PlaybackView
 import com.campsite1191.cove.view.ViewManager
-import com.campsite1191.cove.playback.exoplayer.other.SubtitleManager.SubtitleStyle
-import com.campsite1191.cove.manager.AppDataSourceManager
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.manager.MusicAutoplayManager
 import com.campsite1191.cove.manager.PlaylistOrderKeeper
@@ -45,10 +41,11 @@ import com.campsite1191.cove.config.prefs.SponsorBlockData
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.playlist.impl.YouTubePlaylistInfo
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeMediaItemService
-import io.reactivex.Observable
+import kotlinx.coroutines.flow.Flow
 import java.util.Collections
 import java.util.LinkedHashMap
 import java.util.Locale
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
 class AppDialogUtil private constructor() {
     fun interface OnVideoClick {
@@ -1054,7 +1051,7 @@ class AppDialogUtil private constructor() {
             // The player keeps the list for the next time
             setSelected(playlistInfo, add)
 
-            val editObserve: Observable<Void>
+            val editObserve: Flow<Unit>
             val itemManager = YouTubeMediaItemService.instance()
 
             if (add) {
@@ -1069,7 +1066,7 @@ class AppDialogUtil private constructor() {
             }
 
             // Handle error: Maximum playlist size exceeded (> 5000 items)
-            RxHelper.execute(
+            Coroutines.execute(
                 editObserve,
                 { error: Throwable? ->
                     setSelected(playlistInfo, !add)
@@ -1128,7 +1125,7 @@ class AppDialogUtil private constructor() {
                 options.add(
                     UiOptionItem.from(context.getString(pair[0])) { optionItem ->
                         if (optionItem.isSelected()) {
-                            RxHelper.execute(
+                            Coroutines.execute(
                                 YouTubeMediaItemService.instance().setPlaylistOrderObserve(playlistId, pair[1]),
                                 { error -> MessageHelpers.showMessage(context, R.string.owned_playlist_warning) },
                                 {

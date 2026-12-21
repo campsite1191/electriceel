@@ -6,7 +6,7 @@ import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.ui.OptionCallback
@@ -19,7 +19,7 @@ import com.campsite1191.cove.manager.BlockedChannelManager
 import com.campsite1191.cove.manager.SubscriptionsManager
 import com.campsite1191.cove.config.prefs.BlockedChannelData
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
-import io.reactivex.Observable
+import kotlinx.coroutines.flow.Flow
 
 /**
  * The channels of a collaboration (see Video.collaborators), as YouTube's Collaborators panel: a row per channel with its avatar,
@@ -145,13 +145,13 @@ class CollaboratorsPresenter private constructor(context: Context?) : BasePresen
      * As the video's menu does it (see VideoMenuPresenter.toggleSubscribe)
      */
     private fun toggleSubscribe(channel: Video) {
-        val observable: Observable<Void> = if (channel.isSubscribed) {
+        val observable: Flow<Unit> = if (channel.isSubscribed) {
             mediaItemService.unsubscribeObserve(channel.channelId)
         } else {
             mediaItemService.subscribeObserve(channel.channelId)
         }
 
-        RxHelper.execute(observable)
+        Coroutines.execute(observable)
 
         channel.isSubscribed = !channel.isSubscribed
         SubscriptionsManager.instance(context).onSubscriptionChanged(

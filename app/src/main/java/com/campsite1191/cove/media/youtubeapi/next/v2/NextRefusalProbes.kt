@@ -4,7 +4,7 @@ import android.os.SystemClock
 import com.campsite1191.cove.media.googlecommon.common.helpers.NextExchanges
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import retrofit2.Call
 import retrofit2.Response
 import java.util.concurrent.atomic.AtomicLong
@@ -32,7 +32,7 @@ internal object NextRefusalProbes {
      * Runs each probe: in the background, a test's at once
      */
     @Volatile
-    internal var runner: (Runnable) -> Unit = { RxHelper.runAsync(it) }
+    internal var runner: (Runnable) -> Unit = { Coroutines.runAsync(it) }
 
     /**
      * The answer is the "Sorry" page: HTTP 403 with an HTML page, not YouTube's JSON error. Its text isn't read: it may be in the

@@ -7,12 +7,11 @@ import android.util.Log
 import android.view.Choreographer
 import androidx.annotation.Nullable
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
 import com.campsite1191.cove.util.helpers.DeviceHelpers
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.util.prefs.GlobalPreferences
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.Playlist
 import com.campsite1191.cove.model.Video
@@ -30,7 +29,6 @@ import com.campsite1191.cove.config.prefs.AccountsData
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.HideContentData
 import com.campsite1191.cove.util.IntentExtractor
-import com.campsite1191.cove.util.PasswordDialog
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import java.util.ArrayList
@@ -176,7 +174,7 @@ class SplashPresenter private constructor(context: Context?) : BasePresenter<Spl
             sRunOnce = true
             // The first video's default formats ask for the codecs' support on the main thread: the device's codec list, slow to build,
             // is built here in the background instead (a link that opens a video at once may still wait for it, not longer)
-            RxHelper.runAsync { DeviceHelpers.prefetchCodecCapabilities() }
+            Coroutines.runAsync { DeviceHelpers.prefetchCodecCapabilities() }
             initGlobalPrefs()
             initHideContentData()
             initVideoStateService()
@@ -441,7 +439,7 @@ class SplashPresenter private constructor(context: Context?) : BasePresenter<Spl
         val context = context!!
         val added = context.getString(R.string.added_to_playback_queue)
 
-        RxHelper.execute(
+        Coroutines.execute(
             YouTubeServiceManager.instance().getMediaItemService().getMetadataObserve(videoId),
             { metadata ->
                 video.title = metadata!!.title

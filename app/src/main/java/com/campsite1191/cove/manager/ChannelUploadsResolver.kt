@@ -7,17 +7,30 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
 import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.model.Video
-import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.presenter.ChannelUploadsPresenter
 import com.campsite1191.cove.util.LoadingManager
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
-import io.reactivex.Observable
-import io.reactivex.disposables.Disposable
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flatMapConcat
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.Job
 import java.util.ArrayList
 import java.util.HashSet
 import java.util.LinkedHashMap
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.take
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
 /**
  * The channel of a card of the Channels section (see Video.belongsToChannelUploads), for its Open channel and Unsubscribe. The card
@@ -64,7 +77,7 @@ class ChannelUploadsResolver private constructor() {
 
         // The collaborations whose channels are read (a request each), of the first of the uploads
         private const val MAX_COLLABORATIONS = 5
-        private var sResolveAction: Disposable? = null
+        private var sResolveAction: Job? = null
 
         /**
          * Once the subscriptions are known (see SubscriptionsManager.resolve). A newer call takes the place of a running one.
@@ -79,7 +92,7 @@ class ChannelUploadsResolver private constructor() {
 
             val cardItem = card
 
-            RxHelper.disposeActions(sResolveAction)
+            Coroutines.disposeActions(sResolveAction)
 
             if (cardItem.channelId != null) {
                 callback.onChannelId(cardItem.channelId)
@@ -91,13 +104,13 @@ class ChannelUploadsResolver private constructor() {
 
             sResolveAction = SubscriptionsManager.instance(context).resolve()
                 .take(1)
-                .concatMap {
+                .flatMapConcat {
                     val channelId = findSubscribedId(SubscriptionsManager.instance(context).getChannelIds(name))
 
-                    if (channelId != null) Observable.just(Result.of(channelId)) else resolveByUploads(context, cardItem, name)
+                    if (channelId != null) flowOf(Result.of(channelId)) else resolveByUploads(context, cardItem, name)
                 }
                 .take(1)
-                .doFinally { LoadingManager.showLoading(context, false) }
+                .onCompletion { LoadingManager.showLoading(context, false) }
                 .subscribe(
                     { result -> deliver(result, callback) },
                     { error -> Log.e(TAG, String.format("Can't resolve the channel of %s: %s", name, error.message)) }
@@ -118,63 +131,66 @@ class ChannelUploadsResolver private constructor() {
 
             val cardItem = card
 
-            RxHelper.disposeActions(sResolveAction)
+            Coroutines.disposeActions(sResolveAction)
 
             val name = getName(cardItem)
             LoadingManager.showLoading(context, true)
 
             sResolveAction = SubscriptionsManager.instance(context).resolve()
                 .take(1)
-                .concatMap {
+                .flatMapConcat {
                     val uploads = ChannelUploadsPresenter.instance(context).obtainUploadsObservable(cardItem)
 
-                    if (uploads != null) uploads.take(1) else Observable.empty<MediaGroup>()
+                    if (uploads != null) uploads.take(1) else emptyFlow<MediaGroup>()
                 }
-                .concatMap { group -> resolveChannels(context, group, cardItem, name) }
+                .flatMapConcat { group -> resolveChannels(context, group, cardItem, name) }
                 .take(1)
-                .doFinally { LoadingManager.showLoading(context, false) }
+                .onCompletion { LoadingManager.showLoading(context, false) }
                 .subscribe(
                     { result -> deliver(result, callback) },
                     { error -> Log.e(TAG, String.format("Can't resolve the channels of %s: %s", name, error.message)) }
                 )
         }
 
-        private fun resolveChannels(context: Context?, group: MediaGroup, card: Video, name: String?): Observable<Result> {
+        private fun resolveChannels(context: Context?, group: MediaGroup, card: Video, name: String?): Flow<Result> {
             val collaborations = findCollaborations(group.mediaItems, name)
-            val alone = Observable.defer { resolveAlone(context, group, card, name) }
+            val alone = flow { emitAll(resolveAlone(context, group, card, name)) }
 
             if (collaborations.isEmpty()) {
                 return alone
             }
 
             // Read at once, kept in their order
-            return Observable.fromIterable(collaborations)
-                .concatMapEager { video ->
-                    YouTubeServiceManager.instance().getMediaItemService().getMetadataObserve(video)
-                        .map { metadata -> Video.fromCollaborators(metadata.collaborators) }
-                        // One that can't be read leaves its channels out
-                        .onErrorReturnItem(emptyList<Video>())
+            return flow {
+                val found = coroutineScope {
+                    collaborations.map { video ->
+                        async {
+                            YouTubeServiceManager.instance().getMediaItemService().getMetadataObserve(video)
+                                .map { metadata -> listOf(Video.fromCollaborators(metadata.collaborators)) }
+                                // One that can't be read leaves its channels out
+                                .catch { emit(emptyList()) }
+                                .toList()
+                                .flatten()
+                        }
+                    }.awaitAll().flatten()
                 }
-                .toList()
-                .toObservable()
-                .concatMap { found ->
-                    val channels = mergeChannels(found, name)
+                val channels = mergeChannels(found, name)
 
-                    if (channels.size > 1) Observable.just(Result.pick(channels)) else alone
-                }
+                if (channels.size > 1) emit(Result.pick(channels)) else emitAll(alone)
+            }
         }
 
         /**
          * The channel alone: its own id, its subscription, else as its uploads tell it
          */
-        private fun resolveAlone(context: Context?, group: MediaGroup, card: Video, name: String?): Observable<Result> {
+        private fun resolveAlone(context: Context?, group: MediaGroup, card: Video, name: String?): Flow<Result> {
             if (card.channelId != null) {
-                return Observable.just(Result.of(card.channelId))
+                return flowOf(Result.of(card.channelId))
             }
 
             val channelId = findSubscribedId(SubscriptionsManager.instance(context).getChannelIds(name))
 
-            return if (channelId != null) Observable.just(Result.of(channelId)) else resolveByGroup(group, card, name)
+            return if (channelId != null) flowOf(Result.of(channelId)) else resolveByGroup(group, card, name)
         }
 
         private fun deliver(result: Result, callback: Callback) {
@@ -219,31 +235,31 @@ class ChannelUploadsResolver private constructor() {
         /**
          * The channel's own id when the row of uploads has it, else as a video of the row tells it
          */
-        private fun resolveByUploads(context: Context?, card: Video, name: String?): Observable<Result> {
+        private fun resolveByUploads(context: Context?, card: Video, name: String?): Flow<Result> {
             val uploads = ChannelUploadsPresenter.instance(context).obtainUploadsObservable(card)
 
             if (uploads == null) {
-                return Observable.empty()
+                return emptyFlow()
             }
 
-            return uploads.concatMap { group -> resolveByGroup(group, card, name) }
+            return uploads.flatMapConcat { group -> resolveByGroup(group, card, name) }
         }
 
-        private fun resolveByGroup(group: MediaGroup, card: Video, name: String?): Observable<Result> {
+        private fun resolveByGroup(group: MediaGroup, card: Video, name: String?): Flow<Result> {
             val groupChannelId = group.channelId
 
             if (groupChannelId != null) {
                 // Kept on the card, as before: the channel's page has it (e.g. the menu of its Subscribe). Only then: the id is a part
                 // of the card's identity (see Video.hashCode).
                 card.channelId = groupChannelId
-                return Observable.just(Result.of(groupChannelId))
+                return flowOf(Result.of(groupChannelId))
             }
 
-            val video = findVideo(group.mediaItems, name) ?: return Observable.empty()
+            val video = findVideo(group.mediaItems, name) ?: return emptyFlow()
 
             // A video of the channel alone: its uploader
             if (video.channelId != null && CollaborationManager.isSameName(video.author, name)) {
-                return Observable.just(Result.of(video.channelId))
+                return flowOf(Result.of(video.channelId))
             }
 
             return YouTubeServiceManager.instance().getMediaItemService().getMetadataObserve(video)

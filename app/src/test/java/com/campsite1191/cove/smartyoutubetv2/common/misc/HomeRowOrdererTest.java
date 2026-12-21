@@ -14,10 +14,11 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
-import io.reactivex.Observable;
-import io.reactivex.observers.TestObserver;
-import io.reactivex.subjects.PublishSubject;
 
+import com.campsite1191.cove.coroutines.TestFlowObserver;
+import com.campsite1191.cove.coroutines.TestFlows;
+import com.campsite1191.cove.coroutines.TestSubject;
+import kotlinx.coroutines.flow.Flow;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -164,10 +165,10 @@ public class HomeRowOrdererTest {
 
     @Test
     public void orderedAsTheyComeFromEachSource() {
-        PublishSubject<List<MediaGroup>> youTube = PublishSubject.create();
-        PublishSubject<MediaGroup> subscriptions = PublishSubject.create();
-        TestObserver<List<MediaGroup>> observer = HomeRowOrderer.order(NONE_HIDDEN, Arrays.asList(SUBSCRIPTIONS, Row.youTube(), CHANNEL), youTube,
-                row -> row.equals(SUBSCRIPTIONS) ? subscriptions : Observable.just(row("Channel"))).test();
+        TestSubject<List<MediaGroup>> youTube = new TestSubject<>();
+        TestSubject<MediaGroup> subscriptions = new TestSubject<>();
+        TestFlowObserver<List<MediaGroup>> observer = new TestFlowObserver<>( HomeRowOrderer.order(NONE_HIDDEN, Arrays.asList(SUBSCRIPTIONS, Row.youTube(), CHANNEL), youTube,
+                row -> row.equals(SUBSCRIPTIONS) ? subscriptions : TestFlows.just(row("Channel"))));
 
         youTube.onNext(Collections.singletonList(row("Recommended")));
         observer.assertNoValues();
@@ -188,10 +189,10 @@ public class HomeRowOrdererTest {
     public void addedRowsThatFailAreLeftOut() {
         Row empty = Row.channel("UCempty", "Empty");
         Row missing = Row.channel("UCmissing", "Missing");
-        TestObserver<List<MediaGroup>> observer = HomeRowOrderer.order(NONE_HIDDEN, Arrays.asList(SUBSCRIPTIONS, CHANNEL, empty, missing, Row.youTube()),
-                Observable.just(Collections.singletonList(row("Recommended"))),
-                row -> row.equals(SUBSCRIPTIONS) ? Observable.error(new IllegalStateException("Signed out")) :
-                        row.equals(empty) ? Observable.empty() : row.equals(missing) ? null : Observable.just(row("Channel"))).test();
+        TestFlowObserver<List<MediaGroup>> observer = new TestFlowObserver<>( HomeRowOrderer.order(NONE_HIDDEN, Arrays.asList(SUBSCRIPTIONS, CHANNEL, empty, missing, Row.youTube()),
+                TestFlows.just(Collections.singletonList(row("Recommended"))),
+                row -> row.equals(SUBSCRIPTIONS) ? TestFlows.error(new IllegalStateException("Signed out")) :
+                        row.equals(empty) ? TestFlows.empty() : row.equals(missing) ? null : TestFlows.just(row("Channel"))));
 
         observer.assertComplete();
         assertEquals(Collections.singletonList("Channel"), titles(observer.values()).get(0));
@@ -204,11 +205,12 @@ public class HomeRowOrdererTest {
     @Test
     public void youTubeErrorComesAfterTheAddedRows() {
         Exception error = new IllegalStateException("No Home");
-        Observable<List<MediaGroup>> youTube = Observable.just(Collections.singletonList(row("Recommended")))
-                .concatWith(Observable.error(error));
-        PublishSubject<MediaGroup> subscriptions = PublishSubject.create();
-        TestObserver<List<MediaGroup>> observer = HomeRowOrderer.order(NONE_HIDDEN, Arrays.asList(Row.youTube(), SUBSCRIPTIONS), youTube,
-                row -> subscriptions).test();
+        Flow<List<MediaGroup>> youTube = TestFlows.concat(
+                TestFlows.just(Collections.singletonList(row("Recommended"))),
+                TestFlows.error(error));
+        TestSubject<MediaGroup> subscriptions = new TestSubject<>();
+        TestFlowObserver<List<MediaGroup>> observer = new TestFlowObserver<>( HomeRowOrderer.order(NONE_HIDDEN, Arrays.asList(Row.youTube(), SUBSCRIPTIONS), youTube,
+                row -> subscriptions));
 
         observer.assertNoErrors();
         assertEquals(Collections.singletonList("Recommended"), flatTitles(observer.values()));

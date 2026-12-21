@@ -8,7 +8,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.VideoCategory
 import com.campsite1191.cove.util.helpers.FileHelpers
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.config.prefs.CategoryFilterData
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
@@ -17,7 +17,14 @@ import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import java.io.File
 import java.util.Collections
 
-import io.reactivex.Observable
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flatMapConcat
+import kotlinx.coroutines.flow.zip
+import com.campsite1191.cove.util.coroutines.Coroutines.concatMapEager
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.toList
 
 /**
  * Marks or hides music, gaming, sports, news and tech videos in Home, each as its filter is set (see CategoryFilterData).
@@ -44,10 +51,10 @@ class VideoCategoryManager private constructor(context: Context) {
         }
     // Videos known without topics whose topic lookup was tried this session (e.g. the key is out of quota), not to repeat it on every load
     private val mTopicLookupTried: MutableSet<String> = HashSet()
-    private val mSaveCategories: Runnable = Runnable { RxHelper.runAsync(Runnable { saveCategories() }) }
+    private val mSaveCategories: Runnable = Runnable { Coroutines.runAsync(Runnable { saveCategories() }) }
 
     init {
-        RxHelper.runAsync(Runnable { restoreCategories() })
+        Coroutines.runAsync(Runnable { restoreCategories() })
     }
 
     /**
@@ -186,33 +193,34 @@ class VideoCategoryManager private constructor(context: Context) {
     /**
      * Holds each emission until the categories of its videos are known, so the rows are built without the hidden videos
      */
-    fun resolveGroups(groups: Observable<List<MediaGroup>>?): Observable<List<MediaGroup>>? {
+    fun resolveGroups(groups: Flow<List<MediaGroup>>?): Flow<List<MediaGroup>>? {
         if (groups == null) {
             return null
         }
 
         // The lookups of an emission start while the one before is still held (see HiddenVideoResolver).
         // A row the categories hide isn't dropped: it's kept hidden, to show when they change (see VideoGroup.isCategoryRowHidden).
-        return groups.concatMapEager({ mediaGroups -> resolve(mediaGroups).map { mediaGroups } },
-            HiddenVideoResolver.MAX_RESOLVING_EMISSIONS, 1)
+        return groups.concatMapEager(HiddenVideoResolver.MAX_RESOLVING_EMISSIONS) { mediaGroups ->
+            resolve(mediaGroups).map { mediaGroups }
+        }
     }
 
     /**
      * Holds each emission until the categories of its videos are known, so the group is built without the hidden videos
      */
-    fun resolveGroup(group: Observable<MediaGroup>?): Observable<MediaGroup>? {
+    fun resolveGroup(group: Flow<MediaGroup>?): Flow<MediaGroup>? {
         if (group == null) {
             return null
         }
 
-        return group.concatMap { mediaGroup -> resolve(Collections.singletonList(mediaGroup)).map { mediaGroup } }
+        return group.flatMapConcat { mediaGroup -> resolve(Collections.singletonList(mediaGroup)).map { mediaGroup } }
     }
 
     /**
      * Holds until the categories of the videos are known (e.g. the current and the next video of the player, see [isMusic]).
      * The ones known without topics get them, unless their category is music already.
      */
-    fun resolveVideos(videoIds: List<String?>): Observable<Boolean> {
+    fun resolveVideos(videoIds: List<String?>): Flow<Boolean> {
         val unknownIds = ArrayList<String>()
         val topicVideoIds = ArrayList<String>()
 
@@ -221,7 +229,7 @@ class VideoCategoryManager private constructor(context: Context) {
         return resolve(unknownIds, topicVideoIds)
     }
 
-    private fun resolve(mediaGroups: List<MediaGroup?>?): Observable<Boolean> {
+    private fun resolve(mediaGroups: List<MediaGroup?>?): Flow<Boolean> {
         val videoIds = ArrayList<String>()
         val topicVideoIds = ArrayList<String>()
 
@@ -234,27 +242,25 @@ class VideoCategoryManager private constructor(context: Context) {
      * The unknown videos get the full lookup. The ones known without topics only get the Data API:
      * the player would only repeat the category they have (e.g. while the key is out of quota).
      */
-    private fun resolve(videoIds: List<String>, topicVideoIds: List<String>): Observable<Boolean> {
+    private fun resolve(videoIds: List<String>, topicVideoIds: List<String>): Flow<Boolean> {
         if (videoIds.isEmpty() && topicVideoIds.isEmpty()) {
-            return Observable.just(true)
+            return flowOf(true)
         }
 
-        return Observable.zip(
-            if (videoIds.isEmpty()) Observable.just(true) else resolve(mItemService.getVideoCategoriesObserve(videoIds)),
-            if (topicVideoIds.isEmpty()) Observable.just(true) else resolve(mItemService.getVideoTopicsObserve(topicVideoIds))
-        ) { _, _ -> true }
+        return (if (videoIds.isEmpty()) flowOf(true) else resolve(mItemService.getVideoCategoriesObserve(videoIds)))
+            .zip(if (topicVideoIds.isEmpty()) flowOf(true) else resolve(mItemService.getVideoTopicsObserve(topicVideoIds))) { _, _ -> true }
     }
 
-    private fun resolve(lookup: Observable<Map<String, VideoCategory>>): Observable<Boolean> {
+    private fun resolve(lookup: Flow<Map<String, VideoCategory>>): Flow<Boolean> {
         return lookup
             .map { categories ->
                 onResolved(categories)
                 true
             }
             // Show the videos rather than nothing
-            .onErrorReturn { error ->
+            .catch { error ->
                 Log.e(TAG, String.format("Can't find the categories: %s", error.message))
-                true
+                emit(true)
             }
     }
 

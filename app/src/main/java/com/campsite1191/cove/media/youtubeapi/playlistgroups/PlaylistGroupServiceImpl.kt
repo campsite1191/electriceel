@@ -4,15 +4,16 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup.Item
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.media.youtubeapi.channelgroups.models.ItemGroupImpl
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServicePrefs
-import io.reactivex.disposables.Disposable
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.map
 
 internal object PlaylistGroupServiceImpl : MediaServicePrefs.ProfileChangeListener {
     const val PLAYLIST_GROUP_DATA = "playlist_group_data"
     private lateinit var mPlaylists: MutableList<ItemGroup>
-    private var mPersistAction: Disposable? = null
+    private var mPersistAction: Job? = null
     /**
      * One write of the playlists at a time (see persistDataReal), apart from the lock of the playlists
      */
@@ -172,8 +173,8 @@ internal object PlaylistGroupServiceImpl : MediaServicePrefs.ProfileChangeListen
     }
 
     private fun persistData() {
-        RxHelper.disposeActions(mPersistAction)
-        mPersistAction = RxHelper.runAsync(::persistDataReal)
+        Coroutines.disposeActions(mPersistAction)
+        mPersistAction = Coroutines.runAsync(::persistDataReal)
     }
 
     // One write at a time, each taking the groups as they are when it starts: the one that runs last writes the newest. The file is

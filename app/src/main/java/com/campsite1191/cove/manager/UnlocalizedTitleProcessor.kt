@@ -5,13 +5,16 @@ import android.util.Log
 import android.util.Pair
 import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
 import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
-import io.reactivex.Observable
-import io.reactivex.disposables.Disposable
+import kotlinx.coroutines.flow.asFlow
+import kotlinx.coroutines.flow.flatMapMerge
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.Job
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
 class UnlocalizedTitleProcessor(context: Context, onItemReady: BrowseProcessor.OnItemReady) : OnDataChange, BrowseProcessor {
     private val TAG = UnlocalizedTitleProcessor::class.java.simpleName
@@ -19,7 +22,7 @@ class UnlocalizedTitleProcessor(context: Context, onItemReady: BrowseProcessor.O
     private val mItemService: MediaItemService = YouTubeServiceManager.instance().getMediaItemService()
     private val mMainUIData: MainUIData = MainUIData.instance(context)
     private var mIsUnlocalizedTitlesEnabled = false
-    private var mResult: Disposable? = null
+    private var mResult: Job? = null
 
     init {
         mMainUIData.setOnChange(this)
@@ -46,8 +49,8 @@ class UnlocalizedTitleProcessor(context: Context, onItemReady: BrowseProcessor.O
             return
         }
 
-        mResult = Observable.fromIterable(videoIds)
-            .flatMap { videoId ->
+        mResult = videoIds.asFlow()
+            .flatMapMerge(Int.MAX_VALUE) { videoId ->
                 mItemService.getUnlocalizedTitleObserve(videoId)
                     .map { newTitle -> Pair(videoId, newTitle) }
             }
@@ -67,7 +70,7 @@ class UnlocalizedTitleProcessor(context: Context, onItemReady: BrowseProcessor.O
     }
 
     override fun dispose() {
-        RxHelper.disposeActions(mResult)
+        Coroutines.disposeActions(mResult)
     }
 
     private fun getVideoIds(videoGroup: VideoGroup): List<String> {

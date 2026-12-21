@@ -30,7 +30,6 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowToast;
 
-import io.reactivex.Observable;
 
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
@@ -42,6 +41,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.campsite1191.cove.coroutines.TestFlows;
+import kotlinx.coroutines.flow.Flow;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
@@ -1018,9 +1019,9 @@ public class VideoLoaderControllerTest {
         }
 
         @Override
-        public Observable<MediaItemFormatInfo> fetchStreams(String videoId) {
+        public Flow<MediaItemFormatInfo> fetchStreams(String videoId) {
             mFetches++;
-            return mFetched != null ? Observable.just(mFetched) : Observable.error(new IllegalStateException("offline"));
+            return mFetched != null ? TestFlows.just(mFetched) : TestFlows.error(new IllegalStateException("offline"));
         }
     }
 

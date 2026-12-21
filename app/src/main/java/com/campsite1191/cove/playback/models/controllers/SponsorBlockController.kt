@@ -7,7 +7,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.SponsorSegment
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.BasePlayerController
@@ -18,15 +18,18 @@ import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.config.prefs.SponsorBlockData
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
-import io.reactivex.Observable
-import io.reactivex.disposables.Disposable
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flatMapConcat
+import kotlinx.coroutines.Job
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.flow.emptyFlow
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
 class SponsorBlockController : BasePlayerController() {
     private lateinit var mMediaItemService: MediaItemService
     private var mActiveSegments: MutableList<SponsorSegment>? = null
     private var mLastSkipPosMs = 0L
-    private var mSegmentsAction: Disposable? = null
+    private var mSegmentsAction: Job? = null
     private var mVideoId: String? = null
 
     class SegmentAction {
@@ -100,20 +103,20 @@ class SponsorBlockController : BasePlayerController() {
 
         mVideoId = item.videoId
 
-        // NOTE: SponsorBlock (when happened java.net.SocketTimeoutException) could block whole application with Schedulers.io()
-        // Because Schedulers.io() reuses blocked threads in RxJava 2: https://github.com/ReactiveX/RxJava/issues/6542
+        // NOTE: SponsorBlock (when happened java.net.SocketTimeoutException) could block whole application with Dispatchers.IO
+        // Because Dispatchers.IO reuses blocked threads: https://github.com/ReactiveX/RxJava/issues/6542
         mSegmentsAction = mMediaItemService.getSponsorSegmentsObserve(item.videoId, getSponsorBlockData().enabledCategories)
-            .flatMap { startSponsorWatcher(it) }
+            .flatMapConcat { startSponsorWatcher(it) }
             .subscribe(
                 { skipSegment(it) },
                 { error -> Log.d(TAG, String.format("It's ok. Nothing to block in this video. Error msg: %s", error.message)) }
             )
     }
 
-    private fun startSponsorWatcher(segments: List<SponsorSegment>?): Observable<Long> {
+    private fun startSponsorWatcher(segments: List<SponsorSegment>?): Flow<Long> {
         if (getPlayer() == null || segments == null || segments.isEmpty()) {
             mActiveSegments = null
-            return Observable.empty()
+            return emptyFlow()
         }
 
         mActiveSegments = ArrayList(segments)
@@ -127,9 +130,9 @@ class SponsorBlockController : BasePlayerController() {
             Utils.post { onSkipsChanged() }
             // Warn. Try to not access player object here.
             // Or you'll get "Player is accessed on the wrong thread" error.
-            RxHelper.interval(POLL_INTERVAL_MS, TimeUnit.MILLISECONDS)
+            Coroutines.interval(POLL_INTERVAL_MS, TimeUnit.MILLISECONDS)
         } else {
-            Observable.empty()
+            emptyFlow()
         }
     }
 
@@ -143,7 +146,7 @@ class SponsorBlockController : BasePlayerController() {
         val video = getVideo()
 
         if (segments == null || player == null || video == null || !Helpers.equals(mVideoId, video.videoId) ||
-            !RxHelper.isAnyActionRunning(mSegmentsAction)
+            !Coroutines.isAnyActionRunning(mSegmentsAction)
         ) {
             return -1
         }
@@ -200,7 +203,7 @@ class SponsorBlockController : BasePlayerController() {
     }
 
     private fun disposeActions() {
-        RxHelper.disposeActions(mSegmentsAction)
+        Coroutines.disposeActions(mSegmentsAction)
 
         // Note, removes all segments at once
         //getPlayer().setSeekBarSegments(null); // reset colors

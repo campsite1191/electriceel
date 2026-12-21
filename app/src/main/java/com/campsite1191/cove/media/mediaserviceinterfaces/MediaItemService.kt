@@ -17,7 +17,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.PlaylistInfo
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.SponsorSegment
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.VideoCategory
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.VideoChannel
-import io.reactivex.Observable
+import kotlinx.coroutines.flow.Flow
 
 interface MediaItemService {
     // Blocking interfaces
@@ -60,75 +60,75 @@ interface MediaItemService {
     fun getSponsorSegments(videoId: String?): List<SponsorSegment>?
     fun getSponsorSegments(videoId: String?, categories: Set<String>?): List<SponsorSegment>?
 
-    // RxJava interfaces
-    fun getFormatInfoObserve(item: MediaItem?): Observable<MediaItemFormatInfo>
-    fun getFormatInfoObserve(videoId: String?): Observable<MediaItemFormatInfo>
-    fun getFormatInfoObserve(videoId: String?, clickTrackingParams: String?): Observable<MediaItemFormatInfo>
+    // Flow interfaces
+    fun getFormatInfoObserve(item: MediaItem?): Flow<MediaItemFormatInfo>
+    fun getFormatInfoObserve(videoId: String?): Flow<MediaItemFormatInfo>
+    fun getFormatInfoObserve(videoId: String?, clickTrackingParams: String?): Flow<MediaItemFormatInfo>
 
     /**
      * The formats of the video that plays next (e.g. by autoplay), fetched while another one plays: getting them then needs no
      * request. The ones of the video playing stay cached. Disposing it may cancel its request: a client that failed that way would be
      * thought to fail.
      */
-    fun prefetchFormatInfoObserve(videoId: String?): Observable<Void>
+    fun prefetchFormatInfoObserve(videoId: String?): Flow<Unit>
 
     /**
      * As prefetchFormatInfoObserve, for a card the focus rests on: its start, if it comes, waits for it named as such
      */
-    fun prefetchFocusedFormatInfoObserve(videoId: String?): Observable<Void>
-    fun getStoryboardObserve(item: MediaItem?): Observable<MediaItemStoryboard>
-    fun getStoryboardObserve(videoId: String?): Observable<MediaItemStoryboard>
-    fun getMetadataObserve(item: MediaItem?): Observable<MediaItemMetadata>
-    fun getMetadataObserve(videoId: String?): Observable<MediaItemMetadata>
-    fun getMetadataObserve(videoId: String?, playlistId: String?, playlistIndex: Int, playlistParams: String?): Observable<MediaItemMetadata>
-    fun updateHistoryPositionObserve(item: MediaItem?, positionSec: Float): Observable<Void>
-    fun updateHistoryPositionObserve(videoId: String?, positionSec: Float): Observable<Void>
-    fun subscribeObserve(item: MediaItem?): Observable<Void>
-    fun subscribeObserve(channelId: String?): Observable<Void>
-    fun unsubscribeObserve(item: MediaItem?): Observable<Void>
-    fun unsubscribeObserve(channelId: String?): Observable<Void>
-    fun markAsNotInterestedObserve(feedbackToken: String?): Observable<Void>
-    fun getFeedbackReasonsObserve(feedbackToken: String?): Observable<FeedbackReasons>
-    fun getFeedbackTokensObserve(endpoint: FeedbackEndpoint?): Observable<List<String>>
-    fun setLikeObserve(item: MediaItem?): Observable<Void>
-    fun removeLikeObserve(item: MediaItem?): Observable<Void>
-    fun setDislikeObserve(item: MediaItem?): Observable<Void>
-    fun removeDislikeObserve(item: MediaItem?): Observable<Void>
-    fun getPlaylistsInfoObserve(videoId: String?): Observable<List<PlaylistInfo>>
-    fun addToPlaylistObserve(playlistId: String?, videoId: String?): Observable<Void>
-    fun addToPlaylistObserve(playlistId: String?, item: MediaItem?): Observable<Void>
-    fun removeFromPlaylistObserve(playlistId: String?, videoId: String?): Observable<Void>
-    fun removeWatchedFromWatchLaterObserve(): Observable<Void>
-    fun renamePlaylistObserve(playlistId: String?, newName: String?): Observable<Void>
-    fun setPlaylistOrderObserve(playlistId: String?, playlistOrder: Int): Observable<Void>
-    fun savePlaylistObserve(playlistId: String?): Observable<Void>
-    fun savePlaylistObserve(item: MediaItem?): Observable<Void>
-    fun removePlaylistObserve(playlistId: String?): Observable<Void>
-    fun createPlaylistObserve(playlistName: String?, videoId: String?): Observable<Void>
-    fun createPlaylistObserve(playlistName: String?, item: MediaItem?): Observable<Void>
+    fun prefetchFocusedFormatInfoObserve(videoId: String?): Flow<Unit>
+    fun getStoryboardObserve(item: MediaItem?): Flow<MediaItemStoryboard>
+    fun getStoryboardObserve(videoId: String?): Flow<MediaItemStoryboard>
+    fun getMetadataObserve(item: MediaItem?): Flow<MediaItemMetadata>
+    fun getMetadataObserve(videoId: String?): Flow<MediaItemMetadata>
+    fun getMetadataObserve(videoId: String?, playlistId: String?, playlistIndex: Int, playlistParams: String?): Flow<MediaItemMetadata>
+    fun updateHistoryPositionObserve(item: MediaItem?, positionSec: Float): Flow<Unit>
+    fun updateHistoryPositionObserve(videoId: String?, positionSec: Float): Flow<Unit>
+    fun subscribeObserve(item: MediaItem?): Flow<Unit>
+    fun subscribeObserve(channelId: String?): Flow<Unit>
+    fun unsubscribeObserve(item: MediaItem?): Flow<Unit>
+    fun unsubscribeObserve(channelId: String?): Flow<Unit>
+    fun markAsNotInterestedObserve(feedbackToken: String?): Flow<Unit>
+    fun getFeedbackReasonsObserve(feedbackToken: String?): Flow<FeedbackReasons>
+    fun getFeedbackTokensObserve(endpoint: FeedbackEndpoint?): Flow<List<String>>
+    fun setLikeObserve(item: MediaItem?): Flow<Unit>
+    fun removeLikeObserve(item: MediaItem?): Flow<Unit>
+    fun setDislikeObserve(item: MediaItem?): Flow<Unit>
+    fun removeDislikeObserve(item: MediaItem?): Flow<Unit>
+    fun getPlaylistsInfoObserve(videoId: String?): Flow<List<PlaylistInfo>>
+    fun addToPlaylistObserve(playlistId: String?, videoId: String?): Flow<Unit>
+    fun addToPlaylistObserve(playlistId: String?, item: MediaItem?): Flow<Unit>
+    fun removeFromPlaylistObserve(playlistId: String?, videoId: String?): Flow<Unit>
+    fun removeWatchedFromWatchLaterObserve(): Flow<Unit>
+    fun renamePlaylistObserve(playlistId: String?, newName: String?): Flow<Unit>
+    fun setPlaylistOrderObserve(playlistId: String?, playlistOrder: Int): Flow<Unit>
+    fun savePlaylistObserve(playlistId: String?): Flow<Unit>
+    fun savePlaylistObserve(item: MediaItem?): Flow<Unit>
+    fun removePlaylistObserve(playlistId: String?): Flow<Unit>
+    fun createPlaylistObserve(playlistName: String?, videoId: String?): Flow<Unit>
+    fun createPlaylistObserve(playlistName: String?, item: MediaItem?): Flow<Unit>
 
     /**
      * The end screen of a video whose format info doesn't tell it (see MediaItemFormatInfo#getEndScreen), asked of a client that sends
      * it. Empty when the video has none.
      */
-    fun getEndScreenObserve(videoId: String?): Observable<List<EndScreenItem>>
+    fun getEndScreenObserve(videoId: String?): Flow<List<EndScreenItem>>
 
     /**
      * The subtitles of a video whose format info had none at all (see MediaItemFormatInfo#getSubtitles), asked of another client:
      * TV's answer leaves them out for some videos (e.g. ones with styled captions). Empty when that client has none either. Fails
      * when that isn't known (its request failed, or its answer was unplayable).
      */
-    fun getSubtitlesObserve(videoId: String?): Observable<List<MediaSubtitle>>
+    fun getSubtitlesObserve(videoId: String?): Flow<List<MediaSubtitle>>
 
     /**
      * The cards the creator put partway through the video (see InfoCardItem), in no particular order. Empty when it has none.
      */
-    fun getInfoCardsObserve(videoId: String?): Observable<List<InfoCardItem>>
-    fun getSponsorSegmentsObserve(videoId: String?): Observable<List<SponsorSegment>>
-    fun getSponsorSegmentsObserve(videoId: String?, categories: Set<String>?): Observable<List<SponsorSegment>>
-    fun getDeArrowDataObserve(videoId: String?): Observable<DeArrowData>
-    fun getDeArrowDataObserve(videoIds: List<String>?): Observable<DeArrowData>
-    fun getAiSListDataObserve(): Observable<AiSListData>
+    fun getInfoCardsObserve(videoId: String?): Flow<List<InfoCardItem>>
+    fun getSponsorSegmentsObserve(videoId: String?): Flow<List<SponsorSegment>>
+    fun getSponsorSegmentsObserve(videoId: String?, categories: Set<String>?): Flow<List<SponsorSegment>>
+    fun getDeArrowDataObserve(videoId: String?): Flow<DeArrowData>
+    fun getDeArrowDataObserve(videoIds: List<String>?): Flow<DeArrowData>
+    fun getAiSListDataObserve(): Flow<AiSListData>
 
     /**
      * Sends the channel to AiSList's review as one that publishes AI-generated content.
@@ -136,52 +136,52 @@ interface MediaItemService {
      * @param videoUrl a video of the channel, the evidence
      * @param username who the report is credited to, e.g. "Anonymous"
      */
-    fun reportAiSListChannelObserve(channelHandle: String?, videoUrl: String?, username: String?): Observable<AiSListReport>
+    fun reportAiSListChannelObserve(channelHandle: String?, videoUrl: String?, username: String?): Flow<AiSListReport>
 
     /**
      * The channel handles (e.g. "@handle") of the video's owners -> their channel ids (or null), the uploader first.
      * A collaboration has one per channel. An error when none is found.
      */
-    fun getChannelHandlesObserve(videoId: String?): Observable<Map<String, String?>>
+    fun getChannelHandlesObserve(videoId: String?): Flow<Map<String, String?>>
 
     /**
      * Video id -> the channel that uploaded the video, with its handle, from the user's Data API key only
      * (the uploader alone, not each channel of a collaboration).<br></br>
      * Empty without a usable key. Videos whose channel has no handle, or whose lookup failed, are left out.
      */
-    fun getVideoChannelsObserve(videoIds: List<String>?): Observable<Map<String, VideoChannel>>
+    fun getVideoChannelsObserve(videoIds: List<String>?): Flow<Map<String, VideoChannel>>
 
     /**
      * Video id -> the category of the video and, with the user's Data API key, its topics.<br></br>
      * Videos whose lookup failed are left out.
      */
-    fun getVideoCategoriesObserve(videoIds: List<String>?): Observable<Map<String, VideoCategory>>
+    fun getVideoCategoriesObserve(videoIds: List<String>?): Flow<Map<String, VideoCategory>>
 
     /**
      * Video id -> the category and the topics of the video, from the user's Data API key only.<br></br>
      * Empty without a usable key. Videos whose lookup failed are left out.
      */
-    fun getVideoTopicsObserve(videoIds: List<String>?): Observable<Map<String, VideoCategory>>
+    fun getVideoTopicsObserve(videoIds: List<String>?): Flow<Map<String, VideoCategory>>
 
     /**
      * Video id -> the time the video was published (ms), 0 when it has none (e.g. private).<br></br>
      * From the user's Data API key, or the player without one. Videos whose lookup failed are left out.
      */
-    fun getPublishedDatesObserve(videoIds: List<String>?): Observable<Map<String, Long>>
+    fun getPublishedDatesObserve(videoIds: List<String>?): Flow<Map<String, Long>>
 
     /**
      * Video id -> the video is a live stream that ended (a premiere isn't one). From the player, a request per video.
      * Live and upcoming videos are left out, like the ones the response doesn't tell (e.g. removed) or whose lookup failed.
      */
-    fun getStreamedObserve(videoIds: List<String>?): Observable<Map<String, Boolean>>
+    fun getStreamedObserve(videoIds: List<String>?): Flow<Map<String, Boolean>>
 
     /**
      * Tries the user's Data API key with one request.
      * @return why the key doesn't work, empty when it works
      */
-    fun checkDataApiKeyObserve(key: String?): Observable<String>
-    fun getDislikeDataObserve(videoId: String?): Observable<DislikeData>
-    fun getUnlocalizedTitleObserve(videoId: String?): Observable<String>
+    fun checkDataApiKeyObserve(key: String?): Flow<String>
+    fun getDislikeDataObserve(videoId: String?): Flow<DislikeData>
+    fun getUnlocalizedTitleObserve(videoId: String?): Flow<String>
 
     companion object {
         const val PLAYLIST_ORDER_ADDED_DATE_NEWER_FIRST = 1

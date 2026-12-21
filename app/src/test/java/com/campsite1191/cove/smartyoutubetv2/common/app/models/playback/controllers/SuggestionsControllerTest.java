@@ -32,8 +32,6 @@ import org.robolectric.annotation.Config;
 import org.robolectric.annotation.LooperMode;
 import org.robolectric.shadows.ShadowToast;
 
-import io.reactivex.Observable;
-import io.reactivex.subjects.PublishSubject;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -46,6 +44,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 
+import com.campsite1191.cove.coroutines.TestFlows;
+import com.campsite1191.cove.coroutines.TestSubject;
+import kotlinx.coroutines.flow.Flow;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
@@ -218,7 +219,7 @@ public class SuggestionsControllerTest {
     public void theNextShortOpensOnceTheGroupsNextPageHasIt() throws Exception {
         VideoGroup group = shortsGroup(MediaGroup.TYPE_SHORTS, "page2", "s1", "s2");
         ShortsController controller = new ShortsController(group.get(1));
-        PublishSubject<MediaGroup> page = PublishSubject.create();
+        TestSubject<MediaGroup> page = new TestSubject<>();
         controller.mPage = page;
         int[] runs = {0};
 
@@ -246,7 +247,7 @@ public class SuggestionsControllerTest {
     public void aFailedLoadKeepsTheShortAndSaysSo() {
         VideoGroup group = shortsGroup(MediaGroup.TYPE_SHORTS, "page2", "s1", "s2");
         ShortsController controller = new ShortsController(group.get(1));
-        controller.mPage = Observable.error(new IllegalStateException("offline"));
+        controller.mPage = TestFlows.error(new IllegalStateException("offline"));
         int[] runs = {0};
 
         controller.loadNextShort(() -> runs[0]++);
@@ -268,7 +269,7 @@ public class SuggestionsControllerTest {
     public void aPageWithoutANextShortKeepsTheShort() throws Exception {
         VideoGroup group = shortsGroup(MediaGroup.TYPE_SHORTS, "page2", "s1", "s2");
         ShortsController controller = new ShortsController(group.get(1));
-        controller.mPage = Observable.just(page("page3"));
+        controller.mPage = TestFlows.just(page("page3"));
         int[] runs = {0};
 
         controller.loadNextShort(() -> runs[0]++);
@@ -280,13 +281,13 @@ public class SuggestionsControllerTest {
 
     /**
      * The end of the feed (no next page): the Short stays, and says there are no more. The service has none to give (see
-     * YouTubeContentService.continueGroup: null, RxHelper's error).
+     * YouTubeContentService.continueGroup: null, Coroutines's error).
      */
     @Test
     public void theEndOfTheFeedSaysThereAreNoMoreShorts() {
         VideoGroup group = shortsGroup(MediaGroup.TYPE_SHORTS, null, "s1", "s2");
         ShortsController controller = new ShortsController(group.get(1));
-        controller.mPage = Observable.error(new NoSuchElementException("fromNullable result is null"));
+        controller.mPage = TestFlows.error(new NoSuchElementException("fromNullable result is null"));
         int[] runs = {0};
 
         controller.loadNextShort(() -> runs[0]++);
@@ -302,7 +303,7 @@ public class SuggestionsControllerTest {
     public void thePageOfAShortThatNoLongerPlaysDoesntOpenItsNext() throws Exception {
         VideoGroup group = shortsGroup(MediaGroup.TYPE_SHORTS, "page2", "s1", "s2");
         ShortsController controller = new ShortsController(group.get(1));
-        PublishSubject<MediaGroup> page = PublishSubject.create();
+        TestSubject<MediaGroup> page = new TestSubject<>();
         controller.mPage = page;
         int[] runs = {0};
 
@@ -323,7 +324,7 @@ public class SuggestionsControllerTest {
     public void askedAgainWhileThePageLoadsTheLastCallbackRuns() throws Exception {
         VideoGroup group = shortsGroup(MediaGroup.TYPE_SHORTS, "page2", "s1", "s2");
         ShortsController controller = new ShortsController(group.get(1));
-        PublishSubject<MediaGroup> page = PublishSubject.create();
+        TestSubject<MediaGroup> page = new TestSubject<>();
         controller.mPage = page;
         List<String> runs = new ArrayList<>();
 
@@ -345,7 +346,7 @@ public class SuggestionsControllerTest {
     public void theNextPageIsLoadedAheadFiveCardsBeforeTheEnd() throws Exception {
         VideoGroup group = shortsGroup(MediaGroup.TYPE_SHORTS, "page2", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8");
         ShortsController controller = new ShortsController(group.get(1));
-        controller.mPage = Observable.never();
+        controller.mPage = TestFlows.never();
 
         continueShortsGroupIfNeeded(controller, group.get(1)); // 6 cards after it
         assertEquals(0, controller.mLoads);
@@ -365,7 +366,7 @@ public class SuggestionsControllerTest {
         VideoGroup end = shortsGroup(MediaGroup.TYPE_SHORTS, null, "s1", "s2");
         VideoGroup subscriptions = shortsGroup(MediaGroup.TYPE_SUBSCRIPTIONS, "page2", "s3", "s4");
         ShortsController controller = new ShortsController(end.get(0));
-        controller.mPage = Observable.never();
+        controller.mPage = TestFlows.never();
 
         continueShortsGroupIfNeeded(controller, end.get(0));
         continueShortsGroupIfNeeded(controller, subscriptions.get(0));
@@ -543,7 +544,7 @@ public class SuggestionsControllerTest {
     private static class MetadataController extends SuggestionsController {
         private final PlaybackView mPlayer = stub(PlaybackView.class, new HashMap<>());
         private final Video mVideo;
-        private final List<PublishSubject<MediaItemMetadata>> mLoads = new ArrayList<>();
+        private final List<TestSubject<MediaItemMetadata>> mLoads = new ArrayList<>();
 
         private MetadataController(Video video) {
             mVideo = video;
@@ -552,7 +553,7 @@ public class SuggestionsControllerTest {
             MediaItemService service = (MediaItemService) Proxy.newProxyInstance(MediaItemService.class.getClassLoader(),
                     new Class<?>[]{MediaItemService.class}, (proxy, method, args) -> {
                         if ("getMetadataObserve".equals(method.getName())) {
-                            PublishSubject<MediaItemMetadata> load = PublishSubject.create();
+                            TestSubject<MediaItemMetadata> load = new TestSubject<>();
                             mLoads.add(load);
                             return load;
                         }
@@ -609,7 +610,7 @@ public class SuggestionsControllerTest {
     private static class ShortsController extends SuggestionsController {
         private final PlaybackView mPlayer = stub(PlaybackView.class, new HashMap<>());
         private Video mVideo;
-        private Observable<MediaGroup> mPage;
+        private Flow<MediaGroup> mPage;
         private MediaGroup mLoaded;
         private int mLoads;
 

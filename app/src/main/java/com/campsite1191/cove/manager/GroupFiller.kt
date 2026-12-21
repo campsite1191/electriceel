@@ -2,29 +2,33 @@ package com.campsite1191.cove.manager
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.model.VideoGroup
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
-import java.util.ArrayList
 import java.util.WeakHashMap
-import java.util.concurrent.TimeUnit
-
-import io.reactivex.Completable
-import io.reactivex.Observable
-import io.reactivex.Scheduler
-import io.reactivex.android.schedulers.AndroidSchedulers
+import kotlinx.coroutines.flow.map
 
 /**
  * Gives a group that lost its videos to Hide content its next pages until it has enough cards to fill the screen.<br></br>
  * A group collects its pages (see VideoGroup.from), so its size is all its cards.
  */
-class GroupFiller(private val mScheduler: Scheduler) {
+class GroupFiller(private val mDispatcher: CoroutineDispatcher) {
     // Group -> the pages it got while it was short
     private val mPages: MutableMap<VideoGroup, Int> = WeakHashMap()
 
     fun interface Continuation {
-        fun continueGroup(group: VideoGroup): Observable<MediaGroup>
+        fun continueGroup(group: VideoGroup): Flow<MediaGroup>
     }
 
-    constructor() : this(AndroidSchedulers.mainThread())
+    constructor() : this(Dispatchers.Main)
 
     /**
      * Counts the page when the group needs it
@@ -55,29 +59,35 @@ class GroupFiller(private val mScheduler: Scheduler) {
      * that get the rest after a pause. The groups are filled in parallel and emitted in their order.<br></br>
      * A failed or slow page doesn't hold the groups back: they're shown with the cards they have.
      */
-    fun fill(groups: List<VideoGroup>, minSize: Int, continuation: Continuation): Observable<List<VideoGroup>> {
-        return Observable.defer {
-            val fills = ArrayList<Completable>()
-
-            for (group in groups) {
-                fills.add(fill(group, minSize, continuation))
+    fun fill(groups: List<VideoGroup>, minSize: Int, continuation: Continuation): Flow<List<VideoGroup>> {
+        return flow {
+            // The longest the groups are held back: the rest comes after they're shown
+            withContext(mDispatcher) {
+                withTimeoutOrNull(MAX_HOLD_MS) {
+                    coroutineScope {
+                        groups.map { group -> async { fill(group, minSize, continuation) } }.awaitAll()
+                    }
+                }
             }
 
-            Completable.merge(fills)
-                .timeout(MAX_HOLD_MS, TimeUnit.MILLISECONDS, mScheduler)
-                .onErrorComplete()
-                .andThen(Observable.just(groups))
+            emit(groups)
         }
     }
 
-    private fun fill(group: VideoGroup, minSize: Int, continuation: Continuation): Completable {
+    private suspend fun fill(group: VideoGroup, minSize: Int, continuation: Continuation) {
         if (!shouldContinue(group, minSize)) {
-            return Completable.complete()
+            return
         }
 
-        return continuation.continueGroup(group)
-            .concatMapCompletable { mediaGroup -> fill(VideoGroup.from(group, mediaGroup), minSize, continuation) }
-            .onErrorComplete()
+        try {
+            continuation.continueGroup(group).collect { mediaGroup ->
+                fill(VideoGroup.from(group, mediaGroup), minSize, continuation)
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            // A failed page doesn't hold the group back (the old onErrorComplete)
+        }
     }
 
     companion object {

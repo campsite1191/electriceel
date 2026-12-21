@@ -1,7 +1,7 @@
 package com.campsite1191.cove.media.mediaserviceinterfaces.data
 
 
-import io.reactivex.Observable
+import kotlinx.coroutines.flow.Flow
 import java.io.InputStream
 import kotlin.math.abs
 
@@ -60,7 +60,7 @@ interface MediaItemFormatInfo : FormatInfoProvision {
     fun hasExtendedHlsFormats(): Boolean
     val volumeLevel: Float
     fun createMpdStream(): InputStream?
-    fun createMpdStreamObservable(): Observable<InputStream?>
+    fun createMpdStreamObservable(): Flow<InputStream?>
     fun createUrlList(): List<String>?
     fun createStoryboard(): MediaItemStoryboard?
     val isUnplayable: Boolean

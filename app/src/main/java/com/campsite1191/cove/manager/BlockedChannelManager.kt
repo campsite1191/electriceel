@@ -3,17 +3,29 @@ package com.campsite1191.cove.manager
 import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.coroutines.Coroutines.cacheIn
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.config.prefs.BlockedChannelData
 import com.campsite1191.cove.util.ErrorMessages
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
-import io.reactivex.Observable
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.asFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flatMapMerge
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.flow.onEach
 import java.util.ArrayList
 import java.util.LinkedHashMap
 import java.util.LinkedHashSet
 import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 
 /**
  * Finds the channel of the cards that come with its name alone (most of Home's), so that a channel blocked with its id is matched
@@ -32,7 +44,7 @@ class BlockedChannelManager private constructor(context: Context) {
     // The service's map may hold null channel ids, which the Java-visible Map<String, String> allows: the types are erased
     @Suppress("UNCHECKED_CAST")
     private var mLookup: AiSListManager.HandleLookup = AiSListManager.HandleLookup { videoId ->
-        YouTubeServiceManager.instance().getMediaItemService().getChannelHandlesObserve(videoId) as Observable<Map<String, String>>
+        YouTubeServiceManager.instance().getMediaItemService().getChannelHandlesObserve(videoId) as Flow<Map<String, String>>
     }
 
     // Video id -> its channels' ids or nulls, the uploader's first: one per channel of a collaboration. Access order, so the least
@@ -43,7 +55,8 @@ class BlockedChannelManager private constructor(context: Context) {
                 return size > MAX_VIDEOS
             }
         }
-    private val mRunningLookups = ConcurrentHashMap<String, Observable<Map<String, String>>>() // see lookUp
+    private val mRunningLookups = ConcurrentHashMap<String, Flow<Map<String, String>>>() // see lookUp
+    private val mScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     /**
      * The cards without a channel id are looked up: a channel is blocked with its id
@@ -56,7 +69,7 @@ class BlockedChannelManager private constructor(context: Context) {
      * Holds until the cards that would be hidden are known by their video (see HiddenVideoResolver), once the channel ids
      * of their names are (see AiSListManager.resolveHandles). Completes once every lookup is done, the failed ones too.
      */
-    fun resolve(videos: Collection<Video>): Observable<Boolean> {
+    fun resolve(videos: Collection<Video>): Flow<Boolean> {
         val data = getData()
         val videoIds = LinkedHashSet<String>()
 
@@ -71,14 +84,16 @@ class BlockedChannelManager private constructor(context: Context) {
         }
 
         if (videoIds.isEmpty()) {
-            return Observable.just(true)
+            return flowOf(true)
         }
 
-        return Observable.fromIterable(videoIds)
-            .flatMap({ videoId -> lookUp(videoId) }, MAX_PARALLEL_LOOKUPS)
-            .toList()
-            .map { true }
-            .toObservable()
+        return flow {
+            videoIds.asFlow()
+                .flatMapMerge(MAX_PARALLEL_LOOKUPS) { videoId -> lookUp(videoId) }
+                .collect { }
+
+            emit(true)
+        }
     }
 
     /**
@@ -131,7 +146,7 @@ class BlockedChannelManager private constructor(context: Context) {
         val videoId = video.videoId
 
         if (videoId != null) {
-            RxHelper.execute(lookUp(videoId), { getData().setChannelId(channelName, getChannelId(video)) },
+            Coroutines.execute(lookUp(videoId), { getData().setChannelId(channelName, getChannelId(video)) },
                 { error -> Log.e(TAG, String.format("Can't block %s by its id: %s", channelName, ErrorMessages.describe(error))) })
         }
     }
@@ -140,7 +155,7 @@ class BlockedChannelManager private constructor(context: Context) {
      * The uploader of the video, as the cards without the id are looked up (shared with them)
      * @return its channel id, empty when it isn't found (the video is gone, or the lookup failed)
      */
-    fun lookUpChannelId(videoId: String): Observable<String> {
+    fun lookUpChannelId(videoId: String): Flow<String> {
         return lookUp(videoId).map { handles ->
             // The uploader's first
             val channelIds = handles.values.iterator()
@@ -262,21 +277,21 @@ class BlockedChannelManager private constructor(context: Context) {
     /**
      * One lookup per video at a time, shared by the groups and the block that need it
      */
-    private fun lookUp(videoId: String): Observable<Map<String, String>> {
+    private fun lookUp(videoId: String): Flow<Map<String, String>> {
         return mRunningLookups.computeIfAbsent(videoId) {
             mLookup.getChannelHandles(videoId)
-                .onErrorReturn { error ->
+                .catch { error ->
                     Log.e(TAG, String.format("Can't find the channel of %s: %s", videoId, error.message))
-                    NO_HANDLES
+                    emit(NO_HANDLES)
                 }
-                .doOnNext { handles ->
+                .onEach { handles ->
                     // The uploader first. Not found either: not looked up again for the rows (see resolve).
                     synchronized(mChannelIdsByVideoId) {
                         mChannelIdsByVideoId[videoId] = ArrayList(handles.values)
                     }
                 }
-                .doFinally { mRunningLookups.remove(videoId) }
-                .cache()
+                .onCompletion { mRunningLookups.remove(videoId) }
+                .cacheIn(mScope)
         }
     }
 

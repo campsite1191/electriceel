@@ -2,7 +2,7 @@ package com.campsite1191.cove.media.mediaserviceinterfaces
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
-import io.reactivex.Observable
+import kotlinx.coroutines.flow.Flow
 
 interface ContentService {
     fun getSearch(searchText: String?): List<MediaGroup>?
@@ -64,87 +64,87 @@ interface ContentService {
     fun clearSearchHistory()
     fun removeSearchTag(tag: String?)
 
-    // RxJava interfaces
-    fun getSearchObserve(searchText: String?): Observable<List<MediaGroup>>
-    fun getSearchObserve(searchText: String?, options: Int): Observable<List<MediaGroup>>
-    fun getSearchTagsObserve(searchText: String?): Observable<List<String>>
+    // Flow interfaces
+    fun getSearchObserve(searchText: String?): Flow<List<MediaGroup>>
+    fun getSearchObserve(searchText: String?, options: Int): Flow<List<MediaGroup>>
+    fun getSearchTagsObserve(searchText: String?): Flow<List<String>>
 
     /**
      * The names of the channels a signed-out channel search finds (the first page). Kept out of every search history.
      */
-    fun getChannelNamesObserve(query: String?): Observable<List<String>>
+    fun getChannelNamesObserve(query: String?): Flow<List<String>>
 
     /**
      * The channels a signed-out channel search for the name finds (the first page), each with its name, id and avatar. Kept out of
      * every search history.
      */
-    fun getChannelsByNameObserve(name: String?): Observable<List<MediaItem>>
-    fun getSubscriptionsObserve(): Observable<MediaGroup>
+    fun getChannelsByNameObserve(name: String?): Flow<List<MediaItem>>
+    fun getSubscriptionsObserve(): Flow<MediaGroup>
 
     /**
      * See [.getChannelFeed]
      */
-    fun getChannelFeedObserve(vararg channelIds: String): Observable<MediaGroup>
+    fun getChannelFeedObserve(vararg channelIds: String): Flow<MediaGroup>
 
     /**
      * NOTE: recommended is a part of Home
      */
-    fun getRecommendedObserve(): Observable<MediaGroup>
-    fun getHistoryObserve(): Observable<MediaGroup>
+    fun getRecommendedObserve(): Flow<MediaGroup>
+    fun getHistoryObserve(): Flow<MediaGroup>
 
     /**
      * The rows of History (see getHistoryRows), emitted together once both are read
      */
-    fun getHistoryRowsObserve(): Observable<List<MediaGroup>>
+    fun getHistoryRowsObserve(): Flow<List<MediaGroup>>
 
     /**
      * See getHistoryVideos
      */
-    fun getHistoryVideosObserve(): Observable<MediaGroup>
+    fun getHistoryVideosObserve(): Flow<MediaGroup>
 
     /**
      * The shorts of History, as a grid: its row of shorts (see getHistoryRows) on its own, each page with its shorts only
      */
-    fun getHistoryShortsObserve(): Observable<MediaGroup>
-    fun getWatchLaterObserve(): Observable<MediaGroup>
+    fun getHistoryShortsObserve(): Flow<MediaGroup>
+    fun getWatchLaterObserve(): Flow<MediaGroup>
 
     /**
      * The videos of Watch later without its shorts, as a grid, each page without the shorts
      */
-    fun getWatchLaterVideosObserve(): Observable<MediaGroup>
+    fun getWatchLaterVideosObserve(): Flow<MediaGroup>
 
     /**
      * The shorts of Watch later, as a grid, each page with its shorts only
      */
-    fun getWatchLaterShortsObserve(): Observable<MediaGroup>
-    fun getHomeObserve(): Observable<List<MediaGroup>>
-    fun getShortsObserve(): Observable<MediaGroup>
-    fun getKidsHomeObserve(): Observable<List<MediaGroup>>
-    fun getSportsObserve(): Observable<List<MediaGroup>>
-    fun getLiveObserve(): Observable<List<MediaGroup>>
+    fun getWatchLaterShortsObserve(): Flow<MediaGroup>
+    fun getHomeObserve(): Flow<List<MediaGroup>>
+    fun getShortsObserve(): Flow<MediaGroup>
+    fun getKidsHomeObserve(): Flow<List<MediaGroup>>
+    fun getSportsObserve(): Flow<List<MediaGroup>>
+    fun getLiveObserve(): Flow<List<MediaGroup>>
 
     /**
      * The rows of My videos (see getMyVideos), emitted together once both are read
      */
-    fun getMyVideosObserve(): Observable<List<MediaGroup>>
+    fun getMyVideosObserve(): Flow<List<MediaGroup>>
 
     /**
      * The videos of My videos, as a grid: its row of videos (see getMyVideos) on its own
      */
-    fun getMyVideosGridObserve(): Observable<MediaGroup>
+    fun getMyVideosGridObserve(): Flow<MediaGroup>
 
     /**
      * The shorts of My videos, as a grid: its row of shorts (see getMyVideos) on its own. Nothing when Hide content hides them.
      */
-    fun getMyShortsObserve(): Observable<MediaGroup>
-    fun getMusicObserve(): Observable<List<MediaGroup>>
-    fun getNewsObserve(): Observable<List<MediaGroup>>
-    fun getGamingObserve(): Observable<List<MediaGroup>>
-    fun getChannelObserve(channelId: String?): Observable<List<MediaGroup>>
-    fun getChannelObserve(item: MediaItem?): Observable<List<MediaGroup>>
-    fun getChannelSortingOptionsObserve(channelId: String?): Observable<List<MediaGroup>>
-    fun getChannelSortingOptionsObserve(item: MediaItem?): Observable<List<MediaGroup>>
-    fun getChannelSearchObserve(channelId: String?, query: String?): Observable<MediaGroup>
+    fun getMyShortsObserve(): Flow<MediaGroup>
+    fun getMusicObserve(): Flow<List<MediaGroup>>
+    fun getNewsObserve(): Flow<List<MediaGroup>>
+    fun getGamingObserve(): Flow<List<MediaGroup>>
+    fun getChannelObserve(channelId: String?): Flow<List<MediaGroup>>
+    fun getChannelObserve(item: MediaItem?): Flow<List<MediaGroup>>
+    fun getChannelSortingOptionsObserve(channelId: String?): Flow<List<MediaGroup>>
+    fun getChannelSortingOptionsObserve(item: MediaItem?): Flow<List<MediaGroup>>
+    fun getChannelSearchObserve(channelId: String?, query: String?): Flow<MediaGroup>
 
     /**
      * Every video of a playlist, in its order, for a search inside it: YouTube has none, the app matches the videos itself.
@@ -152,60 +152,60 @@ interface ContentService {
      * @param playlistId the playlist's id (not "VL" + it)
      * @return fails, with why and the host, when a page failed: a part of the playlist is never taken for the whole
      */
-    fun getPlaylistVideosObserve(playlistId: String?): Observable<MediaGroup>
+    fun getPlaylistVideosObserve(playlistId: String?): Flow<MediaGroup>
 
     /**
      * The page of a playlist with the Videos/Shorts toggle (see the app's ChannelUploadsPresenter), with its shorts that nothing marks
      * marked, as YouTube serves them: its pages tell their shorts as the grids of Watch later do
      */
-    fun markShortsObserve(group: MediaGroup?): Observable<MediaGroup>
+    fun markShortsObserve(group: MediaGroup?): Flow<MediaGroup>
 
     /**
      * The Playlists section as rows, Watch later and Liked videos on top, then by title (see [.getPlaylistsObserve])
      */
-    fun getPlaylistRowsObserve(): Observable<List<MediaGroup>>
+    fun getPlaylistRowsObserve(): Flow<List<MediaGroup>>
 
     /**
      * The Playlists section as rows, in the order of [.getPlaylistsByLastEditedObserve]
      */
-    fun getPlaylistRowsByLastEditedObserve(): Observable<List<MediaGroup>>
+    fun getPlaylistRowsByLastEditedObserve(): Flow<List<MediaGroup>>
 
     /**
      * The Playlists section: Watch later and Liked videos on top, then by title, so that they don't move around
      */
-    fun getPlaylistsObserve(): Observable<MediaGroup>
+    fun getPlaylistsObserve(): Flow<MediaGroup>
 
     /**
      * The Playlists section as YouTube gives it, the latest edited first, but the ones a video was added to in the app first of all:
      * YouTube tells about it only a while after it's saved. Watch later and Liked videos on top.
      */
-    fun getPlaylistsByLastEditedObserve(): Observable<MediaGroup>
+    fun getPlaylistsByLastEditedObserve(): Flow<MediaGroup>
 
     /**
      * The ids of every video in the signed-in account's Watch later, unfiltered. An error when a page failed.
      */
-    fun getWatchLaterVideoIdsObserve(): Observable<List<String>>
+    fun getWatchLaterVideoIdsObserve(): Flow<List<String>>
 
     /**
      * The ids of the channels the selected account is subscribed to. When they can't be read, or signed out,
      * the ones kept on the device. An error when neither is known.
      */
-    fun getSubscribedChannelIdsObserve(): Observable<List<String>>
+    fun getSubscribedChannelIdsObserve(): Flow<List<String>>
 
     /**
      * The ids of the channels the signed-in account is a member of, empty for none. An error when they can't be read or signed out.
      */
-    fun getMembershipChannelIdsObserve(): Observable<List<String>>
-    fun getSubscribedChannelsObserve(): Observable<MediaGroup>
-    fun getSubscribedChannelsByNewContentObserve(): Observable<MediaGroup>
-    fun getSubscribedChannelsByNameObserve(): Observable<MediaGroup>
-    fun getSubscribedChannelsByLastViewedObserve(): Observable<MediaGroup>
-    fun getSubscribedChannelsWithIdsObserve(): Observable<MediaGroup>
-    fun getGroupObserve(mediaItem: MediaItem?): Observable<MediaGroup>
+    fun getMembershipChannelIdsObserve(): Flow<List<String>>
+    fun getSubscribedChannelsObserve(): Flow<MediaGroup>
+    fun getSubscribedChannelsByNewContentObserve(): Flow<MediaGroup>
+    fun getSubscribedChannelsByNameObserve(): Flow<MediaGroup>
+    fun getSubscribedChannelsByLastViewedObserve(): Flow<MediaGroup>
+    fun getSubscribedChannelsWithIdsObserve(): Flow<MediaGroup>
+    fun getGroupObserve(mediaItem: MediaItem?): Flow<MediaGroup>
 
     /**
      * NOTE: returns unnamed group
      */
-    fun getGroupObserve(reloadPageKey: String?): Observable<MediaGroup>
-    fun continueGroupObserve(mediaGroup: MediaGroup?): Observable<MediaGroup>
+    fun getGroupObserve(reloadPageKey: String?): Flow<MediaGroup>
+    fun continueGroupObserve(mediaGroup: MediaGroup?): Flow<MediaGroup>
 }

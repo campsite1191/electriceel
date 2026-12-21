@@ -13,7 +13,7 @@ import com.campsite1191.cove.util.helpers.FileHelpers
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.util.misc.WeakHashSet
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.BrowsePresenter
 import com.campsite1191.cove.presenter.ChannelPresenter
@@ -27,7 +27,6 @@ import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.manager.MotherActivity
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
-import java.io.File
 import java.util.Stack
 
 class ViewManager private constructor(appContext: Context) {
@@ -357,7 +356,7 @@ class ViewManager private constructor(appContext: Context) {
             // Do reset state because the app should continue to run in the background.
             // NOTE: Don't rely on MotherActivity.onDestroy() because activity can be killed silently.
             Utils.postDelayed(resetPresenters, 1_000L)
-            RxHelper.runAsync({
+            Coroutines.runAsync({
                 clearCaches()
                 runOnFinish()
                 isMoveToBackEnabled = false

@@ -1,13 +1,12 @@
 package com.campsite1191.cove.presenter.dialogs.menu
 
 import android.content.Context
-import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.PlaylistInfo
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.BrowseSection
 import com.campsite1191.cove.model.SimpleMediaItem
@@ -31,7 +30,6 @@ import com.campsite1191.cove.util.SimpleEditDialog
 import com.campsite1191.cove.media.youtubeapi.playlist.LocalPlaylistException
 import com.campsite1191.cove.media.youtubeapi.playlist.PlaylistMergeResult
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeMediaItemService
-import io.reactivex.Observable
 
 abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context) {
     private val serviceManager: MediaServiceManager = MediaServiceManager.instance()
@@ -418,7 +416,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
     private fun removePlaylist(video: Video) {
         val manager = YouTubeMediaItemService.instance()
         val action = manager.removePlaylistObserve(video.playlistId)
-        RxHelper.execute(
+        Coroutines.execute(
             action,
             { error: Throwable? -> MessageHelpers.showMessage(context, ErrorMessages.describe(error)) },
             {
@@ -438,7 +436,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
             } else {
                 manager.savePlaylistObserve(video.playlistId)
             }
-        RxHelper.execute(
+        Coroutines.execute(
             action,
             { error: Throwable? -> MessageHelpers.showMessage(context, ErrorMessages.describe(error)) },
             { MessageHelpers.showMessage(context, context?.getString(R.string.saved_to_playlists)) }
@@ -501,7 +499,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
             context.getString(R.string.create_playlist_note),
             null
         ) { newValue ->
-            RxHelper.execute(
+            Coroutines.execute(
                 YouTubeMediaItemService.instance().createLocalPlaylistObserve(newValue),
                 { error: Throwable? -> MessageHelpers.showMessage(context, error?.localizedMessage) },
                 { BrowsePresenter.instance(context).refresh() }
@@ -561,7 +559,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
                 mediaItem = video.mediaItem ?: SimpleMediaItem.from(video)
             }
             val action = manager.createPlaylistObserve(newValue, mediaItem)
-            RxHelper.execute(
+            Coroutines.execute(
                 action,
                 { error: Throwable? ->
                     if (error !is LocalPlaylistException) {
@@ -608,7 +606,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
 
     private fun copyPlaylistToYouTube(video: Video) {
         closeDialog()
-        RxHelper.execute(
+        Coroutines.execute(
             YouTubeMediaItemService.instance().copyPlaylistToYouTubeObserve(video.playlistId),
             { error: Throwable? -> MessageHelpers.showMessage(context, ErrorMessages.describe(error)) },
             {
@@ -644,7 +642,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
 
     private fun loadMergeTargets(video: Video) {
         MessageHelpers.showMessage(context, R.string.wait_data_loading)
-        RxHelper.execute(
+        Coroutines.execute(
             YouTubeMediaItemService.instance().getPlaylistsInfoObserve(null),
             { playlistInfos -> showMergePlaylistDialog(video, playlistInfos) },
             { error: Throwable? -> MessageHelpers.showMessage(context, ErrorMessages.describe(error)) }
@@ -703,7 +701,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
         val context = requireContext()
         // One request a video: a big playlist takes a while
         MessageHelpers.showLongMessage(context, context.getString(R.string.merging_playlist, target.title))
-        RxHelper.execute(
+        Coroutines.execute(
             YouTubeMediaItemService.instance().mergePlaylistToYouTubeObserve(video.playlistId, target.playlistId),
             { result ->
                 val mergeResult = checkNotNull(result)
@@ -814,7 +812,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
         ) { newValue ->
             val manager = YouTubeMediaItemService.instance()
             val action = manager.renamePlaylistObserve(video.playlistId, newValue)
-            RxHelper.execute(
+            Coroutines.execute(
                 action,
                 { MessageHelpers.showMessage(context, R.string.owned_playlist_warning) },
                 {

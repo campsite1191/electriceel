@@ -9,7 +9,7 @@ import com.jayway.jsonpath.ParseContext
 import com.jayway.jsonpath.spi.json.GsonJsonProvider
 import com.jayway.jsonpath.spi.mapper.GsonMappingProvider
 import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.media.googlecommon.common.converters.gson.GsonConverterFactory
 import com.campsite1191.cove.media.googlecommon.common.converters.gson.WithGson
 import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.WithJsonPath
@@ -30,7 +30,6 @@ import java.util.ArrayList
 import okhttp3.Headers
 import okhttp3.HttpUrl
 import okhttp3.Request
-import okhttp3.ResponseBody
 import retrofit2.Call
 import retrofit2.Converter
 import retrofit2.Response
@@ -63,8 +62,8 @@ object RetrofitHelper {
     private const val DEFAULT_BASE_URL = "https://www.youtube.com"
 
     init {
-        // A source of these that gives nothing says why and from which host (see RxHelper#NULL_RESULT)
-        RxHelper.setNoResultReason { takeFailureReason() }
+        // A source of these that gives nothing says why and from which host (see Coroutines#NULL_RESULT)
+        Coroutines.setNoResultReason { takeFailureReason() }
     }
 
     private fun <T> withGson(clazz: Class<T>): T = buildRetrofit(GsonConverterFactory.create()).create(clazz)
@@ -247,7 +246,7 @@ object RetrofitHelper {
     /**
      * As takeNoAnswerReason, of a request that failed only: an HTTP error ("HTTP 429 (www.youtube.com)") or a connection that didn't
      * connect ("refused (www.youtube.com)"). Null for one that answered (a body empty or not understood may be a page with nothing in
-     * it), or none made. Taken once. A source of these that gives nothing says it (see RxHelper#NULL_RESULT).
+     * it), or none made. Taken once. A source of these that gives nothing says it (see Coroutines#NULL_RESULT).
      */
     @JvmStatic
     fun takeFailureReason(): String? {

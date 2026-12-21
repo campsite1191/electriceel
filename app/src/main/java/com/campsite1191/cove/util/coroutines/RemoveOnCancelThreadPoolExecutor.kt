@@ -1,4 +1,4 @@
-package com.campsite1191.cove.util.rx
+package com.campsite1191.cove.util.coroutines
 
 import java.util.concurrent.BlockingQueue
 import java.util.concurrent.Callable

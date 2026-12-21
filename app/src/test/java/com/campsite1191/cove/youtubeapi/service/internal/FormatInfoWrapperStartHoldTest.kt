@@ -1,9 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.service.internal
 
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
-import io.reactivex.plugins.RxJavaPlugins
-import io.reactivex.schedulers.Schedulers
-import io.reactivex.schedulers.TestScheduler
+import android.os.Looper
 import org.junit.After
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -12,8 +10,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.shadows.ShadowSystemClock
+import org.robolectric.Shadows.shadowOf
 import java.time.Duration
-import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
@@ -24,15 +22,8 @@ import java.util.concurrent.atomic.AtomicBoolean
  */
 @RunWith(RobolectricTestRunner::class)
 class FormatInfoWrapperStartHoldTest {
-    /**
-     * The delays' (see RxHelper#runAsync): the io scheduler runs at once
-     */
-    private val scheduler = TestScheduler()
-
     @Before
     fun setUp() {
-        RxJavaPlugins.setComputationSchedulerHandler { scheduler }
-        RxJavaPlugins.setIoSchedulerHandler { Schedulers.trampoline() }
         resetStartHold()
         refreshing().set(true)
     }
@@ -41,7 +32,6 @@ class FormatInfoWrapperStartHoldTest {
     fun tearDown() {
         resetStartHold()
         refreshing().set(false)
-        RxJavaPlugins.reset()
     }
 
     @Test
@@ -62,6 +52,7 @@ class FormatInfoWrapperStartHoldTest {
         assertTrue(refreshing().get())
 
         advanceBy(1)
+        awaitRefreshEnded()
         assertFalse("didn't run once the start ended", refreshing().get())
     }
 
@@ -80,6 +71,7 @@ class FormatInfoWrapperStartHoldTest {
         assertTrue(refreshing().get())
 
         advanceBy(1)
+        awaitRefreshEnded()
         assertFalse("still held after a minute", refreshing().get())
         assertFalse(isPostponed())
     }
@@ -95,6 +87,7 @@ class FormatInfoWrapperStartHoldTest {
         YouTubeServiceManager.instance().setStartInProgress(true)
 
         advanceBy(getStaticLong("REFRESH_DELAY_MS"))
+        awaitPostponed()
 
         assertTrue(isPostponed())
         assertTrue("ran while the next start ran", refreshing().get())
@@ -105,7 +98,28 @@ class FormatInfoWrapperStartHoldTest {
      */
     private fun advanceBy(ms: Long) {
         ShadowSystemClock.advanceBy(Duration.ofMillis(ms))
-        scheduler.advanceTimeBy(ms, TimeUnit.MILLISECONDS)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
+    }
+
+    /**
+     * Lets the refresh run: its end comes on the io pool, then on the main thread
+     */
+    private fun awaitRefreshEnded() {
+        val deadline = System.currentTimeMillis() + 5_000
+
+        while (refreshing().get() && System.currentTimeMillis() < deadline) {
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(5)
+        }
+    }
+
+    private fun awaitPostponed() {
+        val deadline = System.currentTimeMillis() + 5_000
+
+        while (!isPostponed() && System.currentTimeMillis() < deadline) {
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(5)
+        }
     }
 
     private fun refreshPoTokenUnlessStarting() {

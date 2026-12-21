@@ -3,12 +3,13 @@ package com.campsite1191.cove.manager
 import android.content.Context
 import android.util.Log
 import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.config.prefs.DeArrowData
 import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
-import io.reactivex.disposables.Disposable
+import kotlinx.coroutines.Job
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
 class DeArrowProcessor(context: Context, onItemReady: BrowseProcessor.OnItemReady) : OnDataChange, BrowseProcessor {
     private val TAG = DeArrowProcessor::class.java.simpleName
@@ -17,7 +18,7 @@ class DeArrowProcessor(context: Context, onItemReady: BrowseProcessor.OnItemRead
     private val mDeArrowData: DeArrowData = DeArrowData.instance(context)
     private var mIsReplaceTitlesEnabled = false
     private var mIsReplaceThumbnailsEnabled = false
-    private var mResult: Disposable? = null
+    private var mResult: Job? = null
 
     init {
         mDeArrowData.setOnChange(this)
@@ -65,7 +66,7 @@ class DeArrowProcessor(context: Context, onItemReady: BrowseProcessor.OnItemRead
     }
 
     override fun dispose() {
-        RxHelper.disposeActions(mResult)
+        Coroutines.disposeActions(mResult)
     }
 
     private fun getVideoIds(videoGroup: VideoGroup): List<String> {

@@ -2,7 +2,7 @@ package com.campsite1191.cove.playback.exoplayer.other
 
 import android.util.Log
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.sabr.manifest.SabrManifest
@@ -39,7 +39,7 @@ class SabrSessionRefresher(
         // The cached formats are dropped, and the next player request of the video has the server's token (see ReloadPlaybackGate):
         // without it, the server keeps asking for it
         YouTubeServiceManager.instance().reloadPlayerResponse(videoId, reloadPlaybackToken)
-        RxHelper.execute(
+        Coroutines.execute(
             MediaServiceManager.getFormatInfoObserve(videoId),
             { formatInfo -> onFormatInfo(checkNotNull(formatInfo), callback) },
             { error ->

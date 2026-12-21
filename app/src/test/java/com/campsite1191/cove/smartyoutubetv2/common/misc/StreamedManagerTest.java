@@ -34,8 +34,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import io.reactivex.Observable;
-import io.reactivex.subjects.PublishSubject;
+import com.campsite1191.cove.coroutines.TestFlows;
+import com.campsite1191.cove.coroutines.TestSubject;
+import kotlinx.coroutines.flow.Flow;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -81,13 +82,14 @@ public class StreamedManagerTest {
 
     @Test
     public void historyStreamNeverAppearsUnmarked() {
-        PublishSubject<Map<String, Boolean>> lookup = PublishSubject.create(); // ends when the test says
+        TestSubject<Map<String, Boolean>> lookup = new TestSubject<>(); // ends when the test says
         mManager.resetForTesting(videoIds -> lookup);
         BrowseSection history = createSection(MediaGroup.TYPE_HISTORY);
         List<MediaGroup> shown = new ArrayList<>();
 
-        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createGrid(createVideo("stream"), createVideo("video"))), history)
-                .subscribe(shown::add);
+        TestFlows.subscribe(
+                HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createGrid(createVideo("stream"), createVideo("video"))), history),
+                shown::add);
 
         // Held while it's looked up
         assertTrue(shown.isEmpty());
@@ -180,7 +182,7 @@ public class StreamedManagerTest {
     public void failedLookupShowsTheCardsAndIsTriedAgain() {
         mManager.resetForTesting(videoIds -> {
             mLookups.add(videoIds);
-            return Observable.error(new IllegalStateException("No network"));
+            return TestFlows.error(new IllegalStateException("No network"));
         });
         MediaGroup grid = createGrid(createVideo("stream"));
 
@@ -221,7 +223,7 @@ public class StreamedManagerTest {
         assertEquals(Collections.singletonList(Arrays.asList("broken", "empty", "other")), mLookups);
     }
 
-    private Observable<Map<String, Boolean>> lookup(List<String> videoIds) {
+    private Flow<Map<String, Boolean>> lookup(List<String> videoIds) {
         mLookups.add(videoIds);
         Map<String, Boolean> result = new HashMap<>();
 
@@ -231,12 +233,12 @@ public class StreamedManagerTest {
             }
         }
 
-        return Observable.just(result);
+        return TestFlows.just(result);
     }
 
     private List<MediaGroup> resolve(MediaGroup grid, int sectionType) {
         List<MediaGroup> shown = new ArrayList<>();
-        HiddenVideoResolver.resolveGroup(mContext, Observable.just(grid), createSection(sectionType)).subscribe(shown::add);
+        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(grid), createSection(sectionType)), shown::add);
         return shown;
     }
 

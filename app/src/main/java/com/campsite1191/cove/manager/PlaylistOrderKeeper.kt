@@ -2,11 +2,16 @@ package com.campsite1191.cove.manager
 
 import android.content.Context
 import android.util.Log
-import com.campsite1191.cove.util.rx.OnError
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.OnError
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeMediaItemService
-import io.reactivex.Observable
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.onCompletion
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -19,7 +24,7 @@ import java.util.concurrent.ConcurrentHashMap
  */
 class PlaylistOrderKeeper private constructor() {
     fun interface Sender {
-        fun send(playlistId: String, playlistOrder: Int): Observable<Void>
+        fun send(playlistId: String, playlistOrder: Int): Flow<Unit>
     }
 
     fun interface AccountSource {
@@ -47,14 +52,24 @@ class PlaylistOrderKeeper private constructor() {
          * @return the load, after the saved order of the playlist is sent again when it's due. The load runs also when that fails.
          */
         @JvmStatic
-        fun <T> beforeLoad(context: Context?, playlistId: String?, load: Observable<T>): Observable<T> {
+        fun <T> beforeLoad(context: Context?, playlistId: String?, load: Flow<T>): Flow<T> {
             // The load is kept by presenters that outlive an activity (e.g. BrowsePresenter's sections)
             val appContext = context?.applicationContext
 
-            return Observable.defer<T> {
+            return flow<T> {
                 val send = sendIfDue(appContext, playlistId)
 
-                if (send == null) load else send.ignoreElements().onErrorComplete().andThen(load)
+                if (send != null) {
+                    try {
+                        send.collect { }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Throwable) {
+                        // The load runs also when that fails
+                    }
+                }
+
+                emitAll(load)
             }
         }
 
@@ -71,11 +86,11 @@ class PlaylistOrderKeeper private constructor() {
 
             if (send != null) {
                 // The error is logged in sendIfDue
-                RxHelper.execute(send, onError = OnError { })
+                Coroutines.execute(send, onError = OnError { })
             }
         }
 
-        private fun sendIfDue(context: Context?, playlistId: String?): Observable<Void>? {
+        private fun sendIfDue(context: Context?, playlistId: String?): Flow<Unit>? {
             // No context before the app is initialized (GlobalPreferences)
             if (context == null || playlistId == null) {
                 return null
@@ -102,12 +117,13 @@ class PlaylistOrderKeeper private constructor() {
 
             // Not sent, so sent again by the next load or add
             return sSender.send(playlistId, playlistOrder)
-                .doOnError { error ->
+                .catch { error ->
                     sSentTimes.remove(key, now)
                     Log.e(TAG, String.format("The order of the playlist %s wasn't sent: %s", playlistId, error.message))
+                    throw error
                 }
                 // e.g. the section was left: disposing cancels the request
-                .doOnDispose { sSentTimes.remove(key, now) }
+                .onCompletion { cause -> if (cause is CancellationException) sSentTimes.remove(key, now) }
         }
 
         private fun getKey(account: String, playlistId: String): String {

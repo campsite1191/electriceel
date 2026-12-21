@@ -4,17 +4,18 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
 import com.campsite1191.cove.media.googleapi.oauth2.impl.GoogleSignInService
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.ErrorMessages
-import io.reactivex.disposables.Disposable
+import kotlinx.coroutines.Job
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
 class GoogleSignInPresenter private constructor(context: Context?) : SignInPresenter(context) {
     private val signInService: GoogleSignInService = GoogleSignInService.instance()
-    private var signInAction: Disposable? = null
+    private var signInAction: Job? = null
     private var callback: Runnable? = null
 
     override fun unhold() {
-        RxHelper.disposeActions(signInAction)
+        Coroutines.disposeActions(signInAction)
         instance = null
     }
 
@@ -25,7 +26,7 @@ class GoogleSignInPresenter private constructor(context: Context?) : SignInPrese
 
     override fun onViewInitialized() {
         super.onViewInitialized()
-        RxHelper.disposeActions(signInAction)
+        Coroutines.disposeActions(signInAction)
         updateUserCode()
     }
 

@@ -20,11 +20,10 @@ import androidx.media3.extractor.text.SubtitleDecoderException
 import androidx.media3.extractor.text.SubtitleInputBuffer
 import androidx.media3.extractor.text.SubtitleOutputBuffer
 import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.config.prefs.SentenceSubtitlesData
 import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
 import com.campsite1191.cove.util.Utils
-import java.util.Arrays
 
 /**
  * Subtitles one sentence at a time, if enabled (see SentenceSubtitlesData, Sentences): the decoders of the player's text renderer
@@ -117,7 +116,7 @@ class SentenceSubtitles(context: Context) : SubtitleDecoderFactory, OnDataChange
         if (enabled && second != null) {
             // Made here first: the output thread would hold the video up for them (a long video's file has thousands of cues).
             // The first track's sentences are made when its file is decoded (see Transformer).
-            RxHelper.runAsyncUser({ second.prepare() }, { _ -> sendEnabled() }, { sendEnabled() })
+            Coroutines.runAsyncUser({ second.prepare() }, { _ -> sendEnabled() }, { sendEnabled() })
         } else {
             sendEnabled()
         }
@@ -149,7 +148,7 @@ class SentenceSubtitles(context: Context) : SubtitleDecoderFactory, OnDataChange
 
         if (result != null && isEnabledSent) {
             // Made here first, as the first's are (see #onDataChange)
-            RxHelper.runAsyncUser({ result.prepare() }, { _ -> sendSecond(result) }, { sendSecond(result) })
+            Coroutines.runAsyncUser({ result.prepare() }, { _ -> sendSecond(result) }, { sendSecond(result) })
         } else {
             sendSecond(result)
         }

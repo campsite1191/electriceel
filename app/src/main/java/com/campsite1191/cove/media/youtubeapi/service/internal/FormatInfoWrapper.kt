@@ -9,7 +9,7 @@ import android.util.Log
 import com.campsite1191.cove.util.okhttp.OkHttpManager
 import com.campsite1191.cove.util.okhttp.RequestScope
 import com.campsite1191.cove.util.prefs.GlobalPreferences
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.youtubeapi.app.PoTokenGate
 import com.campsite1191.cove.media.youtubeapi.app.ReloadPlaybackGate
@@ -23,7 +23,7 @@ import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.ClientAttempts.Attemp
 import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.FetchStages
 import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.VideoInfoService
 import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.WarmUps
-import io.reactivex.disposables.Disposable
+import kotlinx.coroutines.Job
 import java.util.concurrent.atomic.AtomicBoolean
 
 internal object FormatInfoWrapper {
@@ -184,7 +184,7 @@ internal object FormatInfoWrapper {
         // Of the task that asks for them, cancelled when its observer is disposed (e.g. the video was left before they came)
         val scope = RequestScope.current()
         // Its wait for another video's fetch (see yieldLock), over once it has the lock or ends
-        var yieldLater: Disposable? = null
+        var yieldLater: Job? = null
 
         try {
             val lockWait = FetchStages.begin("lock wait")
@@ -199,10 +199,10 @@ internal object FormatInfoWrapper {
             // Another video's prefetch goes at once, another video's fetch from before the start after a while, the video's own prefetch
             // once it's stuck (see yieldLock)
             yieldLock(videoId)
-            yieldLater = RxHelper.runAsync({ yieldLock(videoId, true) }, getYieldDelayMs(videoId))
+            yieldLater = Coroutines.runAsync({ yieldLock(videoId, true) }, getYieldDelayMs(videoId))
 
             return withLock("$LOCK_FETCH $videoId") {
-                yieldLater?.dispose()
+                yieldLater?.cancel()
 
                 // Its own prefetch's: what it did meanwhile is the wait's (see FetchStages#runPrefetch)
                 if (isPrefetchOf(holder, videoId))
@@ -218,7 +218,7 @@ internal object FormatInfoWrapper {
                 selectPlaybackFormatInfo(videoId, clickTrackingParams)
             }
         } finally {
-            yieldLater?.dispose()
+            yieldLater?.cancel()
             fetch.end(null)
             FetchStages.close()
             ReloadPlaybackGate.reset(videoId)
@@ -286,7 +286,7 @@ internal object FormatInfoWrapper {
         }
 
         try {
-            RxHelper.runAsync { lookUpHost(url) }
+            Coroutines.runAsync { lookUpHost(url) }
         } catch (e: Exception) {
             Log.d(TAG, String.format("Can't look up the stream's server ahead: %s", e.message))
         }
@@ -575,7 +575,7 @@ internal object FormatInfoWrapper {
             return
         }
 
-        RxHelper.runAsync {
+        Coroutines.runAsync {
             try {
                 work()
             } catch (e: Exception) {
@@ -598,8 +598,8 @@ internal object FormatInfoWrapper {
                 return
 
             // The delay ends on a computation thread, which isn't for work that waits
-            RxHelper.runAsync({
-                RxHelper.runAsync { refreshPoTokenUnlessStarting() }
+            Coroutines.runAsync({
+                Coroutines.runAsync { refreshPoTokenUnlessStarting() }
             }, REFRESH_DELAY_MS)
         } catch (e: Exception) {
             Log.e(TAG, String.format("Can't check the poToken: %s", e.message))
@@ -616,7 +616,7 @@ internal object FormatInfoWrapper {
     fun refreshPoTokenIfDue() {
         // Checked on a thread of its own: it's called on the main one, and the check asks whether the WebView is supported, which loads it
         // the first time (see PoTokenGate#isPoTokenToRefresh)
-        RxHelper.runAsync {
+        Coroutines.runAsync {
             try {
                 if (isPoTokenRefreshToStart())
                     refreshPoTokenUnlessStarting()
@@ -658,7 +658,7 @@ internal object FormatInfoWrapper {
             // Not at once: the start's end is its first frames, and the WebView would hold the main thread as the video begins to play.
             // As a fetch's refresh, REFRESH_DELAY_MS later, once it plays. Checked again there: the next start may have begun meanwhile.
             // The delay ends on a computation thread, which isn't for work that waits.
-            RxHelper.runAsync({ RxHelper.runAsync { refreshPoTokenUnlessStarting() } }, REFRESH_DELAY_MS)
+            Coroutines.runAsync({ Coroutines.runAsync { refreshPoTokenUnlessStarting() } }, REFRESH_DELAY_MS)
         }
     }
 
@@ -677,7 +677,7 @@ internal object FormatInfoWrapper {
             if (waitMs > 0) {
                 Log.d(TAG, "A video starts: the poToken refresh waits for it")
                 // The delay ends on a computation thread, which isn't for work that waits
-                RxHelper.runAsync({ RxHelper.runAsync { refreshPoTokenIfPostponed() } }, waitMs)
+                Coroutines.runAsync({ Coroutines.runAsync { refreshPoTokenIfPostponed() } }, waitMs)
                 return
             }
         } catch (e: Exception) {
@@ -732,8 +732,8 @@ internal object FormatInfoWrapper {
             }
 
             // The delay ends on a computation thread, which isn't for work that waits
-            RxHelper.runAsync({
-                RxHelper.runAsync {
+            Coroutines.runAsync({
+                Coroutines.runAsync {
                     try {
                         val client = getVideoInfoService().getNextClient()
                         // The new player made ready first, while fetches run: its load is what a fetch waited for (BG2Y27G3: 2.3 s, the

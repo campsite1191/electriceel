@@ -26,8 +26,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import io.reactivex.Observable;
 
+import com.campsite1191.cove.coroutines.TestFlows;
+import kotlinx.coroutines.flow.Flow;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -238,14 +239,14 @@ public class ChildModeManagerTest {
         assertEquals(1, channelPage.getSize());
     }
 
-    private Observable<List<String>> load() {
+    private Flow<List<String>> load() {
         mLoads.add(mAccount);
 
         if (mIsNetworkDown) {
-            return Observable.error(new IllegalStateException("No network"));
+            return TestFlows.error(new IllegalStateException("No network"));
         }
 
-        return Observable.just(mSubscriptions.get(mAccount));
+        return TestFlows.just(mSubscriptions.get(mAccount));
     }
 
     /**

@@ -19,7 +19,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.util.prefs.GlobalPreferences
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.playback.models.service.VideoStateService
@@ -33,25 +33,29 @@ import com.campsite1191.cove.util.LoadingManager
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 
-import io.reactivex.Observable
-import io.reactivex.disposables.Disposable
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flatMapConcat
+import kotlinx.coroutines.Job
 
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
 class MediaServiceManager private constructor() : OnAccountChange {
     private val mItemService: MediaItemService
     private val mContentService: ContentService
     private val mSignInService: SignInService
     private val mNotificationsService: NotificationsService
-    private var mMetadataAction: Disposable? = null
-    private var mUploadsAction: Disposable? = null
-    private var mRowsAction: Disposable? = null
-    private var mSubscribedChannelsAction: Disposable? = null
-    private var mFormatInfoAction: Disposable? = null
-    private var mPlaylistGroupAction: Disposable? = null
-    private var mPlaylistInfosAction: Disposable? = null
-    private var mHistoryAction: Disposable? = null
+    private var mMetadataAction: Job? = null
+    private var mUploadsAction: Job? = null
+    private var mRowsAction: Job? = null
+    private var mSubscribedChannelsAction: Job? = null
+    private var mFormatInfoAction: Job? = null
+    private var mPlaylistGroupAction: Job? = null
+    private var mPlaylistInfosAction: Job? = null
+    private var mHistoryAction: Job? = null
     private val mGroupFiller = GroupFiller()
     private val mAccountListeners: MutableList<AccountChangeListener> = CopyOnWriteArrayList()
     private var mIsPlaybackWarmedUp = false
@@ -128,9 +132,9 @@ class MediaServiceManager private constructor() : OnAccountChange {
             return
         }
 
-        RxHelper.disposeActions(mMetadataAction)
+        Coroutines.disposeActions(mMetadataAction)
 
-        val observable: Observable<MediaItemMetadata>
+        val observable: Flow<MediaItemMetadata>
 
         // NOTE: Load suggestions from mediaItem isn't robust. Because playlistId may be initialized from RemoteControlManager.
         // Video might be loaded from Channels section (has playlistParams)
@@ -166,7 +170,7 @@ class MediaServiceManager private constructor() : OnAccountChange {
             return
         }
 
-        RxHelper.disposeActions(mUploadsAction)
+        Coroutines.disposeActions(mUploadsAction)
 
         val observable = mContentService.getGroupObserve(item)
 
@@ -181,7 +185,7 @@ class MediaServiceManager private constructor() : OnAccountChange {
     }
 
     fun loadSubscribedChannels(onMediaGroup: OnMediaGroup) {
-        RxHelper.disposeActions(mSubscribedChannelsAction)
+        Coroutines.disposeActions(mSubscribedChannelsAction)
 
         val observable = mContentService.getSubscribedChannelsByNewContentObserve()
 
@@ -201,7 +205,7 @@ class MediaServiceManager private constructor() : OnAccountChange {
             return
         }
 
-        RxHelper.disposeActions(mRowsAction)
+        Coroutines.disposeActions(mRowsAction)
 
         val channel = if (item.mediaItem != null) {
             mContentService.getChannelObserve(item.mediaItem)
@@ -213,9 +217,9 @@ class MediaServiceManager private constructor() : OnAccountChange {
 
         // A playlist with the Videos/Shorts toggle: its page tells its shorts as its next pages do (see ChannelUploadsPresenter.markShorts)
         if (isShown && PlaylistSearch.getSearchablePlaylistId(item) != null) {
-            observable = observable.concatMap { groups ->
+            observable = observable.flatMapConcat { groups ->
                 if (groups.isEmpty() || groups.get(0) == null) {
-                    Observable.just(groups)
+                    flowOf(groups)
                 } else {
                     mContentService.markShortsObserve(groups.get(0)).map { groups }
                 }
@@ -326,7 +330,7 @@ class MediaServiceManager private constructor() : OnAccountChange {
             return
         }
 
-        RxHelper.disposeActions(mFormatInfoAction)
+        Coroutines.disposeActions(mFormatInfoAction)
 
         val observable = getFormatInfoObserve(item.videoId)
 
@@ -342,7 +346,7 @@ class MediaServiceManager private constructor() : OnAccountChange {
             return
         }
 
-        RxHelper.disposeActions(mPlaylistGroupAction)
+        Coroutines.disposeActions(mPlaylistGroupAction)
 
         val observable = mContentService.getPlaylistsObserve()
 
@@ -354,7 +358,7 @@ class MediaServiceManager private constructor() : OnAccountChange {
     }
 
     fun getPlaylistInfos(onPlaylistInfos: OnPlaylistInfos) {
-        RxHelper.disposeActions(mPlaylistInfosAction)
+        Coroutines.disposeActions(mPlaylistInfosAction)
 
         val observable = mItemService.getPlaylistsInfoObserve(null)
 
@@ -382,7 +386,7 @@ class MediaServiceManager private constructor() : OnAccountChange {
     }
 
     fun disposeActions() {
-        RxHelper.disposeActions(mMetadataAction, mUploadsAction, mRowsAction, mSubscribedChannelsAction)
+        Coroutines.disposeActions(mMetadataAction, mUploadsAction, mRowsAction, mSubscribedChannelsAction)
     }
 
     /**
@@ -406,7 +410,7 @@ class MediaServiceManager private constructor() : OnAccountChange {
     /**
      * Emits the rows once the short ones have their next pages, so they are shown complete
      */
-    fun fillRowGroups(context: Context?, groups: List<VideoGroup>, continuation: GroupFiller.Continuation): Observable<List<VideoGroup>> {
+    fun fillRowGroups(context: Context?, groups: List<VideoGroup>, continuation: GroupFiller.Continuation): Flow<List<VideoGroup>> {
         return mGroupFiller.fill(groups, getMinGroupSize(context, false), continuation)
     }
 
@@ -417,31 +421,31 @@ class MediaServiceManager private constructor() : OnAccountChange {
         GeneralData.instance(context).setHistoryState(historyState)
 
         if (historyState == GeneralData.HISTORY_ENABLED || historyState == GeneralData.HISTORY_PAUSED) {
-            RxHelper.runAsyncUser { mContentService.enableHistory(historyState == GeneralData.HISTORY_ENABLED) }
+            Coroutines.runAsyncUser { mContentService.enableHistory(historyState == GeneralData.HISTORY_ENABLED) }
         }
     }
 
     fun clearHistory(context: Context?, onFinish: Runnable?) {
-        RxHelper.runAsyncUser(Runnable { mContentService.clearHistory() }, onFinish)
+        Coroutines.runAsyncUser(Runnable { mContentService.clearHistory() }, onFinish)
         VideoStateService.instance(context)!!.clear() // even for the logged users this needed too
     }
 
     fun clearSearchHistory() {
-        RxHelper.runAsyncUser { mContentService.clearSearchHistory() }
+        Coroutines.runAsyncUser { mContentService.clearSearchHistory() }
     }
 
     fun removeSearchTag(tag: String?) {
-        RxHelper.runAsyncUser { mContentService.removeSearchTag(tag) }
+        Coroutines.runAsyncUser { mContentService.removeSearchTag(tag) }
     }
 
     fun updateHistory(video: Video?, positionMs: Long) {
-        if (video == null || RxHelper.isAnyActionRunning(mHistoryAction)) {
+        if (video == null || Coroutines.isAnyActionRunning(mHistoryAction)) {
             return
         }
 
-        RxHelper.disposeActions(mHistoryAction)
+        Coroutines.disposeActions(mHistoryAction)
 
-        val historyObservable: Observable<Void>
+        val historyObservable: Flow<Unit>
 
         if (video.mediaItem != null) {
             historyObservable = mItemService.updateHistoryPositionObserve(video.mediaItem, positionMs / 1_000f)
@@ -449,7 +453,7 @@ class MediaServiceManager private constructor() : OnAccountChange {
             historyObservable = mItemService.updateHistoryPositionObserve(video.videoId, positionMs / 1_000f)
         }
 
-        mHistoryAction = RxHelper.execute(
+        mHistoryAction = Coroutines.execute(
             historyObservable,
             onError = { _ -> setHistoryBroken(true) },
             onFinish = { setHistoryBroken(false) }
@@ -458,12 +462,12 @@ class MediaServiceManager private constructor() : OnAccountChange {
 
     fun hideNotification(item: Video?) {
         if (item != null && item.belongsToNotifications()) {
-            RxHelper.execute(mNotificationsService.hideNotificationObserve(item.mediaItem))
+            Coroutines.execute(mNotificationsService.hideNotificationObserve(item.mediaItem))
         }
     }
 
     fun setNotificationState(state: NotificationState?, onError: OnError) {
-        RxHelper.execute(mNotificationsService.setNotificationStateObserve(state), onError = { error -> onError.onError(error) })
+        Coroutines.execute(mNotificationsService.setNotificationStateObserve(state), onError = { error -> onError.onError(error) })
     }
 
     fun addToWatchLaterPlaylist(video: Video?) {
@@ -474,7 +478,7 @@ class MediaServiceManager private constructor() : OnAccountChange {
      * YouTube removes the watched videos from Watch later, the ones it picks: every one with any of it watched
      */
     fun removeWatchedFromWatchLater(context: Context?, onSuccess: Runnable, onError: OnError) {
-        RxHelper.execute(
+        Coroutines.execute(
             mItemService.removeWatchedFromWatchLaterObserve(),
             onError = { error ->
                 // YouTube might have removed them all the same, e.g. from a long list after the request timed out
@@ -514,13 +518,13 @@ class MediaServiceManager private constructor() : OnAccountChange {
                     //    return
                     //}
 
-                    val editObserve: Observable<Void> = if (isAdd) {
+                    val editObserve: Flow<Unit> = if (isAdd) {
                         mItemService.addToPlaylistObserve(watchLater.playlistId, video.videoId)
                     } else {
                         mItemService.removeFromPlaylistObserve(watchLater.playlistId, video.videoId)
                     }
 
-                    RxHelper.execute(
+                    Coroutines.execute(
                         editObserve,
                         onError = { error ->
                             Log.e(TAG, String.format("Edit Watch later error: %s", error?.message))
@@ -622,7 +626,7 @@ class MediaServiceManager private constructor() : OnAccountChange {
          * (18+) isn't played (see ServiceManager#allowRestrictedVideos).
          */
         @JvmStatic
-        fun getFormatInfoObserve(videoId: String?): Observable<MediaItemFormatInfo> {
+        fun getFormatInfoObserve(videoId: String?): Flow<MediaItemFormatInfo> {
             val service = YouTubeServiceManager.instance()
             val context = GlobalPreferences.context()
 
@@ -633,17 +637,17 @@ class MediaServiceManager private constructor() : OnAccountChange {
 
         /**
          * As [getFormatInfoObserve], for the video the player opens: fetched on a thread of its own, not after the tasks queued in
-         * the pool (see RxHelper#fromCallableNow). Disposed, the fetch gives up once it gets the lock, not fetching (see FormatInfoWrapper).
+         * the pool (see Coroutines#fromCallableNow). Disposed, the fetch gives up once it gets the lock, not fetching (see FormatInfoWrapper).
          */
         @JvmStatic
-        fun getFormatInfoObserveNow(videoId: String?): Observable<MediaItemFormatInfo> {
+        fun getFormatInfoObserveNow(videoId: String?): Flow<MediaItemFormatInfo> {
             val service = YouTubeServiceManager.instance()
             val context = GlobalPreferences.context()
 
             service.allowRestrictedVideos(context == null || !GeneralData.instance(context).isChildModeEnabled)
             val itemService = service.getMediaItemService()
 
-            return RxHelper.fromCallableNow { itemService.getFormatInfo(videoId) }
+            return Coroutines.fromCallableNow { itemService.getFormatInfo(videoId) }
         }
 
         /**

@@ -3,7 +3,7 @@ package com.campsite1191.cove.media.mediaserviceinterfaces
 import android.net.Uri
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup.Item
-import io.reactivex.Observable
+import kotlinx.coroutines.flow.Flow
 import java.io.File
 
 interface ChannelGroupService {
@@ -16,8 +16,8 @@ interface ChannelGroupService {
     fun findChannelGroupById(channelGroupId: String?): ItemGroup?
     fun findChannelGroupByTitle(title: String): ItemGroup?
     fun findChannelIdsForGroup(channelGroupId: String?): Array<String>?
-    fun importGroupsObserve(uri: Uri): Observable<List<ItemGroup>>
-    fun importGroupsObserve(file: File): Observable<List<ItemGroup>>
+    fun importGroupsObserve(uri: Uri): Flow<List<ItemGroup>>
+    fun importGroupsObserve(file: File): Flow<List<ItemGroup>>
     fun exportData(data: String?)
     fun isEmpty(): Boolean
 }

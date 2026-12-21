@@ -7,7 +7,8 @@ import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.presenter.PlaybackPresenter
 
-import io.reactivex.disposables.Disposable
+import kotlinx.coroutines.Job
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
 /**
  * Applies the filters of now again to the cards already shown, in every row and on every screen (see VideoGroup.refilter), so a change
@@ -29,7 +30,7 @@ class ShownVideoFilter {
     companion object {
         private const val TAG = "ShownVideoFilter"
         private var sApplier: Applier? = null
-        private var sLookupAction: Disposable? = null
+        private var sLookupAction: Job? = null
 
         /**
          * The cards are the screens' (see VideoGroupObjectAdapter.refilterAll). Set when the app starts.

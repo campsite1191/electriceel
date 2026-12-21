@@ -10,10 +10,9 @@ import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.util.Log
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.util.helpers.PermissionHelpers
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.BrowseSection
 import com.campsite1191.cove.model.SettingsPanel
@@ -30,10 +29,12 @@ import com.campsite1191.cove.config.prefs.KeywordFilterData
 import com.campsite1191.cove.util.ErrorMessages
 import com.campsite1191.cove.util.SimpleEditDialog
 import com.campsite1191.cove.util.Utils
-import io.reactivex.Observable
-import io.reactivex.disposables.Disposable
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.Job
 import java.util.Collections
 import java.util.LinkedHashSet
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.toList
 
 /**
  * The Keyword filtering menu of the Hide content setting. The keywords are picked from lists (the common ones, the words of a feed),
@@ -199,23 +200,23 @@ class KeywordFilterSettingsPresenter private constructor(context: Context) : Bas
     }
 
     private fun loadFeedWords(feed: BrowseSection) {
-        val content: Observable<List<MediaGroup>>? = BrowsePresenter.instance(context).getSectionContentObserve(feed.id)
+        val content: Flow<List<MediaGroup>>? = BrowsePresenter.instance(context).getSectionContentObserve(feed.id)
 
         if (content == null) {
             return
         }
 
-        RxHelper.disposeActions(sFeedAction)
+        Coroutines.disposeActions(sFeedAction)
         MessageHelpers.showMessage(context, context!!.getString(R.string.keyword_filter_feed_loading, feed.getTitle()))
         loadFeedPage(feed, content, FeedTitles())
     }
 
-    private fun loadFeedPage(feed: BrowseSection, page: Observable<List<MediaGroup>>, feedTitles: FeedTitles) {
+    private fun loadFeedPage(feed: BrowseSection, page: Flow<List<MediaGroup>>, feedTitles: FeedTitles) {
         feedTitles.pages++
         feedTitles.pageGroups = 0
 
         // Rows come in parts
-        sFeedAction = RxHelper.execute(
+        sFeedAction = Coroutines.execute(
             page,
             { groups -> addFeedTitles(groups, feedTitles) },
             { error ->
@@ -398,7 +399,7 @@ class KeywordFilterSettingsPresenter private constructor(context: Context) : Bas
         // One at a time. The menu that started them might be gone when they finish.
         @SuppressLint("StaticFieldLeak") // made with the application context
         private var sRecognizer: SpeechRecognizer? = null
-        private var sFeedAction: Disposable? = null
+        private var sFeedAction: Job? = null
 
         @JvmStatic
         fun instance(context: Context): KeywordFilterSettingsPresenter = KeywordFilterSettingsPresenter(context)

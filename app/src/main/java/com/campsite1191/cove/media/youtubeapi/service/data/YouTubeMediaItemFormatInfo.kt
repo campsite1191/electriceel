@@ -7,15 +7,14 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatIn
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemStoryboard
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaSubtitle
 import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
+import kotlinx.coroutines.flow.Flow
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.youtubeapi.app.PoTokenGate
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.formatbuilders.hlsbuilder.YouTubeUrlListBuilder
 import com.campsite1191.cove.media.youtubeapi.formatbuilders.mpdbuilder.YouTubeMPDBuilder
 import com.campsite1191.cove.media.youtubeapi.formatbuilders.storyboard.YouTubeStoryParser
-import com.campsite1191.cove.media.youtubeapi.videoinfo.models.CaptionTrack
-import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoDetails
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoInfo
 import java.io.InputStream
 import java.util.regex.Pattern
@@ -315,8 +314,8 @@ class YouTubeMediaItemFormatInfo private constructor() : MediaItemFormatInfo {
         return YouTubeMPDBuilder.from(this).build()
     }
 
-    override fun createMpdStreamObservable(): io.reactivex.Observable<InputStream?> {
-        return RxHelper.fromCallable(this::createMpdStream)
+    override fun createMpdStreamObservable(): Flow<InputStream?> {
+        return Coroutines.fromCallable { createMpdStream() }
     }
 
     override fun createUrlList(): List<String>? {

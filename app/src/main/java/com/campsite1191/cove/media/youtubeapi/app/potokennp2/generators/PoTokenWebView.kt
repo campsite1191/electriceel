@@ -29,7 +29,6 @@ import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.potLibPrefix
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.runOnMainThread
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.stringToU8
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.u8ToBase64
-import io.reactivex.SingleEmitter
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
@@ -310,7 +309,7 @@ internal class PoTokenWebView private constructor(
     }
 
     /**
-     * Extracts and removes from the [poTokenEmitters] list a [SingleEmitter] based on its
+     * Extracts and removes from the [poTokenEmitters] list a [(String) -> Unit] based on its
      * [identifier]. The emitter is supposed to be used immediately after to either signal a success
      * or an error.
      */

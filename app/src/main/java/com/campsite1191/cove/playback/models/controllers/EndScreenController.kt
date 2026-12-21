@@ -5,15 +5,16 @@ import androidx.annotation.Nullable
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.EndScreenItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.BasePlayerController
 import com.campsite1191.cove.view.PlaybackView
 import com.campsite1191.cove.config.prefs.EndScreenData
 import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
 import com.campsite1191.cove.util.Utils
-import io.reactivex.disposables.Disposable
+import kotlinx.coroutines.Job
 import java.util.concurrent.TimeUnit
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
 /**
  * Shows the end screen the creator put over the last seconds of a video (YouTube's end screen), if enabled (see EndScreenData).<br/>
@@ -33,8 +34,8 @@ class EndScreenController : BasePlayerController(), OnDataChange {
     private var mItems: List<EndScreenItem>? = null
     private var mIsFetchStarted = false
     private var mShown: List<EndScreenItem> = emptyList()
-    private var mPollAction: Disposable? = null
-    private var mFetchAction: Disposable? = null
+    private var mPollAction: Job? = null
+    private var mFetchAction: Job? = null
 
     override fun onInit() {
         mData = EndScreenData.instance(getContext())
@@ -103,7 +104,7 @@ class EndScreenController : BasePlayerController(), OnDataChange {
     }
 
     private fun reset(videoId: String?) {
-        RxHelper.disposeActions(mFetchAction)
+        Coroutines.disposeActions(mFetchAction)
         mVideoId = videoId
         mItems = null
         mIsFetchStarted = false
@@ -127,13 +128,13 @@ class EndScreenController : BasePlayerController(), OnDataChange {
             return
         }
 
-        mPollAction = RxHelper.interval(POLL_INTERVAL_MS, TimeUnit.MILLISECONDS)
+        mPollAction = Coroutines.interval(POLL_INTERVAL_MS, TimeUnit.MILLISECONDS)
             .subscribe({ update() }, { error -> Log.e(TAG, String.format("Poll error: %s", error.message)) })
         update()
     }
 
     private fun stopPolling() {
-        RxHelper.disposeActions(mPollAction)
+        Coroutines.disposeActions(mPollAction)
     }
 
     private fun update() {

@@ -14,12 +14,11 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaSubtitle
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.NotificationState
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.PlaylistInfo
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.KeyHelpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
@@ -31,7 +30,6 @@ import com.campsite1191.cove.playback.models.ui.OptionCallback
 import com.campsite1191.cove.playback.models.ui.OptionCategory
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.ChannelPresenter
 import com.campsite1191.cove.presenter.SearchPresenter
 import com.campsite1191.cove.presenter.dialogs.CollaboratorsPresenter
@@ -40,30 +38,27 @@ import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter.VideoMenu
 import com.campsite1191.cove.config.presenters.settings.AutoFrameRateSettingsPresenter
 import com.campsite1191.cove.playback.exoplayer.other.StyledCaptions
 import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
-import com.campsite1191.cove.playback.exoplayer.selector.track.MediaTrack
 import com.campsite1191.cove.playback.exoplayer.selector.track.SubtitleTrack
 import com.campsite1191.cove.manager.ChildModeManager
 import com.campsite1191.cove.manager.DescriptionTimestamps
-import com.campsite1191.cove.manager.DescriptionTimestamps.Timestamp
 import com.campsite1191.cove.manager.DescriptionVideoLinks
-import com.campsite1191.cove.manager.DescriptionVideoLinks.VideoLink
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.manager.MusicAutoplayManager
 import com.campsite1191.cove.manager.SubscriptionsManager
 import com.campsite1191.cove.config.prefs.PlayerClockData
 import com.campsite1191.cove.config.prefs.PlayerData
-import com.campsite1191.cove.config.prefs.SearchData
 import com.campsite1191.cove.config.prefs.SecondSubtitlesData
 import com.campsite1191.cove.util.AppDialogUtil
 import com.campsite1191.cove.util.ErrorMessages
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeSignInService
-import io.reactivex.Observable
-import io.reactivex.disposables.Disposable
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.Job
 import java.util.Collections
 import java.util.Locale
 import java.util.regex.Pattern
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
 open class PlayerUIController : BasePlayerController() {
     private val mHandler: Handler
@@ -97,7 +92,7 @@ open class PlayerUIController : BasePlayerController() {
     @Nullable
     private var mOriginalSubtitlesVideoId: String? = null
     private var mPlaylistInfos: List<PlaylistInfo>? = null
-    private var mPlaylistInfosAction: Disposable? = null
+    private var mPlaylistInfosAction: Job? = null
     private var mEngineReady = false
     private var mIsMetadataLoaded = false
     private var mRatingCount = 0 // the like and dislike presses
@@ -849,7 +844,7 @@ open class PlayerUIController : BasePlayerController() {
         val rating = ++mRatingCount
         val videoId = video.videoId
 
-        RxHelper.execute(request.call(video.mediaItem ?: video.toMediaItem()), null, { error ->
+        Coroutines.execute(request.call(video.mediaItem ?: video.toMediaItem()), null, { error ->
             Log.e(TAG, String.format("Can't rate the video: %s", error?.message))
 
             if (isPlayerVideo(videoId)) {
@@ -1158,7 +1153,7 @@ open class PlayerUIController : BasePlayerController() {
 
         val observable = callable.call(video.mediaItem ?: video.toMediaItem())
 
-        RxHelper.execute(observable)
+        Coroutines.execute(observable)
     }
 
     private fun handleBackKey(keyCode: Int): Boolean {
@@ -1362,7 +1357,7 @@ open class PlayerUIController : BasePlayerController() {
         val videoId = video.videoId
         mPlaylistInfos = null
         // The answer for the previous video, when it comes late, isn't this one's
-        RxHelper.disposeActions(mPlaylistInfosAction)
+        Coroutines.disposeActions(mPlaylistInfosAction)
         mPlaylistInfosAction =
             YouTubeServiceManager.instance().getMediaItemService().getPlaylistsInfoObserve(videoId)
                 .subscribe(
@@ -1755,7 +1750,7 @@ open class PlayerUIController : BasePlayerController() {
     }
 
     private fun interface MediaItemObservable {
-        fun call(item: MediaItem): Observable<Void>
+        fun call(item: MediaItem): Flow<Unit>
     }
 
     companion object {

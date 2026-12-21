@@ -8,7 +8,7 @@ import com.campsite1191.cove.media.googlecommon.common.helpers.ConnectionErrors
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.prefs.GlobalPreferences
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.youtubeapi.app.PoTokenGate
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
@@ -24,7 +24,6 @@ import com.campsite1191.cove.media.youtubeapi.videoinfo.models.TranslationLangua
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoInfo
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoInfoHls
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoInfoReel
-import com.campsite1191.cove.media.youtubeapi.videoinfo.models.formats.AdaptiveVideoFormat
 import java.net.ConnectException
 import java.util.concurrent.Callable
 import java.util.concurrent.FutureTask
@@ -744,7 +743,7 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
             mTranslationLanguagesCheck = check
         }
 
-        RxHelper.runAsync(check)
+        Coroutines.runAsync(check)
 
         return check
     }
@@ -774,10 +773,10 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
      */
     fun getCaptionTracks(videoId: String): List<CaptionTrack> {
         val info = getVideoInfo(SUBTITLES_CLIENT, videoId, null)
-            ?: throw IllegalStateException(RxHelper.NULL_RESULT + ": " + RetrofitHelper.takeNoAnswerReason())
+            ?: throw IllegalStateException(Coroutines.NULL_RESULT + ": " + RetrofitHelper.takeNoAnswerReason())
 
         if (info.isUnplayable()) {
-            throw IllegalStateException(RxHelper.NULL_RESULT + ": " + SUBTITLES_CLIENT + " " + info.getPlayabilityStatusName() + " "
+            throw IllegalStateException(Coroutines.NULL_RESULT + ": " + SUBTITLES_CLIENT + " " + info.getPlayabilityStatusName() + " "
                     + info.getPlayabilityStatus())
         }
 

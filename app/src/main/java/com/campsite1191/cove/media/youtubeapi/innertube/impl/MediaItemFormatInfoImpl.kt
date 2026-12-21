@@ -9,7 +9,7 @@ import com.campsite1191.cove.util.helpers.Helpers
 import android.util.Log
 import com.campsite1191.cove.util.querystringparser.UrlQueryString
 import com.campsite1191.cove.util.querystringparser.UrlQueryStringFactory
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.youtubeapi.app.PoTokenGate
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
@@ -40,10 +40,12 @@ import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaItemStory
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.DashInfo
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoInfo
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoUrlHolder
-import io.reactivex.Observable
+import kotlinx.coroutines.flow.Flow
 import java.io.InputStream
 import java.util.regex.Pattern
 import kotlin.math.pow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.first
 
 private const val PARAM_EVENT_ID = "ei"
 private const val PARAM_VM = "vm"
@@ -260,8 +262,8 @@ internal data class MediaItemFormatInfoImpl(private val playerResult: PlayerResu
         return YouTubeMPDBuilder.from(this).build()
     }
 
-    override fun createMpdStreamObservable(): Observable<InputStream?> {
-        return RxHelper.fromCallable(this::createMpdStream)
+    override fun createMpdStreamObservable(): Flow<InputStream?> {
+        return Coroutines.fromCallable { createMpdStream() }
     }
 
     override fun createUrlList(): List<String>? {

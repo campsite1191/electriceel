@@ -37,9 +37,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import io.reactivex.Observable;
-import io.reactivex.subjects.PublishSubject;
 
+import com.campsite1191.cove.coroutines.TestFlows;
+import com.campsite1191.cove.coroutines.TestSubject;
+import kotlinx.coroutines.flow.Flow;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -87,9 +88,9 @@ public class HiddenVideoResolverTest {
     private AiSListFilterData mAiSListData;
     private boolean mIsNetworkDown;
     private List<String> mMemberships = Collections.singletonList("UCmember");
-    private PublishSubject<List<String>> mPendingMemberships; // the next reads end when the test says
+    private TestSubject<List<String>> mPendingMemberships; // the next reads end when the test says
     private int mMembershipReads;
-    private PublishSubject<Map<String, String>> mPendingSubscriptions; // the next reads end when the test says
+    private TestSubject<Map<String, String>> mPendingSubscriptions; // the next reads end when the test says
     private int mSubscriptionReads;
 
     @Before
@@ -141,13 +142,13 @@ public class HiddenVideoResolverTest {
     @Test
     public void subscribedChannelNeverAppears() {
         ChannelGroupFilterData.instance(mContext).setSubscribedHidden(MediaGroup.TYPE_HOME, true);
-        PublishSubject<Map<String, String>> subscriptions = PublishSubject.create();
+        TestSubject<Map<String, String>> subscriptions = new TestSubject<>();
         mPendingSubscriptions = subscriptions;
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
-        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createRow(createVideo("fexl", "Fexl"), createVideo("human", HUMAN_CHANNEL))),
-                home).subscribe(shown::add);
+        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createVideo("fexl", "Fexl"), createVideo("human", HUMAN_CHANNEL))),
+                home), shown::add);
 
         assertTrue(shown.isEmpty());
 
@@ -169,8 +170,8 @@ public class HiddenVideoResolverTest {
         ChannelGroupFilterData.instance(mContext).setHidden(ChannelGroupFilterData.AREA_HOME_SUBSCRIPTIONS_ROW, true);
         List<MediaGroup> shown = new ArrayList<>();
 
-        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createRow(createVideo("human", HUMAN_CHANNEL))),
-                createSection(MediaGroup.TYPE_HOME)).subscribe(shown::add);
+        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createVideo("human", HUMAN_CHANNEL))),
+                createSection(MediaGroup.TYPE_HOME)), shown::add);
 
         assertEquals(1, shown.size());
         assertEquals(1, mSubscriptionReads);
@@ -178,15 +179,15 @@ public class HiddenVideoResolverTest {
 
     @Test
     public void nothingWaitsForTheSubscriptionsWhereNoChannelIsHidden() {
-        mPendingSubscriptions = PublishSubject.create();
+        mPendingSubscriptions = new TestSubject<>();
         List<MediaGroup> shown = new ArrayList<>();
 
-        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createRow(createVideo("human", HUMAN_CHANNEL))),
-                createSection(MediaGroup.TYPE_HOME)).subscribe(shown::add);
+        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createVideo("human", HUMAN_CHANNEL))),
+                createSection(MediaGroup.TYPE_HOME)), shown::add);
         ChannelGroupFilterData.instance(mContext).setSubscribedHidden(MediaGroup.TYPE_HOME, true);
-        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createRow(createVideo("human", HUMAN_CHANNEL))),
-                createSection(MediaGroup.TYPE_GAMING)).subscribe(shown::add);
-        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createRow(createVideo("human", HUMAN_CHANNEL))), null).subscribe(shown::add);
+        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createVideo("human", HUMAN_CHANNEL))),
+                createSection(MediaGroup.TYPE_GAMING)), shown::add);
+        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createVideo("human", HUMAN_CHANNEL))), null), shown::add);
 
         assertEquals(3, shown.size());
         assertEquals(0, mSubscriptionReads);
@@ -197,13 +198,13 @@ public class HiddenVideoResolverTest {
      */
     @Test
     public void membersVideoWaitsForTheMemberships() {
-        PublishSubject<List<String>> memberships = PublishSubject.create();
+        TestSubject<List<String>> memberships = new TestSubject<>();
         mPendingMemberships = memberships;
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
-        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createRow(createMembersVideo("members1"), createVideo("human", HUMAN_CHANNEL))),
-                home).subscribe(shown::add);
+        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createMembersVideo("members1"), createVideo("human", HUMAN_CHANNEL))),
+                home), shown::add);
 
         assertTrue(shown.isEmpty());
 
@@ -222,8 +223,8 @@ public class HiddenVideoResolverTest {
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
-        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createRow(createMembersVideo("members1"), createVideo("human", HUMAN_CHANNEL))),
-                home).subscribe(shown::add);
+        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createMembersVideo("members1"), createVideo("human", HUMAN_CHANNEL))),
+                home), shown::add);
 
         assertEquals(1, mMembershipReads);
         VideoGroup group = VideoGroup.from(shown.get(0), home);
@@ -236,11 +237,11 @@ public class HiddenVideoResolverTest {
      */
     @Test
     public void otherVideosDontWaitForTheMemberships() {
-        mPendingMemberships = PublishSubject.create();
+        mPendingMemberships = new TestSubject<>();
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
-        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createRow(createVideo("human", HUMAN_CHANNEL))), home).subscribe(shown::add);
+        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createVideo("human", HUMAN_CHANNEL))), home), shown::add);
 
         assertEquals(1, shown.size());
         assertEquals(0, mMembershipReads);
@@ -252,13 +253,13 @@ public class HiddenVideoResolverTest {
     @Test
     public void membersVideoWaitsAlongTheOtherLookups() {
         setMode(mCollaborationsData, CollaborationsData.MODE_HIDE);
-        PublishSubject<List<String>> memberships = PublishSubject.create();
+        TestSubject<List<String>> memberships = new TestSubject<>();
         mPendingMemberships = memberships;
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
-        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createRow(createMembersVideo("members1"), createVideo("collab", COLLABORATION))),
-                home).subscribe(shown::add);
+        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createMembersVideo("members1"), createVideo("collab", COLLABORATION))),
+                home), shown::add);
 
         // The names were searched: held for the memberships alone
         assertTrue(mSearches.contains(COLLABORATION));
@@ -274,14 +275,13 @@ public class HiddenVideoResolverTest {
 
     @Test
     public void collaborationNeverAppears() {
-        PublishSubject<List<String>> firstSearch = PublishSubject.create(); // ends when the test says
+        TestSubject<List<String>> firstSearch = new TestSubject<>(); // ends when the test says
         CollaborationManager.instance(mContext).resetForTesting(query -> COLLABORATION.equals(query) ? firstSearch : search(query));
         setMode(mCollaborationsData, CollaborationsData.MODE_HIDE);
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
-        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createRow(createVideo("collab", COLLABORATION), createVideo("solo", "Sidemen"))), home)
-                .subscribe(shown::add);
+        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createVideo("collab", COLLABORATION), createVideo("solo", "Sidemen"))), home), shown::add);
 
         // Held while the names are searched
         assertTrue(shown.isEmpty());
@@ -301,8 +301,7 @@ public class HiddenVideoResolverTest {
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
-        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createRow(createVideo("collab", COLLABORATION), createVideo("duo", DUO))), home)
-                .subscribe(shown::add);
+        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createVideo("collab", COLLABORATION), createVideo("duo", DUO))), home), shown::add);
 
         VideoGroup group = VideoGroup.from(shown.get(0), home);
         assertEquals(2, group.getSize());
@@ -312,14 +311,13 @@ public class HiddenVideoResolverTest {
 
     @Test
     public void watchLaterVideoNeverAppears() {
-        PublishSubject<List<String>> load = PublishSubject.create(); // ends when the test says
+        TestSubject<List<String>> load = new TestSubject<>(); // ends when the test says
         WatchLaterManager.instance(mContext).resetForTesting(() -> load, () -> "one@example.com");
         setMode(mWatchLaterData, WatchLaterData.MODE_HIDE);
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
-        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createRow(createVideo("later", HUMAN_CHANNEL), createVideo("fresh", HUMAN_CHANNEL))), home)
-                .subscribe(shown::add);
+        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createVideo("later", HUMAN_CHANNEL), createVideo("fresh", HUMAN_CHANNEL))), home), shown::add);
 
         // Held while Watch later is read
         assertTrue(shown.isEmpty());
@@ -339,8 +337,7 @@ public class HiddenVideoResolverTest {
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
-        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createRow(createVideo("later", HUMAN_CHANNEL), createVideo("fresh", HUMAN_CHANNEL))), home)
-                .subscribe(shown::add);
+        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createVideo("later", HUMAN_CHANNEL), createVideo("fresh", HUMAN_CHANNEL))), home), shown::add);
 
         VideoGroup group = VideoGroup.from(shown.get(0), home);
         assertEquals(2, group.getSize());
@@ -350,14 +347,13 @@ public class HiddenVideoResolverTest {
 
     @Test
     public void listedChannelNeverAppears() {
-        PublishSubject<Map<String, String>> aiLookup = PublishSubject.create();
+        TestSubject<Map<String, String>> aiLookup = new TestSubject<>();
         AiSListManager.instance(mContext).setHandleLookupForTesting(videoId -> "ai".equals(videoId) ? aiLookup : lookupHandle(videoId));
         mAiSListData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HOME, true);
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
-        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createRow(createVideo("ai", AI_CHANNEL), createVideo("human", HUMAN_CHANNEL))), home)
-                .subscribe(shown::add);
+        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createVideo("ai", AI_CHANNEL), createVideo("human", HUMAN_CHANNEL))), home), shown::add);
 
         // Held while the handles are looked up
         assertTrue(shown.isEmpty());
@@ -373,14 +369,14 @@ public class HiddenVideoResolverTest {
 
     @Test
     public void listedChannelNeverAppearsInSuggestions() {
-        PublishSubject<Map<String, String>> aiLookup = PublishSubject.create();
+        TestSubject<Map<String, String>> aiLookup = new TestSubject<>();
         AiSListManager.instance(mContext).setHandleLookupForTesting(videoId -> "ai".equals(videoId) ? aiLookup : lookupHandle(videoId));
         mAiSListData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_SUGGESTIONS, true);
         MediaGroup suggestions = new TestMediaGroup(MediaGroup.TYPE_SUGGESTIONS, createVideo("ai", AI_CHANNEL), createVideo("human", HUMAN_CHANNEL));
         List<List<MediaGroup>> shown = new ArrayList<>();
 
-        // The player's rows have no sidebar section (see SuggestionsController)
-        HiddenVideoResolver.resolveGroups(mContext, Observable.just(Collections.singletonList(suggestions)), null).subscribe(shown::add);
+        TestFlows.subscribe(// The player's rows have no sidebar section (see SuggestionsController)
+        HiddenVideoResolver.resolveGroups(mContext, TestFlows.just(Collections.singletonList(suggestions)), null), shown::add);
 
         assertTrue(shown.isEmpty());
 
@@ -399,8 +395,8 @@ public class HiddenVideoResolverTest {
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         MediaGroup row = createRow(createVideo("ai", AI_CHANNEL), createVideo("ai2", AI_CHANNEL), createVideo("human", HUMAN_CHANNEL));
 
-        HiddenVideoResolver.resolveGroup(mContext, Observable.just(row), home).subscribe();
-        HiddenVideoResolver.resolveGroup(mContext, Observable.just(row), home).subscribe();
+        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(row), home));
+        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(row), home));
 
         // One lookup per channel name, not per card, and none the second time
         assertEquals(Arrays.asList("ai", "human"), mHandleLookups);
@@ -417,9 +413,8 @@ public class HiddenVideoResolverTest {
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
-        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createRow(createVideo("ai", AI_CHANNEL), createVideo("collab", COLLABORATION),
-                createVideo("later", HUMAN_CHANNEL))), home)
-                .subscribe(shown::add);
+        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createVideo("ai", AI_CHANNEL), createVideo("collab", COLLABORATION),
+                createVideo("later", HUMAN_CHANNEL))), home), shown::add);
 
         assertEquals(1, shown.size());
         assertEquals(3, VideoGroup.from(shown.get(0), home).getSize());
@@ -430,17 +425,17 @@ public class HiddenVideoResolverTest {
         MediaGroup row = createRow(createVideo("ai", AI_CHANNEL), createVideo("collab", COLLABORATION));
         List<MediaGroup> shown = new ArrayList<>();
 
-        // Both are off
-        HiddenVideoResolver.resolveGroup(mContext, Observable.just(row), createSection(MediaGroup.TYPE_HOME)).subscribe(shown::add);
+        TestFlows.subscribe(// Both are off
+        HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(row), createSection(MediaGroup.TYPE_HOME)), shown::add);
 
         // Not picked there: collaborations and Watch later only in Home, AiSList only in Search
         setMode(mCollaborationsData, CollaborationsData.MODE_HIDE);
         setMode(mWatchLaterData, WatchLaterData.MODE_HIDE);
         mAiSListData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_SEARCH, true);
-        HiddenVideoResolver.resolveGroup(mContext, Observable.just(row), createSection(MediaGroup.TYPE_GAMING)).subscribe(shown::add);
+        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(row), createSection(MediaGroup.TYPE_GAMING)), shown::add);
 
-        // No sidebar section, and neither search nor a channel page
-        HiddenVideoResolver.resolveGroup(mContext, Observable.just(row), null).subscribe(shown::add);
+        TestFlows.subscribe(// No sidebar section, and neither search nor a channel page
+        HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(row), null), shown::add);
 
         assertEquals(3, shown.size());
         assertTrue(mSearches.isEmpty());
@@ -450,14 +445,14 @@ public class HiddenVideoResolverTest {
 
     @Test
     public void rowsKeepTheirOrder() {
-        PublishSubject<List<String>> firstSearch = PublishSubject.create();
+        TestSubject<List<String>> firstSearch = new TestSubject<>();
         CollaborationManager.instance(mContext).resetForTesting(query -> COLLABORATION.equals(query) ? firstSearch : search(query));
         setMode(mCollaborationsData, CollaborationsData.MODE_HIDE);
         List<MediaGroup> first = Collections.singletonList(createRow(createVideo("collab", COLLABORATION)));
         List<MediaGroup> second = Collections.singletonList(createRow(createVideo("solo", "Sidemen")));
         List<List<MediaGroup>> shown = new ArrayList<>();
 
-        HiddenVideoResolver.resolveGroups(mContext, Observable.just(first, second), createSection(MediaGroup.TYPE_HOME)).subscribe(shown::add);
+        TestFlows.subscribe(HiddenVideoResolver.resolveGroups(mContext, TestFlows.just(first, second), createSection(MediaGroup.TYPE_HOME)), shown::add);
 
         // The second needs nothing but waits for the first
         assertTrue(shown.isEmpty());
@@ -470,7 +465,7 @@ public class HiddenVideoResolverTest {
 
     @Test
     public void nextRowsAreLookedUpWhileTheOnesBeforeAreHeld() {
-        PublishSubject<Map<String, String>> aiLookup = PublishSubject.create(); // ends when the test says
+        TestSubject<Map<String, String>> aiLookup = new TestSubject<>(); // ends when the test says
         AiSListManager.instance(mContext).setHandleLookupForTesting(videoId -> "ai".equals(videoId) ? aiLookup : lookupHandle(videoId));
         mAiSListData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HOME, true);
         List<MediaGroup> first = Collections.singletonList(createRow(createVideo("ai", AI_CHANNEL)));
@@ -478,8 +473,7 @@ public class HiddenVideoResolverTest {
         List<MediaGroup> third = Collections.singletonList(createRow(createVideo("solo", "Sidemen")));
         List<List<MediaGroup>> shown = new ArrayList<>();
 
-        HiddenVideoResolver.resolveGroups(mContext, Observable.just(first, second, third), createSection(MediaGroup.TYPE_HOME))
-                .subscribe(shown::add);
+        TestFlows.subscribe(HiddenVideoResolver.resolveGroups(mContext, TestFlows.just(first, second, third), createSection(MediaGroup.TYPE_HOME)), shown::add);
 
         // The second is looked up meanwhile, the third waits for a place
         assertTrue(shown.isEmpty());
@@ -505,7 +499,7 @@ public class HiddenVideoResolverTest {
         MediaGroup search = createGroup(MediaGroup.TYPE_SEARCH, null, createVideo("collab", COLLABORATION), createVideo("duo", DUO));
         MediaGroup channel = createGroup(MediaGroup.TYPE_CHANNEL, "UCsidemen", createVideo("collab", COLLABORATION));
 
-        HiddenVideoResolver.resolveGroups(mContext, Observable.just(Arrays.asList(search, channel)), null).subscribe(shown::add);
+        TestFlows.subscribe(HiddenVideoResolver.resolveGroups(mContext, TestFlows.just(Arrays.asList(search, channel)), null), shown::add);
 
         VideoGroup searchGroup = VideoGroup.from(shown.get(0).get(0));
         assertEquals(2, searchGroup.getSize());
@@ -519,8 +513,8 @@ public class HiddenVideoResolverTest {
         setMode(mCollaborationsData, CollaborationsData.MODE_HIDE);
         List<MediaGroup> shown = new ArrayList<>();
 
-        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createGroup(MediaGroup.TYPE_CHANNEL_UPLOADS, "UCsidemen",
-                createVideo("collab", COLLABORATION), createVideo("solo", "Sidemen"))), null).subscribe(shown::add);
+        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createGroup(MediaGroup.TYPE_CHANNEL_UPLOADS, "UCsidemen",
+                createVideo("collab", COLLABORATION), createVideo("solo", "Sidemen"))), null), shown::add);
 
         VideoGroup group = VideoGroup.from(shown.get(0));
         assertEquals(1, group.getSize());
@@ -535,10 +529,8 @@ public class HiddenVideoResolverTest {
         List<MediaGroup> shown = new ArrayList<>();
 
         try {
-            HiddenVideoResolver.resolveGroup(mContext, Observable.just(createGroup(MediaGroup.TYPE_SEARCH, null, createVideo("collab", COLLABORATION))), null)
-                    .subscribe(shown::add);
-            HiddenVideoResolver.resolveGroup(mContext, Observable.just(createGroup(MediaGroup.TYPE_CHANNEL, "UCsidemen", createVideo("collab", COLLABORATION))), null)
-                    .subscribe(shown::add);
+            TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createGroup(MediaGroup.TYPE_SEARCH, null, createVideo("collab", COLLABORATION))), null), shown::add);
+            TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createGroup(MediaGroup.TYPE_CHANNEL, "UCsidemen", createVideo("collab", COLLABORATION))), null), shown::add);
 
             assertTrue(mSearches.isEmpty());
             assertFalse(VideoGroup.from(shown.get(0)).get(0).isCollaboration);
@@ -558,8 +550,8 @@ public class HiddenVideoResolverTest {
         setMode(mWatchLaterData, WatchLaterData.MODE_HIDE);
         List<MediaGroup> shown = new ArrayList<>();
 
-        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createGroup(MediaGroup.TYPE_CHANNEL_UPLOADS, "VLPLxxxx",
-                createVideo("collab", COLLABORATION), createVideo("later", HUMAN_CHANNEL))), null).subscribe(shown::add);
+        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createGroup(MediaGroup.TYPE_CHANNEL_UPLOADS, "VLPLxxxx",
+                createVideo("collab", COLLABORATION), createVideo("later", HUMAN_CHANNEL))), null), shown::add);
 
         assertTrue(mSearches.isEmpty());
         assertEquals(0, mWatchLaterLoads);
@@ -580,11 +572,10 @@ public class HiddenVideoResolverTest {
         laterInPlaylist.playlistId = "PLplaying";
         List<MediaGroup> shown = new ArrayList<>();
 
-        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createGroup(MediaGroup.TYPE_SUGGESTIONS, null,
-                createVideo("collab", COLLABORATION), createVideo("later", HUMAN_CHANNEL), createVideo("fresh", HUMAN_CHANNEL))), null)
-                .subscribe(shown::add);
-        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createGroup(MediaGroup.TYPE_SUGGESTIONS, null,
-                collabInPlaylist, laterInPlaylist)), null).subscribe(shown::add);
+        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createGroup(MediaGroup.TYPE_SUGGESTIONS, null,
+                createVideo("collab", COLLABORATION), createVideo("later", HUMAN_CHANNEL), createVideo("fresh", HUMAN_CHANNEL))), null), shown::add);
+        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createGroup(MediaGroup.TYPE_SUGGESTIONS, null,
+                collabInPlaylist, laterInPlaylist)), null), shown::add);
 
         assertTrue(mSearches.contains(COLLABORATION));
         assertEquals(1, mWatchLaterLoads);
@@ -611,8 +602,8 @@ public class HiddenVideoResolverTest {
         Video fresh = suggestions.get(0);
         Video playing = suggestions.get(1);
 
-        // The list is read, then both are added to it in the app
-        WatchLaterManager.instance(mContext).resolve().subscribe();
+        TestFlows.subscribe(// The list is read, then both are added to it in the app
+        WatchLaterManager.instance(mContext).resolve());
         WatchLaterManager.onPlaylistEdited(mContext, WatchLaterManager.WATCH_LATER_PLAYLIST_ID, fresh, true);
         WatchLaterManager.onPlaylistEdited(mContext, WatchLaterManager.WATCH_LATER_PLAYLIST_ID, playing, true);
 
@@ -637,8 +628,8 @@ public class HiddenVideoResolverTest {
         setMode(mWatchLaterData, WatchLaterData.MODE_MARK);
         List<MediaGroup> shown = new ArrayList<>();
 
-        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createGroup(MediaGroup.TYPE_SUGGESTIONS, null,
-                createVideo("later", HUMAN_CHANNEL), createVideo("fresh", HUMAN_CHANNEL))), null).subscribe(shown::add);
+        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createGroup(MediaGroup.TYPE_SUGGESTIONS, null,
+                createVideo("later", HUMAN_CHANNEL), createVideo("fresh", HUMAN_CHANNEL))), null), shown::add);
 
         VideoGroup group = VideoGroup.from(shown.get(0));
         assertTrue(group.get(0).isInWatchLater);
@@ -660,8 +651,8 @@ public class HiddenVideoResolverTest {
         setMode(mWatchLaterData, WatchLaterData.MODE_MARK);
         List<MediaGroup> shown = new ArrayList<>();
 
-        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createGroup(MediaGroup.TYPE_SEARCH, null,
-                createVideo("later", HUMAN_CHANNEL), createVideo("fresh", HUMAN_CHANNEL))), null).subscribe(shown::add);
+        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createGroup(MediaGroup.TYPE_SEARCH, null,
+                createVideo("later", HUMAN_CHANNEL), createVideo("fresh", HUMAN_CHANNEL))), null), shown::add);
 
         VideoGroup group = VideoGroup.from(shown.get(0));
         assertTrue(group.get(0).isInWatchLater);
@@ -679,8 +670,7 @@ public class HiddenVideoResolverTest {
         collaboration.channelId = "UChuman"; // the card has the uploader's
         List<MediaGroup> shown = new ArrayList<>();
 
-        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createRow(collaboration, createVideo("human", HUMAN_CHANNEL))), home)
-                .subscribe(shown::add);
+        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(collaboration, createVideo("human", HUMAN_CHANNEL))), home), shown::add);
 
         VideoGroup group = VideoGroup.from(shown.get(0), home);
         assertEquals(1, group.getSize());
@@ -701,8 +691,8 @@ public class HiddenVideoResolverTest {
         List<MediaGroup> shown = new ArrayList<>();
 
         try {
-            HiddenVideoResolver.resolveGroup(mContext, Observable.just(createGroup(MediaGroup.TYPE_SEARCH, null,
-                    createVideo("aicollab", AI_COLLABORATION), createVideo("human", HUMAN_CHANNEL))), null).subscribe(shown::add);
+            TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createGroup(MediaGroup.TYPE_SEARCH, null,
+                    createVideo("aicollab", AI_COLLABORATION), createVideo("human", HUMAN_CHANNEL))), null), shown::add);
 
             VideoGroup group = VideoGroup.from(shown.get(0));
             assertEquals(2, group.getSize());
@@ -726,7 +716,7 @@ public class HiddenVideoResolverTest {
         channel.title = AI_CHANNEL;
         List<MediaGroup> shown = new ArrayList<>();
 
-        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createRow(createVideo("ai", AI_CHANNEL), channel)), home).subscribe(shown::add);
+        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createVideo("ai", AI_CHANNEL), channel)), home), shown::add);
 
         // The video is hidden, the channel only marked, though the list hides there
         mAiSListData.setMarkMode(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.MARK_MODE_MARK_ONLY_SECTIONS);
@@ -751,8 +741,8 @@ public class HiddenVideoResolverTest {
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
-        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createRow(createVideo("renamed", "News Daily"),
-                createVideo("human", HUMAN_CHANNEL))), home).subscribe(shown::add);
+        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createVideo("renamed", "News Daily"),
+                createVideo("human", HUMAN_CHANNEL))), home), shown::add);
 
         VideoGroup group = VideoGroup.from(shown.get(0), home);
         assertEquals(1, group.getSize());
@@ -768,8 +758,7 @@ public class HiddenVideoResolverTest {
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
-        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createRow(createVideo("fake", NEWS), createVideo("news", NEWS))), home)
-                .subscribe(shown::add);
+        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createVideo("fake", NEWS), createVideo("news", NEWS))), home), shown::add);
 
         VideoGroup group = VideoGroup.from(shown.get(0), home);
         assertEquals(1, group.getSize());
@@ -778,13 +767,13 @@ public class HiddenVideoResolverTest {
 
     @Test
     public void cardOfBlockedNameIsHeldWhileItsVideoIsLookedUp() {
-        PublishSubject<Map<String, String>> fakeLookup = PublishSubject.create();
+        TestSubject<Map<String, String>> fakeLookup = new TestSubject<>();
         BlockedChannelManager.instance(mContext).resetForTesting(videoId -> "fake".equals(videoId) ? fakeLookup : lookupHandle(videoId));
         BlockedChannelData.instance(mContext).addChannel(NEWS_ID, NEWS);
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
-        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createRow(createVideo("fake", NEWS))), home).subscribe(shown::add);
+        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createVideo("fake", NEWS))), home), shown::add);
 
         assertTrue(shown.isEmpty());
 
@@ -805,8 +794,7 @@ public class HiddenVideoResolverTest {
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
-        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createRow(createVideo("fake", NEWS), createVideo("human", HUMAN_CHANNEL))), home)
-                .subscribe(shown::add);
+        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createVideo("fake", NEWS), createVideo("human", HUMAN_CHANNEL))), home), shown::add);
 
         VideoGroup group = VideoGroup.from(shown.get(0), home);
         assertEquals(1, group.getSize());
@@ -822,8 +810,7 @@ public class HiddenVideoResolverTest {
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
-        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createRow(createVideo("ai", AI_CHANNEL), createVideo("human", HUMAN_CHANNEL))), home)
-                .subscribe(shown::add);
+        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createVideo("ai", AI_CHANNEL), createVideo("human", HUMAN_CHANNEL))), home), shown::add);
 
         assertEquals(Arrays.asList("ai", "human"), mHandleLookups);
         VideoGroup group = VideoGroup.from(shown.get(0), home);
@@ -840,8 +827,7 @@ public class HiddenVideoResolverTest {
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
-        HiddenVideoResolver.resolveGroup(mContext, Observable.just(createRow(createVideo("fake", NEWS), createVideo("human", HUMAN_CHANNEL))), home)
-                .subscribe(shown::add);
+        TestFlows.subscribe(HiddenVideoResolver.resolveGroup(mContext, TestFlows.just(createRow(createVideo("fake", NEWS), createVideo("human", HUMAN_CHANNEL))), home), shown::add);
 
         assertTrue(mHandleLookups.isEmpty());
         VideoGroup group = VideoGroup.from(shown.get(0), home);
@@ -849,48 +835,48 @@ public class HiddenVideoResolverTest {
         assertEquals("human", group.get(0).videoId);
     }
 
-    private Observable<List<String>> search(String query) {
+    private Flow<List<String>> search(String query) {
         mSearches.add(query);
 
         if (mIsNetworkDown) {
-            return Observable.error(new IllegalStateException("No network"));
+            return TestFlows.error(new IllegalStateException("No network"));
         }
 
         List<String> names = SEARCH_RESULTS.get(query);
 
-        return Observable.just(names != null ? names : Collections.emptyList());
+        return TestFlows.just(names != null ? names : Collections.emptyList());
     }
 
-    private Observable<Map<String, String>> readSubscriptions() {
+    private Flow<Map<String, String>> readSubscriptions() {
         mSubscriptionReads++;
 
-        return mPendingSubscriptions != null ? mPendingSubscriptions : Observable.just(Collections.singletonMap("UCfexl", "Fexl"));
+        return mPendingSubscriptions != null ? mPendingSubscriptions : TestFlows.just(Collections.singletonMap("UCfexl", "Fexl"));
     }
 
-    private Observable<List<String>> readMemberships() {
+    private Flow<List<String>> readMemberships() {
         mMembershipReads++;
 
-        return mPendingMemberships != null ? mPendingMemberships : Observable.just(mMemberships);
+        return mPendingMemberships != null ? mPendingMemberships : TestFlows.just(mMemberships);
     }
 
-    private Observable<List<String>> loadWatchLater() {
+    private Flow<List<String>> loadWatchLater() {
         mWatchLaterLoads++;
 
         if (mIsNetworkDown) {
-            return Observable.error(new IllegalStateException("No network"));
+            return TestFlows.error(new IllegalStateException("No network"));
         }
 
-        return Observable.just(Collections.singletonList("later"));
+        return TestFlows.just(Collections.singletonList("later"));
     }
 
-    private Observable<Map<String, String>> lookupHandle(String videoId) {
+    private Flow<Map<String, String>> lookupHandle(String videoId) {
         mHandleLookups.add(videoId);
 
         if (mIsNetworkDown || !HANDLES.containsKey(videoId)) {
-            return Observable.error(new IllegalStateException("No handle"));
+            return TestFlows.error(new IllegalStateException("No handle"));
         }
 
-        return Observable.just(HANDLES.get(videoId));
+        return TestFlows.just(HANDLES.get(videoId));
     }
 
     private void disableAiSList() {

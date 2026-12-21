@@ -3,7 +3,7 @@ package com.campsite1191.cove.media.youtubeapi.app.potokennp2
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.PoTokenResult
 import com.campsite1191.cove.util.helpers.DeviceHelpers
 import android.util.Log
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.generators.PoTokenWebView
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.BadWebViewException
@@ -36,7 +36,7 @@ internal object WebPoTokenProvider {
         try {
             return getPoToken(videoId = videoId, forceRecreate = false)
         } catch (e: RuntimeException) {
-            // RxJava's Single wraps exceptions into RuntimeErrors, so we need to unwrap them here
+            // The old Single wrapped exceptions into RuntimeErrors, so we need to unwrap them here
             when (val cause = e.cause) {
                 is BadWebViewException -> {
                     Log.e(TAG, "Could not obtain poToken because WebView is broken", e)
@@ -194,7 +194,7 @@ internal object WebPoTokenProvider {
     fun releaseInBackground() {
         val generator = webPoTokenGenerator ?: return
 
-        RxHelper.runAsync { release(generator) }
+        Coroutines.runAsync { release(generator) }
     }
 
     private fun release(generator: PoTokenGenerator) {

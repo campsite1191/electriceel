@@ -1,4 +1,4 @@
-package com.campsite1191.cove.util.rx
+package com.campsite1191.cove.util.coroutines
 
 import org.junit.After
 import org.junit.Assert.assertNotNull

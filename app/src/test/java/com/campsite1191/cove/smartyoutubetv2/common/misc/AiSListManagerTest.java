@@ -21,8 +21,6 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
-import io.reactivex.Observable;
-import io.reactivex.subjects.PublishSubject;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -33,6 +31,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import com.campsite1191.cove.coroutines.TestFlows;
+import com.campsite1191.cove.coroutines.TestSubject;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
@@ -576,12 +576,12 @@ public class AiSListManagerTest {
         List<String> lookedUp = new ArrayList<>();
         manager.setHandleLookupForTesting(videoId -> {
             lookedUp.add(videoId);
-            return Observable.just(Collections.singletonMap("@Other", null));
+            return TestFlows.just(Collections.singletonMap("@Other", null));
         });
         Video video = createVideo("1", HUMAN_HANDLE);
         video.channelId = "UCreal";
 
-        assertEquals(Collections.singletonMap(HUMAN_HANDLE, "UCreal"), manager.getChannelHandles(video).blockingFirst());
+        assertEquals(Collections.singletonMap(HUMAN_HANDLE, "UCreal"), TestFlows.first(manager.getChannelHandles(video)));
         assertTrue(lookedUp.isEmpty());
     }
 
@@ -594,42 +594,42 @@ public class AiSListManagerTest {
         List<String> lookedUp = new ArrayList<>();
         manager.setHandleLookupForTesting(videoId -> {
             lookedUp.add(videoId);
-            return Observable.just(handles);
+            return TestFlows.just(handles);
         });
         Video video = createVideo("collab", null);
         video.author = "Fexl and Frequensi";
 
-        assertEquals(handles, manager.getChannelHandles(video).blockingFirst());
+        assertEquals(handles, TestFlows.first(manager.getChannelHandles(video)));
 
         // Kept: the card that has the handle of one of them gets both, without another lookup
         video.channelHandle = "@fexl";
 
-        assertEquals(handles, manager.getChannelHandles(video).blockingFirst());
+        assertEquals(handles, TestFlows.first(manager.getChannelHandles(video)));
         assertEquals(Collections.singletonList("collab"), lookedUp);
     }
 
     @Test
     public void cardWithoutChannelNameIsLookedUpByVideo() {
         AiSListManager manager = AiSListManager.instance(RuntimeEnvironment.getApplication());
-        manager.setHandleLookupForTesting(videoId -> Observable.just(Collections.singletonMap("@" + videoId, null)));
+        manager.setHandleLookupForTesting(videoId -> TestFlows.just(Collections.singletonMap("@" + videoId, null)));
 
-        assertEquals(Collections.singletonMap("@nameless", null), manager.getChannelHandles(createVideo("nameless", null)).blockingFirst());
+        assertEquals(Collections.singletonMap("@nameless", null), TestFlows.first(manager.getChannelHandles(createVideo("nameless", null))));
     }
 
     @Test
     public void noHandleWhenLookupFails() {
         AiSListManager manager = AiSListManager.instance(RuntimeEnvironment.getApplication());
-        manager.setHandleLookupForTesting(videoId -> Observable.error(new IllegalStateException("Offline")));
+        manager.setHandleLookupForTesting(videoId -> TestFlows.error(new IllegalStateException("Offline")));
         Video video = createVideo("1", null);
         video.author = "Someone";
 
-        assertTrue(manager.getChannelHandles(video).blockingFirst().isEmpty());
+        assertTrue(TestFlows.first(manager.getChannelHandles(video)).isEmpty());
 
         // A card without a video has nothing to look up with
         Video channel = new Video();
         channel.author = "Someone Else";
 
-        assertTrue(manager.getChannelHandles(channel).blockingFirst().isEmpty());
+        assertTrue(TestFlows.first(manager.getChannelHandles(channel)).isEmpty());
     }
 
     @Test
@@ -639,7 +639,7 @@ public class AiSListManagerTest {
         List<String> lookedUp = new ArrayList<>();
         manager.setHandleLookupForTesting(videoId -> {
             lookedUp.add(videoId);
-            return Observable.just(Collections.singletonMap("@" + videoId, null));
+            return TestFlows.just(Collections.singletonMap("@" + videoId, null));
         });
         List<List<String>> batches = new ArrayList<>();
         manager.setBatchHandleLookupForTesting(videoIds -> {
@@ -647,14 +647,14 @@ public class AiSListManagerTest {
             Map<String, VideoChannel> found = new LinkedHashMap<>();
             found.put("a", createChannel("UCalpha", "@Alpha", "Alpha"));
             found.put("b", createChannel("UCbeta", "@Beta", "Beta"));
-            return Observable.just(found);
+            return TestFlows.just(found);
         });
         Map<String, String> videoIdByKey = new LinkedHashMap<>();
         videoIdByKey.put("Alpha", "a");
         videoIdByKey.put("Beta", "b");
-        videoIdByKey.put("Gamma", "g"); // its channel has no handle the Data API knows
+        videoIdByKey.put("Gamma", "g"); TestFlows.first(// its channel has no handle the Data API knows
 
-        manager.resolveHandles(videoIdByKey).blockingFirst();
+        manager.resolveHandles(videoIdByKey));
 
         assertEquals(Collections.singletonList(Arrays.asList("a", "b", "g")), batches);
         // The one the batch didn't find is looked up on its own
@@ -663,8 +663,8 @@ public class AiSListManagerTest {
         assertEquals("@Beta", manager.getCachedHandle("Beta", -1));
         assertEquals("@g", manager.getCachedHandle("Gamma", -1));
 
-        // Known now: no lookup at all
-        manager.resolveHandles(videoIdByKey).blockingFirst();
+        TestFlows.first(// Known now: no lookup at all
+        manager.resolveHandles(videoIdByKey));
 
         assertEquals(1, batches.size());
         assertEquals(1, lookedUp.size());
@@ -680,12 +680,12 @@ public class AiSListManagerTest {
         List<String> lookedUp = new ArrayList<>();
         manager.setHandleLookupForTesting(videoId -> {
             lookedUp.add(videoId);
-            return Observable.just(Collections.singletonMap("@" + videoId, null));
+            return TestFlows.just(Collections.singletonMap("@" + videoId, null));
         });
         manager.setBatchHandleLookupForTesting(videoIds ->
-                Observable.just(Collections.singletonMap("duo", createChannel("UCdanandphil", "@danandphil", "Dan and Phil"))));
+                TestFlows.just(Collections.singletonMap("duo", createChannel("UCdanandphil", "@danandphil", "Dan and Phil"))));
 
-        manager.resolveHandles(Collections.singletonMap("Dan and Phil", "duo")).blockingFirst();
+        TestFlows.first(manager.resolveHandles(Collections.singletonMap("Dan and Phil", "duo")));
 
         assertTrue(lookedUp.isEmpty());
         assertEquals("@danandphil", manager.getCachedHandle("Dan and Phil", -1));
@@ -701,15 +701,15 @@ public class AiSListManagerTest {
         List<String> lookedUp = new ArrayList<>();
         manager.setHandleLookupForTesting(videoId -> {
             lookedUp.add(videoId);
-            return Observable.just(Collections.singletonMap("@" + videoId, null));
+            return TestFlows.just(Collections.singletonMap("@" + videoId, null));
         });
         Map<String, VideoChannel> found = new LinkedHashMap<>();
         found.put("solo", createChannel("UCfrequensi", "@Frequensyt", "Frequensi"));
         found.put("collab", createChannel("UCfexl", "@fexl", "Fexl"));
-        manager.setBatchHandleLookupForTesting(videoIds -> Observable.just(found));
+        manager.setBatchHandleLookupForTesting(videoIds -> TestFlows.just(found));
 
-        manager.resolveHandles(Collections.singletonMap("Frequensi", "solo")).blockingFirst();
-        manager.resolveHandles(Collections.singletonMap("Fexl and Frequensi", "collab")).blockingFirst();
+        TestFlows.first(manager.resolveHandles(Collections.singletonMap("Frequensi", "solo")));
+        TestFlows.first(manager.resolveHandles(Collections.singletonMap("Fexl and Frequensi", "collab")));
 
         Map<String, String> handles = new LinkedHashMap<>(); // the uploader first
         handles.put("@fexl", "UCfexl");
@@ -717,7 +717,7 @@ public class AiSListManagerTest {
         Video video = createVideo("collab", null);
         video.author = "Fexl and Frequensi";
 
-        assertEquals(handles, manager.getChannelHandles(video).blockingFirst());
+        assertEquals(handles, TestFlows.first(manager.getChannelHandles(video)));
         assertTrue(lookedUp.isEmpty());
     }
 
@@ -734,17 +734,17 @@ public class AiSListManagerTest {
         collaborators.put("@Frequensyt", null);
         manager.setHandleLookupForTesting(videoId -> {
             lookedUp.add(videoId);
-            return Observable.just(collaborators);
+            return TestFlows.just(collaborators);
         });
         manager.setBatchHandleLookupForTesting(videoIds ->
-                Observable.just(Collections.singletonMap("collab", createChannel("UCfexl", "@fexl", "Fexl"))));
+                TestFlows.just(Collections.singletonMap("collab", createChannel("UCfexl", "@fexl", "Fexl"))));
 
-        manager.resolveHandles(Collections.singletonMap("Fexl and Frequensi", "collab")).blockingFirst();
+        TestFlows.first(manager.resolveHandles(Collections.singletonMap("Fexl and Frequensi", "collab")));
 
         assertEquals(Collections.singletonList("collab"), lookedUp);
         Video video = createVideo("collab", null);
         video.author = "Fexl and Frequensi";
-        assertEquals(collaborators, manager.getChannelHandles(video).blockingFirst());
+        assertEquals(collaborators, TestFlows.first(manager.getChannelHandles(video)));
     }
 
     @Test
@@ -754,18 +754,18 @@ public class AiSListManagerTest {
         List<String> lookedUp = new ArrayList<>();
         manager.setHandleLookupForTesting(videoId -> {
             lookedUp.add(videoId);
-            return Observable.just(Collections.singletonMap("@" + videoId, null));
+            return TestFlows.just(Collections.singletonMap("@" + videoId, null));
         });
         List<List<String>> batches = new ArrayList<>();
         manager.setBatchHandleLookupForTesting(videoIds -> {
             batches.add(videoIds);
-            return Observable.just(Collections.<String, VideoChannel>emptyMap());
+            return TestFlows.just(Collections.<String, VideoChannel>emptyMap());
         });
         Map<String, String> videoIdByKey = new LinkedHashMap<>();
         videoIdByKey.put("Alpha", "a");
         videoIdByKey.put("Beta", "b");
 
-        manager.resolveHandles(videoIdByKey).blockingFirst();
+        TestFlows.first(manager.resolveHandles(videoIdByKey));
 
         assertTrue(batches.isEmpty());
         assertEquals(Arrays.asList("a", "b"), lookedUp);
@@ -778,14 +778,14 @@ public class AiSListManagerTest {
         List<String> lookedUp = new ArrayList<>();
         manager.setHandleLookupForTesting(videoId -> {
             lookedUp.add(videoId);
-            return Observable.just(Collections.singletonMap("@" + videoId, null));
+            return TestFlows.just(Collections.singletonMap("@" + videoId, null));
         });
-        manager.setBatchHandleLookupForTesting(videoIds -> Observable.error(new IllegalStateException("Offline")));
+        manager.setBatchHandleLookupForTesting(videoIds -> TestFlows.error(new IllegalStateException("Offline")));
         Map<String, String> videoIdByKey = new LinkedHashMap<>();
         videoIdByKey.put("Alpha", "a");
         videoIdByKey.put("Beta", "b");
 
-        manager.resolveHandles(videoIdByKey).blockingFirst();
+        TestFlows.first(manager.resolveHandles(videoIdByKey));
 
         assertEquals(Arrays.asList("a", "b"), lookedUp);
         assertEquals("@a", manager.getCachedHandle("Alpha", -1));
@@ -795,21 +795,21 @@ public class AiSListManagerTest {
     public void channelBeingLookedUpIsNotBatchedAgain() {
         MediaServiceData.instance().setDataApiKey("key");
         AiSListManager manager = AiSListManager.instance(RuntimeEnvironment.getApplication());
-        manager.setHandleLookupForTesting(videoId -> Observable.just(Collections.singletonMap("@" + videoId, null)));
-        PublishSubject<Map<String, VideoChannel>> firstBatch = PublishSubject.create(); // ends when the test says
+        manager.setHandleLookupForTesting(videoId -> TestFlows.just(Collections.singletonMap("@" + videoId, null)));
+        TestSubject<Map<String, VideoChannel>> firstBatch = new TestSubject<>(); // ends when the test says
         List<List<String>> batches = new ArrayList<>();
         manager.setBatchHandleLookupForTesting(videoIds -> {
             batches.add(videoIds);
-            return batches.size() == 1 ? firstBatch : Observable.just(Collections.<String, VideoChannel>emptyMap());
+            return batches.size() == 1 ? firstBatch : TestFlows.just(Collections.<String, VideoChannel>emptyMap());
         });
         List<Boolean> resolved = new ArrayList<>();
 
-        manager.resolveHandles(Collections.singletonMap("Alpha", "a")).subscribe(resolved::add);
+        TestFlows.subscribe(manager.resolveHandles(Collections.singletonMap("Alpha", "a")), resolved::add);
 
         Map<String, String> videoIdByKey = new LinkedHashMap<>();
         videoIdByKey.put("Alpha", "a");
         videoIdByKey.put("Beta", "b");
-        manager.resolveHandles(videoIdByKey).subscribe(resolved::add);
+        TestFlows.subscribe(manager.resolveHandles(videoIdByKey), resolved::add);
 
         // The second waits for the first's lookup of Alpha
         assertEquals(Arrays.asList(Collections.singletonList("a"), Collections.singletonList("b")), batches);

@@ -11,13 +11,27 @@ import com.campsite1191.cove.config.prefs.BlockedChannelData
 import com.campsite1191.cove.util.ErrorMessages
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
-import io.reactivex.Completable
-import io.reactivex.Observable
-import io.reactivex.android.schedulers.AndroidSchedulers
-import io.reactivex.schedulers.Schedulers
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.asCoroutineDispatcher
+import com.campsite1191.cove.util.coroutines.Coroutines
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.asFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flatMapConcat
+import kotlinx.coroutines.flow.flatMapMerge
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.util.concurrent.Executors
 import java.io.File
 import java.util.Locale
 import kotlin.math.abs
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 
 /**
  * Gives every blocked channel its id and its avatar (see BlockedChannelData).<br></br>
@@ -39,6 +53,8 @@ import kotlin.math.abs
  */
 class BlockedChannelResolver private constructor(context: Context) {
     private val mContext: Context = context
+    private val mScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val mFileDispatcher = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
     private val mLookupsFile: File = File(FileHelpers.getFilesDir(context), LOOKUPS_FILE)
     private var mChannelSearch: ChannelSearch =
         YouTubeServiceManager.instance().getContentService().let { contentService ->
@@ -87,14 +103,14 @@ class BlockedChannelResolver private constructor(context: Context) {
         /**
          * @return the channels a channel search for the name finds, an error when the search failed
          */
-        fun getChannels(name: String?): Observable<List<MediaItem>>
+        fun getChannels(name: String?): Flow<List<MediaItem>>
     }
 
     fun interface VideoLookup {
         /**
          * @return the channel id of the video's uploader, empty when it isn't found
          */
-        fun getChannelId(videoId: String): Observable<String>
+        fun getChannelId(videoId: String): Flow<String>
     }
 
     private class Avatar(val url: String?, val checkedMs: Long)
@@ -202,23 +218,21 @@ class BlockedChannelResolver private constructor(context: Context) {
         mResolveAgain = false
 
         // Each lookup tells its own failure as no change
-        Observable.fromIterable(lookups)
-            .flatMap({ lookup -> lookup }, MAX_PARALLEL_LOOKUPS)
-            .toList()
-            .subscribe(
-                { changes: List<Boolean> -> onResolved(changes.contains(true)) },
-                { error: Throwable ->
-                    Log.e(TAG, String.format("Can't look up the blocked channels: %s", ErrorMessages.describe(error)))
-                    onResolved(false)
-                }
-            )
+        Coroutines.execute(
+            flow { emit(lookups.asFlow().flatMapMerge(MAX_PARALLEL_LOOKUPS) { lookup -> lookup }.toList()) },
+            { changes -> onResolved(changes!!.contains(true)) },
+            { error ->
+                Log.e(TAG, String.format("Can't look up the blocked channels: %s", ErrorMessages.describe(error)))
+                onResolved(false)
+            }
+        )
     }
 
-    private fun getLookups(): List<Observable<Boolean>> {
+    private fun getLookups(): List<Flow<Boolean>> {
         val now = System.currentTimeMillis()
         // A name is searched once, for the entries that have it
         val searched = HashSet<String>()
-        val lookups = ArrayList<Observable<Boolean>>()
+        val lookups = ArrayList<Flow<Boolean>>()
 
         for (channel in getData().getChannelIdsWithNames()) {
             val channelId = channel.first
@@ -282,22 +296,21 @@ class BlockedChannelResolver private constructor(context: Context) {
      * By the video the channel was blocked from, then by its name when the video tells nothing (it's gone, or the lookup failed)
      * @return the section shows something new
      */
-    private fun lookUpVideo(name: String, videoId: String): Observable<Boolean> {
+    private fun lookUpVideo(name: String, videoId: String): Flow<Boolean> {
         mTriedVideoIds.add(videoId)
 
         return mVideoLookup.getChannelId(videoId)
-            .onErrorReturnItem("")
-            .observeOn(AndroidSchedulers.mainThread())
-            .flatMap { channelId ->
+            .catch { emit("") }
+            .flatMapConcat { channelId ->
                 val now = System.currentTimeMillis()
 
                 if (BlockedChannelData.isChannelId(channelId)) {
                     mIsAnswered = true
                     setChannelId(name, channelId)
                     // Its avatar: the search finds the channel by the id
-                    if (mWantsAvatars && needsAvatar(channelId!!, now)) search(name).map { true } else Observable.just(true)
+                    if (mWantsAvatars && needsAvatar(channelId!!, now)) search(name).map { true } else flowOf(true)
                 } else {
-                    if (needsSearch(toKey(name), now)) search(name) else Observable.just(false)
+                    if (needsSearch(toKey(name), now)) search(name) else flowOf(false)
                 }
             }
     }
@@ -305,14 +318,13 @@ class BlockedChannelResolver private constructor(context: Context) {
     /**
      * @return the section shows something new
      */
-    private fun search(name: String): Observable<Boolean> {
+    private fun search(name: String): Flow<Boolean> {
         return mChannelSearch.getChannels(name)
-            .onErrorReturn { error ->
+            .catch { error ->
                 // Searched again next time
                 Log.e(TAG, String.format("Can't search for the blocked channel %s: %s", name, ErrorMessages.describe(error)))
-                SEARCH_FAILED
+                emit(SEARCH_FAILED)
             }
-            .observeOn(AndroidSchedulers.mainThread())
             .map { channels -> channels !== SEARCH_FAILED && applySearch(name, channels) }
     }
 
@@ -440,16 +452,17 @@ class BlockedChannelResolver private constructor(context: Context) {
     private fun restoreAsync() {
         val file = mLookupsFile
 
-        Observable.fromCallable<String> { FileHelpers.getFileContents(file) ?: "" }
-            .subscribeOn(Schedulers.single())
-            .observeOn(AndroidSchedulers.mainThread())
-            .subscribe(
-                { content: String -> onRestored(content) },
-                { error: Throwable ->
-                    Log.e(TAG, String.format("Can't read the blocked channels' lookups: %s", error.message))
-                    onRestored("")
-                }
-            )
+        mScope.launch {
+            try {
+                val content = withContext(mFileDispatcher) { FileHelpers.getFileContents(file) ?: "" }
+                onRestored(content)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (error: Throwable) {
+                Log.e(TAG, String.format("Can't read the blocked channels' lookups: %s", error.message))
+                onRestored("")
+            }
+        }
     }
 
     /**
@@ -514,17 +527,19 @@ class BlockedChannelResolver private constructor(context: Context) {
         val text = content.toString()
         val file = mLookupsFile
 
-        Completable.fromRunnable {
-            val parent = file.parentFile
+        mScope.launch(mFileDispatcher) {
+            try {
+                val parent = file.parentFile
 
-            if (parent != null && (parent.exists() || parent.mkdirs())) {
-                FileHelpers.stringToFile(text, file)
+                if (parent != null && (parent.exists() || parent.mkdirs())) {
+                    FileHelpers.stringToFile(text, file)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (error: Throwable) {
+                Log.e(TAG, String.format("Can't save the blocked channels' lookups: %s", error.message))
             }
         }
-            .subscribeOn(Schedulers.single())
-            .subscribe({ }, { error ->
-                Log.e(TAG, String.format("Can't save the blocked channels' lookups: %s", error.message))
-            })
     }
 
     /**

@@ -10,11 +10,11 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.SignInService
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.prefs.GlobalPreferences
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.media.youtubeapi.auth.V2.AuthService
 import com.campsite1191.cove.media.youtubeapi.service.internal.KeptTokens
 import com.campsite1191.cove.media.youtubeapi.service.internal.YouTubeAccountManager
-import io.reactivex.Observable
+import kotlinx.coroutines.flow.Flow
 import java.util.LinkedHashMap
 import java.util.concurrent.Callable
 
@@ -113,7 +113,7 @@ class YouTubeSignInService private constructor() : SignInService {
         }
     }
 
-    override fun signInObserve(): Observable<String> {
+    override fun signInObserve(): Flow<String> {
         return mAccountManager.signInObserve()
     }
 
@@ -191,7 +191,7 @@ class YouTubeSignInService private constructor() : SignInService {
             mAccountsSyncVersion = version
         }
 
-        RxHelper.runAsync {
+        Coroutines.runAsync {
             try {
                 val accounts: List<AccountInt>? = mAccountManager.getAccountsToSync()
 

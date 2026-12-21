@@ -125,7 +125,7 @@ public class RetrofitHelperConnectTest {
     }
 
     /**
-     * A source that gives nothing says why only when its request failed (see RxHelper#NULL_RESULT): an empty answer is an empty result
+     * A source that gives nothing says why only when its request failed (see Coroutines#NULL_RESULT): an empty answer is an empty result
      */
     @Test
     public void aFailureReasonIsOnlyOfARequestThatFailed() {

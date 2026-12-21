@@ -1,7 +1,7 @@
 package com.campsite1191.cove.media.mediaserviceinterfaces
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
-import io.reactivex.Observable
+import kotlinx.coroutines.flow.Flow
 import java.util.concurrent.Callable
 
 interface SignInService {
@@ -25,10 +25,10 @@ interface SignInService {
     @Throws(Exception::class)
     fun <T> callAs(account: Account?, callable: Callable<T>): T
 
-    // RxJava interfaces
+    // Flow interfaces
     /**
      * Trying to login using 2-factor authentication
      * @return user code, user should apply this code on service web page (e.g. <a href="https://yt.be/activate">https://yt.be/activate</a>)
      */
-    fun signInObserve(): Observable<String>
+    fun signInObserve(): Flow<String>
 }

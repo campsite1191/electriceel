@@ -11,7 +11,6 @@ import coil3.imageLoader
 import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.rx.RxHelper
 import com.campsite1191.cove.model.BrowseSection
 import com.campsite1191.cove.presenter.BrowsePresenter
 import com.campsite1191.cove.view.AppDialogView
@@ -81,9 +80,6 @@ class MainApplication : Application(), SingletonImageLoader.Factory {
         }
 
         setupGlobalExceptionHandler()
-        // Here, not in Splash: a process Android brings back straight into a screen (e.g. Browse after a kill) never runs Splash, and an
-        // undeliverable error it would swallow (a cancelled request's IOException) crashed it (53M2PA8E)
-        RxHelper.setupGlobalErrorHandler()
         // The versions of the images that changed, read off the main thread before a card needs them (see ImageRefresh)
         ImageRefresh.init(this)
         // The app's own dialogs take the look of the app: the shared code has no UI of its own

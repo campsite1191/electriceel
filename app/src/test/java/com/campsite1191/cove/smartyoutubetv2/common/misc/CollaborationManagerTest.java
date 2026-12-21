@@ -30,9 +30,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import io.reactivex.Observable;
-import io.reactivex.subjects.PublishSubject;
 
+import com.campsite1191.cove.coroutines.TestFlows;
+import com.campsite1191.cove.coroutines.TestSubject;
+import kotlinx.coroutines.flow.Flow;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
@@ -63,7 +64,7 @@ public class CollaborationManagerTest {
     private final List<String> mSearches = new ArrayList<>();
     // What the search finds now, a test can change it (e.g. a channel too new to be found)
     private final Map<String, List<String>> mResults = new HashMap<>(SEARCH_RESULTS);
-    private final Map<String, PublishSubject<List<String>>> mHeldSearches = new HashMap<>();
+    private final Map<String, TestSubject<List<String>>> mHeldSearches = new HashMap<>();
     private boolean mIsSearchFailing;
     private long mNowMs = 1_700_000_000_000L;
 
@@ -201,11 +202,11 @@ public class CollaborationManagerTest {
 
     @Test
     public void namesAreSearchedAtOnce() {
-        PublishSubject<List<String>> wholeSearch = PublishSubject.create(); // ends when the test says
+        TestSubject<List<String>> wholeSearch = new TestSubject<>(); // ends when the test says
         mManager.resetForTesting(query -> COLLABORATION.equals(query) ? wholeSearch : search(query));
         List<Boolean> done = new ArrayList<>();
 
-        mManager.resolve(Collections.singletonList(COLLABORATION)).subscribe(done::add);
+        TestFlows.subscribe(mManager.resolve(Collections.singletonList(COLLABORATION)), done::add);
 
         // The sides don't wait for the whole name
         assertEquals(Arrays.asList("Sidemen", "Jesser"), mSearches);
@@ -253,7 +254,7 @@ public class CollaborationManagerTest {
 
     @Test
     public void runningSearchIsShared() {
-        PublishSubject<List<String>> firstSearch = PublishSubject.create(); // ends when the test says
+        TestSubject<List<String>> firstSearch = new TestSubject<>(); // ends when the test says
         List<String> started = new ArrayList<>();
         mManager.resetForTesting(query -> {
             started.add(query);
@@ -261,8 +262,8 @@ public class CollaborationManagerTest {
         });
 
         List<Boolean> done = new ArrayList<>();
-        mManager.resolve(Collections.singletonList(COLLABORATION)).subscribe(done::add);
-        mManager.resolve(Collections.singletonList(COLLABORATION)).subscribe(done::add);
+        TestFlows.subscribe(mManager.resolve(Collections.singletonList(COLLABORATION)), done::add);
+        TestFlows.subscribe(mManager.resolve(Collections.singletonList(COLLABORATION)), done::add);
 
         assertTrue(done.isEmpty());
 
@@ -382,7 +383,7 @@ public class CollaborationManagerTest {
         learn(COLLABORATION);
         mResults.put("Jesser", SEARCH_RESULTS.get("Jesser"));
         mNowMs += CollaborationManager.RECHECK_MS;
-        PublishSubject<List<String>> wholeSearch = hold(COLLABORATION);
+        TestSubject<List<String>> wholeSearch = hold(COLLABORATION);
 
         // The cards don't wait, a second load doesn't add a search
         assertTrue(resolve(COLLABORATION));
@@ -468,27 +469,27 @@ public class CollaborationManagerTest {
     /**
      * The search of the name ends when the test says
      */
-    private PublishSubject<List<String>> hold(String query) {
-        PublishSubject<List<String>> search = PublishSubject.create();
+    private TestSubject<List<String>> hold(String query) {
+        TestSubject<List<String>> search = new TestSubject<>();
         mHeldSearches.put(query, search);
         return search;
     }
 
-    private Observable<List<String>> search(String query) {
+    private Flow<List<String>> search(String query) {
         mSearches.add(query);
-        PublishSubject<List<String>> held = mHeldSearches.get(query);
+        TestSubject<List<String>> held = mHeldSearches.get(query);
 
         if (held != null) {
             return held;
         }
 
         if (mIsSearchFailing) {
-            return Observable.error(new IllegalStateException("No network"));
+            return TestFlows.error(new IllegalStateException("No network"));
         }
 
         List<String> names = mResults.get(query);
 
-        return Observable.just(names != null ? names : Collections.emptyList());
+        return TestFlows.just(names != null ? names : Collections.emptyList());
     }
 
     /**
@@ -496,7 +497,7 @@ public class CollaborationManagerTest {
      */
     private boolean resolve(String... authors) {
         List<Boolean> done = new ArrayList<>();
-        mManager.resolve(Arrays.asList(authors)).subscribe(done::add);
+        TestFlows.subscribe(mManager.resolve(Arrays.asList(authors)), done::add);
         return done.equals(Collections.singletonList(true));
     }
 

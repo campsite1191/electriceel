@@ -6,7 +6,7 @@ import androidx.media3.datasource.HttpDataSource
 import com.campsite1191.cove.media.googlecommon.common.helpers.ConnectionErrors
 import com.campsite1191.cove.media.googlecommon.common.helpers.NoAnswerException
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.media.sabr.parser.exceptions.SabrStreamError
 import java.io.IOException
 import okhttp3.HttpUrl
@@ -19,7 +19,7 @@ import okhttp3.HttpUrl
  */
 class ErrorMessages private constructor() {
     companion object {
-        private const val NULL_RESULT_REASON = RxHelper.NULL_RESULT + ": "
+        private const val NULL_RESULT_REASON = Coroutines.NULL_RESULT + ": "
         private const val MULTI_NULL_RESULT = "fromMultiNullable result is null"
 
         /**
@@ -33,7 +33,7 @@ class ErrorMessages private constructor() {
             }
 
             val message = error.message
-            // A source that gave nothing, and why (see RxHelper#NULL_RESULT)
+            // A source that gave nothing, and why (see Coroutines#NULL_RESULT)
             val reason = getNullResultReason(message)
 
             if (reason != null) {
@@ -77,24 +77,24 @@ class ErrorMessages private constructor() {
         }
 
         /**
-         * A source gave nothing (see RxHelper#NULL_RESULT), and no request of it failed: e.g. a section with nothing in it. One whose
+         * A source gave nothing (see Coroutines#NULL_RESULT), and no request of it failed: e.g. a section with nothing in it. One whose
          * request failed (an HTTP error, a refused connection) says why, and isn't empty.
          */
         @JvmStatic
         fun isEmptyResult(@Nullable error: Throwable?): Boolean {
             val message = error?.message
 
-            return RxHelper.NULL_RESULT == message || MULTI_NULL_RESULT == message
+            return Coroutines.NULL_RESULT == message || MULTI_NULL_RESULT == message
         }
 
         /**
-         * A source gave nothing (see RxHelper#NULL_RESULT), with or without why
+         * A source gave nothing (see Coroutines#NULL_RESULT), with or without why
          */
         @JvmStatic
         fun isNullResult(@Nullable error: Throwable?): Boolean {
             val message = error?.message
 
-            return message != null && (message.startsWith(RxHelper.NULL_RESULT) || message.startsWith(MULTI_NULL_RESULT))
+            return message != null && (message.startsWith(Coroutines.NULL_RESULT) || message.startsWith(MULTI_NULL_RESULT))
         }
 
         /**

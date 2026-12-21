@@ -4,7 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.SearchOptions
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
@@ -24,16 +24,17 @@ import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.config.prefs.AccountsData
 import com.campsite1191.cove.util.AppDialogUtil
 import com.campsite1191.cove.util.SimpleEditDialog
-import io.reactivex.disposables.Disposable
+import kotlinx.coroutines.Job
 import java.util.ArrayList
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
 class SearchPresenter private constructor(context: Context?) : BasePresenter<SearchView>(context), VideoGroupPresenter {
     private val mBrowseProcessor: BrowseProcessorManager = BrowseProcessorManager(context) { video -> syncItem(video) }
-    private var mScrollAction: Disposable? = null
+    private var mScrollAction: Job? = null
 
     // Loads a row's next page before it's needed. Apart, so it never holds up the one the user waits for.
-    private var mPreloadAction: Disposable? = null
-    private var mLoadAction: Disposable? = null
+    private var mPreloadAction: Job? = null
+    private var mLoadAction: Job? = null
     private var mSearchText: String? = null
     private var mIsVoice = false
     private var mStartPlay = false
@@ -163,7 +164,7 @@ class SearchPresenter private constructor(context: Context?) : BasePresenter<Sea
         })
     }
 
-    override fun hasPendingActions(): Boolean = RxHelper.isAnyActionRunning(mLoadAction, mScrollAction)
+    override fun hasPendingActions(): Boolean = Coroutines.isAnyActionRunning(mLoadAction, mScrollAction)
 
     fun onSearch(searchText: String?) {
         // Restore the search in case the view unloaded from the memory
@@ -225,7 +226,7 @@ class SearchPresenter private constructor(context: Context?) : BasePresenter<Sea
     }
 
     private fun continueGroup(group: VideoGroup, showLoading: Boolean) {
-        if (RxHelper.isAnyActionRunning(if (showLoading) mScrollAction else mPreloadAction)) {
+        if (Coroutines.isAnyActionRunning(if (showLoading) mScrollAction else mPreloadAction)) {
             return
         }
 
@@ -336,7 +337,7 @@ class SearchPresenter private constructor(context: Context?) : BasePresenter<Sea
     }
 
     fun disposeActions() {
-        RxHelper.disposeActions(mLoadAction, mScrollAction, mPreloadAction)
+        Coroutines.disposeActions(mLoadAction, mScrollAction, mPreloadAction)
         if (view != null) {
             view!!.showProgressBar(false)
         }

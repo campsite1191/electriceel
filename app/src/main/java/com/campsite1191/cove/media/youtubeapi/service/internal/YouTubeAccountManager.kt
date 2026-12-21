@@ -1,7 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.service.internal
 
 import android.util.Log
-import com.campsite1191.cove.media.googlecommon.common.models.auth.AccessToken
 import com.campsite1191.cove.media.googlecommon.common.models.auth.info.AccountInt
 import com.campsite1191.cove.media.googlecommon.service.oauth.YouTubeAccount
 import com.campsite1191.cove.media.mediaserviceinterfaces.SignInService.OnAccountChange
@@ -9,11 +8,11 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.misc.WeakHashSet
 import com.campsite1191.cove.util.prefs.GlobalPreferences
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.youtubeapi.auth.V2.AuthService
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeSignInService
-import io.reactivex.Observable
+import kotlinx.coroutines.flow.Flow
 
 class YouTubeAccountManager private constructor(signInService: YouTubeSignInService) {
     companion object {
@@ -115,23 +114,22 @@ class YouTubeAccountManager private constructor(signInService: YouTubeSignInServ
      */
     private val mAccounts: MutableList<Account> = AccountList()
 
-    fun signInObserve(): Observable<String> {
-        return RxHelper.createLong { emitter ->
+    fun signInObserve(): Flow<String> {
+        return Coroutines.createLong { emitter ->
             val userCodeResult = getAuthService().getUserCode()
 
             if (userCodeResult == null) {
-                RxHelper.onError(emitter, "User code result is empty")
+                Coroutines.onError("User code result is empty")
                 return@createLong
             }
 
-            emitter.onNext(userCodeResult.getUserCode()!!)
+            emitter.emit(userCodeResult.getUserCode()!!)
 
             try {
                 val token = getAuthService().getAccessTokenWait(userCodeResult.getDeviceCode())
 
                 persistRefreshToken(token.getRefreshToken())
 
-                emitter.onComplete()
             } catch (e: InterruptedException) {
                 // NOP
             }
@@ -393,7 +391,7 @@ class YouTubeAccountManager private constructor(signInService: YouTubeSignInServ
             if (listener is MediaServicePrefs) {
                 listener.onAccountChanged(account)
             } else {
-                RxHelper.runUser { listener.onAccountChanged(account) }
+                Coroutines.runUser { listener.onAccountChanged(account) }
             }
         }
     }

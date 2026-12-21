@@ -49,7 +49,7 @@ class RequestScope {
     }
 
     /**
-     * The task was cancelled (e.g. its observer disposed, see RxHelper#create): nobody waits for what it gets any more
+     * The task was cancelled (e.g. its observer disposed, see Coroutines#create): nobody waits for what it gets any more
      */
     @Synchronized
     fun isCancelled(): Boolean {

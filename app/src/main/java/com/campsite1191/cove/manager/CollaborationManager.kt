@@ -4,16 +4,27 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
 import com.campsite1191.cove.util.helpers.FileHelpers
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.coroutines.Coroutines.cacheIn
 import com.campsite1191.cove.config.prefs.CollaborationsData
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
-import io.reactivex.Observable
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.asFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flatMapMerge
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.onCompletion
 import java.io.File
 import java.util.Collections
 import java.util.LinkedHashMap
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 
 /**
  * Tells a collaboration by the channel name on its card. TV shows one as a plain "X and Y", without the channels,
@@ -39,14 +50,15 @@ class CollaborationManager private constructor(private val mContext: Context) {
         })
     // The search failed, don't repeat it this session
     private val mFailedNames: MutableSet<String> = Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
-    private val mRunningSearches = ConcurrentHashMap<String, Observable<Boolean>>()
+    private val mRunningSearches = ConcurrentHashMap<String, Flow<Boolean>>()
+    private val mScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     // Key -> the name, of the answers waiting to be searched again (see #recheck). Guards mIsRechecking too.
     private val mRecheckNames = LinkedHashMap<String, String>()
     private var mIsRechecking = false
-    private val mSaveNames: Runnable = Runnable { RxHelper.runAsync(Runnable { saveNames() }) }
+    private val mSaveNames: Runnable = Runnable { Coroutines.runAsync(Runnable { saveNames() }) }
 
     init {
-        RxHelper.runAsync(Runnable { restoreNames() })
+        Coroutines.runAsync(Runnable { restoreNames() })
     }
 
     fun interface Clock {
@@ -70,7 +82,7 @@ class CollaborationManager private constructor(private val mContext: Context) {
         /**
          * @return the names of the channels found, an error when the search failed
          */
-        fun getChannelNames(query: String?): Observable<List<String>>
+        fun getChannelNames(query: String?): Flow<List<String>>
     }
 
     fun interface NameCheck {
@@ -138,7 +150,7 @@ class CollaborationManager private constructor(private val mContext: Context) {
      * The stale answers a card's verdict read are searched again in the background, the card is shown with them (see [.recheck]).<br></br>
      * Completes once every card is answered or its search failed.
      */
-    fun resolve(authors: Collection<String>): Observable<Boolean> {
+    fun resolve(authors: Collection<String>): Flow<Boolean> {
         val names = LinkedHashMap<String, String>() // key -> the name searched
         val staleNames = LinkedHashMap<String, String>() // key -> the name searched again
         val nowMs = mClock.now()
@@ -157,19 +169,21 @@ class CollaborationManager private constructor(private val mContext: Context) {
             }
         }
 
-        val lookups: Observable<Boolean> = if (names.isEmpty()) Observable.just(true) else Observable.fromIterable(names.values)
-            .flatMap({ name -> search(name) }, MAX_PARALLEL_SEARCHES)
-            .toList()
-            .map { true }
-            .toObservable()
+        val lookups: Flow<Boolean> = if (names.isEmpty()) flowOf(true) else flow {
+            names.values.asFlow()
+                .flatMapMerge(MAX_PARALLEL_SEARCHES) { name -> search(name) }
+                .collect { }
+
+            emit(true)
+        }
 
         // After the searches the cards wait for
-        return lookups.doFinally { recheck(staleNames) }
+        return lookups.onCompletion { recheck(staleNames) }
     }
 
     /**
      * Searches the names again in the background, one at a time across the loads, after the searches of the cards shown:
-     * the rows being filled need the pool more (see RxHelper). The cards keep the answers they had, the next load gets the new ones.
+     * the rows being filled need the pool more (see Coroutines). The cards keep the answers they had, the next load gets the new ones.
      */
     private fun recheck(names: Map<String, String>) {
         if (names.isEmpty()) {
@@ -215,7 +229,7 @@ class CollaborationManager private constructor(private val mContext: Context) {
         }
 
         // The search returns its error as a result: the queue goes on either way
-        RxHelper.execute(search(name!!), null, { recheckNext() }, Runnable { recheckNext() })
+        Coroutines.execute(search(name!!), null, { recheckNext() }, Runnable { recheckNext() })
     }
 
     /**
@@ -235,7 +249,7 @@ class CollaborationManager private constructor(private val mContext: Context) {
     /**
      * One search per name at a time, shared by the cards that need it. A failed one isn't repeated this session.
      */
-    private fun search(name: String): Observable<Boolean> {
+    private fun search(name: String): Flow<Boolean> {
         val key = getKey(name)!!
 
         return mRunningSearches.computeIfAbsent(key) {
@@ -245,13 +259,13 @@ class CollaborationManager private constructor(private val mContext: Context) {
                     Utils.postDelayed(mSaveNames, SAVE_DELAY_MS)
                     true
                 }
-                .onErrorReturn { error ->
+                .catch { error ->
                     Log.e(TAG, String.format("Can't search for the channel %s: %s", name, error.message))
                     mFailedNames.add(key) // a stale answer keeps its old one
-                    true
+                    emit(true)
                 }
-                .doFinally { mRunningSearches.remove(key) }
-                .cache()
+                .onCompletion { mRunningSearches.remove(key) }
+                .cacheIn(mScope)
         }
     }
 

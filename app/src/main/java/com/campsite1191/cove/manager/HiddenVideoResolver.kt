@@ -11,10 +11,20 @@ import com.campsite1191.cove.config.prefs.ChannelGroupFilterData
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.config.prefs.SectionFilterData
 import com.campsite1191.cove.config.prefs.MembersData
-import io.reactivex.Completable
-import io.reactivex.Observable
-import io.reactivex.android.schedulers.AndroidSchedulers
-import io.reactivex.schedulers.Schedulers
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapConcat
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
+import com.campsite1191.cove.util.coroutines.Coroutines.concatMapEager
 import java.util.IdentityHashMap
 
 /**
@@ -52,11 +62,12 @@ class HiddenVideoResolver {
         @JvmStatic
         fun resolveGroups(
             context: Context?,
-            groups: Observable<List<MediaGroup>>,
+            groups: Flow<List<MediaGroup>>,
             section: BrowseSection?
-        ): Observable<List<MediaGroup>> {
-            return groups.concatMapEager({ mediaGroups -> resolve(context, mediaGroups, section).map { mediaGroups } },
-                MAX_RESOLVING_EMISSIONS, 1)
+        ): Flow<List<MediaGroup>> {
+            return groups.concatMapEager(MAX_RESOLVING_EMISSIONS) { mediaGroups ->
+                resolve(context, mediaGroups, section).map { mediaGroups }
+            }
         }
 
         /**
@@ -65,16 +76,29 @@ class HiddenVideoResolver {
         @JvmStatic
         fun resolveGroup(
             context: Context?,
-            group: Observable<MediaGroup>,
+            group: Flow<MediaGroup>,
             section: BrowseSection?
-        ): Observable<MediaGroup> {
-            return group.concatMap { mediaGroup -> resolve(context, listOf(mediaGroup), section).map { mediaGroup } }
+        ): Flow<MediaGroup> {
+            return group.flatMapConcat { mediaGroup -> resolve(context, listOf(mediaGroup), section).map { mediaGroup } }
         }
 
-        private fun resolve(context: Context?, mediaGroups: List<MediaGroup>?, section: BrowseSection?): Observable<Boolean> {
+        /**
+         * One value once all of them got one, as the old zip: an error of one stops the others.
+         */
+        private fun waitAll(vararg sources: Flow<*>): Flow<Boolean> {
+            return flow {
+                coroutineScope {
+                    sources.map { source -> async { source.first() } }.awaitAll()
+                }
+
+                emit(true)
+            }
+        }
+
+        private fun resolve(context: Context?, mediaGroups: List<MediaGroup>?, section: BrowseSection?): Flow<Boolean> {
             // No context before the app is initialized (GlobalPreferences)
             if (context == null || mediaGroups == null) {
-                return Observable.just(true)
+                return flowOf(true)
             }
 
             val aiSListManager = AiSListManager.instance(context)
@@ -153,33 +177,33 @@ class HiddenVideoResolver {
             val membershipManager = MembershipManager.instance(context)
             // Hidden members' videos appear when the account is a member (see MembersData.onMembershipsRead)
             val memberships =
-                if (membershipManager.isNeededFor(mediaGroups)) membershipManager.resolve() else Observable.just(true)
+                if (membershipManager.isNeededFor(mediaGroups)) membershipManager.resolve() else flowOf(true)
             val subscriptions = if (isSubscriptionsNeeded(context, section)) {
                 SubscriptionsManager.instance(context).resolve()
             } else {
-                Observable.just(true)
+                flowOf(true)
             }
 
             if (!isAiSListUsed && authors.isEmpty() && !isWatchLaterEnabled && blockedCandidates.isEmpty()) {
-                return Observable.zip(shortsDates, streamed, memberships, subscriptions) { _, _, _, _ -> true }
+                return waitAll(shortsDates, streamed, memberships, subscriptions)
             }
 
-            return Observable.zip(
+            return waitAll(
                 // Known handles are checked against the lists too, e.g. at the first start
-                if (isAiSListUsed) aiSListManager.awaitLists() else Observable.just(true),
+                if (isAiSListUsed) aiSListManager.awaitLists() else flowOf(true),
                 // The cards that might be of a blocked channel are told once the ids of their names are known
-                aiSListManager.resolveHandles(videoIdByKey).concatMap { blockedChannelManager.resolve(blockedCandidates) },
+                aiSListManager.resolveHandles(videoIdByKey).flatMapConcat { blockedChannelManager.resolve(blockedCandidates) },
                 collaborationManager.resolve(authors),
-                if (isWatchLaterEnabled) watchLaterManager.resolve() else Observable.just(true),
+                if (isWatchLaterEnabled) watchLaterManager.resolve() else flowOf(true),
                 shortsDates,
                 streamed,
                 memberships,
                 subscriptions
-            ) { _, _, _, _, _, _, _, _ -> true }
+            )
                 // Show the videos rather than nothing
-                .onErrorReturn { error ->
+                .catch { error ->
                     Log.e(TAG, String.format("Can't resolve the hidden videos: %s", error.message))
-                    true
+                    emit(true)
                 }
         }
 
@@ -241,7 +265,7 @@ class HiddenVideoResolver {
          * Completes on the main thread once they're known, also when a lookup fails.
          */
         @JvmStatic
-        fun resolveShown(context: Context?, groups: List<VideoGroup>): Completable {
+        fun resolveShown(context: Context?, groups: List<VideoGroup>): Flow<Unit> {
             // No context before the app is initialized (GlobalPreferences): as in Java, the shown cards are only looked up with one
             val appContext = context!!
             // By the sidebar section of the groups (null: e.g. search, a channel), as they're resolved when they're made
@@ -254,21 +278,30 @@ class HiddenVideoResolver {
                 mediaGroups.add(ShownGroup(group))
             }
 
-            val lookups = ArrayList<Completable>()
-
-            for ((section, mediaGroups) in bySection.entries) {
-                // Not null for a group: the manager only gives none for no groups
-                val categorized = VideoCategoryManager.instance(appContext)
-                    .resolveGroups(Observable.just<List<MediaGroup>>(mediaGroups))!!
-                lookups.add(resolveGroups(appContext, categorized, section).ignoreElements())
-            }
-
-            return Completable.merge(lookups)
+            return flow {
                 // Started off the main thread, as the lookups of a load are
-                .subscribeOn(Schedulers.io())
-                // Applied with what's known
-                .onErrorComplete()
-                .observeOn(AndroidSchedulers.mainThread())
+                withContext(Dispatchers.IO) {
+                    coroutineScope {
+                        for ((section, mediaGroups) in bySection.entries) {
+                            // Not null for a group: the manager only gives none for no groups
+                            val categorized = VideoCategoryManager.instance(appContext)
+                                .resolveGroups(flowOf(mediaGroups))!!
+
+                            async {
+                                try {
+                                    resolveGroups(appContext, categorized, section).collect { }
+                                } catch (e: CancellationException) {
+                                    throw e
+                                } catch (e: Throwable) {
+                                    // Applied with what's known
+                                }
+                            }
+                        }
+                    }
+                }
+
+                emit(Unit)
+            }
         }
 
         /**

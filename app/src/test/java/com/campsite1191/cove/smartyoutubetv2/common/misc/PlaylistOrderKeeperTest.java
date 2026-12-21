@@ -20,7 +20,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import io.reactivex.Observable;
+import com.campsite1191.cove.coroutines.TestFlows;
 
 import static org.junit.Assert.assertEquals;
 
@@ -44,13 +44,11 @@ public class PlaylistOrderKeeperTest {
         mContext = RuntimeEnvironment.getApplication();
         GlobalPreferences.instance(mContext);
         mGeneralData = GeneralData.instance(mContext);
-        PlaylistOrderKeeper.setForTesting((playlistId, playlistOrder) -> Observable.create(emitter -> {
+        PlaylistOrderKeeper.setForTesting((playlistId, playlistOrder) -> TestFlows.unit(() -> {
             mEvents.add("send " + playlistId + " " + playlistOrder);
 
             if (mIsSendFailing) {
-                emitter.onError(new IOException("Unable to resolve host"));
-            } else {
-                emitter.onComplete();
+                throw new RuntimeException(new IOException("Unable to resolve host"));
             }
         }), () -> mAccount);
     }
@@ -151,7 +149,6 @@ public class PlaylistOrderKeeperTest {
     }
 
     private void load(String playlistId) {
-        PlaylistOrderKeeper.beforeLoad(mContext, playlistId, Observable.fromCallable(() -> mEvents.add("load")))
-                .blockingSubscribe();
+        TestFlows.collect(PlaylistOrderKeeper.beforeLoad(mContext, playlistId, TestFlows.fromCallable(() -> mEvents.add("load"))));
     }
 }

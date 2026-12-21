@@ -6,16 +6,18 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.ChannelGroupService
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup.Item
 import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.media.youtubeapi.channelgroups.importing.grayjay.GrayJayService
 import com.campsite1191.cove.media.youtubeapi.channelgroups.importing.newpipe.NewPipeService
 import com.campsite1191.cove.media.youtubeapi.channelgroups.importing.pockettube.PocketTubeService
 import com.campsite1191.cove.media.youtubeapi.channelgroups.models.ItemGroupImpl
 import com.campsite1191.cove.media.youtubeapi.channelgroups.models.ItemImpl
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServicePrefs
-import io.reactivex.Observable
-import io.reactivex.disposables.Disposable
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.Job
 import java.io.File
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.filter
 
 internal object ChannelGroupServiceImpl: MediaServicePrefs.ProfileChangeListener,
     ChannelGroupService {
@@ -26,7 +28,7 @@ internal object ChannelGroupServiceImpl: MediaServicePrefs.ProfileChangeListener
     const val CHANNEL_GROUP_DATA = "channel_group_data"
     private val mImportServices = listOf(PocketTubeService, GrayJayService, NewPipeService)
     private lateinit var mChannelGroups: MutableList<ItemGroup>
-    private var mPersistAction: Disposable? = null
+    private var mPersistAction: Job? = null
     /**
      * One write of the groups at a time (see persistDataReal), apart from the lock of the groups
      */
@@ -134,12 +136,12 @@ internal object ChannelGroupServiceImpl: MediaServicePrefs.ProfileChangeListener
         return mChannelGroups.isEmpty()
     }
 
-    override fun importGroupsObserve(uri: Uri): Observable<List<ItemGroup>> {
-        return RxHelper.fromCallable { importGroupsReal(uri) }
+    override fun importGroupsObserve(uri: Uri): Flow<List<ItemGroup>> {
+        return Coroutines.fromCallable { importGroupsReal(uri) }
     }
 
-    override fun importGroupsObserve(file: File): Observable<List<ItemGroup>> {
-        return RxHelper.fromCallable { importGroupsReal(file) }
+    override fun importGroupsObserve(file: File): Flow<List<ItemGroup>> {
+        return Coroutines.fromCallable { importGroupsReal(file) }
     }
 
     override fun createChannelGroup(title: String, iconUrl: String?, items: List<Item>): ItemGroup {
@@ -268,8 +270,8 @@ internal object ChannelGroupServiceImpl: MediaServicePrefs.ProfileChangeListener
     }
 
     fun persistData() {
-        RxHelper.disposeActions(mPersistAction)
-        mPersistAction = RxHelper.runAsync(::persistDataReal)
+        Coroutines.disposeActions(mPersistAction)
+        mPersistAction = Coroutines.runAsync(::persistDataReal)
     }
 
     // One write at a time, each taking the groups as they are when it starts: the one that runs last writes the newest. The file is

@@ -3,9 +3,7 @@ package com.campsite1191.cove.playback.models.controllers
 import android.annotation.SuppressLint
 import android.content.Context
 import android.net.ConnectivityManager
-import android.net.Network
 import android.os.SystemClock
-import android.text.TextUtils
 import android.util.Log
 import androidx.annotation.Nullable
 import androidx.annotation.VisibleForTesting
@@ -13,7 +11,6 @@ import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.ParserException
-import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.HttpDataSource
 import androidx.media3.datasource.HttpDataSource.HttpDataSourceException
 import androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException
@@ -21,19 +18,15 @@ import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.mediacodec.MediaCodecDecoderException
 import androidx.media3.exoplayer.mediacodec.MediaCodecRenderer.DecoderInitializationException
 import com.campsite1191.cove.media.googlecommon.common.helpers.ConnectionErrors
-import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.BasePlayerController
 import com.campsite1191.cove.playback.models.listener.PlayerEngineEventListener
 import com.campsite1191.cove.playback.models.manager.PlayerConstants
-import com.campsite1191.cove.playback.models.listener.PlayerEventListener
-import com.campsite1191.cove.view.PlaybackView
-import com.campsite1191.cove.view.ViewManager
 import com.campsite1191.cove.playback.exoplayer.CrawlCutDataSource
 import com.campsite1191.cove.playback.exoplayer.errors.DecoderErrorFallback
 import com.campsite1191.cove.playback.exoplayer.errors.SabrDefaultLoadErrorHandlingPolicy
@@ -57,7 +50,6 @@ import com.campsite1191.cove.util.ErrorMessages
 import com.campsite1191.cove.util.NetworkEngineFallback
 import com.campsite1191.cove.util.NetworkReturn
 import com.campsite1191.cove.util.Utils
-import com.campsite1191.cove.media.sabr.SabrRefusedRequest
 import com.campsite1191.cove.media.sabr.parser.exceptions.BrokenResponseError
 import com.campsite1191.cove.media.sabr.parser.exceptions.PoTokenError
 import com.campsite1191.cove.media.sabr.parser.exceptions.SabrBackoffError
@@ -68,17 +60,16 @@ import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeSignInService
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.ClientAttempts
-import io.reactivex.Observable
-import io.reactivex.disposables.Disposable
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.Job
 import org.json.JSONArray
-import org.json.JSONException
 import org.json.JSONObject
 import java.io.EOFException
 import java.io.IOException
-import java.util.Iterator
 import java.util.Locale
 import java.util.regex.Matcher
 import java.util.regex.Pattern
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
 open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
     private val mBufferingDetector = BufferingDetector(this)
@@ -99,7 +90,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      * The metadata load of the live end's check (see loadMetadata)
      */
     @Nullable
-    private var mLiveEndMetadataAction: Disposable? = null
+    private var mLiveEndMetadataAction: Job? = null
     private var mDecoderErrorCount = 0
 
     /**
@@ -2061,7 +2052,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         // Before the formats tried are ended: the stand's record has the ones it stood with
         endLiveHeadStand("closed")
         stopNetworkWait()
-        RxHelper.disposeActions(mLiveEndMetadataAction)
+        Coroutines.disposeActions(mLiveEndMetadataAction)
         // Opened again, the same live stream is another viewing: its end may be sought again, first (see applyLiveEndSeek)
         mLiveEndSeekVideoId = null
         mLiveEndSeekSpentVideoId = null
@@ -3345,7 +3336,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
     }
 
     /**
-     * The fetch of the formats gave none: RxHelper's error for a null result, which tells nothing of why
+     * The fetch of the formats gave none: Coroutines's error for a null result, which tells nothing of why
      */
     private fun isEmptyResult(@Nullable error: Throwable?): Boolean =
         error != null && Helpers.containsAny(error.message, "fromNullable result is null")
@@ -3707,10 +3698,10 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
     open fun loadMetadata(video: Video, onMetadata: MediaServiceManager.OnMetadata) {
         // A load of its own: MediaServiceManager's are one at a time, a check as it buffers would drop a video menu's (e.g. a like's),
         // and a menu opened would drop the check
-        RxHelper.disposeActions(mLiveEndMetadataAction)
+        Coroutines.disposeActions(mLiveEndMetadataAction)
         val service = YouTubeServiceManager.instance().getMediaItemService()
         val mediaItem = video.mediaItem
-        val observable: Observable<MediaItemMetadata> = if (mediaItem != null) service.getMetadataObserve(mediaItem)
+        val observable: Flow<MediaItemMetadata> = if (mediaItem != null) service.getMetadataObserve(mediaItem)
         else service.getMetadataObserve(video.videoId, video.getPlaylistId(), video.playlistIndex, video.playlistParams)
         mLiveEndMetadataAction = observable.subscribe(
             { metadata -> onMetadata.onMetadata(metadata) },

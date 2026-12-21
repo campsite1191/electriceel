@@ -4,13 +4,14 @@ import android.text.TextUtils
 import android.util.Log
 import com.campsite1191.cove.media.mediaserviceinterfaces.ContentService
 import com.campsite1191.cove.model.search.vineyard.Tag
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
-import io.reactivex.disposables.Disposable
+import kotlinx.coroutines.Job
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
 class MediaServiceSearchTagProvider(private val mIgnoreEmptyQuery: Boolean) : SearchTagsProvider {
     private val mContentService: ContentService
-    private var mTagsAction: Disposable? = null
+    private var mTagsAction: Job? = null
 
     init {
         val service = YouTubeServiceManager.instance()
@@ -18,7 +19,7 @@ class MediaServiceSearchTagProvider(private val mIgnoreEmptyQuery: Boolean) : Se
     }
 
     override fun search(query: String?, callback: SearchTagsProvider.ResultsCallback?) {
-        RxHelper.disposeActions(mTagsAction)
+        Coroutines.disposeActions(mTagsAction)
 
         if (mIgnoreEmptyQuery && TextUtils.isEmpty(query)) {
             callback!!.onResults(null)

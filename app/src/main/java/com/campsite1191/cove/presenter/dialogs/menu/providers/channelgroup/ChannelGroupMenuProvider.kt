@@ -7,7 +7,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.ui.OptionItem
@@ -70,7 +70,7 @@ class ChannelGroupMenuProvider(context: Context, idx: Int) : ContextMenuProvider
 
         MessageHelpers.showMessage(context, R.string.wait_data_loading)
 
-        RxHelper.execute(
+        Coroutines.execute(
             YouTubeServiceManager.instance().getContentService().getSubscribedChannelsWithIdsObserve(),
             { channels ->
                 // The activity is gone (see ContextMenuProvider)
@@ -179,7 +179,7 @@ class ChannelGroupMenuProvider(context: Context, idx: Int) : ContextMenuProvider
 
                     if (isUrl(value)) {
                         value = toLowerCaseScheme(value)
-                        RxHelper.execute(
+                        Coroutines.execute(
                             service.importGroupsObserve(Uri.parse(value)),
                             { groupsToPin -> pinGroups(groupsToPin) },
                             { error -> MessageHelpers.showLongMessage(currentContext, ErrorMessages.describe(error)) }

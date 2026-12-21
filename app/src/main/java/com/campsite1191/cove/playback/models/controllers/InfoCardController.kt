@@ -5,16 +5,17 @@ import android.util.Log
 import androidx.annotation.Nullable
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.InfoCardItem
 import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.BasePlayerController
 import com.campsite1191.cove.view.PlaybackView
 import com.campsite1191.cove.config.prefs.InfoCardData
 import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
 import com.campsite1191.cove.util.Utils
-import io.reactivex.disposables.Disposable
+import kotlinx.coroutines.Job
 import java.util.HashSet
 import java.util.concurrent.TimeUnit
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
 /**
  * Shows the cards a creator puts partway through a video (YouTube's info cards), if enabled (see InfoCardData): each one's teaser,
@@ -37,8 +38,8 @@ class InfoCardController : BasePlayerController(), OnDataChange {
 
     // Of mVideoId
     private var mTeaserTimer = TeaserTimer()
-    private var mPollAction: Disposable? = null
-    private var mFetchAction: Disposable? = null
+    private var mPollAction: Job? = null
+    private var mFetchAction: Job? = null
 
     override fun onInit() {
         mData = InfoCardData.instance(getContext())
@@ -99,7 +100,7 @@ class InfoCardController : BasePlayerController(), OnDataChange {
     }
 
     private fun reset(videoId: String?) {
-        RxHelper.disposeActions(mFetchAction)
+        Coroutines.disposeActions(mFetchAction)
         mVideoId = videoId
         mItems = null
         mIsFetchStarted = false
@@ -128,18 +129,18 @@ class InfoCardController : BasePlayerController(), OnDataChange {
             fetch()
         }
 
-        mPollAction = RxHelper.interval(POLL_INTERVAL_MS, TimeUnit.MILLISECONDS)
+        mPollAction = Coroutines.interval(POLL_INTERVAL_MS, TimeUnit.MILLISECONDS)
             .subscribe({ update() }, { error -> Log.e(TAG, String.format("Poll error: %s", error.message)) })
         update()
     }
 
     private fun stopPolling() {
-        RxHelper.disposeActions(mPollAction)
+        Coroutines.disposeActions(mPollAction)
     }
 
     private fun isPolling(): Boolean {
         val action = mPollAction
-        return action != null && !action.isDisposed
+        return action != null && !action.isActive
     }
 
     private fun update() {

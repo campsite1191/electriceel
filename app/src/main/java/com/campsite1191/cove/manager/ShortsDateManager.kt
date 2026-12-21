@@ -7,16 +7,21 @@ import android.util.Log
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.util.helpers.FileHelpers
 import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
-import io.reactivex.Observable
-import io.reactivex.subjects.BehaviorSubject
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flatMapConcat
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.MutableSharedFlow
 import java.io.File
 import java.util.regex.Pattern
+import kotlinx.coroutines.flow.flowOf
 
 /**
  * Shows when the shorts were published, with the Dates on shorts card option (see MainUIData).<br/>
@@ -36,14 +41,14 @@ class ShortsDateManager private constructor(context: Context) {
         }
     }
     // The dates saved on disk are known
-    private val mRestored: BehaviorSubject<Boolean> = BehaviorSubject.create<Boolean>()
-    private val mSaveDates: Runnable = Runnable { RxHelper.runAsync(Runnable { saveDates() }) }
+    private val mRestored = MutableSharedFlow<Boolean>(replay = 1)
+    private val mSaveDates: Runnable = Runnable { Coroutines.runAsync(Runnable { saveDates() }) }
 
     fun interface Lookup {
         /**
          * @return video id -> publish time (ms), [NO_DATE] when the video has none. Failed videos are left out.
          */
-        fun getDates(videoIds: List<String>?): Observable<Map<String, Long>>
+        fun getDates(videoIds: List<String>?): Flow<Map<String, Long>>
     }
 
     init {
@@ -51,7 +56,7 @@ class ShortsDateManager private constructor(context: Context) {
             YouTubeServiceManager.instance().getMediaItemService().getPublishedDatesObserve(videoIds)
         }
         mDatesFile = File(FileHelpers.getFilesDir(context), DATES_FILE)
-        RxHelper.runAsync(Runnable { restoreDates() })
+        Coroutines.runAsync(Runnable { restoreDates() })
     }
 
     /**
@@ -65,16 +70,16 @@ class ShortsDateManager private constructor(context: Context) {
      * Holds until the dates of the shorts that come without are known (see HiddenVideoResolver).
      * A failed lookup doesn't hold the cards back: they're shown without, and it's tried again with the next ones.
      */
-    fun resolve(mediaGroups: List<MediaGroup?>?): Observable<Boolean> {
+    fun resolve(mediaGroups: List<MediaGroup?>?): Flow<Boolean> {
         if (mediaGroups == null || !isEnabled()) {
-            return Observable.just(true)
+            return flowOf(true)
         }
 
-        return mRestored.take(1).concatMap {
+        return mRestored.take(1).flatMapConcat {
             val videoIds = getUnknownVideoIds(mediaGroups)
 
             if (videoIds.isEmpty()) {
-                Observable.just(true)
+                flowOf(true)
             } else {
                 mLookup.getDates(videoIds)
                     .map { dates ->
@@ -82,9 +87,9 @@ class ShortsDateManager private constructor(context: Context) {
                         true
                     }
                     // Show the cards rather than nothing
-                    .onErrorReturn { error: Throwable ->
+                    .catch { error ->
                         Log.e(TAG, String.format("Can't find the dates: %s", error.message))
-                        true
+                        emit(true)
                     }
             }
         }
@@ -173,7 +178,7 @@ class ShortsDateManager private constructor(context: Context) {
             mDateById.clear()
         }
 
-        mRestored.onNext(true)
+        mRestored.tryEmit(true)
     }
 
     fun getDatesFileForTesting(): File = mDatesFile
@@ -220,7 +225,7 @@ class ShortsDateManager private constructor(context: Context) {
                 }
             }
 
-            mRestored.onNext(true)
+            mRestored.tryEmit(true)
         })
     }
 

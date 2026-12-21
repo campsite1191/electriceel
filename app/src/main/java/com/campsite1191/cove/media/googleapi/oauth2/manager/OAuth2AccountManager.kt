@@ -9,7 +9,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.SignInCode
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.prefs.GlobalPreferences
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import java.util.concurrent.CopyOnWriteArrayList
 
 class OAuth2AccountManager private constructor() : OAuth2AccountManagerBase() {
@@ -181,7 +181,7 @@ class OAuth2AccountManager private constructor() : OAuth2AccountManagerBase() {
 
         mOnChange?.let {
             // Fix sign in bug
-            RxHelper.runUser(it)
+            Coroutines.runUser(it)
         }
     }
 

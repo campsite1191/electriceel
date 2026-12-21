@@ -24,12 +24,11 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.SponsorSegment
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.VideoCategory
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.VideoChannel
 import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.media.youtubeapi.actions.ActionsService
 import com.campsite1191.cove.media.youtubeapi.actions.ActionsServiceWrapper
 import com.campsite1191.cove.media.youtubeapi.aislist.AiSListService
 import com.campsite1191.cove.media.youtubeapi.block.SponsorBlockService
-import com.campsite1191.cove.media.youtubeapi.block.data.SegmentList
 import com.campsite1191.cove.media.youtubeapi.browse.v2.BrowseApiHelper
 import com.campsite1191.cove.media.youtubeapi.browse.v2.HistoryShortsCache
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediaitem.BaseMediaItem
@@ -52,8 +51,9 @@ import com.campsite1191.cove.media.youtubeapi.track.TrackingService
 import com.campsite1191.cove.media.youtubeapi.utils.UtilsService
 import com.campsite1191.cove.media.youtubeapi.videocategory.VideoCategoryService
 import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.VideoInfoService
-import io.reactivex.Observable
+import kotlinx.coroutines.flow.Flow
 import java.io.File
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
 class YouTubeMediaItemService private constructor() : MediaItemService {
     companion object {
@@ -119,28 +119,28 @@ class YouTubeMediaItemService private constructor() : MediaItemService {
         return FormatInfoWrapper.getFormatInfo(videoId!!, clickTrackingParams)
     }
 
-    override fun getFormatInfoObserve(item: MediaItem?): Observable<MediaItemFormatInfo> {
-        return RxHelper.fromCallable { getFormatInfo(item) }
+    override fun getFormatInfoObserve(item: MediaItem?): Flow<MediaItemFormatInfo> {
+        return Coroutines.fromCallable { getFormatInfo(item) }
     }
 
-    override fun getFormatInfoObserve(videoId: String?): Observable<MediaItemFormatInfo> {
-        return RxHelper.fromCallable { getFormatInfo(videoId) }
+    override fun getFormatInfoObserve(videoId: String?): Flow<MediaItemFormatInfo> {
+        return Coroutines.fromCallable { getFormatInfo(videoId) }
     }
 
-    override fun getFormatInfoObserve(videoId: String?, clickTrackingParams: String?): Observable<MediaItemFormatInfo> {
-        return RxHelper.fromCallable { getFormatInfo(videoId, clickTrackingParams) }
+    override fun getFormatInfoObserve(videoId: String?, clickTrackingParams: String?): Flow<MediaItemFormatInfo> {
+        return Coroutines.fromCallable { getFormatInfo(videoId, clickTrackingParams) }
     }
 
-    override fun prefetchFormatInfoObserve(videoId: String?): Observable<Void> {
+    override fun prefetchFormatInfoObserve(videoId: String?): Flow<Unit> {
         return prefetchFormatInfoObserve(videoId, false)
     }
 
-    override fun prefetchFocusedFormatInfoObserve(videoId: String?): Observable<Void> {
+    override fun prefetchFocusedFormatInfoObserve(videoId: String?): Flow<Unit> {
         return prefetchFormatInfoObserve(videoId, true)
     }
 
-    private fun prefetchFormatInfoObserve(videoId: String?, isFocused: Boolean): Observable<Void> {
-        return RxHelper.fromRunnable {
+    private fun prefetchFormatInfoObserve(videoId: String?, isFocused: Boolean): Flow<Unit> {
+        return Coroutines.fromRunnable {
             FormatInfoWrapper.prefetchFormatInfo(videoId, isFocused)
             // Out of the fetches' lock: the next video's start finds its server's name looked up
             FormatInfoWrapper.resolvePrefetchedHost(videoId)
@@ -156,12 +156,12 @@ class YouTubeMediaItemService private constructor() : MediaItemService {
         return format?.createStoryboard()
     }
 
-    override fun getStoryboardObserve(item: MediaItem?): Observable<MediaItemStoryboard> {
-        return RxHelper.fromCallable { getStoryboard(item) }
+    override fun getStoryboardObserve(item: MediaItem?): Flow<MediaItemStoryboard> {
+        return Coroutines.fromCallable { getStoryboard(item) }
     }
 
-    override fun getStoryboardObserve(videoId: String?): Observable<MediaItemStoryboard> {
-        return RxHelper.fromCallable { getStoryboard(videoId) }
+    override fun getStoryboardObserve(videoId: String?): Flow<MediaItemStoryboard> {
+        return Coroutines.fromCallable { getStoryboard(videoId) }
     }
 
     override fun getMetadata(item: MediaItem?): MediaItemMetadata? {
@@ -176,22 +176,21 @@ class YouTubeMediaItemService private constructor() : MediaItemService {
         return getWatchNextService().getMetadata(videoId!!)
     }
 
-    override fun getMetadataObserve(item: MediaItem?): Observable<MediaItemMetadata> {
-        return RxHelper.create { emitter ->
+    override fun getMetadataObserve(item: MediaItem?): Flow<MediaItemMetadata> {
+        return Coroutines.create { emitter ->
             val metadata = getMetadata(item)
 
             if (metadata != null) {
                 syncItem(item, metadata)
-                emitter.onNext(metadata)
-                emitter.onComplete()
+                emitter.emit(metadata)
             } else {
-                RxHelper.onError(emitter, "getMetadataObserve result is null")
+                Coroutines.onError("getMetadataObserve result is null")
             }
         }
     }
 
-    override fun getMetadataObserve(videoId: String?): Observable<MediaItemMetadata> {
-        return RxHelper.fromCallable { getMetadata(videoId) }
+    override fun getMetadataObserve(videoId: String?): Flow<MediaItemMetadata> {
+        return Coroutines.fromCallable { getMetadata(videoId) }
     }
 
     /**
@@ -201,17 +200,16 @@ class YouTubeMediaItemService private constructor() : MediaItemService {
      */
     override fun getMetadataObserve(
         videoId: String?, playlistId: String?, playlistIndex: Int, playlistParams: String?
-    ): Observable<MediaItemMetadata> {
-        return RxHelper.create { emitter ->
+    ): Flow<MediaItemMetadata> {
+        return Coroutines.create { emitter ->
             // Of a request before on this thread
             RetrofitHelper.takeNoAnswerReason()
             val metadata = getMetadata(videoId, playlistId, playlistIndex, playlistParams)
 
             if (metadata != null) {
-                emitter.onNext(metadata)
-                emitter.onComplete()
+                emitter.emit(metadata)
             } else {
-                emitter.tryOnError(NoAnswerException(RetrofitHelper.takeNoAnswerReason()))
+                throw NoAnswerException(RetrofitHelper.takeNoAnswerReason())
             }
         }
     }
@@ -241,44 +239,44 @@ class YouTubeMediaItemService private constructor() : MediaItemService {
         )
     }
 
-    override fun updateHistoryPositionObserve(item: MediaItem?, positionSec: Float): Observable<Void> {
-        return RxHelper.fromRunnable { updateHistoryPosition(item, positionSec) }
+    override fun updateHistoryPositionObserve(item: MediaItem?, positionSec: Float): Flow<Unit> {
+        return Coroutines.fromRunnable { updateHistoryPosition(item, positionSec) }
     }
 
-    override fun updateHistoryPositionObserve(videoId: String?, positionSec: Float): Observable<Void> {
-        return RxHelper.fromRunnable { updateHistoryPosition(videoId, positionSec) }
+    override fun updateHistoryPositionObserve(videoId: String?, positionSec: Float): Flow<Unit> {
+        return Coroutines.fromRunnable { updateHistoryPosition(videoId, positionSec) }
     }
 
-    override fun subscribeObserve(item: MediaItem?): Observable<Void> {
-        return RxHelper.fromRunnable { subscribe(item) }
+    override fun subscribeObserve(item: MediaItem?): Flow<Unit> {
+        return Coroutines.fromRunnable { subscribe(item) }
     }
 
-    override fun subscribeObserve(channelId: String?): Observable<Void> {
-        return RxHelper.fromRunnable { subscribe(channelId) }
+    override fun subscribeObserve(channelId: String?): Flow<Unit> {
+        return Coroutines.fromRunnable { subscribe(channelId) }
     }
 
-    override fun unsubscribeObserve(item: MediaItem?): Observable<Void> {
-        return RxHelper.fromRunnable { unsubscribe(item) }
+    override fun unsubscribeObserve(item: MediaItem?): Flow<Unit> {
+        return Coroutines.fromRunnable { unsubscribe(item) }
     }
 
-    override fun unsubscribeObserve(channelId: String?): Observable<Void> {
-        return RxHelper.fromRunnable { unsubscribe(channelId) }
+    override fun unsubscribeObserve(channelId: String?): Flow<Unit> {
+        return Coroutines.fromRunnable { unsubscribe(channelId) }
     }
 
-    override fun setLikeObserve(item: MediaItem?): Observable<Void> {
-        return RxHelper.fromRunnable { setLike(item) }
+    override fun setLikeObserve(item: MediaItem?): Flow<Unit> {
+        return Coroutines.fromRunnable { setLike(item) }
     }
 
-    override fun removeLikeObserve(item: MediaItem?): Observable<Void> {
-        return RxHelper.fromRunnable { removeLike(item) }
+    override fun removeLikeObserve(item: MediaItem?): Flow<Unit> {
+        return Coroutines.fromRunnable { removeLike(item) }
     }
 
-    override fun setDislikeObserve(item: MediaItem?): Observable<Void> {
-        return RxHelper.fromRunnable { setDislike(item) }
+    override fun setDislikeObserve(item: MediaItem?): Flow<Unit> {
+        return Coroutines.fromRunnable { setDislike(item) }
     }
 
-    override fun removeDislikeObserve(item: MediaItem?): Observable<Void> {
-        return RxHelper.fromRunnable { removeDislike(item) }
+    override fun removeDislikeObserve(item: MediaItem?): Flow<Unit> {
+        return Coroutines.fromRunnable { removeDislike(item) }
     }
 
     override fun setLike(item: MediaItem?) {
@@ -338,8 +336,8 @@ class YouTubeMediaItemService private constructor() : MediaItemService {
         HistoryShortsCache.remove(feedbackToken)
     }
 
-    override fun markAsNotInterestedObserve(feedbackToken: String?): Observable<Void> {
-        return RxHelper.fromRunnable { markAsNotInterested(feedbackToken) }
+    override fun markAsNotInterestedObserve(feedbackToken: String?): Flow<Unit> {
+        return Coroutines.fromRunnable { markAsNotInterested(feedbackToken) }
     }
 
     override fun getFeedbackReasons(feedbackToken: String?): FeedbackReasons? {
@@ -348,8 +346,8 @@ class YouTubeMediaItemService private constructor() : MediaItemService {
         return getFeedbackService().getReasons(feedbackToken)
     }
 
-    override fun getFeedbackReasonsObserve(feedbackToken: String?): Observable<FeedbackReasons> {
-        return RxHelper.fromCallable { getFeedbackReasons(feedbackToken) }
+    override fun getFeedbackReasonsObserve(feedbackToken: String?): Flow<FeedbackReasons> {
+        return Coroutines.fromCallable { getFeedbackReasons(feedbackToken) }
     }
 
     override fun getFeedbackTokens(endpoint: FeedbackEndpoint?): List<String>? {
@@ -358,8 +356,8 @@ class YouTubeMediaItemService private constructor() : MediaItemService {
         return getPanelService().getFeedbackTokens(endpoint!!)
     }
 
-    override fun getFeedbackTokensObserve(endpoint: FeedbackEndpoint?): Observable<List<String>> {
-        return RxHelper.fromCallable { getFeedbackTokens(endpoint) }
+    override fun getFeedbackTokensObserve(endpoint: FeedbackEndpoint?): Flow<List<String>> {
+        return Coroutines.fromCallable { getFeedbackTokens(endpoint) }
     }
 
     override fun getHomeFeedbackEndpoint(videoId: String?): FeedbackEndpoint? {
@@ -453,59 +451,59 @@ class YouTubeMediaItemService private constructor() : MediaItemService {
         return YouTubeSponsorSegment.from(segmentList)
     }
 
-    override fun getPlaylistsInfoObserve(videoId: String?): Observable<List<PlaylistInfo>> {
-        return RxHelper.fromCallable { getPlaylistsInfo(videoId) }
+    override fun getPlaylistsInfoObserve(videoId: String?): Flow<List<PlaylistInfo>> {
+        return Coroutines.fromCallable { getPlaylistsInfo(videoId) }
     }
 
-    override fun addToPlaylistObserve(playlistId: String?, videoId: String?): Observable<Void> {
-        return RxHelper.fromRunnable { addToPlaylist(playlistId, videoId) }
+    override fun addToPlaylistObserve(playlistId: String?, videoId: String?): Flow<Unit> {
+        return Coroutines.fromRunnable { addToPlaylist(playlistId, videoId) }
     }
 
-    override fun addToPlaylistObserve(playlistId: String?, item: MediaItem?): Observable<Void> {
-        return RxHelper.fromRunnable { addToPlaylist(playlistId, item) }
+    override fun addToPlaylistObserve(playlistId: String?, item: MediaItem?): Flow<Unit> {
+        return Coroutines.fromRunnable { addToPlaylist(playlistId, item) }
     }
 
-    override fun removeFromPlaylistObserve(playlistId: String?, videoId: String?): Observable<Void> {
-        return RxHelper.fromRunnable { removeFromPlaylist(playlistId, videoId) }
+    override fun removeFromPlaylistObserve(playlistId: String?, videoId: String?): Flow<Unit> {
+        return Coroutines.fromRunnable { removeFromPlaylist(playlistId, videoId) }
     }
 
-    override fun removeWatchedFromWatchLaterObserve(): Observable<Void> {
-        return RxHelper.fromRunnable(this::removeWatchedFromWatchLater)
+    override fun removeWatchedFromWatchLaterObserve(): Flow<Unit> {
+        return Coroutines.fromRunnable(this::removeWatchedFromWatchLater)
     }
 
-    override fun renamePlaylistObserve(playlistId: String?, newName: String?): Observable<Void> {
-        return RxHelper.fromRunnable { renamePlaylist(playlistId, newName) }
+    override fun renamePlaylistObserve(playlistId: String?, newName: String?): Flow<Unit> {
+        return Coroutines.fromRunnable { renamePlaylist(playlistId, newName) }
     }
 
-    override fun setPlaylistOrderObserve(playlistId: String?, playlistOrder: Int): Observable<Void> {
-        return RxHelper.fromRunnable { setPlaylistOrder(playlistId, playlistOrder) }
+    override fun setPlaylistOrderObserve(playlistId: String?, playlistOrder: Int): Flow<Unit> {
+        return Coroutines.fromRunnable { setPlaylistOrder(playlistId, playlistOrder) }
     }
 
-    override fun savePlaylistObserve(playlistId: String?): Observable<Void> {
-        return RxHelper.fromRunnable { savePlaylist(playlistId) }
+    override fun savePlaylistObserve(playlistId: String?): Flow<Unit> {
+        return Coroutines.fromRunnable { savePlaylist(playlistId) }
     }
 
-    override fun savePlaylistObserve(item: MediaItem?): Observable<Void> {
-        return RxHelper.fromRunnable { savePlaylist(item) }
+    override fun savePlaylistObserve(item: MediaItem?): Flow<Unit> {
+        return Coroutines.fromRunnable { savePlaylist(item) }
     }
 
-    override fun removePlaylistObserve(playlistId: String?): Observable<Void> {
-        return RxHelper.fromRunnable { removePlaylist(playlistId) }
+    override fun removePlaylistObserve(playlistId: String?): Flow<Unit> {
+        return Coroutines.fromRunnable { removePlaylist(playlistId) }
     }
 
-    override fun createPlaylistObserve(playlistName: String?, videoId: String?): Observable<Void> {
-        return RxHelper.fromRunnable { createPlaylist(playlistName, videoId) }
+    override fun createPlaylistObserve(playlistName: String?, videoId: String?): Flow<Unit> {
+        return Coroutines.fromRunnable { createPlaylist(playlistName, videoId) }
     }
 
-    override fun createPlaylistObserve(playlistName: String?, item: MediaItem?): Observable<Void> {
-        return RxHelper.fromRunnable { createPlaylist(playlistName, item) }
+    override fun createPlaylistObserve(playlistName: String?, item: MediaItem?): Flow<Unit> {
+        return Coroutines.fromRunnable { createPlaylist(playlistName, item) }
     }
 
     /**
      * A playlist kept on this device only, never sent to YouTube
      */
-    fun createLocalPlaylistObserve(playlistName: String?): Observable<Void> {
-        return RxHelper.fromRunnable { PlaylistServiceWrapper.instance().createLocalPlaylist(playlistName!!) }
+    fun createLocalPlaylistObserve(playlistName: String?): Flow<Unit> {
+        return Coroutines.fromRunnable { PlaylistServiceWrapper.instance().createLocalPlaylist(playlistName!!) }
     }
 
     /**
@@ -535,8 +533,8 @@ class YouTubeMediaItemService private constructor() : MediaItemService {
     /**
      * Creates a playlist kept on this device on YouTube, with its videos
      */
-    fun copyPlaylistToYouTubeObserve(playlistId: String?): Observable<Void> {
-        return RxHelper.fromRunnable {
+    fun copyPlaylistToYouTubeObserve(playlistId: String?): Flow<Unit> {
+        return Coroutines.fromRunnable {
             checkSigned()
             PlaylistServiceWrapper.instance().copyCachedPlaylist(playlistId)
         }
@@ -545,21 +543,20 @@ class YouTubeMediaItemService private constructor() : MediaItemService {
     /**
      * Adds the videos of a playlist kept on this device to a playlist on YouTube, the ones it hasn't yet. Both stay.
      * On a thread of its own: one request a video, so a big playlist would hold one of the pool's few threads for long
-     * (see RxHelper.fromCallableNow).
+     * (see Coroutines.fromCallableNow).
      */
-    fun mergePlaylistToYouTubeObserve(playlistId: String?, youTubePlaylistId: String?): Observable<PlaylistMergeResult> {
-        return RxHelper.createLong { emitter ->
+    fun mergePlaylistToYouTubeObserve(playlistId: String?, youTubePlaylistId: String?): Flow<PlaylistMergeResult> {
+        return Coroutines.createLong { emitter ->
             checkSigned()
-            emitter.onNext(PlaylistServiceWrapper.instance().mergeCachedPlaylist(playlistId, youTubePlaylistId))
-            emitter.onComplete()
+            emitter.emit(PlaylistServiceWrapper.instance().mergeCachedPlaylist(playlistId, youTubePlaylistId))
         }
     }
 
     /**
      * The titles of the playlists on YouTube and on this device, which a new playlist can't have
      */
-    fun getPlaylistTitlesObserve(): Observable<Set<String>> {
-        return RxHelper.fromCallable { PlaylistServiceWrapper.instance().getPlaylistTitles() }
+    fun getPlaylistTitlesObserve(): Flow<Set<String>> {
+        return Coroutines.fromCallable { PlaylistServiceWrapper.instance().getPlaylistTitles() }
     }
 
     /**
@@ -586,16 +583,16 @@ class YouTubeMediaItemService private constructor() : MediaItemService {
     /**
      * The playlists of the Playlists section as a file, videos included. One on YouTube is read whole, page after page.
      */
-    fun exportPlaylistsObserve(playlists: List<MediaItem>): Observable<String> {
-        return RxHelper.fromCallable { PlaylistServiceWrapper.instance().exportPlaylists(playlists) }
+    fun exportPlaylistsObserve(playlists: List<MediaItem>): Flow<String> {
+        return Coroutines.fromCallable { PlaylistServiceWrapper.instance().exportPlaylists(playlists) }
     }
 
     /**
      * The playlists in a file made by exportPlaylistsObserve, or in a list of YouTube links or video ids, one a line.
      * Not added anywhere yet (see importPlaylistsObserve).
      */
-    fun readPlaylistsObserve(file: File): Observable<List<ItemGroup>> {
-        return RxHelper.fromCallable { PlaylistFile.read(file) }
+    fun readPlaylistsObserve(file: File): Flow<List<ItemGroup>> {
+        return Coroutines.fromCallable { PlaylistFile.read(file) }
     }
 
     /**
@@ -603,8 +600,8 @@ class YouTubeMediaItemService private constructor() : MediaItemService {
      *
      * @param playlists keyed by the title each is added under, one not taken (see getPlaylistTitlesObserve)
      */
-    fun importPlaylistsObserve(playlists: Map<String, ItemGroup>, toYouTube: Boolean): Observable<Void> {
-        return RxHelper.fromRunnable {
+    fun importPlaylistsObserve(playlists: Map<String, ItemGroup>, toYouTube: Boolean): Flow<Unit> {
+        return Coroutines.fromRunnable {
             if (toYouTube) {
                 checkSigned()
             }
@@ -613,12 +610,12 @@ class YouTubeMediaItemService private constructor() : MediaItemService {
         }
     }
 
-    override fun getEndScreenObserve(videoId: String?): Observable<List<EndScreenItem>> {
-        return RxHelper.fromCallable { ArrayList<EndScreenItem>(getVideoInfoService().getEndScreen(videoId!!)) }
+    override fun getEndScreenObserve(videoId: String?): Flow<List<EndScreenItem>> {
+        return Coroutines.fromCallable { ArrayList<EndScreenItem>(getVideoInfoService().getEndScreen(videoId!!)) }
     }
 
-    override fun getSubtitlesObserve(videoId: String?): Observable<List<MediaSubtitle>> {
-        return RxHelper.fromCallable {
+    override fun getSubtitlesObserve(videoId: String?): Flow<List<MediaSubtitle>> {
+        return Coroutines.fromCallable {
             val subtitles: MutableList<MediaSubtitle> = ArrayList()
 
             // Fails when it isn't known whether there are any (see VideoInfoService#getCaptionTracks): not taken for none
@@ -630,31 +627,30 @@ class YouTubeMediaItemService private constructor() : MediaItemService {
         }
     }
 
-    override fun getInfoCardsObserve(videoId: String?): Observable<List<InfoCardItem>> {
-        return RxHelper.fromCallable { ArrayList<InfoCardItem>(InfoCardsService.instance().getInfoCards(videoId)) }
+    override fun getInfoCardsObserve(videoId: String?): Flow<List<InfoCardItem>> {
+        return Coroutines.fromCallable { ArrayList<InfoCardItem>(InfoCardsService.instance().getInfoCards(videoId)) }
     }
 
-    override fun getSponsorSegmentsObserve(videoId: String?): Observable<List<SponsorSegment>> {
-        return RxHelper.fromCallable { getSponsorSegments(videoId) }
+    override fun getSponsorSegmentsObserve(videoId: String?): Flow<List<SponsorSegment>> {
+        return Coroutines.fromCallable { getSponsorSegments(videoId) }
     }
 
-    override fun getSponsorSegmentsObserve(videoId: String?, categories: Set<String>?): Observable<List<SponsorSegment>> {
-        return RxHelper.fromCallable { getSponsorSegments(videoId, categories) }
+    override fun getSponsorSegmentsObserve(videoId: String?, categories: Set<String>?): Flow<List<SponsorSegment>> {
+        return Coroutines.fromCallable { getSponsorSegments(videoId, categories) }
     }
 
-    override fun getDeArrowDataObserve(videoId: String?): Observable<DeArrowData> {
-        return RxHelper.fromCallable { getDeArrowData(videoId) }
+    override fun getDeArrowDataObserve(videoId: String?): Flow<DeArrowData> {
+        return Coroutines.fromCallable { getDeArrowData(videoId) }
     }
 
-    override fun getDeArrowDataObserve(videoIds: List<String>?): Observable<DeArrowData> {
-        return RxHelper.create { emitter ->
+    override fun getDeArrowDataObserve(videoIds: List<String>?): Flow<DeArrowData> {
+        return Coroutines.create { emitter ->
             for (videoId in videoIds!!) {
                 val result = getDeArrowData(videoId)
                 if (result != null) {
-                    emitter.onNext(result)
+                    emitter.emit(result)
                 }
             }
-            emitter.onComplete()
         }
     }
 
@@ -662,50 +658,50 @@ class YouTubeMediaItemService private constructor() : MediaItemService {
         return DeArrowService.getData(videoId)
     }
 
-    override fun getAiSListDataObserve(): Observable<AiSListData> {
-        return RxHelper.fromCallable { AiSListService.getData() }
+    override fun getAiSListDataObserve(): Flow<AiSListData> {
+        return Coroutines.fromCallable { AiSListService.getData() }
     }
 
     override fun reportAiSListChannelObserve(
         channelHandle: String?, videoUrl: String?, username: String?
-    ): Observable<AiSListReport> {
-        return RxHelper.fromCallable { AiSListService.report(channelHandle!!, videoUrl!!, username!!) }
+    ): Flow<AiSListReport> {
+        return Coroutines.fromCallable { AiSListService.report(channelHandle!!, videoUrl!!, username!!) }
     }
 
-    override fun getChannelHandlesObserve(videoId: String?): Observable<Map<String, String?>> {
-        return RxHelper.fromCallable { getWatchNextService().getChannelHandles(videoId) }
+    override fun getChannelHandlesObserve(videoId: String?): Flow<Map<String, String?>> {
+        return Coroutines.fromCallable { getWatchNextService().getChannelHandles(videoId) }
     }
 
-    override fun getVideoChannelsObserve(videoIds: List<String>?): Observable<Map<String, VideoChannel>> {
-        return RxHelper.fromCallable { VideoCategoryService.getVideoChannels(videoIds!!) }
+    override fun getVideoChannelsObserve(videoIds: List<String>?): Flow<Map<String, VideoChannel>> {
+        return Coroutines.fromCallable { VideoCategoryService.getVideoChannels(videoIds!!) }
     }
 
-    override fun getVideoCategoriesObserve(videoIds: List<String>?): Observable<Map<String, VideoCategory>> {
-        return RxHelper.fromCallable { VideoCategoryService.getCategories(videoIds!!) }
+    override fun getVideoCategoriesObserve(videoIds: List<String>?): Flow<Map<String, VideoCategory>> {
+        return Coroutines.fromCallable { VideoCategoryService.getCategories(videoIds!!) }
     }
 
-    override fun getVideoTopicsObserve(videoIds: List<String>?): Observable<Map<String, VideoCategory>> {
-        return RxHelper.fromCallable { VideoCategoryService.getTopics(videoIds!!) }
+    override fun getVideoTopicsObserve(videoIds: List<String>?): Flow<Map<String, VideoCategory>> {
+        return Coroutines.fromCallable { VideoCategoryService.getTopics(videoIds!!) }
     }
 
-    override fun getPublishedDatesObserve(videoIds: List<String>?): Observable<Map<String, Long>> {
-        return RxHelper.fromCallable { VideoCategoryService.getPublishedDates(videoIds!!) }
+    override fun getPublishedDatesObserve(videoIds: List<String>?): Flow<Map<String, Long>> {
+        return Coroutines.fromCallable { VideoCategoryService.getPublishedDates(videoIds!!) }
     }
 
-    override fun getStreamedObserve(videoIds: List<String>?): Observable<Map<String, Boolean>> {
-        return RxHelper.fromCallable { VideoCategoryService.getStreamed(videoIds!!) }
+    override fun getStreamedObserve(videoIds: List<String>?): Flow<Map<String, Boolean>> {
+        return Coroutines.fromCallable { VideoCategoryService.getStreamed(videoIds!!) }
     }
 
-    override fun checkDataApiKeyObserve(key: String?): Observable<String> {
-        return RxHelper.fromCallable { VideoCategoryService.checkKey(key!!) }
+    override fun checkDataApiKeyObserve(key: String?): Flow<String> {
+        return Coroutines.fromCallable { VideoCategoryService.checkKey(key!!) }
     }
 
-    override fun getDislikeDataObserve(videoId: String?): Observable<DislikeData> {
-        return RxHelper.fromCallable { getWatchNextService().getDislikeData(videoId) }
+    override fun getDislikeDataObserve(videoId: String?): Flow<DislikeData> {
+        return Coroutines.fromCallable { getWatchNextService().getDislikeData(videoId) }
     }
 
-    override fun getUnlocalizedTitleObserve(videoId: String?): Observable<String> {
-        return RxHelper.fromCallable { getWatchNextService().getUnlocalizedTitle(videoId) }
+    override fun getUnlocalizedTitleObserve(videoId: String?): Flow<String> {
+        return Coroutines.fromCallable { getWatchNextService().getUnlocalizedTitle(videoId) }
     }
 
     private fun checkSigned() {

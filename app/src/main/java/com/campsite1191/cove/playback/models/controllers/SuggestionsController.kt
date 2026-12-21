@@ -11,18 +11,16 @@ import com.campsite1191.cove.media.googlecommon.common.helpers.NoAnswerException
 import com.campsite1191.cove.media.mediaserviceinterfaces.ContentService
 import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ChapterItem
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.DislikeData
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.Playlist
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.playback.models.BasePlayerController
-import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.SeekBarSegment
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.presenter.AppDialogPresenter
@@ -35,12 +33,13 @@ import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.util.ErrorMessages
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
-import io.reactivex.Observable
-import io.reactivex.disposables.Disposable
+import kotlinx.coroutines.Job
 import java.io.IOException
+import kotlinx.coroutines.flow.flowOf
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
 open class SuggestionsController : BasePlayerController() {
-    private val mActions: MutableList<Disposable?> = ArrayList()
+    private val mActions: MutableList<Job?> = ArrayList()
     private lateinit var mMediaItemService: MediaItemService
     private lateinit var mContentService: ContentService
     private lateinit var mBrowseProcessor: BrowseProcessorManager
@@ -59,7 +58,7 @@ open class SuggestionsController : BasePlayerController() {
      * The load of the next page of a Shorts group (see continueShortsGroup): one at a time, of the group in mShortsContinueGroup. A new
      * video doesn't dispose it: the next Shorts play on with that page.
      */
-    private var mShortsContinueAction: Disposable? = null
+    private var mShortsContinueAction: Job? = null
     private var mShortsContinueGroup: VideoGroup? = null
 
     /**
@@ -214,7 +213,7 @@ open class SuggestionsController : BasePlayerController() {
 
         val video = getVideo()
 
-        if (video == null || !video.isLive || RxHelper.isAnyActionRunning(mActions)) {
+        if (video == null || !video.isLive || Coroutines.isAnyActionRunning(mActions)) {
             return
         }
 
@@ -645,11 +644,11 @@ open class SuggestionsController : BasePlayerController() {
      * The group's next page, added to it: one load at a time
      */
     private fun continueShortsGroup(group: VideoGroup) {
-        if (mShortsContinueGroup === group && RxHelper.isAnyActionRunning(mShortsContinueAction)) {
+        if (mShortsContinueGroup === group && Coroutines.isAnyActionRunning(mShortsContinueAction)) {
             return
         }
 
-        RxHelper.disposeActions(mShortsContinueAction)
+        Coroutines.disposeActions(mShortsContinueAction)
         mShortsContinueGroup = group
 
         Log.d(TAG, String.format("continueShortsGroup: %s", group.getTitle()))
@@ -709,7 +708,7 @@ open class SuggestionsController : BasePlayerController() {
     }
 
     private fun disposeShortsActions() {
-        RxHelper.disposeActions(mShortsContinueAction)
+        Coroutines.disposeActions(mShortsContinueAction)
         mShortsContinueGroup = null
         mNextShortCallback = null
         mNextShortVideo = null
@@ -825,7 +824,7 @@ open class SuggestionsController : BasePlayerController() {
         // Held until the channels AiSList hides are known, so their videos never appear (see HiddenVideoResolver).
         // A new video disposes it with the rest.
         mActions.add(
-            HiddenVideoResolver.resolveGroups(getContext(), Observable.just(shown), null)
+            HiddenVideoResolver.resolveGroups(getContext(), flowOf(shown), null)
                 .subscribe(
                     { resolved -> appendSuggestionRows(video, resolved) },
                     { error -> Log.e(TAG, String.format("appendSuggestions error: %s", error.message)) }
@@ -1300,7 +1299,7 @@ open class SuggestionsController : BasePlayerController() {
     }
 
     private fun disposeActions() {
-        RxHelper.disposeActions(mActions)
+        Coroutines.disposeActions(mActions)
         Utils.removeCallbacks(mRetryMetadata)
         mIsMetadataRetryDue = false
 

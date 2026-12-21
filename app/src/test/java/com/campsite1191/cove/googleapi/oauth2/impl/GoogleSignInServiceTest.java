@@ -14,7 +14,8 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.shadows.ShadowLog;
 
-import io.reactivex.disposables.Disposable;
+import kotlinx.coroutines.Job;
+import com.campsite1191.cove.coroutines.TestFlows;
 
 @RunWith(RobolectricTestRunner.class)
 public class GoogleSignInServiceTest {
@@ -34,18 +35,17 @@ public class GoogleSignInServiceTest {
 
     @Test
     public void signInTest() throws InterruptedException {
-        Disposable result = mService.signInObserve()
-                .subscribe(
-                        signInCode -> {
-                            System.out.println("Generated user code is " + signInCode.getSignInCode() + ", open this url to sign in " + signInCode.getSignInUrl());
-                        },
-                        error -> {
-                            fail("Sign in error: " + error.getMessage());
-                        },
-                        () -> {
-                            System.out.println("Sign in success!");
-                        }
-                );
+        Job result = TestFlows.subscribe(mService.signInObserve(),
+                signInCode -> {
+                    System.out.println("Generated user code is " + signInCode.getSignInCode() + ", open this url to sign in " + signInCode.getSignInUrl());
+                },
+                error -> {
+                    fail("Sign in error: " + error.getMessage());
+                },
+                () -> {
+                    System.out.println("Sign in success!");
+                }
+        );
 
         Thread.sleep(30_000);
     }

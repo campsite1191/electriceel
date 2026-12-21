@@ -32,9 +32,11 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import io.reactivex.Observable;
-import io.reactivex.subjects.PublishSubject;
 
+import com.campsite1191.cove.coroutines.TestFlows;
+import com.campsite1191.cove.coroutines.TestSubject;
+import kotlinx.coroutines.flow.Flow;
+import kotlin.Unit;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -298,14 +300,14 @@ public class NextVideoPrefetchTest {
     @Test
     public void oneAtATimeAndTheLatestNextVideoWins() {
         PrefetchController controller = new PrefetchController(video("current"), video("next"), 590_000, 1.0f);
-        PublishSubject<Void> running = PublishSubject.create();
+        TestSubject<Unit> running = new TestSubject<>();
         controller.mFetch = running;
 
         controller.onPlay();
         assertEquals(Collections.singletonList("next"), controller.mFetched);
 
         controller.mNext = video("queued");
-        controller.mFetch = Observable.empty();
+        controller.mFetch = TestFlows.empty();
         controller.onSeekEnd();
         assertEquals(Collections.singletonList("next"), controller.mFetched);
 
@@ -319,7 +321,7 @@ public class NextVideoPrefetchTest {
     @Test
     public void aFailedOneIsntFetchedAgain() {
         PrefetchController controller = new PrefetchController(video("current"), video("next"), 590_000, 1.0f);
-        controller.mFetch = Observable.error(new IllegalStateException("no client had it"));
+        controller.mFetch = TestFlows.error(new IllegalStateException("no client had it"));
 
         controller.onPlay();
         controller.onSeekEnd();
@@ -392,7 +394,7 @@ public class NextVideoPrefetchTest {
         private final float mSpeed;
         private boolean mIsPlaying = true;
         private boolean mIsAllowed = true;
-        private Observable<Void> mFetch = Observable.empty();
+        private Flow<Unit> mFetch = TestFlows.empty();
 
         private PrefetchController(Video video, Video next, long positionMs, float speed) {
             mVideo = video;
@@ -487,7 +489,7 @@ public class NextVideoPrefetchTest {
         }
 
         @Override
-        public Observable<Void> getPrefetchObserve(String videoId) {
+        public Flow<Unit> getPrefetchObserve(String videoId) {
             mFetched.add(videoId);
             return mFetch;
         }

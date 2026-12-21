@@ -9,7 +9,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.CommentItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.BasePlayerController
@@ -17,13 +17,13 @@ import com.campsite1191.cove.playback.models.ui.AbstractCommentsReceiver
 import com.campsite1191.cove.playback.models.ui.CommentsReceiver
 import com.campsite1191.cove.playback.models.ui.CommentsReceiver.Backup
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.util.ErrorMessages
 import com.campsite1191.cove.util.Utils
-import io.reactivex.disposables.Disposable
+import kotlinx.coroutines.Job
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
 class CommentsController : BasePlayerController {
-    private var mCommentsAction: Disposable? = null
+    private var mCommentsAction: Job? = null
 
     /**
      * The next try of a failed load, null for none
@@ -195,7 +195,7 @@ class CommentsController : BasePlayerController {
         }
 
         mCommentsReceiver = null
-        RxHelper.disposeActions(mCommentsAction)
+        Coroutines.disposeActions(mCommentsAction)
     }
 
     /**
@@ -286,7 +286,7 @@ class CommentsController : BasePlayerController {
 
         receiver.sync(myCommentItem)
 
-        RxHelper.execute(
+        Coroutines.execute(
             getCommentsService().toggleLikeObserve(commentItem.nestedCommentsKey),
             { e -> MessageHelpers.showMessage(getContext(), ErrorMessages.describe(e)) }
         )

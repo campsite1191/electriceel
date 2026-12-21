@@ -2,15 +2,13 @@ package com.campsite1191.cove.presenter.dialogs.menu
 
 import android.content.Context
 import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
-import com.campsite1191.cove.media.mediaserviceinterfaces.ServiceManager
 import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.ChannelPresenter
-import com.campsite1191.cove.presenter.ChannelUploadsPresenter
 import com.campsite1191.cove.presenter.dialogs.CollaboratorsPresenter
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter.VideoMenuCallback
 import com.campsite1191.cove.presenter.dialogs.menu.providers.ContextMenuManager
@@ -20,13 +18,13 @@ import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.manager.SubscriptionsManager
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
-import io.reactivex.disposables.Disposable
+import kotlinx.coroutines.Job
 
 class ChannelUploadsMenuPresenter private constructor(context: Context) : BaseMenuPresenter(context) {
     private val itemManager: MediaItemService = YouTubeServiceManager.instance().getMediaItemService()
     private val dialogPresenter: AppDialogPresenter = AppDialogPresenter.instance(context)
     private val serviceManager: MediaServiceManager = MediaServiceManager.instance()
-    private var unsubscribeAction: Disposable? = null
+    private var unsubscribeAction: Job? = null
     private var video: Video? = null
     private var callback: VideoMenuCallback? = null
 
@@ -48,7 +46,7 @@ class ChannelUploadsMenuPresenter private constructor(context: Context) : BaseMe
 
         this.video = video
 
-        RxHelper.disposeActions(unsubscribeAction)
+        Coroutines.disposeActions(unsubscribeAction)
 
         prepareAndShowDialog()
     }
@@ -157,8 +155,8 @@ class ChannelUploadsMenuPresenter private constructor(context: Context) : BaseMe
             return
         }
 
-        RxHelper.disposeActions(unsubscribeAction)
-        unsubscribeAction = RxHelper.execute(itemManager.unsubscribeObserve(channelId))
+        Coroutines.disposeActions(unsubscribeAction)
+        unsubscribeAction = Coroutines.execute(itemManager.unsubscribeObserve(channelId))
         SubscriptionsManager.instance(context).onSubscriptionChanged(channelId, null, false)
 
         val callback = callback

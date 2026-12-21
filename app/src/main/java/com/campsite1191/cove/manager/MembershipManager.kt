@@ -8,10 +8,19 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.config.prefs.MembersData
 import com.campsite1191.cove.config.prefs.SectionFilterData
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
-import io.reactivex.Observable
-import io.reactivex.android.schedulers.AndroidSchedulers
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import com.campsite1191.cove.util.coroutines.Coroutines.cacheIn
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.flow.flow
 
 /**
  * Reads the channels the signed-in account is a member of, for the Member videos setting: any membership shows the members' videos and
@@ -28,7 +37,8 @@ class MembershipManager private constructor(private val mContext: Context) {
         WatchLaterManager.getAccountKey(MediaServiceManager.instance().getSelectedAccount())
     }
     private val mReadAccounts: MutableSet<String> = ConcurrentHashMap.newKeySet<String>()
-    private val mRunningReads = ConcurrentHashMap<String, Observable<Boolean>>() // by account
+    private val mRunningReads = ConcurrentHashMap<String, Flow<Boolean>>() // by account
+    private val mScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val mReadStartTimes = ConcurrentHashMap<String, Long>() // by account
     private var mFailedAccount: String? = null
     private var mFailedTimeMs: Long = 0
@@ -37,7 +47,7 @@ class MembershipManager private constructor(private val mContext: Context) {
         /**
          * @return the ids of the channels the account is a member of, empty for none, an error when they can't be read
          */
-        fun getChannelIds(): Observable<List<String>>
+        fun getChannelIds(): Flow<List<String>>
     }
 
     fun interface AccountSource {
@@ -81,18 +91,18 @@ class MembershipManager private constructor(private val mContext: Context) {
      * Completes once they're known, can't be read, or [MAX_HOLD_MS] after the read started: the read goes on, and applies to the
      * cards after.
      */
-    fun resolve(): Observable<Boolean> {
+    fun resolve(): Flow<Boolean> {
         val account = mAccountSource.getAccount()
         val now = System.currentTimeMillis()
 
         // Signed out: a member of nothing. Shown already, or not hidden: nothing to change.
         if (account == null || mReadAccounts.contains(account) || getData().getMode() != SectionFilterData.MODE_HIDE) {
-            return Observable.just(true)
+            return flowOf(true)
         }
 
         // Show the cards rather than wait again for a read that just failed
         if (account == mFailedAccount && now - mFailedTimeMs < RETRY_PERIOD_MS) {
-            return Observable.just(true)
+            return flowOf(true)
         }
 
         val read = read(account)
@@ -101,16 +111,19 @@ class MembershipManager private constructor(private val mContext: Context) {
         val leftMs = if (startTimeMs != null) MAX_HOLD_MS - (System.currentTimeMillis() - startTimeMs) else MAX_HOLD_MS
 
         if (leftMs <= 0) {
-            return Observable.just(true)
+            return flowOf(true)
         }
 
-        return read.timeout(leftMs, TimeUnit.MILLISECONDS, AndroidSchedulers.mainThread(), Observable.just(true))
+        return flow {
+            // The same end for every group that waits; the read goes on (see read)
+            emit(withTimeoutOrNull(leftMs) { read.first() } ?: true)
+        }
     }
 
     /**
      * One read per account at a time, shared by the groups that wait for it. It ends even when nobody waits for it anymore (cache).
      */
-    private fun read(account: String): Observable<Boolean> {
+    private fun read(account: String): Flow<Boolean> {
         return mRunningReads.computeIfAbsent(account) {
             mReadStartTimes[account] = System.currentTimeMillis()
 
@@ -119,17 +132,17 @@ class MembershipManager private constructor(private val mContext: Context) {
                     apply(account, channelIds)
                     true
                 }
-                .onErrorReturn { error ->
+                .catch { error ->
                     Log.e(TAG, String.format("Can't read the memberships: %s", error.message))
                     mFailedAccount = account
                     mFailedTimeMs = System.currentTimeMillis()
-                    true
+                    emit(true)
                 }
-                .doFinally {
+                .onCompletion {
                     mRunningReads.remove(account)
                     mReadStartTimes.remove(account)
                 }
-                .cache()
+                .cacheIn(mScope)
         }
     }
 

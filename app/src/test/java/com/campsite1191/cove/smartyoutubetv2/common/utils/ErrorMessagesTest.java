@@ -7,7 +7,7 @@ import com.campsite1191.cove.media.sabr.parser.exceptions.SabrBackoffError;
 import androidx.media3.datasource.DataSpec;
 import androidx.media3.datasource.HttpDataSource;
 import com.campsite1191.cove.media.googlecommon.common.helpers.NoAnswerException;
-import com.campsite1191.cove.util.rx.RxHelper;
+import com.campsite1191.cove.util.coroutines.Coroutines;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -39,12 +39,12 @@ public class ErrorMessagesTest {
     private static final String GOOGLEVIDEO = "rr3---sn-4g5e6nzl.googlevideo.com";
 
     /**
-     * A source whose request YouTube refused says it after RxHelper#NULL_RESULT (see RetrofitHelper#takeFailureReason): shown alone,
+     * A source whose request YouTube refused says it after Coroutines#NULL_RESULT (see RetrofitHelper#takeFailureReason): shown alone,
      * and not an empty result
      */
     @Test
     public void aSourceWhoseRequestWasRefusedSaysWhyAndFromWhere() {
-        IllegalStateException error = new IllegalStateException(RxHelper.NULL_RESULT + ": HTTP 429 (www.youtube.com)");
+        IllegalStateException error = new IllegalStateException(Coroutines.NULL_RESULT + ": HTTP 429 (www.youtube.com)");
 
         assertEquals("HTTP 429 (www.youtube.com)", ErrorMessages.describe(error));
         assertTrue(ErrorMessages.isNullResult(error));
@@ -56,7 +56,7 @@ public class ErrorMessagesTest {
      */
     @Test
     public void anEmptyResultIsStillOne() {
-        IllegalStateException empty = new IllegalStateException(RxHelper.NULL_RESULT);
+        IllegalStateException empty = new IllegalStateException(Coroutines.NULL_RESULT);
 
         assertTrue(ErrorMessages.isEmptyResult(empty));
         assertTrue(ErrorMessages.isNullResult(empty));

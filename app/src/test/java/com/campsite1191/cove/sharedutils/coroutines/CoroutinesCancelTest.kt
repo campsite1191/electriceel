@@ -1,7 +1,11 @@
-package com.campsite1191.cove.util.rx
+package com.campsite1191.cove.util.coroutines
 
 import com.campsite1191.cove.util.okhttp.interceptors.RequestScopeInterceptor
-import io.reactivex.disposables.Disposable
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import okhttp3.Call
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -14,7 +18,6 @@ import org.robolectric.RobolectricTestRunner
 import java.io.IOException
 import java.net.InetAddress
 import java.net.ServerSocket
-import java.util.concurrent.Callable
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
@@ -24,7 +27,7 @@ import java.util.concurrent.atomic.AtomicReference
  * On the JVM interrupting the thread closes its socket too (Android's doesn't), so the call is checked as well.
  */
 @RunWith(RobolectricTestRunner::class)
-class RxHelperCancelTest {
+class CoroutinesCancelTest {
     private lateinit var mServer: ServerSocket
     private val mRequestRead = CountDownLatch(1)
     private val mClientClosed = CountDownLatch(1)
@@ -64,7 +67,7 @@ class RxHelperCancelTest {
     }
 
     @Test
-    fun disposeCancelsTheRunningRequest() {
+    fun cancelCancelsTheRunningRequest() {
         val client = OkHttpClient.Builder()
             .addInterceptor(RequestScopeInterceptor())
             .readTimeout(60, TimeUnit.SECONDS)
@@ -72,18 +75,21 @@ class RxHelperCancelTest {
         val request = Request.Builder().url("http://127.0.0.1:" + mServer.localPort + "/").build()
         val call = AtomicReference<Call>()
 
-        val action: Disposable = RxHelper.fromCallable(Callable {
-            call.set(client.newCall(request))
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        val action: Job = scope.launch {
+            Coroutines.fromCallable {
+                call.set(client.newCall(request))
 
-            call.get().execute().use { response -> response.code }
-        }).subscribe({ }, { })
+                call.get().execute().use { response -> response.code }
+            }.collect { }
+        }
 
         assertTrue("The request didn't reach the server", mRequestRead.await(10, TimeUnit.SECONDS))
 
-        action.dispose()
+        action.cancel()
 
-        assertTrue("The dispose didn't cancel the call", call.get().isCanceled())
+        assertTrue("The cancel didn't cancel the call", call.get().isCanceled())
         // Otherwise the call holds its thread until the read timeout
-        assertTrue("The dispose didn't close the connection", mClientClosed.await(3, TimeUnit.SECONDS))
+        assertTrue("The cancel didn't close the connection", mClientClosed.await(3, TimeUnit.SECONDS))
     }
 }

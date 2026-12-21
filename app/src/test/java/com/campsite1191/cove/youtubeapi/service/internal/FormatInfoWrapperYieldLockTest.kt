@@ -1,5 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.service.internal
 
+import android.os.Looper
 import android.os.SystemClock
 import com.campsite1191.cove.util.okhttp.RequestScope
 import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.FetchStages
@@ -9,6 +10,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowSystemClock
 import java.time.Duration
 import java.util.concurrent.CountDownLatch
@@ -124,6 +126,8 @@ class FormatInfoWrapperYieldLockTest {
             val untilMs = System.currentTimeMillis() + waitMs
 
             while (System.currentTimeMillis() < untilMs && !holderScope.isCancelled()) {
+                // The delays run on the main thread (see Coroutines.runAsync): its clock goes on as it waits
+                shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20))
                 Thread.sleep(20)
             }
         } finally {

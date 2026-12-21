@@ -6,14 +6,14 @@ import com.campsite1191.cove.util.helpers.AppInfoHelpers
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.util.prefs.SharedPreferencesBase
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.media.youtubeapi.app.PoTokenGate
 import com.campsite1191.cove.media.youtubeapi.app.models.cached.AppInfoCached
 import com.campsite1191.cove.media.youtubeapi.app.models.cached.ClientDataCached
 import com.campsite1191.cove.media.youtubeapi.app.playerdata.PlayerExtractorCache
 import com.campsite1191.cove.media.youtubeapi.app.potokencloud.PoTokenResponse
 import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.VideoInfoService
-import io.reactivex.disposables.Disposable
+import kotlinx.coroutines.Job
 import java.util.UUID
 
 class MediaServiceData private constructor() {
@@ -170,7 +170,7 @@ class MediaServiceData private constructor() {
     private var mVisitorCookie: String? = null
     private var mEnabledFormats: Int = 0
     private var mHiddenContent: Int = 0
-    private var mPersistAction: Disposable? = null
+    private var mPersistAction: Job? = null
     private val mPersistLock: Any = Any()
     private var mCachedPrefs: MediaServiceCache? = null
     private var mGlobalPrefs: GlobalPreferences? = null
@@ -606,9 +606,9 @@ class MediaServiceData private constructor() {
     }
 
     private fun persistData() {
-        RxHelper.disposeActions(mPersistAction)
+        Coroutines.disposeActions(mPersistAction)
 
-        mPersistAction = RxHelper.runAsync(this::persistAllInt)
+        mPersistAction = Coroutines.runAsync(this::persistAllInt)
     }
 
     /**

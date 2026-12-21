@@ -19,6 +19,6 @@ class OkHttpCommonsTest {
             found = found || interceptor is RequestScopeInterceptor
         }
 
-        assertTrue("Disposing an RxHelper task wouldn't cancel the calls of the app's client", found)
+        assertTrue("Disposing an Coroutines task wouldn't cancel the calls of the app's client", found)
     }
 }

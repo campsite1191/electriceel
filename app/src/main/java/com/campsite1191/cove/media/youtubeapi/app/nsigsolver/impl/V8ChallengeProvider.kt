@@ -6,7 +6,7 @@ import com.eclipsesource.v8.V8ScriptExecutionException
 import com.eclipsesource.v8.V8Value
 import com.google.gson.Gson
 import android.util.Log
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CachedData
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.loadScript
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.withLock
@@ -324,7 +324,7 @@ internal object V8ChallengeProvider: JsRuntimeChalBaseJCP() {
         }
 
         // The delay ends on a computation thread, which isn't for work that waits
-        RxHelper.runAsync({ RxHelper.runAsync { releaseIfIdle() } }, RELEASE_IDLE_MS)
+        Coroutines.runAsync({ Coroutines.runAsync { releaseIfIdle() } }, RELEASE_IDLE_MS)
     }
 
     private fun releaseIfIdle() {

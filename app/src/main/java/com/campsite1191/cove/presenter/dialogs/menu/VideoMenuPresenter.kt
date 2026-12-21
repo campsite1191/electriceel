@@ -4,14 +4,13 @@ import android.content.Context
 import android.util.Log
 import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.FeedbackEndpoint
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.FeedbackReasons.FeedbackItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.PlaylistInfo
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.BrowseSection
 import com.campsite1191.cove.model.Playlist
@@ -53,18 +52,19 @@ import com.campsite1191.cove.util.AppDialogUtil
 import com.campsite1191.cove.util.ErrorMessages
 import com.campsite1191.cove.util.SimpleEditDialog
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
-import io.reactivex.Observable
-import io.reactivex.disposables.Disposable
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.Job
 import java.lang.ref.WeakReference
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
 class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresenter(context) {
     private val mediaItemService: MediaItemService = YouTubeServiceManager.instance().getMediaItemService()
     private val dialogPresenter: AppDialogPresenter = AppDialogPresenter.instance(context)
     private val serviceManager: MediaServiceManager = MediaServiceManager.instance()
-    private var notInterestedAction: Disposable? = null
-    private var subscribeAction: Disposable? = null
-    private var likeAction: Disposable? = null
-    private var playlistsInfoAction: Disposable? = null
+    private var notInterestedAction: Job? = null
+    private var subscribeAction: Job? = null
+    private var likeAction: Job? = null
+    private var playlistsInfoAction: Job? = null
     private var video: Video? = null
     private var isNotInterestedButtonEnabled = false
     private var isNotRecommendChannelEnabled = false
@@ -201,7 +201,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
 
     private fun bootstrapPrepareAndShowDialogSigned() {
         playlistInfos = null
-        RxHelper.disposeActions(playlistsInfoAction)
+        Coroutines.disposeActions(playlistsInfoAction)
         if (isAddToRecentPlaylistButtonEnabled()) {
             playlistsInfoAction = mediaItemService.getPlaylistsInfoObserve(video?.videoId)
                 .subscribe(
@@ -305,9 +305,9 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
         val isLiked = metadata.likeStatus == MediaItemMetadata.LIKE_STATUS_LIKE
         val item: MediaItem = video.mediaItem ?: video.toMediaItem()
 
-        RxHelper.disposeActions(likeAction)
+        Coroutines.disposeActions(likeAction)
 
-        likeAction = RxHelper.execute(
+        likeAction = Coroutines.execute(
             if (isLiked) mediaItemService.removeLikeObserve(item) else mediaItemService.setLikeObserve(item),
             { error: Throwable? -> MessageHelpers.showLongMessage(context, ErrorMessages.describe(error)) },
             { MessageHelpers.showMessage(context, if (isLiked) R.string.action_like_unset else R.string.action_like) }
@@ -551,7 +551,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
             return
         }
 
-        RxHelper.disposeActions(notInterestedAction)
+        Coroutines.disposeActions(notInterestedAction)
 
         dialogPresenter.appendSingleButton(
             UiOptionItem.from(requireContext().getString(R.string.not_interested)) {
@@ -583,7 +583,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
                         for (item in items) {
                             dialogPresenter.appendSingleButton(
                                 UiOptionItem.from(item.title) {
-                                    RxHelper.execute(mediaItemService.markAsNotInterestedObserve(item.token))
+                                    Coroutines.execute(mediaItemService.markAsNotInterestedObserve(item.token))
                                     removeSuggestedItemAndClose()
                                 }
                             )
@@ -613,7 +613,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
             return
         }
 
-        RxHelper.execute(mediaItemService.markAsNotInterestedObserve(mediaItem.feedbackToken))
+        Coroutines.execute(mediaItemService.markAsNotInterestedObserve(mediaItem.feedbackToken))
     }
 
     /**
@@ -675,7 +675,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
             return
         }
 
-        RxHelper.disposeActions(notInterestedAction)
+        Coroutines.disposeActions(notInterestedAction)
 
         dialogPresenter.appendSingleButton(
             UiOptionItem.from(requireContext().getString(R.string.not_recommend_channel)) {
@@ -914,7 +914,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
             return
         }
 
-        RxHelper.disposeActions(notInterestedAction)
+        Coroutines.disposeActions(notInterestedAction)
 
         dialogPresenter.appendSingleButton(
             UiOptionItem.from(requireContext().getString(R.string.remove_from_history)) {
@@ -1363,7 +1363,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
                 mediaItemService.addToPlaylistObserve(playlistId, video.videoId)
             }
             // Handle error: Maximum playlist size exceeded (> 5000 items)
-            RxHelper.execute(
+            Coroutines.execute(
                 editObserve,
                 { error: Throwable? -> MessageHelpers.showLongMessage(context, ErrorMessages.describe(error)) },
                 {
@@ -1379,7 +1379,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
                 callback?.onItemAction(video, VideoMenuCallback.ACTION_REMOVE_FROM_PLAYLIST)
             }
             val editObserve = mediaItemService.removeFromPlaylistObserve(playlistId, video.videoId)
-            RxHelper.execute(
+            Coroutines.execute(
                 editObserve,
                 { error: Throwable? -> MessageHelpers.showLongMessage(context, ErrorMessages.describe(error)) },
                 { WatchLaterManager.onPlaylistEdited(context, playlistId, video, false) }
@@ -1412,16 +1412,16 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
     }
 
     private fun toggleSubscribe(video: Video) {
-        RxHelper.disposeActions(subscribeAction)
+        Coroutines.disposeActions(subscribeAction)
 
-        val observable: Observable<Void> =
+        val observable: Flow<Unit> =
             if (video.isSubscribed) {
                 mediaItemService.unsubscribeObserve(video.channelId)
             } else {
                 mediaItemService.subscribeObserve(video.channelId)
             }
 
-        subscribeAction = RxHelper.execute(observable)
+        subscribeAction = Coroutines.execute(observable)
 
         video.isSubscribed = !video.isSubscribed
         SubscriptionsManager.instance(context).onSubscriptionChanged(video.channelId, video.getAuthor(), video.isSubscribed)

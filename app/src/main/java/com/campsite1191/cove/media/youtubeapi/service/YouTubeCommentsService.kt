@@ -2,9 +2,9 @@ package com.campsite1191.cove.media.youtubeapi.service
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.CommentsService
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.CommentGroup
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.media.youtubeapi.comments.CommentsServiceInt
-import io.reactivex.Observable
+import kotlinx.coroutines.flow.Flow
 
 internal object YouTubeCommentsService: CommentsService {
     private fun getComments(key: String?): CommentGroup? {
@@ -19,15 +19,15 @@ internal object YouTubeCommentsService: CommentsService {
         key?.let { CommentsServiceInt.toggleDislike(key) }
     }
 
-    override fun getCommentsObserve(key: String?): Observable<CommentGroup> {
-        return RxHelper.fromCallable { getComments(key) }
+    override fun getCommentsObserve(key: String?): Flow<CommentGroup> {
+        return Coroutines.fromCallable { getComments(key) }
     }
 
-    override fun toggleLikeObserve(key: String?): Observable<Void> {
-        return RxHelper.fromRunnable { toggleLike(key) }
+    override fun toggleLikeObserve(key: String?): Flow<Unit> {
+        return Coroutines.fromRunnable { toggleLike(key) }
     }
 
-    override fun toggleDislikeObserve(key: String?): Observable<Void> {
-        return RxHelper.fromRunnable { toggleDislike(key) }
+    override fun toggleDislikeObserve(key: String?): Flow<Unit> {
+        return Coroutines.fromRunnable { toggleDislike(key) }
     }
 }

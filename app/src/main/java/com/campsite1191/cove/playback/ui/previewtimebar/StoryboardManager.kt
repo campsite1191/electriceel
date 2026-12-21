@@ -12,11 +12,12 @@ import coil3.size.Size
 import coil3.toBitmap
 import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemStoryboard
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
-import io.reactivex.Observable
-import io.reactivex.disposables.Disposable
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.Job
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
 class StoryboardManager(private val context: Context) {
     fun interface Callback {
@@ -34,7 +35,7 @@ class StoryboardManager(private val context: Context) {
     private val mediaItemService: MediaItemService
     private var lengthMs: Long = 0
     private var storyboard: MediaItemStoryboard? = null
-    private var formatAction: Disposable? = null
+    private var formatAction: Job? = null
     private var seekPositions: LongArray? = null
     private var currentImgNum = -1
     private val cachedImageNums = ArraySet<Int>()
@@ -51,13 +52,13 @@ class StoryboardManager(private val context: Context) {
         storyboard = null
         cachedImageNums.clear()
 
-        RxHelper.disposeActions(formatAction)
+        Coroutines.disposeActions(formatAction)
 
         if (video == null || video.isUpcoming) {
             return
         }
 
-        val storyboardObserve: Observable<MediaItemStoryboard> =
+        val storyboardObserve: Flow<MediaItemStoryboard> =
             if (video.mediaItem != null) {
                 mediaItemService.getStoryboardObserve(video.mediaItem)
             } else {

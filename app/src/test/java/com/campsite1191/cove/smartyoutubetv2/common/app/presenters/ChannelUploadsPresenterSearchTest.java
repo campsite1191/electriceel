@@ -7,7 +7,8 @@ import androidx.annotation.Nullable;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem;
 import com.campsite1191.cove.util.prefs.GlobalPreferences;
-import com.campsite1191.cove.util.rx.RxHelper;
+import com.campsite1191.cove.util.coroutines.Coroutines;
+import com.campsite1191.cove.coroutines.TestFlows;
 import com.campsite1191.cove.model.SimpleMediaItem;
 import com.campsite1191.cove.model.Video;
 import com.campsite1191.cove.model.VideoGroup;
@@ -32,10 +33,8 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import io.reactivex.Observable;
-import io.reactivex.disposables.Disposable;
-import io.reactivex.plugins.RxJavaPlugins;
-import io.reactivex.schedulers.Schedulers;
+import kotlinx.coroutines.Job;
+import kotlinx.coroutines.flow.Flow;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -53,19 +52,17 @@ public class ChannelUploadsPresenterSearchTest {
     private FakeView mView;
     private ChannelUploadsPresenter mPresenter;
     private final List<String> mReads = new ArrayList<>();
-    private Observable<MediaGroup> mRead;
+    private Flow<MediaGroup> mRead;
 
     @Before
     public void setUp() {
         GlobalPreferences.instance(RuntimeEnvironment.getApplication());
-        // The playlist is matched off the main thread (see ChannelUploadsPresenter.getPlaylistVideos): here, at once
-        RxJavaPlugins.setComputationSchedulerHandler(scheduler -> Schedulers.trampoline());
         ShadowToast.reset();
 
         mView = Robolectric.buildActivity(FakeView.class).setup().get();
         mPresenter = new ChannelUploadsPresenter(RuntimeEnvironment.getApplication());
         mPresenter.setView(mView);
-        mRead = Observable.just(group(
+        mRead = TestFlows.just(group(
                 item("v1", "Minecraft survival", "Builder"),
                 item("v2", "Cooking pasta", "Chef"),
                 item("v3", "Minecraft cooking", "Chef")));
@@ -74,12 +71,11 @@ public class ChannelUploadsPresenterSearchTest {
             return mRead;
         };
         // The lookups of the shared managers (see HiddenVideoResolver) are other tests' (see HiddenVideoResolverTest)
-        mPresenter.mHiddenResolver = (context, found) -> found;
+        mPresenter.mHiddenResolver = (context, found) -> (Flow<MediaGroup>) found;
     }
 
     @After
     public void tearDown() {
-        RxJavaPlugins.reset();
         Utils.sHandler.removeCallbacksAndMessages(null);
     }
 
@@ -169,8 +165,8 @@ public class ChannelUploadsPresenterSearchTest {
     @Test
     public void aFailedReadSaysWhyAndIsReadAgain() {
         open(PLAYLIST_ID);
-        Observable<MediaGroup> read = mRead;
-        mRead = Observable.error(new IllegalStateException(RxHelper.NULL_RESULT + ": HTTP 429 (www.youtube.com)"));
+        Flow<MediaGroup> read = mRead;
+        mRead = TestFlows.error(new IllegalStateException(Coroutines.NULL_RESULT + ": HTTP 429 (www.youtube.com)"));
 
         search("minecraft");
 
@@ -248,7 +244,7 @@ public class ChannelUploadsPresenterSearchTest {
         while (System.currentTimeMillis() < deadlineMs) {
             ShadowLooper.idleMainLooper();
 
-            if (!RxHelper.isAnyActionRunning(getSearchAction())) {
+            if (!Coroutines.isAnyActionRunning(getSearchAction())) {
                 return;
             }
 
@@ -262,11 +258,11 @@ public class ChannelUploadsPresenterSearchTest {
         throw new AssertionError("The search didn't end");
     }
 
-    private Disposable getSearchAction() {
+    private Job getSearchAction() {
         try {
             Field field = ChannelUploadsPresenter.class.getDeclaredField("mSearchAction");
             field.setAccessible(true);
-            return (Disposable) field.get(mPresenter);
+            return (Job) field.get(mPresenter);
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
         }

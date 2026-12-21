@@ -13,7 +13,8 @@ import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
 import com.campsite1191.cove.config.prefs.HomeRowsData
 import com.campsite1191.cove.media.youtubeapi.service.ServiceProfileData
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
-import io.reactivex.Observable
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.onEach
 import java.util.ConcurrentModificationException
 
 class ChannelGroupServiceWrapper private constructor(context: Context) : ProfileChangeListener {
@@ -153,8 +154,8 @@ class ChannelGroupServiceWrapper private constructor(context: Context) : Profile
         onGroupsChanged()
     }
 
-    fun importGroupsObserve(uri: Uri): Observable<List<ItemGroup>> =
-        getService().importGroupsObserve(uri).doOnNext { onGroupsChanged() }
+    fun importGroupsObserve(uri: Uri): Flow<List<ItemGroup>> =
+        getService().importGroupsObserve(uri).onEach { onGroupsChanged() }
 
     fun isEmpty(): Boolean = getService().isEmpty()
 

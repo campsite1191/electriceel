@@ -7,14 +7,15 @@ import androidx.annotation.VisibleForTesting
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaSubtitle
 import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.BasePlayerController
 import com.campsite1191.cove.playback.models.ui.BusyState
 import com.campsite1191.cove.util.ErrorMessages
 import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.VideoInfoService
-import io.reactivex.Observable
-import io.reactivex.disposables.Disposable
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.Job
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
 /**
  * Asks VISIONOS for the subtitles of a video whose client's answer had none at all (see MediaItemService#getSubtitlesObserve): TV
@@ -55,7 +56,7 @@ open class SubtitlesLookupController : BasePlayerController() {
      * kept the position the player had before the start's own (UyZ2OXwtpI0&t=10 went on from 0:05, its answer came 0.44 s in).
      */
     private var mIsReloadDue = false
-    private var mLookupAction: Disposable? = null
+    private var mLookupAction: Job? = null
 
     /**
      * On while it isn't known yet whether the video has subtitles its client's answer left out: "Subtitles disabled" is tentative
@@ -85,7 +86,7 @@ open class SubtitlesLookupController : BasePlayerController() {
 
         if (!isLookupNeeded(formatInfo, client)) {
             // Its client's answer has them (e.g. VISIONOS's own), or there's no video to show them with
-            RxHelper.disposeActions(mLookupAction)
+            Coroutines.disposeActions(mLookupAction)
             mBusyState.setBusy(false)
             return
         }
@@ -110,7 +111,7 @@ open class SubtitlesLookupController : BasePlayerController() {
         mBusyState.setBusy(true)
 
         // Still asking (e.g. the error fixer reloaded the video meanwhile): its answer serves this load
-        if (!RxHelper.isAnyActionRunning(mLookupAction)) {
+        if (!Coroutines.isAnyActionRunning(mLookupAction)) {
             lookUp(video.videoId)
         }
     }
@@ -159,7 +160,7 @@ open class SubtitlesLookupController : BasePlayerController() {
 
     override fun onEngineReleased() {
         // The video's next load asks again, unless they're known by then
-        RxHelper.disposeActions(mLookupAction)
+        Coroutines.disposeActions(mLookupAction)
         mIsLoadPending = false
         mIsLoaded = false
         mIsReloadDue = false
@@ -214,7 +215,7 @@ open class SubtitlesLookupController : BasePlayerController() {
      * VISIONOS's subtitles of the video (see MediaItemService#getSubtitlesObserve)
      */
     @VisibleForTesting
-    protected open fun getSubtitlesObserve(videoId: String?): Observable<List<MediaSubtitle>> =
+    protected open fun getSubtitlesObserve(videoId: String?): Flow<List<MediaSubtitle>> =
         getMediaItemService().getSubtitlesObserve(videoId)
 
     /**
@@ -248,7 +249,7 @@ open class SubtitlesLookupController : BasePlayerController() {
     }
 
     private fun reset(@Nullable videoId: String?) {
-        RxHelper.disposeActions(mLookupAction)
+        Coroutines.disposeActions(mLookupAction)
         mVideoId = videoId
         mFound = null
         mFoundMs = 0

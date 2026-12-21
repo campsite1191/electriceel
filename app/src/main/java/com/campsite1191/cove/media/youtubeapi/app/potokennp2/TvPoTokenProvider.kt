@@ -5,7 +5,7 @@ import android.net.ConnectivityManager
 import android.os.SystemClock
 import com.campsite1191.cove.media.googlecommon.common.helpers.DefaultHeaders
 import android.util.Log
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.PoTokenException
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.PoTokenGenerator
@@ -642,5 +642,5 @@ internal object TvPoTokenProvider {
         return made.result
     }
 
-    private fun <T> runAsync(fetch: () -> T): FutureTask<T> = FutureTask { fetch() }.also { RxHelper.runAsync(it) }
+    private fun <T> runAsync(fetch: () -> T): FutureTask<T> = FutureTask { fetch() }.also { Coroutines.runAsync(it) }
 }

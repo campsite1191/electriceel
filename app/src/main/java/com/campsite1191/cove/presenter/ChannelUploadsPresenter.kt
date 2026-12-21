@@ -11,7 +11,8 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.coroutines.Coroutines.cacheIn
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.SimpleMediaItem
 import com.campsite1191.cove.model.Video
@@ -31,25 +32,34 @@ import com.campsite1191.cove.manager.MediaServiceManager.OnMediaGroup
 import com.campsite1191.cove.manager.PlaylistOrderKeeper
 import com.campsite1191.cove.manager.PlaylistSearch
 import com.campsite1191.cove.util.ErrorMessages
-import io.reactivex.Observable
-import io.reactivex.android.schedulers.AndroidSchedulers
-import io.reactivex.disposables.Disposable
-import io.reactivex.schedulers.Schedulers
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flatMapConcat
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.Job
 import java.util.ArrayList
 import java.util.HashSet
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
 class ChannelUploadsPresenter(context: Context?) : BasePresenter<ChannelUploadsView>(context), VideoGroupPresenter {
     private val mBrowseProcessor: BrowseProcessorManager = BrowseProcessorManager(context) { video -> syncItem(video) }
-    private var mUpdateAction: Disposable? = null
-    private var mScrollAction: Disposable? = null
+    private val mScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var mUpdateAction: Job? = null
+    private var mScrollAction: Job? = null
     private var mChannel: Video? = null
     private var mPendingGroup: MediaGroup? = null
     private var mBaseGroup: VideoGroup? = null
 
     // Search inside the playlist (see PlaylistSearch). The playlist is read whole once, for each search while it's open.
-    private var mSearchAction: Disposable? = null
+    private var mSearchAction: Job? = null
     private var mSearchPlaylistId: String? = null
-    private var mPlaylistVideos: Observable<PlaylistSearch.Videos>? = null
+    private var mPlaylistVideos: Flow<PlaylistSearch.Videos>? = null
     private var mLoadedVideos: PlaylistSearch.Videos? = null
 
     // The query whose results are shown, null while the playlist is
@@ -76,11 +86,11 @@ class ChannelUploadsPresenter(context: Context?) : BasePresenter<ChannelUploadsV
         HiddenResolver { context, found -> HiddenVideoResolver.resolveGroup(context, found, null) }
 
     fun interface PlaylistReader {
-        fun read(playlistId: String): Observable<MediaGroup>
+        fun read(playlistId: String): Flow<MediaGroup>
     }
 
     fun interface HiddenResolver {
-        fun resolve(context: Context?, found: Observable<MediaGroup>): Observable<MediaGroup>
+        fun resolve(context: Context?, found: Flow<MediaGroup>): Flow<MediaGroup>
     }
 
     /**
@@ -101,7 +111,7 @@ class ChannelUploadsPresenter(context: Context?) : BasePresenter<ChannelUploadsV
     override fun onViewDestroyed() {
         super.onViewDestroyed()
         disposeActions()
-        RxHelper.disposeActions(mSearchAction)
+        Coroutines.disposeActions(mSearchAction)
     }
 
     override fun onFinish() {
@@ -152,14 +162,14 @@ class ChannelUploadsPresenter(context: Context?) : BasePresenter<ChannelUploadsV
 
         Log.d(TAG, "onScrollEnd: Group title: " + group.getTitle())
 
-        val scrollInProgress = mScrollAction != null && !mScrollAction!!.isDisposed
+        val scrollInProgress = mScrollAction != null && !mScrollAction!!.isActive
 
         if (!scrollInProgress) {
             continueGroup(group)
         }
     }
 
-    override fun hasPendingActions(): Boolean = RxHelper.isAnyActionRunning(mScrollAction, mUpdateAction)
+    override fun hasPendingActions(): Boolean = Coroutines.isAnyActionRunning(mScrollAction, mUpdateAction)
 
     fun openChannel(item: Video?) {
         // Working with uploads or playlists
@@ -190,7 +200,7 @@ class ChannelUploadsPresenter(context: Context?) : BasePresenter<ChannelUploadsV
         }
     }
 
-    fun obtainUploadsObservable(item: Video?): Observable<MediaGroup>? {
+    fun obtainUploadsObservable(item: Video?): Flow<MediaGroup>? {
         if (item == null) {
             return null
         }
@@ -201,13 +211,15 @@ class ChannelUploadsPresenter(context: Context?) : BasePresenter<ChannelUploadsV
 
         disposeActions()
 
-        val uploads: Observable<MediaGroup> = if (item.hasNestedItems() || item.isChannel()) {
+        val uploads: Flow<MediaGroup> = if (item.hasNestedItems() || item.isChannel()) {
             getContentService().getGroupObserve(item.mediaItem ?: SimpleMediaItem.from(item))
         } else if (item.hasReloadPageKey()) {
             getContentService().getGroupObserve(item.getReloadPageKey())
         } else {
             getMediaItemService().getMetadataObserve(item.videoId, item.playlistId, 0, item.playlistParams)
-                .flatMap { mediaItemMetadata -> Observable.just(findPlaylistRow(mediaItemMetadata)) }
+                .flatMapConcat { mediaItemMetadata ->
+                    findPlaylistRow(mediaItemMetadata)?.let { flowOf(it) } ?: emptyFlow()
+                }
         }
 
         // A playlist, e.g. a pinned one or one opened with Open playlist (a card of the Playlists section: see MediaServiceManager.loadChannelRows)
@@ -223,7 +235,7 @@ class ChannelUploadsPresenter(context: Context?) : BasePresenter<ChannelUploadsV
     }
 
     private fun disposeActions() {
-        RxHelper.disposeActions(mUpdateAction, mScrollAction)
+        Coroutines.disposeActions(mUpdateAction, mScrollAction)
         MediaServiceManager.instance().disposeActions()
         mBrowseProcessor.dispose()
     }
@@ -283,7 +295,7 @@ class ChannelUploadsPresenter(context: Context?) : BasePresenter<ChannelUploadsV
         }
     }
 
-    private fun update(group: Observable<MediaGroup>?) {
+    private fun update(group: Flow<MediaGroup>?) {
         Log.d(TAG, "update: Start loading a group...")
 
         disposeActions()
@@ -412,7 +424,7 @@ class ChannelUploadsPresenter(context: Context?) : BasePresenter<ChannelUploadsV
         }
 
         // A new view (e.g. after the activity was killed) shows the playlist, not the results the old one had
-        RxHelper.disposeActions(mSearchAction)
+        Coroutines.disposeActions(mSearchAction)
         mSearchQuery = null
         mPlaylistPosition = -1
         updateSearchState()
@@ -441,12 +453,12 @@ class ChannelUploadsPresenter(context: Context?) : BasePresenter<ChannelUploadsV
      * The pages of a playlist with the Videos/Shorts toggle (see hasKindToggle) tell their shorts as the grids of Watch later do: the
      * ones nothing marks too, as YouTube serves them (see ContentService.markShortsObserve). Not the others: they show both kinds.
      */
-    private fun markShorts(pages: Observable<MediaGroup>?): Observable<MediaGroup>? {
+    private fun markShorts(pages: Flow<MediaGroup>?): Flow<MediaGroup>? {
         if (pages == null || !hasKindToggle()) {
             return pages
         }
 
-        return pages.concatMap { page -> getContentService().markShortsObserve(page) }
+        return pages.flatMapConcat { page -> getContentService().markShortsObserve(page) }
     }
 
     /**
@@ -475,7 +487,7 @@ class ChannelUploadsPresenter(context: Context?) : BasePresenter<ChannelUploadsV
             mShortsPlaylists.add(playlistId)
         }
 
-        RxHelper.disposeActions(mSearchAction)
+        Coroutines.disposeActions(mSearchAction)
         mSearchQuery = null
         mPlaylistPosition = -1
         // The grid of the kind, the search box without a query
@@ -551,19 +563,18 @@ class ChannelUploadsPresenter(context: Context?) : BasePresenter<ChannelUploadsV
             return
         }
 
-        RxHelper.disposeActions(mSearchAction)
+        Coroutines.disposeActions(mSearchAction)
         view!!.showProgressBar(true)
 
         mSearchAction = getPlaylistVideos(playlistId)
-            .concatMap { playlist ->
+            .flatMapConcat { playlist ->
                 // Of the kind the playlist shows (see toggleKind)
                 val found = filterKind(playlist.find(queryWords))
                 val group = PlaylistSearch.toMediaGroup(found, MediaGroup.TYPE_CHANNEL_UPLOADS)
                 // What hides some of them after a lookup is known before the results are made (see VideoGroup.add)
-                mHiddenResolver.resolve(context, Observable.just(group))
+                mHiddenResolver.resolve(context, flowOf(group))
                     .map { Found(playlist, found) }
             }
-            .observeOn(AndroidSchedulers.mainThread())
             .subscribe(
                 { found -> showResults(query, found) },
                 { error ->
@@ -618,7 +629,7 @@ class ChannelUploadsPresenter(context: Context?) : BasePresenter<ChannelUploadsV
     fun onBack(): Boolean {
         if (mSearchQuery == null) {
             // A search still running ends with the screen
-            RxHelper.disposeActions(mSearchAction)
+            Coroutines.disposeActions(mSearchAction)
             return false
         }
 
@@ -628,7 +639,7 @@ class ChannelUploadsPresenter(context: Context?) : BasePresenter<ChannelUploadsV
     }
 
     private fun closeSearch() {
-        RxHelper.disposeActions(mSearchAction)
+        Coroutines.disposeActions(mSearchAction)
         mSearchQuery = null
         val position = mPlaylistPosition
         mPlaylistPosition = -1
@@ -685,7 +696,7 @@ class ChannelUploadsPresenter(context: Context?) : BasePresenter<ChannelUploadsV
 
         mSearchQuery = query
         // The playlist's loads: their cards would go after the results
-        RxHelper.disposeActions(mUpdateAction, mScrollAction)
+        Coroutines.disposeActions(mUpdateAction, mScrollAction)
         results.setAction(VideoGroup.ACTION_REPLACE)
         view!!.update(results)
         view!!.setSearchQuery(query)
@@ -695,7 +706,7 @@ class ChannelUploadsPresenter(context: Context?) : BasePresenter<ChannelUploadsV
     /**
      * The playlist read whole, once while it's open: a search typed while it's read waits for the same read
      */
-    private fun getPlaylistVideos(playlistId: String): Observable<PlaylistSearch.Videos> {
+    private fun getPlaylistVideos(playlistId: String): Flow<PlaylistSearch.Videos> {
         if (mPlaylistVideos == null || playlistId != mSearchPlaylistId) {
             // The title of its cards' group, as the playlist's (see update(MediaGroup))
             val title = if (mBaseGroup != null && !TextUtils.isEmpty(mBaseGroup!!.getTitle())) {
@@ -707,18 +718,17 @@ class ChannelUploadsPresenter(context: Context?) : BasePresenter<ChannelUploadsV
             mLoadedVideos = null
             mPlaylistVideos = mPlaylistReader.read(playlistId)
                 // Thousands of videos: matched off the main thread
-                .observeOn(Schedulers.computation())
                 .map { playlist ->
                     PlaylistSearch.Videos(playlist, if (!TextUtils.isEmpty(playlist.title)) playlist.title else title)
                 }
-                .observeOn(AndroidSchedulers.mainThread())
-                .doOnNext { videos ->
+                .flowOn(Dispatchers.Default)
+                .onEach { videos ->
                     // Of the playlist still open (see onVideoRemoved)
                     if (playlistId == mSearchPlaylistId) {
                         mLoadedVideos = videos
                     }
                 }
-                .cache()
+                .cacheIn(mScope)
         }
 
         return mPlaylistVideos!!
@@ -762,7 +772,7 @@ class ChannelUploadsPresenter(context: Context?) : BasePresenter<ChannelUploadsV
     }
 
     private fun resetSearch() {
-        RxHelper.disposeActions(mSearchAction)
+        Coroutines.disposeActions(mSearchAction)
         mSearchPlaylistId = null
         mPlaylistVideos = null
         mLoadedVideos = null

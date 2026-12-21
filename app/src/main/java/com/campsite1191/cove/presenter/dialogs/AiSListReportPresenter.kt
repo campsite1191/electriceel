@@ -6,7 +6,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.AiSListReport
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.ui.OptionItem
@@ -22,7 +22,8 @@ import com.campsite1191.cove.config.prefs.BlockedChannelData
 import com.campsite1191.cove.util.AppDialogUtil
 import com.campsite1191.cove.util.ErrorMessages
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
-import io.reactivex.disposables.Disposable
+import kotlinx.coroutines.Job
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
 /**
  * Reports the channel of a video to AiSList as one that publishes AI-generated content, as the AiBlock extension does:
@@ -33,7 +34,7 @@ class AiSListReportPresenter private constructor(context: Context) : BasePresent
     private val manager: AiSListManager = AiSListManager.instance(context)
     private val filterData: AiSListFilterData = AiSListFilterData.instance(context)
     private val itemService: MediaItemService = YouTubeServiceManager.instance().getMediaItemService()
-    private var action: Disposable? = null
+    private var action: Job? = null
 
     /**
      * Over the menu the report is chosen in. A collaboration asks which of its channels first.
@@ -44,7 +45,7 @@ class AiSListReportPresenter private constructor(context: Context) : BasePresent
             return
         }
 
-        RxHelper.disposeActions(action)
+        Coroutines.disposeActions(action)
         action = manager.getChannelHandles(video)
             .subscribe(
                 { handles ->
@@ -135,7 +136,7 @@ class AiSListReportPresenter private constructor(context: Context) : BasePresent
         // Like Block the channel: the menu is closed at once, the answer comes as a message
         AppDialogPresenter.instance(requireContext()).closeDialog()
 
-        RxHelper.disposeActions(action)
+        Coroutines.disposeActions(action)
         action = itemService.reportAiSListChannelObserve(
             handle, String.format(VIDEO_URL, video.videoId), username
         )

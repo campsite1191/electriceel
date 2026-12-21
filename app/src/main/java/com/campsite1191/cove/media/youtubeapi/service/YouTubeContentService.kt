@@ -7,7 +7,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.ContentService
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.media.youtubeapi.actions.ActionsService
 import com.campsite1191.cove.media.youtubeapi.actions.ActionsServiceWrapper
 import com.campsite1191.cove.media.youtubeapi.browse.v1.BrowseService
@@ -29,9 +29,13 @@ import com.campsite1191.cove.media.youtubeapi.search.v2.SearchService2Wrapper
 import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaGroup
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import com.campsite1191.cove.media.youtubeapi.utils.UtilsService
-import io.reactivex.Observable
-import io.reactivex.ObservableEmitter
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.FlowCollector
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.isActive
 import java.util.Collections
+import kotlinx.coroutines.flow.toList
 
 internal class YouTubeContentService private constructor() : ContentService {
     companion object {
@@ -92,12 +96,12 @@ internal class YouTubeContentService private constructor() : ContentService {
         return getSearchService2().getSearch(searchText, options)
     }
 
-    override fun getSearchObserve(searchText: String?): Observable<List<MediaGroup>> {
-        return RxHelper.fromCallable { getSearch(searchText) }
+    override fun getSearchObserve(searchText: String?): Flow<List<MediaGroup>> {
+        return Coroutines.fromCallable { getSearch(searchText) }
     }
 
-    override fun getSearchObserve(searchText: String?, options: Int): Observable<List<MediaGroup>> {
-        return RxHelper.fromCallable { getSearch(searchText, options) }
+    override fun getSearchObserve(searchText: String?, options: Int): Flow<List<MediaGroup>> {
+        return Coroutines.fromCallable { getSearch(searchText, options) }
     }
 
     override fun getSearchTags(searchText: String?): List<String>? {
@@ -106,16 +110,16 @@ internal class YouTubeContentService private constructor() : ContentService {
         return getSearchService2().getSearchTags(searchText)
     }
 
-    override fun getSearchTagsObserve(searchText: String?): Observable<List<String>> {
-        return RxHelper.fromCallable { getSearchTags(searchText) }
+    override fun getSearchTagsObserve(searchText: String?): Flow<List<String>> {
+        return Coroutines.fromCallable { getSearchTags(searchText) }
     }
 
-    override fun getChannelNamesObserve(query: String?): Observable<List<String>> {
-        return RxHelper.fromCallable { getSearchService2().getChannelNames(query) }
+    override fun getChannelNamesObserve(query: String?): Flow<List<String>> {
+        return Coroutines.fromCallable { getSearchService2().getChannelNames(query) }
     }
 
-    override fun getChannelsByNameObserve(name: String?): Observable<List<MediaItem>> {
-        return RxHelper.fromCallable { getSearchService2().getChannels(name) }
+    override fun getChannelsByNameObserve(name: String?): Flow<List<MediaItem>> {
+        return Coroutines.fromCallable { getSearchService2().getChannels(name) }
     }
 
     override fun getSubscriptions(): MediaGroup? {
@@ -126,8 +130,8 @@ internal class YouTubeContentService private constructor() : ContentService {
         return getBrowseService2().getSubscriptions()
     }
 
-    override fun getSubscriptionsObserve(): Observable<MediaGroup> {
-        return RxHelper.fromCallable { getSubscriptions() }
+    override fun getSubscriptionsObserve(): Flow<MediaGroup> {
+        return Coroutines.fromCallable { getSubscriptions() }
     }
 
     override fun getChannelFeed(vararg channelIds: String): MediaGroup? {
@@ -136,8 +140,8 @@ internal class YouTubeContentService private constructor() : ContentService {
         return ChannelFeedService.getFeed(channelIds.toList())
     }
 
-    override fun getChannelFeedObserve(vararg channelIds: String): Observable<MediaGroup> {
-        return RxHelper.fromCallable { getChannelFeed(*channelIds) }
+    override fun getChannelFeedObserve(vararg channelIds: String): Flow<MediaGroup> {
+        return Coroutines.fromCallable { getChannelFeed(*channelIds) }
     }
 
     override fun getSubscribedChannels(): MediaGroup? {
@@ -164,20 +168,20 @@ internal class YouTubeContentService private constructor() : ContentService {
         return getBrowseService2().getSubscribedChannels()
     }
 
-    override fun getSubscribedChannelsObserve(): Observable<MediaGroup> {
-        return RxHelper.fromCallable { getSubscribedChannels() }
+    override fun getSubscribedChannelsObserve(): Flow<MediaGroup> {
+        return Coroutines.fromCallable { getSubscribedChannels() }
     }
 
-    override fun getSubscribedChannelsByNewContentObserve(): Observable<MediaGroup> {
-        return RxHelper.fromCallable { getSubscribedChannelsByNewContent() }
+    override fun getSubscribedChannelsByNewContentObserve(): Flow<MediaGroup> {
+        return Coroutines.fromCallable { getSubscribedChannelsByNewContent() }
     }
 
-    override fun getSubscribedChannelsByNameObserve(): Observable<MediaGroup> {
-        return RxHelper.fromCallable { getSubscribedChannelsByName() }
+    override fun getSubscribedChannelsByNameObserve(): Flow<MediaGroup> {
+        return Coroutines.fromCallable { getSubscribedChannelsByName() }
     }
 
-    override fun getSubscribedChannelsByLastViewedObserve(): Observable<MediaGroup> {
-        return RxHelper.fromCallable { getSubscribedChannelsByLastViewed() }
+    override fun getSubscribedChannelsByLastViewedObserve(): Flow<MediaGroup> {
+        return Coroutines.fromCallable { getSubscribedChannelsByLastViewed() }
     }
 
     override fun getRecommended(): MediaGroup? {
@@ -192,8 +196,8 @@ internal class YouTubeContentService private constructor() : ContentService {
         return if (groups != null && groups.isNotEmpty()) groups[0] else null
     }
 
-    override fun getRecommendedObserve(): Observable<MediaGroup> {
-        return RxHelper.fromCallable { getRecommended() }
+    override fun getRecommendedObserve(): Flow<MediaGroup> {
+        return Coroutines.fromCallable { getRecommended() }
     }
 
     override fun getHistory(): MediaGroup? {
@@ -204,8 +208,8 @@ internal class YouTubeContentService private constructor() : ContentService {
         return getBrowseService2().getHistory()
     }
 
-    override fun getHistoryObserve(): Observable<MediaGroup> {
-        return RxHelper.fromCallable { getHistory() }
+    override fun getHistoryObserve(): Flow<MediaGroup> {
+        return Coroutines.fromCallable { getHistory() }
     }
 
     override fun getHistoryRows(): List<MediaGroup>? {
@@ -216,9 +220,9 @@ internal class YouTubeContentService private constructor() : ContentService {
         return getBrowseService2().getHistoryRows()
     }
 
-    override fun getHistoryRowsObserve(): Observable<List<MediaGroup>> {
+    override fun getHistoryRowsObserve(): Flow<List<MediaGroup>> {
         // One emission: the shorts row is there with the videos, not popped in under them
-        return RxHelper.create { emitter -> emitGroups(emitter, getHistoryRows()) }
+        return Coroutines.create { emitter -> emitGroups(emitter, getHistoryRows()) }
     }
 
     override fun getHistoryVideos(): MediaGroup? {
@@ -229,12 +233,12 @@ internal class YouTubeContentService private constructor() : ContentService {
         return getBrowseService2().getHistoryVideos()
     }
 
-    override fun getHistoryVideosObserve(): Observable<MediaGroup> {
-        return RxHelper.fromCallable { getHistoryVideos() }
+    override fun getHistoryVideosObserve(): Flow<MediaGroup> {
+        return Coroutines.fromCallable { getHistoryVideos() }
     }
 
-    override fun getHistoryShortsObserve(): Observable<MediaGroup> {
-        return RxHelper.fromCallable {
+    override fun getHistoryShortsObserve(): Flow<MediaGroup> {
+        return Coroutines.fromCallable {
             checkSigned()
 
             getBrowseService2().getHistoryShorts()
@@ -247,20 +251,20 @@ internal class YouTubeContentService private constructor() : ContentService {
         return getBrowseService2().getWatchLater()
     }
 
-    override fun getWatchLaterObserve(): Observable<MediaGroup> {
-        return RxHelper.fromCallable { getWatchLater() }
+    override fun getWatchLaterObserve(): Flow<MediaGroup> {
+        return Coroutines.fromCallable { getWatchLater() }
     }
 
-    override fun getWatchLaterVideosObserve(): Observable<MediaGroup> {
-        return RxHelper.fromCallable {
+    override fun getWatchLaterVideosObserve(): Flow<MediaGroup> {
+        return Coroutines.fromCallable {
             checkSigned()
 
             getBrowseService2().getWatchLaterVideos()
         }
     }
 
-    override fun getWatchLaterShortsObserve(): Observable<MediaGroup> {
-        return RxHelper.fromCallable {
+    override fun getWatchLaterShortsObserve(): Flow<MediaGroup> {
+        return Coroutines.fromCallable {
             checkSigned()
 
             getBrowseService2().getWatchLaterShorts()
@@ -281,12 +285,12 @@ internal class YouTubeContentService private constructor() : ContentService {
         }
     }
 
-    override fun getGroupObserve(mediaItem: MediaItem?): Observable<MediaGroup> {
-        return RxHelper.fromCallable { getGroup(mediaItem) }
+    override fun getGroupObserve(mediaItem: MediaItem?): Flow<MediaGroup> {
+        return Coroutines.fromCallable { getGroup(mediaItem) }
     }
 
-    override fun getGroupObserve(reloadPageKey: String?): Observable<MediaGroup> {
-        return RxHelper.fromCallable { getGroup(reloadPageKey) }
+    override fun getGroupObserve(reloadPageKey: String?): Flow<MediaGroup> {
+        return Coroutines.fromCallable { getGroup(reloadPageKey) }
     }
 
     override fun getHome(): List<MediaGroup>? {
@@ -317,16 +321,16 @@ internal class YouTubeContentService private constructor() : ContentService {
         return result
     }
 
-    override fun getHomeObserve(): Observable<List<MediaGroup>> {
-        return RxHelper.create { emitter ->
+    override fun getHomeObserve(): Flow<List<MediaGroup>> {
+        return Coroutines.create { emitter ->
             checkSigned()
 
             emitGroups(emitter, getBrowseService2().getHome())
         }
     }
 
-    override fun getShortsObserve(): Observable<MediaGroup> {
-        return RxHelper.create { emitter ->
+    override fun getShortsObserve(): Flow<MediaGroup> {
+        return Coroutines.create { emitter ->
             checkSigned()
 
             val shorts = getBrowseService2().getShorts()
@@ -340,24 +344,24 @@ internal class YouTubeContentService private constructor() : ContentService {
         }
     }
 
-    override fun getKidsHomeObserve(): Observable<List<MediaGroup>> {
-        return RxHelper.create { emitter ->
+    override fun getKidsHomeObserve(): Flow<List<MediaGroup>> {
+        return Coroutines.create { emitter ->
             checkSigned()
 
             emitGroups(emitter, getBrowseService2().getKidsHome())
         }
     }
 
-    override fun getSportsObserve(): Observable<List<MediaGroup>> {
-        return RxHelper.create { emitter ->
+    override fun getSportsObserve(): Flow<List<MediaGroup>> {
+        return Coroutines.create { emitter ->
             checkSigned()
 
             emitGroups(emitter, getBrowseService2().getSports())
         }
     }
 
-    override fun getLiveObserve(): Observable<List<MediaGroup>> {
-        return RxHelper.create { emitter ->
+    override fun getLiveObserve(): Flow<List<MediaGroup>> {
+        return Coroutines.create { emitter ->
             checkSigned()
 
             emitGroups(emitter, getBrowseService2().getLive())
@@ -372,21 +376,21 @@ internal class YouTubeContentService private constructor() : ContentService {
         return listOf(videos, getBrowseService2().getMyShorts(videos)).asGroups()
     }
 
-    override fun getMyVideosObserve(): Observable<List<MediaGroup>> {
+    override fun getMyVideosObserve(): Flow<List<MediaGroup>> {
         // One emission: the shorts row is there with the videos, not popped in under them
-        return RxHelper.create { emitter -> emitGroups(emitter, getMyVideos()) }
+        return Coroutines.create { emitter -> emitGroups(emitter, getMyVideos()) }
     }
 
-    override fun getMyVideosGridObserve(): Observable<MediaGroup> {
-        return RxHelper.fromCallable {
+    override fun getMyVideosGridObserve(): Flow<MediaGroup> {
+        return Coroutines.fromCallable {
             checkSigned()
 
             getBrowseService2().getMyVideos()
         }
     }
 
-    override fun getMyShortsObserve(): Observable<MediaGroup> {
-        return RxHelper.fromCallable {
+    override fun getMyShortsObserve(): Flow<MediaGroup> {
+        return Coroutines.fromCallable {
             checkSigned()
 
             // The shorts are on the channel of the account's videos (see BrowseService2.getMyShorts)
@@ -394,8 +398,8 @@ internal class YouTubeContentService private constructor() : ContentService {
         }
     }
 
-    override fun getMusicObserve(): Observable<List<MediaGroup>> {
-        return RxHelper.create { emitter ->
+    override fun getMusicObserve(): Flow<List<MediaGroup>> {
+        return Coroutines.create { emitter ->
             checkSigned()
 
             val firstRow = getBrowseService2().getLikedMusic()
@@ -405,33 +409,33 @@ internal class YouTubeContentService private constructor() : ContentService {
         }
     }
 
-    override fun getNewsObserve(): Observable<List<MediaGroup>> {
-        return RxHelper.create { emitter ->
+    override fun getNewsObserve(): Flow<List<MediaGroup>> {
+        return Coroutines.create { emitter ->
             checkSigned()
 
             emitGroups(emitter, getBrowseService2().getNews())
         }
     }
 
-    override fun getGamingObserve(): Observable<List<MediaGroup>> {
-        return RxHelper.create { emitter ->
+    override fun getGamingObserve(): Flow<List<MediaGroup>> {
+        return Coroutines.create { emitter ->
             checkSigned()
 
             emitGroups(emitter, getBrowseService2().getGaming())
         }
     }
 
-    override fun getChannelObserve(channelId: String?): Observable<List<MediaGroup>> {
+    override fun getChannelObserve(channelId: String?): Flow<List<MediaGroup>> {
         return getChannelObserve(channelId, null, null)
     }
 
-    override fun getChannelObserve(item: MediaItem?): Observable<List<MediaGroup>> {
+    override fun getChannelObserve(item: MediaItem?): Flow<List<MediaGroup>> {
         val mediaItem = item!!
         return getChannelObserve(mediaItem.channelId, mediaItem.title, mediaItem.params)
     }
 
-    private fun getChannelObserve(channelId: String?, title: String?, params: String?): Observable<List<MediaGroup>> {
-        return RxHelper.create { emitter ->
+    private fun getChannelObserve(channelId: String?, title: String?, params: String?): Flow<List<MediaGroup>> {
+        return Coroutines.create { emitter ->
             checkSigned()
 
             val canonicalId = UtilsService.canonicalChannelId(channelId)
@@ -460,15 +464,15 @@ internal class YouTubeContentService private constructor() : ContentService {
         return getBrowseService2().getChannelSortingOptions(channelId!!).asGroups()
     }
 
-    override fun getChannelSortingOptionsObserve(channelId: String?): Observable<List<MediaGroup>> {
-        return RxHelper.fromCallable { getChannelSortingOptions(channelId) }
+    override fun getChannelSortingOptionsObserve(channelId: String?): Flow<List<MediaGroup>> {
+        return Coroutines.fromCallable { getChannelSortingOptions(channelId) }
     }
 
-    override fun getChannelSortingOptionsObserve(item: MediaItem?): Observable<List<MediaGroup>> {
+    override fun getChannelSortingOptionsObserve(item: MediaItem?): Flow<List<MediaGroup>> {
         return if (item != null && item.channelId != null) {
             getChannelSortingOptionsObserve(item.channelId)
         } else {
-            Observable.empty()
+            emptyFlow()
         }
     }
 
@@ -478,16 +482,16 @@ internal class YouTubeContentService private constructor() : ContentService {
         return getBrowseService2().getChannelSearch(channelId, query)
     }
 
-    override fun getChannelSearchObserve(channelId: String?, query: String?): Observable<MediaGroup> {
-        return RxHelper.fromCallable { getChannelSearch(channelId, query) }
+    override fun getChannelSearchObserve(channelId: String?, query: String?): Flow<MediaGroup> {
+        return Coroutines.fromCallable { getChannelSearch(channelId, query) }
     }
 
-    override fun getPlaylistVideosObserve(playlistId: String?): Observable<MediaGroup> {
-        return RxHelper.fromCallable { getPlaylistVideos(playlistId) }
+    override fun getPlaylistVideosObserve(playlistId: String?): Flow<MediaGroup> {
+        return Coroutines.fromCallable { getPlaylistVideos(playlistId) }
     }
 
-    override fun markShortsObserve(group: MediaGroup?): Observable<MediaGroup> {
-        return RxHelper.fromCallable {
+    override fun markShortsObserve(group: MediaGroup?): Flow<MediaGroup> {
+        return Coroutines.fromCallable {
             val mediaGroup = group!!
             ShortsProbe.markShorts(mediaGroup.mediaItems, MediaServiceData.instance().isLegacyUIEnabled)
             mediaGroup
@@ -501,7 +505,7 @@ internal class YouTubeContentService private constructor() : ContentService {
 
         // Says why, with the host (see RetrofitHelper.takeNoAnswerReason): a page that failed isn't an empty playlist
         if (videos == null) {
-            throw IllegalStateException(RxHelper.NULL_RESULT + ": " + RetrofitHelper.takeNoAnswerReason())
+            throw IllegalStateException(Coroutines.NULL_RESULT + ": " + RetrofitHelper.takeNoAnswerReason())
         }
 
         return videos
@@ -517,36 +521,32 @@ internal class YouTubeContentService private constructor() : ContentService {
         fun next(nextKey: String?, groupType: Int): Pair<List<MediaGroup?>?, String?>?
     }
 
-    private fun emitGroups(emitter: ObservableEmitter<List<MediaGroup>>, groupsAndKey: Pair<List<MediaGroup?>?, String?>?) {
-        if ((groupsAndKey == null || groupsAndKey.first == null || groupsAndKey.first!!.isEmpty()) && failNoAnswer(emitter)) {
+    private suspend fun emitGroups(emitter: FlowCollector<List<MediaGroup>>, groupsAndKey: Pair<List<MediaGroup?>?, String?>?) {
+        if ((groupsAndKey == null || groupsAndKey.first == null || groupsAndKey.first!!.isEmpty()) && failNoAnswer()) {
             return
         }
 
         emitGroupsPartial(emitter, groupsAndKey)
-
-        emitter.onComplete()
     }
 
     /**
      * Nothing came because the section's request failed (an HTTP error, a refused connection): fails with why and from which host, as
-     * a source that gives nothing says it (see RxHelper#NULL_RESULT), e.g. "fromNullable result is null: refused (www.youtube.com)".
+     * a source that gives nothing says it (see Coroutines#NULL_RESULT), e.g. "fromNullable result is null: refused (www.youtube.com)".
      * Completing with nothing read as an empty section, and the page said only "Can't load content" (electriceel#157 follow-up).
      *
      * @return it failed; false for an answer with nothing in it, which completes as before
      */
-    private fun failNoAnswer(emitter: ObservableEmitter<*>): Boolean {
+    private fun failNoAnswer(): Boolean {
         val reason = RetrofitHelper.takeFailureReason()
 
         if (reason == null) {
             return false
         }
 
-        emitter.tryOnError(IllegalStateException(RxHelper.NULL_RESULT + ": " + reason))
-
-        return true
+        throw IllegalStateException(Coroutines.NULL_RESULT + ": " + reason)
     }
 
-    private fun emitGroupsPartial(emitter: ObservableEmitter<List<MediaGroup>>, groupsAndKey: Pair<List<MediaGroup?>?, String?>?) {
+    private suspend fun emitGroupsPartial(emitter: FlowCollector<List<MediaGroup>>, groupsAndKey: Pair<List<MediaGroup?>?, String?>?) {
         emitGroupsPartial(emitter, groupsAndKey) { nextKey, groupType -> getBrowseService2().continueSectionList(nextKey, groupType) }
     }
 
@@ -554,8 +554,8 @@ internal class YouTubeContentService private constructor() : ContentService {
      * The section's rows, then the ones of its next pages, each page as it comes. The server says whether there's a next one, so it's
      * taken at its word only so far: up to MAX_SECTION_LIST_PAGES of them, none it gave before, and none once nobody listens.
      */
-    fun emitGroupsPartial(
-        emitter: ObservableEmitter<List<MediaGroup>>, groupsAndKey: Pair<List<MediaGroup?>?, String?>?,
+    suspend fun emitGroupsPartial(
+        emitter: FlowCollector<List<MediaGroup>>, groupsAndKey: Pair<List<MediaGroup?>?, String?>?,
         pages: SectionListPages
     ) {
         if (groupsAndKey == null) {
@@ -571,7 +571,7 @@ internal class YouTubeContentService private constructor() : ContentService {
         while (groups != null && groups.isNotEmpty()) {
             emitGroupsPartial(emitter, groups)
 
-            if (nextKey == null || emitter.isDisposed) {
+            if (nextKey == null || !currentCoroutineContext().isActive) {
                 break
             }
 
@@ -600,17 +600,15 @@ internal class YouTubeContentService private constructor() : ContentService {
         }
     }
 
-    private fun emitGroups(emitter: ObservableEmitter<List<MediaGroup>>, groups: List<MediaGroup?>?) {
-        if ((groups == null || groups.isEmpty()) && failNoAnswer(emitter)) {
+    private suspend fun emitGroups(emitter: FlowCollector<List<MediaGroup>>, groups: List<MediaGroup?>?) {
+        if ((groups == null || groups.isEmpty()) && failNoAnswer()) {
             return
         }
 
         emitGroupsPartial(emitter, groups)
-
-        emitter.onComplete()
     }
 
-    private fun emitGroupsPartial(emitter: ObservableEmitter<List<MediaGroup>>, groups: List<MediaGroup?>?) {
+    private suspend fun emitGroupsPartial(emitter: FlowCollector<List<MediaGroup>>, groups: List<MediaGroup?>?) {
         if (groups == null || groups.isEmpty()) {
             Log.e(TAG, "emitGroupsPartial: groups are null or empty")
             return
@@ -628,14 +626,14 @@ internal class YouTubeContentService private constructor() : ContentService {
 
             if (group.isEmpty()) { // Contains Chips (nested sections)?
                 if (collector.isNotEmpty()) {
-                    emitter.onNext(collector)
+                    emitter.emit(collector)
                     collector = ArrayList()
                 }
 
                 val sections = getBrowseService2().continueEmptyGroup(group)
 
                 if (sections != null) {
-                    emitter.onNext(sections.asGroups()!!)
+                    emitter.emit(sections.asGroups()!!)
                 }
             } else {
                 collector.add(group)
@@ -643,17 +641,15 @@ internal class YouTubeContentService private constructor() : ContentService {
         }
 
         if (collector.isNotEmpty()) {
-            emitter.onNext(collector)
+            emitter.emit(collector)
         }
     }
 
-    private fun emitGroup(emitter: ObservableEmitter<MediaGroup>, group: MediaGroup?) {
+    private suspend fun emitGroup(emitter: FlowCollector<MediaGroup>, group: MediaGroup?) {
         emitGroupPartial(emitter, group)
-
-        emitter.onComplete()
     }
 
-    private fun emitGroupPartial(emitter: ObservableEmitter<MediaGroup>, group: MediaGroup?) {
+    private suspend fun emitGroupPartial(emitter: FlowCollector<MediaGroup>, group: MediaGroup?) {
         if (group == null) {
             Log.e(TAG, "emitGroupPartial: group is null")
             return
@@ -661,7 +657,7 @@ internal class YouTubeContentService private constructor() : ContentService {
 
         Log.d(TAG, String.format("emitGroupPartial: begin emitting group of type %s...", group.type))
 
-        emitter.onNext(group)
+        emitter.emit(group)
     }
 
     override fun continueGroup(mediaGroup: MediaGroup?): MediaGroup? {
@@ -752,25 +748,25 @@ internal class YouTubeContentService private constructor() : ContentService {
         }
     }
 
-    override fun continueGroupObserve(mediaGroup: MediaGroup?): Observable<MediaGroup> {
-        return RxHelper.fromCallable { continueGroup(mediaGroup) }
+    override fun continueGroupObserve(mediaGroup: MediaGroup?): Flow<MediaGroup> {
+        return Coroutines.fromCallable { continueGroup(mediaGroup) }
     }
 
     private fun checkSigned() {
         getSignInService().checkAuth()
     }
 
-    override fun getPlaylistRowsObserve(): Observable<List<MediaGroup>> {
+    override fun getPlaylistRowsObserve(): Flow<List<MediaGroup>> {
         return getPlaylistRowsObserve(true)
     }
 
-    override fun getPlaylistRowsByLastEditedObserve(): Observable<List<MediaGroup>> {
+    override fun getPlaylistRowsByLastEditedObserve(): Flow<List<MediaGroup>> {
         return getPlaylistRowsObserve(false)
     }
 
     @Suppress("UNCHECKED_CAST")
-    private fun getPlaylistRowsObserve(byTitle: Boolean): Observable<List<MediaGroup>> {
-        return RxHelper.create { emitter ->
+    private fun getPlaylistRowsObserve(byTitle: Boolean): Flow<List<MediaGroup>> {
+        return Coroutines.create { emitter ->
             checkSigned()
 
             val playlists = if (byTitle) getPlaylists() else getPlaylistsByLastEdited()
@@ -784,22 +780,21 @@ internal class YouTubeContentService private constructor() : ContentService {
                         if (mediaGroup is BaseMediaGroup) {
                             mediaGroup.setTitle(item.title)
                         }
-                        emitter.onNext(content.first as List<MediaGroup>)
+                        emitter.emit(content.first as List<MediaGroup>)
                     }
                 }
-                emitter.onComplete()
             } else {
-                RxHelper.onError(emitter, "getPlaylistsRowObserve: the content is null")
+                Coroutines.onError("getPlaylistsRowObserve: the content is null")
             }
         }
     }
 
-    override fun getPlaylistsObserve(): Observable<MediaGroup> {
-        return RxHelper.fromCallable { getPlaylists() }
+    override fun getPlaylistsObserve(): Flow<MediaGroup> {
+        return Coroutines.fromCallable { getPlaylists() }
     }
 
-    override fun getPlaylistsByLastEditedObserve(): Observable<MediaGroup> {
-        return RxHelper.fromCallable { getPlaylistsByLastEdited() }
+    override fun getPlaylistsByLastEditedObserve(): Flow<MediaGroup> {
+        return Coroutines.fromCallable { getPlaylistsByLastEdited() }
     }
 
     private fun getPlaylists(): MediaGroup? {
@@ -814,8 +809,8 @@ internal class YouTubeContentService private constructor() : ContentService {
         return getBrowseService2().getMyPlaylistsByLastEdited()
     }
 
-    override fun getWatchLaterVideoIdsObserve(): Observable<List<String>> {
-        return RxHelper.fromCallable {
+    override fun getWatchLaterVideoIdsObserve(): Flow<List<String>> {
+        return Coroutines.fromCallable {
             checkSigned()
 
             getBrowseService2().getWatchLaterVideoIds()
@@ -828,20 +823,20 @@ internal class YouTubeContentService private constructor() : ContentService {
         return getBrowseService2().getSubscribedChannelsWithIds()
     }
 
-    override fun getSubscribedChannelsWithIdsObserve(): Observable<MediaGroup> {
-        return RxHelper.fromCallable { getSubscribedChannelsWithIds() }
+    override fun getSubscribedChannelsWithIdsObserve(): Flow<MediaGroup> {
+        return Coroutines.fromCallable { getSubscribedChannelsWithIds() }
     }
 
-    override fun getSubscribedChannelIdsObserve(): Observable<List<String>> {
-        return RxHelper.fromCallable {
+    override fun getSubscribedChannelIdsObserve(): Flow<List<String>> {
+        return Coroutines.fromCallable {
             checkSigned()
 
             getBrowseService2().getSubscribedChannelIds()
         }
     }
 
-    override fun getMembershipChannelIdsObserve(): Observable<List<String>> {
-        return RxHelper.fromCallable {
+    override fun getMembershipChannelIdsObserve(): Flow<List<String>> {
+        return Coroutines.fromCallable {
             checkSigned()
 
             // Signed out, the guide is the one of no account: null, an error

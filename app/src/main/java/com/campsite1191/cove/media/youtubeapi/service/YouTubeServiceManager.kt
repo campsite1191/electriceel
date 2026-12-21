@@ -10,7 +10,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
 import com.campsite1191.cove.media.mediaserviceinterfaces.NotificationsService
 import com.campsite1191.cove.media.mediaserviceinterfaces.ServiceManager
 import com.campsite1191.cove.media.mediaserviceinterfaces.SignInService
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.youtubeapi.app.PoTokenGate
 import com.campsite1191.cove.media.youtubeapi.app.ReloadPlaybackGate
@@ -19,7 +19,7 @@ import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.service.internal.FormatInfoWrapper
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.VideoInfoService
-import io.reactivex.disposables.Disposable
+import kotlinx.coroutines.Job
 
 class YouTubeServiceManager private constructor() : ServiceManager {
     companion object {
@@ -64,8 +64,8 @@ class YouTubeServiceManager private constructor() : ServiceManager {
         }
     }
 
-    private var mRefreshCoreDataAction: Disposable? = null
-    private var mWarmUpPlaybackAction: Disposable? = null
+    private var mRefreshCoreDataAction: Job? = null
+    private var mWarmUpPlaybackAction: Job? = null
 
     init {
         Log.d(TAG, "Starting...")
@@ -117,16 +117,16 @@ class YouTubeServiceManager private constructor() : ServiceManager {
     }
 
     override fun warmUpPlayback(videoId: String?) {
-        if (RxHelper.isAnyActionRunning(mWarmUpPlaybackAction)) {
+        if (Coroutines.isAnyActionRunning(mWarmUpPlaybackAction)) {
             // E.g. the one started with no video when the first section began to load: it runs again after it, the video's languages
             // are checked now
-            RxHelper.runAsync { FormatInfoWrapper.warmUpAgain(videoId) }
+            Coroutines.runAsync { FormatInfoWrapper.warmUpAgain(videoId) }
             return
         }
 
         // On an io thread, not one of the bounded pool: it waits for requests and the poToken. Called on the main thread (the first
         // section's load), it ran there while that pool was full, and froze the app (an ANR).
-        mWarmUpPlaybackAction = RxHelper.runAsync { FormatInfoWrapper.warmUp(videoId) }
+        mWarmUpPlaybackAction = Coroutines.runAsync { FormatInfoWrapper.warmUp(videoId) }
     }
 
     override fun isPoTokenToMake(): Boolean {
@@ -266,11 +266,11 @@ class YouTubeServiceManager private constructor() : ServiceManager {
     }
 
     private fun refreshCacheIfNeededInt() {
-        if (RxHelper.isAnyActionRunning(mRefreshCoreDataAction)) {
+        if (Coroutines.isAnyActionRunning(mRefreshCoreDataAction)) {
             return
         }
 
-        mRefreshCoreDataAction = RxHelper.execute(RxHelper.fromRunnable(getAppService()::refreshCacheIfNeeded))
+        mRefreshCoreDataAction = Coroutines.execute(Coroutines.fromRunnable(getAppService()::refreshCacheIfNeeded))
     }
 
     /**

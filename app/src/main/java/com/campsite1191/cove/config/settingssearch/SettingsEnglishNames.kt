@@ -4,7 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Configuration
 import android.util.Log
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.R
 import java.lang.reflect.Modifier
 import java.util.ArrayList
@@ -63,7 +63,7 @@ internal class SettingsEnglishNames(english: Map<String, List<String>>) {
          * Read in the background as the settings show (see [prefetch]), so the first search doesn't wait for them
          */
         fun prefetch(context: Context) {
-            RxHelper.runAsync { create(context) }
+            Coroutines.runAsync { create(context) }
         }
 
         /**

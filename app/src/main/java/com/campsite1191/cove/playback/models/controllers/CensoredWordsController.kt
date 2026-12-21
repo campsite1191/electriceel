@@ -8,7 +8,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaSubtitle
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.okhttp.OkHttpManager
 import com.campsite1191.cove.util.querystringparser.UrlQueryStringFactory
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.BasePlayerController
 import com.campsite1191.cove.view.PlaybackView
@@ -17,8 +17,9 @@ import com.campsite1191.cove.playback.exoplayer.other.CensoredWords.Range
 import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
 import com.campsite1191.cove.config.prefs.CensoredWordsData
 import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
-import io.reactivex.disposables.Disposable
+import kotlinx.coroutines.Job
 import java.io.IOException
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
 /**
  * Mutes the words YouTube's automatic captions censor, if enabled (see CensoredWordsData).<br/>
@@ -32,7 +33,7 @@ class CensoredWordsController : BasePlayerController(), OnDataChange {
 
     // Of mVideoId, null until fetched
     private var mRanges: List<Range>? = null
-    private var mRangesAction: Disposable? = null
+    private var mRangesAction: Job? = null
 
     // The times are when the original audio says the words
     private var mIsDubbedAudio = false
@@ -47,7 +48,7 @@ class CensoredWordsController : BasePlayerController(), OnDataChange {
      */
     fun onFormatInfo(video: Video, formatInfo: MediaItemFormatInfo) {
         if (!Helpers.equals(mVideoId, video.videoId)) {
-            RxHelper.disposeActions(mRangesAction)
+            Coroutines.disposeActions(mRangesAction)
             mVideoId = video.videoId
             mRanges = null
         }
@@ -78,13 +79,13 @@ class CensoredWordsController : BasePlayerController(), OnDataChange {
         val data = mData ?: return
         val captionUrl = mCaptionUrl ?: return
 
-        if (!data.isMuteEnabled || mRanges != null || RxHelper.isAnyActionRunning(mRangesAction)) {
+        if (!data.isMuteEnabled || mRanges != null || Coroutines.isAnyActionRunning(mRangesAction)) {
             return
         }
 
         val videoId = mVideoId
 
-        mRangesAction = RxHelper.fromCallable { fetchRanges(captionUrl) }
+        mRangesAction = Coroutines.fromCallable { fetchRanges(captionUrl) }
             .subscribe(
                 { ranges ->
                     if (!Helpers.equals(videoId, mVideoId)) {

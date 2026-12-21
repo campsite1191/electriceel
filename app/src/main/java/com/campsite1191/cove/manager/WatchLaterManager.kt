@@ -8,7 +8,8 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
 import com.campsite1191.cove.util.helpers.FileHelpers
 import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.coroutines.Coroutines.cacheIn
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.config.prefs.SectionFilterData
@@ -19,11 +20,21 @@ import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import java.io.File
 import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.TimeUnit
 
-import io.reactivex.Observable
-import io.reactivex.android.schedulers.AndroidSchedulers
-import io.reactivex.subjects.BehaviorSubject
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapConcat
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.flow.flow
 
 /**
  * Knows the videos in the signed-in account's Watch later, to mark or hide them in the sections picked in the
@@ -41,7 +52,7 @@ class WatchLaterManager private constructor(private val mContext: Context) {
     private var mAccountSource: AccountSource
     @Volatile
     private var mSnapshot: Snapshot? = null // null while no list is known
-    private val mRunningLoads = ConcurrentHashMap<String, Observable<Boolean>>() // by account
+    private val mRunningLoads = ConcurrentHashMap<String, Flow<Boolean>>() // by account
     private val mLoadStartTimes: MutableMap<String, Long> = ConcurrentHashMap() // by account
     // Added (true) or removed while a load runs: the list it reads might be older
     private val mPendingEdits: MutableMap<String, Boolean> = ConcurrentHashMap()
@@ -50,8 +61,9 @@ class WatchLaterManager private constructor(private val mContext: Context) {
     private var mFailedAccount: String? = null
     private var mFailedTimeMs: Long = 0
     // The list saved on disk is known
-    private val mRestored: BehaviorSubject<Boolean> = BehaviorSubject.create()
-    private val mSaveIds: Runnable = Runnable { RxHelper.runAsync(Runnable { saveIds() }) }
+    private val mRestored = MutableSharedFlow<Boolean>(replay = 1)
+    private val mScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val mSaveIds: Runnable = Runnable { Coroutines.runAsync(Runnable { saveIds() }) }
 
     init {
         mLoader = Loader { YouTubeServiceManager.instance().getContentService().getWatchLaterVideoIdsObserve() }
@@ -59,14 +71,14 @@ class WatchLaterManager private constructor(private val mContext: Context) {
             getAccountKey(MediaServiceManager.instance().getSelectedAccount())
         }
         mIdsFile = File(FileHelpers.getFilesDir(mContext), IDS_FILE)
-        RxHelper.runAsync(Runnable { restoreIds() })
+        Coroutines.runAsync(Runnable { restoreIds() })
     }
 
     fun interface Loader {
         /**
          * @return every video id in Watch later, an error when it can't be read
          */
-        fun getVideoIds(): Observable<List<String>>
+        fun getVideoIds(): Flow<List<String>>
     }
 
     fun interface OnChanged {
@@ -142,16 +154,16 @@ class WatchLaterManager private constructor(private val mContext: Context) {
      * A known list is used as it is and read again in the background once it's old.
      * Completes once the list is known or can't be read.
      */
-    fun resolve(): Observable<Boolean> {
-        return mRestored.take(1).concatMap { resolveNow() }
+    fun resolve(): Flow<Boolean> {
+        return mRestored.take(1).flatMapConcat { resolveNow() }
     }
 
-    private fun resolveNow(): Observable<Boolean> {
+    private fun resolveNow(): Flow<Boolean> {
         val account = mAccountSource.getAccount()
 
         // Signed out: there's no Watch later
         if (account == null) {
-            return Observable.just(true)
+            return flowOf(true)
         }
 
         val snapshot = mSnapshot
@@ -159,15 +171,15 @@ class WatchLaterManager private constructor(private val mContext: Context) {
 
         if (snapshot != null && account == snapshot.account) {
             if (now - snapshot.loadedTimeMs >= REFRESH_PERIOD_MS && !isRetryPending(account, now)) {
-                RxHelper.execute(load(account))
+                Coroutines.execute(load(account))
             }
 
-            return Observable.just(true)
+            return flowOf(true)
         }
 
         // Show the cards rather than wait again for a list that just failed
         if (isRetryPending(account, now)) {
-            return Observable.just(true)
+            return flowOf(true)
         }
 
         return hold(account)
@@ -177,17 +189,20 @@ class WatchLaterManager private constructor(private val mContext: Context) {
      * Waits for the list for [MAX_HOLD_MS] after its load started, the same end for every group that waits.
      * The cards are then shown, and the list applies to the next ones once it's read.
      */
-    private fun hold(account: String): Observable<Boolean> {
+    private fun hold(account: String): Flow<Boolean> {
         val loadObservable = load(account)
         val startTimeMs = mLoadStartTimes[account]
         val leftMs = if (startTimeMs != null) MAX_HOLD_MS - (System.currentTimeMillis() - startTimeMs) else MAX_HOLD_MS
 
         if (leftMs <= 0) {
-            return Observable.just(true)
+            return flowOf(true)
         }
 
         // The load goes on after the wait ends (see load)
-        return loadObservable.timeout(leftMs, TimeUnit.MILLISECONDS, AndroidSchedulers.mainThread(), Observable.just(true))
+        return flow {
+            // The same end for every group that waits; the load goes on (see load)
+            emit(withTimeoutOrNull(leftMs) { loadObservable.first() } ?: true)
+        }
     }
 
     private fun isRetryPending(account: String, now: Long): Boolean {
@@ -197,7 +212,7 @@ class WatchLaterManager private constructor(private val mContext: Context) {
     /**
      * One load per account at a time, shared by the groups that need it. It ends even when nobody waits for it anymore (cache).
      */
-    private fun load(account: String): Observable<Boolean> {
+    private fun load(account: String): Flow<Boolean> {
         return mRunningLoads.computeIfAbsent(account) { _ ->
             mPendingEdits.clear()
             mStaleLoads.remove(account)
@@ -212,22 +227,22 @@ class WatchLaterManager private constructor(private val mContext: Context) {
 
                     true
                 }
-                .onErrorReturn { error ->
+                .catch { error ->
                     Log.e(TAG, String.format("Can't read Watch later: %s", error.message))
                     mFailedAccount = account
                     mFailedTimeMs = System.currentTimeMillis()
-                    true
+                    emit(true)
                 }
-                .doFinally {
+                .onCompletion {
                     mRunningLoads.remove(account)
                     mLoadStartTimes.remove(account)
 
                     // Not for an account left meanwhile: the list read would be the one picked now's (see apply)
                     if (mStaleLoads.contains(account) && account == mAccountSource.getAccount()) {
-                        RxHelper.execute(load(account))
+                        Coroutines.execute(load(account))
                     }
                 }
-                .cache()
+                .cacheIn(mScope)
         }
     }
 
@@ -252,7 +267,7 @@ class WatchLaterManager private constructor(private val mContext: Context) {
         }
 
         mStaleLoads.add(account)
-        RxHelper.execute(load(account))
+        Coroutines.execute(load(account))
     }
 
     private fun apply(account: String, videoIds: List<String>) {
@@ -316,7 +331,7 @@ class WatchLaterManager private constructor(private val mContext: Context) {
         mPendingEdits.clear()
         mStaleLoads.clear()
         mFailedAccount = null
-        mRestored.onNext(true)
+        mRestored.tryEmit(true)
     }
 
     /**
@@ -343,7 +358,7 @@ class WatchLaterManager private constructor(private val mContext: Context) {
                 mSnapshot = result
             }
 
-            mRestored.onNext(true)
+            mRestored.tryEmit(true)
         })
     }
 

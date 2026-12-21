@@ -27,9 +27,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import io.reactivex.Observable;
-import io.reactivex.subjects.PublishSubject;
 
+import com.campsite1191.cove.coroutines.TestFlows;
+import com.campsite1191.cove.coroutines.TestSubject;
+import kotlinx.coroutines.flow.Flow;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -47,7 +48,7 @@ public class WatchLaterManagerTest {
     private WatchLaterData mData;
     private String mAccount = ACCOUNT;
     private boolean mIsNetworkDown;
-    private PublishSubject<List<String>> mPendingLoad; // the next loads end when the test says
+    private TestSubject<List<String>> mPendingLoad; // the next loads end when the test says
 
     @Before
     public void setUp() {
@@ -92,12 +93,12 @@ public class WatchLaterManagerTest {
 
     @Test
     public void runningLoadIsShared() {
-        PublishSubject<List<String>> load = PublishSubject.create();
+        TestSubject<List<String>> load = new TestSubject<>();
         mPendingLoad = load;
 
         List<Boolean> done = new ArrayList<>();
-        mManager.resolve().subscribe(done::add);
-        mManager.resolve().subscribe(done::add);
+        TestFlows.subscribe(mManager.resolve(), done::add);
+        TestFlows.subscribe(mManager.resolve(), done::add);
 
         // Held while it's read
         assertTrue(done.isEmpty());
@@ -126,7 +127,7 @@ public class WatchLaterManagerTest {
     public void oldListIsUsedWhileItsReadAgain() {
         assertTrue(resolve());
         mManager.setLoadedTimeForTesting(16 * MINUTE_MS);
-        PublishSubject<List<String>> refresh = PublishSubject.create();
+        TestSubject<List<String>> refresh = new TestSubject<>();
         mPendingLoad = refresh;
 
         // Not held by the refresh
@@ -169,9 +170,9 @@ public class WatchLaterManagerTest {
 
     @Test
     public void listOfAnAccountLeftWhileItLoadedIsDropped() {
-        PublishSubject<List<String>> load = PublishSubject.create();
+        TestSubject<List<String>> load = new TestSubject<>();
         mPendingLoad = load;
-        mManager.resolve().subscribe();
+        TestFlows.subscribe(mManager.resolve());
 
         mAccount = OTHER_ACCOUNT;
         load.onNext(mWatchLater.get(ACCOUNT));
@@ -215,9 +216,9 @@ public class WatchLaterManagerTest {
 
     @Test
     public void editsDuringALoadAreKept() {
-        PublishSubject<List<String>> load = PublishSubject.create();
+        TestSubject<List<String>> load = new TestSubject<>();
         mPendingLoad = load;
-        mManager.resolve().subscribe();
+        TestFlows.subscribe(mManager.resolve());
 
         // Saved after the list was read on the server
         edit(WatchLaterManager.WATCH_LATER_PLAYLIST_ID, "new", true);
@@ -253,9 +254,9 @@ public class WatchLaterManagerTest {
     @Test
     public void reloadDuringALoadReadsItAgainAfter() {
         setMode(mData, WatchLaterData.MODE_MARK);
-        PublishSubject<List<String>> load = PublishSubject.create();
+        TestSubject<List<String>> load = new TestSubject<>();
         mPendingLoad = load;
-        mManager.resolve().subscribe();
+        TestFlows.subscribe(mManager.resolve());
         mPendingLoad = null;
         mWatchLater.put(ACCOUNT, Collections.singletonList("later2"));
 
@@ -425,7 +426,7 @@ public class WatchLaterManagerTest {
         assertTrue(mLoads.isEmpty());
     }
 
-    private Observable<List<String>> load() {
+    private Flow<List<String>> load() {
         mLoads.add(mAccount);
 
         if (mPendingLoad != null) {
@@ -433,10 +434,10 @@ public class WatchLaterManagerTest {
         }
 
         if (mIsNetworkDown) {
-            return Observable.error(new IllegalStateException("No network"));
+            return TestFlows.error(new IllegalStateException("No network"));
         }
 
-        return Observable.just(mWatchLater.get(mAccount));
+        return TestFlows.just(mWatchLater.get(mAccount));
     }
 
     /**
@@ -444,7 +445,7 @@ public class WatchLaterManagerTest {
      */
     private boolean resolve() {
         List<Boolean> done = new ArrayList<>();
-        mManager.resolve().subscribe(done::add);
+        TestFlows.subscribe(mManager.resolve(), done::add);
         return done.equals(Collections.singletonList(true));
     }
 

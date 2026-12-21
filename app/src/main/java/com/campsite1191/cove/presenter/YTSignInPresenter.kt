@@ -4,18 +4,19 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
 import com.campsite1191.cove.media.mediaserviceinterfaces.ServiceManager
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.presenter.dialogs.AccountSelectionPresenter
 import com.campsite1191.cove.util.ErrorMessages
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
-import io.reactivex.disposables.Disposable
+import kotlinx.coroutines.Job
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
 class YTSignInPresenter private constructor(context: Context?) : SignInPresenter(context) {
     private val service: ServiceManager = YouTubeServiceManager.instance()
-    private var signInAction: Disposable? = null
+    private var signInAction: Job? = null
 
     override fun unhold() {
-        RxHelper.disposeActions(signInAction)
+        Coroutines.disposeActions(signInAction)
         instance = null
     }
 
@@ -26,7 +27,7 @@ class YTSignInPresenter private constructor(context: Context?) : SignInPresenter
 
     override fun onViewInitialized() {
         super.onViewInitialized()
-        RxHelper.disposeActions(signInAction)
+        Coroutines.disposeActions(signInAction)
         updateUserCode()
     }
 

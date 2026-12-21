@@ -4,7 +4,7 @@ import android.util.Log
 import com.campsite1191.cove.media.mediaserviceinterfaces.LiveChatService
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ChatItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.BasePlayerController
@@ -15,11 +15,12 @@ import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
-import io.reactivex.disposables.Disposable
+import kotlinx.coroutines.Job
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
 class ChatController : BasePlayerController() {
     private lateinit var mChatService: LiveChatService
-    private var mChatAction: Disposable? = null
+    private var mChatAction: Job? = null
     private var mLiveChatKey: String? = null
 
     override fun onInit() {
@@ -141,8 +142,8 @@ class ChatController : BasePlayerController() {
     }
 
     private fun disposeActions() {
-        if (RxHelper.isAnyActionRunning(mChatAction)) {
-            RxHelper.disposeActions(mChatAction)
+        if (Coroutines.isAnyActionRunning(mChatAction)) {
+            Coroutines.disposeActions(mChatAction)
             getPlayer()?.setChatReceiver(null)
         }
     }

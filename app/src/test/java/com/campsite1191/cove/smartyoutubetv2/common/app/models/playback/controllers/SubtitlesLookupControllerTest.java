@@ -20,9 +20,9 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import io.reactivex.Observable;
-import io.reactivex.subjects.PublishSubject;
 
+import com.campsite1191.cove.coroutines.TestSubject;
+import kotlinx.coroutines.flow.Flow;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
@@ -251,13 +251,13 @@ public class SubtitlesLookupControllerTest {
      * VISIONOS's answers as the test gives them, and the reloads and notices asked for
      */
     private static class TestController extends SubtitlesLookupController {
-        final List<PublishSubject<List<MediaSubtitle>>> lookups = new ArrayList<>();
+        final List<TestSubject<List<MediaSubtitle>>> lookups = new ArrayList<>();
         int reloads;
         int foundNotices;
 
         @Override
-        protected Observable<List<MediaSubtitle>> getSubtitlesObserve(String videoId) {
-            PublishSubject<List<MediaSubtitle>> lookup = PublishSubject.create();
+        protected Flow<List<MediaSubtitle>> getSubtitlesObserve(String videoId) {
+            TestSubject<List<MediaSubtitle>> lookup = new TestSubject<>();
             lookups.add(lookup);
             return lookup;
         }

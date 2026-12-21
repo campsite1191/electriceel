@@ -199,7 +199,6 @@ dependencies {
     implementation('org.apache.commons:commons-text:' + commonsTextVersion) {
         exclude group: 'org.apache.commons', module: 'commons-lang3'
     }
-    implementation 'io.reactivex.rxjava2:rxandroid:' + rxAndroidVersion
     implementation 'androidx.media3:media3-exoplayer-dash:' + media3Version
     implementation 'androidx.media3:media3-exoplayer-hls:' + media3Version
     implementation 'androidx.media3:media3-exoplayer-smoothstreaming:' + media3Version
@@ -237,6 +236,7 @@ dependencies {
 
     testImplementation 'junit:junit:' + junitVersion
     testImplementation 'org.robolectric:robolectric:' + robolectricVersion
+    testImplementation 'org.jetbrains.kotlinx:kotlinx-coroutines-test:' + kotlinxVersion
     testImplementation 'androidx.media3:media3-test-utils:' + media3Version
 
     implementation 'androidx.fragment:fragment:' + fragmentVersion
@@ -256,7 +256,6 @@ dependencies {
     androidTestImplementation 'androidx.compose.ui:ui-test-junit4'
     debugImplementation 'androidx.compose.ui:ui-test-manifest'
 
-    implementation 'io.reactivex.rxjava2:rxjava:' + rxJavaVersion
 
     // debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.14'
 

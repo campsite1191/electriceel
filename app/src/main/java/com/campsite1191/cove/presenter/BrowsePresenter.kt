@@ -12,7 +12,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.BrowseSection
 import com.campsite1191.cove.model.Playlist
@@ -64,12 +64,14 @@ import com.campsite1191.cove.util.ErrorMessages
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeMediaItemService
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
-import io.reactivex.Observable
-import io.reactivex.android.schedulers.AndroidSchedulers
-import io.reactivex.disposables.Disposable
-import io.reactivex.schedulers.Schedulers
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flatMapConcat
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.Job
 import java.util.ArrayList
-import java.util.Collection
 import java.util.Collections
 import java.util.HashMap
 import java.util.HashSet
@@ -78,19 +80,23 @@ import java.util.Locale
 import java.util.concurrent.Callable
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.flow
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
 class BrowsePresenter private constructor(context: Context?) :
     BasePresenter<BrowseView>(context), SectionPresenter, VideoGroupPresenter, AccountChangeListener {
     private val mSections: MutableList<BrowseSection> = ArrayList()
     private val mErrorSections: MutableList<BrowseSection> = ArrayList()
-    private val mGridMapping: MutableMap<Int, Observable<MediaGroup>> = HashMap()
-    private val mRowMapping: MutableMap<Int, Observable<List<MediaGroup>>> = HashMap()
+    private val mGridMapping: MutableMap<Int, Flow<MediaGroup>> = HashMap()
+    private val mRowMapping: MutableMap<Int, Flow<List<MediaGroup>>> = HashMap()
     private val mSettingsGridMapping: MutableMap<Int, Callable<List<SettingsItem>>> = HashMap()
     private val mLocalGridMappings: MutableMap<Int, Callable<List<Video>>> = HashMap()
     private val mSectionsMapping: MutableMap<Int, BrowseSection> = HashMap()
     private val mDataSourcePresenter: AppDataSourceManager = AppDataSourceManager.instance()
     private val mBrowseProcessor: BrowseProcessorManager
-    private val mActions: MutableList<Disposable?> = ArrayList()
+    private val mActions: MutableList<Job?> = ArrayList()
 
     // The rows added to Home in its last load: they're not YouTube's (see HomeRowsData, cleared as Home loads)
     private val mAddedHomeRows: MutableMap<MediaGroup, Row> =
@@ -123,7 +129,7 @@ class BrowsePresenter private constructor(context: Context?) :
     private var mSearchVideo: Video? = null
 
     // Apart from the loads of the section: a search that finds nothing leaves the section as it is
-    private var mSearchAction: Disposable? = null
+    private var mSearchAction: Job? = null
 
     // The pages of the section read by its searches, while it's shown (see SectionSearch), and the section's id
     private var mSectionSearch: SectionSearch? = null
@@ -186,8 +192,8 @@ class BrowsePresenter private constructor(context: Context?) :
 
         // E.g. a video it found is played: the section's pages aren't read behind it, the rest is read when the screen is back (Watch
         // later, read whole, is read again)
-        if (RxHelper.isAnyActionRunning(mSearchAction)) {
-            RxHelper.disposeActions(mSearchAction)
+        if (Coroutines.isAnyActionRunning(mSearchAction)) {
+            Coroutines.disposeActions(mSearchAction)
             mIsSearchPaused = true
         }
     }
@@ -341,22 +347,22 @@ class BrowsePresenter private constructor(context: Context?) :
      * YouTube's rows of Home and the rows added to it, in the order of HomeRowsData. Read at each load.
      * As YouTube sends them while that's YouTube's order and nothing is added.
      */
-    private fun createHomeObserve(): Observable<List<MediaGroup>> {
+    private fun createHomeObserve(): Flow<List<MediaGroup>> {
         val youTubeRows = getContentService().getHomeObserve()
         val homeRowsData = HomeRowsData.instance(context)
 
-        return Observable.defer {
+        return flow {
             if (homeRowsData.isDefault) {
-                return@defer youTubeRows
+                emitAll(youTubeRows)
+            } else {
+                emitAll(HomeRowOrderer.order(
+                    homeRowsData.getHiddenKinds(), homeRowsData.getRows(), youTubeRows
+                ) { row -> createAddedHomeRowObserve(row).onEach { group -> mAddedHomeRows[group] = row } })
             }
-
-            HomeRowOrderer.order(
-                homeRowsData.getHiddenKinds(), homeRowsData.getRows(), youTubeRows
-            ) { row -> createAddedHomeRowObserve(row).doOnNext { group -> mAddedHomeRows[group] = row } }
         }
     }
 
-    private fun createAddedHomeRowObserve(row: Row): Observable<MediaGroup> {
+    private fun createAddedHomeRowObserve(row: Row): Flow<MediaGroup> {
         if (row.type == Row.TYPE_SUBSCRIPTIONS) {
             return getContentService().getSubscriptionsObserve()
         }
@@ -700,7 +706,7 @@ class BrowsePresenter private constructor(context: Context?) :
      * The grid of the section, of the kind it shows for the ones with the Videos/Shorts toggle (see isShortsShown)
      */
     @Nullable
-    private fun getGridObservable(sectionId: Int): Observable<MediaGroup>? {
+    private fun getGridObservable(sectionId: Int): Flow<MediaGroup>? {
         val isShorts = isShortsShown(sectionId)
 
         return when (sectionId) {
@@ -745,7 +751,7 @@ class BrowsePresenter private constructor(context: Context?) :
     override fun onViewDestroyed() {
         super.onViewDestroyed()
         disposeActions()
-        RxHelper.disposeActions(mSearchAction)
+        Coroutines.disposeActions(mSearchAction)
         saveSelectedItems()
     }
 
@@ -856,7 +862,7 @@ class BrowsePresenter private constructor(context: Context?) :
         SectionMenuPresenter.instance(context!!).showMenu(findSectionById(sectionId))
     }
 
-    override fun hasPendingActions(): Boolean = RxHelper.isAnyActionRunning(mActions)
+    override fun hasPendingActions(): Boolean = Coroutines.isAnyActionRunning(mActions)
 
     fun isItemPinned(item: Video): Boolean {
         val items = getSidebarService().getPinnedItems()
@@ -1074,7 +1080,7 @@ class BrowsePresenter private constructor(context: Context?) :
             return
         }
 
-        RxHelper.disposeActions(mSearchAction)
+        Coroutines.disposeActions(mSearchAction)
 
         val results = SectionResults(mCurrentSection!!, query!!.trim(), queryWords)
         mSearchResults = results
@@ -1121,27 +1127,25 @@ class BrowsePresenter private constructor(context: Context?) :
         }
 
         val read = mPlaylistVideos
-        val playlist: Observable<PlaylistSearch.Videos> = if (read != null) {
-            Observable.just(read)
+        val playlist: Flow<PlaylistSearch.Videos> = if (read != null) {
+            flowOf(read)
         } else {
             getContentService().getPlaylistVideosObserve(WatchLaterManager.WATCH_LATER_PLAYLIST_ID)
-                .observeOn(Schedulers.computation())
                 .map { group -> PlaylistSearch.Videos(group, results.section.getTitle()) }
-                .observeOn(AndroidSchedulers.mainThread())
+                .flowOn(Dispatchers.Default)
                 // Not after the section is loaded again: that disposes the search first (see resetSectionSearch)
-                .doOnNext { videos -> mPlaylistVideos = videos }
+                .onEach { videos -> mPlaylistVideos = videos }
         }
 
         mSearchAction = playlist
-            .concatMap { videos ->
+            .flatMapConcat { videos ->
                 val found = videos.find(results.queryWords)
-                val group: Observable<MediaGroup> = Observable.just(PlaylistSearch.toMediaGroup(found, MediaGroup.TYPE_WATCH_LATER))
+                val group: Flow<MediaGroup> = flowOf(PlaylistSearch.toMediaGroup(found, MediaGroup.TYPE_WATCH_LATER))
 
                 HiddenVideoResolver.resolveGroup(
                     context, VideoCategoryManager.instance(context).resolveGroup(group)!!, results.section
                 ).map { found }
             }
-            .observeOn(AndroidSchedulers.mainThread())
             .subscribe(
                 { found ->
                     showSectionResults(results, found)
@@ -1190,7 +1194,7 @@ class BrowsePresenter private constructor(context: Context?) :
 
         // The grid the section shows: of its kind (e.g. the shorts of History), each next page too (see getGridObservable)
         val lastPage = sectionSearch.getLastPage()
-        val page: Observable<MediaGroup>? = if (lastPage != null) {
+        val page: Flow<MediaGroup>? = if (lastPage != null) {
             getContentService().continueGroupObserve(lastPage)
         } else {
             getGridObservable(results.section.id)
@@ -1314,8 +1318,8 @@ class BrowsePresenter private constructor(context: Context?) :
     fun onBack(): Boolean {
         if (mSearchQuery == null) {
             // A search still running ends with the screen or the section
-            if (RxHelper.isAnyActionRunning(mSearchAction)) {
-                RxHelper.disposeActions(mSearchAction)
+            if (Coroutines.isAnyActionRunning(mSearchAction)) {
+                Coroutines.disposeActions(mSearchAction)
 
                 if (view != null) {
                     view!!.showProgressBar(false)
@@ -1338,7 +1342,7 @@ class BrowsePresenter private constructor(context: Context?) :
     }
 
     private fun resetSectionSearch() {
-        RxHelper.disposeActions(mSearchAction)
+        Coroutines.disposeActions(mSearchAction)
         val isShown = mSearchQuery != null
         mSearchQuery = null
         mSearchVideo = null
@@ -1471,23 +1475,23 @@ class BrowsePresenter private constructor(context: Context?) :
         return if (pinned != null) pinned.getTitle() else hidden.title
     }
 
-    private fun updateVideoRows(section: BrowseSection, groups: Observable<List<MediaGroup>>?, isAuthCheck: Boolean) {
+    private fun updateVideoRows(section: BrowseSection, groups: Flow<List<MediaGroup>>?, isAuthCheck: Boolean) {
         Log.d(TAG, "loadRowsHeader: Start loading section: " + section.getTitle())
 
         authCheck(isAuthCheck) { updateVideoRows(section, groups) }
     }
 
-    private fun updateVideoGrid(section: BrowseSection, group: Observable<MediaGroup>?, isAuthCheck: Boolean) {
+    private fun updateVideoGrid(section: BrowseSection, group: Flow<MediaGroup>?, isAuthCheck: Boolean) {
         updateVideoGrid(section, group, -1, isAuthCheck)
     }
 
-    private fun updateVideoGrid(section: BrowseSection, group: Observable<MediaGroup>?, column: Int, isAuthCheck: Boolean) {
+    private fun updateVideoGrid(section: BrowseSection, group: Flow<MediaGroup>?, column: Int, isAuthCheck: Boolean) {
         Log.d(TAG, "loadMultiGridHeader: Start loading section: " + section.getTitle())
 
         authCheck(isAuthCheck) { updateVideoGrid(section, group, column) }
     }
 
-    private fun updateVideoRows(section: BrowseSection, groups: Observable<List<MediaGroup>>?) {
+    private fun updateVideoRows(section: BrowseSection, groups: Flow<List<MediaGroup>>?) {
         Log.d(TAG, "updateRowsHeader: Start loading section: " + section.getTitle())
 
         disposeActions()
@@ -1530,7 +1534,7 @@ class BrowsePresenter private constructor(context: Context?) :
         )
             // The rows that lost their videos to Hide content get the next ones before they're shown. Not the hidden ones: they're
             // kept as they are (see isHiddenRow).
-            .concatMap { mediaGroups ->
+            .flatMapConcat { mediaGroups ->
                 val rows = createRowGroups(section, mediaGroups, groupIndex, isTopRowPending, duplicateFilter)
 
                 MediaServiceManager.instance().fillRowGroups(context, getShownRows(rows)) { group ->
@@ -1703,7 +1707,7 @@ class BrowsePresenter private constructor(context: Context?) :
         }
     }
 
-    private fun updateVideoGrid(section: BrowseSection, group: Observable<MediaGroup>?, column: Int) {
+    private fun updateVideoGrid(section: BrowseSection, group: Flow<MediaGroup>?, column: Int) {
         disposeActions()
 
         if (view == null) {
@@ -1869,7 +1873,7 @@ class BrowsePresenter private constructor(context: Context?) :
         mActions.add(continueAction)
     }
 
-    private fun continueGroupObserve(group: VideoGroup): Observable<MediaGroup> {
+    private fun continueGroupObserve(group: VideoGroup): Flow<MediaGroup> {
         val mediaGroup = group.getMediaGroup()
 
         //if (mediaGroup.getType() == MediaGroup.TYPE_SUGGESTIONS) { // Pinned playlist
@@ -1924,7 +1928,7 @@ class BrowsePresenter private constructor(context: Context?) :
     }
 
     private fun disposeActions() {
-        RxHelper.disposeActions(mActions)
+        Coroutines.disposeActions(mActions)
         Utils.removeCallbacks(mRefreshSection)
         mLastUpdateTimeMs = -1
         mBrowseProcessor.dispose()
@@ -1970,7 +1974,7 @@ class BrowsePresenter private constructor(context: Context?) :
      * The rows of a section from [getVideoSections], in parts. A grid is one row, only its first page.
      */
     @Nullable
-    fun getSectionContentObserve(sectionId: Int): Observable<List<MediaGroup>>? {
+    fun getSectionContentObserve(sectionId: Int): Flow<List<MediaGroup>>? {
         val rows = mRowMapping[sectionId]
 
         if (rows != null) {
@@ -2102,7 +2106,7 @@ class BrowsePresenter private constructor(context: Context?) :
         }
     }
 
-    private fun createPinnedGridAction(item: Video): Observable<MediaGroup> =
+    private fun createPinnedGridAction(item: Video): Flow<MediaGroup> =
         if (item.channelGroupId != null) {
             getContentService().getChannelFeedObserve(
                 *ChannelGroupServiceWrapper.instance(context)!!.findChannelIdsForGroup(item.channelGroupId)!!
@@ -2111,7 +2115,7 @@ class BrowsePresenter private constructor(context: Context?) :
             ChannelUploadsPresenter.instance(context).obtainUploadsObservable(item)!!
         }
 
-    private fun createPinnedRowAction(item: Video): Observable<List<MediaGroup>> =
+    private fun createPinnedRowAction(item: Video): Flow<List<MediaGroup>> =
         ChannelPresenter.instance(context).obtainChannelObservable(item.channelId)
 
     /**
@@ -2238,7 +2242,7 @@ class BrowsePresenter private constructor(context: Context?) :
 
         if (view!!.isEmpty() || error != null) {
             val errorFragmentData: ErrorFragmentData
-            // A source that gave nothing (see RxHelper#NULL_RESULT): empty, or its request failed, which says why and the server's host
+            // A source that gave nothing (see Coroutines#NULL_RESULT): empty, or its request failed, which says why and the server's host
             // (e.g. "HTTP 429 (www.youtube.com)"), shown with the content's message
             val isNullResult = ErrorMessages.isNullResult(error)
 

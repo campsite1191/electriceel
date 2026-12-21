@@ -1,13 +1,10 @@
 package com.campsite1191.cove.playback.models.controllers
 
-import android.content.Context
 import android.os.Build
 import android.os.SystemClock
-import android.text.TextUtils
 import android.util.Log
 import androidx.annotation.Nullable
 import androidx.annotation.VisibleForTesting
-import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaFormat
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
@@ -16,7 +13,8 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.PlaylistInfo
 import com.campsite1191.cove.util.helpers.DateHelper
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.coroutines.Coroutines
+import com.campsite1191.cove.util.coroutines.Coroutines.cacheIn
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.Playlist
 import com.campsite1191.cove.model.SimpleMediaItem
@@ -25,9 +23,7 @@ import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.playback.models.BasePlayerController
 import com.campsite1191.cove.playback.models.manager.PlayerConstants
 import com.campsite1191.cove.playback.models.service.VideoStateService.State
-import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.dialogs.VideoActionPresenter
-import com.campsite1191.cove.view.PlaybackView
 import com.campsite1191.cove.playback.exoplayer.selector.TrackSelectorUtil
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.manager.MusicAutoplayManager
@@ -39,13 +35,18 @@ import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.ClientAttempts
 import com.campsite1191.cove.media.sabr.ValidatedNetwork
-import io.reactivex.Observable
-import io.reactivex.android.schedulers.AndroidSchedulers
-import io.reactivex.disposables.Disposable
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.yield
+import kotlinx.coroutines.Job
 import java.util.Collections
 import java.util.HashMap
 import java.util.HashSet
 import java.util.Random
+import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
 open class VideoLoaderController : BasePlayerController() {
     private val mPlaylist: Playlist
@@ -59,17 +60,18 @@ open class VideoLoaderController : BasePlayerController() {
     private var mPlayerUIController: PlayerUIController? = null
     private var mVideoStateController: VideoStateController? = null
     private var mSponsorBlockController: SponsorBlockController? = null
-    private var mFormatInfoAction: Disposable? = null
+    private var mFormatInfoAction: Job? = null
 
     /**
      * The streams of the SABR video playing, fetched again to play on with (see refreshStreams)
      */
-    private var mRefreshStreamsAction: Disposable? = null
+    private var mRefreshStreamsAction: Job? = null
 
     /**
      * Fetched while the engine starts (see prefetchFormatInfo), for the video in mPrefetchVideoId
      */
-    private var mPrefetchedFormatInfo: Observable<MediaItemFormatInfo>? = null
+    private var mPrefetchedFormatInfo: Flow<MediaItemFormatInfo>? = null
+    private val mScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var mPrefetchVideoId: String? = null
 
     /**
@@ -83,9 +85,9 @@ open class VideoLoaderController : BasePlayerController() {
      * The fetch of the formats of the video the end opens, ahead of it (see prefetchNext): one at a time, never disposed (that would
      * cancel its request, and its client would be thought to fail). Its video, once per load of the video playing.
      */
-    private var mNextPrefetchAction: Disposable? = null
+    private var mNextPrefetchAction: Job? = null
     private var mNextPrefetchVideoId: String? = null
-    private var mMusicAutoplayAction: Disposable? = null
+    private var mMusicAutoplayAction: Job? = null
 
     /**
      * Shuffle (see applyShuffle), of the video in mShuffleVideo, from its metadata (see initShuffle): YouTube's next video, put back when
@@ -102,7 +104,7 @@ open class VideoLoaderController : BasePlayerController() {
      * The random video of a playlist the metadata has part of only, fetched by its index (see shuffleNext). Not the shared action of
      * MediaServiceManager: switching to Shuffle would cancel another load.
      */
-    private var mShuffleAction: Disposable? = null
+    private var mShuffleAction: Job? = null
 
     /**
      * Where the formats in use are from and how they're played (see PlayerFailure#source), of the video in mFormatVideoId
@@ -551,7 +553,7 @@ open class VideoLoaderController : BasePlayerController() {
      */
     private fun refreshStreams(video: Video, reloadOnFailure: Boolean) {
         Utils.removeCallbacks(mRefreshStreams)
-        RxHelper.disposeActions(mRefreshStreamsAction)
+        Coroutines.disposeActions(mRefreshStreamsAction)
         val videoId = video.videoId
         val client = mFormatClient
         YouTubeServiceManager.instance().reloadPlayerResponse(videoId, null)
@@ -575,7 +577,7 @@ open class VideoLoaderController : BasePlayerController() {
     }
 
     @VisibleForTesting
-    open fun fetchStreams(videoId: String?): Observable<MediaItemFormatInfo> = getFormatInfoObserve(videoId)
+    open fun fetchStreams(videoId: String?): Flow<MediaItemFormatInfo> = getFormatInfoObserve(videoId)
 
     /**
      * @param formatInfo null when they weren't fetched
@@ -876,16 +878,16 @@ open class VideoLoaderController : BasePlayerController() {
 
         mPrefetchAskedMs = System.currentTimeMillis()
         // Cached: its fetch isn't disposed with the load, which waits for it rather than fetching again
-        val prefetched = getFormatInfoObserve(videoId).cache()
+        val prefetched = getFormatInfoObserve(videoId).cacheIn(mScope)
         mPrefetchedFormatInfo = prefetched
         mPrefetchVideoId = videoId
-        RxHelper.execute(prefetched, { }) // the load handles the error
+        Coroutines.execute(prefetched, { }) // the load handles the error
     }
 
     /**
      * The formats fetched while the engine started, once. A reload of the video fetches them again.
      */
-    private fun takeFormatInfoObserve(video: Video): Observable<MediaItemFormatInfo> {
+    private fun takeFormatInfoObserve(video: Video): Flow<MediaItemFormatInfo> {
         val prefetched = if (Helpers.equals(video.videoId, mPrefetchVideoId)) mPrefetchedFormatInfo else null
 
         mPrefetchedFormatInfo = null
@@ -893,13 +895,13 @@ open class VideoLoaderController : BasePlayerController() {
 
         // Delivered after the load returns, like a fetch: a prefetch that's done (e.g. its formats were cached) would otherwise reach
         // the player inside onEngineInitialized, before the other controllers have had theirs
-        return if (prefetched != null) prefetched.observeOn(AndroidSchedulers.mainThread()) else getFormatInfoObserve(video.videoId)
+        return if (prefetched != null) prefetched.onStart { yield() } else getFormatInfoObserve(video.videoId)
     }
 
     /**
      * The player waits for them: not queued behind the pool's other tasks (see MediaServiceManager#getFormatInfoObserveNow)
      */
-    private fun getFormatInfoObserve(videoId: String?): Observable<MediaItemFormatInfo> =
+    private fun getFormatInfoObserve(videoId: String?): Flow<MediaItemFormatInfo> =
         MediaServiceManager.getFormatInfoObserveNow(videoId)
 
     private fun processFormatInfo(formatInfo: MediaItemFormatInfo) {
@@ -1695,11 +1697,11 @@ open class VideoLoaderController : BasePlayerController() {
     fun isMembersSkipPending(@Nullable video: Video?): Boolean =
         video != null && mMembersSkipVideoId != null && mMembersSkipVideoId == video.videoId
 
-    private fun isActionsRunning(): Boolean = RxHelper.isAnyActionRunning(mFormatInfoAction)
+    private fun isActionsRunning(): Boolean = Coroutines.isAnyActionRunning(mFormatInfoAction)
 
     private fun disposeActions() {
         MediaServiceManager.instance().disposeActions()
-        RxHelper.disposeActions(mFormatInfoAction, mMusicAutoplayAction, mRefreshStreamsAction)
+        Coroutines.disposeActions(mFormatInfoAction, mMusicAutoplayAction, mRefreshStreamsAction)
         Utils.removeCallbacks(mReloadVideo, mLoadNext, mRestartEngine, mMetadataSync, mPrefetchNext, mRefreshStreams, mStopEndedLive)
         mReloadDueMs = -1
         mIsReloadWait = false
@@ -1853,8 +1855,8 @@ open class VideoLoaderController : BasePlayerController() {
         // Not ended when it's the Next button of the child mode (see onNextClicked)
         val isEnded = isEnded()
 
-        RxHelper.disposeActions(mMusicAutoplayAction)
-        mMusicAutoplayAction = RxHelper.execute(
+        Coroutines.disposeActions(mMusicAutoplayAction)
+        mMusicAutoplayAction = Coroutines.execute(
             VideoCategoryManager.instance(getContext()).resolveVideos(Collections.singletonList(next?.videoId)),
             null,
             { onNextVideoResolved(video, isEnded, playbackMode) },
@@ -1975,14 +1977,14 @@ open class VideoLoaderController : BasePlayerController() {
 
         if (next == null || nextVideoId == null || !next.hasVideo() || next.isLive || next.isUpcoming || video == null
             || nextVideoId == video.videoId || nextVideoId == mNextPrefetchVideoId
-            || RxHelper.isAnyActionRunning(mNextPrefetchAction) || !isPrefetchAllowed()
+            || Coroutines.isAnyActionRunning(mNextPrefetchAction) || !isPrefetchAllowed()
         ) {
             return
         }
 
         Log.d(TAG, String.format("Fetching the formats of the video the end opens: %s", nextVideoId))
         setNextPrefetchVideoId(nextVideoId)
-        mNextPrefetchAction = RxHelper.execute(
+        mNextPrefetchAction = Coroutines.execute(
             getPrefetchObserve(nextVideoId),
             null,
             { error -> Log.e(TAG, String.format("Can't fetch the formats of the next video: %s", error?.message)) },
@@ -1999,7 +2001,7 @@ open class VideoLoaderController : BasePlayerController() {
     open fun isPrefetchAllowed(): Boolean = isPrefetchAllowedNow()
 
     @VisibleForTesting
-    open fun getPrefetchObserve(videoId: String): Observable<Void> =
+    open fun getPrefetchObserve(videoId: String): Flow<Unit> =
         YouTubeServiceManager.instance().getMediaItemService().prefetchFormatInfoObserve(videoId)
 
     /**
@@ -2028,7 +2030,7 @@ open class VideoLoaderController : BasePlayerController() {
         }
 
         // Not disposed with the video: the categories are kept for later
-        RxHelper.execute(
+        Coroutines.execute(
             VideoCategoryManager.instance(getContext()).resolveVideos(Collections.singletonList(item.videoId)),
             {
                 if (current != getVideo()) {
@@ -2242,13 +2244,13 @@ open class VideoLoaderController : BasePlayerController() {
         }
 
         if (MusicAutoplayManager.getPlaybackMode(getContext(), current) != PlayerConstants.PLAYBACK_MODE_SHUFFLE) {
-            RxHelper.disposeActions(mShuffleAction)
+            Coroutines.disposeActions(mShuffleAction)
 
             if (current.isShuffled) {
                 unshuffle(current)
                 onNextChanged()
             }
-        } else if (!current.isShuffled && !RxHelper.isAnyActionRunning(mShuffleAction)) {
+        } else if (!current.isShuffled && !Coroutines.isAnyActionRunning(mShuffleAction)) {
             shuffleNext(current)
         }
     }
@@ -2282,7 +2284,7 @@ open class VideoLoaderController : BasePlayerController() {
             return
         }
 
-        mShuffleAction = RxHelper.execute(
+        mShuffleAction = Coroutines.execute(
             getShuffleObserve(playlistId, index),
             { metadata ->
                 if (metadata == null) {
@@ -2313,7 +2315,7 @@ open class VideoLoaderController : BasePlayerController() {
      * The video of the playlist at the index, which YouTube honours without the video's id (e.g. 2000 of 4779 uploads)
      */
     @VisibleForTesting
-    fun getShuffleObserve(playlistId: String, index: Int): Observable<MediaItemMetadata> =
+    fun getShuffleObserve(playlistId: String, index: Int): Flow<MediaItemMetadata> =
         YouTubeServiceManager.instance().getMediaItemService().getMetadataObserve(null, playlistId, index, null)
 
     private fun setShuffledNext(current: Video, next: MediaItem) {
@@ -2334,7 +2336,7 @@ open class VideoLoaderController : BasePlayerController() {
     }
 
     private fun resetShuffle() {
-        RxHelper.disposeActions(mShuffleAction)
+        Coroutines.disposeActions(mShuffleAction)
         mShuffleVideo = null
         mSequentialNext = null
         mWholePlaylist = null
@@ -2626,7 +2628,7 @@ open class VideoLoaderController : BasePlayerController() {
          * video's (see mNextPrefetchAction). Its video, and the one focused while it ran, fetched after it. On the main thread.
          */
         @Nullable
-        private var sFocusPrefetchAction: Disposable? = null
+        private var sFocusPrefetchAction: Job? = null
 
         @Nullable
         private var sFocusPrefetchVideoId: String? = null
@@ -2672,7 +2674,7 @@ open class VideoLoaderController : BasePlayerController() {
                 return
             }
 
-            if (RxHelper.isAnyActionRunning(sFocusPrefetchAction)) {
+            if (Coroutines.isAnyActionRunning(sFocusPrefetchAction)) {
                 sFocusPendingVideoId = if (videoId == sFocusPrefetchVideoId) null else videoId
                 return
             }
@@ -2707,7 +2709,7 @@ open class VideoLoaderController : BasePlayerController() {
             sFocusPrefetchVideoId = videoId
             // Named as the focused card's in a start's lock wait (see FormatInfoWrapper#LOCK_FOCUS_PREFETCH in MediaServiceCore)
             val prefetch = YouTubeServiceManager.instance().getMediaItemService().prefetchFocusedFormatInfoObserve(videoId)
-            sFocusPrefetchAction = RxHelper.execute(
+            sFocusPrefetchAction = Coroutines.execute(
                 prefetch,
                 null,
                 { error ->
