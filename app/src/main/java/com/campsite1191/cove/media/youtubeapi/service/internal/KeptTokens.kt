@@ -1,11 +1,14 @@
 package com.campsite1191.cove.media.youtubeapi.service.internal
 
 import android.util.Base64
-import com.google.gson.Gson
 import com.campsite1191.cove.media.googlecommon.common.models.auth.AuthHeader
 import android.util.Log
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import java.security.MessageDigest
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 /**
  * The tokens a run made that the next one may take while they're valid, rather than wait for new ones at its first video: the
@@ -14,19 +17,23 @@ import java.security.MessageDigest
  */
 internal object KeptTokens {
     private val TAG = KeptTokens::class.java.simpleName
-    private val gson = Gson()
+    private val json = Json { ignoreUnknownKeys = true }
 
     /**
      * @param account a hash of the refresh token of the account it's for: one isn't kept in the clear twice
      */
-    private data class KeptAuthHeader(val header: String?, val account: String?, val createdMs: Long, val expiresMs: Long)
+    @Serializable
+    private data class KeptAuthHeader(
+        val header: String? = null, val account: String? = null, val createdMs: Long = 0, val expiresMs: Long = 0
+    )
 
     /**
      * @param userAgent the one BotGuard ran as when it was made (see TvPoTokenWebView4#USER_AGENT), null in one kept before it was
      * kept with it
      */
+    @Serializable
     data class TvPoToken(
-        val poToken: String, val visitorData: String, val livingRoomId: String, val expirationMs: Long, val userAgent: String?
+        val poToken: String, val visitorData: String, val livingRoomId: String, val expirationMs: Long, val userAgent: String? = null
     )
 
     /**
@@ -35,7 +42,7 @@ internal object KeptTokens {
     @JvmStatic
     fun loadAuthHeader(refreshToken: String?): AuthHeader? {
         refreshToken ?: return null
-        val kept = load(getData()?.keptAuthHeader, KeptAuthHeader::class.java) ?: return null
+        val kept = load<KeptAuthHeader>(getData()?.keptAuthHeader) ?: return null
         val header = kept.header ?: return null
 
         return if (kept.account == hash(refreshToken)) AuthHeader(header, kept.createdMs, kept.expiresMs).takeIf { it.isFresh() } else null
@@ -57,7 +64,7 @@ internal object KeptTokens {
     fun clearAuthHeader(header: String) {
         val data = getData() ?: return
 
-        if (load(data.keptAuthHeader, KeptAuthHeader::class.java)?.header == header) {
+        if (load<KeptAuthHeader>(data.keptAuthHeader)?.header == header) {
             data.keptAuthHeader = null
         }
     }
@@ -70,7 +77,7 @@ internal object KeptTokens {
      * @param userAgent the one BotGuard runs as now
      */
     fun loadTvPoToken(userAgent: String): TvPoToken? =
-        load(getData()?.keptTvPoToken, TvPoToken::class.java)
+        load<TvPoToken>(getData()?.keptTvPoToken)
             ?.takeIf { System.currentTimeMillis() < it.expirationMs && it.userAgent == userAgent }
 
     fun storeTvPoToken(poToken: TvPoToken) {
@@ -113,16 +120,16 @@ internal object KeptTokens {
         return if (length in 1..(bytes.size - 2)) String(bytes, 2, length, Charsets.US_ASCII) else null
     }
 
-    private fun <T> load(json: String?, type: Class<T>): T? {
+    private inline fun <reified T> load(value: String?): T? {
         return try {
-            json?.let { gson.fromJson(it, type) }
+            value?.let { json.decodeFromString<T>(it) }
         } catch (e: Exception) {
             Log.e(TAG, String.format("Can't read a kept token: %s", e.message))
             null
         }
     }
 
-    private fun toJson(value: Any): String = gson.toJson(value)
+    private inline fun <reified T> toJson(value: T): String = json.encodeToString(value)
 
     private fun getData(): MediaServiceData? = if (GlobalPreferences.isInitialized()) MediaServiceData.instance() else null
 

@@ -1,13 +1,14 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo.V2
 
-import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
 import com.campsite1191.cove.media.googlecommon.common.locale.LocaleManager
 import android.util.Log
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CacheService
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CachedData
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.TranslationLanguage
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 /**
  * The languages that subtitles translate to are the same for every video: they're kept between the runs, and a video doesn't wait for
@@ -18,7 +19,7 @@ internal object TranslationLanguagesCache {
     private val TAG = TranslationLanguagesCache::class.java.simpleName
     private const val SECTION = "translation-languages"
     private const val KEY = "languages"
-    private val listType = object : TypeToken<List<List<String?>>>() {}.type
+    private val json = Json { ignoreUnknownKeys = true }
 
     @JvmStatic
     fun load(): List<TranslationLanguage>? {
@@ -33,7 +34,7 @@ internal object TranslationLanguagesCache {
                 return null
             }
 
-            Gson().fromJson<List<List<String?>>>(cached.code, listType)
+            json.decodeFromString<List<List<String?>>>(cached.code)
                 .mapNotNull { pair -> pair.getOrNull(0)?.let { TranslationLanguage(it, pair.getOrNull(1)) } }
                 .takeIf { it.isNotEmpty() }
         } catch (e: Exception) {
@@ -49,7 +50,7 @@ internal object TranslationLanguagesCache {
         }
 
         try {
-            val code = Gson().toJson(languages.map { listOf(it.languageCode, it.languageName) })
+            val code = json.encodeToString(languages.map { listOf(it.languageCode, it.languageName) })
             CacheService.store(SECTION, KEY, CachedData(code, getLanguage()))
         } catch (e: Exception) {
             Log.e(TAG, String.format("Can't store the translation languages: %s", e.message))
