@@ -21,7 +21,7 @@ import com.campsite1191.cove.presenter.interfaces.VideoGroupPresenter
 import com.campsite1191.cove.view.ChannelView
 import com.campsite1191.cove.manager.BrowseProcessorManager
 import com.campsite1191.cove.manager.ChannelUploadsResolver
-import com.campsite1191.cove.manager.ChildModeManager
+import com.campsite1191.cove.di.ChildModeEntryPoint
 import com.campsite1191.cove.manager.HiddenVideoResolver
 import com.campsite1191.cove.manager.SubscriptionsManager
 import com.campsite1191.cove.util.LoadingManager
@@ -438,7 +438,7 @@ class ChannelPresenter(context: Context?) : BasePresenter<ChannelView>(context),
             }
 
             // Kept only when it opens: the channel shown might be another (e.g. its search, see getChannelId)
-            ChildModeManager.instance(context).checkChannel(context, channelId) {
+            ChildModeEntryPoint.from(context).checkChannel(context, channelId) {
                 mChannel = item
                 openChannelInt(channelId)
             }
@@ -451,7 +451,7 @@ class ChannelPresenter(context: Context?) : BasePresenter<ChannelView>(context),
         }
 
         // Child mode keeps to the subscribed channels
-        ChildModeManager.instance(context).checkChannel(context, channelId) {
+        ChildModeEntryPoint.from(context).checkChannel(context, channelId) {
             // By its id alone: not the item another channel was opened from before (its id, name and subscription, see getChannelId)
             mChannel = null
             openChannelInt(channelId)

@@ -39,7 +39,7 @@ import com.campsite1191.cove.config.presenters.settings.AutoFrameRateSettingsPre
 import com.campsite1191.cove.playback.exoplayer.other.StyledCaptions
 import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
 import com.campsite1191.cove.playback.exoplayer.selector.track.SubtitleTrack
-import com.campsite1191.cove.manager.ChildModeManager
+import com.campsite1191.cove.di.ChildModeEntryPoint
 import com.campsite1191.cove.manager.DescriptionTimestamps
 import com.campsite1191.cove.manager.DescriptionVideoLinks
 import com.campsite1191.cove.manager.MediaServiceManager
@@ -1694,7 +1694,7 @@ open class PlayerUIController : BasePlayerController() {
      */
     private fun openChannel(item: Video?) {
         // Child mode keeps to the subscribed channels. Checked before the player goes to the background.
-        ChildModeManager.instance(getContext()).checkChannel(getContext(), item?.channelId) {
+        ChildModeEntryPoint.from(getContext()).checkChannel(getContext(), item?.channelId) {
             startTempBackgroundMode(ChannelPresenter::class.java)
             ChannelPresenter.instance(getContext()).openChannel(item)
         }

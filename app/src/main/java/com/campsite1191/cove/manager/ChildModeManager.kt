@@ -1,8 +1,10 @@
 package com.campsite1191.cove.manager
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
@@ -29,7 +31,8 @@ import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
  * or [RETRY_PERIOD_MS] old when the channel isn't one of them (it might have just been subscribed to).<br/>
  * When they can't be read, only the channels known to be subscribed to open (see ContentService.getSubscribedChannelIdsObserve).
  */
-class ChildModeManager private constructor(private val mContext: Context) {
+@Singleton
+class ChildModeManager @Inject constructor(@ApplicationContext private val mContext: Context) {
     private var mLoader: Loader = Loader {
         YouTubeServiceManager.instance().getContentService().getSubscribedChannelIdsObserve()
     }
@@ -164,13 +167,6 @@ class ChildModeManager private constructor(private val mContext: Context) {
         // A channel id, or a handle from a link (see IntentExtractor.extractChannelId). Not a playlist opened as a channel ("VL" + its id).
         private const val CHANNEL_ID_PREFIX = "UC"
         private const val HANDLE_PREFIX = "@"
-
-        @field:SuppressLint("StaticFieldLeak")
-        private var sInstance: ChildModeManager? = null
-
-        @JvmStatic
-        fun instance(context: Context?): ChildModeManager =
-            sInstance ?: ChildModeManager(context!!.applicationContext).also { sInstance = it }
 
         private fun apply(context: Context?, isAllowed: Boolean, onAllowed: Runnable) {
             if (isAllowed) {

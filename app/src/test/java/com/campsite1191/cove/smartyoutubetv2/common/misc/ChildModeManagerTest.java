@@ -9,6 +9,7 @@ import com.campsite1191.cove.model.BrowseSection;
 import com.campsite1191.cove.model.Video;
 import com.campsite1191.cove.model.VideoGroup;
 import com.campsite1191.cove.config.prefs.GeneralData;
+import com.campsite1191.cove.di.ChildModeEntryPoint;
 import com.campsite1191.cove.util.Utils;
 
 import org.junit.After;
@@ -56,12 +57,15 @@ public class ChildModeManagerTest {
     @Before
     public void setUp() {
         mContext = RuntimeEnvironment.getApplication();
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another manager than the one injected here.
+        GlobalPreferences.sInstance = null;
         GlobalPreferences.instance(mContext);
         mGeneralData = GeneralData.instance(mContext);
         mGeneralData.setChildModeEnabled(true);
         mSubscriptions.put(ACCOUNT, Collections.singletonList(SUBSCRIBED));
         mSubscriptions.put(OTHER_ACCOUNT, Collections.singletonList(NOT_SUBSCRIBED));
-        mManager = ChildModeManager.instance(mContext);
+        mManager = ChildModeEntryPoint.from(mContext);
         mManager.resetForTesting(this::load, () -> mAccount);
     }
 

@@ -25,6 +25,7 @@ import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.playback.models.service.VideoStateService
 import com.campsite1191.cove.presenter.ChannelPresenter
 import com.campsite1191.cove.di.ChannelUploadsEntryPoint
+import com.campsite1191.cove.di.ChildModeEntryPoint
 import com.campsite1191.cove.config.prefs.AccountsData
 import com.campsite1191.cove.config.prefs.AppPrefs
 import com.campsite1191.cove.config.prefs.GeneralData
@@ -662,7 +663,7 @@ class MediaServiceManager private constructor() : OnAccountChange {
             }
 
             // Child mode keeps to the subscribed channels
-            ChildModeManager.instance(context).checkChannel(context, item.channelId) { loadChannelPresenter(context, item) }
+            ChildModeEntryPoint.from(context).checkChannel(context, item.channelId) { loadChannelPresenter(context, item) }
         }
 
         private fun loadChannelPresenter(context: Context?, item: Video) {

@@ -13,7 +13,7 @@ import com.campsite1191.cove.playback.models.service.VideoStateService.State
 import com.campsite1191.cove.manager.AiSListManager
 import com.campsite1191.cove.manager.BlockedChannelManager
 import com.campsite1191.cove.manager.ChannelGroupFilter
-import com.campsite1191.cove.manager.ChildModeManager
+import com.campsite1191.cove.di.ChildModeEntryPoint
 import com.campsite1191.cove.manager.CollaborationManager
 import com.campsite1191.cove.manager.DuplicateFilter
 import com.campsite1191.cove.manager.HiddenVideoResolver
@@ -30,6 +30,7 @@ import com.campsite1191.cove.config.prefs.BlockedChannelData
 import com.campsite1191.cove.config.prefs.ChannelGroupFilterData
 import com.campsite1191.cove.config.prefs.ExploreTopicsData
 import com.campsite1191.cove.config.prefs.FilterExclusionData
+import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.HiddenVideosData
 import com.campsite1191.cove.config.prefs.HomeRowsData.Row
 import com.campsite1191.cove.config.prefs.KeywordFilterData
@@ -1054,7 +1055,12 @@ class VideoGroup {
             return false
         }
 
-        return ChildModeManager.instance(context).isHidden(video.channelId)
+        // Child mode off: no channel is hidden, so the manager isn't needed (it isn't in the graph of every caller)
+        if (!GeneralData.instance(context).isChildModeEnabled) {
+            return false
+        }
+
+        return ChildModeEntryPoint.from(context).isHidden(video.channelId)
     }
 
     /**
