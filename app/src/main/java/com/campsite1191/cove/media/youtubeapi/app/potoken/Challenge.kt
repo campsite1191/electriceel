@@ -1,9 +1,14 @@
 package com.campsite1191.cove.media.youtubeapi.app.potoken
 
 import android.util.Base64
-import com.google.gson.Gson
-import com.google.gson.JsonArray
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonArray
 
 internal class Challenge {
     data class Result(val messageId: String?,
@@ -26,7 +31,7 @@ internal class Challenge {
     fun create(bgConfig: BotGuardConfig, interpreterHash: String? = null): Result? {
         val requestKey = bgConfig.requestKey
         val payload = listOfNotNull(requestKey, interpreterHash)
-        val wrapper = bgConfig.api.createChallenge(Gson().toJson(payload))
+        val wrapper = bgConfig.api.createChallenge(Json.encodeToString(payload))
 
         val result = RetrofitHelper.get(wrapper) ?: return null
 
@@ -38,17 +43,17 @@ internal class Challenge {
 
         if (rawData.getOrNull(1)?.isNotEmpty() == true) {
             val descrambled = descramble(rawData[1]!!)
-            val jsonElements  = Gson().fromJson(descrambled, JsonArray::class.java)
+            val jsonElements = Json.parseToJsonElement(descrambled!!).jsonArray
 
             challengeData = Data(
-                jsonElements[0].asString,
-                jsonElements[1].asJsonArray?.map { if (it?.isJsonNull == true) null else it?.asString },
+                jsonElements.getOrNull(0).asStringOrNull(),
+                (jsonElements.getOrNull(1) as? JsonArray)?.map { it.asStringOrNull() },
                 null,
-                jsonElements[3].asString,
-                jsonElements[4].asString,
-                jsonElements[5].asString,
+                jsonElements.getOrNull(3).asStringOrNull(),
+                jsonElements.getOrNull(4).asStringOrNull(),
+                jsonElements.getOrNull(5).asStringOrNull(),
                 null,
-                jsonElements[7].asString,
+                jsonElements.getOrNull(7).asStringOrNull(),
             )
         } else if (rawData.getOrNull(0)?.isNotEmpty() == true) {
             TODO("Not yet implemented")
@@ -66,6 +71,9 @@ internal class Challenge {
             challengeData?.clientExperimentsStateBlob
         )
     }
+
+    /** Gson's `asString`, but null for a missing element, JSON null or a non-primitive. */
+    private fun JsonElement?.asStringOrNull(): String? = (this as? JsonPrimitive)?.contentOrNull
 
     /**
      * Descrambles the given challenge data.
