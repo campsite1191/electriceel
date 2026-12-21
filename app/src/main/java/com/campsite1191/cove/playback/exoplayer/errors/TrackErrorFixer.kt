@@ -9,8 +9,6 @@ import androidx.media3.exoplayer.source.LoadEventInfo
 import androidx.media3.exoplayer.source.MediaLoadData
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.MediaSourceEventListener
-import com.campsite1191.cove.diagnostics.FormatAttempts
-import com.campsite1191.cove.diagnostics.PlayerFailure
 import com.campsite1191.cove.playback.exoplayer.selector.TrackSelectorManager
 import com.campsite1191.cove.playback.exoplayer.selector.TrackSelectorUtil
 import com.campsite1191.cove.playback.exoplayer.selector.track.AudioTrack
@@ -29,6 +27,7 @@ class TrackErrorFixer(private val trackSelectorManager: TrackSelectorManager?) :
     private var failedCodecsVideoId: String? = null
     private var onHttpError: OnHttpError? = null
     private var liveCheck: LiveCheck? = null
+    private var videoId: () -> String? = { null }
 
     /**
      * The video playing is a live stream
@@ -57,6 +56,10 @@ class TrackErrorFixer(private val trackSelectorManager: TrackSelectorManager?) :
         this.liveCheck = liveCheck
     }
 
+    fun setVideoId(videoId: () -> String?) {
+        this.videoId = videoId
+    }
+
     /**
      * Another codec for the track whose segment failed: a live stream's segment that isn't there (404, e.g. DrLupo's streams, whose
      * last audio segment did so), or one its server failed (500, 503). Not a regular video's 500 or 503: every format of it fails
@@ -81,9 +84,9 @@ class TrackErrorFixer(private val trackSelectorManager: TrackSelectorManager?) :
             return false
         }
 
-        val isAudio = PlayerFailure.TRACK_AUDIO == track
+        val isAudio = TRACK_AUDIO == track
 
-        if (!isAudio && PlayerFailure.TRACK_VIDEO != track) {
+        if (!isAudio && TRACK_VIDEO != track) {
             return false
         }
 
@@ -114,7 +117,7 @@ class TrackErrorFixer(private val trackSelectorManager: TrackSelectorManager?) :
      * @param loaded the load's format, null when not known: the track in use's
      */
     private fun rememberFailedCodec(loaded: Format?, isAudio: Boolean) {
-        val videoId = FormatAttempts.getVideoId()
+        val videoId = videoId()
 
         if (!Helpers.equals(videoId, failedCodecsVideoId)) {
             failedCodecs.clear()
@@ -142,7 +145,7 @@ class TrackErrorFixer(private val trackSelectorManager: TrackSelectorManager?) :
     private fun isFailedLately(format: Format?, isAudio: Boolean): Boolean {
         val key = getCodecKey(format, isAudio)
         val failedMs =
-            if (key != null && Helpers.equals(FormatAttempts.getVideoId(), failedCodecsVideoId)) failedCodecs[key] else null
+            if (key != null && Helpers.equals(videoId(), failedCodecsVideoId)) failedCodecs[key] else null
 
         return failedMs != null && System.currentTimeMillis() - failedMs < FAILED_CODEC_MS
     }
@@ -220,8 +223,8 @@ class TrackErrorFixer(private val trackSelectorManager: TrackSelectorManager?) :
 
         val track = trackOf(mediaLoadData, error.dataSpec.uri.toString())
         val failed = when (track) {
-            PlayerFailure.TRACK_AUDIO -> getSelectedTrack(trackSelectorManager?.getAudioTracks())
-            PlayerFailure.TRACK_VIDEO -> getSelectedTrack(trackSelectorManager?.getVideoTracks())
+            TRACK_AUDIO -> getSelectedTrack(trackSelectorManager?.getAudioTracks())
+            TRACK_VIDEO -> getSelectedTrack(trackSelectorManager?.getVideoTracks())
             else -> null
         }
 
@@ -230,13 +233,29 @@ class TrackErrorFixer(private val trackSelectorManager: TrackSelectorManager?) :
         onHttpError?.onHttpError(
             error.responseCode,
             track,
-            PlayerFailure.describeHost(error.dataSpec.uri.host),
+            describeHost(error.dataSpec.uri.host),
             failed?.format,
             switched
         )
     }
 
     companion object {
+        const val TRACK_AUDIO = "audio"
+        const val TRACK_VIDEO = "video"
+
+        /**
+         * Subtitles
+         */
+        const val TRACK_TEXT = "text"
+
+        /**
+         * Not of a track (e.g. a manifest), or not known
+         */
+        const val TRACK_OTHER = "other"
+
+        private val KNOWN_DOMAINS = arrayOf("googlevideo.com", "youtube.com")
+        private const val HOST_OTHER = "other"
+
         private const val BLACKLIST_CHECK_MS = 1_000
         private const val BLACKLIST_CLEAR_MS = 10_000
 
@@ -293,28 +312,49 @@ class TrackErrorFixer(private val trackSelectorManager: TrackSelectorManager?) :
         fun trackOf(data: MediaLoadData?, url: String): String {
             if (data != null) {
                 when (data.trackType) {
-                    C.TRACK_TYPE_AUDIO -> return PlayerFailure.TRACK_AUDIO
-                    C.TRACK_TYPE_VIDEO, C.TRACK_TYPE_DEFAULT -> return PlayerFailure.TRACK_VIDEO
-                    C.TRACK_TYPE_TEXT -> return PlayerFailure.TRACK_TEXT
+                    C.TRACK_TYPE_AUDIO -> return TRACK_AUDIO
+                    C.TRACK_TYPE_VIDEO, C.TRACK_TYPE_DEFAULT -> return TRACK_VIDEO
+                    C.TRACK_TYPE_TEXT -> return TRACK_TEXT
                 }
 
                 // E.g. a sideloaded subtitle's (see SingleSampleMediaPeriod): its type is unknown, its format isn't
                 val mimeType = data.trackFormat?.sampleMimeType
 
                 if (MimeTypes.isText(mimeType)) {
-                    return PlayerFailure.TRACK_TEXT
+                    return TRACK_TEXT
                 } else if (MimeTypes.isAudio(mimeType)) {
-                    return PlayerFailure.TRACK_AUDIO
+                    return TRACK_AUDIO
                 } else if (MimeTypes.isVideo(mimeType)) {
-                    return PlayerFailure.TRACK_VIDEO
+                    return TRACK_VIDEO
                 }
             }
 
             return when {
-                Helpers.containsAny(url, "mime/audio", "mime=audio") -> PlayerFailure.TRACK_AUDIO
-                Helpers.containsAny(url, "mime/video", "mime=video") -> PlayerFailure.TRACK_VIDEO
-                else -> PlayerFailure.TRACK_OTHER
+                Helpers.containsAny(url, "mime/audio", "mime=audio") -> TRACK_AUDIO
+                Helpers.containsAny(url, "mime/video", "mime=video") -> TRACK_VIDEO
+                else -> TRACK_OTHER
             }
+        }
+
+        /**
+         * Of a server's name, its domain only: googlevideo.com (the media), youtube.com (e.g. subtitles), else other. Not the server
+         * itself: its name says where the user is. Null when not known.
+         */
+        @JvmStatic
+        fun describeHost(host: String?): String? {
+            if (host == null || host.isEmpty()) {
+                return null
+            }
+
+            val name = host.lowercase(java.util.Locale.US)
+
+            for (domain in KNOWN_DOMAINS) {
+                if (name == domain || name.endsWith(".$domain")) {
+                    return domain
+                }
+            }
+
+            return HOST_OTHER
         }
     }
 }

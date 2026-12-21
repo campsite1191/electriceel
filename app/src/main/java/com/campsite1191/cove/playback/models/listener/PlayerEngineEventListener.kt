@@ -3,7 +3,6 @@ package com.campsite1191.cove.playback.models.listener
 import androidx.media3.exoplayer.ExoPlaybackException
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.model.Video
-import com.campsite1191.cove.diagnostics.PlayerFailure
 import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
 import com.campsite1191.cove.playback.exoplayer.selector.TrackSelectorManager
 
@@ -27,29 +26,21 @@ interface PlayerEngineEventListener {
     fun onStreamsRefreshed(formatInfo: MediaItemFormatInfo?)
 
     /**
-     * The playback goes wrong without an error (see PlaybackHealth's kinds, e.g. stalls again and again): a fix adds its actions to
-     * the failure, recorded after (see ErrorFixerController#onHealthFailure). Nothing by default.
+     * A live stream's segments answer 404 on both tracks, and none loaded since, for a while (see LiveSegmentsGone): a fix refetches
+     * its formats and reloads (see ErrorFixerController#onLiveSegmentsGone). Nothing by default.
      */
-    fun onHealthFailure(kind: String, failure: PlayerFailure) {
-        // NOP
-    }
-
-    /**
-     * A live stream's segments answer 404 on both tracks, and none loaded since, for a while (see LiveSegmentsGone): a fix adds its
-     * actions to the 404's failure, recorded after (see ErrorFixerController#onLiveSegmentsGone). Nothing by default.
-     */
-    fun onLiveSegmentsGone(failure: PlayerFailure) {
+    fun onLiveSegmentsGone() {
         // NOP
     }
 
     /**
      * A subtitle segment's server refused it or failed (HTTP 429, 500, 502, 503 or 504): ExoPlayer retries it every few seconds till a
-     * seek or a pick makes it fatal (EQ82C19S: 219 requests, 5BNBH1NN: 108 and 5 reloads). A fix adds its actions to the failure,
-     * recorded after (see ErrorFixerController#onSubtitleLoadError). Nothing by default.
+     * seek or a pick makes it fatal (EQ82C19S: 219 requests, 5BNBH1NN: 108 and 5 reloads). A fix turns the subtitles off for the video,
+     * or selects the original ones (see ErrorFixerController#onSubtitleLoadError). Nothing by default.
      *
      * @param responseCode the HTTP code
      */
-    fun onSubtitleLoadError(failure: PlayerFailure, responseCode: Int) {
+    fun onSubtitleLoadError(responseCode: Int) {
         // NOP
     }
 

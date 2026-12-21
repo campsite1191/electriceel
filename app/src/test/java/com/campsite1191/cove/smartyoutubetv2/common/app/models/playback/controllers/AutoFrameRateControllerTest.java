@@ -14,7 +14,6 @@ import com.campsite1191.cove.playback.autoframerate.ModeSyncManager;
 import com.campsite1191.cove.playback.autoframerate.internal.DisplaySyncHelper;
 import com.campsite1191.cove.playback.autoframerate.internal.DisplayHolder.Mode;
 import com.campsite1191.cove.playback.autoframerate.internal.UhdHelper;
-import com.campsite1191.cove.diagnostics.AfrStatus;
 import com.campsite1191.cove.config.prefs.PlayerData;
 import com.campsite1191.cove.util.Utils;
 
@@ -86,12 +85,10 @@ public class AutoFrameRateControllerTest {
         getPlayerData().setDoubleRefreshRateEnabled(mSavedDoubleRate);
         getPlayerData().setVideoOff(mSavedVideoOff);
         getPlayerData().setAfrFpsCorrectionEnabled(mSavedFpsCorrection);
-        AfrStatus.onBackend(null);
         ModeSyncManager.instance().clearKeptMode();
         setOriginalMode(null);
         AutoFrameRateHelper.resetInstance(); // a display read (see aSkippedRefreshRateIsToldAsTheRefreshRate) isn't left to the next tests
         Utils.sHandler.removeCallbacksAndMessages(null);
-        AfrStatus.onModeSwitch(null); // what the overlay was told isn't left to the next tests
         FrameRateMeter.setOnMeasured(null); // set by onInit
     }
 
@@ -211,21 +208,6 @@ public class AutoFrameRateControllerTest {
     }
 
     /**
-     * The previous video's switch reported late isn't this video's: the overlay doesn't say it switched for this one
-     */
-    @Test
-    public void aSwitchOfThePreviousVideoIsntToldForTheNext() throws Exception {
-        TestController controller = new TestController(true);
-        controller.onModeStart(MODE_50HZ, false);
-
-        controller.onNewVideo(null);
-        AfrStatus.onModeSwitch(null);
-        controller.onModeEnd(true);
-
-        assertEquals(null, AfrStatus.getModeSwitch());
-    }
-
-    /**
      * Whether or not the switch in progress is known as asked for (a restore that went no further forgot it, see restoreAfr): its late
      * report ended the next video's hold
      */
@@ -237,21 +219,6 @@ public class AutoFrameRateControllerTest {
         controller.onNewVideo(null);
 
         assertEquals(1, controller.mSwitchesCancelled);
-    }
-
-    /**
-     * The player left before the display switched: the switch isn't waited for any more, nor told
-     */
-    @Test
-    public void aSwitchIsForgottenWhenThePlayerLeaves() throws Exception {
-        TestController controller = new TestController(true);
-        controller.onModeStart(MODE_50HZ, false);
-
-        controller.onEngineReleased();
-        AfrStatus.onModeSwitch(null);
-        controller.onModeEnd(true);
-
-        assertEquals(null, AfrStatus.getModeSwitch());
     }
 
     /**
@@ -564,36 +531,6 @@ public class AutoFrameRateControllerTest {
     }
 
     /**
-     * The AFR applied again with the display still in the mode switched to (e.g. the quality dialog closed): the switch stays told
-     */
-    @Test
-    public void aCancelInTheModeSwitchedToKeepsTheSwitchTold() throws Exception {
-        TestController controller = new TestController(true);
-        controller.onModeStart(MODE_50HZ, false);
-        controller.onModeEnd(true);
-        controller.mCurrentMode = MODE_50HZ;
-
-        controller.onModeCancel("3840x2160@50 matches 25 fps");
-
-        assertTrue(AfrStatus.getModeSwitch().startsWith("Switched to"));
-    }
-
-    /**
-     * In another mode since, the cancel is told
-     */
-    @Test
-    public void aCancelInAnotherModeIsTold() throws Exception {
-        TestController controller = new TestController(true);
-        controller.onModeStart(MODE_50HZ, false);
-        controller.onModeEnd(true);
-        controller.mCurrentMode = new Mode(1, 3840, 2160, 60f);
-
-        controller.onModeCancel("no window");
-
-        assertEquals("No switch: no window", AfrStatus.getModeSwitch());
-    }
-
-    /**
      * The switch asked for while the player was hidden is asked for again as it's shown: its wait doesn't time out before the display
      * switches
      */
@@ -608,19 +545,6 @@ public class AutoFrameRateControllerTest {
         controller.onPlayerShown();
 
         assertEquals(1, controller.mSwitchesCancelled);
-    }
-
-    /**
-     * A display of one mode, none for the video: no switch failed, the overlay says so
-     */
-    @Test
-    public void aDisplayOfOneModeIsntToldAsAFailure() throws Exception {
-        TestController controller = new TestController(true);
-        controller.mCurrentMode = new Mode(1, 3840, 2160, 60f);
-
-        controller.onModeError(null);
-
-        assertEquals("No switch: one mode (3840x2160@60)", AfrStatus.getModeSwitch());
     }
 
     /**
@@ -1031,22 +955,6 @@ public class AutoFrameRateControllerTest {
     }
 
     /**
-     * A video of a frame rate the user chose to skip: the AFR isn't applied for it, and the overlay says why
-     */
-    @Test
-    public void aVideoOfASkippedFrameRateIsntSwitchedFor() throws Exception {
-        keepModeSetUp(false);
-        getPlayerData().setAfrSkipFrameRate(48_000, true);
-        TestController controller = new TestController(true);
-        mVideoFormat = ExoFormatItem.fromVideoSpec("1920,1080,48,avc1", false);
-        mVideo = new Video();
-
-        controller.applyAfr();
-
-        assertEquals("None (skipped for 48 fps)", AfrStatus.getBackend());
-    }
-
-    /**
      * A video YouTube tells as 59 fps is played at 59.94 Hz: it got no mode, and the AFR wasn't engaged
      */
     @Test
@@ -1057,41 +965,6 @@ public class AutoFrameRateControllerTest {
         mVideoFormat = ExoFormatItem.fromVideoSpec("1920,1080,59,avc1", false);
 
         assertEquals(60_000f / 1_001f, helper.getTargetMode(mVideoFormat).getRefreshRate(), 0.001f);
-    }
-
-    /**
-     * And skipped with 60 fps chosen to skip, as 59.94 fps is
-     */
-    @Test
-    public void aVideoToldAs59FpsIsSkippedWith60FpsChosen() throws Exception {
-        keepModeSetUp(false);
-        getPlayerData().setAfrSkipFrameRate(60_000, true);
-        TestController controller = new TestController(true);
-        mVideoFormat = ExoFormatItem.fromVideoSpec("1920,1080,59,avc1", false);
-        mVideo = new Video();
-
-        controller.applyAfr();
-
-        assertEquals("None (skipped for 59.94 fps)", AfrStatus.getBackend());
-    }
-
-    /**
-     * Skipped for the refresh rate the display would have: the overlay says that rate, not the video's frame rate
-     */
-    @Test
-    @Config(sdk = 31) // the display's mode switching supported in Robolectric (see AutoFrameRateHintTest)
-    public void aSkippedRefreshRateIsToldAsTheRefreshRate() throws Exception {
-        keepModeSetUp(false);
-        getPlayerData().setAfrSkipRefreshRate(60_000, true);
-        // The display the app's AFR switches (one mode, 60 Hz, in Robolectric)
-        AutoFrameRateHelper.instance(RuntimeEnvironment.getApplication());
-        TestController controller = new TestController(true);
-        mVideoFormat = ExoFormatItem.fromVideoSpec("1920,1080,30,avc1", false);
-        mVideo = new Video();
-
-        controller.applyAfr();
-
-        assertEquals("None (skipped for 60 Hz)", AfrStatus.getBackend());
     }
 
     /**
@@ -1112,7 +985,6 @@ public class AutoFrameRateControllerTest {
 
         controller.applyAfr();
 
-        assertEquals("None (app AFR skipped for this video)", AfrStatus.getBackend()); // not active in the test controller only
         assertEquals(60f, helper.getTargetMode(mVideoFormat).getRefreshRate(), 0.01f);
     }
 
@@ -1133,57 +1005,7 @@ public class AutoFrameRateControllerTest {
 
         controller.applyAfr();
 
-        assertEquals("None (app AFR skipped for this video)", AfrStatus.getBackend()); // not active in the test controller only
         assertEquals(30f, helper.getTargetMode(mVideoFormat).getRefreshRate(), 0.01f);
-    }
-
-    /**
-     * A video told as 60 fps, its rate being timed, on a display of 60 and 59.94 Hz: the AFR waits for the rate, one switch, not to
-     * 59.94 Hz then back to 60. Applied once it's timed.
-     */
-    @Test
-    @Config(sdk = 31)
-    public void theAfrWaitsForTheFrameRateTimed() throws Exception {
-        TestController controller = frameRateTimedSetUp(60f, 60f, 60_000f / 1_001f);
-
-        ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS);
-
-        assertNull(AfrStatus.getBackend()); // not applied
-
-        ((ExoFormatItem) mVideoFormat).setMeasuredFrameRate(59.94f);
-        controller.onFrameRateMeasured();
-
-        assertNotNull(AfrStatus.getBackend());
-    }
-
-    /**
-     * The rate not timed (e.g. a variable one): applied 2 s after the load, as YouTube tells it
-     */
-    @Test
-    @Config(sdk = 31)
-    public void theAfrWaitsForTheFrameRateTimed2SecondsAtMost() throws Exception {
-        frameRateTimedSetUp(60f, 60f, 60_000f / 1_001f);
-
-        ShadowLooper.idleMainLooper(1_900, TimeUnit.MILLISECONDS);
-
-        assertNull(AfrStatus.getBackend());
-
-        ShadowLooper.idleMainLooper(100, TimeUnit.MILLISECONDS);
-
-        assertNotNull(AfrStatus.getBackend());
-    }
-
-    /**
-     * A display with one of 59.94 and 60 Hz only: the rate timed makes no other mode, the AFR is applied without waiting for it
-     */
-    @Test
-    @Config(sdk = 31)
-    public void theAfrDoesntWaitForAFrameRateThatMakesNoOtherMode() throws Exception {
-        frameRateTimedSetUp(60f, 60f, 50f);
-
-        ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS);
-
-        assertNotNull(AfrStatus.getBackend());
     }
 
     /**
@@ -1340,7 +1162,6 @@ public class AutoFrameRateControllerTest {
         mVideoFormat = format;
         mVideo = new Video();
         controller.onVideoLoaded(mVideo);
-        AfrStatus.onBackend(null); // told at the load: told again once the AFR is applied
 
         return controller;
     }
@@ -1485,7 +1306,6 @@ public class AutoFrameRateControllerTest {
 
         controller.onModeCancel("3840x2160@50 matches"); // the display in the video's mode already (see DisplaySyncHelper#syncDisplayMode)
 
-        assertEquals("Switched to " + UhdHelper.toShortResolution(MODE_50HZ) + " (seamless per Android)", AfrStatus.getModeSwitch());
         assertEquals(Collections.singletonList(true), mPlayWhenReady);
 
         ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS);
@@ -1820,7 +1640,6 @@ public class AutoFrameRateControllerTest {
         ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS);
 
         assertEquals(Arrays.asList(false, true), mPlayWhenReady);
-        assertEquals("No switch: format unknown", AfrStatus.getModeSwitch());
     }
 
     /**

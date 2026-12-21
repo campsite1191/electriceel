@@ -4,7 +4,6 @@ import com.campsite1191.cove.playback.autoframerate.VideoFrameRateHint;
 import com.campsite1191.cove.model.Video;
 import com.campsite1191.cove.view.PlaybackView;
 import com.campsite1191.cove.playback.autoframerate.AutoFrameRateHelper;
-import com.campsite1191.cove.diagnostics.AfrStatus;
 import com.campsite1191.cove.playback.exoplayer.selector.FormatItem;
 import com.campsite1191.cove.config.prefs.PlayerData;
 
@@ -51,10 +50,8 @@ public class AutoFrameRateHintTest {
     public void tearDown() {
         getPlayerData().setAfrEnabled(mSavedAfrEnabled);
         getPlayerData().setSkipShortsEnabled(mSavedSkipShorts);
-        // FIX: the shared state these tests leave (the display read, what the overlay was told) isn't left to the next tests
+        // FIX: the shared state these tests leave (the display read) isn't left to the next tests
         AutoFrameRateHelper.resetInstance();
-        AfrStatus.onBackend(null);
-        AfrStatus.onModeSwitch(null);
     }
 
     /**
@@ -124,21 +121,6 @@ public class AutoFrameRateHintTest {
     }
 
     /**
-     * The debug overlay's backend (see AutoFrameRateController#reportBackend)
-     */
-    @Test
-    @Config(sdk = 31)
-    public void theBackendOnAndroid12() {
-        getPlayerData().setAfrEnabled(true);
-        assertEquals("App: display mode switch + Surface.setFrameRate", backend(LONG_MS));
-        // Under 30 s the app's AFR skips the video
-        assertEquals("None (app AFR skipped for this video)", backend(TOO_SHORT_MS));
-
-        getPlayerData().setAfrEnabled(false);
-        assertEquals("None (app AFR off)", backend(LONG_MS));
-    }
-
-    /**
      * Audit 3: a card's preview (see BasePlayerController#isEmbedPlayer) isn't given a hint of none: its clear stood for the player's,
      * whose surface, kept with its activity, told the frame rate of before on
      */
@@ -161,12 +143,6 @@ public class AutoFrameRateHintTest {
 
         assertEquals(2, controller.mHints.size());
         assertNull(controller.mHints.get(1));
-    }
-
-    private static String backend(long durationMs) {
-        new TestController(durationMs).updateHintAndBackend();
-
-        return AfrStatus.getBackend();
     }
 
     /**

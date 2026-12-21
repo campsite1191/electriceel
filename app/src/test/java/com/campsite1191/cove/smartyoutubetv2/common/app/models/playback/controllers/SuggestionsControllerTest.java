@@ -15,7 +15,6 @@ import com.campsite1191.cove.model.SimpleMediaItem;
 import com.campsite1191.cove.model.Video;
 import com.campsite1191.cove.model.VideoGroup;
 import com.campsite1191.cove.view.PlaybackView;
-import com.campsite1191.cove.diagnostics.Plays;
 import com.campsite1191.cove.manager.BrowseProcessorManager;
 import com.campsite1191.cove.manager.PlaylistSearch;
 import com.campsite1191.cove.config.prefs.AiSListFilterData;
@@ -495,7 +494,7 @@ public class SuggestionsControllerTest {
         assertEquals("said when the next video waits for it", 0, ShadowToast.shownToastCount());
 
         // The end of the video waits for it: a round of its own
-        controller.requestMetadata(controller.getVideo(), Plays.METADATA_END);
+        controller.requestMetadata(controller.getVideo(), SuggestionsController.METADATA_END);
         assertEquals(5, controller.mLoads.size());
         controller.mLoads.get(4).onError(new NoAnswerException("refused (www.youtube.com)"));
         idle(delays[0]);
@@ -510,11 +509,11 @@ public class SuggestionsControllerTest {
         MetadataController controller = new MetadataController(video("current", null));
         controller.onVideoLoaded(controller.getVideo());
 
-        controller.requestMetadata(controller.getVideo(), Plays.METADATA_NEXT);
+        controller.requestMetadata(controller.getVideo(), SuggestionsController.METADATA_NEXT);
         assertEquals(1, controller.mLoads.size());
 
         controller.mLoads.get(0).onError(new NoAnswerException("empty answer (www.youtube.com)"));
-        controller.requestMetadata(controller.getVideo(), Plays.METADATA_NEXT);
+        controller.requestMetadata(controller.getVideo(), SuggestionsController.METADATA_NEXT);
         assertEquals(2, controller.mLoads.size());
         // The one that was due isn't asked as well
         idle(SuggestionsController.METADATA_RETRY_MS[0]);

@@ -34,28 +34,7 @@ import com.campsite1191.cove.playback.models.manager.PlayerConstants
 import com.campsite1191.cove.playback.models.listener.PlayerEventListener
 import com.campsite1191.cove.view.PlaybackView
 import com.campsite1191.cove.view.ViewManager
-import com.campsite1191.cove.diagnostics.AudioOutputProbe
-import com.campsite1191.cove.diagnostics.AudioTrackCounts
-import com.campsite1191.cove.diagnostics.AudioTracksSinceBoot
-import com.campsite1191.cove.diagnostics.Connections
-import com.campsite1191.cove.diagnostics.DeviceCapabilities
-import com.campsite1191.cove.diagnostics.FormatAttempts
-import com.campsite1191.cove.diagnostics.LiveHeadWaits
-import com.campsite1191.cove.diagnostics.LoadErrors
-import com.campsite1191.cove.diagnostics.LoadHolds
-import com.campsite1191.cove.diagnostics.LoadsInFlight
-import com.campsite1191.cove.diagnostics.MainThreadHolds
-import com.campsite1191.cove.diagnostics.PlayerCommands
-import com.campsite1191.cove.diagnostics.PlayerFailure
-import com.campsite1191.cove.diagnostics.PlayerFailureLog
-import com.campsite1191.cove.diagnostics.Plays
-import com.campsite1191.cove.diagnostics.PlaybackHealth
-import com.campsite1191.cove.diagnostics.PlaybackSpeed
-import com.campsite1191.cove.diagnostics.ProtectionStatuses
-import com.campsite1191.cove.diagnostics.RendererWaits
-import com.campsite1191.cove.diagnostics.SilenceDetector
-import com.campsite1191.cove.diagnostics.VideoDecoderState
-import com.campsite1191.cove.diagnostics.VideoStarts
+import com.campsite1191.cove.playback.exoplayer.CrawlCutDataSource
 import com.campsite1191.cove.playback.exoplayer.errors.DecoderErrorFallback
 import com.campsite1191.cove.playback.exoplayer.errors.SabrDefaultLoadErrorHandlingPolicy
 import com.campsite1191.cove.playback.exoplayer.other.DisplaySizeDrops
@@ -187,7 +166,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      * after it, its video and when it was told (elapsed realtime): null for none
      */
     @Nullable
-    private var mLiveHeadStand: PlayerFailure? = null
+    private var mLiveHeadStand: PlaybackIssue? = null
 
     @Nullable
     private var mLiveHeadStandVideoId: String? = null
@@ -307,11 +286,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      */
     private var mIsNetworkWaiting = false
     private val mNetworkReturnListener = NetworkReturn.Listener { onNetworkReturned() }
-
-    /**
-     * Held here: MainThreadHolds keeps it weakly
-     */
-    private val mUiDescriber = MainThreadHolds.UiDescriber { describeUi() }
 
     /**
      * The client whose stream last refused a video that never played (403), the video, when, and how many clients that video was moved
@@ -552,17 +526,15 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      * The decoded buffers with sound in them when it last played (see SilenceDetector#getSoundBuffers): more by the check, its codec was
      * heard (see SoundCodecs)
      */
-    private var mSoundBuffersAtPlay = 0L
     private val mCheckAudioPlayed = Runnable {
         val player = getPlayer()
         if (player != null && player.isPlaying() && player.getPositionMs() - mPlayStartPositionMs >= AUDIO_PLAYED_MS) {
             // Heard: the codec plays with sound on the device, a stream of it silent from its start is the video's (see
             // applySilentAudioFallback)
-            if (SilenceDetector.getSoundBuffers() > mSoundBuffersAtPlay) {
+            if (player.getAudioFormat() != null) {
                 SoundCodecs.onSound(getContext(), getMimeType(player.getAudioFormat()))
             }
 
-            FormatAttempts.onAudioPlayed()
             // A track refused after this is another time's
             mAudioInitErrorCount = 0
             mAudioInitRetries.reset()
@@ -573,58 +545,12 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
 
     override fun onInit() {
         mVideoLoaderController = getController(VideoLoaderController::class.java)
-        MainThreadHolds.setUiDescriber(mUiDescriber)
-    }
-
-    /**
-     * What the screen shows over the video, for a hold of the main thread and the playback's health failures (see MainThreadHolds): e.g.
-     * "overlay,controls", "card preview", "video" for nothing over it. Another screen on top of the player is named first (e.g.
-     * "SettingsView"). The Allwinner box's drops came with a 0.4-1.0 s Choreographer frame each time (FBHSKBXY #1, #12, #13; S1AVSRBN's
-     * 18), and what it drew wasn't known.
-     */
-    @Nullable
-    fun describeUi(): String? {
-        val shown = ArrayList<String>()
-        val context = getContext()
-        val top: Class<*>? = if (context != null) ViewManager.instance(context).topView else null
-
-        if (top != null && top != PlaybackView::class.java) {
-            shown.add(top.simpleName)
-        }
-
-        val player = getPlayer()
-
-        if (player == null) {
-            shown.add("no player")
-        } else {
-            if (isEmbedPlayer()) {
-                shown.add("card preview")
-            }
-
-            if (player.isOverlayShown()) {
-                shown.add("overlay")
-            }
-
-            if (player.isControlsShown()) {
-                shown.add("controls")
-            }
-
-            if (player.isSuggestionsShown()) {
-                shown.add("suggestions")
-            }
-
-            if (player.isInfoCardShown()) {
-                shown.add("info card")
-            }
-        }
-
-        return if (shown.isEmpty()) "video" else TextUtils.join(",", shown)
     }
 
     override fun onEngineError(type: Int, rendererIndex: Int, error: Throwable?) {
         Log.e(TAG, String.format("Player error occurred: %s. Trying to fix…", type))
 
-        val failure = newFailure(PlayerFailure.KIND_ENGINE_ERROR).engineError(type, rendererIndex, error)
+        val failure = newFailure(PlaybackIssue.KIND_ENGINE_ERROR).engineError(type, rendererIndex, error)
 
         if (type == PlayerEngineEventListener.ERROR_TYPE_SOURCE) {
             addSourceErrorDetails(failure, error)
@@ -632,7 +558,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
 
         // A card's preview refused: how old its formats were, whether cached, and its fetch's answers (3FE9JHPQ #7)
         if (isEmbedPlayer() && isRefused(error)) {
-            FormatAttempts.addRefusedPreviewDetails(failure, if (getVideo() != null) getVideo()!!.videoId else FormatAttempts.getVideoId())
         }
 
         mBufferingDetector.reset()
@@ -640,14 +565,11 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         // Before this one's: the stand it may end was told first
         endLiveHeadStand("error")
         Utils.removeCallbacks(mCheckAudioPlayed)
-        FormatAttempts.onPlaying(false)
-        Plays.onPlaying(false, getPositionMs())
         markFailedStream(type, rendererIndex, error)
 
         if (type != PlayerEngineEventListener.ERROR_TYPE_SOURCE) {
             // A renderer's error, or an unexpected one, resets the renderers whatever the foreground mode (see
             // ExoPlayerImplInternal#stopInternal): the decoders went with it, the one just told failed too. The next attempt's are new.
-            FormatAttempts.onDecodersReleased()
         }
 
         try {
@@ -665,75 +587,16 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      * 403 says what it asked for and how old its session was, as a SabrProtocolError does (see applySabrProtocolErrorAction): WVE7ZKDD #2,
      * a 403 on a rewind, couldn't tell whether the seek or a server change drew it. Diagnostics only: the fix goes on without them.
      */
-    private fun addSourceErrorDetails(failure: PlayerFailure, @Nullable error: Throwable?) {
+    private fun addSourceErrorDetails(failure: PlaybackIssue, @Nullable error: Throwable?) {
         try {
-            failure.clientAttempts(getSkippedClientAttempts())
 
             val player = getPlayer()
             if (player != null) {
                 val positionMs = player.getPositionMs()
-                val bufferedPositionMs = player.getBufferedPositionMs()
-                FormatAttempts.addStallDetails(failure, positionMs)
-                failure.detail("bufferedMs", if (bufferedPositionMs >= 0) bufferedPositionMs - positionMs else null)
-            }
-
-            failure.detail("loadErrors", LoadErrors.describeSincePlay())
-            val hostNumber = FormatAttempts.getHostNumber(getFailedHost(error))
-            failure.detail("hostNumber", if (hostNumber > 0) hostNumber else null)
-            val refused = SabrRefusedRequest.of(error)
-
-            if (refused != null) {
-                failure.detail("sabrRequest", refused.request)
-                failure.detail("sabrSessionAgeMs", if (refused.sessionAgeMs >= 0) refused.sessionAgeMs else null)
             }
         } catch (e: RuntimeException) {
             Log.e(TAG, String.format("Can't read what the source failed on: %s", e.message))
         }
-    }
-
-    /**
-     * Of the video's last fetch (the one the stream's formats came from, or a prefetch's, see FormatInfoWrapper#selectPlaybackFormatInfo),
-     * when a client before the one that gave them failed: why they're that client's. Signed out, autoplay went
-     * on WEB after ten videos on TV, and the 217 errors of the attestation wall that followed didn't say what TV had answered (EENAQFZF
-     * #1-#65). Null when the first client tried gave them: the player's client says as much.
-     */
-    @Nullable
-    private fun getSkippedClientAttempts(): List<ClientAttempts.Attempt>? {
-        val video = getVideo()
-        val attempts = if (video != null) ClientAttempts.get(video.videoId) else null
-
-        if (attempts == null) {
-            return null
-        }
-
-        for (attempt in attempts) {
-            if (ClientAttempts.RESULT_OK != attempt.result) {
-                return attempts
-            }
-        }
-
-        return null
-    }
-
-    /**
-     * The server's name of the request the error is of (see HttpDataSourceException#dataSpec), null when not known
-     */
-    @Nullable
-    private fun getFailedHost(@Nullable error: Throwable?): String? {
-        var cause: Throwable? = error
-        while (cause != null) {
-            if (cause is HttpDataSourceException) {
-                val dataSpec: DataSpec? = cause.dataSpec
-                return if (dataSpec != null && dataSpec.uri != null) dataSpec.uri?.host else null
-            }
-
-            if (cause.cause === cause) {
-                break
-            }
-            cause = cause.cause
-        }
-
-        return null
     }
 
     override fun onLongBuffering() {
@@ -757,9 +620,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
 
         // A raise waits for the line to play without one (see #checkRaise)
         mRaiseAfterMs = SystemClock.elapsedRealtime() + RAISE_WAIT_MS
-        val failure = newFailure(PlayerFailure.KIND_STALL)
-        // Not reported again as a long stall once it plays (see FormatAttempts#onStallFailure)
-        FormatAttempts.onStallFailure()
+        val failure = newFailure(PlaybackIssue.KIND_STALL)
         // A start found hung before its 20 s (see #isStartHung): how long it had loaded
         val hungStartMs = mBufferingDetector.takeHungStartMs()
 
@@ -775,15 +636,11 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         }
         val positionMs = player.getPositionMs()
         val bufferedPositionMs = player.getBufferedPositionMs()
-        FormatAttempts.addStallDetails(failure, positionMs)
         // What the player has past the position, the least of its tracks: where the last segments loaded end (see
         // FormatAttempts#addStallDetails) isn't, a stall with "33 s" of video loaded ahead didn't tell why it waited (J9T6DZWN #2)
         failure.detail("bufferedMs", if (bufferedPositionMs >= 0) bufferedPositionMs - positionMs else null)
         // Why nothing loads, and what the video decoder was given and showed: a stall with 30-35 s buffered and nothing loaded for 20 s
         // didn't tell whether the player held its loading back or a decoder had taken it all (96YV3AK4)
-        LoadHolds.addDetails(failure)
-        VideoDecoderState.addDetails(failure)
-        RendererWaits.addDetails(failure)
         var isHeld = false
 
         try {
@@ -815,13 +672,11 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
             return false
         }
 
-        if (VideoStarts.isOneTrackStuck()) {
+        if (false) {
             return !Helpers.equals(video.videoId, mStuckLoadVideoId)
         }
 
-        val stuckConnection = Connections.getStuckConnection(HUNG_CONNECT_MS)
-
-        return stuckConnection != null && stuckConnection.startsWith(Connections.STUCK_CONNECT)
+        return false
     }
 
     /**
@@ -835,349 +690,8 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         val player = getPlayer() ?: return false
 
         return isOfflineVideo() && getVideo() != null && player.getPlayWhenReady() && !player.isPlaying()
-                && mVideoLoaderController?.isFixPending() != true && !LoadErrors.hasConnectionErrorWithin(CONNECTION_ERROR_WINDOW_MS)
-                && Connections.getStuckConnection(STUCK_CONNECTION_MS) == null && FormatAttempts.isTooSlow()
-    }
-
-    /**
-     * The playback goes wrong without an error (see PlaybackHealth), before its failure is recorded: it stalls again and again on a
-     * connection slower than the format plays (J9T6DZWN #3, #4, #6: 4K60, 3 stalls in a minute each time, with no fix), or drops frames
-     * at a frame rate no decoder declares for its size (J7VJY9TH #1: 4K60 on a decoder that declares 2160p30, 215 frames dropped).
-     * A lower quality, for this video only, as a repeated long stall gets (see runLongBufferingAction), in the player that plays (see
-     * setLowerFormat). A connection that stops answering isn't one too slow (see FormatAttempts#isTooSlow, #isLoadStopped): a lower
-     * quality stalls the same way. A picture that freezes through a tunneled decoder plays on without tunneling (see TunnelingFallback).
-     */
-    override fun onHealthFailure(kind: String, failure: PlayerFailure) {
-        val player = getPlayer()
-
-        if (kind == PlaybackHealth.KIND_STALLS) {
-            // A raise waits for the line to play without them (see #checkRaise)
-            mRaiseAfterMs = SystemClock.elapsedRealtime() + RAISE_WAIT_MS
-        }
-
-        // What its loads did, whatever's done: lowered for stalls, it didn't tell whether a server was slow or the format too big for the
-        // connection (93HXRTB5 #1: 3 stalls of a 4K VP9 at 8.3 Mbps, lowered to 1440p, which played 48 min). As a long stall's.
-        if (kind == PlaybackHealth.KIND_STALLS && player != null) {
-            FormatAttempts.addStallDetails(failure, player.getPositionMs())
-        }
-
-        // What the screen showed as the frames dropped: the main thread's hold tells what it showed then (see MainThreadHolds)
-        if (kind == PlaybackHealth.KIND_FRAME_DROPS) {
-            failure.detail("uiShown", describeUi())
-        }
-
-        // Not over a fix already asked for (e.g. a long stall's reload)
-        if (mVideoLoaderController?.isFixPending() == true) {
-            return
-        }
-
-        // Nothing to show it on (see PlaybackHealth#onSample): not the format's, no format fixes it
-        if (kind == PlaybackHealth.KIND_NO_VIDEO && failure.getDetail("hasSurface") == false) {
-            return
-        }
-
-        // A picture that stands still at the video's end, or past it, is the end: its decoder never told it (a tunneled one shows the
-        // frames itself). ZN893J9B #117: the clock ran on to 3:54.8 of a 3:49.7 video, the audio done at 3:32.5, and the engine was
-        // restarted without tunneling for a freeze, at the end of the video. Not one the user paused (see PlaybackHealth): ended, the
-        // next video would play over the pause.
-        if ((kind == PlaybackHealth.KIND_VIDEO_FROZEN || kind == PlaybackHealth.KIND_NO_VIDEO) && isOfflineVideo()
-            && failure.getDetail("endedByPause") != true && isAtVideoEnd(VIDEO_END_THRESHOLD_MS)
-        ) {
-            failure.action("play_end")
-            getMainController()?.onPlayEnd()
-            return
-        }
-
-        // One skip to a keyframe: the renderer was late once by more than half a second (the device or its main thread held up), a jump
-        // in the picture rather than drops that go on (see PlaybackHealth#isDropsOneSkip). No fix of the format: ZEWM787N #7, one
-        // 113-frame jump after 16 min, was counted as the codec's drops and restarted the engine on another; 671PQG5E #3 restarted a live
-        // stream to 720p for one 40-frame jump. Not drops reported again after a report with no fix (dropsAgain): they went on, and a
-        // decoder too slow for the rate skips to a keyframe every few seconds. E2S887JN #2: VP9 4K60 at 2x, 676 of 735 dropped in its
-        // re-report, read as one skip and let go.
-        if (kind == PlaybackHealth.KIND_FRAME_DROPS && failure.getDetail("oneSkip") == true
-            && failure.getDetail("dropsAgain") != true
-        ) {
-            return
-        }
-
-        // Dropped while the device held: its main thread held 500 ms or more, a health sample came 1 s late or more, or the picture
-        // stood still (see ExoPlayerController#recordHealthFailure). The device's, not the decoder's: not counted as the codec's drops
-        // (see FrameDropCodecs), and no fix of the codec, the frame rate or the quality. Each start's burst on the Proeletronic box came
-        // with a 0.5-1.1 s Choreographer frame, and so did A82ZMX0Z #9-#12 and #15 (each a 1.6-4.6 s reload); MGVXCBXR #2, #3 came after
-        // a still picture. Counted, they put VP9 and AVC 720p60 in FrameDropCodecs for 30 days, and every 720p60 video there would have
-        // restarted at 30 fps.
-        if (kind == PlaybackHealth.KIND_FRAME_DROPS && failure.getDetail("dropsAtHold") == true) {
-            failure.action("drops_at_hold")
-            return
-        }
-
-        // A live stream's too: C2TJMVW6's was one
-        if (applyDisplaySizeLowering(kind, failure)) {
-            return
-        }
-
-        // A live stream played well behind its head (its DVR window): its segments are there already, so loads slower than it plays are
-        // the connection's, as a video's are. QPQQ7BYA #1: 3.4 h behind, 1.66 Mbps for a 2.9 Mbps stream, 8 stalls in 36 min and no
-        // fix. Not at its head: its loads come as fast as the stream is made (61AE6ETQ #1: 367 kbps of a 373 kbps stream). Lowered in
-        // the player that plays, as #applyDisplaySizeLowering does.
-        if (!isOfflineVideo() && kind == PlaybackHealth.KIND_STALLS && isLiveBehindHead() && isTooSlowToKeepUp()) {
-            val lower = lowerVideoFormatToThroughput()
-
-            if (lower != null) {
-                failure.action("lower_quality")
-                setLowerFormat(lower)
-                return
-            }
-        }
-
-        // A live stream's clock stands still at a "head" its server tells far behind the end of its window: SQYN4WQX #3 stood at
-        // 1:25:59.9 of a 2:33:09 timeline, ready with 1 frame, for 18m39s, with no fix (a live stream got none past this). Sent to the end
-        // of the window (see applyLiveEndSeek). Not one the user paused.
-        if (kind == PlaybackHealth.KIND_VIDEO_FROZEN && failure.getDetail("clockStill") == true
-            && failure.getDetail("endedByPause") != true && isLiveHeadFarBehind(getLongDetail(failure, "frozenMs"))
-            && !isLiveEndSeekSpent()
-        ) {
-            applyLiveEndSeek(failure)
-            return
-        }
-
-        if (!isOfflineVideo()) {
-            return
-        }
-
-        // The picture stands still while the sound plays on, through a tunneled decoder: the setting is the user's (off by default),
-        // and a restart that kept it froze again 13 s later (18CK8PQ0 #2, #3). All 7 freezes of that device were of its tunneled VP9
-        // decoder: after a resume's seek, a switch from AVC, or mid-play. A clock that stands still isn't the decoder's.
-        val isClockStill = failure.getDetail("clockStill") == true
-        // The user paused the frozen picture (see PlaybackHealth): the freeze is over, and a restart or a reload would play it again
-        val isEndedByPause = failure.getDetail("endedByPause") == true
-
-        // Whether this player tunnels, not whether the fallback was on: a start's freeze, or one the user paused, turned it off without
-        // a restart, and this player tunnels still
-        if (kind == PlaybackHealth.KIND_VIDEO_FROZEN && !isClockStill && VideoDecoderState.isTunneling()) {
-            applyTunnelingOff(failure, !isEndedByPause, TunnelingFallback.turnOff(getContext()))
-            // Paused, restarted once it plays again: the picture may stand still then too, and it's reported once for the format
-            val video = getVideo()
-            mTunnelingRestartVideoId = if (isEndedByPause && video != null) video.videoId else null
-            return
-        }
-
-        // A tunneled decoder took input and showed no frame at all: the freeze's fix, as its picture never came. ZN893J9B #44, #50, #53,
-        // #84, #97: 0 frames from 110 buffers in 6.4 s after a format pick, the keyframe 3 s behind, and nothing was done. Only of a
-        // decoder whose frames are counted (see VideoDecoderState#isRenderedCountKnown): one that reports none of the frames it shows
-        // has no first frame told either, on every play, and tunneling that works would be turned off for it.
-        if (kind == PlaybackHealth.KIND_NO_VIDEO && VideoDecoderState.isTunneling() && VideoDecoderState.isRenderedCountKnown()) {
-            applyTunnelingOff(failure, true, TunnelingFallback.turnOff(getContext()))
-            return
-        }
-
-        // A start's picture stood still through a tunneled decoder, and it's over: no restart, the next player is made without it (see
-        // ExoPlayerController#setTrackSelector), and it counts toward its suspension. Y1D66CNW #1: 3.5 s still after a restore seek, the
-        // device's fourth such freeze, all of them a start's, and the fallback heard of none.
-        if (kind == PlaybackHealth.KIND_START_FROZEN && !isClockStill && VideoDecoderState.isTunneling()) {
-            // Off already, by a start's freeze before (the player is kept from video to video): this one tunnels still, restarted
-            val isTurnedOff = TunnelingFallback.turnOff(getContext())
-            applyTunnelingOff(failure, !isTurnedOff, isTurnedOff)
-
-            return
-        }
-
-        // The picture and the clock stand still, with the poToken's attestation pending: the server holds back the media, as a stall of
-        // it does (see runLongBufferingAction), and the player stays ready. 97Z1YWD3 #13: reloaded at 0:59.9, 3 frames in 8.5 s, and
-        // 58 s more of it till the user left. Not one the user paused: the reload would play it.
-        if (kind == PlaybackHealth.KIND_VIDEO_FROZEN && isClockStill && !isEndedByPause && isAtAttestationWall()) {
-            applyAttestationWallSwitch(failure)
-            return
-        }
-
-        // The picture stands still while the sound plays on, through a decoder that doesn't tunnel, after this video was reloaded for that
-        // decoder taking input and showing nothing (see runLongBufferingAction): the same decoder fails it again, its other codec plays.
-        // AX3FKJJ1 #1-#2: OMX.amlogic.vp9.decoder.awesome2 took 35 buffers and showed nothing in 20 s, and its reload showed 10 frames, then
-        // none for 8.3 s, with no fix, while avc1 1080p30 was offered. 1 of 106 plays of vp9 1080p30 there failed: this video's.
-        if (kind == PlaybackHealth.KIND_VIDEO_FROZEN && !isClockStill && !isEndedByPause && !VideoDecoderState.isTunneling()
-            && isStuckDecoderAgain()
-        ) {
-            applyStuckDecoderCodec(failure)
-            return
-        }
-
-        // Silent for all it played: the stream's. A sound that came and went is the video's.
-        if (kind == PlaybackHealth.KIND_AUDIO_SILENT) {
-            if (failure.getDetail("silentFromStart") == true) {
-                applySilentAudioFallback(failure)
-            }
-
-            return
-        }
-
-        val videoFormat = player?.getVideoFormat()
-        val format: Format? = videoFormat?.track?.format
-        // Not a stall whose loads failed on their connection lately, or with one stuck (see isConnectionTooSlow): the time with nothing
-        // that came counts as a slow line once the stall is over (the loads stopped is only seen while it buffers). 7GQ6ESED #2: a 19.5 s
-        // stall of TLS handshakes that timed out, told 35 ms after it ended, read 391 kbps against 1.2 Mbps and was lowered to 720p,
-        // with the new load at hand coming fast; raised back 2m10s later, 720p having loaded at 2.2 Mbps and the 1080p at 12 Mbps.
-        val isTooSlow = kind == PlaybackHealth.KIND_STALLS && isConnectionTooSlow(failure)
-        val isBeyondDecoder = kind == PlaybackHealth.KIND_FRAME_DROPS && TrackSelectorUtil.isFrameRateBeyondDecoder(format)
-        val stalled = getVideo()
-
-        // SABR's loads slowed below the format's bitrate after it had played long on loads several times faster (see
-        // FormatAttempts#isSlowedAfterLongPlay): the stream's session, not the line. A new one first, once a video: AQ20EQG9 #1 and
-        // QC3559PG #1-#2, one four-hour video, 1.4 Mbps at 44:54 and 3.8 Mbps at 3h14m of a 4.3 Mbps format on a line that had
-        // averaged 21-25 Mbps; each reload loaded at 20 Mbps again and played on with no stall. Lowered, it would have stayed lowered.
-        if (isTooSlow && stalled != null && PlayerFailure.PROTOCOL_SABR == mVideoLoaderController?.getFormatProtocol()
-            && FormatAttempts.isSlowedAfterLongPlay() && !Helpers.equals(stalled.videoId, mSessionReloadVideoId)
-        ) {
-            mSessionReloadVideoId = stalled.videoId
-            failure.action("session_reload").action("refetch_formats").action("reload_video")
-            YouTubeServiceManager.instance().invalidateFormatCache()
-            mVideoLoaderController?.reloadVideo(0, failure.kind)
-            return
-        }
-        // One load crawls after a long play on fast ones (see FormatAttempts#isFastOverLongPlay): reloaded on new requests first, not
-        // lowered to the crawl's speed (8PPXEJY1 #2: 1080p lowered to 360p, which loaded at 14.8 Mbps). Lowered if it crawls again.
-        if (isTooSlow && isCrawlAfterFastPlay()) {
-            failure.action("crawl_reload").action("reload_video")
-            mVideoLoaderController?.reloadVideo(0, failure.kind)
-            return
-        }
-
-        // The user picked the format in the player for this video: not lowered for the line's speed, told why it stalls, as a start too
-        // slow for it is (see runLongBufferingAction)
-        if (isTooSlow && isFormatPickedForVideo()) {
-            failure.action("too_slow_for_pick")
-            tellTooSlowForPick()
-            return
-        }
-
-        if (isBeyondDecoder && !allowDropsFixOverPick(failure, videoFormat)) {
-            return
-        }
-
-        // Lowered in the player that plays, as #applyDisplaySizeLowering does, not by an engine restart: AX3FKJJ1 #5's restart for a
-        // 5 s stall took a 2322 ms start of its own and dropped 17 s of buffered audio, and the user left 1.3 s into it
-        val lower = if (isTooSlow) lowerVideoFormatToThroughput() else if (isBeyondDecoder) lowerVideoFormat(Integer.MAX_VALUE) else null
-
-        if (lower != null) {
-            failure.action("lower_quality")
-            setLowerFormat(lower)
-            return
-        }
-
-        // A codec the decoder declares for this frame rate, dropping frames on video after video at the rate it's decoded at (the video's
-        // times the speed, see FrameDropCodecs): another one of the same size, for this video only (0HCC641V #2: AVC 1080p50 at 1.5x
-        // dropped 80 of 120 frames, the second such video; VP9 at 1.5x then dropped 9 of 808 in its first 10 s, 150 in 13m44s). The rate
-        // isn't the decoder's declared one: VP9 kept up with 75 frames a second where every decoder there declares 1080p60, and the quality
-        // lowered to 720p (see isBeyondDecoder) would have been the worse fix. A first video's drops may be its own (436Q6MET: a 4K60 start
-        // dropped 151 frames in its first 10 s, then none in 32 min). The drops of a decoder catching up to where a seek or a resume sent
-        // it are left out by PlaybackHealth, only the ones that went on past its catch-up are reported (see
-        // PlaybackHealth#isDropsAfterCatchUp): MD8RQZM2 #1's start resumed at 0:02 dropped 75 of 83 frames 1.1-1.6 s in, on a device whose
-        // AV1 2160p60 had played 69 times with no failure, and two such would have sent its 4K60 to VP9. A start from where the player was
-        // has nothing to catch up on: its drops are the codec's (EY23XNK9: VP9 60fps starts dropped 48-57 frames in their first 10 s,
-        // AV1 0-1).
-        // Not a card's preview: its drops on a small surface over the UI say nothing of the codec in the player.
-        // The kinds of FrameDropCodecs that decided, told with the fix (see addFrameDropKind): H39TZ5YD #1 and EQ82C19S #2, #3 went to AVC
-        // 720p30 over the VP9 720p30 offered, which the user put back by hand (14 dropped in 15 min), and nothing told what FrameDropCodecs
-        // held for VP9.
-        val dropKinds = ArrayList<String>()
-        val isCodecDropping = kind == PlaybackHealth.KIND_FRAME_DROPS && !isBeyondDecoder && !isEmbedPlayer()
-                && isDroppingOnVideoAfterVideo(videoFormat, dropKinds)
-
-        // Reported again after a report with no fix (see PlaybackHealth#onDropsUnfixed): the drops went on in the same play. Not waited
-        // for a second video: the next size down, or the same size at a lower frame rate, in the player that plays. VW3JXSR4 #1:
-        // 4K60 dropped 160 more frames in 7.7 s after its first report, and the user left; 0MN3HFCF #1: VP9 1080p50 at 1.5x, the
-        // start's own pick for AV1 and AVC dropping at that rate, dropped a quarter of its frames till the user changed it by hand;
-        // 28DKREDG #1: 4K60 at 2x, 3067 dropped in 48 s.
-        val isDropsAgain = !isCodecDropping && kind == PlaybackHealth.KIND_FRAME_DROPS && !isBeyondDecoder && !isEmbedPlayer()
-                && failure.getDetail("dropsAgain") == true
-
-        if (!isCodecDropping && !isDropsAgain) {
-            return
-        }
-
-        if (!allowDropsFixOverPick(failure, videoFormat)) {
-            return
-        }
-
-        try {
-            if (isDropsAgain) {
-                applyDropsLowering(videoFormat, failure, dropKinds)
-            } else {
-                applyCodecDropsFix(videoFormat, failure, dropKinds)
-            }
-        } finally {
-            if (dropKinds.isNotEmpty()) {
-                failure.detail("frameDropKinds", TextUtils.join(", ", dropKinds))
-            }
-        }
-    }
-
-    /**
-     * The codec playing drops frames at its rate on video after video (see onHealthFailure): another codec of the same size, or with every
-     * other one of the size dropping at its rate too (or none), the next size down, else the same size at a lower frame rate. For this
-     * video only.
-     *
-     * @param dropKinds the kinds of FrameDropCodecs that blocked an option or were chosen are added to it (see addFrameDropKind)
-     */
-    private fun applyCodecDropsFix(@Nullable video: FormatItem?, failure: PlayerFailure, dropKinds: MutableList<String>) {
-        val speed = getPlayer()?.getSpeed() ?: 1f
-        val other = findOtherVideoCodec(video, speed, dropKinds)
-        val otherKind = if (other != null) getFrameDropKind(other, getCodecName(other), speed) else null
-
-        // Every other codec of the size dropped at its rate too: another one drops as well, the next size down (BQJTQQ6T #3: AVC 1080p50
-        // at 1.6x went to VP9, which dropped 130 of 807 frames, as AV1 had). In the player that plays, as #applyDisplaySizeLowering does.
-        val isEveryCodecDropping = other == null || FrameDropCodecs.hasDropped(getContext(), otherKind)
-
-        if (isEveryCodecDropping) {
-            applyDropsLowering(video, failure, dropKinds)
-            return
-        }
-
-        if (applyVideoCodecLimit(other)) {
-            addFrameDropKind(dropKinds, otherKind, "chosen")
-            failure.action("other_codec:" + getCodecName(other)).action("restart_engine")
-            mVideoLoaderController?.restartEngine(failure.kind)
-        }
-    }
-
-    /**
-     * No other codec to play the size on (see applyCodecDropsFix), or its drops went on with no fix (see onHealthFailure): the next size
-     * down, in the player that plays, as #applyDisplaySizeLowering does; with nothing smaller allowed, the same size at a lower frame
-     * rate. At a speed that makes the frame rate too many (see #isRateBeyondAtSpeed), a lower frame rate first. For this video only.
-     */
-    private fun applyDropsLowering(@Nullable video: FormatItem?, failure: PlayerFailure, dropKinds: MutableList<String>) {
-        // The frame rate at the speed is the decoder's load, at any size: 60 fps at 2x is 120. A format of a rate that keeps under it,
-        // the biggest, before any size down at 60 fps. E2S887JN #1-#6: 4K60 at 2x went 4K, 1440p, 1080p, 720p at 60 fps, each dropping
-        // 25-45% of its frames, before 720p30, which dropped 10 in 10 s; 0PH4WF62 #4, #6, #8 the same at 720p.
-        val keptRate = if (isRateFirst(video)) findKeptRateFormat(video, dropKinds) else null
-
-        if (keptRate != null) {
-            applyLowerFrameRateLimit(keptRate, dropKinds)
-            failure.action("lower_fps:" + Math.round(keptRate.frameRate))
-            setLowerFormat(keptRate)
-            return
-        }
-
-        val lower = lowerVideoFormat(Integer.MAX_VALUE)
-
-        if (lower != null) {
-            failure.action("lower_quality")
-            setLowerFormat(lower)
-            return
-        }
-
-        // Nothing smaller allowed (720p or the user's minimum, see lowerVideoFormat): the same size at a lower frame rate the video
-        // offers, else no fix. Another codec that dropped too went back and forth: S1AVSRBN's 720p60 videos went VP9 to AVC and back on
-        // the same video 8-10 s apart, 13 engine restarts in 4.5 h, while VP9 720p30 (offered for them) dropped 1 of 327 frames. In the
-        // player that plays, as the size down is: an engine restart reloads from the network, and 0PH4WF62's two restarts for 720p30
-        // never played, their connects hanging.
-        val slower = applyLowerFrameRate(video, dropKinds)
-
-        if (slower != null) {
-            failure.action("lower_fps:" + Math.round(slower.frameRate))
-            setLowerFormat(slower)
-        } else if (tellDropsAtMinimum(video)) {
-            failure.action("drops_at_minimum")
-        }
+                && mVideoLoaderController?.isFixPending() != true && !false
+                && true && false
     }
 
     /**
@@ -1380,54 +894,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
     }
 
     /**
-     * Bigger than the display can show, dropping frames: its size there looks the same and is less to decode, for this video, the first
-     * one too, and the run's next videos of its kind from their start (see applyDisplaySizeAtStart). C2TJMVW6 #1, #2: a live stream's
-     * VP9 1080p60 on a 720p TV dropped 102 of 182 frames, then 137 of 214, on a decoder that declares 1080p60, and the user left
-     * after 35 s and 8 s; 3TKGJY3Z #1: VP9 1080p25 on a 720p TV, 31 of 91. Not a card's preview: its surface is small whatever the
-     * display.
-     *
-     * Switched in the player that plays (as #applySpeedCodec does), not by an engine restart: CQ4YADYT #1's restart took 5.2 s, the reload
-     * was still buffering at 9.1 s, and the user left. Not for drops after the clock stood still (see PlaybackHealth#isDropsAfterStillClock):
-     * the device held, not the decoder (CQ4YADYT #1 too).
-     *
-     * @return whether it was lowered
-     */
-    private fun applyDisplaySizeLowering(kind: String, failure: PlayerFailure): Boolean {
-        val player = getPlayer()
-        val videoItem = getVideo()
-
-        if (kind != PlaybackHealth.KIND_FRAME_DROPS || player == null || videoItem == null || isEmbedPlayer()
-            || failure.getDetail("afterStillClock") == true
-        ) {
-            return false
-        }
-
-        val video = player.getVideoFormat() ?: return false
-        val displaySize = getDisplaySize()
-        val lower = if (displaySize > 0 && Math.max(video.width, video.height) > displaySize)
-            lowerVideoFormat(displaySize) else null
-
-        if (lower == null) {
-            return false
-        }
-
-        failure.action("lower_to_display")
-        FormatAttempts.onSelected(FormatAttempts.REASON_DISPLAY_SIZE)
-        PlayerCommands.onFormat(PlayerCommands.SOURCE_APP, FormatAttempts.REASON_DISPLAY_SIZE, lower, player.getPositionMs())
-        player.setFormat(lower)
-        // The next videos of the kind start at the display's size (see applyDisplaySizeAtStart), in the runs after this one too (see
-        // DisplaySizeDrops)
-        mDisplayDropCodec = getCodecName(video)
-        mDisplayDropSize = Math.min(video.width, video.height)
-        mDisplayDropFps = video.frameRate
-        mDisplaySizeVideoId = videoItem.videoId
-        mIsDisplayDropRead = true
-        DisplaySizeDrops.remember(getContext(), mDisplayDropCodec, mDisplayDropSize, mDisplayDropFps, displaySize)
-
-        return true
-    }
-
-    /**
      * A format bigger than the display dropped frames on it this run (see applyDisplaySizeLowering): the next videos of its codec and
      * size, at its frame rate or above, start at the display's size before they drop. HQ5FT4V7 #1: the user's pick, AVC 1080p60, dropped
      * 109 of 422 frames in 7 s on a 720p TV before it was lowered, and each 1080p60 video after would have done the same. Not at a lower
@@ -1471,8 +937,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
 
         mDisplaySizeVideoId = video.videoId
         Log.d(TAG, String.format("%s dropped frames on the display before: %s instead", playing, lower))
-        FormatAttempts.onSelected(FormatAttempts.REASON_DISPLAY_SIZE)
-        PlayerCommands.onFormat(PlayerCommands.SOURCE_APP, FormatAttempts.REASON_DISPLAY_SIZE, lower, player.getPositionMs())
         player.setFormat(lower)
     }
 
@@ -1551,8 +1015,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         if (keptRate != null && applyLowerFrameRateLimit(keptRate, ArrayList())) {
             mSpeedCodecVideoId = video.videoId
             Log.d(TAG, String.format("%s drops frames at %sx: %s instead", kind, speed, keptRate))
-            FormatAttempts.onSelected(FormatAttempts.REASON_SPEED_QUALITY)
-            PlayerCommands.onFormat(PlayerCommands.SOURCE_APP, FormatAttempts.REASON_SPEED_QUALITY, keptRate, player.getPositionMs())
             player.setFormat(keptRate)
             return
         }
@@ -1567,8 +1029,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
             if (lower != null) {
                 mSpeedCodecVideoId = video.videoId
                 Log.d(TAG, String.format("%s drops frames at %sx, as every codec of its size: %s instead", kind, speed, lower))
-                FormatAttempts.onSelected(FormatAttempts.REASON_SPEED_QUALITY)
-                PlayerCommands.onFormat(PlayerCommands.SOURCE_APP, FormatAttempts.REASON_SPEED_QUALITY, lower, player.getPositionMs())
                 player.setFormat(lower)
             } else {
                 // Nothing smaller the user's minimum allows: told what would keep up below it
@@ -1582,8 +1042,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
 
         if (applyVideoCodecLimit(other)) {
             Log.d(TAG, String.format("%s drops frames at %sx: %s instead", kind, speed, getCodecName(other)))
-            FormatAttempts.onSelected(FormatAttempts.REASON_SPEED_CODEC)
-            PlayerCommands.onFormat(PlayerCommands.SOURCE_APP, FormatAttempts.REASON_SPEED_CODEC, other, player.getPositionMs())
             player.setFormat(other)
         }
     }
@@ -1757,7 +1215,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      * Of a long stall (see onLongBuffering): the video renderer wasn't ready, its decoder had taken input, and the audio one was ready
      * (or not told): the video decoder took what it was given and showed nothing
      */
-    private fun isVideoDecoderStuck(failure: PlayerFailure): Boolean =
+    private fun isVideoDecoderStuck(failure: PlaybackIssue): Boolean =
         failure.getDetail("videoRendererReady") == false
                 && failure.getDetail("audioRendererReady") != false
                 && getLongDetail(failure, "videoInputBuffers") > 0
@@ -1779,7 +1237,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      *
      * @return whether its other codec plays, false for none
      */
-    private fun applyStuckDecoderCodec(failure: PlayerFailure): Boolean {
+    private fun applyStuckDecoderCodec(failure: PlaybackIssue): Boolean {
         val player = getPlayer() ?: return false
 
         val other = findOtherVideoCodec(player.getVideoFormat(), player.getSpeed(), null) ?: return false
@@ -1789,49 +1247,9 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         }
 
         mStuckDecoderVideoId = null
-        failure.action("other_codec:" + getCodecName(other)).action("restart_engine")
         mVideoLoaderController?.restartEngine(failure.kind)
 
         return true
-    }
-
-    /**
-     * The sound played silent from the start, for 15 s: AAC in the language of the track for this video, as for an audio decoder's
-     * error, unless it's AAC already. The format is marked failed already (see ExoPlayerController#recordHealthFailure), and the
-     * restart plays the video from here. Not for a track too small to carry a sound (RF6HBNNH #5 and #7: Opus at 3 and 4 kbps, which
-     * is a video with no sound): its silence is the video's, and another format of it is as silent. Nor for a codec the device played with
-     * sound lately (see SoundCodecs): its decoding and output work, the silence is the video's, e.g. a silent intro (CQHM6BGP #1: 2
-     * minutes of it, reported at 15 s; it played AAC already, but on Opus, which had played 74 times there, it would have swapped to AAC
-     * and restarted the engine for nothing). Not checking the sound again later instead: that intro was still silent at 30 s, and a
-     * stream that's silent on the device would wait longer for its fix. The trade-off: a codec heard before whose stream of this video
-     * alone is silent (none seen so far) stays silent.
-     */
-    private fun applySilentAudioFallback(failure: PlayerFailure) {
-        val player = getPlayer() ?: return
-
-        val audio = player.getAudioFormat()
-        val format: Format? = audio?.track?.format
-
-        if (format != null && PlaybackHealth.isSoundlessBitrate(format.bitrate)) {
-            return
-        }
-
-        val heardAgoMs = SoundCodecs.getHeardAgoMs(getContext(), format?.sampleMimeType)
-
-        if (heardAgoMs >= 0) {
-            failure.detail("codecHeardAgoMs", heardAgoMs)
-            return
-        }
-
-        val fallback = applyAudioFallback(format)
-
-        // None: AAC is played already, or its format isn't known. Nothing else to go on with.
-        if (fallback == null) {
-            return
-        }
-
-        failure.action("audio_fallback:" + getFallbackName(fallback)).action("restart_engine")
-        mVideoLoaderController?.restartEngine(failure.kind)
     }
 
     /**
@@ -1842,7 +1260,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      * and its metadata then says it ended (see SuggestionsController#onVideoLoaded); of one taken down, its reason shows. Not again for
      * the video within LIVE_REFETCH_MS.
      */
-    override fun onLiveSegmentsGone(failure: PlayerFailure) {
+    override fun onLiveSegmentsGone() {
         val video = getVideo()
 
         // Not over a fix already asked for (e.g. a stall's reload): its 404s come again after it, and are told again
@@ -1859,36 +1277,33 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         mLiveRefetchVideoId = video.videoId
         mLiveRefetchMs = nowMs
 
-        failure.action("refetch_formats").action("reload_video")
         YouTubeServiceManager.instance().invalidateFormatCache()
-        mVideoLoaderController?.reloadVideo(failure.kind)
+        mVideoLoaderController?.reloadVideo("live_segments_gone")
     }
 
     /**
      * @return the failure is held as a live head stand's, or counted on the stand's first (see holdLiveHeadStand): not recorded now
      */
-    private fun runLongBufferingAction(failure: PlayerFailure): Boolean {
+    private fun runLongBufferingAction(failure: PlaybackIssue): Boolean {
         var isHeld = false
         // The fixes below go on: a live stream that goes on is reloaded as before
         checkLiveEnd(failure)
 
         if (isStreamEnded() || isAtVideoEnd(VIDEO_END_THRESHOLD_MS)) {
-            failure.action("play_end")
             getMainController()?.onPlayEnd()
         } else if (isOfflineVideo() && isAttestationPending()) {
             // Past its grace period, the server withholds the media while the poToken's attestation is pending: stalled at 0:59,
             // the same client's reload froze there (51AQC7FS). The SABR stream tells it as a PoTokenError (see
             // applySabrPoTokenAction): this is a stall it didn't tell.
             applyAttestationWallSwitch(failure)
-        } else if (isOfflineVideo() && isSubtitlesEnabled() && LoadsInFlight.isLoading(Connections.TRACK_SUBTITLE)) {
+        } else if (isOfflineVideo() && isSubtitlesEnabled() && false) {
             // Long loading subtitles cause hangs: their file or chunk still loading holds the start (see Connections#LOAD_SUBTITLE). Only then, and
             // off for the video only: with any subtitles on, every stall turned them off in the settings for good, whatever it waited
             // for (MZX5291X #108-#109, 2M97DBJ5 x8: a video chunk that never opened, and the user's subtitles are off since).
-            failure.action("disable_subtitles_for_video").action("reload_video")
             disableSubtitlesForVideo()
             tellSubtitlesOff(getVideo())
             mVideoLoaderController?.reloadVideo(failure.kind)
-        } else if (isOfflineVideo() && LoadHolds.getHeldMs() >= LOAD_HELD_STALL_MS) {
+        } else if (isOfflineVideo() && 0L >= LOAD_HELD_STALL_MS) {
             // The player holds its loading back, its buffer full, and waits all the same: what's buffered is past what a renderer has
             // to play. Not the connection, a wait doesn't help (96YV3AK4: 30-35 s buffered and nothing loaded for 20 s, a network wait
             // and a reload played 2 s more each time, six times), likely a tunneled decoder given all of it. It's given no more than
@@ -1896,7 +1311,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
             // tunneling from now on.
             val isDecoderStuck = isVideoDecoderStuck(failure)
 
-            if (VideoDecoderState.isTunneling()) {
+            if (false) {
                 applyTunnelingOff(failure, true, TunnelingFallback.turnOff(getContext()))
             } else if (isDecoderStuck && isStuckDecoderAgain() && applyStuckDecoderCodec(failure)) {
                 Log.d(TAG, "The video decoder took input and showed nothing again after a reload: its other codec")
@@ -1912,10 +1327,8 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
                     // A reload keeps the decoders (see ExoPlayerController#resetPlayerState): only flushed, the stuck codec would play
                     // again. The engine's restart releases it, as a reload did before. Not a card's preview: its reload releases them
                     // (its player isn't in foreground mode), and it has no engine restart (see EmbedPlayerView).
-                    failure.action("restart_engine")
                     mVideoLoaderController?.restartEngine(failure.kind)
                 } else {
-                    failure.action("reload_video")
                     mVideoLoaderController?.reloadVideo(failure.kind)
                 }
             }
@@ -1925,44 +1338,38 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
             // far too slow for the format: its request crawls rather than hangs, and the reload loads the same way (RK5CCPXB #1: 4K60
             // at 1.1 Mbps of 26.5 Mbps, the reload's first video chunk still loading 14.7 s in, the user left at 37 s). A load that
             // stopped (see FormatAttempts#isLoadStopped) hangs, it doesn't crawl.
-            if (FormatAttempts.isFarTooSlow() && !FormatAttempts.isLoadStopped() && lowerVideoQualityToThroughput()) {
-                failure.action("lower_quality").action("restart_engine")
+            if (false && !false && lowerVideoQualityToThroughput()) {
                 mVideoLoaderController?.restartEngine(failure.kind)
             } else {
-                failure.action("stuck_load_reload").action("reload_video")
                 mVideoLoaderController?.reloadVideo(failure.kind)
             }
         } else if (isOfflineVideo() && !mBufferingDetector.isPlayable()) {
-            // What the player's new connections say of their lookup: only OkHttp's are told, so another engine's hang has nothing to go
-            // by
-            val lookup = Connections.getLookup()
-            failure.detail("lookup", lookup.name.lowercase(Locale.US))
+            val lookup = "unknown"
 
             var delayMs = RETRY_MS
             // Its connections still in their lookup or connecting: no load error yet, the network all the same (QYZPW0FN #3: the
             // lookups hung 20 s, and the client was switched on a network that was down)
-            val stuckConnection = Connections.getStuckConnection(STUCK_CONNECTION_MS)
+            val stuckConnection = null
             failure.detail("stuckConnection", stuckConnection)
 
             // One track's first segment came in this player and the other's never did (see VideoStarts#isOneTrackStuck): the
             // network is there, whatever its other connections did. V6Q9HA5D #3-#5, #7: the video loaded 2.2 MB at 100 Mbps each
             // time, the audio's init got nothing from its server, and the resets of the fallback host it was sent to next read as
             // an outage: four network waits (reloads after 0, 4, 8 and 16 s) in 2m33s, and no other client was ever asked.
-            val isOneTrackLoaded = VideoStarts.isOneTrackStuck()
+            val isOneTrackLoaded = false
             failure.detail("oneTrackLoaded", if (isOneTrackLoaded) true else null)
 
-            if (!isOneTrackLoaded && (lookup == Connections.Lookup.FAILING
-                        || LoadErrors.hasConnectionErrorWithin(CONNECTION_ERROR_WINDOW_MS) || stuckConnection != null)
+            if (!isOneTrackLoaded && (false
+                        || false || stuckConnection != null)
             ) {
                 // A load's connection failed (it didn't connect, or no answer came): every client streams from the same servers,
                 // another one wouldn't help (FARAJV5R #46, S4PGCB6X #10, #11, #15). Tried again later each time. Lookups that
                 // fail are the connection's too, before a load has failed on them: a reload's were still going 9.7 s in, and
                 // the stall after the next reload had no load error to go by while the network was down (QYZPW0FN #3: the
                 // client was switched, and the videos opened half an hour later still came from it).
-                failure.action("network_wait")
                 undoStallClientSwitch(failure)
                 waitForNetwork()
-                tellServerUnreachable(failure, lookup)
+                tellServerUnreachable(failure)
                 delayMs = mStallRetries.next(getVideo()?.videoId)
             } else if (Helpers.equals(getVideo()?.videoId, mNetworkWaitVideoId)
                 && !Helpers.equals(getVideo()?.videoId, mOutageEndVideoId)
@@ -1971,7 +1378,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
                 // still crawl, the outage's end, not a client that hangs. Reloaded once more with the same client. V5MZD2W1 #10:
                 // after six network waits of one video, the stall as the network came back switched the client, and the next 27
                 // starts, over 6 hours, went to TV_SAMSUNG.
-                failure.action("outage_end_reload")
                 mOutageEndVideoId = getVideo()?.videoId
                 undoStallClientSwitch(failure)
             } else if (isTooSlowToKeepUp() && Helpers.equals(getVideo()?.videoId, mFormatPickedVideoId)) {
@@ -1979,41 +1385,36 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
                 // client that hangs, another streams from the same line. The user picked the format in the player for this video,
                 // so it isn't lowered: told why it doesn't play, and tried again later. KWF356ZZ #4-#6: the user put 4K back on a
                 // 3 Mbps line, and three client switches went round TV, TV_SAMSUNG, VISIONOS and TV_DOWNGRADED at 4K.
-                failure.action("too_slow_for_pick")
                 tellTooSlowForPick()
                 delayMs = mStallRetries.next(getVideo()?.videoId)
             } else if (isTooSlowToKeepUp() && lowerVideoQualityToThroughput()) {
                 // Its loads crawl: the size the line keeps up with, for this video, rather than another client at the same size
-                failure.action("lower_quality").action("restart_engine")
                 mVideoLoaderController?.restartEngine(failure.kind)
                 return false
             } else if (isTooSlowToKeepUp() && isBelowMinimumOffered()) {
                 // Its loads crawl, and only sizes below the user's minimum are lower (see PlayerData#getMinVideoHeight): the line,
                 // not a client that hangs. Told why it doesn't play, and tried again later, as a format the user picked is.
-                failure.action("too_slow_for_minimum")
                 tellTooSlowForMinimum()
                 delayMs = mStallRetries.next(getVideo()?.videoId)
-            } else if (lookup == Connections.Lookup.UNKNOWN && getNetworkErrorAgoMs() >= 0) {
+            } else if (true && getNetworkErrorAgoMs() >= 0) {
                 // Nothing tells of its connections (the default and Cronet engines tell nothing, see Connections#getLookup), and
                 // the video's loads failed on their connection a short while ago: a hang of the network's, not the client's.
                 // PEXG2QKG #10: on the default engine, 42 s after the video's network reload for a connect timeout, minutes after
                 // five network waits, the stall moved it to VISIONOS, which stalled again 19 s later. The waits alone don't count:
                 // a stall after an outage's end is the client's (see outage_end_reload).
-                failure.action("network_wait")
                 failure.detail("networkErrorAgoMs", getNetworkErrorAgoMs())
                 undoStallClientSwitch(failure)
                 waitForNetwork()
                 delayMs = mStallRetries.next(getVideo()?.videoId)
-            } else if (isOneTrackLoaded && Connections.hasConnectTimeout(STUCK_CONNECTION_MS)) {
+            } else if (isOneTrackLoaded && false) {
                 // One track loaded, and the player's connects time out (their TLS handshakes too): a network that lets them
                 // through to some servers only, whichever client asks. V621CS34 #2, KZT4NKF7 #14-#17: TLS to googlevideo timed out,
                 // the stall moved the video to another client, and the DASH clients after it failed worse (HTTP 403 on both
                 // tracks, the redirector refused). Waited for, reloaded on new connections, the user told which server.
-                failure.action("network_wait")
                 failure.detail("connectTimedOut", true)
                 undoStallClientSwitch(failure)
                 waitForNetwork()
-                tellServerUnreachable(failure, lookup)
+                tellServerUnreachable(failure)
                 delayMs = mStallRetries.next(getVideo()?.videoId)
             } else {
                 // Also, some clients like ANDROID_REEL may just hang at start. The next client for this video only, as a SABR
@@ -2024,15 +1425,12 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
                 val picked = mVideoLoaderController?.pickNextClientForVideo()
 
                 if (picked != null) {
-                    failure.action("client_for_video:$picked")
                 } else {
-                    failure.action("switch_next_client_now")
                     YouTubeServiceManager.instance().switchNextClientNow()
                     mStallSwitchVideoId = getVideo()?.videoId
                 }
             }
 
-            failure.action(delayed("reload_video", delayMs))
             mVideoLoaderController?.reloadVideo(delayMs.toInt(), failure.kind)
         } else if (isOfflineVideo() && isRepeatedStall()) {
             // A reload didn't help. Its loads failed on their connection (they didn't connect, or no answer came), or they came faster
@@ -2041,50 +1439,43 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
             // the read timed out again at 1080p, #4). Tried again later each time instead. So are loads that stopped (see
             // FormatAttempts#isLoadStopped): no byte for seconds isn't a connection too slow for the format (6BX0H5B1 #7: no segment
             // for 18 s, and the same 4K's reload played 12m55s at 27 Mbps).
-            val hasConnectionError = LoadErrors.hasConnectionErrorWithin(CONNECTION_ERROR_WINDOW_MS)
+            val hasConnectionError = false
             failure.detail("loadConnectionError", hasConnectionError)
-            val stuckConnection = Connections.getStuckConnection(STUCK_CONNECTION_MS)
+            val stuckConnection = null
             failure.detail("stuckConnection", stuckConnection)
             // Whether the loads stopped is a stall's detail already (see FormatAttempts#addStallDetails)
-            val isLoadStopped = FormatAttempts.isLoadStopped()
+            val isLoadStopped = false
 
-            if (hasConnectionError || stuckConnection != null || isLoadStopped || FormatAttempts.isFastEnough()) {
-                failure.action("network_wait")
+            if (hasConnectionError || stuckConnection != null || isLoadStopped || true) {
                 undoStallClientSwitch(failure)
                 waitForNetwork()
-                tellServerUnreachable(failure, Connections.getLookup())
+                tellServerUnreachable(failure)
                 reloadLater(failure, mStallRetries.next(getVideo()?.videoId))
             } else if (isFormatPickedForVideo()) {
                 // The user picked the format in the player for this video: not lowered, told why, as a start too slow for it is
-                failure.action("too_slow_for_pick").action("reload_video")
                 tellTooSlowForPick()
                 mVideoLoaderController?.reloadVideo(failure.kind)
             } else if (lowerVideoQualityToThroughput()) {
                 // The connection can't keep up with this format right now. For this video only.
-                failure.action("lower_quality").action("restart_engine")
                 mVideoLoaderController?.restartEngine(failure.kind)
             } else {
-                failure.action("reload_video")
                 mVideoLoaderController?.reloadVideo(failure.kind)
             }
         } else if (isOfflineVideo() && isConnectionTooSlow(failure) && isCrawlAfterFastPlay()) {
             // The first stall, and one load crawls after a long play on fast ones (see FormatAttempts#isFastOverLongPlay): the
             // connection's, reloaded on new requests. P7RH14PQ #1: 13m28s at 43.6 Mbps of an 18.6 Mbps 4K, then one load at 240 kbps,
             // lowered to 360p; the user put 4K back and it played at 17 Mbps. Lowered below if it crawls again.
-            failure.action("crawl_reload").action("reload_video")
             mVideoLoaderController?.reloadVideo(0, failure.kind)
         } else if (isOfflineVideo() && isFormatPickedForVideo() && isConnectionTooSlow(failure)) {
             // The user picked the format in the player for this video: not lowered, told why, reloaded, as a start too slow for it is.
             // APEQH09X #15: the user put 1080p60 back after a lowering to 360p, and this stall lowered it again 15 s later; put back
             // again, it played 42 min at 14.1 Mbps.
-            failure.action("too_slow_for_pick").action("reload_video")
             tellTooSlowForPick()
             mVideoLoaderController?.reloadVideo(failure.kind)
         } else if (isOfflineVideo() && isConnectionTooSlow(failure) && lowerVideoQualityToThroughput()) {
             // The first stall, and its loads came slower than the format plays: a reload loads the same format as slowly (7QAT714C
             // #1: 4K at 9.9 Mbps of a 15.3 Mbps format, its reload didn't play in 5 s and the user left; #3: 4K at 15.4 of 26.0, the
             // reload stalled again, and two lowerings later it played at 1080p, three minutes on). For this video only.
-            failure.action("lower_quality").action("restart_engine")
             mVideoLoaderController?.restartEngine(failure.kind)
         } else if (isLiveHeadFarBehind(getBufferingMs()) && !isLiveEndSeekSpent()) {
             // The server's "head" is far behind the end of the window: waited there, it stood 18 min (SQYN4WQX #1-#3, reloaded to the
@@ -2097,7 +1488,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
             // Waited in place: the picture stays, the player asks for the head as the server says (see DefaultSabrChunkSource), and
             // plays once it moves. Checked again a stall later (the detector is reset before this), the user told once, and one record
             // for the stand (see holdLiveHeadStand).
-            failure.action("live_head_wait")
             val video = getVideo()
 
             if (video != null && !Helpers.equals(video.videoId, mLiveHeadWaitVideoId)) {
@@ -2109,7 +1499,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
             isHeld = holdLiveHeadStand(failure)
         } else {
             // SABR may hang if the server issues a high backoffTime
-            failure.action("reload_video")
             mVideoLoaderController?.reloadVideo(failure.kind)
         }
 
@@ -2150,9 +1539,9 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         val video = getVideo() ?: return false
 
         return video.isLive && !video.isLiveEnd
-                && LiveHeadWaits.countWithin(LIVE_HEAD_WAIT_WINDOW_MS) > 0
-                && !LoadErrors.hasConnectionErrorWithin(CONNECTION_ERROR_WINDOW_MS)
-                && Connections.getStuckConnection(STUCK_CONNECTION_MS) == null
+                && 0 > 0
+                && !false
+                && true
     }
 
     /**
@@ -2187,7 +1576,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
     /**
      * Of a failure's detail, e.g. frozenMs: -1 when it has none
      */
-    private fun getLongDetail(failure: PlayerFailure, name: String): Long {
+    private fun getLongDetail(failure: PlaybackIssue, name: String): Long {
         val value = failure.getDetail(name)
 
         return if (value is Number) value.toLong() else -1
@@ -2199,7 +1588,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      * checkLiveEnd). Sent there again within LIVE_REFETCH_MS, its formats are fetched again and it's reloaded, as segments that are gone
      * (see onLiveSegmentsGone); fetched again lately too, only reloaded.
      */
-    private fun applyLiveEndSeek(failure: PlayerFailure) {
+    private fun applyLiveEndSeek(failure: PlaybackIssue) {
         val video = getVideo() ?: return
         val player = getPlayer() ?: return
 
@@ -2210,7 +1599,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
             mLiveEndSeekVideoId = video.videoId
             mLiveEndSeekMs = nowMs
             val endMs = player.getDurationMs() - LiveEdge.getBufferMs(getPlayerTweaksData().isBufferOnStreamsDisabled)
-            failure.action("seek_live_end")
             player.setPositionMs(Math.max(0L, endMs))
             return
         }
@@ -2220,14 +1608,12 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         if (!isRefetched) {
             mLiveRefetchVideoId = video.videoId
             mLiveRefetchMs = nowMs
-            failure.action("refetch_formats")
             YouTubeServiceManager.instance().invalidateFormatCache()
         }
 
         // Sought and reloaded: standing far behind after this, the gap is the stream's own (e.g. a head behind the clock's end, or a
         // reload put back where it stood), and a seek, a refetch and a reload every stall would go round as GWS5HG2H's reloads did
         mLiveEndSeekSpentVideoId = video.videoId
-        failure.action("reload_video")
         mVideoLoaderController?.reloadVideo(failure.kind)
     }
 
@@ -2248,7 +1634,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      *
      * @return it's held, or counted on the stand's first: not recorded now
      */
-    private fun holdLiveHeadStand(failure: PlayerFailure): Boolean {
+    private fun holdLiveHeadStand(failure: PlaybackIssue): Boolean {
         val video = getVideo() ?: return false
         val videoId = video.videoId ?: return false
 
@@ -2287,8 +1673,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
 
     override fun onBuffering() {
         mBufferingDetector.onStartBuffering()
-        FormatAttempts.onBuffering()
-        Plays.onPlaying(false, getPositionMs())
         startBufferingChecks()
 
         // At the video's end: its stall is the end, called sooner (see checkEndStall)
@@ -2314,20 +1698,18 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         val video = getVideo()
 
         if (player == null || video == null || !isOfflineVideo() || isEmbedPlayer() || !mBufferingDetector.isPlayable()
-            || mVideoLoaderController?.isFixPending() == true || !FormatAttempts.isStalling() || !isCrawlReloadAllowed(video)
-            || !FormatAttempts.isCrawlOnFastLine()
+            || mVideoLoaderController?.isFixPending() == true || !true || !isCrawlReloadAllowed(video)
+            || !false
         ) {
             return
         }
 
-        val failure = newFailure(PlayerFailure.KIND_STALL)
+        val failure = newFailure(PlaybackIssue.KIND_STALL)
         val positionMs = player.getPositionMs()
         val bufferedPositionMs = player.getBufferedPositionMs()
-        FormatAttempts.addStallDetails(failure, positionMs)
         failure.detail("bufferedMs", if (bufferedPositionMs >= 0) bufferedPositionMs - positionMs else null)
         failure.detail("atStallStart", true)
         onCrawlReload(video)
-        failure.action("crawl_reload").action("reload_video")
         mVideoLoaderController?.reloadVideo(0, failure.kind)
         failure.record()
     }
@@ -2397,10 +1779,8 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
 
         // The decoder's state is read only once the loading is held: the failure it's read into reads the settings and the engine in
         // use as it's made, on the main thread, and this runs every HELD_LOAD_RECHECK_MS of a start that buffers
-        if (LoadHolds.getHeldMs() >= LOAD_HELD_STALL_MS) {
-            val probe = newFailure(PlayerFailure.KIND_STALL)
-            VideoDecoderState.addDetails(probe)
-            RendererWaits.addDetails(probe)
+        if (0L >= LOAD_HELD_STALL_MS) {
+            val probe = newFailure(PlaybackIssue.KIND_STALL)
             isDecoderStuck = isVideoDecoderStuck(probe)
         }
 
@@ -2429,7 +1809,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
             return
         }
 
-        if (LiveHeadWaits.countWithin(LIVE_HEAD_WAIT_WINDOW_MS) > 0) {
+        if (0 > 0) {
             if (applyBehindHeadRefetch()) {
                 return
             }
@@ -2468,10 +1848,9 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
 
         mLiveRefetchVideoId = video.videoId
         mLiveRefetchMs = nowMs
-        val failure = newFailure(PlayerFailure.KIND_STALL)
+        val failure = newFailure(PlaybackIssue.KIND_STALL)
         failure.detail("behindLiveEndMs", durationMs - positionMs)
-        failure.detail("liveHeadWaits", LiveHeadWaits.countWithin(LIVE_HEAD_WAIT_WINDOW_MS))
-        failure.action("behind_head_refetch").action("refetch_formats").action("reload_video")
+        failure.detail("liveHeadWaits", 0)
         YouTubeServiceManager.instance().invalidateFormatCache()
         mVideoLoaderController?.reloadVideo(failure.kind)
         failure.record()
@@ -2484,7 +1863,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         // resume's seek and its keyframe's are part of it
         if (!mBufferingDetector.isStartBuffering()) {
             mBufferingDetector.reset()
-        } else if (FormatAttempts.isVideoRendered()) {
+        } else if (getPlayer()?.getVideoFormat() != null && getPlayer()!!.getPositionMs() > 0) {
             // It showed a frame, and seeks to its keyframe: some time is left for it (see BufferingDetector#AFTER_FIRST_FRAME_MS)
             mBufferingDetector.onStartSeekAfterFrame()
         }
@@ -2507,12 +1886,10 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
             mPlayStartPositionMs = player.getPositionMs()
         }
 
-        FormatAttempts.onSeek()
     }
 
     override fun onSeekPositionChanged(positionMs: Long) {
         // Its buffering isn't a stall
-        FormatAttempts.onSeek()
     }
 
     override fun onPlay() {
@@ -2546,16 +1923,13 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
             Log.d(TAG, "Plays again: the reload at the end of the wait is dropped")
         }
         // A source failure after this tells the loads that failed since (see addSourceErrorDetails)
-        LoadErrors.onPlay()
         mSabrErrorFixAttempts = 0
         mStallRetries.reset()
         // A video played after it
         mStuckLoadVideoId = null
         // Of the player that plays: another (e.g. a card's preview) may have played at its own speed since
-        getPlayer()?.let { PlaybackSpeed.onChanged(it.getSpeed()) }
+        getPlayer()?.let { CrawlCutDataSource.playbackSpeed = it.getSpeed() }
 
-        FormatAttempts.onPlaying(true)
-        Plays.onPlaying(true, getPositionMs())
         val video = getVideo()
         val videoId = video?.videoId
         val client = mVideoLoaderController?.getFormatClient()
@@ -2566,8 +1940,8 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
             val isSameVideo = tunnelingRestartVideoId == videoId
             mTunnelingRestartVideoId = null
 
-            if (isSameVideo && VideoDecoderState.isTunneling()) {
-                mVideoLoaderController?.restartEngine(PlaybackHealth.KIND_VIDEO_FROZEN)
+            if (isSameVideo && false) {
+                mVideoLoaderController?.restartEngine("video_frozen")
             }
         }
 
@@ -2587,7 +1961,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         val player = getPlayer()
         if (player != null) {
             mPlayStartPositionMs = player.getPositionMs()
-            mSoundBuffersAtPlay = SilenceDetector.getSoundBuffers()
             Utils.removeCallbacks(mCheckAudioPlayed)
             Utils.postDelayed(mCheckAudioPlayed, AUDIO_PLAYED_CHECK_MS)
         }
@@ -2607,8 +1980,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         Utils.removeCallbacks(mCheckLoadsAfterPause)
         endLiveHeadStand("paused")
         Utils.removeCallbacks(mCheckAudioPlayed)
-        FormatAttempts.onPaused()
-        Plays.onPlaying(false, getPositionMs())
     }
 
     /**
@@ -2627,9 +1998,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         endLiveHeadStand(if (item != null && Helpers.equals(item.videoId, mLiveHeadStandVideoId)) "reload" else "other_video")
         // The format left is of the video before
         mTrackedVideoFormat = null
-        FormatAttempts.onNewVideo(getContext()!!, item?.videoId)
-        PlayerCommands.onNewVideo(item?.videoId)
-        Plays.onNewVideo(item?.videoId)
         // OkHttp was for the video it was asked for: the chosen engine again for another one
         NetworkEngineFallback.onNewVideo(item?.videoId)
 
@@ -2698,8 +2066,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         mLiveEndSeekVideoId = null
         mLiveEndSeekSpentVideoId = null
         Utils.removeCallbacks(mCheckAudioPlayed)
-        FormatAttempts.end(getContext()!!)
-        Plays.onFinish(getPositionMs())
     }
 
     /**
@@ -2707,29 +2073,15 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      */
     override fun onViewPaused() {
         endLiveHeadStand("background")
-        flushDiagnostics()
-        Plays.onViewPaused(getPositionMs())
     }
 
     override fun onViewResumed() {
-        Plays.onViewResumed()
     }
 
     /**
      * Where the video is, -1 when not known (e.g. the player is gone)
      */
     private fun getPositionMs(): Long = getPlayer()?.getPositionMs() ?: -1
-
-    private fun flushDiagnostics() {
-        val context = getContext() ?: return
-
-        try {
-            FormatAttempts.flush(context, false)
-            PlayerFailureLog.instance(context).flush()
-        } catch (e: RuntimeException) {
-            Log.e(TAG, String.format("Can't write the diagnostics: %s", e.message))
-        }
-    }
 
     /**
      * The formats the player tries, for the failures of the video (see FormatAttempts)
@@ -2739,63 +2091,17 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
 
         try {
             // A card's preview's are told as such (see FormatAttempts#REASON_PREVIEW)
-            FormatAttempts.onTracks(player.getVideoFormat(), player.getAudioFormat(), isEmbedPlayer())
-            FormatAttempts.onOffered(player.getVideoFormats(), player.getAudioFormats())
         } catch (e: RuntimeException) {
             // Diagnostics only: the playback goes on without them
             Log.e(TAG, String.format("Can't read the formats tried: %s", e.message))
         }
 
-        recordLeftCodecDrops(mTrackedVideoFormat)
         mTrackedVideoFormat = player.getVideoFormat()
 
         // The video's codec is known now: one that drops frames at this speed is swapped before it plays (the speed may be set before)
         applySpeedCodec(player.getSpeed())
         // A kind bigger than the display that dropped on it before starts at the display's size
         applyDisplaySizeAtStart()
-    }
-
-    /**
-     * The user left the video format by the quality menu, faster than 1x, after it had dropped frames at its rate: its codec drops at
-     * that rate (see FrameDropCodecs), as a failure of its drops would have told. BQJTQQ6T: each 1.6x video played AV1 1080p50 for
-     * 10-13 s of drops (168 in 13 s), then the user picked AVC, and the failure was AVC's: AV1's drops were never counted, so no video
-     * started on another codec (see #applySpeedCodec).
-     *
-     * @param left the video format playing before the tracks changed, null for none
-     */
-    private fun recordLeftCodecDrops(@Nullable left: FormatItem?) {
-        val attempt = FormatAttempts.getLeft()
-        val video = getVideo()
-        val speed = getPlayer()?.getSpeed() ?: 1f
-
-        if (attempt == null || left == null || video == null || video.videoId == null || isEmbedPlayer() || speed <= 1
-            || FormatAttempts.REASON_USER_SELECTED != attempt.nextReason || left.frameRate <= 0
-        ) {
-            return
-        }
-
-        // The video format stayed (e.g. the user picked another audio format): its codec wasn't left
-        val current = getPlayer()?.getVideoFormat()
-
-        if (current != null && Helpers.equals(getCodecName(left), getCodecName(current))
-            && Math.max(left.width, left.height) == Math.max(current.width, current.height)
-        ) {
-            return
-        }
-
-        // The frames it played: the time times the rate it was decoded at
-        val frames = attempt.playedMs / 1_000.0 * left.frameRate * speed
-
-        if (attempt.droppedFrames < LEFT_DROPS_MIN || attempt.droppedFrames < frames * LEFT_DROPS_RATIO) {
-            return
-        }
-
-        val kind = getFrameDropKind(left, getCodecName(left), speed)
-
-        if (kind != null) {
-            Log.d(TAG, String.format("%s left by the user after %s dropped frames: counted", kind, attempt.droppedFrames))
-            video.videoId?.let { FrameDropCodecs.add(getContext(), kind, it) }
-        }
     }
 
     /**
@@ -2812,9 +2118,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         stopBufferingChecks()
         endLiveHeadStand("released")
         Utils.removeCallbacks(mCheckAudioPlayed)
-        FormatAttempts.onPlaying(false)
         // Still there: where the video was when its player went (see PlaybackFragment#releasePlayer)
-        Plays.onPlaying(false, getPositionMs())
     }
 
     /**
@@ -2852,8 +2156,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         }
 
         if (isVideo != null) {
-            FormatAttempts.onDecoder(isVideo, decoderName)
-            FormatAttempts.onStreamFailed(isVideo)
         }
     }
 
@@ -2873,11 +2175,10 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         return code == AUDIO_TRACK_DEAD_OBJECT || code == NATIVE_DEAD_OBJECT
     }
 
-    private fun runEngineErrorAction(type: Int, rendererIndex: Int, error: Throwable?, failure: PlayerFailure) {
+    private fun runEngineErrorAction(type: Int, rendererIndex: Int, error: Throwable?, failure: PlaybackIssue) {
         // Hide begin errors in embed mode (e.g. wrong date/time: unable to connect to...)
         val player = getPlayer()
         if (isEmbedPlayer() && player != null && player.getPositionMs() == 0L) {
-            failure.action("finish_embed")
             player.finish()
             return
         }
@@ -2885,7 +2186,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         if (isStreamEnded() || isAtVideoEnd(VIDEO_END_ERROR_THRESHOLD_MS)) {
             // Url no longer works (e.g. live stream ended), or a video failed in its last seconds (e.g. draining its sound at the end
             // of the stream): it ended. A restart there plays nothing more, and its error message is about a video that played.
-            failure.action("play_end")
             getMainController()?.onPlayEnd()
             return
         }
@@ -2916,7 +2216,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
             // The player a reload or a restart replaces failed on its way out, e.g. its load that hung timed out (KKSJMSQX #3: 565 ms
             // after a stall's restart was asked for). The fix asked for covers it: another one put the restart off and showed the
             // error.
-            failure.action("fix_pending")
             return
         }
 
@@ -2930,7 +2229,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
     /**
      * SABR server sent ReloadPlayerResponse. It won't send any media until the player response is re-fetched with the token.
      */
-    private fun applySabrReloadPlayerAction(error: Throwable?, failure: PlayerFailure): Boolean {
+    private fun applySabrReloadPlayerAction(error: Throwable?, failure: PlaybackIssue): Boolean {
         val video = getVideo()
 
         val cause = error?.cause
@@ -2956,7 +2255,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
             MessageHelpers.showLongMessage(getContext(), "%s. Attempt: %s", ErrorMessages.describe(reloadError), mSabrErrorFixAttempts)
         }
 
-        failure.action("sabr_reload $mSabrErrorFixAttempts/$MAX_SABR_ERROR_FIX_ATTEMPTS").action("reload_video")
         YouTubeServiceManager.instance().reloadPlayerResponse(video.videoId, reloadError.reloadPlaybackToken)
         // At once: the error came when the buffer ran out, the picture stands still till the video plays again. A second's wait was
         // more than the reload took (FARAJV5R #100: 674 ms to its first frame).
@@ -2969,7 +2267,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      * The server told us to back off, honor it instead of re-requesting
      * immediately - otherwise we burn exactly the waiting period the server asked for.
      */
-    private fun applySabrBackoffAction(error: Throwable?, failure: PlayerFailure): Boolean {
+    private fun applySabrBackoffAction(error: Throwable?, failure: PlaybackIssue): Boolean {
         val video = getVideo()
 
         val cause = error?.cause
@@ -2991,7 +2289,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
 
         MessageHelpers.showLongMessage(getContext(), "%s. Attempt: %s", ErrorMessages.describe(backoffError), mSabrErrorFixAttempts)
 
-        failure.action("sabr_backoff $mSabrErrorFixAttempts/$MAX_SABR_ERROR_FIX_ATTEMPTS").action("reload_video")
         // SABR may hang if the server issues a high backoffTime
         mVideoLoaderController?.reloadVideo(failure.kind)
 
@@ -3005,7 +2302,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      * 0KPV79TF: the app had run under a minute), and without one the server required one (5V8J002W #11). Counted toward the wall's lap
      * (see countWallSwitch).
      */
-    private fun applySabrPoTokenAction(error: Throwable?, failure: PlayerFailure): Boolean {
+    private fun applySabrPoTokenAction(error: Throwable?, failure: PlaybackIssue): Boolean {
         val cause = error?.cause
         val video = getVideo()
 
@@ -3026,7 +2323,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         val client = mVideoLoaderController?.getFormatClient()
 
         if (status == PoTokenStatus.INVALID && YouTubeServiceManager.instance().rejectPoToken(client)) {
-            failure.action("reject_potoken").action("reload_video")
             mVideoLoaderController?.reloadVideo(failure.kind)
         } else if (isAfterLongPause() && !Helpers.equals(video.videoId, mResumeRefreshVideoId)) {
             // Resumed after hours: the session and poToken the video began with are hours old, not the client's. Once a video, the same
@@ -3034,7 +2330,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
             // expiry seen), before the wall's switches. 20TP218P #3: paused 4h58m, PENDING_MISSING on resuming, switched to TV_SAMSUNG,
             // where nothing played again.
             mResumeRefreshVideoId = video.videoId
-            failure.action("resume_refresh").action(switchNextClient()).action("reload_video")
             mVideoLoaderController?.reloadVideo(failure.kind)
         } else if (status == PoTokenStatus.PENDING_MISSING && !isMakeUnreachable
             && isOrderFirstClient(client) && isPoTokenClient(client)
@@ -3049,7 +2344,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
             // TV_SAMSUNG on its first video; the next run made it in 3-4 s and TV played. B4R9NVFV #2: resumed after the box slept 20 h
             // with the video stopped, the run went TV > TV_SAMSUNG (403) > TV_DOWNGRADED.
             mResumeRefreshVideoId = video.videoId
-            failure.action("potoken_refresh").action(switchNextClient()).action("reload_video")
             mVideoLoaderController?.reloadVideo(failure.kind)
         } else {
             applyAttestationWallSwitch(failure)
@@ -3119,7 +2413,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         val sincePlayMs = SystemClock.elapsedRealtime() - mPlayAfterPauseMs
 
         // It loaded since the play, or loads
-        if (LoadHolds.getHeldMs() <= sincePlayMs) {
+        if (0L <= sincePlayMs) {
             return
         }
 
@@ -3140,13 +2434,10 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         }
 
         mPlayAfterPauseVideoId = null
-        val failure = newFailure(PlayerFailure.KIND_STALL)
-        FormatAttempts.addStallDetails(failure, positionMs)
-        LoadHolds.addDetails(failure)
+        val failure = newFailure(PlaybackIssue.KIND_STALL)
         failure.detail("bufferedMs", aheadMs)
             .detail("pausedMs", mPauseLengthMs)
             .detail("sincePlayMs", sincePlayMs)
-        failure.action("loads_after_pause").action("restart_engine")
         Log.d(TAG, String.format("No load since the play after a pause of %s ms, %s ms ahead: the engine restarted", mPauseLengthMs, aheadMs))
         mVideoLoaderController?.restartEngine(failure.kind)
         failure.record()
@@ -3169,7 +2460,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      * PoTokenError of its own (see applySabrPoTokenAction): another client, counted toward the wall's lap (see countWallSwitch). Refused
      * otherwise, see applySabrRefusedRefetch.
      */
-    private fun applySabrRefusedAction(error: Throwable?, failure: PlayerFailure): Boolean {
+    private fun applySabrRefusedAction(error: Throwable?, failure: PlaybackIssue): Boolean {
         if (getVideo() == null || !SabrDefaultLoadErrorHandlingPolicy.isRefused(error) || !isAttestationPending()) {
             return false
         }
@@ -3185,7 +2476,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      * from OK to PENDING 58.6 s before, in a 21 h pause, and the engine restart on the same client played 0 ms before the user left.
      * After a fix asked for already (see runEngineErrorAction): the player it replaces may time out on its way out.
      */
-    private fun applySabrTimeoutAction(error: Throwable?, failure: PlayerFailure): Boolean {
+    private fun applySabrTimeoutAction(error: Throwable?, failure: PlaybackIssue): Boolean {
         // Within the grace period the server still sends: a timeout then is the network's, reloaded as one (see applyEngineErrorAction)
         if (!isConnectionError(error) || !isAtAttestationWall()) {
             return false
@@ -3201,11 +2492,10 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      * the next client, and the video again, counted toward the wall's lap (see countWallSwitch). Every client had its try: it stops
      * there, and says why.
      */
-    private fun applyAttestationWallSwitch(failure: PlayerFailure) {
+    private fun applyAttestationWallSwitch(failure: PlaybackIssue) {
         // The player a switch asked for a moment ago replaces failed on its way out: its formats are the client counted already, and
         // counting it again would end the lap after one client
         if (mVideoLoaderController?.isFixPending() == true) {
-            failure.action("fix_pending")
             return
         }
 
@@ -3213,14 +2503,12 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         // preview 76 s after boot, TV's poToken not made yet, moved every video of the run to TV_SAMSUNG.
         val player = getPlayer()
         if (isEmbedPlayer() && player != null) {
-            failure.action("finish_embed")
             player.finish()
             return
         }
 
         // The video's own client (see applyClientPickDrop): its wall isn't the run's
         if (applyClientPickDrop(failure)) {
-            failure.action("reload_video")
             mVideoLoaderController?.reloadVideo(failure.kind)
             return
         }
@@ -3242,9 +2530,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         val picked = if (isMovedForVideo) mVideoLoaderController?.pickNextClientForVideo() else null
 
         if (picked != null) {
-            failure.action("client_for_video:$picked").action("reload_video")
         } else {
-            failure.action("switch_next_client_now").action("reload_video")
             YouTubeServiceManager.instance().switchNextClientNow()
         }
 
@@ -3262,7 +2548,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      *
      * @return whether it was dropped: the caller reloads the video
      */
-    private fun applyClientPickDrop(failure: PlayerFailure): Boolean {
+    private fun applyClientPickDrop(failure: PlaybackIssue): Boolean {
         val video = getVideo()
 
         if (video == null || video.videoId == null || Helpers.equals(video.videoId, mPickDropVideoId)) {
@@ -3272,7 +2558,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         val dropped = mVideoLoaderController?.dropClientPick() ?: return false
 
         mPickDropVideoId = video.videoId
-        failure.action("drop_client_pick:$dropped")
 
         return true
     }
@@ -3288,7 +2573,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      *
      * @return false when every client had its try: the caller stops (see stopAtAttestationWall), it neither switches nor reloads
      */
-    private fun countWallSwitch(failure: PlayerFailure): Boolean {
+    private fun countWallSwitch(failure: PlaybackIssue): Boolean {
         val videoId = getVideo()?.videoId ?: return true
 
         val positionMs = getPlayer()?.getPositionMs() ?: -1
@@ -3330,9 +2615,8 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      * where it stopped. Signed out, or asked by a client for a sign-in (a bot check), to sign in: signed in on the same box, TV played
      * every start (97Z1YWD3). Played or opened again, it has another lap.
      */
-    private fun stopAtAttestationWall(failure: PlayerFailure) {
+    private fun stopAtAttestationWall(failure: PlaybackIssue) {
         val isSignInToTell = mIsWallSignInAsked || !isSignedIn()
-        failure.action(if (isSignInToTell) "attestation_stop_sign_in" else "attestation_stop")
         resetWall()
         val context = getContext() ?: return
 
@@ -3397,7 +2681,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      * played, the next client.<br/>
      * Not reset when it plays: a refused player response plays what it loaded before.
      */
-    private fun applySabrProtocolErrorAction(error: Throwable?, failure: PlayerFailure): Boolean {
+    private fun applySabrProtocolErrorAction(error: Throwable?, failure: PlaybackIssue): Boolean {
         val video = getVideo()
         val cause = error?.cause
 
@@ -3421,7 +2705,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         // which loaded nothing, the video played its 5-6 s buffered each time, and it was refetched three times in 70 s before the
         // client was left (1m46s in all).
         val hasLoadedSinceRefetch = video.videoId != mProtocolRefetchVideoId
-                || FormatAttempts.getMediaLoads() > mProtocolRefetchLoads
+                || 0 > mProtocolRefetchLoads
         val hasPlayedOnClient = client != null && mSabrPlayedVideoId != null && mSabrPlayedVideoId == video.videoId
                 && client == mSabrPlayedClient && nowMs - mSabrPlayedMs >= SABR_PLAYED_MS && hasLoadedSinceRefetch
         mSabrPlayedVideoId = null
@@ -3474,22 +2758,18 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
                 val picked = mVideoLoaderController?.pickNextClientForVideo()
 
                 if (picked != null) {
-                    failure.action("client_for_video:$picked")
                 } else {
-                    failure.action("switch_next_client_now")
                     YouTubeServiceManager.instance().switchNextClientNow()
                 }
             }
         } else {
-            failure.action("refetch_player")
             YouTubeServiceManager.instance().reloadPlayerResponse(video.videoId, null)
             mProtocolRefetchVideoId = video.videoId
-            mProtocolRefetchLoads = FormatAttempts.getMediaLoads()
+            mProtocolRefetchLoads = 0
         }
 
         mSabrProtocolErrorVideoId = video.videoId
         mSabrProtocolErrorTimeMs = nowMs
-        failure.action("reload_video")
         mVideoLoaderController?.reloadVideo(failure.kind)
 
         return true
@@ -3506,7 +2786,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      *
      * @return false when the client refused it before in this lap: the caller stops (see stopSabrRefusedLap)
      */
-    private fun countSabrRefusal(video: Video, @Nullable client: String?, failure: PlayerFailure): Boolean {
+    private fun countSabrRefusal(video: Video, @Nullable client: String?, failure: PlaybackIssue): Boolean {
         if (!Helpers.equals(video.videoId, mSabrRefusedVideoId)) {
             mSabrRefusedVideoId = video.videoId
             mSabrRefusedClients.clear()
@@ -3529,11 +2809,10 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      * sign-in (a bot check), to sign in (see stopAtAttestationWall); else that YouTube refused it, with the refusal (see
      * stopRefusedVideo). Played or opened again, it has another lap.
      */
-    private fun stopSabrRefusedLap(video: Video, cause: Throwable, failure: PlayerFailure) {
+    private fun stopSabrRefusedLap(video: Video, cause: Throwable, failure: PlaybackIssue) {
         mSabrRefusedVideoId = null
         mSabrRefusedClients.clear()
         // A lap's switches may have moved it (see applyAttestationWallSwitch): ZM31BP8G and G1VTVZX2 began their next runs on IOS
-        failure.action("reset_client")
         YouTubeServiceManager.instance().resetClient()
 
         if (!isSignedIn() || isSignInAsked(ClientAttempts.get(video.videoId))) {
@@ -3552,16 +2831,14 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      * @param isRestarted the engine restarts now
      * @param isTurnedOff it was on till now (see TunnelingFallback#turnOff): the user is told, once
      */
-    private fun applyTunnelingOff(failure: PlayerFailure, isRestarted: Boolean, isTurnedOff: Boolean) {
+    private fun applyTunnelingOff(failure: PlaybackIssue, isRestarted: Boolean, isTurnedOff: Boolean) {
         val isSuspended = TunnelingFallback.isSuspended(getContext())
-        failure.action(if (isSuspended) "tunneling_suspended" else "tunneling_off")
 
         if (isTurnedOff) {
             MessageHelpers.showLongMessage(getContext(), if (isSuspended) R.string.msg_tunneling_suspended else R.string.msg_tunneling_off)
         }
 
         if (isRestarted) {
-            failure.action("restart_engine")
             mVideoLoaderController?.restartEngine(failure.kind)
         }
     }
@@ -3571,7 +2848,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      * network's: the switch was the outage's, the first client again (QYZPW0FN: switched to VISIONOS during an outage, kept for every
      * video of the run after it)
      */
-    private fun undoStallClientSwitch(failure: PlayerFailure) {
+    private fun undoStallClientSwitch(failure: PlaybackIssue) {
         val video = getVideo()
 
         if (video == null || mStallSwitchVideoId == null || mStallSwitchVideoId != video.videoId) {
@@ -3579,7 +2856,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         }
 
         mStallSwitchVideoId = null
-        failure.action("reset_client")
         YouTubeServiceManager.instance().resetClient()
     }
 
@@ -3677,7 +2953,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
             return
         }
 
-        val keptUpKbps = FormatAttempts.getKeptUpKbps()
+        val keptUpKbps = 0
         val upSize = findNextSizeUp(videoFormats, size, toSize)
         val up = if (upSize > 0) findOfSize(videoFormats, upSize, getCodecName(raiseTo)) else null
         val bitrate = if (up != null) getBitrate(up) else -1
@@ -3712,8 +2988,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         }
 
         Log.d(TAG, String.format("The line keeps up with %s kbps: raised to %s", keptUpKbps, up))
-        FormatAttempts.onSelected(FormatAttempts.REASON_RAISED)
-        PlayerCommands.onFormat(PlayerCommands.SOURCE_APP, FormatAttempts.REASON_RAISED, up, player.getPositionMs())
         player.setFormat(up)
     }
 
@@ -3734,7 +3008,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         return result
     }
 
-    private fun applyEngineErrorAction(type: Int, rendererIndex: Int, error: Throwable?, failure: PlayerFailure) {
+    private fun applyEngineErrorAction(type: Int, rendererIndex: Int, error: Throwable?, failure: PlaybackIssue) {
         var restartEngine = true
         var restartDelayMs = RETRY_MS
         var showMessage = true
@@ -3757,7 +3031,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         // nor client is shown at fault, and the engine switches below were saved in the settings: XPE94F8T #3, #4, #13-#17 (a VPN that
         // reset the video's connections while the audio's loaded at 25-50 Mbps) turned the user's OkHttp to Cronet, the default and
         // back seven times in 10 minutes, and none played; 20AMXTSY #1 left Cronet in the settings hours later.
-        val isNetworkFailure = (isUnableToConnect || isCronetError) && LoadErrors.isConnectionError(error)
+        val isNetworkFailure = (isUnableToConnect || isCronetError) && ConnectionErrors.isConnectionError(error)
 
         if (isNetworkFailure || (isUnableToConnect && mBufferingDetector.isPlayable() && isConnectionError(error))) {
             // Its connection broke, played or not: not the device's date nor no internet. Counted for the video and reloaded without
@@ -3775,7 +3049,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
                 val picked = mVideoLoaderController?.pickNextClientForVideo()
 
                 if (picked != null) {
-                    failure.action("client_for_video:$picked")
                 } else {
                     // No other client (e.g. the order has one): restarted, told
                     restartEngine = true
@@ -3790,13 +3063,10 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
             if (getPlayerTweaksData().playerDataSource == PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP) {
                 // OkHttp has memory leak problems
                 if (enableFasterDataSource()) {
-                    failure.action("switch_engine:" + Utils.getNetworkEngineId(Utils.getFasterDataSource()))
                 }
             } else if (getPlayerData().videoBufferType == PlayerConstants.BUFFER_HIGH || getPlayerData().videoBufferType == PlayerConstants.BUFFER_HIGHEST) {
-                failure.action("lower_buffer")
                 getPlayerData().setVideoBufferType(PlayerConstants.BUFFER_MEDIUM)
             } else {
-                failure.action("lower_quality")
                 lowerVideoQuality() // NOTE: restart engine required
             }
         } else if (isCronetError && !getPlayerTweaksData().isNetworkErrorFixingDisabled()) {
@@ -3828,7 +3098,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
 
             val isGeneralError = Helpers.startsWithAny(errorContent, "Response code: 429", "Response code: 500")
             if (isGeneralError && isSubtitlesEnabled()) {
-                failure.action("disable_subtitles_for_video")
                 disableSubtitlesForVideo() // Response code: 429
                 // Told, not turned off without a word: EQ82C19S's subtitles came back 86 s, 4 min and 13 s after each of three, most likely
                 // the user's CC button, and the 429s with them
@@ -3852,7 +3121,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
                         return
                     }
 
-                    failure.action("switch_next_client_now")
                     YouTubeServiceManager.instance().switchNextClientNow()
                 }
 
@@ -3863,12 +3131,11 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
             } else if (!applyNetworkErrorReload(error, failure) && !applyClientPickDrop(failure)) {
                 // A broken connection (e.g. a read timeout) or response (see isBrokenResponse) is only reloaded, with the same client.
                 // The video's own client that refused it after it played is dropped for the order's (see applyClientPickDrop).
-                failure.action(switchNextClient()) // Response code: 403
+                 // Response code: 403
             }
         } else if (type == PlayerEngineEventListener.ERROR_TYPE_RENDERER && rendererIndex == PlayerEngineEventListener.RENDERER_INDEX_SUBTITLE) {
             // "Response code: 429" (subtitle error)
             // "Response code: 500" (subtitle error)
-            failure.action("disable_subtitles_for_video")
             disableSubtitlesForVideo()
             restartEngine = false
             // Why they're off, in place of the error's text (see tellSubtitlesOff)
@@ -3883,7 +3150,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
             // so right after a client or format change, and the video went on as AVC 1080p on a TV that had played 4K 187 times.
             // 7QXAA7J8 #36: 4K VP9 failed to start after the user's audio picks, 38 s into its play.
             mDecoderMemoryVideoId = getVideo()?.videoId
-            failure.action("release_decoders")
             showMessage = false
         } else if (type == PlayerEngineEventListener.ERROR_TYPE_RENDERER && rendererIndex == PlayerEngineEventListener.RENDERER_INDEX_VIDEO
             && isDecoderUnavailable(error) && isVideoAvc() && getVideo() != null
@@ -3893,17 +3159,14 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
             // decoders kept, and it failed the same way. 7QXAA7J8 #37-#38: AVC 1080p failed to start 16 times in 17 s, a temp_video_avc
             // reload each time, after the 4K VP9 that failed to start was left with its decoder. The engine's restart releases them.
             mDecoderAvcVideoId = getVideo()?.videoId
-            failure.action("release_decoders")
             showMessage = false
         } else if (type == PlayerEngineEventListener.ERROR_TYPE_RENDERER && rendererIndex == PlayerEngineEventListener.RENDERER_INDEX_VIDEO) {
-            failure.action("temp_video_avc")
             getPlayerData().setTempVideoFormat(FormatItem.VIDEO_FHD_AVC_30)
             // Through the reload asked for below too, which clears the temp formats (see onNewVideo): without it the reload played the
             // same format again, and failed the same way. MZX5291X #84-#86: 24 reloads of a VP9 4K30 the decoder had no memory for, in
             // a minute; HYWXH932 #1-#3: 9 of an AV1 720p30 with no AV1 decoder.
             mVideoFallback = FormatItem.VIDEO_FHD_AVC_30
             if (getPlayerTweaksData().isSWDecoderForced()) {
-                failure.action("disable_sw_decoder")
                 getPlayerTweaksData().setSWDecoderForced(false)
             } else {
                 restartEngine = false
@@ -3912,14 +3175,10 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
             // Whose refusal it is, why, and whether the device would take another config (see AudioOutputProbe)
             val refusal = error
             val refusalFormat = refusal.format
-            val audioOutput = AudioOutputProbe.probe(
-                getContext(),
-                if (refusalFormat != null) refusalFormat.sampleRate else 0,
-                if (refusalFormat != null) refusalFormat.channelCount else 0, 0
-            )
+            val audioOutput: JSONObject? = null
             failure.detail("audioOutput", audioOutput)
             // Told the device's at its first refusal (see getDeviceRefusalSign), null when it may be the app's own
-            val deviceRefusal = if (!mIsAudioRefusedByDevice && AudioTrackCounts.getOpen() == 0) getDeviceRefusalSign(audioOutput) else null
+            val deviceRefusal = if (!mIsAudioRefusedByDevice && 0 == 0) getDeviceRefusalSign(audioOutput) else null
             failure.detail("deviceAudioRefusal", deviceRefusal)
 
             // The device refused a new AudioTrack even after DefaultAudioSink retried (see AudioTrackInitRetry). Once, it can be the
@@ -3927,7 +3186,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
             // track; if this video keeps failing, restart the engine to free everything the player holds. Refused by the device
             // already (see applyDeviceAudioRefusal), a reload is no use.
             if (++mAudioInitErrorCount == 1 && !mIsAudioRefusedByDevice && deviceRefusal == null) {
-                failure.action("audio_reload")
                 restartEngine = false
                 showMessage = false
             } else if (mAudioInitErrorCount == 1 && deviceRefusal != null) {
@@ -3939,14 +3197,12 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
                 // Or the device refuses this audio config (e.g. passthrough): go on with AAC until another video opens
                 val audioFormat = getPlayer()?.getAudioFormat()
                 val fallback = applyAudioFallback(audioFormat?.track?.format)
-                failure.action("audio_fallback:" + getFallbackName(fallback))
 
                 // The format's on the device, as its fallback says: its stream is marked failed (see markFailedStream)
                 if (fallback != null) {
-                    FormatAttempts.onStreamFailed(false)
                 }
 
-                if (fallback == null && AudioTrackCounts.getOpen() == 0) {
+                if (fallback == null && 0 == 0) {
                     restartDelayMs = applyDeviceAudioRefusal(failure)
                     showMessage = false
                 } else if (fallback == null && mAudioInitErrorCount > MAX_AUDIO_INIT_RESTARTS && getVideo() != null) {
@@ -3961,14 +3217,12 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
             // new track on the output there now, the formats kept. QNXHB8CA #1: "AudioTrack write failed: -6" as the TV dropped its HDMI
             // sink (the media output the built-in speaker, the player made again around it as the TV went off and on), and
             // audio_hq_mp4a saved AAC over the user's Opus 160k for good, on a device that had played Opus 293 times.
-            failure.action("audio_reload")
             restartEngine = false
             showMessage = false
         } else if (type == PlayerEngineEventListener.ERROR_TYPE_RENDERER && rendererIndex == PlayerEngineEventListener.RENDERER_INDEX_AUDIO) {
             // For this video only, not the user's format: saved, one failed write left AAC in the settings for good (QNXHB8CA #1, a
             // dead track as above). Through the reload asked for below too, as the video's fallback is (see temp_video_avc).
             // W1PJ6SBR #24, #25: an AC-3 track's write failed, and again 7 s later on the reload of the same video.
-            failure.action("audio_hq_mp4a")
             mAudioFallback = FormatItem.AUDIO_HQ_MP4A
             getPlayerData().setTempAudioFormat(FormatItem.AUDIO_HQ_MP4A)
             restartEngine = false
@@ -3976,14 +3230,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
             // The decoder failed even after the renderer re-initialized it. A restart may be enough, but once the video fails again it
             // goes on with a format most devices decode, until another video opens. The saved formats stay.
             if (++mDecoderErrorCount > 1) {
-                failure.action(
-                    "decoder_fallback:" + getFallbackName(
-                        applyDecoderErrorFallback(
-                            error,
-                            if (rendererIndex == PlayerEngineEventListener.RENDERER_INDEX_VIDEO) C.TRACK_TYPE_VIDEO else C.TRACK_TYPE_AUDIO
-                        )
-                    )
-                )
             }
         } else if (type == PlayerEngineEventListener.ERROR_TYPE_UNEXPECTED) {
             if (error is NullPointerException) {
@@ -3992,7 +3238,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
                 // Off for the video only, and only when they're on: any NPE turned them off in the settings for good, the subtitles per
                 // channel with them, whether they were on or not
                 if (isSubtitlesEnabled()) {
-                    failure.action("disable_subtitles_for_video")
                     disableSubtitlesForVideo()
                 }
             } else if (Helpers.startsWithAny(errorContent, "Buffer too small") && applyInputSizeRaise(errorContent, failure)) {
@@ -4006,7 +3251,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
                 // IllegalStateException: Buffer too small (5242880 < 7208383)
                 // NOTE: The bug. Avoid calling reloadVideo() after lowering the quality.
                 // This will change current format to 'Disabled'. Do restartEngine() instead.
-                failure.action("lower_quality")
                 lowerVideoQuality() // NOTE: restart engine required
             }
         }
@@ -4017,11 +3261,9 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         }
 
         if (restartEngine) {
-            failure.action(delayed("restart_engine", restartDelayMs))
             mVideoLoaderController?.restartEngine(restartDelayMs.toInt(), failure.kind)
         } else {
             // Need at least to reload the video because the player becomes idle after error
-            failure.action("reload_video")
             mVideoLoaderController?.reloadVideo(failure.kind)
         }
     }
@@ -4077,7 +3319,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         val video = getVideo()
         val attempts = if (video != null) ClientAttempts.get(video.videoId) else null
         val unplayable = getUnplayable(attempts)
-        val failure = newFailure(if (unplayable != null) PlayerFailure.KIND_UNPLAYABLE else PlayerFailure.KIND_FORMAT_ERROR)
+        val failure = newFailure(if (unplayable != null) PlaybackIssue.KIND_UNPLAYABLE else PlaybackIssue.KIND_FORMAT_ERROR)
             .clientAttempts(attempts)
 
         // Every client said it can't be played: the error is only that no formats came ("fromNullable result is null"), and it said
@@ -4088,8 +3330,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
 
         // The start ends at the failed fetch, not when the user leaves (see VideoStarts#onFormatsFailed)
         if (video != null) {
-            VideoStarts.onFormatsFailed(video.videoId, unplayable != null)
-        }
+            }
 
         try {
             if (unplayable != null) {
@@ -4149,9 +3390,8 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      *
      * @param lastingCause why it won't play in a while either, null when it may (see getLastingCause)
      */
-    private fun runUnplayableAction(unplayable: ClientAttempts.Attempt, @Nullable lastingCause: String?, failure: PlayerFailure) {
+    private fun runUnplayableAction(unplayable: ClientAttempts.Attempt, @Nullable lastingCause: String?, failure: PlaybackIssue) {
         if (isEmbedPlayer()) {
-            failure.action("finish_embed")
             getPlayer()?.finish()
             return
         }
@@ -4181,11 +3421,9 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
             }
 
             if (mVideoLoaderController?.skipMembersVideo(video) == true) {
-                failure.action(lastingCause + "_next")
                 return
             }
 
-            failure.action(lastingCause + "_stay")
             // Its suggestions, and the next video of the Next button, come with its metadata: that loads once a video plays (see
             // SuggestionsController.onVideoLoaded)
             val suggestions = getController(SuggestionsController::class.java)
@@ -4197,16 +3435,14 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
             return
         }
 
-        failure.action("reload_video_" + UNPLAYABLE_RELOAD_MS / 1_000 + "s")
         mVideoLoaderController?.reloadVideo(UNPLAYABLE_RELOAD_MS.toInt(), failure.kind)
     }
 
     /**
      * @param attempts of the fetch that failed, each client's (see ClientAttempts)
      */
-    private fun runFormatErrorAction(error: Throwable, @Nullable attempts: List<ClientAttempts.Attempt>?, failure: PlayerFailure) {
+    private fun runFormatErrorAction(error: Throwable, @Nullable attempts: List<ClientAttempts.Attempt>?, failure: PlaybackIssue) {
         if (isEmbedPlayer()) {
-            failure.action("finish_embed")
             getPlayer()?.finish()
             return
         }
@@ -4221,7 +3457,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         // RetrofitHelper#takeConnectException). The poToken's WebView keeps what its request failed with (see
         // PoTokenWebView#keepInitError): a broken WebView isn't one that couldn't connect. Another client wouldn't help. Not when a client
         // answered: YouTube was reached, and what failed to connect was another host (e.g. www.google.com, a poToken's, N888ND4C #25-#36).
-        val isNetworkDown = (LoadErrors.isConnectionError(error) && !hasAnyAnswer(attempts)) || isEveryAttemptUnconnected(attempts)
+        val isNetworkDown = (ConnectionErrors.isConnectionError(error) && !hasAnyAnswer(attempts)) || isEveryAttemptUnconnected(attempts)
 
         if (!Helpers.containsAny(message, "fromNullable result is null")) {
             // Why, and the host of the server it failed with (see ErrorMessages#describe), e.g. "loadFormatInfo error: timed out
@@ -4240,17 +3476,14 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         // to IPv4 and the app restarted for it anymore. Every DNS type ends in the system's lookup, which had just failed (IPv4 is the
         // system's, its addresses reordered; Google's falls back to it), and the DNS is read at each lookup.
         if (isNetworkDown) {
-            failure.action("network_wait")
             undoStallClientSwitch(failure)
             waitForNetwork()
             reloadLater(failure, mFetchRetries.next(videoId))
         } else if (Helpers.containsAny(message, "Unexpected token", "Syntax error", "invalid argument") || // temporal fix
             Helpers.equalsAny(className, "PoTokenException", "BadWebViewException")
         ) {
-            failure.action(switchNextClient()).action("reload_video")
             mVideoLoaderController?.reloadVideo(failure.kind)
         } else if (Helpers.containsAny(message, "is not defined")) {
-            failure.action("invalidate_cache").action("reload_video")
             YouTubeServiceManager.instance().invalidateCache()
             mVideoLoaderController?.reloadVideo(failure.kind)
         } else {
@@ -4279,8 +3512,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
     /**
      * The video loaded again, after the wait (see RetryBackoff), unless it plays before (see onPlay)
      */
-    private fun reloadLater(failure: PlayerFailure, delayMs: Long) {
-        failure.action(delayed("reload_video", delayMs))
+    private fun reloadLater(failure: PlaybackIssue, delayMs: Long) {
         mVideoLoaderController?.reloadVideoAfterWait(delayMs.toInt(), failure.kind)
     }
 
@@ -4336,7 +3568,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      * skip, an audio pick) made it fatal: EQ82C19S's timedtext answered 429 219 times in 23 min, 5BNBH1NN's 108 times, with 5 reloads
      * and starts of 10-34 s. Not again when they're off already (e.g. a load in flight when they were turned off).
      */
-    override fun onSubtitleLoadError(failure: PlayerFailure, responseCode: Int) {
+    override fun onSubtitleLoadError(responseCode: Int) {
         val video = getVideo()
 
         if (video == null || !isSubtitlesEnabled()) {
@@ -4346,27 +3578,21 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         val subtitles = getPlayer()?.getSubtitleFormat()
         val isTranslated = subtitles != null && SubtitleTrack.isAuto(subtitles.language)
         // Whether YouTube's translation was refused, or the captions themselves
-        failure.detail("subtitlesTranslated", isTranslated)
         val original = if (isTranslated && responseCode == 429) findOriginalSubtitles() else null
 
         // Looked for: what was found, or that none was, and how many tracks the video offers. AX2YDTBM #1-#3 were turned off three times,
         // nothing saying whether the video had no captions of its own or the lookup missed them.
         if (isTranslated && responseCode == 429) {
-            val offered = getPlayer()?.getSubtitleFormats()
-            failure.detail("originalSubtitles", if (original != null) original.language else "none")
-            failure.detail("subtitleTracks", offered?.size ?: 0)
         }
 
         if (original != null) {
             // The translation's rate limit, not the captions': the ones it translates, for the video. MZX5291X, E9VB38VG and 20TP218P
             // asked for auto-translated subtitles, refused with 429 on many videos, and had none on them since 32.80.9.
-            failure.action("original_subtitles")
             getPlayer()?.setFormat(original)
             tellSubtitlesOriginal(video)
             return
         }
 
-        failure.action("disable_subtitles_for_video")
         disableSubtitlesForVideo()
         tellSubtitlesOff(video)
     }
@@ -4433,7 +3659,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      *
      * @param failure of the stall or the error, null for a check as it buffers
      */
-    private fun checkLiveEnd(@Nullable failure: PlayerFailure?) {
+    private fun checkLiveEnd(@Nullable failure: PlaybackIssue?) {
         val video = getVideo()
         val player = getPlayer()
 
@@ -4468,7 +3694,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         mIsLiveEndCheckEarly = failure == null
 
         if (failure != null) {
-            failure.action("live_end_check")
         } else {
             Log.d(TAG, "A live stream buffers near its end, its server waiting for the head: its end is checked")
         }
@@ -4545,7 +3770,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
 
         val isInLap = videoId == mWallVideoId && SystemClock.elapsedRealtime() - mWallSwitchMs <= WALL_LAP_GAP_MS
 
-        return isInLap || ProtectionStatuses.getPendingMs(videoId, mSourceChangedMs) >= ATTESTATION_GRACE_MS
+        return isInLap || -1L >= ATTESTATION_GRACE_MS
     }
 
     /**
@@ -4556,8 +3781,8 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
     private fun isAttestationPending(): Boolean {
         val video = getVideo()
 
-        return video != null && PlayerFailure.PROTOCOL_SABR == mVideoLoaderController?.getFormatProtocol()
-                && ProtectionStatuses.isAttestationPending(video.videoId, mSourceChangedMs)
+        return video != null && PlaybackIssue.PROTOCOL_SABR == mVideoLoaderController?.getFormatProtocol()
+                && false
     }
 
     private fun isOfflineVideo(): Boolean {
@@ -4585,7 +3810,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         val positionMs = player.getPositionMs()
 
         return durationMs > 0 && positionMs >= 0 && durationMs - positionMs >= LIVE_BEHIND_HEAD_MS
-                && LiveHeadWaits.countWithin(LIVE_HEAD_WAIT_WINDOW_MS) == 0
+                && 0 == 0
     }
 
     /**
@@ -4641,8 +3866,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      *
      * @return the wait before the engine is restarted
      */
-    private fun applyDeviceAudioRefusal(failure: PlayerFailure): Long {
-        failure.action("device_audio_refused")
+    private fun applyDeviceAudioRefusal(failure: PlaybackIssue): Long {
 
         if (!mIsAudioRefusedByDevice) {
             mIsAudioRefusedByDevice = true
@@ -4705,20 +3929,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         return refused > 0
     }
 
-    /**
-     * The device refused an AudioTrack before this one since it booted, whatever the app's process, and none was built since the first
-     * of them (see AudioTracksSinceBoot#build). This one is counted already: the player is told of it after (see AudioTrackCounts#onFailed).
-     */
-    private fun isRefusedSinceBoot(): Boolean {
-        return try {
-            val counts = AudioTracksSinceBoot.build()
-
-            counts != null && counts.optLong("failed") >= 2 && !counts.isNull("builtBeforeFirstFailure")
-                    && counts.optLong("built") == counts.optLong("builtBeforeFirstFailure")
-        } catch (e: JSONException) {
-            false
-        }
-    }
+    private fun isRefusedSinceBoot(): Boolean = false
 
     /**
      * For the failure's actions, e.g. "avc1"
@@ -4732,19 +3943,18 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
     /**
      * The video, where the player is at, its formats and where they're from
      */
-    private fun newFailure(kind: String): PlayerFailure {
+    private fun newFailure(kind: String): PlaybackIssue {
         val video = getVideo()
-        val failure = PlayerFailure.create(getContext()!!, kind).video(video).embed(isEmbedPlayer())
+        val failure = PlaybackIssue.create(getContext()!!, kind).video(video).embed(isEmbedPlayer())
 
         if (video == null) {
             // None at hand, e.g. the player is gone: the one the formats tried are of (DMQEWB9B #1 had no video ID at all)
-            failure.videoId(FormatAttempts.getVideoId())
+            failure.videoId(getVideo()?.videoId)
         }
 
         val videoLoaderController = mVideoLoaderController
         if (videoLoaderController != null) {
             failure.source(videoLoaderController.getFormatClient(), videoLoaderController.getFormatProtocol())
-            videoLoaderController.addPickedClient(failure)
         }
 
         val player = getPlayer()
@@ -4797,7 +4007,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      * @return the format of the size down picked, of the stream's list, null for none
      */
     @Nullable
-    private fun lowerVideoFormatToThroughput(): FormatItem? = lowerVideoFormat(Integer.MAX_VALUE, FormatAttempts.getKeptUpKbps())
+    private fun lowerVideoFormatToThroughput(): FormatItem? = lowerVideoFormat(Integer.MAX_VALUE, 0)
 
     /**
      * The format lowered to (see lowerVideoFormat, which keeps its limit for the video's reloads) is played in the player that plays, as
@@ -4808,8 +4018,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         val player = getPlayer() ?: return
 
         // The app's, not a pick of the user's made a moment before: 0MN3HFCF #2's lowering read "user_selected"
-        FormatAttempts.onSelected(FormatAttempts.REASON_LOWERED)
-        PlayerCommands.onFormat(PlayerCommands.SOURCE_APP, FormatAttempts.REASON_LOWERED, lower, player.getPositionMs())
         player.setFormat(lower)
         // What it buffered so far was of the format it leaves, answered by this: the switch's own rebuffer isn't added to it.
         // 9WYQHBKT #2: a 19.1 s stall was answered by lowering the quality, and the switch's 0.9 s of buffering made the 20 s of a
@@ -4946,7 +4154,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
             val context = getContext()
             LineCaps.remember(
                 context, String.format(Locale.US, "%d,%d,%d,%s", lower.width, lower.height, fps, codec),
-                mLineCapKeepMs, if (context != null) DeviceCapabilities.getNetworkTransport(context) else null
+                mLineCapKeepMs, if (context != null) null else null
             )
             noteLoweredForLine(videoFormat, limit)
         }
@@ -5015,13 +4223,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         mIsRaiseBlocked = false
         mLineLimit = limit
         mRaiseAfterMs = SystemClock.elapsedRealtime() + RAISE_WAIT_MS
-        // Said in the start's record: a lower format with no reason otherwise (0X2AC3EJ)
-        VideoStarts.onLineCap(
-            item.videoId, String.format(
-                Locale.US, "%dp%d %s, lowered %d min ago", getQualityHeight(cap), fps,
-                codec ?: getCodecName(cap), (SystemClock.elapsedRealtime() - mLineCapMs) / 60_000
-            )
-        )
     }
 
     /**
@@ -5035,7 +4236,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         }
 
         mIsLineCapRestored = true
-        val kept = if (mLineCap == null) LineCaps.get(context, DeviceCapabilities.getNetworkTransport(context)) else null
+        val kept = if (mLineCap == null) LineCaps.get(context, null) else null
         val limit = if (kept != null) ExoFormatItem.fromVideoSpec(kept.limit, false) else null
 
         if (limit == null) {
@@ -5063,9 +4264,10 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      * can't be told. Not the device's: a test's.
      */
     open fun getDisplaySize(): Int {
-        val context = getContext()
+        val context = getContext() ?: return -1
+        val metrics = context.resources.displayMetrics
 
-        return if (context != null) DeviceCapabilities.getLargestModeSize(context) else -1
+        return Math.max(metrics.widthPixels, metrics.heightPixels)
     }
 
     /**
@@ -5249,10 +4451,10 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      * stopped (see FormatAttempts#isLoadStopped): it's reloaded instead. 6BX0H5B1 #7: no segment for 18 s, 1.8 Mbps over 30 s, and the
      * same 4K's reload played 12m55s at 27 Mbps; VDQAHNWA #1 and J987Q2G7 #2 lowered a dying connection's 1080p.
      */
-    private fun isConnectionTooSlow(failure: PlayerFailure): Boolean {
-        val hasConnectionError = LoadErrors.hasConnectionErrorWithin(CONNECTION_ERROR_WINDOW_MS)
-        val stuckConnection = Connections.getStuckConnection(STUCK_CONNECTION_MS)
-        val isLoadStopped = FormatAttempts.isLoadStopped()
+    private fun isConnectionTooSlow(failure: PlaybackIssue): Boolean {
+        val hasConnectionError = false
+        val stuckConnection = null
+        val isLoadStopped = false
 
         if (hasConnectionError || stuckConnection != null || isLoadStopped) {
             // Whether the loads stopped is a stall's detail already (see FormatAttempts#addStallDetails)
@@ -5261,7 +4463,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
             return false
         }
 
-        return FormatAttempts.isTooSlow()
+        return false
     }
 
     /**
@@ -5273,7 +4475,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         val video = getVideo() ?: return false
 
         if (!isCrawlReloadAllowed(video)
-            || !(FormatAttempts.isFastOverLongPlay() || FormatAttempts.isCrawlOnFastLine())
+            || !(false || false)
         ) {
             return false
         }
@@ -5298,7 +4500,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      * The segments of the format came slower than it plays lately (see FormatAttempts#isTooSlow), and its loads haven't stopped (see
      * FormatAttempts#isLoadStopped): a lower quality keeps up
      */
-    private fun isTooSlowToKeepUp(): Boolean = FormatAttempts.isTooSlow() && !FormatAttempts.isLoadStopped()
+    private fun isTooSlowToKeepUp(): Boolean = false && !false
 
     /**
      * The video stalled long not long after the last time
@@ -5329,7 +4531,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      *
      * @return whether the fix goes ahead
      */
-    private fun allowDropsFixOverPick(failure: PlayerFailure, @Nullable playing: FormatItem?): Boolean {
+    private fun allowDropsFixOverPick(failure: PlaybackIssue, @Nullable playing: FormatItem?): Boolean {
         if (!isFormatPickedForVideo()) {
             return true
         }
@@ -5337,7 +4539,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         val video = getVideo()
 
         if (Helpers.equals(video?.videoId, mDropsPickOverVideoId)) {
-            failure.action("drops_for_pick")
             return false
         }
 
@@ -5361,19 +4562,15 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      * waited a minute saying nothing; CXDK96NY, KZT4NKF7, V621CS34, 6DB0YCMK, 1K5VE07T the same. Not when the network is down (a
      * name that doesn't resolve, "no network").
      */
-    private fun tellServerUnreachable(failure: PlayerFailure, lookup: Connections.Lookup) {
+    private fun tellServerUnreachable(failure: PlaybackIssue) {
         val video = getVideo()
         val context = getContext()
 
-        if (video == null || context == null || isEmbedPlayer() || lookup == Connections.Lookup.FAILING) {
+        if (video == null || context == null || isEmbedPlayer() || false) {
             return
         }
 
-        var reason = LoadErrors.describeLastConnectionError(CONNECTION_ERROR_WINDOW_MS)
-
-        if (reason == null) {
-            reason = Connections.describeStuckConnect(STUCK_CONNECTION_MS)
-        }
+        var reason: String? = null
 
         if (reason == null || reason.startsWith(ConnectionErrors.NO_ADDRESS) || reason.startsWith(ConnectionErrors.DISCONNECTED)) {
             return
@@ -5430,7 +4627,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      * The bitrate the connection keeps up with, e.g. "1.2 Mbps"; "?" when not known
      */
     private fun getKeptUpSpeed(): String {
-        val keptUpKbps = FormatAttempts.getKeptUpKbps()
+        val keptUpKbps = 0
 
         return if (keptUpKbps > 0) String.format(Locale.US, "%.1f Mbps", keptUpKbps / 1000f) else "?"
     }
@@ -5457,7 +4654,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
     private fun isFirstStuckLoad(): Boolean {
         val video = getVideo()
 
-        if (video == null || Helpers.equals(video.videoId, mStuckLoadVideoId) || !VideoStarts.isOneTrackStuck()) {
+        if (video == null || Helpers.equals(video.videoId, mStuckLoadVideoId) || !false) {
             return false
         }
 
@@ -5470,7 +4667,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      * The connection to the server broke, or the response it sent did, not its answer (e.g. a read timeout, not a 403): another
      * client would stream from the same servers. Up to MAX_NETWORK_ERROR_RELOADS reloads a video, then the client is switched.
      */
-    private fun applyNetworkErrorReload(error: Throwable?, failure: PlayerFailure): Boolean =
+    private fun applyNetworkErrorReload(error: Throwable?, failure: PlaybackIssue): Boolean =
         applyNetworkErrorReload(error, failure, false)
 
     /**
@@ -5483,7 +4680,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      *                      failure on the stream's second server, and every second and third one, repeated the same resets 4-15 s
      *                      each before the client that played was picked (Q8RKTFP7 #6-#11: three reloads a video, five videos).
      */
-    private fun applyNetworkErrorReload(error: Throwable?, failure: PlayerFailure, isHostFailure: Boolean): Boolean {
+    private fun applyNetworkErrorReload(error: Throwable?, failure: PlaybackIssue, isHostFailure: Boolean): Boolean {
         val video = getVideo() ?: return false
 
         if (!(isConnectionError(error) || isBrokenResponse(error))) {
@@ -5500,7 +4697,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         }
 
         if (isHostFailure && !mBufferingDetector.isPlayable()
-            && (mNetworkErrorReloads >= 1 || FormatAttempts.getHostNumber(getFailedHost(error)) >= 2)
+            && mNetworkErrorReloads >= 1
         ) {
             return false
         }
@@ -5510,20 +4707,14 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         }
 
         mNetworkErrorReloadMs = nowMs
-        failure.action("network_reload $mNetworkErrorReloads/$MAX_NETWORK_ERROR_RELOADS")
 
         if (isBrokenResponse(error)) {
-            // 15 of the 16 broken SABR responses whose commands were known came 52-786 ms after a seek, OkHttp's too (see
-            // PlayerCommands#getMsSinceSeek): said with each, not read from the commands
-            val msSinceSeek = PlayerCommands.getMsSinceSeek()
-            failure.detail("msSinceSeek", if (msSinceSeek >= 0) msSinceSeek else null)
             applyOkHttpFallback(video, failure)
 
             // The SABR session it broke in isn't played on: the reload fetches the formats again, a new session. N2AZGES8 #1-#2: the
             // reload after an UnknownPartError reused the 3m37s-old formats, loaded video 209 s behind the position with two
             // EOFExceptions, and never played till the stall's client switch 21 s later.
-            if (PlayerFailure.PROTOCOL_SABR == mVideoLoaderController?.getFormatProtocol()) {
-                failure.action("refetch_formats")
+            if (PlaybackIssue.PROTOCOL_SABR == mVideoLoaderController?.getFormatProtocol()) {
                 YouTubeServiceManager.instance().invalidateFormatCache()
             }
         }
@@ -5540,7 +4731,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      *
      * @return whether it waits: nothing more to do for the failure
      */
-    private fun applyConnectionLapEnd(failure: PlayerFailure): Boolean {
+    private fun applyConnectionLapEnd(failure: PlaybackIssue): Boolean {
         val videoId = getVideo()?.videoId ?: return false
 
         // Another video, or this one played since: a lap of its own
@@ -5553,7 +4744,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
             return false
         }
 
-        failure.action("network_wait")
         undoStallClientSwitch(failure)
         waitForNetwork()
 
@@ -5575,16 +4765,15 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      * user's Cronet was gone for good. Waited out instead, as a fetch that can't connect is (see loadFormatInfo), each wait longer
      * till it plays. A connection that fails with the network up is fixed as before.
      */
-    private fun applyNetworkDownWait(error: Throwable?, failure: PlayerFailure): Boolean {
+    private fun applyNetworkDownWait(error: Throwable?, failure: PlaybackIssue): Boolean {
         val video = getVideo() ?: return false
 
-        if (!LoadErrors.isConnectionError(error)
+        if (!ConnectionErrors.isConnectionError(error)
             || (hasActiveNetwork() && ConnectionErrors.DISCONNECTED != ConnectionErrors.describe(error))
         ) {
             return false
         }
 
-        failure.action("network_wait")
         undoStallClientSwitch(failure)
         waitForNetwork()
         reloadLater(failure, mStallRetries.next(video.videoId))
@@ -5600,21 +4789,16 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      * www.youtube.com (#5-#13); it stayed there once the network came back. A refusal is fixed as before (N3DNK9GZ #2: TV's hosts refused
      * Cronet in 4-24 ms, and VISIONOS's answered).
      */
-    private fun applyNoAddressWait(error: Throwable?, failure: PlayerFailure): Boolean {
+    private fun applyNoAddressWait(error: Throwable?, failure: PlaybackIssue): Boolean {
         val video = getVideo() ?: return false
 
         if (ConnectionErrors.NO_ADDRESS != ConnectionErrors.describe(error)) {
             return false
         }
 
-        val hosts = LoadErrors.countHostsFailedWithin(ConnectionErrors.NO_ADDRESS, NO_ADDRESS_WINDOW_MS)
-
-        if (hosts < 2) {
-            return false
-        }
+        val hosts = 2
 
         failure.detail("noAddressHosts", hosts)
-        failure.action("network_wait")
         undoStallClientSwitch(failure)
         waitForNetwork()
         reloadLater(failure, mStallRetries.next(video.videoId))
@@ -5713,7 +4897,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      * engine in use). For this video only, the engine saved in the settings is the user's (see NetworkEngineFallback). The reload builds
      * the player's connections anew (see PlayerMediaSourceFactory#releaseIfEngineChanged).
      */
-    private fun applyOkHttpFallback(video: Video, failure: PlayerFailure) {
+    private fun applyOkHttpFallback(video: Video, failure: PlaybackIssue) {
         if (getPlayerTweaksData().isNetworkErrorFixingDisabled()) {
             return
         }
@@ -5730,7 +4914,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
             return
         }
 
-        failure.action("engine_okhttp_for_video")
         NetworkEngineFallback.useOkHttpFor(video.videoId)
     }
 
@@ -5806,14 +4989,13 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      *
      * @return whether a client was picked, false for none to pick (e.g. the order has one client)
      */
-    private fun applyServerErrorClientPick(error: Throwable?, failure: PlayerFailure): Boolean {
+    private fun applyServerErrorClientPick(error: Throwable?, failure: PlaybackIssue): Boolean {
         if (getVideo() == null || !isServerError(error)) {
             return false
         }
 
         val picked = mVideoLoaderController?.pickNextClientForVideo() ?: return false
 
-        failure.action("client_for_video:$picked")
 
         return true
     }
@@ -5827,7 +5009,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      *
      * @return whether a client was picked for the video
      */
-    private fun applyForbiddenClientPick(failure: PlayerFailure): Boolean {
+    private fun applyForbiddenClientPick(failure: PlaybackIssue): Boolean {
         val video = getVideo()
         val client = mVideoLoaderController?.getFormatClient()
 
@@ -5849,7 +5031,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
 
         val picked = mVideoLoaderController?.pickNextClientForVideo() ?: return false
 
-        failure.action("client_for_video:$picked")
 
         return true
     }
@@ -5862,8 +5043,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      *
      * @param reason the error as the user's told it, its host with it (see ErrorMessages#describe)
      */
-    private fun stopRefusedVideo(@Nullable reason: String?, failure: PlayerFailure) {
-        failure.action("forbidden_stop")
+    private fun stopRefusedVideo(@Nullable reason: String?, failure: PlaybackIssue) {
         mForbiddenPicks = 0
         mForbiddenVideoId = null
         mForbiddenClient = null
@@ -5893,7 +5073,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      *
      * @return whether the input size was raised
      */
-    private fun applyInputSizeRaise(@Nullable errorContent: String?, failure: PlayerFailure): Boolean {
+    private fun applyInputSizeRaise(@Nullable errorContent: String?, failure: PlaybackIssue): Boolean {
         val video = getVideo()
         val matcher: Matcher? = if (errorContent != null) BUFFER_TOO_SMALL.matcher(errorContent) else null
 
@@ -5924,7 +5104,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         mInputSizeVideoId = video.videoId
         val size = Math.min(MAX_INPUT_SIZE, needed + needed / 4).toInt()
         DebugInfoMediaCodecVideoRenderer.setMinInputSize(mimeType, format.width, format.height, size)
-        failure.action("raise_input_size:$size")
 
         return true
     }
@@ -5952,10 +5131,10 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      * made TV's poToken again, 2.2 s of a 5.3 s reload, and the reload played 15 min on TV. Refused again within REPEATED_SABR_ERROR_MS,
      * the poToken is made again or the client switched (see switchNextClient).
      */
-    private fun applySabrRefusedRefetch(error: Throwable?, failure: PlayerFailure): Boolean {
+    private fun applySabrRefusedRefetch(error: Throwable?, failure: PlaybackIssue): Boolean {
         val video = getVideo()
 
-        if (video == null || PlayerFailure.PROTOCOL_SABR != mVideoLoaderController?.getFormatProtocol()
+        if (video == null || PlaybackIssue.PROTOCOL_SABR != mVideoLoaderController?.getFormatProtocol()
             || !SabrDefaultLoadErrorHandlingPolicy.isRefused(error)
         ) {
             return false
@@ -5969,7 +5148,6 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
 
         mSabrRefetchVideoId = video.videoId
         mSabrRefetchMs = nowMs
-        failure.action("refetch_player")
         YouTubeServiceManager.instance().reloadPlayerResponse(video.videoId, null)
 
         return true

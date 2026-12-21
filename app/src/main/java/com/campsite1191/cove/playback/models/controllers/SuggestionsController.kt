@@ -27,8 +27,6 @@ import com.campsite1191.cove.playback.models.ui.SeekBarSegment
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.PlaybackPresenter
-import com.campsite1191.cove.diagnostics.NextRequests
-import com.campsite1191.cove.diagnostics.Plays
 import com.campsite1191.cove.manager.BrowseProcessorManager
 import com.campsite1191.cove.manager.HiddenVideoResolver
 import com.campsite1191.cove.manager.MediaServiceManager
@@ -93,7 +91,7 @@ open class SuggestionsController : BasePlayerController() {
         val video = getVideo()
 
         if (video != null && Helpers.equals(video.videoId, mMetadataVideoId) && !video.isSynced) {
-            loadSuggestions(video, Plays.METADATA_RETRY)
+            loadSuggestions(video, METADATA_RETRY)
         }
     }
 
@@ -123,7 +121,7 @@ open class SuggestionsController : BasePlayerController() {
      * Improve video load time by running a fetch after load event
      */
     override fun onVideoLoaded(item: Video?) {
-        loadSuggestions(item, Plays.METADATA_START)
+        loadSuggestions(item, METADATA_START)
         continueShortsGroupIfNeeded(item)
     }
 
@@ -304,7 +302,7 @@ open class SuggestionsController : BasePlayerController() {
     }
 
     fun loadSuggestions(video: Video?) {
-        loadSuggestions(video, Plays.METADATA_OTHER)
+        loadSuggestions(video, METADATA_OTHER)
     }
 
     /**
@@ -419,20 +417,17 @@ open class SuggestionsController : BasePlayerController() {
         }
 
         mIsMetadataLoading = true
-        Plays.onMetadataAsked(video.videoId, trigger)
     }
 
     private fun onMetadataLoaded(video: Video) {
         mIsMetadataLoading = false
         mMetadataFailures = 0
         mMetadataError = null
-        Plays.onMetadataDone(video.videoId, Plays.METADATA_OK, null)
     }
 
     private fun onMetadataFailed(video: Video, reason: String) {
         mIsMetadataLoading = false
         mMetadataError = reason
-        Plays.onMetadataDone(video.videoId, Plays.METADATA_FAILED, reason)
 
         if (mMetadataFailures < METADATA_RETRY_MS.size) {
             mIsMetadataRetryDue = true
@@ -1154,8 +1149,7 @@ open class SuggestionsController : BasePlayerController() {
             mFocusCount = 0
             onDone.run()
         } else {
-            // load more and repeat. Each page is a /next: the report tells how long before each /next the last walk was.
-            NextRequests.onPlaylistWalkPage(mFocusCount == 0)
+            // load more and repeat
             continueGroup(group, { newGroup -> focusAndContinueIfNeeded(newGroup, onDone) }, player.isSuggestionsShown())
             mFocusCount++
         }
@@ -1313,7 +1307,6 @@ open class SuggestionsController : BasePlayerController() {
         // Dropped: asked again when the next video waits for it (see requestMetadata)
         if (mIsMetadataLoading) {
             mIsMetadataLoading = false
-            Plays.onMetadataDone(mMetadataVideoId, Plays.METADATA_CANCELLED, null)
         }
 
         mChapters = null
@@ -1367,6 +1360,12 @@ open class SuggestionsController : BasePlayerController() {
          */
         @JvmField
         val METADATA_RETRY_MS = longArrayOf(2_000, 5_000, 15_000)
+
+        const val METADATA_END = "end"
+        const val METADATA_NEXT = "next"
+        private const val METADATA_START = "start"
+        private const val METADATA_RETRY = "retry"
+        private const val METADATA_OTHER = "other"
 
         /**
          * What the user is told, and the diagnostics have: why, and the host of the server it failed with (see ErrorMessages#describe),

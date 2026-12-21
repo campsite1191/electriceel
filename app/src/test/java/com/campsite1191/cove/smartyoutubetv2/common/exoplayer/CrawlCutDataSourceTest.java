@@ -26,8 +26,6 @@ import androidx.media3.exoplayer.upstream.Loader;
 import com.campsite1191.cove.playback.exoplayer.other.CurrentLoad;
 import androidx.media3.datasource.TransferListener;
 import androidx.media3.common.MimeTypes;
-import com.campsite1191.cove.diagnostics.FormatAttempts;
-import com.campsite1191.cove.diagnostics.PlaybackSpeed;
 
 import org.junit.After;
 import org.junit.Before;
@@ -62,7 +60,7 @@ public class CrawlCutDataSourceTest {
      * The 4K VP9's average, P7RH14PQ's videoAverageBitrateKbps
      */
     private static final int AVERAGE_KBPS = 5_976;
-    private static final Format VIDEO = new Format.Builder().setId("313").setLabel(null).setContainerMimeType(MimeTypes.VIDEO_WEBM).setSampleMimeType(MimeTypes.VIDEO_VP9).setCodecs("vp9").setAverageBitrate(18_614_000).setWidth(3840).setHeight(2160).setFrameRate(30).setSelectionFlags(0).setRoleFlags(0).build();
+    private static final Format VIDEO = new Format.Builder().setId("313").setLabel(null).setContainerMimeType(MimeTypes.VIDEO_WEBM).setSampleMimeType(MimeTypes.VIDEO_VP9).setCodecs("vp9").setAverageBitrate(AVERAGE_KBPS * 1000).setWidth(3840).setHeight(2160).setFrameRate(30).setSelectionFlags(0).setRoleFlags(0).build();
     private long mNow = 1_000_000;
     private FakeUpstream mUpstream;
     private DataSource mSource;
@@ -70,7 +68,6 @@ public class CrawlCutDataSourceTest {
     @Before
     public void setUp() {
         CrawlCutDataSource.clock = () -> mNow;
-        CrawlCutDataSource.averageBitrates = id -> "313".equals(id) ? AVERAGE_KBPS : -1;
         mUpstream = new FakeUpstream();
         mSource = CrawlCutDataSource.create(mUpstream);
         CurrentLoad.setCurrentLoad(chunk(VIDEO), Thread.currentThread());
@@ -79,9 +76,8 @@ public class CrawlCutDataSourceTest {
     @After
     public void tearDown() {
         CrawlCutDataSource.clock = SystemClock::elapsedRealtime;
-        CrawlCutDataSource.averageBitrates = FormatAttempts::getFormatAverageKbps;
         CurrentLoad.setCurrentLoad(null, null);
-        PlaybackSpeed.onChanged(1f);
+        CrawlCutDataSource.playbackSpeed = 1f;
     }
 
     @Test
@@ -134,7 +130,7 @@ public class CrawlCutDataSourceTest {
      */
     @Test
     public void theSpeedIsWhatTheFormatPlaysAt() throws Exception {
-        PlaybackSpeed.onChanged(2f);
+        CrawlCutDataSource.playbackSpeed = 2f;
         loadFast(3);
 
         assertNotNull(read(MEDIA, 100_000, 100, 60));
@@ -165,7 +161,7 @@ public class CrawlCutDataSourceTest {
      */
     @Test
     public void aFormatWithNoAverageIsntCut() throws Exception {
-        CrawlCutDataSource.averageBitrates = id -> -1;
+        CurrentLoad.setCurrentLoad(chunk(new Format.Builder().setId("noAverage").setSampleMimeType(MimeTypes.VIDEO_VP9).build()), Thread.currentThread());
         loadFast(3);
 
         assertNull(read(MEDIA, 3_000, 100, 100));

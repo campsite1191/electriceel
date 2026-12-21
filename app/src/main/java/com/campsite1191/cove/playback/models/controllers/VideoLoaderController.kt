@@ -28,12 +28,6 @@ import com.campsite1191.cove.playback.models.service.VideoStateService.State
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.dialogs.VideoActionPresenter
 import com.campsite1191.cove.view.PlaybackView
-import com.campsite1191.cove.diagnostics.FormatAttempts
-import com.campsite1191.cove.diagnostics.PlayerFailure
-import com.campsite1191.cove.diagnostics.Plays
-import com.campsite1191.cove.diagnostics.RunClient
-import com.campsite1191.cove.diagnostics.VideoStart
-import com.campsite1191.cove.diagnostics.VideoStarts
 import com.campsite1191.cove.playback.exoplayer.selector.TrackSelectorUtil
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.manager.MusicAutoplayManager
@@ -212,7 +206,7 @@ open class VideoLoaderController : BasePlayerController() {
 
     /**
      * Why the reload and the engine restart asked for last are done, for their start (see VideoStart#reason): the kind of failure the
-     * error fixer acted on, or a VideoStart.REASON_ constant. Null when not told.
+     * error fixer acted on, or a REASON_ constant. Null when not told.
      */
     @Nullable
     private var mReloadReason: String? = null
@@ -243,12 +237,11 @@ open class VideoLoaderController : BasePlayerController() {
 
         if (video != null) {
             video.fromReload = true
-            VideoStarts.onReload(video.videoId, mReloadReason)
         }
 
         getMainController()?.onNewVideo(video)
     }
-    private val mLoadNext = Runnable { loadNext(VideoStart.TRIGGER_AUTOPLAY) }
+    private val mLoadNext = Runnable { loadNext(TRIGGER_AUTOPLAY) }
     private val mMetadataSync = Runnable {
         if (getPlayer() != null) {
             pollNextVideo()
@@ -258,7 +251,7 @@ open class VideoLoaderController : BasePlayerController() {
     /**
      * Of the start of the next video, while the end of the video or the Next button waits for it (see waitMetadataSync)
      */
-    private var mNextWaitTrigger: String = VideoStart.TRIGGER_AUTOPLAY
+    private var mNextWaitTrigger: String = TRIGGER_AUTOPLAY
     private val mRestartEngine = Runnable {
         mRestartDueMs = -1
         // Put off by the user's keys (see deferRestartForKeys): its start says how long
@@ -272,7 +265,6 @@ open class VideoLoaderController : BasePlayerController() {
             val video = getVideo()
 
             if (video != null) {
-                VideoStarts.onReload(video.videoId, mRestartReason, deferredMs)
             }
 
             if (deferrals > 0) {
@@ -356,7 +348,6 @@ open class VideoLoaderController : BasePlayerController() {
             // Fix improperly resized video after exit from PIP (Device Formuler Z8 Pro)
             loadVideo(item) // force play immediately even the same video
         } else {
-            VideoStarts.onEngineWait(item.videoId)
             mPendingVideo = item
             prefetchFormatInfo(item)
         }
@@ -367,7 +358,6 @@ open class VideoLoaderController : BasePlayerController() {
             return
         }
 
-        VideoStarts.onEngineInitialized()
         loadVideo(Helpers.firstNonNull(mPendingVideo, getVideo()))
         updateRepeatButton()
         mPendingVideo = null
@@ -380,6 +370,11 @@ open class VideoLoaderController : BasePlayerController() {
     }
 
     override fun onVideoLoaded(video: Video?) {
+        if (sIsStartInProgress) {
+            sIsStartInProgress = false
+            YouTubeServiceManager.instance().setStartInProgress(false)
+        }
+
         if (getPlayer() == null) {
             return
         }
@@ -411,7 +406,7 @@ open class VideoLoaderController : BasePlayerController() {
             return
         }
 
-        openVideoInt(mSuggestionsController?.getPrevious(), VideoStart.TRIGGER_PREVIOUS)
+        openVideoInt(mSuggestionsController?.getPrevious(), TRIGGER_PREVIOUS)
 
         if (getPlayerTweaksData().isPlayerUiOnNextEnabled()) {
             getPlayer()!!.showOverlay(true)
@@ -419,7 +414,7 @@ open class VideoLoaderController : BasePlayerController() {
     }
 
     fun loadNext() {
-        loadNext(VideoStart.TRIGGER_NEXT)
+        loadNext(TRIGGER_NEXT)
     }
 
     /**
@@ -472,7 +467,7 @@ open class VideoLoaderController : BasePlayerController() {
         // Once for these formats: the ones fetched have their own time
         mStreamsExpireTimeMs = 0
 
-        if (PlayerFailure.PROTOCOL_SABR == mFormatProtocol && leftMs >= MIN_REFRESH_WHILE_PLAYING_MS) {
+        if (PROTOCOL_SABR == mFormatProtocol && leftMs >= MIN_REFRESH_WHILE_PLAYING_MS) {
             Log.d(TAG, "The streams expire in " + leftMs / 1_000 + " s: fetching them again while it plays on")
             refreshStreams(video, true)
             return
@@ -480,7 +475,7 @@ open class VideoLoaderController : BasePlayerController() {
 
         Log.d(TAG, "The streams expire: fetching them again before playing on")
         YouTubeServiceManager.instance().reloadPlayerResponse(video.videoId, null)
-        reloadVideo(0, VideoStart.REASON_STREAMS_EXPIRED)
+        reloadVideo(0, REASON_STREAMS_EXPIRED)
     }
 
     /**
@@ -543,7 +538,7 @@ open class VideoLoaderController : BasePlayerController() {
     private fun isStreamsToRefresh(): Boolean {
         val video = getVideo()
 
-        return video != null && !video.isLive && isFormatOfVideo() && PlayerFailure.PROTOCOL_SABR == mFormatProtocol
+        return video != null && !video.isLive && isFormatOfVideo() && PROTOCOL_SABR == mFormatProtocol
                 && mStreamsExpireTimeMs > 0
     }
 
@@ -592,7 +587,7 @@ open class VideoLoaderController : BasePlayerController() {
         val player = getPlayer()
 
         // Another video, or the formats again (e.g. a reload), came meanwhile
-        if (player == null || !isFormatOfVideo() || videoId != mFormatVideoId || PlayerFailure.PROTOCOL_SABR != mFormatProtocol
+        if (player == null || !isFormatOfVideo() || videoId != mFormatVideoId || PROTOCOL_SABR != mFormatProtocol
             || !Helpers.equals(client, mFormatClient)
         ) {
             return
@@ -612,7 +607,7 @@ open class VideoLoaderController : BasePlayerController() {
         }
 
         if (reloadOnFailure) {
-            reloadVideo(0, VideoStart.REASON_STREAMS_REFRESH_FAILED)
+            reloadVideo(0, REASON_STREAMS_REFRESH_FAILED)
         }
     }
 
@@ -643,7 +638,7 @@ open class VideoLoaderController : BasePlayerController() {
             return
         }
 
-        openVideoInt(item, VideoStart.TRIGGER_SUGGESTION)
+        openVideoInt(item, TRIGGER_SUGGESTION)
 
         getPlayer()?.showControls(false)
     }
@@ -732,13 +727,12 @@ open class VideoLoaderController : BasePlayerController() {
         if (next != null) {
             openVideoInt(next, trigger)
         } else if (!current.isSynced) { // Maybe there's nothing left. E.g. when casting from phone
-            val isNextButton = VideoStart.TRIGGER_NEXT == trigger
-            val by = if (isNextButton) Plays.METADATA_NEXT else Plays.METADATA_END
+            val isNextButton = TRIGGER_NEXT == trigger
+            val by = if (isNextButton) SuggestionsController.METADATA_NEXT else SuggestionsController.METADATA_END
             // Of the load before this one, if it failed
             val error = mSuggestionsController?.getMetadataError()
 
             mSuggestionsController?.requestMetadata(current, by)
-            Plays.onNextWait(by)
             val context = getContext()
 
             if (context != null) {
@@ -768,11 +762,9 @@ open class VideoLoaderController : BasePlayerController() {
         val next = mSuggestionsController?.getNext()
 
         if (next != null) {
-            Plays.onNextWaitEnd(Plays.NEXT_WAIT_OPENED)
             openVideoInt(next, mNextWaitTrigger)
         } else if (current.isSynced) {
             // Nothing plays next (e.g. its suggestions are hidden): it stays, as with its metadata loaded before the end
-            Plays.onNextWaitEnd(Plays.NEXT_WAIT_NONE)
         } else if (mSuggestionsController?.isMetadataPending() == true) {
             Utils.postDelayed(mMetadataSync, 1_000)
         } else {
@@ -782,12 +774,10 @@ open class VideoLoaderController : BasePlayerController() {
             if (ofRow != null) {
                 // What YouTube plays next never came: the card after the video in the row it was opened from plays instead of nothing.
                 // YA5NJ51X: every /next refused for two days (Google's "automated queries" page), no autoplay, and Next did nothing.
-                Plays.onNextWaitEnd(Plays.NEXT_WAIT_ROW)
                 openVideoInt(ofRow, mNextWaitTrigger)
                 return
             }
 
-            Plays.onNextWaitEnd(Plays.NEXT_WAIT_GAVE_UP)
             val context = getContext()
 
             if (context != null) {
@@ -853,7 +843,6 @@ open class VideoLoaderController : BasePlayerController() {
         setNextPrefetchVideoId(null)
 
         if (mPrefetchedFormatInfo == null || !Helpers.equals(video.videoId, mPrefetchVideoId)) {
-            VideoStarts.onFetch(video.videoId) // a prefetch was timed when it started
             mFormatsAskedMs = System.currentTimeMillis()
         } else {
             mFormatsAskedMs = mPrefetchAskedMs
@@ -885,7 +874,6 @@ open class VideoLoaderController : BasePlayerController() {
             return
         }
 
-        VideoStarts.onFetch(videoId)
         mPrefetchAskedMs = System.currentTimeMillis()
         // Cached: its fetch isn't disposed with the load, which waits for it rather than fetching again
         val prefetched = getFormatInfoObserve(videoId).cache()
@@ -920,13 +908,7 @@ open class VideoLoaderController : BasePlayerController() {
 
         var bgImageUrl: String? = null
 
-        VideoStarts.onFormats(video.videoId, getClientName(formatInfo), formatInfo.createdTimeMs)
         // Before the video takes its formats' live state (see Video#sync): whether it was listed live
-        VideoStarts.onLiveState(
-            video.videoId,
-            VideoStarts.describeLiveState(formatInfo.isLive, formatInfo.isLiveContent, video.isLive)
-        )
-        VideoStarts.onClientReason(video.videoId, describeClientReason(video.videoId, getClientName(formatInfo)))
         video.sync(formatInfo)
 
         // Of the formats before, the same video's (e.g. a reload's) or another's
@@ -945,13 +927,9 @@ open class VideoLoaderController : BasePlayerController() {
         mSubtitlesLookupController?.onFormatInfo(video, formatInfo, mFormatClient)
         // The "Original language" subtitle row's language (see PlayerUIController#addOriginalOption)
         mPlayerUIController?.onFormatInfo(video, formatInfo)
-        VideoStarts.timeOpenStep(VideoStarts.STAGE_CENSORED_WORDS, null) {
-            mCensoredWordsController?.onFormatInfo(video, formatInfo)
-        }
+        mCensoredWordsController?.onFormatInfo(video, formatInfo)
         mSecondSubtitlesController?.onFormatInfo(video, formatInfo)
-        VideoStarts.timeOpenStep(VideoStarts.STAGE_END_SCREEN, null) {
-            mEndScreenController?.onFormatInfo(video, formatInfo)
-        }
+        mEndScreenController?.onFormatInfo(video, formatInfo)
 
         // Fix stretched video for a couple milliseconds (before the onVideoSizeChanged gets called)
         applyAspectRatio(formatInfo)
@@ -961,15 +939,10 @@ open class VideoLoaderController : BasePlayerController() {
         }
 
         if (formatInfo.isUnplayable) {
-            val failure = newFailure(PlayerFailure.KIND_UNPLAYABLE, formatInfo)
-
             if (isEmbedPlayer()) {
-                failure.action("finish_embed").record()
                 player.finish()
                 return
             }
-
-            failure.action("load_next_video").record()
 
             player.setTitle(formatInfo.playabilityReason)
             player.showProgressBar(false)
@@ -987,68 +960,57 @@ open class VideoLoaderController : BasePlayerController() {
             //}
         } else if (acceptAdaptiveFormats(formatInfo) && formatInfo.containsSabrFormats()) {
             Log.d(TAG, "Loading video in sabr format...")
-            mFormatProtocol = PlayerFailure.PROTOCOL_SABR
+            mFormatProtocol = PROTOCOL_SABR
             player.openSabr(formatInfo)
         } else if (acceptAdaptiveFormats(formatInfo) && formatInfo.containsDashFormats()) {
             Log.d(TAG, "Loading regular video in dash format...")
 
             if (formatInfo.hasExtendedHlsFormats() && isHlsMergeAllowed() && !hasNativePremiumFormats(formatInfo)) {
-                mFormatProtocol = PlayerFailure.PROTOCOL_DASH + "+" + PlayerFailure.PROTOCOL_HLS
+                mFormatProtocol = PROTOCOL_DASH + "+" + PROTOCOL_HLS
                 player.openMerged(formatInfo, formatInfo.hlsManifestUrl!!)
             } else {
-                mFormatProtocol = PlayerFailure.PROTOCOL_DASH
+                mFormatProtocol = PROTOCOL_DASH
                 player.openDash(formatInfo)
             }
         } else if (acceptDashLive(formatInfo)) {
             Log.d(TAG, "Loading live video (current or past live stream) in dash format...")
-            mFormatProtocol = PlayerFailure.PROTOCOL_DASH_LIVE
+            mFormatProtocol = PROTOCOL_DASH_LIVE
             player.openDashUrl(formatInfo.dashManifestUrl!!)
         } else if (formatInfo.isLive && formatInfo.containsHlsUrl()) {
             Log.d(TAG, "Loading live video (current or past live stream) in hls format...")
-            mFormatProtocol = PlayerFailure.PROTOCOL_HLS
+            mFormatProtocol = PROTOCOL_HLS
             player.openHlsUrl(formatInfo.hlsManifestUrl!!)
         } else if (formatInfo.containsUrlFormats()) {
             Log.d(TAG, "Loading url list video. This is always LQ...")
-            mFormatProtocol = PlayerFailure.PROTOCOL_URL_LIST
+            mFormatProtocol = PROTOCOL_URL_LIST
             player.openUrlList(formatInfo.createUrlList() ?: emptyList())
         } else {
             Log.d(TAG, "Empty format info received. Seems future live translation. No video data to pass to the player.")
-            val failure = newFailure(PlayerFailure.KIND_EMPTY_FORMATS, formatInfo)
-            addMediaDetails(failure, formatInfo)
-
             if (isLiveClientToSwitch(formatInfo)) {
                 // The client says the live stream plays and has nothing to play it from (e.g. TV for some music channels): the same
                 // client again would say the same
-                failure.action("switch_next_client_now").action("reload_video").record()
                 MessageHelpers.showLongMessage(
                     getContext(),
                     getContext()!!.getString(R.string.msg_live_no_media, mFormatClient ?: "YouTube")
                 )
                 YouTubeServiceManager.instance().switchNextClientNow()
-                reloadVideo(0, failure.kind)
+                reloadVideo(0, KIND_EMPTY_FORMATS)
                 isRefetched = true
             } else {
-                // Not started yet: a reload when it does is all there is to do
-                if (!isUpcoming(formatInfo)) {
-                    failure.action("reload_video").record()
-                } else {
-                    VideoStarts.onUpcoming(video.videoId)
-                }
-
                 val reason = formatInfo.playabilityReason
                 player.setTitle(reason ?: getContext()!!.getString(R.string.msg_no_media_retry))
                 player.showProgressBar(false)
                 mSuggestionsController?.loadSuggestions(getVideo())
                 bgImageUrl = getVideo()?.getBackgroundUrl()
                 player.showOverlay(true)
-                reloadVideo(getEmptyFormatsReloadMs(formatInfo, System.currentTimeMillis()), failure.kind)
+                reloadVideo(getEmptyFormatsReloadMs(formatInfo, System.currentTimeMillis()), KIND_EMPTY_FORMATS)
             }
         }
 
         // Where a live stream's segments begin, for its join (see VideoStateController#setLiveSegmentDurationUs): the manifest made of
         // the formats (SABR's, or DASH's) has one every segment duration from the start of its timeline. A DASH or HLS URL's isn't known.
         mVideoStateController?.let { stateController ->
-            val isMadeOfFormats = PlayerFailure.PROTOCOL_SABR == mFormatProtocol || PlayerFailure.PROTOCOL_DASH == mFormatProtocol
+            val isMadeOfFormats = PROTOCOL_SABR == mFormatProtocol || PROTOCOL_DASH == mFormatProtocol
             stateController.setLiveSegmentDurationUs(
                 getVideo()?.videoId,
                 if (formatInfo.isLive && isMadeOfFormats) formatInfo.segmentDurationUs.toLong() else -1L
@@ -1056,7 +1018,6 @@ open class VideoLoaderController : BasePlayerController() {
         }
 
         if (!isRefetched) {
-            VideoStarts.onProtocol(mFormatProtocol) // none: the video isn't played
         }
 
         scheduleStreamsRefresh()
@@ -1065,59 +1026,7 @@ open class VideoLoaderController : BasePlayerController() {
             mMembersSkips = 0 // one plays: the next run of members' videos is skipped again
         }
 
-        // Their average bitrates, before the player's tracks are known (see FormatAttempts#onTracks)
-        FormatAttempts.onFormats(if (mFormatProtocol != null) formatInfo.adaptiveFormats else null)
-        FormatAttempts.onSource(mFormatClient, mFormatProtocol)
-        FormatAttempts.onFormatsMade(formatInfo.createdTimeMs, mFormatsAskedMs)
         player.showBackground(bgImageUrl) // remove bg (if video playing) or set another bg
-    }
-
-    /**
-     * Why the video's formats came from another client than the order's first (see VideoStarts#onClientReason), null when they came from
-     * it
-     */
-    @Nullable
-    private fun describeClientReason(@Nullable videoId: String?, @Nullable client: String?): String? {
-        val order = MediaServiceData.instance().getClientOrder()
-
-        if (videoId == null || client == null || order.isEmpty() || client == order[0]) {
-            return null
-        }
-
-        if (client == getPickedClient()) {
-            return "picked in the player"
-        }
-
-        if (videoId == mPendingPickVideoId && client == mPendingPick) {
-            return "moved for the video"
-        }
-
-        // Moved for the video to another client, whose fetch gave nothing: which, and what it answered. KZT4NKF7 #14, V621CS34 #2: moved
-        // to VISIONOS, the reload ran TV_SAMSUNG, and nothing said why not VISIONOS.
-        if (videoId == mPendingPickVideoId && mPendingPick != null) {
-            return "moved for the video to " + describeClientAttempt(videoId, mPendingPick!!)
-        }
-
-        if (client == VideoClientPicks.get(getContext(), videoId)) {
-            return "remembered for the video"
-        }
-
-        // Tried after others: why those gave nothing
-        val failed = ArrayList<String>()
-
-        for (attempt in ClientAttempts.get(videoId)) {
-            if (client != attempt.client && ClientAttempts.RESULT_OK != attempt.result && failed.size < 4) {
-                failed.add(attempt.client.toString() + " " + attempt.result)
-            }
-        }
-
-        // Since when and how it is the run's: its failure is found by them. With the clients YouTube's bot check put after the others
-        // (see ServiceManager#describeClientsAtBotCheck): PQ34S8DM and GSBC0QCD read "the run's client" on VISIONOS and WEB, nothing
-        // telling that TV was at the bot check.
-        val botCheck = if (failed.isEmpty()) YouTubeServiceManager.instance().describeClientsAtBotCheck() else null
-        val runClient = "the run's client" + RunClient.describe() + (if (botCheck != null) " (" + botCheck + ")" else "")
-
-        return if (failed.isEmpty()) runClient else "after " + TextUtils.join(", ", failed)
     }
 
     /**
@@ -1155,7 +1064,7 @@ open class VideoLoaderController : BasePlayerController() {
     open fun getFormatClient(): String? = if (isFormatOfVideo()) mFormatClient else null
 
     /**
-     * See PlayerFailure.PROTOCOL_ constants. Of the video playing (or failing to): null when it has none yet.
+     * See PROTOCOL_ constants. Of the video playing (or failing to): null when it has none yet.
      */
     open fun getFormatProtocol(): String? = if (isFormatOfVideo()) mFormatProtocol else null
 
@@ -1231,7 +1140,7 @@ open class VideoLoaderController : BasePlayerController() {
         mPickedClientVideoId = video.videoId
         mIsPickedClientFallbackShown = false
         YouTubeServiceManager.instance().pickClient(video.videoId, client)
-        reloadVideo(0, VideoStart.REASON_PICK_CLIENT)
+        reloadVideo(0, REASON_PICK_CLIENT)
     }
 
     /**
@@ -1524,7 +1433,6 @@ open class VideoLoaderController : BasePlayerController() {
         MessageHelpers.showLongMessage(getContext(), getContext()!!.getString(R.string.msg_potoken_network_failure, failure))
         // Told in the start's record too (see VideoStarts#onNotice)
         val video = getVideo()
-        VideoStarts.onNotice(if (video != null) video.videoId else null, "poToken: " + failure)
     }
 
     /**
@@ -1564,60 +1472,6 @@ open class VideoLoaderController : BasePlayerController() {
         for (i in 0 until switches) {
             YouTubeServiceManager.instance().switchNextClientNow()
         }
-    }
-
-    /**
-     * Of a video that has no formats to play
-     */
-    private fun newFailure(kind: String, formatInfo: MediaItemFormatInfo): PlayerFailure {
-        val video = getVideo()
-
-        return addPickedClient(
-            PlayerFailure.create(getContext()!!, kind)
-                .video(video)
-                .embed(isEmbedPlayer())
-                .source(mFormatClient, null)
-                .playability(formatInfo.playabilityStatus, formatInfo.playabilityReason)
-                .clientAttempts(if (video != null) ClientAttempts.get(video.videoId) else null)
-        )
-    }
-
-    /**
-     * The client picked in the player for the video, when there's one (see pickClient): its attempt comes first, not the order's
-     */
-    fun addPickedClient(failure: PlayerFailure): PlayerFailure {
-        val picked = getPickedClient()
-
-        if (picked != null) {
-            failure.detail("pickedClient", picked)
-        }
-
-        // Moved for the video to a client that didn't run (its fetch gave nothing): which, and what it answered, e.g. "VISIONOS http_403"
-        // (KZT4NKF7 #14, V621CS34 #2: the failures after the move were TV_SAMSUNG's, and nothing said why not VISIONOS)
-        val video = getVideo()
-
-        if (video != null && video.videoId != null && video.videoId == mPendingPickVideoId && mPendingPick != null
-            && isFormatOfVideo() && mPendingPick != mFormatClient
-        ) {
-            failure.detail("movedClientFailed", describeClientAttempt(video.videoId!!, mPendingPick!!))
-        }
-
-        return failure
-    }
-
-    /**
-     * The client's last attempt at the video, e.g. "VISIONOS http_403", "VISIONOS unplayable", "VISIONOS not asked" for none
-     */
-    private fun describeClientAttempt(videoId: String, client: String): String {
-        var result: String? = null
-
-        for (attempt in ClientAttempts.get(videoId)) {
-            if (client == attempt.client) {
-                result = attempt.result
-            }
-        }
-
-        return client + " " + (result ?: "not asked")
     }
 
     /**
@@ -1775,7 +1629,8 @@ open class VideoLoaderController : BasePlayerController() {
             mStartTrigger = trigger
 
             if (!isEmbedPlayer()) { // a card's preview isn't timed
-                VideoStarts.start(item.videoId, trigger)
+                sIsStartInProgress = true
+                YouTubeServiceManager.instance().setStartInProgress(true)
             }
 
             // NOTE: Next clicked: instant playback even a mix
@@ -1799,7 +1654,7 @@ open class VideoLoaderController : BasePlayerController() {
     fun skipMembersVideo(video: Video?): Boolean {
         val startVideo = mStartVideo
         val isStartedAsNext = video != null && startVideo != null && Helpers.equals(video.videoId, startVideo.videoId)
-                && Helpers.equalsAny(mStartTrigger, VideoStart.TRIGGER_AUTOPLAY, VideoStart.TRIGGER_NEXT)
+                && Helpers.equalsAny(mStartTrigger, TRIGGER_AUTOPLAY, TRIGGER_NEXT)
 
         if (getPlayer() == null || video == null || !isStartedAsNext) {
             return false
@@ -1825,7 +1680,7 @@ open class VideoLoaderController : BasePlayerController() {
         }
 
         if (hasNext) {
-            loadNext(VideoStart.TRIGGER_AUTOPLAY)
+            loadNext(TRIGGER_AUTOPLAY)
         } else {
             mMembersSkipVideoId = video.videoId
             mSuggestionsController?.loadSuggestions(video)
@@ -1896,7 +1751,7 @@ open class VideoLoaderController : BasePlayerController() {
         val step = getEndStep(video, playbackMode)
 
         if (step == END_NEXT) {
-            loadNext(VideoStart.TRIGGER_AUTOPLAY)
+            loadNext(TRIGGER_AUTOPLAY)
             return
         }
 
@@ -1912,11 +1767,11 @@ open class VideoLoaderController : BasePlayerController() {
             PlayerConstants.PLAYBACK_MODE_ONE -> {
                 if (Build.VERSION.SDK_INT <= 19) {
                     // Fix frozen image on Android 4
-                    restartEngine(VideoStart.REASON_REPEAT)
+                    restartEngine(REASON_REPEAT)
                 } else if (!getPlayer()!!.containsMedia()) {
                     // An error ended it (see ErrorFixerController): a seek doesn't play an idle player. Reloaded from its start.
                     getStateService().save(State(video, 0L, getPlayer()!!.getDurationMs(), getPlayer()!!.getSpeed()))
-                    reloadVideo(VideoStart.REASON_REPEAT)
+                    reloadVideo(REASON_REPEAT)
                 } else {
                     getPlayer()!!.setPositionMs(0)
                 }
@@ -2290,7 +2145,7 @@ open class VideoLoaderController : BasePlayerController() {
         val group = getVideo()!!.getGroup() // Get the VideoGroup (playlist)
 
         if (group != null && !group.isEmpty() && getVideo()!!.belongsToSamePlaylistGroup()) {
-            openVideoInt(group.get(0), VideoStart.TRIGGER_AUTOPLAY)
+            openVideoInt(group.get(0), TRIGGER_AUTOPLAY)
         } else {
             Log.e(TAG, "VideoGroup is null or empty. Can't restart playlist.")
             stopPlayback()
@@ -2542,21 +2397,21 @@ open class VideoLoaderController : BasePlayerController() {
     }
 
     companion object {
-        /**
-         * What the formats had, for the failure of one that gave nothing. Static as the tests read it by reflection.
-         */
-        @JvmStatic
-        private fun addMediaDetails(failure: PlayerFailure, formatInfo: MediaItemFormatInfo) {
-            failure.detail("live", formatInfo.isLive)
-                .detail("liveContent", formatInfo.isLiveContent)
-                .detail("startTimeMs", formatInfo.startTimeMs)
-                .detail("sabrFormats", formatInfo.containsSabrFormats())
-                .detail("dashFormats", formatInfo.containsDashFormats())
-                .detail("hlsManifest", formatInfo.containsHlsUrl())
-                .detail("dashManifest", formatInfo.containsDashUrl())
-                .detail("urlFormats", formatInfo.containsUrlFormats())
-                .detail("serverAbrUrl", formatInfo.serverAbrStreamingUrl != null)
-        }
+        const val PROTOCOL_DASH = "dash"
+        const val PROTOCOL_SABR = "sabr"
+        const val PROTOCOL_DASH_LIVE = "dash_live"
+        const val PROTOCOL_HLS = "hls"
+        const val PROTOCOL_URL_LIST = "url_list"
+
+        private const val TRIGGER_AUTOPLAY = "autoplay"
+        private const val TRIGGER_NEXT = "next"
+        private const val TRIGGER_PREVIOUS = "previous"
+        private const val TRIGGER_SUGGESTION = "suggestion"
+        private const val REASON_STREAMS_EXPIRED = "streams_expired"
+        private const val REASON_STREAMS_REFRESH_FAILED = "streams_refresh_failed"
+        private const val REASON_PICK_CLIENT = "pick_client"
+        private const val REASON_REPEAT = "repeat"
+        private const val KIND_EMPTY_FORMATS = "empty_formats"
 
     /**
      * A premiere or a live stream that hasn't started (e.g. "Premieres in 88 minutes")
@@ -2787,6 +2642,12 @@ open class VideoLoaderController : BasePlayerController() {
         private var sNextPrefetchVideoId: String? = null
 
         /**
+         * A video start goes on: its formats are being fetched and switched in.
+         */
+        @Volatile
+        private var sIsStartInProgress = false
+
+        /**
          * The poToken's network failures said this run (see showPoTokenNetworkFailure), e.g. "TLS failed (www.google.com)"
          */
         private val sToldPoTokenFailures: MutableSet<String> = HashSet()
@@ -2832,7 +2693,7 @@ open class VideoLoaderController : BasePlayerController() {
         private fun startFocusPrefetch(videoId: String) {
             sFocusPendingVideoId = null
 
-            if (!isPrefetchAllowedNow() || VideoStarts.isStartInProgress()) {
+            if (!isPrefetchAllowedNow() || sIsStartInProgress) {
                 return
             }
 

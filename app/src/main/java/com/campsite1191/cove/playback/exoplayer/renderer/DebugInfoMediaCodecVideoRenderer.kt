@@ -16,7 +16,6 @@ import androidx.media3.exoplayer.source.chunk.ChunkSampleStream
 import androidx.media3.exoplayer.video.MediaCodecVideoRenderer
 import androidx.media3.exoplayer.video.VideoRendererEventListener
 import com.campsite1191.cove.playback.autoframerate.VideoFrameRateHint
-import com.campsite1191.cove.diagnostics.TunneledFrames
 import com.campsite1191.cove.playback.exoplayer.ExoUtils
 import com.campsite1191.cove.playback.exoplayer.other.KeyframeResume
 import java.nio.ByteBuffer
@@ -376,31 +375,6 @@ open class DebugInfoMediaCodecVideoRenderer : MediaCodecVideoRenderer {
      */
     fun isTunneling(): Boolean {
         return mIsTunneling
-    }
-
-    /**
-     * Where a tunneled decoder is at against the position, null when it isn't tunneled: the frames it shows aren't the renderer's to
-     * see, only what it says it showed (see MediaCodec.OnFrameRenderedListener). A picture that stands still while the position moves
-     * is told apart by it: the frames given ahead and not shown (late, dropped by the decoder), or none given.
-     */
-    fun getTunneledFrames(): TunneledFrames? {
-        if (!mIsTunneling) {
-            return null
-        }
-
-        val positionUs = mPositionUs
-        val shownUs = mLastShownUs
-        val shownAtMs = mLastShownAtMs
-        val queuedUs = mLastQueuedUs
-        val keyframeBehindUs = mKeyframeBehindUs
-        val hasPosition = positionUs != C.TIME_UNSET
-
-        return TunneledFrames(
-            if (hasPosition && shownUs != C.TIME_UNSET) (positionUs - shownUs) / 1_000 else null,
-            if (shownAtMs >= 0) SystemClock.elapsedRealtime() - shownAtMs else null,
-            if (hasPosition && queuedUs != C.TIME_UNSET) (queuedUs - positionUs) / 1_000 else null,
-            if (keyframeBehindUs != C.TIME_UNSET) keyframeBehindUs / 1_000 else null
-        )
     }
 
     /**

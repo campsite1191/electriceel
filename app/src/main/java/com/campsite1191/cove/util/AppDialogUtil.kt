@@ -28,7 +28,6 @@ import com.campsite1191.cove.presenter.PlaybackPresenter
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter.VideoMenuCallback
 import com.campsite1191.cove.view.PlaybackView
 import com.campsite1191.cove.view.ViewManager
-import com.campsite1191.cove.diagnostics.PlayerCommands
 import com.campsite1191.cove.playback.exoplayer.other.SubtitleManager.SubtitleStyle
 import com.campsite1191.cove.manager.AppDataSourceManager
 import com.campsite1191.cove.manager.MediaServiceManager
@@ -771,17 +770,6 @@ class AppDialogUtil private constructor() {
             return if (AppClient.valueOf(client).isAuthSupported) context.getString(R.string.client_signed_in, client) else client
         }
 
-        /**
-         * The user's pick of the engine, a command of the video playing (see PlayerCommands#onEngine)
-         */
-        private fun onEnginePicked(context: Context, dataSource: Int) {
-            val player = PlaybackPresenter.instance(context).getPlayer()
-            PlayerCommands.onEngine(
-                Utils.getNetworkEngineId(dataSource), PlayerCommands.SOURCE_APP,
-                if (player != null) player.getPositionMs() else -1L
-            )
-        }
-
         @JvmStatic
         fun createNetworkEngineCategory(context: Context, onModeSelected: Runnable): OptionCategory {
             val playerTweaksData = PlayerTweaksData.instance(context)
@@ -793,7 +781,6 @@ class AppDialogUtil private constructor() {
                     context.getString(R.string.default_stack_desc),
                     { _ ->
                         playerTweaksData.setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_DEFAULT)
-                        onEnginePicked(context, PlayerTweaksData.PLAYER_DATA_SOURCE_DEFAULT)
                         onModeSelected.run()
                     },
                     playerTweaksData.playerDataSource == PlayerTweaksData.PLAYER_DATA_SOURCE_DEFAULT
@@ -806,7 +793,6 @@ class AppDialogUtil private constructor() {
                     context.getString(R.string.cronet_desc),
                     { _ ->
                         playerTweaksData.setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET)
-                        onEnginePicked(context, PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET)
                         onModeSelected.run()
                     },
                     playerTweaksData.playerDataSource == PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET
@@ -819,7 +805,6 @@ class AppDialogUtil private constructor() {
                     context.getString(R.string.okhttp_desc),
                     { _ ->
                         playerTweaksData.setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP)
-                        onEnginePicked(context, PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP)
                         onModeSelected.run()
                     },
                     playerTweaksData.playerDataSource == PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP

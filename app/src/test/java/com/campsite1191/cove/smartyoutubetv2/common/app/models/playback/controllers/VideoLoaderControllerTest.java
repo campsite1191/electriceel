@@ -10,9 +10,6 @@ import com.campsite1191.cove.playback.models.listener.PlayerEventListener;
 import com.campsite1191.cove.playback.models.manager.PlayerConstants;
 import com.campsite1191.cove.playback.models.service.VideoStateService;
 import com.campsite1191.cove.view.PlaybackView;
-import com.campsite1191.cove.diagnostics.PlayerFailure;
-import com.campsite1191.cove.diagnostics.PlayerFailureLog;
-import com.campsite1191.cove.diagnostics.Plays;
 import com.campsite1191.cove.manager.VideoClientPicks;
 import com.campsite1191.cove.config.prefs.PlayerTweaksData;
 import com.campsite1191.cove.util.Utils;
@@ -60,12 +57,10 @@ import static org.robolectric.Shadows.shadowOf;
 public class VideoLoaderControllerTest {
     @Rule
     public TemporaryFolder mFolder = new TemporaryFolder();
-    private PlayerFailureLog mLog;
     private int mSavedEngine;
 
     @Before
     public void setUp() {
-        mLog = PlayerFailureLog.useForTesting(mFolder.getRoot());
         // Cronet can't load under Robolectric
         mSavedEngine = PlayerTweaksData.instance(RuntimeEnvironment.getApplication()).getPlayerDataSource();
         PlayerTweaksData.instance(RuntimeEnvironment.getApplication()).setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP);
@@ -73,7 +68,6 @@ public class VideoLoaderControllerTest {
 
     @After
     public void tearDown() {
-        PlayerFailureLog.useForTesting(null);
         PlayerTweaksData.instance(RuntimeEnvironment.getApplication()).setPlayerDataSource(mSavedEngine);
         YouTubeServiceManager.instance().clearPickedClient();
         Utils.sHandler.removeCallbacksAndMessages(null);
@@ -146,48 +140,6 @@ public class VideoLoaderControllerTest {
 
         assertEquals(1, ShadowToast.shownToastCount());
         assertEquals("WEB can't play this video. Playing it with WEB_SAFARI", ShadowToast.getTextOfLatestToast());
-    }
-
-    /**
-     * Its attempts begin with the picked client, not the order's first
-     */
-    @Test
-    public void aFailureSaysWhichClientWasPicked() throws Exception {
-        PlayingController controller = new PlayingController(video("bNAlycU0Xzg"));
-        assertNull(controller.getPickedClient());
-
-        controller.pickClient("WEB");
-        controller.addPickedClient(PlayerFailure.create(RuntimeEnvironment.getApplication(), PlayerFailure.KIND_EMPTY_FORMATS)).record();
-
-        assertEquals("WEB", mLog.readAll().get(0).getJSONObject("details").getString("pickedClient"));
-    }
-
-    /**
-     * KZT4NKF7 #14, V621CS34 #2: moved to VISIONOS, the reload ran TV_SAMSUNG, and its failures didn't say why not VISIONOS. They say
-     * which client the video was moved to and what it answered.
-     */
-    @Test
-    public void aFailureAfterAMoveToAClientThatDidntRunSaysWhatItAnswered() throws Exception {
-        PlayingController controller = new PlayingController(video("--3Ga7i6XdE"));
-        ClientAttempts.clear("--3Ga7i6XdE");
-        ClientAttempts.record("--3Ga7i6XdE", ClientAttempts.Attempt.http("VISIONOS", 403));
-        ClientAttempts.record("--3Ga7i6XdE", ClientAttempts.Attempt.ok("TV_SAMSUNG"));
-        setField(controller, "mFormatVideoId", "--3Ga7i6XdE");
-        setField(controller, "mFormatClient", "TV_SAMSUNG");
-        setField(controller, "mPendingPick", "VISIONOS");
-        setField(controller, "mPendingPickVideoId", "--3Ga7i6XdE");
-
-        try {
-            controller.addPickedClient(PlayerFailure.create(RuntimeEnvironment.getApplication(), PlayerFailure.KIND_TRACK_LOAD_ERROR)).record();
-            // Where it was moved to ran: nothing more said
-            setField(controller, "mFormatClient", "VISIONOS");
-            controller.addPickedClient(PlayerFailure.create(RuntimeEnvironment.getApplication(), PlayerFailure.KIND_TRACK_LOAD_ERROR)).record();
-
-            assertEquals("VISIONOS http_403", mLog.readAll().get(0).getJSONObject("details").getString("movedClientFailed"));
-            assertFalse(mLog.readAll().get(1).has("details") && mLog.readAll().get(1).getJSONObject("details").has("movedClientFailed"));
-        } finally {
-            ClientAttempts.clear("--3Ga7i6XdE");
-        }
     }
 
     /**
@@ -296,34 +248,6 @@ public class VideoLoaderControllerTest {
 
         assertFalse(isLiveClientToSwitch(controller, formatInfo(false, "OK")));
         assertFalse(isLiveClientToSwitch(controller, formatInfo(true, "LIVE_STREAM_OFFLINE")));
-    }
-
-    /**
-     * What the answer had, of what the player plays from: tells TV's SABR-only answer from an empty one
-     */
-    @Test
-    public void anEmptyFormatsFailureSaysWhatTheFormatsHad() throws Exception {
-        Map<String, Object> values = new HashMap<>();
-        values.put("isLive", true);
-        values.put("getStartTimeMs", 0L);
-        values.put("containsSabrFormats", true);
-        values.put("getServerAbrStreamingUrl", "https://rr1---sn-test.googlevideo.com/videoplayback");
-        PlayerFailure failure = PlayerFailure.create(RuntimeEnvironment.getApplication(), PlayerFailure.KIND_EMPTY_FORMATS);
-
-        Method method = VideoLoaderController.class.getDeclaredMethod("addMediaDetails", PlayerFailure.class, MediaItemFormatInfo.class);
-        method.setAccessible(true);
-        method.invoke(null, failure, formatInfo(values));
-        failure.record();
-
-        JSONObject details = mLog.readAll().get(0).getJSONObject("details");
-        assertTrue(details.getBoolean("live"));
-        assertEquals(0, details.getLong("startTimeMs"));
-        assertTrue(details.getBoolean("sabrFormats"));
-        assertFalse(details.getBoolean("dashFormats"));
-        assertFalse(details.getBoolean("hlsManifest"));
-        assertFalse(details.getBoolean("dashManifest"));
-        assertFalse(details.getBoolean("urlFormats"));
-        assertTrue(details.getBoolean("serverAbrUrl"));
     }
 
     /**
@@ -451,36 +375,6 @@ public class VideoLoaderControllerTest {
     }
 
     /**
-     * Paused (onPlay sees to them when it plays again), or not over SABR (a URL's streams are fetched again by a reload): not fetched
-     * while it plays. Not played on with, the server's ask for a reload at their expiry reloads it, as before.
-     */
-    @Test
-    public void streamsAreOnlyFetchedAgainWhileASabrVideoPlays() throws Exception {
-        long expireTimeMs = System.currentTimeMillis() + VideoLoaderController.STREAMS_REFRESH_BEFORE_EXPIRY_MS + 1_000;
-        StreamsController paused = new StreamsController(video("Y_K5gB18npY"), false, true);
-        setSabrFormats(paused, "Y_K5gB18npY", expireTimeMs);
-        scheduleStreamsRefresh(paused);
-
-        StreamsController dash = new StreamsController(video("Y_K5gB18npY"), true, true);
-        setSabrFormats(dash, "Y_K5gB18npY", expireTimeMs);
-        setField(dash, "mFormatProtocol", PlayerFailure.PROTOCOL_DASH);
-        scheduleStreamsRefresh(dash);
-
-        StreamsController notTaken = new StreamsController(video("Y_K5gB18npY"), true, false);
-        setSabrFormats(notTaken, "Y_K5gB18npY", expireTimeMs);
-        notTaken.mFetched = streams("TV", expireTimeMs + 6 * 60 * 60_000L);
-        scheduleStreamsRefresh(notTaken);
-
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2));
-
-        assertEquals(0, paused.mFetches);
-        assertEquals(0, dash.mFetches);
-        assertEquals(1, notTaken.mFetches);
-        assertEquals(0, notTaken.mReloads);
-        assertEquals(expireTimeMs, getField(notTaken, "mStreamsExpireTimeMs"));
-    }
-
-    /**
      * A stopped video is left a second before its end. At its length, whole seconds past its media (9lKpEOEbr0U: 1972 s of
      * 1971.719 s), the player never got ready over DASH, and the stall check reloaded it from 0:00
      */
@@ -593,115 +487,6 @@ public class VideoLoaderControllerTest {
         shadowOf(Looper.getMainLooper()).idle();
 
         assertTrue(opened[0] == video && video.fromReload);
-    }
-
-    /**
-     * DQCZYZHS #47: a 30 s wait's reload ran 14 s after the video played again, and restarted it. The reload at the end of a wait is
-     * dropped when the video plays before it; another reload isn't.
-     */
-    @Test
-    public void aWaitsReloadIsDroppedWhenTheVideoPlaysBeforeIt() {
-        Video video = video("_HIVkXSExo4");
-        int[] opened = {0};
-        PlaybackView player = stub(PlaybackView.class, Collections.<String, Object>singletonMap("isEngineInitialized", true));
-        TestController controller = new TestController(video) {
-            @Override
-            public PlaybackView getPlayer() {
-                return player;
-            }
-
-            @Override
-            protected PlayerEventListener getMainController() {
-                return (PlayerEventListener) Proxy.newProxyInstance(PlayerEventListener.class.getClassLoader(),
-                        new Class<?>[]{PlayerEventListener.class}, (proxy, method, args) -> {
-                            if ("onNewVideo".equals(method.getName())) {
-                                opened[0]++;
-                            }
-
-                            return method.getReturnType() == boolean.class ? false : null;
-                        });
-            }
-        };
-
-        controller.reloadVideoAfterWait(30_000, PlayerFailure.KIND_STALL);
-        idle(16_000);
-        assertTrue(controller.isFixPending());
-        assertTrue(controller.cancelWaitReload());
-        assertFalse(controller.isFixPending());
-        idle(30_000);
-        assertEquals(0, opened[0]);
-
-        controller.reloadVideo(5_000, PlayerFailure.KIND_STALL);
-        assertFalse("not a wait's", controller.cancelWaitReload());
-        idle(5_000);
-        assertEquals(1, opened[0]);
-
-        // Its time came: run
-        controller.reloadVideoAfterWait(5_000, PlayerFailure.KIND_STALL);
-        idle(5_000);
-        assertEquals(2, opened[0]);
-        assertFalse(controller.cancelWaitReload());
-    }
-
-    /**
-     * A key pressed while the error fixer's engine restart waits puts it off till the keys stop (RESTART_AFTER_KEYS_MS), never sooner
-     * than it was due, and it's still a fix pending meanwhile. Cancelled, the fixes that end in restart_engine never ran while the user
-     * pressed keys (TZGYENAR #2, D5ZZKPFW #1 and #3, EQ82C19S #1; GJ60PAC4 #2 played on the dropping format 17 min after).
-     */
-    @Test
-    public void aKeyPressPutsTheFixersRestartOffTillTheKeysStop() {
-        RestartController controller = new RestartController(video("9TJXo63g6JA"));
-
-        // Due in 5 s, a key 1 s in: at its time
-        controller.restartEngine(5_000, PlayerFailure.KIND_STALL);
-        idle(1_000);
-        controller.onKeyDown(KeyEvent.KEYCODE_DPAD_DOWN);
-        assertTrue(controller.isFixPending());
-        idle(3_999);
-        assertEquals(0, controller.mRestarts);
-        idle(1);
-        assertEquals(1, controller.mRestarts);
-
-        // Due in 1 s, a key every 0.9 s: once they stop
-        controller.restartEngine(1_000, PlayerFailure.KIND_STALL);
-
-        for (int i = 0; i < 3; i++) {
-            idle(900);
-            controller.onKeyDown(KeyEvent.KEYCODE_DPAD_DOWN);
-        }
-
-        idle(VideoLoaderController.RESTART_AFTER_KEYS_MS - 1);
-        assertEquals(1, controller.mRestarts);
-        assertTrue(controller.isFixPending());
-        idle(1);
-        assertEquals(2, controller.mRestarts);
-        assertFalse(controller.isFixPending());
-    }
-
-    /**
-     * What a key still cancels: a restart without a reason, as upstream does for the user's navigation. One with a reason the keys put
-     * off is cancelled only as the other fixes are (e.g. the live stream it was for ended, see ErrorFixerController#checkLiveEnd).
-     */
-    @Test
-    public void aKeyPressCancelsOnlyARestartWithoutAReason() {
-        RestartController controller = new RestartController(video("9TJXo63g6JA"));
-
-        controller.restartEngine(1_000);
-        controller.onKeyDown(KeyEvent.KEYCODE_DPAD_DOWN);
-        assertFalse(controller.isFixPending());
-        idle(10_000);
-        assertEquals(0, controller.mRestarts);
-
-        controller.restartEngine(1_000, PlayerFailure.KIND_STALL);
-        controller.onKeyDown(KeyEvent.KEYCODE_DPAD_DOWN);
-        controller.cancelPendingFixes();
-        idle(10_000);
-        assertEquals(0, controller.mRestarts);
-
-        controller.restartEngine(1_000, PlayerFailure.KIND_STALL);
-        controller.onKeyDown(KeyEvent.KEYCODE_DPAD_DOWN);
-        idle(10_000);
-        assertEquals(1, controller.mRestarts);
     }
 
     /**
@@ -822,7 +607,7 @@ public class VideoLoaderControllerTest {
 
         applyPlaybackMode(controller, PlayerConstants.PLAYBACK_MODE_ALL);
 
-        assertEquals(Collections.singletonList(Plays.METADATA_END), controller.mSuggestions.mRequests);
+        assertEquals(Collections.singletonList(SuggestionsController.METADATA_END), controller.mSuggestions.mRequests);
         assertEquals("Can't load the next video: HTTP 429 (www.youtube.com). Trying again…", ShadowToast.getTextOfLatestToast());
 
         // Still loading: it waits
@@ -861,7 +646,7 @@ public class VideoLoaderControllerTest {
         controller.mSuggestions.mIsPending = true;
         controller.loadNext();
 
-        assertEquals(Arrays.asList(Plays.METADATA_END, Plays.METADATA_NEXT), controller.mSuggestions.mRequests);
+        assertEquals(Arrays.asList(SuggestionsController.METADATA_END, SuggestionsController.METADATA_NEXT), controller.mSuggestions.mRequests);
         controller.mSuggestions.mIsPending = false;
         controller.mSuggestions.mNext = video("next");
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1));
@@ -942,7 +727,7 @@ public class VideoLoaderControllerTest {
 
     private static void setSabrFormats(VideoLoaderController controller, String videoId, long streamsExpireTimeMs) throws Exception {
         setFormats(controller, videoId, streamsExpireTimeMs);
-        setField(controller, "mFormatProtocol", PlayerFailure.PROTOCOL_SABR);
+        setField(controller, "mFormatProtocol", VideoLoaderController.PROTOCOL_SABR);
         setField(controller, "mFormatClient", "TV");
     }
 

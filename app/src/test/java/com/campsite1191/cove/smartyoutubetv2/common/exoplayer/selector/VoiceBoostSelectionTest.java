@@ -12,7 +12,6 @@ import androidx.media3.exoplayer.trackselection.ExoTrackSelection.Definition;
 import androidx.media3.datasource.DataSpec;
 import androidx.media3.datasource.HttpDataSource;
 import androidx.media3.common.MimeTypes;
-import com.campsite1191.cove.diagnostics.PlayerFailure;
 import com.campsite1191.cove.playback.exoplayer.errors.TrackErrorFixer;
 import com.campsite1191.cove.playback.exoplayer.selector.track.MediaTrack;
 
@@ -119,7 +118,7 @@ public class VoiceBoostSelectionTest {
         TrackErrorFixer fixer = new TrackErrorFixer(mManager);
         // A live stream's segment not there: another codec (a regular video's 503 isn't one, every format fails it)
         boolean isFixed = fixer.fixError(new InvalidResponseCodeException(404, null, null, Collections.emptyMap(),
-                new DataSpec(Uri.parse("https://example.com/videoplayback/mime/audio")), null), PlayerFailure.TRACK_AUDIO);
+                new DataSpec(Uri.parse("https://example.com/videoplayback/mime/audio")), null), TrackErrorFixer.TRACK_AUDIO);
 
         assertTrue(isFixed);
         MediaTrack selected = mManager.getSelectedTrack(TrackSelectorManager.RENDERER_INDEX_AUDIO);

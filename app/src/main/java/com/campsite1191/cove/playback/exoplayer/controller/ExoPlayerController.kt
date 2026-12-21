@@ -36,21 +36,7 @@ import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.controllers.LiveEdge
 import com.campsite1191.cove.playback.models.listener.PlayerEventListener
 import com.campsite1191.cove.playback.autoframerate.VideoFrameRateHint
-import com.campsite1191.cove.diagnostics.Connections
-import com.campsite1191.cove.diagnostics.FormatAttempts
-import com.campsite1191.cove.diagnostics.HeapContents
-import com.campsite1191.cove.diagnostics.LastState
-import com.campsite1191.cove.diagnostics.LoadErrors
-import com.campsite1191.cove.diagnostics.MainThreadHolds
-import com.campsite1191.cove.diagnostics.PlaybackHealth
-import com.campsite1191.cove.diagnostics.PlaybackSpeed
-import com.campsite1191.cove.diagnostics.PlaybackThreadHolds
-import com.campsite1191.cove.diagnostics.PlayerCommands
-import com.campsite1191.cove.diagnostics.PlayerFailure
-import com.campsite1191.cove.diagnostics.Plays
-import com.campsite1191.cove.diagnostics.RendererWaits
-import com.campsite1191.cove.diagnostics.VideoDecoderState
-import com.campsite1191.cove.diagnostics.VideoStarts
+import com.campsite1191.cove.playback.exoplayer.CrawlCutDataSource
 import com.campsite1191.cove.playback.exoplayer.ExoUtils
 import com.campsite1191.cove.playback.exoplayer.PlayerMediaSourceFactory
 import com.campsite1191.cove.playback.exoplayer.errors.LiveSegmentsGone
@@ -103,6 +89,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
             val video = getVideo()
             video != null && video.isLive
         }
+        setVideoId { getVideo()?.videoId }
     }
     private val frameStepper = FrameStepper { positionMs -> onFramePositionChanged(positionMs) }
     private val rangeMuter = RangeMuter { muted -> onMuteChanged(muted) }
@@ -127,30 +114,10 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
      * The player's, for its tunneling (see #applyTunnelingForSpeed), null before it's set
      */
     private var trackSelector: DefaultTrackSelector? = null
-    private val health = PlaybackHealth()
-
-    private val healthCheck: Runnable = Runnable { checkHealth() }
-
-    /**
-     * When the next check of the playback is due ([SystemClock.elapsedRealtime]), -1 for none: one that runs later tells how
-     * late (see #postHealthCheck)
-     */
-    private var healthCheckDueMs = -1L
-
-    /**
-     * Where the player was when the seeks going on began (see AnalyticsListener#onSeekStarted), -1 when unknown. Main thread only.
-     */
-    private var seekFromMs = -1L
-
     /**
      * A seek's discontinuity came, its end not told yet (see #onSeekProcessed). Main thread only.
      */
     private var isSeekPending = false
-
-    /**
-     * It played since the player was prepared with its source: playing again is a resume (see PlaybackHealth#onResumed), not the start
-     */
-    private var hasPlayedSource = false
 
     /**
      * Of the SABR source prepared, null for another source: its streams can be fetched again (see refreshSabr)
@@ -161,21 +128,6 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
      * The video has a surface to be shown on. Without one (e.g. the sound plays on in the background) no frame is rendered.
      */
     private var hasSurface = false
-
-    /**
-     * Since the source was prepared, the times the surface was lost (see #onSurfaceSizeChanged) and when it last was; when the surface
-     * went, -1 while it has one or it's not known (none since the player was set). Main thread only.
-     */
-    private var surfaceLosses = 0
-    private var lastSurfaceLossMs = -1L
-    private var surfaceLostAtMs = -1L
-
-    /**
-     * The video decoder's counters, from its enabling (see AnalyticsListener#onDecoderEnabled), and the frames dropped told of them so
-     * far: the rest is told at a release (see #flushDroppedFrames). Null for none. Main thread only.
-     */
-    private var dropCounters: DecoderCounters? = null
-    private var toldDrops = 0L
 
     /**
      * Of the player set (see setVideoRenderer): the frames it decoded to reach a position
@@ -228,7 +180,6 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
      * VideoStarts#onKeyframeResume): a re-check's says it after it
      */
     private var keyframeRechecks = 0
-    private var keyframeDecision: String? = null
     private val keyframeRecheck = Runnable { recheckKeyframe() }
 
     /**
@@ -246,114 +197,15 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
      * and the throughput of the segments
      */
     private val diagnosticsListener = object : AnalyticsListener {
-        override fun onRenderedFirstFrame(
-            eventTime: AnalyticsListener.EventTime,
-            surface: Any,
-            renderedFrameTimeUs: Long
-        ) {
-            FormatAttempts.onVideoRendered()
-            VideoStarts.onFirstFrame(getFirstFrame())
-        }
-
         override fun onSurfaceSizeChanged(eventTime: AnalyticsListener.EventTime, width: Int, height: Int) {
             // 0x0 is none. A surface of a size not known yet is -1x-1.
             val hasSurface = width != 0 || height != 0
-            val nowMs = SystemClock.elapsedRealtime()
-
-            // Lost: told with the health failures (see #addSamplingDetails)
-            if (this@ExoPlayerController.hasSurface && !hasSurface) {
-                surfaceLosses++
-                surfaceLostAtMs = nowMs
-                lastSurfaceLossMs = nowMs
-            } else if (hasSurface) {
-                surfaceLostAtMs = -1
-            }
 
             this@ExoPlayerController.hasSurface = hasSurface
 
             if (hasSurface) {
                 // A surface made again gets the hint told to the one before (see sendFrameRateHint)
                 sendFrameRateHint()
-            }
-        }
-
-        override fun onVideoInputFormatChanged(
-            eventTime: AnalyticsListener.EventTime,
-            format: Format,
-            reuseEvaluation: androidx.media3.exoplayer.DecoderReuseEvaluation?
-        ) {
-            // What the decoder plays, when the tracks didn't tell it (see FormatAttempts#onTracks)
-            FormatAttempts.onVideoFormat(format)
-        }
-
-        override fun onVideoDecoderInitialized(
-            eventTime: AnalyticsListener.EventTime,
-            decoderName: String,
-            initializedTimestampMs: Long,
-            initializationDurationMs: Long
-        ) {
-            FormatAttempts.onDecoder(true, decoderName)
-            VideoStarts.onDecoder(true, decoderName, initializationDurationMs)
-        }
-
-        override fun onAudioDecoderInitialized(
-            eventTime: AnalyticsListener.EventTime,
-            decoderName: String,
-            initializedTimestampMs: Long,
-            initializationDurationMs: Long
-        ) {
-            FormatAttempts.onDecoder(false, decoderName)
-            VideoStarts.onDecoder(false, decoderName, initializationDurationMs)
-        }
-
-        /**
-         * The video decoder's counters, from its enabling: its drops are told from them (see #onDroppedVideoFrames, #flushDroppedFrames)
-         */
-        override fun onVideoEnabled(eventTime: AnalyticsListener.EventTime, decoderCounters: DecoderCounters) {
-            dropCounters = decoderCounters
-            toldDrops = 0
-        }
-
-        /**
-         * Told every 50 frames dropped (see DefaultRenderersFactory#MAX_DROPPED_VIDEO_FRAME_COUNT_TO_NOTIFY), or as the renderer stops
-         */
-        override fun onDroppedVideoFrames(
-            eventTime: AnalyticsListener.EventTime,
-            droppedFrames: Int,
-            elapsedMs: Long
-        ) {
-            toldDrops += droppedFrames
-            FormatAttempts.onDroppedFrames(droppedFrames)
-        }
-
-        /**
-         * Before the seek's discontinuity (see #onPositionDiscontinuity), once till it's processed: a seek made meanwhile is from here
-         * too
-         */
-        override fun onSeekStarted(eventTime: AnalyticsListener.EventTime) {
-            seekFromMs = eventTime.currentPlaybackPositionMs
-        }
-
-        override fun onLoadStarted(
-            eventTime: AnalyticsListener.EventTime,
-            loadEventInfo: LoadEventInfo,
-            mediaLoadData: MediaLoadData
-        ) {
-            // Asked of, here: one that never answers has a server too. Not the subtitles': their server isn't the video's.
-            if (isTimedLoad(mediaLoadData) &&
-                (isVideoLoad(mediaLoadData) || mediaLoadData.trackType == C.TRACK_TYPE_AUDIO)
-            ) {
-                FormatAttempts.onRequest(loadEventInfo.uri?.host)
-            }
-
-            if (isTimedLoad(mediaLoadData)) {
-                VideoStarts.onLoadStarted(
-                    mediaLoadData.dataType == C.DATA_TYPE_MEDIA_INITIALIZATION,
-                    isVideoLoad(mediaLoadData),
-                    mediaLoadData.trackType == C.TRACK_TYPE_AUDIO,
-                    loadEventInfo.elapsedRealtimeMs,
-                    getMediaStartMs(mediaLoadData)
-                )
             }
         }
 
@@ -370,37 +222,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
                 maybeResumeFromPendingKeyframe()
             }
 
-            // A SABR segment's start, as its media header said (the chunk's own was guessed when asked for), -1 when none came. Taken once:
-            // for the formats tried and the start's record.
-            val segmentStartMs =
-                if (isTimedLoad(mediaLoadData)) SabrSegmentTimes.take(loadEventInfo.dataSpec.uri.toString()) else -1
-
-            // What a SABR init response held, for the start's row of an init asked for again (see SabrInitParts). Taken once.
-            if (mediaLoadData.dataType == C.DATA_TYPE_MEDIA_INITIALIZATION) {
-                val initParts = SabrInitParts.take(loadEventInfo.dataSpec.uri.toString())
-
-                if (isTimedLoad(mediaLoadData)) {
-                    VideoStarts.onInitParts(
-                        isVideoLoad(mediaLoadData),
-                        mediaLoadData.trackType == C.TRACK_TYPE_AUDIO,
-                        initParts
-                    )
-                }
-            }
-
             if (mediaLoadData.dataType == C.DATA_TYPE_MEDIA) {
-                val isVideo = isVideoLoad(mediaLoadData)
-                val isAudio = mediaLoadData.trackType == C.TRACK_TYPE_AUDIO
-                // A SABR answer for a track that brought no segment brought no media: a live stream's head wait (see
-                // DefaultSabrChunkSource#maybeWaitForLiveSegment), its bounds only its request's guess (6BX0H5B1 kdzde6WEifE: "loaded 5000
-                // ahead" on both tracks, 0 video input buffers)
-                val isSabr = sabrManifest != null
-                val hasMedia = !isSabr || !(isVideo || isAudio) || segmentStartMs >= 0
-                FormatAttempts.onLoad(
-                    loadEventInfo.bytesLoaded, loadEventInfo.loadDurationMs, isVideo, isAudio,
-                    getLoadStartMs(mediaLoadData, segmentStartMs), getLoadEndMs(mediaLoadData, segmentStartMs), hasMedia
-                )
-
                 // The track's 404s before it were the live edge's. Muxed has the audio too.
                 if (isVideoLoad(mediaLoadData)) {
                     liveSegmentsGone.onLoaded(true)
@@ -411,98 +233,6 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
                 }
             }
 
-            if (isTimedLoad(mediaLoadData)) {
-                VideoStarts.onLoad(
-                    mediaLoadData.dataType == C.DATA_TYPE_MEDIA_INITIALIZATION,
-                    isVideoLoad(mediaLoadData),
-                    mediaLoadData.trackType == C.TRACK_TYPE_AUDIO,
-                    loadEventInfo.elapsedRealtimeMs - loadEventInfo.loadDurationMs,
-                    loadEventInfo.elapsedRealtimeMs,
-                    loadEventInfo.bytesLoaded,
-                    if (segmentStartMs >= 0) segmentStartMs else getMediaStartMs(mediaLoadData),
-                    segmentStartMs >= 0
-                )
-            }
-        }
-
-        /**
-         * A load cut off while the video starts, e.g. by a seek: the start's row for it (2M1DY5CD -BwLZBMKW4g: nothing was recorded
-         * loading between a live start's init chunks and its third jump to the live end, whose media loads then needed new connections)
-         */
-        override fun onLoadCanceled(
-            eventTime: AnalyticsListener.EventTime,
-            loadEventInfo: LoadEventInfo,
-            mediaLoadData: MediaLoadData
-        ) {
-            if (isTimedLoad(mediaLoadData)) {
-                VideoStarts.onLoadCanceled(
-                    mediaLoadData.dataType == C.DATA_TYPE_MEDIA_INITIALIZATION,
-                    isVideoLoad(mediaLoadData),
-                    mediaLoadData.trackType == C.TRACK_TYPE_AUDIO,
-                    loadEventInfo.elapsedRealtimeMs - loadEventInfo.loadDurationMs,
-                    loadEventInfo.elapsedRealtimeMs,
-                    loadEventInfo.bytesLoaded
-                )
-            }
-        }
-
-        /**
-         * The player tries it again after a wait, or fails: either is a gap in the start without it (see LoadErrors)
-         */
-        override fun onLoadError(
-            eventTime: AnalyticsListener.EventTime,
-            loadEventInfo: LoadEventInfo,
-            mediaLoadData: MediaLoadData,
-            error: IOException,
-            wasCanceled: Boolean
-        ) {
-            LoadErrors.onLoadError(
-                loadEventInfo.elapsedRealtimeMs - loadEventInfo.loadDurationMs,
-                loadEventInfo.elapsedRealtimeMs,
-                mediaLoadData.dataType,
-                mediaLoadData.trackType,
-                error
-            )
-        }
-
-        /**
-         * A segment of the media or its initialization (see VideoStarts)
-         */
-        private fun isTimedLoad(mediaLoadData: MediaLoadData): Boolean =
-            mediaLoadData.dataType == C.DATA_TYPE_MEDIA || mediaLoadData.dataType == C.DATA_TYPE_MEDIA_INITIALIZATION
-
-        /**
-         * Where in the media the load's segment begins, -1 for not known
-         */
-        private fun getMediaStartMs(mediaLoadData: MediaLoadData): Long =
-            if (mediaLoadData.mediaStartTimeMs != C.TIME_UNSET && mediaLoadData.mediaStartTimeMs >= 0) {
-                mediaLoadData.mediaStartTimeMs
-            } else {
-                -1
-            }
-
-        /**
-         * Where a media load begins in the video, for the formats tried (see FormatAttempts#onLoad): a SABR segment's where its header
-         * said (see SabrSegmentTimes), as the start's record has it, else where its request guessed. Negative when unknown.
-         */
-        private fun getLoadStartMs(mediaLoadData: MediaLoadData, segmentStartMs: Long): Long =
-            if (segmentStartMs >= 0) segmentStartMs else mediaLoadData.mediaStartTimeMs
-
-        /**
-         * Where it ends: of a SABR segment whose header told its start, the length its request guessed (a segment's) from there. MN33MSW2
-         * #5's last video load "ended" 2.8 s behind a position already played (videoLoadedAheadMs -2766), where its request had guessed
-         * it, while the load in flight ran at 37.8 Mbps. A response may bring more segments: where its last ends isn't told (see
-         * SabrSegmentTimes). Negative when unknown.
-         */
-        private fun getLoadEndMs(mediaLoadData: MediaLoadData, segmentStartMs: Long): Long {
-            val startMs = mediaLoadData.mediaStartTimeMs
-            val endMs = mediaLoadData.mediaEndTimeMs
-
-            if (segmentStartMs < 0 || startMs == C.TIME_UNSET || endMs == C.TIME_UNSET || endMs <= startMs) {
-                return endMs
-            }
-
-            return segmentStartMs + (endMs - startMs)
         }
 
         /**
@@ -537,7 +267,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
     }
 
     /**
-     * To the player failure log: ExoPlayer retries the segment, a fatal one comes again as an engine error
+     * A load's HTTP error: ExoPlayer retries the segment, a fatal one comes again as an engine error.
      */
     private fun onHttpError(
         responseCode: Int,
@@ -546,48 +276,15 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         failed: Format?,
         switched: Boolean
     ) {
-        // Where the formats came from, as for the other failures: a SABR stream's HTTP 401s told neither (CX17FXZW #1-#4)
-        val failure = PlayerFailure.create(context, PlayerFailure.KIND_TRACK_LOAD_ERROR)
-            .video(getVideo())
-            .embed(isEmbed)
-            .source(FormatAttempts.getClient(), FormatAttempts.getProtocol())
-            .http(responseCode, track, host, failed)
-
-        val player = player
-        if (player != null) {
-            failure.position(player.currentPosition, player.duration)
-                .formats(getVideoFormat(), getAudioFormat())
-        }
-
-        // A card's preview refused: how old its formats were, whether cached, and its fetch's answers (3FE9JHPQ, see FormatAttempts)
-        if (isEmbed && (responseCode == 401 || responseCode == 403)) {
-            val video = getVideo()
-            FormatAttempts.addRefusedPreviewDetails(failure, video?.videoId ?: FormatAttempts.getVideoId())
-        }
-
-        if (switched) {
-            failure.action("select_other_codec")
-
-            // Given up on: ExoPlayer retries the segments of one it hasn't
-            if (PlayerFailure.TRACK_AUDIO == track || PlayerFailure.TRACK_VIDEO == track) {
-                FormatAttempts.onStreamFailed(PlayerFailure.TRACK_VIDEO == track)
-            }
-        }
+        Log.e(TAG, "HTTP $responseCode for $track from ${host ?: "unknown"}${if (switched) " (switched codec)" else ""}")
 
         val goneMs = getLiveSegmentsGoneMs(responseCode, track)
 
-        try {
-            if (goneMs >= 0) {
-                // A fix, with its actions recorded (see ErrorFixerController#onLiveSegmentsGone)
-                failure.detail("liveSegmentsGoneMs", goneMs)
-                eventListener.onLiveSegmentsGone(failure)
-            } else if (PlayerFailure.TRACK_TEXT == track && isServerRefusal(responseCode)) {
-                // A fix when it happens, with its actions recorded (see ErrorFixerController#onSubtitleLoadError): ExoPlayer retries the
-                // subtitle every 5.4 s till a seek or a pick makes it fatal (EQ82C19S: 219 requests; 5BNBH1NN: 108, 5 reloads)
-                eventListener.onSubtitleLoadError(failure, responseCode)
-            }
-        } finally {
-            failure.record()
+        if (goneMs >= 0) {
+            eventListener.onLiveSegmentsGone()
+        } else if (TrackErrorFixer.TRACK_TEXT == track && isServerRefusal(responseCode)) {
+            // ExoPlayer retries the subtitle every 5.4 s till a seek or a pick makes it fatal
+            eventListener.onSubtitleLoadError(responseCode)
         }
     }
 
@@ -597,437 +294,13 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
      */
     private fun getLiveSegmentsGoneMs(responseCode: Int, track: String): Long {
         val video = getVideo()
-        val isVideo = PlayerFailure.TRACK_VIDEO == track
+        val isVideo = TrackErrorFixer.TRACK_VIDEO == track
 
-        if (responseCode != 404 || video == null || !video.isLive || !isVideo && PlayerFailure.TRACK_AUDIO != track) {
+        if (responseCode != 404 || video == null || !video.isLive || !isVideo && TrackErrorFixer.TRACK_AUDIO != track) {
             return -1
         }
 
         return liveSegmentsGone.onNotFound(video.videoId, isVideo, SystemClock.elapsedRealtime())
-    }
-
-    /**
-     * The failures that throw no error (see PlaybackHealth): the video never shows or freezes, frames drop, it stalls again and
-     * again, the sound is silent
-     */
-    private fun checkHealth() {
-        val player = player ?: return
-
-        try {
-            val sample = PlaybackHealth.Sample()
-            sample.nowMs = SystemClock.elapsedRealtime()
-            sample.tickLateMs = if (healthCheckDueMs >= 0) max(0, sample.nowMs - healthCheckDueMs) else -1
-            sample.attempt = FormatAttempts.getAttemptId()
-            sample.videoId = FormatAttempts.getVideoId()
-            sample.isPlaying = player.playWhenReady && player.playbackState == Player.STATE_READY
-            // Not buffering: a freeze it ends is the user's doing, or the app's (see PlaybackHealth#onSample)
-            sample.isPaused = !player.playWhenReady && player.playbackState == Player.STATE_READY
-            sample.positionMs = player.currentPosition
-            val video = getVideo()
-            sample.isLive = video != null && video.isLive || player.isCurrentWindowDynamic
-            // Not shown, the video isn't checked
-            sample.hasVideo = player.videoFormat != null && hasSurface
-            sample.hasVideoFormat = player.videoFormat != null
-            sample.hasSurface = hasSurface
-            sample.isViewInFront = Plays.isViewInFront()
-            sample.hasAudio = player.audioFormat != null
-            sample.isMuted = isMuted || player.volume == 0f
-            sample.stalls = FormatAttempts.getStalls()
-            sample.stallMs = FormatAttempts.getStallMs()
-            sample.longestStallMs = FormatAttempts.getLongestStallMs()
-            sample.longestUnfailedStallMs = FormatAttempts.getLongestUnfailedStallMs()
-            sample.playedMs = FormatAttempts.getPlayedMs()
-
-            val counters = player.videoDecoderCounters
-
-            if (counters != null) {
-                counters.ensureUpdated()
-
-                // Unknown, not none: a tunneled decoder that doesn't report each frame it shows (see isRenderedCountKnown)
-                val renderer = videoRenderer
-                if (renderer == null || renderer.isRenderedCountKnown()) {
-                    sample.renderedFrames = counters.renderedOutputBufferCount.toLong()
-                    sample.droppedFrames = counters.droppedBufferCount.toLong()
-                    sample.droppedToKeyframes = counters.droppedToKeyframeCount.toLong()
-                }
-
-                sample.inputBuffers = counters.queuedInputBufferCount.toLong()
-            }
-
-            // For the failures recorded elsewhere and the fixes that depend on it (e.g. a long stall's, see ErrorFixerController)
-            val renderer = videoRenderer
-            sample.videoBufferedAheadMs = getVideoBufferedAheadMs(renderer, sample.positionMs)
-            sample.nextFrameDueInMs = renderer?.getNextFrameDueInMs() ?: -1
-            val durationMs = player.duration
-            sample.durationMs = if (durationMs != C.TIME_UNSET && !sample.isLive) durationMs else -1
-            val isTunneling = renderer != null && renderer.isTunneling()
-            VideoDecoderState.onSample(
-                sample.inputBuffers, sample.renderedFrames, isTunneling,
-                renderer?.getTunneledFrames()
-            )
-
-            // The renderer goes on with the same video when only the audio is switched: its first frame isn't rendered again.
-            // Its counters start over each time it's enabled, so frames rendered are of the format tried.
-            if (sample.hasVideo && sample.renderedFrames > 0 && !FormatAttempts.isVideoRendered()) {
-                FormatAttempts.onVideoRendered()
-            }
-
-            sample.isVideoRendered = FormatAttempts.isVideoRendered()
-
-            for (kind in health.onSample(sample)) {
-                recordHealthFailure(kind, sample)
-            }
-
-            onStartFrames(health.takeStartFrames())
-            // For an app exit to tell (see AppExits)
-            LastState.onPlayer(context, true, sample.isPlaying)
-        } catch (e: RuntimeException) {
-            Log.e(TAG, "Can't check the playback: " + e.message)
-        } finally {
-            if (player != null) {
-                postHealthCheck(health.getTickMs())
-            }
-        }
-    }
-
-    /**
-     * The next check of the playback (see #checkHealth), in that long: when it's due, for it to tell how late it ran. 500 ms apart at
-     * the start, T26RECBZ #1 had no sample for 2.1 s: the main thread was held up, and nothing said so.
-     */
-    private fun postHealthCheck(delayMs: Long) {
-        healthCheckDueMs = SystemClock.elapsedRealtime() + delayMs
-        Utils.postDelayed(healthCheck, delayMs)
-    }
-
-    /**
-     * Of the video track alone, how far past the position its samples are loaded (see
-     * DebugInfoMediaCodecVideoRenderer#getBufferedAheadUs): the player's buffered position is the least of its tracks. -1 when unknown.
-     */
-    private fun getVideoBufferedAheadMs(renderer: DebugInfoMediaCodecVideoRenderer?, positionMs: Long): Long {
-        val aheadUs = renderer?.getBufferedAheadUs() ?: C.TIME_UNSET
-
-        if (aheadUs == C.TIME_END_OF_SOURCE) {
-            // Loaded to its end
-            val durationMs = getDurationMs()
-
-            return if (durationMs >= 0) max(0, durationMs - positionMs) else -1
-        }
-
-        // Behind the position is none ahead
-        return if (aheadUs != C.TIME_UNSET) max(0, aheadUs / 1_000) else -1
-    }
-
-    private fun recordHealthFailure(kind: String, sample: PlaybackHealth.Sample) {
-        val player = player ?: return
-
-        val failure = PlayerFailure.create(context, kind)
-            .video(getVideo())
-            .embed(isEmbed)
-            .position(sample.positionMs, player.duration)
-            .formats(getVideoFormat(), getAudioFormat())
-            .source(FormatAttempts.getClient(), FormatAttempts.getProtocol())
-            .detail("renderedFrames", sample.renderedFrames)
-            .detail("droppedFrames", sample.droppedFrames)
-            .detail("droppedToKeyframes", sample.droppedToKeyframes)
-            .detail("inputBuffers", sample.inputBuffers)
-            .detail("bufferedMs", player.bufferedPosition - sample.positionMs)
-            .detail("stalls", sample.stalls)
-            .detail("stallMs", sample.stallMs)
-            .detail("longestStallMs", sample.longestStallMs)
-            .detail("playedMs", sample.playedMs)
-
-        if (PlaybackHealth.KIND_START_FROZEN == kind) {
-            failure.detail("frozenMs", health.getStartFrozenMs())
-            failure.detail("clockStill", health.isStartClockStill())
-        }
-
-        // The clock stood still with no AudioTrack position past 0: the player waited for its audio to start (9EABRFQF #1, D8W9FGTK #1)
-        if (PlaybackHealth.KIND_START_FROZEN == kind && health.isStartClockStill() ||
-            PlaybackHealth.KIND_VIDEO_FROZEN == kind && health.isClockStuck()
-        ) {
-            failure.detail("noAudioPosition", health.isClockStillWithoutAudio())
-        }
-
-        // What held the main thread longest since the source was prepared: a health sample 1.6 s late, its frames dropped after, didn't
-        // tell what ran (GBA6VF5G #1, 8NVP9A7A #1)
-        MainThreadHolds.addDetails(failure)
-        addSamplingDetails(failure, sample)
-
-        // And the playback thread's, with the collections that ran, over the drops' window: a renderer that stood still while a chunk
-        // landed on its thread, or the collector, isn't a decoder that can't keep up (8GM3WZN2)
-        if (PlaybackHealth.KIND_FRAME_DROPS == kind) {
-            PlaybackThreadHolds.addDetails(failure, health.getDropsWindowMs(sample.nowMs))
-        }
-
-        // The clock crawled: how long, how far it moved meanwhile and the frames shown (see PlaybackHealth#KIND_CLOCK_CRAWL)
-        if (PlaybackHealth.KIND_CLOCK_CRAWL == kind) {
-            val crawlFrames = health.getCrawlFrames()
-            failure.detail("crawlMs", health.getCrawlMs())
-            failure.detail("crawlMovedMs", health.getCrawlMovedMs())
-            failure.detail("crawlFrames", if (crawlFrames >= 0) crawlFrames else null)
-            failure.detail("crawlShown", health.isCrawlShown())
-        }
-
-        // The position went back with no seek: the audio clock started over from earlier media, and the picture waits for it (KR3PR5X5
-        // #2: 23:56.5, then 23:50.4, the picture still for 5.5 s; told only by its trail)
-        val clockBackMs = health.getClockBackMs()
-
-        if (clockBackMs > 0 && (PlaybackHealth.KIND_START_FROZEN == kind || PlaybackHealth.KIND_VIDEO_FROZEN == kind ||
-                PlaybackHealth.KIND_FRAME_DROPS == kind)
-        ) {
-            failure.detail("clockBackMs", clockBackMs)
-        }
-
-        // The position stands still with the picture: the clock's, as a start freeze whose clock stood still (see above)
-        val isClockStuck = PlaybackHealth.KIND_VIDEO_FROZEN == kind && health.isClockStuck()
-
-        if (isClockStuck) {
-            failure.detail("frozenMs", health.getClockStillMs())
-            failure.detail("clockStill", true)
-        }
-
-        // Paused on a picture standing still: it didn't end by itself, the pause ended it (see PlaybackHealth#getPauseFrozenMs)
-        val pauseFrozenMs = health.getPauseFrozenMs()
-
-        if (pauseFrozenMs >= 0 && (PlaybackHealth.KIND_START_FROZEN == kind || PlaybackHealth.KIND_VIDEO_FROZEN == kind)) {
-            failure.detail("frozenMs", pauseFrozenMs)
-            failure.detail("endedByPause", true)
-        }
-
-        // A frozen picture whose clock moved on has them too: 7 freezes of a tunneled decoder had none, nothing told whether the frames
-        // after a seek or a codec change were ever shown (CGHFJ3BZ, 18CK8PQ0, 0YX6EKC1). A crawling clock's tell where it went, and what
-        // its audio clock did.
-        if (PlaybackHealth.KIND_START_FROZEN == kind || PlaybackHealth.KIND_FRAME_DROPS == kind ||
-            PlaybackHealth.KIND_VIDEO_FROZEN == kind || PlaybackHealth.KIND_CLOCK_CRAWL == kind
-        ) {
-            val trail = toJson(health.getStartTrail())
-
-            if (trail.length() > 0) {
-                failure.detail("startTrail", trail)
-            }
-
-            // Past the start too: the audio clock starts over after a seek, a pause or buffering
-            val resumeTrail = toJson(health.getResumeTrail())
-
-            if (resumeTrail.length() > 0) {
-                failure.detail("resumeTrail", resumeTrail)
-                failure.detail("resumedBy", health.getResumedBy())
-            }
-        }
-
-        if (PlaybackHealth.KIND_FRAME_DROPS == kind) {
-            // The drops' window, and whether they're one skip to a keyframe rather than ones that go on (PQTQ5DCK: 1.8% of the frames,
-            // all of them one skip)
-            failure.detail("oneSkip", health.isDropsOneSkip())
-            failure.detail("dropsWindow", toJson(health.getDropsWindow(sample.nowMs)))
-            // Counted from where a start's or a resume's decoder caught up to its position: drops that went on past it, not of it
-            // (MD8RQZM2 #1: a catch-up ended too soon, its drops were counted)
-            failure.detail("afterCatchUp", health.isDropsAfterCatchUp())
-            // The clock stood still in the drops' window: the device held, and the drops are its catch-up (CQ4YADYT #1)
-            failure.detail("afterStillClock", health.isDropsAfterStillClock(sample.nowMs))
-            // The device held in the drops' window, its main thread or all of it: the drops are its catch-up, not the codec's (see
-            // ErrorFixerController#onHealthFailure, FrameDropCodecs). A82ZMX0Z #9-#12 and #15, MGVXCBXR #2-#3 and the Proeletronic
-            // box's starts counted such bursts against their codec.
-            val isDropsAtHold = isDropsAtHold(failure, sample.nowMs)
-            failure.detail("dropsAtHold", isDropsAtHold)
-
-            // Let go as the hold's: counted again from now, reported again if they go on (see PlaybackHealth#onDropsAtHold)
-            if (isDropsAtHold) {
-                health.onDropsAtHold(sample.nowMs)
-            }
-
-            // Reported once more after a report that got no fix: they went on in the same play (see PlaybackHealth#onDropsUnfixed)
-            failure.detail("dropsAgain", if (health.isDropsReportedAgain()) true else null)
-        }
-
-        // A tunneled decoder shows the frames itself: where it's at against the position (see TunneledFrames)
-        VideoDecoderState.addTunnelingDetails(failure)
-
-        // The stream that didn't work: frame drops and stalls play, worse. A clock that stands still isn't the video stream's.
-        if (PlaybackHealth.KIND_NO_VIDEO == kind && hasSurface ||
-            PlaybackHealth.KIND_VIDEO_FROZEN == kind && !isClockStuck
-        ) {
-            FormatAttempts.onStreamFailed(true)
-        }
-
-        try {
-            // A fix, with its actions recorded (see ErrorFixerController#onHealthFailure)
-            eventListener.onHealthFailure(kind, failure)
-
-            // Drops that went on past any hold, and nothing was done about them: counted again, and lowered if they go on. One skip to
-            // a keyframe too: a jump in the picture is let go, but drops that go on after it are reported again (0PH4WF62 #1: read as
-            // one skip, AV1 1440p60 at 2x went on to drop 28,007 frames in 6 min with nothing more said or done).
-            if (PlaybackHealth.KIND_FRAME_DROPS == kind && failure.getActions().isEmpty()) {
-                health.onDropsUnfixed()
-            }
-        } finally {
-            // Recorded as before whatever the fix did
-            failure.record()
-        }
-    }
-
-    /**
-     * Where the picture was shown, and how late the samples ran: a gap in a failure's rows is a surface gone, or the main thread held up
-     * (a late sample), not a player that stopped. MGVXCBXR #1's 16 s, #2's 6.6 s and #3's 4 s without a drops row couldn't be told apart.
-     */
-    private fun addSamplingDetails(failure: PlayerFailure, sample: PlaybackHealth.Sample) {
-        // No surface: since it went (none told when it never had one since the player was set)
-        if (!hasSurface) {
-            failure.detail("hasSurface", false)
-
-            if (surfaceLostAtMs >= 0) {
-                failure.detail("noSurfaceForMs", max(0, sample.nowMs - surfaceLostAtMs))
-            }
-        }
-
-        // Lost since the source was prepared, whether it's back or not (onSurfaceSizeChanged 0x0)
-        if (surfaceLosses > 0) {
-            failure.detail("surfaceLosses", surfaceLosses)
-            failure.detail("surfaceLostAgoMs", max(0, sample.nowMs - lastSurfaceLossMs))
-        }
-
-        failure.detail("sampleLateMs", if (sample.tickLateMs >= 0) sample.tickLateMs else null)
-        val longestLateMs = health.getLongestLateMs(sample.nowMs)
-        failure.detail("longestSampleLateMs", if (longestLateMs >= 0) longestLateMs else null)
-    }
-
-    /**
-     * The frame drops reported came with the device held in their window (see PlaybackHealth#getDropsWindow): a main-thread hold of
-     * DROPS_HOLD_MS or more (see MainThreadHolds#addDetails, added to the failure before), a sample late by a second or more, or the
-     * picture standing still (see PlaybackHealth#isDropsAtStillOrLate).
-     */
-    private fun isDropsAtHold(failure: PlayerFailure, nowMs: Long): Boolean {
-        if (health.isDropsAtStillOrLate(nowMs)) {
-            return true
-        }
-
-        // The start's drops: a hold just before it began to play counts too, its frames late from the first. 3JX6THBE #1 and 7ZBXTZ05 #1:
-        // a 577 ms Choreographer frame ended 0.2 s before playing, and the start's burst of 36 of 106 frames was taken for the codec's.
-        // The window's first sample ran late too when the main thread held just before it: the hold ended in that gap. M9VD87Y0 #2: a
-        // 527 ms hold (layout 483 ms) ended 18 ms before the window, its first sample 710 ms late, and the 40 frames of its catch-up at
-        // 1.5x were taken for AV1's: the codec was switched and counted against for 30 days.
-        val lookBackMs = health.getDropsWindowMs(nowMs) +
-            (if (health.isDropsOfStart(nowMs)) START_HOLD_LOOKBACK_MS else 0) +
-            health.getDropsWindowLateMs()
-
-        // Any hold that ended in the window (or goes on): the longest since the prepare, below, misses a shorter one in the window when
-        // a longer one came before it
-        if (MainThreadHolds.getLongestHoldSince(nowMs - lookBackMs) >= DROPS_HOLD_MS) {
-            return true
-        }
-
-        // The longest hold since the source was prepared, and how long ago it ended (0 for one going on)
-        val holdMs = failure.getDetail("mainThreadHoldMs")
-        val holdAgoMs = failure.getDetail("mainThreadHoldAgoMs")
-
-        if (holdMs !is Number || holdMs.toLong() < DROPS_HOLD_MS || holdAgoMs !is Number ||
-            holdAgoMs.toLong() > lookBackMs
-        ) {
-            return false
-        }
-
-        // Not when the window dropped enough before the hold began: drops that went on, not its catch-up (see
-        // PlaybackHealth#isDropsBefore)
-        val holdStartMs = nowMs - holdAgoMs.toLong() - holdMs.toLong()
-
-        return !health.isDropsBefore(holdStartMs)
-    }
-
-    /**
-     * The first play since the source was prepared is the start. Past it, a play is after a seek, a pause or buffering: its audio
-     * clock started over, the seconds from here are sampled closely as the start's are.
-     */
-    private fun onHealthPlaying() {
-        if (!hasPlayedSource) {
-            hasPlayedSource = true
-
-            // Prepared again past the start of the format, its seconds from here are a resume's (see PlaybackHealth#onStarted)
-            if (!health.onStarted(SystemClock.elapsedRealtime())) {
-                return
-            }
-        } else {
-            health.onResumed(SystemClock.elapsedRealtime())
-        }
-
-        if (player != null) {
-            // Where it is as it plays again: the trail's first sample
-            Utils.removeCallbacks(healthCheck)
-            postHealthCheck(0)
-        }
-    }
-
-    private fun onStartFrames(frames: PlaybackHealth.StartFrames?) {
-        if (frames != null) {
-            VideoStarts.onFrames(frames)
-            maybeAddSpeedDrops(frames)
-        }
-    }
-
-    /**
-     * Faster than 1x, a start's first 10 s dropped START_SPEED_DROPS_RATIO of its frames or more, the device not held: the kind playing
-     * drops at that rate (see FrameDropCodecs), though under what a frame_drops report takes. M9VD87Y0 at 1.5x: AV1 1080p50 was
-     * reported and swapped for AVC, which dropped 81 of 802 frames in its first 10 s and 858 over 15 min, never reported, so AVC was
-     * never counted, and #applySpeedCodec (ErrorFixerController) never went to the next size down. Not a start that held: a hold of the
-     * audio clock (ZDE2XT95's SHIELD dropped 9-44 frames after each 496 ms one), of the main thread or a late sample (M9VD87Y0 #2's 40
-     * frames after a 527 ms hold), a still picture, or a skip to a keyframe. Not a card's preview, nor tunneled (its frames aren't all
-     * counted). Of a whole 10 s only: one ended sooner by a format switch was of the format before.
-     */
-    private fun maybeAddSpeedDrops(frames: PlaybackHealth.StartFrames) {
-        val speed = PlaybackSpeed.get()
-        val total = frames.renderedFrames + frames.droppedFrames
-        val audioClock = frames.audioClock
-        val player = player
-
-        if (isEmbed || player == null || speed <= 1 || frames.videoId == null || !frames.isWhole() ||
-            VideoDecoderState.isTunneling() || total <= 0 || frames.droppedFrames < START_SPEED_DROPS_MIN ||
-            frames.droppedFrames < START_SPEED_DROPS_RATIO * total || frames.droppedToKeyframes > 0 ||
-            frames.longestFrozenMs >= DROPS_HOLD_MS || (audioClock != null && audioClock.holdReleases > 0)
-        ) {
-            return
-        }
-
-        val nowMs = SystemClock.elapsedRealtime()
-
-        // Its 10 s and the lookback before them, as #isDropsAtHold's
-        if (MainThreadHolds.getLongestHoldSince(nowMs - frames.playedMs - START_HOLD_LOOKBACK_MS) >= DROPS_HOLD_MS ||
-            health.getLongestLateMs(nowMs) >= DROPS_HOLD_MS
-        ) {
-            return
-        }
-
-        val format = player.videoFormat ?: return
-        val codec = if (format.codecs != null) TrackSelectorUtil.codecNameShort(format.codecs) else null
-        val size = min(format.width, format.height)
-
-        if (codec == null || size <= 0 || format.frameRate <= 0) {
-            return
-        }
-
-        val kind = FrameDropCodecs.kindOf(codec, size, format.frameRate, speed)
-        val videos = FrameDropCodecs.add(context, kind, frames.videoId)
-        Log.d(
-            TAG,
-            String.format(
-                "The start dropped %s of %s frames at %sx: %s, on %s videos",
-                frames.droppedFrames, total, speed, kind, videos
-            )
-        )
-    }
-
-    private fun toJson(rows: List<LongArray>): JSONArray {
-        val result = JSONArray()
-
-        for (row in rows) {
-            val item = JSONArray()
-
-            for (value in row) {
-                item.put(value)
-            }
-
-            result.put(item)
-        }
-
-        return result
     }
 
     private fun applyShield720pFix() {
@@ -1111,8 +384,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
     /**
      * Its time, a step of the start's open stage (see VideoStarts#timeOpenValue)
      */
-    private fun buildSource(build: VideoStarts.Step<MediaSource>): MediaSource =
-        VideoStarts.timeOpenValue(VideoStarts.STAGE_MEDIA_SOURCE, null, build)
+    private fun buildSource(build: () -> MediaSource): MediaSource = build()
 
     private fun openMediaSource(mediaSource: MediaSource) {
         val player = player ?: return
@@ -1132,28 +404,10 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         onSourceChanged = true
         val video = getVideo()
         // Each controller's part, of those that take long (see PlaybackPresenter#onSourceChanged)
-        VideoStarts.timeOpenStep(VideoStarts.STAGE_SOURCE_CHANGED, null) { eventListener.onSourceChanged(video) }
+        eventListener.onSourceChanged(video)
         // The engine its factory was built with: the settings may give another by now (see PlayerMediaSourceFactory#getBuiltEngine)
-        VideoStarts.onPrepare(mediaSourceFactory.getBuiltEngine())
-        FormatAttempts.onPrepare()
-        // The same video again (a reload) goes on with the loads that failed before it
-        LoadErrors.onPrepare(video?.videoId)
-        RendererWaits.onPrepare()
-        Connections.onPrepare()
-        health.onPrepare()
-        // What holds the main thread while it starts (see MainThreadHolds#addDetails)
-        MainThreadHolds.onPrepare()
-        // Of this source: one gone now is still told (see #addSamplingDetails)
-        surfaceLosses = 0
-        lastSurfaceLossMs = -1
-        hasPlayedSource = false
         sabrManifest = (mediaSource as? SabrMediaSource)?.getManifest()
         player.prepare(mediaSource)
-        // Where its seeks are from till one is told (see AnalyticsListener#onSeekStarted): one of the source before may not be done
-        seekFromMs = player.currentPosition
-        // Its first seconds are looked at closely: the check may be 2 s away, past its first frame
-        Utils.removeCallbacks(healthCheck)
-        postHealthCheck(PlaybackHealth.START_TICK_MS)
     }
 
     fun getPositionMs(): Long {
@@ -1171,7 +425,6 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
     fun setPositionMs(positionMs: Long) {
         // Not made: the resume going on and its keyframe stay as they are
         if (isRewindRefused(positionMs)) {
-            PlayerCommands.onSeekRefused(PlayerCommands.SOURCE_APP, positionMs)
             return
         }
 
@@ -1181,7 +434,6 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
 
         // Url list videos at load stage has undefined (-1) length. So, we need to remove length check.
         if (canSeekTo(positionMs)) {
-            PlayerCommands.onSeek(PlayerCommands.SOURCE_APP, positionMs)
             // A live one's says where it was and the live end, which a jump to the end went by (2M1DY5CD -BwLZBMKW4g): the end as the
             // player's screen gives it (see PlaybackFragment#getDurationMs), the video's live duration for a SABR window longer than a
             // day, not the window's 48 h
@@ -1196,12 +448,6 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
             }
 
             player?.let {
-                VideoStarts.onSeek(
-                    positionMs,
-                    if (isLive) it.currentPosition else -1,
-                    liveEndMs,
-                    if (isLive) getLiveWindowEndAgoMs() else C.TIME_UNSET
-                )
                 it.seekTo(positionMs)
             }
         }
@@ -1263,7 +509,6 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         setPositionMs(positionMs)
         resumePositionMs = if (canSeekTo(positionMs)) positionMs else -1
         keyframeRechecks = 0
-        keyframeDecision = null
     }
 
     private fun canSeekTo(positionMs: Long): Boolean =
@@ -1291,7 +536,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         // Decoded to another position: not the resume's (e.g. the video track enabled later, where a resume had none). Its start says
         // so: a resume's decision went to the log only (see VideoStarts#onKeyframeResume).
         if (abs(positionUs / 1_000 - resumeMs) > 1) {
-            VideoStarts.onKeyframeResume(VideoStarts.KEYFRAME_OTHER_POSITION)
+            Log.d(TAG, "Keyframe resume: another position")
             return
         }
 
@@ -1314,18 +559,16 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
             // Gone back to once it's in, if the decoder hasn't reached the position by then (V9H5DRS0 20:21:31: the audio came 333 ms
             // later, then 1.9 s more went to 228 4K frames; F0SVV9N8 18:32:49: 4 ms later, then 1.5 s)
             Log.d(TAG, String.format("Resume at %s ms, not from the keyframe at %s ms yet: its audio is still loading", resumeMs, keyframeMs))
-            tellKeyframeDecision(VideoStarts.KEYFRAME_AUDIO_LOADING, false)
+            tellKeyframeDecision("audio loading", false)
             pendingKeyframeMs = keyframeMs
             pendingKeyframeResumeMs = resumeMs
             return
         }
 
         Log.d(TAG, String.format("Resume from the keyframe at %s ms, not %s ms", keyframeMs, resumeMs))
-        PlayerCommands.onSeek(PlayerCommands.SOURCE_APP, keyframeMs)
-        VideoStarts.onSeek(keyframeMs)
         player.seekTo(keyframeMs)
         // After its seek, which ends the decision before
-        tellKeyframeDecision(VideoStarts.KEYFRAME_GONE_BACK, false)
+        tellKeyframeDecision("gone back", false)
     }
 
     /**
@@ -1353,19 +596,15 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         // The audio's first segment still loading: gone back to once it's in (see #maybeResumeFromKeyframe)
         if (!isAudioLoadedSinceResume) {
             Log.d(TAG, String.format("Resume at %s ms, not from the keyframe at %s ms yet on its re-check: its audio is still loading", resumeMs, keyframeMs))
-            tellKeyframeDecision(VideoStarts.KEYFRAME_AUDIO_LOADING, true)
+            tellKeyframeDecision("audio loading", true)
             pendingKeyframeMs = keyframeMs
             pendingKeyframeResumeMs = resumeMs
             return
         }
 
         Log.d(TAG, String.format("Resume from the keyframe at %s ms, not %s ms, on its re-check", keyframeMs, resumeMs))
-        val before = keyframeDecision
-        PlayerCommands.onSeek(PlayerCommands.SOURCE_APP, keyframeMs)
-        VideoStarts.onSeek(keyframeMs)
         player.seekTo(keyframeMs)
-        keyframeDecision = before
-        tellKeyframeDecision(VideoStarts.KEYFRAME_GONE_BACK, true)
+        tellKeyframeDecision("gone back", true)
     }
 
     /**
@@ -1374,9 +613,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
      * @param isRecheck made again once the time told left was up (see #recheckKeyframe)
      */
     private fun tellKeyframeDecision(decision: String, isRecheck: Boolean) {
-        val told = if (isRecheck) VideoStarts.describeKeyframeRecheck(keyframeDecision, decision) else decision
-        keyframeDecision = told
-        VideoStarts.onKeyframeResume(told)
+        Log.d(TAG, "Keyframe resume: $decision" + if (isRecheck) " (re-check)" else "")
     }
 
     private fun cancelKeyframeRecheck() {
@@ -1409,12 +646,8 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         }
 
         Log.d(TAG, String.format("Resume from the keyframe at %s ms, not %s ms, its audio in", keyframeMs, resumeMs))
-        val before = keyframeDecision
-        PlayerCommands.onSeek(PlayerCommands.SOURCE_APP, keyframeMs)
-        VideoStarts.onSeek(keyframeMs)
         player.seekTo(keyframeMs)
-        keyframeDecision = before
-        tellKeyframeDecision(VideoStarts.describeKeyframeDecision(VideoStarts.KEYFRAME_GONE_BACK, true), isRecheck)
+        tellKeyframeDecision("gone back", isRecheck)
     }
 
     /**
@@ -1437,7 +670,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         // were decoded and its frame shown. Going back then threw it away, showed 1:19 after 1:20, and played 282 ms later (6EZTNXBF).
         if (renderer != null && renderer.hasReachedPosition()) {
             Log.d(TAG, String.format("Resume at %s ms, not from the keyframe at %s ms: the decoder is there", resumeMs, keyframeMs))
-            tellKeyframeDecision(VideoStarts.describeKeyframeDecision(VideoStarts.KEYFRAME_DECODER_THERE, isAfterAudio), isRecheck)
+            tellKeyframeDecision("decoder there", isRecheck)
             return false
         }
 
@@ -1455,7 +688,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         if (!KeyframeResume.isWorthIt(gapMs, frameRate, height, decodedFrames, decodingMs)) {
             val remainingMs = KeyframeResume.getRemainingMs(gapMs, frameRate, height, decodedFrames, decodingMs)
             Log.d(TAG, String.format("Resume at %s ms, not from the keyframe at %s ms: the decoder gets there sooner", resumeMs, keyframeMs))
-            tellKeyframeDecision(VideoStarts.describeKeyframeNotWorthIt(remainingMs, isAfterAudio), isRecheck)
+            tellKeyframeDecision("not worth it ($remainingMs ms left)", isRecheck)
 
             if (keyframeRechecks < KeyframeResume.MAX_RECHECKS) {
                 Utils.removeCallbacks(keyframeRecheck)
@@ -1483,7 +716,6 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         val player = player ?: return
 
         if (player.playWhenReady != play) {
-            PlayerCommands.onPlayWhenReady(play, PlayerCommands.SOURCE_APP, player.currentPosition)
         }
 
         player.playWhenReady = play
@@ -1515,17 +747,8 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         player.addListener(this)
         // Set by the view after this (see onSurfaceSizeChanged)
         hasSurface = false
-        surfaceLostAtMs = -1
-        // Told by this player's decoder (see AnalyticsListener#onDecoderEnabled)
-        dropCounters = null
-        toldDrops = 0
         player.addAnalyticsListener(diagnosticsListener)
-        postHealthCheck(health.getTickMs())
         rangeMuter.setPlayer(player)
-        // Its playback thread's holds, for frame drops (see PlaybackThreadHolds). Not a card's preview's: the player screen's is watched.
-        if (!isEmbed) {
-            PlaybackThreadHolds.start(player.playbackLooper)
-        }
     }
 
     /**
@@ -1603,21 +826,6 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         }
 
         videoRenderer?.setSurfaceFrameRateHint(frameRateHint, failed)
-    }
-
-    /**
-     * Where the video starts (e.g. a resume's position) and what with, and the frames decoded first to get there
-     */
-    private fun getFirstFrame(): VideoStarts.FirstFrame {
-        val renderer = videoRenderer
-        val player = player
-
-        return VideoStarts.FirstFrame.of(
-            player?.currentPosition ?: -1,
-            player?.videoFormat,
-            renderer?.getSkippedToPosition() ?: 0,
-            renderer?.getSkipStartMs() ?: -1
-        )
     }
 
     /**
@@ -1728,12 +936,10 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
 
     fun selectVideoByPolicy() {
         trackSelectorManager.selectVideoByPolicy()
-        health.onFormatSwitched(true)
     }
 
     fun selectAudioByPolicy() {
         trackSelectorManager.selectAudioByPolicy()
-        health.onFormatSwitched(false)
     }
 
     fun selectFormat(formatItem: FormatItem?) {
@@ -1744,13 +950,6 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
                 trackSelectorManager.selectTrack(track)
                 eventListener.onTrackSelected(formatItem)
 
-                // Its new decoder catches up to the position: not frame drops; its audio clock starts over (see
-                // PlaybackHealth#onFormatSwitched)
-                val rendererIndex = track.rendererIndex
-
-                if (rendererIndex == TrackSelectorManager.RENDERER_INDEX_VIDEO || rendererIndex == TrackSelectorManager.RENDERER_INDEX_AUDIO) {
-                    health.onFormatSwitched(rendererIndex == TrackSelectorManager.RENDERER_INDEX_VIDEO)
-                }
             }
         }
     }
@@ -1856,9 +1055,6 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
             Log.d(TAG, "onPlayerStateChanged: " + TrackSelectorUtil.stateToString(playbackState))
         }
 
-        PlayerCommands.onState(playbackState, getPositionMs())
-        // Before the start may finish below (see VideoStarts#onPlaying)
-        VideoStarts.onPlayerState(Player.STATE_READY == playbackState, playWhenReady)
 
         if (isSeekPending && (playbackState == Player.STATE_READY || playbackState == Player.STATE_ENDED)) {
             onSeekProcessed()
@@ -1882,24 +1078,18 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
             // Audio only (video off, see PlayerData#setVideoOff): no frame comes, the start is timed to its sound. 0PH4WF62 10:46:44: an
             // audio-only open ready in 3.5 s read as a 24 s start, timed to the first frame after the user turned the video on.
             val isAudioOnly = !isEmbed && PlayerData.instance(context).isVideoOff
-            VideoStarts.onPlaying(hasSurface && !isAudioOnly, getPositionMs())
-            onHealthPlaying()
             eventListener.onPlay()
         } else if (isPausePressed) {
-            health.onInterrupted(PlaybackHealth.RESUMED_BY_PAUSE)
             eventListener.onPause()
         } else if (isPlaybackEnded) {
             eventListener.onPlayEnd()
             isEnded = true
         } else if (isBuffering) {
-            health.onInterrupted(PlaybackHealth.RESUMED_BY_BUFFERING)
             eventListener.onBuffering()
         } else if (Player.STATE_BUFFERING == playbackState) {
             // Paused while it buffers: no pause is told the controllers (see ErrorFixerController#onLongBuffering), the stall going on
             // ends for the formats tried (RFH1606Q #100: its third stall counted on through a pause, 3 stalls of 209 s against 10.5 s)
-            FormatAttempts.onPausedInBuffering()
             // Its resume is a catch-up, as a seek's
-            health.onBufferingInPause()
         } else if (Player.STATE_IDLE == playbackState && playWhenReady) {
             // Played with no media (e.g. a live stream that ended, stopped at its end, see VideoLoaderController#stopEndedLive): the
             // UI's play, the media keys', a remote's and a media session's all come here, none of them through the UI's listener
@@ -1927,10 +1117,8 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
             }
             frameStepper.onSeek()
             // Any seek (SponsorBlock, chapters, remote, not only the UI's): its buffering comes before onSeekProcessed and isn't a stall
-            FormatAttempts.onSeek()
             // Where it's sent, as the player tells it till the seek is done
             if (player != null) {
-                health.onSeek(SystemClock.elapsedRealtime(), seekFromMs, player.currentPosition)
             }
         }
 
@@ -1953,10 +1141,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
      * Its speed changed (see #setSpeed): the diagnostics' time played goes on at it, and its frame drops are reported again
      */
     override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) {
-        PlaybackSpeed.onChanged(playbackParameters.speed)
-        if (health.onSpeedChanged(playbackParameters.speed)) {
-            MainThreadHolds.onSpeedChanged()
-        }
+        CrawlCutDataSource.playbackSpeed = playbackParameters.speed
     }
 
     fun getSpeed(): Float = player?.playbackParameters?.speed ?: -1f
@@ -2055,8 +1240,6 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         if (containsMedia()) {
             val player = player ?: return
             if (isEmbed) {
-                // Its decoders go with the stop: the next attempt's are made anew, and told (see FormatAttempts#onDecoder)
-                FormatAttempts.onDecodersReleased()
             } else {
                 // Before the stop, which the playback thread takes after it
                 player.setForegroundMode(true)
@@ -2111,60 +1294,28 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
     }
 
     private fun releasePlayer() {
-        Utils.removeCallbacks(healthCheck)
         cancelKeyframeRecheck()
         sabrManifest = null
-        // Left before its start played: what it played of it
-        onStartFrames(health.endStart())
-        LastState.onPlayer(context, false, false)
         frameStepper.setPlayer(null, null)
         videoRenderer = null
         sentenceSubtitles = null
         // The next video's is given once it's known: till then the surface keeps the one it has, not switched back and forth
         hasFrameRateHint = false
         frameRateHint = null
-        VideoDecoderState.reset()
         rangeMuter.setPlayer(null)
-        // The release resets the renderers, whatever the foreground mode (see #resetPlayerState)
-        FormatAttempts.onDecodersReleased()
 
         val player = player ?: return
 
-        // Before its listener goes: the stop tells the rest after it's gone
-        flushDroppedFrames()
-
         try {
-            if (!isEmbed) {
-                PlaybackThreadHolds.stop()
-            }
-
             player.removeListener(this)
             player.removeAnalyticsListener(diagnosticsListener)
             player.stop() // Cause input lags due to high cpu load?
             player.clearVideoSurface()
             player.release()
-            HeapContents.onPlayerReleased(player)
         } catch (e: ArrayIndexOutOfBoundsException) { // thrown on stop()
             e.printStackTrace()
         } finally {
             this.player = null
-        }
-    }
-
-    /**
-     * The frames the video decoder dropped and hasn't told yet, to the format tried: it tells them every 50 (see
-     * #onDroppedVideoFrames) or as it stops, and the stop of a release (an engine restart's too) comes after the listener is gone.
-     * A82ZMX0Z #9 and #10 had 40 and 36 frames dropped in their failures, 0 in their attempts.
-     */
-    private fun flushDroppedFrames() {
-        val counters = dropCounters ?: return
-
-        counters.ensureUpdated()
-        val untoldDrops = counters.droppedBufferCount - toldDrops
-
-        if (untoldDrops > 0) {
-            toldDrops += untoldDrops
-            FormatAttempts.onDroppedFrames(untoldDrops.toInt())
         }
     }
 

@@ -9,9 +9,6 @@ import androidx.media3.exoplayer.source.MediaLoadData;
 import androidx.media3.datasource.DataSpec;
 import androidx.media3.datasource.HttpDataSource;
 import androidx.media3.common.MimeTypes;
-import com.campsite1191.cove.diagnostics.FormatAttempts;
-import com.campsite1191.cove.diagnostics.PlayerFailure;
-import com.campsite1191.cove.diagnostics.PlayerFailureLog;
 import com.campsite1191.cove.playback.exoplayer.selector.TrackSelectorManager;
 import com.campsite1191.cove.playback.exoplayer.selector.track.MediaTrack;
 
@@ -46,11 +43,11 @@ public class TrackErrorFixerTrackTest {
 
     @Test
     public void aLoadIsOfItsTracksType() {
-        assertEquals(PlayerFailure.TRACK_VIDEO, TrackErrorFixer.trackOf(load(C.TRACK_TYPE_VIDEO, null), SABR_URL));
-        assertEquals(PlayerFailure.TRACK_AUDIO, TrackErrorFixer.trackOf(load(C.TRACK_TYPE_AUDIO, null), SABR_URL));
-        assertEquals(PlayerFailure.TRACK_TEXT, TrackErrorFixer.trackOf(load(C.TRACK_TYPE_TEXT, null), TIMEDTEXT_URL));
+        assertEquals(TrackErrorFixer.TRACK_VIDEO, TrackErrorFixer.trackOf(load(C.TRACK_TYPE_VIDEO, null), SABR_URL));
+        assertEquals(TrackErrorFixer.TRACK_AUDIO, TrackErrorFixer.trackOf(load(C.TRACK_TYPE_AUDIO, null), SABR_URL));
+        assertEquals(TrackErrorFixer.TRACK_TEXT, TrackErrorFixer.trackOf(load(C.TRACK_TYPE_TEXT, null), TIMEDTEXT_URL));
         // Muxed (the URL list's)
-        assertEquals(PlayerFailure.TRACK_VIDEO, TrackErrorFixer.trackOf(load(C.TRACK_TYPE_DEFAULT, null), SABR_URL));
+        assertEquals(TrackErrorFixer.TRACK_VIDEO, TrackErrorFixer.trackOf(load(C.TRACK_TYPE_DEFAULT, null), SABR_URL));
     }
 
     /**
@@ -60,13 +57,13 @@ public class TrackErrorFixerTrackTest {
     public void aLoadOfNoTrackTypeIsOfItsFormats() {
         Format vtt = new Format.Builder().setId(null).setSampleMimeType(MimeTypes.TEXT_VTT).setSelectionFlags(0).setLanguage("ar").build();
 
-        assertEquals(PlayerFailure.TRACK_TEXT, TrackErrorFixer.trackOf(load(C.TRACK_TYPE_UNKNOWN, vtt), TIMEDTEXT_URL));
+        assertEquals(TrackErrorFixer.TRACK_TEXT, TrackErrorFixer.trackOf(load(C.TRACK_TYPE_UNKNOWN, vtt), TIMEDTEXT_URL));
     }
 
     @Test
     public void aLoadNotKnownGoesByItsUrl() {
-        assertEquals(PlayerFailure.TRACK_AUDIO, TrackErrorFixer.trackOf(null, "https://x.googlevideo.com/videoplayback/mime/audio%2Fwebm"));
-        assertEquals(PlayerFailure.TRACK_OTHER, TrackErrorFixer.trackOf(load(C.TRACK_TYPE_UNKNOWN, null), SABR_URL));
+        assertEquals(TrackErrorFixer.TRACK_AUDIO, TrackErrorFixer.trackOf(null, "https://x.googlevideo.com/videoplayback/mime/audio%2Fwebm"));
+        assertEquals(TrackErrorFixer.TRACK_OTHER, TrackErrorFixer.trackOf(load(C.TRACK_TYPE_UNKNOWN, null), SABR_URL));
     }
 
     /**
@@ -74,9 +71,9 @@ public class TrackErrorFixerTrackTest {
      */
     @Test
     public void aLoadNotKnownGoesByItsUrlsQueryToo() {
-        assertEquals(PlayerFailure.TRACK_AUDIO, TrackErrorFixer.trackOf(null,
+        assertEquals(TrackErrorFixer.TRACK_AUDIO, TrackErrorFixer.trackOf(null,
                 "https://rr3---sn-abc.googlevideo.com/videoplayback?expire=1&itag=251&mime=audio%2Fwebm&clen=1"));
-        assertEquals(PlayerFailure.TRACK_VIDEO, TrackErrorFixer.trackOf(null,
+        assertEquals(TrackErrorFixer.TRACK_VIDEO, TrackErrorFixer.trackOf(null,
                 "https://rr3---sn-abc.googlevideo.com/videoplayback?expire=1&itag=248&mime=video%2Fwebm&clen=1"));
     }
 
@@ -113,12 +110,12 @@ public class TrackErrorFixerTrackTest {
         TrackErrorFixer fixer = new TrackErrorFixer(null);
         fixer.setLiveCheck(() -> false);
 
-        assertFalse(fixer.fixError(httpError(503), PlayerFailure.TRACK_VIDEO));
-        assertFalse(fixer.fixError(httpError(500), PlayerFailure.TRACK_AUDIO));
-        assertFalse(fixer.fixError(httpError(404), PlayerFailure.TRACK_TEXT));
-        assertFalse(fixer.fixError(httpError(404), PlayerFailure.TRACK_OTHER));
-        assertFalse(fixer.fixError(httpError(403), PlayerFailure.TRACK_VIDEO));
-        assertFalse(fixer.fixError(new java.io.IOException("Response code: 404"), PlayerFailure.TRACK_VIDEO));
+        assertFalse(fixer.fixError(httpError(503), TrackErrorFixer.TRACK_VIDEO));
+        assertFalse(fixer.fixError(httpError(500), TrackErrorFixer.TRACK_AUDIO));
+        assertFalse(fixer.fixError(httpError(404), TrackErrorFixer.TRACK_TEXT));
+        assertFalse(fixer.fixError(httpError(404), TrackErrorFixer.TRACK_OTHER));
+        assertFalse(fixer.fixError(httpError(403), TrackErrorFixer.TRACK_VIDEO));
+        assertFalse(fixer.fixError(new java.io.IOException("Response code: 404"), TrackErrorFixer.TRACK_VIDEO));
     }
 
     /**
@@ -133,8 +130,8 @@ public class TrackErrorFixerTrackTest {
         MediaTrack avc = tracks.addVideo(video("avc1.640028", 1920, 1080), false);
         TrackErrorFixer fixer = liveFixer(tracks);
 
-        assertFalse(fixer.fixError(httpError(503), PlayerFailure.TRACK_VIDEO, avc.format));
-        assertFalse(fixer.fixError(httpError(500), PlayerFailure.TRACK_VIDEO, vp9.format));
+        assertFalse(fixer.fixError(httpError(503), TrackErrorFixer.TRACK_VIDEO, avc.format));
+        assertFalse(fixer.fixError(httpError(500), TrackErrorFixer.TRACK_VIDEO, vp9.format));
         assertTrue(vp9.isSelected);
         assertFalse(avc.isSelected);
     }
@@ -149,7 +146,7 @@ public class TrackErrorFixerTrackTest {
         MediaTrack avc = tracks.addVideo(video("avc1.640028", 1920, 1080), false);
         MediaTrack av1 = tracks.addVideo(video("av01.0.08M.08", 1920, 1080), false);
 
-        assertTrue(liveFixer(tracks).fixError(httpError(503), PlayerFailure.TRACK_VIDEO, avc.format));
+        assertTrue(liveFixer(tracks).fixError(httpError(503), TrackErrorFixer.TRACK_VIDEO, avc.format));
         assertTrue(av1.isSelected);
         assertFalse(avc.isSelected);
         assertFalse(vp9.isSelected);
@@ -164,19 +161,14 @@ public class TrackErrorFixerTrackTest {
         MediaTrack vp9 = tracks.addVideo(video("vp9", 1920, 1080), true);
         MediaTrack avc = tracks.addVideo(video("avc1.640028", 1920, 1080), false);
         TrackErrorFixer fixer = liveFixer(tracks);
-        PlayerFailureLog.useForTesting(mFolder.getRoot());
+        String[] videoId = {"jZ5fuS2R0eE"};
+        fixer.setVideoId(() -> videoId[0]);
 
-        try {
-            FormatAttempts.onNewVideo(RuntimeEnvironment.getApplication(), "jZ5fuS2R0eE");
-            assertFalse(fixer.fixError(httpError(503), PlayerFailure.TRACK_VIDEO, avc.format));
+        assertFalse(fixer.fixError(httpError(503), TrackErrorFixer.TRACK_VIDEO, avc.format));
 
-            FormatAttempts.onNewVideo(RuntimeEnvironment.getApplication(), "ILQQpgV2bcU");
-            assertTrue(fixer.fixError(httpError(404), PlayerFailure.TRACK_VIDEO, vp9.format));
-            assertTrue(avc.isSelected);
-        } finally {
-            FormatAttempts.end(RuntimeEnvironment.getApplication());
-            PlayerFailureLog.useForTesting(null);
-        }
+        videoId[0] = "ILQQpgV2bcU";
+        assertTrue(fixer.fixError(httpError(404), TrackErrorFixer.TRACK_VIDEO, vp9.format));
+        assertTrue(avc.isSelected);
     }
 
     private static TrackErrorFixer liveFixer(TrackSelectorManager tracks) {
@@ -231,11 +223,11 @@ public class TrackErrorFixerTrackTest {
      */
     @Test
     public void aHostIsItsDomain() {
-        assertEquals("googlevideo.com", PlayerFailure.describeHost("rr3---sn-4g5e6nsz.googlevideo.com"));
-        assertEquals("youtube.com", PlayerFailure.describeHost("www.youtube.com"));
-        assertEquals("other", PlayerFailure.describeHost("example.org"));
-        assertEquals("other", PlayerFailure.describeHost("notgooglevideo.com"));
-        assertNull(PlayerFailure.describeHost(null));
+        assertEquals("googlevideo.com", TrackErrorFixer.describeHost("rr3---sn-4g5e6nsz.googlevideo.com"));
+        assertEquals("youtube.com", TrackErrorFixer.describeHost("www.youtube.com"));
+        assertEquals("other", TrackErrorFixer.describeHost("example.org"));
+        assertEquals("other", TrackErrorFixer.describeHost("notgooglevideo.com"));
+        assertNull(TrackErrorFixer.describeHost(null));
     }
 
     private static MediaLoadData load(int trackType, Format format) {

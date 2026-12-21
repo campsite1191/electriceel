@@ -17,7 +17,6 @@ import com.campsite1191.cove.media.sabr.SabrNextHost;
 import androidx.media3.datasource.DataSource;
 import androidx.media3.datasource.DataSpec;
 import androidx.media3.datasource.TransferListener;
-import com.campsite1191.cove.diagnostics.InitResends;
 
 import org.junit.After;
 import org.junit.Before;
@@ -65,7 +64,6 @@ public class SabrInitRetryDataSourceTest {
     public void setUp() {
         SabrInitRetryDataSource.resetCutsOff();
         GoogleVideoHosts.clearFailedNetworks();
-        InitResends.resetForTesting();
     }
 
     @After
@@ -75,8 +73,6 @@ public class SabrInitRetryDataSourceTest {
         }
 
         GoogleVideoHosts.clearFailedNetworks();
-        // The re-sends told to the start's record (see InitResends): a VideoStarts test reads them
-        InitResends.resetForTesting();
     }
 
     @Test

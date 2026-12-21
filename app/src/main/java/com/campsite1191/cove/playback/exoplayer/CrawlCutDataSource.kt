@@ -16,8 +16,6 @@ import androidx.media3.datasource.HttpDataSource.HttpDataSourceException
 import androidx.media3.datasource.TransferListener
 import androidx.media3.exoplayer.source.chunk.Chunk
 import androidx.media3.exoplayer.upstream.Loader
-import com.campsite1191.cove.diagnostics.FormatAttempts
-import com.campsite1191.cove.diagnostics.PlaybackSpeed
 import com.campsite1191.cove.playback.exoplayer.other.CurrentLoad
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.sabr.SabrChunkSource
@@ -132,7 +130,7 @@ class CrawlCutDataSource private constructor(private val upstream: DataSource) :
         // The format it's of, as the load's chunk says: what it plays at
         val loadable = CurrentLoad.getCurrentLoadable()
         val format = (loadable as? Chunk)?.trackFormat
-        averageKbps = if (format != null) averageBitrates.getAverageKbps(format.id) else -1
+        averageKbps = if (format != null && format.bitrate > 0) format.bitrate / 1000 else -1
         load = describeLoad(format)
 
         return length
@@ -252,7 +250,7 @@ class CrawlCutDataSource private constructor(private val upstream: DataSource) :
             return false
         }
 
-        val speed = PlaybackSpeed.get()
+        val speed = playbackSpeed
         val neededKbps = Math.round(averageKbps * (if (speed > 0) speed else 1f)).toLong()
         val kbps = getKbps(windowMs, from)
 
@@ -281,8 +279,6 @@ class CrawlCutDataSource private constructor(private val upstream: DataSource) :
                 load, kbps, bytes / 1024, provenKbps, sessionRenewal
             )
         )
-        Utils.post { FormatAttempts.onCrawlCut(load, kbps, provenKbps, host, sessionRenewal) }
-
         throw HttpDataSourceException(
             CrawlCutException(String.format(Locale.US, "crawled at %d kbps (%s)", kbps, host)),
             dataSpec,
@@ -369,9 +365,12 @@ class CrawlCutDataSource private constructor(private val upstream: DataSource) :
         @VisibleForTesting
         var clock: Clock = Clock { SystemClock.elapsedRealtime() }
 
+        /**
+         * The player's speed, read on the loads' threads too: a video at 1.5x needs 1.5x the format's bitrate.
+         */
         @JvmField
-        @VisibleForTesting
-        var averageBitrates: AverageBitrates = AverageBitrates { id -> FormatAttempts.getFormatAverageKbps(id) }
+        @Volatile
+        var playbackSpeed = 1f
 
         @JvmStatic
         fun wrap(factory: DataSource.Factory): DataSource.Factory =
@@ -396,7 +395,7 @@ class CrawlCutDataSource private constructor(private val upstream: DataSource) :
             }
 
             return if (trackType == C.TRACK_TYPE_VIDEO) {
-                FormatAttempts.LOAD_VIDEO_CHUNK
+                "video chunk"
             } else if (trackType == C.TRACK_TYPE_AUDIO) {
                 "audio chunk"
             } else {
@@ -407,12 +406,5 @@ class CrawlCutDataSource private constructor(private val upstream: DataSource) :
 
     fun interface Clock {
         fun now(): Long
-    }
-
-    fun interface AverageBitrates {
-        /**
-         * Of the format with this id (its itag), -1 when not known
-         */
-        fun getAverageKbps(id: String?): Int
     }
 }
