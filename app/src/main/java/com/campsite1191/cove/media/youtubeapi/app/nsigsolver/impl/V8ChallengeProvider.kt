@@ -4,7 +4,6 @@ import android.os.SystemClock
 import com.eclipsesource.v8.V8
 import com.eclipsesource.v8.V8ScriptExecutionException
 import com.eclipsesource.v8.V8Value
-import com.google.gson.Gson
 import android.util.Log
 import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CachedData
@@ -20,6 +19,8 @@ import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.runtime.ScriptVaria
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.runtime.SolverOutput
 import com.campsite1191.cove.media.youtubeapi.app.playerdata.PlayerDownload
 import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.FetchStages
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
@@ -247,7 +248,7 @@ internal object V8ChallengeProvider: JsRuntimeChalBaseJCP() {
     }
 
     private fun solveLoaded(requests: List<JsChallengeRequest>): SolverOutput {
-        return parseOutput(runV8("JSON.stringify(webSolveLoaded(${Gson().toJson(toJsonRequests(requests))}));"))
+        return parseOutput(runV8("JSON.stringify(webSolveLoaded(${Json.encodeToString(toJsonRequests(requests))}));"))
     }
 
     private fun runV8(stdin: String): String {

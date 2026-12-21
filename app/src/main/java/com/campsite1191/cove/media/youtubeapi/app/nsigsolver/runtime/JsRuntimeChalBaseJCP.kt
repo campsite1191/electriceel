@@ -1,7 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.app.nsigsolver.runtime
 
 import com.google.gson.Gson
-import com.google.gson.JsonSyntaxException
 import android.util.Log
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CachedData
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.loadScript
@@ -13,6 +12,9 @@ import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.provider.JsChalleng
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.provider.JsChallengeRequest
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.provider.JsChallengeResponse
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.provider.JsChallengeType
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.Json
 
 internal abstract class JsRuntimeChalBaseJCP: JsChallengeProvider() {
     private val tag = JsRuntimeChalBaseJCP::class.simpleName
@@ -88,10 +90,9 @@ internal abstract class JsRuntimeChalBaseJCP: JsChallengeProvider() {
      * Of the solver's output. Throws for none, or an error of the whole run.
      */
     protected fun parseOutput(stdout: String): SolverOutput {
-        val gson = Gson()
         val output: SolverOutput = try {
-            gson.fromJson(stdout, solverOutputType)
-        } catch (e: JsonSyntaxException) {
+            Json.decodeFromString<SolverOutput>(stdout)
+        } catch (e: SerializationException) {
             throw JsChallengeProviderError("Cannot parse solver output", e)
         }
 
@@ -109,14 +110,20 @@ internal abstract class JsRuntimeChalBaseJCP: JsChallengeProvider() {
     /**
      * The challenges, as the solver takes them: each request's type and its challenges
      */
-    protected fun toJsonRequests(requests: List<JsChallengeRequest>): List<Map<String, Any>> = requests.map { request ->
-        mapOf(
+    protected fun toJsonRequests(requests: List<JsChallengeRequest>): List<JsonChallengeRequest> = requests.map { request ->
+        JsonChallengeRequest(
             // TODO: i despise nsig name
-            //"type" to if (request.type.value == "n") "nsig" else request.type.value,
-            "type" to request.type.value,
-            "challenges" to request.input.challenges
+            //type = if (request.type.value == "n") "nsig" else request.type.value,
+            type = request.type.value,
+            challenges = request.input.challenges
         )
     }
+
+    @Serializable
+    protected data class JsonChallengeRequest(
+        val type: String,
+        val challenges: List<String>
+    )
 
     private fun constructStdin(player: String, preprocessed: Boolean, requests: List<JsChallengeRequest>): String {
         val jsonRequests = toJsonRequests(requests)

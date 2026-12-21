@@ -1,18 +1,18 @@
 package com.campsite1191.cove.media.youtubeapi.app.nsigsolver.runtime
 
-import com.google.gson.reflect.TypeToken
+import kotlinx.serialization.Serializable
 
-internal val solverOutputType = object : TypeToken<SolverOutput>() {}.type
-
+@Serializable
 internal data class SolverOutput(
     val type: String,
-    val error: String?,
-    val preprocessed_player: String?,
-    val responses: List<ResponseData>
+    val error: String? = null,
+    val preprocessed_player: String? = null,
+    val responses: List<ResponseData> = emptyList()
 )
 
+@Serializable
 internal data class ResponseData(
     val type: String,
-    val error: String?,
-    val data: Map<String, String>
+    val error: String? = null,
+    val data: Map<String, String> = emptyMap()
 )
