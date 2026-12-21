@@ -1,10 +1,14 @@
 package com.campsite1191.cove.media.youtubeapi.innertube.ytcfg
 
-import com.google.gson.JsonObject
-import com.google.gson.JsonParser
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
-import com.campsite1191.cove.media.youtubeapi.innertube.utils.traverseObj
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
 
 internal object YtCfgService {
     private val api = RetrofitHelper.create(YtCfgApi::class.java)
@@ -38,14 +42,13 @@ internal object YtCfgService {
 
         val ytCfg = downloadYtCfg(AppClient.WEB_EMBED, videoId)
 
-        return traverseObj(
-            ytCfg,
+        return ytCfg.traverse(
             "WEB_PLAYER_CONTEXT_CONFIGS",
             "WEB_PLAYER_CONTEXT_CONFIG_ID_EMBEDDED_PLAYER",
             "encryptedHostFlags"
-        )?.asString?.also {
+        )?.asString()?.also {
             cachedEmbedVisitorData =
-                traverseObj(ytCfg, "INNERTUBE_CONTEXT", "client", "visitorData")?.takeIf { it.isJsonPrimitive }?.asString
+                ytCfg.traverse("INNERTUBE_CONTEXT", "client", "visitorData")?.let { it as? JsonPrimitive }?.contentOrNull
             cachedEncryptedHostFlags = it
         }
     }
@@ -60,7 +63,30 @@ internal object YtCfgService {
         val wrapper = api.getYtCfg(configUrl, client.userAgent)
         val ytCfgStr = RetrofitHelper.get(wrapper)
 
-        val parser = JsonParser()
-        return parser.parse(ytCfgStr?.ytCfg).asJsonObject
+        // A page without a ytcfg failed the parse with Gson too: it's not an empty config
+        return Json.parseToJsonElement(ytCfgStr?.ytCfg!!).jsonObject
+    }
+
+    /**
+     * The value at the path, or null when a key is missing or a step isn't an object: the same walk as traverseObj
+     * (see Utils.kt), for the plain key paths used here, over kotlinx's tree.
+     */
+    private fun JsonElement?.traverse(vararg path: String): JsonElement? {
+        var current = this ?: return null
+
+        for (key in path) {
+            current = (current as? JsonObject)?.get(key) ?: return null
+        }
+
+        return current
+    }
+
+    /**
+     * Gson's `asString`: the content of a primitive. A JSON null or a non-primitive failed there too.
+     */
+    private fun JsonElement.asString(): String = when (this) {
+        is JsonNull -> throw UnsupportedOperationException("JsonNull")
+        is JsonPrimitive -> content
+        else -> throw IllegalStateException("Not a JSON primitive: $this")
     }
 }

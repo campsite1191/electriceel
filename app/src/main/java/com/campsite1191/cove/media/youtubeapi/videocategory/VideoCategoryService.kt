@@ -1,6 +1,5 @@
 package com.campsite1191.cove.media.youtubeapi.videocategory
 
-import com.google.gson.Gson
 import com.campsite1191.cove.media.googleapi.youtubedata3.YouTubeDataApi
 import com.campsite1191.cove.media.googleapi.youtubedata3.data.SnippetResponse
 import com.campsite1191.cove.media.googleapi.youtubedata3.data.SnippetWrapper
@@ -22,6 +21,8 @@ import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.common.helpers.QueryBuilder
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import com.campsite1191.cove.media.youtubeapi.videocategory.VideoCategoryResult.PlayerMicroformatRenderer
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 import okhttp3.HttpUrl
 import retrofit2.Call
 import java.io.InterruptedIOException
@@ -431,7 +432,8 @@ internal object VideoCategoryService {
 
         if (!response.isSuccessful) {
             val body = runCatching { response.errorBody()?.string() }.getOrNull()
-            val error = runCatching { Gson().fromJson(body, ErrorResponse::class.java)?.error }.getOrNull()
+            // A malformed body is a SerializationException: the error stays null, as it did with Gson
+            val error = runCatching { body?.let { ERROR_JSON.decodeFromString<ErrorResponse>(it) }?.error }.getOrNull()
 
             // The one that answered, after any redirect
             return DataApiResult(null, DataApiError(code, error?.errors?.firstOrNull()?.reason,
@@ -656,9 +658,15 @@ internal object VideoCategoryService {
     private class DataApiError(val code: Int, val reason: String?, val message: String, val connectionError: String? = null,
                                val isCancelled: Boolean = false)
 
-    private data class ErrorResponse(val error: ErrorBody?)
+    // The error bodies have more fields than the ones read here (e.g. status, details), and any of these can be missing
+    private val ERROR_JSON = Json { ignoreUnknownKeys = true }
 
-    private data class ErrorBody(val code: Int?, val message: String?, val errors: List<ErrorItem?>?)
+    @Serializable
+    private data class ErrorResponse(val error: ErrorBody? = null)
 
-    private data class ErrorItem(val reason: String?)
+    @Serializable
+    private data class ErrorBody(val code: Int? = null, val message: String? = null, val errors: List<ErrorItem?>? = null)
+
+    @Serializable
+    private data class ErrorItem(val reason: String? = null)
 }
