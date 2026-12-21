@@ -8,7 +8,6 @@ import com.campsite1191.cove.R
 import com.campsite1191.cove.model.BrowseSection
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.di.PlaybackEntryPoint
@@ -22,9 +21,16 @@ import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.util.AppDialogUtil
 import com.campsite1191.cove.util.ErrorMessages
 import com.campsite1191.cove.util.SimpleEditDialog
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class SectionMenuPresenter private constructor(context: Context) : BaseMenuPresenter(context) {
-    private val dialogPresenter: AppDialogPresenter = AppDialogEntryPoint.from(context)
+@Singleton
+class SectionMenuPresenter @Inject constructor(
+    @ApplicationContext context: Context,
+    private val dialogPresenter: AppDialogPresenter,
+    private val mediaServiceManager: MediaServiceManager,
+) : BaseMenuPresenter(context) {
     private var video: Video? = null
     private var section: BrowseSection? = null
     private var isReturnToBackgroundVideoEnabled = false
@@ -34,6 +40,9 @@ class SectionMenuPresenter private constructor(context: Context) : BaseMenuPrese
     private var isMoveSectionDownEnabled = false
     private var isRenameSectionEnabled = false
     private val menuMapping = HashMap<Long, MenuAction>()
+
+    // Added when the menu is shown, with the caller's context: the providers make dialogs, which need an activity's
+    private var areContextMenuProvidersAdded = false
 
     init {
         initMenuMapping()
@@ -59,8 +68,9 @@ class SectionMenuPresenter private constructor(context: Context) : BaseMenuPrese
         this.section = section
         val data = section.getData()
         video = if (data is Video) data else null
+        addContextMenuProviders()
 
-        getServiceManager().authCheck(
+        mediaServiceManager.authCheck(
             { obtainPlaylistsAndShowDialogSigned() },
             { prepareAndShowDialogUnsigned() }
         )
@@ -221,12 +231,10 @@ class SectionMenuPresenter private constructor(context: Context) : BaseMenuPrese
             UiOptionItem.from(requireContext().getString(R.string.mark_all_channels_watched)) {
                 dialogPresenter.closeDialog()
 
-                val serviceManager = getServiceManager()
-
                 MessageHelpers.showMessage(context, R.string.wait_data_loading)
 
-                serviceManager.loadSubscribedChannels { group ->
-                    processNextChannel(serviceManager, checkNotNull(group!!.mediaItems).iterator())
+                mediaServiceManager.loadSubscribedChannels { group ->
+                    processNextChannel(mediaServiceManager, checkNotNull(group!!.mediaItems).iterator())
                 }
             }
         )
@@ -250,7 +258,7 @@ class SectionMenuPresenter private constructor(context: Context) : BaseMenuPrese
                     dialogPresenter.closeDialog()
                     MessageHelpers.showMessage(context, R.string.wait_data_loading)
 
-                    getServiceManager().removeWatchedFromWatchLater(
+                    mediaServiceManager.removeWatchedFromWatchLater(
                         {
                             refreshWatchLaterSection()
                             MessageHelpers.showMessage(context, R.string.msg_done)
@@ -328,6 +336,13 @@ class SectionMenuPresenter private constructor(context: Context) : BaseMenuPrese
         menuMapping[MainUIData.MENU_ITEM_CREATE_LOCAL_PLAYLIST] = MenuAction({ appendCreateLocalPlaylistButton() }, true)
         menuMapping[MainUIData.MENU_ITEM_TOGGLE_HISTORY] = MenuAction({ appendToggleHistoryButton() }, true)
         menuMapping[MainUIData.MENU_ITEM_CLEAR_HISTORY] = MenuAction({ appendClearHistoryButton() }, false)
+    }
+
+    private fun addContextMenuProviders() {
+        if (areContextMenuProvidersAdded) {
+            return
+        }
+        areContextMenuProvidersAdded = true
 
         for (provider in ContextMenuManager(requireContext()).getProviders()) {
             if (provider.getMenuType() != ContextMenuProvider.MENU_TYPE_SECTION) {
@@ -353,8 +368,5 @@ class SectionMenuPresenter private constructor(context: Context) : BaseMenuPrese
 
     companion object {
         private const val TAG = "SectionMenuPresenter"
-
-        @JvmStatic
-        fun instance(context: Context): SectionMenuPresenter = SectionMenuPresenter(context)
     }
 }

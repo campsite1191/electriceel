@@ -102,6 +102,7 @@ class BrowsePresenter @Inject constructor(
     private val mHiddenVideoResolver: HiddenVideoResolver,
     private val mPlaylistOrderKeeper: PlaylistOrderKeeper,
     private val mVideoMenuPresenter: VideoMenuPresenter,
+    private val mSectionMenuPresenter: SectionMenuPresenter,
     private val mBlockedChannelResolver: BlockedChannelResolver,
     private val mHomeRowOrderer: HomeRowOrderer,
     browseProcessorManager: BrowseProcessorManager,
@@ -880,7 +881,7 @@ class BrowsePresenter @Inject constructor(
     }
 
     override fun onSectionLongPressed(sectionId: Int) {
-        SectionMenuPresenter.instance(context!!).showMenu(findSectionById(sectionId))
+        mSectionMenuPresenter.also { it.context = context }.showMenu(findSectionById(sectionId))
     }
 
     override fun hasPendingActions(): Boolean = Coroutines.isAnyActionRunning(mActions)
