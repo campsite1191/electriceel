@@ -4,6 +4,7 @@ import android.content.Context;
 import android.util.Pair;
 
 import com.campsite1191.cove.di.AiSListEntryPoint;
+import com.campsite1191.cove.di.BlockedChannelManagerEntryPoint;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem;
 import com.campsite1191.cove.util.prefs.GlobalPreferences;
 import com.campsite1191.cove.model.Video;
@@ -67,7 +68,7 @@ public class BlockedChannelManagerTest {
         AiSListManager aiSListManager = AiSListEntryPoint.from(mContext);
         aiSListManager.setListsForTesting(Collections.emptySet(), Collections.emptySet());
         aiSListManager.setHandleLookupForTesting(this::lookUp);
-        BlockedChannelManager.instance(mContext).resetForTesting(this::lookUp);
+        BlockedChannelManagerEntryPoint.from(mContext).resetForTesting(this::lookUp);
     }
 
     @After
@@ -282,7 +283,7 @@ public class BlockedChannelManagerTest {
     }
 
     private BlockedChannelManager getManager() {
-        return BlockedChannelManager.instance(mContext);
+        return BlockedChannelManagerEntryPoint.from(mContext);
     }
 
     private BlockedChannelData getData() {

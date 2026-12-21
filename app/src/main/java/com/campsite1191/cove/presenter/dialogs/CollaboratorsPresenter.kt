@@ -14,9 +14,9 @@ import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
+import com.campsite1191.cove.di.BlockedChannelManagerEntryPoint
 import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
-import com.campsite1191.cove.manager.BlockedChannelManager
 import com.campsite1191.cove.di.SubscriptionsEntryPoint
 import com.campsite1191.cove.config.prefs.BlockedChannelData
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
@@ -98,7 +98,7 @@ class CollaboratorsPresenter private constructor(context: Context?) : BasePresen
 
     private fun showChannel(collaborators: List<Video>, channel: Video, listener: Listener) {
         val context = requireContext()
-        val isBlocked = BlockedChannelManager.instance(context).isBlocked(channel)
+        val isBlocked = BlockedChannelManagerEntryPoint.from(context).isBlocked(channel)
 
         dialogPresenter.appendSingleButton(
             UiOptionItem.from(context.getString(R.string.open_channel)) {
@@ -136,7 +136,7 @@ class CollaboratorsPresenter private constructor(context: Context?) : BasePresen
         val channelInfo = YouTubeHelper.createInfo(channel.channelHandle, channel.subscriberCount)
         val status = YouTubeHelper.createInfo(
             context.getString(if (channel.isSubscribed) R.string.subscribed_to_channel else R.string.unsubscribed_from_channel),
-            if (BlockedChannelManager.instance(context).isBlocked(channel)) context.getString(R.string.channel_blocked) else null
+            if (BlockedChannelManagerEntryPoint.from(context).isBlocked(channel)) context.getString(R.string.channel_blocked) else null
         )
 
         return if (channelInfo != null) TextUtils.concat(channelInfo, "\n", status) else status
@@ -170,7 +170,7 @@ class CollaboratorsPresenter private constructor(context: Context?) : BasePresen
      * go too (see BlockedChannelManager.isBlocked)
      */
     private fun toggleBlock(channel: Video, isBlocked: Boolean) {
-        val manager = BlockedChannelManager.instance(context)
+        val manager = BlockedChannelManagerEntryPoint.from(context)
         val data = BlockedChannelData.instance(context)
 
         if (isBlocked) {

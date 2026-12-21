@@ -7,6 +7,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.util.helpers.FileHelpers
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.model.Video
+import com.campsite1191.cove.di.BlockedChannelManagerEntryPoint
 import com.campsite1191.cove.config.prefs.BlockedChannelData
 import com.campsite1191.cove.util.ErrorMessages
 import com.campsite1191.cove.util.Utils
@@ -61,7 +62,7 @@ class BlockedChannelResolver private constructor(context: Context) {
             ChannelSearch { name -> contentService.getChannelsByNameObserve(name) }
         }
     private var mVideoLookup: VideoLookup =
-        VideoLookup { videoId -> BlockedChannelManager.instance(mContext).lookUpChannelId(videoId) }
+        VideoLookup { videoId -> BlockedChannelManagerEntryPoint.from(mContext).lookUpChannelId(videoId) }
     // Channel id -> its avatar (its url null when the search didn't find the channel)
     private val mAvatars = HashMap<String, Avatar>()
     // The name (see toKey) of a channel blocked without its id -> the video it was blocked from

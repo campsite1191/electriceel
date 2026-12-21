@@ -12,6 +12,7 @@ import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.config.prefs.SectionFilterData
 import com.campsite1191.cove.config.prefs.MembersData
 import com.campsite1191.cove.di.AiSListEntryPoint
+import com.campsite1191.cove.di.BlockedChannelManagerEntryPoint
 import com.campsite1191.cove.di.SubscriptionsEntryPoint
 import com.campsite1191.cove.di.VideoCategoryEntryPoint
 import com.campsite1191.cove.di.WatchLaterEntryPoint
@@ -111,7 +112,7 @@ class HiddenVideoResolver @Inject constructor(
         val collaborationManager = CollaborationManager.instance(context)
         val watchLaterManager = WatchLaterEntryPoint.from(context)
         val streamedManager = StreamedManager.instance(context)
-        val blockedChannelManager = BlockedChannelManager.instance(context)
+        val blockedChannelManager = BlockedChannelManagerEntryPoint.from(context)
         // Blocked channels are hidden from every group
         val isBlockedChannelLookedUp = blockedChannelManager.isEnabled()
         val videoIdByKey = LinkedHashMap<String, String>()
@@ -238,7 +239,7 @@ class HiddenVideoResolver @Inject constructor(
             lookups = lookups or LOOKUP_STREAMED
         }
 
-        if (BlockedChannelManager.instance(context).isEnabled()) {
+        if (BlockedChannelManagerEntryPoint.from(context).isEnabled()) {
             lookups = lookups or LOOKUP_BLOCKED_CHANNELS
         }
 

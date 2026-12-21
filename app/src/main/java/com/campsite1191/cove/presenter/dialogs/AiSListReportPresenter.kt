@@ -13,10 +13,10 @@ import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.di.AiSListEntryPoint
 import com.campsite1191.cove.di.AppDialogEntryPoint
+import com.campsite1191.cove.di.BlockedChannelManagerEntryPoint
 import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.manager.AiSListManager
-import com.campsite1191.cove.manager.BlockedChannelManager
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.config.prefs.AiSListFilterData
 import com.campsite1191.cove.config.prefs.BlockedChannelData
@@ -191,7 +191,7 @@ class AiSListReportPresenter private constructor(context: Context) : BasePresent
      * @return the channel wasn't blocked before
      */
     private fun block(video: Video): Boolean {
-        val blockedChannelManager = BlockedChannelManager.instance(requireContext())
+        val blockedChannelManager = BlockedChannelManagerEntryPoint.from(requireContext())
 
         if (video.getAuthor() == null || blockedChannelManager.isBlocked(video)) {
             return false

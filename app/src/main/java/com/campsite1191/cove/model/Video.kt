@@ -22,8 +22,8 @@ import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.playback.models.service.VideoStateService
 import com.campsite1191.cove.di.AiSListEntryPoint
+import com.campsite1191.cove.di.BlockedChannelManagerEntryPoint
 import com.campsite1191.cove.manager.AiSListManager
-import com.campsite1191.cove.manager.BlockedChannelManager
 import com.campsite1191.cove.config.prefs.AiSListFilterData
 import com.campsite1191.cove.config.prefs.BlockedChannelData
 import com.campsite1191.cove.config.prefs.PlayerTweaksData
@@ -873,7 +873,7 @@ class Video {
 
                     val video = item?.let { Video.from(it) }
                     video != null && video.videoId != null &&
-                            !BlockedChannelManager.instance(GlobalPreferences.context()).isBlocked(video)
+                            !BlockedChannelManagerEntryPoint.from(GlobalPreferences.context()).isBlocked(video)
                 }
             }
         }

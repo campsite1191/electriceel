@@ -17,6 +17,7 @@ import com.campsite1191.cove.config.prefs.MembersData;
 import com.campsite1191.cove.config.prefs.WatchLaterData;
 import com.campsite1191.cove.config.prefs.SectionFilterData;
 import com.campsite1191.cove.di.AiSListEntryPoint;
+import com.campsite1191.cove.di.BlockedChannelManagerEntryPoint;
 import com.campsite1191.cove.di.SubscriptionsEntryPoint;
 import com.campsite1191.cove.di.WatchLaterEntryPoint;
 import com.campsite1191.cove.util.Utils;
@@ -121,7 +122,7 @@ public class HiddenVideoResolverTest {
         aiSListManager.setListsForTesting(new HashSet<>(Collections.singletonList(AI_HANDLE.toLowerCase())), Collections.emptySet());
         aiSListManager.setHandleLookupForTesting(this::lookupHandle);
         BlockedChannelData.instance(mContext).clear();
-        BlockedChannelManager.instance(mContext).resetForTesting(this::lookupHandle);
+        BlockedChannelManagerEntryPoint.from(mContext).resetForTesting(this::lookupHandle);
         MembersData.clearForTesting(mContext);
         MembershipManager.instance(mContext).resetForTesting(this::readMemberships, () -> "one@example.com");
         SubscriptionsEntryPoint.from(mContext).resetForTesting(this::readSubscriptions, () -> "one@example.com");
@@ -776,7 +777,7 @@ public class HiddenVideoResolverTest {
     @Test
     public void cardOfBlockedNameIsHeldWhileItsVideoIsLookedUp() {
         TestSubject<Map<String, String>> fakeLookup = new TestSubject<>();
-        BlockedChannelManager.instance(mContext).resetForTesting(videoId -> "fake".equals(videoId) ? fakeLookup : lookupHandle(videoId));
+        BlockedChannelManagerEntryPoint.from(mContext).resetForTesting(videoId -> "fake".equals(videoId) ? fakeLookup : lookupHandle(videoId));
         BlockedChannelData.instance(mContext).addChannel(NEWS_ID, NEWS);
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();

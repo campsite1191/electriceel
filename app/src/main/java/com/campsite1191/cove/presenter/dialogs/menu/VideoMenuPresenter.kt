@@ -24,6 +24,7 @@ import com.campsite1191.cove.playback.models.service.VideoStateService.State
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
+import com.campsite1191.cove.di.BlockedChannelManagerEntryPoint
 import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.ChannelPresenter
 import com.campsite1191.cove.di.PlaybackEntryPoint
@@ -36,7 +37,6 @@ import com.campsite1191.cove.config.presenters.settings.FilterExclusionSettingsP
 import com.campsite1191.cove.config.presenters.settings.KeywordFilterSettingsPresenter
 import com.campsite1191.cove.view.ChannelUploadsView
 import com.campsite1191.cove.view.PlaybackView
-import com.campsite1191.cove.manager.BlockedChannelManager
 import com.campsite1191.cove.manager.CollaborationManager
 import com.campsite1191.cove.manager.KeywordFilter
 import com.campsite1191.cove.manager.MediaServiceManager
@@ -730,7 +730,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
         }
 
         // A card that has the channel name alone (e.g. of Home) by the channel its video has
-        val blockedChannelManager = BlockedChannelManager.instance(context)
+        val blockedChannelManager = BlockedChannelManagerEntryPoint.from(context)
         val isBlocked = blockedChannelManager.isBlocked(video)
 
         val buttonText = if (isBlocked) {
@@ -782,7 +782,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
     }
 
     private fun blockVideoChannel(video: Video, callback: VideoMenuCallback?) {
-        BlockedChannelManager.instance(context).block(video)
+        BlockedChannelManagerEntryPoint.from(context).block(video)
         onBlockChanged(video, callback, R.string.channel_blocked)
     }
 
@@ -792,7 +792,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
             requireContext().getString(R.string.dialog_block_channel)
         ) { channel ->
             // By its id: the collaborations it's in go too (see BlockedChannelManager.isBlocked)
-            BlockedChannelManager.instance(context).block(channel)
+            BlockedChannelManagerEntryPoint.from(context).block(channel)
             onBlockChanged(video, callback, R.string.channel_blocked)
         }
     }

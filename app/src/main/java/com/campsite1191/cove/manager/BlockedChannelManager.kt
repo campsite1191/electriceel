@@ -1,11 +1,13 @@
 package com.campsite1191.cove.manager
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
 import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.coroutines.Coroutines.cacheIn
 import com.campsite1191.cove.di.AiSListEntryPoint
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.config.prefs.BlockedChannelData
@@ -39,9 +41,9 @@ import kotlinx.coroutines.flow.map
  * A collaboration ("X and Y") goes when any of its channels is blocked (e.g. from the Collaborators panel, see CollaboratorsPresenter):
  * by the ids its video was found to have, otherwise by the ones its name was.
  */
-class BlockedChannelManager private constructor(context: Context) {
-    // The app context: the singleton outlives one in the tests, which make a new application per test
-    private var mContext: Context = context
+@Singleton
+class BlockedChannelManager @Inject constructor(@ApplicationContext context: Context) {
+    private val mContext: Context = context
 
     // The service's map may hold null channel ids, which the Java-visible Map<String, String> allows: the types are erased
     @Suppress("UNCHECKED_CAST")
@@ -318,25 +320,6 @@ class BlockedChannelManager private constructor(context: Context) {
         private const val MAX_VIDEOS = 1_000
         private const val MAX_PARALLEL_LOOKUPS = 4
         private val NO_HANDLES: Map<String, String> = emptyMap()
-
-        @SuppressLint("StaticFieldLeak")
-        private var sInstance: BlockedChannelManager? = null
-
-        /**
-         * Synchronized: the groups are resolved off the main thread (see HiddenVideoResolver) and built on it (see VideoGroup)
-         */
-        @JvmStatic
-        @Synchronized
-        fun instance(context: Context?): BlockedChannelManager {
-            if (sInstance == null) {
-                sInstance = BlockedChannelManager(context!!.applicationContext)
-            } else if (context != null) {
-                // Keeps the singleton on the current application: its Hilt graph (AiSList) is per application
-                sInstance!!.mContext = context.applicationContext
-            }
-
-            return sInstance!!
-        }
 
         /**
          * A video card without its channel's id. Not a playlist (its video id is the first video's), a show, a channel or a chapter.

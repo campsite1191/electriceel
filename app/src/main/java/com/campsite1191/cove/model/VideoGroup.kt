@@ -11,9 +11,9 @@ import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.playback.models.service.VideoStateService
 import com.campsite1191.cove.playback.models.service.VideoStateService.State
 import com.campsite1191.cove.manager.AiSListManager
-import com.campsite1191.cove.manager.BlockedChannelManager
 import com.campsite1191.cove.manager.ChannelGroupFilter
 import com.campsite1191.cove.di.AiSListEntryPoint
+import com.campsite1191.cove.di.BlockedChannelManagerEntryPoint
 import com.campsite1191.cove.di.ChildModeEntryPoint
 import com.campsite1191.cove.di.HiddenVideoResolverEntryPoint
 import com.campsite1191.cove.di.VideoCategoryEntryPoint
@@ -717,7 +717,7 @@ class VideoGroup {
         }
 
         // A card that has the channel name alone (e.g. of Home) by the channel looked up before the group is created (see HiddenVideoResolver)
-        return BlockedChannelManager.instance(context).isBlocked(video)
+        return BlockedChannelManagerEntryPoint.from(context).isBlocked(video)
     }
 
     /**
