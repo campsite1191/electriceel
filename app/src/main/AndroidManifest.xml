@@ -249,7 +249,7 @@
             android:screenOrientation="unspecified"/>
 
         <activity
-            android:name="com.campsite1191.cove.ui.settingscards.SettingsCardsActivity"
+            android:name="com.campsite1191.cove.config.ui.settingscards.SettingsCardsActivity"
             android:launchMode="singleInstance"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"
             android:screenOrientation="unspecified"/>

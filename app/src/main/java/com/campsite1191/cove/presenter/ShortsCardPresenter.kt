@@ -4,7 +4,7 @@ import android.content.Context
 import android.util.Pair
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.MainUIData
+import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.ClickbaitRemover
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.browse.video.GridFragmentHelper

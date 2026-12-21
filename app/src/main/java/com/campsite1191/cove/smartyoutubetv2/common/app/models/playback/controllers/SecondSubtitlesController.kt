@@ -21,8 +21,8 @@ import com.campsite1191.cove.smartyoutubetv2.common.app.views.PlaybackView
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.other.SecondSubtitles
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.other.SubtitleAligner
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.FormatItem
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.SecondSubtitlesData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.common.DataChangeBase.OnDataChange
+import com.campsite1191.cove.config.prefs.SecondSubtitlesData
+import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
 import com.campsite1191.cove.smartyoutubetv2.common.utils.ErrorMessages
 import io.reactivex.disposables.Disposable
 import java.io.IOException

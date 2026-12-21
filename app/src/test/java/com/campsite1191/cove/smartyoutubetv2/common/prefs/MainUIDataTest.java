@@ -1,4 +1,4 @@
-package com.campsite1191.cove.smartyoutubetv2.common.prefs;
+package com.campsite1191.cove.config.prefs;
 
 import android.app.Activity;
 import android.content.Context;
@@ -8,7 +8,7 @@ import com.campsite1191.cove.sharedutils.helpers.Helpers;
 import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.ContextMenuManager;
 import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.ContextMenuProvider;
 import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.channelgroup.ChannelGroupMenuProvider;
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.MainUIData.ColorScheme;
+import com.campsite1191.cove.config.prefs.MainUIData.ColorScheme;
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils;
 
 import org.junit.After;

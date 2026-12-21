@@ -47,8 +47,8 @@ import androidx.leanback.widget.Presenter
 import androidx.leanback.widget.RowPresenter
 import com.campsite1191.cove.sharedutils.helpers.DateHelper
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerTweaksData
+import com.campsite1191.cove.config.prefs.PlayerData
+import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.ui.mod.leanback.misc.SeekBar
 import com.campsite1191.cove.ui.mod.leanback.playerglue.seekpreview.ThumbsBar
 import com.campsite1191.cove.ui.mod.leanback.playerglue.tooltips.ControlButtonPresenterSelector

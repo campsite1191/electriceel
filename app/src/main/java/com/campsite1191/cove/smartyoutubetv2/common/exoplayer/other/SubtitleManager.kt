@@ -17,9 +17,9 @@ import androidx.media3.ui.CaptionStyleCompat
 import androidx.media3.ui.SubtitleView
 import com.campsite1191.cove.sharedutils.helpers.Helpers
 import com.campsite1191.cove.R
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.CaptionStylesData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.common.DataChangeBase.OnDataChange
+import com.campsite1191.cove.config.prefs.CaptionStylesData
+import com.campsite1191.cove.config.prefs.PlayerData
+import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
 
 class SubtitleManager(view: SubtitleView) : TextOutput, OnDataChange {
     private val subtitleView: SubtitleView = view

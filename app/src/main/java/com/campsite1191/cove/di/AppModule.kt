@@ -1,7 +1,7 @@
 package com.campsite1191.cove.di
 
 import android.content.Context
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.AppPrefs
+import com.campsite1191.cove.config.prefs.AppPrefs
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

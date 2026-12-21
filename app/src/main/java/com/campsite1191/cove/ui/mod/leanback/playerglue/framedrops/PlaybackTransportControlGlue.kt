@@ -34,7 +34,7 @@ import androidx.leanback.widget.PlaybackSeekDataProvider
 import androidx.leanback.widget.PlaybackSeekUi
 import androidx.leanback.widget.PlaybackTransportRowPresenter
 import androidx.leanback.widget.RowPresenter
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerData
+import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.ui.playback.other.Media3PlayerAdapter
 import java.lang.ref.WeakReference
 

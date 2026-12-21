@@ -14,17 +14,17 @@ import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.base.BasePres
 import com.campsite1191.cove.smartyoutubetv2.common.misc.AiSListManager
 import com.campsite1191.cove.smartyoutubetv2.common.misc.OldVideoFilter
 import com.campsite1191.cove.smartyoutubetv2.common.misc.ShownVideoFilter
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.AiSListFilterData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.ChannelGroupFilterData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.CollaborationsData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.HideContentData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.HomeRowsData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.HomeRowsData.Row
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.OldVideosData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.OpenedVideosData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.SectionFilterData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.StreamedData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.WatchLaterData
+import com.campsite1191.cove.config.prefs.AiSListFilterData
+import com.campsite1191.cove.config.prefs.ChannelGroupFilterData
+import com.campsite1191.cove.config.prefs.CollaborationsData
+import com.campsite1191.cove.config.prefs.HideContentData
+import com.campsite1191.cove.config.prefs.HomeRowsData
+import com.campsite1191.cove.config.prefs.HomeRowsData.Row
+import com.campsite1191.cove.config.prefs.OldVideosData
+import com.campsite1191.cove.config.prefs.OpenedVideosData
+import com.campsite1191.cove.config.prefs.SectionFilterData
+import com.campsite1191.cove.config.prefs.StreamedData
+import com.campsite1191.cove.config.prefs.WatchLaterData
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 
 /**

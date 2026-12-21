@@ -7,7 +7,7 @@ import androidx.media3.exoplayer.analytics.PlayerId;
 import androidx.media3.exoplayer.DefaultLoadControl;
 import androidx.media3.exoplayer.source.TrackGroupArray;
 import androidx.media3.exoplayer.trackselection.ExoTrackSelection;
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerData;
+import com.campsite1191.cove.config.prefs.PlayerData;
 
 import org.junit.After;
 import org.junit.Before;

@@ -25,7 +25,7 @@ import com.campsite1191.cove.sharedutils.helpers.KeyHelpers
 import com.campsite1191.cove.sharedutils.helpers.MessageHelpers
 import com.campsite1191.cove.sharedutils.helpers.PermissionHelpers
 import com.campsite1191.cove.smartyoutubetv2.common.misc.MotherActivity
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.SearchData
+import com.campsite1191.cove.config.prefs.SearchData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.MicPermission
 import com.campsite1191.cove.smartyoutubetv2.common.utils.TypingCorrection
 import com.campsite1191.cove.BuildConfig

@@ -13,8 +13,8 @@ import androidx.media3.exoplayer.upstream.DefaultAllocator
 import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter
 import com.campsite1191.cove.sharedutils.helpers.DeviceHelpers
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerTweaksData
+import com.campsite1191.cove.config.prefs.PlayerData
+import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import kotlin.math.max
 import kotlin.math.min
 

@@ -9,8 +9,8 @@ import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.listener.PlayerEngineEventListener
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.FormatItem
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUtil
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerTweaksData
+import com.campsite1191.cove.config.prefs.PlayerData
+import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
 import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.ClientAttempts.Attempt
 

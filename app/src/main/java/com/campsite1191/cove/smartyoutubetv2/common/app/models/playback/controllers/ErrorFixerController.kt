@@ -72,8 +72,8 @@ import com.campsite1191.cove.smartyoutubetv2.common.misc.BufferingDetector
 import com.campsite1191.cove.smartyoutubetv2.common.misc.BufferingDetector.OnLongBuffering
 import com.campsite1191.cove.smartyoutubetv2.common.misc.MediaServiceManager
 import com.campsite1191.cove.smartyoutubetv2.common.misc.MembersVideos
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerTweaksData
+import com.campsite1191.cove.config.prefs.PlayerData
+import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.ErrorMessages
 import com.campsite1191.cove.smartyoutubetv2.common.utils.NetworkEngineFallback
 import com.campsite1191.cove.smartyoutubetv2.common.utils.NetworkReturn

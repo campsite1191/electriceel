@@ -10,11 +10,11 @@ import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.BrowseSectio
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.SimpleMediaItem;
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video;
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.VideoGroup;
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.AiSListFilterData;
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.CollaborationsData;
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.MainUIData;
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.OldVideosData;
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.WatchLaterData;
+import com.campsite1191.cove.config.prefs.AiSListFilterData;
+import com.campsite1191.cove.config.prefs.CollaborationsData;
+import com.campsite1191.cove.config.prefs.MainUIData;
+import com.campsite1191.cove.config.prefs.OldVideosData;
+import com.campsite1191.cove.config.prefs.WatchLaterData;
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils;
 
 import org.junit.After;

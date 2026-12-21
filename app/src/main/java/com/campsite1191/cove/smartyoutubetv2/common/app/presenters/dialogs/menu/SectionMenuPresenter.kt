@@ -17,7 +17,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs.menu.
 import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.ContextMenuProvider
 import com.campsite1191.cove.smartyoutubetv2.common.app.views.SplashView
 import com.campsite1191.cove.smartyoutubetv2.common.misc.MediaServiceManager
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.MainUIData
+import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.AppDialogUtil
 import com.campsite1191.cove.smartyoutubetv2.common.utils.ErrorMessages
 import com.campsite1191.cove.smartyoutubetv2.common.utils.SimpleEditDialog

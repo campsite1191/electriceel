@@ -18,7 +18,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs.menu.
 import com.campsite1191.cove.smartyoutubetv2.common.misc.ChannelUploadsResolver
 import com.campsite1191.cove.smartyoutubetv2.common.misc.MediaServiceManager
 import com.campsite1191.cove.smartyoutubetv2.common.misc.SubscriptionsManager
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.MainUIData
+import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import io.reactivex.disposables.Disposable
 

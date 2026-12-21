@@ -6,7 +6,7 @@ import com.campsite1191.cove.R
 import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.base.BasePresenter
 import com.campsite1191.cove.smartyoutubetv2.common.app.views.KeywordWordsView
 import com.campsite1191.cove.smartyoutubetv2.common.misc.KeywordFilter
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.KeywordFilterData
+import com.campsite1191.cove.config.prefs.KeywordFilterData
 import java.util.Collections
 
 /**

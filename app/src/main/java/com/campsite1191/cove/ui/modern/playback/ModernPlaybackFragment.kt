@@ -34,7 +34,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.controllers.VideoLoaderController
 import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMenuPresenter
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerTweaksData
+import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
 import com.campsite1191.cove.R
 import com.campsite1191.cove.presenter.CardHold

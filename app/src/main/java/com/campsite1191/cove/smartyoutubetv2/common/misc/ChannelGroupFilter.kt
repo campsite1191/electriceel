@@ -3,7 +3,7 @@ package com.campsite1191.cove.smartyoutubetv2.common.misc
 import android.content.Context
 
 import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.channelgroup.ChannelGroupServiceWrapper
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.ChannelGroupFilterData
+import com.campsite1191.cove.config.prefs.ChannelGroupFilterData
 
 /**
  * Hides the videos of the channels in any subscription group from the areas picked (see ChannelGroupFilterData), and the videos of

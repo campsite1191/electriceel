@@ -5,7 +5,7 @@ import android.content.Context
 import android.util.Log
 import com.campsite1191.cove.sharedutils.helpers.FileHelpers
 import com.campsite1191.cove.sharedutils.rx.RxHelper
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.CollaborationsData
+import com.campsite1191.cove.config.prefs.CollaborationsData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import io.reactivex.Observable

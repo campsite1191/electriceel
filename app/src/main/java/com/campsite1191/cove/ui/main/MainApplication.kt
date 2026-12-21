@@ -29,10 +29,10 @@ import com.campsite1191.cove.smartyoutubetv2.common.app.views.WebBrowserView
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.PlayerMediaSourceFactory
 import com.campsite1191.cove.smartyoutubetv2.common.misc.ShownVideoFilter
 import com.campsite1191.cove.smartyoutubetv2.common.misc.WatchLaterManager
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.NetworkData
+import com.campsite1191.cove.config.prefs.NetworkData
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerTweaksData
+import com.campsite1191.cove.config.prefs.PlayerData
+import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.ImageRefresh
 import com.campsite1191.cove.smartyoutubetv2.common.utils.SimpleEditDialog
 import com.campsite1191.cove.ui.keywords.KeywordWordsActivity

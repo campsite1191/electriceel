@@ -7,9 +7,9 @@ import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences;
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.BrowseSection;
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video;
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.VideoGroup;
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.FilterExclusionData;
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.WatchLaterData;
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.SectionFilterData;
+import com.campsite1191.cove.config.prefs.FilterExclusionData;
+import com.campsite1191.cove.config.prefs.WatchLaterData;
+import com.campsite1191.cove.config.prefs.SectionFilterData;
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils;
 
 import org.junit.After;

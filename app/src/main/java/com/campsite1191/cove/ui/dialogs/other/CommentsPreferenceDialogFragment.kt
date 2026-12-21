@@ -17,7 +17,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.CommentItem
 import com.campsite1191.cove.sharedutils.helpers.MessageHelpers
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.CommentsReceiver
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.CommentsReceiver.Backup
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerTweaksData
+import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.mod.leanback.preference.LeanbackPreferenceDialogFragment
 import com.campsite1191.cove.ui.modern.chat.ChatListState

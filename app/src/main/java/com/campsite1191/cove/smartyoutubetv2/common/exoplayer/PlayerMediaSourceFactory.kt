@@ -46,7 +46,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.errors.TrackErrorF
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.other.CancelableCalls
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.other.SabrLiveHeadFetcher
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.other.SabrSessionRefresher
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerTweaksData
+import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.NetworkEngineFallback
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
 import com.campsite1191.cove.smartyoutubetv2.sabr.DefaultSabrChunkSource

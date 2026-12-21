@@ -4,7 +4,7 @@ import android.content.Context;
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService;
 import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences;
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.GeneralData;
+import com.campsite1191.cove.config.prefs.GeneralData;
 
 import org.junit.After;
 import org.junit.Before;

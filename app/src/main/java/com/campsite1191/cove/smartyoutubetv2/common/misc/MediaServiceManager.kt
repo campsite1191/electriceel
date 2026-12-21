@@ -25,10 +25,10 @@ import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.VideoGroup
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.service.VideoStateService
 import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.ChannelPresenter
 import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.ChannelUploadsPresenter
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.AccountsData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.AppPrefs
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.GeneralData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.MainUIData
+import com.campsite1191.cove.config.prefs.AccountsData
+import com.campsite1191.cove.config.prefs.AppPrefs
+import com.campsite1191.cove.config.prefs.GeneralData
+import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.LoadingManager
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager

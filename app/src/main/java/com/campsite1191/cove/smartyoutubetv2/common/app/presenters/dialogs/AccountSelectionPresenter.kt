@@ -12,9 +12,9 @@ import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.Optio
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem
 import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.AppDialogPresenter
 import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.base.BasePresenter
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.settings.AccountSettingsPresenter
+import com.campsite1191.cove.config.presenters.settings.AccountSettingsPresenter
 import com.campsite1191.cove.smartyoutubetv2.common.misc.MediaServiceManager
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.AccountsData
+import com.campsite1191.cove.config.prefs.AccountsData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.GlideIconFetcher
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager

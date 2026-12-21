@@ -10,7 +10,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.ChannelPresen
 import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.interfaces.VideoGroupPresenter
 import com.campsite1191.cove.smartyoutubetv2.common.app.views.ChannelView
 import com.campsite1191.cove.smartyoutubetv2.common.misc.CrashRestorer
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.MainUIData
+import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.sharedutils.helpers.Helpers
 import com.campsite1191.cove.ui.browse.video.MultipleRowsFragment
 import com.campsite1191.cove.ui.mod.leanback.misc.ProgressBarManager

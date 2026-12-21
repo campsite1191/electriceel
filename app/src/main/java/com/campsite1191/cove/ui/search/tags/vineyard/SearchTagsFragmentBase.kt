@@ -20,8 +20,8 @@ import com.campsite1191.cove.sharedutils.helpers.PermissionHelpers
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.search.SearchTagsProvider
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.search.vineyard.Tag
 import com.campsite1191.cove.smartyoutubetv2.common.app.views.SearchView
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.MainUIData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.SearchData
+import com.campsite1191.cove.config.prefs.MainUIData
+import com.campsite1191.cove.config.prefs.SearchData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.MicPermission
 import com.campsite1191.cove.adapter.vineyard.PaginationAdapter
 import com.campsite1191.cove.adapter.vineyard.TagAdapter

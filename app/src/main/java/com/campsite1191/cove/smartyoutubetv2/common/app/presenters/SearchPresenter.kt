@@ -21,7 +21,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.app.views.SearchView
 import com.campsite1191.cove.smartyoutubetv2.common.misc.BrowseProcessorManager
 import com.campsite1191.cove.smartyoutubetv2.common.misc.HiddenVideoResolver
 import com.campsite1191.cove.smartyoutubetv2.common.misc.MediaServiceManager
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.AccountsData
+import com.campsite1191.cove.config.prefs.AccountsData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.AppDialogUtil
 import com.campsite1191.cove.smartyoutubetv2.common.utils.SimpleEditDialog
 import io.reactivex.disposables.Disposable

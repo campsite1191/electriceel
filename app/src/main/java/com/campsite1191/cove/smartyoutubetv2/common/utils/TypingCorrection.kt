@@ -3,7 +3,7 @@ package com.campsite1191.cove.smartyoutubetv2.common.utils
 import android.text.InputType
 import android.widget.EditText
 import androidx.annotation.VisibleForTesting
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.SearchData
+import com.campsite1191.cove.config.prefs.SearchData
 
 /**
  * The keyboard's corrections and suggestions while a search is typed: off by default (Settings, Search), in every search field

@@ -76,11 +76,11 @@ import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.other.SubtitleMana
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.renderer.TvRenderersFactory
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.FormatItem
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.RestoreTrackSelector
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.GeneralData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.MainUIData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerClockData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerTweaksData
+import com.campsite1191.cove.config.prefs.GeneralData
+import com.campsite1191.cove.config.prefs.MainUIData
+import com.campsite1191.cove.config.prefs.PlayerClockData
+import com.campsite1191.cove.config.prefs.PlayerData
+import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.CompactInfo
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
 import com.campsite1191.cove.R

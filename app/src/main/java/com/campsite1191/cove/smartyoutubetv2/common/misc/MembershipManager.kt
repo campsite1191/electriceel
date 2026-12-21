@@ -5,8 +5,8 @@ import android.content.Context
 import android.util.Log
 import androidx.annotation.VisibleForTesting
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.MembersData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.SectionFilterData
+import com.campsite1191.cove.config.prefs.MembersData
+import com.campsite1191.cove.config.prefs.SectionFilterData
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import io.reactivex.Observable
 import io.reactivex.android.schedulers.AndroidSchedulers

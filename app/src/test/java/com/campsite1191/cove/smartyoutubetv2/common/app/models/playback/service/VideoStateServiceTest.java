@@ -3,7 +3,7 @@ package com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.service
 import com.campsite1191.cove.sharedutils.helpers.Helpers;
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video;
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.service.VideoStateService.State;
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.AppPrefs;
+import com.campsite1191.cove.config.prefs.AppPrefs;
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils;
 
 import org.junit.After;

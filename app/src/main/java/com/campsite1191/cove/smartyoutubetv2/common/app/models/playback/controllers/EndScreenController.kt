@@ -9,8 +9,8 @@ import com.campsite1191.cove.sharedutils.rx.RxHelper
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.BasePlayerController
 import com.campsite1191.cove.smartyoutubetv2.common.app.views.PlaybackView
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.EndScreenData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.common.DataChangeBase.OnDataChange
+import com.campsite1191.cove.config.prefs.EndScreenData
+import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
 import io.reactivex.disposables.Disposable
 import java.util.concurrent.TimeUnit

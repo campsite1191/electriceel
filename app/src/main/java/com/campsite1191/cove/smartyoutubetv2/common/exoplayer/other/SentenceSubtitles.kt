@@ -21,8 +21,8 @@ import androidx.media3.extractor.text.SubtitleInputBuffer
 import androidx.media3.extractor.text.SubtitleOutputBuffer
 import com.campsite1191.cove.sharedutils.helpers.Helpers
 import com.campsite1191.cove.sharedutils.rx.RxHelper
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.SentenceSubtitlesData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.common.DataChangeBase.OnDataChange
+import com.campsite1191.cove.config.prefs.SentenceSubtitlesData
+import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
 import java.util.Arrays
 

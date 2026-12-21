@@ -3,7 +3,7 @@ package com.campsite1191.cove.smartyoutubetv2.common.misc
 import android.content.Context
 import androidx.annotation.VisibleForTesting
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.MembersData
+import com.campsite1191.cove.config.prefs.MembersData
 import java.util.Collections
 
 /**

@@ -18,9 +18,9 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.drawable.DrawableCompat
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.GradientThemes
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.GradientThemes.GradientTheme
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.MainUIData
+import com.campsite1191.cove.config.prefs.GradientThemes
+import com.campsite1191.cove.config.prefs.GradientThemes.GradientTheme
+import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.R
 import kotlin.math.roundToInt
 

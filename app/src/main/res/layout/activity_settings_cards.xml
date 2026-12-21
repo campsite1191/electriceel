@@ -6,7 +6,7 @@
 
     <fragment
         android:id="@+id/settings_cards_fragment"
-        android:name="com.campsite1191.cove.ui.settingscards.SettingsCardsFragment"
+        android:name="com.campsite1191.cove.config.ui.settingscards.SettingsCardsFragment"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 

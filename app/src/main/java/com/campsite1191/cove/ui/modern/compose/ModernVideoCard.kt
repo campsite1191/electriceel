@@ -68,8 +68,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.viewinterop.AndroidView
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.controllers.VideoLoaderController
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.AiSListFilterData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.MainUIData
+import com.campsite1191.cove.config.prefs.AiSListFilterData
+import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.ClickbaitRemover
 import com.campsite1191.cove.R
 import com.campsite1191.cove.presenter.VideoCardPresenter

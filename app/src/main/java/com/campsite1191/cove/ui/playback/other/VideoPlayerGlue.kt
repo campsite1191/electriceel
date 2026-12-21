@@ -20,10 +20,10 @@ import com.bumptech.glide.request.target.SimpleTarget
 import com.bumptech.glide.request.transition.Transition
 import com.campsite1191.cove.sharedutils.helpers.KeyHelpers
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.GeneralData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerButtons
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerTweaksData
+import com.campsite1191.cove.config.prefs.GeneralData
+import com.campsite1191.cove.config.prefs.PlayerButtons
+import com.campsite1191.cove.config.prefs.PlayerData
+import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.ui.mod.leanback.playerglue.tweaks.MaxControlsVideoPlayerGlue
 import com.campsite1191.cove.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowPresenter
 import com.campsite1191.cove.ui.mod.leanback.widget.OnActionLongClickedListener

@@ -8,9 +8,9 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup.Item
 import com.campsite1191.cove.sharedutils.helpers.Helpers
 import com.campsite1191.cove.smartyoutubetv2.common.misc.SubscriptionsManager
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.AppPrefs
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.AppPrefs.ProfileChangeListener
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.HomeRowsData
+import com.campsite1191.cove.config.prefs.AppPrefs
+import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
+import com.campsite1191.cove.config.prefs.HomeRowsData
 import com.campsite1191.cove.media.youtubeapi.service.ServiceProfileData
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import io.reactivex.Observable

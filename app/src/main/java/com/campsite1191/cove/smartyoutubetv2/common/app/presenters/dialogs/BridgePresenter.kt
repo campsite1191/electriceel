@@ -14,7 +14,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.UiOpt
 import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.AppDialogPresenter
 import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.base.BasePresenter
 import com.campsite1191.cove.smartyoutubetv2.common.misc.MotherActivity
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.GeneralData
+import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.LoadingManager
 import java.io.File
 import java.io.FileOutputStream

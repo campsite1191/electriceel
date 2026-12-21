@@ -9,13 +9,13 @@ import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.BrowseSectio
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.SimpleMediaItem;
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video;
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.VideoGroup;
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.AiSListFilterData;
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.BlockedChannelData;
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.ChannelGroupFilterData;
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.CollaborationsData;
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.MembersData;
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.WatchLaterData;
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.SectionFilterData;
+import com.campsite1191.cove.config.prefs.AiSListFilterData;
+import com.campsite1191.cove.config.prefs.BlockedChannelData;
+import com.campsite1191.cove.config.prefs.ChannelGroupFilterData;
+import com.campsite1191.cove.config.prefs.CollaborationsData;
+import com.campsite1191.cove.config.prefs.MembersData;
+import com.campsite1191.cove.config.prefs.WatchLaterData;
+import com.campsite1191.cove.config.prefs.SectionFilterData;
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils;
 
 import org.junit.After;

@@ -28,7 +28,7 @@ import com.campsite1191.cove.diagnostics.DeviceCapabilities
 import com.campsite1191.cove.diagnostics.VideoStarts
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.other.FrameRateMeter
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.FormatItem
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerData
+import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.TvQuickActions
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
 import java.util.ArrayList

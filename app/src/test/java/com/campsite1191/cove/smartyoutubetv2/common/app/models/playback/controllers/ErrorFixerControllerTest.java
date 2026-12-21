@@ -58,8 +58,8 @@ import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.TrackSele
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem;
 import com.campsite1191.cove.smartyoutubetv2.common.misc.MediaServiceManager;
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerData;
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerTweaksData;
+import com.campsite1191.cove.config.prefs.PlayerData;
+import com.campsite1191.cove.config.prefs.PlayerTweaksData;
 import com.campsite1191.cove.smartyoutubetv2.common.utils.NetworkEngineFallback;
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils;
 import com.campsite1191.cove.media.youtubeapi.app.PoTokenGate;

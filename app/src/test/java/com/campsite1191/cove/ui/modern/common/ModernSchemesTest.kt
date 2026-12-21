@@ -9,9 +9,9 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.GradientThemes
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.MainUIData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.MainUIData.ColorScheme
+import com.campsite1191.cove.config.prefs.GradientThemes
+import com.campsite1191.cove.config.prefs.MainUIData
+import com.campsite1191.cove.config.prefs.MainUIData.ColorScheme
 import com.campsite1191.cove.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

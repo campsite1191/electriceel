@@ -25,7 +25,7 @@ import android.util.SparseArray
 import android.view.View
 import androidx.annotation.RequiresApi
 import androidx.core.graphics.ColorUtils
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.GradientThemes.GradientTheme
+import com.campsite1191.cove.config.prefs.GradientThemes.GradientTheme
 import com.campsite1191.cove.R
 import java.lang.ref.WeakReference
 import java.nio.ShortBuffer

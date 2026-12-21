@@ -16,7 +16,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.SeekB
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.controller.PlayerView
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.FormatItem
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUtil
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerTweaksData
+import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.ui.mod.leanback.playerglue.framedrops.PlaybackBaseControlGlue
 import com.campsite1191.cove.ui.mod.leanback.playerglue.framedrops.PlaybackTransportControlGlue
 import com.campsite1191.cove.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowPresenter.LiveClickListener

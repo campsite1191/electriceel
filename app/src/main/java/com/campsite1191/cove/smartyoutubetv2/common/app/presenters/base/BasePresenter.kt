@@ -24,10 +24,10 @@ import com.campsite1191.cove.smartyoutubetv2.common.app.views.ViewManager
 import com.campsite1191.cove.smartyoutubetv2.common.misc.MediaServiceManager
 import com.campsite1191.cove.smartyoutubetv2.common.misc.ShownVideoFilter
 import com.campsite1191.cove.smartyoutubetv2.common.misc.TickleManager
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.GeneralData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.MainUIData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerTweaksData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.SearchData
+import com.campsite1191.cove.config.prefs.GeneralData
+import com.campsite1191.cove.config.prefs.MainUIData
+import com.campsite1191.cove.config.prefs.PlayerTweaksData
+import com.campsite1191.cove.config.prefs.SearchData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import java.lang.ref.WeakReference

@@ -1,8 +1,8 @@
-package com.campsite1191.cove.smartyoutubetv2.common.prefs;
+package com.campsite1191.cove.config.prefs;
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.sharedutils.helpers.Helpers;
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.HomeRowsData.Row;
+import com.campsite1191.cove.config.prefs.HomeRowsData.Row;
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils;
 
 import org.junit.After;

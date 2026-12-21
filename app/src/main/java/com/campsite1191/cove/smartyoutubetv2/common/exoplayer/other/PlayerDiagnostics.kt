@@ -41,8 +41,8 @@ import com.campsite1191.cove.diagnostics.AfrStatus
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.ExoUtils
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.renderer.DebugInfoMediaCodecVideoRenderer
 import com.campsite1191.cove.smartyoutubetv2.common.misc.MediaServiceManager
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.AppPrefs
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerData
+import com.campsite1191.cove.config.prefs.AppPrefs
+import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
 import com.campsite1191.cove.sharedutils.helpers.AppInfoHelpers
 import com.campsite1191.cove.sharedutils.helpers.DeviceHelpers

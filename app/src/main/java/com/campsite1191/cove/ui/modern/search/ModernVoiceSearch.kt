@@ -8,7 +8,7 @@ import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.util.Log
 import com.campsite1191.cove.sharedutils.helpers.PermissionHelpers
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.SearchData
+import com.campsite1191.cove.config.prefs.SearchData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.MicPermission
 import net.gotev.speech.GoogleVoiceTypingDisabledException
 import net.gotev.speech.Speech

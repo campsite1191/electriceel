@@ -1,8 +1,8 @@
-package com.campsite1191.cove.smartyoutubetv2.common.prefs;
+package com.campsite1191.cove.config.prefs;
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account;
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.common.DataChangeBase.OnDataChange;
+import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange;
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils;
 
 import org.junit.After;

@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.ChatReceiver
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerTweaksData
+import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.ui.modern.chat.ChatListState
 import com.campsite1191.cove.ui.modern.chat.ChatMessageList
 import com.campsite1191.cove.ui.modern.compose.ModernMaterialTheme

@@ -5,8 +5,8 @@ import android.content.Context;
 import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences;
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video;
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants;
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.MusicAutoplayData;
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerData;
+import com.campsite1191.cove.config.prefs.MusicAutoplayData;
+import com.campsite1191.cove.config.prefs.PlayerData;
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils;
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData;
 

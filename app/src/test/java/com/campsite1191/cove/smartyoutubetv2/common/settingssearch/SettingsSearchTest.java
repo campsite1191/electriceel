@@ -1,4 +1,4 @@
-package com.campsite1191.cove.smartyoutubetv2.common.settingssearch;
+package com.campsite1191.cove.config.settingssearch;
 
 import androidx.annotation.Nullable;
 

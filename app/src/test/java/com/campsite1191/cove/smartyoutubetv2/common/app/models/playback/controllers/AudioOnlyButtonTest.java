@@ -7,7 +7,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.manager.
 import com.campsite1191.cove.smartyoutubetv2.common.app.views.PlaybackView;
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem;
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.FormatItem;
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerData;
+import com.campsite1191.cove.config.prefs.PlayerData;
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils;
 
 import org.junit.After;

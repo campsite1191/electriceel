@@ -13,7 +13,7 @@ import androidx.media3.ui.AspectRatioFrameLayout.ResizeMode
 import androidx.media3.ui.SubtitleView
 import com.campsite1191.cove.sharedutils.helpers.Helpers
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.manager.PlayerEngine
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerTweaksData
+import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.R
 import com.campsite1191.cove.util.ViewUtil
 

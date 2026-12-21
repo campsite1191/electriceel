@@ -10,7 +10,7 @@ import android.os.Build.VERSION
 import androidx.annotation.RequiresApi
 import androidx.annotation.VisibleForTesting
 
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.DebuggingData
+import com.campsite1191.cove.config.prefs.DebuggingData
 
 import org.json.JSONArray
 import org.json.JSONException

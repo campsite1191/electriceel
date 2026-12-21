@@ -1,10 +1,10 @@
-package com.campsite1191.cove.smartyoutubetv2.common.prefs;
+package com.campsite1191.cove.config.prefs;
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem;
 import com.campsite1191.cove.sharedutils.helpers.Helpers;
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video;
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.HiddenVideosData.Section;
+import com.campsite1191.cove.config.prefs.HiddenVideosData.Section;
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils;
 
 import org.junit.After;

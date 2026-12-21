@@ -32,8 +32,8 @@ import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs.AiSLi
 import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs.CollaboratorsPresenter
 import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.ContextMenuManager
 import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.ContextMenuProvider
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.settings.FilterExclusionSettingsPresenter
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.settings.KeywordFilterSettingsPresenter
+import com.campsite1191.cove.config.presenters.settings.FilterExclusionSettingsPresenter
+import com.campsite1191.cove.config.presenters.settings.KeywordFilterSettingsPresenter
 import com.campsite1191.cove.smartyoutubetv2.common.app.views.ChannelUploadsView
 import com.campsite1191.cove.smartyoutubetv2.common.app.views.PlaybackView
 import com.campsite1191.cove.smartyoutubetv2.common.misc.BlockedChannelManager
@@ -45,10 +45,10 @@ import com.campsite1191.cove.smartyoutubetv2.common.misc.PlaylistOrderKeeper
 import com.campsite1191.cove.smartyoutubetv2.common.misc.PlaylistSearch
 import com.campsite1191.cove.smartyoutubetv2.common.misc.SubscriptionsManager
 import com.campsite1191.cove.smartyoutubetv2.common.misc.WatchLaterManager
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.BlockedChannelData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.GeneralData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.HiddenVideosData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.MainUIData
+import com.campsite1191.cove.config.prefs.BlockedChannelData
+import com.campsite1191.cove.config.prefs.GeneralData
+import com.campsite1191.cove.config.prefs.HiddenVideosData
+import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.AppDialogUtil
 import com.campsite1191.cove.smartyoutubetv2.common.utils.ErrorMessages
 import com.campsite1191.cove.smartyoutubetv2.common.utils.SimpleEditDialog

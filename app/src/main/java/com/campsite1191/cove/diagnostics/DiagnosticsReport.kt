@@ -16,11 +16,11 @@ import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.FormatIte
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.track.SubtitleTrack
 import com.campsite1191.cove.smartyoutubetv2.common.misc.MediaServiceManager
 import com.campsite1191.cove.smartyoutubetv2.common.misc.VideoCategoryManager
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.DebuggingData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.MainUIData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.NetworkData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerTweaksData
+import com.campsite1191.cove.config.prefs.DebuggingData
+import com.campsite1191.cove.config.prefs.MainUIData
+import com.campsite1191.cove.config.prefs.NetworkData
+import com.campsite1191.cove.config.prefs.PlayerData
+import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData

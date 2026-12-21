@@ -18,8 +18,8 @@ import com.campsite1191.cove.smartyoutubetv2.common.app.views.PlaybackView;
 import com.campsite1191.cove.diagnostics.Plays;
 import com.campsite1191.cove.smartyoutubetv2.common.misc.BrowseProcessorManager;
 import com.campsite1191.cove.smartyoutubetv2.common.misc.PlaylistSearch;
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.AiSListFilterData;
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.WatchLaterData;
+import com.campsite1191.cove.config.prefs.AiSListFilterData;
+import com.campsite1191.cove.config.prefs.WatchLaterData;
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils;
 import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaGroup;
 

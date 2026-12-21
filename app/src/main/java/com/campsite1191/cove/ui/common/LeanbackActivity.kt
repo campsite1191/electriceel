@@ -8,7 +8,7 @@ import android.view.WindowManager
 import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.SearchPresenter
 import com.campsite1191.cove.smartyoutubetv2.common.autoframerate.ModeSyncManager
 import com.campsite1191.cove.smartyoutubetv2.common.misc.MotherActivity
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.GeneralData
+import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
 import com.campsite1191.cove.ui.common.keyhandler.DoubleBackManager2
 import com.campsite1191.cove.ui.playback.PlaybackActivity

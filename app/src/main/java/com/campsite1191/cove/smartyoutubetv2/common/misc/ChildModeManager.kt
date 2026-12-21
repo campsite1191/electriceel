@@ -8,7 +8,7 @@ import com.campsite1191.cove.sharedutils.helpers.Helpers
 import com.campsite1191.cove.sharedutils.helpers.MessageHelpers
 import com.campsite1191.cove.sharedutils.rx.RxHelper
 import com.campsite1191.cove.R
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.GeneralData
+import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.LoadingManager
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 

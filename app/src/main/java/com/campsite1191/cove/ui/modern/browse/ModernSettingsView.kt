@@ -20,7 +20,7 @@ import com.campsite1191.cove.ui.modern.common.ModernSearchColumns
 import com.campsite1191.cove.ui.modern.common.ModernText
 import com.campsite1191.cove.ui.modern.common.ModernTheme
 import com.campsite1191.cove.ui.modern.dialogs.ModernDialogActivity
-import com.campsite1191.cove.ui.settingscards.SettingsSearchBar
+import com.campsite1191.cove.config.ui.settingscards.SettingsSearchBar
 
 /**
  * Settings page: title, list of categories on the start side, preview of the focused category on the end side.<br></br>

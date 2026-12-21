@@ -17,8 +17,8 @@ import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.base.BasePres
 import com.campsite1191.cove.smartyoutubetv2.common.misc.AiSListManager
 import com.campsite1191.cove.smartyoutubetv2.common.misc.BlockedChannelManager
 import com.campsite1191.cove.smartyoutubetv2.common.misc.MediaServiceManager
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.AiSListFilterData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.BlockedChannelData
+import com.campsite1191.cove.config.prefs.AiSListFilterData
+import com.campsite1191.cove.config.prefs.BlockedChannelData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.AppDialogUtil
 import com.campsite1191.cove.smartyoutubetv2.common.utils.ErrorMessages
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager

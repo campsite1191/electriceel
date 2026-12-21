@@ -6,8 +6,8 @@ import androidx.annotation.NonNull
 import androidx.annotation.Nullable
 import com.campsite1191.cove.sharedutils.helpers.Helpers
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.AppPrefs
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.AppPrefs.ProfileChangeListener
+import com.campsite1191.cove.config.prefs.AppPrefs
+import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
 import java.nio.charset.StandardCharsets.UTF_8
 import java.util.ArrayList

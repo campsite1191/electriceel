@@ -1,4 +1,4 @@
-package com.campsite1191.cove.smartyoutubetv2.common.app.presenters.settings;
+package com.campsite1191.cove.config.presenters.settings;
 
 import android.app.Application;
 
@@ -8,9 +8,9 @@ import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.SettingsPane
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.service.SidebarServiceTesting;
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.CategoryFilterData;
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.CollaborationsData;
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.SectionFilterData;
+import com.campsite1191.cove.config.prefs.CategoryFilterData;
+import com.campsite1191.cove.config.prefs.CollaborationsData;
+import com.campsite1191.cove.config.prefs.SectionFilterData;
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils;
 
 import org.junit.After;

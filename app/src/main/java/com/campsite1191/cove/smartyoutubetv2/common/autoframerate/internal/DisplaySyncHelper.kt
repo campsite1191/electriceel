@@ -8,7 +8,7 @@ import android.util.Log
 import android.view.Window
 import androidx.annotation.VisibleForTesting
 import com.campsite1191.cove.smartyoutubetv2.common.autoframerate.internal.DisplayHolder.Mode
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.AppPrefs
+import com.campsite1191.cove.config.prefs.AppPrefs
 import java.util.TreeSet
 import java.util.function.Predicate
 import kotlin.math.abs

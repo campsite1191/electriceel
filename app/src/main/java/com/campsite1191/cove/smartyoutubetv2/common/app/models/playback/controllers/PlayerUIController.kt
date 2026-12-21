@@ -37,7 +37,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.SearchPresent
 import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs.CollaboratorsPresenter
 import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMenuPresenter
 import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMenuPresenter.VideoMenuCallback
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.settings.AutoFrameRateSettingsPresenter
+import com.campsite1191.cove.config.presenters.settings.AutoFrameRateSettingsPresenter
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.other.StyledCaptions
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.FormatItem
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack
@@ -50,10 +50,10 @@ import com.campsite1191.cove.smartyoutubetv2.common.misc.DescriptionVideoLinks.V
 import com.campsite1191.cove.smartyoutubetv2.common.misc.MediaServiceManager
 import com.campsite1191.cove.smartyoutubetv2.common.misc.MusicAutoplayManager
 import com.campsite1191.cove.smartyoutubetv2.common.misc.SubscriptionsManager
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerClockData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.SearchData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.SecondSubtitlesData
+import com.campsite1191.cove.config.prefs.PlayerClockData
+import com.campsite1191.cove.config.prefs.PlayerData
+import com.campsite1191.cove.config.prefs.SearchData
+import com.campsite1191.cove.config.prefs.SecondSubtitlesData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.AppDialogUtil
 import com.campsite1191.cove.smartyoutubetv2.common.utils.ErrorMessages
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils

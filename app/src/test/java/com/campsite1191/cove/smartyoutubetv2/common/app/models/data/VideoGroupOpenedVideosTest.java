@@ -7,7 +7,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem;
 import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences;
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.service.VideoStateService.State;
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.OpenedVideosData;
+import com.campsite1191.cove.config.prefs.OpenedVideosData;
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils;
 
 import org.junit.After;

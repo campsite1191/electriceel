@@ -1,7 +1,7 @@
 package com.campsite1191.cove.smartyoutubetv2.common.misc
 
 import android.text.TextUtils
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.AiSListFilterData
+import com.campsite1191.cove.config.prefs.AiSListFilterData
 import java.text.Normalizer
 import java.util.Locale
 import java.util.TreeMap

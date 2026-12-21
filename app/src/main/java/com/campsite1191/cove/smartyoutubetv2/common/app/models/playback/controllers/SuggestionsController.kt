@@ -33,7 +33,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.misc.BrowseProcessorManager
 import com.campsite1191.cove.smartyoutubetv2.common.misc.HiddenVideoResolver
 import com.campsite1191.cove.smartyoutubetv2.common.misc.MediaServiceManager
 import com.campsite1191.cove.smartyoutubetv2.common.misc.MembersVideos
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.GeneralData
+import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.ErrorMessages
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager

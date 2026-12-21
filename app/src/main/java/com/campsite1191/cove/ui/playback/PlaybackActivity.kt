@@ -10,8 +10,8 @@ import android.view.MotionEvent
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants
 import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.AppDialogPresenter
 import com.campsite1191.cove.smartyoutubetv2.common.app.views.PlaybackView
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.GeneralData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.MainUIData
+import com.campsite1191.cove.config.prefs.GeneralData
+import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.common.LeanbackActivity

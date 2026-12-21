@@ -26,9 +26,9 @@ import com.campsite1191.cove.smartyoutubetv2.common.autoframerate.AutoFrameRateH
 import com.campsite1191.cove.smartyoutubetv2.common.misc.AiSListManager
 import com.campsite1191.cove.smartyoutubetv2.common.misc.BlockedChannelResolver
 import com.campsite1191.cove.smartyoutubetv2.common.misc.MediaServiceManager
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.AccountsData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.GeneralData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.HideContentData
+import com.campsite1191.cove.config.prefs.AccountsData
+import com.campsite1191.cove.config.prefs.GeneralData
+import com.campsite1191.cove.config.prefs.HideContentData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.IntentExtractor
 import com.campsite1191.cove.smartyoutubetv2.common.utils.PasswordDialog
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils

@@ -14,7 +14,7 @@ import com.campsite1191.cove.diagnostics.PlayerFailure;
 import com.campsite1191.cove.diagnostics.PlayerFailureLog;
 import com.campsite1191.cove.diagnostics.Plays;
 import com.campsite1191.cove.smartyoutubetv2.common.misc.VideoClientPicks;
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerTweaksData;
+import com.campsite1191.cove.config.prefs.PlayerTweaksData;
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils;
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient;
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager;

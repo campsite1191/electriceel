@@ -3,7 +3,7 @@ package com.campsite1191.cove.presenter.base
 import android.view.KeyEvent
 import androidx.leanback.widget.Presenter
 import com.campsite1191.cove.sharedutils.helpers.KeyHelpers
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.GeneralData
+import com.campsite1191.cove.config.prefs.GeneralData
 
 abstract class LongClickPresenter : Presenter() {
     private var longPressedListener: OnItemLongPressedListener? = null

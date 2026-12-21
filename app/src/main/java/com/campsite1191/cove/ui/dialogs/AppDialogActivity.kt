@@ -14,7 +14,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.app.views.AppDialogView
 import com.campsite1191.cove.smartyoutubetv2.common.app.views.PlaybackView
 import com.campsite1191.cove.smartyoutubetv2.common.app.views.ViewManager
 import com.campsite1191.cove.smartyoutubetv2.common.misc.MotherActivity
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.MainUIData
+import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.ui.playback.PlaybackActivity
 
 open class AppDialogActivity : MotherActivity() {

@@ -15,7 +15,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.campsite1191.cove.sharedutils.helpers.Helpers
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.VideoGroup
 import com.campsite1191.cove.smartyoutubetv2.common.app.views.ViewManager
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.MainUIData
+import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.R
 import com.campsite1191.cove.adapter.VideoGroupObjectAdapter
 import java.util.HashMap

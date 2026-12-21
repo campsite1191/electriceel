@@ -6,7 +6,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem;
 import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences;
 import com.campsite1191.cove.smartyoutubetv2.common.misc.DuplicateFilter;
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.KeywordFilterData;
+import com.campsite1191.cove.config.prefs.KeywordFilterData;
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils;
 
 import org.junit.After;

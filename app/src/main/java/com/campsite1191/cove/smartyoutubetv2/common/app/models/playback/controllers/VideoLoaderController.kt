@@ -39,7 +39,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.misc.MediaServiceManager
 import com.campsite1191.cove.smartyoutubetv2.common.misc.MusicAutoplayManager
 import com.campsite1191.cove.smartyoutubetv2.common.misc.VideoCategoryManager
 import com.campsite1191.cove.smartyoutubetv2.common.misc.VideoClientPicks
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerData
+import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData

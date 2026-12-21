@@ -20,7 +20,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.app.models.search.vineyard.T
 import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.SearchPresenter
 import com.campsite1191.cove.smartyoutubetv2.common.misc.CrashRestorer
 import com.campsite1191.cove.smartyoutubetv2.common.misc.ShownVideoFilter
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.SearchData
+import com.campsite1191.cove.config.prefs.SearchData
 import com.campsite1191.cove.adapter.VideoGroupObjectAdapter
 import com.campsite1191.cove.presenter.ShortsCardPresenter
 import com.campsite1191.cove.presenter.VideoCardPresenter

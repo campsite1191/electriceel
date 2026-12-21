@@ -1,7 +1,7 @@
 package com.campsite1191.cove.smartyoutubetv2.common.misc
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.HomeRowsData.Row
+import com.campsite1191.cove.config.prefs.HomeRowsData.Row
 import io.reactivex.Observable
 
 /**

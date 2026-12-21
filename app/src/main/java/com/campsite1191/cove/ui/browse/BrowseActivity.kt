@@ -3,7 +3,7 @@ package com.campsite1191.cove.ui.browse
 import android.os.Bundle
 import com.campsite1191.cove.sharedutils.helpers.MessageHelpers
 import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.BrowsePresenter
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.MainUIData
+import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.common.LeanbackActivity
 

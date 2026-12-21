@@ -8,7 +8,7 @@ import androidx.leanback.widget.ArrayObjectAdapter
 import androidx.leanback.widget.ItemAlignmentFacet
 import androidx.leanback.widget.PlaybackRowPresenter
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerButtons
+import com.campsite1191.cove.config.prefs.PlayerButtons
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.mod.leanback.playerglue.tooltips.ControlButtonPresenterSelector
 import com.campsite1191.cove.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowPresenter

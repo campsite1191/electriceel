@@ -7,10 +7,10 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.BrowseSection
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.VideoGroup
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.ChannelGroupFilterData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.MainUIData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.SectionFilterData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.MembersData
+import com.campsite1191.cove.config.prefs.ChannelGroupFilterData
+import com.campsite1191.cove.config.prefs.MainUIData
+import com.campsite1191.cove.config.prefs.SectionFilterData
+import com.campsite1191.cove.config.prefs.MembersData
 import io.reactivex.Completable
 import io.reactivex.Observable
 import io.reactivex.android.schedulers.AndroidSchedulers

@@ -34,7 +34,7 @@ import androidx.leanback.widget.PlaybackControlsRow
 import androidx.leanback.widget.PlaybackRowPresenter
 import androidx.leanback.widget.PlaybackTransportRowPresenter
 import androidx.leanback.widget.Presenter
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerData
+import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.ui.mod.leanback.playerglue.tooltips.ControlButtonPresenterSelector
 
 /**

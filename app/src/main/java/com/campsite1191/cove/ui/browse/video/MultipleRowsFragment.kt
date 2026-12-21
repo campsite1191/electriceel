@@ -21,7 +21,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.VideoGroup
 import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.interfaces.VideoGroupPresenter
 import com.campsite1191.cove.smartyoutubetv2.common.misc.ShownVideoFilter
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.MainUIData
+import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.adapter.VideoGroupObjectAdapter
 import com.campsite1191.cove.presenter.CardHold
 import com.campsite1191.cove.presenter.ChannelHeaderPresenter

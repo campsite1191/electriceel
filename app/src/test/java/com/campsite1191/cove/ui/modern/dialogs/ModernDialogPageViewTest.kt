@@ -18,8 +18,8 @@ import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.Optio
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.OptionItem
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem
 import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.AppDialogPresenter
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.GradientThemes
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.GradientThemes.GradientTheme
+import com.campsite1191.cove.config.prefs.GradientThemes
+import com.campsite1191.cove.config.prefs.GradientThemes.GradientTheme
 import com.campsite1191.cove.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

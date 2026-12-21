@@ -11,7 +11,7 @@ import androidx.leanback.widget.Presenter
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.AiSListFilterData
+import com.campsite1191.cove.config.prefs.AiSListFilterData
 import com.campsite1191.cove.R
 import com.campsite1191.cove.presenter.VideoCardPresenter
 

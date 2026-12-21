@@ -16,8 +16,8 @@ import androidx.media3.exoplayer.video.MediaCodecVideoRenderer
 import androidx.media3.exoplayer.video.VideoRendererEventListener
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.other.SentenceSubtitles
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.SoftwareMediaCodecSelector
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerTweaksData
+import com.campsite1191.cove.config.prefs.PlayerData
+import com.campsite1191.cove.config.prefs.PlayerTweaksData
 
 /**
  * The app's renderers: the audio delay and sync fixes, the frame-drop fixes of the TV boxes, and the

@@ -2,8 +2,8 @@ package com.campsite1191.cove.smartyoutubetv2.common.misc
 
 import android.content.Context
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.MusicAutoplayData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerData
+import com.campsite1191.cove.config.prefs.MusicAutoplayData
+import com.campsite1191.cove.config.prefs.PlayerData
 
 /**
  * Music autoplay: with it on, music videos have their own playback mode (see MusicAutoplayData) and the other videos keep

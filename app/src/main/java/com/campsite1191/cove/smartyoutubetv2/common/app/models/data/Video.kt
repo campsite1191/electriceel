@@ -23,9 +23,9 @@ import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.service.VideoStateService
 import com.campsite1191.cove.smartyoutubetv2.common.misc.AiSListManager
 import com.campsite1191.cove.smartyoutubetv2.common.misc.BlockedChannelManager
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.AiSListFilterData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.BlockedChannelData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerTweaksData
+import com.campsite1191.cove.config.prefs.AiSListFilterData
+import com.campsite1191.cove.config.prefs.BlockedChannelData
+import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import java.lang.ref.WeakReference
 import java.util.ArrayList
 import java.util.function.Function

@@ -1,4 +1,4 @@
-package com.campsite1191.cove.smartyoutubetv2.common.prefs;
+package com.campsite1191.cove.config.prefs;
 
 import com.campsite1191.cove.smartyoutubetv2.common.autoframerate.AutoFrameRateHelper;
 import com.campsite1191.cove.smartyoutubetv2.common.autoframerate.ModeSyncManager;

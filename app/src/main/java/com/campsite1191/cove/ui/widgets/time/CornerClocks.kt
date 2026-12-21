@@ -21,8 +21,8 @@ import com.campsite1191.cove.sharedutils.helpers.DateHelper
 import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.PlaybackPresenter
 import com.campsite1191.cove.smartyoutubetv2.common.app.views.PlaybackView
 import com.campsite1191.cove.smartyoutubetv2.common.misc.TickleManager
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerData
-import com.campsite1191.cove.smartyoutubetv2.common.prefs.common.DataChangeBase.OnDataChange
+import com.campsite1191.cove.config.prefs.PlayerData
+import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
 import com.campsite1191.cove.R
 
 /**
