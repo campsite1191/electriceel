@@ -2,6 +2,7 @@ package com.campsite1191.cove.manager;
 
 import android.content.Context;
 
+import com.campsite1191.cove.di.AiSListEntryPoint;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.VideoChannel;
@@ -49,6 +50,9 @@ public class AiSListManagerTest {
     @Before
     public void setUp() {
         Context context = RuntimeEnvironment.getApplication();
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another manager than the one injected here.
+        GlobalPreferences.sInstance = null;
         GlobalPreferences.instance(context);
         mFilterData = AiSListFilterData.instance(context);
         disableAll();
@@ -56,7 +60,7 @@ public class AiSListManagerTest {
         // Lists are stored lowercased
         Set<String> blocklist = new HashSet<>(Collections.singletonList(AI_HANDLE.toLowerCase()));
         Set<String> warnlist = new HashSet<>(Collections.singletonList(WARN_HANDLE.toLowerCase()));
-        AiSListManager.instance(context).setListsForTesting(blocklist, warnlist);
+        AiSListEntryPoint.from(context).setListsForTesting(blocklist, warnlist);
     }
 
     @After
@@ -132,7 +136,7 @@ public class AiSListManagerTest {
             assertEquals(AI_HANDLE.equals(video.channelHandle) ? AiSListFilterData.LIST_BLOCKLIST : -1, video.aiMarkList);
         }
         // Marked, not blocked
-        assertTrue(AiSListManager.instance(RuntimeEnvironment.getApplication()).getBlockedChannels().isEmpty());
+        assertTrue(AiSListEntryPoint.from(RuntimeEnvironment.getApplication()).getBlockedChannels().isEmpty());
     }
 
     @Test
@@ -214,7 +218,7 @@ public class AiSListManagerTest {
         mFilterData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HOME, true);
         mFilterData.setHideEnabled(AiSListFilterData.LIST_WARNLIST, AiSListFilterData.SECTION_HOME, true);
         setMarkEnabled(true);
-        AiSListManager manager = AiSListManager.instance(RuntimeEnvironment.getApplication());
+        AiSListManager manager = AiSListEntryPoint.from(RuntimeEnvironment.getApplication());
         assertEquals(AiSListFilterData.LIST_BLOCKLIST, manager.getMarkedList(AI_HANDLE, AiSListFilterData.SECTION_HOME));
         assertEquals(AiSListFilterData.LIST_WARNLIST, manager.getMarkedList(WARN_HANDLE, AiSListFilterData.SECTION_HOME));
 
@@ -284,7 +288,7 @@ public class AiSListManagerTest {
         assertEquals(2, home.getSize());
         assertFalse(containsHandle(home, AI_HANDLE));
         assertFalse(containsMarked(home));
-        assertEquals(1, AiSListManager.instance(RuntimeEnvironment.getApplication()).getBlockedChannels().size());
+        assertEquals(1, AiSListEntryPoint.from(RuntimeEnvironment.getApplication()).getBlockedChannels().size());
 
         // History marks
         VideoGroup history = createGroup(MediaGroup.TYPE_HISTORY);
@@ -297,8 +301,8 @@ public class AiSListManagerTest {
     public void handleMatchIsCaseInsensitive() {
         mFilterData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HOME, true);
 
-        assertTrue(AiSListManager.instance(RuntimeEnvironment.getApplication()).isHidden("@AISLOPCHANNEL", AiSListFilterData.SECTION_HOME));
-        assertFalse(AiSListManager.instance(RuntimeEnvironment.getApplication()).isHidden(null, AiSListFilterData.SECTION_HOME));
+        assertTrue(AiSListEntryPoint.from(RuntimeEnvironment.getApplication()).isHidden("@AISLOPCHANNEL", AiSListFilterData.SECTION_HOME));
+        assertFalse(AiSListEntryPoint.from(RuntimeEnvironment.getApplication()).isHidden(null, AiSListFilterData.SECTION_HOME));
     }
 
     @Test
@@ -317,7 +321,7 @@ public class AiSListManagerTest {
         addVideos(createGroup(MediaGroup.TYPE_HOME));
         addVideos(createGroup(MediaGroup.TYPE_HOME)); // the same channel isn't added twice
 
-        List<Video> blocked = AiSListManager.instance(RuntimeEnvironment.getApplication()).getBlockedChannels();
+        List<Video> blocked = AiSListEntryPoint.from(RuntimeEnvironment.getApplication()).getBlockedChannels();
         assertEquals(1, blocked.size());
         assertEquals(AI_HANDLE, blocked.get(0).channelHandle);
     }
@@ -334,7 +338,7 @@ public class AiSListManagerTest {
         for (Video video : home.getVideos()) {
             assertEquals(AI_HANDLE.equals(video.channelHandle) ? AiSListFilterData.LIST_BLOCKLIST : -1, video.aiMarkList);
         }
-        assertTrue(AiSListManager.instance(RuntimeEnvironment.getApplication()).getBlockedChannels().isEmpty());
+        assertTrue(AiSListEntryPoint.from(RuntimeEnvironment.getApplication()).getBlockedChannels().isEmpty());
     }
 
     @Test
@@ -344,7 +348,7 @@ public class AiSListManagerTest {
 
         setMarkEnabled(true);
 
-        assertTrue(AiSListManager.instance(RuntimeEnvironment.getApplication()).getBlockedChannels().isEmpty());
+        assertTrue(AiSListEntryPoint.from(RuntimeEnvironment.getApplication()).getBlockedChannels().isEmpty());
     }
 
     /**
@@ -395,7 +399,7 @@ public class AiSListManagerTest {
             assertEquals(AI_HANDLE.equals(video.channelHandle) ? AiSListFilterData.LIST_BLOCKLIST : -1, video.aiMarkList);
         }
         // Marked, not blocked
-        assertTrue(AiSListManager.instance(RuntimeEnvironment.getApplication()).getBlockedChannels().isEmpty());
+        assertTrue(AiSListEntryPoint.from(RuntimeEnvironment.getApplication()).getBlockedChannels().isEmpty());
 
         // The lists mark nothing in History (mark mode Off), the quick toggle doesn't either
         VideoGroup history = createGroup(MediaGroup.TYPE_HISTORY);
@@ -429,11 +433,11 @@ public class AiSListManagerTest {
         mFilterData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HOME, true);
         mFilterData.setQuickToggleEnabled(true);
         addVideos(createGroup(MediaGroup.TYPE_HOME));
-        assertEquals(1, AiSListManager.instance(RuntimeEnvironment.getApplication()).getBlockedChannels().size());
+        assertEquals(1, AiSListEntryPoint.from(RuntimeEnvironment.getApplication()).getBlockedChannels().size());
 
         mFilterData.setQuickToggleHiding(false);
 
-        assertTrue(AiSListManager.instance(RuntimeEnvironment.getApplication()).getBlockedChannels().isEmpty());
+        assertTrue(AiSListEntryPoint.from(RuntimeEnvironment.getApplication()).getBlockedChannels().isEmpty());
     }
 
     /**
@@ -458,7 +462,7 @@ public class AiSListManagerTest {
      */
     @Test
     public void setToHideWhateverTheQuickToggle() {
-        AiSListManager manager = AiSListManager.instance(RuntimeEnvironment.getApplication());
+        AiSListManager manager = AiSListEntryPoint.from(RuntimeEnvironment.getApplication());
 
         assertFalse(manager.isSetToHide(AiSListFilterData.SECTION_HOME));
 
@@ -525,7 +529,7 @@ public class AiSListManagerTest {
 
     @Test
     public void blocklistedWhateverTheSections() {
-        AiSListManager manager = AiSListManager.instance(RuntimeEnvironment.getApplication());
+        AiSListManager manager = AiSListEntryPoint.from(RuntimeEnvironment.getApplication());
 
         // Every filter is off
         assertTrue(manager.isBlocklisted(AI_HANDLE));
@@ -537,7 +541,7 @@ public class AiSListManagerTest {
 
     @Test
     public void reportedChannelIsRemembered() {
-        AiSListManager manager = AiSListManager.instance(RuntimeEnvironment.getApplication());
+        AiSListManager manager = AiSListEntryPoint.from(RuntimeEnvironment.getApplication());
 
         assertFalse(manager.isReported("@ReportedOnce"));
 
@@ -554,7 +558,7 @@ public class AiSListManagerTest {
 
     @Test
     public void onlyTheLastReportedChannelsAreRemembered() {
-        AiSListManager manager = AiSListManager.instance(RuntimeEnvironment.getApplication());
+        AiSListManager manager = AiSListEntryPoint.from(RuntimeEnvironment.getApplication());
 
         manager.onReported("@ReportedFirst");
         manager.onReported("@ReportedSecond");
@@ -572,7 +576,7 @@ public class AiSListManagerTest {
 
     @Test
     public void handleOfTheCardIsUsedWithoutLookup() {
-        AiSListManager manager = AiSListManager.instance(RuntimeEnvironment.getApplication());
+        AiSListManager manager = AiSListEntryPoint.from(RuntimeEnvironment.getApplication());
         List<String> lookedUp = new ArrayList<>();
         manager.setHandleLookupForTesting(videoId -> {
             lookedUp.add(videoId);
@@ -587,7 +591,7 @@ public class AiSListManagerTest {
 
     @Test
     public void everyChannelOfCollaborationIsFound() {
-        AiSListManager manager = AiSListManager.instance(RuntimeEnvironment.getApplication());
+        AiSListManager manager = AiSListEntryPoint.from(RuntimeEnvironment.getApplication());
         Map<String, String> handles = new LinkedHashMap<>();
         handles.put("@fexl", "UCFlnKDqG512KkbDvPa2ybRw");
         handles.put("@Frequensyt", null);
@@ -610,7 +614,7 @@ public class AiSListManagerTest {
 
     @Test
     public void cardWithoutChannelNameIsLookedUpByVideo() {
-        AiSListManager manager = AiSListManager.instance(RuntimeEnvironment.getApplication());
+        AiSListManager manager = AiSListEntryPoint.from(RuntimeEnvironment.getApplication());
         manager.setHandleLookupForTesting(videoId -> TestFlows.just(Collections.singletonMap("@" + videoId, null)));
 
         assertEquals(Collections.singletonMap("@nameless", null), TestFlows.first(manager.getChannelHandles(createVideo("nameless", null))));
@@ -618,7 +622,7 @@ public class AiSListManagerTest {
 
     @Test
     public void noHandleWhenLookupFails() {
-        AiSListManager manager = AiSListManager.instance(RuntimeEnvironment.getApplication());
+        AiSListManager manager = AiSListEntryPoint.from(RuntimeEnvironment.getApplication());
         manager.setHandleLookupForTesting(videoId -> TestFlows.error(new IllegalStateException("Offline")));
         Video video = createVideo("1", null);
         video.author = "Someone";
@@ -635,7 +639,7 @@ public class AiSListManagerTest {
     @Test
     public void channelsAreLookedUpTogetherWithDataApiKey() {
         MediaServiceData.instance().setDataApiKey("key");
-        AiSListManager manager = AiSListManager.instance(RuntimeEnvironment.getApplication());
+        AiSListManager manager = AiSListEntryPoint.from(RuntimeEnvironment.getApplication());
         List<String> lookedUp = new ArrayList<>();
         manager.setHandleLookupForTesting(videoId -> {
             lookedUp.add(videoId);
@@ -676,7 +680,7 @@ public class AiSListManagerTest {
     @Test
     public void channelWithAndInItsNameIsLookedUpTogether() {
         MediaServiceData.instance().setDataApiKey("key");
-        AiSListManager manager = AiSListManager.instance(RuntimeEnvironment.getApplication());
+        AiSListManager manager = AiSListEntryPoint.from(RuntimeEnvironment.getApplication());
         List<String> lookedUp = new ArrayList<>();
         manager.setHandleLookupForTesting(videoId -> {
             lookedUp.add(videoId);
@@ -697,7 +701,7 @@ public class AiSListManagerTest {
     @Test
     public void collaborationOfKnownChannelNeedsNoWatchNext() {
         MediaServiceData.instance().setDataApiKey("key");
-        AiSListManager manager = AiSListManager.instance(RuntimeEnvironment.getApplication());
+        AiSListManager manager = AiSListEntryPoint.from(RuntimeEnvironment.getApplication());
         List<String> lookedUp = new ArrayList<>();
         manager.setHandleLookupForTesting(videoId -> {
             lookedUp.add(videoId);
@@ -727,7 +731,7 @@ public class AiSListManagerTest {
     @Test
     public void collaborationOfUnknownChannelIsLookedUpByWatchNext() {
         MediaServiceData.instance().setDataApiKey("key");
-        AiSListManager manager = AiSListManager.instance(RuntimeEnvironment.getApplication());
+        AiSListManager manager = AiSListEntryPoint.from(RuntimeEnvironment.getApplication());
         List<String> lookedUp = new ArrayList<>();
         Map<String, String> collaborators = new LinkedHashMap<>();
         collaborators.put("@fexl", "UCfexl");
@@ -750,7 +754,7 @@ public class AiSListManagerTest {
     @Test
     public void channelsAreLookedUpOneByOneWithoutDataApiKey() {
         MediaServiceData.instance().setDataApiKey(null);
-        AiSListManager manager = AiSListManager.instance(RuntimeEnvironment.getApplication());
+        AiSListManager manager = AiSListEntryPoint.from(RuntimeEnvironment.getApplication());
         List<String> lookedUp = new ArrayList<>();
         manager.setHandleLookupForTesting(videoId -> {
             lookedUp.add(videoId);
@@ -774,7 +778,7 @@ public class AiSListManagerTest {
     @Test
     public void failedBatchFallsBackToOneLookupPerChannel() {
         MediaServiceData.instance().setDataApiKey("key");
-        AiSListManager manager = AiSListManager.instance(RuntimeEnvironment.getApplication());
+        AiSListManager manager = AiSListEntryPoint.from(RuntimeEnvironment.getApplication());
         List<String> lookedUp = new ArrayList<>();
         manager.setHandleLookupForTesting(videoId -> {
             lookedUp.add(videoId);
@@ -794,7 +798,7 @@ public class AiSListManagerTest {
     @Test
     public void channelBeingLookedUpIsNotBatchedAgain() {
         MediaServiceData.instance().setDataApiKey("key");
-        AiSListManager manager = AiSListManager.instance(RuntimeEnvironment.getApplication());
+        AiSListManager manager = AiSListEntryPoint.from(RuntimeEnvironment.getApplication());
         manager.setHandleLookupForTesting(videoId -> TestFlows.just(Collections.singletonMap("@" + videoId, null)));
         TestSubject<Map<String, VideoChannel>> firstBatch = new TestSubject<>(); // ends when the test says
         List<List<String>> batches = new ArrayList<>();

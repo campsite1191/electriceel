@@ -21,6 +21,7 @@ import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.playback.models.service.VideoStateService
+import com.campsite1191.cove.di.AiSListEntryPoint
 import com.campsite1191.cove.manager.AiSListManager
 import com.campsite1191.cove.manager.BlockedChannelManager
 import com.campsite1191.cove.config.prefs.AiSListFilterData
@@ -854,7 +855,7 @@ class Video {
             if (suggestions != null && suggestions.size > 1) {
                 val mediaItems = suggestions[1]?.mediaItems
                 val blockedChannelData = BlockedChannelData.instance(GlobalPreferences.context())
-                val aiSListManager = AiSListManager.instance(GlobalPreferences.context())
+                val aiSListManager = AiSListEntryPoint.from(GlobalPreferences.context())
                 nextVideo = Helpers.findFirst(mediaItems) { item ->
                     // TV cards carry only the channel name: its handle was looked up with the suggestions (see HiddenVideoResolver)
                     val handle = item?.channelHandle ?: aiSListManager.getCachedHandle(

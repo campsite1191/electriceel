@@ -6,6 +6,7 @@ import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
+import com.campsite1191.cove.di.AiSListEntryPoint
 import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
@@ -18,7 +19,7 @@ class AiSListSettingsPresenter private constructor(context: Context) : BasePrese
 
     fun show(onFinish: Runnable?) {
         // As it opens, not as its rows are made (the settings search makes them too): e.g. the download at start failed
-        AiSListManager.instance(context!!).loadIfNeeded()
+        AiSListEntryPoint.from(context!!).loadIfNeeded()
         AppDialogEntryPoint.from(context).showPanel(
             context!!.getString(R.string.aislist_provider),
             object : SettingsPanel {
@@ -219,7 +220,7 @@ class AiSListSettingsPresenter private constructor(context: Context) : BasePrese
     }
 
     private fun appendStatus(settingsPresenter: SettingsRows) {
-        val manager: AiSListManager = AiSListManager.instance(context!!)
+        val manager: AiSListManager = AiSListEntryPoint.from(context!!)
 
         val status = if (manager.getUpdatedTimeMs() > 0)
             context!!.getString(R.string.aislist_status, manager.getBlocklistSize(), manager.getWarnlistSize())

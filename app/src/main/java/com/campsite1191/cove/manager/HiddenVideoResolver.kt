@@ -11,6 +11,7 @@ import com.campsite1191.cove.config.prefs.ChannelGroupFilterData
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.config.prefs.SectionFilterData
 import com.campsite1191.cove.config.prefs.MembersData
+import com.campsite1191.cove.di.AiSListEntryPoint
 import com.campsite1191.cove.di.SubscriptionsEntryPoint
 import com.campsite1191.cove.di.VideoCategoryEntryPoint
 import com.campsite1191.cove.di.WatchLaterEntryPoint
@@ -104,7 +105,7 @@ class HiddenVideoResolver {
                 return flowOf(true)
             }
 
-            val aiSListManager = AiSListManager.instance(context)
+            val aiSListManager = AiSListEntryPoint.from(context)
             val collaborationManager = CollaborationManager.instance(context)
             val watchLaterManager = WatchLaterEntryPoint.from(context)
             val streamedManager = StreamedManager.instance(context)
@@ -222,7 +223,7 @@ class HiddenVideoResolver {
             val filterSectionId = group.getFilterSectionId()
             var lookups = 0
 
-            if (AiSListManager.instance(appContext).isSectionEnabled(aiSListSection)) {
+            if (AiSListEntryPoint.from(appContext).isSectionEnabled(aiSListSection)) {
                 lookups = lookups or LOOKUP_AISLIST
             }
 

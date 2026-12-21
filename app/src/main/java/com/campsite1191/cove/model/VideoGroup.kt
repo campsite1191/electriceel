@@ -13,6 +13,7 @@ import com.campsite1191.cove.playback.models.service.VideoStateService.State
 import com.campsite1191.cove.manager.AiSListManager
 import com.campsite1191.cove.manager.BlockedChannelManager
 import com.campsite1191.cove.manager.ChannelGroupFilter
+import com.campsite1191.cove.di.AiSListEntryPoint
 import com.campsite1191.cove.di.ChildModeEntryPoint
 import com.campsite1191.cove.di.VideoCategoryEntryPoint
 import com.campsite1191.cove.di.WatchLaterEntryPoint
@@ -806,7 +807,7 @@ class VideoGroup {
         }
 
         val section = getAiSListSection()
-        val manager = AiSListManager.instance(GlobalPreferences.context())
+        val manager = AiSListEntryPoint.from(GlobalPreferences.context())
 
         if (!manager.isSectionEnabled(section)) {
             return false

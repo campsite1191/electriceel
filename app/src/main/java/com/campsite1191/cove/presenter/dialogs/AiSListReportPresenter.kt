@@ -11,6 +11,7 @@ import com.campsite1191.cove.R
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
+import com.campsite1191.cove.di.AiSListEntryPoint
 import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
@@ -31,7 +32,7 @@ import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
  * Each report is confirmed first, the dialog showing the handle and who the report is credited to.
  */
 class AiSListReportPresenter private constructor(context: Context) : BasePresenter<Void>(context) {
-    private val manager: AiSListManager = AiSListManager.instance(context)
+    private val manager: AiSListManager = AiSListEntryPoint.from(context)
     private val filterData: AiSListFilterData = AiSListFilterData.instance(context)
     private val itemService: MediaItemService = YouTubeServiceManager.instance().getMediaItemService()
     private var action: Job? = null

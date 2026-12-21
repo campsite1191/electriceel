@@ -16,6 +16,7 @@ import com.campsite1191.cove.config.prefs.CollaborationsData;
 import com.campsite1191.cove.config.prefs.MembersData;
 import com.campsite1191.cove.config.prefs.WatchLaterData;
 import com.campsite1191.cove.config.prefs.SectionFilterData;
+import com.campsite1191.cove.di.AiSListEntryPoint;
 import com.campsite1191.cove.di.SubscriptionsEntryPoint;
 import com.campsite1191.cove.di.WatchLaterEntryPoint;
 import com.campsite1191.cove.util.Utils;
@@ -114,7 +115,7 @@ public class HiddenVideoResolverTest {
         // Toggling the mark mode also clears the channels collected for Blocked AI Channels
         mAiSListData.setMarkMode(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.MARK_MODE_ALL);
         mAiSListData.setMarkMode(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.MARK_MODE_OFF);
-        AiSListManager aiSListManager = AiSListManager.instance(mContext);
+        AiSListManager aiSListManager = AiSListEntryPoint.from(mContext);
         aiSListManager.setListsForTesting(new HashSet<>(Collections.singletonList(AI_HANDLE.toLowerCase())), Collections.emptySet());
         aiSListManager.setHandleLookupForTesting(this::lookupHandle);
         BlockedChannelData.instance(mContext).clear();
@@ -353,7 +354,7 @@ public class HiddenVideoResolverTest {
     @Test
     public void listedChannelNeverAppears() {
         TestSubject<Map<String, String>> aiLookup = new TestSubject<>();
-        AiSListManager.instance(mContext).setHandleLookupForTesting(videoId -> "ai".equals(videoId) ? aiLookup : lookupHandle(videoId));
+        AiSListEntryPoint.from(mContext).setHandleLookupForTesting(videoId -> "ai".equals(videoId) ? aiLookup : lookupHandle(videoId));
         mAiSListData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HOME, true);
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
@@ -375,7 +376,7 @@ public class HiddenVideoResolverTest {
     @Test
     public void listedChannelNeverAppearsInSuggestions() {
         TestSubject<Map<String, String>> aiLookup = new TestSubject<>();
-        AiSListManager.instance(mContext).setHandleLookupForTesting(videoId -> "ai".equals(videoId) ? aiLookup : lookupHandle(videoId));
+        AiSListEntryPoint.from(mContext).setHandleLookupForTesting(videoId -> "ai".equals(videoId) ? aiLookup : lookupHandle(videoId));
         mAiSListData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_SUGGESTIONS, true);
         MediaGroup suggestions = new TestMediaGroup(MediaGroup.TYPE_SUGGESTIONS, createVideo("ai", AI_CHANNEL), createVideo("human", HUMAN_CHANNEL));
         List<List<MediaGroup>> shown = new ArrayList<>();
@@ -471,7 +472,7 @@ public class HiddenVideoResolverTest {
     @Test
     public void nextRowsAreLookedUpWhileTheOnesBeforeAreHeld() {
         TestSubject<Map<String, String>> aiLookup = new TestSubject<>(); // ends when the test says
-        AiSListManager.instance(mContext).setHandleLookupForTesting(videoId -> "ai".equals(videoId) ? aiLookup : lookupHandle(videoId));
+        AiSListEntryPoint.from(mContext).setHandleLookupForTesting(videoId -> "ai".equals(videoId) ? aiLookup : lookupHandle(videoId));
         mAiSListData.setHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_HOME, true);
         List<MediaGroup> first = Collections.singletonList(createRow(createVideo("ai", AI_CHANNEL)));
         List<MediaGroup> second = Collections.singletonList(createRow(createVideo("human", HUMAN_CHANNEL)));
@@ -682,7 +683,7 @@ public class HiddenVideoResolverTest {
         assertEquals("human", group.get(0).videoId);
 
         // Blocked AI Channels opens the guest, not the uploader of the card
-        Video blocked = AiSListManager.instance(mContext).getBlockedChannels().get(0);
+        Video blocked = AiSListEntryPoint.from(mContext).getBlockedChannels().get(0);
         assertEquals(AI_HANDLE, blocked.channelHandle);
         assertEquals("UCai", blocked.channelId);
         assertEquals(AI_HANDLE, blocked.title);
@@ -692,7 +693,7 @@ public class HiddenVideoResolverTest {
     public void collaborationWithListedGuestIsMarkedInSearch() {
         mAiSListData.setHideEnabled(AiSListFilterData.LIST_WARNLIST, AiSListFilterData.SECTION_SEARCH, true);
         mAiSListData.setMarkMode(AiSListFilterData.LIST_WARNLIST, AiSListFilterData.MARK_MODE_ALL);
-        AiSListManager.instance(mContext).setListsForTesting(Collections.emptySet(), new HashSet<>(Collections.singletonList(AI_HANDLE.toLowerCase())));
+        AiSListEntryPoint.from(mContext).setListsForTesting(Collections.emptySet(), new HashSet<>(Collections.singletonList(AI_HANDLE.toLowerCase())));
         List<MediaGroup> shown = new ArrayList<>();
 
         try {

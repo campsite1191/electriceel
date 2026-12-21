@@ -8,10 +8,10 @@ import com.campsite1191.cove.R
 import com.campsite1191.cove.model.BrowseSection
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
+import com.campsite1191.cove.di.AiSListEntryPoint
 import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
-import com.campsite1191.cove.manager.AiSListManager
 import com.campsite1191.cove.manager.OldVideoFilter
 import com.campsite1191.cove.manager.ShownVideoFilter
 import com.campsite1191.cove.config.prefs.AiSListFilterData
@@ -269,7 +269,7 @@ class QuickTogglePresenter private constructor(context: Context) : BasePresenter
             TOGGLE_OLD_VIDEOS -> OldVideosData.instance(context).isSectionEnabled(filterSectionId)
             TOGGLE_SHORTS -> isShortsSection(groupType)
             TOGGLE_WATCHED -> VideoGroup.isOpenedVideoSection(aiSListSection, groupType)
-            TOGGLE_AI -> AiSListManager.instance(context).isSetToHide(aiSListSection)
+            TOGGLE_AI -> AiSListEntryPoint.from(context).isSetToHide(aiSListSection)
             else -> getFilterData(toggle).isSetToHide(filterSectionId)
         }
     }

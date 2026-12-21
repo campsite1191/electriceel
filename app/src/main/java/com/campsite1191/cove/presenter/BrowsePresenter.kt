@@ -93,6 +93,7 @@ class BrowsePresenter @Inject constructor(
     @ApplicationContext context: Context,
     private val mMediaServiceManager: MediaServiceManager,
     private val mVideoCategoryManager: VideoCategoryManager,
+    private val mAiSListManager: AiSListManager,
 ) : BasePresenter<BrowseView>(context), SectionPresenter, VideoGroupPresenter, AccountChangeListener {
     private val mSections: MutableList<BrowseSection> = ArrayList()
     private val mErrorSections: MutableList<BrowseSection> = ArrayList()
@@ -445,7 +446,7 @@ class BrowsePresenter @Inject constructor(
     private fun initLocalGridMapping() {
         mLocalGridMappings[MediaGroup.TYPE_PLAYBACK_QUEUE] = Callable { Playlist.instance().getAllReversed() }
         mLocalGridMappings[MediaGroup.TYPE_BLOCKED_CHANNELS] = Callable { getBlockedChannels() }
-        mLocalGridMappings[MediaGroup.TYPE_BLOCKED_AI_CHANNELS] = Callable { AiSListManager.instance(context).getBlockedChannels() }
+        mLocalGridMappings[MediaGroup.TYPE_BLOCKED_AI_CHANNELS] = Callable { mAiSListManager.getBlockedChannels() }
     }
 
     /**

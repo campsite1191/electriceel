@@ -35,6 +35,7 @@ import com.campsite1191.cove.util.IntentExtractor
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.Lazy
 import java.util.ArrayList
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -42,6 +43,8 @@ import javax.inject.Singleton
 @Singleton
 class SplashPresenter @Inject constructor(
     @ApplicationContext context: Context,
+    // Lazy: the manager reads the settings, which are initialized in runOnceTasks first (see initAiSList)
+    private val mAiSListManager: Lazy<AiSListManager>,
 ) : BasePresenter<SplashView>(context) {
     private var mRunPerInstance = false
 
@@ -238,7 +241,7 @@ class SplashPresenter @Inject constructor(
 
     private fun initAiSList() {
         // Load cached lists early so the first Home rows are filtered
-        AiSListManager.instance(context)
+        mAiSListManager.get()
     }
 
     /**

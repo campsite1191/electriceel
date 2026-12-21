@@ -3,6 +3,7 @@ package com.campsite1191.cove.manager;
 import android.content.Context;
 import android.util.Pair;
 
+import com.campsite1191.cove.di.AiSListEntryPoint;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem;
 import com.campsite1191.cove.util.prefs.GlobalPreferences;
 import com.campsite1191.cove.model.Video;
@@ -58,9 +59,12 @@ public class BlockedChannelManagerTest {
 
     @Before
     public void setUp() {
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another manager than the one injected here.
+        GlobalPreferences.sInstance = null;
         GlobalPreferences.instance(mContext);
         getData().clear();
-        AiSListManager aiSListManager = AiSListManager.instance(mContext);
+        AiSListManager aiSListManager = AiSListEntryPoint.from(mContext);
         aiSListManager.setListsForTesting(Collections.emptySet(), Collections.emptySet());
         aiSListManager.setHandleLookupForTesting(this::lookUp);
         BlockedChannelManager.instance(mContext).resetForTesting(this::lookUp);
@@ -121,7 +125,7 @@ public class BlockedChannelManagerTest {
     @Test
     public void renamedChannelIsBlockedWhenItsVideoIsNotFound() {
         getData().addChannel(NEWS_ID, "News");
-        TestFlows.subscribe(AiSListManager.instance(mContext).resolveHandles(Collections.singletonMap("News Daily", "renamed")));
+        TestFlows.subscribe(AiSListEntryPoint.from(mContext).resolveHandles(Collections.singletonMap("News Daily", "renamed")));
         Video unknown = createVideo("unknown", "News Daily");
 
         TestFlows.subscribe(getManager().resolve(Collections.singletonList(unknown)));
@@ -209,7 +213,7 @@ public class BlockedChannelManagerTest {
     @Test
     public void collaborationIsBlockedWhenItsVideoIsNotFound() {
         getData().addChannel(FREQUENSI_ID, "Frequensi");
-        TestFlows.subscribe(AiSListManager.instance(mContext).resolveHandles(Collections.singletonMap(COLLABORATION, "collab")));
+        TestFlows.subscribe(AiSListEntryPoint.from(mContext).resolveHandles(Collections.singletonMap(COLLABORATION, "collab")));
         Video unknown = createVideo("unknown", COLLABORATION);
 
         TestFlows.subscribe(getManager().resolve(Collections.singletonList(unknown)));
@@ -267,7 +271,7 @@ public class BlockedChannelManagerTest {
             videoIdByKey.putIfAbsent(AiSListManager.getLookupKey(video), video.videoId);
         }
 
-        TestFlows.subscribe(AiSListManager.instance(mContext).resolveHandles(videoIdByKey));
+        TestFlows.subscribe(AiSListEntryPoint.from(mContext).resolveHandles(videoIdByKey));
         TestFlows.subscribe(getManager().resolve(Arrays.asList(videos)));
     }
 

@@ -5,6 +5,7 @@ import android.content.Context
 import android.util.Log
 import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.coroutines.Coroutines.cacheIn
+import com.campsite1191.cove.di.AiSListEntryPoint
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.config.prefs.BlockedChannelData
@@ -39,7 +40,8 @@ import kotlinx.coroutines.flow.map
  * by the ids its video was found to have, otherwise by the ones its name was.
  */
 class BlockedChannelManager private constructor(context: Context) {
-    private val mContext: Context = context
+    // The app context: the singleton outlives one in the tests, which make a new application per test
+    private var mContext: Context = context
 
     // The service's map may hold null channel ids, which the Java-visible Map<String, String> allows: the types are erased
     @Suppress("UNCHECKED_CAST")
@@ -258,14 +260,14 @@ class BlockedChannelManager private constructor(context: Context) {
      * The id found for the card's channel name (see AiSListManager.resolveHandles), maybe another channel's of the same name
      */
     private fun getNameChannelId(video: Video): String? {
-        return AiSListManager.instance(mContext).getCachedChannelId(AiSListManager.getLookupKey(video))
+        return AiSListEntryPoint.from(mContext).getCachedChannelId(AiSListManager.getLookupKey(video))
     }
 
     /**
      * The ids found for the card's channel name: one per channel of a collaboration (see AiSListManager.resolveHandles)
      */
     private fun getNameChannelIds(video: Video): List<String> {
-        return AiSListManager.instance(mContext).getCachedChannelIds(AiSListManager.getLookupKey(video))
+        return AiSListEntryPoint.from(mContext).getCachedChannelIds(AiSListManager.getLookupKey(video))
     }
 
     private fun isFound(videoId: String): Boolean {
@@ -328,6 +330,9 @@ class BlockedChannelManager private constructor(context: Context) {
         fun instance(context: Context?): BlockedChannelManager {
             if (sInstance == null) {
                 sInstance = BlockedChannelManager(context!!.applicationContext)
+            } else if (context != null) {
+                // Keeps the singleton on the current application: its Hilt graph (AiSList) is per application
+                sInstance!!.mContext = context.applicationContext
             }
 
             return sInstance!!

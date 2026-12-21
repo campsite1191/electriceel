@@ -1,6 +1,5 @@
 package com.campsite1191.cove.manager
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
 import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
@@ -17,6 +16,7 @@ import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.flatMapMerge
 import kotlinx.coroutines.flow.onCompletion
@@ -38,6 +39,9 @@ import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * Hides videos from channels listed by AiSList (https://github.com/Override92/AiSList).<br></br>
@@ -52,7 +56,8 @@ import kotlinx.coroutines.flow.map
  * A channel card is never hidden, only marked (see [getChannelMarkedList]).<br></br>
  * The channels reported to AiSList from this device are kept on disk, so none is sent twice (see AiSListReportPresenter).
  */
-class AiSListManager private constructor(context: Context) : OnDataChange {
+@Singleton
+class AiSListManager @Inject constructor(@ApplicationContext context: Context) : OnDataChange {
     private val mFilterData: AiSListFilterData
     private val mItemService: MediaItemService
     private var mHandleLookup: HandleLookup
@@ -87,7 +92,7 @@ class AiSListManager private constructor(context: Context) : OnDataChange {
     private val mFirstLoadEnded = MutableSharedFlow<Boolean>(replay = 1)
     private val mScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     // The file is read before it's written: both run on one thread, in the order they're asked
-    private val mFileDispatcher = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
+    private val mFileDispatcher = FILE_DISPATCHER
 
     private var mIsBlocklistMarked: Boolean = false
     private var mIsWarnlistMarked: Boolean = false
@@ -772,17 +777,21 @@ class AiSListManager private constructor(context: Context) : OnDataChange {
 
         mLastCheckMs = now
 
-        mLoadAction = Coroutines.execute(
-            mItemService.getAiSListDataObserve(),
-            { data ->
-                applyData(data!!)
-                mFirstLoadEnded.tryEmit(true)
-            },
-            { error ->
-                Log.e(TAG, String.format("Can't load AiSList: %s", error?.message))
+        // In its own scope, not the app's: the download never ends, and a job rooted in the app scope would keep this manager
+        // (and its application) for the life of the process. The tests make one manager per application.
+        mLoadAction = mScope.launch {
+            try {
+                mItemService.getAiSListDataObserve().collect { data ->
+                    applyData(data!!)
+                    mFirstLoadEnded.tryEmit(true)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (error: Throwable) {
+                Log.e(TAG, String.format("Can't load AiSList: %s", error.message))
                 mFirstLoadEnded.tryEmit(true)
             }
-        )
+        }
     }
 
     /**
@@ -859,13 +868,11 @@ class AiSListManager private constructor(context: Context) : OnDataChange {
         // as many as the AiBlock extension keeps
         private const val MAX_REPORTED_CHANNELS = 150
 
-        @SuppressLint("StaticFieldLeak")
-        private var sInstance: AiSListManager? = null
-
-        @JvmStatic
-        fun instance(context: Context?): AiSListManager {
-            return sInstance ?: AiSListManager(context!!.applicationContext).also { sInstance = it }
-        }
+        // One thread for every instance: the app has one, but the tests make an app (and so an instance) per test.
+        // Daemon: a save still pending when the app ends doesn't keep the process alive.
+        private val FILE_DISPATCHER = Executors.newSingleThreadExecutor { task ->
+            Thread(task, "AiSList files").apply { isDaemon = true }
+        }.asCoroutineDispatcher()
 
         private fun isMarkOnly(section: Int): Boolean {
             return section == SECTION_CHANNEL_PAGE || AiSListFilterData.isMarkOnly(section)
