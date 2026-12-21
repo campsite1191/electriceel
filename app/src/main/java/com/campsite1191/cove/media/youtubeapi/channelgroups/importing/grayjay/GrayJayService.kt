@@ -1,20 +1,40 @@
 package com.campsite1191.cove.media.youtubeapi.channelgroups.importing.grayjay
 
 import android.net.Uri
-import com.google.gson.Gson
-import com.google.gson.JsonSyntaxException
-import com.google.gson.reflect.TypeToken
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup.Item
 import com.campsite1191.cove.media.youtubeapi.channelgroups.importing.GroupImportService
-import com.campsite1191.cove.media.youtubeapi.channelgroups.importing.grayjay.gen.GrayJayGroup
 import com.campsite1191.cove.media.youtubeapi.channelgroups.models.ItemGroupImpl
 import com.campsite1191.cove.media.youtubeapi.channelgroups.models.ItemImpl
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.YouTubeInfoExtractor
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.json.Json
 import java.io.File
 
 internal object GrayJayService: GroupImportService {
+    // Lenient like Gson's parser, which also ignores the keys the models don't declare
+    private val json = Json {
+        isLenient = true
+        ignoreUnknownKeys = true
+    }
+
+    @Serializable
+    private data class GrayJayGroup(
+        val id: String,
+        val name: String,
+        val image: GrayJayImage? = null,
+        val urls: List<String>? = null,
+        val creationTime: Int? = null
+    ) {
+        @Serializable
+        data class GrayJayImage(
+            val url: String? = null
+        )
+    }
+
     override fun importGroups(url: Uri): List<ItemGroup>? {
         val grayJayContent = YouTubeInfoExtractor.downloadWebpageSilent(url.toString()) ?: return null
 
@@ -36,12 +56,9 @@ internal object GrayJayService: GroupImportService {
             .replace("}\"", "}")
             .replace("\\\"", "\"")
 
-        val gson = Gson()
-        val listType = object : TypeToken<List<GrayJayGroup>>() {}.type
-
         val response: List<GrayJayGroup> = try {
-            gson.fromJson(grayJayContentFixed, listType)
-        } catch (e: JsonSyntaxException) {
+            json.decodeFromString(grayJayContentFixed)
+        } catch (e: SerializationException) {
             return null
         }
 
