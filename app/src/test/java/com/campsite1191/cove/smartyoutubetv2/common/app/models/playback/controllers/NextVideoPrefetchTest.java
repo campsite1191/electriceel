@@ -9,6 +9,7 @@ import com.campsite1191.cove.model.Playlist;
 import com.campsite1191.cove.model.Video;
 import com.campsite1191.cove.playback.models.manager.PlayerConstants;
 import com.campsite1191.cove.view.PlaybackView;
+import com.campsite1191.cove.di.VideoCategoryEntryPoint;
 import com.campsite1191.cove.manager.VideoCategoryManager;
 import com.campsite1191.cove.config.prefs.MusicAutoplayData;
 import com.campsite1191.cove.config.prefs.PlayerData;
@@ -59,6 +60,9 @@ public class NextVideoPrefetchTest {
     @Before
     public void setUp() throws Exception {
         Context context = getContext();
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another manager than the one injected here.
+        GlobalPreferences.sInstance = null;
         GlobalPreferences.instance(context);
         // AppPrefs outlives the test, so do the saved values
         mPlaybackMode = PlayerData.instance(context).getPlaybackMode();
@@ -368,7 +372,7 @@ public class NextVideoPrefetchTest {
     private static void setCategory(String videoId, String category) throws Exception {
         Method method = VideoCategoryManager.class.getDeclaredMethod("setCategoryForTesting", String.class, String.class);
         method.setAccessible(true);
-        method.invoke(VideoCategoryManager.instance(getContext()), videoId, category);
+        method.invoke(VideoCategoryEntryPoint.from(getContext()), videoId, category);
     }
 
     private static Context getContext() {

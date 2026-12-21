@@ -27,7 +27,7 @@ import com.campsite1191.cove.presenter.dialogs.VideoActionPresenter
 import com.campsite1191.cove.playback.exoplayer.selector.TrackSelectorUtil
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.manager.MusicAutoplayManager
-import com.campsite1191.cove.manager.VideoCategoryManager
+import com.campsite1191.cove.di.VideoCategoryEntryPoint
 import com.campsite1191.cove.manager.VideoClientPicks
 import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.util.Utils
@@ -1857,7 +1857,7 @@ open class VideoLoaderController : BasePlayerController() {
 
         Coroutines.disposeActions(mMusicAutoplayAction)
         mMusicAutoplayAction = Coroutines.execute(
-            VideoCategoryManager.instance(getContext()).resolveVideos(Collections.singletonList(next?.videoId)),
+            VideoCategoryEntryPoint.from(getContext()).resolveVideos(Collections.singletonList(next?.videoId)),
             null,
             { onNextVideoResolved(video, isEnded, playbackMode) },
             { onNextVideoResolved(video, isEnded, playbackMode) }
@@ -1885,7 +1885,7 @@ open class VideoLoaderController : BasePlayerController() {
     private fun isNextMusic(): Boolean {
         val next = mSuggestionsController?.getNext()
 
-        return next != null && VideoCategoryManager.instance(getContext()).isMusic(next.videoId)
+        return next != null && VideoCategoryEntryPoint.from(getContext()).isMusic(next.videoId)
     }
 
     /**
@@ -2031,7 +2031,7 @@ open class VideoLoaderController : BasePlayerController() {
 
         // Not disposed with the video: the categories are kept for later
         Coroutines.execute(
-            VideoCategoryManager.instance(getContext()).resolveVideos(Collections.singletonList(item.videoId)),
+            VideoCategoryEntryPoint.from(getContext()).resolveVideos(Collections.singletonList(item.videoId)),
             {
                 if (current != getVideo()) {
                     return@execute

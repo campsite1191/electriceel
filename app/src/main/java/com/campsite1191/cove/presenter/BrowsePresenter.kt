@@ -92,6 +92,7 @@ import javax.inject.Singleton
 class BrowsePresenter @Inject constructor(
     @ApplicationContext context: Context,
     private val mMediaServiceManager: MediaServiceManager,
+    private val mVideoCategoryManager: VideoCategoryManager,
 ) : BasePresenter<BrowseView>(context), SectionPresenter, VideoGroupPresenter, AccountChangeListener {
     private val mSections: MutableList<BrowseSection> = ArrayList()
     private val mErrorSections: MutableList<BrowseSection> = ArrayList()
@@ -1149,7 +1150,7 @@ class BrowsePresenter @Inject constructor(
                 val group: Flow<MediaGroup> = flowOf(PlaylistSearch.toMediaGroup(found, MediaGroup.TYPE_WATCH_LATER))
 
                 HiddenVideoResolver.resolveGroup(
-                    context, VideoCategoryManager.instance(context).resolveGroup(group)!!, results.section
+                    context, mVideoCategoryManager.resolveGroup(group)!!, results.section
                 ).map { found }
             }
             .subscribe(
@@ -1208,7 +1209,7 @@ class BrowsePresenter @Inject constructor(
 
         // As the section's pages are (see updateVideoGrid): what hides some of their videos is known before they're matched
         mSearchAction = HiddenVideoResolver.resolveGroup(
-            context, VideoCategoryManager.instance(context).resolveGroup(page)!!, results.section
+            context, mVideoCategoryManager.resolveGroup(page)!!, results.section
         )
             .subscribe(
                 { mediaGroup ->
@@ -1536,7 +1537,7 @@ class BrowsePresenter @Inject constructor(
         val duplicateFilter = if (DuplicatesData.instance(context).isSectionEnabled(section.id)) DuplicateFilter() else null
 
         val updateAction = HiddenVideoResolver.resolveGroups(
-            context, VideoCategoryManager.instance(context).resolveGroups(groups)!!, section
+            context, mVideoCategoryManager.resolveGroups(groups)!!, section
         )
             // The rows that lost their videos to Hide content get the next ones before they're shown. Not the hidden ones: they're
             // kept as they are (see isHiddenRow).
@@ -1744,7 +1745,7 @@ class BrowsePresenter @Inject constructor(
         val isReadOn = AtomicBoolean()
 
         val updateAction = HiddenVideoResolver.resolveGroup(
-            context, VideoCategoryManager.instance(context).resolveGroup(group)!!, section
+            context, mVideoCategoryManager.resolveGroup(group)!!, section
         )
             .subscribe(
                 { mediaGroup ->
@@ -1890,7 +1891,7 @@ class BrowsePresenter @Inject constructor(
 
         return HiddenVideoResolver.resolveGroup(
             context,
-            VideoCategoryManager.instance(context).resolveGroup(getContentService().continueGroupObserve(mediaGroup))!!,
+            mVideoCategoryManager.resolveGroup(getContentService().continueGroupObserve(mediaGroup))!!,
             group.getSection()
         )
     }

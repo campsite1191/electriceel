@@ -2,6 +2,7 @@ package com.campsite1191.cove.manager;
 
 import android.content.Context;
 
+import com.campsite1191.cove.di.VideoCategoryEntryPoint;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem;
 import com.campsite1191.cove.util.prefs.GlobalPreferences;
@@ -61,6 +62,9 @@ public class VideoCategoryManagerTest {
     @Before
     public void setUp() {
         Context context = RuntimeEnvironment.getApplication();
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another manager than the one injected here.
+        GlobalPreferences.sInstance = null;
         GlobalPreferences.instance(context);
         setHidden(MediaServiceData.CONTENT_MUSIC_HOME, false);
         setHidden(MediaServiceData.CONTENT_GAMING_HOME, false);
@@ -71,7 +75,7 @@ public class VideoCategoryManagerTest {
         // Home categories are hidden only with the user's own key
         MediaServiceData.instance().setDataApiKey("key");
 
-        VideoCategoryManager manager = VideoCategoryManager.instance(context);
+        VideoCategoryManager manager = VideoCategoryEntryPoint.from(context);
         manager.setCategoryForTesting(MUSIC_ID, "Music");
         manager.setCategoryForTesting(GAMING_ID, "Gaming");
         manager.setCategoryForTesting(NO_CATEGORY_ID, "");
@@ -306,7 +310,7 @@ public class VideoCategoryManagerTest {
 
     @Test
     public void videoWithoutCategoryHasNoCachedCategory() {
-        VideoCategoryManager manager = VideoCategoryManager.instance(RuntimeEnvironment.getApplication());
+        VideoCategoryManager manager = VideoCategoryEntryPoint.from(RuntimeEnvironment.getApplication());
 
         assertEquals("Music", manager.getCachedCategory(MUSIC_ID));
         assertNull(manager.getCachedCategory(NO_CATEGORY_ID));
@@ -622,7 +626,7 @@ public class VideoCategoryManagerTest {
     }
 
     private static VideoCategoryManager getManager() {
-        return VideoCategoryManager.instance(RuntimeEnvironment.getApplication());
+        return VideoCategoryEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 
     /**

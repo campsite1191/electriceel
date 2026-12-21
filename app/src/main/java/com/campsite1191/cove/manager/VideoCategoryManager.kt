@@ -1,8 +1,11 @@
 package com.campsite1191.cove.manager
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
+
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
@@ -38,7 +41,8 @@ import kotlinx.coroutines.flow.toList
  * The Gaming section can drop its non-gaming videos the same way (see [isNonGaming]).<br></br>
  * The player uses the same lookup to tell music videos for Music autoplay (see [isMusic]).
  */
-class VideoCategoryManager private constructor(context: Context) {
+@Singleton
+class VideoCategoryManager @Inject constructor(@ApplicationContext context: Context) {
     private val mContext: Context = context
     private val mItemService: MediaItemService = YouTubeServiceManager.instance().getMediaItemService()
     private val mCategoriesFile: File = File(FileHelpers.getFilesDir(context), CATEGORIES_FILE)
@@ -563,18 +567,6 @@ class VideoCategoryManager private constructor(context: Context) {
         private const val TOPIC_DELIM = "|" // not in Wikipedia page names
         private const val MAX_CATEGORIES = 5_000
         private const val SAVE_DELAY_MS = 10_000L
-
-        @SuppressLint("StaticFieldLeak")
-        private var sInstance: VideoCategoryManager? = null
-
-        @JvmStatic
-        fun instance(context: Context?): VideoCategoryManager {
-            if (sInstance == null) {
-                sInstance = VideoCategoryManager(context!!.applicationContext)
-            }
-
-            return sInstance!!
-        }
 
         /**
          * The user has entered their own Data API key: the Home categories are hidden only then.

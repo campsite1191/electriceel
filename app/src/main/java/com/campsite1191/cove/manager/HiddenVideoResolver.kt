@@ -12,6 +12,7 @@ import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.config.prefs.SectionFilterData
 import com.campsite1191.cove.config.prefs.MembersData
 import com.campsite1191.cove.di.SubscriptionsEntryPoint
+import com.campsite1191.cove.di.VideoCategoryEntryPoint
 import com.campsite1191.cove.di.WatchLaterEntryPoint
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -253,7 +254,7 @@ class HiddenVideoResolver {
                 lookups = lookups or LOOKUP_SHORTS_DATES
             }
 
-            if (VideoCategoryManager.instance(appContext).isGroupEnabled(group.getType())) {
+            if (VideoCategoryEntryPoint.from(appContext).isGroupEnabled(group.getType())) {
                 lookups = lookups or LOOKUP_CATEGORIES
             }
 
@@ -286,7 +287,7 @@ class HiddenVideoResolver {
                     coroutineScope {
                         for ((section, mediaGroups) in bySection.entries) {
                             // Not null for a group: the manager only gives none for no groups
-                            val categorized = VideoCategoryManager.instance(appContext)
+                            val categorized = VideoCategoryEntryPoint.from(appContext)
                                 .resolveGroups(flowOf(mediaGroups))!!
 
                             async {

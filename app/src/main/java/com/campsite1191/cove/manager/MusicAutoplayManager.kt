@@ -1,6 +1,7 @@
 package com.campsite1191.cove.manager
 
 import android.content.Context
+import com.campsite1191.cove.di.VideoCategoryEntryPoint
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.config.prefs.MusicAutoplayData
 import com.campsite1191.cove.config.prefs.PlayerData
@@ -23,7 +24,7 @@ class MusicAutoplayManager private constructor() {
          */
         @JvmStatic
         fun isMusicVideo(context: Context?, video: Video?): Boolean {
-            return video != null && isEnabled(context) && VideoCategoryManager.instance(context).isMusic(video.videoId)
+            return video != null && isEnabled(context) && VideoCategoryEntryPoint.from(context).isMusic(video.videoId)
         }
 
         /**

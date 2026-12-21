@@ -2,6 +2,7 @@ package com.campsite1191.cove.manager;
 
 import android.content.Context;
 
+import com.campsite1191.cove.di.VideoCategoryEntryPoint;
 import com.campsite1191.cove.util.prefs.GlobalPreferences;
 import com.campsite1191.cove.model.Video;
 import com.campsite1191.cove.playback.models.manager.PlayerConstants;
@@ -38,6 +39,9 @@ public class MusicAutoplayManagerTest {
     @Before
     public void setUp() {
         Context context = getContext();
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another manager than the one injected here.
+        GlobalPreferences.sInstance = null;
         GlobalPreferences.instance(context);
         // AppPrefs outlives the test, so do the saved values
         mPlaybackMode = PlayerData.instance(context).getPlaybackMode();
@@ -49,7 +53,7 @@ public class MusicAutoplayManagerTest {
         getData().setEnabled(true);
         getData().setMusicPlaybackMode(PlayerConstants.PLAYBACK_MODE_ALL);
 
-        VideoCategoryManager manager = VideoCategoryManager.instance(context);
+        VideoCategoryManager manager = VideoCategoryEntryPoint.from(context);
         manager.setCategoryForTesting(MUSIC_ID, "Music");
         manager.setCategoryForTesting(MUSIC_MIX_ID, "People & Blogs", Arrays.asList("Electronic_music", "Music"));
         manager.setCategoryForTesting(VLOG_ID, "People & Blogs", Arrays.asList("Lifestyle_(sociology)"));

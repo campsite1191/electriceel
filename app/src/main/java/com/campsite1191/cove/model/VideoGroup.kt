@@ -14,6 +14,7 @@ import com.campsite1191.cove.manager.AiSListManager
 import com.campsite1191.cove.manager.BlockedChannelManager
 import com.campsite1191.cove.manager.ChannelGroupFilter
 import com.campsite1191.cove.di.ChildModeEntryPoint
+import com.campsite1191.cove.di.VideoCategoryEntryPoint
 import com.campsite1191.cove.di.WatchLaterEntryPoint
 import com.campsite1191.cove.manager.CollaborationManager
 import com.campsite1191.cove.manager.DuplicateFilter
@@ -24,7 +25,6 @@ import com.campsite1191.cove.manager.NotInterestedManager
 import com.campsite1191.cove.manager.OldVideoFilter
 import com.campsite1191.cove.manager.ShortsDateManager
 import com.campsite1191.cove.manager.StreamedManager
-import com.campsite1191.cove.manager.VideoCategoryManager
 import com.campsite1191.cove.manager.WatchLaterManager
 import com.campsite1191.cove.config.prefs.AiSListFilterData
 import com.campsite1191.cove.config.prefs.BlockedChannelData
@@ -475,7 +475,7 @@ class VideoGroup {
         // No context before the app is initialized (GlobalPreferences)
         val context = GlobalPreferences.context() ?: return false
 
-        val manager = VideoCategoryManager.instance(context)
+        val manager = VideoCategoryEntryPoint.from(context)
 
         if (!manager.isGroupEnabled(getType())) {
             return false
@@ -853,7 +853,7 @@ class VideoGroup {
             return false
         }
 
-        val manager = VideoCategoryManager.instance(GlobalPreferences.context())
+        val manager = VideoCategoryEntryPoint.from(GlobalPreferences.context())
 
         if (!manager.isGroupEnabled(getType())) {
             return false
