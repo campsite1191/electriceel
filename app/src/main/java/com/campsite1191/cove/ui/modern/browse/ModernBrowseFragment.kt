@@ -89,6 +89,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
     private val handler = Handler(Looper.getMainLooper())
     @Inject lateinit var presenter: BrowsePresenter
     @Inject lateinit var ytSignInPresenter: YTSignInPresenter
+    @Inject lateinit var quickTogglePresenter: QuickTogglePresenter
     private lateinit var shellView: ComposeView
     private lateinit var shellController: ModernShellController
     private lateinit var shellState: ModernShellState
@@ -630,7 +631,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
     }
 
     override fun onQuickToggleClicked() {
-        QuickTogglePresenter.instance(requireContext()).onClick()
+        quickTogglePresenter.onClick()
         updateQuickToggle()
     }
 
@@ -1049,7 +1050,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
             return
         }
 
-        val presenter = QuickTogglePresenter.instance(requireContext())
+        val presenter = quickTogglePresenter
         val isShown = !isChildMode && presenter.isEnabled()
         shellState.quickToggleVisible = isShown
 

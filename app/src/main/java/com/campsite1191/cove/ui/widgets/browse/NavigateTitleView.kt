@@ -26,7 +26,7 @@ import com.campsite1191.cove.model.BrowseSection
 import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.di.AccountSelectionEntryPoint
-import com.campsite1191.cove.presenter.dialogs.QuickTogglePresenter
+import com.campsite1191.cove.di.QuickTogglePresenterEntryPoint
 import com.campsite1191.cove.config.presenters.settings.AccountSettingsPresenter
 import com.campsite1191.cove.view.PlaybackView
 import com.campsite1191.cove.view.ViewManager
@@ -236,7 +236,7 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
 
         quickToggleView = findViewById(R.id.quick_toggle_orb)
         quickToggleView.setOnOrbClickedListener {
-            QuickTogglePresenter.instance(context).onClick()
+            QuickTogglePresenterEntryPoint.from(context).onClick()
             updateQuickToggleIcon()
         }
 
@@ -413,7 +413,7 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
      * Not in Child mode: the filters are set by the parent
      */
     private val isQuickToggleShown: Boolean
-        get() = !isChildMode && QuickTogglePresenter.instance(context).isEnabled()
+        get() = !isChildMode && QuickTogglePresenterEntryPoint.from(context).isEnabled()
 
     /**
      * Turning it on or off changes the top buttons too (see GeneralSettingsPresenter.enableChildMode), so the buttons are updated
@@ -430,7 +430,7 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
             return
         }
 
-        val presenter = QuickTogglePresenter.instance(context)
+        val presenter = QuickTogglePresenterEntryPoint.from(context)
         val toggle = presenter.getSingleToggle()
 
         quickToggleView.setOrbIcon(ContextCompat.getDrawable(context, R.drawable.browse_title_quick_toggles))

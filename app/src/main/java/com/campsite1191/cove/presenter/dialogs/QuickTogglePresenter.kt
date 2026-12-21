@@ -26,6 +26,9 @@ import com.campsite1191.cove.config.prefs.SectionFilterData
 import com.campsite1191.cove.config.prefs.StreamedData
 import com.campsite1191.cove.config.prefs.WatchLaterData
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * The quick toggle button on the main screen, next to the account button. It toggles the filters that have their quick toggle enabled:
@@ -34,7 +37,8 @@ import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
  * content, AiSList).
  * With one enabled, the button toggles it. With more, it opens a panel with a switch for each.
  */
-class QuickTogglePresenter private constructor(context: Context) : BasePresenter<Void>(context) {
+@Singleton
+class QuickTogglePresenter @Inject constructor(@ApplicationContext context: Context) : BasePresenter<Void>(context) {
     /**
      * The quick toggle of the filter is enabled. The hiding of Hide or mark content and AiSList also has to be set to hide, and
      * a watched option has to be on: the toggle would change nothing otherwise.
@@ -327,9 +331,6 @@ class QuickTogglePresenter private constructor(context: Context) : BasePresenter
             TOGGLE_OLD_VIDEOS, TOGGLE_SHORTS, TOGGLE_WATCHED, TOGGLE_WATCH_LATER, TOGGLE_AI, TOGGLE_STREAMED,
             TOGGLE_COLLABORATIONS
         )
-
-        @JvmStatic
-        fun instance(context: Context): QuickTogglePresenter = QuickTogglePresenter(context)
 
         /**
          * The sections the Shorts are hidden from (see MediaGroupOptions of MediaServiceCore). Not History: they're a row of their own there.

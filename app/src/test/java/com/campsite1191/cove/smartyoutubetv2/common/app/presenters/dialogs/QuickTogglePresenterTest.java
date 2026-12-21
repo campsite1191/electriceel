@@ -279,7 +279,7 @@ public class QuickTogglePresenterTest {
     }
 
     private static QuickTogglePresenter getPresenter() {
-        return QuickTogglePresenter.instance(getContext());
+        return new QuickTogglePresenter(getContext());
     }
 
     private static Context getContext() {
