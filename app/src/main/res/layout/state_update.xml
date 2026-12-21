@@ -26,7 +26,7 @@
         android:includeFontPadding="false"
         android:maxWidth="@dimen/state_text_width"
         android:textAlignment="viewStart"
-        android:textColor="?attr/modernTextPrimary"
+        android:textColor="?attr/TextPrimary"
         android:textSize="@dimen/state_title_size"
         android:textStyle="bold" />
 
@@ -47,7 +47,7 @@
             android:lineSpacingExtra="3sp"
             android:maxWidth="@dimen/state_text_width"
             android:textAlignment="textStart"
-            android:textColor="?attr/modernTextSecondary"
+            android:textColor="?attr/TextSecondary"
             android:textSize="@dimen/update_changelog_text_size" />
     </ScrollView>
 </LinearLayout>

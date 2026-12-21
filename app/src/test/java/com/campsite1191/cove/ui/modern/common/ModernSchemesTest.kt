@@ -67,7 +67,7 @@ class ModernSchemesTest {
         for (scheme in MainUIData.instance(context).getColorSchemes()) {
             val modern = newTheme(R.style.Theme_Modern)
             modern.applyStyle(ModernColorScheme.getOverlayResId(scheme.id), true)
-            val expected = resolve(modern, R.attr.modernBackground).data
+            val expected = resolve(modern, R.attr.Background).data
 
             assertEquals("Scheme " + scheme.id, expected, resolve(modern, R.attr.shelfBackground).data)
             assertEquals("Scheme " + scheme.id, expected, resolve(modern, android.R.attr.windowBackground).data)
@@ -83,16 +83,16 @@ class ModernSchemesTest {
             val theme = newTheme(themeResId)
             val name = context.resources.getResourceEntryName(themeResId)
 
-            assertEquals(name, androidx.leanback.preference.R.color.lb_preference_decor_list_background, resolveResId(theme, R.attr.modernPrefPanelBackground))
-            assertEquals(name, androidx.leanback.preference.R.color.lb_preference_item_primary_text_color, resolveResId(theme, R.attr.modernPrefItemTextColor))
-            assertSameValue(name, theme, androidx.leanback.R.attr.defaultBrandColor, R.attr.modernPrefTitleBackground)
-            assertSameValue(name, theme, android.R.attr.listChoiceIndicatorMultiple, R.attr.modernPrefCheckBox)
-            assertSameValue(name, theme, android.R.attr.listChoiceIndicatorSingle, R.attr.modernPrefRadioButton)
+            assertEquals(name, androidx.leanback.preference.R.color.lb_preference_decor_list_background, resolveResId(theme, R.attr.PrefPanelBackground))
+            assertEquals(name, androidx.leanback.preference.R.color.lb_preference_item_primary_text_color, resolveResId(theme, R.attr.PrefItemTextColor))
+            assertSameValue(name, theme, androidx.leanback.R.attr.defaultBrandColor, R.attr.PrefTitleBackground)
+            assertSameValue(name, theme, android.R.attr.listChoiceIndicatorMultiple, R.attr.PrefCheckBox)
+            assertSameValue(name, theme, android.R.attr.listChoiceIndicatorSingle, R.attr.PrefRadioButton)
             // The list rows take the theme's own radio button and checkbox, as the library's rows do
-            assertSameValue(name, theme, android.R.attr.radioButtonStyle, R.attr.modernPrefRadioButtonStyle)
-            assertSameValue(name, theme, android.R.attr.checkboxStyle, R.attr.modernPrefCheckBoxStyle)
+            assertSameValue(name, theme, android.R.attr.radioButtonStyle, R.attr.PrefRadioButtonStyle)
+            assertSameValue(name, theme, android.R.attr.checkboxStyle, R.attr.PrefCheckBoxStyle)
 
-            val duplicateState = resolve(theme, R.attr.modernPrefDuplicateState)
+            val duplicateState = resolve(theme, R.attr.PrefDuplicateState)
             assertEquals(name, TypedValue.TYPE_INT_BOOLEAN, duplicateState.type)
             assertEquals(name, 0, duplicateState.data)
         }
@@ -130,14 +130,14 @@ class ModernSchemesTest {
             if (theme.light) {
                 lightCount++
                 modern.applyStyle(R.style.ThemeOverlay_Modern_Light, true)
-                assertEquals("Light scheme " + theme.id, lightPrimary, resolve(modern, R.attr.modernTextPrimary).data)
+                assertEquals("Light scheme " + theme.id, lightPrimary, resolve(modern, R.attr.TextPrimary).data)
             } else {
-                assertEquals("Dark scheme " + theme.id, darkPrimary, resolve(modern, R.attr.modernTextPrimary).data)
+                assertEquals("Dark scheme " + theme.id, darkPrimary, resolve(modern, R.attr.TextPrimary).data)
             }
 
             val player = newTheme(R.style.Theme_Modern_Player)
             player.applyStyle(ModernColorScheme.getOverlayResId(theme.id), true)
-            assertEquals("Player " + theme.id, darkPrimary, resolve(player, R.attr.modernTextPrimary).data)
+            assertEquals("Player " + theme.id, darkPrimary, resolve(player, R.attr.TextPrimary).data)
         }
 
         assertEquals(9, lightCount)

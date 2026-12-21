@@ -2,12 +2,12 @@
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_focused="true">
         <shape android:shape="oval">
-            <solid android:color="?attr/modernFocusedPill" />
+            <solid android:color="?attr/FocusedPill" />
         </shape>
     </item>
     <item>
         <shape android:shape="oval">
-            <solid android:color="?attr/modernSurface10" />
+            <solid android:color="?attr/Surface10" />
         </shape>
     </item>
 </selector>

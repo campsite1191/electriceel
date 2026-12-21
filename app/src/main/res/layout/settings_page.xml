@@ -9,7 +9,7 @@
         android:layout_marginStart="@dimen/settings_title_text_x"
         android:layout_marginTop="@dimen/settings_title_top"
         android:includeFontPadding="false"
-        android:textColor="?attr/modernTextPrimary"
+        android:textColor="?attr/TextPrimary"
         android:textSize="@dimen/settings_title_size"
         android:textStyle="bold" />
 
@@ -39,7 +39,7 @@
         android:layout_height="match_parent"
         android:layout_marginStart="@dimen/dialog_page_divider_x"
         android:layout_marginTop="@dimen/settings_list_top_under_search"
-        android:background="?attr/modernSurface10" />
+        android:background="?attr/Surface10" />
 
     <!-- The focused card's (see modern_settings_preview), as on a page of menus (modern_dialog_page) -->
     <include layout="@layout/settings_preview" />

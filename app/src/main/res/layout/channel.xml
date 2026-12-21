@@ -17,7 +17,7 @@
         android:id="@+id/modern_channel_scrim"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="?attr/modernChannelScrim"
+        android:background="?attr/ChannelScrim"
         android:visibility="invisible" />
 
     <FrameLayout
@@ -58,7 +58,7 @@
                         android:layout_height="wrap_content"
                         android:includeFontPadding="false"
                         android:singleLine="true"
-                        android:textColor="?attr/modernTextPrimary"
+                        android:textColor="?attr/TextPrimary"
                         android:textSize="@dimen/channel_name_size"
                         android:textStyle="bold" />
 
@@ -69,7 +69,7 @@
                         android:layout_marginTop="@dimen/tile_meta_line_gap"
                         android:includeFontPadding="false"
                         android:singleLine="true"
-                        android:textColor="?attr/modernTextPrimary"
+                        android:textColor="?attr/TextPrimary"
                         android:textSize="@dimen/tile_meta_size" />
                 </LinearLayout>
             </LinearLayout>

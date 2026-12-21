@@ -94,19 +94,19 @@
     <style name="App.Theme.Leanback.Preferences.Base" parent="Theme.Leanback">
         <item name="preferenceTheme">@style/PreferenceThemeOverlay.v14.Leanback</item>
         <!-- Values kept equal to the original layouts; the modern interface overrides them -->
-        <item name="modernPrefPanelBackground">@color/lb_preference_decor_list_background</item>
-        <item name="modernPrefTitleBackground">?attr/defaultBrandColor</item>
-        <item name="modernPrefItemTextColor">@color/lb_preference_item_primary_text_color</item>
-        <item name="modernPrefSecondaryTextColor">@color/lb_preference_item_secondary_text_color_default</item>
-        <item name="modernPrefNoteTextColor">@color/lb_preference_item_primary_text_color</item>
-        <item name="modernPrefRadioButton">?android:attr/listChoiceIndicatorSingle</item>
-        <item name="modernPrefCheckBox">?android:attr/listChoiceIndicatorMultiple</item>
-        <item name="modernPrefIconTint">@null</item>
-        <item name="modernPrefRadioButtonStyle">?android:attr/radioButtonStyle</item>
-        <item name="modernPrefCheckBoxStyle">?android:attr/checkboxStyle</item>
-        <item name="modernPrefDuplicateState">false</item>
-        <item name="modernPrefCheckMarginStart">-7dp</item>
-        <item name="modernPrefRadioMarginStart">-6dp</item>
+        <item name="PrefPanelBackground">@color/lb_preference_decor_list_background</item>
+        <item name="PrefTitleBackground">?attr/defaultBrandColor</item>
+        <item name="PrefItemTextColor">@color/lb_preference_item_primary_text_color</item>
+        <item name="PrefSecondaryTextColor">@color/lb_preference_item_secondary_text_color_default</item>
+        <item name="PrefNoteTextColor">@color/lb_preference_item_primary_text_color</item>
+        <item name="PrefRadioButton">?android:attr/listChoiceIndicatorSingle</item>
+        <item name="PrefCheckBox">?android:attr/listChoiceIndicatorMultiple</item>
+        <item name="PrefIconTint">@null</item>
+        <item name="PrefRadioButtonStyle">?android:attr/radioButtonStyle</item>
+        <item name="PrefCheckBoxStyle">?android:attr/checkboxStyle</item>
+        <item name="PrefDuplicateState">false</item>
+        <item name="PrefCheckMarginStart">-7dp</item>
+        <item name="PrefRadioMarginStart">-6dp</item>
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>
         <!-- AppDialogFragment background dimming -->

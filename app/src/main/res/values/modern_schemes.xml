@@ -10,44 +10,44 @@
 -->
 <resources>
     <style name="ThemeOverlay.Modern.Scheme" parent="">
-        <item name="modernBackground">@color/bg</item>
-        <item name="modernBrand">@color/bg</item>
-        <item name="modernAccent">@color/progress</item>
-        <item name="modernLogo">@mipmap/app_logo_semi_red</item>
-        <item name="modernPlayerScrimControls">@drawable/player_scrim_controls</item>
-        <item name="modernPlayerScrimSuggestions">@drawable/player_scrim_suggestions</item>
-        <item name="modernChannelScrim">@drawable/channel_scrim</item>
+        <item name="Background">@color/bg</item>
+        <item name="Brand">@color/bg</item>
+        <item name="Accent">@color/progress</item>
+        <item name="Logo">@mipmap/app_logo_semi_red</item>
+        <item name="PlayerScrimControls">@drawable/player_scrim_controls</item>
+        <item name="PlayerScrimSuggestions">@drawable/player_scrim_suggestions</item>
+        <item name="ChannelScrim">@drawable/channel_scrim</item>
     </style>
 
     <style name="ThemeOverlay.Modern.Scheme.Oled">
-        <item name="modernBackground">@color/bg_oled</item>
-        <item name="modernBrand">@color/bg_oled</item>
-        <item name="modernLogo">@null</item>
-        <item name="modernPlayerScrimControls">@drawable/player_scrim_controls_oled</item>
-        <item name="modernPlayerScrimSuggestions">@drawable/player_scrim_suggestions_oled</item>
-        <item name="modernChannelScrim">@drawable/channel_scrim_oled</item>
+        <item name="Background">@color/bg_oled</item>
+        <item name="Brand">@color/bg_oled</item>
+        <item name="Logo">@null</item>
+        <item name="PlayerScrimControls">@drawable/player_scrim_controls_oled</item>
+        <item name="PlayerScrimSuggestions">@drawable/player_scrim_suggestions_oled</item>
+        <item name="ChannelScrim">@drawable/channel_scrim_oled</item>
     </style>
 
     <!-- The modern skin: the background of the scheme behind the cards. Applied over the theme again when the screen
          takes a picked color scheme before it's recreated -->
     <style name="ThemeOverlay.Modern.Window" parent="">
-        <item name="android:windowBackground">?attr/modernBackground</item>
-        <item name="shelfBackground">?attr/modernBackground</item>
+        <item name="android:windowBackground">?attr/Background</item>
+        <item name="shelfBackground">?attr/Background</item>
     </style>
 
     <!-- A screen only the classic look has, shown in the modern skin (see ModernSkin): the background of the scheme -->
     <style name="ThemeOverlay.Modern.ClassicScreen" parent="">
-        <item name="android:windowBackground">?attr/modernBackground</item>
-        <item name="android:colorBackground">?attr/modernBackground</item>
+        <item name="android:windowBackground">?attr/Background</item>
+        <item name="android:colorBackground">?attr/Background</item>
     </style>
 
     <!-- Teal -->
     <style name="ThemeOverlay.Modern.Scheme.Teal">
         <item name="cardDefaultBackground">@color/card_default_background_dark</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
-        <item name="modernBrand">@color/fastlane_background_dark</item>
-        <item name="modernAccent">@color/fastlane_background</item>
-        <item name="modernLogo">@mipmap/app_logo</item>
+        <item name="Brand">@color/fastlane_background_dark</item>
+        <item name="Accent">@color/fastlane_background</item>
+        <item name="Logo">@mipmap/app_logo</item>
     </style>
 
     <!-- Dark Grey -->
@@ -60,8 +60,8 @@
     <style name="ThemeOverlay.Modern.Scheme.Red">
         <item name="cardDefaultBackground">@color/scheme_red_card_background_dark</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
-        <item name="modernBrand">@color/dark_red</item>
-        <item name="modernAccent">@color/semi_red</item>
+        <item name="Brand">@color/dark_red</item>
+        <item name="Accent">@color/semi_red</item>
     </style>
 
     <!-- Dark Grey (OLED) -->
@@ -74,40 +74,40 @@
     <style name="ThemeOverlay.Modern.Scheme.Oled.Teal">
         <item name="cardDefaultBackground">@color/card_default_background_dark</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
-        <item name="modernBrand">@color/fastlane_background_dark</item>
-        <item name="modernAccent">@color/fastlane_background</item>
+        <item name="Brand">@color/fastlane_background_dark</item>
+        <item name="Accent">@color/fastlane_background</item>
     </style>
 
     <!-- Dark Grey (monochrome) -->
     <style name="ThemeOverlay.Modern.Scheme.Monochrome">
         <item name="cardDefaultBackground">@color/grey</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white_grey</item>
-        <item name="modernAccent">@color/light_grey</item>
-        <item name="modernLogo">@mipmap/app_logo_semi_grey</item>
+        <item name="Accent">@color/light_grey</item>
+        <item name="Logo">@mipmap/app_logo_semi_grey</item>
     </style>
 
     <!-- Dark Blue -->
     <style name="ThemeOverlay.Modern.Scheme.Blue">
         <item name="cardDefaultBackground">@color/scheme_grey_card_background_dark</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
-        <item name="modernAccent">@color/scheme_blue_background</item>
-        <item name="modernLogo">@mipmap/app_logo</item>
+        <item name="Accent">@color/scheme_blue_background</item>
+        <item name="Logo">@mipmap/app_logo</item>
     </style>
 
     <!-- Electric Blue (the default scheme of Electric Eel) -->
     <style name="ThemeOverlay.Modern.Scheme.ElectricBlue">
         <item name="cardDefaultBackground">@color/scheme_electric_blue_card_background_dark</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white</item>
-        <item name="modernBrand">@color/scheme_electric_blue_background_dark</item>
-        <item name="modernAccent">@color/scheme_electric_blue</item>
-        <item name="modernLogo">@mipmap/app_logo</item>
+        <item name="Brand">@color/scheme_electric_blue_background_dark</item>
+        <item name="Accent">@color/scheme_electric_blue</item>
+        <item name="Logo">@mipmap/app_logo</item>
     </style>
 
     <!-- Dark Blue (OLED) -->
     <style name="ThemeOverlay.Modern.Scheme.Oled.Blue">
         <item name="cardDefaultBackground">@color/scheme_grey_card_background_dark</item>
         <item name="cardSelectedBackground">@color/card_selected_background_white_grey</item>
-        <item name="modernAccent">@color/scheme_blue_background</item>
+        <item name="Accent">@color/scheme_blue_background</item>
     </style>
 
 </resources>

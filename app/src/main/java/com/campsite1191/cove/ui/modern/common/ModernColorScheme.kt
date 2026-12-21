@@ -175,7 +175,7 @@ object ModernColorScheme {
     }
 
     @JvmStatic
-    fun background(context: Context): Int = color(context, R.attr.modernBackground, R.color.bg)
+    fun background(context: Context): Int = color(context, R.attr.Background, R.color.bg)
 
     /**
      * The gradient of the scheme (GradientThemes), null for the other schemes.
@@ -346,11 +346,11 @@ object ModernColorScheme {
     }
 
     private fun flatColors(res: Resources, overlayResId: Int): IntArray {
-        val background = R.attr.modernBackground
+        val background = R.attr.Background
         return intArrayOf(
             resolveColor(res, overlayResId, background),
-            resolveColor(res, overlayResId, R.attr.modernBrand),
-            resolveColor(res, overlayResId, R.attr.modernAccent),
+            resolveColor(res, overlayResId, R.attr.Brand),
+            resolveColor(res, overlayResId, R.attr.Accent),
         )
     }
 
@@ -421,13 +421,13 @@ object ModernColorScheme {
      * Expanded rail, like the headers of the classic interface.
      */
     @JvmStatic
-    fun brand(context: Context): Int = color(context, R.attr.modernBrand, R.color.bg)
+    fun brand(context: Context): Int = color(context, R.attr.Brand, R.color.bg)
 
     /**
      * Watch progress, seek bar, live badge, voice search.
      */
     @JvmStatic
-    fun accent(context: Context): Int = color(context, R.attr.modernAccent, R.color.progress)
+    fun accent(context: Context): Int = color(context, R.attr.Accent, R.color.progress)
 
     /**
      * Logo of the top bar, 0 when the scheme hides it (OLED).
@@ -436,7 +436,7 @@ object ModernColorScheme {
     fun logo(context: Context): Int {
         val value = TypedValue()
 
-        if (context.getTheme().resolveAttribute(R.attr.modernLogo, value, true)) {
+        if (context.getTheme().resolveAttribute(R.attr.Logo, value, true)) {
             return value.resourceId
         }
 
@@ -507,35 +507,35 @@ object ModernColorScheme {
     }
 
     @JvmStatic
-    fun textPrimary(context: Context): Int = color(context, R.attr.modernTextPrimary, R.color.text_primary)
+    fun textPrimary(context: Context): Int = color(context, R.attr.TextPrimary, R.color.text_primary)
 
     @JvmStatic
-    fun textSecondary(context: Context): Int = color(context, R.attr.modernTextSecondary, R.color.text_secondary)
+    fun textSecondary(context: Context): Int = color(context, R.attr.TextSecondary, R.color.text_secondary)
 
     @JvmStatic
     fun textHeaderUnfocused(context: Context): Int =
-        color(context, R.attr.modernTextHeaderUnfocused, R.color.text_header_unfocused)
+        color(context, R.attr.TextHeaderUnfocused, R.color.text_header_unfocused)
 
     @JvmStatic
-    fun iconInactive(context: Context): Int = color(context, R.attr.modernIconInactive, R.color.icon_inactive)
+    fun iconInactive(context: Context): Int = color(context, R.attr.IconInactive, R.color.icon_inactive)
 
     @JvmStatic
-    fun focusedPill(context: Context): Int = color(context, R.attr.modernFocusedPill, R.color.rail_selected_pill)
+    fun focusedPill(context: Context): Int = color(context, R.attr.FocusedPill, R.color.rail_selected_pill)
 
     @JvmStatic
-    fun onFocusedPill(context: Context): Int = color(context, R.attr.modernOnFocusedPill, R.color.on_light)
+    fun onFocusedPill(context: Context): Int = color(context, R.attr.OnFocusedPill, R.color.on_light)
 
     @JvmStatic
-    fun surface10(context: Context): Int = color(context, R.attr.modernSurface10, R.color.white_10)
+    fun surface10(context: Context): Int = color(context, R.attr.Surface10, R.color.white_10)
 
     @JvmStatic
-    fun surface20(context: Context): Int = color(context, R.attr.modernSurface20, R.color.modern_white_20)
+    fun surface20(context: Context): Int = color(context, R.attr.Surface20, R.color.modern_white_20)
 
     @JvmStatic
-    fun surface30(context: Context): Int = color(context, R.attr.modernSurface30, R.color.white_30)
+    fun surface30(context: Context): Int = color(context, R.attr.Surface30, R.color.white_30)
 
     @JvmStatic
-    fun focusRing(context: Context): Int = color(context, R.attr.modernFocusRing, R.color.focus_ring)
+    fun focusRing(context: Context): Int = color(context, R.attr.FocusRing, R.color.focus_ring)
 
     private fun oval(color: Int): Drawable {
         val oval = GradientDrawable()

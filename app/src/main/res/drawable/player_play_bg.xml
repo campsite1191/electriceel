@@ -3,15 +3,15 @@
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_focused="true">
         <shape android:shape="oval">
-            <solid android:color="?attr/modernFocusedPill" />
+            <solid android:color="?attr/FocusedPill" />
         </shape>
     </item>
     <item>
         <shape android:shape="oval">
-            <solid android:color="?attr/modernSurface20" />
+            <solid android:color="?attr/Surface20" />
             <stroke
                 android:width="@dimen/player_pill_border"
-                android:color="?attr/modernSurface20" />
+                android:color="?attr/Surface20" />
         </shape>
     </item>
 </selector>

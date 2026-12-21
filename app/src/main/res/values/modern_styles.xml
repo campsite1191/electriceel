@@ -11,30 +11,30 @@
         <!-- Phone builds (cheap Android boxes) draw a grey highlight on focused views without a focused state: the
              modern focus is its own ring and colors -->
         <item name="android:defaultFocusHighlightEnabled" tools:targetApi="26">false</item>
-        <item name="modernBackground">@color/bg</item>
-        <item name="modernBrand">@color/bg</item>
-        <item name="modernAccent">@color/progress</item>
-        <item name="modernLogo">@mipmap/app_logo_semi_red</item>
-        <item name="modernPlayerScrimControls">@drawable/player_scrim_controls</item>
-        <item name="modernPlayerScrimSuggestions">@drawable/player_scrim_suggestions</item>
-        <item name="modernChannelScrim">@drawable/channel_scrim</item>
-        <item name="modernTextPrimary">@color/text_primary</item>
-        <item name="modernTextSecondary">@color/text_secondary</item>
-        <item name="modernTextHeaderUnfocused">@color/text_header_unfocused</item>
-        <item name="modernIconInactive">@color/icon_inactive</item>
-        <item name="modernFocusedPill">@color/rail_selected_pill</item>
-        <item name="modernOnFocusedPill">@color/on_light</item>
-        <item name="modernOnFocusedPillSecondary">@color/text_on_light_secondary</item>
-        <item name="modernOnFocusedPill50">@color/on_light_50</item>
-        <item name="modernSurface10">@color/white_10</item>
-        <item name="modernSurface20">@color/modern_white_20</item>
-        <item name="modernSurface30">@color/white_30</item>
-        <item name="modernFocusRing">@color/focus_ring</item>
-        <item name="modernForeground">@android:color/white</item>
-        <item name="android:windowBackground">?attr/modernBackground</item>
-        <item name="android:colorBackground">?attr/modernBackground</item>
+        <item name="Background">@color/bg</item>
+        <item name="Brand">@color/bg</item>
+        <item name="Accent">@color/progress</item>
+        <item name="Logo">@mipmap/app_logo_semi_red</item>
+        <item name="PlayerScrimControls">@drawable/player_scrim_controls</item>
+        <item name="PlayerScrimSuggestions">@drawable/player_scrim_suggestions</item>
+        <item name="ChannelScrim">@drawable/channel_scrim</item>
+        <item name="TextPrimary">@color/text_primary</item>
+        <item name="TextSecondary">@color/text_secondary</item>
+        <item name="TextHeaderUnfocused">@color/text_header_unfocused</item>
+        <item name="IconInactive">@color/icon_inactive</item>
+        <item name="FocusedPill">@color/rail_selected_pill</item>
+        <item name="OnFocusedPill">@color/on_light</item>
+        <item name="OnFocusedPillSecondary">@color/text_on_light_secondary</item>
+        <item name="OnFocusedPill50">@color/on_light_50</item>
+        <item name="Surface10">@color/white_10</item>
+        <item name="Surface20">@color/modern_white_20</item>
+        <item name="Surface30">@color/white_30</item>
+        <item name="FocusRing">@color/focus_ring</item>
+        <item name="Foreground">@android:color/white</item>
+        <item name="android:windowBackground">?attr/Background</item>
+        <item name="android:colorBackground">?attr/Background</item>
         <!-- Drawn by the background manager over the window -->
-        <item name="shelfBackground">?attr/modernBackground</item>
+        <item name="shelfBackground">?attr/Background</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:fontFamily">sans-serif</item>
         <item name="android:textColor">@color/text_primary</item>
@@ -47,25 +47,25 @@
         <!-- Phone builds (cheap Android boxes) draw a grey highlight on focused views without a focused state: the
              modern focus is its own ring and colors -->
         <item name="android:defaultFocusHighlightEnabled" tools:targetApi="26">false</item>
-        <item name="modernBackground">@color/bg</item>
-        <item name="modernAccent">@color/progress</item>
-        <item name="modernPlayerScrimControls">@drawable/player_scrim_controls</item>
-        <item name="modernPlayerScrimSuggestions">@drawable/player_scrim_suggestions</item>
-        <item name="modernTextPrimary">@color/text_primary</item>
-        <item name="modernTextSecondary">@color/text_secondary</item>
-        <item name="modernTextHeaderUnfocused">@color/text_header_unfocused</item>
-        <item name="modernIconInactive">@color/icon_inactive</item>
-        <item name="modernFocusedPill">@color/rail_selected_pill</item>
-        <item name="modernOnFocusedPill">@color/on_light</item>
-        <item name="modernOnFocusedPillSecondary">@color/text_on_light_secondary</item>
-        <item name="modernOnFocusedPill50">@color/on_light_50</item>
-        <item name="modernSurface10">@color/white_10</item>
-        <item name="modernSurface20">@color/modern_white_20</item>
-        <item name="modernSurface30">@color/white_30</item>
-        <item name="modernFocusRing">@color/focus_ring</item>
-        <item name="modernForeground">@android:color/white</item>
+        <item name="Background">@color/bg</item>
+        <item name="Accent">@color/progress</item>
+        <item name="PlayerScrimControls">@drawable/player_scrim_controls</item>
+        <item name="PlayerScrimSuggestions">@drawable/player_scrim_suggestions</item>
+        <item name="TextPrimary">@color/text_primary</item>
+        <item name="TextSecondary">@color/text_secondary</item>
+        <item name="TextHeaderUnfocused">@color/text_header_unfocused</item>
+        <item name="IconInactive">@color/icon_inactive</item>
+        <item name="FocusedPill">@color/rail_selected_pill</item>
+        <item name="OnFocusedPill">@color/on_light</item>
+        <item name="OnFocusedPillSecondary">@color/text_on_light_secondary</item>
+        <item name="OnFocusedPill50">@color/on_light_50</item>
+        <item name="Surface10">@color/white_10</item>
+        <item name="Surface20">@color/modern_white_20</item>
+        <item name="Surface30">@color/white_30</item>
+        <item name="FocusRing">@color/focus_ring</item>
+        <item name="Foreground">@android:color/white</item>
         <item name="android:windowBackground">@android:color/black</item>
-        <item name="shelfBackground">?attr/modernBackground</item>
+        <item name="shelfBackground">?attr/Background</item>
         <item name="detailsDescriptionTitleStyle">@style/Modern.Player.Title</item>
         <item name="detailsDescriptionSubtitleStyle">@style/Modern.Player.Meta</item>
         <item name="detailsDescriptionBodyStyle">@style/Modern.Player.Meta</item>
@@ -143,36 +143,36 @@
         <item name="android:defaultFocusHighlightEnabled" tools:targetApi="26">false</item>
         <item name="preferenceTheme">@style/Modern.PreferenceThemeOverlay</item>
         <item name="android:selectableItemBackground">@drawable/pref_item_bg</item>
-        <item name="modernBackground">@color/bg</item>
-        <item name="modernAccent">@color/progress</item>
-        <item name="modernTextPrimary">@color/text_primary</item>
-        <item name="modernTextSecondary">@color/text_secondary</item>
-        <item name="modernTextHeaderUnfocused">@color/text_header_unfocused</item>
-        <item name="modernIconInactive">@color/icon_inactive</item>
-        <item name="modernFocusedPill">@color/rail_selected_pill</item>
-        <item name="modernOnFocusedPill">@color/on_light</item>
-        <item name="modernOnFocusedPillSecondary">@color/text_on_light_secondary</item>
-        <item name="modernOnFocusedPill50">@color/on_light_50</item>
-        <item name="modernSurface10">@color/white_10</item>
-        <item name="modernSurface20">@color/modern_white_20</item>
-        <item name="modernSurface30">@color/white_30</item>
-        <item name="modernFocusRing">@color/focus_ring</item>
-        <item name="modernForeground">@android:color/white</item>
-        <item name="modernPrefSecondaryTextColor">@color/lb_preference_item_secondary_text_color_default</item>
-        <item name="modernPrefPanelBackground">?attr/modernBackground</item>
-        <item name="modernPrefTitleBackground">?attr/modernBackground</item>
-        <item name="modernPrefItemTextColor">@color/pill_text</item>
-        <item name="modernPrefRadioButton">@drawable/pref_radio</item>
-        <item name="modernPrefCheckBox">@drawable/pref_checkbox</item>
-        <item name="modernPrefIconTint">@color/pill_text</item>
-        <item name="modernPrefRadioButtonStyle">@style/Modern.Pref.RadioButton</item>
-        <item name="modernPrefCheckBoxStyle">@style/Modern.Pref.CheckBox</item>
+        <item name="Background">@color/bg</item>
+        <item name="Accent">@color/progress</item>
+        <item name="TextPrimary">@color/text_primary</item>
+        <item name="TextSecondary">@color/text_secondary</item>
+        <item name="TextHeaderUnfocused">@color/text_header_unfocused</item>
+        <item name="IconInactive">@color/icon_inactive</item>
+        <item name="FocusedPill">@color/rail_selected_pill</item>
+        <item name="OnFocusedPill">@color/on_light</item>
+        <item name="OnFocusedPillSecondary">@color/text_on_light_secondary</item>
+        <item name="OnFocusedPill50">@color/on_light_50</item>
+        <item name="Surface10">@color/white_10</item>
+        <item name="Surface20">@color/modern_white_20</item>
+        <item name="Surface30">@color/white_30</item>
+        <item name="FocusRing">@color/focus_ring</item>
+        <item name="Foreground">@android:color/white</item>
+        <item name="PrefSecondaryTextColor">@color/lb_preference_item_secondary_text_color_default</item>
+        <item name="PrefPanelBackground">?attr/Background</item>
+        <item name="PrefTitleBackground">?attr/Background</item>
+        <item name="PrefItemTextColor">@color/pill_text</item>
+        <item name="PrefRadioButton">@drawable/pref_radio</item>
+        <item name="PrefCheckBox">@drawable/pref_checkbox</item>
+        <item name="PrefIconTint">@color/pill_text</item>
+        <item name="PrefRadioButtonStyle">@style/Modern.Pref.RadioButton</item>
+        <item name="PrefCheckBoxStyle">@style/Modern.Pref.CheckBox</item>
         <item name="android:switchStyle">@style/Modern.Pref.Switch</item>
-        <item name="modernPrefDuplicateState">true</item>
-        <item name="modernPrefCheckMarginStart">0dp</item>
-        <item name="modernPrefRadioMarginStart">0dp</item>
+        <item name="PrefDuplicateState">true</item>
+        <item name="PrefCheckMarginStart">0dp</item>
+        <item name="PrefRadioMarginStart">0dp</item>
         <item name="android:colorAccent">@color/text_primary</item>
-        <item name="defaultBrandColor">?attr/modernBackground</item>
+        <item name="defaultBrandColor">?attr/Background</item>
     </style>
 
     <style name="Modern.PreferenceThemeOverlay" parent="PreferenceThemeOverlay.v14.Leanback">
@@ -212,19 +212,19 @@
 
     <!-- Applied on top of Theme.Modern / Theme.Modern.Preferences when a light gradient scheme is active -->
     <style name="ThemeOverlay.Modern.Light" parent="">
-        <item name="modernTextPrimary">@color/on_light</item>
-        <item name="modernTextSecondary">@color/text_secondary_light</item>
-        <item name="modernTextHeaderUnfocused">@color/text_header_unfocused_light</item>
-        <item name="modernIconInactive">@color/icon_inactive_light</item>
-        <item name="modernFocusedPill">@color/on_light</item>
-        <item name="modernOnFocusedPill">@color/text_primary</item>
-        <item name="modernOnFocusedPillSecondary">@color/text_secondary_on_dark_pill</item>
-        <item name="modernOnFocusedPill50">@color/on_dark_50</item>
-        <item name="modernSurface10">@color/black_10</item>
-        <item name="modernSurface20">@color/black_20</item>
-        <item name="modernSurface30">@color/black_30</item>
-        <item name="modernFocusRing">@color/on_light</item>
-        <item name="modernForeground">@color/on_light</item>
+        <item name="TextPrimary">@color/on_light</item>
+        <item name="TextSecondary">@color/text_secondary_light</item>
+        <item name="TextHeaderUnfocused">@color/text_header_unfocused_light</item>
+        <item name="IconInactive">@color/icon_inactive_light</item>
+        <item name="FocusedPill">@color/on_light</item>
+        <item name="OnFocusedPill">@color/text_primary</item>
+        <item name="OnFocusedPillSecondary">@color/text_secondary_on_dark_pill</item>
+        <item name="OnFocusedPill50">@color/on_dark_50</item>
+        <item name="Surface10">@color/black_10</item>
+        <item name="Surface20">@color/black_20</item>
+        <item name="Surface30">@color/black_30</item>
+        <item name="FocusRing">@color/on_light</item>
+        <item name="Foreground">@color/on_light</item>
     </style>
 
     <style name="ThemeOverlay.Modern.Light.Preferences" parent="">
@@ -232,8 +232,8 @@
         <item name="android:textColorSecondary">@color/text_secondary_light</item>
         <item name="android:colorForeground">@color/on_light</item>
         <item name="android:colorAccent">@color/on_light</item>
-        <item name="modernPrefSecondaryTextColor">@color/text_secondary_light</item>
-        <item name="modernPrefNoteTextColor">@color/on_light</item>
+        <item name="PrefSecondaryTextColor">@color/text_secondary_light</item>
+        <item name="PrefNoteTextColor">@color/on_light</item>
     </style>
 
     <!-- The app's own dialogs in the modern skins (SimpleEditDialog, WebProxyDialog, see DialogLook): AppCompat's alert, without

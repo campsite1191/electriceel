@@ -47,7 +47,7 @@
             android:id="@+id/modern_dialog_page_row_separator"
             android:layout_width="match_parent"
             android:layout_height="@dimen/rail_divider"
-            android:background="?attr/modernSurface10"
+            android:background="?attr/Surface10"
             android:visibility="gone" />
     </LinearLayout>
 
@@ -79,7 +79,7 @@
 
         <CheckBox
             android:id="@+id/modern_dialog_page_row_checkbox"
-            style="?attr/modernPrefCheckBoxStyle"
+            style="?attr/PrefCheckBoxStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"

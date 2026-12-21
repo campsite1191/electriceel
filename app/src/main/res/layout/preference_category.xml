@@ -9,5 +9,5 @@
     android:paddingTop="@dimen/panel_category_top"
     android:paddingBottom="@dimen/panel_item_gap_half"
     android:textAlignment="viewStart"
-    android:textColor="?attr/modernTextHeaderUnfocused"
+    android:textColor="?attr/TextHeaderUnfocused"
     android:textSize="@dimen/tile_meta_size" />

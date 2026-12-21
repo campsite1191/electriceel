@@ -10,7 +10,7 @@
         android:layout_marginTop="@dimen/settings_title_top"
         android:layout_marginEnd="@dimen/settings_title_x"
         android:includeFontPadding="false"
-        android:textColor="?attr/modernTextPrimary"
+        android:textColor="?attr/TextPrimary"
         android:textSize="@dimen/settings_title_size"
         android:textStyle="bold" />
 
@@ -33,7 +33,7 @@
         android:layout_height="match_parent"
         android:layout_marginStart="@dimen/dialog_page_divider_x"
         android:layout_marginTop="@dimen/settings_list_top_under_search"
-        android:background="?attr/modernSurface10" />
+        android:background="?attr/Surface10" />
     <androidx.leanback.widget.VerticalGridView
         android:id="@+id/modern_dialog_page_options"
         android:layout_width="@dimen/dialog_page_options_width"
@@ -85,7 +85,7 @@
             android:paddingStart="@dimen/settings_row_padding"
             android:paddingEnd="@dimen/settings_row_padding"
             android:textAlignment="viewStart"
-            android:textColor="?attr/modernTextPrimary"
+            android:textColor="?attr/TextPrimary"
             android:textSize="@dimen/rail_label_size" />
     </ScrollView>
 

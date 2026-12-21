@@ -14,7 +14,7 @@
         android:layout_width="@dimen/state_icon_size"
         android:layout_height="@dimen/state_icon_size"
         android:importantForAccessibility="no"
-        app:tint="?attr/modernTextSecondary" />
+        app:tint="?attr/TextSecondary" />
 
     <TextView
         android:id="@+id/modern_state_title"
@@ -24,7 +24,7 @@
         android:gravity="center"
         android:includeFontPadding="false"
         android:maxWidth="@dimen/state_text_width"
-        android:textColor="?attr/modernTextPrimary"
+        android:textColor="?attr/TextPrimary"
         android:textSize="@dimen/state_title_size"
         android:textStyle="bold" />
 
@@ -35,7 +35,7 @@
         android:layout_marginTop="@dimen/state_text_gap"
         android:lineSpacingExtra="3sp"
         android:maxWidth="@dimen/state_text_width"
-        android:textColor="?attr/modernTextSecondary"
+        android:textColor="?attr/TextSecondary"
         android:textSize="@dimen/state_text_size" />
 
     <TextView
@@ -47,7 +47,7 @@
         android:gravity="center"
         android:maxLines="2"
         android:maxWidth="@dimen/state_text_width"
-        android:textColor="?attr/modernTextSecondary"
+        android:textColor="?attr/TextSecondary"
         android:textSize="@dimen/tile_meta_size" />
 
     <LinearLayout

@@ -5,7 +5,7 @@
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_enabled="false" android:color="?android:attr/colorForeground"
         android:alpha="?android:attr/disabledAlpha" />
-    <item android:state_checked="true" android:color="?attr/modernAccent" />
-    <item android:state_focused="true" android:color="?attr/modernOnFocusedPill" />
+    <item android:state_checked="true" android:color="?attr/Accent" />
+    <item android:state_focused="true" android:color="?attr/OnFocusedPill" />
     <item android:color="?android:attr/colorForeground" />
 </selector>

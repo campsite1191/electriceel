@@ -1,52 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Dialog (preference) panels: defaults in App.Theme.Leanback.Preferences.Base, modern values in Theme.Modern.Preferences -->
-    <attr name="modernPrefPanelBackground" format="reference|color" />
-    <attr name="modernPrefTitleBackground" format="reference|color" />
-    <attr name="modernPrefItemTextColor" format="reference|color" />
-    <attr name="modernPrefRadioButton" format="reference" />
-    <attr name="modernPrefCheckBox" format="reference" />
+    <attr name="PrefPanelBackground" format="reference|color" />
+    <attr name="PrefTitleBackground" format="reference|color" />
+    <attr name="PrefItemTextColor" format="reference|color" />
+    <attr name="PrefRadioButton" format="reference" />
+    <attr name="PrefCheckBox" format="reference" />
     <!-- The radio buttons and checkboxes of the lists: classic the theme's own (the library's look, animations included),
          modern its drawables -->
-    <attr name="modernPrefRadioButtonStyle" format="reference" />
-    <attr name="modernPrefCheckBoxStyle" format="reference" />
+    <attr name="PrefRadioButtonStyle" format="reference" />
+    <attr name="PrefCheckBoxStyle" format="reference" />
     <!-- Icons of the rows of Electric Eel (menu arrow, reorder handle): classic none (white drawables), modern the text color -->
-    <attr name="modernPrefIconTint" format="reference|color" />
+    <attr name="PrefIconTint" format="reference|color" />
     <!-- Rows of the choice lists pass their focus state to the texts and the indicator (modern: true, classic: false) -->
-    <attr name="modernPrefDuplicateState" format="boolean" />
+    <attr name="PrefDuplicateState" format="boolean" />
     <!-- Start offset of the choice indicators (classic: negative, to align the platform drawables) -->
-    <attr name="modernPrefCheckMarginStart" format="dimension" />
-    <attr name="modernPrefRadioMarginStart" format="dimension" />
+    <attr name="PrefCheckMarginStart" format="dimension" />
+    <attr name="PrefRadioMarginStart" format="dimension" />
     <!-- Color scheme (User interface > Color scheme): defaults in Theme.Modern*, one overlay per scheme in modern_schemes.xml -->
-    <attr name="modernBackground" format="reference|color" />
-    <attr name="modernBrand" format="reference|color" />
-    <attr name="modernAccent" format="reference|color" />
+    <attr name="Background" format="reference|color" />
+    <attr name="Brand" format="reference|color" />
+    <attr name="Accent" format="reference|color" />
          doesn't show on the pill (Monochrome) -->
-    <attr name="modernLogo" format="reference" />
-    <attr name="modernPlayerScrimControls" format="reference" />
-    <attr name="modernPlayerScrimSuggestions" format="reference" />
-    <attr name="modernChannelScrim" format="reference" />
+    <attr name="Logo" format="reference" />
+    <attr name="PlayerScrimControls" format="reference" />
+    <attr name="PlayerScrimSuggestions" format="reference" />
+    <attr name="ChannelScrim" format="reference" />
     <!-- Light vs dark surface text, icon, pill and focus colors (dark defaults in Theme.Modern*, light overrides in ThemeOverlay.Modern.Light*) -->
-    <attr name="modernTextPrimary" format="reference|color" />
-    <attr name="modernTextSecondary" format="reference|color" />
-    <attr name="modernTextHeaderUnfocused" format="reference|color" />
-    <attr name="modernIconInactive" format="reference|color" />
-    <attr name="modernFocusedPill" format="reference|color" />
-    <attr name="modernOnFocusedPill" format="reference|color" />
-    <attr name="modernOnFocusedPillSecondary" format="reference|color" />
-    <attr name="modernOnFocusedPill50" format="reference|color" />
-    <attr name="modernSurface10" format="reference|color" />
-    <attr name="modernSurface20" format="reference|color" />
-    <attr name="modernSurface30" format="reference|color" />
-    <attr name="modernFocusRing" format="reference|color" />
+    <attr name="TextPrimary" format="reference|color" />
+    <attr name="TextSecondary" format="reference|color" />
+    <attr name="TextHeaderUnfocused" format="reference|color" />
+    <attr name="IconInactive" format="reference|color" />
+    <attr name="FocusedPill" format="reference|color" />
+    <attr name="OnFocusedPill" format="reference|color" />
+    <attr name="OnFocusedPillSecondary" format="reference|color" />
+    <attr name="OnFocusedPill50" format="reference|color" />
+    <attr name="Surface10" format="reference|color" />
+    <attr name="Surface20" format="reference|color" />
+    <attr name="Surface30" format="reference|color" />
+    <attr name="FocusRing" format="reference|color" />
     <!-- The labels of the choice lists (dialog_list_preference_item_label): the library's secondary text color, dark in a light
          scheme's panels -->
-    <attr name="modernPrefSecondaryTextColor" format="reference|color" />
+    <attr name="PrefSecondaryTextColor" format="reference|color" />
     <!-- The notes of the choice lists (dialog_list_preference_item_note): the library's primary text color, dark in a light
          scheme's panels -->
-    <attr name="modernPrefNoteTextColor" format="reference|color" />
+    <attr name="PrefNoteTextColor" format="reference|color" />
     <!-- The text of the chat and comments bubbles: white, dark in a light scheme's panels -->
     <!-- What's drawn pure white (the check marks and boxes, the add and settings icons, the account picker's title): white in the
          dark schemes, dark in a light one. Not modernTextPrimary, a shade off white. -->
-    <attr name="modernForeground" format="reference|color" />
+    <attr name="Foreground" format="reference|color" />
 </resources>

@@ -337,11 +337,11 @@ class ModernPlaybackFragment : PlaybackFragment() {
     }
 
     override fun getControlsBackgroundResId(): Int {
-        return ModernColorScheme.drawable(requireContext(), R.attr.modernPlayerScrimControls, R.drawable.player_scrim_controls)
+        return ModernColorScheme.drawable(requireContext(), R.attr.PlayerScrimControls, R.drawable.player_scrim_controls)
     }
 
     override fun getSuggestionsBackgroundResId(): Int {
-        return ModernColorScheme.drawable(requireContext(), R.attr.modernPlayerScrimSuggestions, R.drawable.player_scrim_suggestions)
+        return ModernColorScheme.drawable(requireContext(), R.attr.PlayerScrimSuggestions, R.drawable.player_scrim_suggestions)
     }
 
     override fun onViewCreated(@NonNull view: View, @Nullable savedInstanceState: Bundle?) {

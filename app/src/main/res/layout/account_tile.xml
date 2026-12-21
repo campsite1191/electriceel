@@ -30,7 +30,7 @@
             android:layout_gravity="center"
             android:importantForAccessibility="no"
             android:src="@drawable/ic_add"
-            app:tint="?attr/modernForeground"
+            app:tint="?attr/Foreground"
             android:visibility="gone" />
     </com.campsite1191.cove.ui.modern.widgets.ModernRingFrame>
 
@@ -43,7 +43,7 @@
         android:includeFontPadding="false"
         android:maxWidth="@dimen/tile_width_row"
         android:singleLine="true"
-        android:textColor="?attr/modernTextSecondary"
+        android:textColor="?attr/TextSecondary"
         android:fontFamily="sans-serif-medium"
         android:textSize="@dimen/picker_name_size" />
 
@@ -55,7 +55,7 @@
         android:ellipsize="end"
         android:includeFontPadding="false"
         android:singleLine="true"
-        android:textColor="?attr/modernTextSecondary"
+        android:textColor="?attr/TextSecondary"
         android:textSize="@dimen/picker_handle_size" />
 
     <androidx.appcompat.widget.AppCompatImageView

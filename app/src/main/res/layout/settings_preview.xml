@@ -23,7 +23,7 @@
             android:layout_gravity="center"
             android:importantForAccessibility="no"
             android:scaleType="fitCenter"
-            app:tint="?attr/modernForeground" />
+            app:tint="?attr/Foreground" />
     </FrameLayout>
 
     <TextView
@@ -33,7 +33,7 @@
         android:layout_marginTop="@dimen/signin_list_top"
         android:gravity="center"
         android:includeFontPadding="false"
-        android:textColor="?attr/modernTextPrimary"
+        android:textColor="?attr/TextPrimary"
         android:textSize="@dimen/settings_preview_title"
         android:textStyle="bold" />
 
@@ -50,6 +50,6 @@
         android:layout_marginEnd="@dimen/settings_title_x"
         android:gravity="center"
         android:minLines="3"
-        android:textColor="?attr/modernTextSecondary"
+        android:textColor="?attr/TextSecondary"
         android:textSize="@dimen/dialog_page_preview_summary_size" />
 </LinearLayout>
