@@ -3,15 +3,23 @@ package com.campsite1191.cove.media.youtubeapi.innertube.models
 import com.campsite1191.cove.media.youtubeapi.innertube.utils.CLIENTS
 import java.util.Date
 import java.util.TimeZone
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 
+@Serializable
 internal class InnertubeContext(
-    options: SessionArgs, deviceInfo: DeviceInfo
+    @Transient val options: SessionArgs = SessionArgs(),
+    @Transient val deviceInfo: DeviceInfo = DeviceInfo()
 ) {
     val client: Client = Client(options, deviceInfo)
     val user: User = User(options)
     val request: Request = Request()
 
-    class Client(options: SessionArgs, deviceInfo: DeviceInfo) {
+    @Serializable
+    class Client(
+        @Transient val options: SessionArgs = SessionArgs(),
+        @Transient val deviceInfo: DeviceInfo = DeviceInfo()
+    ) {
         val hl = options.lang ?: deviceInfo.hl ?: "en"
         val gl = options.location ?: deviceInfo.gl ?: "US"
         val remoteHost = deviceInfo.remoteHost
@@ -43,6 +51,7 @@ internal class InnertubeContext(
         val mainAppWebInfo: MainAppWebInfo = MainAppWebInfo()
         var configInfo: ConfigInfo? = deviceInfo.appInstallData?.let { ConfigInfo(it) }
 
+        @Serializable
         class MainAppWebInfo {
             val graftUrl = "https://www.youtube.com" // Constants.URLS.YT_BASE
             val pwaInstallabilityStatus = "PWA_INSTALLABILITY_STATUS_UNKNOWN"
@@ -50,18 +59,22 @@ internal class InnertubeContext(
             val isWebNativeShareAvailable = true
         }
 
+        @Serializable
         class ConfigInfo(val appInstallData: String) {
-            lateinit var coldConfigData: String
-            lateinit var coldHashData: String
-            lateinit var hotHashData: String
+            // Null ones are left out, as Gson did with the lateinit fields they were
+            var coldConfigData: String? = null
+            var coldHashData: String? = null
+            var hotHashData: String? = null
         }
     }
 
-    class User(options: SessionArgs) {
+    @Serializable
+    class User(@Transient val options: SessionArgs = SessionArgs()) {
         val enableSafetyMode = options.enableSafetyMode
         val lockedSafetyMode = false
     }
 
+    @Serializable
     class Request {
         val useSsl = true
         val internalExperimentFlags = listOf<String>()

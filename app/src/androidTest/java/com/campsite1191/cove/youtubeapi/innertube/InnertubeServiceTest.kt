@@ -1,7 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.innertube
 
 import androidx.test.platform.app.InstrumentationRegistry
-import com.google.gson.JsonParser
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
@@ -18,6 +17,8 @@ import com.campsite1191.cove.media.youtubeapi.innertube.models.SessionArgs
 import com.campsite1191.cove.media.youtubeapi.innertube.utils.getServerAbrStreamingUrl
 import com.campsite1191.cove.media.youtubeapi.innertube.utils.getVideoPlaybackUstreamerConfig
 import com.campsite1191.cove.media.youtubeapi.innertube.utils.traverseObj
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert
 import org.junit.Before
 import org.junit.Test
@@ -134,15 +135,14 @@ class InnertubeServiceTest {
 
         Assert.assertNotNull("ytytCfg not null", ytCfgStr?.ytCfg)
 
-        val parser = JsonParser()
-        val root = parser.parse(ytCfgStr?.ytCfg).asJsonObject
+        val root = Json.parseToJsonElement(ytCfgStr?.ytCfg!!)
 
         val encryptedHostFlags = traverseObj(
             root,
             "WEB_PLAYER_CONTEXT_CONFIGS",
             "WEB_PLAYER_CONTEXT_CONFIG_ID_EMBEDDED_PLAYER",
             "encryptedHostFlags"
-        )?.asString
+        )?.jsonPrimitive?.content
 
         Assert.assertNotNull("encryptedHostFlags not null", encryptedHostFlags)
     }

@@ -19,6 +19,8 @@ import retrofit2.http.HeaderMap
 import retrofit2.http.POST
 import retrofit2.http.Url
 import kotlin.collections.get
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 
 @WithGson
 private interface InnertubePlayerApi {
@@ -273,22 +275,27 @@ internal data class RequestInit(
     val body: RequestInitBody
 )
 
+@Serializable
 internal class RequestInitBody(
     val videoId: String,
     var client: String? = null,
     // other values specific for player....
-    session: Session
+    @Transient val session: Session? = null
 ) {
     val contentCheckOk: Boolean = true
     val racyCheckOk: Boolean = true
     val playbackContext: PlaybackContext = PlaybackContext(session, videoId)
     var context: InnertubeContext? = null
 
-    class PlaybackContext(session: Session, videoId: String) {
+    @Serializable
+    class PlaybackContext(
+        @Transient val session: Session? = null,
+        @Transient val videoId: String = ""
+    ) {
         // MOD: sabr-shaka-example error: this parameter prevented playback from starting
         //val adPlaybackContext: AdPlaybackContext = AdPlaybackContext()
         val contentPlaybackContext: ContentPlaybackContext = ContentPlaybackContext(session)
-        // Token from SABR ReloadPlayerResponse. Null values are omitted by Gson.
+        // Token from SABR ReloadPlayerResponse. Null values are omitted.
         val reloadPlaybackContext: ReloadPlaybackContext? =
             ReloadPlaybackGate.getToken(videoId)?.let { ReloadPlaybackContext(ReloadPlaybackParams(it)) }
 
@@ -296,12 +303,15 @@ internal class RequestInitBody(
         //    val pyv: Boolean = true
         //}
 
-        class ContentPlaybackContext(session: Session) {
-            val signatureTimestamp: String? = session.player.getSignatureTimestamp(session.appClient)
+        @Serializable
+        class ContentPlaybackContext(@Transient val session: Session? = null) {
+            val signatureTimestamp: String? = session?.let { it.player.getSignatureTimestamp(it.appClient) }
         }
 
+        @Serializable
         class ReloadPlaybackContext(val reloadPlaybackParams: ReloadPlaybackParams)
 
+        @Serializable
         class ReloadPlaybackParams(val token: String)
     }
 }

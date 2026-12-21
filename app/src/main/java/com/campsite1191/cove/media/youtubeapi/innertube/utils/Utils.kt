@@ -1,9 +1,12 @@
 package com.campsite1191.cove.media.youtubeapi.innertube.utils
 
-import com.google.gson.GsonBuilder
-import com.google.gson.JsonElement
 import com.campsite1191.cove.util.helpers.Helpers
 import java.util.regex.Pattern
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 
 /**
  * Finds a string between two delimiters.
@@ -52,10 +55,15 @@ internal fun getRandomUserAgent(type: DeviceCategory): String {
         .random()
 }
 
-internal fun toJsonString(obj: Any): String {
-    val gson = GsonBuilder().create() // nulls are ignored by default
-    return gson.toJson(obj)
+/**
+ * The same JSON Gson wrote: null fields left out, the ones with a default value kept.
+ */
+private val json = Json {
+    encodeDefaults = true
+    explicitNulls = false
 }
+
+internal inline fun <reified T> toJsonString(obj: T): String = json.encodeToString(obj)
 
 
 /**
@@ -112,34 +120,25 @@ internal fun traverseObj(root: JsonElement?, vararg path: String): JsonElement? 
 private fun resolveObj(el: JsonElement, key: String): JsonElement? {
     // array index support
     key.toIntOrNull()?.let { index ->
-        if (el.isJsonArray) {
-            val arr = el.asJsonArray
-            return if (index in 0 until arr.size()) arr[index] else null
-        }
-        return null
+        val arr = el as? JsonArray ?: return null
+        return arr.getOrNull(index)
     }
 
     // object key
-    if (el.isJsonObject) {
-        return el.asJsonObject.get(key)
-    }
-
-    return null
+    return (el as? JsonObject)?.get(key)
 }
 
 private fun findDeep(el: JsonElement?, key: String): JsonElement? {
     if (el == null) return null
 
-    if (el.isJsonObject) {
-        val obj = el.asJsonObject
+    if (el is JsonObject) {
+        el[key]?.let { return it }
 
-        obj.get(key)?.let { return it }
-
-        for ((_, value) in obj.entrySet()) {
+        for (value in el.values) {
             findDeep(value, key)?.let { return it }
         }
-    } else if (el.isJsonArray) {
-        for (item in el.asJsonArray) {
+    } else if (el is JsonArray) {
+        for (item in el) {
             findDeep(item, key)?.let { return it }
         }
     }
