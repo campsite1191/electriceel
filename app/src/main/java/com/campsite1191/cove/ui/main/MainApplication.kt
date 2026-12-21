@@ -27,7 +27,7 @@ import com.campsite1191.cove.view.SplashView
 import com.campsite1191.cove.view.ViewManager
 import com.campsite1191.cove.view.WebBrowserView
 import com.campsite1191.cove.playback.exoplayer.PlayerMediaSourceFactory
-import com.campsite1191.cove.manager.ShownVideoFilter
+import com.campsite1191.cove.di.ShownVideoFilterEntryPoint
 import com.campsite1191.cove.config.prefs.NetworkData
 import com.campsite1191.cove.playback.models.manager.PlayerConstants
 import com.campsite1191.cove.config.prefs.PlayerData
@@ -91,9 +91,10 @@ class MainApplication : Application(), SingletonImageLoader.Factory {
         setupViewManager()
 
         // A change of what the filters hide or mark shows at once on the cards of every screen (see ShownVideoFilter)
-        ShownVideoFilter.setApplier(VideoGroupObjectAdapter::refilterAll)
+        val shownVideoFilter = ShownVideoFilterEntryPoint.from(this)
+        shownVideoFilter.setApplier(VideoGroupObjectAdapter::refilterAll)
         // A change of Watch later too
-        WatchLaterEntryPoint.from(this).setOnChanged { ShownVideoFilter.apply(this) }
+        WatchLaterEntryPoint.from(this).setOnChanged { shownVideoFilter.apply() }
         // A live stream with only a SABR URL is asked its head over it, before the player exists (e.g. a prefetch)
         PlayerMediaSourceFactory.installSabrLiveHead()
     }

@@ -20,7 +20,7 @@ import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.presenter.interfaces.VideoGroupPresenter
-import com.campsite1191.cove.manager.ShownVideoFilter
+import com.campsite1191.cove.di.ShownVideoFilterEntryPoint
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
 import com.campsite1191.cove.presenter.CardHold
@@ -322,7 +322,7 @@ abstract class MultipleRowsFragment : RowsSupportFragment(), VideoSection {
             }
             // Marked "Not interested" or "Don't recommend channel", hidden, its channel blocked: it goes with the filters, from the
             // other rows and screens too, and shows again when they change
-            ShownVideoFilter.apply(getContext())
+            getContext()?.let { ShownVideoFilterEntryPoint.from(it).apply() }
             return
         } else if (action == VideoGroup.ACTION_SYNC) {
             val adapter = videoGroupAdapters!!.get(group.getId())

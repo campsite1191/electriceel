@@ -41,6 +41,7 @@ class SearchTagsFragment : SearchTagsFragmentBase() {
     }
 
     @Inject lateinit var searchPresenter: SearchPresenter
+    @Inject lateinit var shownVideoFilter: ShownVideoFilter
     private lateinit var searchGroupAdapters: HashMap<Int, VideoGroupObjectAdapter>
 
     // The row of each adapter of mSearchGroupAdapters, the hidden ones too
@@ -356,7 +357,9 @@ class SearchTagsFragment : SearchTagsFragmentBase() {
             }
             // Hidden (e.g. its channel blocked): it goes with the filters, from the other rows and screens too, and shows again
             // when they change
-            ShownVideoFilter.apply(context)
+            if (context != null) {
+                shownVideoFilter.apply()
+            }
             return
         }
 

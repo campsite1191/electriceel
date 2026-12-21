@@ -12,7 +12,7 @@ import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.interfaces.VideoGroupPresenter
-import com.campsite1191.cove.manager.ShownVideoFilter
+import com.campsite1191.cove.di.ShownVideoFilterEntryPoint
 import com.campsite1191.cove.manager.TickleManager
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.util.LoadingManager
@@ -219,7 +219,7 @@ open class VideoGridFragment : GridFragment(), VideoSection {
             gridAdapter.remove(group)
             // Marked "Don't recommend channel", its channel blocked: the channel's other videos too, from the other screens as well, and
             // they show again when the filters change
-            ShownVideoFilter.apply(getContext())
+            getContext()?.let { ShownVideoFilterEntryPoint.from(it).apply() }
             return
         } else if (action == VideoGroup.ACTION_REMOVE_AUTHOR) {
             gridAdapter.removeAuthor(group)

@@ -24,7 +24,7 @@ import com.campsite1191.cove.view.SearchView
 import com.campsite1191.cove.view.ViewManager
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.di.MediaServiceEntryPoint
-import com.campsite1191.cove.manager.ShownVideoFilter
+import com.campsite1191.cove.di.ShownVideoFilterEntryPoint
 import com.campsite1191.cove.manager.TickleManager
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.MainUIData
@@ -123,7 +123,7 @@ abstract class BasePresenter<T>(context: Context?) : Presenter<T> {
         // What the filters hide or mark may have changed while the screen was away (e.g. a video watched, a channel blocked or a word
         // hidden from a menu, a setting): the cards of every screen follow, before the screen is drawn
         if (canViewBeSynced() || view is PlaybackView) {
-            onFiltersApplied(ShownVideoFilter.apply(context))
+            onFiltersApplied(context?.let { ShownVideoFilterEntryPoint.from(it).apply() } ?: emptyList())
         }
 
         //showBootDialogs();

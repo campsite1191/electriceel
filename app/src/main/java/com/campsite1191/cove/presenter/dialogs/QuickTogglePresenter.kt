@@ -13,7 +13,7 @@ import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.manager.OldVideoFilter
-import com.campsite1191.cove.manager.ShownVideoFilter
+import com.campsite1191.cove.di.ShownVideoFilterEntryPoint
 import com.campsite1191.cove.config.prefs.AiSListFilterData
 import com.campsite1191.cove.config.prefs.ChannelGroupFilterData
 import com.campsite1191.cove.config.prefs.CollaborationsData
@@ -215,7 +215,7 @@ class QuickTogglePresenter private constructor(context: Context) : BasePresenter
 
         for (toggle in changed) {
             if (appliesTo(toggle, section)) {
-                presenter.onFiltersApplied(ShownVideoFilter.apply(context))
+                presenter.onFiltersApplied(context?.let { ShownVideoFilterEntryPoint.from(it).apply() } ?: emptyList())
                 return
             }
         }

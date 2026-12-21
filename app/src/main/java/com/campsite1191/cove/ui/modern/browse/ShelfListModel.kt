@@ -3,7 +3,7 @@ package com.campsite1191.cove.ui.modern.browse
 import androidx.leanback.widget.PresenterSelector
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.model.VideoGroup
-import com.campsite1191.cove.manager.ShownVideoFilter
+import com.campsite1191.cove.di.ShownVideoFilterEntryPoint
 import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
 import com.campsite1191.cove.browse.ui.video.GridFragmentHelper
 import com.campsite1191.cove.browse.ui.video.HiddenRows
@@ -69,7 +69,7 @@ class ShelfListModel(
                     }
                 }
 
-                ShownVideoFilter.apply(GlobalPreferences.context())
+                GlobalPreferences.context()?.let { ShownVideoFilterEntryPoint.from(it).apply() }
                 return
             }
             VideoGroup.ACTION_REMOVE_AUTHOR -> {

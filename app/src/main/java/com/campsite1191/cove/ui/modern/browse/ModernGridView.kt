@@ -39,7 +39,7 @@ import androidx.leanback.widget.PresenterSelector
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.presenter.interfaces.VideoGroupPresenter
-import com.campsite1191.cove.manager.ShownVideoFilter
+import com.campsite1191.cove.di.ShownVideoFilterEntryPoint
 import com.campsite1191.cove.R
 import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
 import com.campsite1191.cove.ui.modern.common.ModernTheme
@@ -186,7 +186,7 @@ class ModernGridView(
             }
         } else if (action == VideoGroup.ACTION_REMOVE) {
             adapter.remove(group)
-            ShownVideoFilter.apply(context)
+            ShownVideoFilterEntryPoint.from(context).apply()
             publish()
             return
         } else if (action == VideoGroup.ACTION_REMOVE_AUTHOR) {
