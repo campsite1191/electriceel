@@ -1158,16 +1158,16 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
             }
         }
 
-    private var mRowLayoutId = AppR.layout.playback_transport_controls_row
+    private var mRowLayoutId = AppR.layout.lb_playback_transport_controls_row
 
     init {
         setHeaderPresenter(null)
         setSelectEffectEnabled(false)
 
-        mPlaybackControlsPresenter = ControlBarPresenter(AppR.layout.control_bar)
+        mPlaybackControlsPresenter = ControlBarPresenter(AppR.layout.lb_control_bar)
         mPlaybackControlsPresenter.setDefaultFocusToMiddle(false)
         mPlaybackControlsPresenter.setFocusRecovery(true)
-        mSecondaryControlsPresenter = ControlBarPresenter(AppR.layout.control_bar)
+        mSecondaryControlsPresenter = ControlBarPresenter(AppR.layout.lb_control_bar)
         mSecondaryControlsPresenter.setDefaultFocusToMiddle(false)
         mSecondaryControlsPresenter.setFocusRecovery(true)
 

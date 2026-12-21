@@ -92,8 +92,10 @@ open class ControlBarPresenter(private var layoutResourceId: Int) : Presenter() 
         val mControlBar: ControlBar = rootView.findViewById(AppR.id.control_bar)
             ?: throw IllegalStateException("Couldn't find control_bar")
 
+        // The app's control bar layout has no controls_container (it overrides Leanback's): the bar itself holds them
         @JvmField
-        val mControlsContainer: View = rootView.findViewById(androidx.leanback.R.id.controls_container)
+        val mControlsContainer: View =
+            rootView.findViewById<View?>(androidx.leanback.R.id.controls_container) ?: mControlBar
 
         @JvmField
         val mViewHolders: SparseArray<Presenter.ViewHolder> = SparseArray()

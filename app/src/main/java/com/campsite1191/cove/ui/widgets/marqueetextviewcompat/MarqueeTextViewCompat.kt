@@ -34,7 +34,8 @@ open class MarqueeTextViewCompat : TextView {
      */
     private var scrollingText: TextView? = null
 
-    private val frameCallback = object : Choreographer.FrameCallback {
+    // Null while the TextView constructor runs: it calls setEllipsize, which reaches stopScroll, before this is set
+    private var frameCallback: Choreographer.FrameCallback? = object : Choreographer.FrameCallback {
         override fun doFrame(frameTimeNanos: Long) {
             // By the time since the previous step (mSpeed is a step of 1/60 s), not by the refresh rate read at layout: Auto Frame Rate
             // runs the display at the video's rate (e.g. 30 Hz), and a card laid out then scrolled twice as fast back at 60 Hz
@@ -403,14 +404,14 @@ open class MarqueeTextViewCompat : TextView {
     }
 
     private fun stopScroll() {
-        Choreographer.getInstance().removeFrameCallback(frameCallback)
+        frameCallback?.let { Choreographer.getInstance().removeFrameCallback(it) }
 
         // Started again, its first step is a frame, not the time it was stopped
         lastFrameTimeNanos = 0
     }
 
     private fun startScroll() {
-        Choreographer.getInstance().postFrameCallback(frameCallback)
+        frameCallback?.let { Choreographer.getInstance().postFrameCallback(it) }
     }
 
     private fun restartScroll() {
