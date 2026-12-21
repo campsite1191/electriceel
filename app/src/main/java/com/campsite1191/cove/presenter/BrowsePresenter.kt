@@ -106,6 +106,7 @@ class BrowsePresenter @Inject constructor(
     private val mBlockedChannelResolver: BlockedChannelResolver,
     private val mHomeRowOrderer: HomeRowOrderer,
     browseProcessorManager: BrowseProcessorManager,
+    private val mGroupReferences: GroupReferences,
     // A new filter for each section load: the rows of one load share it, other loads don't
     private val mDuplicateFilterProvider: Provider<DuplicateFilter>,
 ) : BasePresenter<BrowseView>(context), SectionPresenter, VideoGroupPresenter, AccountChangeListener {
@@ -175,7 +176,7 @@ class BrowsePresenter @Inject constructor(
         mBlockedChannelResolver.addListener { onBlockedChannelsFound() }
         initSectionMappings()
         // Read above: the Home rows and the pinned items refer to the groups by the ids they have now, before the sections are made
-        GroupReferences.instance(context!!).update()
+        mGroupReferences.update()
         updateChannelSorting()
         updatePlaylistsStyle()
     }

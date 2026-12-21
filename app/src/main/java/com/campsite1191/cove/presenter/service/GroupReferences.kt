@@ -1,6 +1,5 @@
 package com.campsite1191.cove.presenter.service
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
@@ -12,8 +11,11 @@ import com.campsite1191.cove.config.prefs.HiddenVideosData
 import com.campsite1191.cove.config.prefs.HomeRowsData
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.youtubeapi.service.ServiceProfileData
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Collections
 import java.util.function.Function
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * What refers to a subscription group or a playlist kept on the device by its id: the Home rows, the pinned items (with the boot
@@ -24,11 +26,15 @@ import java.util.function.Function
  * The launcher's playlists keep their ids: its channel of a playlist is known by it (see ClipService.createUserPlaylist), and a
  * new channel would have to be enabled again. They find their playlists by the aliases.
  */
-class GroupReferences private constructor(private val context: Context) : ProfileChangeListener {
+@Singleton
+class GroupReferences @Inject constructor(
+    @ApplicationContext private val context: Context,
+    appPrefs: AppPrefs,
+) : ProfileChangeListener {
     private val updateAction = Runnable { update() }
 
     init {
-        AppPrefs.instance(context).addListener(this)
+        appPrefs.addListener(this)
     }
 
     /**
@@ -96,12 +102,5 @@ class GroupReferences private constructor(private val context: Context) : Profil
 
     companion object {
         private const val TAG = "GroupReferences"
-
-        @SuppressLint("StaticFieldLeak")
-        private var instance: GroupReferences? = null
-
-        @JvmStatic
-        fun instance(context: Context): GroupReferences =
-            instance ?: GroupReferences(context.applicationContext).also { instance = it }
     }
 }
