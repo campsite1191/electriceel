@@ -39,6 +39,7 @@ class ChannelPresenter @Inject constructor(
     @ApplicationContext context: Context,
     private val videoActionPresenter: VideoActionPresenter,
     private val videoMenuPresenter: VideoMenuPresenter,
+    private val collaboratorsPresenter: CollaboratorsPresenter,
     browseProcessorManager: BrowseProcessorManager,
 ) : BasePresenter<ChannelView>(context), VideoGroupPresenter {
     private val mBrowseProcessor: BrowseProcessor = browseProcessorManager.create { video -> syncItem(video) }
@@ -365,7 +366,7 @@ class ChannelPresenter @Inject constructor(
 
                     override fun onCollaborators(collaborators: List<Video>) {
                         // The channel picked is the one shown (see getChannel)
-                        CollaboratorsPresenter.instance(context).pickChannel(collaborators, context!!.getString(R.string.open_channel)) { channel ->
+                        collaboratorsPresenter.also { it.context = context }.pickChannel(collaborators, context!!.getString(R.string.open_channel)) { channel ->
                             AppDialogEntryPoint.from(context).closeDialog()
                             openChannel(channel)
                         }

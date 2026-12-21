@@ -29,6 +29,7 @@ class ChannelUploadsMenuPresenter @Inject constructor(
     private val itemManager: MediaItemService,
     private val dialogPresenter: AppDialogPresenter,
     private val serviceManager: MediaServiceManager,
+    private val collaboratorsPresenter: CollaboratorsPresenter,
 ) : BaseMenuPresenter(context) {
     private var unsubscribeAction: Job? = null
     private var video: Video? = null
@@ -97,7 +98,7 @@ class ChannelUploadsMenuPresenter @Inject constructor(
                     }
 
                     override fun onCollaborators(collaborators: List<Video>) {
-                        CollaboratorsPresenter.instance(context).pickChannel(
+                        collaboratorsPresenter.also { it.context = requireContext() }.pickChannel(
                             collaborators,
                             requireContext().getString(R.string.unsubscribe_from_channel)
                         ) { channel ->

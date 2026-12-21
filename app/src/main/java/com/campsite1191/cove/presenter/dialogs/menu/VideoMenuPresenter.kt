@@ -69,6 +69,7 @@ class VideoMenuPresenter @Inject constructor(
     private val playlistOrderKeeper: PlaylistOrderKeeper,
     private val serviceManager: MediaServiceManager,
     private val aiSListReportPresenter: AiSListReportPresenter,
+    private val collaboratorsPresenter: CollaboratorsPresenter,
 ) : BaseMenuPresenter(context) {
     private var notInterestedAction: Job? = null
     private var subscribeAction: Job? = null
@@ -798,7 +799,7 @@ class VideoMenuPresenter @Inject constructor(
     }
 
     private fun pickChannelToBlock(video: Video, channels: List<Video>, callback: VideoMenuCallback?) {
-        CollaboratorsPresenter.instance(context).pickChannel(
+        collaboratorsPresenter.also { it.context = requireContext() }.pickChannel(
             channels,
             requireContext().getString(R.string.dialog_block_channel)
         ) { channel ->

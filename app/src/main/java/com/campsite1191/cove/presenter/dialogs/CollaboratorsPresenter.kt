@@ -12,14 +12,16 @@ import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.ui.OptionCallback
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
-import com.campsite1191.cove.di.BlockedChannelManagerEntryPoint
-import com.campsite1191.cove.di.BrowseEntryPoint
+import com.campsite1191.cove.presenter.BrowsePresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
-import com.campsite1191.cove.di.SubscriptionsEntryPoint
+import com.campsite1191.cove.manager.BlockedChannelManager
+import com.campsite1191.cove.manager.SubscriptionsManager
 import com.campsite1191.cove.config.prefs.BlockedChannelData
-import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Provider
+import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -27,9 +29,16 @@ import kotlinx.coroutines.flow.Flow
  * handle and subscribers, and a line telling whether it's subscribed to or blocked. A row opens the channel's own list: open the channel, subscribe
  * or unsubscribe, block or unblock it. After a change the panel is shown again, the channel's row focused.
  */
-class CollaboratorsPresenter private constructor(context: Context?) : BasePresenter<Void>(context) {
-    private val dialogPresenter: AppDialogPresenter = AppDialogEntryPoint.from(checkNotNull(context))
-    private val mediaItemService: MediaItemService = YouTubeServiceManager.instance().getMediaItemService()
+@Singleton
+class CollaboratorsPresenter @Inject constructor(
+    @ApplicationContext context: Context,
+    private val dialogPresenter: AppDialogPresenter,
+    private val mediaItemService: MediaItemService,
+    private val blockedChannelManager: BlockedChannelManager,
+    private val subscriptionsManager: SubscriptionsManager,
+    // Lazy: the browse presenter holds the video menu presenter, which holds this one
+    private val browsePresenter: Provider<BrowsePresenter>,
+) : BasePresenter<Void>(context) {
 
     fun interface ChannelCallback {
         fun onChannel(channel: Video)
@@ -98,7 +107,7 @@ class CollaboratorsPresenter private constructor(context: Context?) : BasePresen
 
     private fun showChannel(collaborators: List<Video>, channel: Video, listener: Listener) {
         val context = requireContext()
-        val isBlocked = BlockedChannelManagerEntryPoint.from(context).isBlocked(channel)
+        val isBlocked = blockedChannelManager.isBlocked(channel)
 
         dialogPresenter.appendSingleButton(
             UiOptionItem.from(context.getString(R.string.open_channel)) {
@@ -136,7 +145,7 @@ class CollaboratorsPresenter private constructor(context: Context?) : BasePresen
         val channelInfo = YouTubeHelper.createInfo(channel.channelHandle, channel.subscriberCount)
         val status = YouTubeHelper.createInfo(
             context.getString(if (channel.isSubscribed) R.string.subscribed_to_channel else R.string.unsubscribed_from_channel),
-            if (BlockedChannelManagerEntryPoint.from(context).isBlocked(channel)) context.getString(R.string.channel_blocked) else null
+            if (blockedChannelManager.isBlocked(channel)) context.getString(R.string.channel_blocked) else null
         )
 
         return if (channelInfo != null) TextUtils.concat(channelInfo, "\n", status) else status
@@ -155,7 +164,7 @@ class CollaboratorsPresenter private constructor(context: Context?) : BasePresen
         Coroutines.execute(observable)
 
         channel.isSubscribed = !channel.isSubscribed
-        SubscriptionsEntryPoint.from(context).onSubscriptionChanged(
+        subscriptionsManager.onSubscriptionChanged(
             channel.channelId, channel.getAuthor(), channel.isSubscribed
         )
 
@@ -170,28 +179,24 @@ class CollaboratorsPresenter private constructor(context: Context?) : BasePresen
      * go too (see BlockedChannelManager.isBlocked)
      */
     private fun toggleBlock(channel: Video, isBlocked: Boolean) {
-        val manager = BlockedChannelManagerEntryPoint.from(context)
         val data = BlockedChannelData.instance(context)
 
         if (isBlocked) {
-            manager.unblock(channel)
+            blockedChannelManager.unblock(channel)
             MessageHelpers.showMessage(context, R.string.channel_unblocked)
         } else {
-            manager.block(channel)
+            blockedChannelManager.block(channel)
             MessageHelpers.showMessage(context, R.string.channel_blocked)
         }
 
         if (data.getChannelCount() == 1) { // show on add first channel
-            BrowseEntryPoint.from(context).enableSection(MediaGroup.TYPE_BLOCKED_CHANNELS, true)
+            browsePresenter.get().also { it.context = requireContext() }
+                .enableSection(MediaGroup.TYPE_BLOCKED_CHANNELS, true)
         } else if (data.isEmpty) { // hide on remove all
-            BrowseEntryPoint.from(context).enableSection(MediaGroup.TYPE_BLOCKED_CHANNELS, false)
+            browsePresenter.get().also { it.context = requireContext() }
+                .enableSection(MediaGroup.TYPE_BLOCKED_CHANNELS, false)
         }
     }
 
     private fun requireContext(): Context = checkNotNull(context) { "No context" }
-
-    companion object {
-        @JvmStatic
-        fun instance(context: Context?): CollaboratorsPresenter = CollaboratorsPresenter(context)
-    }
 }

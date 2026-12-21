@@ -34,6 +34,7 @@ import com.campsite1191.cove.di.ChannelEntryPoint
 import com.campsite1191.cove.presenter.ChannelPresenter
 import com.campsite1191.cove.presenter.SearchPresenter
 import com.campsite1191.cove.presenter.dialogs.CollaboratorsPresenter
+import com.campsite1191.cove.di.CollaboratorsPresenterEntryPoint
 import com.campsite1191.cove.di.VideoMenuPresenterEntryPoint
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter.VideoMenuCallback
 import com.campsite1191.cove.config.presenters.settings.AutoFrameRateSettingsPresenter
@@ -1704,7 +1705,7 @@ open class PlayerUIController : BasePlayerController() {
      * The channels of the collaboration, as YouTube's Collaborators panel: each one opened, subscribed to or blocked
      */
     private fun showCollaborators(video: Video) {
-        CollaboratorsPresenter.instance(getContext()).show(video.collaborators, object : CollaboratorsPresenter.Listener {
+        CollaboratorsPresenterEntryPoint.from(getContext()).show(video.collaborators, object : CollaboratorsPresenter.Listener {
             override fun onOpenChannel(channel: Video) {
                 openChannel(channel)
             }
