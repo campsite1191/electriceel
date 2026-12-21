@@ -17,7 +17,6 @@ import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.ChannelPresenter
-import com.campsite1191.cove.presenter.SplashPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.playback.autoframerate.ModeSyncManager
 import com.campsite1191.cove.di.PlaybackEntryPoint
@@ -45,18 +44,17 @@ class ViewManager private constructor(appContext: Context) {
     private var onFinish: WeakHashSet<Runnable>? = null
 
     /**
-     * After the app is finished, unless it's started again before: its views hold these presenters then, a new instance
-     * wouldn't reach them (e.g. the sidebar not updated by Set-up sections). On the main thread, where the views take them.
+     * After the app is finished, unless it's started again before: the cached display metrics are reset too. On the main thread,
+     * where the views take them.
      */
     private val resetPresenters = Runnable {
-        SplashPresenter.unhold()
         MotherActivity.invalidate()
     }
 
     @Suppress("UNUSED_PARAMETER")
     fun startView(viewClass: Class<*>, forceStart: Boolean) {
         // Skip starting activity twice to get rid of pausing/resuming activity cycle
-        if (Utils.isAppInForegroundFixed() && topView == viewClass) {
+        if (Utils.isAppInForegroundFixed(context) && topView == viewClass) {
             return
         }
 
@@ -492,10 +490,10 @@ class ViewManager private constructor(appContext: Context) {
         }
 
     fun isPlayerInForeground(): Boolean =
-        Utils.isAppInForegroundFixed() && topView == PlaybackView::class.java
+        Utils.isAppInForegroundFixed(context) && topView == PlaybackView::class.java
 
     fun moveAppToForeground() {
-        if (!Utils.isAppInForegroundFixed()) {
+        if (!Utils.isAppInForegroundFixed(context)) {
             startView(SplashView::class.java)
         }
     }

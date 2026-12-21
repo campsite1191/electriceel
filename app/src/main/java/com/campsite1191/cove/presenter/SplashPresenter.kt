@@ -1,6 +1,5 @@
 package com.campsite1191.cove.presenter
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.util.Log
@@ -35,9 +34,15 @@ import com.campsite1191.cove.di.ChannelUploadsEntryPoint
 import com.campsite1191.cove.util.IntentExtractor
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.ArrayList
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class SplashPresenter private constructor(context: Context?) : BasePresenter<SplashView>(context) {
+@Singleton
+class SplashPresenter @Inject constructor(
+    @ApplicationContext context: Context,
+) : BasePresenter<SplashView>(context) {
     private var mRunPerInstance = false
 
     /**
@@ -485,31 +490,11 @@ class SplashPresenter private constructor(context: Context?) : BasePresenter<Spl
          */
         private const val LAYOUT_TIMEOUT_MS = 1_500L
 
-        @SuppressLint("StaticFieldLeak")
-        private var sInstance: SplashPresenter? = null
         private var sRunOnce = false
 
         /**
          * The process has had an intent: the next one didn't start it
          */
         private var sIsIntentApplied = false
-
-        @JvmStatic
-        fun instance(context: Context?): SplashPresenter {
-            val current = sInstance ?: SplashPresenter(context).also { sInstance = it }
-
-            current.context = context
-
-            return current
-        }
-
-        @JvmStatic
-        fun unhold() {
-            val instance = sInstance
-            if (instance != null) {
-                Utils.removeCallbacks(instance.mRunBackgroundTasks, instance.mRunPendingPerViewTasks)
-            }
-            sInstance = null
-        }
     }
 }

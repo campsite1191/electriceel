@@ -83,6 +83,7 @@ import kotlin.math.min
 @AndroidEntryPoint
 class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountChangeListener {
     @Inject lateinit var searchPresenter: SearchPresenter
+    @Inject lateinit var splashPresenter: SplashPresenter
     @Inject lateinit var mediaServiceManager: MediaServiceManager
     private val railModel = RailModel()
     private val handler = Handler(Looper.getMainLooper())
@@ -560,7 +561,6 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
         }
 
         // Started through a bridge app: its icon replaces the logo, like the classic title
-        val splashPresenter = SplashPresenter.instance(context)
         val bridgeIcon: Drawable? = Utils.getDrawable(context, splashPresenter.getBridgePackageName(), "app_icon")
 
         // Logo of the color scheme, none on the OLED schemes (like the classic interface)

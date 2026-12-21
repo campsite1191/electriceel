@@ -52,6 +52,7 @@ import javax.inject.Inject
 @AndroidEntryPoint
 open class BrowseFragment : BrowseSupportFragment(), BrowseView {
     @Inject lateinit var searchPresenter: SearchPresenter
+    @Inject lateinit var splashPresenter: SplashPresenter
     private lateinit var sectionRowAdapter: ArrayObjectAdapter
     @Inject lateinit var browsePresenter: BrowsePresenter
 
@@ -577,8 +578,6 @@ open class BrowseFragment : BrowseSupportFragment(), BrowseView {
 
     override fun updateBadge() {
         val context = getContext() ?: return
-
-        val splashPresenter = SplashPresenter.instance(context) ?: return
 
         val appLogoRes = Helpers.getThemeAttr(context, R.attr.appLogo)
 

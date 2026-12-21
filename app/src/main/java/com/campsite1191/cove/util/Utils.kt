@@ -64,8 +64,8 @@ import com.campsite1191.cove.R
 import com.campsite1191.cove.playback.models.manager.PlayerConstants
 import com.campsite1191.cove.playback.models.manager.PlayerManager
 import com.campsite1191.cove.playback.models.service.VideoStateService
-import com.campsite1191.cove.presenter.SplashPresenter
 import com.campsite1191.cove.di.PlaybackEntryPoint
+import com.campsite1191.cove.di.SplashEntryPoint
 import com.campsite1191.cove.di.WebBrowserEntryPoint
 import com.campsite1191.cove.view.PlaybackView
 import com.campsite1191.cove.view.ViewManager
@@ -161,7 +161,10 @@ class Utils {
             //intent.setClass(context, ViewManager.instance(context).getActivity(SplashView.class));
             val packageManager = context.packageManager
             if (intent.resolveActivity(packageManager) != null) {
-                SplashPresenter.instance(context).applyNewIntent(intent)
+                val splashPresenter = SplashEntryPoint.from(context)
+                // The removed instance(context) accessor also kept the caller's context for the presenter's dialogs
+                splashPresenter.context = context
+                splashPresenter.applyNewIntent(intent)
                 //context.startActivity(intent);
             } else {
                 // Fallback to the chooser dialog
@@ -218,9 +221,9 @@ class Utils {
         }
 
         @JvmStatic
-        fun isAppInForegroundFixed(): Boolean {
+        fun isAppInForegroundFixed(context: Context): Boolean {
             // Skip the situation when the splash presenter still running
-            return Helpers.isAppInForeground() && SplashPresenter.instance(null).view == null
+            return Helpers.isAppInForeground() && SplashEntryPoint.from(context).view == null
         }
 
         /**

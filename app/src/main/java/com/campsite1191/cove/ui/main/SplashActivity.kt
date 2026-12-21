@@ -8,10 +8,13 @@ import com.campsite1191.cove.view.SplashView
 import com.campsite1191.cove.view.ViewManager
 import com.campsite1191.cove.playback.autoframerate.ModeSyncManager
 import com.campsite1191.cove.manager.MotherActivity
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
+@AndroidEntryPoint
 class SplashActivity : MotherActivity(), SplashView {
     override var newIntent: Intent? = null
-    private lateinit var presenter: SplashPresenter
+    @Inject lateinit var presenter: SplashPresenter
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -25,7 +28,6 @@ class SplashActivity : MotherActivity(), SplashView {
 
         newIntent = intent
 
-        presenter = SplashPresenter.instance(this)
         presenter.view = this
         presenter.onViewInitialized()
 
