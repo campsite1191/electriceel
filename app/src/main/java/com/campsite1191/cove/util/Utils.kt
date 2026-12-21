@@ -66,7 +66,7 @@ import com.campsite1191.cove.playback.models.manager.PlayerManager
 import com.campsite1191.cove.playback.models.service.VideoStateService
 import com.campsite1191.cove.presenter.PlaybackPresenter
 import com.campsite1191.cove.presenter.SplashPresenter
-import com.campsite1191.cove.presenter.WebBrowserPresenter
+import com.campsite1191.cove.di.WebBrowserEntryPoint
 import com.campsite1191.cove.view.PlaybackView
 import com.campsite1191.cove.view.ViewManager
 import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
@@ -536,7 +536,7 @@ class Utils {
         @JvmStatic
         fun openLink(context: Context?, url: String?) {
             try {
-                WebBrowserPresenter.instance(context).loadUrl(url)
+                WebBrowserEntryPoint.from(checkNotNull(context) { "No context" }).loadUrl(url)
             } catch (e: Exception) {
                 // WebView not found. Use alt method.
                 openLinkExt(context, url)

@@ -4,7 +4,9 @@ import android.os.Bundle
 import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.common.LeanbackActivity
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class WebBrowserActivity : LeanbackActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

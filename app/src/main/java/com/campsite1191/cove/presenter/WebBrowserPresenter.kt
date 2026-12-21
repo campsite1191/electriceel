@@ -1,11 +1,16 @@
 package com.campsite1191.cove.presenter
 
-import android.annotation.SuppressLint
 import android.content.Context
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.view.WebBrowserView
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class WebBrowserPresenter private constructor(context: Context?) : BasePresenter<WebBrowserView>(context) {
+@Singleton
+class WebBrowserPresenter @Inject constructor(
+    @ApplicationContext context: Context,
+) : BasePresenter<WebBrowserView>(context) {
     private var url: String? = null
 
     override fun onViewInitialized() {
@@ -22,25 +27,6 @@ class WebBrowserPresenter private constructor(context: Context?) : BasePresenter
 
         if (url != null) {
             view?.loadUrl(url)
-        }
-    }
-
-    companion object {
-        @SuppressLint("StaticFieldLeak")
-        private var instance: WebBrowserPresenter? = null
-
-        @JvmStatic
-        fun instance(context: Context?): WebBrowserPresenter {
-            val current = instance ?: WebBrowserPresenter(context).also { instance = it }
-
-            current.context = context
-
-            return current
-        }
-
-        @JvmStatic
-        fun unhold() {
-            instance = null
         }
     }
 }

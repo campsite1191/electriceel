@@ -13,15 +13,19 @@ import androidx.fragment.app.Fragment
 import com.campsite1191.cove.R
 import com.campsite1191.cove.presenter.WebBrowserPresenter
 import com.campsite1191.cove.view.WebBrowserView
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
+@AndroidEntryPoint
 class WebBrowserFragment : Fragment(), WebBrowserView {
     private lateinit var webView: WebView
-    private lateinit var webBrowserPresenter: WebBrowserPresenter
+
+    @Inject
+    lateinit var webBrowserPresenter: WebBrowserPresenter
 
     override fun onCreate(@Nullable savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        webBrowserPresenter = WebBrowserPresenter.instance(context)
         webBrowserPresenter.view = this
     }
 
