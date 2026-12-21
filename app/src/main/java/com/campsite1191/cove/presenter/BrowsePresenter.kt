@@ -42,6 +42,7 @@ import com.campsite1191.cove.view.BrowseView
 import com.campsite1191.cove.manager.AiSListManager
 import com.campsite1191.cove.manager.AppDataSourceManager
 import com.campsite1191.cove.manager.BlockedChannelResolver
+import com.campsite1191.cove.manager.BrowseProcessor
 import com.campsite1191.cove.manager.BrowseProcessorManager
 import com.campsite1191.cove.manager.DuplicateFilter
 import com.campsite1191.cove.manager.HiddenVideoResolver
@@ -99,6 +100,7 @@ class BrowsePresenter @Inject constructor(
     private val mPlaylistOrderKeeper: PlaylistOrderKeeper,
     private val mBlockedChannelResolver: BlockedChannelResolver,
     private val mHomeRowOrderer: HomeRowOrderer,
+    browseProcessorManager: BrowseProcessorManager,
 ) : BasePresenter<BrowseView>(context), SectionPresenter, VideoGroupPresenter, AccountChangeListener {
     private val mSections: MutableList<BrowseSection> = ArrayList()
     private val mErrorSections: MutableList<BrowseSection> = ArrayList()
@@ -108,7 +110,7 @@ class BrowsePresenter @Inject constructor(
     private val mLocalGridMappings: MutableMap<Int, Callable<List<Video>>> = HashMap()
     private val mSectionsMapping: MutableMap<Int, BrowseSection> = HashMap()
     private val mDataSourcePresenter: AppDataSourceManager = AppDataSourceManager.instance()
-    private val mBrowseProcessor: BrowseProcessorManager
+    private val mBrowseProcessor: BrowseProcessor
     private val mActions: MutableList<Job?> = ArrayList()
 
     // The rows added to Home in its last load: they're not YouTube's (see HomeRowsData, cleared as Home loads)
@@ -161,7 +163,7 @@ class BrowsePresenter @Inject constructor(
     private var mBootstrapSectionId = -1
 
     init {
-        mBrowseProcessor = BrowseProcessorManager(context) { video -> syncItem(video) }
+        mBrowseProcessor = browseProcessorManager.create { video -> syncItem(video) }
         mMediaServiceManager.addAccountListener(this)
         mBlockedChannelResolver.addListener { onBlockedChannelsFound() }
         initSectionMappings()

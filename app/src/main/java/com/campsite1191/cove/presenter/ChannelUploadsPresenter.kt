@@ -22,6 +22,7 @@ import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter.VideoMenuCallback
 import com.campsite1191.cove.presenter.interfaces.VideoGroupPresenter
 import com.campsite1191.cove.view.ChannelUploadsView
+import com.campsite1191.cove.manager.BrowseProcessor
 import com.campsite1191.cove.manager.BrowseProcessorManager
 import com.campsite1191.cove.manager.HiddenVideoResolver
 import com.campsite1191.cove.manager.MediaServiceManager
@@ -55,8 +56,9 @@ class ChannelUploadsPresenter @Inject constructor(
     private val mMediaServiceManager: MediaServiceManager,
     private val mHiddenVideoResolver: HiddenVideoResolver,
     private val mPlaylistOrderKeeper: PlaylistOrderKeeper,
+    browseProcessorManager: BrowseProcessorManager,
 ) : BasePresenter<ChannelUploadsView>(context), VideoGroupPresenter {
-    private val mBrowseProcessor: BrowseProcessorManager = BrowseProcessorManager(context) { video -> syncItem(video) }
+    private val mBrowseProcessor: BrowseProcessor = browseProcessorManager.create { video -> syncItem(video) }
     private val mScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var mUpdateAction: Job? = null
     private var mScrollAction: Job? = null

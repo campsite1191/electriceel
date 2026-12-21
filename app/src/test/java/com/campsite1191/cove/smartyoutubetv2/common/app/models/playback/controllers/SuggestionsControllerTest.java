@@ -17,7 +17,7 @@ import com.campsite1191.cove.model.VideoGroup;
 import com.campsite1191.cove.view.PlaybackView;
 import com.campsite1191.cove.di.ShortsDateManagerEntryPoint;
 import com.campsite1191.cove.di.StreamedManagerEntryPoint;
-import com.campsite1191.cove.manager.BrowseProcessorManager;
+import com.campsite1191.cove.di.BrowseProcessorManagerEntryPoint;
 import com.campsite1191.cove.manager.HiddenVideoResolver;
 import com.campsite1191.cove.manager.PlaylistSearch;
 import com.campsite1191.cove.config.prefs.AiSListFilterData;
@@ -637,7 +637,7 @@ public class SuggestionsControllerTest {
 
             try {
                 setField("mContentService", service);
-                setField("mBrowseProcessor", new BrowseProcessorManager(RuntimeEnvironment.getApplication(), item -> {}));
+                setField("mBrowseProcessor", BrowseProcessorManagerEntryPoint.from(RuntimeEnvironment.getApplication()).create(item -> {}));
             } catch (Exception e) {
                 throw new IllegalStateException(e);
             }

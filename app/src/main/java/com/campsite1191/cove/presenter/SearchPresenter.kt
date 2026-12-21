@@ -17,6 +17,7 @@ import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter.VideoMenuCallback
 import com.campsite1191.cove.presenter.interfaces.VideoGroupPresenter
 import com.campsite1191.cove.view.SearchView
+import com.campsite1191.cove.manager.BrowseProcessor
 import com.campsite1191.cove.manager.BrowseProcessorManager
 import com.campsite1191.cove.manager.HiddenVideoResolver
 import com.campsite1191.cove.manager.MediaServiceManager
@@ -37,8 +38,9 @@ class SearchPresenter @Inject constructor(
     @ApplicationContext context: Context,
     private val mMediaServiceManager: MediaServiceManager,
     private val mHiddenVideoResolver: HiddenVideoResolver,
+    browseProcessorManager: BrowseProcessorManager,
 ) : BasePresenter<SearchView>(context), VideoGroupPresenter {
-    private val mBrowseProcessor: BrowseProcessorManager = BrowseProcessorManager(context) { video -> syncItem(video) }
+    private val mBrowseProcessor: BrowseProcessor = browseProcessorManager.create { video -> syncItem(video) }
     private var mScrollAction: Job? = null
 
     // Loads a row's next page before it's needed. Apart, so it never holds up the one the user waits for.

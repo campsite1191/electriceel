@@ -7,6 +7,7 @@ import androidx.annotation.Nullable;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem;
 import com.campsite1191.cove.util.prefs.GlobalPreferences;
+import com.campsite1191.cove.di.BrowseProcessorManagerEntryPoint;
 import com.campsite1191.cove.di.MediaServiceEntryPoint;
 import com.campsite1191.cove.di.PlaylistOrderKeeperEntryPoint;
 import com.campsite1191.cove.di.ShortsDateManagerEntryPoint;
@@ -68,7 +69,8 @@ public class ChannelUploadsPresenterSearchTest {
         mPresenter = new ChannelUploadsPresenter(RuntimeEnvironment.getApplication(),
                 MediaServiceEntryPoint.from(RuntimeEnvironment.getApplication()),
                 new HiddenVideoResolver(RuntimeEnvironment.getApplication(), StreamedManagerEntryPoint.from(RuntimeEnvironment.getApplication()), ShortsDateManagerEntryPoint.from(RuntimeEnvironment.getApplication())),
-                PlaylistOrderKeeperEntryPoint.from(RuntimeEnvironment.getApplication()));
+                PlaylistOrderKeeperEntryPoint.from(RuntimeEnvironment.getApplication()),
+                BrowseProcessorManagerEntryPoint.from(RuntimeEnvironment.getApplication()));
         mPresenter.setView(mView);
         mRead = TestFlows.just(group(
                 item("v1", "Minecraft survival", "Builder"),

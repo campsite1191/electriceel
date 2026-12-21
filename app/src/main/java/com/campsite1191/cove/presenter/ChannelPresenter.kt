@@ -18,6 +18,7 @@ import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter.VideoMenuCallback
 import com.campsite1191.cove.presenter.interfaces.VideoGroupPresenter
 import com.campsite1191.cove.view.ChannelView
+import com.campsite1191.cove.manager.BrowseProcessor
 import com.campsite1191.cove.manager.BrowseProcessorManager
 import com.campsite1191.cove.manager.ChannelUploadsResolver
 import com.campsite1191.cove.di.ChildModeEntryPoint
@@ -36,8 +37,9 @@ import javax.inject.Singleton
 @Singleton
 class ChannelPresenter @Inject constructor(
     @ApplicationContext context: Context,
+    browseProcessorManager: BrowseProcessorManager,
 ) : BasePresenter<ChannelView>(context), VideoGroupPresenter {
-    private val mBrowseProcessor: BrowseProcessorManager = BrowseProcessorManager(context) { video -> syncItem(video) }
+    private val mBrowseProcessor: BrowseProcessor = browseProcessorManager.create { video -> syncItem(video) }
     private var mChannelId: String? = null
     private val mPendingGroups: MutableList<List<MediaGroup>> = ArrayList()
     private var mUpdateAction: Job? = null

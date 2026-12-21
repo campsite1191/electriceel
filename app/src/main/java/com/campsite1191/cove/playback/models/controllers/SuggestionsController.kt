@@ -24,8 +24,9 @@ import com.campsite1191.cove.playback.models.BasePlayerController
 import com.campsite1191.cove.playback.models.ui.SeekBarSegment
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.di.AppDialogEntryPoint
+import com.campsite1191.cove.di.BrowseProcessorManagerEntryPoint
 import com.campsite1191.cove.di.PlaybackEntryPoint
-import com.campsite1191.cove.manager.BrowseProcessorManager
+import com.campsite1191.cove.manager.BrowseProcessor
 import com.campsite1191.cove.manager.HiddenVideoResolver
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.manager.MembersVideos
@@ -44,7 +45,7 @@ open class SuggestionsController(
     private val mActions: MutableList<Job?> = ArrayList()
     private lateinit var mMediaItemService: MediaItemService
     private lateinit var mContentService: ContentService
-    private lateinit var mBrowseProcessor: BrowseProcessorManager
+    private lateinit var mBrowseProcessor: BrowseProcessor
     private var mNextSectionVideo: Video? = null
 
     /**
@@ -105,7 +106,8 @@ open class SuggestionsController(
     }
 
     override fun onInit() {
-        mBrowseProcessor = BrowseProcessorManager(getContext(), PlaybackEntryPoint.from(getContext()!!)::syncItem)
+        mBrowseProcessor = BrowseProcessorManagerEntryPoint.from(getContext())
+            .create(PlaybackEntryPoint.from(getContext()!!)::syncItem)
         mMediaItemService = YouTubeServiceManager.instance().getMediaItemService()
         mContentService = YouTubeServiceManager.instance().getContentService()
     }
