@@ -15,16 +15,16 @@ class ModernSettingsCardsActivity : LeanbackActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val content = FrameLayout(this).apply { id = R.id.modern_settings_cards_content }
+        val content = FrameLayout(this).apply { id = R.id.settings_cards_content }
         setContentView(content)
 
         if (savedInstanceState == null) {
             fragment = ModernSettingsCardsFragment()
             supportFragmentManager.beginTransaction()
-                .replace(R.id.modern_settings_cards_content, fragment!!)
+                .replace(R.id.settings_cards_content, fragment!!)
                 .commitNow()
         } else {
-            fragment = supportFragmentManager.findFragmentById(R.id.modern_settings_cards_content) as? ModernSettingsCardsFragment
+            fragment = supportFragmentManager.findFragmentById(R.id.settings_cards_content) as? ModernSettingsCardsFragment
         }
     }
 

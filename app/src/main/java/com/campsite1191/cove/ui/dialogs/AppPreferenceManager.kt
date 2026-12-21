@@ -514,7 +514,7 @@ class AppPreferenceManager @JvmOverloads constructor(
             }
         }
 
-        return if (titles.isEmpty()) context.getString(com.campsite1191.cove.R.string.modern_off) else TextUtils.join(", ", titles)
+        return if (titles.isEmpty()) context.getString(com.campsite1191.cove.R.string.off) else TextUtils.join(", ", titles)
     }
 
     fun createListPreferenceData(items: List<OptionItem>): ListPreferenceData {

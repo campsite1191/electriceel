@@ -45,7 +45,7 @@ object ModernStatePage {
         } else if (data is CategoryEmptyError && isEmpty(data.error)) {
             icon.setImageResource(R.drawable.ic_video_library)
             title.setText(CommonR.string.nothing_found)
-            addAction(actions, retry?.let { context.getString(CommonR.string.modern_try_again) }, retry)
+            addAction(actions, retry?.let { context.getString(CommonR.string.try_again) }, retry)
         } else if (data is CategoryEmptyError) {
             val error = data.error!!
             icon.setImageResource(R.drawable.ic_info)
@@ -62,7 +62,7 @@ object ModernStatePage {
                     "${error.javaClass.simpleName}: ${error.message}"
                 },
             )
-            addAction(actions, retry?.let { context.getString(CommonR.string.modern_try_again) }, retry)
+            addAction(actions, retry?.let { context.getString(CommonR.string.try_again) }, retry)
             addAction(actions, data.actionText, Runnable { data.onAction() })
         } else {
             icon.setImageResource(R.drawable.ic_info)

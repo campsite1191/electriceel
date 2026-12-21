@@ -49,11 +49,11 @@ class ModernControlButtonPresenterSelector(tooltipsEnabled: Boolean) :
             val shape = ModernActionStyle.shapeOf(actionId)
             val label = if (!android.text.TextUtils.isEmpty(action.label1)) action.label1 else action.label2
 
-            root.setTag(R.id.modern_action_id, actionId)
-            root.setTag(R.id.modern_action_group, group)
-            root.setTag(R.id.modern_action_label, label)
-            root.setTag(R.id.modern_transport_order, transportOrder(action))
-            root.setTag(R.id.modern_play_pause, action is PlaybackControlsRow.PlayPauseAction)
+            root.setTag(R.id.action_id, actionId)
+            root.setTag(R.id.action_group, group)
+            root.setTag(R.id.action_label, label)
+            root.setTag(R.id.transport_order, transportOrder(action))
+            root.setTag(R.id.play_pause, action is PlaybackControlsRow.PlayPauseAction)
 
             val size = res.getDimensionPixelSize(
                 if (action is PlaybackControlsRow.PlayPauseAction) R.dimen.modern_player_play_button

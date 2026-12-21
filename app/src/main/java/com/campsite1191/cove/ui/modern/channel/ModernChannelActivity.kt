@@ -13,7 +13,7 @@ class ModernChannelActivity : LeanbackActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val container = FrameLayout(this).apply { id = R.id.modern_browse_container }
+        val container = FrameLayout(this).apply { id = R.id.browse_container }
         setContentView(container)
 
         fragment = supportFragmentManager.findFragmentByTag(FRAGMENT_TAG) as? ModernChannelFragment
@@ -21,7 +21,7 @@ class ModernChannelActivity : LeanbackActivity() {
         if (fragment == null) {
             fragment = ModernChannelFragment()
             supportFragmentManager.beginTransaction()
-                .replace(R.id.modern_browse_container, fragment!!, FRAGMENT_TAG)
+                .replace(R.id.browse_container, fragment!!, FRAGMENT_TAG)
                 .commitNow()
         }
     }

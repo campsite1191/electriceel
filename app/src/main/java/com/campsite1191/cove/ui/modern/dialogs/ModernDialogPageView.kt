@@ -1459,7 +1459,7 @@ class ModernDialogPageView(
                         titles.add(item.getTitle()!!)
                     }
                 }
-                if (!hasChecks) null else if (titles.isEmpty()) context.getString(com.campsite1191.cove.R.string.modern_off) else TextUtils.join(", ", titles)
+                if (!hasChecks) null else if (titles.isEmpty()) context.getString(com.campsite1191.cove.R.string.off) else TextUtils.join(", ", titles)
             }
             OptionCategory.TYPE_SINGLE_BUTTON -> // Its description under it, as in the side panel
                 items[0].getDescription()

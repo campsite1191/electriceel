@@ -19,7 +19,7 @@
         android:layout_marginTop="@dimen/modern_picker_title_top"
         android:textStyle="bold"
         android:includeFontPadding="false"
-        android:text="@string/modern_who_is_watching"
+        android:text="@string/who_is_watching"
         android:textColor="?attr/modernForeground"
         android:textSize="@dimen/modern_picker_title_size" />
 
@@ -59,7 +59,7 @@
         android:fontFamily="sans-serif-medium"
         android:gravity="center"
         android:includeFontPadding="false"
-        android:text="@string/modern_watch_as_guest"
+        android:text="@string/watch_as_guest"
         android:textColor="@color/pill_text"
         android:textSize="@dimen/modern_player_pill_text" />
 </com.campsite1191.cove.ui.modern.browse.ModernAccountPickerView>

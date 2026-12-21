@@ -357,7 +357,7 @@ class ModernControlBar @JvmOverloads constructor(
             return
         }
 
-        val label = focused.getTag(R.id.modern_action_label) as? CharSequence ?: return
+        val label = focused.getTag(R.id.action_label) as? CharSequence ?: return
 
         val text = label.toString()
         val halfText = labelPaint.measureText(text) / 2f
@@ -368,12 +368,12 @@ class ModernControlBar @JvmOverloads constructor(
 
     private companion object {
         private fun transportOrder(child: View): Int {
-            val order = child.getTag(R.id.modern_transport_order)
+            val order = child.getTag(R.id.transport_order)
             return if (order is Int) order else Int.MAX_VALUE
         }
 
         private fun groupOf(child: View): Int {
-            val group = child.getTag(R.id.modern_action_group)
+            val group = child.getTag(R.id.action_group)
             return if (group is Int) group else ModernActionStyle.GROUP_OTHER
         }
     }

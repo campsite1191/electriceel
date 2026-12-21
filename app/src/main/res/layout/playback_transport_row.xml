@@ -118,7 +118,7 @@
                 android:layout_marginEnd="@dimen/modern_player_time_gap"
                 android:layout_toRightOf="@id/current_time"
                 android:importantForAccessibility="no"
-                android:text="@string/modern_player_separator"
+                android:text="@string/player_separator"
                 android:visibility="gone" />
 
             <!-- The remaining (or ending) time, right after the elapsed one -->
@@ -160,7 +160,7 @@
                     android:layout_marginStart="@dimen/modern_player_separator_gap"
                     android:layout_marginEnd="@dimen/modern_player_separator_gap"
                     android:importantForAccessibility="no"
-                    android:text="@string/modern_player_separator"
+                    android:text="@string/player_separator"
                     android:visibility="gone" />
 
                 <!-- On a live stream the live indicator, a button to the live position (#135) -->

@@ -220,7 +220,7 @@ private fun ModernSignInScreen(
                 .padding(start = dimenDp(R.dimen.modern_signin_left), top = dimenDp(R.dimen.modern_signin_title_top)),
         ) {
             Text(
-                text = context.getString(CommonR.string.modern_add_account),
+                text = context.getString(CommonR.string.add_account),
                 style = MaterialTheme.typography.displayMedium,
                 modifier = Modifier.width(dimenDp(R.dimen.modern_signin_item_width)),
             )

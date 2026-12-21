@@ -226,8 +226,8 @@ class ModernAccountPickerView @JvmOverloads constructor(
     private fun bindAdd(tile: View) {
         val frame = tile.findViewById<ModernRingFrame>(R.id.modern_account_avatar_frame)
         tile.findViewById<View>(R.id.modern_account_add).visibility = View.VISIBLE
-        tile.findViewById<TextView>(R.id.modern_account_name).setText(CommonR.string.modern_add_account)
-        frame.contentDescription = tile.context.getString(CommonR.string.modern_add_account)
+        tile.findViewById<TextView>(R.id.modern_account_name).setText(CommonR.string.add_account)
+        frame.contentDescription = tile.context.getString(CommonR.string.add_account)
         tile.findViewById<View>(R.id.modern_account_handle).visibility = View.GONE
         tile.findViewById<View>(R.id.modern_account_settings).visibility = View.GONE
         frame.setOnClickListener { listener?.onAddAccount() }

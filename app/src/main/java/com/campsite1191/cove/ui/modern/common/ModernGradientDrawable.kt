@@ -197,8 +197,8 @@ class ModernGradientDrawable private constructor(
 
         @JvmStatic
         fun anchorTo(view: View, frame: View?) {
-            val listening = view.getTag(R.id.modern_window_gradient) != null
-            view.setTag(R.id.modern_window_gradient, frame ?: true)
+            val listening = view.getTag(R.id.window_gradient) != null
+            view.setTag(R.id.window_gradient, frame ?: true)
             updateFrame(view)
 
             if (!listening) {
@@ -207,7 +207,7 @@ class ModernGradientDrawable private constructor(
         }
 
         private fun updateFrame(view: View) {
-            val anchor = view.getTag(R.id.modern_window_gradient)
+            val anchor = view.getTag(R.id.window_gradient)
             val frame = anchor as? View ?: view.rootView
 
             if (view.background !is ModernGradientDrawable || view.width == 0 || frame.width == 0) {

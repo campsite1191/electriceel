@@ -12,12 +12,12 @@ class ModernBrowseActivity : LeanbackActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val container = FrameLayout(this).apply { id = R.id.modern_browse_container }
+        val container = FrameLayout(this).apply { id = R.id.browse_container }
         setContentView(container)
 
         if (supportFragmentManager.findFragmentByTag(FRAGMENT_TAG) == null) {
             supportFragmentManager.beginTransaction()
-                .replace(R.id.modern_browse_container, ModernBrowseFragment(), FRAGMENT_TAG)
+                .replace(R.id.browse_container, ModernBrowseFragment(), FRAGMENT_TAG)
                 .commitNow()
         }
     }

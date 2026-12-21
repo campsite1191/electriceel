@@ -216,7 +216,7 @@ private fun TimeLabel(text: String, style: androidx.compose.ui.text.TextStyle) {
 private fun Separator(style: androidx.compose.ui.text.TextStyle, palette: ModernPalette) {
     val gap = dimensionResource(R.dimen.modern_player_separator_gap)
     Text(
-        text = stringResource(R.string.modern_player_separator),
+        text = stringResource(R.string.player_separator),
         style = style,
         color = palette.secondary,
         maxLines = 1,

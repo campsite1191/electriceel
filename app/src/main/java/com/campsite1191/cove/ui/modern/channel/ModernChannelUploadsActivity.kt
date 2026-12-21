@@ -13,7 +13,7 @@ class ModernChannelUploadsActivity : LeanbackActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val container = FrameLayout(this).apply { id = R.id.modern_browse_container }
+        val container = FrameLayout(this).apply { id = R.id.browse_container }
         setContentView(container)
 
         fragment = supportFragmentManager.findFragmentByTag(FRAGMENT_TAG) as? ModernChannelUploadsFragment
@@ -21,7 +21,7 @@ class ModernChannelUploadsActivity : LeanbackActivity() {
         if (fragment == null) {
             fragment = ModernChannelUploadsFragment()
             supportFragmentManager.beginTransaction()
-                .replace(R.id.modern_browse_container, fragment!!, FRAGMENT_TAG)
+                .replace(R.id.browse_container, fragment!!, FRAGMENT_TAG)
                 .commitNow()
         }
     }

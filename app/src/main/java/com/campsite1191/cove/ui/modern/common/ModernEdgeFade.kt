@@ -125,8 +125,8 @@ class ModernEdgeFade(private val length: Int) : RecyclerView.ItemDecoration() {
         fun attachAll(view: View, length: Int) {
             when (view) {
                 is RecyclerView -> {
-                    if (view.getTag(R.id.modern_edge_fade) == null) {
-                        view.setTag(R.id.modern_edge_fade, true)
+                    if (view.getTag(R.id.edge_fade) == null) {
+                        view.setTag(R.id.edge_fade, true)
                         view.isVerticalFadingEdgeEnabled = false
                         view.addItemDecoration(ModernEdgeFade(length))
                     }

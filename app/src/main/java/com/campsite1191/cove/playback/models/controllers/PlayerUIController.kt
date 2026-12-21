@@ -346,7 +346,7 @@ open class PlayerUIController : BasePlayerController() {
         val picked = data.language
         val options = ArrayList<OptionItem>()
         options.add(
-            UiOptionItem.from(getContext()!!.getString(R.string.modern_off), { pickSecondSubtitles(null, null, button) }, picked == null)
+            UiOptionItem.from(getContext()!!.getString(R.string.off), { pickSecondSubtitles(null, null, button) }, picked == null)
         )
         var isListed = false
 
@@ -379,7 +379,7 @@ open class PlayerUIController : BasePlayerController() {
         val name = SecondSubtitlesData.instance(getContext()).name
         val language = SecondSubtitlesData.instance(getContext()).language
 
-        return if (language == null) getContext()!!.getString(R.string.modern_off) else name ?: language
+        return if (language == null) getContext()!!.getString(R.string.off) else name ?: language
     }
 
     /**

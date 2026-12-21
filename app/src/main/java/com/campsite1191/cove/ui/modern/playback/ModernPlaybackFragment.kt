@@ -416,14 +416,14 @@ class ModernPlaybackFragment : PlaybackFragment() {
     private fun updateTopBar(alpha: Float, durationMs: Int) {
         val topBar = topBar ?: return
 
-        if (topBar.alpha == alpha || alpha == topBar.getTag(R.id.modern_action_group)) {
+        if (topBar.alpha == alpha || alpha == topBar.getTag(R.id.action_group)) {
             return
         }
 
-        topBar.setTag(R.id.modern_action_group, alpha)
+        topBar.setTag(R.id.action_group, alpha)
         topBar.animate().cancel()
         topBar.animate().alpha(alpha).setDuration(durationMs.toLong())
-            .withEndAction { topBar.setTag(R.id.modern_action_group, null) }
+            .withEndAction { topBar.setTag(R.id.action_group, null) }
     }
 
     private val isTopBarShown: Boolean
@@ -864,11 +864,11 @@ class ModernPlaybackFragment : PlaybackFragment() {
         for (id in intArrayOf(R.id.controls_card, R.id.transport_row, R.id.modern_transport_compose)) {
             val view = root.findViewById<View>(id)
             // Self-correcting (also called on layout): only start an animation when the target changes
-            if (view != null && view.alpha != alpha && alpha != view.getTag(R.id.modern_action_group)) {
-                view.setTag(R.id.modern_action_group, alpha)
+            if (view != null && view.alpha != alpha && alpha != view.getTag(R.id.action_group)) {
+                view.setTag(R.id.action_group, alpha)
                 view.animate().cancel()
                 view.animate().alpha(alpha).setDuration(ModernTheme.ANIM_FAST_MS.toLong())
-                    .withEndAction { view.setTag(R.id.modern_action_group, null) }
+                    .withEndAction { view.setTag(R.id.action_group, null) }
             }
         }
 
@@ -917,11 +917,11 @@ class ModernPlaybackFragment : PlaybackFragment() {
     private fun styleProgress(root: View) {
         val view = root.findViewById<View>(R.id.playback_progress)
 
-        if (view !is SeekBar || view.getTag(R.id.modern_action_group) == true) {
+        if (view !is SeekBar || view.getTag(R.id.action_group) == true) {
             return
         }
 
-        view.setTag(R.id.modern_action_group, true)
+        view.setTag(R.id.action_group, true)
         view.setBarHeight( resources.getDimensionPixelSize(R.dimen.modern_player_bar_height))
         view.setActiveBarHeight( resources.getDimensionPixelSize(R.dimen.modern_player_bar_active_height))
         view.setActiveRadius( resources.getDimensionPixelSize(R.dimen.modern_player_knob_radius))
@@ -957,7 +957,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
                 return null
             }
 
-            if (view.getTag(R.id.modern_play_pause) == true) {
+            if (view.getTag(R.id.play_pause) == true) {
                 return view
             }
 

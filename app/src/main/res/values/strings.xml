@@ -5,7 +5,7 @@
     <string name="header_icon">Header icon</string>
     <string translatable="false" name="playback_tag">PLAYBACK_TAG</string>
     <!-- The dot between the quality line, the remaining time and the duration of the modern player -->
-    <string translatable="false" name="modern_player_separator">•</string>
+    <string translatable="false" name="player_separator">•</string>
     <string name="search_by_voice">Search by voice</string>
     <string name="search_filters">Search filters</string>
 <string name="header_home">Home</string>
@@ -1211,11 +1211,11 @@
         <item quantity="one">%s year ago</item>
         <item quantity="other">%s years ago</item>
     </plurals>
-<string name="modern_who_is_watching">Who\'s watching?</string>
-<string name="modern_add_account">Add account</string>
-<string name="modern_watch_as_guest">Watch as guest</string>
-<string name="modern_off">Off</string>
-<string name="modern_try_again">Try again</string>
+<string name="who_is_watching">Who\'s watching?</string>
+<string name="add_account">Add account</string>
+<string name="watch_as_guest">Watch as guest</string>
+<string name="off">Off</string>
+<string name="try_again">Try again</string>
 <string name="card_desc_dearrow">Replaces clickbait titles and thumbnails with ones the community has submitted</string>
 <string name="card_desc_home_screen_channels">Picks which rows (History, your playlists…) appear as channels on the Android TV home screen</string>
 <string name="card_desc_filtering">Hides or marks collaborations, Watch later, shows, live streams and the suggested rows of Home</string>
