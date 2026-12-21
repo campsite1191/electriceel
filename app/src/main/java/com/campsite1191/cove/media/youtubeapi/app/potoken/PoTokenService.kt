@@ -1,9 +1,10 @@
 package com.campsite1191.cove.media.youtubeapi.app.potoken
 
-import com.google.gson.Gson
 import com.google.gson.JsonElement
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import java.nio.charset.Charset
 import kotlin.random.Random
 
@@ -28,7 +29,7 @@ internal object PoTokenService {
 
     @JvmStatic
     fun generateIntegrityToken(requestKey: String, botguardResponse: String): BotGuardResult? {
-        val wrapper = getConfig().api.generateIntegrityToken(Gson().toJson(arrayOf(requestKey, botguardResponse)))
+        val wrapper = getConfig().api.generateIntegrityToken(Json.encodeToString(arrayOf(requestKey, botguardResponse)))
 
         val response = RetrofitHelper.get(wrapper) ?: return null
 

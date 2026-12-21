@@ -1,6 +1,5 @@
 package com.campsite1191.cove.media.youtubeapi.app.nsigsolver.runtime
 
-import com.google.gson.Gson
 import android.util.Log
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CachedData
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.loadScript
@@ -12,8 +11,10 @@ import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.provider.JsChalleng
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.provider.JsChallengeRequest
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.provider.JsChallengeResponse
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.provider.JsChallengeType
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
+import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 internal abstract class JsRuntimeChalBaseJCP: JsChallengeProvider() {
@@ -125,24 +126,36 @@ internal abstract class JsRuntimeChalBaseJCP: JsChallengeProvider() {
         val challenges: List<String>
     )
 
+    /**
+     * What the solver script takes: a player (or its preprocessed one) and the challenges. The fields of the other kind are left
+     * out, as the map they replaced left them out.
+     */
+    @Serializable
+    private data class SolverInput(
+        val type: String,
+        val player: String? = null,
+        @SerialName("preprocessed_player") val preprocessedPlayer: String? = null,
+        val requests: List<JsonChallengeRequest>,
+        @SerialName("output_preprocessed") val outputPreprocessed: Boolean? = null
+    )
+
     private fun constructStdin(player: String, preprocessed: Boolean, requests: List<JsChallengeRequest>): String {
         val jsonRequests = toJsonRequests(requests)
         val data = if (preprocessed) {
-            mapOf(
-                "type" to "preprocessed",
-                "preprocessed_player" to player,
-                "requests" to jsonRequests
+            SolverInput(
+                type = "preprocessed",
+                preprocessedPlayer = player,
+                requests = jsonRequests
             )
         } else {
-            mapOf(
-                "type" to "player",
-                "player" to player,
-                "requests" to jsonRequests,
-                "output_preprocessed" to true
+            SolverInput(
+                type = "player",
+                player = player,
+                requests = jsonRequests,
+                outputPreprocessed = true
             )
         }
-        val gson = Gson()
-        val jsonData = gson.toJson(data)
+        val jsonData = Json.encodeToString(data)
         return """
         JSON.stringify(jsc($jsonData));
         """
