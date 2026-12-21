@@ -53,6 +53,7 @@ class HiddenVideoResolver @Inject constructor(
     private val streamedManager: StreamedManager,
     private val shortsDateManager: ShortsDateManager,
     private val membershipManager: MembershipManager,
+    private val collaborationManager: CollaborationManager,
 ) {
     companion object {
         private val TAG: String = HiddenVideoResolver::class.java.simpleName
@@ -112,7 +113,6 @@ class HiddenVideoResolver @Inject constructor(
         }
 
         val aiSListManager = AiSListEntryPoint.from(context)
-        val collaborationManager = CollaborationManager.instance(context)
         val watchLaterManager = WatchLaterEntryPoint.from(context)
         val blockedChannelManager = BlockedChannelManagerEntryPoint.from(context)
         // Blocked channels are hidden from every group
@@ -228,7 +228,7 @@ class HiddenVideoResolver @Inject constructor(
             lookups = lookups or LOOKUP_AISLIST
         }
 
-        if (filterSectionId != -1 && CollaborationManager.instance(context).isEnabled(filterSectionId)) {
+        if (filterSectionId != -1 && collaborationManager.isEnabled(filterSectionId)) {
             lookups = lookups or LOOKUP_COLLABORATIONS
         }
 

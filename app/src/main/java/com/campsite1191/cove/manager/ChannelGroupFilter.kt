@@ -19,6 +19,7 @@ import javax.inject.Singleton
 class ChannelGroupFilter @Inject constructor(
     @ApplicationContext private val context: Context,
     private val subscriptionsManager: SubscriptionsManager,
+    private val collaborationManager: CollaborationManager,
 ) {
     private fun interface Channels {
         /**
@@ -60,7 +61,7 @@ class ChannelGroupFilter @Inject constructor(
             return true
         }
 
-        if (!CollaborationManager.isCandidate(author) || CollaborationManager.instance(context).getCachedResult(author) == false) {
+        if (!CollaborationManager.isCandidate(author) || collaborationManager.getCachedResult(author) == false) {
             return false
         }
 

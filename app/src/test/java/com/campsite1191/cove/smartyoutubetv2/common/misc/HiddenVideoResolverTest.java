@@ -18,6 +18,7 @@ import com.campsite1191.cove.config.prefs.WatchLaterData;
 import com.campsite1191.cove.config.prefs.SectionFilterData;
 import com.campsite1191.cove.di.AiSListEntryPoint;
 import com.campsite1191.cove.di.BlockedChannelManagerEntryPoint;
+import com.campsite1191.cove.di.CollaborationManagerEntryPoint;
 import com.campsite1191.cove.di.ShortsDateManagerEntryPoint;
 import com.campsite1191.cove.di.SubscriptionsEntryPoint;
 import com.campsite1191.cove.di.StreamedManagerEntryPoint;
@@ -88,6 +89,7 @@ public class HiddenVideoResolverTest {
     private final Context mContext = RuntimeEnvironment.getApplication();
     private HiddenVideoResolver mHiddenVideoResolver;
     private MembershipManager mMembershipManager;
+    private CollaborationManager mCollaborationManager;
     private final List<String> mSearches = new ArrayList<>();
     private final List<String> mHandleLookups = new ArrayList<>();
     private int mWatchLaterLoads;
@@ -108,10 +110,11 @@ public class HiddenVideoResolverTest {
         GlobalPreferences.sInstance = null;
         GlobalPreferences.instance(mContext);
         mMembershipManager = new MembershipManager(mContext);
-        mHiddenVideoResolver = new HiddenVideoResolver(mContext, StreamedManagerEntryPoint.from(mContext), ShortsDateManagerEntryPoint.from(mContext), mMembershipManager);
+        mCollaborationManager = CollaborationManagerEntryPoint.from(mContext);
+        mHiddenVideoResolver = new HiddenVideoResolver(mContext, StreamedManagerEntryPoint.from(mContext), ShortsDateManagerEntryPoint.from(mContext), mMembershipManager, mCollaborationManager);
         mCollaborationsData = CollaborationsData.instance(mContext);
         setMode(mCollaborationsData, CollaborationsData.MODE_SHOW);
-        CollaborationManager.instance(mContext).resetForTesting(this::search);
+        mCollaborationManager.resetForTesting(this::search);
 
         mWatchLaterData = WatchLaterData.instance(mContext);
         setMode(mWatchLaterData, WatchLaterData.MODE_SHOW);
@@ -289,7 +292,7 @@ public class HiddenVideoResolverTest {
     @Test
     public void collaborationNeverAppears() {
         TestSubject<List<String>> firstSearch = new TestSubject<>(); // ends when the test says
-        CollaborationManager.instance(mContext).resetForTesting(query -> COLLABORATION.equals(query) ? firstSearch : search(query));
+        mCollaborationManager.resetForTesting(query -> COLLABORATION.equals(query) ? firstSearch : search(query));
         setMode(mCollaborationsData, CollaborationsData.MODE_HIDE);
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
@@ -459,7 +462,7 @@ public class HiddenVideoResolverTest {
     @Test
     public void rowsKeepTheirOrder() {
         TestSubject<List<String>> firstSearch = new TestSubject<>();
-        CollaborationManager.instance(mContext).resetForTesting(query -> COLLABORATION.equals(query) ? firstSearch : search(query));
+        mCollaborationManager.resetForTesting(query -> COLLABORATION.equals(query) ? firstSearch : search(query));
         setMode(mCollaborationsData, CollaborationsData.MODE_HIDE);
         List<MediaGroup> first = Collections.singletonList(createRow(createVideo("collab", COLLABORATION)));
         List<MediaGroup> second = Collections.singletonList(createRow(createVideo("solo", "Sidemen")));

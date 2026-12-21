@@ -14,6 +14,7 @@ import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.di.BrowseEntryPoint
+import com.campsite1191.cove.di.CollaborationManagerEntryPoint
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter.VideoMenuCallback
 import com.campsite1191.cove.presenter.dialogs.menu.providers.ContextMenuProvider
 import com.campsite1191.cove.presenter.service.SidebarService
@@ -144,7 +145,7 @@ class ChannelGroupMenuProvider(context: Context, idx: Int) : ContextMenuProvider
         val author = item.getAuthor()
 
         if (CollaborationManager.isCandidate(author) &&
-            CollaborationManager.instance(context).getCachedResult(author) != false
+            CollaborationManagerEntryPoint.from(context).getCachedResult(author) != false
         ) {
             return null
         }

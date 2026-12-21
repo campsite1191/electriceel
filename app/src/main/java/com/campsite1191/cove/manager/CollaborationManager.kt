@@ -1,6 +1,5 @@
 package com.campsite1191.cove.manager
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
 import com.campsite1191.cove.util.helpers.FileHelpers
@@ -25,6 +24,9 @@ import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * Tells a collaboration by the channel name on its card. TV shows one as a plain "X and Y", without the channels,
@@ -35,7 +37,8 @@ import kotlinx.coroutines.flow.map
  * days old isn't found by its name yet (e.g. "Will Tenny", made 4 days before its first collaboration), weeks later it is.<br></br>
  * Only the English "and" is known: in another app language no collaboration is found.
  */
-class CollaborationManager private constructor(private val mContext: Context) {
+@Singleton
+class CollaborationManager @Inject constructor(@ApplicationContext private val mContext: Context) {
     private val mNamesFile: File = File(FileHelpers.getFilesDir(mContext), NAMES_FILE)
     private var mChannelSearch: ChannelSearch = ChannelSearch { query ->
         YouTubeServiceManager.instance().getContentService().getChannelNamesObserve(query)
@@ -343,18 +346,6 @@ class CollaborationManager private constructor(private val mContext: Context) {
          * a channel missed at its first card still gets its mark on the later ones.
          */
         const val RECHECK_MS = 3 * 24 * 60 * 60 * 1_000L
-
-        @SuppressLint("StaticFieldLeak")
-        private var sInstance: CollaborationManager? = null
-
-        @JvmStatic
-        fun instance(context: Context?): CollaborationManager {
-            if (sInstance == null) {
-                sInstance = CollaborationManager(context!!.applicationContext)
-            }
-
-            return sInstance!!
-        }
 
         /**
          * The channel name on the card might be a collaboration's. Others are never looked up.

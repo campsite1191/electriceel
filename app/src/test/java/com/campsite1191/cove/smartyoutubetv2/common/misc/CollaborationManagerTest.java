@@ -10,6 +10,7 @@ import com.campsite1191.cove.model.VideoGroup;
 import com.campsite1191.cove.manager.CollaborationManager.Answer;
 import com.campsite1191.cove.manager.CollaborationManager.Verdict;
 import com.campsite1191.cove.config.prefs.CollaborationsData;
+import com.campsite1191.cove.di.CollaborationManagerEntryPoint;
 import com.campsite1191.cove.config.prefs.FilterExclusionData;
 import com.campsite1191.cove.config.prefs.SectionFilterData;
 import com.campsite1191.cove.util.Utils;
@@ -71,10 +72,13 @@ public class CollaborationManagerTest {
     @Before
     public void setUp() {
         Context context = RuntimeEnvironment.getApplication();
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another manager than the one the video group uses.
+        GlobalPreferences.sInstance = null;
         GlobalPreferences.instance(context);
         mData = CollaborationsData.instance(context);
         setMode(mData, CollaborationsData.MODE_SHOW);
-        mManager = CollaborationManager.instance(context);
+        mManager = CollaborationManagerEntryPoint.from(context);
         mManager.resetForTesting(this::search, () -> mNowMs);
     }
 

@@ -15,6 +15,7 @@ import com.campsite1191.cove.di.AiSListEntryPoint
 import com.campsite1191.cove.di.BlockedChannelManagerEntryPoint
 import com.campsite1191.cove.di.ChannelGroupFilterEntryPoint
 import com.campsite1191.cove.di.ChildModeEntryPoint
+import com.campsite1191.cove.di.CollaborationManagerEntryPoint
 import com.campsite1191.cove.di.HiddenVideoResolverEntryPoint
 import com.campsite1191.cove.di.StreamedManagerEntryPoint
 import com.campsite1191.cove.di.VideoCategoryEntryPoint
@@ -1084,7 +1085,7 @@ class VideoGroup {
             return false
         }
 
-        val manager = CollaborationManager.instance(context)
+        val manager = CollaborationManagerEntryPoint.from(context)
 
         if (!manager.isEnabled(sectionId) || manager.getCachedResult(author) != true) {
             return false

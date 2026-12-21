@@ -15,6 +15,7 @@ import com.campsite1191.cove.config.prefs.CollaborationsData;
 import com.campsite1191.cove.config.prefs.MainUIData;
 import com.campsite1191.cove.config.prefs.StreamedData;
 import com.campsite1191.cove.config.prefs.WatchLaterData;
+import com.campsite1191.cove.di.CollaborationManagerEntryPoint;
 import com.campsite1191.cove.di.ShortsDateManagerEntryPoint;
 import com.campsite1191.cove.di.StreamedManagerEntryPoint;
 import com.campsite1191.cove.util.Utils;
@@ -96,7 +97,7 @@ public class StreamedManagerTest {
         List<MediaGroup> shown = new ArrayList<>();
 
         TestFlows.subscribe(
-                new HiddenVideoResolver(mContext, mManager, ShortsDateManagerEntryPoint.from(mContext), new MembershipManager(mContext)).resolveGroup(TestFlows.just(createGrid(createVideo("stream"), createVideo("video"))), history),
+                new HiddenVideoResolver(mContext, mManager, ShortsDateManagerEntryPoint.from(mContext), new MembershipManager(mContext), CollaborationManagerEntryPoint.from(mContext)).resolveGroup(TestFlows.just(createGrid(createVideo("stream"), createVideo("video"))), history),
                 shown::add);
 
         // Held while it's looked up
@@ -246,7 +247,7 @@ public class StreamedManagerTest {
 
     private List<MediaGroup> resolve(MediaGroup grid, int sectionType) {
         List<MediaGroup> shown = new ArrayList<>();
-        TestFlows.subscribe(new HiddenVideoResolver(mContext, mManager, ShortsDateManagerEntryPoint.from(mContext), new MembershipManager(mContext)).resolveGroup(TestFlows.just(grid), createSection(sectionType)), shown::add);
+        TestFlows.subscribe(new HiddenVideoResolver(mContext, mManager, ShortsDateManagerEntryPoint.from(mContext), new MembershipManager(mContext), CollaborationManagerEntryPoint.from(mContext)).resolveGroup(TestFlows.just(grid), createSection(sectionType)), shown::add);
         return shown;
     }
 
