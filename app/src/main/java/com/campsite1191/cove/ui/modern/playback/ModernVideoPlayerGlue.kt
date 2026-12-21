@@ -46,7 +46,7 @@ class ModernVideoPlayerGlue(
         val presenter = super.onCreateRowPresenter()
 
         if (presenter is PlaybackTransportRowPresenter) {
-            presenter.setLayouts(R.layout.modern_playback_transport_row, R.layout.modern_control_bar)
+            presenter.setLayouts(R.layout.playback_transport_row, R.layout.modern_control_bar)
             val facet = ItemAlignmentFacet()
             val def = ItemAlignmentFacet.ItemAlignmentDef()
             def.setItemAlignmentOffset(context.resources.getDimensionPixelSize(R.dimen.modern_player_suggestions_top))

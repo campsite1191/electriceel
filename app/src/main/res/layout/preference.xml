@@ -4,7 +4,7 @@
     android:id="@+id/container"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/modern_pref_item_bg"
+    android:background="@drawable/pref_item_bg"
     android:baselineAligned="false"
     android:clickable="true"
     android:descendantFocusability="blocksDescendants"
@@ -47,7 +47,7 @@
             android:duplicateParentState="true"
             android:fontFamily="sans-serif-medium"
             android:includeFontPadding="false"
-            android:textColor="@color/modern_pill_text"
+            android:textColor="@color/pill_text"
             android:textSize="@dimen/modern_rail_label_size" />
 
         <TextView
@@ -60,7 +60,7 @@
             android:includeFontPadding="false"
             android:ellipsize="end"
             android:maxLines="2"
-            android:textColor="@color/modern_pref_summary"
+            android:textColor="@color/pref_summary"
             android:textSize="@dimen/modern_panel_summary_size" />
     </LinearLayout>
 

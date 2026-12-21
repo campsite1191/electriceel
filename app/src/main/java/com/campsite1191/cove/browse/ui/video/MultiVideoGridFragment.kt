@@ -211,12 +211,12 @@ open class MultiVideoGridFragment : MultiGridFragment(), VideoSection {
 
     private fun setupAdapter() {
         // Left vertical list of channels
-        val presenter1: VerticalGridPresenter = CustomVerticalGridPresenter(R.layout.lb_vertical_grid1, R.id.browse_grid1)
+        val presenter1: VerticalGridPresenter = CustomVerticalGridPresenter(R.layout.vertical_grid1, R.id.browse_grid1)
         presenter1.enableChildRoundedCorners(getMainUIData().isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS))
         presenter1.setNumberOfColumns(1)
 
         // Right grid of channel's content
-        val presenter2: VerticalGridPresenter = CustomVerticalGridPresenter(R.layout.lb_vertical_grid2, R.id.browse_grid2)
+        val presenter2: VerticalGridPresenter = CustomVerticalGridPresenter(R.layout.vertical_grid2, R.id.browse_grid2)
         presenter2.enableChildRoundedCorners(getMainUIData().isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS))
         val maxColsNum = GridFragmentHelper.getMaxColsNum(requireContext(), R.dimen.card_width, videoGridScale)
         presenter2.setNumberOfColumns(Math.max(maxColsNum, 1) - 1)

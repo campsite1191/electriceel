@@ -13,11 +13,11 @@
         android:orientation="horizontal">
 
         <!-- Also on the channel screen, on the same pixels (see modern_channel) -->
-        <include layout="@layout/modern_search_box" />
+        <include layout="@layout/search_box" />
 
         <!-- Watch later, History and My videos (Electric Eel): the Videos/Shorts toggle (see BrowsePresenter.toggleKind). Gone on
              the other pages: the buttons after it sit next to the search box, spaced as the mic and the box. -->
-        <include layout="@layout/modern_kind_toggle" />
+        <include layout="@layout/kind_toggle" />
 
         <!-- While a filter has its quick toggle on (Electric Eel): the state of the filter, or the panel with them all -->
         <androidx.appcompat.widget.AppCompatImageView
@@ -25,13 +25,13 @@
             android:layout_width="@dimen/modern_search_mic_size"
             android:layout_height="@dimen/modern_search_mic_size"
             android:layout_marginStart="@dimen/modern_search_box_gap"
-            android:background="@drawable/modern_mic_circle"
+            android:background="@drawable/mic_circle"
             android:contentDescription="@string/quick_toggles"
             android:focusable="true"
             android:focusableInTouchMode="true"
             android:padding="9dp"
             android:src="@drawable/browse_title_quick_toggles"
-            app:tint="@color/modern_top_bar_content"
+            app:tint="@color/top_bar_content"
             android:visibility="gone" />
 
         <!-- While a video plays in the background: back to it -->
@@ -40,9 +40,9 @@
             android:layout_width="wrap_content"
             android:layout_height="@dimen/modern_search_box_height"
             android:layout_marginStart="@dimen/modern_search_box_gap"
-            android:background="@drawable/modern_search_pill"
-            app:drawableStartCompat="@drawable/modern_ic_picture_in_picture"
-            app:drawableTint="@color/modern_top_bar_content"
+            android:background="@drawable/search_pill"
+            app:drawableStartCompat="@drawable/ic_picture_in_picture"
+            app:drawableTint="@color/top_bar_content"
             android:drawablePadding="8dp"
             android:ellipsize="end"
             android:focusable="true"
@@ -53,7 +53,7 @@
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:singleLine="true"
-            android:textColor="@color/modern_search_text"
+            android:textColor="@color/search_text"
             android:textSize="@dimen/modern_search_field_text"
             android:textStyle="bold"
             android:visibility="gone" />

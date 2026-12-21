@@ -41,7 +41,7 @@ class ModernSettingsView(context: Context, title: CharSequence) : FrameLayout(co
     private var searchBar: SettingsSearchBar? = null
 
     init {
-        LayoutInflater.from(context).inflate(R.layout.modern_settings_page, this, true)
+        LayoutInflater.from(context).inflate(R.layout.settings_page, this, true)
 
         // Content starts below the top bar: compensate the browse content offset
         offsetTop = resources.getDimensionPixelSize(R.dimen.modern_first_shelf_y)
@@ -106,7 +106,7 @@ class ModernSettingsView(context: Context, title: CharSequence) : FrameLayout(co
     }
 
     private fun createRow(item: SettingsItem): View {
-        val row = LayoutInflater.from(context).inflate(R.layout.modern_settings_row, list, false)
+        val row = LayoutInflater.from(context).inflate(R.layout.settings_row, list, false)
         val text = row.findViewById<TextView>(R.id.modern_settings_row_text)
         text.text = ModernText.sentenceCase(item.title)
         row.setOnClickListener {

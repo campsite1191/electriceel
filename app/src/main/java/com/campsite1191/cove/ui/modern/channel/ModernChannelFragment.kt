@@ -102,7 +102,7 @@ class ModernChannelFragment : Fragment(), ChannelView {
         @Nullable container: ViewGroup?,
         @Nullable savedInstanceState: Bundle?
     ): View {
-        val root = inflater.inflate(R.layout.modern_channel, container, false)
+        val root = inflater.inflate(R.layout.channel, container, false)
         page = root.findViewById(R.id.modern_channel_page)
         header = root.findViewById(R.id.modern_channel_header)
         art = root.findViewById(R.id.modern_channel_art)
@@ -129,11 +129,11 @@ class ModernChannelFragment : Fragment(), ChannelView {
 
         val actions = root.findViewById<LinearLayout>(R.id.modern_channel_actions)
         this.actions = actions
-        addAction(inflater, actions, R.drawable.modern_ic_play_arrow_filled, com.campsite1191.cove.R.string.play_video).setOnClickListener {
+        addAction(inflater, actions, R.drawable.ic_play_arrow_filled, com.campsite1191.cove.R.string.play_video).setOnClickListener {
             firstVideo?.let { presenter.onVideoItemClicked(it) }
         }
         // As YouTube's: Subscribe, or Subscribed, which reads Unsubscribe while it's focused. A press does what it reads.
-        subscribe = addAction(inflater, actions, R.drawable.modern_ic_notifications, com.campsite1191.cove.R.string.action_subscribe)
+        subscribe = addAction(inflater, actions, R.drawable.ic_notifications, com.campsite1191.cove.R.string.action_subscribe)
         subscribeText = subscribe.findViewById(R.id.modern_pill_text)
         reserveSubscribeWidth()
         subscribe.setOnClickListener {
@@ -181,7 +181,7 @@ class ModernChannelFragment : Fragment(), ChannelView {
         })
 
         if (isSearchEnabled) {
-            addAction(inflater, actions, R.drawable.modern_ic_swap_vert, com.campsite1191.cove.R.string.search_sorting).setOnClickListener { presenter.onSearchSettingsClicked() }
+            addAction(inflater, actions, R.drawable.ic_swap_vert, com.campsite1191.cove.R.string.search_sorting).setOnClickListener { presenter.onSearchSettingsClicked() }
         }
 
         return root
@@ -523,7 +523,7 @@ class ModernChannelFragment : Fragment(), ChannelView {
 
     private companion object {
         private fun addAction(inflater: LayoutInflater, parent: LinearLayout, iconResId: Int, textResId: Int): View {
-            val pill = inflater.inflate(R.layout.modern_channel_pill, parent, false)
+            val pill = inflater.inflate(R.layout.channel_pill, parent, false)
             (pill.findViewById<ImageView>(R.id.modern_pill_icon)).setImageResource(iconResId)
             (pill.findViewById<TextView>(R.id.modern_pill_text)).setText(textResId)
             parent.addView(pill)

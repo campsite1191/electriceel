@@ -14,18 +14,18 @@
         <item name="modernBrand">@color/modern_bg</item>
         <item name="modernAccent">@color/modern_progress</item>
         <item name="modernLogo">@mipmap/app_logo_semi_red</item>
-        <item name="modernPlayerScrimControls">@drawable/modern_player_scrim_controls</item>
-        <item name="modernPlayerScrimSuggestions">@drawable/modern_player_scrim_suggestions</item>
-        <item name="modernChannelScrim">@drawable/modern_channel_scrim</item>
+        <item name="modernPlayerScrimControls">@drawable/player_scrim_controls</item>
+        <item name="modernPlayerScrimSuggestions">@drawable/player_scrim_suggestions</item>
+        <item name="modernChannelScrim">@drawable/channel_scrim</item>
     </style>
 
     <style name="ThemeOverlay.Modern.Scheme.Oled">
         <item name="modernBackground">@color/modern_bg_oled</item>
         <item name="modernBrand">@color/modern_bg_oled</item>
         <item name="modernLogo">@null</item>
-        <item name="modernPlayerScrimControls">@drawable/modern_player_scrim_controls_oled</item>
-        <item name="modernPlayerScrimSuggestions">@drawable/modern_player_scrim_suggestions_oled</item>
-        <item name="modernChannelScrim">@drawable/modern_channel_scrim_oled</item>
+        <item name="modernPlayerScrimControls">@drawable/player_scrim_controls_oled</item>
+        <item name="modernPlayerScrimSuggestions">@drawable/player_scrim_suggestions_oled</item>
+        <item name="modernChannelScrim">@drawable/channel_scrim_oled</item>
     </style>
 
     <!-- The modern skin: the background of the scheme behind the cards. Applied over the theme again when the screen

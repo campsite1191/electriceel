@@ -15,9 +15,9 @@
         <item name="modernBrand">@color/modern_bg</item>
         <item name="modernAccent">@color/modern_progress</item>
         <item name="modernLogo">@mipmap/app_logo_semi_red</item>
-        <item name="modernPlayerScrimControls">@drawable/modern_player_scrim_controls</item>
-        <item name="modernPlayerScrimSuggestions">@drawable/modern_player_scrim_suggestions</item>
-        <item name="modernChannelScrim">@drawable/modern_channel_scrim</item>
+        <item name="modernPlayerScrimControls">@drawable/player_scrim_controls</item>
+        <item name="modernPlayerScrimSuggestions">@drawable/player_scrim_suggestions</item>
+        <item name="modernChannelScrim">@drawable/channel_scrim</item>
         <item name="modernTextPrimary">@color/modern_text_primary</item>
         <item name="modernTextSecondary">@color/modern_text_secondary</item>
         <item name="modernTextHeaderUnfocused">@color/modern_text_header_unfocused</item>
@@ -49,8 +49,8 @@
         <item name="android:defaultFocusHighlightEnabled" tools:targetApi="26">false</item>
         <item name="modernBackground">@color/modern_bg</item>
         <item name="modernAccent">@color/modern_progress</item>
-        <item name="modernPlayerScrimControls">@drawable/modern_player_scrim_controls</item>
-        <item name="modernPlayerScrimSuggestions">@drawable/modern_player_scrim_suggestions</item>
+        <item name="modernPlayerScrimControls">@drawable/player_scrim_controls</item>
+        <item name="modernPlayerScrimSuggestions">@drawable/player_scrim_suggestions</item>
         <item name="modernTextPrimary">@color/modern_text_primary</item>
         <item name="modernTextSecondary">@color/modern_text_secondary</item>
         <item name="modernTextHeaderUnfocused">@color/modern_text_header_unfocused</item>
@@ -79,12 +79,12 @@
     <!-- The radio buttons and checkboxes of the lists in the panels (see leanback_list_preference_item_single/multi) -->
     <!-- No background: the button has the row's focus (duplicateParentState), its ripple would draw a circle behind the mark -->
     <style name="Modern.Pref.RadioButton" parent="android:Widget.CompoundButton.RadioButton">
-        <item name="android:button">@drawable/modern_pref_radio</item>
+        <item name="android:button">@drawable/pref_radio</item>
         <item name="android:background">@null</item>
     </style>
 
     <style name="Modern.Pref.CheckBox" parent="android:Widget.CompoundButton.CheckBox">
-        <item name="android:button">@drawable/modern_pref_checkbox</item>
+        <item name="android:button">@drawable/pref_checkbox</item>
         <item name="android:background">@null</item>
     </style>
 
@@ -92,8 +92,8 @@
          dialog_list_preference_item_switch): on in the accent of the scheme, as the framework draws them in the
          colorAccent, which is white in the panels and vanishes on the white pill of the focused row -->
     <style name="Modern.Pref.Switch" parent="android:Widget.Material.CompoundButton.Switch">
-        <item name="android:thumbTint">@color/modern_switch_thumb</item>
-        <item name="android:trackTint">@color/modern_switch_track</item>
+        <item name="android:thumbTint">@color/switch_thumb</item>
+        <item name="android:trackTint">@color/switch_track</item>
     </style>
 
     <style name="Modern.Player.RowHeader" parent="Widget.Leanback.Row.Header">
@@ -142,7 +142,7 @@
              modern focus is its own ring and colors -->
         <item name="android:defaultFocusHighlightEnabled" tools:targetApi="26">false</item>
         <item name="preferenceTheme">@style/Modern.PreferenceThemeOverlay</item>
-        <item name="android:selectableItemBackground">@drawable/modern_pref_item_bg</item>
+        <item name="android:selectableItemBackground">@drawable/pref_item_bg</item>
         <item name="modernBackground">@color/modern_bg</item>
         <item name="modernAccent">@color/modern_progress</item>
         <item name="modernTextPrimary">@color/modern_text_primary</item>
@@ -161,10 +161,10 @@
         <item name="modernPrefSecondaryTextColor">@color/lb_preference_item_secondary_text_color_default</item>
         <item name="modernPrefPanelBackground">?attr/modernBackground</item>
         <item name="modernPrefTitleBackground">?attr/modernBackground</item>
-        <item name="modernPrefItemTextColor">@color/modern_pill_text</item>
-        <item name="modernPrefRadioButton">@drawable/modern_pref_radio</item>
-        <item name="modernPrefCheckBox">@drawable/modern_pref_checkbox</item>
-        <item name="modernPrefIconTint">@color/modern_pill_text</item>
+        <item name="modernPrefItemTextColor">@color/pill_text</item>
+        <item name="modernPrefRadioButton">@drawable/pref_radio</item>
+        <item name="modernPrefCheckBox">@drawable/pref_checkbox</item>
+        <item name="modernPrefIconTint">@color/pill_text</item>
         <item name="modernPrefRadioButtonStyle">@style/Modern.Pref.RadioButton</item>
         <item name="modernPrefCheckBoxStyle">@style/Modern.Pref.CheckBox</item>
         <item name="android:switchStyle">@style/Modern.Pref.Switch</item>
@@ -186,28 +186,28 @@
     </style>
 
     <style name="Modern.Preference" parent="LeanbackPreference">
-        <item name="android:layout">@layout/modern_preference</item>
+        <item name="android:layout">@layout/preference</item>
     </style>
 
     <style name="Modern.Preference.Dialog" parent="LeanbackPreference.DialogPreference">
-        <item name="android:layout">@layout/modern_preference</item>
+        <item name="android:layout">@layout/preference</item>
     </style>
 
     <style name="Modern.Preference.Category" parent="LeanbackPreference.Category">
-        <item name="android:layout">@layout/modern_preference_category</item>
+        <item name="android:layout">@layout/preference_category</item>
     </style>
 
     <style name="Modern.Preference.CheckBox" parent="LeanbackPreference.CheckBoxPreference">
-        <item name="android:layout">@layout/modern_preference</item>
+        <item name="android:layout">@layout/preference</item>
     </style>
 
     <style name="Modern.Preference.Switch" parent="LeanbackPreference.SwitchPreference">
-        <item name="android:layout">@layout/modern_preference</item>
-        <item name="android:widgetLayout">@layout/modern_preference_widget_switch</item>
+        <item name="android:layout">@layout/preference</item>
+        <item name="android:widgetLayout">@layout/preference_widget_switch</item>
     </style>
 
     <style name="Modern.Preference.SwitchCompat" parent="LeanbackPreference.SwitchPreferenceCompat">
-        <item name="android:layout">@layout/modern_preference</item>
+        <item name="android:layout">@layout/preference</item>
     </style>
 
     <!-- Applied on top of Theme.Modern / Theme.Modern.Preferences when a light gradient scheme is active -->

@@ -187,7 +187,7 @@ class ModernControlBar @JvmOverloads constructor(
                 button.layoutParams = params
                 // The focus circle as wide as the button, centered in the pill's height (an oval otherwise)
                 val inset = max(0, (params.height - targetWidth) / 2)
-                val background = ContextCompat.getDrawable(context, R.drawable.modern_player_button_bg_grouped)
+                val background = ContextCompat.getDrawable(context, R.drawable.player_button_bg_grouped)
                 button.background = if (inset > 0 && background != null) InsetDrawable(background, 0, inset, 0, inset) else background
             }
         }

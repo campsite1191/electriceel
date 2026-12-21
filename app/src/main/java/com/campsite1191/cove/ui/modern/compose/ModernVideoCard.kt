@@ -319,7 +319,7 @@ fun ModernCard(
                     ) {
                         if (isPlaylist) {
                             Image(
-                                painter = painterResource(R.drawable.modern_ic_playlist_play),
+                                painter = painterResource(R.drawable.ic_playlist_play),
                                 contentDescription = null,
                                 colorFilter = ColorFilter.tint(Color.White),
                                 modifier = Modifier

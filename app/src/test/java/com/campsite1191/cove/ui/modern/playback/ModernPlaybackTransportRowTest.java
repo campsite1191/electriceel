@@ -31,7 +31,7 @@ public class ModernPlaybackTransportRowTest {
         Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
         activity.setTheme(R.style.Theme_Modern_Player);
 
-        View row = LayoutInflater.from(activity).inflate(R.layout.modern_playback_transport_row, null);
+        View row = LayoutInflater.from(activity).inflate(R.layout.playback_transport_row, null);
         View card = row.findViewById(R.id.controls_card);
 
         assertNotNull(card);

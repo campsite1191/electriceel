@@ -152,7 +152,7 @@ class ModernSchemesTest {
         for (themeResId in intArrayOf(R.style.Theme_Modern, R.style.Theme_Modern_Player, R.style.Theme_Modern_Preferences)) {
             ShadowLog.clear()
             val themedContext = ContextThemeWrapper(context, themeResId)
-            val state = LayoutInflater.from(themedContext).inflate(R.layout.modern_state, null, false)
+            val state = LayoutInflater.from(themedContext).inflate(R.layout.state, null, false)
 
             assertNotNull(state.findViewById(R.id.modern_state_icon))
             assertTrue(

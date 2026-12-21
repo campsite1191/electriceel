@@ -228,7 +228,7 @@ private fun ModernSignInScreen(
             Spacer(Modifier.height(dimenDp(R.dimen.modern_signin_list_top)))
 
             SignInAction(
-                iconRes = R.drawable.modern_ic_smartphone,
+                iconRes = R.drawable.ic_smartphone,
                 text = context.getString(CommonR.string.signin_view_action_text),
                 radius = dimenDp(R.dimen.modern_rail_item_radius),
                 focusedPill = palette.focusedPill,
@@ -244,7 +244,7 @@ private fun ModernSignInScreen(
             )
 
             SignInAction(
-                iconRes = R.drawable.modern_ic_open_in_browser,
+                iconRes = R.drawable.ic_open_in_browser,
                 text = context.getString(CommonR.string.login_from_browser),
                 radius = dimenDp(R.dimen.modern_rail_item_radius),
                 focusedPill = palette.focusedPill,

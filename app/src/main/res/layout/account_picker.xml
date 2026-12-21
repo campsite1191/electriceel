@@ -53,13 +53,13 @@
         android:layout_height="@dimen/modern_player_button"
         android:layout_gravity="center_horizontal"
         android:layout_marginTop="@dimen/modern_picker_guest_top"
-        android:background="@drawable/modern_player_pill_bg"
+        android:background="@drawable/player_pill_bg"
         android:focusable="true"
         android:focusableInTouchMode="true"
         android:fontFamily="sans-serif-medium"
         android:gravity="center"
         android:includeFontPadding="false"
         android:text="@string/modern_watch_as_guest"
-        android:textColor="@color/modern_pill_text"
+        android:textColor="@color/pill_text"
         android:textSize="@dimen/modern_player_pill_text" />
 </com.campsite1191.cove.ui.modern.browse.ModernAccountPickerView>

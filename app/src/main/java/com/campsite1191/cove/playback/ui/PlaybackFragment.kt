@@ -1296,11 +1296,11 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         }
 
         if (context != null && video.likeCount != null) {
-            result = TextUtils.concat(result, " ", Video.TERTIARY_TEXT_DELIM, " ", metaIcon(R.drawable.modern_ic_thumb_up), " ", video.likeCount)
+            result = TextUtils.concat(result, " ", Video.TERTIARY_TEXT_DELIM, " ", metaIcon(R.drawable.ic_thumb_up), " ", video.likeCount)
         }
 
         if (context != null && video.dislikeCount != null) {
-            result = TextUtils.concat(result, " ", Video.TERTIARY_TEXT_DELIM, " ", metaIcon(R.drawable.modern_ic_thumb_down), " ", video.dislikeCount)
+            result = TextUtils.concat(result, " ", Video.TERTIARY_TEXT_DELIM, " ", metaIcon(R.drawable.ic_thumb_down), " ", video.dislikeCount)
         }
 
         // Always, unlike the likes and dislikes (Show likes/dislikes count). Before the subscribers: the modern player cuts
@@ -1308,7 +1308,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         val commentCount = video.commentCount
         if (context != null && commentCount != null) {
             result = TextUtils.concat(
-                result, " ", Video.TERTIARY_TEXT_DELIM, " ", metaIcon(R.drawable.modern_ic_chat), " ",
+                result, " ", Video.TERTIARY_TEXT_DELIM, " ", metaIcon(R.drawable.ic_chat), " ",
                 commentCount.replace(" ", Helpers.NON_BREAKING_SPACE)
             )
         }
@@ -1317,7 +1317,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         val subscriberCount = video.subscriberCount
         if (context != null && subscriberCount != null && !video.hasCollaborators()) {
             result = TextUtils.concat(
-                result, " ", Video.TERTIARY_TEXT_DELIM, " ", metaIcon(R.drawable.modern_ic_group), " ",
+                result, " ", Video.TERTIARY_TEXT_DELIM, " ", metaIcon(R.drawable.ic_group), " ",
                 subscriberCount.replace(Regex("(?i)[\\s\\u00A0]+subscribers?$"), "").replace(" ", Helpers.NON_BREAKING_SPACE)
             )
         }
@@ -1341,12 +1341,12 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         for (part in parts) {
             val bare = CompactInfo.withoutDatePrefix(part)
             if (VIEWS_PART.matcher(bare).matches()) {
-                segments.add(TextUtils.concat(metaIcon(R.drawable.modern_ic_play_arrow), " ", bare.replace(Regex("(?i)[\\s\\u00A0]+views?$"), "")))
+                segments.add(TextUtils.concat(metaIcon(R.drawable.ic_play_arrow), " ", bare.replace(Regex("(?i)[\\s\\u00A0]+views?$"), "")))
             } else if (CompactInfo.hasAge(bare)) {
                 // The date alone, as the full age: the channel and the other segments are left as they are
                 segments.add(CompactInfo.fullAge(bare)!!)
             } else if (video.isVerified && isChannelSegment(bare, video)) {
-                segments.add(TextUtils.concat(bare, " ", metaIcon(R.drawable.modern_ic_check_circle_filled)))
+                segments.add(TextUtils.concat(bare, " ", metaIcon(R.drawable.ic_check_circle_filled)))
             } else {
                 segments.add(bare)
             }

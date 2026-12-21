@@ -57,7 +57,7 @@ class ModernSettingsCardsFragment : Fragment(), SettingsCardsView {
         @Nullable savedInstanceState: Bundle?
     ): View {
         val root = FrameLayout(requireContext())
-        inflater.inflate(R.layout.modern_settings_page, root, true)
+        inflater.inflate(R.layout.settings_page, root, true)
         title = root.findViewById(R.id.modern_settings_title)
         list = root.findViewById(R.id.modern_settings_list)
         preview = root.findViewById(R.id.modern_settings_preview)
@@ -152,7 +152,7 @@ class ModernSettingsCardsFragment : Fragment(), SettingsCardsView {
     }
 
     private fun createRow(item: SettingsItem): View {
-        val row = LayoutInflater.from(context).inflate(R.layout.modern_settings_row, list, false)
+        val row = LayoutInflater.from(context).inflate(R.layout.settings_row, list, false)
         val text = row.findViewById<TextView>(R.id.modern_settings_row_text)
         text.text = item.title
         row.setOnClickListener { open(item) }

@@ -4,7 +4,7 @@
     android:layout_width="wrap_content"
     android:layout_height="@dimen/modern_player_button"
     android:layout_marginEnd="@dimen/modern_player_group_gap"
-    android:background="@drawable/modern_player_pill_bg"
+    android:background="@drawable/player_pill_bg"
     android:focusable="true"
     android:focusableInTouchMode="true"
     android:gravity="center_vertical"
@@ -19,7 +19,7 @@
         android:layout_marginEnd="@dimen/modern_channel_pill_icon_gap"
         android:duplicateParentState="true"
         android:importantForAccessibility="no"
-        app:tint="@color/modern_pill_text" />
+        app:tint="@color/pill_text" />
 
     <TextView
         android:id="@+id/modern_pill_text"
@@ -29,6 +29,6 @@
         android:fontFamily="sans-serif-medium"
         android:includeFontPadding="false"
         android:singleLine="true"
-        android:textColor="@color/modern_pill_text"
+        android:textColor="@color/pill_text"
         android:textSize="@dimen/modern_player_pill_text" />
 </LinearLayout>

@@ -24,13 +24,13 @@
                 android:id="@+id/modern_search_mic"
                 android:layout_width="@dimen/modern_search_mic_size"
                 android:layout_height="@dimen/modern_search_mic_size"
-                android:background="@drawable/modern_mic_circle"
+                android:background="@drawable/mic_circle"
                 android:contentDescription="@string/search_by_voice"
                 android:focusable="true"
                 android:focusableInTouchMode="true"
                 android:padding="9dp"
-                android:src="@drawable/modern_ic_mic"
-                app:tint="@color/modern_top_bar_content" />
+                android:src="@drawable/ic_mic"
+                app:tint="@color/top_bar_content" />
 
             <!-- The query: typed with the system keyboard (OK opens it), any language -->
             <EditText
@@ -38,7 +38,7 @@
                 android:layout_width="@dimen/modern_search_field_width"
                 android:layout_height="@dimen/modern_search_box_height"
                 android:layout_marginStart="@dimen/modern_search_box_gap"
-                android:background="@drawable/modern_search_pill"
+                android:background="@drawable/search_pill"
                 android:gravity="center_vertical"
                 android:hint="@string/settings_search"
                 android:imeOptions="actionSearch|flagNoExtractUi"
@@ -48,9 +48,9 @@
                 android:maxLines="1"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
-                android:textColor="@color/modern_pill_text"
-                android:textColorHint="@color/modern_search_hint"
-                android:textCursorDrawable="@drawable/modern_search_cursor"
+                android:textColor="@color/pill_text"
+                android:textColorHint="@color/search_hint"
+                android:textCursorDrawable="@drawable/search_cursor"
                 android:textSize="@dimen/modern_search_field_text"
                 android:textStyle="bold" />
 
@@ -61,13 +61,13 @@
                 android:layout_width="@dimen/modern_search_mic_size"
                 android:layout_height="@dimen/modern_search_mic_size"
                 android:layout_marginStart="@dimen/modern_search_box_gap"
-                android:background="@drawable/modern_mic_circle"
+                android:background="@drawable/mic_circle"
                 android:contentDescription="@string/search_filters"
                 android:focusable="true"
                 android:focusableInTouchMode="true"
                 android:padding="9dp"
-                android:src="@drawable/modern_ic_tune"
-                app:tint="@color/modern_top_bar_content" />
+                android:src="@drawable/ic_tune"
+                app:tint="@color/top_bar_content" />
         </LinearLayout>
 
         <!-- Previous searches and suggestions: one column across the screen -->

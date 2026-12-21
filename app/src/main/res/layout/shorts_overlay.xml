@@ -30,11 +30,11 @@
 
         <include
             android:id="@+id/modern_shorts_channel"
-            layout="@layout/modern_shorts_row" />
+            layout="@layout/shorts_row" />
 
         <include
             android:id="@+id/modern_shorts_subscribe"
-            layout="@layout/modern_shorts_row" />
+            layout="@layout/shorts_row" />
 
         <LinearLayout
             android:id="@+id/modern_shorts_actions"
@@ -51,10 +51,10 @@
         android:id="@+id/modern_shorts_state"
         android:layout_width="@dimen/modern_shorts_state_size"
         android:layout_height="@dimen/modern_shorts_state_size"
-        android:background="@drawable/modern_shorts_state_bg"
+        android:background="@drawable/shorts_state_bg"
         android:importantForAccessibility="no"
         android:padding="@dimen/modern_shorts_state_padding"
-        android:src="@drawable/modern_ic_play_arrow_filled"
+        android:src="@drawable/ic_play_arrow_filled"
         app:tint="@color/modern_text_primary"
         android:visibility="gone" />
 
@@ -62,7 +62,7 @@
         android:id="@+id/modern_shorts_time"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:background="@drawable/modern_duration_bg"
+        android:background="@drawable/duration_bg"
         android:includeFontPadding="false"
         android:paddingStart="@dimen/modern_shorts_time_padding_h"
         android:paddingTop="@dimen/modern_shorts_time_padding_v"

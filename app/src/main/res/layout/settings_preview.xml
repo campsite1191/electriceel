@@ -14,7 +14,7 @@
         android:id="@+id/modern_settings_preview_circle"
         android:layout_width="@dimen/modern_settings_preview_circle"
         android:layout_height="@dimen/modern_settings_preview_circle"
-        android:background="@drawable/modern_settings_preview_circle">
+        android:background="@drawable/settings_preview_circle">
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/modern_settings_preview_icon"

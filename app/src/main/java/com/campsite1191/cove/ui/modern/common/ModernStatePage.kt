@@ -31,7 +31,7 @@ object ModernStatePage {
             return createUpdate(context, parent, data)
         }
 
-        val page = LayoutInflater.from(context).inflate(R.layout.modern_state, parent, false)
+        val page = LayoutInflater.from(context).inflate(R.layout.state, parent, false)
         val icon = page.findViewById<ImageView>(R.id.modern_state_icon)
         val title = page.findViewById<TextView>(R.id.modern_state_title)
         val text = page.findViewById<TextView>(R.id.modern_state_text)
@@ -39,16 +39,16 @@ object ModernStatePage {
         val actions = page.findViewById<ViewGroup>(R.id.modern_state_actions)
 
         if (data is SignInError) {
-            icon.setImageResource(R.drawable.modern_ic_account_circle)
+            icon.setImageResource(R.drawable.ic_account_circle)
             title.text = data.message
             addAction(actions, data.actionText, Runnable { data.onAction() })
         } else if (data is CategoryEmptyError && isEmpty(data.error)) {
-            icon.setImageResource(R.drawable.modern_ic_video_library)
+            icon.setImageResource(R.drawable.ic_video_library)
             title.setText(CommonR.string.nothing_found)
             addAction(actions, retry?.let { context.getString(CommonR.string.modern_try_again) }, retry)
         } else if (data is CategoryEmptyError) {
             val error = data.error!!
-            icon.setImageResource(R.drawable.modern_ic_info)
+            icon.setImageResource(R.drawable.ic_info)
             icon.rotation = 180f
             val message = context.getString(CommonR.string.msg_cant_load_content).split("\n", limit = 2)
             title.text = trimEnd(message[0])
@@ -65,7 +65,7 @@ object ModernStatePage {
             addAction(actions, retry?.let { context.getString(CommonR.string.modern_try_again) }, retry)
             addAction(actions, data.actionText, Runnable { data.onAction() })
         } else {
-            icon.setImageResource(R.drawable.modern_ic_info)
+            icon.setImageResource(R.drawable.ic_info)
             title.text = data.message
             addAction(actions, data.actionText, Runnable { data.onAction() })
         }
@@ -86,7 +86,7 @@ object ModernStatePage {
     }
 
     private fun createUpdate(context: Context, parent: ViewGroup, data: UpdateFoundData): View {
-        val page = LayoutInflater.from(context).inflate(R.layout.modern_state_update, parent, false)
+        val page = LayoutInflater.from(context).inflate(R.layout.state_update, parent, false)
         val title = page.findViewById<TextView>(R.id.modern_state_title)
         val text = page.findViewById<TextView>(R.id.modern_state_text)
         val scroll = page.findViewById<ScrollView>(R.id.modern_state_scroll)
@@ -125,7 +125,7 @@ object ModernStatePage {
             return null
         }
 
-        val button = LayoutInflater.from(actions.context).inflate(R.layout.modern_state_action, actions, false) as TextView
+        val button = LayoutInflater.from(actions.context).inflate(R.layout.state_action, actions, false) as TextView
         button.text = ModernText.sentenceCase(label)
         button.setOnClickListener { action.run() }
         actions.addView(button)

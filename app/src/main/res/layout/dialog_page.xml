@@ -47,7 +47,7 @@
 
     <!-- A page of menus only: the focused menu's title and value, as the focused card's on a settings screen -->
     <include
-        layout="@layout/modern_settings_preview"
+        layout="@layout/settings_preview"
         android:visibility="gone" />
 
     <!-- A QR code's page (see OptionCategory.qrCode): its code in place of the end column, made at run time on the device, shown

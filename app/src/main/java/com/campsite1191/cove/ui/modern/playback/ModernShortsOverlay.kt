@@ -85,7 +85,7 @@ class ModernShortsOverlay(context: Context, @Nullable attrs: AttributeSet?) : Fr
         state = findViewById(R.id.modern_shorts_state)
         time = findViewById(R.id.modern_shorts_time)
 
-        bindRow(subscribe, R.drawable.modern_ic_add, context.getString(com.campsite1191.cove.R.string.action_subscribe))
+        bindRow(subscribe, R.drawable.ic_add, context.getString(com.campsite1191.cove.R.string.action_subscribe))
         channel.setOnClickListener { listener!!.onShortsAction(com.campsite1191.cove.R.id.action_channel) }
         subscribe.setOnClickListener {
             listener!!.onShortsAction(com.campsite1191.cove.R.id.action_subscribe)
@@ -96,7 +96,7 @@ class ModernShortsOverlay(context: Context, @Nullable attrs: AttributeSet?) : Fr
         addAction(com.campsite1191.cove.R.id.action_thumbs_up, com.campsite1191.cove.R.string.action_like)
         addAction(com.campsite1191.cove.R.id.action_thumbs_down, com.campsite1191.cove.R.string.action_dislike)
         addAction(com.campsite1191.cove.R.id.action_chat, com.campsite1191.cove.R.string.open_comments)
-        val more = addButton(R.drawable.modern_ic_more_vert, com.campsite1191.cove.R.string.context_menu)
+        val more = addButton(R.drawable.ic_more_vert, com.campsite1191.cove.R.string.context_menu)
         more.setOnClickListener { listener!!.onShortsMore() }
     }
 
@@ -144,7 +144,7 @@ class ModernShortsOverlay(context: Context, @Nullable attrs: AttributeSet?) : Fr
     fun refreshActions() {
         val listener = listener
         val subscribed = listener != null && listener.isShortsActionActive(com.campsite1191.cove.R.id.action_subscribe)
-        bindRow(subscribe, if (subscribed) R.drawable.modern_ic_notifications_filled else R.drawable.modern_ic_add,
+        bindRow(subscribe, if (subscribed) R.drawable.ic_notifications_filled else R.drawable.ic_add,
             context.getString(if (subscribed) com.campsite1191.cove.R.string.subscribed_to_channel else com.campsite1191.cove.R.string.action_subscribe))
 
         for (i in 0 until actions.childCount) {
@@ -360,7 +360,7 @@ class ModernShortsOverlay(context: Context, @Nullable attrs: AttributeSet?) : Fr
         val icon = row.findViewById<ImageView>(R.id.modern_shorts_row_icon)
         if (iconResId != 0) {
             icon.setImageResource(iconResId)
-            ImageViewCompat.setImageTintList(icon, ContextCompat.getColorStateList(context, R.color.modern_pill_text))
+            ImageViewCompat.setImageTintList(icon, ContextCompat.getColorStateList(context, R.color.pill_text))
         }
         (row.findViewById<TextView>(R.id.modern_shorts_row_text)).text = text
     }
@@ -381,11 +381,11 @@ class ModernShortsOverlay(context: Context, @Nullable attrs: AttributeSet?) : Fr
         val padding = (size - resources.getDimensionPixelSize(R.dimen.modern_player_button_icon)) / 2
         button.setPadding(padding, padding, padding, padding)
         button.setImageResource(iconResId)
-        button.setBackgroundResource(R.drawable.modern_player_button_bg_grouped)
+        button.setBackgroundResource(R.drawable.player_button_bg_grouped)
         button.isFocusable = true
         button.isFocusableInTouchMode = true
         button.contentDescription = context.getString(labelResId)
-        val tint = ContextCompat.getColorStateList(context, R.color.modern_pill_text)
+        val tint = ContextCompat.getColorStateList(context, R.color.pill_text)
         ImageViewCompat.setImageTintList(button, tint)
         val params = LinearLayout.LayoutParams(size, size)
         params.rightMargin = resources.getDimensionPixelSize(R.dimen.modern_player_group_gap) * 2
@@ -419,7 +419,7 @@ class ModernShortsOverlay(context: Context, @Nullable attrs: AttributeSet?) : Fr
 
         @JvmStatic
         fun inflate(parent: ViewGroup): ModernShortsOverlay {
-            return LayoutInflater.from(parent.context).inflate(R.layout.modern_shorts_overlay, parent, false) as ModernShortsOverlay
+            return LayoutInflater.from(parent.context).inflate(R.layout.shorts_overlay, parent, false) as ModernShortsOverlay
         }
     }
 }

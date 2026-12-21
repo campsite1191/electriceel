@@ -168,7 +168,7 @@ class ChannelUploadsFragment : VideoGridFragment(), ChannelUploadsView {
         kindOrb.setOrbIcon(
             ContextCompat.getDrawable(
                 context,
-                if (mIsShortsKind) R.drawable.modern_ic_shorts else R.drawable.modern_ic_smart_display
+                if (mIsShortsKind) R.drawable.ic_shorts else R.drawable.ic_smart_display
             )
         )
         // By its icon alone, no tooltip. Its name only for what reads the screen aloud.

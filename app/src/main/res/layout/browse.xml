@@ -14,7 +14,7 @@
 
     <include
         android:id="@+id/modern_browse_top_bar"
-        layout="@layout/modern_top_bar" />
+        layout="@layout/top_bar" />
 
     <!-- The page body (content start to grid end, below the top bar): the spinner is centered in it and moves with
          the content. Not margins on the spinner itself: a centered child of a FrameLayout is moved by its whole margins -->

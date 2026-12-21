@@ -42,7 +42,7 @@
             android:transitionGroup="true"
             android:layout_marginStart="@dimen/search_bar_right_items_margin"
             android:nextFocusLeft="@id/channel_uploads_search_orb"
-            app:searchOrbIcon="@drawable/modern_ic_smart_display"
+            app:searchOrbIcon="@drawable/ic_smart_display"
             app:searchOrbColor="@color/orb_color"
             app:searchOrbBrightColor="@color/orb_bright_color"
             app:searchOrbIconColor="@color/orb_icon_color"

@@ -23,7 +23,7 @@ class ChatItemMessageBadgeTest {
     fun verifiedAuthorHasTheBadge() {
         val spans = iconSpans(comment(verified = true))
 
-        assertTrue(spans.any { it.iconRes == R.drawable.modern_ic_check_circle_filled })
+        assertTrue(spans.any { it.iconRes == R.drawable.ic_check_circle_filled })
     }
 
     @Test

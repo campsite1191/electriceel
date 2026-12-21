@@ -23,22 +23,22 @@ class ModernActionStyleTest {
         assertEquals(ModernActionStyle.SHAPE_AVATAR, ModernActionStyle.shapeOf(com.campsite1191.cove.R.id.action_channel))
         // The video description is the "i" icon (final layout of the player)
         assertEquals(ModernActionStyle.SHAPE_ICON, ModernActionStyle.shapeOf(com.campsite1191.cove.R.id.action_info))
-        assertEquals(R.drawable.modern_ic_info, ModernActionStyle.iconOf(com.campsite1191.cove.R.id.action_info, false))
+        assertEquals(R.drawable.ic_info, ModernActionStyle.iconOf(com.campsite1191.cove.R.id.action_info, false))
         assertEquals(ModernActionStyle.SHAPE_ICON, ModernActionStyle.shapeOf(com.campsite1191.cove.R.id.action_subscribe))
         assertEquals(ModernActionStyle.SHAPE_ICON, ModernActionStyle.shapeOf(com.campsite1191.cove.R.id.action_thumbs_up))
     }
 
     @Test
     fun icons_dependOnState() {
-        assertEquals(R.drawable.modern_ic_thumb_up, ModernActionStyle.iconOf(com.campsite1191.cove.R.id.action_thumbs_up, false))
-        assertEquals(R.drawable.modern_ic_thumb_up_filled, ModernActionStyle.iconOf(com.campsite1191.cove.R.id.action_thumbs_up, true))
-        assertEquals(R.drawable.modern_ic_high_quality, ModernActionStyle.iconOf(androidx.leanback.R.id.lb_control_high_quality, false))
-        assertEquals(R.drawable.modern_ic_high_quality, ModernActionStyle.iconOf(androidx.leanback.R.id.lb_control_high_quality, true))
-        assertEquals(R.drawable.modern_ic_closed_caption, ModernActionStyle.iconOf(androidx.leanback.R.id.lb_control_closed_captioning, false))
-        assertEquals(R.drawable.modern_ic_closed_caption, ModernActionStyle.iconOf(androidx.leanback.R.id.lb_control_closed_captioning, true))
+        assertEquals(R.drawable.ic_thumb_up, ModernActionStyle.iconOf(com.campsite1191.cove.R.id.action_thumbs_up, false))
+        assertEquals(R.drawable.ic_thumb_up_filled, ModernActionStyle.iconOf(com.campsite1191.cove.R.id.action_thumbs_up, true))
+        assertEquals(R.drawable.ic_high_quality, ModernActionStyle.iconOf(androidx.leanback.R.id.lb_control_high_quality, false))
+        assertEquals(R.drawable.ic_high_quality, ModernActionStyle.iconOf(androidx.leanback.R.id.lb_control_high_quality, true))
+        assertEquals(R.drawable.ic_closed_caption, ModernActionStyle.iconOf(androidx.leanback.R.id.lb_control_closed_captioning, false))
+        assertEquals(R.drawable.ic_closed_caption, ModernActionStyle.iconOf(androidx.leanback.R.id.lb_control_closed_captioning, true))
         assertEquals(0, ModernActionStyle.iconOf(com.campsite1191.cove.R.id.action_channel, false))
-        assertEquals(R.drawable.modern_ic_notifications, ModernActionStyle.iconOf(com.campsite1191.cove.R.id.action_subscribe, false))
-        assertEquals(R.drawable.modern_ic_notifications_filled, ModernActionStyle.iconOf(com.campsite1191.cove.R.id.action_subscribe, true))
+        assertEquals(R.drawable.ic_notifications, ModernActionStyle.iconOf(com.campsite1191.cove.R.id.action_subscribe, false))
+        assertEquals(R.drawable.ic_notifications_filled, ModernActionStyle.iconOf(com.campsite1191.cove.R.id.action_subscribe, true))
     }
 
     @Test
@@ -55,8 +55,8 @@ class ModernActionStyleTest {
     @Test
     fun timestamps_nextToTheDescription() {
         assertEquals(ModernActionStyle.GROUP_LEFT, ModernActionStyle.groupOf(com.campsite1191.cove.R.id.action_timestamps, false))
-        assertEquals(R.drawable.modern_ic_timestamps, ModernActionStyle.iconOf(com.campsite1191.cove.R.id.action_timestamps, false))
-        assertEquals(R.drawable.modern_ic_timestamps_filled, ModernActionStyle.iconOf(com.campsite1191.cove.R.id.action_timestamps, true))
+        assertEquals(R.drawable.ic_timestamps, ModernActionStyle.iconOf(com.campsite1191.cove.R.id.action_timestamps, false))
+        assertEquals(R.drawable.ic_timestamps_filled, ModernActionStyle.iconOf(com.campsite1191.cove.R.id.action_timestamps, true))
         assertEquals(startOrder(com.campsite1191.cove.R.id.action_info) + 1, startOrder(com.campsite1191.cove.R.id.action_timestamps))
         assertEquals(startOrder(com.campsite1191.cove.R.id.action_timestamps) + 1, startOrder(com.campsite1191.cove.R.id.action_video_links))
     }
@@ -67,8 +67,8 @@ class ModernActionStyleTest {
     @Test
     fun videoLinks_afterTheTimestamps() {
         assertEquals(ModernActionStyle.GROUP_LEFT, ModernActionStyle.groupOf(com.campsite1191.cove.R.id.action_video_links, false))
-        assertEquals(R.drawable.modern_ic_video_links, ModernActionStyle.iconOf(com.campsite1191.cove.R.id.action_video_links, false))
-        assertEquals(R.drawable.modern_ic_video_links_filled, ModernActionStyle.iconOf(com.campsite1191.cove.R.id.action_video_links, true))
+        assertEquals(R.drawable.ic_video_links, ModernActionStyle.iconOf(com.campsite1191.cove.R.id.action_video_links, false))
+        assertEquals(R.drawable.ic_video_links_filled, ModernActionStyle.iconOf(com.campsite1191.cove.R.id.action_video_links, true))
         assertEquals(startOrder(com.campsite1191.cove.R.id.action_timestamps) + 1, startOrder(com.campsite1191.cove.R.id.action_video_links))
         assertEquals(startOrder(com.campsite1191.cove.R.id.action_video_links) + 1, startOrder(com.campsite1191.cove.R.id.action_subscribe))
     }
@@ -79,8 +79,8 @@ class ModernActionStyleTest {
     @Test
     fun clocks_onTheRight() {
         assertEquals(ModernActionStyle.GROUP_OTHER, ModernActionStyle.groupOf(com.campsite1191.cove.R.id.action_clocks, false))
-        assertEquals(R.drawable.modern_ic_schedule, ModernActionStyle.iconOf(com.campsite1191.cove.R.id.action_clocks, false))
-        assertEquals(R.drawable.modern_ic_schedule_filled, ModernActionStyle.iconOf(com.campsite1191.cove.R.id.action_clocks, true))
+        assertEquals(R.drawable.ic_schedule, ModernActionStyle.iconOf(com.campsite1191.cove.R.id.action_clocks, false))
+        assertEquals(R.drawable.ic_schedule_filled, ModernActionStyle.iconOf(com.campsite1191.cove.R.id.action_clocks, true))
     }
 
     /**
@@ -89,8 +89,8 @@ class ModernActionStyleTest {
     @Test
     fun audioOnly_onTheRight() {
         assertEquals(ModernActionStyle.GROUP_OTHER, ModernActionStyle.groupOf(com.campsite1191.cove.R.id.action_audio_only, false))
-        assertEquals(R.drawable.modern_ic_headphones, ModernActionStyle.iconOf(com.campsite1191.cove.R.id.action_audio_only, false))
-        assertEquals(R.drawable.modern_ic_headphones_filled, ModernActionStyle.iconOf(com.campsite1191.cove.R.id.action_audio_only, true))
+        assertEquals(R.drawable.ic_headphones, ModernActionStyle.iconOf(com.campsite1191.cove.R.id.action_audio_only, false))
+        assertEquals(R.drawable.ic_headphones_filled, ModernActionStyle.iconOf(com.campsite1191.cove.R.id.action_audio_only, true))
     }
 
     /**

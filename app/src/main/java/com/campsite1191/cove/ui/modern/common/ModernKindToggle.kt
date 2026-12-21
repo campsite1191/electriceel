@@ -11,7 +11,7 @@ import com.campsite1191.cove.R
 object ModernKindToggle {
     @JvmStatic
     fun show(toggle: ImageView, isShorts: Boolean) {
-        toggle.setImageResource(if (isShorts) R.drawable.modern_ic_shorts else R.drawable.modern_ic_smart_display)
+        toggle.setImageResource(if (isShorts) R.drawable.ic_shorts else R.drawable.ic_smart_display)
         toggle.contentDescription = toggle.context.getString(
             if (isShorts) CommonR.string.header_shorts else CommonR.string.context_menu_videos,
         )

@@ -2,7 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="@dimen/modern_subs_column_width"
     android:layout_height="@dimen/modern_subs_item_height"
-    android:background="@drawable/modern_suggestion_bg"
+    android:background="@drawable/suggestion_bg"
     android:focusable="true"
     android:focusableInTouchMode="true"
     android:gravity="center_vertical"
@@ -27,6 +27,6 @@
         android:fontFamily="sans-serif-medium"
         android:includeFontPadding="false"
         android:singleLine="true"
-        android:textColor="@color/modern_pill_text"
+        android:textColor="@color/pill_text"
         android:textSize="@dimen/modern_rail_label_size" />
 </LinearLayout>

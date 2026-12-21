@@ -386,7 +386,7 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
         kindToggle.setOrbIcon(
             ContextCompat.getDrawable(
                 context,
-                if (isShortsShown) R.drawable.modern_ic_shorts else R.drawable.modern_ic_smart_display
+                if (isShortsShown) R.drawable.ic_shorts else R.drawable.ic_smart_display
             )
         )
         kindToggle.contentDescription = context.getString(

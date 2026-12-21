@@ -21,7 +21,7 @@ private const val AVATAR_UNFOCUSED_ALPHA = 0.65f
  * Round icon buttons, text pills and channel avatar of the modern player controls.
  */
 class ModernControlButtonPresenterSelector(tooltipsEnabled: Boolean) :
-    ControlButtonPresenterSelector(tooltipsEnabled, R.layout.modern_control_button, R.layout.modern_control_button) {
+    ControlButtonPresenterSelector(tooltipsEnabled, R.layout.control_button, R.layout.control_button) {
     private val presenter = ModernControlButtonPresenter()
 
     override fun getPrimaryPresenter(): Presenter = presenter
@@ -32,7 +32,7 @@ class ModernControlButtonPresenterSelector(tooltipsEnabled: Boolean) :
 
     override fun getPresenters(): Array<Presenter> = arrayOf<Presenter>(presenter)
 
-    private class ModernControlButtonPresenter : ControlButtonPresenter(R.layout.modern_control_button) {
+    private class ModernControlButtonPresenter : ControlButtonPresenter(R.layout.control_button) {
         override fun onBindViewHolder(viewHolder: ViewHolder, item: Any?) {
             super.onBindViewHolder(viewHolder, item)
 
@@ -68,9 +68,9 @@ class ModernControlButtonPresenterSelector(tooltipsEnabled: Boolean) :
             button.setBackgroundResource(
                 when {
                     // The play/pause is the primary control: it keeps its larger circle but sits on the pill surface
-                    action is PlaybackControlsRow.PlayPauseAction -> R.drawable.modern_player_play_bg
-                    grouped -> R.drawable.modern_player_button_bg_grouped
-                    else -> R.drawable.modern_player_button_bg
+                    action is PlaybackControlsRow.PlayPauseAction -> R.drawable.player_play_bg
+                    grouped -> R.drawable.player_button_bg_grouped
+                    else -> R.drawable.player_button_bg
                 },
             )
             applyIcon(icon, action, actionId, shape, res)
@@ -100,12 +100,12 @@ class ModernControlButtonPresenterSelector(tooltipsEnabled: Boolean) :
             val iconRes = when {
                 action is PlaybackControlsRow.PlayPauseAction ->
                     if (action.index == PlaybackControlsRow.PlayPauseAction.INDEX_PLAY) {
-                        R.drawable.modern_ic_play_arrow_filled
+                        R.drawable.ic_play_arrow_filled
                     } else {
-                        R.drawable.modern_ic_pause_filled
+                        R.drawable.ic_pause_filled
                     }
-                action is PlaybackControlsRow.SkipNextAction -> R.drawable.modern_ic_skip_next_filled
-                action is PlaybackControlsRow.SkipPreviousAction -> R.drawable.modern_ic_skip_previous_filled
+                action is PlaybackControlsRow.SkipNextAction -> R.drawable.ic_skip_next_filled
+                action is PlaybackControlsRow.SkipPreviousAction -> R.drawable.ic_skip_previous_filled
                 actionId == CommonR.id.action_repeat && action is PlaybackControlsRow.MultiAction ->
                     ModernActionStyle.playbackModeIconOf(action.index)
                 else -> ModernActionStyle.iconOf(actionId, isActive(action))

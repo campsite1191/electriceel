@@ -375,7 +375,7 @@ private fun TopBar(
                     contentAlignment = Alignment.Center,
                 ) {
                     Image(
-                        painter = painterResource(R.drawable.modern_ic_mic),
+                        painter = painterResource(R.drawable.ic_mic),
                         contentDescription = context.getString(CommonR.string.settings_search),
                         colorFilter = ColorFilter.tint(if (micFocused) onFocusedPill else inactive),
                         modifier = Modifier.size(ModernTokens.Icon.inline),
@@ -427,7 +427,7 @@ private fun TopBar(
             if (state.kindToggleVisible) {
                 TopBarCircle(
                     context = context,
-                    iconRes = if (state.kindToggleShorts) R.drawable.modern_ic_shorts else R.drawable.modern_ic_smart_display,
+                    iconRes = if (state.kindToggleShorts) R.drawable.ic_shorts else R.drawable.ic_smart_display,
                     description = context.getString(if (state.kindToggleShorts) CommonR.string.header_shorts else CommonR.string.context_menu_videos),
                     enabled = state.searchGroupVisible,
                     inactive = inactive,
@@ -589,7 +589,7 @@ private fun BackgroundVideoPill(
         horizontalArrangement = Arrangement.spacedBy(ModernTokens.Control.iconGap),
     ) {
         Image(
-            painter = painterResource(R.drawable.modern_ic_picture_in_picture),
+            painter = painterResource(R.drawable.ic_picture_in_picture),
             contentDescription = null,
             colorFilter = ColorFilter.tint(if (focused) onFocusedPill else secondary),
             modifier = Modifier.size(ModernTokens.Icon.inline),
@@ -662,7 +662,7 @@ private fun Rail(
         // Account item: avatar 36dp at rail top, name beside it
         if (state.accountVisible) {
             RailItem(
-                iconRes = R.drawable.modern_ic_account_circle,
+                iconRes = R.drawable.ic_account_circle,
                 iconSize = ModernTokens.Icon.avatar,
                 iconStart = ModernTokens.Rail.avatarStart,
                 label = state.accountName,

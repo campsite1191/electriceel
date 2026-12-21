@@ -279,7 +279,7 @@ class ModernDialogPageView(
         themeLight = ModernColorScheme.isLight(activity)
         previewLight = themeLight
         applyPageBackground()
-        LayoutInflater.from(activity).inflate(R.layout.modern_dialog_page, this, true)
+        LayoutInflater.from(activity).inflate(R.layout.dialog_page, this, true)
 
         titleView = findViewById(R.id.modern_dialog_page_title)
         menus = findViewById(R.id.modern_dialog_page_menus)
@@ -979,7 +979,7 @@ class ModernDialogPageView(
             if (opensPage(category)) {
                 row.summary = summary(category)
                 row.opens = true
-                row.indicator = R.drawable.modern_ic_chevron_right
+                row.indicator = R.drawable.ic_chevron_right
                 row.onClick = Runnable { openList(category) }
             } else if (category.type == OptionCategory.TYPE_SINGLE_SWITCH && items.isNotEmpty()) {
                 val item = items[0]
@@ -1000,7 +1000,7 @@ class ModernDialogPageView(
                 row.disabled = isDisabled(item)
                 // Opens a menu (e.g. Order of the Home rows)
                 row.opens = item.isMenu()
-                row.indicator = if (item.isMenu()) R.drawable.modern_ic_chevron_right else 0
+                row.indicator = if (item.isMenu()) R.drawable.ic_chevron_right else 0
                 row.onClick = if (item.isNote()) null else Runnable { item.onSelect(true) }
                 // Its work running (e.g. Check for updates): the page is told when it starts and ends
                 val busyState = item.getBusyState()
@@ -1067,7 +1067,7 @@ class ModernDialogPageView(
             // Opens a menu of its own: never checked (see DependentListPreference.setMenu)
             if (item.isMenu()) {
                 row.opens = true
-                row.indicator = R.drawable.modern_ic_chevron_right
+                row.indicator = R.drawable.ic_chevron_right
                 row.onClick = Runnable { item.onSelect(false) }
                 rows.add(row)
                 continue
@@ -1075,7 +1075,7 @@ class ModernDialogPageView(
 
             when (category.type) {
                 OptionCategory.TYPE_RADIO_LIST -> {
-                    row.indicator = if (item === radioSelected(category)) R.drawable.modern_ic_check else 0
+                    row.indicator = if (item === radioSelected(category)) R.drawable.ic_check else 0
                     row.checked = item === radioSelected(category)
                     row.role = ModernOptionRow.ROLE_RADIO
                     row.swatchId = item.getSwatchId()
@@ -1097,7 +1097,7 @@ class ModernDialogPageView(
                     if (item.getRadio() != null) {
                         // One of a group in the list: checked, it unchecks the others (see toggle)
                         row.role = ModernOptionRow.ROLE_RADIO
-                        row.indicator = if (item.isSelected()) R.drawable.modern_ic_check else 0
+                        row.indicator = if (item.isSelected()) R.drawable.ic_check else 0
                     } else {
                         // An item that's a setting of its own is a switch (see OptionItem.setToggle)
                         row.role = if (item.isToggle()) ModernOptionRow.ROLE_SWITCH else ModernOptionRow.ROLE_CHECKBOX
@@ -1507,7 +1507,7 @@ class ModernDialogPageView(
                 return SwatchHolder(SwatchTile(parent.context), this)
             }
 
-            val layout = if (isCard) R.layout.modern_settings_row else R.layout.modern_dialog_page_row
+            val layout = if (isCard) R.layout.settings_row else R.layout.dialog_page_row
             return RowHolder(LayoutInflater.from(parent.context).inflate(layout, parent, false), this)
         }
 
@@ -1545,9 +1545,9 @@ class ModernDialogPageView(
         private var light: Boolean = themeLight
 
         init {
-            ImageViewCompat.setImageTintList(indicator, ContextCompat.getColorStateList(view.context, R.color.modern_pill_text))
+            ImageViewCompat.setImageTintList(indicator, ContextCompat.getColorStateList(view.context, R.color.pill_text))
             // As the icon: dark on the white pill of the focused row
-            busy.indeterminateTintList = ContextCompat.getColorStateList(view.context, R.color.modern_pill_text)
+            busy.indeterminateTintList = ContextCompat.getColorStateList(view.context, R.color.pill_text)
 
             // A card: its title and value beside, as a settings screen's focused card's
             if (isCard) {
@@ -1658,13 +1658,13 @@ class ModernDialogPageView(
             val tone = toneContext(light)
             itemView.background = ContextCompat.getDrawable(
                 tone,
-                if (isCard) R.drawable.modern_settings_row_bg else R.drawable.modern_dialog_page_row_bg
+                if (isCard) R.drawable.settings_row_bg else R.drawable.dialog_page_row_bg
             )
-            val pillText = ContextCompat.getColorStateList(tone, R.color.modern_pill_text)
+            val pillText = ContextCompat.getColorStateList(tone, R.color.pill_text)
             rowTitle.setTextColor(pillText)
             ImageViewCompat.setImageTintList(indicator, pillText)
             busy.indeterminateTintList = pillText
-            summaryView.setTextColor(ContextCompat.getColorStateList(tone, R.color.modern_pref_summary))
+            summaryView.setTextColor(ContextCompat.getColorStateList(tone, R.color.pref_summary))
             separatorView.setBackgroundColor(ModernColorScheme.surface10(tone))
         }
     }
@@ -1691,7 +1691,7 @@ class ModernDialogPageView(
 
             val badge = resources.getDimensionPixelSize(R.dimen.modern_swatch_check_size)
             check = ImageView(view.context)
-            check.setImageResource(R.drawable.modern_ic_check)
+            check.setImageResource(R.drawable.ic_check)
             ImageViewCompat.setImageTintList(check, ColorStateList.valueOf(Color.WHITE))
             val padding = badge / 6
             check.setPadding(padding, padding, padding, padding)

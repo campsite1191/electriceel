@@ -78,7 +78,7 @@ class ChatItemMessage {
         private fun likes(likeCount: String): CharSequence {
             // The icon leads, as in the player's metadata line
             val result = SpannableString(" " + Helpers.NON_BREAKING_SPACE + likeCount)
-            result.setSpan(ChatIconSpan(R.drawable.modern_ic_thumb_up), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            result.setSpan(ChatIconSpan(R.drawable.ic_thumb_up), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
 
             return result
         }
@@ -95,7 +95,7 @@ class ChatItemMessage {
             }
 
             val badge = SpannableString(" ")
-            badge.setSpan(ChatIconSpan(R.drawable.modern_ic_check_circle_filled), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            badge.setSpan(ChatIconSpan(R.drawable.ic_check_circle_filled), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
 
             return TextUtils.concat(authorName, badge)
         }

@@ -21,7 +21,7 @@ import com.campsite1191.cove.presenter.VideoCardPresenter
 class ModernChannelItemPresenter : Presenter() {
     override fun onCreateViewHolder(parent: ViewGroup): ViewHolder {
         return ViewHolder(
-            LayoutInflater.from(parent.context).inflate(R.layout.modern_subscription_channel, parent, false),
+            LayoutInflater.from(parent.context).inflate(R.layout.subscription_channel, parent, false),
         )
     }
 

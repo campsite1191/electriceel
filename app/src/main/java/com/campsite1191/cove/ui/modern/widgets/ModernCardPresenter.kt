@@ -79,7 +79,7 @@ class ModernCardPresenter @JvmOverloads constructor(
             roundedCorners = MainUIData.instance(context).isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS)
         }
 
-        val card = LayoutInflater.from(context).inflate(R.layout.modern_video_card, parent, false) as ModernVideoCard
+        val card = LayoutInflater.from(context).inflate(R.layout.video_card, parent, false) as ModernVideoCard
 
         if (widthResId != 0) {
             card.setThumbSize(

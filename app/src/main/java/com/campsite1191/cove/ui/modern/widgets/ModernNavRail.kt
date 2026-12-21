@@ -239,15 +239,15 @@ class ModernNavRail(context: Context) : FrameLayout(context) {
 
         if (url == null) {
             Glide.with(context).clear(icon)
-            icon.setImageResource(R.drawable.modern_ic_account_circle)
+            icon.setImageResource(R.drawable.ic_account_circle)
         } else {
             val version = ImageRefresh.getVersion(context, url)
             var request: RequestBuilder<Drawable> = Glide.with(context)
                 .load(url)
                 .signature(ImageRefresh.getSignature(version))
                 .transform(CircleCrop())
-            request = if (shown != null) request.placeholder(shown) else request.placeholder(R.drawable.modern_ic_account_circle)
-            request.error(R.drawable.modern_ic_account_circle)
+            request = if (shown != null) request.placeholder(shown) else request.placeholder(R.drawable.ic_account_circle)
+            request.error(R.drawable.ic_account_circle)
                 .listener(object : RequestListener<Drawable> {
                     override fun onLoadFailed(
                         @Nullable e: GlideException?,
@@ -393,13 +393,13 @@ class ModernNavRail(context: Context) : FrameLayout(context) {
     }
 
     private fun createItem(entry: Entry): View {
-        val item = LayoutInflater.from(context).inflate(R.layout.modern_rail_item, this, false)
+        val item = LayoutInflater.from(context).inflate(R.layout.rail_item, this, false)
         item.tag = entry
         val label = item.findViewById<TextView>(R.id.modern_rail_label)
 
         when (entry.type) {
             TYPE_ACCOUNT -> {
-                (item.findViewById<ImageView>(R.id.modern_rail_icon)).setImageResource(R.drawable.modern_ic_account_circle)
+                (item.findViewById<ImageView>(R.id.modern_rail_icon)).setImageResource(R.drawable.ic_account_circle)
                 item.setOnClickListener {
                     // Now, not after the focus delay: the account picker takes the focus, which would cancel it
                     showTopSection()
@@ -540,7 +540,7 @@ class ModernNavRail(context: Context) : FrameLayout(context) {
             // Expanded: the focused section shows the filled icon right away
             val filled = entry.type == TYPE_SECTION && (if (expanded && focusedEntry != null) focused else entry.id == selectedId)
 
-            item.setBackgroundResource(if (pill) R.drawable.modern_rail_pill else 0)
+            item.setBackgroundResource(if (pill) R.drawable.rail_pill else 0)
 
             val color = if (pill) onLightColor else if (expanded || filled) primaryColor else inactiveColor
             val icon = item.findViewById<ImageView>(R.id.modern_rail_icon)

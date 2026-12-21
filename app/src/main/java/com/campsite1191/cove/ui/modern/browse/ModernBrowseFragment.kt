@@ -142,7 +142,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
             }
         }
 
-        val frame = inflater.inflate(R.layout.modern_browse, root, false)
+        val frame = inflater.inflate(R.layout.browse, root, false)
         root.addView(frame)
         content = frame.findViewById(R.id.modern_browse_content)
         val topBar = frame.findViewById<View>(R.id.modern_browse_top_bar)

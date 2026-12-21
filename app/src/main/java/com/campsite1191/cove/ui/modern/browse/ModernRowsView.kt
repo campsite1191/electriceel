@@ -237,7 +237,7 @@ class ModernRowsView(
     private inner class ShelvesAdapter : RecyclerView.Adapter<ShelfViewHolder>() {
         @NonNull
         override fun onCreateViewHolder(@NonNull parent: ViewGroup, viewType: Int): ShelfViewHolder {
-            val view = LayoutInflater.from(parent.context).inflate(R.layout.modern_shelf, parent, false)
+            val view = LayoutInflater.from(parent.context).inflate(R.layout.shelf, parent, false)
             return ShelfViewHolder(view)
         }
 

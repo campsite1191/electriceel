@@ -221,7 +221,7 @@ class ModernVideoCard @JvmOverloads constructor(
         if (VideoCardPresenter.isBadgeHighlighted(video)) {
             durationBox.background = ModernColorScheme.liveBackground(context)
         } else {
-            durationBox.setBackgroundResource(R.drawable.modern_duration_bg)
+            durationBox.setBackgroundResource(R.drawable.duration_bg)
         }
         durationIcon.visibility = if (cardKind == KIND_PLAYLIST) View.VISIBLE else View.GONE
         durationBox.visibility = if (cardKind == KIND_CHANNEL || TextUtils.isEmpty(duration.text)) View.GONE else View.VISIBLE
@@ -474,7 +474,7 @@ class ModernVideoCard @JvmOverloads constructor(
         line1.setTextColor(secondaryColor)
         line2.setTextColor(secondaryColor)
         label.setTextColor(secondaryColor)
-        label.setBackgroundResource(R.drawable.modern_badge_bg)
+        label.setBackgroundResource(R.drawable.badge_bg)
         // A tab: its name and its icon as the title of the other tiles
         val tabColor = primaryColor
         tabTitle.setTextColor(tabColor)

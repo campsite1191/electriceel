@@ -14,7 +14,7 @@
         android:id="@+id/modern_card_thumb_frame"
         android:layout_width="@dimen/modern_tile_width_row"
         android:layout_height="@dimen/modern_tile_thumb_height_row"
-        android:background="@drawable/modern_thumb_placeholder"
+        android:background="@drawable/thumb_placeholder"
         android:layoutDirection="ltr">
 
         <ImageView
@@ -63,7 +63,7 @@
             android:layout_gravity="bottom|end"
             android:layout_marginEnd="@dimen/modern_duration_margin"
             android:layout_marginBottom="@dimen/modern_duration_margin"
-            android:background="@drawable/modern_duration_bg"
+            android:background="@drawable/duration_bg"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingStart="@dimen/modern_badge_padding_h"
@@ -75,7 +75,7 @@
                 android:layout_height="@dimen/modern_badge_icon_size"
                 android:layout_marginEnd="@dimen/modern_badge_padding_h"
                 android:importantForAccessibility="no"
-                android:src="@drawable/modern_ic_playlist_play"
+                android:src="@drawable/ic_playlist_play"
                 android:visibility="gone" />
 
             <TextView
@@ -143,7 +143,7 @@
             android:layout_width="wrap_content"
             android:layout_height="@dimen/modern_badge_height"
             android:layout_marginEnd="@dimen/modern_badge_padding_h"
-            android:background="@drawable/modern_badge_bg"
+            android:background="@drawable/badge_bg"
             android:fontFamily="sans-serif-medium"
             android:gravity="center"
             android:includeFontPadding="false"

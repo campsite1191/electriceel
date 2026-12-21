@@ -98,7 +98,7 @@ class ModernSearchFragment : Fragment(), SearchView {
         @Nullable container: ViewGroup?,
         @Nullable savedInstanceState: Bundle?
     ): View {
-        val root = inflater.inflate(R.layout.modern_search, container, false)
+        val root = inflater.inflate(R.layout.search, container, false)
         page = root.findViewById(R.id.modern_search_page)
         field = root.findViewById(R.id.modern_search_field)
         suggestionsView = root.findViewById(R.id.modern_search_suggestions)
@@ -395,7 +395,7 @@ class ModernSearchFragment : Fragment(), SearchView {
     }
 
     private fun addSuggestion(tag: Tag) {
-        val item = LayoutInflater.from(context).inflate(R.layout.modern_search_suggestion, suggestionsView, false)
+        val item = LayoutInflater.from(context).inflate(R.layout.search_suggestion, suggestionsView, false)
         (item.findViewById<TextView>(R.id.modern_suggestion_text)).text = tag.tag
         item.tag = tag
         item.setOnClickListener { startSearchOrFocus(tag.tag) }

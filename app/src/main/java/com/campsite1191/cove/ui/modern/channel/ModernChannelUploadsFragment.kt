@@ -123,9 +123,9 @@ class ModernChannelUploadsFragment : Fragment(), ChannelUploadsView {
         val searchGroup = LinearLayout(requireContext())
         searchGroup.orientation = LinearLayout.HORIZONTAL
         searchGroup.clipChildren = false
-        inflater.inflate(R.layout.modern_search_box, searchGroup, true)
+        inflater.inflate(R.layout.search_box, searchGroup, true)
         // After the search box, as on the main screen
-        kindToggle = inflater.inflate(R.layout.modern_kind_toggle, searchGroup, false) as ImageView
+        kindToggle = inflater.inflate(R.layout.kind_toggle, searchGroup, false) as ImageView
         searchGroup.addView(kindToggle)
         kindToggle!!.setOnClickListener { presenter.toggleKind() }
         searchGroup.visibility = View.INVISIBLE

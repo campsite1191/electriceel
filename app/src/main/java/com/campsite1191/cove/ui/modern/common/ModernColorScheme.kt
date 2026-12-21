@@ -460,7 +460,7 @@ object ModernColorScheme {
     @JvmStatic
     fun liveBackground(context: Context): Drawable {
         val background = DrawableCompat.wrap(
-            ContextCompat.getDrawable(context, R.drawable.modern_live_bg)!!.mutate(),
+            ContextCompat.getDrawable(context, R.drawable.live_bg)!!.mutate(),
         )
         DrawableCompat.setTint(background, ContextCompat.getColor(context, CommonR.color.dark_red))
         return background

@@ -416,7 +416,7 @@ private fun PlayPause(
         ) {
             Icon(
                 painter = painterResource(
-                    if (playPause.showPlay) R.drawable.modern_ic_play_arrow_filled else R.drawable.modern_ic_pause_filled,
+                    if (playPause.showPlay) R.drawable.ic_play_arrow_filled else R.drawable.ic_pause_filled,
                 ),
                 contentDescription = stringResource(
                     if (playPause.showPlay) {

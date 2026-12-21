@@ -115,7 +115,7 @@ class ModernAccountPickerView @JvmOverloads constructor(
     }
 
     private fun addTile(gap: Int): View {
-        val tile = LayoutInflater.from(context).inflate(R.layout.modern_account_tile, accountsView, false)
+        val tile = LayoutInflater.from(context).inflate(R.layout.account_tile, accountsView, false)
         val params = tile.layoutParams as LinearLayout.LayoutParams
         if (accountsView.childCount > 0) {
             params.marginStart = gap
@@ -157,9 +157,9 @@ class ModernAccountPickerView @JvmOverloads constructor(
         request = if (shown != null) {
             request.placeholder(shown)
         } else {
-            request.placeholder(R.drawable.modern_ic_account_circle)
+            request.placeholder(R.drawable.ic_account_circle)
         }
-        request.error(R.drawable.modern_ic_account_circle)
+        request.error(R.drawable.ic_account_circle)
             .listener(object : RequestListener<Drawable> {
                 override fun onLoadFailed(
                     e: GlideException?,
@@ -282,7 +282,7 @@ class ModernAccountPickerView @JvmOverloads constructor(
         @JvmStatic
         fun inflate(parent: ViewGroup): ModernAccountPickerView {
             return LayoutInflater.from(parent.context)
-                .inflate(R.layout.modern_account_picker, parent, false) as ModernAccountPickerView
+                .inflate(R.layout.account_picker, parent, false) as ModernAccountPickerView
         }
     }
 }

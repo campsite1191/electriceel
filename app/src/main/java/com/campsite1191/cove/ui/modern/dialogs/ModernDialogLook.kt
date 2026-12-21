@@ -201,7 +201,7 @@ open class ModernDialogLook protected constructor(
         val dp = res.displayMetrics.density
         val checkSize = (CHECK_SIZE_DP * dp).roundToInt()
         val checkGap = (CHECK_GAP_DP * dp).roundToInt()
-        val check = ContextCompat.getDrawable(choice.context, R.drawable.modern_ic_check)
+        val check = ContextCompat.getDrawable(choice.context, R.drawable.ic_check)
         val checkState = StateListDrawable()
 
         if (check != null) {

@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="@dimen/modern_search_suggestion_height"
-    android:background="@drawable/modern_suggestion_bg"
+    android:background="@drawable/suggestion_bg"
     android:focusable="true"
     android:focusableInTouchMode="true">
 
@@ -14,8 +14,8 @@
         android:layout_marginStart="@dimen/modern_search_suggestion_icon_start"
         android:duplicateParentState="true"
         android:importantForAccessibility="no"
-        android:src="@drawable/modern_ic_search"
-        app:tint="@color/modern_pill_text" />
+        android:src="@drawable/ic_search"
+        app:tint="@color/pill_text" />
 
     <TextView
         android:id="@+id/modern_suggestion_text"
@@ -28,7 +28,7 @@
         android:includeFontPadding="false"
         android:singleLine="true"
         android:textAlignment="viewStart"
-        android:textColor="@color/modern_pill_text"
+        android:textColor="@color/pill_text"
         android:textSize="@dimen/modern_rail_label_size"
         android:textStyle="bold" />
 </FrameLayout>

@@ -54,7 +54,7 @@ class ModernPlayerTopBarTest {
 
     @Test
     fun measureMetaIconInk_keepsTheThinOutlineGlyphsFullBounds() {
-        val ink = metaIconInk(R.drawable.modern_ic_play_arrow)
+        val ink = metaIconInk(R.drawable.ic_play_arrow)
 
         // The path's outer triangle spans x 320..734 and y 222..732 of the 960 viewport
         assertEquals(0.332f, ink[0], 0.005f)
@@ -65,9 +65,9 @@ class ModernPlayerTopBarTest {
 
     @Test
     fun viewsArrow_inkIsAsTallAsDigitsWithTheSameGap() {
-        val ink = metaIconInk(R.drawable.modern_ic_play_arrow)
+        val ink = metaIconInk(R.drawable.ic_play_arrow)
         val icon = SpannableString(" ").apply {
-            setSpan(IconSpan(R.drawable.modern_ic_play_arrow, ink), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            setSpan(IconSpan(R.drawable.ic_play_arrow, ink), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
         val line = TextUtils.concat("• ", icon, " 23M")
         val glyphs = glyphs(render(line))
