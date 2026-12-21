@@ -1,20 +1,25 @@
 package com.campsite1191.cove.presenter
 
-import android.annotation.SuppressLint
 import android.content.Context
 import com.campsite1191.cove.R
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.view.KeywordWordsView
 import com.campsite1191.cove.manager.KeywordFilter
 import com.campsite1191.cove.config.prefs.KeywordFilterData
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Collections
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * Many words to pick keywords from (e.g. the words of a feed) on the whole screen, a tab per letter.
  * A checked word hides the videos with it in the title.
  */
-class KeywordWordsPresenter private constructor(context: Context?) : BasePresenter<KeywordWordsView>(context) {
-    private val data: KeywordFilterData = KeywordFilterData.instance(context)
+@Singleton
+class KeywordWordsPresenter @Inject constructor(
+    @ApplicationContext context: Context,
+    private val data: KeywordFilterData,
+) : BasePresenter<KeywordWordsView>(context) {
     private var title: String? = null
     private var words: List<String> = Collections.emptyList()
     private var onClose: Runnable? = null
@@ -75,19 +80,5 @@ class KeywordWordsPresenter private constructor(context: Context?) : BasePresent
             context.getString(R.string.keyword_filter_words_description, count),
             KeywordFilter.groupByLetter(words)
         )
-    }
-
-    companion object {
-        @SuppressLint("StaticFieldLeak")
-        private var instance: KeywordWordsPresenter? = null
-
-        @JvmStatic
-        fun instance(context: Context?): KeywordWordsPresenter {
-            val current = instance ?: KeywordWordsPresenter(context).also { instance = it }
-
-            current.context = context
-
-            return current
-        }
     }
 }

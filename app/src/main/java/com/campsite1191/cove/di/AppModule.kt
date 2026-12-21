@@ -3,6 +3,7 @@ package com.campsite1191.cove.di
 import android.content.Context
 import com.campsite1191.cove.config.prefs.AppPrefs
 import com.campsite1191.cove.config.prefs.DeArrowData
+import com.campsite1191.cove.config.prefs.KeywordFilterData
 import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
 import com.campsite1191.cove.media.mediaserviceinterfaces.SignInService
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
@@ -29,6 +30,11 @@ object AppModule {
     @Provides
     @Singleton
     fun provideDeArrowData(@ApplicationContext context: Context): DeArrowData = DeArrowData.instance(context)
+
+    @Provides
+    @Singleton
+    fun provideKeywordFilterData(@ApplicationContext context: Context): KeywordFilterData =
+        KeywordFilterData.instance(context)
 
     @Provides
     @Singleton

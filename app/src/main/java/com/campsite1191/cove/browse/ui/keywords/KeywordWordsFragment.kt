@@ -19,11 +19,14 @@ import androidx.recyclerview.widget.RecyclerView
 import com.campsite1191.cove.R
 import com.campsite1191.cove.presenter.KeywordWordsPresenter
 import com.campsite1191.cove.view.KeywordWordsView
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 /**
  * The words on the whole screen: the letters are tabs above a grid of the words that start with the focused one.
  * The items look the same size in every state, only the colors change.
  */
+@AndroidEntryPoint
 class KeywordWordsFragment : Fragment(), KeywordWordsView {
     private companion object {
         private const val WORD_COLUMNS = 4
@@ -44,7 +47,7 @@ class KeywordWordsFragment : Fragment(), KeywordWordsView {
         }
     }
 
-    private lateinit var mPresenter: KeywordWordsPresenter
+    @Inject lateinit var mPresenter: KeywordWordsPresenter
     private var mTitleView: TextView? = null
     private var mDescriptionView: TextView? = null
     private var mLettersView: HorizontalGridView? = null
@@ -65,7 +68,6 @@ class KeywordWordsFragment : Fragment(), KeywordWordsView {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        mPresenter = KeywordWordsPresenter.instance(context)
         mPresenter.view = this
     }
 

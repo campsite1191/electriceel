@@ -4,7 +4,9 @@ import android.os.Bundle
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.common.LeanbackActivity
 import com.campsite1191.cove.ui.modern.common.ModernColorScheme
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class KeywordWordsActivity : LeanbackActivity() {
     private var fragment: KeywordWordsFragment? = null
 

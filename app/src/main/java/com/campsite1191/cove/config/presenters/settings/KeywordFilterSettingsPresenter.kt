@@ -22,7 +22,7 @@ import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.di.BrowseEntryPoint
-import com.campsite1191.cove.presenter.KeywordWordsPresenter
+import com.campsite1191.cove.di.KeywordWordsEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.manager.KeywordFilter
 import com.campsite1191.cove.manager.MotherActivity
@@ -258,7 +258,7 @@ class KeywordFilterSettingsPresenter private constructor(context: Context) : Bas
         }
 
         // The whole screen: a feed has too many words for the settings panel
-        KeywordWordsPresenter.instance(context).show(
+        KeywordWordsEntryPoint.from(context).show(
             context!!.getString(R.string.keyword_filter_feed_words_title, feed.getTitle()), words,
             Runnable { showOverMenu(Runnable { showFeeds() }) } // Back to the feeds
         )
