@@ -39,16 +39,19 @@ import com.campsite1191.cove.ui.modern.common.ModernColorScheme
 import com.campsite1191.cove.ui.modern.common.ModernSpinner
 import com.campsite1191.cove.ui.modern.common.ModernTheme
 import com.campsite1191.cove.ui.modern.widgets.ModernCardPresenter
+import dagger.hilt.android.AndroidEntryPoint
 import java.util.ArrayList
 import java.util.List
+import javax.inject.Inject
 import kotlin.math.max
 import kotlin.math.min
 
 /**
  * Search page: voice button and query field on top (typed with the system keyboard), suggestions, results below.
  */
+@AndroidEntryPoint
 class ModernSearchFragment : Fragment(), SearchView {
-    private lateinit var presenter: SearchPresenter
+    @Inject lateinit var presenter: SearchPresenter
     private var tagsProvider: MediaServiceSearchTagProvider? = null
     private lateinit var crashRestorer: CrashRestorer
     private lateinit var page: View
@@ -88,7 +91,6 @@ class ModernSearchFragment : Fragment(), SearchView {
         super.onCreate(null)
         crashRestorer = CrashRestorer(context, savedInstanceState)
         isFragmentCreated = true
-        presenter = SearchPresenter.instance(context)
         presenter.view = this
     }
 

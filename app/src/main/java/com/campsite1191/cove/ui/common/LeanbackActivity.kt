@@ -5,7 +5,7 @@ import android.os.Bundle
 import android.util.Log
 import android.view.KeyEvent
 import android.view.WindowManager
-import com.campsite1191.cove.presenter.SearchPresenter
+import com.campsite1191.cove.di.SearchEntryPoint
 import com.campsite1191.cove.playback.autoframerate.ModeSyncManager
 import com.campsite1191.cove.manager.MotherActivity
 import com.campsite1191.cove.config.prefs.GeneralData
@@ -42,7 +42,7 @@ abstract class LeanbackActivity : MotherActivity() {
     }
 
     override fun onSearchRequested(): Boolean {
-        SearchPresenter.instance(this).startSearch(null)
+        SearchEntryPoint.from(this).startSearch(null)
         return true
     }
 

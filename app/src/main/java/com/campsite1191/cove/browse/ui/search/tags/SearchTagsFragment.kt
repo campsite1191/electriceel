@@ -29,15 +29,18 @@ import com.campsite1191.cove.browse.ui.video.HiddenRows
 import com.campsite1191.cove.ui.common.LeanbackActivity
 import com.campsite1191.cove.browse.ui.search.tags.vineyard.SearchTagsFragmentBase
 import com.campsite1191.cove.util.RowContinuation
+import dagger.hilt.android.AndroidEntryPoint
 import java.lang.ref.WeakReference
 import java.util.HashMap
+import javax.inject.Inject
 
+@AndroidEntryPoint
 class SearchTagsFragment : SearchTagsFragmentBase() {
     private companion object {
         private val TAG = SearchTagsFragment::class.java.simpleName
     }
 
-    private lateinit var searchPresenter: SearchPresenter
+    @Inject lateinit var searchPresenter: SearchPresenter
     private lateinit var searchGroupAdapters: HashMap<Int, VideoGroupObjectAdapter>
 
     // The row of each adapter of mSearchGroupAdapters, the hidden ones too
@@ -80,7 +83,6 @@ class SearchTagsFragment : SearchTagsFragmentBase() {
 
         crashRestorer = CrashRestorer(context, savedInstanceState)
         isFragmentCreated = true
-        searchPresenter = SearchPresenter.instance(context)
         searchPresenter.view = this
         cardPresenter = VideoCardPresenter()
         shortsPresenter = ShortsCardPresenter()

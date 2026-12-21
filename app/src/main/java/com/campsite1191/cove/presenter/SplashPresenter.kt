@@ -28,6 +28,7 @@ import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.config.prefs.AccountsData
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.HideContentData
+import com.campsite1191.cove.di.SearchEntryPoint
 import com.campsite1191.cove.util.IntentExtractor
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
@@ -279,7 +280,7 @@ class SplashPresenter private constructor(context: Context?) : BasePresenter<Spl
             val searchText = IntentExtractor.extractSearchText(intent)
 
             if (searchText != null || IntentExtractor.isStartVoiceCommand(intent)) {
-                val searchPresenter = SearchPresenter.instance(context)
+                val searchPresenter = SearchEntryPoint.from(context!!)
                 if (IntentExtractor.isInstantPlayCommand(intent)) {
                     searchPresenter.startPlay(searchText)
                 } else {

@@ -42,12 +42,16 @@ import com.campsite1191.cove.browse.ui.video.MultiVideoGridFragment
 import com.campsite1191.cove.ui.mod.leanback.headers.ExtendedHeadersSupportFragment
 import com.campsite1191.cove.ui.mod.leanback.misc.ProgressBarManager
 import com.campsite1191.cove.ui.widgets.browse.NavigateTitleView
+import dagger.hilt.android.AndroidEntryPoint
 import java.util.HashMap
+import javax.inject.Inject
 
 /*
  * Main class to show BrowseFragment with header and rows of videos
  */
+@AndroidEntryPoint
 open class BrowseFragment : BrowseSupportFragment(), BrowseView {
+    @Inject lateinit var searchPresenter: SearchPresenter
     private lateinit var sectionRowAdapter: ArrayObjectAdapter
     private lateinit var browsePresenter: BrowsePresenter
 
@@ -199,7 +203,7 @@ open class BrowseFragment : BrowseSupportFragment(), BrowseView {
             return
         }
 
-        SearchPresenter.instance(getContext()).startSearch(null)
+        searchPresenter.startSearch(null)
     }
 
     private fun setupFragmentFactory() {

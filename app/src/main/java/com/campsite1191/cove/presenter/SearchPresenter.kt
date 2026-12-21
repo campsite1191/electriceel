@@ -1,6 +1,5 @@
 package com.campsite1191.cove.presenter
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.SearchOptions
@@ -24,11 +23,17 @@ import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.config.prefs.AccountsData
 import com.campsite1191.cove.util.AppDialogUtil
 import com.campsite1191.cove.util.SimpleEditDialog
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Job
 import java.util.ArrayList
+import javax.inject.Inject
+import javax.inject.Singleton
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
-class SearchPresenter private constructor(context: Context?) : BasePresenter<SearchView>(context), VideoGroupPresenter {
+@Singleton
+class SearchPresenter @Inject constructor(
+    @ApplicationContext context: Context,
+) : BasePresenter<SearchView>(context), VideoGroupPresenter {
     private val mBrowseProcessor: BrowseProcessorManager = BrowseProcessorManager(context) { video -> syncItem(video) }
     private var mScrollAction: Job? = null
 
@@ -527,17 +532,5 @@ class SearchPresenter private constructor(context: Context?) : BasePresenter<Sea
 
     companion object {
         private const val TAG = "SearchPresenter"
-
-        @SuppressLint("StaticFieldLeak")
-        private var sInstance: SearchPresenter? = null
-
-        @JvmStatic
-        fun instance(context: Context?): SearchPresenter {
-            val current = sInstance ?: SearchPresenter(context).also { sInstance = it }
-
-            current.context = context
-
-            return current
-        }
     }
 }

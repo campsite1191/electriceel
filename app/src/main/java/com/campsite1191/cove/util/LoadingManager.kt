@@ -6,7 +6,7 @@ import com.campsite1191.cove.presenter.BrowsePresenter
 import com.campsite1191.cove.presenter.ChannelPresenter
 import com.campsite1191.cove.presenter.ChannelUploadsPresenter
 import com.campsite1191.cove.presenter.PlaybackPresenter
-import com.campsite1191.cove.presenter.SearchPresenter
+import com.campsite1191.cove.di.SearchEntryPoint
 import com.campsite1191.cove.view.BrowseView
 import com.campsite1191.cove.view.ChannelUploadsView
 import com.campsite1191.cove.view.ChannelView
@@ -40,7 +40,7 @@ class LoadingManager private constructor() {
                     browseView.showProgressBar(show)
                 }
             } else if (topView == SearchView::class.java) {
-                val searchView: SearchView? = SearchPresenter.instance(context).view
+                val searchView: SearchView? = SearchEntryPoint.from(context).view
 
                 if (searchView != null) {
                     searchView.showProgressBar(show)

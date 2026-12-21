@@ -1021,7 +1021,7 @@ open class PlayerUIController : BasePlayerController() {
 
     private fun onSearchClicked() {
         startTempBackgroundMode(SearchPresenter::class.java)
-        SearchPresenter.instance(getContext()).startSearch(null)
+        getSearchPresenter().startSearch(null)
     }
 
     private fun finishToBackground() {

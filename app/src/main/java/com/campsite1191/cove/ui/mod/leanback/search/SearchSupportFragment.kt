@@ -36,7 +36,7 @@ import androidx.leanback.widget.VerticalGridView
 import com.campsite1191.cove.BuildConfig
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.KeyHelpers
-import com.campsite1191.cove.presenter.SearchPresenter
+import com.campsite1191.cove.di.SearchEntryPoint
 import com.campsite1191.cove.util.MicPermission
 import com.campsite1191.cove.util.TypingCorrection
 
@@ -262,7 +262,7 @@ open class SearchSupportFragment : Fragment() {
 
             // User clicked on tag and tries to edit search query
             if (focused && !TextUtils.isEmpty(getSearchBarText())) {
-                SearchPresenter.instance(v.context).disposeActions()
+                SearchEntryPoint.from(v.context).disposeActions()
             }
 
             if (mIsKeyboardAutoShowEnabled && focused) {

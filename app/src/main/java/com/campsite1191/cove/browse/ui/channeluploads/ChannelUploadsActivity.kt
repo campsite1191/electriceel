@@ -4,7 +4,9 @@ import android.os.Bundle
 import android.view.KeyEvent
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.common.LeanbackActivity
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class ChannelUploadsActivity : LeanbackActivity() {
     private var fragment: ChannelUploadsFragment? = null
 

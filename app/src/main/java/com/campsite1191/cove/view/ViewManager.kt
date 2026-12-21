@@ -19,10 +19,10 @@ import com.campsite1191.cove.presenter.BrowsePresenter
 import com.campsite1191.cove.presenter.ChannelPresenter
 import com.campsite1191.cove.presenter.ChannelUploadsPresenter
 import com.campsite1191.cove.presenter.PlaybackPresenter
-import com.campsite1191.cove.presenter.SearchPresenter
 import com.campsite1191.cove.presenter.SplashPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.playback.autoframerate.ModeSyncManager
+import com.campsite1191.cove.di.SearchEntryPoint
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.manager.MotherActivity
 import com.campsite1191.cove.util.Utils
@@ -483,7 +483,7 @@ class ViewManager private constructor(appContext: Context) {
 
             return when (topView) {
                 BrowseView::class.java -> BrowsePresenter.instance(context)
-                SearchView::class.java -> SearchPresenter.instance(context)
+                SearchView::class.java -> SearchEntryPoint.from(context)
                 ChannelView::class.java -> ChannelPresenter.instance(context)
                 ChannelUploadsView::class.java -> ChannelUploadsPresenter.instance(context)
                 PlaybackView::class.java -> PlaybackPresenter.instance(context)

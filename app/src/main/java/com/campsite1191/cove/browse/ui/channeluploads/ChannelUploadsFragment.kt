@@ -18,12 +18,17 @@ import com.campsite1191.cove.view.ChannelUploadsView
 import com.campsite1191.cove.util.SimpleEditDialog
 import com.campsite1191.cove.browse.ui.video.VideoGridFragment
 import com.campsite1191.cove.ui.mod.leanback.misc.ProgressBarManager
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 /**
  * A channel's uploads or a playlist, as a grid. Over it, the buttons of the classic title (see fragment_channel_uploads): the search
  * button, and a playlist's Videos/Shorts toggle (see ChannelUploadsPresenter.toggleKind) right after it.
  */
+@AndroidEntryPoint
 class ChannelUploadsFragment : VideoGridFragment(), ChannelUploadsView {
+    @Inject lateinit var searchPresenter: SearchPresenter
+
     private companion object {
         private const val SELECTED_ITEM_INDEX = "SelectedItemIndex"
     }
@@ -132,7 +137,7 @@ class ChannelUploadsFragment : VideoGridFragment(), ChannelUploadsView {
      */
     private fun onSearchClicked() {
         if (!mChannelUploadsPresenter.canSearch()) {
-            SearchPresenter.instance(context).startSearch(null)
+            searchPresenter.startSearch(null)
             return
         }
 

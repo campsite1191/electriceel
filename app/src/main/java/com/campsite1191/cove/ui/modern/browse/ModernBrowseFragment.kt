@@ -71,14 +71,18 @@ import com.campsite1191.cove.ui.modern.compose.setModernBrowseShellContent
 import com.campsite1191.cove.ui.modern.search.ModernVoiceSearch
 import com.campsite1191.cove.ui.modern.widgets.ModernCardPresenter
 import com.campsite1191.cove.ui.widgets.time.CornerClocksUpdater
+import dagger.hilt.android.AndroidEntryPoint
 import java.util.ArrayList
+import javax.inject.Inject
 import kotlin.math.max
 import kotlin.math.min
 
 /**
  * Modern main screen: navigation rail, top search bar and the content of the selected section.
  */
+@AndroidEntryPoint
 class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountChangeListener {
+    @Inject lateinit var searchPresenter: SearchPresenter
     private val railModel = RailModel()
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var presenter: BrowsePresenter
@@ -612,7 +616,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
         if (isChannelsSearch || isSectionSearch) {
             showSearchKeyboard()
         } else {
-            SearchPresenter.instance(context).startSearch(null)
+            searchPresenter.startSearch(null)
         }
     }
 
@@ -620,7 +624,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
         if (isChannelsSearch || isSectionSearch) {
             voice.start()
         } else {
-            SearchPresenter.instance(context).startVoice()
+            searchPresenter.startVoice()
         }
     }
 
