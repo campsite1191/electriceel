@@ -2,6 +2,9 @@ package com.campsite1191.cove.di
 
 import android.content.Context
 import com.campsite1191.cove.config.prefs.AppPrefs
+import com.campsite1191.cove.config.prefs.DeArrowData
+import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -19,4 +22,12 @@ object AppModule {
     @Provides
     @Singleton
     fun provideAppPrefs(@ApplicationContext context: Context): AppPrefs = AppPrefs.instance(context)
+
+    @Provides
+    @Singleton
+    fun provideDeArrowData(@ApplicationContext context: Context): DeArrowData = DeArrowData.instance(context)
+
+    @Provides
+    @Singleton
+    fun provideMediaItemService(): MediaItemService = YouTubeServiceManager.instance().getMediaItemService()
 }

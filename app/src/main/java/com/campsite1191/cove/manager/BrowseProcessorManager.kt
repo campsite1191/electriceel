@@ -1,6 +1,7 @@
 package com.campsite1191.cove.manager
 
 import android.content.Context
+import com.campsite1191.cove.di.DeArrowProcessorEntryPoint
 import com.campsite1191.cove.model.VideoGroup
 
 class BrowseProcessorManager(context: Context?, onItemReady: BrowseProcessor.OnItemReady) : BrowseProcessor {
@@ -10,7 +11,7 @@ class BrowseProcessorManager(context: Context?, onItemReady: BrowseProcessor.OnI
      * Only changes cards, never removes one: what hides a video is known before its card is shown (see HiddenVideoResolver)
      */
     init {
-        mProcessors.add(DeArrowProcessor(context!!, onItemReady))
+        mProcessors.add(DeArrowProcessorEntryPoint.from(context).create(onItemReady))
         mProcessors.add(UnlocalizedTitleProcessor(context!!, onItemReady))
     }
 
