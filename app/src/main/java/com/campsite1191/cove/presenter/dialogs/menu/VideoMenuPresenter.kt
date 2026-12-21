@@ -26,6 +26,7 @@ import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.di.BlockedChannelManagerEntryPoint
 import com.campsite1191.cove.di.BrowseEntryPoint
+import com.campsite1191.cove.di.NotInterestedManagerEntryPoint
 import com.campsite1191.cove.presenter.ChannelPresenter
 import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.di.ChannelUploadsEntryPoint
@@ -62,6 +63,7 @@ import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresenter(context) {
     private val mediaItemService: MediaItemService = YouTubeServiceManager.instance().getMediaItemService()
     private val dialogPresenter: AppDialogPresenter = AppDialogEntryPoint.from(context)
+    private val notInterestedManager: NotInterestedManager = NotInterestedManagerEntryPoint.from(context)
     private val serviceManager: MediaServiceManager = getServiceManager()
     private var notInterestedAction: Job? = null
     private var subscribeAction: Job? = null
@@ -653,7 +655,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
 
     private fun removeSuggestedItemAndClose() {
         // Before the callback: the same video goes from the other rows too
-        NotInterestedManager.instance().addVideo(video)
+        notInterestedManager.addVideo(video)
 
         val callback = callback
         if (callback != null) {
@@ -705,7 +707,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
                 { error -> Log.e(TAG, String.format("Mark as 'not interested' error: %s", error?.message)) },
                 {
                     // Before the callback: the channel's videos go from the other rows too
-                    NotInterestedManager.instance().addChannel(video)
+                    notInterestedManager.addChannel(video)
 
                     val callback = callback
                     if (callback != null) {

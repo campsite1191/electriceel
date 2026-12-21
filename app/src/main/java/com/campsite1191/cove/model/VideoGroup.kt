@@ -23,7 +23,7 @@ import com.campsite1191.cove.manager.CollaborationManager
 import com.campsite1191.cove.manager.DuplicateFilter
 import com.campsite1191.cove.manager.KeywordFilter
 import com.campsite1191.cove.manager.MembersVideos
-import com.campsite1191.cove.manager.NotInterestedManager
+import com.campsite1191.cove.di.NotInterestedManagerEntryPoint
 import com.campsite1191.cove.manager.OldVideoFilter
 import com.campsite1191.cove.manager.ShortsDateManager
 import com.campsite1191.cove.manager.WatchLaterManager
@@ -738,7 +738,7 @@ class VideoGroup {
             return false
         }
 
-        return NotInterestedManager.instance().isHidden(video)
+        return NotInterestedManagerEntryPoint.from(GlobalPreferences.context()).isHidden(video)
     }
 
     /**

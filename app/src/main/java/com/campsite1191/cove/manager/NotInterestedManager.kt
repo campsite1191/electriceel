@@ -1,10 +1,13 @@
 package com.campsite1191.cove.manager
 
+import android.content.Context
 import com.campsite1191.cove.di.MediaServiceEntryPoint
-import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.model.Video
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
 import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
@@ -16,14 +19,15 @@ import java.util.concurrent.CopyOnWriteArrayList
  * They're hidden there too (see VideoGroup#isNotInterested) until the app restarts.<br/>
  * Only for the account they were marked with. Marking with another one forgets them.
  */
-class NotInterestedManager private constructor() {
+@Singleton
+class NotInterestedManager @Inject constructor(@ApplicationContext private val mContext: Context) {
     // Read in the background while the groups are created
     private val mVideoIds: MutableSet<String> = Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
     private val mChannels = CopyOnWriteArrayList<Channel>()
     @Volatile
     private var mAccount: String? = null // the one they were marked with
     private var mAccountSource: AccountSource = AccountSource {
-        WatchLaterManager.getAccountKey(MediaServiceEntryPoint.from(GlobalPreferences.context()).getSelectedAccount())
+        WatchLaterManager.getAccountKey(MediaServiceEntryPoint.from(mContext).getSelectedAccount())
     }
 
     fun interface AccountSource {
@@ -136,13 +140,5 @@ class NotInterestedManager private constructor() {
         mVideoIds.clear()
         mChannels.clear()
         mAccount = null
-    }
-
-    companion object {
-        // Not lazy: the groups ask for it in the background
-        private val sInstance = NotInterestedManager()
-
-        @JvmStatic
-        fun instance(): NotInterestedManager = sInstance
     }
 }
