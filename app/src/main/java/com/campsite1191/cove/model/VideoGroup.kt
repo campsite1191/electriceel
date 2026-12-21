@@ -11,9 +11,9 @@ import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.playback.models.service.VideoStateService
 import com.campsite1191.cove.playback.models.service.VideoStateService.State
 import com.campsite1191.cove.manager.AiSListManager
-import com.campsite1191.cove.manager.ChannelGroupFilter
 import com.campsite1191.cove.di.AiSListEntryPoint
 import com.campsite1191.cove.di.BlockedChannelManagerEntryPoint
+import com.campsite1191.cove.di.ChannelGroupFilterEntryPoint
 import com.campsite1191.cove.di.ChildModeEntryPoint
 import com.campsite1191.cove.di.HiddenVideoResolverEntryPoint
 import com.campsite1191.cove.di.StreamedManagerEntryPoint
@@ -897,8 +897,8 @@ class VideoGroup {
             return false
         }
 
-        return (area != -1 && ChannelGroupFilter.isHidden(context, area, video.channelId, video.getAuthor()))
-                || (subscribedArea != -1 && ChannelGroupFilter.isSubscribedHidden(context, subscribedArea, video.channelId, video.getAuthor()))
+        return (area != -1 && ChannelGroupFilterEntryPoint.from(context).isHidden(area, video.channelId, video.getAuthor()))
+                || (subscribedArea != -1 && ChannelGroupFilterEntryPoint.from(context).isSubscribedHidden(subscribedArea, video.channelId, video.getAuthor()))
     }
 
     /**
