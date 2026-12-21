@@ -23,7 +23,7 @@ import coil3.transform.CircleCropTransformation
 import com.campsite1191.cove.R
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
 import com.campsite1191.cove.model.BrowseSection
-import com.campsite1191.cove.presenter.BrowsePresenter
+import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.presenter.dialogs.AccountSelectionPresenter
 import com.campsite1191.cove.presenter.dialogs.QuickTogglePresenter
@@ -224,7 +224,7 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
 
         kindToggleView = findViewById(R.id.kind_toggle_orb)
         kindToggleView?.setOnOrbClickedListener {
-            val presenter = BrowsePresenter.instance(context)
+            val presenter = BrowseEntryPoint.from(context)
             val section: BrowseSection? = presenter.currentSection
 
             if (section != null) {

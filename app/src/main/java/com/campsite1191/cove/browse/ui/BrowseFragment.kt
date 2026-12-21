@@ -53,7 +53,7 @@ import javax.inject.Inject
 open class BrowseFragment : BrowseSupportFragment(), BrowseView {
     @Inject lateinit var searchPresenter: SearchPresenter
     private lateinit var sectionRowAdapter: ArrayObjectAdapter
-    private lateinit var browsePresenter: BrowsePresenter
+    @Inject lateinit var browsePresenter: BrowsePresenter
 
     // Made again on resume: its type changed while the state was saved (see recreateSection)
     private var pendingSection: BrowseSection? = null
@@ -78,7 +78,6 @@ open class BrowseFragment : BrowseSupportFragment(), BrowseView {
 
         sections = HashMap()
         handler = Handler()
-        browsePresenter = BrowsePresenter.instance(context)
         browsePresenter.view = this
         progressBarManager = ProgressBarManager()
 

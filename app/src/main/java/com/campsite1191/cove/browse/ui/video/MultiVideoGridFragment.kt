@@ -13,7 +13,7 @@ import androidx.leanback.widget.RowPresenter
 import androidx.leanback.widget.VerticalGridPresenter
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
-import com.campsite1191.cove.presenter.BrowsePresenter
+import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.interfaces.VideoGroupPresenter
 import com.campsite1191.cove.manager.TickleManager
 import com.campsite1191.cove.config.prefs.MainUIData
@@ -169,7 +169,7 @@ open class MultiVideoGridFragment : MultiGridFragment(), VideoSection {
     }
 
     protected open fun getMainPresenter(): VideoGroupPresenter {
-        return BrowsePresenter.instance(getContext())
+        return BrowseEntryPoint.from(getContext())
     }
 
     private fun setupEventListeners() {

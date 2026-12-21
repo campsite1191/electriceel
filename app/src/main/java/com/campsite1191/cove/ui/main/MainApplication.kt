@@ -12,7 +12,7 @@ import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.model.BrowseSection
-import com.campsite1191.cove.presenter.BrowsePresenter
+import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.view.AppDialogView
 import com.campsite1191.cove.view.BrowseView
 import com.campsite1191.cove.view.ChannelUploadsView
@@ -194,7 +194,7 @@ class MainApplication : Application(), SingletonImageLoader.Factory {
             var section: BrowseSection? = null
 
             if (view == BrowseView::class.java) {
-                section = BrowsePresenter.instance(applicationContext).currentSection
+                section = BrowseEntryPoint.from(applicationContext).currentSection
             }
 
             e = RuntimeException("A crash in the view " + (view?.simpleName ?: "null") + ", section id " + (section?.id ?: "-1"), e)

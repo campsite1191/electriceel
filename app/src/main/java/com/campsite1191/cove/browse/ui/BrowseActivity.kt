@@ -7,9 +7,12 @@ import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.common.LeanbackActivity
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class BrowseActivity : LeanbackActivity() {
+    @Inject lateinit var browsePresenter: BrowsePresenter
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         try {
@@ -29,7 +32,7 @@ class BrowseActivity : LeanbackActivity() {
 
     override fun onBackPressed() {
         // The results of a search of History or Subscriptions close first, wherever the focus is (see BrowsePresenter.onBack)
-        if (BrowsePresenter.instance(this).onBack()) {
+        if (browsePresenter.onBack()) {
             return
         }
 

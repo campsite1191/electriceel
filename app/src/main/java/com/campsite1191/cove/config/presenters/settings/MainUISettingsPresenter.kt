@@ -15,7 +15,7 @@ import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.presenter.AppDialogPresenter
-import com.campsite1191.cove.presenter.BrowsePresenter
+import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.presenter.dialogs.menu.providers.ContextMenuManager
 import com.campsite1191.cove.presenter.dialogs.menu.providers.channelgroup.ChannelGroupServiceWrapper
@@ -333,7 +333,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
                 pinnedItems.add(item.getData() as Video)
             }
 
-            BrowsePresenter.instance(context).setSectionsOrder(pinnedItems)
+            BrowseEntryPoint.from(context).setSectionsOrder(pinnedItems)
         }
     }
 
@@ -366,7 +366,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
         AppDialogPresenter.instance(context).showPanel(
             context!!.getString(R.string.header_home),
             panel { appendHomeRows(it) },
-            Runnable { BrowsePresenter.instance(context).updateHomeRows() }
+            Runnable { BrowseEntryPoint.from(context).updateHomeRows() }
         )
     }
 
@@ -745,7 +745,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
 
             options.add(
                 UiOptionItem.from(context!!.getString(sectionResId), { optionItem ->
-                    BrowsePresenter.instance(context).enableSection(sectionId, optionItem.isSelected())
+                    BrowseEntryPoint.from(context).enableSection(sectionId, optionItem.isSelected())
                 }, mSidebarService.isSectionPinned(sectionId))
             )
         }
@@ -761,9 +761,9 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
             groupOptions.add(
                 UiOptionItem.from(group.title) { optionItem ->
                     if (optionItem.isSelected()) {
-                        BrowsePresenter.instance(context).pinItem(item)
+                        BrowseEntryPoint.from(context).pinItem(item)
                     } else {
-                        BrowsePresenter.instance(context).unpinItem(item)
+                        BrowseEntryPoint.from(context).unpinItem(item)
                     }
                 }
             )
@@ -1062,7 +1062,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
             options.add(
                 UiOptionItem.from(context!!.getString(pair[0]), {
                     mMainUIData.setChannelCategorySorting(pair[1])
-                    BrowsePresenter.instance(context).updateChannelSorting()
+                    BrowseEntryPoint.from(context).updateChannelSorting()
                 }, mMainUIData.getChannelCategorySorting() == pair[1])
             )
         }
@@ -1083,7 +1083,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
             options.add(
                 UiOptionItem.from(context!!.getString(pair[0]), {
                     mMainUIData.setPlaylistsSorting(pair[1])
-                    BrowsePresenter.instance(context).updatePlaylistsStyle()
+                    BrowseEntryPoint.from(context).updatePlaylistsStyle()
                 }, mMainUIData.getPlaylistsSorting() == pair[1])
             )
         }
@@ -1121,7 +1121,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
             options.add(
                 UiOptionItem.from(context!!.getString(pair[0]), {
                     mMainUIData.setPlaylistsStyle(pair[1])
-                    BrowsePresenter.instance(context).updatePlaylistsStyle()
+                    BrowseEntryPoint.from(context).updatePlaylistsStyle()
                 }, mMainUIData.getPlaylistsStyle() == pair[1])
             )
         }
@@ -1224,7 +1224,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
                 context!!.getString(R.string.playlists_rows),
                 { optionItem ->
                     mMainUIData.setPlaylistsStyle(if (optionItem.isSelected()) MainUIData.PLAYLISTS_STYLE_ROWS else MainUIData.PLAYLISTS_STYLE_GRID)
-                    BrowsePresenter.instance(context).updatePlaylistsStyle()
+                    BrowseEntryPoint.from(context).updatePlaylistsStyle()
                 },
                 mMainUIData.getPlaylistsStyle() == MainUIData.PLAYLISTS_STYLE_ROWS
             )

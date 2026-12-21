@@ -20,7 +20,7 @@ import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.presenter.AppDialogPresenter
-import com.campsite1191.cove.presenter.BrowsePresenter
+import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.KeywordWordsPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.manager.KeywordFilter
@@ -177,7 +177,7 @@ class KeywordFilterSettingsPresenter private constructor(context: Context) : Bas
     }
 
     private fun showFeeds() {
-        val feeds: List<BrowseSection> = BrowsePresenter.instance(context).getVideoSections()
+        val feeds: List<BrowseSection> = BrowseEntryPoint.from(context).getVideoSections()
 
         if (feeds.isEmpty()) {
             MessageHelpers.showMessage(context, R.string.keyword_filter_no_feeds)
@@ -200,7 +200,7 @@ class KeywordFilterSettingsPresenter private constructor(context: Context) : Bas
     }
 
     private fun loadFeedWords(feed: BrowseSection) {
-        val content: Flow<List<MediaGroup>>? = BrowsePresenter.instance(context).getSectionContentObserve(feed.id)
+        val content: Flow<List<MediaGroup>>? = BrowseEntryPoint.from(context).getSectionContentObserve(feed.id)
 
         if (content == null) {
             return

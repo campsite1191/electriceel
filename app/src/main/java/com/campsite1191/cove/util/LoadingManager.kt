@@ -2,7 +2,7 @@ package com.campsite1191.cove.util
 
 import android.app.Activity
 import android.content.Context
-import com.campsite1191.cove.presenter.BrowsePresenter
+import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.ChannelPresenter
 import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.di.SearchEntryPoint
@@ -34,7 +34,7 @@ class LoadingManager private constructor() {
             val topView: Class<*>? = ViewManager.instance(context).getView(context.javaClass)
 
             if (topView == BrowseView::class.java) {
-                val browseView: BrowseView? = BrowsePresenter.instance(context).view
+                val browseView: BrowseView? = BrowseEntryPoint.from(context).view
 
                 if (browseView != null) {
                     browseView.showProgressBar(show)

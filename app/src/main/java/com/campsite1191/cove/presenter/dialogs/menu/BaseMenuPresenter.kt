@@ -15,7 +15,7 @@ import com.campsite1191.cove.playback.models.ui.OptionCallback
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.presenter.AppDialogPresenter
-import com.campsite1191.cove.presenter.BrowsePresenter
+import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.presenter.dialogs.AccountSelectionPresenter
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter.VideoMenuCallback
@@ -127,7 +127,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
     }
 
     private fun togglePinToSidebar(section: Video) {
-        val presenter = BrowsePresenter.instance(context)
+        val presenter = BrowseEntryPoint.from(context)
 
         // Toggle between pin/unpin while dialog is opened
         val isItemPinned = presenter.isItemPinned(section)
@@ -162,7 +162,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
         val data = HomeRowsData.instance(context)
         // A card of the row of its channel in Home
         val rowChannelId =
-            if (!original.hasChannel()) BrowsePresenter.instance(context).findAddedHomeRowChannelId(original) else null
+            if (!original.hasChannel()) BrowseEntryPoint.from(context).findAddedHomeRowChannelId(original) else null
         // It does what it says: a card that doesn't name its channel adds it, the channel is known once it's pressed
         val isAdded = data.isChannelAdded(rowChannelId ?: original.channelId)
 
@@ -251,7 +251,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
     private fun onHomeRowToggled(isAdded: Boolean) {
         closeDialog()
         MessageHelpers.showMessage(context, if (isAdded) R.string.added_to_home_rows else R.string.removed_from_home_rows)
-        BrowsePresenter.instance(context).updateHomeRows()
+        BrowseEntryPoint.from(context).updateHomeRows()
     }
 
     /**
@@ -290,7 +290,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
 
         getDialogPresenter().appendSingleButton(
             UiOptionItem.from(requireContext().getString(R.string.unpin_from_sidebar)) {
-                BrowsePresenter.instance(context).enableSection(section.id, false)
+                BrowseEntryPoint.from(context).enableSection(section.id, false)
                 closeDialog()
             }
         )
@@ -456,7 +456,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
 
         val original = getVideo() ?: Video()
 
-        val presenter = BrowsePresenter.instance(context)
+        val presenter = BrowseEntryPoint.from(context)
 
         if (original.hasVideo() || !(presenter.isPlaylistsSection() && presenter.inForeground())) {
             return
@@ -477,7 +477,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
 
         val original = getVideo() ?: Video()
 
-        val presenter = BrowsePresenter.instance(context)
+        val presenter = BrowseEntryPoint.from(context)
 
         if (original.hasVideo() || !(presenter.isPlaylistsSection() && presenter.inForeground())) {
             return
@@ -502,7 +502,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
             Coroutines.execute(
                 YouTubeMediaItemService.instance().createLocalPlaylistObserve(newValue),
                 { error: Throwable? -> MessageHelpers.showMessage(context, error?.localizedMessage) },
-                { BrowsePresenter.instance(context).refresh() }
+                { BrowseEntryPoint.from(context).refresh() }
             )
             true
         }
@@ -568,13 +568,13 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
                         // Signed in, YouTube refused it: the playlist was kept on this device only
                         MessageHelpers.showLongMessage(context, R.string.create_playlist_note)
                         if (!video.hasVideo()) { // Playlists section
-                            BrowsePresenter.instance(context).refresh()
+                            BrowseEntryPoint.from(context).refresh()
                         }
                     }
                 },
                 {
                     if (!video.hasVideo()) { // Playlists section
-                        BrowsePresenter.instance(context).refresh()
+                        BrowseEntryPoint.from(context).refresh()
                     } else {
                         MessageHelpers.showMessage(context, context.getString(R.string.saved_to_playlists))
                     }
@@ -591,7 +591,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
 
         val original = getVideo() ?: return
 
-        val presenter = BrowsePresenter.instance(context)
+        val presenter = BrowseEntryPoint.from(context)
 
         if (!(presenter.isPlaylistsSection() && presenter.inForeground()) ||
             !YouTubeMediaItemService.instance().isLocalPlaylist(original.playlistId)
@@ -611,7 +611,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
             { error: Throwable? -> MessageHelpers.showMessage(context, ErrorMessages.describe(error)) },
             {
                 MessageHelpers.showMessage(context, R.string.copied_to_youtube)
-                BrowsePresenter.instance(context).refresh()
+                BrowseEntryPoint.from(context).refresh()
             }
         )
     }
@@ -627,7 +627,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
 
         val original = getVideo() ?: return
 
-        val presenter = BrowsePresenter.instance(context)
+        val presenter = BrowseEntryPoint.from(context)
 
         if (!(presenter.isPlaylistsSection() && presenter.inForeground()) ||
             !YouTubeMediaItemService.instance().isLocalPlaylist(original.playlistId)
@@ -713,7 +713,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
                 MessageHelpers.showLongMessage(context, getMergeMessage(video, target, mergeResult))
 
                 if (mergeResult.getAddedCount() > 0) {
-                    BrowsePresenter.instance(context).refresh()
+                    BrowseEntryPoint.from(context).refresh()
                 }
             },
             { error: Throwable? -> MessageHelpers.showLongMessage(context, ErrorMessages.describe(error)) }
@@ -760,7 +760,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
 
         val original = getVideo() ?: return
 
-        val presenter = BrowsePresenter.instance(context)
+        val presenter = BrowseEntryPoint.from(context)
 
         if (!(presenter.isPlaylistsSection() && presenter.inForeground()) || isBuiltInPlaylist(original)) {
             return
@@ -817,7 +817,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
                 { MessageHelpers.showMessage(context, R.string.owned_playlist_warning) },
                 {
                     video.title = newValue
-                    BrowsePresenter.instance(context).syncItem(video)
+                    BrowseEntryPoint.from(context).syncItem(video)
                 }
             )
             true
@@ -872,7 +872,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
             return
         }
 
-        val presenter = BrowsePresenter.instance(context)
+        val presenter = BrowseEntryPoint.from(context)
 
         if (!(presenter.isHistorySection() && presenter.inForeground())) {
             return

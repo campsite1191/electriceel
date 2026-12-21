@@ -15,7 +15,7 @@ import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.util.misc.WeakHashSet
 import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.presenter.AppDialogPresenter
-import com.campsite1191.cove.presenter.BrowsePresenter
+import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.ChannelPresenter
 import com.campsite1191.cove.presenter.SplashPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
@@ -49,7 +49,6 @@ class ViewManager private constructor(appContext: Context) {
      */
     private val resetPresenters = Runnable {
         SplashPresenter.unhold()
-        BrowsePresenter.unhold()
         MotherActivity.invalidate()
     }
 
@@ -452,7 +451,7 @@ class ViewManager private constructor(appContext: Context) {
     fun refreshCurrentView() {
         val topView = topView
         if (topView == BrowseView::class.java) {
-            BrowsePresenter.instance(context).refresh()
+            BrowseEntryPoint.from(context).refresh()
         } else if (topView == ChannelUploadsView::class.java) {
             ChannelUploadsEntryPoint.from(context).refresh()
         }
@@ -482,7 +481,7 @@ class ViewManager private constructor(appContext: Context) {
             val topView = topView
 
             return when (topView) {
-                BrowseView::class.java -> BrowsePresenter.instance(context)
+                BrowseView::class.java -> BrowseEntryPoint.from(context)
                 SearchView::class.java -> SearchEntryPoint.from(context)
                 ChannelView::class.java -> ChannelPresenter.instance(context)
                 ChannelUploadsView::class.java -> ChannelUploadsEntryPoint.from(context)

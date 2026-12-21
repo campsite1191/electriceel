@@ -13,7 +13,7 @@ import com.campsite1191.cove.playback.models.ui.OptionCallback
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.presenter.AppDialogPresenter
-import com.campsite1191.cove.presenter.BrowsePresenter
+import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.manager.BlockedChannelManager
 import com.campsite1191.cove.manager.SubscriptionsManager
@@ -181,9 +181,9 @@ class CollaboratorsPresenter private constructor(context: Context?) : BasePresen
         }
 
         if (data.getChannelCount() == 1) { // show on add first channel
-            BrowsePresenter.instance(context).enableSection(MediaGroup.TYPE_BLOCKED_CHANNELS, true)
+            BrowseEntryPoint.from(context).enableSection(MediaGroup.TYPE_BLOCKED_CHANNELS, true)
         } else if (data.isEmpty) { // hide on remove all
-            BrowsePresenter.instance(context).enableSection(MediaGroup.TYPE_BLOCKED_CHANNELS, false)
+            BrowseEntryPoint.from(context).enableSection(MediaGroup.TYPE_BLOCKED_CHANNELS, false)
         }
     }
 

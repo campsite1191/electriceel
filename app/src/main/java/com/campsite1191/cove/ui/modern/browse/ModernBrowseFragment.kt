@@ -85,7 +85,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
     @Inject lateinit var searchPresenter: SearchPresenter
     private val railModel = RailModel()
     private val handler = Handler(Looper.getMainLooper())
-    private lateinit var presenter: BrowsePresenter
+    @Inject lateinit var presenter: BrowsePresenter
     private lateinit var shellView: ComposeView
     private lateinit var shellController: ModernShellController
     private lateinit var shellState: ModernShellState
@@ -118,7 +118,6 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
 
         crashRestorer = CrashRestorer(context, savedInstanceState)
         isFragmentCreated = true
-        presenter = BrowsePresenter.instance(context)
         presenter.view = this
         val cardPresenter = ModernCardPresenter()
         // As the classic screens: the cards bound together show together, with their images (see CardHold)

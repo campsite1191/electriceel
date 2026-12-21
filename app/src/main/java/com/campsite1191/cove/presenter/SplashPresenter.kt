@@ -28,6 +28,7 @@ import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.config.prefs.AccountsData
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.HideContentData
+import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.di.SearchEntryPoint
 import com.campsite1191.cove.di.ChannelUploadsEntryPoint
@@ -219,7 +220,7 @@ class SplashPresenter private constructor(context: Context?) : BasePresenter<Spl
         if (data.accountPassword != null) {
             data.setPasswordAccepted(false)
             PlaybackEntryPoint.from(context!!).forceFinish()
-            BrowsePresenter.instance(context).updateSections()
+            BrowseEntryPoint.from(context).updateSections()
         }
     }
 
@@ -386,7 +387,7 @@ class SplashPresenter private constructor(context: Context?) : BasePresenter<Spl
 
             if (sectionId != -1) {
                 getViewManager().startDefaultView() // Nvidia Shield fix
-                BrowsePresenter.instance(context).selectSection(sectionId)
+                BrowseEntryPoint.from(context).selectSection(sectionId)
 
                 return@add true
             }
@@ -467,7 +468,7 @@ class SplashPresenter private constructor(context: Context?) : BasePresenter<Spl
     }
 
     private fun updateBadgeIcon() {
-        val browseView: BrowseView? = BrowsePresenter.instance(context).view
+        val browseView: BrowseView? = BrowseEntryPoint.from(context).view
 
         if (browseView != null) {
             browseView.updateBadge()

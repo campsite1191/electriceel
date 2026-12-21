@@ -9,7 +9,7 @@ import com.campsite1191.cove.model.BrowseSection
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.presenter.AppDialogPresenter
-import com.campsite1191.cove.presenter.BrowsePresenter
+import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.manager.AiSListManager
 import com.campsite1191.cove.manager.OldVideoFilter
@@ -210,7 +210,7 @@ class QuickTogglePresenter private constructor(context: Context) : BasePresenter
      * (see ShownVideoFilter). The other screens follow when they're back. Keeps the focus on the button, so it can be pressed again.
      */
     private fun applyToSection(changed: List<Int>) {
-        val presenter = BrowsePresenter.instance(requireContext())
+        val presenter = BrowseEntryPoint.from(requireContext())
         val section = presenter.currentSection ?: return
 
         for (toggle in changed) {

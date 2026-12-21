@@ -1,6 +1,5 @@
 package com.campsite1191.cove.presenter
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.text.TextUtils
 import android.util.Log
@@ -85,9 +84,14 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.flow
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class BrowsePresenter private constructor(context: Context?) :
-    BasePresenter<BrowseView>(context), SectionPresenter, VideoGroupPresenter, AccountChangeListener {
+@Singleton
+class BrowsePresenter @Inject constructor(
+    @ApplicationContext context: Context,
+) : BasePresenter<BrowseView>(context), SectionPresenter, VideoGroupPresenter, AccountChangeListener {
     private val mSections: MutableList<BrowseSection> = ArrayList()
     private val mErrorSections: MutableList<BrowseSection> = ArrayList()
     private val mGridMapping: MutableMap<Int, Flow<MediaGroup>> = HashMap()
@@ -2355,23 +2359,6 @@ class BrowsePresenter private constructor(context: Context?) :
 
         // The sections with the Videos/Shorts toggle (see hasKindToggle)
         private val KIND_SECTIONS = intArrayOf(MediaGroup.TYPE_WATCH_LATER, MediaGroup.TYPE_HISTORY, MediaGroup.TYPE_MY_VIDEOS)
-
-        @SuppressLint("StaticFieldLeak")
-        private var sInstance: BrowsePresenter? = null
-
-        @JvmStatic
-        fun instance(context: Context?): BrowsePresenter {
-            val current = sInstance ?: BrowsePresenter(context).also { sInstance = it }
-
-            current.context = context
-
-            return current
-        }
-
-        @JvmStatic
-        fun unhold() {
-            sInstance = null
-        }
 
         /**
          * The name of the search of the section (see isSearchable), one in every skin: Search history, Search subscriptions, Search Watch

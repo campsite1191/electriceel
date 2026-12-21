@@ -9,7 +9,7 @@ import com.campsite1191.cove.model.BrowseSection
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.presenter.AppDialogPresenter
-import com.campsite1191.cove.presenter.BrowsePresenter
+import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter.MenuAction
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter.VideoMenuCallback
@@ -121,10 +121,10 @@ class SectionMenuPresenter private constructor(context: Context) : BaseMenuPrese
 
         dialogPresenter.appendSingleButton(
             UiOptionItem.from(context.getString(R.string.refresh_section)) {
-                val browseView = BrowsePresenter.instance(context).view
+                val browseView = BrowseEntryPoint.from(context).view
                 if (browseView != null) {
                     browseView.focusOnContent()
-                    BrowsePresenter.instance(context).refresh()
+                    BrowseEntryPoint.from(context).refresh()
                 }
                 dialogPresenter.closeDialog()
             }
@@ -139,7 +139,7 @@ class SectionMenuPresenter private constructor(context: Context) : BaseMenuPrese
         dialogPresenter.appendSingleButton(
             UiOptionItem.from(requireContext().getString(R.string.move_section_up)) {
                 //dialogPresenter.closeDialog();
-                BrowsePresenter.instance(context).moveSectionUp(section)
+                BrowseEntryPoint.from(context).moveSectionUp(section)
             }
         )
     }
@@ -152,7 +152,7 @@ class SectionMenuPresenter private constructor(context: Context) : BaseMenuPrese
         dialogPresenter.appendSingleButton(
             UiOptionItem.from(requireContext().getString(R.string.move_section_down)) {
                 //dialogPresenter.closeDialog();
-                BrowsePresenter.instance(context).moveSectionDown(section)
+                BrowseEntryPoint.from(context).moveSectionDown(section)
             }
         )
     }
@@ -186,7 +186,7 @@ class SectionMenuPresenter private constructor(context: Context) : BaseMenuPrese
                     section.getTitle()
                 ) { newValue ->
                     section.setTitle(newValue)
-                    BrowsePresenter.instance(context).renameSection(section)
+                    BrowseEntryPoint.from(context).renameSection(section)
                     true
                 }
             }
@@ -267,7 +267,7 @@ class SectionMenuPresenter private constructor(context: Context) : BaseMenuPrese
     }
 
     private fun refreshWatchLaterSection() {
-        val presenter = BrowsePresenter.instance(requireContext())
+        val presenter = BrowseEntryPoint.from(requireContext())
 
         if (presenter.isWatchLaterSection()) {
             presenter.refresh()

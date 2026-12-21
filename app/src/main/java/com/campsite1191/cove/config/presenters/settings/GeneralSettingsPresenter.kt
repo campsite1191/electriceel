@@ -12,7 +12,7 @@ import com.campsite1191.cove.playback.models.ui.OptionCategory
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.presenter.AppDialogPresenter
-import com.campsite1191.cove.presenter.BrowsePresenter
+import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.config.prefs.GeneralData
@@ -588,7 +588,7 @@ class GeneralSettingsPresenter private constructor(context: Context) : BasePrese
         mMainUIData.setTopButtonDisabled(Int.MAX_VALUE)
         tweaksData.setPlayerButtonDisabled(Long.MAX_VALUE)
         mMainUIData.setAllMenuItemsDisabled()
-        BrowsePresenter.instance(context).enableAllSections(false)
+        BrowseEntryPoint.from(context).enableAllSections(false)
         searchData.isPopularSearchesDisabled = true
 
         if (enable) {
@@ -596,18 +596,18 @@ class GeneralSettingsPresenter private constructor(context: Context) : BasePrese
             tweaksData.setPlayerButtonEnabled(playerButtons.toLong())
             mMainUIData.setMenuItemsEnabled(menuItems)
             mPlayerData.setPlaybackMode(PlayerConstants.PLAYBACK_MODE_LIST)
-            BrowsePresenter.instance(context).enableSection(MediaGroup.TYPE_HISTORY, true)
-            BrowsePresenter.instance(context).enableSection(MediaGroup.TYPE_USER_PLAYLISTS, true)
-            BrowsePresenter.instance(context).enableSection(MediaGroup.TYPE_SUBSCRIPTIONS, true)
-            BrowsePresenter.instance(context).enableSection(MediaGroup.TYPE_CHANNEL_UPLOADS, true)
+            BrowseEntryPoint.from(context).enableSection(MediaGroup.TYPE_HISTORY, true)
+            BrowseEntryPoint.from(context).enableSection(MediaGroup.TYPE_USER_PLAYLISTS, true)
+            BrowseEntryPoint.from(context).enableSection(MediaGroup.TYPE_SUBSCRIPTIONS, true)
+            BrowseEntryPoint.from(context).enableSection(MediaGroup.TYPE_CHANNEL_UPLOADS, true)
         } else {
             // apply default tweaks
             mMainUIData.setTopButtonEnabled(MainUIData.TOP_BUTTON_DEFAULT)
             tweaksData.setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_DEFAULT)
             mMainUIData.setDefaultMenuItemsEnabled()
-            BrowsePresenter.instance(context).enableAllSections(true)
+            BrowseEntryPoint.from(context).enableAllSections(true)
             // Each one is enabled again at its default index in a shorter list (see SidebarService.enableSection), so they're out of order
-            BrowsePresenter.instance(context).sortSectionsByDefault()
+            BrowseEntryPoint.from(context).sortSectionsByDefault()
             tweaksData.setSuggestionsDisabled(false)
             mPlayerData.setPlaybackMode(PlayerConstants.PLAYBACK_MODE_ALL)
             searchData.isPopularSearchesDisabled = false

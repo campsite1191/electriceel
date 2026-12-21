@@ -11,7 +11,7 @@ import com.campsite1191.cove.R
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.presenter.AppDialogPresenter
-import com.campsite1191.cove.presenter.BrowsePresenter
+import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.YTSignInPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.presenter.dialogs.AccountSelectionPresenter
@@ -220,7 +220,7 @@ class AccountSettingsPresenter(context: Context) : BasePresenter<Void>(context) 
                         context!!.getString(R.string.copy_settings_from_account_confirm, getSimpleName(account)),
                         Runnable {
                             AppPrefs.instance(context).copyProfileData(account)
-                            BrowsePresenter.instance(context).updateSections()
+                            BrowseEntryPoint.from(context).updateSections()
                             settingsPresenter.closeDialog()
                             MessageHelpers.showMessage(context, R.string.msg_done)
                         }
@@ -248,7 +248,7 @@ class AccountSettingsPresenter(context: Context) : BasePresenter<Void>(context) 
 
     private fun removeAccount(account: Account) {
         getSignInService().removeAccount(account)
-        BrowsePresenter.instance(context).refresh(false)
+        BrowseEntryPoint.from(context).refresh(false)
     }
 
     private fun showAddPasswordDialog(settingsPresenter: AppDialogPresenter) {
@@ -258,7 +258,7 @@ class AccountSettingsPresenter(context: Context) : BasePresenter<Void>(context) 
             context!!.getString(R.string.enter_account_password)
         ) { newValue ->
             AccountsData.instance(context).setAccountPassword(newValue)
-            BrowsePresenter.instance(context).updateSections()
+            BrowseEntryPoint.from(context).updateSections()
             //onSuccess.run();
             true
         }
@@ -279,7 +279,7 @@ class AccountSettingsPresenter(context: Context) : BasePresenter<Void>(context) 
         ) { newValue ->
             if (Utils.passwordMatch(password, newValue)) {
                 AccountsData.instance(context).setAccountPassword(null)
-                BrowsePresenter.instance(context).updateSections()
+                BrowseEntryPoint.from(context).updateSections()
                 //onSuccess.run();
                 true
             } else {
@@ -302,7 +302,7 @@ class AccountSettingsPresenter(context: Context) : BasePresenter<Void>(context) 
         ) { newValue ->
             if (Utils.passwordMatch(password, newValue)) {
                 AccountsData.instance(context).setPasswordAccepted(true)
-                BrowsePresenter.instance(context).updateSections()
+                BrowseEntryPoint.from(context).updateSections()
                 //onSuccess.run();
                 true
             } else {

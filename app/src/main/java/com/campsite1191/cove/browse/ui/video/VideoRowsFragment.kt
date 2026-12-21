@@ -2,7 +2,7 @@ package com.campsite1191.cove.browse.ui.video
 
 import android.os.Bundle
 import androidx.annotation.Nullable
-import com.campsite1191.cove.presenter.BrowsePresenter
+import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.interfaces.VideoGroupPresenter
 
 class VideoRowsFragment : MultipleRowsFragment() {
@@ -15,7 +15,7 @@ class VideoRowsFragment : MultipleRowsFragment() {
     }
 
     override fun getMainPresenter(): VideoGroupPresenter {
-        return BrowsePresenter.instance(context)
+        return BrowseEntryPoint.from(context)
     }
 
     override fun setExpand(expand: Boolean) {

@@ -12,7 +12,7 @@ import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.presenter.AppDialogPresenter
-import com.campsite1191.cove.presenter.BrowsePresenter
+import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.manager.AiSListManager
 import com.campsite1191.cove.manager.BlockedChannelManager
@@ -199,7 +199,7 @@ class AiSListReportPresenter private constructor(context: Context) : BasePresent
         blockedChannelManager.block(video)
 
         if (BlockedChannelData.instance(requireContext()).getChannelCount() == 1) { // show on add first channel
-            BrowsePresenter.instance(requireContext()).enableSection(MediaGroup.TYPE_BLOCKED_CHANNELS, true)
+            BrowseEntryPoint.from(requireContext()).enableSection(MediaGroup.TYPE_BLOCKED_CHANNELS, true)
         }
 
         return true

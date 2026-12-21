@@ -23,7 +23,7 @@ import com.campsite1191.cove.playback.models.service.VideoStateService
 import com.campsite1191.cove.playback.models.service.VideoStateService.State
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.presenter.AppDialogPresenter
-import com.campsite1191.cove.presenter.BrowsePresenter
+import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.ChannelPresenter
 import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.di.ChannelUploadsEntryPoint
@@ -184,7 +184,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
         this.video = video
         videoHolder = WeakReference(video)
 
-        val presenter = BrowsePresenter.instance(context)
+        val presenter = BrowseEntryPoint.from(context)
         val inBrowse = presenter.inForeground()
         isInHistorySection = inBrowse && presenter.isHistorySection()
         isInSubscriptionsSection = inBrowse && presenter.isSubscriptionsSection()
@@ -437,7 +437,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
 
         if (isInWatchLaterSection &&
             WatchLaterManager.WATCH_LATER_PLAYLIST_ID == PlaylistSearch.getSearchablePlaylistId(video) &&
-            BrowsePresenter.instance(context).canSearchSection()
+            BrowseEntryPoint.from(context).canSearchSection()
         ) {
             appendSearchSectionButton(true, R.string.search_in_playlist, R.string.search_box_watch_later)
             return
@@ -499,7 +499,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
      * @param titleResId the keyboard's
      */
     private fun appendSearchSectionButton(isShown: Boolean, labelResId: Int, titleResId: Int) {
-        val browse = BrowsePresenter.instance(context)
+        val browse = BrowseEntryPoint.from(context)
 
         if (!isShown || !browse.canSearchSection()) {
             return
@@ -887,7 +887,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
         val group = video.getGroup()
         // A section is loaded again, for the videos to show or go. Search and the channel pages have them on their next load.
         val onChanged = if (group != null && group.getSection() != null) {
-            Runnable { BrowsePresenter.instance(context).refresh(false) }
+            Runnable { BrowseEntryPoint.from(context).refresh(false) }
         } else {
             null
         }
@@ -901,9 +901,9 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
 
     private fun showHideBlockedChannelsSection(blockedChannelData: BlockedChannelData) {
         if (blockedChannelData.getChannelCount() == 1) { // show on add first channel
-            BrowsePresenter.instance(context).enableSection(MediaGroup.TYPE_BLOCKED_CHANNELS, true)
+            BrowseEntryPoint.from(context).enableSection(MediaGroup.TYPE_BLOCKED_CHANNELS, true)
         } else if (blockedChannelData.isEmpty) { // hide on remove all
-            BrowsePresenter.instance(context).enableSection(MediaGroup.TYPE_BLOCKED_CHANNELS, false)
+            BrowseEntryPoint.from(context).enableSection(MediaGroup.TYPE_BLOCKED_CHANNELS, false)
         }
     }
 
@@ -1087,7 +1087,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
             return
         }
 
-        val presenter = BrowsePresenter.instance(context)
+        val presenter = BrowseEntryPoint.from(context)
 
         if (!presenter.inForeground() || presenter.currentSection == null) {
             return
@@ -1095,7 +1095,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
 
         dialogPresenter.appendSingleButton(
             UiOptionItem.from(requireContext().getString(R.string.refresh_section)) {
-                BrowsePresenter.instance(context).refresh()
+                BrowseEntryPoint.from(context).refresh()
                 dialogPresenter.closeDialog()
             }
         )
@@ -1337,7 +1337,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
             return
         }
 
-        val presenter = BrowsePresenter.instance(context)
+        val presenter = BrowseEntryPoint.from(context)
         val video = video ?: return
 
         if (!(presenter.isPlaylistsSection() && presenter.inForeground())) {

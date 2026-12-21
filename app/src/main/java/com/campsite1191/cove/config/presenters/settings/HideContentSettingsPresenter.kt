@@ -8,7 +8,7 @@ import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.presenter.AppDialogPresenter
-import com.campsite1191.cove.presenter.BrowsePresenter
+import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.presenter.service.SidebarService
 import com.campsite1191.cove.config.prefs.ChannelGroupFilterData
@@ -118,7 +118,7 @@ class HideContentSettingsPresenter private constructor(context: Context) : BaseP
                 context!!.getString(R.string.hide_shorts_everywhere),
                 { option ->
                     mHideContentData.setContentHidden(MediaServiceData.CONTENT_SHORTS_ALL, option.isSelected())
-                    BrowsePresenter.instance(context).enableSection(MediaGroup.TYPE_SHORTS, !option.isSelected())
+                    BrowseEntryPoint.from(context).enableSection(MediaGroup.TYPE_SHORTS, !option.isSelected())
                 },
                 mMediaServiceData.isContentHiddenInSettings(MediaServiceData.CONTENT_SHORTS_ALL)
             )
@@ -134,7 +134,7 @@ class HideContentSettingsPresenter private constructor(context: Context) : BaseP
                 { option ->
                     mHideContentData.setContentHidden(MediaServiceData.CONTENT_SHORTS_HISTORY_ROW, option.isSelected())
                     // History without its Videos/Shorts toggle, or with it again
-                    BrowsePresenter.instance(context).updateKindSections()
+                    BrowseEntryPoint.from(context).updateKindSections()
                 },
                 mMediaServiceData.isContentHiddenInSettings(MediaServiceData.CONTENT_SHORTS_HISTORY_ROW)
             )
@@ -147,7 +147,7 @@ class HideContentSettingsPresenter private constructor(context: Context) : BaseP
                 { option ->
                     mHideContentData.setContentHidden(MediaServiceData.CONTENT_SHORTS_MY_VIDEOS, option.isSelected())
                     // My videos without its Videos/Shorts toggle, or with it again
-                    BrowsePresenter.instance(context).updateKindSections()
+                    BrowseEntryPoint.from(context).updateKindSections()
                 },
                 mMediaServiceData.isContentHiddenInSettings(MediaServiceData.CONTENT_SHORTS_MY_VIDEOS)
             )

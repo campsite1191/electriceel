@@ -13,7 +13,7 @@ import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.presenter.AppDialogPresenter
-import com.campsite1191.cove.presenter.BrowsePresenter
+import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter.VideoMenuCallback
 import com.campsite1191.cove.presenter.dialogs.menu.providers.ContextMenuProvider
 import com.campsite1191.cove.presenter.service.SidebarService
@@ -191,7 +191,7 @@ class ChannelGroupMenuProvider(context: Context, idx: Int) : ContextMenuProvider
                             listOf(createChannel(video, channelId))
                         )
                         service.addChannelGroup(group)
-                        BrowsePresenter.instance(currentContext).pinItem(Video.from(group))
+                        BrowseEntryPoint.from(currentContext).pinItem(Video.from(group))
                         MessageHelpers.showMessage(
                             currentContext,
                             currentContext.getString(R.string.pinned_to_sidebar)
@@ -209,7 +209,7 @@ class ChannelGroupMenuProvider(context: Context, idx: Int) : ContextMenuProvider
         for (group in groups) {
             options.add(
                 UiOptionItem.from(group.title, { optionItem ->
-                    val presenter = BrowsePresenter.instance(currentContext)
+                    val presenter = BrowseEntryPoint.from(currentContext)
 
                     if (optionItem.isSelected()) {
                         group.add(createChannel(video, channelId))
@@ -248,7 +248,7 @@ class ChannelGroupMenuProvider(context: Context, idx: Int) : ContextMenuProvider
         val currentContext = context ?: return
 
         for (group in newGroups) {
-            BrowsePresenter.instance(currentContext).pinItem(Video.from(group))
+            BrowseEntryPoint.from(currentContext).pinItem(Video.from(group))
         }
 
         MessageHelpers.showMessage(currentContext, currentContext.getString(R.string.pinned_to_sidebar))
