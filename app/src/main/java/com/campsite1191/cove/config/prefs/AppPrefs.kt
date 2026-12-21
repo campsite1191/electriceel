@@ -595,6 +595,19 @@ class AppPrefs private constructor(context: Context) : SharedPreferencesBase(con
     }
 
     /**
+     * Drops every listener of a kind: the tests of one class make their own instances, and the ones left would write into the
+     * profiles of the tests run after them.
+     */
+    @VisibleForTesting
+    fun removeListenersOfType(type: Class<*>) {
+        for (listener in listeners.asList()) {
+            if (type.isInstance(listener)) {
+                listeners.remove(listener)
+            }
+        }
+    }
+
+    /**
      * Before the storage sync changes the files of the selected profile: the values waiting to be saved are saved first, so
      * the sync neither misses them nor overwrites them. On the main thread.
      */

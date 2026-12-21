@@ -12,7 +12,6 @@ import com.campsite1191.cove.config.prefs.HomeRowsData
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.youtubeapi.service.ServiceProfileData
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.util.Collections
 import java.util.function.Function
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -30,6 +29,7 @@ import javax.inject.Singleton
 class GroupReferences @Inject constructor(
     @ApplicationContext private val context: Context,
     appPrefs: AppPrefs,
+    private val sidebarService: SidebarService,
 ) : ProfileChangeListener {
     private val updateAction = Runnable { update() }
 
@@ -38,9 +38,9 @@ class GroupReferences @Inject constructor(
     }
 
     /**
-     * Only the data already read: a new HomeRowsData or SidebarService would read its data now, and write its defaults over the
-     * data an account's sign-in copies (see AppPrefs). Browse reads both when it starts, then calls this (see BrowsePresenter).
-     * On the main thread.
+     * Only the data already read: a new HomeRowsData would read its data now, and write its defaults over the data an account's
+     * sign-in copies (see AppPrefs). The sidebar is injected: Browse reads it when it starts, then calls this (see
+     * BrowsePresenter). On the main thread.
      */
     fun update() {
         try {
@@ -65,16 +65,15 @@ class GroupReferences @Inject constructor(
             homeRows.normalizeChannelGroupIds(channelGroupId)
         }
 
-        val sidebar = SidebarService.peekInstance()
-        val sectionIds = sidebar?.normalizeGroupIds(channelGroupId, playlistId)
+        val sectionIds = sidebarService.normalizeGroupIds(channelGroupId, playlistId)
 
         GeneralData.instance(context).normalizeGroupIds(
             channelGroupId,
             playlistId,
-            sectionIds ?: Collections.emptyMap()
+            sectionIds
         )
 
-        if (!sectionIds.isNullOrEmpty()) {
+        if (sectionIds.isNotEmpty()) {
             HiddenVideosData.instance(context).moveSections(sectionIds)
         }
     }

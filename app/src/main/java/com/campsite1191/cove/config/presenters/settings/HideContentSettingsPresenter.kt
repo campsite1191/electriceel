@@ -10,7 +10,6 @@ import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
-import com.campsite1191.cove.presenter.service.SidebarService
 import com.campsite1191.cove.config.prefs.ChannelGroupFilterData
 import com.campsite1191.cove.config.prefs.DuplicatesData
 import com.campsite1191.cove.config.prefs.GeneralData
@@ -322,7 +321,7 @@ class HideContentSettingsPresenter private constructor(context: Context) : BaseP
         val data: DuplicatesData = DuplicatesData.instance(context!!)
         val options = mutableListOf<OptionItem>()
 
-        for (section in SidebarService.instance(context!!).getDefaultSections().entries) {
+        for (section in getSidebarService().getDefaultSections().entries) {
             val sectionId = section.value
 
             if (!DuplicatesData.isSupportedSection(sectionId)) {
@@ -367,7 +366,7 @@ class HideContentSettingsPresenter private constructor(context: Context) : BaseP
         val data: ChannelGroupFilterData = ChannelGroupFilterData.instance(context!!)
         val options = mutableListOf<OptionItem>()
 
-        for (section in SidebarService.instance(context!!).getDefaultSections().entries) {
+        for (section in getSidebarService().getDefaultSections().entries) {
             val sectionId = section.value
 
             if (ChannelGroupFilterData.isSupportedSubscribedArea(sectionId)) {
@@ -411,7 +410,7 @@ class HideContentSettingsPresenter private constructor(context: Context) : BaseP
         val data: ChannelGroupFilterData = ChannelGroupFilterData.instance(context!!)
         val options = mutableListOf<OptionItem>()
 
-        for (section in SidebarService.instance(context!!).getDefaultSections().entries) {
+        for (section in getSidebarService().getDefaultSections().entries) {
             val sectionId = section.value
 
             if (!ChannelGroupFilterData.isSupportedArea(sectionId)) {

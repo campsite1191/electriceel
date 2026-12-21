@@ -19,7 +19,7 @@ import com.campsite1191.cove.config.prefs.SectionFilterData
  * The Hide videos older than menu of the Hide content setting
  */
 class OldVideosSettingsPresenter private constructor(context: Context) : BasePresenter<Void>(context) {
-    private val mSidebarService: SidebarService = SidebarService.instance(context)
+    private val mSidebarService: SidebarService = getSidebarService()
 
     /**
      * The periods are radio buttons. Pressing the checked one turns the filter off and keeps the period for the quick toggle.

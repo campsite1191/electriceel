@@ -25,6 +25,7 @@ import com.campsite1191.cove.view.ViewManager
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.di.MediaServiceEntryPoint
 import com.campsite1191.cove.di.ShownVideoFilterEntryPoint
+import com.campsite1191.cove.di.SidebarServiceEntryPoint
 import com.campsite1191.cove.manager.TickleManager
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.MainUIData
@@ -224,7 +225,7 @@ abstract class BasePresenter<T>(context: Context?) : Presenter<T> {
 
     protected fun getSearchData(): SearchData = SearchData.instance(context)
 
-    protected fun getSidebarService(): SidebarService = SidebarService.instance(requireContext())
+    protected fun getSidebarService(): SidebarService = SidebarServiceEntryPoint.from(requireContext())
 
     protected fun getCommentsService(): CommentsService = YouTubeServiceManager.instance().getCommentsService()
 

@@ -27,6 +27,8 @@ import static org.junit.Assert.assertTrue;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 31)
 public class SidebarServiceTest {
+    private static SidebarService mService;
+
     @Before
     public void setUp() {
         resetSidebar();
@@ -35,7 +37,7 @@ public class SidebarServiceTest {
     @After
     public void tearDown() {
         Utils.sHandler.removeCallbacksAndMessages(null);
-        SidebarService.resetInstanceForTesting();
+        resetService();
         AppPrefs.instance(RuntimeEnvironment.getApplication()).setSidebarData("");
     }
 
@@ -221,8 +223,9 @@ public class SidebarServiceTest {
      * A new sidebar (see SidebarService.initPinnedItems)
      */
     private static void resetSidebar() {
+        resetService();
         AppPrefs.instance(RuntimeEnvironment.getApplication()).setSidebarData(""); // not null: it isn't written, the old data stays
-        getService().onProfileChanged();
+        getService();
     }
 
     /**
@@ -245,12 +248,26 @@ public class SidebarServiceTest {
         assertTrue(getSectionIds().contains(MediaGroup.TYPE_SETTINGS));
 
         // The next start: shown again (prevent Settings lock), the data saying so
-        SidebarService.resetInstanceForTesting();
+        resetService();
         assertTrue(getService().isSettingsSectionEnabled());
         assertTrue(prefs.getSidebarData().endsWith("%OB%true"));
     }
 
     private static SidebarService getService() {
-        return SidebarService.instance(RuntimeEnvironment.getApplication());
+        if (mService == null) {
+            mService = new SidebarService(RuntimeEnvironment.getApplication(), AppPrefs.instance(RuntimeEnvironment.getApplication()));
+        }
+        return mService;
+    }
+
+    /**
+     * The next one reads the saved values again. This one isn't told of the profile changes anymore: it would write its sidebar
+     * into another test's profiles (see SidebarService.restoreState).
+     */
+    private static void resetService() {
+        if (mService != null) {
+            AppPrefs.instance(RuntimeEnvironment.getApplication()).removeListener(mService);
+            mService = null;
+        }
     }
 }

@@ -37,7 +37,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
     private val mPlayerTweaksData: PlayerTweaksData = PlayerTweaksData.instance(context)
     private val mSearchData: SearchData = SearchData.instance(context)
     private val mGeneralData: GeneralData = GeneralData.instance(context)
-    private val mSidebarService: SidebarService = SidebarService.instance(context)
+    private val mSidebarService: SidebarService = getSidebarService()
     private val mMediaServiceData: MediaServiceData = MediaServiceData.instance()
     private var mRestartApp = false
     private val mOnFinish = Runnable {

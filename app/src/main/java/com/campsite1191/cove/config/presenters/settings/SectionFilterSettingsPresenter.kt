@@ -41,7 +41,7 @@ class SectionFilterSettingsPresenter private constructor(
     private val mExclusionFilter: Int,
     private val mHasQuickToggle: Boolean
 ) : BasePresenter<Void>(context) {
-    private val mSidebarService: SidebarService = SidebarService.instance(context)
+    private val mSidebarService: SidebarService = getSidebarService()
     private val mModes: Array<IntArray> = arrayOf(
         intArrayOf(showResId, SectionFilterData.MODE_SHOW),
         intArrayOf(markResId, SectionFilterData.MODE_MARK),

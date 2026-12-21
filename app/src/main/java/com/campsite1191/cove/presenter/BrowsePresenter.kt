@@ -38,6 +38,7 @@ import com.campsite1191.cove.presenter.dialogs.menu.providers.channelgroup.Chann
 import com.campsite1191.cove.presenter.interfaces.SectionPresenter
 import com.campsite1191.cove.presenter.interfaces.VideoGroupPresenter
 import com.campsite1191.cove.presenter.service.GroupReferences
+import com.campsite1191.cove.presenter.service.SidebarService
 import com.campsite1191.cove.view.BrowseView
 import com.campsite1191.cove.manager.AiSListManager
 import com.campsite1191.cove.manager.AppDataSourceManager
@@ -107,6 +108,7 @@ class BrowsePresenter @Inject constructor(
     private val mHomeRowOrderer: HomeRowOrderer,
     browseProcessorManager: BrowseProcessorManager,
     private val mGroupReferences: GroupReferences,
+    private val mSidebarService: SidebarService,
     // A new filter for each section load: the rows of one load share it, other loads don't
     private val mDuplicateFilterProvider: Provider<DuplicateFilter>,
 ) : BasePresenter<BrowseView>(context), SectionPresenter, VideoGroupPresenter, AccountChangeListener {
@@ -334,7 +336,7 @@ class BrowsePresenter @Inject constructor(
         mSectionsMapping[MediaGroup.TYPE_PLAYBACK_QUEUE] =
             BrowseSection(MediaGroup.TYPE_PLAYBACK_QUEUE, context!!.getString(R.string.playback_queue_category_title), BrowseSection.TYPE_GRID, R.drawable.icon_queue, false)
 
-        if (getSidebarService().isSettingsSectionEnabled()) {
+        if (mSidebarService.isSettingsSectionEnabled()) {
             mSectionsMapping[MediaGroup.TYPE_SETTINGS] =
                 BrowseSection(MediaGroup.TYPE_SETTINGS, context!!.getString(R.string.header_settings), BrowseSection.TYPE_SETTINGS_GRID, R.drawable.icon_settings)
         }
@@ -408,7 +410,7 @@ class BrowsePresenter @Inject constructor(
     private fun initPinnedSections() {
         mSections.clear()
 
-        val pinnedItems = getSidebarService().getPinnedItems()
+        val pinnedItems = mSidebarService.getPinnedItems()
 
         for (item in pinnedItems) {
             if (item != null) {
@@ -445,7 +447,7 @@ class BrowsePresenter @Inject constructor(
     }
 
     private fun initPinnedCallbacks() {
-        val pinnedItems = getSidebarService().getPinnedItems()
+        val pinnedItems = mSidebarService.getPinnedItems()
 
         for (item in pinnedItems) {
             if (item != null && item.sectionId == -1) {
@@ -566,7 +568,7 @@ class BrowsePresenter @Inject constructor(
         // clean up (profile changed etc)
         view!!.removeAllSections()
 
-        var bootSectionId = getSidebarService().getBootSectionId()
+        var bootSectionId = mSidebarService.getBootSectionId()
 
         // Empty Home on first run fix. Switch to something non-empty.
         if (!getSignInService().isSigned() && VideoStateService.instance(context)!!.isEmpty()) {
@@ -611,7 +613,7 @@ class BrowsePresenter @Inject constructor(
     private fun sortSections() {
         // NOTE: Comparator.comparingInt API >= 24
         mSections.sortWith { o1, o2 ->
-            getSidebarService().getSectionIndex(o1.id) - getSidebarService().getSectionIndex(o2.id)
+            mSidebarService.getSectionIndex(o1.id) - mSidebarService.getSectionIndex(o2.id)
         }
     }
 
@@ -888,25 +890,25 @@ class BrowsePresenter @Inject constructor(
     override fun hasPendingActions(): Boolean = Coroutines.isAnyActionRunning(mActions)
 
     fun isItemPinned(item: Video): Boolean {
-        val items = getSidebarService().getPinnedItems()
+        val items = mSidebarService.getPinnedItems()
 
         return items.contains(item)
     }
 
     fun moveSectionUp(section: BrowseSection?) {
         mCurrentSection = section // move current focus
-        getSidebarService().moveSectionUp(section!!.id)
+        mSidebarService.moveSectionUp(section!!.id)
         updateSections()
     }
 
     fun moveSectionDown(section: BrowseSection?) {
         mCurrentSection = section // move current focus
-        getSidebarService().moveSectionDown(section!!.id)
+        mSidebarService.moveSectionDown(section!!.id)
         updateSections()
     }
 
     fun sortSectionsByDefault() {
-        getSidebarService().sortSectionsByDefault()
+        mSidebarService.sortSectionsByDefault()
         updateSections()
     }
 
@@ -914,19 +916,19 @@ class BrowsePresenter @Inject constructor(
      * @param items pinned items of the sidebar (see SidebarService.getPinnedItems), the others come after them
      */
     fun setSectionsOrder(items: List<Video>) {
-        getSidebarService().setPinnedItemsOrder(items)
+        mSidebarService.setPinnedItemsOrder(items)
         // Once the moves stop: told at each one, with the key held down too (see ReorderListPreferenceDialogFragment)
         Utils.postDelayed(mUpdateSections, 500)
     }
 
     fun renameSection(section: BrowseSection) {
         mCurrentSection = section // move current focus
-        getSidebarService().renameSection(section.id, section.getTitle()!!)
+        mSidebarService.renameSection(section.id, section.getTitle()!!)
         updateSections()
     }
 
     fun renameSection(section: Video) {
-        getSidebarService().renameSection(section.getId(), section.getTitle()!!)
+        mSidebarService.renameSection(section.getId(), section.getTitle()!!)
         updateSections()
     }
 
@@ -955,7 +957,7 @@ class BrowsePresenter @Inject constructor(
     }
 
     fun enableSection(sectionId: Int, enable: Boolean) {
-        getSidebarService().enableSection(sectionId, enable)
+        mSidebarService.enableSection(sectionId, enable)
 
         if (!enable && mCurrentSection != null && mCurrentSection!!.id == sectionId) {
             mCurrentSection = findNearestSection(sectionId)
@@ -969,7 +971,7 @@ class BrowsePresenter @Inject constructor(
      * the saved items when it opens (see initPinnedSections)
      */
     fun pinItem(item: Video) {
-        val idx = getSidebarService().addPinnedItem(item)
+        val idx = mSidebarService.addPinnedItem(item)
 
         createPinnedMapping(item)
 
@@ -1012,7 +1014,7 @@ class BrowsePresenter @Inject constructor(
     }
 
     fun unpinItem(item: Video) {
-        getSidebarService().removePinnedItem(item)
+        mSidebarService.removePinnedItem(item)
         getGeneralData().removeSelectedItem(item.getId())
 
         var section: BrowseSection? = null
@@ -1462,7 +1464,7 @@ class BrowsePresenter @Inject constructor(
 
         val hiddenSections = HiddenVideosData.sortForRows(
             HiddenVideosData.instance(context).getSections(),
-            getSidebarService().getDefaultSections().values
+            mSidebarService.getDefaultSections().values
         )
 
         for (hidden in hiddenSections) {
@@ -1487,7 +1489,7 @@ class BrowsePresenter @Inject constructor(
             MediaGroup.TYPE_SUGGESTIONS -> return context!!.getString(R.string.suggestions)
         }
 
-        for (defaultSection in getSidebarService().getDefaultSections().entries) {
+        for (defaultSection in mSidebarService.getDefaultSections().entries) {
             if (defaultSection.value == hidden.sectionId) {
                 return context!!.getString(defaultSection.key)
             }
@@ -2182,7 +2184,7 @@ class BrowsePresenter @Inject constructor(
         if (sectionIndex == -1) {
             enableSection(sectionId, true)
             sectionIndex = findSectionIndex(sectionId)
-            getSidebarService().enableSection(sectionId, false) // enable temporally (till restart)
+            mSidebarService.enableSection(sectionId, false) // enable temporally (till restart)
         }
 
         if (sectionIndex != -1) {

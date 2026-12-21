@@ -1,6 +1,5 @@
 package com.campsite1191.cove.presenter.service
 
-import android.annotation.SuppressLint
 import android.content.Context
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.util.helpers.Helpers
@@ -9,12 +8,18 @@ import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.config.prefs.AppPrefs
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
 import com.campsite1191.cove.config.prefs.GeneralData
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Collections
 import java.util.function.Function
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class SidebarService private constructor(appContext: Context) : ProfileChangeListener {
+@Singleton
+class SidebarService @Inject constructor(
+    @ApplicationContext appContext: Context,
+    private val prefs: AppPrefs,
+) : ProfileChangeListener {
     private val context: Context = appContext.applicationContext
-    private val prefs: AppPrefs = AppPrefs.instance(appContext)
     private var pinnedItems: MutableList<Video?> = mutableListOf()
     private val defaultSections: MutableMap<Int, Int> = LinkedHashMap()
     private var isSettingsSectionEnabled = false
@@ -453,30 +458,5 @@ class SidebarService private constructor(appContext: Context) : ProfileChangeLis
          */
         @JvmField
         val BOOT_SECTION_FIRST = RESERVED_ID - 1
-
-        @SuppressLint("StaticFieldLeak")
-        private var serviceInstance: SidebarService? = null
-
-        @JvmStatic
-        fun instance(context: Context): SidebarService =
-            serviceInstance ?: SidebarService(context.applicationContext).also { serviceInstance = it }
-
-        /**
-         * The one made, without making it: null while nothing has read the sidebar
-         */
-        @JvmStatic
-        fun peekInstance(): SidebarService? = serviceInstance
-
-        /**
-         * The next instance reads the saved values again. This one isn't told of the profile changes anymore: it would write its
-         * sidebar into another test's profiles (see restoreState).
-         */
-        @JvmStatic
-        fun resetInstanceForTesting() {
-            serviceInstance?.let {
-                it.prefs.removeListener(it)
-                serviceInstance = null
-            }
-        }
     }
 }

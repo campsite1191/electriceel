@@ -17,7 +17,7 @@ import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.di.CollaborationManagerEntryPoint
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter.VideoMenuCallback
 import com.campsite1191.cove.presenter.dialogs.menu.providers.ContextMenuProvider
-import com.campsite1191.cove.presenter.service.SidebarService
+import com.campsite1191.cove.di.SidebarServiceEntryPoint
 import com.campsite1191.cove.manager.CollaborationManager
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.di.MediaServiceEntryPoint
@@ -227,7 +227,7 @@ class ChannelGroupMenuProvider(context: Context, idx: Int) : ContextMenuProvider
                         service.addChannelGroup(group)
 
                         // Its grid gets the channels of now. One left out of the sidebar stays out (see Set-up sections).
-                        if (SidebarService.instance(currentContext).isPinned(Video.from(group))) {
+                        if (SidebarServiceEntryPoint.from(currentContext).isPinned(Video.from(group))) {
                             presenter.pinItem(Video.from(group))
                         }
                     } else {

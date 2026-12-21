@@ -41,7 +41,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
     private val mMainUIData: MainUIData = MainUIData.instance(context)
     private val mGeneralData: GeneralData = GeneralData.instance(context)
     private val mDeArrowData: DeArrowData = DeArrowData.instance(context)
-    private val mSidebarService: SidebarService = SidebarService.instance(context)
+    private val mSidebarService: SidebarService = getSidebarService()
     private var mRestartApp = false
     private val mOnFinish = Runnable {
         if (mRestartApp) {
