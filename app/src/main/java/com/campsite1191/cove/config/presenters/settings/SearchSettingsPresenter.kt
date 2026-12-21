@@ -10,7 +10,7 @@ import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.di.ATVBridgePresenterEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
-import com.campsite1191.cove.presenter.dialogs.AmazonBridgePresenter
+import com.campsite1191.cove.di.AmazonBridgePresenterEntryPoint
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.config.prefs.SearchData
 
@@ -117,9 +117,7 @@ class SearchSettingsPresenter(context: Context) : BasePresenter<Void>(context) {
 
         ATVBridgePresenterEntryPoint.from(context).runBridgeInstaller(true)
 
-        val amazonPresenter: AmazonBridgePresenter = AmazonBridgePresenter.instance(context!!)
-        amazonPresenter.runBridgeInstaller(true)
-        amazonPresenter.unhold()
+        AmazonBridgePresenterEntryPoint.from(context).runBridgeInstaller(true)
     }
 
     /**

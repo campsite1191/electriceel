@@ -2,12 +2,12 @@ package com.campsite1191.cove.presenter.dialogs
 
 import android.content.Context
 import com.campsite1191.cove.util.helpers.Helpers
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class AmazonBridgePresenter(context: Context) : BridgePresenter(context) {
-    fun unhold() {
-        instance = null
-    }
-
+@Singleton
+class AmazonBridgePresenter @Inject constructor(@ApplicationContext context: Context) : BridgePresenter(context) {
     override fun getPackageName(): String = AMAZON_YOUTUBE_PKG_NAME
 
     override fun getPackageUrl(): String = AMAZON_BRIDGE_PKG_URL
@@ -21,16 +21,5 @@ class AmazonBridgePresenter(context: Context) : BridgePresenter(context) {
         private const val AMAZON_YOUTUBE_PKG_NAME = "com.amazon.firetv.youtube"
         private const val AMAZON_BRIDGE_PKG_URL =
             "https://github.com/yuliskov/SmartTubeNext/releases/download/latest/Amazon_SYTV_Bridge.apk"
-
-        private var instance: AmazonBridgePresenter? = null
-
-        @JvmStatic
-        fun instance(context: Context): AmazonBridgePresenter {
-            val current = instance ?: AmazonBridgePresenter(context).also { instance = it }
-
-            current.context = context
-
-            return current
-        }
     }
 }
