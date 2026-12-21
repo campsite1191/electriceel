@@ -1,6 +1,5 @@
 package com.campsite1191.cove.presenter
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.os.SystemClock
 import android.text.TextUtils
@@ -41,13 +40,19 @@ import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.Job
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 import java.util.ArrayList
 import java.util.HashSet
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
-class ChannelUploadsPresenter(context: Context?) : BasePresenter<ChannelUploadsView>(context), VideoGroupPresenter {
+@Singleton
+class ChannelUploadsPresenter @Inject constructor(
+    @ApplicationContext context: Context,
+) : BasePresenter<ChannelUploadsView>(context), VideoGroupPresenter {
     private val mBrowseProcessor: BrowseProcessorManager = BrowseProcessorManager(context) { video -> syncItem(video) }
     private val mScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var mUpdateAction: Job? = null
@@ -795,17 +800,5 @@ class ChannelUploadsPresenter(context: Context?) : BasePresenter<ChannelUploadsV
         // A search of another screen waits this long for its playlist to open (see searchPlaylist): an open that failed (e.g. no network)
         // never runs it on a later opening of the playlist
         private const val PENDING_SEARCH_MAX_MS = 60_000L
-
-        @SuppressLint("StaticFieldLeak")
-        private var sInstance: ChannelUploadsPresenter? = null
-
-        @JvmStatic
-        fun instance(context: Context?): ChannelUploadsPresenter {
-            val current = sInstance ?: ChannelUploadsPresenter(context).also { sInstance = it }
-
-            current.context = context
-
-            return current
-        }
     }
 }

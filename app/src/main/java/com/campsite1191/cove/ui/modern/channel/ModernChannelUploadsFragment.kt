@@ -31,6 +31,8 @@ import com.campsite1191.cove.ui.modern.common.ModernSpinner
 import com.campsite1191.cove.ui.modern.search.ModernVoiceMic
 import com.campsite1191.cove.ui.modern.search.ModernVoiceSearch
 import com.campsite1191.cove.ui.modern.widgets.ModernCardPresenter
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 /**
  * Uploads of a channel opened from the channels section, or a playlist: grid of tiles. A playlist has the mic and the search box of
@@ -38,8 +40,9 @@ import com.campsite1191.cove.ui.modern.widgets.ModernCardPresenter
  * results take the place of its tiles, Back brings them back. After them, its Videos/Shorts toggle, as Watch later's (see
  * ChannelUploadsPresenter.toggleKind).
  */
+@AndroidEntryPoint
 class ModernChannelUploadsFragment : Fragment(), ChannelUploadsView {
-    private lateinit var presenter: ChannelUploadsPresenter
+    @Inject lateinit var presenter: ChannelUploadsPresenter
     private lateinit var grid: ModernGridView
     private var progress: View? = null
     private var searchGroup: View? = null
@@ -56,7 +59,6 @@ class ModernChannelUploadsFragment : Fragment(), ChannelUploadsView {
         super.onCreate(null)
         restoredItemIndex = savedInstanceState?.getInt(SELECTED_ITEM_INDEX, -1) ?: -1
         isFragmentCreated = true
-        presenter = ChannelUploadsPresenter.instance(context)
         presenter.view = this
     }
 

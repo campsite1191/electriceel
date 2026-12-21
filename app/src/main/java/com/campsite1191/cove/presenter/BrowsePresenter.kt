@@ -10,6 +10,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
+import com.campsite1191.cove.di.ChannelUploadsEntryPoint
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.util.coroutines.Coroutines
@@ -1940,7 +1941,7 @@ class BrowsePresenter private constructor(context: Context?) :
         }
 
         mIsChannelContent = true
-        updateVideoGrid(mCurrentSection!!, ChannelUploadsPresenter.instance(context).obtainUploadsObservable(item), 1, false)
+        updateVideoGrid(mCurrentSection!!, ChannelUploadsEntryPoint.from(context!!).obtainUploadsObservable(item), 1, false)
     }
 
     private fun belongsToChannelUploadsMultiGrid(item: Video): Boolean =
@@ -2112,7 +2113,7 @@ class BrowsePresenter private constructor(context: Context?) :
                 *ChannelGroupServiceWrapper.instance(context)!!.findChannelIdsForGroup(item.channelGroupId)!!
             )
         } else {
-            ChannelUploadsPresenter.instance(context).obtainUploadsObservable(item)!!
+            ChannelUploadsEntryPoint.from(context!!).obtainUploadsObservable(item)!!
         }
 
     private fun createPinnedRowAction(item: Video): Flow<List<MediaGroup>> =

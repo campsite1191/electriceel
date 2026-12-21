@@ -9,7 +9,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.model.Video
-import com.campsite1191.cove.presenter.ChannelUploadsPresenter
+import com.campsite1191.cove.di.ChannelUploadsEntryPoint
 import com.campsite1191.cove.util.LoadingManager
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import kotlinx.coroutines.async
@@ -139,7 +139,7 @@ class ChannelUploadsResolver private constructor() {
             sResolveAction = SubscriptionsManager.instance(context).resolve()
                 .take(1)
                 .flatMapConcat {
-                    val uploads = ChannelUploadsPresenter.instance(context).obtainUploadsObservable(cardItem)
+                    val uploads = ChannelUploadsEntryPoint.from(context!!).obtainUploadsObservable(cardItem)
 
                     if (uploads != null) uploads.take(1) else emptyFlow<MediaGroup>()
                 }
@@ -236,7 +236,7 @@ class ChannelUploadsResolver private constructor() {
          * The channel's own id when the row of uploads has it, else as a video of the row tells it
          */
         private fun resolveByUploads(context: Context?, card: Video, name: String?): Flow<Result> {
-            val uploads = ChannelUploadsPresenter.instance(context).obtainUploadsObservable(card)
+            val uploads = ChannelUploadsEntryPoint.from(context!!).obtainUploadsObservable(card)
 
             if (uploads == null) {
                 return emptyFlow()

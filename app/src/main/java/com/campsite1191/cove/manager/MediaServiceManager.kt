@@ -24,7 +24,7 @@ import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.playback.models.service.VideoStateService
 import com.campsite1191.cove.presenter.ChannelPresenter
-import com.campsite1191.cove.presenter.ChannelUploadsPresenter
+import com.campsite1191.cove.di.ChannelUploadsEntryPoint
 import com.campsite1191.cove.config.prefs.AccountsData
 import com.campsite1191.cove.config.prefs.AppPrefs
 import com.campsite1191.cove.config.prefs.GeneralData
@@ -682,11 +682,11 @@ class MediaServiceManager private constructor() : OnAccountChange {
 
                 if (type == MediaGroup.TYPE_CHANNEL_UPLOADS) {
                     if (atomicIndex.incrementAndGet() == 0) {
-                        ChannelUploadsPresenter.instance(context).clear()
-                        ChannelUploadsPresenter.instance(context).setChannel(item)
+                        ChannelUploadsEntryPoint.from(context!!).clear()
+                        ChannelUploadsEntryPoint.from(context!!).setChannel(item)
                     }
                     // NOTE: Crashes RecycleView IndexOutOfBoundsException when doing add immediately after clear
-                    Utils.postDelayed(Runnable { ChannelUploadsPresenter.instance(context).update(firstGroup) }, 100L)
+                    Utils.postDelayed(Runnable { ChannelUploadsEntryPoint.from(context!!).update(firstGroup) }, 100L)
                 } else if (type == MediaGroup.TYPE_CHANNEL) {
                     if (atomicIndex.incrementAndGet() == 0) {
                         ChannelPresenter.instance(context).clear()

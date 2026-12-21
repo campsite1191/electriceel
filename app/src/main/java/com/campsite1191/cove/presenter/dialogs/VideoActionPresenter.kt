@@ -3,9 +3,9 @@ package com.campsite1191.cove.presenter.dialogs
 import android.content.Context
 import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.model.Video
-import com.campsite1191.cove.presenter.ChannelUploadsPresenter
 import com.campsite1191.cove.presenter.PlaybackPresenter
 import com.campsite1191.cove.di.SearchEntryPoint
+import com.campsite1191.cove.di.ChannelUploadsEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.util.LoadingManager
@@ -23,7 +23,7 @@ class VideoActionPresenter private constructor(context: Context?) : BasePresente
             if (video.belongsToMusic()) {
                 startFistPlaylistItem(video)
             } else {
-                ChannelUploadsPresenter.instance(context).openChannel(video)
+                ChannelUploadsEntryPoint.from(context!!).openChannel(video)
             }
         } else if (video.isChapter) {
             PlaybackPresenter.instance(context).setPosition(video.startTimeMs)
@@ -36,7 +36,7 @@ class VideoActionPresenter private constructor(context: Context?) : BasePresente
 
     private fun startFistPlaylistItem(item: Video) {
         LoadingManager.showLoading(context, true)
-        ChannelUploadsPresenter.instance(context).obtainGroup(
+        ChannelUploadsEntryPoint.from(context!!).obtainGroup(
             item,
             { mediaGroup ->
                 LoadingManager.showLoading(context, false)

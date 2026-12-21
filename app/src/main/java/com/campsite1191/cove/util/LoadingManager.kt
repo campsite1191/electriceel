@@ -4,9 +4,9 @@ import android.app.Activity
 import android.content.Context
 import com.campsite1191.cove.presenter.BrowsePresenter
 import com.campsite1191.cove.presenter.ChannelPresenter
-import com.campsite1191.cove.presenter.ChannelUploadsPresenter
 import com.campsite1191.cove.presenter.PlaybackPresenter
 import com.campsite1191.cove.di.SearchEntryPoint
+import com.campsite1191.cove.di.ChannelUploadsEntryPoint
 import com.campsite1191.cove.view.BrowseView
 import com.campsite1191.cove.view.ChannelUploadsView
 import com.campsite1191.cove.view.ChannelView
@@ -52,7 +52,7 @@ class LoadingManager private constructor() {
                     channelView.showProgressBar(show)
                 }
             } else if (topView == ChannelUploadsView::class.java) {
-                val uploadsView: ChannelUploadsView? = ChannelUploadsPresenter.instance(context).view
+                val uploadsView: ChannelUploadsView? = ChannelUploadsEntryPoint.from(context).view
 
                 if (uploadsView != null) {
                     uploadsView.showProgressBar(show)

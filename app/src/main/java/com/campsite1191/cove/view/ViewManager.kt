@@ -17,12 +17,12 @@ import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.BrowsePresenter
 import com.campsite1191.cove.presenter.ChannelPresenter
-import com.campsite1191.cove.presenter.ChannelUploadsPresenter
 import com.campsite1191.cove.presenter.PlaybackPresenter
 import com.campsite1191.cove.presenter.SplashPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.playback.autoframerate.ModeSyncManager
 import com.campsite1191.cove.di.SearchEntryPoint
+import com.campsite1191.cove.di.ChannelUploadsEntryPoint
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.manager.MotherActivity
 import com.campsite1191.cove.util.Utils
@@ -454,7 +454,7 @@ class ViewManager private constructor(appContext: Context) {
         if (topView == BrowseView::class.java) {
             BrowsePresenter.instance(context).refresh()
         } else if (topView == ChannelUploadsView::class.java) {
-            ChannelUploadsPresenter.instance(context).refresh()
+            ChannelUploadsEntryPoint.from(context).refresh()
         }
     }
 
@@ -485,7 +485,7 @@ class ViewManager private constructor(appContext: Context) {
                 BrowseView::class.java -> BrowsePresenter.instance(context)
                 SearchView::class.java -> SearchEntryPoint.from(context)
                 ChannelView::class.java -> ChannelPresenter.instance(context)
-                ChannelUploadsView::class.java -> ChannelUploadsPresenter.instance(context)
+                ChannelUploadsView::class.java -> ChannelUploadsEntryPoint.from(context)
                 PlaybackView::class.java -> PlaybackPresenter.instance(context)
                 else -> null
             }

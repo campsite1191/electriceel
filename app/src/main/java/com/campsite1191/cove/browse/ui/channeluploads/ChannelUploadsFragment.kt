@@ -28,13 +28,13 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class ChannelUploadsFragment : VideoGridFragment(), ChannelUploadsView {
     @Inject lateinit var searchPresenter: SearchPresenter
+    @Inject lateinit var mChannelUploadsPresenter: ChannelUploadsPresenter
 
     private companion object {
         private const val SELECTED_ITEM_INDEX = "SelectedItemIndex"
     }
 
     private lateinit var mProgressBarManager: ProgressBarManager
-    private lateinit var mChannelUploadsPresenter: ChannelUploadsPresenter
     private var mIsFragmentCreated = false
     private var mRestoredItemIndex = -1
 
@@ -53,14 +53,13 @@ class ChannelUploadsFragment : VideoGridFragment(), ChannelUploadsView {
 
         mRestoredItemIndex = savedInstanceState?.getInt(SELECTED_ITEM_INDEX, -1) ?: -1
         mIsFragmentCreated = true
-        mChannelUploadsPresenter = ChannelUploadsPresenter.instance(context)
         mChannelUploadsPresenter.view = this
 
         mProgressBarManager = ProgressBarManager()
     }
 
     override fun getMainPresenter(): VideoGroupPresenter {
-        return ChannelUploadsPresenter.instance(context)
+        return mChannelUploadsPresenter
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

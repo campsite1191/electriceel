@@ -25,7 +25,7 @@ import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.BrowsePresenter
 import com.campsite1191.cove.presenter.ChannelPresenter
-import com.campsite1191.cove.presenter.ChannelUploadsPresenter
+import com.campsite1191.cove.di.ChannelUploadsEntryPoint
 import com.campsite1191.cove.presenter.PlaybackPresenter
 import com.campsite1191.cove.presenter.dialogs.AiSListReportPresenter
 import com.campsite1191.cove.presenter.dialogs.CollaboratorsPresenter
@@ -417,7 +417,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
 
         dialogPresenter.appendSingleButton(
             UiOptionItem.from(requireContext().getString(R.string.open_playlist)) {
-                ChannelUploadsPresenter.instance(context).openChannel(video)
+                ChannelUploadsEntryPoint.from(context!!).openChannel(video)
             }
         )
     }
@@ -447,7 +447,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
             return
         }
 
-        val uploads = ChannelUploadsPresenter.instance(context)
+        val uploads = ChannelUploadsEntryPoint.from(context!!)
         // The query of the results of its playlist shown, to change it. Not by the top view: this menu is on top.
         val query =
             if (PlaylistSearch.getSearchablePlaylistId(video) == PlaylistSearch.getSearchablePlaylistId(uploads.getChannel())) {
@@ -529,7 +529,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
 
         dialogPresenter.appendSingleButton(
             UiOptionItem.from(requireContext().getString(R.string.open_channel_uploads)) {
-                ChannelUploadsPresenter.instance(context).openChannel(video)
+                ChannelUploadsEntryPoint.from(context!!).openChannel(video)
             }
         )
     }
