@@ -9,8 +9,8 @@ import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.di.AppDialogEntryPoint
+import com.campsite1191.cove.di.ATVBridgePresenterEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
-import com.campsite1191.cove.presenter.dialogs.ATVBridgePresenter
 import com.campsite1191.cove.presenter.dialogs.AmazonBridgePresenter
 
 class AboutSettingsPresenter(context: Context) : BasePresenter<Void>(context) {
@@ -49,9 +49,7 @@ class AboutSettingsPresenter(context: Context) : BasePresenter<Void>(context) {
     private fun startBridgePresenter() {
         MessageHelpers.showLongMessage(context, R.string.enable_voice_search_desc)
 
-        val atvPresenter: ATVBridgePresenter = ATVBridgePresenter.instance(context!!)
-        atvPresenter.runBridgeInstaller(true)
-        atvPresenter.unhold()
+        ATVBridgePresenterEntryPoint.from(context).runBridgeInstaller(true)
 
         val amazonPresenter: AmazonBridgePresenter = AmazonBridgePresenter.instance(context!!)
         amazonPresenter.runBridgeInstaller(true)

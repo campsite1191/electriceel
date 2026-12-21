@@ -2,12 +2,12 @@ package com.campsite1191.cove.presenter.dialogs
 
 import android.content.Context
 import com.campsite1191.cove.util.helpers.Helpers
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class ATVBridgePresenter(context: Context) : BridgePresenter(context) {
-    fun unhold() {
-        instance = null
-    }
-
+@Singleton
+class ATVBridgePresenter @Inject constructor(@ApplicationContext context: Context) : BridgePresenter(context) {
     override fun getPackageName(): String = ATV_YOUTUBE_PKG_NAME
 
     override fun getPackageUrl(): String = ATV_BRIDGE_PKG_URL
@@ -21,16 +21,5 @@ class ATVBridgePresenter(context: Context) : BridgePresenter(context) {
         private const val ATV_YOUTUBE_PKG_NAME = "com.google.android.youtube.tv"
         private const val ATV_BRIDGE_PKG_URL =
             "https://github.com/yuliskov/SmartTubeNext/releases/download/latest/ATV_SYTV_Bridge.apk"
-
-        private var instance: ATVBridgePresenter? = null
-
-        @JvmStatic
-        fun instance(context: Context): ATVBridgePresenter {
-            val current = instance ?: ATVBridgePresenter(context).also { instance = it }
-
-            current.context = context
-
-            return current
-        }
     }
 }
