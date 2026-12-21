@@ -1,6 +1,5 @@
 package com.campsite1191.cove.manager
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.text.TextUtils
 import android.util.Log
@@ -22,6 +21,9 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import java.io.File
 import java.util.regex.Pattern
 import kotlinx.coroutines.flow.flowOf
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * Shows when the shorts were published, with the Dates on shorts card option (see MainUIData).<br/>
@@ -30,7 +32,8 @@ import kotlinx.coroutines.flow.flowOf
  * It never changes, so it's kept on disk by the video id and looked up once.<br/>
  * The card shows it the way YouTube does on the other cards (e.g. "3 days ago"), so Hide old videos reads it too (see OldVideoFilter).
  */
-class ShortsDateManager private constructor(context: Context) {
+@Singleton
+class ShortsDateManager @Inject constructor(@ApplicationContext context: Context) {
     private val mContext: Context = context
     private val mDatesFile: File
     private var mLookup: Lookup
@@ -268,20 +271,6 @@ class ShortsDateManager private constructor(context: Context) {
         private const val DAYS_IN_WEEK = 7
         private const val DAYS_IN_MONTH = 30
         private const val DAYS_IN_YEAR = 365
-        @SuppressLint("StaticFieldLeak")
-        private var sInstance: ShortsDateManager? = null
-
-        @JvmStatic
-        fun instance(context: Context?): ShortsDateManager {
-            var instance = sInstance
-
-            if (instance == null) {
-                instance = ShortsDateManager(context!!.applicationContext)
-                sInstance = instance
-            }
-
-            return instance
-        }
 
         /**
          * The date goes after the channel or the views, before the handle that ends the line (e.g. "Channel • 3 days ago • @handle"),

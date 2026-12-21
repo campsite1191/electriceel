@@ -9,6 +9,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem;
 import com.campsite1191.cove.util.prefs.GlobalPreferences;
 import com.campsite1191.cove.di.MediaServiceEntryPoint;
 import com.campsite1191.cove.di.PlaylistOrderKeeperEntryPoint;
+import com.campsite1191.cove.di.ShortsDateManagerEntryPoint;
 import com.campsite1191.cove.di.StreamedManagerEntryPoint;
 import com.campsite1191.cove.manager.HiddenVideoResolver;
 import com.campsite1191.cove.util.coroutines.Coroutines;
@@ -66,7 +67,7 @@ public class ChannelUploadsPresenterSearchTest {
         mView = Robolectric.buildActivity(FakeView.class).setup().get();
         mPresenter = new ChannelUploadsPresenter(RuntimeEnvironment.getApplication(),
                 MediaServiceEntryPoint.from(RuntimeEnvironment.getApplication()),
-                new HiddenVideoResolver(RuntimeEnvironment.getApplication(), StreamedManagerEntryPoint.from(RuntimeEnvironment.getApplication())),
+                new HiddenVideoResolver(RuntimeEnvironment.getApplication(), StreamedManagerEntryPoint.from(RuntimeEnvironment.getApplication()), ShortsDateManagerEntryPoint.from(RuntimeEnvironment.getApplication())),
                 PlaylistOrderKeeperEntryPoint.from(RuntimeEnvironment.getApplication()));
         mPresenter.setView(mView);
         mRead = TestFlows.just(group(

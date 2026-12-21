@@ -25,7 +25,7 @@ import com.campsite1191.cove.manager.KeywordFilter
 import com.campsite1191.cove.manager.MembersVideos
 import com.campsite1191.cove.di.NotInterestedManagerEntryPoint
 import com.campsite1191.cove.manager.OldVideoFilter
-import com.campsite1191.cove.manager.ShortsDateManager
+import com.campsite1191.cove.di.ShortsDateManagerEntryPoint
 import com.campsite1191.cove.manager.WatchLaterManager
 import com.campsite1191.cove.config.prefs.AiSListFilterData
 import com.campsite1191.cove.config.prefs.BlockedChannelData
@@ -880,7 +880,7 @@ class VideoGroup {
             return
         }
 
-        ShortsDateManager.instance(GlobalPreferences.context()).addDate(video)
+        ShortsDateManagerEntryPoint.from(GlobalPreferences.context()).addDate(video)
     }
 
     /**

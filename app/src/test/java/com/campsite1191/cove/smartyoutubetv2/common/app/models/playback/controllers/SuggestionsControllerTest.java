@@ -15,6 +15,7 @@ import com.campsite1191.cove.model.SimpleMediaItem;
 import com.campsite1191.cove.model.Video;
 import com.campsite1191.cove.model.VideoGroup;
 import com.campsite1191.cove.view.PlaybackView;
+import com.campsite1191.cove.di.ShortsDateManagerEntryPoint;
 import com.campsite1191.cove.di.StreamedManagerEntryPoint;
 import com.campsite1191.cove.manager.BrowseProcessorManager;
 import com.campsite1191.cove.manager.HiddenVideoResolver;
@@ -549,7 +550,7 @@ public class SuggestionsControllerTest {
         private final List<TestSubject<MediaItemMetadata>> mLoads = new ArrayList<>();
 
         private MetadataController(Video video) {
-            super(new HiddenVideoResolver(RuntimeEnvironment.getApplication(), StreamedManagerEntryPoint.from(RuntimeEnvironment.getApplication())));
+            super(new HiddenVideoResolver(RuntimeEnvironment.getApplication(), StreamedManagerEntryPoint.from(RuntimeEnvironment.getApplication()), ShortsDateManagerEntryPoint.from(RuntimeEnvironment.getApplication())));
             mVideo = video;
             setAltContext(RuntimeEnvironment.getApplication());
             MediaItemService defaults = stub(MediaItemService.class, new HashMap<>());
@@ -589,7 +590,7 @@ public class SuggestionsControllerTest {
         private final Video mVideo;
 
         private TestController(Video video) {
-            super(new HiddenVideoResolver(RuntimeEnvironment.getApplication(), StreamedManagerEntryPoint.from(RuntimeEnvironment.getApplication())));
+            super(new HiddenVideoResolver(RuntimeEnvironment.getApplication(), StreamedManagerEntryPoint.from(RuntimeEnvironment.getApplication()), ShortsDateManagerEntryPoint.from(RuntimeEnvironment.getApplication())));
             mPlayer = (PlaybackView) Proxy.newProxyInstance(
                     PlaybackView.class.getClassLoader(),
                     new Class<?>[]{PlaybackView.class},
@@ -619,7 +620,7 @@ public class SuggestionsControllerTest {
         private int mLoads;
 
         private ShortsController(Video video) {
-            super(new HiddenVideoResolver(RuntimeEnvironment.getApplication(), StreamedManagerEntryPoint.from(RuntimeEnvironment.getApplication())));
+            super(new HiddenVideoResolver(RuntimeEnvironment.getApplication(), StreamedManagerEntryPoint.from(RuntimeEnvironment.getApplication()), ShortsDateManagerEntryPoint.from(RuntimeEnvironment.getApplication())));
             mVideo = video;
             setAltContext(RuntimeEnvironment.getApplication());
             ContentService defaults = stub(ContentService.class, new HashMap<>());
