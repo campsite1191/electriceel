@@ -5,7 +5,7 @@ import android.content.Context
 import android.text.TextUtils
 import androidx.annotation.Nullable
 import androidx.annotation.VisibleForTesting
-import com.campsite1191.cove.mediaserviceinterfaces.oauth.Account
+import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
 import com.campsite1191.cove.sharedutils.helpers.FileHelpers
 import com.campsite1191.cove.sharedutils.helpers.Helpers
 import com.campsite1191.cove.sharedutils.misc.WeakHashSet

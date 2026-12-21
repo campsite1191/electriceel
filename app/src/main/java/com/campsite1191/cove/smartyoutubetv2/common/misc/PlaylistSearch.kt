@@ -1,11 +1,11 @@
 package com.campsite1191.cove.smartyoutubetv2.common.misc
 
 import android.text.TextUtils
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItem
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.VideoGroup
-import com.campsite1191.cove.youtubeapi.service.data.YouTubeMediaGroup
+import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaGroup
 import java.text.Normalizer
 import java.util.regex.Pattern
 

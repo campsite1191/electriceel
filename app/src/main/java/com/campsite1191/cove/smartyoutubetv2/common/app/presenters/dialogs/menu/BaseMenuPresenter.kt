@@ -1,10 +1,10 @@
 package com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs.menu
 
 import android.content.Context
-import com.campsite1191.cove.mediaserviceinterfaces.MediaItemService
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItem
-import com.campsite1191.cove.mediaserviceinterfaces.data.PlaylistInfo
+import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.PlaylistInfo
 import com.campsite1191.cove.sharedutils.helpers.Helpers
 import com.campsite1191.cove.sharedutils.helpers.MessageHelpers
 import com.campsite1191.cove.sharedutils.rx.RxHelper
@@ -28,9 +28,9 @@ import com.campsite1191.cove.smartyoutubetv2.common.prefs.MainUIData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.AppDialogUtil
 import com.campsite1191.cove.smartyoutubetv2.common.utils.ErrorMessages
 import com.campsite1191.cove.smartyoutubetv2.common.utils.SimpleEditDialog
-import com.campsite1191.cove.youtubeapi.playlist.LocalPlaylistException
-import com.campsite1191.cove.youtubeapi.playlist.PlaylistMergeResult
-import com.campsite1191.cove.youtubeapi.service.YouTubeMediaItemService
+import com.campsite1191.cove.media.youtubeapi.playlist.LocalPlaylistException
+import com.campsite1191.cove.media.youtubeapi.playlist.PlaylistMergeResult
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeMediaItemService
 import io.reactivex.Observable
 
 abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context) {

@@ -82,7 +82,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.prefs.HiddenPrefs
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.MainUIData
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerData
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerTweaksData
-import com.campsite1191.cove.youtubeapi.service.internal.MediaServiceData
+import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import java.io.IOException
 import java.util.UUID
 import okhttp3.Call

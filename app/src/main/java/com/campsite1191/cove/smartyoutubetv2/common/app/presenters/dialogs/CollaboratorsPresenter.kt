@@ -2,9 +2,9 @@ package com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs
 
 import android.content.Context
 import android.text.TextUtils
-import com.campsite1191.cove.googlecommon.common.helpers.YouTubeHelper
-import com.campsite1191.cove.mediaserviceinterfaces.MediaItemService
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaGroup
+import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
+import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.sharedutils.helpers.MessageHelpers
 import com.campsite1191.cove.sharedutils.rx.RxHelper
 import com.campsite1191.cove.R
@@ -18,7 +18,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.base.BasePres
 import com.campsite1191.cove.smartyoutubetv2.common.misc.BlockedChannelManager
 import com.campsite1191.cove.smartyoutubetv2.common.misc.SubscriptionsManager
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.BlockedChannelData
-import com.campsite1191.cove.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import io.reactivex.Observable
 
 /**

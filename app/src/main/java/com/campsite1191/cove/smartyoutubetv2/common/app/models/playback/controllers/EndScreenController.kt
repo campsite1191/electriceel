@@ -2,8 +2,8 @@ package com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.control
 
 import android.util.Log
 import androidx.annotation.Nullable
-import com.campsite1191.cove.mediaserviceinterfaces.data.EndScreenItem
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemFormatInfo
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.EndScreenItem
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.sharedutils.helpers.Helpers
 import com.campsite1191.cove.sharedutils.rx.RxHelper
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video

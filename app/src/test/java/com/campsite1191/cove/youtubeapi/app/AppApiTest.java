@@ -1,9 +1,9 @@
-package com.campsite1191.cove.youtubeapi.app;
+package com.campsite1191.cove.media.youtubeapi.app;
 
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
-import com.campsite1191.cove.youtubeapi.app.models.ClientData;
+import com.campsite1191.cove.media.youtubeapi.app.models.ClientData;
 
 import org.junit.Before;
 import org.junit.Ignore;

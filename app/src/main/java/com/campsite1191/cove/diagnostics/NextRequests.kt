@@ -2,7 +2,7 @@ package com.campsite1191.cove.diagnostics
 
 import androidx.annotation.VisibleForTesting
 
-import com.campsite1191.cove.googlecommon.common.helpers.NextExchanges
+import com.campsite1191.cove.media.googlecommon.common.helpers.NextExchanges
 import com.campsite1191.cove.smartyoutubetv2.common.utils.ErrorMessages
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
 

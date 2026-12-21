@@ -43,7 +43,7 @@
 -keepclassmembers class androidx.work.WorkManager {
     static void initialize(android.content.Context, androidx.work.Configuration);
 }
--keepclassmembers class com.campsite1191.cove.youtubeapi.search.SearchTagStorage {
+-keepclassmembers class com.campsite1191.cove.media.youtubeapi.search.SearchTagStorage {
     <clinit>(...);
 }
 -keepclassmembers class androidx.leanback.widget.HorizontalGridView {
@@ -53,14 +53,14 @@
 -keepclassmembers class com.campsite1191.cove.ui.browse.video.MultipleRowsFragment$ItemViewClickedListener {
     <init>(...);
 }
--keepclassmembers class com.campsite1191.cove.youtubeapi.common.helpers.PostDataHelper {
+-keepclassmembers class com.campsite1191.cove.media.youtubeapi.common.helpers.PostDataHelper {
     <clinit>(...);
     java.lang.String createQueryTV(java.lang.String);
 }
 -keepclassmembers class androidx.work.impl.utils.ForceStopRunnable {
     <init>(...);
 }
--keepclassmembers class com.campsite1191.cove.youtubeapi.channelgroups.ChannelGroupServiceImpl {
+-keepclassmembers class com.campsite1191.cove.media.youtubeapi.channelgroups.ChannelGroupServiceImpl {
     <init>(...);
 }
 -keepclassmembers class androidx.leanback.widget.BrowseRowsFrameLayout {
@@ -74,7 +74,7 @@
     com.jayway.jsonpath.spi.mapper.MappingProvider mappingProvider;
     com.jayway.jsonpath.spi.json.JsonProvider jsonProvider;
 }
--keepclassmembers class com.campsite1191.cove.youtubeapi.service.YouTubeServiceManager {
+-keepclassmembers class com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager {
     <init>(...);
 }
 -keepclassmembers class com.campsite1191.cove.ui.widgets.vineyard.TagCardView {
@@ -121,9 +121,9 @@
 -keepclassmembers class androidx.leanback.widget.SearchBar {
     <init>(...);
 }
--keepclassmembers class com.campsite1191.cove.mediaserviceinterfaces.ServiceManager {
+-keepclassmembers class com.campsite1191.cove.media.mediaserviceinterfaces.ServiceManager {
     <init>(...);
-    com.campsite1191.cove.mediaserviceinterfaces.MediaItemService getMediaItemService();
+    com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService getMediaItemService();
 }
 # IncompatibleClassChangeError: androidx.recyclerview.widget.RecyclerView$Recycler
 -keep class androidx.recyclerview.widget.RecyclerView
@@ -155,7 +155,7 @@
 -keepclassmembers class com.campsite1191.cove.smartyoutubetv2.common.app.models.search.MediaServiceSearchTagProvider {
     <init>(...);
     boolean mIgnoreEmptyQuery;
-    com.campsite1191.cove.mediaserviceinterfaces.ContentService mContentService;
+    com.campsite1191.cove.media.mediaserviceinterfaces.ContentService mContentService;
 }
 -keepclassmembers class androidx.leanback.widget.GridLayoutManager {
     <init>(...);

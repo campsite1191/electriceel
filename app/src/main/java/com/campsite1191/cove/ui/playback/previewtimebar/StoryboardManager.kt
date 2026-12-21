@@ -9,12 +9,12 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.request.target.CustomTarget
 import com.bumptech.glide.request.target.Target
 import com.bumptech.glide.request.transition.Transition
-import com.campsite1191.cove.mediaserviceinterfaces.MediaItemService
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemStoryboard
+import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemStoryboard
 import com.campsite1191.cove.sharedutils.rx.RxHelper
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video
 import com.campsite1191.cove.util.ViewUtil
-import com.campsite1191.cove.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import io.reactivex.Observable
 import io.reactivex.disposables.Disposable
 

@@ -1,6 +1,6 @@
-package com.campsite1191.cove.youtubeapi.search.v2;
+package com.campsite1191.cove.media.youtubeapi.search.v2;
 
-import com.campsite1191.cove.googlecommon.common.helpers.RetrofitHelper;
+import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper;
 
 import org.junit.Test;
 

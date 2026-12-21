@@ -24,17 +24,17 @@
 # The JSON and RegExp adapters instantiate the response models reflectively. R8 merges such
 # classes when it can't see that use (a Gson model became kotlin.io.CloseableKt) and marks
 # AppInfo abstract, so keep the response models as they are.
--keep class com.campsite1191.cove.googlecommon.**.models.** { *; }
--keep class com.campsite1191.cove.youtubeapi.**.models.** { *; }
--keep class com.campsite1191.cove.youtubeapi.**.gen.** { *; }
--keep class com.campsite1191.cove.youtubeapi.**.result.** { *; }
--keep class com.campsite1191.cove.youtubeapi.next.infocards.** { *; }
--keep class com.campsite1191.cove.youtubeapi.block.data.** { *; }
+-keep class com.campsite1191.cove.media.googlecommon.**.models.** { *; }
+-keep class com.campsite1191.cove.media.youtubeapi.**.models.** { *; }
+-keep class com.campsite1191.cove.media.youtubeapi.**.gen.** { *; }
+-keep class com.campsite1191.cove.media.youtubeapi.**.result.** { *; }
+-keep class com.campsite1191.cove.media.youtubeapi.next.infocards.** { *; }
+-keep class com.campsite1191.cove.media.youtubeapi.block.data.** { *; }
 
 # Gson reads the generic superclass of the anonymous TypeToken classes. R8 merges them away,
 # and the classes named only by that signature (the solver's output) are shrunk.
 -keep class * extends com.google.gson.reflect.TypeToken { *; }
--keep class com.campsite1191.cove.youtubeapi.app.nsigsolver.** { *; }
+-keep class com.campsite1191.cove.media.youtubeapi.app.nsigsolver.** { *; }
 
 # Cronet 500.1.0: native code looks up JniZero.init(Z) by its exact signature. Cronet's own
 # rule allows optimization, which lets R8 drop the unused boolean and aborts the release app.
@@ -66,7 +66,7 @@
 -keepattributes *Annotation*
 #-keepattributes InnerClasses
 
-#-keep public class com.campsite1191.cove.youtubeapi.** { *; }
+#-keep public class com.campsite1191.cove.media.youtubeapi.** { *; }
 #-keep class okhttp3.**{*;}
 #-keep interface okhttp3.** { *; }
 

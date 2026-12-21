@@ -1,7 +1,7 @@
-package com.campsite1191.cove.googleapi.oauth2.impl;
+package com.campsite1191.cove.media.googleapi.oauth2.impl;
 
-import com.campsite1191.cove.googlecommon.common.helpers.RetrofitOkHttpHelper;
-import com.campsite1191.cove.mediaserviceinterfaces.oauth.SignInService;
+import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper;
+import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.SignInService;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;

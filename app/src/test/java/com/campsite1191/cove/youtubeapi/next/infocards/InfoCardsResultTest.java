@@ -1,11 +1,11 @@
-package com.campsite1191.cove.youtubeapi.next.infocards;
+package com.campsite1191.cove.media.youtubeapi.next.infocards;
 
 import com.jayway.jsonpath.Configuration;
 import com.jayway.jsonpath.JsonPath;
 import com.jayway.jsonpath.spi.json.GsonJsonProvider;
 import com.jayway.jsonpath.spi.mapper.GsonMappingProvider;
-import com.campsite1191.cove.googlecommon.common.converters.jsonpath.typeadapter.JsonPathTypeAdapter;
-import com.campsite1191.cove.mediaserviceinterfaces.data.InfoCardItem;
+import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.typeadapter.JsonPathTypeAdapter;
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.InfoCardItem;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;

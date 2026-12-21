@@ -8,7 +8,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.VideoGroup
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.BlockedChannelData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.ErrorMessages
-import com.campsite1191.cove.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import io.reactivex.Observable
 import java.util.ArrayList
 import java.util.LinkedHashMap

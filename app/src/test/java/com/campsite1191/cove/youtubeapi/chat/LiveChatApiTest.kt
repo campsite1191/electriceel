@@ -1,14 +1,14 @@
-package com.campsite1191.cove.youtubeapi.chat
+package com.campsite1191.cove.media.youtubeapi.chat
 
-import com.campsite1191.cove.youtubeapi.chat.gen.LiveChatResult
-import com.campsite1191.cove.youtubeapi.chat.gen.getActions
-import com.campsite1191.cove.youtubeapi.chat.gen.getContinuation
-import com.campsite1191.cove.youtubeapi.common.helpers.AppClient
-import com.campsite1191.cove.googlecommon.common.helpers.RetrofitHelper
-import com.campsite1191.cove.googlecommon.common.helpers.tests.TestHelpers
-import com.campsite1191.cove.youtubeapi.next.v2.WatchNextApi
-import com.campsite1191.cove.youtubeapi.next.v2.WatchNextApiHelper
-import com.campsite1191.cove.youtubeapi.next.v2.gen.getLiveChatToken
+import com.campsite1191.cove.media.youtubeapi.chat.gen.LiveChatResult
+import com.campsite1191.cove.media.youtubeapi.chat.gen.getActions
+import com.campsite1191.cove.media.youtubeapi.chat.gen.getContinuation
+import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
+import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
+import com.campsite1191.cove.media.googlecommon.common.helpers.tests.TestHelpers
+import com.campsite1191.cove.media.youtubeapi.next.v2.WatchNextApi
+import com.campsite1191.cove.media.youtubeapi.next.v2.WatchNextApiHelper
+import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getLiveChatToken
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith

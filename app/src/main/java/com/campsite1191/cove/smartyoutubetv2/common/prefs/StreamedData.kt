@@ -1,7 +1,7 @@
 package com.campsite1191.cove.smartyoutubetv2.common.prefs
 
 import android.content.Context
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaGroup
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 
 /**
  * Marks or hides the live streams that ended in the chosen sections, e.g. "Streamed 5 hours ago" (see CompactInfo.isStreamed),

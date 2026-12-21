@@ -8,7 +8,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.manager.
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.MusicAutoplayData;
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerData;
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils;
-import com.campsite1191.cove.youtubeapi.service.internal.MediaServiceData;
+import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData;
 
 import org.junit.After;
 import org.junit.Before;

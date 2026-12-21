@@ -4,15 +4,15 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.Nullable
 import androidx.annotation.VisibleForTesting
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemFormatInfo
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaSubtitle
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaSubtitle
 import com.campsite1191.cove.sharedutils.helpers.Helpers
 import com.campsite1191.cove.sharedutils.rx.RxHelper
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.BasePlayerController
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.BusyState
 import com.campsite1191.cove.smartyoutubetv2.common.utils.ErrorMessages
-import com.campsite1191.cove.youtubeapi.videoinfo.V2.VideoInfoService
+import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.VideoInfoService
 import io.reactivex.Observable
 import io.reactivex.disposables.Disposable
 

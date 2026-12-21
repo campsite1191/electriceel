@@ -1,12 +1,12 @@
-package com.campsite1191.cove.youtubeapi.videoinfo;
+package com.campsite1191.cove.media.youtubeapi.videoinfo;
 
 import static org.junit.Assert.assertTrue;
 
-import com.campsite1191.cove.googlecommon.common.helpers.RetrofitOkHttpHelper;
-import com.campsite1191.cove.googlecommon.common.helpers.tests.TestHelpers;
-import com.campsite1191.cove.youtubeapi.common.helpers.AppClient;
-import com.campsite1191.cove.youtubeapi.innertube.initialresponse.InitialResponseService;
-import com.campsite1191.cove.youtubeapi.videoinfo.models.VideoInfo;
+import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper;
+import com.campsite1191.cove.media.googlecommon.common.helpers.tests.TestHelpers;
+import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient;
+import com.campsite1191.cove.media.youtubeapi.innertube.initialresponse.InitialResponseService;
+import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoInfo;
 
 import org.junit.Before;
 import org.junit.Ignore;

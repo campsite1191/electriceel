@@ -1,11 +1,11 @@
-package com.campsite1191.cove.youtubeapi.playlist;
+package com.campsite1191.cove.media.youtubeapi.playlist;
 
-import com.campsite1191.cove.youtubeapi.actions.models.ActionResult;
-import com.campsite1191.cove.googlecommon.common.helpers.RetrofitHelper;
-import com.campsite1191.cove.googlecommon.common.helpers.RetrofitOkHttpHelper;
-import com.campsite1191.cove.googlecommon.common.helpers.tests.TestHelpers;
-import com.campsite1191.cove.youtubeapi.playlist.models.PlaylistInfoItem;
-import com.campsite1191.cove.youtubeapi.playlist.models.PlaylistsResult;
+import com.campsite1191.cove.media.youtubeapi.actions.models.ActionResult;
+import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper;
+import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper;
+import com.campsite1191.cove.media.googlecommon.common.helpers.tests.TestHelpers;
+import com.campsite1191.cove.media.youtubeapi.playlist.models.PlaylistInfoItem;
+import com.campsite1191.cove.media.youtubeapi.playlist.models.PlaylistsResult;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;

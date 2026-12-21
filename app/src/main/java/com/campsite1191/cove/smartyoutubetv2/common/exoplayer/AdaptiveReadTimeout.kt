@@ -6,7 +6,7 @@ import androidx.annotation.VisibleForTesting
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.TransferListener
-import com.campsite1191.cove.googlecommon.common.helpers.ConnectionErrors
+import com.campsite1191.cove.media.googlecommon.common.helpers.ConnectionErrors
 import java.io.IOException
 import java.net.InetSocketAddress
 import java.net.Proxy

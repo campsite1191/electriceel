@@ -2,7 +2,7 @@ package com.campsite1191.cove.smartyoutubetv2.sabr
 
 import android.util.Base64
 import com.google.protobuf.ByteString
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemFormatInfo
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.smartyoutubetv2.sabr.manifest.SabrManifestBuilder
 import com.campsite1191.cove.smartyoutubetv2.sabr.parser.misc.EnabledTrackTypes
 import com.campsite1191.cove.smartyoutubetv2.sabr.parser.ump.UMPPartId
@@ -13,7 +13,7 @@ import com.campsite1191.cove.smartyoutubetv2.sabr.protos.videostreaming.SabrRedi
 import com.campsite1191.cove.smartyoutubetv2.sabr.protos.videostreaming.StreamerContext
 import com.campsite1191.cove.smartyoutubetv2.sabr.protos.videostreaming.VideoPlaybackAbrRequest
 import android.util.Log
-import com.campsite1191.cove.youtubeapi.videoinfo.SabrLiveHead
+import com.campsite1191.cove.media.youtubeapi.videoinfo.SabrLiveHead
 import java.io.DataInputStream
 import java.io.EOFException
 import java.io.IOException

@@ -1,15 +1,15 @@
-package com.campsite1191.cove.youtubeapi.notifications
+package com.campsite1191.cove.media.youtubeapi.notifications
 
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaGroup
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences
-import com.campsite1191.cove.youtubeapi.browse.v2.BrowseService2
-import com.campsite1191.cove.youtubeapi.browse.v2.InstantSubscriptionsApiMock
-import com.campsite1191.cove.youtubeapi.browse.v2.TimeWalkingSubscriptionsApi
-import com.campsite1191.cove.youtubeapi.browse.v2.gen.getItems
-import com.campsite1191.cove.youtubeapi.common.models.gen.getChannelId
-import com.campsite1191.cove.youtubeapi.next.v2.gen.getItems
-import com.campsite1191.cove.youtubeapi.next.v2.mock.MockUtils
-import com.campsite1191.cove.youtubeapi.service.internal.MediaServicePrefs
+import com.campsite1191.cove.media.youtubeapi.browse.v2.BrowseService2
+import com.campsite1191.cove.media.youtubeapi.browse.v2.InstantSubscriptionsApiMock
+import com.campsite1191.cove.media.youtubeapi.browse.v2.TimeWalkingSubscriptionsApi
+import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.getItems
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getChannelId
+import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getItems
+import com.campsite1191.cove.media.youtubeapi.next.v2.mock.MockUtils
+import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServicePrefs
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

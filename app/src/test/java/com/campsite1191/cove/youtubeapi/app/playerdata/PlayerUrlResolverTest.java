@@ -1,6 +1,6 @@
-package com.campsite1191.cove.youtubeapi.app.playerdata;
+package com.campsite1191.cove.media.youtubeapi.app.playerdata;
 
-import com.campsite1191.cove.youtubeapi.common.helpers.AppClient;
+import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient;
 
 import org.junit.Test;
 

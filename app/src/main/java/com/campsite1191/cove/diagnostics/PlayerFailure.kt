@@ -12,7 +12,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.TrackSele
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerData
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerTweaksData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
-import com.campsite1191.cove.youtubeapi.videoinfo.V2.ClientAttempts.Attempt
+import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.ClientAttempts.Attempt
 
 import org.json.JSONArray
 import org.json.JSONException

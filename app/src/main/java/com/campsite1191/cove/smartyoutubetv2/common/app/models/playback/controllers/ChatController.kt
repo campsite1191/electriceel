@@ -1,9 +1,9 @@
 package com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.controllers
 
 import android.util.Log
-import com.campsite1191.cove.mediaserviceinterfaces.LiveChatService
-import com.campsite1191.cove.mediaserviceinterfaces.data.ChatItem
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemMetadata
+import com.campsite1191.cove.media.mediaserviceinterfaces.LiveChatService
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.ChatItem
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
 import com.campsite1191.cove.sharedutils.rx.RxHelper
 import com.campsite1191.cove.R
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video
@@ -14,7 +14,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.ChatR
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.OptionItem
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem
 import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.AppDialogPresenter
-import com.campsite1191.cove.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import io.reactivex.disposables.Disposable
 
 class ChatController : BasePlayerController() {

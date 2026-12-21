@@ -2,8 +2,8 @@ package com.campsite1191.cove.smartyoutubetv2.common.misc;
 
 import android.content.Context;
 
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaGroup;
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItem;
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem;
 import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences;
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.BrowseSection;
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.SimpleMediaItem;
@@ -12,7 +12,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.CategoryFilterData;
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.SectionFilterData;
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils;
-import com.campsite1191.cove.youtubeapi.service.internal.MediaServiceData;
+import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData;
 
 import org.junit.After;
 import org.junit.Before;

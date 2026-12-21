@@ -1,15 +1,15 @@
-package com.campsite1191.cove.youtubeapi.app.nsigsolver.runtime
+package com.campsite1191.cove.media.youtubeapi.app.nsigsolver.runtime
 
 import androidx.test.platform.app.InstrumentationRegistry
 import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences
-import com.campsite1191.cove.youtubeapi.app.nsigsolver.impl.V8ChallengeProvider
-import com.campsite1191.cove.youtubeapi.app.nsigsolver.provider.ChallengeInput
-import com.campsite1191.cove.youtubeapi.app.nsigsolver.provider.ChallengeOutput
-import com.campsite1191.cove.youtubeapi.app.nsigsolver.provider.JsChallengeProviderResponse
-import com.campsite1191.cove.youtubeapi.app.nsigsolver.provider.JsChallengeRequest
-import com.campsite1191.cove.youtubeapi.app.nsigsolver.provider.JsChallengeResponse
-import com.campsite1191.cove.youtubeapi.app.nsigsolver.provider.JsChallengeType
-import com.campsite1191.cove.youtubeapi.videoinfo.V2.FetchStages
+import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.impl.V8ChallengeProvider
+import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.provider.ChallengeInput
+import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.provider.ChallengeOutput
+import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.provider.JsChallengeProviderResponse
+import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.provider.JsChallengeRequest
+import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.provider.JsChallengeResponse
+import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.provider.JsChallengeType
+import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.FetchStages
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

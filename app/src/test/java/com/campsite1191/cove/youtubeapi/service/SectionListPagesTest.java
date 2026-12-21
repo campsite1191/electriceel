@@ -1,6 +1,6 @@
-package com.campsite1191.cove.youtubeapi.service;
+package com.campsite1191.cove.media.youtubeapi.service;
 
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaGroup;
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;

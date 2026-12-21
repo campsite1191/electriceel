@@ -1,9 +1,9 @@
-package com.campsite1191.cove.youtubeapi.service.internal;
+package com.campsite1191.cove.media.youtubeapi.service.internal;
 
-import com.campsite1191.cove.youtubeapi.app.PoTokenGate;
-import com.campsite1191.cove.youtubeapi.common.helpers.AppClient;
-import com.campsite1191.cove.youtubeapi.service.YouTubeServiceManager;
-import com.campsite1191.cove.youtubeapi.videoinfo.V2.VideoInfoService;
+import com.campsite1191.cove.media.youtubeapi.app.PoTokenGate;
+import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient;
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager;
+import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.VideoInfoService;
 
 import org.junit.After;
 import org.junit.Before;

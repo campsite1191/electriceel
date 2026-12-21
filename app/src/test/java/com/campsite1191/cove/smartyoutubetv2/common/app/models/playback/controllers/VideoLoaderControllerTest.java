@@ -3,7 +3,7 @@ package com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.control
 import android.os.Looper;
 import android.view.KeyEvent;
 
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemFormatInfo;
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.SimpleMediaItem;
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video;
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.listener.PlayerEventListener;
@@ -16,10 +16,10 @@ import com.campsite1191.cove.diagnostics.Plays;
 import com.campsite1191.cove.smartyoutubetv2.common.misc.VideoClientPicks;
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils;
-import com.campsite1191.cove.youtubeapi.common.helpers.AppClient;
-import com.campsite1191.cove.youtubeapi.service.YouTubeServiceManager;
-import com.campsite1191.cove.youtubeapi.videoinfo.V2.ClientAttempts;
-import com.campsite1191.cove.youtubeapi.videoinfo.V2.VideoInfoService;
+import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient;
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager;
+import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.ClientAttempts;
+import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.VideoInfoService;
 
 import org.json.JSONObject;
 import org.junit.After;

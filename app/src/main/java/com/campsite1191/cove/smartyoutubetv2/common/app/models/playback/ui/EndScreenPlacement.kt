@@ -1,6 +1,6 @@
 package com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui
 
-import com.campsite1191.cove.mediaserviceinterfaces.data.EndScreenItem
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.EndScreenItem
 
 /**
  * Where a card of the end screen goes on the screen: its place on the video's frame (fractions of it, see EndScreenItem) over the

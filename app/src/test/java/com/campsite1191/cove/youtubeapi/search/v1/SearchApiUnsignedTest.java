@@ -1,11 +1,11 @@
-package com.campsite1191.cove.youtubeapi.search.v1;
+package com.campsite1191.cove.media.youtubeapi.search.v1;
 
-import com.campsite1191.cove.googlecommon.common.helpers.RetrofitHelper;
-import com.campsite1191.cove.googlecommon.common.locale.LocaleManager;
-import com.campsite1191.cove.youtubeapi.common.models.V2.TileItem;
-import com.campsite1191.cove.youtubeapi.search.SearchApiHelper;
-import com.campsite1191.cove.youtubeapi.search.v1.models.SearchResult;
-import com.campsite1191.cove.youtubeapi.search.v1.models.SearchResultContinuation;
+import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper;
+import com.campsite1191.cove.media.googlecommon.common.locale.LocaleManager;
+import com.campsite1191.cove.media.youtubeapi.common.models.V2.TileItem;
+import com.campsite1191.cove.media.youtubeapi.search.SearchApiHelper;
+import com.campsite1191.cove.media.youtubeapi.search.v1.models.SearchResult;
+import com.campsite1191.cove.media.youtubeapi.search.v1.models.SearchResultContinuation;
 import org.junit.Before;
 import org.junit.Ignore;
 import org.junit.Test;

@@ -34,8 +34,8 @@ import androidx.media3.exoplayer.source.MediaParserExtractorAdapter
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter
-import com.campsite1191.cove.googlecommon.common.helpers.DefaultHeaders
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemFormatInfo
+import com.campsite1191.cove.media.googlecommon.common.helpers.DefaultHeaders
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.sharedutils.cronet.CronetManager
 import com.campsite1191.cove.sharedutils.helpers.FileHelpers
 import com.campsite1191.cove.sharedutils.okhttp.OkHttpManager

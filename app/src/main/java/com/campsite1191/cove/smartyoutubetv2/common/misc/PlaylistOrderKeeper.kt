@@ -5,7 +5,7 @@ import android.util.Log
 import com.campsite1191.cove.sharedutils.rx.OnError
 import com.campsite1191.cove.sharedutils.rx.RxHelper
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.GeneralData
-import com.campsite1191.cove.youtubeapi.service.YouTubeMediaItemService
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeMediaItemService
 import io.reactivex.Observable
 import java.util.concurrent.ConcurrentHashMap
 

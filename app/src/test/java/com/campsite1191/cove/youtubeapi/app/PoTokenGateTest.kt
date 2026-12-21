@@ -1,16 +1,16 @@
-package com.campsite1191.cove.youtubeapi.app
+package com.campsite1191.cove.media.youtubeapi.app
 
 import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences
-import com.campsite1191.cove.youtubeapi.app.potokennp2.TvPoTokenProvider
-import com.campsite1191.cove.youtubeapi.app.potokennp2.TvPoTokenProvider.Source
-import com.campsite1191.cove.youtubeapi.app.potokennp2.TvPoTokenProvider.Taken
-import com.campsite1191.cove.youtubeapi.app.potokennp2.WebPoTokenProvider
-import com.campsite1191.cove.youtubeapi.app.potokennp2.core.BadWebViewException
-import com.campsite1191.cove.youtubeapi.app.potokennp2.core.BotGuardRequestException
-import com.campsite1191.cove.youtubeapi.app.potokennp2.core.PoTokenException
-import com.campsite1191.cove.youtubeapi.app.potokennp2.core.PoTokenResult
-import com.campsite1191.cove.youtubeapi.common.helpers.AppClient
-import com.campsite1191.cove.youtubeapi.videoinfo.V2.FetchStages
+import com.campsite1191.cove.media.youtubeapi.app.potokennp2.TvPoTokenProvider
+import com.campsite1191.cove.media.youtubeapi.app.potokennp2.TvPoTokenProvider.Source
+import com.campsite1191.cove.media.youtubeapi.app.potokennp2.TvPoTokenProvider.Taken
+import com.campsite1191.cove.media.youtubeapi.app.potokennp2.WebPoTokenProvider
+import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.BadWebViewException
+import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.BotGuardRequestException
+import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.PoTokenException
+import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.PoTokenResult
+import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
+import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.FetchStages
 import org.chromium.net.NetworkException
 import org.junit.After
 import org.junit.Assert.assertEquals

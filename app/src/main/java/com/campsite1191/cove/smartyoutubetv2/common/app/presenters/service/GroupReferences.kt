@@ -3,7 +3,7 @@ package com.campsite1191.cove.smartyoutubetv2.common.app.presenters.service
 import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
-import com.campsite1191.cove.mediaserviceinterfaces.data.ItemGroup
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
 import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.channelgroup.ChannelGroupServiceWrapper
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.AppPrefs
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.AppPrefs.ProfileChangeListener
@@ -11,7 +11,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.prefs.GeneralData
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.HiddenVideosData
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.HomeRowsData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
-import com.campsite1191.cove.youtubeapi.service.ServiceProfileData
+import com.campsite1191.cove.media.youtubeapi.service.ServiceProfileData
 import java.util.Collections
 import java.util.function.Function
 

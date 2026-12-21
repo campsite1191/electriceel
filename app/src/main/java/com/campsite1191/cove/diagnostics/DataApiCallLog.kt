@@ -6,7 +6,7 @@ import android.util.Log
 
 import androidx.annotation.VisibleForTesting
 
-import com.campsite1191.cove.youtubeapi.videocategory.DataApiCalls
+import com.campsite1191.cove.media.youtubeapi.videocategory.DataApiCalls
 
 import org.json.JSONException
 import org.json.JSONObject

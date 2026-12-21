@@ -6,8 +6,8 @@ import androidx.media3.exoplayer.dash.manifest.DashManifest;
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.dash.YouTubeDashManifestFactory;
 import androidx.media3.exoplayer.dash.manifest.RangedUri;
 import androidx.media3.exoplayer.dash.manifest.Representation;
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaFormat;
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemFormatInfo;
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaFormat;
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;

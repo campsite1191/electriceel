@@ -21,7 +21,7 @@ import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.request.target.SimpleTarget
 import com.bumptech.glide.request.transition.Transition
 import com.campsite1191.cove.R
-import com.campsite1191.cove.mediaserviceinterfaces.oauth.Account
+import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.BrowseSection
 import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.BrowsePresenter
 import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.PlaybackPresenter

@@ -8,7 +8,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.UiOpt
 import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.AppDialogPresenter
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.FormatItem
 import com.campsite1191.cove.smartyoutubetv2.common.utils.AppDialogUtil
-import com.campsite1191.cove.youtubeapi.service.internal.MediaServiceData
+import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import java.util.LinkedHashMap
 
 open class HQDialogController : BasePlayerController() {

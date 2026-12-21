@@ -1,24 +1,24 @@
-package com.campsite1191.cove.youtubeapi.search.v2
+package com.campsite1191.cove.media.youtubeapi.search.v2
 
-import com.campsite1191.cove.youtubeapi.common.models.gen.ChannelItem
-import com.campsite1191.cove.youtubeapi.common.models.gen.LockupItem
-import com.campsite1191.cove.youtubeapi.common.models.gen.MusicItem
-import com.campsite1191.cove.youtubeapi.common.models.gen.TileItem
-import com.campsite1191.cove.youtubeapi.common.models.gen.VideoItem
-import com.campsite1191.cove.youtubeapi.common.models.gen.getBadgeText
-import com.campsite1191.cove.youtubeapi.common.models.gen.getChannelId
-import com.campsite1191.cove.youtubeapi.common.models.gen.getSubTitle
-import com.campsite1191.cove.youtubeapi.common.models.gen.getTitle
-import com.campsite1191.cove.youtubeapi.common.models.gen.getVideoId
-import com.campsite1191.cove.youtubeapi.common.models.gen.getViewCountText
-import com.campsite1191.cove.youtubeapi.common.models.gen.getViewsAndPublished
-import com.campsite1191.cove.youtubeapi.common.models.gen.getViewsCountText
-import com.campsite1191.cove.youtubeapi.next.v2.gen.WatchNextResultContinuation
-import com.campsite1191.cove.youtubeapi.next.v2.gen.getContinuationToken
-import com.campsite1191.cove.youtubeapi.next.v2.gen.getItems
-import com.campsite1191.cove.youtubeapi.search.v2.gen.SearchResult
-import com.campsite1191.cove.youtubeapi.search.v2.gen.getItemWrappers
-import com.campsite1191.cove.youtubeapi.search.v2.gen.getSections
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.ChannelItem
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.LockupItem
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.MusicItem
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.TileItem
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.VideoItem
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getBadgeText
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getChannelId
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getSubTitle
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getTitle
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getVideoId
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getViewCountText
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getViewsAndPublished
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.getViewsCountText
+import com.campsite1191.cove.media.youtubeapi.next.v2.gen.WatchNextResultContinuation
+import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getContinuationToken
+import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getItems
+import com.campsite1191.cove.media.youtubeapi.search.v2.gen.SearchResult
+import com.campsite1191.cove.media.youtubeapi.search.v2.gen.getItemWrappers
+import com.campsite1191.cove.media.youtubeapi.search.v2.gen.getSections
 import org.junit.Assert
 
 internal open class SearchServiceTestBase {

@@ -8,7 +8,7 @@ import com.campsite1191.cove.sharedutils.helpers.Helpers
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.AppPrefs.ProfileChangeListener
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.common.PendingSave
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
-import com.campsite1191.cove.youtubeapi.service.internal.MediaServiceData
+import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import java.util.Collections
 
 class PlayerTweaksData private constructor(context: Context) : ProfileChangeListener {

@@ -1,12 +1,12 @@
-package com.campsite1191.cove.youtubeapi.next.v2
+package com.campsite1191.cove.media.youtubeapi.next.v2
 
 import android.os.SystemClock
-import com.campsite1191.cove.googlecommon.common.converters.gson.GsonConverterFactory
-import com.campsite1191.cove.googlecommon.common.helpers.NextExchanges
-import com.campsite1191.cove.googlecommon.common.helpers.RetrofitHelper
-import com.campsite1191.cove.googlecommon.common.helpers.RetrofitOkHttpHelper
+import com.campsite1191.cove.media.googlecommon.common.converters.gson.GsonConverterFactory
+import com.campsite1191.cove.media.googlecommon.common.helpers.NextExchanges
+import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
+import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
 import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences
-import com.campsite1191.cove.youtubeapi.common.helpers.AppClient
+import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Protocol

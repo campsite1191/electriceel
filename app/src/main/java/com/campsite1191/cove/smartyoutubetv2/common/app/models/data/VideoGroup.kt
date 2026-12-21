@@ -3,9 +3,9 @@ package com.campsite1191.cove.smartyoutubetv2.common.app.models.data
 import android.content.Context
 import android.util.Log
 import androidx.annotation.Nullable
-import com.campsite1191.cove.mediaserviceinterfaces.data.ChapterItem
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItem
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.ChapterItem
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.sharedutils.helpers.Helpers
 import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.service.VideoStateService
@@ -40,8 +40,8 @@ import com.campsite1191.cove.smartyoutubetv2.common.prefs.ShowsData
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.StreamedData
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.TopChannelsData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.CompactInfo
-import com.campsite1191.cove.youtubeapi.service.internal.ContentFilter
-import com.campsite1191.cove.youtubeapi.service.internal.MediaServiceData
+import com.campsite1191.cove.media.youtubeapi.service.internal.ContentFilter
+import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import java.util.Collections
 import java.util.ConcurrentModificationException
 import java.util.IdentityHashMap

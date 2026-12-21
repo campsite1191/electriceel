@@ -2,9 +2,9 @@ package com.campsite1191.cove.smartyoutubetv2.common.prefs
 
 import android.annotation.SuppressLint
 import android.content.Context
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaGroup
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.R
-import com.campsite1191.cove.youtubeapi.service.internal.MediaServiceData
+import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 
 /**
  * Marks or hides the videos of Home in a category: music, gaming, sports, news or tech, by the category the uploader picked

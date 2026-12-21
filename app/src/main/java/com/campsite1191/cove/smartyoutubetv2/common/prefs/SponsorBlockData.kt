@@ -2,7 +2,7 @@ package com.campsite1191.cove.smartyoutubetv2.common.prefs
 
 import android.annotation.SuppressLint
 import android.content.Context
-import com.campsite1191.cove.mediaserviceinterfaces.data.SponsorSegment
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.SponsorSegment
 import com.campsite1191.cove.sharedutils.helpers.Helpers
 import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences
 import com.campsite1191.cove.R

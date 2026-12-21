@@ -1,6 +1,6 @@
-package com.campsite1191.cove.youtubeapi.service.internal
+package com.campsite1191.cove.media.youtubeapi.service.internal
 
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemFormatInfo
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame

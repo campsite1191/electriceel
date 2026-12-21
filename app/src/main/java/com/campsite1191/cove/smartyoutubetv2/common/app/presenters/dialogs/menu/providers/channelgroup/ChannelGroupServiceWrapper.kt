@@ -3,16 +3,16 @@ package com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs.menu
 import android.annotation.SuppressLint
 import android.content.Context
 import android.net.Uri
-import com.campsite1191.cove.mediaserviceinterfaces.ChannelGroupService
-import com.campsite1191.cove.mediaserviceinterfaces.data.ItemGroup
-import com.campsite1191.cove.mediaserviceinterfaces.data.ItemGroup.Item
+import com.campsite1191.cove.media.mediaserviceinterfaces.ChannelGroupService
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup.Item
 import com.campsite1191.cove.sharedutils.helpers.Helpers
 import com.campsite1191.cove.smartyoutubetv2.common.misc.SubscriptionsManager
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.AppPrefs
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.AppPrefs.ProfileChangeListener
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.HomeRowsData
-import com.campsite1191.cove.youtubeapi.service.ServiceProfileData
-import com.campsite1191.cove.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.media.youtubeapi.service.ServiceProfileData
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import io.reactivex.Observable
 import java.util.ConcurrentModificationException
 

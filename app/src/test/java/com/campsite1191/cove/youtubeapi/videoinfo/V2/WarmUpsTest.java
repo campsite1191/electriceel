@@ -1,4 +1,4 @@
-package com.campsite1191.cove.youtubeapi.videoinfo.V2;
+package com.campsite1191.cove.media.youtubeapi.videoinfo.V2;
 
 import org.junit.After;
 import org.junit.Before;

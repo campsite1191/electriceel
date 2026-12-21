@@ -1,8 +1,8 @@
-package com.campsite1191.cove.youtubeapi.actions
+package com.campsite1191.cove.media.youtubeapi.actions
 
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemMetadata.Companion.LIKE_STATUS_DISLIKE
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemMetadata.Companion.LIKE_STATUS_INDIFFERENT
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemMetadata.Companion.LIKE_STATUS_LIKE
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata.Companion.LIKE_STATUS_DISLIKE
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata.Companion.LIKE_STATUS_INDIFFERENT
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata.Companion.LIKE_STATUS_LIKE
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame

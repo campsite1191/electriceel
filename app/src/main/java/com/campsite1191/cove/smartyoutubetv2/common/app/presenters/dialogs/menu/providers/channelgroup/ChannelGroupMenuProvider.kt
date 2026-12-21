@@ -2,9 +2,9 @@ package com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs.menu
 
 import android.content.Context
 import android.net.Uri
-import com.campsite1191.cove.mediaserviceinterfaces.data.ItemGroup
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItem
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.sharedutils.helpers.Helpers
 import com.campsite1191.cove.sharedutils.helpers.MessageHelpers
 import com.campsite1191.cove.sharedutils.rx.RxHelper
@@ -22,7 +22,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.misc.MediaServiceManager
 import com.campsite1191.cove.smartyoutubetv2.common.misc.SubscriptionsManager
 import com.campsite1191.cove.smartyoutubetv2.common.utils.ErrorMessages
 import com.campsite1191.cove.smartyoutubetv2.common.utils.SimpleEditDialog
-import com.campsite1191.cove.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import java.util.Locale
 
 class ChannelGroupMenuProvider(context: Context, idx: Int) : ContextMenuProvider(context, idx) {

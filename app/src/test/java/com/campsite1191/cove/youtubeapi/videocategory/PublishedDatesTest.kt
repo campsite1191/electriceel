@@ -1,8 +1,8 @@
-package com.campsite1191.cove.youtubeapi.videocategory
+package com.campsite1191.cove.media.youtubeapi.videocategory
 
 import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences
-import com.campsite1191.cove.youtubeapi.app.nsigsolver.common.CacheService
-import com.campsite1191.cove.youtubeapi.app.nsigsolver.common.CachedData
+import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CacheService
+import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CachedData
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

@@ -2,7 +2,7 @@ package com.campsite1191.cove.smartyoutubetv2.common.utils;
 
 import android.content.Context;
 
-import com.campsite1191.cove.mediaserviceinterfaces.data.PlaylistInfo;
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.PlaylistInfo;
 import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences;
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video;
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.OptionItem;

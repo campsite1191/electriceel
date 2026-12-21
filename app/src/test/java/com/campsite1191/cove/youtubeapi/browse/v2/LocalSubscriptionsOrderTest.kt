@@ -1,7 +1,7 @@
-package com.campsite1191.cove.youtubeapi.browse.v2
+package com.campsite1191.cove.media.youtubeapi.browse.v2
 
 import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences
-import com.campsite1191.cove.youtubeapi.channelgroups.ChannelGroupServiceImpl
+import com.campsite1191.cove.media.youtubeapi.channelgroups.ChannelGroupServiceImpl
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before

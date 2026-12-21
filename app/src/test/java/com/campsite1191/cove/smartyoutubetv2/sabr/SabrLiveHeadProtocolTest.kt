@@ -2,13 +2,13 @@ package com.campsite1191.cove.smartyoutubetv2.sabr
 
 import android.util.Base64
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemFormatInfo
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.smartyoutubetv2.sabr.parser.misc.EnabledTrackTypes
 import com.campsite1191.cove.smartyoutubetv2.sabr.parser.ump.UMPPartId
 import com.campsite1191.cove.smartyoutubetv2.sabr.protos.videostreaming.LiveMetadata
 import com.campsite1191.cove.smartyoutubetv2.sabr.protos.videostreaming.SabrRedirect
 import com.campsite1191.cove.smartyoutubetv2.sabr.protos.videostreaming.VideoPlaybackAbrRequest
-import com.campsite1191.cove.youtubeapi.videoinfo.SabrLiveHead
+import com.campsite1191.cove.media.youtubeapi.videoinfo.SabrLiveHead
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

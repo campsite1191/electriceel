@@ -1,6 +1,6 @@
 package com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs;
 
-import com.campsite1191.cove.mediaserviceinterfaces.oauth.Account;
+import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;

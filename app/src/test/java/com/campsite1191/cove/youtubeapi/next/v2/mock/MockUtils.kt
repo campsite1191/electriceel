@@ -1,9 +1,9 @@
-package com.campsite1191.cove.youtubeapi.next.v2.mock
+package com.campsite1191.cove.media.youtubeapi.next.v2.mock
 
 import co.infinum.retromock.Retromock
 import com.campsite1191.cove.sharedutils.TestHelpers
-import com.campsite1191.cove.googlecommon.common.converters.gson.GsonConverterFactory
-import com.campsite1191.cove.googlecommon.common.helpers.RetrofitHelper
+import com.campsite1191.cove.media.googlecommon.common.converters.gson.GsonConverterFactory
+import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 
 object MockUtils {
     fun <T> mockWithGson(clazz: Class<T>): T {

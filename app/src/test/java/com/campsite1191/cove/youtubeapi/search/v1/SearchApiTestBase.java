@@ -1,13 +1,13 @@
-package com.campsite1191.cove.youtubeapi.search.v1;
+package com.campsite1191.cove.media.youtubeapi.search.v1;
 
-import com.campsite1191.cove.youtubeapi.common.models.V2.TileItem;
-import com.campsite1191.cove.youtubeapi.common.models.items.ChannelItem;
-import com.campsite1191.cove.youtubeapi.common.models.items.ItemWrapper;
-import com.campsite1191.cove.youtubeapi.common.models.items.MusicItem;
-import com.campsite1191.cove.youtubeapi.common.models.items.VideoItem;
-import com.campsite1191.cove.youtubeapi.search.v1.models.SearchResult;
-import com.campsite1191.cove.youtubeapi.search.v1.models.SearchResultContinuation;
-import com.campsite1191.cove.youtubeapi.search.v1.models.SearchSection;
+import com.campsite1191.cove.media.youtubeapi.common.models.V2.TileItem;
+import com.campsite1191.cove.media.youtubeapi.common.models.items.ChannelItem;
+import com.campsite1191.cove.media.youtubeapi.common.models.items.ItemWrapper;
+import com.campsite1191.cove.media.youtubeapi.common.models.items.MusicItem;
+import com.campsite1191.cove.media.youtubeapi.common.models.items.VideoItem;
+import com.campsite1191.cove.media.youtubeapi.search.v1.models.SearchResult;
+import com.campsite1191.cove.media.youtubeapi.search.v1.models.SearchResultContinuation;
+import com.campsite1191.cove.media.youtubeapi.search.v1.models.SearchSection;
 
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;

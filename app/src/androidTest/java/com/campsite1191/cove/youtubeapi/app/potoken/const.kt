@@ -1,4 +1,4 @@
-package com.campsite1191.cove.youtubeapi.app.potoken
+package com.campsite1191.cove.media.youtubeapi.app.potoken
 
 internal const val RESULT_DELIM = "%RESULT_DELIM%"
 internal const val DOM_WRAPPER =

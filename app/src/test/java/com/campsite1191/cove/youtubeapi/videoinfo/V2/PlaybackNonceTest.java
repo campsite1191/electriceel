@@ -1,7 +1,7 @@
-package com.campsite1191.cove.youtubeapi.videoinfo.V2;
+package com.campsite1191.cove.media.youtubeapi.videoinfo.V2;
 
-import com.campsite1191.cove.youtubeapi.app.AppService;
-import com.campsite1191.cove.youtubeapi.videoinfo.models.VideoInfo;
+import com.campsite1191.cove.media.youtubeapi.app.AppService;
+import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoInfo;
 
 import org.junit.After;
 import org.junit.Test;

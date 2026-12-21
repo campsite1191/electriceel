@@ -25,7 +25,7 @@ import androidx.annotation.NonNull
 import androidx.annotation.Nullable
 import com.bumptech.glide.Glide
 import com.campsite1191.cove.R
-import com.campsite1191.cove.mediaserviceinterfaces.data.InfoCardItem
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.InfoCardItem
 import com.campsite1191.cove.sharedutils.helpers.Helpers
 
 /**

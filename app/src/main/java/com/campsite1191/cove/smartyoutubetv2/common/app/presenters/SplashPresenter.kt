@@ -6,8 +6,8 @@ import android.content.Intent
 import android.util.Log
 import android.view.Choreographer
 import androidx.annotation.Nullable
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.mediaserviceinterfaces.oauth.Account
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
+import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
 import com.campsite1191.cove.sharedutils.helpers.DeviceHelpers
 import com.campsite1191.cove.sharedutils.helpers.Helpers
 import com.campsite1191.cove.sharedutils.helpers.MessageHelpers
@@ -32,7 +32,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.prefs.HideContentData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.IntentExtractor
 import com.campsite1191.cove.smartyoutubetv2.common.utils.PasswordDialog
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
-import com.campsite1191.cove.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import java.util.ArrayList
 
 class SplashPresenter private constructor(context: Context?) : BasePresenter<SplashView>(context) {

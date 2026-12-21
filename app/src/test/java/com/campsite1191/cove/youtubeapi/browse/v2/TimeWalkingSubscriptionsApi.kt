@@ -1,12 +1,12 @@
-package com.campsite1191.cove.youtubeapi.browse.v2
+package com.campsite1191.cove.media.youtubeapi.browse.v2
 
 import com.google.gson.Gson
 import com.campsite1191.cove.sharedutils.TestHelpers
-import com.campsite1191.cove.youtubeapi.browse.v2.gen.BrowseResultTV
-import com.campsite1191.cove.youtubeapi.browse.v2.gen.getContinuationToken
-import com.campsite1191.cove.youtubeapi.next.v2.gen.WatchNextResultContinuation
-import com.campsite1191.cove.youtubeapi.next.v2.gen.getContinuationToken
-import com.campsite1191.cove.youtubeapi.next.v2.mock.MockUtils
+import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.BrowseResultTV
+import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.getContinuationToken
+import com.campsite1191.cove.media.youtubeapi.next.v2.gen.WatchNextResultContinuation
+import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getContinuationToken
+import com.campsite1191.cove.media.youtubeapi.next.v2.mock.MockUtils
 import okhttp3.Request
 import okio.Timeout
 import retrofit2.Call

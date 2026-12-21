@@ -7,9 +7,9 @@ import android.text.TextUtils
 import android.util.Log
 import androidx.annotation.Nullable
 import androidx.annotation.VisibleForTesting
-import com.campsite1191.cove.mediaserviceinterfaces.MediaItemService
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItem
-import com.campsite1191.cove.mediaserviceinterfaces.data.PlaylistInfo
+import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.PlaylistInfo
 import com.campsite1191.cove.sharedutils.helpers.Helpers
 import com.campsite1191.cove.sharedutils.helpers.MessageHelpers
 import com.campsite1191.cove.sharedutils.rx.RxHelper
@@ -43,9 +43,9 @@ import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerData
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerTweaksData
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.SentenceSubtitlesData
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.SponsorBlockData
-import com.campsite1191.cove.youtubeapi.common.helpers.AppClient
-import com.campsite1191.cove.youtubeapi.playlist.impl.YouTubePlaylistInfo
-import com.campsite1191.cove.youtubeapi.service.YouTubeMediaItemService
+import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
+import com.campsite1191.cove.media.youtubeapi.playlist.impl.YouTubePlaylistInfo
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeMediaItemService
 import io.reactivex.Observable
 import java.util.Collections
 import java.util.LinkedHashMap

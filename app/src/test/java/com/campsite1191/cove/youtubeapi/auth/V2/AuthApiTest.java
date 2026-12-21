@@ -1,13 +1,13 @@
-package com.campsite1191.cove.youtubeapi.auth.V2;
+package com.campsite1191.cove.media.youtubeapi.auth.V2;
 
-import com.campsite1191.cove.youtubeapi.app.AppService;
-import com.campsite1191.cove.googlecommon.common.models.auth.AccessToken;
-import com.campsite1191.cove.googlecommon.common.models.auth.UserCode;
-import com.campsite1191.cove.googlecommon.common.models.auth.info.AccountInt;
-import com.campsite1191.cove.googlecommon.common.models.auth.info.AccountsList;
-import com.campsite1191.cove.googlecommon.common.helpers.RetrofitHelper;
-import com.campsite1191.cove.googlecommon.common.helpers.RetrofitOkHttpHelper;
-import com.campsite1191.cove.googlecommon.common.helpers.tests.TestHelpers;
+import com.campsite1191.cove.media.youtubeapi.app.AppService;
+import com.campsite1191.cove.media.googlecommon.common.models.auth.AccessToken;
+import com.campsite1191.cove.media.googlecommon.common.models.auth.UserCode;
+import com.campsite1191.cove.media.googlecommon.common.models.auth.info.AccountInt;
+import com.campsite1191.cove.media.googlecommon.common.models.auth.info.AccountsList;
+import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper;
+import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper;
+import com.campsite1191.cove.media.googlecommon.common.helpers.tests.TestHelpers;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;

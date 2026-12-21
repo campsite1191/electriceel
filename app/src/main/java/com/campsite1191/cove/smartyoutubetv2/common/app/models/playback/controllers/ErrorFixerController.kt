@@ -20,9 +20,9 @@ import androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.mediacodec.MediaCodecDecoderException
 import androidx.media3.exoplayer.mediacodec.MediaCodecRenderer.DecoderInitializationException
-import com.campsite1191.cove.googlecommon.common.helpers.ConnectionErrors
-import com.campsite1191.cove.mediaserviceinterfaces.MediaItemService
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemMetadata
+import com.campsite1191.cove.media.googlecommon.common.helpers.ConnectionErrors
+import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
 import com.campsite1191.cove.sharedutils.helpers.Helpers
 import com.campsite1191.cove.sharedutils.helpers.MessageHelpers
 import com.campsite1191.cove.sharedutils.rx.RxHelper
@@ -85,10 +85,10 @@ import com.campsite1191.cove.smartyoutubetv2.sabr.parser.exceptions.SabrBackoffE
 import com.campsite1191.cove.smartyoutubetv2.sabr.parser.exceptions.SabrProtocolError
 import com.campsite1191.cove.smartyoutubetv2.sabr.parser.exceptions.SabrReloadPlayerError
 import com.campsite1191.cove.smartyoutubetv2.sabr.parser.parts.PoTokenStatusSabrPart.PoTokenStatus
-import com.campsite1191.cove.youtubeapi.service.YouTubeServiceManager
-import com.campsite1191.cove.youtubeapi.service.YouTubeSignInService
-import com.campsite1191.cove.youtubeapi.service.internal.MediaServiceData
-import com.campsite1191.cove.youtubeapi.videoinfo.V2.ClientAttempts
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeSignInService
+import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
+import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.ClientAttempts
 import io.reactivex.Observable
 import io.reactivex.disposables.Disposable
 import org.json.JSONArray
@@ -6352,7 +6352,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         /**
          * AppClient is internal to the media module: its members are read by name from here
          */
-        private const val APP_CLIENT_CLASS = "com.campsite1191.cove.youtubeapi.common.helpers.AppClient"
+        private const val APP_CLIENT_CLASS = "com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient"
 
         /**
          * A client tried got an answer: a response, playable or not (not one that failed on its connection or got none)

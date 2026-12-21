@@ -1,7 +1,7 @@
 package com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.listener
 
 import androidx.media3.exoplayer.ExoPlaybackException
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemFormatInfo
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video
 import com.campsite1191.cove.diagnostics.PlayerFailure
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.FormatItem

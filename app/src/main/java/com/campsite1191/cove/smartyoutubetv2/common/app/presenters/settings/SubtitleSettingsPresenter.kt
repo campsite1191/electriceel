@@ -10,7 +10,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.AppDialogPres
 import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.base.BasePresenter
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.AppDialogUtil
-import com.campsite1191.cove.youtubeapi.service.internal.MediaServiceData
+import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 
 class SubtitleSettingsPresenter(context: Context) : BasePresenter<Void>(context) {
     private val mPlayerData: PlayerData = PlayerData.instance(context!!)

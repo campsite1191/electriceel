@@ -1,8 +1,8 @@
-package com.campsite1191.cove.youtubeapi.service.internal
+package com.campsite1191.cove.media.youtubeapi.service.internal
 
 import android.os.SystemClock
 import com.campsite1191.cove.sharedutils.okhttp.RequestScope
-import com.campsite1191.cove.youtubeapi.videoinfo.V2.FetchStages
+import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.FetchStages
 import org.junit.After
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

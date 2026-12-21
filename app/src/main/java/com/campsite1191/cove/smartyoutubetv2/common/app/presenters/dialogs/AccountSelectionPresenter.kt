@@ -4,8 +4,8 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.text.TextUtils
-import com.campsite1191.cove.mediaserviceinterfaces.SignInService
-import com.campsite1191.cove.mediaserviceinterfaces.oauth.Account
+import com.campsite1191.cove.media.mediaserviceinterfaces.SignInService
+import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
 import com.campsite1191.cove.sharedutils.helpers.Helpers
 import com.campsite1191.cove.R
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.OptionItem
@@ -17,7 +17,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.misc.MediaServiceManager
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.AccountsData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.GlideIconFetcher
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
-import com.campsite1191.cove.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 
 class AccountSelectionPresenter(context: Context) : BasePresenter<Void>(context) {
     private val signInService: SignInService = YouTubeServiceManager.instance().getSignInService()

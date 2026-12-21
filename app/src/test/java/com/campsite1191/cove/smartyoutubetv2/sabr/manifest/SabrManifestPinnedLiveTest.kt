@@ -1,8 +1,8 @@
 package com.campsite1191.cove.smartyoutubetv2.sabr.manifest
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaFormat
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemFormatInfo
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaFormat
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test

@@ -3,7 +3,7 @@ package com.campsite1191.cove.smartyoutubetv2.common.app.presenters
 import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
-import com.campsite1191.cove.googleapi.oauth2.impl.GoogleSignInService
+import com.campsite1191.cove.media.googleapi.oauth2.impl.GoogleSignInService
 import com.campsite1191.cove.sharedutils.rx.RxHelper
 import com.campsite1191.cove.smartyoutubetv2.common.utils.ErrorMessages
 import io.reactivex.disposables.Disposable

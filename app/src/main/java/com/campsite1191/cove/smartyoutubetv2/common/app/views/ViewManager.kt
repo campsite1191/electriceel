@@ -27,7 +27,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.autoframerate.ModeSyncManage
 import com.campsite1191.cove.smartyoutubetv2.common.misc.MediaServiceManager
 import com.campsite1191.cove.smartyoutubetv2.common.misc.MotherActivity
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
-import com.campsite1191.cove.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import java.io.File
 import java.util.Stack
 

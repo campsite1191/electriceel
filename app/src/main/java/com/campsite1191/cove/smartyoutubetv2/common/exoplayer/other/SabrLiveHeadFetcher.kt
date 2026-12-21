@@ -2,12 +2,12 @@ package com.campsite1191.cove.smartyoutubetv2.common.exoplayer.other
 
 import android.os.SystemClock
 import android.util.Log
-import com.campsite1191.cove.googlecommon.common.helpers.DefaultHeaders
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemFormatInfo
+import com.campsite1191.cove.media.googlecommon.common.helpers.DefaultHeaders
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.sharedutils.okhttp.OkHttpManager
 import com.campsite1191.cove.smartyoutubetv2.sabr.SabrLiveHeadProtocol
 import com.campsite1191.cove.smartyoutubetv2.sabr.parser.misc.Utils
-import com.campsite1191.cove.youtubeapi.videoinfo.SabrLiveHead
+import com.campsite1191.cove.media.youtubeapi.videoinfo.SabrLiveHead
 import java.io.IOException
 import java.io.InterruptedIOException
 import java.util.concurrent.TimeUnit

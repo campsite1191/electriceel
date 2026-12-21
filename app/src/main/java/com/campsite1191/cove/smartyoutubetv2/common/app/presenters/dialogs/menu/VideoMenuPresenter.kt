@@ -2,13 +2,13 @@ package com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs.menu
 
 import android.content.Context
 import android.util.Log
-import com.campsite1191.cove.mediaserviceinterfaces.MediaItemService
-import com.campsite1191.cove.mediaserviceinterfaces.data.FeedbackEndpoint
-import com.campsite1191.cove.mediaserviceinterfaces.data.FeedbackReasons.FeedbackItem
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItem
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemMetadata
-import com.campsite1191.cove.mediaserviceinterfaces.data.PlaylistInfo
+import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.FeedbackEndpoint
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.FeedbackReasons.FeedbackItem
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.PlaylistInfo
 import com.campsite1191.cove.sharedutils.helpers.Helpers
 import com.campsite1191.cove.sharedutils.helpers.MessageHelpers
 import com.campsite1191.cove.sharedutils.rx.RxHelper
@@ -52,7 +52,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.prefs.MainUIData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.AppDialogUtil
 import com.campsite1191.cove.smartyoutubetv2.common.utils.ErrorMessages
 import com.campsite1191.cove.smartyoutubetv2.common.utils.SimpleEditDialog
-import com.campsite1191.cove.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import io.reactivex.Observable
 import io.reactivex.disposables.Disposable
 import java.lang.ref.WeakReference

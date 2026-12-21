@@ -5,7 +5,7 @@ import android.content.Context
 import com.campsite1191.cove.sharedutils.helpers.Helpers
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.AppPrefs.ProfileChangeListener
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.common.DataChangeBase
-import com.campsite1191.cove.youtubeapi.service.internal.MediaServiceData
+import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 
 /**
  * The content hidden in the sections (Shorts, watched, upcoming, mixes, non-gaming videos of Gaming) and the Shorts and watched

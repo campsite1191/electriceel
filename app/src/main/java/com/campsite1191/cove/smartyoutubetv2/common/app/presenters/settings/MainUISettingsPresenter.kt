@@ -2,9 +2,9 @@ package com.campsite1191.cove.smartyoutubetv2.common.app.presenters.settings
 
 import android.content.Context
 import android.os.Build
-import com.campsite1191.cove.mediaserviceinterfaces.data.ItemGroup
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItem
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.sharedutils.helpers.Helpers
 import com.campsite1191.cove.sharedutils.helpers.MessageHelpers
 import com.campsite1191.cove.sharedutils.rx.RxHelper
@@ -34,7 +34,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.prefs.TopChannelsData
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.WatchLaterData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.ClickbaitRemover
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
-import com.campsite1191.cove.youtubeapi.service.internal.MediaServiceData
+import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import java.util.HashMap
 import java.util.HashSet
 

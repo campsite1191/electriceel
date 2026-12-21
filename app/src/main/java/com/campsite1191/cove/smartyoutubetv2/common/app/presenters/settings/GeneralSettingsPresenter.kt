@@ -1,7 +1,7 @@
 package com.campsite1191.cove.smartyoutubetv2.common.app.presenters.settings
 
 import android.content.Context
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaGroup
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.sharedutils.helpers.MessageHelpers
 import com.campsite1191.cove.sharedutils.rx.RxHelper
 import com.campsite1191.cove.R
@@ -23,7 +23,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerTweaksData
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.SearchData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.AppDialogUtil
 import com.campsite1191.cove.smartyoutubetv2.common.utils.SimpleEditDialog
-import com.campsite1191.cove.youtubeapi.service.internal.MediaServiceData
+import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 
 class GeneralSettingsPresenter private constructor(context: Context) : BasePresenter<Void>(context) {
     private val mGeneralData: GeneralData = GeneralData.instance(context)

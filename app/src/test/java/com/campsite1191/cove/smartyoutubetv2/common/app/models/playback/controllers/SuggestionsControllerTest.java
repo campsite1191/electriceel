@@ -2,12 +2,12 @@ package com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.control
 
 import android.os.Looper;
 
-import com.campsite1191.cove.googlecommon.common.helpers.NoAnswerException;
-import com.campsite1191.cove.mediaserviceinterfaces.ContentService;
-import com.campsite1191.cove.mediaserviceinterfaces.MediaItemService;
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaGroup;
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItem;
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemMetadata;
+import com.campsite1191.cove.media.googlecommon.common.helpers.NoAnswerException;
+import com.campsite1191.cove.media.mediaserviceinterfaces.ContentService;
+import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService;
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem;
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata;
 import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences;
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.BrowseSection;
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Playlist;
@@ -21,7 +21,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.misc.PlaylistSearch;
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.AiSListFilterData;
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.WatchLaterData;
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils;
-import com.campsite1191.cove.youtubeapi.service.data.YouTubeMediaGroup;
+import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaGroup;
 
 import org.junit.After;
 import org.junit.Before;

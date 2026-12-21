@@ -1,4 +1,4 @@
-package com.campsite1191.cove.youtubeapi.service.internal;
+package com.campsite1191.cove.media.youtubeapi.service.internal;
 
 import org.junit.Test;
 

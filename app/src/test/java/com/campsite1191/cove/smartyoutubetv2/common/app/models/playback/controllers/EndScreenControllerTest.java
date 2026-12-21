@@ -1,6 +1,6 @@
 package com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.controllers;
 
-import com.campsite1191.cove.mediaserviceinterfaces.data.EndScreenItem;
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.EndScreenItem;
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video;
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.EndScreenPlacement;
 

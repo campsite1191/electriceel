@@ -1,7 +1,7 @@
 package com.campsite1191.cove.smartyoutubetv2.common.app.presenters.settings
 
 import android.content.Context
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaGroup
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.R
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.SettingsPanel
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.SettingsRows
@@ -16,7 +16,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.prefs.DuplicatesData
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.GeneralData
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.HideContentData
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.OpenedVideosData
-import com.campsite1191.cove.youtubeapi.service.internal.MediaServiceData
+import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 
 /**
  * The Hide content card of the Content Filtering settings (was a part of General)

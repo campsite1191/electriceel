@@ -1,4 +1,4 @@
-package com.campsite1191.cove.service
+package com.campsite1191.cove.media.service
 
 import android.app.Application
 import android.content.Intent

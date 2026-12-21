@@ -1,6 +1,6 @@
 package com.campsite1191.cove.smartyoutubetv2.common.prefs;
 
-import com.campsite1191.cove.mediaserviceinterfaces.oauth.Account;
+import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account;
 
 /**
  * Signed in accounts for the settings each account has its own of: only the name (its profile) matters

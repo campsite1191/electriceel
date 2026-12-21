@@ -22,7 +22,7 @@ import com.bumptech.glide.load.engine.GlideException
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.Target
-import com.campsite1191.cove.mediaserviceinterfaces.oauth.Account
+import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
 import com.campsite1191.cove.smartyoutubetv2.common.utils.ImageRefresh
 import com.campsite1191.cove.smartyoutubetv2.common.utils.NetworkReturn
 import com.campsite1191.cove.R

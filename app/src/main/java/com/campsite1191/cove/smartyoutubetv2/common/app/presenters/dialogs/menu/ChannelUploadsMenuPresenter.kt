@@ -1,8 +1,8 @@
 package com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs.menu
 
 import android.content.Context
-import com.campsite1191.cove.mediaserviceinterfaces.MediaItemService
-import com.campsite1191.cove.mediaserviceinterfaces.ServiceManager
+import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
+import com.campsite1191.cove.media.mediaserviceinterfaces.ServiceManager
 import com.campsite1191.cove.sharedutils.helpers.MessageHelpers
 import com.campsite1191.cove.sharedutils.rx.RxHelper
 import com.campsite1191.cove.R
@@ -19,7 +19,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.misc.ChannelUploadsResolver
 import com.campsite1191.cove.smartyoutubetv2.common.misc.MediaServiceManager
 import com.campsite1191.cove.smartyoutubetv2.common.misc.SubscriptionsManager
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.MainUIData
-import com.campsite1191.cove.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import io.reactivex.disposables.Disposable
 
 class ChannelUploadsMenuPresenter private constructor(context: Context) : BaseMenuPresenter(context) {

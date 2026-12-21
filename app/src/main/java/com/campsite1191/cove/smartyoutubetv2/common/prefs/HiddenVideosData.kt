@@ -3,7 +3,7 @@ package com.campsite1191.cove.smartyoutubetv2.common.prefs
 import android.annotation.SuppressLint
 import android.content.Context
 import androidx.annotation.Nullable
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaGroup
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.sharedutils.helpers.Helpers
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.AppPrefs.ProfileChangeListener

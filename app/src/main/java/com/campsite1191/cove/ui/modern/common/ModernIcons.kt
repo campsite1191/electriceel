@@ -3,8 +3,8 @@ package com.campsite1191.cove.ui.modern.common
 import com.campsite1191.cove.R as CommonR
 
 import androidx.annotation.DrawableRes
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItem
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.R
 
 /**

@@ -1,0 +1,42 @@
+package com.campsite1191.cove.media.youtubeapi.next.v2
+
+import com.campsite1191.cove.media.googlecommon.common.converters.gson.WithGson
+import com.campsite1191.cove.media.youtubeapi.next.v2.gen.DislikesResult
+import com.campsite1191.cove.media.youtubeapi.next.v2.gen.UnlocalizedTitleResult
+import com.campsite1191.cove.media.youtubeapi.next.v2.gen.WatchNextResult
+import com.campsite1191.cove.media.youtubeapi.next.v2.gen.WatchNextResultContinuation
+import retrofit2.Call
+import retrofit2.http.*
+
+@WithGson
+internal interface WatchNextApi {
+    @Headers("Content-Type: application/json")
+    @POST("https://www.youtube.com/youtubei/v1/next")
+    fun getWatchNextResult(@Body watchNextQuery: String): Call<WatchNextResult?>
+
+    @Headers("Content-Type: application/json")
+    @POST("https://www.youtube.com/youtubei/v1/next")
+    fun getWatchNextResult(@Body watchNextQuery: String, @Header("X-Goog-Visitor-Id") visitorId: String): Call<WatchNextResult?>
+
+    /**
+     * With the client's name and version in headers, as the TV /player is asked (see NextRefusalProbes)
+     */
+    @Headers("Content-Type: application/json")
+    @POST("https://www.youtube.com/youtubei/v1/next")
+    fun getWatchNextResult(@Body watchNextQuery: String, @Header("X-Goog-Visitor-Id") visitorId: String?,
+                           @Header("X-Youtube-Client-Name") clientName: String?, @Header("X-Youtube-Client-Version") clientVersion: String?): Call<WatchNextResult?>
+
+    @Headers("Content-Type: application/json")
+    @POST("https://www.youtube.com/youtubei/v1/next")
+    fun continueWatchNextResult(@Body watchNextQuery: String): Call<WatchNextResultContinuation?>
+
+    @Headers("Content-Type: application/json")
+    @POST("https://www.youtube.com/youtubei/v1/next")
+    fun continueWatchNextResult(@Body watchNextQuery: String, @Header("X-Goog-Visitor-Id") visitorId: String): Call<WatchNextResultContinuation?>
+
+    @GET("https://returnyoutubedislikeapi.com/votes")
+    fun getDislikes(@Query("videoId") videoId: String): Call<DislikesResult?>
+
+    @GET("https://www.youtube.com/oembed")
+    fun getUnlocalizedTitle(@Query("url") url: String): Call<UnlocalizedTitleResult?>
+}

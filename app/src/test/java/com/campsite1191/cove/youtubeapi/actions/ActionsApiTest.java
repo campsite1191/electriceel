@@ -1,9 +1,9 @@
-package com.campsite1191.cove.youtubeapi.actions;
+package com.campsite1191.cove.media.youtubeapi.actions;
 
-import com.campsite1191.cove.youtubeapi.actions.models.ActionResult;
-import com.campsite1191.cove.googlecommon.common.helpers.RetrofitHelper;
-import com.campsite1191.cove.googlecommon.common.helpers.RetrofitOkHttpHelper;
-import com.campsite1191.cove.googlecommon.common.helpers.tests.TestHelpers;
+import com.campsite1191.cove.media.youtubeapi.actions.models.ActionResult;
+import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper;
+import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper;
+import com.campsite1191.cove.media.googlecommon.common.helpers.tests.TestHelpers;
 import org.junit.Before;
 import org.junit.Ignore;
 import org.junit.Test;

@@ -5,9 +5,9 @@ import androidx.media3.common.C
 import androidx.media3.common.MimeTypes
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.protobuf.ByteString
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaFormat
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemFormatInfo
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaSubtitle
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaFormat
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaSubtitle
 import com.campsite1191.cove.smartyoutubetv2.sabr.parser.SabrStream
 import com.campsite1191.cove.smartyoutubetv2.sabr.parser.models.SabrFormatMetadata
 import com.campsite1191.cove.smartyoutubetv2.sabr.protos.videostreaming.StreamerContext.ClientName

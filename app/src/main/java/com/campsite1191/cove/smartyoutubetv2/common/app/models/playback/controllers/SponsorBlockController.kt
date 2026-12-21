@@ -3,8 +3,8 @@ package com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.control
 import android.util.Log
 import androidx.annotation.NonNull
 import androidx.core.content.ContextCompat
-import com.campsite1191.cove.mediaserviceinterfaces.MediaItemService
-import com.campsite1191.cove.mediaserviceinterfaces.data.SponsorSegment
+import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.SponsorSegment
 import com.campsite1191.cove.sharedutils.helpers.Helpers
 import com.campsite1191.cove.sharedutils.helpers.MessageHelpers
 import com.campsite1191.cove.sharedutils.rx.RxHelper
@@ -17,7 +17,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.UiOpt
 import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.AppDialogPresenter
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.SponsorBlockData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
-import com.campsite1191.cove.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import io.reactivex.Observable
 import io.reactivex.disposables.Disposable
 import java.util.concurrent.TimeUnit

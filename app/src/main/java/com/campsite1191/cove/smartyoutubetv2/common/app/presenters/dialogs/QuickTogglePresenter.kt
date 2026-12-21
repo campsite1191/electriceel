@@ -2,7 +2,7 @@ package com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs
 
 import android.content.Context
 import androidx.annotation.VisibleForTesting
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaGroup
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.sharedutils.helpers.MessageHelpers
 import com.campsite1191.cove.R
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.BrowseSection
@@ -25,7 +25,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.prefs.OpenedVideosData
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.SectionFilterData
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.StreamedData
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.WatchLaterData
-import com.campsite1191.cove.youtubeapi.service.internal.MediaServiceData
+import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 
 /**
  * The quick toggle button on the main screen, next to the account button. It toggles the filters that have their quick toggle enabled:

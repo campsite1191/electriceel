@@ -1,7 +1,7 @@
 package com.campsite1191.cove.ui.widgets.chat
 
-import com.campsite1191.cove.mediaserviceinterfaces.data.ChatItem
-import com.campsite1191.cove.mediaserviceinterfaces.data.CommentItem
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.ChatItem
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.CommentItem
 
 class ChatItemAuthor {
     var id: String? = null

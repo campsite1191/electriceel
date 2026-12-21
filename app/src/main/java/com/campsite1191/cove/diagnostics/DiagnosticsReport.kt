@@ -6,8 +6,8 @@ import android.os.Build.VERSION
 
 import androidx.annotation.VisibleForTesting
 
-import com.campsite1191.cove.googlecommon.common.locale.LocaleManager
-import com.campsite1191.cove.mediaserviceinterfaces.oauth.Account
+import com.campsite1191.cove.media.googlecommon.common.locale.LocaleManager
+import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
 import com.campsite1191.cove.sharedutils.helpers.AppInfoHelpers
 import com.campsite1191.cove.BuildConfig
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants
@@ -22,8 +22,8 @@ import com.campsite1191.cove.smartyoutubetv2.common.prefs.NetworkData
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerData
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerTweaksData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
-import com.campsite1191.cove.youtubeapi.service.YouTubeServiceManager
-import com.campsite1191.cove.youtubeapi.service.internal.MediaServiceData
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 
 import org.json.JSONArray
 import org.json.JSONException

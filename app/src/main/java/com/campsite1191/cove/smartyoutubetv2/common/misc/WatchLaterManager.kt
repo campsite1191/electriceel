@@ -4,8 +4,8 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
 
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.mediaserviceinterfaces.oauth.Account
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
+import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
 import com.campsite1191.cove.sharedutils.helpers.FileHelpers
 import com.campsite1191.cove.sharedutils.helpers.Helpers
 import com.campsite1191.cove.sharedutils.rx.RxHelper
@@ -14,7 +14,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.VideoGroup
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.SectionFilterData
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.WatchLaterData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
-import com.campsite1191.cove.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 
 import java.io.File
 import java.util.Collections

@@ -1,4 +1,4 @@
-package com.campsite1191.cove.youtubeapi.videoinfo;
+package com.campsite1191.cove.media.youtubeapi.videoinfo;
 
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -6,22 +6,22 @@ import static org.junit.Assert.assertTrue;
 import androidx.annotation.NonNull;
 import androidx.test.platform.app.InstrumentationRegistry;
 
-import com.campsite1191.cove.googlecommon.common.helpers.RetrofitHelper;
-import com.campsite1191.cove.googlecommon.common.helpers.tests.TestHelpers;
+import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper;
+import com.campsite1191.cove.media.googlecommon.common.helpers.tests.TestHelpers;
 import com.campsite1191.cove.sharedutils.helpers.Helpers;
 import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences;
-import com.campsite1191.cove.youtubeapi.app.AppService;
-import com.campsite1191.cove.youtubeapi.common.helpers.AppClient;
-import com.campsite1191.cove.youtubeapi.formatbuilders.utils.MediaFormatUtils;
-import com.campsite1191.cove.youtubeapi.innertube.initialresponse.InitialResponseService;
-import com.campsite1191.cove.youtubeapi.videoinfo.V2.VideoInfoApi;
-import com.campsite1191.cove.youtubeapi.videoinfo.V2.VideoInfoApiHelper;
-import com.campsite1191.cove.youtubeapi.videoinfo.models.VideoUrlHolder;
-import com.campsite1191.cove.youtubeapi.videoinfo.models.CaptionTrack;
-import com.campsite1191.cove.youtubeapi.videoinfo.models.VideoInfo;
-import com.campsite1191.cove.youtubeapi.videoinfo.models.VideoInfoReel;
-import com.campsite1191.cove.youtubeapi.videoinfo.models.formats.AdaptiveVideoFormat;
-import com.campsite1191.cove.youtubeapi.videoinfo.models.formats.VideoFormat;
+import com.campsite1191.cove.media.youtubeapi.app.AppService;
+import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient;
+import com.campsite1191.cove.media.youtubeapi.formatbuilders.utils.MediaFormatUtils;
+import com.campsite1191.cove.media.youtubeapi.innertube.initialresponse.InitialResponseService;
+import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.VideoInfoApi;
+import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.VideoInfoApiHelper;
+import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoUrlHolder;
+import com.campsite1191.cove.media.youtubeapi.videoinfo.models.CaptionTrack;
+import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoInfo;
+import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoInfoReel;
+import com.campsite1191.cove.media.youtubeapi.videoinfo.models.formats.AdaptiveVideoFormat;
+import com.campsite1191.cove.media.youtubeapi.videoinfo.models.formats.VideoFormat;
 
 import java.util.ArrayList;
 import java.util.List;

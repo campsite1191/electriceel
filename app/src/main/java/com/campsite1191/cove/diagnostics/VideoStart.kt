@@ -2,7 +2,7 @@ package com.campsite1191.cove.diagnostics
 
 import androidx.annotation.Nullable
 
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaGroup
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 
 import com.campsite1191.cove.BuildConfig
 

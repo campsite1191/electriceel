@@ -1,4 +1,4 @@
-package com.campsite1191.cove.googlecommon.common.helpers;
+package com.campsite1191.cove.media.googlecommon.common.helpers;
 
 import org.junit.Before;
 import org.junit.Test;

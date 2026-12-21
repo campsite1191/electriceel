@@ -4,18 +4,18 @@ import android.content.Context
 import android.os.SystemClock
 import android.util.Log
 
-import com.campsite1191.cove.mediaserviceinterfaces.ContentService
-import com.campsite1191.cove.mediaserviceinterfaces.MediaItemService
-import com.campsite1191.cove.mediaserviceinterfaces.NotificationsService
-import com.campsite1191.cove.mediaserviceinterfaces.SignInService
-import com.campsite1191.cove.mediaserviceinterfaces.SignInService.OnAccountChange
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItem
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemFormatInfo
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemMetadata
-import com.campsite1191.cove.mediaserviceinterfaces.data.NotificationState
-import com.campsite1191.cove.mediaserviceinterfaces.data.PlaylistInfo
-import com.campsite1191.cove.mediaserviceinterfaces.oauth.Account
+import com.campsite1191.cove.media.mediaserviceinterfaces.ContentService
+import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
+import com.campsite1191.cove.media.mediaserviceinterfaces.NotificationsService
+import com.campsite1191.cove.media.mediaserviceinterfaces.SignInService
+import com.campsite1191.cove.media.mediaserviceinterfaces.SignInService.OnAccountChange
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.NotificationState
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.PlaylistInfo
+import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
 import com.campsite1191.cove.sharedutils.helpers.Helpers
 import com.campsite1191.cove.sharedutils.helpers.MessageHelpers
 import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences
@@ -31,7 +31,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.prefs.GeneralData
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.MainUIData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.LoadingManager
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
-import com.campsite1191.cove.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 
 import io.reactivex.Observable
 import io.reactivex.disposables.Disposable

@@ -1,6 +1,6 @@
-package com.campsite1191.cove.youtubeapi.browse.v2
+package com.campsite1191.cove.media.youtubeapi.browse.v2
 
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItem
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import org.junit.Assert.assertNotNull
 
 object BrowseTestHelper {

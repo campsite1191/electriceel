@@ -15,8 +15,8 @@ import androidx.media3.exoplayer.source.chunk.Chunk
 import androidx.media3.exoplayer.upstream.Loader
 import androidx.media3.exoplayer.upstream.ParsingLoadable
 
-import com.campsite1191.cove.googlecommon.common.helpers.ConnectionErrors
-import com.campsite1191.cove.googlecommon.common.helpers.RetrofitHelper
+import com.campsite1191.cove.media.googlecommon.common.helpers.ConnectionErrors
+import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.AdaptiveReadTimeout
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.other.CurrentLoad
 

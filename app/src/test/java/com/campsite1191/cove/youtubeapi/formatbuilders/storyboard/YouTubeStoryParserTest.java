@@ -1,4 +1,4 @@
-package com.campsite1191.cove.youtubeapi.formatbuilders.storyboard;
+package com.campsite1191.cove.media.youtubeapi.formatbuilders.storyboard;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;

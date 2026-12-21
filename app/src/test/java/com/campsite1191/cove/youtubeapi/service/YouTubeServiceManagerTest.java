@@ -1,10 +1,10 @@
-package com.campsite1191.cove.youtubeapi.service;
+package com.campsite1191.cove.media.youtubeapi.service;
 
-import com.campsite1191.cove.mediaserviceinterfaces.ServiceManager;
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaGroup;
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItem;
-import com.campsite1191.cove.googlecommon.common.helpers.RetrofitOkHttpHelper;
-import com.campsite1191.cove.googlecommon.common.helpers.tests.TestHelpers;
+import com.campsite1191.cove.media.mediaserviceinterfaces.ServiceManager;
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem;
+import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper;
+import com.campsite1191.cove.media.googlecommon.common.helpers.tests.TestHelpers;
 
 import org.junit.Before;
 import org.junit.Test;

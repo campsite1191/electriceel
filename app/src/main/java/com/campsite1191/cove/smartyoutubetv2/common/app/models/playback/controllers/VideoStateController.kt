@@ -3,7 +3,7 @@ package com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.control
 import android.util.Log
 import androidx.annotation.Nullable
 import androidx.annotation.VisibleForTesting
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemMetadata
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
 import com.campsite1191.cove.sharedutils.helpers.Helpers
 import com.campsite1191.cove.R
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Playlist

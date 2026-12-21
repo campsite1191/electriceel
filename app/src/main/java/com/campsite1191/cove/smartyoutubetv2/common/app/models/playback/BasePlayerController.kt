@@ -4,15 +4,15 @@ import android.app.Activity
 import android.content.Context
 import android.view.Gravity
 import androidx.annotation.Nullable
-import com.campsite1191.cove.mediaserviceinterfaces.CommentsService
-import com.campsite1191.cove.mediaserviceinterfaces.ContentService
-import com.campsite1191.cove.mediaserviceinterfaces.MediaItemService
-import com.campsite1191.cove.mediaserviceinterfaces.NotificationsService
-import com.campsite1191.cove.mediaserviceinterfaces.SignInService
-import com.campsite1191.cove.mediaserviceinterfaces.data.EndScreenItem
-import com.campsite1191.cove.mediaserviceinterfaces.data.InfoCardItem
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemFormatInfo
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemMetadata
+import com.campsite1191.cove.media.mediaserviceinterfaces.CommentsService
+import com.campsite1191.cove.media.mediaserviceinterfaces.ContentService
+import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
+import com.campsite1191.cove.media.mediaserviceinterfaces.NotificationsService
+import com.campsite1191.cove.media.mediaserviceinterfaces.SignInService
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.EndScreenItem
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.InfoCardItem
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
 import com.campsite1191.cove.R
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.listener.PlayerEventListener
@@ -31,8 +31,8 @@ import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerTweaksData
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.SearchData
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.SponsorBlockData
 import com.campsite1191.cove.sharedutils.helpers.MessageHelpers
-import com.campsite1191.cove.youtubeapi.service.YouTubeServiceManager
-import com.campsite1191.cove.youtubeapi.service.internal.MediaServiceData
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 
 abstract class BasePlayerController : PlayerEventListener {
     private var mMainController: PlaybackPresenter? = null

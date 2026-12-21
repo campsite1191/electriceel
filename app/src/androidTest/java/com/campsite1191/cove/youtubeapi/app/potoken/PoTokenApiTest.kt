@@ -1,8 +1,8 @@
-package com.campsite1191.cove.youtubeapi.app.potoken
+package com.campsite1191.cove.media.youtubeapi.app.potoken
 
 import com.campsite1191.cove.sharedutils.TestHelpers
-import com.campsite1191.cove.googlecommon.common.helpers.RetrofitHelper
-import com.campsite1191.cove.googlecommon.common.js.V8Runtime
+import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
+import com.campsite1191.cove.media.googlecommon.common.js.V8Runtime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue

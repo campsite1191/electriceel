@@ -1,6 +1,6 @@
-package com.campsite1191.cove.youtubeapi.videoinfo.V2;
+package com.campsite1191.cove.media.youtubeapi.videoinfo.V2;
 
-import com.campsite1191.cove.youtubeapi.videoinfo.V2.FetchStages.Stage;
+import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.FetchStages.Stage;
 
 import org.junit.After;
 import org.junit.Before;

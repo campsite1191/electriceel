@@ -1,4 +1,4 @@
-package com.campsite1191.cove.youtubeapi.channelgroups.importing.pockettube
+package com.campsite1191.cove.media.youtubeapi.channelgroups.importing.pockettube
 
 import com.jayway.jsonpath.JsonPath
 import com.jayway.jsonpath.PathNotFoundException

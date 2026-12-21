@@ -1,7 +1,7 @@
-package com.campsite1191.cove.youtubeapi.app.potokennp2.misc
+package com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc
 
-import com.campsite1191.cove.youtubeapi.app.potokennp2.core.PoTokenException
-import com.campsite1191.cove.youtubeapi.app.potokennp2.core.describePoTokenFailure
+import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.PoTokenException
+import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.describePoTokenFailure
 import org.junit.Assert.assertEquals
 import org.junit.Assert.fail
 import org.junit.Test

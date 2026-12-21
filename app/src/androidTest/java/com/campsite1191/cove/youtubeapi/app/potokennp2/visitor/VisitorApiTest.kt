@@ -1,7 +1,7 @@
-package com.campsite1191.cove.youtubeapi.app.potokennp2.visitor
+package com.campsite1191.cove.media.youtubeapi.app.potokennp2.visitor
 
-import com.campsite1191.cove.youtubeapi.app.potokennp2.visitor.data.getVisitorData
-import com.campsite1191.cove.googlecommon.common.helpers.RetrofitHelper
+import com.campsite1191.cove.media.youtubeapi.app.potokennp2.visitor.data.getVisitorData
+import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import org.junit.Assert
 import org.junit.Before
 import org.junit.Test

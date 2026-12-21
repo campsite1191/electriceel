@@ -1,9 +1,9 @@
-package com.campsite1191.cove.youtubeapi.next.v2.mock
+package com.campsite1191.cove.media.youtubeapi.next.v2.mock
 
 import co.infinum.retromock.meta.Mock
 import co.infinum.retromock.meta.MockResponse
-import com.campsite1191.cove.youtubeapi.next.v2.WatchNextApi
-import com.campsite1191.cove.youtubeapi.next.v2.gen.WatchNextResult
+import com.campsite1191.cove.media.youtubeapi.next.v2.WatchNextApi
+import com.campsite1191.cove.media.youtubeapi.next.v2.gen.WatchNextResult
 import retrofit2.Call
 import retrofit2.http.Body
 import retrofit2.http.Header

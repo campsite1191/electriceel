@@ -1,7 +1,7 @@
-package com.campsite1191.cove.youtubeapi.innertube.impl
+package com.campsite1191.cove.media.youtubeapi.innertube.impl
 
 import com.google.gson.Gson
-import com.campsite1191.cove.youtubeapi.innertube.models.PlayerResult
+import com.campsite1191.cove.media.youtubeapi.innertube.models.PlayerResult
 import org.junit.Assert.assertTrue
 import org.junit.Test
 

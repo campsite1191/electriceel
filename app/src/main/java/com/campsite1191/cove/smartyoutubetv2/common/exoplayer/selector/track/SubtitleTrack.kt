@@ -3,7 +3,7 @@ package com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.track
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import com.campsite1191.cove.sharedutils.helpers.Helpers
-import com.campsite1191.cove.youtubeapi.videoinfo.models.TranslatedCaptionTrack
+import com.campsite1191.cove.media.youtubeapi.videoinfo.models.TranslatedCaptionTrack
 import java.util.regex.Pattern
 
 class SubtitleTrack(rendererIndex: Int) : MediaTrack(rendererIndex) {

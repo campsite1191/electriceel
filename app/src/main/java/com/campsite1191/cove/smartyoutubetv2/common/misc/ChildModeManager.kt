@@ -10,7 +10,7 @@ import com.campsite1191.cove.sharedutils.rx.RxHelper
 import com.campsite1191.cove.R
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.GeneralData
 import com.campsite1191.cove.smartyoutubetv2.common.utils.LoadingManager
-import com.campsite1191.cove.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 
 import java.util.Collections
 import java.util.HashSet

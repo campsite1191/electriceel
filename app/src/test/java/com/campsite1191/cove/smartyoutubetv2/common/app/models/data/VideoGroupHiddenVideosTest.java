@@ -2,8 +2,8 @@ package com.campsite1191.cove.smartyoutubetv2.common.app.models.data;
 
 import android.content.Context;
 
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaGroup;
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItem;
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem;
 import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences;
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.HiddenVideosData;
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.HomeRowsData.Row;

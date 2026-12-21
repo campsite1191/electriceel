@@ -1,4 +1,4 @@
-package com.campsite1191.cove.youtubeapi.app.potokennp2.core
+package com.campsite1191.cove.media.youtubeapi.app.potokennp2.core
 
 import org.chromium.net.NetworkException
 import org.junit.Assert.assertEquals

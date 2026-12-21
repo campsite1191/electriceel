@@ -1,7 +1,7 @@
 package com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.controllers;
 
 import androidx.media3.common.util.Util;
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaSubtitle;
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaSubtitle;
 import com.campsite1191.cove.sharedutils.querystringparser.UrlQueryString;
 import com.campsite1191.cove.sharedutils.querystringparser.UrlQueryStringFactory;
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.controllers.SecondSubtitlesController.Language;

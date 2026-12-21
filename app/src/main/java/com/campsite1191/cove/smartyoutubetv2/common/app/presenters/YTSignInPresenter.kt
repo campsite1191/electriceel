@@ -3,11 +3,11 @@ package com.campsite1191.cove.smartyoutubetv2.common.app.presenters
 import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
-import com.campsite1191.cove.mediaserviceinterfaces.ServiceManager
+import com.campsite1191.cove.media.mediaserviceinterfaces.ServiceManager
 import com.campsite1191.cove.sharedutils.rx.RxHelper
 import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs.AccountSelectionPresenter
 import com.campsite1191.cove.smartyoutubetv2.common.utils.ErrorMessages
-import com.campsite1191.cove.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import io.reactivex.disposables.Disposable
 
 class YTSignInPresenter private constructor(context: Context?) : SignInPresenter(context) {

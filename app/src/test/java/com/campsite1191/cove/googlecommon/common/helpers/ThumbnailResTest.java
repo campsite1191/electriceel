@@ -1,6 +1,6 @@
-package com.campsite1191.cove.googlecommon.common.helpers;
+package com.campsite1191.cove.media.googlecommon.common.helpers;
 
-import com.campsite1191.cove.googlecommon.common.models.items.Thumbnail;
+import com.campsite1191.cove.media.googlecommon.common.models.items.Thumbnail;
 
 import org.junit.Test;
 

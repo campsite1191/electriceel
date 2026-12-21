@@ -1,15 +1,15 @@
-package com.campsite1191.cove.googleapi.oauth2;
+package com.campsite1191.cove.media.googleapi.oauth2;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
-import com.campsite1191.cove.googlecommon.common.constants.ConstantsService;
-import com.campsite1191.cove.googlecommon.common.constants.data.ConstantsResult;
-import com.campsite1191.cove.googlecommon.common.helpers.RetrofitHelper;
-import com.campsite1191.cove.googlecommon.common.helpers.RetrofitOkHttpHelper;
-import com.campsite1191.cove.googlecommon.common.helpers.tests.TestHelpers;
-import com.campsite1191.cove.googlecommon.common.models.auth.AccessToken;
-import com.campsite1191.cove.googlecommon.common.models.auth.UserCode;
+import com.campsite1191.cove.media.googlecommon.common.constants.ConstantsService;
+import com.campsite1191.cove.media.googlecommon.common.constants.data.ConstantsResult;
+import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper;
+import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper;
+import com.campsite1191.cove.media.googlecommon.common.helpers.tests.TestHelpers;
+import com.campsite1191.cove.media.googlecommon.common.models.auth.AccessToken;
+import com.campsite1191.cove.media.googlecommon.common.models.auth.UserCode;
 import com.campsite1191.cove.sharedutils.helpers.Helpers;
 
 import org.junit.Before;

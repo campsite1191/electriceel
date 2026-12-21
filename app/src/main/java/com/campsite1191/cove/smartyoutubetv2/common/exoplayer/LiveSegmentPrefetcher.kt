@@ -7,9 +7,9 @@ import androidx.media3.common.C
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.TransferListener
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaFormat
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemFormatInfo
-import com.campsite1191.cove.youtubeapi.formatbuilders.utils.MediaFormatUtils
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaFormat
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
+import com.campsite1191.cove.media.youtubeapi.formatbuilders.utils.MediaFormatUtils
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InterruptedIOException

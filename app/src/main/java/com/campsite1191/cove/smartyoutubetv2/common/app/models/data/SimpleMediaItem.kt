@@ -1,8 +1,8 @@
 package com.campsite1191.cove.smartyoutubetv2.common.app.models.data
 
-import com.campsite1191.cove.mediaserviceinterfaces.data.FeedbackEndpoint
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItem
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemMetadata
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.FeedbackEndpoint
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
 
 class SimpleMediaItem private constructor() : MediaItem {
     private var mId = 0

@@ -1,8 +1,8 @@
-package com.campsite1191.cove.youtubeapi.browse.v2
+package com.campsite1191.cove.media.youtubeapi.browse.v2
 
-import com.campsite1191.cove.googlecommon.common.helpers.RetrofitOkHttpHelper
-import com.campsite1191.cove.googlecommon.common.helpers.YouTubeHelper
-import com.campsite1191.cove.googlecommon.common.helpers.tests.TestHelpers
+import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
+import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
+import com.campsite1191.cove.media.googlecommon.common.helpers.tests.TestHelpers
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Ignore

@@ -1,9 +1,9 @@
-package com.campsite1191.cove.youtubeapi.common.models.impl.mediagroup
+package com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup
 
 import android.util.Base64
 import com.google.gson.Gson
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.youtubeapi.browse.v2.gen.TabRenderer
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
+import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.TabRenderer
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith

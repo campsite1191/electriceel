@@ -1,8 +1,8 @@
-package com.campsite1191.cove.youtubeapi.playlistgroups
+package com.campsite1191.cove.media.youtubeapi.playlistgroups
 
-import com.campsite1191.cove.mediaserviceinterfaces.data.ItemGroup
-import com.campsite1191.cove.youtubeapi.channelgroups.models.ItemGroupImpl
-import com.campsite1191.cove.youtubeapi.channelgroups.models.ItemImpl
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
+import com.campsite1191.cove.media.youtubeapi.channelgroups.models.ItemGroupImpl
+import com.campsite1191.cove.media.youtubeapi.channelgroups.models.ItemImpl
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue

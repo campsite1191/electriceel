@@ -2,10 +2,10 @@ package com.campsite1191.cove.smartyoutubetv2.common.app.models.search
 
 import android.text.TextUtils
 import android.util.Log
-import com.campsite1191.cove.mediaserviceinterfaces.ContentService
+import com.campsite1191.cove.media.mediaserviceinterfaces.ContentService
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.search.vineyard.Tag
 import com.campsite1191.cove.sharedutils.rx.RxHelper
-import com.campsite1191.cove.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import io.reactivex.disposables.Disposable
 
 class MediaServiceSearchTagProvider(private val mIgnoreEmptyQuery: Boolean) : SearchTagsProvider {

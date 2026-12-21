@@ -1,9 +1,9 @@
-package com.campsite1191.cove.youtubeapi.browse.v1;
+package com.campsite1191.cove.media.youtubeapi.browse.v1;
 
-import com.campsite1191.cove.youtubeapi.common.models.items.ItemWrapper;
-import com.campsite1191.cove.youtubeapi.common.models.items.MusicItem;
-import com.campsite1191.cove.youtubeapi.common.models.items.PlaylistItem;
-import com.campsite1191.cove.youtubeapi.common.models.items.VideoItem;
+import com.campsite1191.cove.media.youtubeapi.common.models.items.ItemWrapper;
+import com.campsite1191.cove.media.youtubeapi.common.models.items.MusicItem;
+import com.campsite1191.cove.media.youtubeapi.common.models.items.PlaylistItem;
+import com.campsite1191.cove.media.youtubeapi.common.models.items.VideoItem;
 
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;

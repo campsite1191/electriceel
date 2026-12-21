@@ -1,4 +1,4 @@
-package com.campsite1191.cove.youtubeapi.videocategory
+package com.campsite1191.cove.media.youtubeapi.videocategory
 
 import com.google.gson.Gson
 import org.junit.Assert.assertEquals

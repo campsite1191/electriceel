@@ -1,6 +1,6 @@
-package com.campsite1191.cove.youtubeapi.videoinfo.models;
+package com.campsite1191.cove.media.youtubeapi.videoinfo.models;
 
-import com.campsite1191.cove.youtubeapi.videoinfo.SabrLiveHead;
+import com.campsite1191.cove.media.youtubeapi.videoinfo.SabrLiveHead;
 
 import org.junit.Test;
 

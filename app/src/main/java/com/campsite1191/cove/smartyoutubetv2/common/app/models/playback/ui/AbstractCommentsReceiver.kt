@@ -1,8 +1,8 @@
 package com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui
 
 import android.content.Context
-import com.campsite1191.cove.mediaserviceinterfaces.data.CommentGroup
-import com.campsite1191.cove.mediaserviceinterfaces.data.CommentItem
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.CommentGroup
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.CommentItem
 import com.campsite1191.cove.R
 
 abstract class AbstractCommentsReceiver(context: Context?) : CommentsReceiver {

@@ -1,9 +1,9 @@
-package com.campsite1191.cove.youtubeapi.browse.v2
+package com.campsite1191.cove.media.youtubeapi.browse.v2
 
 import com.google.gson.Gson
 import com.campsite1191.cove.sharedutils.TestHelpers
-import com.campsite1191.cove.youtubeapi.browse.v2.gen.GuideResult
-import com.campsite1191.cove.youtubeapi.browse.v2.gen.getMembershipChannelIds
+import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.GuideResult
+import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.getMembershipChannelIds
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

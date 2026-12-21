@@ -1,12 +1,12 @@
-package com.campsite1191.cove.youtubeapi.app
+package com.campsite1191.cove.media.youtubeapi.app
 
-import com.campsite1191.cove.youtubeapi.app.models.AppInfo
-import com.campsite1191.cove.youtubeapi.app.playerdata.PlayerDataExtractor
-import com.campsite1191.cove.youtubeapi.app.playerdata.PlayerDownload
-import com.campsite1191.cove.youtubeapi.common.helpers.AppClient
-import com.campsite1191.cove.youtubeapi.common.helpers.AppConstants
-import com.campsite1191.cove.youtubeapi.service.internal.MediaServiceData
-import com.campsite1191.cove.youtubeapi.videoinfo.V2.FetchStages
+import com.campsite1191.cove.media.youtubeapi.app.models.AppInfo
+import com.campsite1191.cove.media.youtubeapi.app.playerdata.PlayerDataExtractor
+import com.campsite1191.cove.media.youtubeapi.app.playerdata.PlayerDownload
+import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
+import com.campsite1191.cove.media.youtubeapi.common.helpers.AppConstants
+import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
+import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.FetchStages
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

@@ -6,7 +6,7 @@ import androidx.media3.exoplayer.ExoPlaybackException;
 import com.campsite1191.cove.smartyoutubetv2.sabr.parser.exceptions.SabrBackoffError;
 import androidx.media3.datasource.DataSpec;
 import androidx.media3.datasource.HttpDataSource;
-import com.campsite1191.cove.googlecommon.common.helpers.NoAnswerException;
+import com.campsite1191.cove.media.googlecommon.common.helpers.NoAnswerException;
 import com.campsite1191.cove.sharedutils.rx.RxHelper;
 
 import org.junit.Test;

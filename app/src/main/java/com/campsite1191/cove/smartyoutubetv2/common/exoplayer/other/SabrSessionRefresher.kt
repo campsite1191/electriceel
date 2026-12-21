@@ -1,14 +1,14 @@
 package com.campsite1191.cove.smartyoutubetv2.common.exoplayer.other
 
 import android.util.Log
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemFormatInfo
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.sharedutils.rx.RxHelper
 import com.campsite1191.cove.smartyoutubetv2.common.misc.MediaServiceManager
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
 import com.campsite1191.cove.smartyoutubetv2.sabr.manifest.SabrManifest
 import com.campsite1191.cove.smartyoutubetv2.sabr.manifest.SabrManifestBuilder
 import com.campsite1191.cove.smartyoutubetv2.sabr.manifest.SabrSession
-import com.campsite1191.cove.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 
 /**
  * Fetches the formats of a SABR stream's video again when its server asks for the player response again (see

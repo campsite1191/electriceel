@@ -21,9 +21,9 @@ import com.campsite1191.cove.sharedutils.cronet.CronetManager
 import com.campsite1191.cove.sharedutils.helpers.Helpers
 import com.campsite1191.cove.sharedutils.rx.RxHelper
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
-import com.campsite1191.cove.youtubeapi.service.YouTubeServiceManager
-import com.campsite1191.cove.youtubeapi.videoinfo.V2.FetchStages
-import com.campsite1191.cove.youtubeapi.videoinfo.V2.WarmUps
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.FetchStages
+import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.WarmUps
 
 import org.json.JSONException
 import org.json.JSONObject

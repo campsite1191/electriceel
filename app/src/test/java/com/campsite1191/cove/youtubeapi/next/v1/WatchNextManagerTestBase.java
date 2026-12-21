@@ -1,12 +1,12 @@
-package com.campsite1191.cove.youtubeapi.next.v1;
+package com.campsite1191.cove.media.youtubeapi.next.v1;
 
-import com.campsite1191.cove.youtubeapi.common.models.items.VideoItem;
-import com.campsite1191.cove.youtubeapi.next.v1.models.NextVideo;
-import com.campsite1191.cove.youtubeapi.next.v1.models.Playlist;
-import com.campsite1191.cove.youtubeapi.next.v1.models.SuggestedSection;
-import com.campsite1191.cove.youtubeapi.next.v1.models.VideoMetadata;
-import com.campsite1191.cove.youtubeapi.next.v1.models.VideoOwner;
-import com.campsite1191.cove.youtubeapi.next.v1.result.WatchNextResult;
+import com.campsite1191.cove.media.youtubeapi.common.models.items.VideoItem;
+import com.campsite1191.cove.media.youtubeapi.next.v1.models.NextVideo;
+import com.campsite1191.cove.media.youtubeapi.next.v1.models.Playlist;
+import com.campsite1191.cove.media.youtubeapi.next.v1.models.SuggestedSection;
+import com.campsite1191.cove.media.youtubeapi.next.v1.models.VideoMetadata;
+import com.campsite1191.cove.media.youtubeapi.next.v1.models.VideoOwner;
+import com.campsite1191.cove.media.youtubeapi.next.v1.result.WatchNextResult;
 
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;

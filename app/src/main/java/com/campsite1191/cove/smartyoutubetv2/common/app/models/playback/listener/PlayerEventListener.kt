@@ -1,6 +1,6 @@
 package com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.listener
 
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemMetadata
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video
 import com.campsite1191.cove.smartyoutubetv2.common.misc.TickleManager.TickleListener
 

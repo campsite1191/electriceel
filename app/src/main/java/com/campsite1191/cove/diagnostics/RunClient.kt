@@ -5,7 +5,7 @@ import android.os.SystemClock
 import androidx.annotation.Nullable
 import androidx.annotation.VisibleForTesting
 
-import com.campsite1191.cove.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 
 import java.util.Locale
 

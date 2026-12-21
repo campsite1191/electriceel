@@ -8,8 +8,8 @@ import androidx.annotation.VisibleForTesting
 import androidx.media3.common.util.Util
 import androidx.media3.extractor.text.Subtitle
 import androidx.media3.extractor.text.SubtitleDecoderException
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemFormatInfo
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaSubtitle
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaSubtitle
 import com.campsite1191.cove.sharedutils.helpers.Helpers
 import com.campsite1191.cove.sharedutils.helpers.MessageHelpers
 import com.campsite1191.cove.sharedutils.querystringparser.UrlQueryStringFactory

@@ -1,6 +1,6 @@
-package com.campsite1191.cove.youtubeapi.service.internal
+package com.campsite1191.cove.media.youtubeapi.service.internal
 
-import com.campsite1191.cove.youtubeapi.videoinfo.V2.ClientAttempts.Attempt
+import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.ClientAttempts.Attempt
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith

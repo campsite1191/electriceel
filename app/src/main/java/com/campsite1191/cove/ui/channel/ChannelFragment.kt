@@ -4,7 +4,7 @@ import android.os.Bundle
 import android.view.ViewGroup
 import androidx.annotation.NonNull
 import androidx.annotation.Nullable
-import com.campsite1191.cove.googlecommon.common.helpers.YouTubeHelper
+import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.presenter.ChannelHeaderPresenter.ChannelHeaderCallback
 import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.ChannelPresenter
 import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.interfaces.VideoGroupPresenter

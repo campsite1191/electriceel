@@ -54,10 +54,10 @@ import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionResult
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
-import com.campsite1191.cove.googlecommon.common.helpers.YouTubeHelper
-import com.campsite1191.cove.mediaserviceinterfaces.data.EndScreenItem
-import com.campsite1191.cove.mediaserviceinterfaces.data.InfoCardItem
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemFormatInfo
+import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.EndScreenItem
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.InfoCardItem
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.sharedutils.helpers.Helpers
 import com.campsite1191.cove.sharedutils.helpers.MessageHelpers
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video
@@ -91,7 +91,7 @@ import com.campsite1191.cove.presenter.ShortsCardPresenter
 import com.campsite1191.cove.presenter.VideoCardPresenter
 import com.campsite1191.cove.presenter.base.LongClickPresenter
 import com.campsite1191.cove.presenter.base.OnItemLongPressedListener
-import com.campsite1191.cove.service.PlaybackMediaSessionService
+import com.campsite1191.cove.media.service.PlaybackMediaSessionService
 import com.campsite1191.cove.ui.browse.video.GridFragmentHelper
 import com.campsite1191.cove.ui.common.LeanbackActivity
 import com.campsite1191.cove.ui.common.UriBackgroundManager

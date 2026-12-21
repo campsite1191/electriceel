@@ -455,6 +455,6 @@ private fun fraction(positionMs: Long, durationMs: Long): Float =
 
 /** As PlaybackTransportRowPresenter#formatTime: hours only when there are some. */
 private fun formatTime(ms: Long): String =
-    if (ms < 0) "--" else com.campsite1191.cove.googlecommon.common.helpers.ServiceHelper.millisToTimeText(ms)
+    if (ms < 0) "--" else com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper.millisToTimeText(ms)
 
 private const val TICK_MS = 250

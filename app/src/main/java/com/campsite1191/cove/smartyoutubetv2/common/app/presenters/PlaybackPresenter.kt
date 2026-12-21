@@ -3,11 +3,11 @@ package com.campsite1191.cove.smartyoutubetv2.common.app.presenters
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
-import com.campsite1191.cove.googlecommon.common.helpers.ServiceHelper
-import com.campsite1191.cove.mediaserviceinterfaces.data.EndScreenItem
-import com.campsite1191.cove.mediaserviceinterfaces.data.InfoCardItem
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemFormatInfo
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemMetadata
+import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.EndScreenItem
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.InfoCardItem
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Playlist
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.BasePlayerController

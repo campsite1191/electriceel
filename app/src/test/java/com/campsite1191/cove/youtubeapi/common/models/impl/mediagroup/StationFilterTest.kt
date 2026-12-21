@@ -1,18 +1,18 @@
-package com.campsite1191.cove.youtubeapi.common.models.impl.mediagroup
+package com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup
 
 import com.google.gson.Gson
 import com.google.gson.JsonArray
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaGroup
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.sharedutils.TestHelpers
-import com.campsite1191.cove.youtubeapi.browse.v2.gen.BrowseResultTV
-import com.campsite1191.cove.youtubeapi.browse.v2.gen.Shelf
-import com.campsite1191.cove.youtubeapi.browse.v2.gen.getShelves
-import com.campsite1191.cove.youtubeapi.common.models.gen.ItemWrapper
-import com.campsite1191.cove.youtubeapi.common.models.gen.isLive
-import com.campsite1191.cove.youtubeapi.common.models.gen.isStation
-import com.campsite1191.cove.youtubeapi.service.internal.MediaServiceData
+import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.BrowseResultTV
+import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.Shelf
+import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.getShelves
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.ItemWrapper
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.isLive
+import com.campsite1191.cove.media.youtubeapi.common.models.gen.isStation
+import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

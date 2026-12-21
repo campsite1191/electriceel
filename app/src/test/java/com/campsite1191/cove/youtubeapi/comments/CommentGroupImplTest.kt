@@ -1,11 +1,11 @@
-package com.campsite1191.cove.youtubeapi.comments
+package com.campsite1191.cove.media.youtubeapi.comments
 
-import com.campsite1191.cove.youtubeapi.comments.gen.CommentItemWrapper
-import com.campsite1191.cove.youtubeapi.comments.gen.CommentRenderer
-import com.campsite1191.cove.youtubeapi.comments.gen.CommentsResult
-import com.campsite1191.cove.youtubeapi.comments.gen.CommentsResult.ContinuationContents
-import com.campsite1191.cove.youtubeapi.comments.gen.CommentsResult.ContinuationContents.ItemSectionContinuation
-import com.campsite1191.cove.youtubeapi.comments.impl.CommentGroupImpl
+import com.campsite1191.cove.media.youtubeapi.comments.gen.CommentItemWrapper
+import com.campsite1191.cove.media.youtubeapi.comments.gen.CommentRenderer
+import com.campsite1191.cove.media.youtubeapi.comments.gen.CommentsResult
+import com.campsite1191.cove.media.youtubeapi.comments.gen.CommentsResult.ContinuationContents
+import com.campsite1191.cove.media.youtubeapi.comments.gen.CommentsResult.ContinuationContents.ItemSectionContinuation
+import com.campsite1191.cove.media.youtubeapi.comments.impl.CommentGroupImpl
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

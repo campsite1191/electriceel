@@ -3,7 +3,7 @@ package com.campsite1191.cove.smartyoutubetv2.common.misc;
 import android.content.Context;
 import android.util.Pair;
 
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItem;
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem;
 import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences;
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video;
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.BlockedChannelData;

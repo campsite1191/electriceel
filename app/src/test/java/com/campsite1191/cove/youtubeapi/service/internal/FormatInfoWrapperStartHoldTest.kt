@@ -1,6 +1,6 @@
-package com.campsite1191.cove.youtubeapi.service.internal
+package com.campsite1191.cove.media.youtubeapi.service.internal
 
-import com.campsite1191.cove.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import io.reactivex.plugins.RxJavaPlugins
 import io.reactivex.schedulers.Schedulers
 import io.reactivex.schedulers.TestScheduler

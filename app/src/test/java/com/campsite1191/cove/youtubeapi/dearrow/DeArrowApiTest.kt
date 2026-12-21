@@ -1,6 +1,6 @@
-package com.campsite1191.cove.youtubeapi.dearrow
+package com.campsite1191.cove.media.youtubeapi.dearrow
 
-import com.campsite1191.cove.googlecommon.common.helpers.RetrofitHelper
+import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import org.junit.Assert
 import org.junit.Before
 import org.junit.Test

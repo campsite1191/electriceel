@@ -6,13 +6,13 @@ import android.content.Context
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.TextUtils
-import com.campsite1191.cove.mediaserviceinterfaces.data.ChatItem
-import com.campsite1191.cove.mediaserviceinterfaces.data.CommentItem
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.ChatItem
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.CommentItem
 import com.campsite1191.cove.sharedutils.helpers.Helpers
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
 import com.campsite1191.cove.R
-import com.campsite1191.cove.googlecommon.common.helpers.ServiceHelper
+import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
 import java.util.Date
 
 class ChatItemMessage {

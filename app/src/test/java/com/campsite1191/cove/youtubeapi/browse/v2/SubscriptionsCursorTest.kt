@@ -1,9 +1,9 @@
-package com.campsite1191.cove.youtubeapi.browse.v2
+package com.campsite1191.cove.media.youtubeapi.browse.v2
 
 import com.google.gson.Gson
 import com.campsite1191.cove.sharedutils.TestHelpers
-import com.campsite1191.cove.youtubeapi.next.v2.gen.WatchNextResultContinuation
-import com.campsite1191.cove.youtubeapi.next.v2.gen.getContinuationToken
+import com.campsite1191.cove.media.youtubeapi.next.v2.gen.WatchNextResultContinuation
+import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getContinuationToken
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

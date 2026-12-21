@@ -1,8 +1,8 @@
-package com.campsite1191.cove.youtubeapi.block;
+package com.campsite1191.cove.media.youtubeapi.block;
 
-import com.campsite1191.cove.mediaserviceinterfaces.data.SponsorSegment;
-import com.campsite1191.cove.youtubeapi.block.data.Segment;
-import com.campsite1191.cove.youtubeapi.block.data.SegmentList;
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.SponsorSegment;
+import com.campsite1191.cove.media.youtubeapi.block.data.Segment;
+import com.campsite1191.cove.media.youtubeapi.block.data.SegmentList;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;

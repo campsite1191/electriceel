@@ -8,9 +8,9 @@ import androidx.media3.common.DrmInitData.SchemeData
 import androidx.media3.common.Format
 import androidx.media3.common.Metadata
 import androidx.media3.common.MimeTypes
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaFormat
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemFormatInfo
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaSubtitle
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaFormat
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaSubtitle
 import com.campsite1191.cove.sharedutils.helpers.Helpers
 import com.campsite1191.cove.smartyoutubetv2.sabr.manifest.SegmentBase.SegmentList
 import com.campsite1191.cove.smartyoutubetv2.sabr.manifest.SegmentBase.SegmentTemplate
@@ -19,9 +19,9 @@ import com.campsite1191.cove.smartyoutubetv2.sabr.manifest.SegmentBase.SingleSeg
 import com.campsite1191.cove.smartyoutubetv2.sabr.parser.models.SabrFormatMetadata
 import com.campsite1191.cove.smartyoutubetv2.sabr.protos.videostreaming.StreamerContext.ClientInfo
 import com.campsite1191.cove.smartyoutubetv2.sabr.protos.videostreaming.StreamerContext.ClientName
-import com.campsite1191.cove.youtubeapi.formatbuilders.mpdbuilder.MediaFormatComparator
-import com.campsite1191.cove.youtubeapi.formatbuilders.utils.ITagUtils
-import com.campsite1191.cove.youtubeapi.formatbuilders.utils.MediaFormatUtils
+import com.campsite1191.cove.media.youtubeapi.formatbuilders.mpdbuilder.MediaFormatComparator
+import com.campsite1191.cove.media.youtubeapi.formatbuilders.utils.ITagUtils
+import com.campsite1191.cove.media.youtubeapi.formatbuilders.utils.MediaFormatUtils
 import java.util.ArrayList
 import java.util.HashMap
 import java.util.HashSet

@@ -1,11 +1,11 @@
-package com.campsite1191.cove.youtubeapi.search.v2
+package com.campsite1191.cove.media.youtubeapi.search.v2
 
-import com.campsite1191.cove.googlecommon.common.helpers.RetrofitHelper
-import com.campsite1191.cove.googlecommon.common.helpers.RetrofitOkHttpHelper.authHeaders
-import com.campsite1191.cove.googlecommon.common.helpers.tests.TestHelpers
-import com.campsite1191.cove.youtubeapi.browse.v1.BrowseService
-import com.campsite1191.cove.youtubeapi.search.SearchApiHelper
-import com.campsite1191.cove.youtubeapi.search.v2.gen.getNextPageKey
+import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
+import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper.authHeaders
+import com.campsite1191.cove.media.googlecommon.common.helpers.tests.TestHelpers
+import com.campsite1191.cove.media.youtubeapi.browse.v1.BrowseService
+import com.campsite1191.cove.media.youtubeapi.search.SearchApiHelper
+import com.campsite1191.cove.media.youtubeapi.search.v2.gen.getNextPageKey
 import org.junit.Assert
 import org.junit.Before
 import org.junit.Test

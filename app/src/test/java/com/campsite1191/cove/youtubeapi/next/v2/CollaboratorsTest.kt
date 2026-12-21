@@ -1,12 +1,12 @@
-package com.campsite1191.cove.youtubeapi.next.v2
+package com.campsite1191.cove.media.youtubeapi.next.v2
 
 import androidx.test.platform.app.InstrumentationRegistry
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemMetadata
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
 import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences
-import com.campsite1191.cove.youtubeapi.aislist.CollaborationWatchNextApiMock
-import com.campsite1191.cove.youtubeapi.aislist.SingleOwnerWatchNextApiMock
-import com.campsite1191.cove.youtubeapi.next.v2.impl.MediaItemMetadataImpl
-import com.campsite1191.cove.youtubeapi.next.v2.mock.MockUtils
+import com.campsite1191.cove.media.youtubeapi.aislist.CollaborationWatchNextApiMock
+import com.campsite1191.cove.media.youtubeapi.aislist.SingleOwnerWatchNextApiMock
+import com.campsite1191.cove.media.youtubeapi.next.v2.impl.MediaItemMetadataImpl
+import com.campsite1191.cove.media.youtubeapi.next.v2.mock.MockUtils
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

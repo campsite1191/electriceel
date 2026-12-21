@@ -1,8 +1,8 @@
 package com.campsite1191.cove.smartyoutubetv2.common.app.models.data;
 
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaGroup;
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemFormatInfo;
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemMetadata;
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo;
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;

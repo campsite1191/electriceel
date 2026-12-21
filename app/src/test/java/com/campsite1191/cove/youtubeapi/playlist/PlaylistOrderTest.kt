@@ -1,7 +1,7 @@
-package com.campsite1191.cove.youtubeapi.playlist
+package com.campsite1191.cove.media.youtubeapi.playlist
 
-import com.campsite1191.cove.youtubeapi.browse.v2.BrowseApiHelper
-import com.campsite1191.cove.youtubeapi.service.data.YouTubeMediaItem
+import com.campsite1191.cove.media.youtubeapi.browse.v2.BrowseApiHelper
+import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaItem
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

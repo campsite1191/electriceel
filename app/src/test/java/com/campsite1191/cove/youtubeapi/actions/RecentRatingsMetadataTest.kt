@@ -1,14 +1,14 @@
-package com.campsite1191.cove.youtubeapi.actions
+package com.campsite1191.cove.media.youtubeapi.actions
 
 import com.google.gson.Gson
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemMetadata
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemMetadata.Companion.LIKE_STATUS_DISLIKE
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemMetadata.Companion.LIKE_STATUS_INDIFFERENT
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemMetadata.Companion.LIKE_STATUS_LIKE
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata.Companion.LIKE_STATUS_DISLIKE
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata.Companion.LIKE_STATUS_INDIFFERENT
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata.Companion.LIKE_STATUS_LIKE
 import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences
-import com.campsite1191.cove.youtubeapi.next.v2.gen.WatchNextResult
-import com.campsite1191.cove.youtubeapi.next.v2.impl.MediaItemMetadataImpl
-import com.campsite1191.cove.youtubeapi.service.internal.MediaServicePrefs
+import com.campsite1191.cove.media.youtubeapi.next.v2.gen.WatchNextResult
+import com.campsite1191.cove.media.youtubeapi.next.v2.impl.MediaItemMetadataImpl
+import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServicePrefs
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before

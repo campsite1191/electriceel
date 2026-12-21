@@ -2,7 +2,7 @@ package com.campsite1191.cove.ui.widgets.chat
 
 import android.text.Spanned
 import androidx.test.platform.app.InstrumentationRegistry
-import com.campsite1191.cove.mediaserviceinterfaces.data.CommentItem
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.CommentItem
 import com.campsite1191.cove.R
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

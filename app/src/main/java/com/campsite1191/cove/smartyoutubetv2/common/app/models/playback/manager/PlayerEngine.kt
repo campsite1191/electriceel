@@ -2,7 +2,7 @@ package com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.manager
 
 import androidx.annotation.Nullable
 import androidx.media3.extractor.text.Subtitle
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemFormatInfo
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.smartyoutubetv2.common.autoframerate.VideoFrameRateHint
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.other.CensoredWords.Range
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.FormatItem

@@ -1,7 +1,7 @@
-package com.campsite1191.cove.googlecommon.common.constants
+package com.campsite1191.cove.media.googlecommon.common.constants
 
-import com.campsite1191.cove.googlecommon.common.helpers.RetrofitHelper
-import com.campsite1191.cove.googlecommon.common.helpers.RetrofitOkHttpHelper
+import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
+import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
 import org.junit.Assert
 import org.junit.Before
 import org.junit.Test

@@ -1,7 +1,7 @@
-package com.campsite1191.cove.youtubeapi.videoinfo.models;
+package com.campsite1191.cove.media.youtubeapi.videoinfo.models;
 
-import com.campsite1191.cove.youtubeapi.videoinfo.models.formats.AdaptiveVideoFormat;
-import com.campsite1191.cove.youtubeapi.videoinfo.models.formats.RegularVideoFormat;
+import com.campsite1191.cove.media.youtubeapi.videoinfo.models.formats.AdaptiveVideoFormat;
+import com.campsite1191.cove.media.youtubeapi.videoinfo.models.formats.RegularVideoFormat;
 
 import org.junit.Test;
 

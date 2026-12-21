@@ -1,13 +1,13 @@
-package com.campsite1191.cove.youtubeapi.videoinfo.models;
+package com.campsite1191.cove.media.youtubeapi.videoinfo.models;
 
 import com.jayway.jsonpath.Configuration;
 import com.jayway.jsonpath.JsonPath;
 import com.jayway.jsonpath.spi.json.GsonJsonProvider;
 import com.jayway.jsonpath.spi.mapper.GsonMappingProvider;
-import com.campsite1191.cove.googlecommon.common.converters.jsonpath.typeadapter.JsonPathTypeAdapter;
-import com.campsite1191.cove.mediaserviceinterfaces.data.EndScreenItem;
-import com.campsite1191.cove.youtubeapi.common.helpers.AppClient;
-import com.campsite1191.cove.youtubeapi.service.data.YouTubeMediaItemFormatInfo;
+import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.typeadapter.JsonPathTypeAdapter;
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.EndScreenItem;
+import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient;
+import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaItemFormatInfo;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;

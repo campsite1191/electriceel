@@ -1,6 +1,6 @@
-package com.campsite1191.cove.youtubeapi.search;
+package com.campsite1191.cove.media.youtubeapi.search;
 
-import com.campsite1191.cove.mediaserviceinterfaces.data.SearchOptions;
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.SearchOptions;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;

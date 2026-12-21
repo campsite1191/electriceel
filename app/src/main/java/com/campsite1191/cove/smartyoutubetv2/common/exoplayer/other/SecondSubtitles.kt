@@ -12,8 +12,8 @@ import androidx.media3.extractor.text.SubtitleDecoderException
 import androidx.media3.exoplayer.text.SubtitleDecoderFactory
 import androidx.media3.extractor.text.SubtitleInputBuffer
 import androidx.media3.extractor.text.SubtitleOutputBuffer
-import com.campsite1191.cove.googlecommon.common.helpers.DefaultHeaders
-import com.campsite1191.cove.googlecommon.common.helpers.RetrofitHelper
+import com.campsite1191.cove.media.googlecommon.common.helpers.DefaultHeaders
+import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.sharedutils.helpers.Helpers
 import com.campsite1191.cove.sharedutils.okhttp.OkHttpManager
 import com.campsite1191.cove.smartyoutubetv2.common.utils.ErrorMessages

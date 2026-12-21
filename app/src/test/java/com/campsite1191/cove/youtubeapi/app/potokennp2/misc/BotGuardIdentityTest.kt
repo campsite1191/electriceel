@@ -1,4 +1,4 @@
-package com.campsite1191.cove.youtubeapi.app.potokennp2.misc
+package com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

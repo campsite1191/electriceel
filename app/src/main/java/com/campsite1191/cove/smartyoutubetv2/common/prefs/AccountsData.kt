@@ -2,7 +2,7 @@ package com.campsite1191.cove.smartyoutubetv2.common.prefs
 
 import android.annotation.SuppressLint
 import android.content.Context
-import com.campsite1191.cove.mediaserviceinterfaces.oauth.Account
+import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
 import com.campsite1191.cove.sharedutils.helpers.Helpers
 import com.campsite1191.cove.smartyoutubetv2.common.misc.MediaServiceManager
 import com.campsite1191.cove.smartyoutubetv2.common.misc.MediaServiceManager.AccountChangeListener

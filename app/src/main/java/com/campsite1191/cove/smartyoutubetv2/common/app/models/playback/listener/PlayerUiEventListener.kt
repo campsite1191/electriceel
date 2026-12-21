@@ -1,7 +1,7 @@
 package com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.listener
 
-import com.campsite1191.cove.mediaserviceinterfaces.data.EndScreenItem
-import com.campsite1191.cove.mediaserviceinterfaces.data.InfoCardItem
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.EndScreenItem
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.InfoCardItem
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video
 
 interface PlayerUiEventListener {

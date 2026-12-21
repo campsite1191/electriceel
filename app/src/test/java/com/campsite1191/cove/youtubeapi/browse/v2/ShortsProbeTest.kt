@@ -1,16 +1,16 @@
-package com.campsite1191.cove.youtubeapi.browse.v2
+package com.campsite1191.cove.media.youtubeapi.browse.v2
 
 import androidx.test.platform.app.InstrumentationRegistry
 import com.google.gson.Gson
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaGroup
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.sharedutils.TestHelpers
 import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences
-import com.campsite1191.cove.youtubeapi.browse.v2.gen.Shelf
-import com.campsite1191.cove.youtubeapi.common.models.impl.mediagroup.FeedPart
-import com.campsite1191.cove.youtubeapi.common.models.impl.mediagroup.MediaGroupOptions
-import com.campsite1191.cove.youtubeapi.common.models.impl.mediagroup.ShelfSectionMediaGroup
+import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.Shelf
+import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.FeedPart
+import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.MediaGroupOptions
+import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.ShelfSectionMediaGroup
 import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.Response

@@ -1,4 +1,4 @@
-package com.campsite1191.cove.googlecommon.common.models.auth;
+package com.campsite1191.cove.media.googlecommon.common.models.auth;
 
 import org.junit.Test;
 

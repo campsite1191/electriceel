@@ -1,7 +1,7 @@
-package com.campsite1191.cove.youtubeapi.common.models.impl.mediagroup
+package com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup
 
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.youtubeapi.service.internal.MediaServiceData
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
+import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

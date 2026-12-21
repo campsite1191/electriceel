@@ -1,4 +1,4 @@
-package com.campsite1191.cove.mediaserviceinterfaces.data;
+package com.campsite1191.cove.media.mediaserviceinterfaces.data;
 
 import org.junit.Test;
 

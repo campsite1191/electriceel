@@ -3,9 +3,9 @@ package com.campsite1191.cove.smartyoutubetv2.common.utils
 import android.net.Uri
 import androidx.annotation.Nullable
 import androidx.media3.datasource.HttpDataSource
-import com.campsite1191.cove.googlecommon.common.helpers.ConnectionErrors
-import com.campsite1191.cove.googlecommon.common.helpers.NoAnswerException
-import com.campsite1191.cove.googlecommon.common.helpers.RetrofitHelper
+import com.campsite1191.cove.media.googlecommon.common.helpers.ConnectionErrors
+import com.campsite1191.cove.media.googlecommon.common.helpers.NoAnswerException
+import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.sharedutils.rx.RxHelper
 import com.campsite1191.cove.smartyoutubetv2.sabr.parser.exceptions.SabrStreamError
 import java.io.IOException

@@ -1,6 +1,6 @@
-package com.campsite1191.cove.youtubeapi.formatbuilders.mpdbuilder;
+package com.campsite1191.cove.media.youtubeapi.formatbuilders.mpdbuilder;
 
-import com.campsite1191.cove.mediaserviceinterfaces.data.MediaItemFormatInfo;
+import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;

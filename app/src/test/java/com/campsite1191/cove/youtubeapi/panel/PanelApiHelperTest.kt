@@ -1,4 +1,4 @@
-package com.campsite1191.cove.youtubeapi.panel
+package com.campsite1191.cove.media.youtubeapi.panel
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

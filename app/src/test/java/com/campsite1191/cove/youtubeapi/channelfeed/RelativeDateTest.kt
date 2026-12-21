@@ -1,4 +1,4 @@
-package com.campsite1191.cove.youtubeapi.channelfeed
+package com.campsite1191.cove.media.youtubeapi.channelfeed
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

@@ -51,9 +51,9 @@ import com.campsite1191.cove.sharedutils.helpers.Helpers
 import com.campsite1191.cove.sharedutils.querystringparser.UrlQueryStringFactory
 import com.campsite1191.cove.sharedutils.rx.RxHelper
 import com.campsite1191.cove.smartyoutubetv2.sabr.manifest.SabrManifest
-import com.campsite1191.cove.youtubeapi.app.models.AppInfo
-import com.campsite1191.cove.youtubeapi.common.helpers.AppClient
-import com.campsite1191.cove.youtubeapi.service.internal.MediaServiceData
+import com.campsite1191.cove.media.youtubeapi.app.models.AppInfo
+import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
+import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import java.util.ArrayList
 import java.util.Locale
 

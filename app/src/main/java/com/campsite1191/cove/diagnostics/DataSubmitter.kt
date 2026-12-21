@@ -5,7 +5,7 @@ import android.content.Context
 import androidx.annotation.Nullable
 import androidx.annotation.VisibleForTesting
 
-import com.campsite1191.cove.googlecommon.common.helpers.RetrofitHelper
+import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.sharedutils.okhttp.OkHttpManager
 import com.campsite1191.cove.sharedutils.rx.RxHelper
 import com.campsite1191.cove.R

@@ -1,12 +1,12 @@
-package com.campsite1191.cove.youtubeapi.app.playerdata
+package com.campsite1191.cove.media.youtubeapi.app.playerdata
 
 import android.Manifest
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
 import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences
-import com.campsite1191.cove.youtubeapi.common.helpers.AppConstants
-import com.campsite1191.cove.googlecommon.common.helpers.DefaultHeaders
-import com.campsite1191.cove.youtubeapi.app.AppService
+import com.campsite1191.cove.media.youtubeapi.common.helpers.AppConstants
+import com.campsite1191.cove.media.googlecommon.common.helpers.DefaultHeaders
+import com.campsite1191.cove.media.youtubeapi.app.AppService
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
