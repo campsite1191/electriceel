@@ -65,6 +65,7 @@ project.ext {
     // materialVersion = '1.2.1'
     hiltVersion = '2.58'
     hiltNavigationComposeVersion = '1.2.0'
+    navigationComposeVersion = '2.8.8'
     kspVersion = '2.3.0'
     materialVersion = '1.13.0' // Material3 Expressive styles and motion interpolators
     composeBomVersion = '2026.12.00' // aligns the Compose libraries below

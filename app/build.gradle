@@ -168,6 +168,7 @@ dependencies {
     // Hilt's processor reads Kotlin 2.4 metadata, newer than the one it brings
     kapt 'org.jetbrains.kotlin:kotlin-metadata-jvm:' + kotlinVersion
     implementation 'androidx.hilt:hilt-navigation-compose:' + hiltNavigationComposeVersion
+    implementation 'androidx.navigation:navigation-compose:' + navigationComposeVersion
     testImplementation 'com.google.dagger:hilt-android-testing:' + hiltVersion
     kaptTest 'com.google.dagger:hilt-compiler:' + hiltVersion
     implementation 'com.google.protobuf:protobuf-javalite:' + protobufVersion
