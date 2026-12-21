@@ -5,14 +5,14 @@ import android.os.Bundle
 import android.util.Log
 import android.view.KeyEvent
 import android.view.WindowManager
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.SearchPresenter
-import com.campsite1191.cove.smartyoutubetv2.common.autoframerate.ModeSyncManager
-import com.campsite1191.cove.smartyoutubetv2.common.misc.MotherActivity
+import com.campsite1191.cove.presenter.SearchPresenter
+import com.campsite1191.cove.playback.autoframerate.ModeSyncManager
+import com.campsite1191.cove.manager.MotherActivity
 import com.campsite1191.cove.config.prefs.GeneralData
-import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
+import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.ui.common.keyhandler.DoubleBackManager2
-import com.campsite1191.cove.ui.playback.PlaybackActivity
-import com.campsite1191.cove.ui.search.tags.SearchTagsActivity
+import com.campsite1191.cove.playback.ui.PlaybackActivity
+import com.campsite1191.cove.browse.ui.search.tags.SearchTagsActivity
 
 /**
  * This parent class contains common methods that run in every activity such as search.

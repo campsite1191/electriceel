@@ -29,7 +29,7 @@ import android.view.MotionEvent
 import android.view.View
 import androidx.annotation.RestrictTo
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment
+import com.campsite1191.cove.playback.models.ui.SeekBarSegment
 
 /**
  * Replacement of SeekBar, has two bar heights and two thumb size when focused/not_focused.

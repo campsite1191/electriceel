@@ -2,8 +2,8 @@ package com.campsite1191.cove.config.prefs;
 
 import android.text.TextUtils;
 
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.service.SidebarServiceTesting;
-import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils;
+import com.campsite1191.cove.presenter.service.SidebarServiceTesting;
+import com.campsite1191.cove.util.Utils;
 
 import org.junit.After;
 import org.junit.Before;

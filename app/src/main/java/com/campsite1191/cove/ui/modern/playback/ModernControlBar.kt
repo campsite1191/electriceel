@@ -11,7 +11,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import com.campsite1191.cove.R
-import com.campsite1191.cove.ui.mod.leanback.playerglue.tweaks.ControlBar
+import com.campsite1191.cove.playback.ui.playerglue.tweaks.ControlBar
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min

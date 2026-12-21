@@ -3,7 +3,7 @@ package com.campsite1191.cove.media.youtubeapi.channelgroups.importing.grayjay
 import com.google.gson.Gson
 import com.google.gson.JsonSyntaxException
 import com.google.gson.reflect.TypeToken
-import com.campsite1191.cove.sharedutils.TestHelpers
+import com.campsite1191.cove.util.TestHelpers
 import com.campsite1191.cove.media.youtubeapi.channelgroups.importing.grayjay.gen.GrayJayGroup
 import org.junit.Assert.assertTrue
 import org.junit.Before

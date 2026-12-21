@@ -1,4 +1,4 @@
-package com.campsite1191.cove.smartyoutubetv2.common.app.presenters;
+package com.campsite1191.cove.presenter;
 
 import android.app.Activity;
 
@@ -6,13 +6,13 @@ import androidx.annotation.Nullable;
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem;
-import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences;
-import com.campsite1191.cove.sharedutils.rx.RxHelper;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.SimpleMediaItem;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.VideoGroup;
-import com.campsite1191.cove.smartyoutubetv2.common.app.views.ChannelUploadsView;
-import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
+import com.campsite1191.cove.util.rx.RxHelper;
+import com.campsite1191.cove.model.SimpleMediaItem;
+import com.campsite1191.cove.model.Video;
+import com.campsite1191.cove.model.VideoGroup;
+import com.campsite1191.cove.view.ChannelUploadsView;
+import com.campsite1191.cove.util.Utils;
 import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaGroup;
 
 import org.junit.After;

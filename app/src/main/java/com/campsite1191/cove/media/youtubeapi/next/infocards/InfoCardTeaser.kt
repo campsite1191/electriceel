@@ -2,7 +2,7 @@ package com.campsite1191.cove.media.youtubeapi.next.infocards
 
 import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.JsonPath
 import com.campsite1191.cove.media.googlecommon.common.models.V2.TextItem
-import com.campsite1191.cove.sharedutils.helpers.Helpers
+import com.campsite1191.cove.util.helpers.Helpers
 
 /**
  * The teaser of an info card and when it shows ($.cards.cardCollectionRenderer.cards[*].cardRenderer). What it opens is apart, in the

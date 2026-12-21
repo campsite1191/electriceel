@@ -1,9 +1,9 @@
 package com.campsite1191.cove.config.prefs;
 
-import com.campsite1191.cove.smartyoutubetv2.common.autoframerate.AutoFrameRateHelper;
-import com.campsite1191.cove.smartyoutubetv2.common.autoframerate.ModeSyncManager;
-import com.campsite1191.cove.smartyoutubetv2.common.autoframerate.internal.DisplayHolder.Mode;
-import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils;
+import com.campsite1191.cove.playback.autoframerate.AutoFrameRateHelper;
+import com.campsite1191.cove.playback.autoframerate.ModeSyncManager;
+import com.campsite1191.cove.playback.autoframerate.internal.DisplayHolder.Mode;
+import com.campsite1191.cove.util.Utils;
 
 import java.util.Collections;
 

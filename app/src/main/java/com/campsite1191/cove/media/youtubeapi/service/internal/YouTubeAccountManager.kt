@@ -6,10 +6,10 @@ import com.campsite1191.cove.media.googlecommon.common.models.auth.info.AccountI
 import com.campsite1191.cove.media.googlecommon.service.oauth.YouTubeAccount
 import com.campsite1191.cove.media.mediaserviceinterfaces.SignInService.OnAccountChange
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
-import com.campsite1191.cove.sharedutils.helpers.Helpers
-import com.campsite1191.cove.sharedutils.misc.WeakHashSet
-import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences
-import com.campsite1191.cove.sharedutils.rx.RxHelper
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.misc.WeakHashSet
+import com.campsite1191.cove.util.prefs.GlobalPreferences
+import com.campsite1191.cove.util.rx.RxHelper
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.youtubeapi.auth.V2.AuthService
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeSignInService

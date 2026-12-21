@@ -9,7 +9,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.leanback.widget.Presenter
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.SettingsItem
+import com.campsite1191.cove.model.SettingsItem
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.modern.common.ModernColorScheme

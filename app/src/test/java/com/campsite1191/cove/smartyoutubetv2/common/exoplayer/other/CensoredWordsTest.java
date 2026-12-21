@@ -1,6 +1,6 @@
-package com.campsite1191.cove.smartyoutubetv2.common.exoplayer.other;
+package com.campsite1191.cove.playback.exoplayer.other;
 
-import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.other.CensoredWords.Range;
+import com.campsite1191.cove.playback.exoplayer.other.CensoredWords.Range;
 
 import org.json.JSONArray;
 import org.json.JSONException;

@@ -17,8 +17,8 @@ import androidx.media3.exoplayer.upstream.ParsingLoadable
 
 import com.campsite1191.cove.media.googlecommon.common.helpers.ConnectionErrors
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
-import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.AdaptiveReadTimeout
-import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.other.CurrentLoad
+import com.campsite1191.cove.playback.exoplayer.AdaptiveReadTimeout
+import com.campsite1191.cove.playback.exoplayer.other.CurrentLoad
 
 import okhttp3.Call
 import okhttp3.EventListener

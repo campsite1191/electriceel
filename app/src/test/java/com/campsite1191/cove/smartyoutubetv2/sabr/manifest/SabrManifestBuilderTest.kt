@@ -1,4 +1,4 @@
-package com.campsite1191.cove.smartyoutubetv2.sabr.manifest
+package com.campsite1191.cove.media.sabr.manifest
 
 import android.util.Base64
 import androidx.media3.common.C
@@ -8,9 +8,9 @@ import com.google.protobuf.ByteString
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaFormat
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaSubtitle
-import com.campsite1191.cove.smartyoutubetv2.sabr.parser.SabrStream
-import com.campsite1191.cove.smartyoutubetv2.sabr.parser.models.SabrFormatMetadata
-import com.campsite1191.cove.smartyoutubetv2.sabr.protos.videostreaming.StreamerContext.ClientName
+import com.campsite1191.cove.media.sabr.parser.SabrStream
+import com.campsite1191.cove.media.sabr.parser.models.SabrFormatMetadata
+import com.campsite1191.cove.media.sabr.protos.videostreaming.StreamerContext.ClientName
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

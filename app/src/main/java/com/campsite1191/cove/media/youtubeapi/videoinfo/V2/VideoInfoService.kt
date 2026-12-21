@@ -6,9 +6,9 @@ import android.util.Log
 import androidx.annotation.VisibleForTesting
 import com.campsite1191.cove.media.googlecommon.common.helpers.ConnectionErrors
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
-import com.campsite1191.cove.sharedutils.helpers.Helpers
-import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences
-import com.campsite1191.cove.sharedutils.rx.RxHelper
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.prefs.GlobalPreferences
+import com.campsite1191.cove.util.rx.RxHelper
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.youtubeapi.app.PoTokenGate
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient

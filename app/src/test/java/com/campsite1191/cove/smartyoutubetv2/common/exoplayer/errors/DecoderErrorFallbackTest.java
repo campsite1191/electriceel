@@ -1,8 +1,8 @@
-package com.campsite1191.cove.smartyoutubetv2.common.exoplayer.errors;
+package com.campsite1191.cove.playback.exoplayer.errors;
 
 import androidx.media3.common.Format;
 import androidx.media3.common.MimeTypes;
-import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.FormatItem;
+import com.campsite1191.cove.playback.exoplayer.selector.FormatItem;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;

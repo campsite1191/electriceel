@@ -1,11 +1,11 @@
-package com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.controllers;
+package com.campsite1191.cove.playback.models.controllers;
 
 import android.app.Activity;
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata;
 import com.campsite1191.cove.R;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.manager.PlayerUI;
+import com.campsite1191.cove.model.Video;
+import com.campsite1191.cove.playback.models.manager.PlayerUI;
 
 import org.junit.Before;
 import org.junit.Test;

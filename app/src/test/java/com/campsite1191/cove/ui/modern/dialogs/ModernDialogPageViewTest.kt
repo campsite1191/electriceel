@@ -13,11 +13,11 @@ import android.widget.ImageView
 import androidx.core.content.ContextCompat
 import androidx.core.widget.ImageViewCompat
 import androidx.core.widget.TextViewCompat
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.OptionCallback
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.OptionCategory
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.OptionItem
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.AppDialogPresenter
+import com.campsite1191.cove.playback.models.ui.OptionCallback
+import com.campsite1191.cove.playback.models.ui.OptionCategory
+import com.campsite1191.cove.playback.models.ui.OptionItem
+import com.campsite1191.cove.playback.models.ui.UiOptionItem
+import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.config.prefs.GradientThemes
 import com.campsite1191.cove.config.prefs.GradientThemes.GradientTheme
 import com.campsite1191.cove.R

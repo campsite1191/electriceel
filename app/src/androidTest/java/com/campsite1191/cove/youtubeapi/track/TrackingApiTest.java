@@ -1,6 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.track;
 
-import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
 import com.campsite1191.cove.media.youtubeapi.app.AppService;
 import com.campsite1191.cove.media.youtubeapi.browse.v1.BrowseService;
 import com.campsite1191.cove.media.youtubeapi.browse.v1.models.grid.GridTab;

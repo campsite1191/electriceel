@@ -1,6 +1,6 @@
-package com.campsite1191.cove.sharedutils.configparser
+package com.campsite1191.cove.util.configparser
 
-import com.campsite1191.cove.sharedutils.TestHelpers
+import com.campsite1191.cove.util.TestHelpers
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test

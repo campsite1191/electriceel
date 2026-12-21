@@ -1,21 +1,21 @@
-package com.campsite1191.cove.smartyoutubetv2.sabr.parser.misc
+package com.campsite1191.cove.media.sabr.parser.misc
 
 import androidx.media3.common.C
 import androidx.media3.test.utils.FakeExtractorInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.campsite1191.cove.smartyoutubetv2.sabr.parser.SabrStream
-import com.campsite1191.cove.smartyoutubetv2.sabr.parser.exceptions.PoTokenError
-import com.campsite1191.cove.smartyoutubetv2.sabr.parser.exceptions.SabrProtocolError
-import com.campsite1191.cove.smartyoutubetv2.sabr.parser.models.VideoSelector
-import com.campsite1191.cove.smartyoutubetv2.sabr.parser.parts.PoTokenStatusSabrPart.PoTokenStatus
-import com.campsite1191.cove.smartyoutubetv2.sabr.parser.ump.UMPPartId
-import com.campsite1191.cove.smartyoutubetv2.sabr.protos.misc.FormatId
-import com.campsite1191.cove.smartyoutubetv2.sabr.protos.videostreaming.FormatInitializationMetadata
-import com.campsite1191.cove.smartyoutubetv2.sabr.protos.videostreaming.MediaHeader
-import com.campsite1191.cove.smartyoutubetv2.sabr.protos.videostreaming.SabrError
-import com.campsite1191.cove.smartyoutubetv2.sabr.protos.videostreaming.StreamProtectionStatus
-import com.campsite1191.cove.smartyoutubetv2.sabr.protos.videostreaming.StreamProtectionStatus.Status
-import com.campsite1191.cove.smartyoutubetv2.sabr.protos.videostreaming.StreamerContext.ClientInfo
+import com.campsite1191.cove.media.sabr.parser.SabrStream
+import com.campsite1191.cove.media.sabr.parser.exceptions.PoTokenError
+import com.campsite1191.cove.media.sabr.parser.exceptions.SabrProtocolError
+import com.campsite1191.cove.media.sabr.parser.models.VideoSelector
+import com.campsite1191.cove.media.sabr.parser.parts.PoTokenStatusSabrPart.PoTokenStatus
+import com.campsite1191.cove.media.sabr.parser.ump.UMPPartId
+import com.campsite1191.cove.media.sabr.protos.misc.FormatId
+import com.campsite1191.cove.media.sabr.protos.videostreaming.FormatInitializationMetadata
+import com.campsite1191.cove.media.sabr.protos.videostreaming.MediaHeader
+import com.campsite1191.cove.media.sabr.protos.videostreaming.SabrError
+import com.campsite1191.cove.media.sabr.protos.videostreaming.StreamProtectionStatus
+import com.campsite1191.cove.media.sabr.protos.videostreaming.StreamProtectionStatus.Status
+import com.campsite1191.cove.media.sabr.protos.videostreaming.StreamerContext.ClientInfo
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -239,7 +239,7 @@ class SabrExtractorInputTest {
                 out, UMPPartId.SABR_ERROR, SabrError.newBuilder()
                     .setType("sabr.malformed_config")
                     .setAction(2)
-                    .setError(com.campsite1191.cove.smartyoutubetv2.sabr.protos.videostreaming.Error.newBuilder().setStatusCode(400))
+                    .setError(com.campsite1191.cove.media.sabr.protos.videostreaming.Error.newBuilder().setStatusCode(400))
                     .build().toByteArray()
             )
             return out.toByteArray()

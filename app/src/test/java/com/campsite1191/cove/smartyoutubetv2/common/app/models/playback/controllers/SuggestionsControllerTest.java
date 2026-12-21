@@ -1,4 +1,4 @@
-package com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.controllers;
+package com.campsite1191.cove.playback.models.controllers;
 
 import android.os.Looper;
 
@@ -8,19 +8,19 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata;
-import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.BrowseSection;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Playlist;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.SimpleMediaItem;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.VideoGroup;
-import com.campsite1191.cove.smartyoutubetv2.common.app.views.PlaybackView;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
+import com.campsite1191.cove.model.BrowseSection;
+import com.campsite1191.cove.model.Playlist;
+import com.campsite1191.cove.model.SimpleMediaItem;
+import com.campsite1191.cove.model.Video;
+import com.campsite1191.cove.model.VideoGroup;
+import com.campsite1191.cove.view.PlaybackView;
 import com.campsite1191.cove.diagnostics.Plays;
-import com.campsite1191.cove.smartyoutubetv2.common.misc.BrowseProcessorManager;
-import com.campsite1191.cove.smartyoutubetv2.common.misc.PlaylistSearch;
+import com.campsite1191.cove.manager.BrowseProcessorManager;
+import com.campsite1191.cove.manager.PlaylistSearch;
 import com.campsite1191.cove.config.prefs.AiSListFilterData;
 import com.campsite1191.cove.config.prefs.WatchLaterData;
-import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils;
+import com.campsite1191.cove.util.Utils;
 import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaGroup;
 
 import org.junit.After;

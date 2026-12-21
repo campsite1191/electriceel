@@ -15,8 +15,8 @@ import com.bumptech.glide.request.RequestOptions
 import com.bumptech.glide.request.target.SimpleTarget
 import com.bumptech.glide.request.transition.Transition
 import com.campsite1191.cove.R
-import com.campsite1191.cove.sharedutils.helpers.Helpers
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.ui.modern.common.ModernGradientDrawable
 import com.campsite1191.cove.util.ViewUtil
 

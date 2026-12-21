@@ -11,7 +11,7 @@ import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewFeature
 import com.campsite1191.cove.media.googlecommon.common.helpers.ConnectionErrors
 import android.util.Log
-import com.campsite1191.cove.sharedutils.okhttp.OkHttpManager
+import com.campsite1191.cove.util.okhttp.OkHttpManager
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.BadWebViewException
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.PoTokenException
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.PoTokenGenerator

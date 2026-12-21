@@ -1,4 +1,4 @@
-package com.campsite1191.cove.smartyoutubetv2.common.exoplayer;
+package com.campsite1191.cove.playback.exoplayer;
 
 import androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException;
 import android.net.Uri;
@@ -36,7 +36,7 @@ import static org.junit.Assert.fail;
 @Config(sdk = 31)
 public class HedgedDataSourceTest {
     private static final long HEDGE_MS = 50;
-    private static final DataSpec INIT = new DataSpec.Builder().setUri(Uri.parse("https://rr1---sn-test.googlevideo.com/videoplayback")).setPosition(0).setLength(3_000).setFlags(com.campsite1191.cove.smartyoutubetv2.sabr.SabrChunkSource.FLAG_INITIALIZATION).build();
+    private static final DataSpec INIT = new DataSpec.Builder().setUri(Uri.parse("https://rr1---sn-test.googlevideo.com/videoplayback")).setPosition(0).setLength(3_000).setFlags(com.campsite1191.cove.media.sabr.SabrChunkSource.FLAG_INITIALIZATION).build();
     private static final DataSpec MEDIA = new DataSpec.Builder().setUri(Uri.parse("https://rr1---sn-test.googlevideo.com/videoplayback")).setPosition(3_000).setLength(500_000).build();
     private final List<FakeSource> mMade = new ArrayList<>();
 

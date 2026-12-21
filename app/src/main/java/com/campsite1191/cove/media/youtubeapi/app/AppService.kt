@@ -1,8 +1,8 @@
 package com.campsite1191.cove.media.youtubeapi.app
 
 import android.content.Context
-import com.campsite1191.cove.sharedutils.helpers.Helpers
-import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.app.models.AppInfo
 import com.campsite1191.cove.media.youtubeapi.app.models.TvConfig
 import com.campsite1191.cove.media.youtubeapi.app.models.cached.AppInfoCached

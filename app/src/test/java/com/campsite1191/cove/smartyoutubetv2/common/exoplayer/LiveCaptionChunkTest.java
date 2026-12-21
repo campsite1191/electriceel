@@ -1,4 +1,4 @@
-package com.campsite1191.cove.smartyoutubetv2.common.exoplayer;
+package com.campsite1191.cove.playback.exoplayer;
 
 import android.net.Uri;
 import androidx.annotation.Nullable;
@@ -11,7 +11,7 @@ import androidx.media3.extractor.ExtractorInput;
 import androidx.media3.extractor.PositionHolder;
 import androidx.media3.extractor.TrackOutput;
 import androidx.media3.extractor.mp4.FragmentedMp4Extractor;
-import com.campsite1191.cove.smartyoutubetv2.sabr.chunk.ChunkExtractorWrapper;
+import com.campsite1191.cove.media.sabr.chunk.ChunkExtractorWrapper;
 import androidx.media3.common.text.Cue;
 import androidx.media3.extractor.text.SubtitleDecoder;
 import androidx.media3.exoplayer.text.SubtitleDecoderFactory;

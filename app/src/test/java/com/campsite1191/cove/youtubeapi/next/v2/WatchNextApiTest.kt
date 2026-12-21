@@ -3,7 +3,7 @@ package com.campsite1191.cove.media.youtubeapi.next.v2
 import androidx.test.platform.app.InstrumentationRegistry
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
-import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper

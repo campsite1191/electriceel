@@ -2,8 +2,8 @@ package com.campsite1191.cove.presenter.vineyard
 
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.search.vineyard.Tag
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.search.vineyard.User
+import com.campsite1191.cove.model.search.vineyard.Tag
+import com.campsite1191.cove.model.search.vineyard.User
 import com.campsite1191.cove.R
 import com.campsite1191.cove.presenter.base.LongClickPresenter
 import com.campsite1191.cove.ui.modern.common.ModernColorScheme

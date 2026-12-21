@@ -1,4 +1,4 @@
-package com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector;
+package com.campsite1191.cove.playback.exoplayer.selector;
 
 import android.util.Pair;
 
@@ -8,8 +8,8 @@ import androidx.media3.exoplayer.source.TrackGroupArray;
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector;
 import androidx.media3.exoplayer.trackselection.ExoTrackSelection.Definition;
 import androidx.media3.common.MimeTypes;
-import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
-import com.campsite1191.cove.smartyoutubetv2.common.misc.AppDataSourceManager;
+import com.campsite1191.cove.playback.exoplayer.selector.track.MediaTrack;
+import com.campsite1191.cove.manager.AppDataSourceManager;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -127,6 +127,6 @@ public class AudioCopyFallbackTest {
     }
 
     private static Format audio(String id, String mimeType, String codecs, int bitrate, boolean isDrc, boolean isVb) {
-        return new Format.Builder().setId(id).setSampleMimeType(mimeType).setCodecs(codecs).setAverageBitrate(bitrate).setMaxInputSize(Format.NO_VALUE).setChannelCount(2).setSampleRate(48_000).setSelectionFlags(0).setLanguage("en").setMetadata(new androidx.media3.common.Metadata(new com.campsite1191.cove.smartyoutubetv2.sabr.parser.models.SabrFormatMetadata(null, null, 0, isDrc, isVb))).build();
+        return new Format.Builder().setId(id).setSampleMimeType(mimeType).setCodecs(codecs).setAverageBitrate(bitrate).setMaxInputSize(Format.NO_VALUE).setChannelCount(2).setSampleRate(48_000).setSelectionFlags(0).setLanguage("en").setMetadata(new androidx.media3.common.Metadata(new com.campsite1191.cove.media.sabr.parser.models.SabrFormatMetadata(null, null, 0, isDrc, isVb))).build();
     }
 }

@@ -1,4 +1,4 @@
-package com.campsite1191.cove.smartyoutubetv2.common.utils;
+package com.campsite1191.cove.util;
 
 import android.graphics.Bitmap;
 import android.graphics.Color;

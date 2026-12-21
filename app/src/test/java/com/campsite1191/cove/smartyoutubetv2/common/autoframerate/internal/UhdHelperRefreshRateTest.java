@@ -1,4 +1,4 @@
-package com.campsite1191.cove.smartyoutubetv2.common.autoframerate.internal;
+package com.campsite1191.cove.playback.autoframerate.internal;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;

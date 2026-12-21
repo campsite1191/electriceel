@@ -10,7 +10,7 @@ import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHel
 import com.campsite1191.cove.media.googlecommon.common.helpers.tests.TestHelpers;
 import com.campsite1191.cove.media.googlecommon.common.models.auth.AccessToken;
 import com.campsite1191.cove.media.googlecommon.common.models.auth.UserCode;
-import com.campsite1191.cove.sharedutils.helpers.Helpers;
+import com.campsite1191.cove.util.helpers.Helpers;
 
 import org.junit.Before;
 import org.junit.Test;

@@ -6,7 +6,7 @@ import com.campsite1191.cove.media.googlecommon.common.models.auth.AccessToken
 import com.campsite1191.cove.media.googlecommon.common.models.auth.AuthHeader
 import com.campsite1191.cove.media.googlecommon.service.oauth.YouTubeAccount
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
-import com.campsite1191.cove.sharedutils.helpers.Helpers
+import com.campsite1191.cove.util.helpers.Helpers
 
 abstract class OAuth2AccountManagerBase {
     /**

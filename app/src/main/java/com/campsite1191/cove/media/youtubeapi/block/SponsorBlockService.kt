@@ -2,7 +2,7 @@ package com.campsite1191.cove.media.youtubeapi.block
 
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
-import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.block.data.HashedSegmentList
 import com.campsite1191.cove.media.youtubeapi.block.data.SegmentList
 import retrofit2.Call

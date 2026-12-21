@@ -6,7 +6,7 @@ import com.eclipsesource.v8.V8ScriptExecutionException
 import com.eclipsesource.v8.V8Value
 import com.google.gson.Gson
 import android.util.Log
-import com.campsite1191.cove.sharedutils.rx.RxHelper
+import com.campsite1191.cove.util.rx.RxHelper
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CachedData
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.loadScript
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.withLock

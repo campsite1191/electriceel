@@ -1,12 +1,12 @@
-package com.campsite1191.cove.smartyoutubetv2.common.app.models.data;
+package com.campsite1191.cove.model;
 
 import android.content.Context;
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem;
-import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.service.VideoStateService.State;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
+import com.campsite1191.cove.playback.models.service.VideoStateService;
+import com.campsite1191.cove.playback.models.service.VideoStateService.State;
 import com.campsite1191.cove.config.prefs.AiSListFilterData;
 import com.campsite1191.cove.config.prefs.ChannelGroupFilterData;
 import com.campsite1191.cove.config.prefs.HomeRowsData.Row;
@@ -14,7 +14,7 @@ import com.campsite1191.cove.config.prefs.KeywordFilterData;
 import com.campsite1191.cove.config.prefs.OldVideosData;
 import com.campsite1191.cove.config.prefs.SectionFilterData;
 import com.campsite1191.cove.config.prefs.ShowsData;
-import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils;
+import com.campsite1191.cove.util.Utils;
 
 import org.junit.After;
 import org.junit.Before;

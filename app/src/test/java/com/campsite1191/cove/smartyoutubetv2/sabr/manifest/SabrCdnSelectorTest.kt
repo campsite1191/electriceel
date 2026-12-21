@@ -1,6 +1,6 @@
-package com.campsite1191.cove.smartyoutubetv2.sabr.manifest
+package com.campsite1191.cove.media.sabr.manifest
 
-import com.campsite1191.cove.smartyoutubetv2.sabr.GoogleVideoHosts
+import com.campsite1191.cove.media.sabr.GoogleVideoHosts
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

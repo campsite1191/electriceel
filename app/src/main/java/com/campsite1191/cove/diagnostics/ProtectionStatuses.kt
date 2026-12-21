@@ -4,7 +4,7 @@ import android.os.SystemClock
 
 import androidx.annotation.VisibleForTesting
 
-import com.campsite1191.cove.smartyoutubetv2.sabr.parser.parts.PoTokenStatusSabrPart.PoTokenStatus
+import com.campsite1191.cove.media.sabr.parser.parts.PoTokenStatusSabrPart.PoTokenStatus
 
 import org.json.JSONArray
 import org.json.JSONException

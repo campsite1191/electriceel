@@ -12,11 +12,11 @@ import androidx.leanback.app.GuidedStepSupportFragment
 import androidx.leanback.widget.GuidanceStylist
 import androidx.leanback.widget.GuidedAction
 import com.campsite1191.cove.R
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.SignInPresenter
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.YTSignInPresenter
-import com.campsite1191.cove.smartyoutubetv2.common.app.views.SignInView
-import com.campsite1191.cove.smartyoutubetv2.common.utils.QrCodeEncoder
-import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
+import com.campsite1191.cove.presenter.SignInPresenter
+import com.campsite1191.cove.presenter.YTSignInPresenter
+import com.campsite1191.cove.view.SignInView
+import com.campsite1191.cove.util.QrCodeEncoder
+import com.campsite1191.cove.util.Utils
 
 class SignInFragment : GuidedStepSupportFragment(), SignInView {
     private lateinit var signInPresenter: SignInPresenter

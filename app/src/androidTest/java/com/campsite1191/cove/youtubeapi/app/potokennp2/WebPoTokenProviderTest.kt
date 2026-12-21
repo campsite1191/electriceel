@@ -3,7 +3,7 @@ package com.campsite1191.cove.media.youtubeapi.app.potokennp2
 import androidx.test.platform.app.InstrumentationRegistry
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.media.googlecommon.common.helpers.tests.TestHelpers
-import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.generators.PoTokenWebView3
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.generators.PoTokenWebView4
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager

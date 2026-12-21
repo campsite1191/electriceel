@@ -3,7 +3,7 @@ package com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc
 import com.grack.nanojson.JsonObject
 import com.grack.nanojson.JsonParser
 import com.grack.nanojson.JsonWriter
-import com.campsite1191.cove.sharedutils.okhttp.OkHttpManager
+import com.campsite1191.cove.util.okhttp.OkHttpManager
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.FAILURE_NO_INTEGRITY_TOKEN
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.PoTokenException
 import okio.ByteString.Companion.decodeBase64

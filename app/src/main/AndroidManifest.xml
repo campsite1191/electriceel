@@ -158,7 +158,7 @@
             android:theme="@style/App.Theme.Leanback.Preferences.Opaque"/>
 
         <activity
-            android:name="com.campsite1191.cove.ui.browse.BrowseActivity"
+            android:name="com.campsite1191.cove.browse.ui.BrowseActivity"
             android:launchMode="singleInstance"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"
             android:screenOrientation="unspecified"/>
@@ -171,13 +171,13 @@
             android:theme="@style/Theme.Modern"/>
 
         <activity
-            android:name="com.campsite1191.cove.ui.channel.ChannelActivity"
+            android:name="com.campsite1191.cove.browse.ui.channel.ChannelActivity"
             android:launchMode="singleInstance"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"
             android:screenOrientation="unspecified"/>
 
         <activity
-            android:name="com.campsite1191.cove.ui.channeluploads.ChannelUploadsActivity"
+            android:name="com.campsite1191.cove.browse.ui.channeluploads.ChannelUploadsActivity"
             android:launchMode="singleInstance"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"
             android:screenOrientation="unspecified"/>
@@ -185,7 +185,7 @@
         <!-- Remove to fix Sony wake up bug? android:turnScreenOn="true" -->
 
         <activity
-            android:name="com.campsite1191.cove.ui.playback.PlaybackActivity"
+            android:name="com.campsite1191.cove.playback.ui.PlaybackActivity"
             android:launchMode="singleInstance"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"
             android:resizeableActivity="true"
@@ -203,7 +203,7 @@
             android:theme="@style/Theme.Modern.Player"/>
 
         <activity
-            android:name="com.campsite1191.cove.ui.search.tags.SearchTagsActivity"
+            android:name="com.campsite1191.cove.browse.ui.search.tags.SearchTagsActivity"
             android:launchMode="singleInstance"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"
             android:screenOrientation="unspecified"/>
@@ -262,7 +262,7 @@
             android:theme="@style/Theme.Modern"/>
 
         <activity
-            android:name="com.campsite1191.cove.ui.keywords.KeywordWordsActivity"
+            android:name="com.campsite1191.cove.browse.ui.keywords.KeywordWordsActivity"
             android:launchMode="singleInstance"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection"
             android:screenOrientation="unspecified"/>
@@ -270,7 +270,7 @@
         <!-- BEGIN Launchers (used inside tvQuickActions. Don't rename them or move!) -->
 
         <activity
-            android:name="com.campsite1191.cove.launchers.HomeLauncherActivity"
+            android:name="com.campsite1191.cove.browse.launchers.HomeLauncherActivity"
             android:theme="@style/App.Theme.Leanback.Browse.Launch"
             android:logo="@drawable/icon_home"
             android:icon="@drawable/icon_home"
@@ -281,7 +281,7 @@
             android:screenOrientation="unspecified"/>
 
         <activity
-            android:name="com.campsite1191.cove.launchers.NewsLauncherActivity"
+            android:name="com.campsite1191.cove.browse.launchers.NewsLauncherActivity"
             android:theme="@style/App.Theme.Leanback.Browse.Launch"
             android:logo="@drawable/icon_news"
             android:icon="@drawable/icon_news"
@@ -292,7 +292,7 @@
             android:screenOrientation="unspecified"/>
 
         <activity
-            android:name="com.campsite1191.cove.launchers.MusicLauncherActivity"
+            android:name="com.campsite1191.cove.browse.launchers.MusicLauncherActivity"
             android:theme="@style/App.Theme.Leanback.Browse.Launch"
             android:logo="@drawable/icon_music"
             android:icon="@drawable/icon_music"
@@ -303,7 +303,7 @@
             android:screenOrientation="unspecified"/>
 
         <activity
-            android:name="com.campsite1191.cove.launchers.GamesLauncherActivity"
+            android:name="com.campsite1191.cove.browse.launchers.GamesLauncherActivity"
             android:theme="@style/App.Theme.Leanback.Browse.Launch"
             android:logo="@drawable/icon_gaming"
             android:icon="@drawable/icon_gaming"
@@ -314,7 +314,7 @@
             android:screenOrientation="unspecified"/>
 
         <activity
-            android:name="com.campsite1191.cove.launchers.ChannelsLauncherActivity"
+            android:name="com.campsite1191.cove.browse.launchers.ChannelsLauncherActivity"
             android:theme="@style/App.Theme.Leanback.Browse.Launch"
             android:logo="@drawable/icon_channels"
             android:icon="@drawable/icon_channels"
@@ -325,7 +325,7 @@
             android:screenOrientation="unspecified"/>
 
         <activity
-            android:name="com.campsite1191.cove.launchers.SubscriptionsLauncherActivity"
+            android:name="com.campsite1191.cove.browse.launchers.SubscriptionsLauncherActivity"
             android:theme="@style/App.Theme.Leanback.Browse.Launch"
             android:logo="@drawable/icon_subscriptions"
             android:icon="@drawable/icon_subscriptions"
@@ -336,7 +336,7 @@
             android:screenOrientation="unspecified"/>
 
         <activity
-            android:name="com.campsite1191.cove.launchers.HistoryLauncherActivity"
+            android:name="com.campsite1191.cove.browse.launchers.HistoryLauncherActivity"
             android:theme="@style/App.Theme.Leanback.Browse.Launch"
             android:logo="@drawable/icon_history"
             android:icon="@drawable/icon_history"
@@ -347,7 +347,7 @@
             android:screenOrientation="unspecified"/>
 
         <activity
-            android:name="com.campsite1191.cove.launchers.PlaylistsLauncherActivity"
+            android:name="com.campsite1191.cove.browse.launchers.PlaylistsLauncherActivity"
             android:theme="@style/App.Theme.Leanback.Browse.Launch"
             android:logo="@drawable/icon_playlist"
             android:icon="@drawable/icon_playlist"
@@ -358,7 +358,7 @@
             android:screenOrientation="unspecified"/>
 
         <activity
-            android:name="com.campsite1191.cove.launchers.SearchLauncherActivity"
+            android:name="com.campsite1191.cove.browse.launchers.SearchLauncherActivity"
             android:theme="@style/App.Theme.Leanback.Browse.Launch"
             android:logo="@drawable/action_search"
             android:icon="@drawable/action_search"
@@ -381,7 +381,7 @@
         </service>
 
         <service
-            android:name="com.campsite1191.cove.smartyoutubetv2.common.misc.BackgroundPlaybackService"
+            android:name="com.campsite1191.cove.manager.BackgroundPlaybackService"
             android:enabled="true"/>
 
     </application>

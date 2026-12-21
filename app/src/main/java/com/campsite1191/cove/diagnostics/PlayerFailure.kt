@@ -5,13 +5,13 @@ import android.content.Context
 import androidx.media3.common.Format
 
 import com.campsite1191.cove.BuildConfig
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.listener.PlayerEngineEventListener
-import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.FormatItem
-import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUtil
+import com.campsite1191.cove.model.Video
+import com.campsite1191.cove.playback.models.listener.PlayerEngineEventListener
+import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
+import com.campsite1191.cove.playback.exoplayer.selector.TrackSelectorUtil
 import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.config.prefs.PlayerTweaksData
-import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
+import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.ClientAttempts.Attempt
 
 import org.json.JSONArray

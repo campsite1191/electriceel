@@ -2,9 +2,9 @@ package com.campsite1191.cove.media.youtubeapi.videoinfo.models
 
 import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.JsonPath
 import com.campsite1191.cove.media.googlecommon.common.models.V2.TextItem
-import com.campsite1191.cove.sharedutils.helpers.Helpers
-import com.campsite1191.cove.sharedutils.querystringparser.UrlQueryString
-import com.campsite1191.cove.sharedutils.querystringparser.UrlQueryStringFactory
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.querystringparser.UrlQueryString
+import com.campsite1191.cove.util.querystringparser.UrlQueryStringFactory
 
 /**
  * YouTube subs not supported by ExoPlayer?<br></br>

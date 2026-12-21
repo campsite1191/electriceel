@@ -1,7 +1,7 @@
-package com.campsite1191.cove.smartyoutubetv2.sabr.parser.exceptions
+package com.campsite1191.cove.media.sabr.parser.exceptions
 
-import com.campsite1191.cove.smartyoutubetv2.sabr.protos.videostreaming.Error
-import com.campsite1191.cove.smartyoutubetv2.sabr.protos.videostreaming.SabrError
+import com.campsite1191.cove.media.sabr.protos.videostreaming.Error
+import com.campsite1191.cove.media.sabr.protos.videostreaming.SabrError
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

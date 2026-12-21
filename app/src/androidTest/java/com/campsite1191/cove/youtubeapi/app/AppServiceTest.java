@@ -5,7 +5,7 @@ import android.text.TextUtils;
 import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.rule.GrantPermissionRule;
 
-import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
 import com.campsite1191.cove.media.youtubeapi.app.playerdata.WebPlayerDataExtractor;
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppConstants;
 

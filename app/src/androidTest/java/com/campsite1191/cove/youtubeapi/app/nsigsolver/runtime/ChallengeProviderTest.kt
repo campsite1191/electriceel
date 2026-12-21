@@ -1,7 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.app.nsigsolver.runtime
 
 import androidx.test.platform.app.InstrumentationRegistry
-import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.impl.V8ChallengeProvider
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.provider.ChallengeInput
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.provider.ChallengeOutput

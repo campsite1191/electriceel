@@ -5,7 +5,7 @@ package sabr.videostreaming;
 import "sabr/misc/common.proto";
 
 option java_multiple_files = true;
-option java_package = "com.campsite1191.cove.smartyoutubetv2.sabr.protos.videostreaming";
+option java_package = "com.campsite1191.cove.media.sabr.protos.videostreaming";
 option optimize_for = LITE_RUNTIME;
 
 message CryptoParams {

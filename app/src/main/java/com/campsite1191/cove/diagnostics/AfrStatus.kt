@@ -2,10 +2,10 @@ package com.campsite1191.cove.diagnostics
 
 import androidx.annotation.VisibleForTesting
 
-import com.campsite1191.cove.smartyoutubetv2.common.autoframerate.VideoFrameRateHint
-import com.campsite1191.cove.smartyoutubetv2.common.autoframerate.AutoFrameRateHelper
-import com.campsite1191.cove.smartyoutubetv2.common.autoframerate.internal.DisplaySyncHelper
-import com.campsite1191.cove.smartyoutubetv2.common.autoframerate.internal.UhdHelper
+import com.campsite1191.cove.playback.autoframerate.VideoFrameRateHint
+import com.campsite1191.cove.playback.autoframerate.AutoFrameRateHelper
+import com.campsite1191.cove.playback.autoframerate.internal.DisplaySyncHelper
+import com.campsite1191.cove.playback.autoframerate.internal.UhdHelper
 
 import java.util.Locale
 

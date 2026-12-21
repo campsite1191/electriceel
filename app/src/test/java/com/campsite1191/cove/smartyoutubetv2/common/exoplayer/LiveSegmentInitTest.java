@@ -1,9 +1,9 @@
-package com.campsite1191.cove.smartyoutubetv2.common.exoplayer;
+package com.campsite1191.cove.playback.exoplayer;
 
 import androidx.media3.common.C;
 import androidx.media3.exoplayer.dash.manifest.AdaptationSet;
 import androidx.media3.exoplayer.dash.manifest.DashManifest;
-import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.dash.YouTubeDashManifestFactory;
+import com.campsite1191.cove.playback.exoplayer.dash.YouTubeDashManifestFactory;
 import androidx.media3.exoplayer.dash.manifest.RangedUri;
 import androidx.media3.exoplayer.dash.manifest.Representation;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaFormat;

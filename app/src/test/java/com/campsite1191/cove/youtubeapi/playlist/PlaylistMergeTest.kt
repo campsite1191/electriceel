@@ -2,8 +2,8 @@ package com.campsite1191.cove.media.youtubeapi.playlist
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
-import com.campsite1191.cove.sharedutils.helpers.Helpers
-import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.channelgroups.models.ItemGroupImpl
 import com.campsite1191.cove.media.youtubeapi.channelgroups.models.ItemImpl
 import com.campsite1191.cove.media.youtubeapi.playlistgroups.PlaylistGroupServiceImpl

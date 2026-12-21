@@ -1,6 +1,6 @@
 package com.campsite1191.cove.media.googlecommon.common.helpers
 
-import com.campsite1191.cove.sharedutils.helpers.Helpers
+import com.campsite1191.cove.util.helpers.Helpers
 import java.security.SecureRandom
 import java.util.Random
 

@@ -1,11 +1,11 @@
-package com.campsite1191.cove.smartyoutubetv2.common.exoplayer;
+package com.campsite1191.cove.playback.exoplayer;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-import com.campsite1191.cove.smartyoutubetv2.sabr.GoogleVideoHosts;
+import com.campsite1191.cove.media.sabr.GoogleVideoHosts;
 
 import org.junit.Before;
 import org.junit.Test;

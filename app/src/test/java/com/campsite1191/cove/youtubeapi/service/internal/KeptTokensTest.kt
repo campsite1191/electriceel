@@ -2,7 +2,7 @@ package com.campsite1191.cove.media.youtubeapi.service.internal
 
 import com.google.gson.Gson
 import com.campsite1191.cove.media.googlecommon.common.models.auth.AuthHeader
-import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

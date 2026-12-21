@@ -1,4 +1,4 @@
-package com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs;
+package com.campsite1191.cove.presenter.dialogs;
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account;
 

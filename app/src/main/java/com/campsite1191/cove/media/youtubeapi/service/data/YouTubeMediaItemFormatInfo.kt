@@ -6,8 +6,8 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaFormat
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemStoryboard
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaSubtitle
-import com.campsite1191.cove.sharedutils.helpers.Helpers
-import com.campsite1191.cove.sharedutils.rx.RxHelper
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.rx.RxHelper
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.youtubeapi.app.PoTokenGate
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient

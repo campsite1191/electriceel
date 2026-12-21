@@ -1,4 +1,4 @@
-package com.campsite1191.cove.smartyoutubetv2.sabr
+package com.campsite1191.cove.media.sabr
 
 import android.net.Uri
 import android.os.SystemClock
@@ -19,16 +19,16 @@ import androidx.media3.exoplayer.trackselection.FixedTrackSelection
 import androidx.media3.exoplayer.upstream.DefaultAllocator
 import androidx.media3.exoplayer.upstream.LoaderErrorThrower
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.campsite1191.cove.smartyoutubetv2.sabr.manifest.AdaptationSet
-import com.campsite1191.cove.smartyoutubetv2.sabr.manifest.Period
-import com.campsite1191.cove.smartyoutubetv2.sabr.manifest.Representation
-import com.campsite1191.cove.smartyoutubetv2.sabr.manifest.SabrManifest
-import com.campsite1191.cove.smartyoutubetv2.sabr.manifest.SegmentBase
-import com.campsite1191.cove.smartyoutubetv2.sabr.manifest.SegmentBase.SegmentTemplate
-import com.campsite1191.cove.smartyoutubetv2.sabr.manifest.UrlTemplate
-import com.campsite1191.cove.smartyoutubetv2.sabr.protos.videostreaming.BufferedRange
-import com.campsite1191.cove.smartyoutubetv2.sabr.protos.videostreaming.StreamerContext.ClientInfo
-import com.campsite1191.cove.smartyoutubetv2.sabr.protos.videostreaming.VideoPlaybackAbrRequest
+import com.campsite1191.cove.media.sabr.manifest.AdaptationSet
+import com.campsite1191.cove.media.sabr.manifest.Period
+import com.campsite1191.cove.media.sabr.manifest.Representation
+import com.campsite1191.cove.media.sabr.manifest.SabrManifest
+import com.campsite1191.cove.media.sabr.manifest.SegmentBase
+import com.campsite1191.cove.media.sabr.manifest.SegmentBase.SegmentTemplate
+import com.campsite1191.cove.media.sabr.manifest.UrlTemplate
+import com.campsite1191.cove.media.sabr.protos.videostreaming.BufferedRange
+import com.campsite1191.cove.media.sabr.protos.videostreaming.StreamerContext.ClientInfo
+import com.campsite1191.cove.media.sabr.protos.videostreaming.VideoPlaybackAbrRequest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail

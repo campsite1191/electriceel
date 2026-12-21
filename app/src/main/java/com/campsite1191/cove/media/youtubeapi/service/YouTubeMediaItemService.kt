@@ -23,8 +23,8 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.PlaylistInfo
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.SponsorSegment
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.VideoCategory
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.VideoChannel
-import com.campsite1191.cove.sharedutils.helpers.Helpers
-import com.campsite1191.cove.sharedutils.rx.RxHelper
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.rx.RxHelper
 import com.campsite1191.cove.media.youtubeapi.actions.ActionsService
 import com.campsite1191.cove.media.youtubeapi.actions.ActionsServiceWrapper
 import com.campsite1191.cove.media.youtubeapi.aislist.AiSListService

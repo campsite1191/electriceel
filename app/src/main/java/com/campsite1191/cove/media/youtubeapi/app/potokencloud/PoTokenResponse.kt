@@ -1,6 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.app.potokencloud
 
-import com.campsite1191.cove.sharedutils.helpers.Helpers
+import com.campsite1191.cove.util.helpers.Helpers
 
 private const val DELIM: String = "%pot%"
 

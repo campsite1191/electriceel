@@ -1,8 +1,8 @@
 package com.campsite1191.cove.config.prefs;
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account;
-import com.campsite1191.cove.sharedutils.helpers.FileHelpers;
-import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils;
+import com.campsite1191.cove.util.helpers.FileHelpers;
+import com.campsite1191.cove.util.Utils;
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData;
 
 import org.junit.After;

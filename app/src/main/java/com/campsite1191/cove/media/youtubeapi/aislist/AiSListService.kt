@@ -6,9 +6,9 @@ import com.campsite1191.cove.media.googlecommon.common.helpers.ConnectionErrors
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.AiSListData
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.AiSListReport
-import com.campsite1191.cove.sharedutils.helpers.FileHelpers
+import com.campsite1191.cove.util.helpers.FileHelpers
 import android.util.Log
-import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.ResponseBody

@@ -11,8 +11,8 @@ import androidx.annotation.NonNull
 import androidx.annotation.Nullable
 import androidx.fragment.app.Fragment
 import com.campsite1191.cove.R
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.WebBrowserPresenter
-import com.campsite1191.cove.smartyoutubetv2.common.app.views.WebBrowserView
+import com.campsite1191.cove.presenter.WebBrowserPresenter
+import com.campsite1191.cove.view.WebBrowserView
 
 class WebBrowserFragment : Fragment(), WebBrowserView {
     private lateinit var webView: WebView

@@ -4,7 +4,7 @@ import android.util.Log
 import com.jayway.jsonpath.PathNotFoundException
 import com.campsite1191.cove.media.googlecommon.common.converters.regexp.RegExp
 import com.campsite1191.cove.media.googlecommon.common.helpers.ReflectionHelper
-import com.campsite1191.cove.sharedutils.helpers.Helpers
+import com.campsite1191.cove.util.helpers.Helpers
 import java.io.InputStream
 import java.lang.reflect.Field
 import java.lang.reflect.Type

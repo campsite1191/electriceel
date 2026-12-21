@@ -4,7 +4,7 @@ import co.infinum.retromock.meta.Mock
 import co.infinum.retromock.meta.MockBehavior
 import co.infinum.retromock.meta.MockResponse
 import com.campsite1191.cove.media.googlecommon.common.helpers.DefaultHeaders
-import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.BrowseResultTV
 import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.getItems
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.ItemWrapper

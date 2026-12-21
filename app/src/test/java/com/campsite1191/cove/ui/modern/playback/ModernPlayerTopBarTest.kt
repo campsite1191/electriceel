@@ -16,7 +16,7 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.DrawableCompat
 import com.campsite1191.cove.R
-import com.campsite1191.cove.ui.playback.PlaybackFragment
+import com.campsite1191.cove.playback.ui.PlaybackFragment
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

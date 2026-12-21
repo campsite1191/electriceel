@@ -1,4 +1,4 @@
-package com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector;
+package com.campsite1191.cove.playback.exoplayer.selector;
 
 import androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException;
 import android.net.Uri;
@@ -13,8 +13,8 @@ import androidx.media3.datasource.DataSpec;
 import androidx.media3.datasource.HttpDataSource;
 import androidx.media3.common.MimeTypes;
 import com.campsite1191.cove.diagnostics.PlayerFailure;
-import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.errors.TrackErrorFixer;
-import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
+import com.campsite1191.cove.playback.exoplayer.errors.TrackErrorFixer;
+import com.campsite1191.cove.playback.exoplayer.selector.track.MediaTrack;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -150,6 +150,6 @@ public class VoiceBoostSelectionTest {
     }
 
     private static Format audio(String id, String mimeType, String codecs, int bitrate, boolean isDrc, boolean isVb) {
-        return new Format.Builder().setId(id).setSampleMimeType(mimeType).setCodecs(codecs).setAverageBitrate(bitrate).setMaxInputSize(Format.NO_VALUE).setChannelCount(2).setSampleRate(48_000).setSelectionFlags(0).setLanguage("en").setMetadata(new androidx.media3.common.Metadata(new com.campsite1191.cove.smartyoutubetv2.sabr.parser.models.SabrFormatMetadata(null, null, 0, isDrc, isVb))).build();
+        return new Format.Builder().setId(id).setSampleMimeType(mimeType).setCodecs(codecs).setAverageBitrate(bitrate).setMaxInputSize(Format.NO_VALUE).setChannelCount(2).setSampleRate(48_000).setSelectionFlags(0).setLanguage("en").setMetadata(new androidx.media3.common.Metadata(new com.campsite1191.cove.media.sabr.parser.models.SabrFormatMetadata(null, null, 0, isDrc, isVb))).build();
     }
 }

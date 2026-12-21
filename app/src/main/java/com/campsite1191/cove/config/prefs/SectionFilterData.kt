@@ -2,8 +2,8 @@ package com.campsite1191.cove.config.prefs
 
 import android.content.Context
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.sharedutils.helpers.Helpers
-import com.campsite1191.cove.smartyoutubetv2.common.misc.OldVideoFilter
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.manager.OldVideoFilter
 import com.campsite1191.cove.config.prefs.common.DataSaverBase
 
 /**

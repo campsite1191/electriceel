@@ -1,6 +1,6 @@
-package com.campsite1191.cove.sharedutils.rx
+package com.campsite1191.cove.util.rx
 
-import com.campsite1191.cove.sharedutils.okhttp.interceptors.RequestScopeInterceptor
+import com.campsite1191.cove.util.okhttp.interceptors.RequestScopeInterceptor
 import io.reactivex.disposables.Disposable
 import okhttp3.Call
 import okhttp3.OkHttpClient

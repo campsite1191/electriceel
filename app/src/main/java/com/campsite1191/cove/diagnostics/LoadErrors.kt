@@ -7,8 +7,8 @@ import androidx.annotation.VisibleForTesting
 import androidx.media3.common.C
 import androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException
 import com.campsite1191.cove.media.googlecommon.common.helpers.ConnectionErrors
-import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.CrawlCutException
-import com.campsite1191.cove.smartyoutubetv2.common.utils.ErrorMessages
+import com.campsite1191.cove.playback.exoplayer.CrawlCutException
+import com.campsite1191.cove.util.ErrorMessages
 
 import org.json.JSONArray
 import org.json.JSONException

@@ -2,12 +2,12 @@ package com.campsite1191.cove.ui.main
 
 import android.content.Intent
 import android.os.Bundle
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.SplashPresenter
-import com.campsite1191.cove.smartyoutubetv2.common.app.views.PlaybackView
-import com.campsite1191.cove.smartyoutubetv2.common.app.views.SplashView
-import com.campsite1191.cove.smartyoutubetv2.common.app.views.ViewManager
-import com.campsite1191.cove.smartyoutubetv2.common.autoframerate.ModeSyncManager
-import com.campsite1191.cove.smartyoutubetv2.common.misc.MotherActivity
+import com.campsite1191.cove.presenter.SplashPresenter
+import com.campsite1191.cove.view.PlaybackView
+import com.campsite1191.cove.view.SplashView
+import com.campsite1191.cove.view.ViewManager
+import com.campsite1191.cove.playback.autoframerate.ModeSyncManager
+import com.campsite1191.cove.manager.MotherActivity
 
 class SplashActivity : MotherActivity(), SplashView {
     override var newIntent: Intent? = null

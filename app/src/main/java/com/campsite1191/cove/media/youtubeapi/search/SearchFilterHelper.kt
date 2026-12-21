@@ -2,7 +2,7 @@ package com.campsite1191.cove.media.youtubeapi.search
 
 import android.util.Base64
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.SearchOptions
-import com.campsite1191.cove.sharedutils.helpers.Helpers
+import com.campsite1191.cove.util.helpers.Helpers
 import java.io.ByteArrayOutputStream
 
 /**

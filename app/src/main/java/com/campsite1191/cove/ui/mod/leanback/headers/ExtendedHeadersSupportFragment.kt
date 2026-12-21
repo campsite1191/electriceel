@@ -7,8 +7,8 @@ import androidx.leanback.app.HeadersSupportFragment
 import androidx.leanback.widget.ItemBridgeAdapter
 import androidx.leanback.widget.Row
 import androidx.leanback.widget.RowHeaderPresenter
-import com.campsite1191.cove.sharedutils.helpers.Helpers
-import com.campsite1191.cove.sharedutils.helpers.KeyHelpers
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.helpers.KeyHelpers
 
 class ExtendedHeadersSupportFragment : HeadersSupportFragment() {
     fun interface OnHeaderLongPressedListener {

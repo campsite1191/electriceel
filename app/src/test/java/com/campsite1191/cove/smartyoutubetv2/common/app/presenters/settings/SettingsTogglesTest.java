@@ -3,15 +3,15 @@ package com.campsite1191.cove.config.presenters.settings;
 import android.app.Application;
 
 import com.campsite1191.cove.R;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.SettingsItem;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.SettingsPanel;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.controllers.AutoFrameRateController;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.service.SidebarServiceTesting;
-import com.campsite1191.cove.smartyoutubetv2.common.misc.AppDataSourceManager;
+import com.campsite1191.cove.model.SettingsItem;
+import com.campsite1191.cove.model.SettingsPanel;
+import com.campsite1191.cove.playback.models.controllers.AutoFrameRateController;
+import com.campsite1191.cove.playback.models.ui.OptionCategory;
+import com.campsite1191.cove.playback.models.ui.OptionItem;
+import com.campsite1191.cove.presenter.service.SidebarServiceTesting;
+import com.campsite1191.cove.manager.AppDataSourceManager;
 import com.campsite1191.cove.config.prefs.PlayerData;
-import com.campsite1191.cove.smartyoutubetv2.common.utils.AppDialogUtil;
+import com.campsite1191.cove.util.AppDialogUtil;
 
 import org.junit.After;
 import org.junit.Test;

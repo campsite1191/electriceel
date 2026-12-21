@@ -4,7 +4,7 @@ import android.util.Base64
 import com.google.gson.Gson
 import com.campsite1191.cove.media.googlecommon.common.models.auth.AuthHeader
 import android.util.Log
-import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import java.security.MessageDigest
 
 /**

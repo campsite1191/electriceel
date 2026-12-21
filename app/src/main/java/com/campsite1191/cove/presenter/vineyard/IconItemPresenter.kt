@@ -3,7 +3,7 @@ package com.campsite1191.cove.presenter.vineyard
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.leanback.widget.Presenter
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.search.vineyard.Option
+import com.campsite1191.cove.model.search.vineyard.Option
 import com.campsite1191.cove.ui.widgets.vineyard.IconCardView
 
 class IconItemPresenter : Presenter() {

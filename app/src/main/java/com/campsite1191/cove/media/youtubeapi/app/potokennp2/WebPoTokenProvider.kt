@@ -1,9 +1,9 @@
 package com.campsite1191.cove.media.youtubeapi.app.potokennp2
 
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.PoTokenResult
-import com.campsite1191.cove.sharedutils.helpers.DeviceHelpers
+import com.campsite1191.cove.util.helpers.DeviceHelpers
 import android.util.Log
-import com.campsite1191.cove.sharedutils.rx.RxHelper
+import com.campsite1191.cove.util.rx.RxHelper
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.generators.PoTokenWebView
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.BadWebViewException

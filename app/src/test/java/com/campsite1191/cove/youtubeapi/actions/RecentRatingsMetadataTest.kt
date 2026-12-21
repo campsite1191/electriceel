@@ -5,7 +5,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata.Companion.LIKE_STATUS_DISLIKE
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata.Companion.LIKE_STATUS_INDIFFERENT
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata.Companion.LIKE_STATUS_LIKE
-import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.next.v2.gen.WatchNextResult
 import com.campsite1191.cove.media.youtubeapi.next.v2.impl.MediaItemMetadataImpl
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServicePrefs

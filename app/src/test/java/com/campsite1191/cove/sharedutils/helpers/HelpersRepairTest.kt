@@ -1,4 +1,4 @@
-package com.campsite1191.cove.sharedutils.helpers
+package com.campsite1191.cove.util.helpers
 
 import android.content.ComponentName
 import android.content.Intent
@@ -90,7 +90,7 @@ class HelpersRepairTest {
     @Test
     fun isCallableReturnsFalseForAnUnresolvableIntent() {
         val context = RuntimeEnvironment.getApplication()
-        assertFalse(Helpers.isCallable(context, Intent("com.campsite1191.cove.sharedutils.ACTION_DOES_NOT_EXIST")))
+        assertFalse(Helpers.isCallable(context, Intent("com.campsite1191.cove.util.ACTION_DOES_NOT_EXIST")))
     }
 
     @Test

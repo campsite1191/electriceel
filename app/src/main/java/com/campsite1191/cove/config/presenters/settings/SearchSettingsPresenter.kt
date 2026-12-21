@@ -1,17 +1,17 @@
 package com.campsite1191.cove.config.presenters.settings
 
 import android.content.Context
-import com.campsite1191.cove.sharedutils.helpers.MessageHelpers
+import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.R
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.SettingsPanel
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.SettingsRows
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.OptionItem
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.AppDialogPresenter
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.base.BasePresenter
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs.ATVBridgePresenter
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs.AmazonBridgePresenter
-import com.campsite1191.cove.smartyoutubetv2.common.misc.MediaServiceManager
+import com.campsite1191.cove.model.SettingsPanel
+import com.campsite1191.cove.model.SettingsRows
+import com.campsite1191.cove.playback.models.ui.OptionItem
+import com.campsite1191.cove.playback.models.ui.UiOptionItem
+import com.campsite1191.cove.presenter.AppDialogPresenter
+import com.campsite1191.cove.presenter.base.BasePresenter
+import com.campsite1191.cove.presenter.dialogs.ATVBridgePresenter
+import com.campsite1191.cove.presenter.dialogs.AmazonBridgePresenter
+import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.config.prefs.SearchData
 
 class SearchSettingsPresenter(context: Context) : BasePresenter<Void>(context) {

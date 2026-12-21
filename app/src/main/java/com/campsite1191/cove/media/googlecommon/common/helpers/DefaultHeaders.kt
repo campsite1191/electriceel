@@ -1,7 +1,7 @@
 package com.campsite1191.cove.media.googlecommon.common.helpers
 
 import android.os.Build
-import com.campsite1191.cove.sharedutils.helpers.DeviceHelpers
+import com.campsite1191.cove.util.helpers.DeviceHelpers
 
 object DefaultHeaders {
     private const val COBALT_VER = "23.lts.2.309559-gold"

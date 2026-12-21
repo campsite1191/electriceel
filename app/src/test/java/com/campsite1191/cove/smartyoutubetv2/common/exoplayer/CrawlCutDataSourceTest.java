@@ -1,4 +1,4 @@
-package com.campsite1191.cove.smartyoutubetv2.common.exoplayer;
+package com.campsite1191.cove.playback.exoplayer;
 
 import androidx.media3.datasource.HttpDataSource.HttpDataSourceException;
 import static org.junit.Assert.assertEquals;
@@ -16,14 +16,14 @@ import androidx.annotation.Nullable;
 import androidx.media3.common.C;
 import androidx.media3.common.Format;
 import androidx.media3.exoplayer.source.chunk.Chunk;
-import com.campsite1191.cove.smartyoutubetv2.sabr.SabrNextHost;
-import com.campsite1191.cove.smartyoutubetv2.sabr.SabrSessionRenewal;
-import com.campsite1191.cove.smartyoutubetv2.sabr.parser.SabrStream;
+import com.campsite1191.cove.media.sabr.SabrNextHost;
+import com.campsite1191.cove.media.sabr.SabrSessionRenewal;
+import com.campsite1191.cove.media.sabr.parser.SabrStream;
 import androidx.media3.datasource.DataSource;
 import androidx.media3.datasource.DataSpec;
 import androidx.media3.datasource.HttpDataSource;
 import androidx.media3.exoplayer.upstream.Loader;
-import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.other.CurrentLoad;
+import com.campsite1191.cove.playback.exoplayer.other.CurrentLoad;
 import androidx.media3.datasource.TransferListener;
 import androidx.media3.common.MimeTypes;
 import com.campsite1191.cove.diagnostics.FormatAttempts;
@@ -53,7 +53,7 @@ import java.util.Map;
 public class CrawlCutDataSourceTest {
     private static final String HOST = "rr3---sn-test.googlevideo.com";
     private static final Uri URI = Uri.parse("https://" + HOST + "/videoplayback");
-    private static final DataSpec MEDIA = new DataSpec.Builder().setUri(URI).setHttpMethod(DataSpec.HTTP_METHOD_POST).setHttpBody(new byte[] {0}).setPosition(0).setLength(C.LENGTH_UNSET).setFlags(com.campsite1191.cove.smartyoutubetv2.sabr.SabrChunkSource.FLAG_MEDIA_AT_LINE_SPEED).build();
+    private static final DataSpec MEDIA = new DataSpec.Builder().setUri(URI).setHttpMethod(DataSpec.HTTP_METHOD_POST).setHttpBody(new byte[] {0}).setPosition(0).setLength(C.LENGTH_UNSET).setFlags(com.campsite1191.cove.media.sabr.SabrChunkSource.FLAG_MEDIA_AT_LINE_SPEED).build();
     /**
      * A live stream's: its server may hold it at its head
      */

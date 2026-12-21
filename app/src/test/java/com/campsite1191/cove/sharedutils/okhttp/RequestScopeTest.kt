@@ -1,4 +1,4 @@
-package com.campsite1191.cove.sharedutils.okhttp
+package com.campsite1191.cove.util.okhttp
 
 import okhttp3.Call
 import okhttp3.OkHttpClient

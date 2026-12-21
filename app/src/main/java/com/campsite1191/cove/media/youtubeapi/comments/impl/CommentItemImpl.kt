@@ -1,7 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.comments.impl
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.CommentItem
-import com.campsite1191.cove.sharedutils.helpers.Helpers
+import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.media.youtubeapi.comments.gen.CommentItemWrapper
 import com.campsite1191.cove.media.youtubeapi.comments.gen.getContinuationKey
 import com.campsite1191.cove.media.youtubeapi.comments.gen.getContinuationLabel

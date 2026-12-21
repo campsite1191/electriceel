@@ -1,12 +1,12 @@
 package com.campsite1191.cove.ui.modern.browse
 
 import androidx.leanback.widget.PresenterSelector
-import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.VideoGroup
-import com.campsite1191.cove.smartyoutubetv2.common.misc.ShownVideoFilter
-import com.campsite1191.cove.adapter.VideoGroupObjectAdapter
-import com.campsite1191.cove.ui.browse.video.GridFragmentHelper
-import com.campsite1191.cove.ui.browse.video.HiddenRows
+import com.campsite1191.cove.util.prefs.GlobalPreferences
+import com.campsite1191.cove.model.VideoGroup
+import com.campsite1191.cove.manager.ShownVideoFilter
+import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
+import com.campsite1191.cove.browse.ui.video.GridFragmentHelper
+import com.campsite1191.cove.browse.ui.video.HiddenRows
 import com.campsite1191.cove.util.ViewUtil
 import java.util.regex.Pattern
 

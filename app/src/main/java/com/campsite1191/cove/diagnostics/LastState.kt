@@ -16,8 +16,8 @@ import androidx.annotation.Nullable
 import androidx.annotation.RequiresApi
 import androidx.annotation.VisibleForTesting
 
-import com.campsite1191.cove.sharedutils.rx.RxHelper
-import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
+import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.Utils
 
 import org.json.JSONArray
 import org.json.JSONException

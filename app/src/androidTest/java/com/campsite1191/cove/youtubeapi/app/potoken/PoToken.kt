@@ -1,7 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.app.potoken
 
 import com.google.gson.JsonElement
-import com.campsite1191.cove.sharedutils.TestHelpers
+import com.campsite1191.cove.util.TestHelpers
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.js.V8Runtime
 

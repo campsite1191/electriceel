@@ -3,9 +3,9 @@ package com.campsite1191.cove.config.prefs
 import android.annotation.SuppressLint
 import android.content.Context
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
-import com.campsite1191.cove.sharedutils.helpers.Helpers
-import com.campsite1191.cove.smartyoutubetv2.common.misc.MediaServiceManager
-import com.campsite1191.cove.smartyoutubetv2.common.misc.MediaServiceManager.AccountChangeListener
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.manager.MediaServiceManager
+import com.campsite1191.cove.manager.MediaServiceManager.AccountChangeListener
 import java.util.HashMap
 
 class AccountsData private constructor(appContext: Context) : AccountChangeListener {

@@ -1,7 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.service
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
-import com.campsite1191.cove.sharedutils.helpers.FileHelpers
+import com.campsite1191.cove.util.helpers.FileHelpers
 import com.campsite1191.cove.media.youtubeapi.channelgroups.ChannelGroupServiceImpl
 import com.campsite1191.cove.media.youtubeapi.playlistgroups.PlaylistGroupServiceImpl
 import com.campsite1191.cove.media.youtubeapi.search.SearchTagStorage

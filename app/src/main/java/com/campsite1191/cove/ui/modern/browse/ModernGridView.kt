@@ -36,12 +36,12 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.leanback.widget.PresenterSelector
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.VideoGroup
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.interfaces.VideoGroupPresenter
-import com.campsite1191.cove.smartyoutubetv2.common.misc.ShownVideoFilter
+import com.campsite1191.cove.model.Video
+import com.campsite1191.cove.model.VideoGroup
+import com.campsite1191.cove.presenter.interfaces.VideoGroupPresenter
+import com.campsite1191.cove.manager.ShownVideoFilter
 import com.campsite1191.cove.R
-import com.campsite1191.cove.adapter.VideoGroupObjectAdapter
+import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
 import com.campsite1191.cove.ui.modern.common.ModernTheme
 import com.campsite1191.cove.ui.modern.common.ModernTiles
 import com.campsite1191.cove.ui.modern.compose.ModernCard

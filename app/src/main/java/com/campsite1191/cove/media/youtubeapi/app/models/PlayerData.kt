@@ -2,7 +2,7 @@ package com.campsite1191.cove.media.youtubeapi.app.models
 
 import com.campsite1191.cove.media.googlecommon.common.converters.FieldNullable
 import com.campsite1191.cove.media.googlecommon.common.converters.regexp.RegExp
-import com.campsite1191.cove.sharedutils.helpers.Helpers
+import com.campsite1191.cove.util.helpers.Helpers
 import java.util.regex.Pattern
 
 /**

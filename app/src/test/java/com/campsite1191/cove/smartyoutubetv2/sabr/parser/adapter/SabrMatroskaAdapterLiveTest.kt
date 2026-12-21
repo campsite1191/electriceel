@@ -1,18 +1,18 @@
-package com.campsite1191.cove.smartyoutubetv2.sabr.parser.adapter
+package com.campsite1191.cove.media.sabr.parser.adapter
 
 import androidx.media3.extractor.Extractor
 import androidx.media3.extractor.PositionHolder
 import androidx.media3.test.utils.FakeExtractorInput
 import androidx.media3.test.utils.FakeExtractorOutput
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.campsite1191.cove.smartyoutubetv2.sabr.parser.SabrStream
-import com.campsite1191.cove.smartyoutubetv2.sabr.parser.models.VideoSelector
-import com.campsite1191.cove.smartyoutubetv2.sabr.parser.ump.UMPPartId
-import com.campsite1191.cove.smartyoutubetv2.sabr.protos.misc.FormatId
-import com.campsite1191.cove.smartyoutubetv2.sabr.protos.videostreaming.FormatInitializationMetadata
-import com.campsite1191.cove.smartyoutubetv2.sabr.protos.videostreaming.MediaHeader
-import com.campsite1191.cove.smartyoutubetv2.sabr.protos.videostreaming.StreamerContext.ClientInfo
-import com.campsite1191.cove.smartyoutubetv2.sabr.protos.videostreaming.TimeRange
+import com.campsite1191.cove.media.sabr.parser.SabrStream
+import com.campsite1191.cove.media.sabr.parser.models.VideoSelector
+import com.campsite1191.cove.media.sabr.parser.ump.UMPPartId
+import com.campsite1191.cove.media.sabr.protos.misc.FormatId
+import com.campsite1191.cove.media.sabr.protos.videostreaming.FormatInitializationMetadata
+import com.campsite1191.cove.media.sabr.protos.videostreaming.MediaHeader
+import com.campsite1191.cove.media.sabr.protos.videostreaming.StreamerContext.ClientInfo
+import com.campsite1191.cove.media.sabr.protos.videostreaming.TimeRange
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith

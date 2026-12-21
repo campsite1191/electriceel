@@ -7,14 +7,14 @@ import androidx.leanback.widget.Action
 import androidx.leanback.widget.ArrayObjectAdapter
 import androidx.leanback.widget.ItemAlignmentFacet
 import androidx.leanback.widget.PlaybackRowPresenter
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment
+import com.campsite1191.cove.playback.models.ui.SeekBarSegment
 import com.campsite1191.cove.config.prefs.PlayerButtons
 import com.campsite1191.cove.R
-import com.campsite1191.cove.ui.mod.leanback.playerglue.tooltips.ControlButtonPresenterSelector
-import com.campsite1191.cove.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowPresenter
+import com.campsite1191.cove.playback.ui.playerglue.tooltips.ControlButtonPresenterSelector
+import com.campsite1191.cove.playback.ui.playerglue.tweaks.PlaybackTransportRowPresenter
 import com.campsite1191.cove.ui.modern.common.ModernColorScheme
-import com.campsite1191.cove.ui.playback.other.VideoPlayerGlue
-import com.campsite1191.cove.ui.playback.other.VideoPlayerGlue.OnActionClickedListener
+import com.campsite1191.cove.playback.ui.other.VideoPlayerGlue
+import com.campsite1191.cove.playback.ui.other.VideoPlayerGlue.OnActionClickedListener
 
 /**
  * Player glue of the modern interface: single controls row with modern layouts.

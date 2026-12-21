@@ -1,4 +1,4 @@
-package com.campsite1191.cove.smartyoutubetv2.common.exoplayer.errors;
+package com.campsite1191.cove.playback.exoplayer.errors;
 
 import androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException;
 import android.net.Uri;
@@ -12,8 +12,8 @@ import androidx.media3.common.MimeTypes;
 import com.campsite1191.cove.diagnostics.FormatAttempts;
 import com.campsite1191.cove.diagnostics.PlayerFailure;
 import com.campsite1191.cove.diagnostics.PlayerFailureLog;
-import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.TrackSelectorManager;
-import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
+import com.campsite1191.cove.playback.exoplayer.selector.TrackSelectorManager;
+import com.campsite1191.cove.playback.exoplayer.selector.track.MediaTrack;
 
 import org.junit.Rule;
 import org.junit.Test;

@@ -1,4 +1,4 @@
-package com.campsite1191.cove.smartyoutubetv2.common.exoplayer.other;
+package com.campsite1191.cove.playback.exoplayer.other;
 
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
@@ -264,7 +264,7 @@ public class StyledCaptionsTest {
 
             // Media3's decoder has no transformer hook: the decoded subtitle is taken from its output buffer
             if (output != null) {
-                decoded[0] = (Subtitle) com.campsite1191.cove.sharedutils.helpers.Helpers.getField(output, "subtitle");
+                decoded[0] = (Subtitle) com.campsite1191.cove.util.helpers.Helpers.getField(output, "subtitle");
             }
 
             if (output == null || decoded[0] == null) {

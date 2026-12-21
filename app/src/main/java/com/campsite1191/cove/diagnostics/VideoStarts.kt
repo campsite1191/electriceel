@@ -15,12 +15,12 @@ import androidx.annotation.VisibleForTesting
 import androidx.media3.common.C
 import androidx.media3.common.Format
 
-import com.campsite1191.cove.smartyoutubetv2.sabr.DefaultSabrChunkSource
-import com.campsite1191.cove.smartyoutubetv2.sabr.parser.SabrStream
-import com.campsite1191.cove.sharedutils.cronet.CronetManager
-import com.campsite1191.cove.sharedutils.helpers.Helpers
-import com.campsite1191.cove.sharedutils.rx.RxHelper
-import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
+import com.campsite1191.cove.media.sabr.DefaultSabrChunkSource
+import com.campsite1191.cove.media.sabr.parser.SabrStream
+import com.campsite1191.cove.util.cronet.CronetManager
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.rx.RxHelper
+import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.FetchStages
 import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.WarmUps

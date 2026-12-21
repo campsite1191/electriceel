@@ -23,8 +23,8 @@ import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.Target
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
-import com.campsite1191.cove.smartyoutubetv2.common.utils.ImageRefresh
-import com.campsite1191.cove.smartyoutubetv2.common.utils.NetworkReturn
+import com.campsite1191.cove.util.ImageRefresh
+import com.campsite1191.cove.util.NetworkReturn
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.modern.common.ModernColorScheme
 import com.campsite1191.cove.ui.modern.widgets.ModernRingFrame

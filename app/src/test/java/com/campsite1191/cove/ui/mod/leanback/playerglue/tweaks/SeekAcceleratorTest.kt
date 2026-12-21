@@ -1,4 +1,4 @@
-package com.campsite1191.cove.ui.mod.leanback.playerglue.tweaks
+package com.campsite1191.cove.playback.ui.playerglue.tweaks
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

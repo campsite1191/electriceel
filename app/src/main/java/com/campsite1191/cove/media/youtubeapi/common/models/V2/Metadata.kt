@@ -4,7 +4,7 @@ import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.JsonP
 import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.googlecommon.common.models.V2.TextItem
-import com.campsite1191.cove.sharedutils.helpers.Helpers
+import com.campsite1191.cove.util.helpers.Helpers
 
 class Metadata {
     @JsonPath("$.title")

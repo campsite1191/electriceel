@@ -17,11 +17,11 @@ import androidx.annotation.NonNull
 import androidx.annotation.Nullable
 import androidx.fragment.app.Fragment
 import androidx.leanback.widget.SinglePresenterSelector
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.VideoGroup
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.ChannelUploadsPresenter
-import com.campsite1191.cove.smartyoutubetv2.common.app.views.ChannelUploadsView
-import com.campsite1191.cove.smartyoutubetv2.common.utils.SimpleEditDialog
+import com.campsite1191.cove.model.Video
+import com.campsite1191.cove.model.VideoGroup
+import com.campsite1191.cove.presenter.ChannelUploadsPresenter
+import com.campsite1191.cove.view.ChannelUploadsView
+import com.campsite1191.cove.util.SimpleEditDialog
 import com.campsite1191.cove.R
 import com.campsite1191.cove.presenter.CardHold
 import com.campsite1191.cove.ui.modern.browse.ModernGridView

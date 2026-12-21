@@ -1,6 +1,6 @@
 package com.campsite1191.cove.config.prefs.common
 
-import com.campsite1191.cove.sharedutils.misc.WeakHashSet
+import com.campsite1191.cove.util.misc.WeakHashSet
 
 abstract class DataChangeBase {
     fun interface OnDataChange {

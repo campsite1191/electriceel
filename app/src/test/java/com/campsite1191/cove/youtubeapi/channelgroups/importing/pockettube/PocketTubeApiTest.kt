@@ -2,7 +2,7 @@ package com.campsite1191.cove.media.youtubeapi.channelgroups.importing.pockettub
 
 import com.jayway.jsonpath.JsonPath
 import com.jayway.jsonpath.PathNotFoundException
-import com.campsite1191.cove.sharedutils.TestHelpers
+import com.campsite1191.cove.util.TestHelpers
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test

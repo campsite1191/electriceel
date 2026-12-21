@@ -6,7 +6,7 @@ import android.os.Build
 import android.util.AttributeSet
 import android.view.View
 import android.widget.TextView
-import com.campsite1191.cove.sharedutils.helpers.Helpers
+import com.campsite1191.cove.util.helpers.Helpers
 
 @SuppressLint("AppCompatCustomView")
 class MarqueeTextView @JvmOverloads constructor(

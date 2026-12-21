@@ -1,14 +1,14 @@
-package com.campsite1191.cove.smartyoutubetv2.common.app.presenters;
+package com.campsite1191.cove.presenter;
 
 import android.app.Activity;
 import android.content.Context;
 import android.view.View;
 
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
-import com.campsite1191.cove.smartyoutubetv2.common.app.views.AppDialogView;
-import com.campsite1191.cove.smartyoutubetv2.common.app.views.ViewManager;
+import com.campsite1191.cove.playback.models.ui.OptionCategory;
+import com.campsite1191.cove.playback.models.ui.OptionItem;
+import com.campsite1191.cove.playback.models.ui.UiOptionItem;
+import com.campsite1191.cove.view.AppDialogView;
+import com.campsite1191.cove.view.ViewManager;
 
 import java.lang.reflect.Field;
 

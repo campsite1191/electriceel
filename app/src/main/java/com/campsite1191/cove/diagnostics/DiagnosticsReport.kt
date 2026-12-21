@@ -8,20 +8,20 @@ import androidx.annotation.VisibleForTesting
 
 import com.campsite1191.cove.media.googlecommon.common.locale.LocaleManager
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
-import com.campsite1191.cove.sharedutils.helpers.AppInfoHelpers
+import com.campsite1191.cove.util.helpers.AppInfoHelpers
 import com.campsite1191.cove.BuildConfig
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants
-import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.other.TunnelingFallback
-import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.FormatItem
-import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.track.SubtitleTrack
-import com.campsite1191.cove.smartyoutubetv2.common.misc.MediaServiceManager
-import com.campsite1191.cove.smartyoutubetv2.common.misc.VideoCategoryManager
+import com.campsite1191.cove.playback.models.manager.PlayerConstants
+import com.campsite1191.cove.playback.exoplayer.other.TunnelingFallback
+import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
+import com.campsite1191.cove.playback.exoplayer.selector.track.SubtitleTrack
+import com.campsite1191.cove.manager.MediaServiceManager
+import com.campsite1191.cove.manager.VideoCategoryManager
 import com.campsite1191.cove.config.prefs.DebuggingData
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.config.prefs.NetworkData
 import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.config.prefs.PlayerTweaksData
-import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
+import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 

@@ -1,6 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.app
 
-import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.TvPoTokenProvider
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.TvPoTokenProvider.Source
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.TvPoTokenProvider.Taken

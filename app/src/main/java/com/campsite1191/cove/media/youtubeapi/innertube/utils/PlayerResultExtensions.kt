@@ -1,9 +1,9 @@
 package com.campsite1191.cove.media.youtubeapi.innertube.utils
 
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
-import com.campsite1191.cove.sharedutils.helpers.Helpers
-import com.campsite1191.cove.sharedutils.querystringparser.UrlQueryString
-import com.campsite1191.cove.sharedutils.querystringparser.UrlQueryStringFactory
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.querystringparser.UrlQueryString
+import com.campsite1191.cove.util.querystringparser.UrlQueryStringFactory
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.TextItem
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.getText
 import com.campsite1191.cove.media.youtubeapi.innertube.models.CaptionTrack

@@ -1,13 +1,13 @@
-package com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.controllers;
+package com.campsite1191.cove.playback.models.controllers;
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaSubtitle;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.BusyState;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
-import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem;
-import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.FormatItem;
+import com.campsite1191.cove.model.Video;
+import com.campsite1191.cove.playback.models.ui.BusyState;
+import com.campsite1191.cove.playback.models.ui.OptionItem;
+import com.campsite1191.cove.playback.models.ui.UiOptionItem;
+import com.campsite1191.cove.playback.exoplayer.selector.ExoFormatItem;
+import com.campsite1191.cove.playback.exoplayer.selector.FormatItem;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;

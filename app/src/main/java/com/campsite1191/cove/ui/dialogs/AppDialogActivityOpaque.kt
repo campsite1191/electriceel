@@ -1,9 +1,9 @@
 package com.campsite1191.cove.ui.dialogs
 
 import android.os.Bundle
-import com.campsite1191.cove.smartyoutubetv2.common.app.views.PlaybackView
-import com.campsite1191.cove.smartyoutubetv2.common.app.views.ViewManager
-import com.campsite1191.cove.smartyoutubetv2.common.autoframerate.ModeSyncManager
+import com.campsite1191.cove.view.PlaybackView
+import com.campsite1191.cove.view.ViewManager
+import com.campsite1191.cove.playback.autoframerate.ModeSyncManager
 
 // Android 8 fallback
 class AppDialogActivityOpaque : AppDialogActivity() {

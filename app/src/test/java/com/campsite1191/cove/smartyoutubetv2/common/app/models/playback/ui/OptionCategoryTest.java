@@ -1,4 +1,4 @@
-package com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui;
+package com.campsite1191.cove.playback.models.ui;
 
 import org.junit.Test;
 

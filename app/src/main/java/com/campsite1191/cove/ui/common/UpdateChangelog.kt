@@ -9,7 +9,7 @@ import android.view.View
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.annotation.Nullable
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.errors.UpdateFoundData
+import com.campsite1191.cove.model.errors.UpdateFoundData
 import kotlin.math.ceil
 
 /**

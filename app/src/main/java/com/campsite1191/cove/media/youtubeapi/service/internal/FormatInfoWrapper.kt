@@ -4,12 +4,12 @@ import android.net.Uri
 import android.os.SystemClock
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
-import com.campsite1191.cove.sharedutils.cronet.CronetHostWarmUp
+import com.campsite1191.cove.util.cronet.CronetHostWarmUp
 import android.util.Log
-import com.campsite1191.cove.sharedutils.okhttp.OkHttpManager
-import com.campsite1191.cove.sharedutils.okhttp.RequestScope
-import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences
-import com.campsite1191.cove.sharedutils.rx.RxHelper
+import com.campsite1191.cove.util.okhttp.OkHttpManager
+import com.campsite1191.cove.util.okhttp.RequestScope
+import com.campsite1191.cove.util.prefs.GlobalPreferences
+import com.campsite1191.cove.util.rx.RxHelper
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.youtubeapi.app.PoTokenGate
 import com.campsite1191.cove.media.youtubeapi.app.ReloadPlaybackGate

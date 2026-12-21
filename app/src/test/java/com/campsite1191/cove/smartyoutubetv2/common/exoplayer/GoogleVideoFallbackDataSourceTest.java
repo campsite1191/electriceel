@@ -1,4 +1,4 @@
-package com.campsite1191.cove.smartyoutubetv2.common.exoplayer;
+package com.campsite1191.cove.playback.exoplayer;
 
 import androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException;
 import androidx.media3.datasource.HttpDataSource.HttpDataSourceException;
@@ -11,8 +11,8 @@ import android.net.Uri;
 
 import androidx.annotation.Nullable;
 
-import com.campsite1191.cove.smartyoutubetv2.sabr.GoogleVideoHosts;
-import com.campsite1191.cove.smartyoutubetv2.sabr.ValidatedNetwork;
+import com.campsite1191.cove.media.sabr.GoogleVideoHosts;
+import com.campsite1191.cove.media.sabr.ValidatedNetwork;
 import androidx.media3.datasource.DataSource;
 import androidx.media3.datasource.DataSpec;
 import androidx.media3.datasource.HttpDataSource;

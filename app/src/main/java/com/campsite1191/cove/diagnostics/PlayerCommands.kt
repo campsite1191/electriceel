@@ -4,8 +4,8 @@ import android.os.SystemClock
 
 import androidx.media3.common.Player
 
-import com.campsite1191.cove.sharedutils.helpers.Helpers
-import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.FormatItem
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
 
 import org.json.JSONArray
 import org.json.JSONException

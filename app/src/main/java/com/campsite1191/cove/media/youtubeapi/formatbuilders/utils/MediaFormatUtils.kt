@@ -1,7 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.formatbuilders.utils
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaFormat
-import com.campsite1191.cove.sharedutils.helpers.Helpers
+import com.campsite1191.cove.util.helpers.Helpers
 import java.util.regex.Pattern
 
 class MediaFormatUtils {

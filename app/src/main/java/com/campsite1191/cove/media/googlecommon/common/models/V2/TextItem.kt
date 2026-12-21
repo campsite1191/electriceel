@@ -1,6 +1,6 @@
 package com.campsite1191.cove.media.googlecommon.common.models.V2
 
-import com.campsite1191.cove.sharedutils.helpers.Helpers
+import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.JsonPath
 import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
 

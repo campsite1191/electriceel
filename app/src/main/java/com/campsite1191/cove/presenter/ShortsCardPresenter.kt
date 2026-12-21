@@ -3,11 +3,11 @@ package com.campsite1191.cove.presenter
 import android.content.Context
 import android.util.Pair
 import com.bumptech.glide.load.engine.DiskCacheStrategy
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video
+import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.config.prefs.MainUIData
-import com.campsite1191.cove.smartyoutubetv2.common.utils.ClickbaitRemover
+import com.campsite1191.cove.util.ClickbaitRemover
 import com.campsite1191.cove.R
-import com.campsite1191.cove.ui.browse.video.GridFragmentHelper
+import com.campsite1191.cove.browse.ui.video.GridFragmentHelper
 import java.util.regex.Pattern
 
 class ShortsCardPresenter : VideoCardPresenter() {

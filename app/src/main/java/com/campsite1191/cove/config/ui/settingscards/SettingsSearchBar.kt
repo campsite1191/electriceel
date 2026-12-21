@@ -24,12 +24,12 @@ import androidx.core.util.Consumer
 import androidx.core.widget.ImageViewCompat
 import androidx.core.widget.TextViewCompat
 import com.campsite1191.cove.R
-import com.campsite1191.cove.sharedutils.helpers.MessageHelpers
+import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.config.settingssearch.SettingEntry
 import com.campsite1191.cove.config.settingssearch.SettingsCatalog
 import com.campsite1191.cove.config.settingssearch.SettingsSearch
 import com.campsite1191.cove.config.settingssearch.SettingsSearchHistory
-import com.campsite1191.cove.smartyoutubetv2.common.utils.TypingCorrection
+import com.campsite1191.cove.util.TypingCorrection
 import com.campsite1191.cove.ui.modern.common.ModernColorScheme
 import java.util.ArrayList
 

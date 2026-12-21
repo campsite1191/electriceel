@@ -1,4 +1,4 @@
-package com.campsite1191.cove.smartyoutubetv2.common.autoframerate.internal;
+package com.campsite1191.cove.playback.autoframerate.internal;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
@@ -11,7 +11,7 @@ import android.content.Context;
 import android.view.Window;
 import android.view.WindowManager;
 
-import com.campsite1191.cove.smartyoutubetv2.common.autoframerate.internal.DisplayHolder.Mode;
+import com.campsite1191.cove.playback.autoframerate.internal.DisplayHolder.Mode;
 
 import org.junit.Before;
 import org.junit.Test;

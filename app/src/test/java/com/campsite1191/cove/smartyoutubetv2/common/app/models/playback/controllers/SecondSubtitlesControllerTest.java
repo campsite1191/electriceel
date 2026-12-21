@@ -1,11 +1,11 @@
-package com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.controllers;
+package com.campsite1191.cove.playback.models.controllers;
 
 import androidx.media3.common.util.Util;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaSubtitle;
-import com.campsite1191.cove.sharedutils.querystringparser.UrlQueryString;
-import com.campsite1191.cove.sharedutils.querystringparser.UrlQueryStringFactory;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.controllers.SecondSubtitlesController.Language;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.controllers.SecondSubtitlesController.Source;
+import com.campsite1191.cove.util.querystringparser.UrlQueryString;
+import com.campsite1191.cove.util.querystringparser.UrlQueryStringFactory;
+import com.campsite1191.cove.playback.models.controllers.SecondSubtitlesController.Language;
+import com.campsite1191.cove.playback.models.controllers.SecondSubtitlesController.Source;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;

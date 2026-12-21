@@ -3,14 +3,14 @@ package com.campsite1191.cove.config.presenters.settings
 import android.content.Context
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.R
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.SettingsPanel
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.SettingsRows
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.OptionItem
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.AppDialogPresenter
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.base.BasePresenter
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.service.SidebarService
-import com.campsite1191.cove.smartyoutubetv2.common.misc.OldVideoFilter
+import com.campsite1191.cove.model.SettingsPanel
+import com.campsite1191.cove.model.SettingsRows
+import com.campsite1191.cove.playback.models.ui.OptionItem
+import com.campsite1191.cove.playback.models.ui.UiOptionItem
+import com.campsite1191.cove.presenter.AppDialogPresenter
+import com.campsite1191.cove.presenter.base.BasePresenter
+import com.campsite1191.cove.presenter.service.SidebarService
+import com.campsite1191.cove.manager.OldVideoFilter
 import com.campsite1191.cove.config.prefs.OldVideosData
 import com.campsite1191.cove.config.prefs.SectionFilterData
 

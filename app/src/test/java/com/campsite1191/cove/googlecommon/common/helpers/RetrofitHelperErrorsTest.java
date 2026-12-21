@@ -2,7 +2,7 @@ package com.campsite1191.cove.media.googlecommon.common.helpers;
 
 import android.os.Looper;
 
-import com.campsite1191.cove.sharedutils.rx.RxHelper;
+import com.campsite1191.cove.util.rx.RxHelper;
 
 import org.junit.Before;
 import org.junit.Test;

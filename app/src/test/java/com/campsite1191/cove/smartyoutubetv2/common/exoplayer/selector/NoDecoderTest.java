@@ -1,4 +1,4 @@
-package com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector;
+package com.campsite1191.cove.playback.exoplayer.selector;
 
 import android.media.MediaCodecInfo.CodecCapabilities;
 import android.media.MediaFormat;

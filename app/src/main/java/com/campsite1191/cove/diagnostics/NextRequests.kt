@@ -3,8 +3,8 @@ package com.campsite1191.cove.diagnostics
 import androidx.annotation.VisibleForTesting
 
 import com.campsite1191.cove.media.googlecommon.common.helpers.NextExchanges
-import com.campsite1191.cove.smartyoutubetv2.common.utils.ErrorMessages
-import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
+import com.campsite1191.cove.util.ErrorMessages
+import com.campsite1191.cove.util.Utils
 
 import org.json.JSONException
 import org.json.JSONObject

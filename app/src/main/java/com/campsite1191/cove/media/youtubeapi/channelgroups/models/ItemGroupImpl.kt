@@ -3,7 +3,7 @@ package com.campsite1191.cove.media.youtubeapi.channelgroups.models
 import com.campsite1191.cove.media.googleapi.youtubedata3.impl.ItemMetadata
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup.Item
-import com.campsite1191.cove.sharedutils.helpers.Helpers
+import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.media.youtubeapi.channelgroups.ChannelGroupServiceImpl
 import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
 

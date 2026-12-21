@@ -1,4 +1,4 @@
-package com.campsite1191.cove.smartyoutubetv2.common.exoplayer.other;
+package com.campsite1191.cove.playback.exoplayer.other;
 
 import androidx.media3.common.C;
 import androidx.media3.common.Format;
@@ -6,7 +6,7 @@ import androidx.media3.exoplayer.source.SampleQueue;
 import androidx.media3.exoplayer.upstream.DefaultAllocator;
 import androidx.media3.common.MimeTypes;
 import androidx.media3.common.util.ParsableByteArray;
-import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils;
+import com.campsite1191.cove.util.Utils;
 
 import org.junit.After;
 import org.junit.Test;

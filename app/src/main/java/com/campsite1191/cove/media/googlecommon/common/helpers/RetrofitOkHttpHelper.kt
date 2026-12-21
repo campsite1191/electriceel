@@ -2,10 +2,10 @@ package com.campsite1191.cove.media.googlecommon.common.helpers
 
 import android.os.SystemClock
 import com.google.net.cronet.okhttptransport.CronetInterceptor
-import com.campsite1191.cove.sharedutils.cronet.CronetManager
+import com.campsite1191.cove.util.cronet.CronetManager
 import android.util.Log
-import com.campsite1191.cove.sharedutils.okhttp.OkHttpManager
-import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences
+import com.campsite1191.cove.util.okhttp.OkHttpManager
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppConstants
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import okhttp3.Headers

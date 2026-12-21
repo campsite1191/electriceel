@@ -1,7 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common
 
 import com.eclipsesource.v8.V8
-import com.campsite1191.cove.sharedutils.helpers.FileHelpers
+import com.campsite1191.cove.util.helpers.FileHelpers
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import java.io.File
 

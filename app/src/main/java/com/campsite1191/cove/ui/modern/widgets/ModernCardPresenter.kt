@@ -21,11 +21,11 @@ import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions
 import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.Target
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video
+import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.config.prefs.MainUIData
-import com.campsite1191.cove.smartyoutubetv2.common.utils.ClickbaitRemover
-import com.campsite1191.cove.smartyoutubetv2.common.utils.ImageRefresh
-import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
+import com.campsite1191.cove.util.ClickbaitRemover
+import com.campsite1191.cove.util.ImageRefresh
+import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.R
 import com.campsite1191.cove.presenter.CardHold
 import com.campsite1191.cove.presenter.VideoCardPresenter

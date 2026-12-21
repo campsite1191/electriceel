@@ -2,7 +2,7 @@ package com.campsite1191.cove.config.prefs
 
 import android.annotation.SuppressLint
 import android.content.Context
-import com.campsite1191.cove.sharedutils.prefs.SharedPreferencesBase
+import com.campsite1191.cove.util.prefs.SharedPreferencesBase
 
 class HiddenPrefs private constructor(context: Context) :
     SharedPreferencesBase(context, SHARED_PREFERENCES_NAME) {

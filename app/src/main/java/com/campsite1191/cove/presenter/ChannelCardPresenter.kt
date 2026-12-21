@@ -18,13 +18,13 @@ import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.load.engine.GlideException
 import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.Target
-import com.campsite1191.cove.sharedutils.helpers.Helpers
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.config.prefs.AiSListFilterData
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.R
 import com.campsite1191.cove.presenter.base.LongClickPresenter
-import com.campsite1191.cove.ui.browse.video.GridFragmentHelper
+import com.campsite1191.cove.browse.ui.video.GridFragmentHelper
 import com.campsite1191.cove.ui.modern.common.ModernColorScheme
 import com.campsite1191.cove.util.ViewUtil
 import kotlin.math.max

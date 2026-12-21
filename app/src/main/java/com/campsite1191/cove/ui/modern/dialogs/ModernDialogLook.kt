@@ -24,7 +24,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.widget.TextViewCompat
-import com.campsite1191.cove.smartyoutubetv2.common.utils.DialogLook
+import com.campsite1191.cove.util.DialogLook
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.modern.common.ModernColorScheme
 import com.campsite1191.cove.ui.modern.common.ModernColorScheme.Layer

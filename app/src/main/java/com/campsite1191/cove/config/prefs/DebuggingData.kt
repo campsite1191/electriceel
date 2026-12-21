@@ -3,9 +3,9 @@ package com.campsite1191.cove.config.prefs
 import android.content.Context
 import androidx.annotation.Nullable
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
-import com.campsite1191.cove.sharedutils.helpers.FileHelpers
-import com.campsite1191.cove.sharedutils.helpers.Helpers
-import com.campsite1191.cove.smartyoutubetv2.common.misc.MediaServiceManager
+import com.campsite1191.cove.util.helpers.FileHelpers
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.config.prefs.common.DataSaverBase
 import java.io.File
 import java.nio.charset.StandardCharsets

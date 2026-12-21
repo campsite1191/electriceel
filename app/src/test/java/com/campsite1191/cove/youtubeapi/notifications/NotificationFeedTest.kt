@@ -1,7 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.notifications
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.browse.v2.BrowseService2
 import com.campsite1191.cove.media.youtubeapi.browse.v2.InstantSubscriptionsApiMock
 import com.campsite1191.cove.media.youtubeapi.browse.v2.TimeWalkingSubscriptionsApi

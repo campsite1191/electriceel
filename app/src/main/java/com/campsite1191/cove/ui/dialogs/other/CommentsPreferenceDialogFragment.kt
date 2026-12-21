@@ -14,9 +14,9 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import androidx.preference.DialogPreference
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.CommentGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.CommentItem
-import com.campsite1191.cove.sharedutils.helpers.MessageHelpers
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.CommentsReceiver
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.CommentsReceiver.Backup
+import com.campsite1191.cove.util.helpers.MessageHelpers
+import com.campsite1191.cove.playback.models.ui.CommentsReceiver
+import com.campsite1191.cove.playback.models.ui.CommentsReceiver.Backup
 import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.mod.leanback.preference.LeanbackPreferenceDialogFragment

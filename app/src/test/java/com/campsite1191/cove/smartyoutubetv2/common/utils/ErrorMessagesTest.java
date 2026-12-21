@@ -1,13 +1,13 @@
-package com.campsite1191.cove.smartyoutubetv2.common.utils;
+package com.campsite1191.cove.util;
 
 import android.net.Uri;
 
 import androidx.media3.exoplayer.ExoPlaybackException;
-import com.campsite1191.cove.smartyoutubetv2.sabr.parser.exceptions.SabrBackoffError;
+import com.campsite1191.cove.media.sabr.parser.exceptions.SabrBackoffError;
 import androidx.media3.datasource.DataSpec;
 import androidx.media3.datasource.HttpDataSource;
 import com.campsite1191.cove.media.googlecommon.common.helpers.NoAnswerException;
-import com.campsite1191.cove.sharedutils.rx.RxHelper;
+import com.campsite1191.cove.util.rx.RxHelper;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;

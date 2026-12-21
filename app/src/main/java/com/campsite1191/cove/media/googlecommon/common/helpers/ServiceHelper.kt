@@ -5,7 +5,7 @@ import android.text.SpannableStringBuilder
 import android.text.TextUtils
 import androidx.core.text.BidiFormatter
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.sharedutils.helpers.Helpers
+import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppConstants
 import java.io.UnsupportedEncodingException
 import java.net.URLDecoder

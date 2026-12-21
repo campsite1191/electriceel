@@ -5,8 +5,8 @@ import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import android.util.Log
-import com.campsite1191.cove.sharedutils.okhttp.OkHttpManager
-import com.campsite1191.cove.sharedutils.okhttp.RequestScope
+import com.campsite1191.cove.util.okhttp.OkHttpManager
+import com.campsite1191.cove.util.okhttp.RequestScope
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediaitem.BaseMediaItem
 import okhttp3.Call
 import okhttp3.Callback

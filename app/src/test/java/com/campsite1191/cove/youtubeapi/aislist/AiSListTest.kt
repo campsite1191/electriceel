@@ -5,7 +5,7 @@ import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHel
 import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
-import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.getShelves
 import com.campsite1191.cove.media.youtubeapi.browse.v2.mock.HomeApiMock2
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.BrowseMediaGroupTV

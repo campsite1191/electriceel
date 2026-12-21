@@ -1,6 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.app.models.cached
 
-import com.campsite1191.cove.sharedutils.helpers.Helpers
+import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.media.youtubeapi.app.models.ClientData
 
 class ClientDataCached private constructor(

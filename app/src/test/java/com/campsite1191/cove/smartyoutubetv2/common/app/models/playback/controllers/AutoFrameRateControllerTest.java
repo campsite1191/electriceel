@@ -1,22 +1,22 @@
-package com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.controllers;
+package com.campsite1191.cove.playback.models.controllers;
 
 import android.app.Activity;
 import android.content.Intent;
 
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
-import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.other.FrameRateMeter;
-import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem;
-import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.FormatItem;
-import com.campsite1191.cove.smartyoutubetv2.common.app.views.PlaybackView;
-import com.campsite1191.cove.smartyoutubetv2.common.autoframerate.AutoFrameRateHelper;
-import com.campsite1191.cove.smartyoutubetv2.common.autoframerate.ModeSyncManager;
-import com.campsite1191.cove.smartyoutubetv2.common.autoframerate.internal.DisplaySyncHelper;
-import com.campsite1191.cove.smartyoutubetv2.common.autoframerate.internal.DisplayHolder.Mode;
-import com.campsite1191.cove.smartyoutubetv2.common.autoframerate.internal.UhdHelper;
+import com.campsite1191.cove.model.Video;
+import com.campsite1191.cove.playback.models.ui.OptionCategory;
+import com.campsite1191.cove.playback.exoplayer.other.FrameRateMeter;
+import com.campsite1191.cove.playback.exoplayer.selector.ExoFormatItem;
+import com.campsite1191.cove.playback.exoplayer.selector.FormatItem;
+import com.campsite1191.cove.view.PlaybackView;
+import com.campsite1191.cove.playback.autoframerate.AutoFrameRateHelper;
+import com.campsite1191.cove.playback.autoframerate.ModeSyncManager;
+import com.campsite1191.cove.playback.autoframerate.internal.DisplaySyncHelper;
+import com.campsite1191.cove.playback.autoframerate.internal.DisplayHolder.Mode;
+import com.campsite1191.cove.playback.autoframerate.internal.UhdHelper;
 import com.campsite1191.cove.diagnostics.AfrStatus;
 import com.campsite1191.cove.config.prefs.PlayerData;
-import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils;
+import com.campsite1191.cove.util.Utils;
 
 import org.junit.After;
 import org.junit.Before;
@@ -1409,7 +1409,7 @@ public class AutoFrameRateControllerTest {
         keepModeSetUp(true);
         OptionCategory category = AutoFrameRateController.createAutoFrameRateSkipRefreshRatesCategory(RuntimeEnvironment.getApplication(),
                 getPlayerData());
-        int rateMilli = Math.round(new com.campsite1191.cove.smartyoutubetv2.common.autoframerate.internal.UhdHelper(
+        int rateMilli = Math.round(new com.campsite1191.cove.playback.autoframerate.internal.UhdHelper(
                 RuntimeEnvironment.getApplication()).getSupportedModes()[0].getRefreshRate() * 1000);
         ModeSyncManager.instance().keepMode(new Mode(9, 3840, 2160, rateMilli / 1000f));
 
@@ -1442,7 +1442,7 @@ public class AutoFrameRateControllerTest {
     }
 
     private static boolean hasOption(OptionCategory category, String title) {
-        for (com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.OptionItem item : category.options) {
+        for (com.campsite1191.cove.playback.models.ui.OptionItem item : category.options) {
             if (title.equals(String.valueOf(item.getTitle()))) {
                 return true;
             }

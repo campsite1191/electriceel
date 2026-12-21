@@ -20,7 +20,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.widget.ImageViewCompat
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video
+import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.modern.common.ModernColorScheme
 import com.campsite1191.cove.util.ChannelAvatars

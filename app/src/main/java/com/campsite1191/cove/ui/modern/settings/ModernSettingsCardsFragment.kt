@@ -12,10 +12,10 @@ import android.widget.TextView
 import androidx.annotation.NonNull
 import androidx.annotation.Nullable
 import androidx.fragment.app.Fragment
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.SettingsItem
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.AppDialogPresenter
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.SettingsCardsPresenter
-import com.campsite1191.cove.smartyoutubetv2.common.app.views.SettingsCardsView
+import com.campsite1191.cove.model.SettingsItem
+import com.campsite1191.cove.presenter.AppDialogPresenter
+import com.campsite1191.cove.presenter.SettingsCardsPresenter
+import com.campsite1191.cove.view.SettingsCardsView
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.modern.common.ModernIcons
 import com.campsite1191.cove.ui.modern.common.ModernSearchColumns

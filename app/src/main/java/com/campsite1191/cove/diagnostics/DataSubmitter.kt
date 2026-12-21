@@ -6,11 +6,11 @@ import androidx.annotation.Nullable
 import androidx.annotation.VisibleForTesting
 
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
-import com.campsite1191.cove.sharedutils.okhttp.OkHttpManager
-import com.campsite1191.cove.sharedutils.rx.RxHelper
+import com.campsite1191.cove.util.okhttp.OkHttpManager
+import com.campsite1191.cove.util.rx.RxHelper
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.DebuggingData
-import com.campsite1191.cove.smartyoutubetv2.common.utils.ErrorMessages
+import com.campsite1191.cove.util.ErrorMessages
 
 import org.json.JSONException
 import org.json.JSONObject

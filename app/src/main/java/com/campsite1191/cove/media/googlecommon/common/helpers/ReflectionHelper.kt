@@ -1,10 +1,10 @@
 package com.campsite1191.cove.media.googlecommon.common.helpers
 
 import android.content.Context
-import com.campsite1191.cove.sharedutils.helpers.AppInfoHelpers
-import com.campsite1191.cove.sharedutils.helpers.FileHelpers
-import com.campsite1191.cove.sharedutils.helpers.PermissionHelpers
-import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences
+import com.campsite1191.cove.util.helpers.AppInfoHelpers
+import com.campsite1191.cove.util.helpers.FileHelpers
+import com.campsite1191.cove.util.helpers.PermissionHelpers
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.googlecommon.common.converters.FieldNullable
 import java.io.File
 import java.io.InputStream

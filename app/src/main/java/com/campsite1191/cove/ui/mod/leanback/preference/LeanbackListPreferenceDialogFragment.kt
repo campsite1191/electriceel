@@ -33,9 +33,9 @@ import androidx.preference.ListPreference
 import androidx.preference.MultiSelectListPreference
 import androidx.recyclerview.widget.RecyclerView
 import com.campsite1191.cove.R
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.BusyState
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.PlaybackPresenter
-import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
+import com.campsite1191.cove.playback.models.ui.BusyState
+import com.campsite1191.cove.presenter.PlaybackPresenter
+import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.ui.dialogs.other.DependentListPreference
 import com.campsite1191.cove.ui.dialogs.other.RadioListPreference
 import com.campsite1191.cove.ui.dialogs.other.StringListPreference

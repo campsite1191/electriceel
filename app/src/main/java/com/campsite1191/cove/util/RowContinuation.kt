@@ -1,6 +1,6 @@
 package com.campsite1191.cove.util
 
-import com.campsite1191.cove.adapter.VideoGroupObjectAdapter
+import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
 import java.util.WeakHashMap
 
 /**

@@ -1,4 +1,4 @@
-package com.campsite1191.cove.sharedutils.rx
+package com.campsite1191.cove.util.rx
 
 import org.junit.After
 import org.junit.Assert.assertEquals

@@ -1,8 +1,8 @@
 package com.campsite1191.cove.config.prefs;
 
-import com.campsite1191.cove.sharedutils.helpers.Helpers;
-import com.campsite1191.cove.smartyoutubetv2.common.misc.MediaServiceManager;
-import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils;
+import com.campsite1191.cove.util.helpers.Helpers;
+import com.campsite1191.cove.manager.MediaServiceManager;
+import com.campsite1191.cove.util.Utils;
 
 import org.junit.After;
 import org.junit.Before;

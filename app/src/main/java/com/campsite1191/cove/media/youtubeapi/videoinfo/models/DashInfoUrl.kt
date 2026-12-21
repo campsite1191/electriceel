@@ -1,8 +1,8 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo.models
 
 import com.campsite1191.cove.media.googlecommon.common.converters.regexp.RegExp
-import com.campsite1191.cove.sharedutils.helpers.DateHelper
-import com.campsite1191.cove.sharedutils.helpers.Helpers
+import com.campsite1191.cove.util.helpers.DateHelper
+import com.campsite1191.cove.util.helpers.Helpers
 
 class DashInfoUrl : DashInfo {
     companion object {

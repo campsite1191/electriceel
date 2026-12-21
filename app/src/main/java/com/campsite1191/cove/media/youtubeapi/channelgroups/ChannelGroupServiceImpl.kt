@@ -5,8 +5,8 @@ import com.campsite1191.cove.media.googleapi.youtubedata3.YouTubeDataServiceInt
 import com.campsite1191.cove.media.mediaserviceinterfaces.ChannelGroupService
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup.Item
-import com.campsite1191.cove.sharedutils.helpers.Helpers
-import com.campsite1191.cove.sharedutils.rx.RxHelper
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.rx.RxHelper
 import com.campsite1191.cove.media.youtubeapi.channelgroups.importing.grayjay.GrayJayService
 import com.campsite1191.cove.media.youtubeapi.channelgroups.importing.newpipe.NewPipeService
 import com.campsite1191.cove.media.youtubeapi.channelgroups.importing.pockettube.PocketTubeService

@@ -16,7 +16,7 @@ import androidx.webkit.WebViewFeature
 import com.campsite1191.cove.media.googlecommon.common.helpers.ConnectionErrors
 import com.campsite1191.cove.media.googlecommon.common.helpers.DefaultHeaders
 import android.util.Log
-import com.campsite1191.cove.sharedutils.okhttp.OkHttpManager
+import com.campsite1191.cove.util.okhttp.OkHttpManager
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.BadWebViewException
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.BotGuardRequestException
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.PoTokenException

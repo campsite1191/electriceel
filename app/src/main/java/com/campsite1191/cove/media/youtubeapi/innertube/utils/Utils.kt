@@ -2,7 +2,7 @@ package com.campsite1191.cove.media.youtubeapi.innertube.utils
 
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonElement
-import com.campsite1191.cove.sharedutils.helpers.Helpers
+import com.campsite1191.cove.util.helpers.Helpers
 import java.util.regex.Pattern
 
 /**

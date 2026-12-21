@@ -2,7 +2,7 @@ package com.campsite1191.cove.ui.dialogs.other
 
 import android.content.Context
 import androidx.preference.ListPreference
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.BusyState
+import com.campsite1191.cove.playback.models.ui.BusyState
 import java.util.HashMap
 import java.util.HashSet
 

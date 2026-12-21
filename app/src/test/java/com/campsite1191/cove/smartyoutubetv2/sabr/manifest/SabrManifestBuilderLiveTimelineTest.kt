@@ -1,10 +1,10 @@
-package com.campsite1191.cove.smartyoutubetv2.sabr.manifest
+package com.campsite1191.cove.media.sabr.manifest
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaFormat
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
-import com.campsite1191.cove.smartyoutubetv2.sabr.manifest.SegmentBase.MultiSegmentBase
-import com.campsite1191.cove.smartyoutubetv2.sabr.manifest.SegmentBase.SegmentTimelineElement
+import com.campsite1191.cove.media.sabr.manifest.SegmentBase.MultiSegmentBase
+import com.campsite1191.cove.media.sabr.manifest.SegmentBase.SegmentTimelineElement
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

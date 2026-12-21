@@ -1,7 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.formatbuilders.mpdbuilder
 
 import android.util.Log
-import com.campsite1191.cove.sharedutils.okhttp.OkHttpManager
+import com.campsite1191.cove.util.okhttp.OkHttpManager
 import java.io.BufferedReader
 import java.io.IOException
 import java.io.Reader

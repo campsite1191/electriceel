@@ -4,7 +4,7 @@ import android.os.SystemClock
 import com.campsite1191.cove.media.googlecommon.common.helpers.NextExchanges
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
-import com.campsite1191.cove.sharedutils.rx.RxHelper
+import com.campsite1191.cove.util.rx.RxHelper
 import retrofit2.Call
 import retrofit2.Response
 import java.util.concurrent.atomic.AtomicLong

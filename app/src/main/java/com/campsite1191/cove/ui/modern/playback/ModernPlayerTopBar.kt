@@ -40,7 +40,7 @@ import androidx.tv.material3.Text
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.modern.compose.ModernMaterialTheme
 import com.campsite1191.cove.ui.modern.compose.rememberModernPalette
-import com.campsite1191.cove.ui.playback.PlaybackFragment
+import com.campsite1191.cove.playback.ui.PlaybackFragment
 
 /**
  * State of the Compose top bar over the modern player, updated by ModernPlaybackFragment with what

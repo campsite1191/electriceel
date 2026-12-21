@@ -1,8 +1,8 @@
 package com.campsite1191.cove.config.settingssearch
 
 import android.text.TextUtils
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.OptionCategory
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.OptionItem
+import com.campsite1191.cove.playback.models.ui.OptionCategory
+import com.campsite1191.cove.playback.models.ui.OptionItem
 import java.util.Collections
 
 /**

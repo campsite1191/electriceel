@@ -1,9 +1,9 @@
-package com.campsite1191.cove.smartyoutubetv2.common.app.presenters.service;
+package com.campsite1191.cove.presenter.service;
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video;
+import com.campsite1191.cove.model.Video;
 import com.campsite1191.cove.config.prefs.AppPrefs;
-import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils;
+import com.campsite1191.cove.util.Utils;
 
 import org.junit.After;
 import org.junit.Before;

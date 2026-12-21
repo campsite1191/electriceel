@@ -2,11 +2,11 @@ package com.campsite1191.cove.config.presenters.settings
 
 import android.content.Context
 import com.campsite1191.cove.R
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.SettingsItem
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.SettingsPanel
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.SettingsRows
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.SettingsCardsPresenter
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.base.BasePresenter
+import com.campsite1191.cove.model.SettingsItem
+import com.campsite1191.cove.model.SettingsPanel
+import com.campsite1191.cove.model.SettingsRows
+import com.campsite1191.cove.presenter.SettingsCardsPresenter
+import com.campsite1191.cove.presenter.base.BasePresenter
 
 /**
  * The General card of the User interface settings: the cards of the user interface settings on their own screen (User interface - General).

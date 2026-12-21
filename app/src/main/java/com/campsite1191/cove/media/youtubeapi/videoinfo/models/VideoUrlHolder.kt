@@ -1,8 +1,8 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo.models
 
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
-import com.campsite1191.cove.sharedutils.querystringparser.UrlQueryString
-import com.campsite1191.cove.sharedutils.querystringparser.UrlQueryStringFactory
+import com.campsite1191.cove.util.querystringparser.UrlQueryString
+import com.campsite1191.cove.util.querystringparser.UrlQueryStringFactory
 
 private const val PARAM_URL = "url"
 private const val PARAM_S = "s"

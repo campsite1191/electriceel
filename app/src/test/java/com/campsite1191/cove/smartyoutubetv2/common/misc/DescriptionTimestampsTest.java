@@ -1,6 +1,6 @@
-package com.campsite1191.cove.smartyoutubetv2.common.misc;
+package com.campsite1191.cove.manager;
 
-import com.campsite1191.cove.smartyoutubetv2.common.misc.DescriptionTimestamps.Timestamp;
+import com.campsite1191.cove.manager.DescriptionTimestamps.Timestamp;
 
 import org.junit.Test;
 

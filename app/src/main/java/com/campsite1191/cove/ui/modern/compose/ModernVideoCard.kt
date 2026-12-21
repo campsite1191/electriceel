@@ -66,11 +66,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.viewinterop.AndroidView
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.controllers.VideoLoaderController
+import com.campsite1191.cove.model.Video
+import com.campsite1191.cove.playback.models.controllers.VideoLoaderController
 import com.campsite1191.cove.config.prefs.AiSListFilterData
 import com.campsite1191.cove.config.prefs.MainUIData
-import com.campsite1191.cove.smartyoutubetv2.common.utils.ClickbaitRemover
+import com.campsite1191.cove.util.ClickbaitRemover
 import com.campsite1191.cove.R
 import com.campsite1191.cove.presenter.VideoCardPresenter
 import com.campsite1191.cove.ui.modern.common.ModernTheme

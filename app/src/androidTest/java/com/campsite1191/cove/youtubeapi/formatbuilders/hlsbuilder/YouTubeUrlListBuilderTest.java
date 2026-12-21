@@ -3,7 +3,7 @@ package com.campsite1191.cove.media.youtubeapi.formatbuilders.hlsbuilder;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.campsite1191.cove.media.mediaserviceinterfaces.ServiceManager;
 import com.campsite1191.cove.media.googlecommon.common.helpers.tests.TestHelpers;
-import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager;
 
 import org.junit.Before;

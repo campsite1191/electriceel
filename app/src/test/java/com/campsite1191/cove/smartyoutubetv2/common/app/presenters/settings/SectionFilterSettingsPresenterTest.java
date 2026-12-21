@@ -4,14 +4,14 @@ import android.app.Application;
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.R;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.SettingsPanel;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.service.SidebarServiceTesting;
+import com.campsite1191.cove.model.SettingsPanel;
+import com.campsite1191.cove.playback.models.ui.OptionCategory;
+import com.campsite1191.cove.playback.models.ui.OptionItem;
+import com.campsite1191.cove.presenter.service.SidebarServiceTesting;
 import com.campsite1191.cove.config.prefs.CategoryFilterData;
 import com.campsite1191.cove.config.prefs.CollaborationsData;
 import com.campsite1191.cove.config.prefs.SectionFilterData;
-import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils;
+import com.campsite1191.cove.util.Utils;
 
 import org.junit.After;
 import org.junit.Before;

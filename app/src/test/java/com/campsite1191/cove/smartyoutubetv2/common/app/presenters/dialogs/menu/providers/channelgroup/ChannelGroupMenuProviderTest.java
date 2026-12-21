@@ -1,12 +1,12 @@
-package com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.channelgroup;
+package com.campsite1191.cove.presenter.dialogs.menu.providers.channelgroup;
 
 import android.content.Context;
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem;
-import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video;
-import com.campsite1191.cove.smartyoutubetv2.common.misc.SubscriptionsManagerTesting;
-import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
+import com.campsite1191.cove.model.Video;
+import com.campsite1191.cove.manager.SubscriptionsManagerTesting;
+import com.campsite1191.cove.util.Utils;
 
 import org.junit.After;
 import org.junit.Before;

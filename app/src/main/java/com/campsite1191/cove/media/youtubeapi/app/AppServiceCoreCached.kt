@@ -3,8 +3,8 @@ package com.campsite1191.cove.media.youtubeapi.app
 import android.util.Log
 import androidx.annotation.VisibleForTesting
 import com.campsite1191.cove.media.googlecommon.common.helpers.DefaultHeaders
-import com.campsite1191.cove.sharedutils.helpers.Helpers
-import com.campsite1191.cove.sharedutils.rx.RxHelper
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.rx.RxHelper
 import com.campsite1191.cove.media.youtubeapi.app.models.AppInfo
 import com.campsite1191.cove.media.youtubeapi.app.models.ClientData
 import com.campsite1191.cove.media.youtubeapi.app.models.cached.AppInfoCached

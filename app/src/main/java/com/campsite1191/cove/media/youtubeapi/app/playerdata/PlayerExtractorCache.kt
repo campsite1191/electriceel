@@ -1,6 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.app.playerdata
 
-import com.campsite1191.cove.sharedutils.helpers.Helpers
+import com.campsite1191.cove.util.helpers.Helpers
 
 internal data class PlayerExtractorCache(
     val playerUrl: String?,

@@ -3,9 +3,9 @@ package com.campsite1191.cove.media.youtubeapi.service.internal
 import android.annotation.SuppressLint
 import com.campsite1191.cove.media.mediaserviceinterfaces.SignInService.OnAccountChange
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
-import com.campsite1191.cove.sharedutils.helpers.Helpers
-import com.campsite1191.cove.sharedutils.misc.WeakHashSet
-import com.campsite1191.cove.sharedutils.prefs.SharedPreferencesBase
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.misc.WeakHashSet
+import com.campsite1191.cove.util.prefs.SharedPreferencesBase
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.youtubeapi.channelgroups.ChannelGroupServiceImpl
 import com.campsite1191.cove.media.youtubeapi.notifications.NotificationStorage

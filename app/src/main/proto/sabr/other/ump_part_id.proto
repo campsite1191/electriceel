@@ -3,7 +3,7 @@ syntax = "proto3";
 package sabr.other;
 
 option java_multiple_files = true;
-option java_package = "com.campsite1191.cove.smartyoutubetv2.sabr.protos.other";
+option java_package = "com.campsite1191.cove.media.sabr.protos.other";
 option optimize_for = LITE_RUNTIME;
 
 enum UmpPartId {

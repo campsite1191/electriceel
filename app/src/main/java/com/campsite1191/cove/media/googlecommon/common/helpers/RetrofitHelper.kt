@@ -8,8 +8,8 @@ import com.jayway.jsonpath.JsonPath
 import com.jayway.jsonpath.ParseContext
 import com.jayway.jsonpath.spi.json.GsonJsonProvider
 import com.jayway.jsonpath.spi.mapper.GsonMappingProvider
-import com.campsite1191.cove.sharedutils.helpers.Helpers
-import com.campsite1191.cove.sharedutils.rx.RxHelper
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.rx.RxHelper
 import com.campsite1191.cove.media.googlecommon.common.converters.gson.GsonConverterFactory
 import com.campsite1191.cove.media.googlecommon.common.converters.gson.WithGson
 import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.WithJsonPath

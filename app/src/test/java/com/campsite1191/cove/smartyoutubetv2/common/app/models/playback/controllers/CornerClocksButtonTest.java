@@ -1,11 +1,11 @@
-package com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.controllers;
+package com.campsite1191.cove.playback.models.controllers;
 
 import com.campsite1191.cove.R;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.manager.PlayerUI;
-import com.campsite1191.cove.smartyoutubetv2.common.app.views.PlaybackView;
+import com.campsite1191.cove.model.Video;
+import com.campsite1191.cove.playback.models.manager.PlayerUI;
+import com.campsite1191.cove.view.PlaybackView;
 import com.campsite1191.cove.config.prefs.PlayerClockData;
-import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils;
+import com.campsite1191.cove.util.Utils;
 
 import org.junit.After;
 import org.junit.Test;

@@ -1,19 +1,19 @@
-package com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs.menu;
+package com.campsite1191.cove.presenter.dialogs.menu;
 
 import android.content.Context;
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.FeedbackEndpoint;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem;
-import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.BrowseSection;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.VideoGroup;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
+import com.campsite1191.cove.model.BrowseSection;
+import com.campsite1191.cove.model.Video;
+import com.campsite1191.cove.model.VideoGroup;
 import com.campsite1191.cove.config.prefs.HiddenVideosData;
 import com.campsite1191.cove.config.prefs.HomeRowsData.Row;
 import com.campsite1191.cove.config.prefs.MainUIData;
 import com.campsite1191.cove.config.prefs.SectionFilterData;
-import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils;
+import com.campsite1191.cove.util.Utils;
 
 import org.junit.After;
 import org.junit.Before;

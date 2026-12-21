@@ -1,7 +1,7 @@
 package com.campsite1191.cove.config.settingssearch
 
 import android.content.Context
-import com.campsite1191.cove.sharedutils.helpers.Helpers
+import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.config.prefs.AppPrefs
 import java.util.Locale
 

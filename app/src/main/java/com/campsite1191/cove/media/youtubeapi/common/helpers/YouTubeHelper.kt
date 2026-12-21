@@ -3,9 +3,9 @@ package com.campsite1191.cove.media.googlecommon.common.helpers
 import android.net.Uri
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
-import com.campsite1191.cove.sharedutils.helpers.Helpers
-import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences
-import com.campsite1191.cove.sharedutils.querystringparser.UrlQueryStringFactory
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.prefs.GlobalPreferences
+import com.campsite1191.cove.util.querystringparser.UrlQueryStringFactory
 import com.campsite1191.cove.media.googlecommon.common.models.items.Thumbnail
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.SuggestionsGroup
 import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaGroup

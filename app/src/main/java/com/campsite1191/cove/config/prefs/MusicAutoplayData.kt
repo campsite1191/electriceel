@@ -1,7 +1,7 @@
 package com.campsite1191.cove.config.prefs
 
 import android.content.Context
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants
+import com.campsite1191.cove.playback.models.manager.PlayerConstants
 import com.campsite1191.cove.config.prefs.common.DataSaverBase
 
 /**

@@ -4,17 +4,17 @@ import android.content.Context
 import android.text.TextUtils
 import androidx.core.content.ContextCompat
 import com.campsite1191.cove.R
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.SettingsPanel
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.SettingsRows
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.controllers.SponsorBlockController.SegmentAction
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.OptionCategory
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.OptionItem
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.AppDialogPresenter
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.base.BasePresenter
+import com.campsite1191.cove.model.SettingsPanel
+import com.campsite1191.cove.model.SettingsRows
+import com.campsite1191.cove.playback.models.controllers.SponsorBlockController.SegmentAction
+import com.campsite1191.cove.playback.models.ui.OptionCategory
+import com.campsite1191.cove.playback.models.ui.OptionItem
+import com.campsite1191.cove.playback.models.ui.UiOptionItem
+import com.campsite1191.cove.presenter.AppDialogPresenter
+import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.config.prefs.SponsorBlockData
-import com.campsite1191.cove.smartyoutubetv2.common.utils.AppDialogUtil
-import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
+import com.campsite1191.cove.util.AppDialogUtil
+import com.campsite1191.cove.util.Utils
 
 class SponsorBlockSettingsPresenter(context: Context) : BasePresenter<Void>(context) {
     private val mSponsorBlockData: SponsorBlockData = SponsorBlockData.instance(context)

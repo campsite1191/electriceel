@@ -1,4 +1,4 @@
-package com.campsite1191.cove.smartyoutubetv2.common.misc;
+package com.campsite1191.cove.manager;
 
 import androidx.annotation.Nullable;
 

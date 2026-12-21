@@ -27,9 +27,9 @@ import androidx.leanback.widget.ListRow
 import androidx.leanback.widget.VerticalGridView
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.request.RequestOptions
-import com.campsite1191.cove.sharedutils.helpers.Helpers
+import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.R
-import com.campsite1191.cove.adapter.VideoGroupObjectAdapter
+import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
 import com.campsite1191.cove.ui.widgets.marqueetextview.MarqueeTextView
 import com.campsite1191.cove.ui.widgets.marqueetextviewcompat.MarqueeTextViewCompat
 import com.campsite1191.cove.ui.widgets.speedmarquee.SpeedMarquee

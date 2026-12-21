@@ -1,4 +1,4 @@
-package com.campsite1191.cove.smartyoutubetv2.sabr
+package com.campsite1191.cove.media.sabr
 
 import androidx.media3.common.C
 import androidx.media3.common.Format
@@ -12,8 +12,8 @@ import androidx.media3.exoplayer.source.chunk.ChunkExtractor.TrackOutputProvider
 import androidx.media3.exoplayer.upstream.DefaultAllocator
 import androidx.media3.extractor.TrackOutput
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.campsite1191.cove.smartyoutubetv2.sabr.parser.SabrStream
-import com.campsite1191.cove.smartyoutubetv2.sabr.protos.videostreaming.StreamerContext.ClientInfo
+import com.campsite1191.cove.media.sabr.parser.SabrStream
+import com.campsite1191.cove.media.sabr.protos.videostreaming.StreamerContext.ClientInfo
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

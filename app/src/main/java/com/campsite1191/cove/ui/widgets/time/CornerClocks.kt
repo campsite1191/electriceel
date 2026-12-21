@@ -17,10 +17,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
-import com.campsite1191.cove.sharedutils.helpers.DateHelper
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.PlaybackPresenter
-import com.campsite1191.cove.smartyoutubetv2.common.app.views.PlaybackView
-import com.campsite1191.cove.smartyoutubetv2.common.misc.TickleManager
+import com.campsite1191.cove.util.helpers.DateHelper
+import com.campsite1191.cove.presenter.PlaybackPresenter
+import com.campsite1191.cove.view.PlaybackView
+import com.campsite1191.cove.manager.TickleManager
 import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
 import com.campsite1191.cove.R

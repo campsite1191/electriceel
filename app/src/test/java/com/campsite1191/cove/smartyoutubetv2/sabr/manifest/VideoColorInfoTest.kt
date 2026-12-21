@@ -1,4 +1,4 @@
-package com.campsite1191.cove.smartyoutubetv2.sabr.manifest
+package com.campsite1191.cove.media.sabr.manifest
 
 import androidx.media3.common.C
 import androidx.media3.common.ColorInfo

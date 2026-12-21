@@ -1,4 +1,4 @@
-package com.campsite1191.cove.sharedutils.querystringparser
+package com.campsite1191.cove.util.querystringparser
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull

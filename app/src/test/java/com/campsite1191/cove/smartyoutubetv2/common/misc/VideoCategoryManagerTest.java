@@ -1,17 +1,17 @@
-package com.campsite1191.cove.smartyoutubetv2.common.misc;
+package com.campsite1191.cove.manager;
 
 import android.content.Context;
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem;
-import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.BrowseSection;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.SimpleMediaItem;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.VideoGroup;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
+import com.campsite1191.cove.model.BrowseSection;
+import com.campsite1191.cove.model.SimpleMediaItem;
+import com.campsite1191.cove.model.Video;
+import com.campsite1191.cove.model.VideoGroup;
 import com.campsite1191.cove.config.prefs.CategoryFilterData;
 import com.campsite1191.cove.config.prefs.SectionFilterData;
-import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils;
+import com.campsite1191.cove.util.Utils;
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData;
 
 import org.junit.After;
@@ -22,7 +22,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
-import com.campsite1191.cove.sharedutils.helpers.FileHelpers;
+import com.campsite1191.cove.util.helpers.FileHelpers;
 
 import java.io.File;
 import java.util.ArrayList;

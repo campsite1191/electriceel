@@ -2,9 +2,9 @@ package com.campsite1191.cove.ui.widgets.marqueetextviewcompat
 
 import android.content.Context
 import android.util.AttributeSet
-import com.campsite1191.cove.sharedutils.helpers.Helpers
+import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.config.prefs.MainUIData
-import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
+import com.campsite1191.cove.util.Utils
 
 /**
  * MarqueeTextView used in browse pip title, dialog headers and more

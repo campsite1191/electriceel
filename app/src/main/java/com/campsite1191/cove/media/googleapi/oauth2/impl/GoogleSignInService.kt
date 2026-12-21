@@ -4,7 +4,7 @@ import com.campsite1191.cove.media.googleapi.oauth2.manager.OAuth2AccountManager
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.SignInCode
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.SignInService
-import com.campsite1191.cove.sharedutils.rx.RxHelper
+import com.campsite1191.cove.util.rx.RxHelper
 import io.reactivex.Observable
 
 class GoogleSignInService private constructor() : SignInService {

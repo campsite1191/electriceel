@@ -1,8 +1,8 @@
 package com.campsite1191.cove.ui.modern.browse
 
 import android.view.View
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.VideoGroup
+import com.campsite1191.cove.model.Video
+import com.campsite1191.cove.model.VideoGroup
 
 /**
  * Content of the selected section (rows or grid).

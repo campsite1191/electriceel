@@ -14,12 +14,12 @@ import androidx.leanback.widget.RowPresenter
 import androidx.leanback.widget.VerticalGridPresenter
 import com.campsite1191.cove.R
 import com.campsite1191.cove.presenter.SettingsCardPresenter
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.SettingsItem
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.AppDialogPresenter
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.SettingsCardsPresenter
-import com.campsite1191.cove.smartyoutubetv2.common.app.views.SettingsCardsView
+import com.campsite1191.cove.model.SettingsItem
+import com.campsite1191.cove.presenter.AppDialogPresenter
+import com.campsite1191.cove.presenter.SettingsCardsPresenter
+import com.campsite1191.cove.view.SettingsCardsView
 import com.campsite1191.cove.config.prefs.MainUIData
-import com.campsite1191.cove.ui.browse.video.GridFragmentHelper
+import com.campsite1191.cove.browse.ui.video.GridFragmentHelper
 import com.campsite1191.cove.ui.mod.fragments.GridFragment
 import com.campsite1191.cove.util.ViewUtil
 

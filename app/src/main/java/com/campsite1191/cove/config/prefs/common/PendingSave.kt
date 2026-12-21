@@ -1,7 +1,7 @@
 package com.campsite1191.cove.config.prefs.common
 
-import com.campsite1191.cove.sharedutils.prefs.SharedPreferencesBase
-import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
+import com.campsite1191.cove.util.prefs.SharedPreferencesBase
+import com.campsite1191.cove.util.Utils
 
 /**
  * A save posted to the main thread that knows whether it's still waiting: flush saves now only what's waiting. Saving

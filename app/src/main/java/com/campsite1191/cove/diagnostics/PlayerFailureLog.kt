@@ -5,7 +5,7 @@ import android.content.Context
 
 import androidx.annotation.VisibleForTesting
 
-import com.campsite1191.cove.sharedutils.helpers.AppInfoHelpers
+import com.campsite1191.cove.util.helpers.AppInfoHelpers
 import com.campsite1191.cove.config.prefs.DebuggingData
 
 import org.json.JSONArray

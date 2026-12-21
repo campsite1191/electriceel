@@ -2,7 +2,7 @@ package com.campsite1191.cove.media.youtubeapi.browse.v1.models.grid
 
 import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.JsonPath
 import com.campsite1191.cove.media.googlecommon.common.models.items.Thumbnail
-import com.campsite1191.cove.sharedutils.helpers.Helpers
+import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.media.youtubeapi.common.models.items.ItemWrapper
 
 class GridTab {

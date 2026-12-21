@@ -1,7 +1,7 @@
-package com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.controllers;
+package com.campsite1191.cove.playback.models.controllers;
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.InfoCardItem;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video;
+import com.campsite1191.cove.model.Video;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;

@@ -8,10 +8,10 @@ import androidx.preference.MultiSelectListPreference
 import androidx.preference.Preference
 import androidx.preference.SwitchPreference
 import androidx.preference.TwoStatePreference
-import com.campsite1191.cove.sharedutils.helpers.MessageHelpers
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.OptionCategory
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.OptionItem
-import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
+import com.campsite1191.cove.util.helpers.MessageHelpers
+import com.campsite1191.cove.playback.models.ui.OptionCategory
+import com.campsite1191.cove.playback.models.ui.OptionItem
+import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.ui.dialogs.other.ButtonPreference
 import com.campsite1191.cove.ui.dialogs.other.ChatPreference
 import com.campsite1191.cove.ui.dialogs.other.CommentsPreference

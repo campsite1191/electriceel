@@ -1,4 +1,4 @@
-package com.campsite1191.cove.smartyoutubetv2.common.autoframerate;
+package com.campsite1191.cove.playback.autoframerate;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -8,9 +8,9 @@ import android.app.Activity;
 import android.view.Display;
 import android.view.Window;
 
-import com.campsite1191.cove.smartyoutubetv2.common.autoframerate.internal.DisplayHolder.Mode;
-import com.campsite1191.cove.smartyoutubetv2.common.autoframerate.internal.DisplaySyncHelper;
-import com.campsite1191.cove.smartyoutubetv2.common.autoframerate.internal.UhdHelper;
+import com.campsite1191.cove.playback.autoframerate.internal.DisplayHolder.Mode;
+import com.campsite1191.cove.playback.autoframerate.internal.DisplaySyncHelper;
+import com.campsite1191.cove.playback.autoframerate.internal.UhdHelper;
 
 import org.junit.After;
 import org.junit.Before;

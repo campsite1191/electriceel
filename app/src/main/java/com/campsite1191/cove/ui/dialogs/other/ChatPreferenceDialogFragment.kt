@@ -12,7 +12,7 @@ import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import androidx.preference.DialogPreference
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.ChatReceiver
+import com.campsite1191.cove.playback.models.ui.ChatReceiver
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.mod.leanback.preference.LeanbackPreferenceDialogFragment
 import com.campsite1191.cove.ui.modern.chat.ChatListState

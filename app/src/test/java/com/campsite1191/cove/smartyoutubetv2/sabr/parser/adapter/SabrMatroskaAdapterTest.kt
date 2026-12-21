@@ -1,4 +1,4 @@
-package com.campsite1191.cove.smartyoutubetv2.sabr.parser.adapter
+package com.campsite1191.cove.media.sabr.parser.adapter
 
 import android.net.Uri
 import androidx.media3.datasource.DataSpec
@@ -10,10 +10,10 @@ import androidx.media3.extractor.ExtractorOutput
 import androidx.media3.extractor.PositionHolder
 import androidx.media3.test.utils.FakeExtractorInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.campsite1191.cove.smartyoutubetv2.sabr.parser.SabrStream
-import com.campsite1191.cove.smartyoutubetv2.sabr.parser.exceptions.SabrProtocolError
-import com.campsite1191.cove.smartyoutubetv2.sabr.parser.misc.SabrExtractorInputTest
-import com.campsite1191.cove.smartyoutubetv2.sabr.protos.videostreaming.StreamerContext.ClientInfo
+import com.campsite1191.cove.media.sabr.parser.SabrStream
+import com.campsite1191.cove.media.sabr.parser.exceptions.SabrProtocolError
+import com.campsite1191.cove.media.sabr.parser.misc.SabrExtractorInputTest
+import com.campsite1191.cove.media.sabr.protos.videostreaming.StreamerContext.ClientInfo
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame

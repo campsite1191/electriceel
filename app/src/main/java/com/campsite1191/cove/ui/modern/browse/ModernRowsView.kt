@@ -15,11 +15,11 @@ import androidx.leanback.widget.OnChildViewHolderSelectedListener
 import androidx.leanback.widget.PresenterSelector
 import androidx.leanback.widget.VerticalGridView
 import androidx.recyclerview.widget.RecyclerView
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.VideoGroup
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.interfaces.VideoGroupPresenter
+import com.campsite1191.cove.model.Video
+import com.campsite1191.cove.model.VideoGroup
+import com.campsite1191.cove.presenter.interfaces.VideoGroupPresenter
 import com.campsite1191.cove.R
-import com.campsite1191.cove.adapter.VideoGroupObjectAdapter
+import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
 import com.campsite1191.cove.ui.modern.common.ModernColorScheme
 import com.campsite1191.cove.ui.modern.common.ModernText
 import com.campsite1191.cove.ui.modern.common.ModernTiles

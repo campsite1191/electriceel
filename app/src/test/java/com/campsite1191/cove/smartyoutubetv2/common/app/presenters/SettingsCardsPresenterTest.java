@@ -1,10 +1,10 @@
-package com.campsite1191.cove.smartyoutubetv2.common.app.presenters;
+package com.campsite1191.cove.presenter;
 
 import android.app.Activity;
 import android.content.Context;
 
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.SettingsItem;
-import com.campsite1191.cove.smartyoutubetv2.common.app.views.SettingsCardsView;
+import com.campsite1191.cove.model.SettingsItem;
+import com.campsite1191.cove.view.SettingsCardsView;
 
 import org.junit.Before;
 import org.junit.Test;

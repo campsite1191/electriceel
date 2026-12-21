@@ -3,7 +3,7 @@ package com.campsite1191.cove.media.googlecommon.service.oauth
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.googlecommon.common.models.auth.info.AccountInt
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
-import com.campsite1191.cove.sharedutils.helpers.Helpers
+import com.campsite1191.cove.util.helpers.Helpers
 
 class YouTubeAccount : Account {
     private var mId: Int = 0

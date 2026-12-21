@@ -10,7 +10,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
 import com.campsite1191.cove.media.mediaserviceinterfaces.NotificationsService
 import com.campsite1191.cove.media.mediaserviceinterfaces.ServiceManager
 import com.campsite1191.cove.media.mediaserviceinterfaces.SignInService
-import com.campsite1191.cove.sharedutils.rx.RxHelper
+import com.campsite1191.cove.util.rx.RxHelper
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.youtubeapi.app.PoTokenGate
 import com.campsite1191.cove.media.youtubeapi.app.ReloadPlaybackGate

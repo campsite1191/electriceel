@@ -3,7 +3,7 @@ package com.campsite1191.cove.ui.dialogs.other
 import android.content.Context
 import android.util.AttributeSet
 import androidx.preference.DialogPreference
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.ChatReceiver
+import com.campsite1191.cove.playback.models.ui.ChatReceiver
 
 class ChatPreference : DialogPreference {
     var chatReceiver: ChatReceiver? = null

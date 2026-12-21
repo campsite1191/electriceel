@@ -1,9 +1,9 @@
-package com.campsite1191.cove.smartyoutubetv2.common.misc;
+package com.campsite1191.cove.manager;
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.SimpleMediaItem;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video;
-import com.campsite1191.cove.smartyoutubetv2.common.misc.ChannelUploadsResolver.Result;
+import com.campsite1191.cove.model.SimpleMediaItem;
+import com.campsite1191.cove.model.Video;
+import com.campsite1191.cove.manager.ChannelUploadsResolver.Result;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;

@@ -1,21 +1,21 @@
-package com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.controllers;
+package com.campsite1191.cove.playback.models.controllers;
 
 import android.os.Looper;
 import android.view.KeyEvent;
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.SimpleMediaItem;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.listener.PlayerEventListener;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
-import com.campsite1191.cove.smartyoutubetv2.common.app.views.PlaybackView;
+import com.campsite1191.cove.model.SimpleMediaItem;
+import com.campsite1191.cove.model.Video;
+import com.campsite1191.cove.playback.models.listener.PlayerEventListener;
+import com.campsite1191.cove.playback.models.manager.PlayerConstants;
+import com.campsite1191.cove.playback.models.service.VideoStateService;
+import com.campsite1191.cove.view.PlaybackView;
 import com.campsite1191.cove.diagnostics.PlayerFailure;
 import com.campsite1191.cove.diagnostics.PlayerFailureLog;
 import com.campsite1191.cove.diagnostics.Plays;
-import com.campsite1191.cove.smartyoutubetv2.common.misc.VideoClientPicks;
+import com.campsite1191.cove.manager.VideoClientPicks;
 import com.campsite1191.cove.config.prefs.PlayerTweaksData;
-import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils;
+import com.campsite1191.cove.util.Utils;
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient;
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager;
 import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.ClientAttempts;

@@ -1,7 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo.models
 
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
-import com.campsite1191.cove.sharedutils.helpers.Helpers
+import com.campsite1191.cove.util.helpers.Helpers
 
 class TranslatedCaptionTrack(private val mOriginTrack: CaptionTrack, private val mLanguage: TranslationLanguage) : CaptionTrack() {
     companion object {

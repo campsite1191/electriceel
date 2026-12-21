@@ -4,7 +4,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.NotificationsService
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.NotificationState
-import com.campsite1191.cove.sharedutils.rx.RxHelper
+import com.campsite1191.cove.util.rx.RxHelper
 import com.campsite1191.cove.media.youtubeapi.notifications.NotificationsServiceInt
 import com.campsite1191.cove.media.youtubeapi.notifications.NotificationsServiceIntWrapper
 import io.reactivex.Observable

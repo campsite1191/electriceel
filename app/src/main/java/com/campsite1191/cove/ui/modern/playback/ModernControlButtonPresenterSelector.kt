@@ -12,7 +12,7 @@ import androidx.leanback.widget.Action
 import androidx.leanback.widget.PlaybackControlsRow
 import androidx.leanback.widget.Presenter
 import com.campsite1191.cove.R
-import com.campsite1191.cove.ui.mod.leanback.playerglue.tooltips.ControlButtonPresenterSelector
+import com.campsite1191.cove.playback.ui.playerglue.tooltips.ControlButtonPresenterSelector
 
 /** The channel avatar of an unfocused button: dimmed with its pill, still recognizable. */
 private const val AVATAR_UNFOCUSED_ALPHA = 0.65f

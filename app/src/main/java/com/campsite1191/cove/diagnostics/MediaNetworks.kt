@@ -6,8 +6,8 @@ import android.text.TextUtils
 
 import androidx.annotation.VisibleForTesting
 
-import com.campsite1191.cove.smartyoutubetv2.sabr.GoogleVideoHosts
-import com.campsite1191.cove.smartyoutubetv2.sabr.parser.SabrStream
+import com.campsite1191.cove.media.sabr.GoogleVideoHosts
+import com.campsite1191.cove.media.sabr.parser.SabrStream
 
 import java.util.ArrayList
 import java.util.Collections

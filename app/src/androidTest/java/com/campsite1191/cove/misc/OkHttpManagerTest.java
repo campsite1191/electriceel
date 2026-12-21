@@ -4,7 +4,7 @@ import static org.junit.Assert.fail;
 
 import android.util.Log;
 
-import com.campsite1191.cove.sharedutils.helpers.Helpers;
+import com.campsite1191.cove.util.helpers.Helpers;
 
 import org.junit.Ignore;
 import org.junit.Test;

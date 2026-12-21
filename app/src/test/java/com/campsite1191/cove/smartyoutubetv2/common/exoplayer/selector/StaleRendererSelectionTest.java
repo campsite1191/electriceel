@@ -1,4 +1,4 @@
-package com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector;
+package com.campsite1191.cove.playback.exoplayer.selector;
 
 import android.util.Pair;
 
@@ -8,7 +8,7 @@ import androidx.media3.exoplayer.source.TrackGroupArray;
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector;
 import androidx.media3.exoplayer.trackselection.ExoTrackSelection.Definition;
 import androidx.media3.common.MimeTypes;
-import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
+import com.campsite1191.cove.playback.exoplayer.selector.track.MediaTrack;
 
 import org.junit.Before;
 import org.junit.Test;

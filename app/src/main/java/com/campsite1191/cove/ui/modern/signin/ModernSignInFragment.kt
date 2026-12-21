@@ -53,11 +53,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.SignInPresenter
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.YTSignInPresenter
-import com.campsite1191.cove.smartyoutubetv2.common.app.views.SignInView
-import com.campsite1191.cove.smartyoutubetv2.common.utils.QrCodeEncoder
-import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
+import com.campsite1191.cove.presenter.SignInPresenter
+import com.campsite1191.cove.presenter.YTSignInPresenter
+import com.campsite1191.cove.view.SignInView
+import com.campsite1191.cove.util.QrCodeEncoder
+import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.modern.compose.rememberModernPalette
 import kotlinx.coroutines.Dispatchers

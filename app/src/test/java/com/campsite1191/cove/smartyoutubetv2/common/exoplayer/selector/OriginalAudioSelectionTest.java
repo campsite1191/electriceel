@@ -1,4 +1,4 @@
-package com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector;
+package com.campsite1191.cove.playback.exoplayer.selector;
 
 import android.util.Pair;
 
@@ -8,7 +8,7 @@ import androidx.media3.exoplayer.source.TrackGroupArray;
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector;
 import androidx.media3.exoplayer.trackselection.ExoTrackSelection.Definition;
 import androidx.media3.common.MimeTypes;
-import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
+import com.campsite1191.cove.playback.exoplayer.selector.track.MediaTrack;
 import com.campsite1191.cove.config.prefs.PlayerData;
 
 import org.junit.Before;
@@ -99,6 +99,6 @@ public class OriginalAudioSelectionTest {
     }
 
     private static Format audio(String language) {
-        return new Format.Builder().setId("251").setSampleMimeType(MimeTypes.AUDIO_OPUS).setCodecs("opus").setAverageBitrate(140_000).setMaxInputSize(Format.NO_VALUE).setChannelCount(2).setSampleRate(48_000).setSelectionFlags(0).setLanguage(language).setMetadata(new androidx.media3.common.Metadata(new com.campsite1191.cove.smartyoutubetv2.sabr.parser.models.SabrFormatMetadata(null, null, 0, false, false))).build();
+        return new Format.Builder().setId("251").setSampleMimeType(MimeTypes.AUDIO_OPUS).setCodecs("opus").setAverageBitrate(140_000).setMaxInputSize(Format.NO_VALUE).setChannelCount(2).setSampleRate(48_000).setSelectionFlags(0).setLanguage(language).setMetadata(new androidx.media3.common.Metadata(new com.campsite1191.cove.media.sabr.parser.models.SabrFormatMetadata(null, null, 0, false, false))).build();
     }
 }

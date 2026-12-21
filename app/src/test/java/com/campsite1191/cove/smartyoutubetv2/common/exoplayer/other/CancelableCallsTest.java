@@ -1,4 +1,4 @@
-package com.campsite1191.cove.smartyoutubetv2.common.exoplayer.other;
+package com.campsite1191.cove.playback.exoplayer.other;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;

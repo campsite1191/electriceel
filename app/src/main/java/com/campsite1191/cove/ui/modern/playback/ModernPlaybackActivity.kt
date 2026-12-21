@@ -3,7 +3,7 @@ package com.campsite1191.cove.ui.modern.playback
 import android.view.KeyEvent
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.modern.common.ModernColorScheme
-import com.campsite1191.cove.ui.playback.PlaybackActivity
+import com.campsite1191.cove.playback.ui.PlaybackActivity
 
 class ModernPlaybackActivity : PlaybackActivity() {
     override fun getContentLayoutId(): Int = R.layout.modern_fragment_playback

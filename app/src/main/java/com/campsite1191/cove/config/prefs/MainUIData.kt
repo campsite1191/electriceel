@@ -4,14 +4,14 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Build
 import android.text.TextUtils
-import com.campsite1191.cove.sharedutils.helpers.Helpers
+import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.R
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.ContextMenuManager
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.ContextMenuProvider
+import com.campsite1191.cove.presenter.dialogs.menu.providers.ContextMenuManager
+import com.campsite1191.cove.presenter.dialogs.menu.providers.ContextMenuProvider
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
 import com.campsite1191.cove.config.prefs.common.DataChangeBase
 import com.campsite1191.cove.config.prefs.common.PendingSave
-import com.campsite1191.cove.smartyoutubetv2.common.utils.ClickbaitRemover
+import com.campsite1191.cove.util.ClickbaitRemover
 import java.util.Collections
 import java.util.HashSet
 

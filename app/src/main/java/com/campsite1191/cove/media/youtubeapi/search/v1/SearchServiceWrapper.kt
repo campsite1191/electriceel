@@ -1,6 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.search.v1
 
-import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.search.SearchTagStorage
 import com.campsite1191.cove.media.youtubeapi.search.v1.models.SearchResult
 

@@ -9,7 +9,7 @@ import android.widget.TextView
 import androidx.annotation.Nullable
 import androidx.leanback.widget.VerticalGridView
 import com.campsite1191.cove.R
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.SettingsItem
+import com.campsite1191.cove.model.SettingsItem
 import kotlin.math.max
 import kotlin.math.min
 

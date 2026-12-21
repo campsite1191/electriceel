@@ -1,4 +1,4 @@
-package com.campsite1191.cove.smartyoutubetv2.sabr
+package com.campsite1191.cove.media.sabr
 
 import org.junit.After
 import org.junit.Assert.assertEquals

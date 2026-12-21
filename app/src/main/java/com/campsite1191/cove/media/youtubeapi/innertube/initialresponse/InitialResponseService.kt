@@ -7,8 +7,8 @@ import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.conve
 import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.converter.JsonPathResponseBodyConverter
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
 import com.campsite1191.cove.media.googlecommon.common.js.JSInterpret
-import com.campsite1191.cove.sharedutils.helpers.Helpers
-import com.campsite1191.cove.sharedutils.okhttp.OkHttpManager
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.okhttp.OkHttpManager
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.innertube.models.PlayerResult
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoInfo

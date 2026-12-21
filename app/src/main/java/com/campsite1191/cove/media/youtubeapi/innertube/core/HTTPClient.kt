@@ -4,7 +4,7 @@ import android.net.Uri
 import androidx.core.net.toUri
 import com.campsite1191.cove.media.googlecommon.common.converters.gson.WithGson
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
-import com.campsite1191.cove.sharedutils.querystringparser.UrlEncodedQueryString
+import com.campsite1191.cove.util.querystringparser.UrlEncodedQueryString
 import com.campsite1191.cove.media.youtubeapi.app.ReloadPlaybackGate
 import com.campsite1191.cove.media.youtubeapi.innertube.models.InnertubeContext
 import com.campsite1191.cove.media.youtubeapi.innertube.models.PlayerResult

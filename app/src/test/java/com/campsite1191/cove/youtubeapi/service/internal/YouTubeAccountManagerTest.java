@@ -2,7 +2,7 @@ package com.campsite1191.cove.media.youtubeapi.service.internal;
 
 import com.campsite1191.cove.media.googlecommon.service.oauth.YouTubeAccount;
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account;
-import com.campsite1191.cove.sharedutils.helpers.Helpers;
+import com.campsite1191.cove.util.helpers.Helpers;
 
 import org.junit.Test;
 

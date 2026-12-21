@@ -1,6 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common
 
-import com.campsite1191.cove.sharedutils.prefs.SharedPreferencesBase
+import com.campsite1191.cove.util.prefs.SharedPreferencesBase
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import java.lang.ref.WeakReference
 

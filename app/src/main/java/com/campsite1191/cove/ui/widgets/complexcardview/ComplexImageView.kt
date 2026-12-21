@@ -13,8 +13,8 @@ import android.widget.RelativeLayout
 import android.widget.TextView
 import com.bumptech.glide.Glide
 import com.campsite1191.cove.R
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video
-import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
+import com.campsite1191.cove.model.Video
+import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.ui.widgets.embedplayer.EmbedPlayerView
 import com.campsite1191.cove.util.ViewUtil
 import java.lang.ref.WeakReference

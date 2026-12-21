@@ -1,4 +1,4 @@
-package com.campsite1191.cove.sharedutils.cronet
+package com.campsite1191.cove.util.cronet
 
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

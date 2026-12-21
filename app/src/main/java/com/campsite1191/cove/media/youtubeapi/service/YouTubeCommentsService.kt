@@ -2,7 +2,7 @@ package com.campsite1191.cove.media.youtubeapi.service
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.CommentsService
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.CommentGroup
-import com.campsite1191.cove.sharedutils.rx.RxHelper
+import com.campsite1191.cove.util.rx.RxHelper
 import com.campsite1191.cove.media.youtubeapi.comments.CommentsServiceInt
 import io.reactivex.Observable
 

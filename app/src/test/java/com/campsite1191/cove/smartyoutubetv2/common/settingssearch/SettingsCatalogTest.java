@@ -3,9 +3,9 @@ package com.campsite1191.cove.config.settingssearch;
 import android.app.Application;
 
 import com.campsite1191.cove.R;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.SettingsItem;
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
-import com.campsite1191.cove.smartyoutubetv2.common.misc.AppDataSourceManager;
+import com.campsite1191.cove.model.SettingsItem;
+import com.campsite1191.cove.presenter.AppDialogPresenter;
+import com.campsite1191.cove.manager.AppDataSourceManager;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;

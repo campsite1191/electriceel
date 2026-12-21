@@ -1,9 +1,9 @@
-package com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.track;
+package com.campsite1191.cove.playback.exoplayer.selector.track;
 
 import androidx.media3.common.Format;
 import androidx.media3.common.Metadata;
 import androidx.media3.common.MimeTypes;
-import com.campsite1191.cove.smartyoutubetv2.sabr.parser.models.SabrFormatMetadata;
+import com.campsite1191.cove.media.sabr.parser.models.SabrFormatMetadata;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;

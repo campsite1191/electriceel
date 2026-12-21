@@ -1,7 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.app.potokencloud2
 
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
-import com.campsite1191.cove.sharedutils.helpers.Helpers
+import com.campsite1191.cove.util.helpers.Helpers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 

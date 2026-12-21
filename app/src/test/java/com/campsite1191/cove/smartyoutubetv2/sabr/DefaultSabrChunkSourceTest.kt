@@ -1,4 +1,4 @@
-package com.campsite1191.cove.smartyoutubetv2.sabr
+package com.campsite1191.cove.media.sabr
 
 import androidx.media3.common.C
 import androidx.media3.common.Format
@@ -27,13 +27,13 @@ import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
 import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy.LoadErrorInfo
 import androidx.media3.exoplayer.upstream.LoaderErrorThrower
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.campsite1191.cove.smartyoutubetv2.sabr.manifest.AdaptationSet
-import com.campsite1191.cove.smartyoutubetv2.sabr.manifest.Period
-import com.campsite1191.cove.smartyoutubetv2.sabr.manifest.RangedUri
-import com.campsite1191.cove.smartyoutubetv2.sabr.manifest.Representation
-import com.campsite1191.cove.smartyoutubetv2.sabr.manifest.SabrManifest
-import com.campsite1191.cove.smartyoutubetv2.sabr.manifest.SegmentBase.SingleSegmentBase
-import com.campsite1191.cove.smartyoutubetv2.sabr.protos.videostreaming.StreamerContext.ClientInfo
+import com.campsite1191.cove.media.sabr.manifest.AdaptationSet
+import com.campsite1191.cove.media.sabr.manifest.Period
+import com.campsite1191.cove.media.sabr.manifest.RangedUri
+import com.campsite1191.cove.media.sabr.manifest.Representation
+import com.campsite1191.cove.media.sabr.manifest.SabrManifest
+import com.campsite1191.cove.media.sabr.manifest.SegmentBase.SingleSegmentBase
+import com.campsite1191.cove.media.sabr.protos.videostreaming.StreamerContext.ClientInfo
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

@@ -1,10 +1,10 @@
-package com.campsite1191.cove.adapter
+package com.campsite1191.cove.browse.adapter
 
 import android.app.Application
 import androidx.leanback.widget.Presenter
 import androidx.leanback.widget.PresenterSelector
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.VideoGroup
+import com.campsite1191.cove.model.Video
+import com.campsite1191.cove.model.VideoGroup
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

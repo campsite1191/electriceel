@@ -34,11 +34,11 @@ import androidx.leanback.widget.SpeechOrbView
 import androidx.leanback.widget.SpeechRecognitionCallback
 import androidx.leanback.widget.VerticalGridView
 import com.campsite1191.cove.BuildConfig
-import com.campsite1191.cove.sharedutils.helpers.Helpers
-import com.campsite1191.cove.sharedutils.helpers.KeyHelpers
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.SearchPresenter
-import com.campsite1191.cove.smartyoutubetv2.common.utils.MicPermission
-import com.campsite1191.cove.smartyoutubetv2.common.utils.TypingCorrection
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.helpers.KeyHelpers
+import com.campsite1191.cove.presenter.SearchPresenter
+import com.campsite1191.cove.util.MicPermission
+import com.campsite1191.cove.util.TypingCorrection
 
 /**
  * A fragment to handle searches. An application will supply an implementation

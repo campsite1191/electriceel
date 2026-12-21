@@ -1,7 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.next.v2.mock
 
 import co.infinum.retromock.Retromock
-import com.campsite1191.cove.sharedutils.TestHelpers
+import com.campsite1191.cove.util.TestHelpers
 import com.campsite1191.cove.media.googlecommon.common.converters.gson.GsonConverterFactory
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 

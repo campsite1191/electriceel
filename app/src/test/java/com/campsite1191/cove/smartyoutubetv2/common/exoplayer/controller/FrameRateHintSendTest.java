@@ -1,12 +1,12 @@
-package com.campsite1191.cove.smartyoutubetv2.common.exoplayer.controller;
+package com.campsite1191.cove.playback.exoplayer.controller;
 
 import androidx.media3.common.C;
 import androidx.media3.exoplayer.ExoPlaybackException;
 import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector;
-import com.campsite1191.cove.smartyoutubetv2.common.autoframerate.VideoFrameRateHint;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.listener.PlayerEventListener;
-import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.renderer.DebugInfoMediaCodecVideoRenderer;
+import com.campsite1191.cove.playback.autoframerate.VideoFrameRateHint;
+import com.campsite1191.cove.playback.models.listener.PlayerEventListener;
+import com.campsite1191.cove.playback.exoplayer.renderer.DebugInfoMediaCodecVideoRenderer;
 
 import org.junit.After;
 import org.junit.Test;

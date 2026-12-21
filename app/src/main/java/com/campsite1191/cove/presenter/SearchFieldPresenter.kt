@@ -9,11 +9,11 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import androidx.leanback.widget.Presenter
-import com.campsite1191.cove.sharedutils.helpers.Helpers
+import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.config.prefs.MainUIData
-import com.campsite1191.cove.smartyoutubetv2.common.utils.TypingCorrection
+import com.campsite1191.cove.util.TypingCorrection
 import com.campsite1191.cove.R
-import com.campsite1191.cove.ui.browse.video.GridFragmentHelper
+import com.campsite1191.cove.browse.ui.video.GridFragmentHelper
 import com.campsite1191.cove.util.ViewUtil
 
 class SearchFieldPresenter : Presenter() {

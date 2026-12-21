@@ -1,6 +1,6 @@
-package com.campsite1191.cove.sharedutils.okhttp
+package com.campsite1191.cove.util.okhttp
 
-import com.campsite1191.cove.sharedutils.okhttp.interceptors.RequestScopeInterceptor
+import com.campsite1191.cove.util.okhttp.interceptors.RequestScopeInterceptor
 import okhttp3.OkHttpClient
 import org.junit.Assert.assertTrue
 import org.junit.Test

@@ -46,7 +46,7 @@
         android:orientation="vertical"
         android:visibility="invisible">
 
-        <com.campsite1191.cove.ui.mod.leanback.playerglue.seekpreview.ThumbsBar
+        <com.campsite1191.cove.playback.ui.playerglue.seekpreview.ThumbsBar
             android:id="@+id/thumbs_row"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -68,7 +68,7 @@
         android:layout_height="@dimen/modern_player_transport_height"
         android:layout_gravity="bottom" />
 
-    <com.campsite1191.cove.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowView
+    <com.campsite1191.cove.playback.ui.playerglue.tweaks.PlaybackTransportRowView
         android:id="@+id/transport_row"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -204,5 +204,5 @@
                 android:layout_gravity="center_horizontal"
                 android:clipChildren="false" />
         </FrameLayout>
-    </com.campsite1191.cove.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowView>
+    </com.campsite1191.cove.playback.ui.playerglue.tweaks.PlaybackTransportRowView>
 </com.campsite1191.cove.ui.modern.playback.ModernTransportRowLayout>

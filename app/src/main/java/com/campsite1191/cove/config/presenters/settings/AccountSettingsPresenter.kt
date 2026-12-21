@@ -5,23 +5,23 @@ import android.content.Context
 import android.graphics.drawable.Drawable
 import android.text.TextUtils
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
-import com.campsite1191.cove.sharedutils.helpers.Helpers
-import com.campsite1191.cove.sharedutils.helpers.MessageHelpers
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.R
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.OptionItem
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.AppDialogPresenter
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.BrowsePresenter
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.YTSignInPresenter
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.base.BasePresenter
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs.AccountSelectionPresenter
-import com.campsite1191.cove.smartyoutubetv2.common.misc.MediaServiceManager
+import com.campsite1191.cove.playback.models.ui.OptionItem
+import com.campsite1191.cove.playback.models.ui.UiOptionItem
+import com.campsite1191.cove.presenter.AppDialogPresenter
+import com.campsite1191.cove.presenter.BrowsePresenter
+import com.campsite1191.cove.presenter.YTSignInPresenter
+import com.campsite1191.cove.presenter.base.BasePresenter
+import com.campsite1191.cove.presenter.dialogs.AccountSelectionPresenter
+import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.config.prefs.AccountsData
 import com.campsite1191.cove.config.prefs.AppPrefs
-import com.campsite1191.cove.smartyoutubetv2.common.utils.AppDialogUtil
-import com.campsite1191.cove.smartyoutubetv2.common.utils.GlideIconFetcher
-import com.campsite1191.cove.smartyoutubetv2.common.utils.PasswordDialog
-import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
+import com.campsite1191.cove.util.AppDialogUtil
+import com.campsite1191.cove.util.GlideIconFetcher
+import com.campsite1191.cove.util.PasswordDialog
+import com.campsite1191.cove.util.Utils
 
 class AccountSettingsPresenter(context: Context) : BasePresenter<Void>(context) {
     private val mMediaServiceManager: MediaServiceManager = MediaServiceManager.instance()

@@ -1,6 +1,6 @@
 package com.campsite1191.cove.ui.modern.compose
 
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video
+import com.campsite1191.cove.model.Video
 
 /**
  * Stable keys for a list of videos in a lazy list: their ids, numbered when one repeats (a lazy

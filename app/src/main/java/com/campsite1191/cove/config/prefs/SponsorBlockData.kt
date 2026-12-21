@@ -3,10 +3,10 @@ package com.campsite1191.cove.config.prefs
 import android.annotation.SuppressLint
 import android.content.Context
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.SponsorSegment
-import com.campsite1191.cove.sharedutils.helpers.Helpers
-import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences
+import com.campsite1191.cove.util.helpers.Helpers
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.R
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.controllers.SponsorBlockController.SegmentAction
+import com.campsite1191.cove.playback.models.controllers.SponsorBlockController.SegmentAction
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
 import java.util.Collections
 import java.util.LinkedHashSet

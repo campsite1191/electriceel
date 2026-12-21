@@ -2,7 +2,7 @@ package com.campsite1191.cove.media.youtubeapi.app.playerdata
 
 import com.eclipsesource.v8.V8ScriptExecutionException
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
-import com.campsite1191.cove.sharedutils.helpers.Helpers
+import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.YouTubeInfoExtractor
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.impl.V8ChallengeProvider
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.provider.ChallengeInput

@@ -1,4 +1,4 @@
-package com.campsite1191.cove.sharedutils.helpers
+package com.campsite1191.cove.util.helpers
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals

@@ -1,18 +1,18 @@
-package com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.controllers;
+package com.campsite1191.cove.playback.models.controllers;
 
 import android.content.Context;
 import android.os.Looper;
 import android.os.SystemClock;
 
-import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Playlist;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants;
-import com.campsite1191.cove.smartyoutubetv2.common.app.views.PlaybackView;
-import com.campsite1191.cove.smartyoutubetv2.common.misc.VideoCategoryManager;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
+import com.campsite1191.cove.model.Playlist;
+import com.campsite1191.cove.model.Video;
+import com.campsite1191.cove.playback.models.manager.PlayerConstants;
+import com.campsite1191.cove.view.PlaybackView;
+import com.campsite1191.cove.manager.VideoCategoryManager;
 import com.campsite1191.cove.config.prefs.MusicAutoplayData;
 import com.campsite1191.cove.config.prefs.PlayerData;
-import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils;
+import com.campsite1191.cove.util.Utils;
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData;
 
 import org.junit.After;

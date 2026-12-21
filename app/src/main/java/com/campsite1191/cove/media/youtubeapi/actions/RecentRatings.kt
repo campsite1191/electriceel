@@ -1,6 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.actions
 
-import com.campsite1191.cove.sharedutils.helpers.Helpers
+import com.campsite1191.cove.util.helpers.Helpers
 import java.util.HashMap
 
 /**

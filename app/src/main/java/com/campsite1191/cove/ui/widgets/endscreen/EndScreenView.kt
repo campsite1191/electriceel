@@ -25,7 +25,7 @@ import androidx.annotation.Nullable
 import com.bumptech.glide.Glide
 import com.campsite1191.cove.R
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.EndScreenItem
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.EndScreenPlacement
+import com.campsite1191.cove.playback.models.ui.EndScreenPlacement
 import java.util.ArrayList
 import java.util.HashMap
 

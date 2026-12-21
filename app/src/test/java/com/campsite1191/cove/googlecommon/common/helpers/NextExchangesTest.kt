@@ -1,7 +1,7 @@
 package com.campsite1191.cove.media.googlecommon.common.helpers
 
 import android.os.SystemClock
-import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import okhttp3.Connection
 import okhttp3.EventListener
 import okhttp3.Handshake

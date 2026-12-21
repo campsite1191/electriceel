@@ -26,7 +26,7 @@ import androidx.annotation.Nullable
 import com.bumptech.glide.Glide
 import com.campsite1191.cove.R
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.InfoCardItem
-import com.campsite1191.cove.sharedutils.helpers.Helpers
+import com.campsite1191.cove.util.helpers.Helpers
 
 /**
  * The teaser of an info card over the video (see InfoCardController), at the top end of the video's frame, below the corner clock when

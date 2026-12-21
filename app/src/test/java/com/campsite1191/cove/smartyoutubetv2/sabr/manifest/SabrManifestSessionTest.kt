@@ -1,9 +1,9 @@
-package com.campsite1191.cove.smartyoutubetv2.sabr.manifest
+package com.campsite1191.cove.media.sabr.manifest
 
 import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
-import com.campsite1191.cove.smartyoutubetv2.sabr.protos.videostreaming.VideoPlaybackAbrRequest
+import com.campsite1191.cove.media.sabr.protos.videostreaming.VideoPlaybackAbrRequest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

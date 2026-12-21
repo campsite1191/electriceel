@@ -1,4 +1,4 @@
-package com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.controllers;
+package com.campsite1191.cove.playback.models.controllers;
 
 import androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException;
 import androidx.media3.datasource.HttpDataSource.HttpDataSourceException;
@@ -18,22 +18,22 @@ import com.campsite1191.cove.diagnostics.LoadsInFlight;
 import androidx.media3.common.Format;
 import androidx.media3.exoplayer.audio.AudioSink;
 import androidx.media3.datasource.cronet.CronetDataSource;
-import com.campsite1191.cove.smartyoutubetv2.sabr.SabrRefusedRequest;
-import com.campsite1191.cove.smartyoutubetv2.sabr.parser.exceptions.BrokenPartError;
-import com.campsite1191.cove.smartyoutubetv2.sabr.parser.exceptions.PoTokenError;
-import com.campsite1191.cove.smartyoutubetv2.sabr.parser.exceptions.SabrProtocolError;
-import com.campsite1191.cove.smartyoutubetv2.sabr.parser.exceptions.SabrReloadPlayerError;
-import com.campsite1191.cove.smartyoutubetv2.sabr.parser.exceptions.UnknownPartError;
-import com.campsite1191.cove.smartyoutubetv2.sabr.parser.parts.PoTokenStatusSabrPart.PoTokenStatus;
+import com.campsite1191.cove.media.sabr.SabrRefusedRequest;
+import com.campsite1191.cove.media.sabr.parser.exceptions.BrokenPartError;
+import com.campsite1191.cove.media.sabr.parser.exceptions.PoTokenError;
+import com.campsite1191.cove.media.sabr.parser.exceptions.SabrProtocolError;
+import com.campsite1191.cove.media.sabr.parser.exceptions.SabrReloadPlayerError;
+import com.campsite1191.cove.media.sabr.parser.exceptions.UnknownPartError;
+import com.campsite1191.cove.media.sabr.parser.parts.PoTokenStatusSabrPart.PoTokenStatus;
 import androidx.media3.datasource.DataSpec;
 import androidx.media3.datasource.HttpDataSource;
 import androidx.media3.datasource.HttpDataSource;
 import androidx.media3.exoplayer.upstream.Loader;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata;
 import com.campsite1191.cove.R;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.listener.PlayerEventListener;
-import com.campsite1191.cove.smartyoutubetv2.common.app.views.PlaybackView;
+import com.campsite1191.cove.model.Video;
+import com.campsite1191.cove.playback.models.listener.PlayerEventListener;
+import com.campsite1191.cove.view.PlaybackView;
 import com.campsite1191.cove.diagnostics.AudioTracksSinceBoot;
 import com.campsite1191.cove.diagnostics.Connections;
 import com.campsite1191.cove.diagnostics.FormatAttempts;
@@ -49,19 +49,19 @@ import com.campsite1191.cove.diagnostics.ProtectionStatuses;
 import com.campsite1191.cove.diagnostics.RendererWaits;
 import com.campsite1191.cove.diagnostics.VideoDecoderState;
 import com.campsite1191.cove.diagnostics.VideoStarts;
-import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.other.FrameDropCodecs;
-import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.other.TunnelingFallback;
-import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.FormatItem;
-import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.renderer.DebugInfoMediaCodecVideoRenderer;
-import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.TrackSelectorManager;
-import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUtil;
-import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
-import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem;
-import com.campsite1191.cove.smartyoutubetv2.common.misc.MediaServiceManager;
+import com.campsite1191.cove.playback.exoplayer.other.FrameDropCodecs;
+import com.campsite1191.cove.playback.exoplayer.other.TunnelingFallback;
+import com.campsite1191.cove.playback.exoplayer.selector.FormatItem;
+import com.campsite1191.cove.playback.exoplayer.renderer.DebugInfoMediaCodecVideoRenderer;
+import com.campsite1191.cove.playback.exoplayer.selector.TrackSelectorManager;
+import com.campsite1191.cove.playback.exoplayer.selector.TrackSelectorUtil;
+import com.campsite1191.cove.playback.exoplayer.selector.track.MediaTrack;
+import com.campsite1191.cove.playback.exoplayer.selector.ExoFormatItem;
+import com.campsite1191.cove.manager.MediaServiceManager;
 import com.campsite1191.cove.config.prefs.PlayerData;
 import com.campsite1191.cove.config.prefs.PlayerTweaksData;
-import com.campsite1191.cove.smartyoutubetv2.common.utils.NetworkEngineFallback;
-import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils;
+import com.campsite1191.cove.util.NetworkEngineFallback;
+import com.campsite1191.cove.util.Utils;
 import com.campsite1191.cove.media.youtubeapi.app.PoTokenGate;
 import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.ClientAttempts;
 
@@ -3531,7 +3531,7 @@ public class ErrorFixerControllerTest {
         assertEquals(2560, format.getWidth());
         assertEquals(1440, format.getHeight());
         assertEquals(null, format.getTrack().format.id);
-        assertEquals("vp9", com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUtil.codecNameShort(format.getTrack().format.codecs));
+        assertEquals("vp9", com.campsite1191.cove.playback.exoplayer.selector.TrackSelectorUtil.codecNameShort(format.getTrack().format.codecs));
     }
 
     /**
@@ -5016,12 +5016,12 @@ public class ErrorFixerControllerTest {
             }
         };
         DataSource source = LoadsInFlight.track(new BlankDataSource());
-        com.campsite1191.cove.smartyoutubetv2.common.exoplayer.other.CurrentLoad.setCurrentLoad(chunk, Thread.currentThread());
+        com.campsite1191.cove.playback.exoplayer.other.CurrentLoad.setCurrentLoad(chunk, Thread.currentThread());
 
         try {
             source.open(spec);
         } finally {
-            com.campsite1191.cove.smartyoutubetv2.common.exoplayer.other.CurrentLoad.setCurrentLoad(null, null);
+            com.campsite1191.cove.playback.exoplayer.other.CurrentLoad.setCurrentLoad(null, null);
         }
 
         return source;

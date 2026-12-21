@@ -1,9 +1,9 @@
-package com.campsite1191.cove.smartyoutubetv2.common.misc;
+package com.campsite1191.cove.manager;
 
 import android.content.Context;
 
-import com.campsite1191.cove.sharedutils.prefs.GlobalPreferences;
-import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
+import com.campsite1191.cove.util.Utils;
 
 import org.junit.After;
 import org.junit.Before;

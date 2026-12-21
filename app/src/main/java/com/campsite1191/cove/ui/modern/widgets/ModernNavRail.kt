@@ -27,9 +27,9 @@ import com.bumptech.glide.load.engine.GlideException
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.Target
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.BrowseSection
-import com.campsite1191.cove.smartyoutubetv2.common.utils.ImageRefresh
-import com.campsite1191.cove.smartyoutubetv2.common.utils.NetworkReturn
+import com.campsite1191.cove.model.BrowseSection
+import com.campsite1191.cove.util.ImageRefresh
+import com.campsite1191.cove.util.NetworkReturn
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.modern.browse.RailModel
 import com.campsite1191.cove.ui.modern.common.ModernColorScheme

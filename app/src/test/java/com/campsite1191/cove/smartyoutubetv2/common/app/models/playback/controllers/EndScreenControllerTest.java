@@ -1,8 +1,8 @@
-package com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.controllers;
+package com.campsite1191.cove.playback.models.controllers;
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.EndScreenItem;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video;
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.EndScreenPlacement;
+import com.campsite1191.cove.model.Video;
+import com.campsite1191.cove.playback.models.ui.EndScreenPlacement;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;

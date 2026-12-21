@@ -1,6 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common
 
-import com.campsite1191.cove.sharedutils.okhttp.OkHttpManager
+import com.campsite1191.cove.util.okhttp.OkHttpManager
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.provider.InfoExtractorError
 import kotlinx.coroutines.delay
 import okhttp3.Request

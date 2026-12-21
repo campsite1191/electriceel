@@ -7,15 +7,15 @@ import android.util.Log
 import android.view.KeyEvent
 import androidx.fragment.app.Fragment
 import com.campsite1191.cove.R
-import com.campsite1191.cove.sharedutils.helpers.KeyHelpers
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.AppDialogPresenter
-import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.PlaybackPresenter
-import com.campsite1191.cove.smartyoutubetv2.common.app.views.AppDialogView
-import com.campsite1191.cove.smartyoutubetv2.common.app.views.PlaybackView
-import com.campsite1191.cove.smartyoutubetv2.common.app.views.ViewManager
-import com.campsite1191.cove.smartyoutubetv2.common.misc.MotherActivity
+import com.campsite1191.cove.util.helpers.KeyHelpers
+import com.campsite1191.cove.presenter.AppDialogPresenter
+import com.campsite1191.cove.presenter.PlaybackPresenter
+import com.campsite1191.cove.view.AppDialogView
+import com.campsite1191.cove.view.PlaybackView
+import com.campsite1191.cove.view.ViewManager
+import com.campsite1191.cove.manager.MotherActivity
 import com.campsite1191.cove.config.prefs.MainUIData
-import com.campsite1191.cove.ui.playback.PlaybackActivity
+import com.campsite1191.cove.playback.ui.PlaybackActivity
 
 open class AppDialogActivity : MotherActivity() {
     private var fragment: AppDialogView? = null

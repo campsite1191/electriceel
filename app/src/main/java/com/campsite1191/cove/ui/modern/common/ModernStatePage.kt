@@ -10,11 +10,11 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.ScrollView
 import android.widget.TextView
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.errors.CategoryEmptyError
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.errors.ErrorFragmentData
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.errors.SignInError
-import com.campsite1191.cove.smartyoutubetv2.common.app.models.errors.UpdateFoundData
-import com.campsite1191.cove.smartyoutubetv2.common.utils.ErrorMessages
+import com.campsite1191.cove.model.errors.CategoryEmptyError
+import com.campsite1191.cove.model.errors.ErrorFragmentData
+import com.campsite1191.cove.model.errors.SignInError
+import com.campsite1191.cove.model.errors.UpdateFoundData
+import com.campsite1191.cove.util.ErrorMessages
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.common.UpdateChangelog
 

@@ -2,7 +2,7 @@ package com.campsite1191.cove.media.youtubeapi.app.potokencloud
 
 import com.google.gson.Gson
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
-import com.campsite1191.cove.sharedutils.helpers.Helpers
+import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.media.youtubeapi.app.potoken.PoTokenService
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.tests.TestHelpers

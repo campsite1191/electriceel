@@ -8,7 +8,7 @@ import androidx.annotation.VisibleForTesting
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
 import androidx.media3.exoplayer.upstream.Loader
-import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.other.CurrentLoad
+import com.campsite1191.cove.playback.exoplayer.other.CurrentLoad
 import androidx.media3.datasource.TransferListener
 
 import org.json.JSONArray

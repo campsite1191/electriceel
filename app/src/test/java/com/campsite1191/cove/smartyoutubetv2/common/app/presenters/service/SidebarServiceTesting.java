@@ -1,4 +1,4 @@
-package com.campsite1191.cove.smartyoutubetv2.common.app.presenters.service;
+package com.campsite1191.cove.presenter.service;
 
 /**
  * For the tests of other packages that make the sidebar (e.g. by building the settings panels): drops it when they're done, so it

@@ -1,4 +1,4 @@
-package com.campsite1191.cove.smartyoutubetv2.sabr.parser.ump
+package com.campsite1191.cove.media.sabr.parser.ump
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

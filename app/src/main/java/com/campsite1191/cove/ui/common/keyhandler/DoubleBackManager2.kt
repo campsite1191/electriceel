@@ -1,7 +1,7 @@
 package com.campsite1191.cove.ui.common.keyhandler
 
 import android.content.Context
-import com.campsite1191.cove.sharedutils.helpers.MessageHelpers
+import com.campsite1191.cove.util.helpers.MessageHelpers
 
 class DoubleBackManager2(private val context: Context) {
     private var repeatCount = 0

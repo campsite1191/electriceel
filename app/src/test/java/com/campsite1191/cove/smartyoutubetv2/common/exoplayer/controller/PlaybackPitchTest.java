@@ -1,4 +1,4 @@
-package com.campsite1191.cove.smartyoutubetv2.common.exoplayer.controller;
+package com.campsite1191.cove.playback.exoplayer.controller;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
