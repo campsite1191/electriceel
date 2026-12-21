@@ -1,22 +1,29 @@
 package com.campsite1191.cove.presenter
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
 import com.campsite1191.cove.media.googleapi.oauth2.impl.GoogleSignInService
 import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.ErrorMessages
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.Job
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
-class GoogleSignInPresenter private constructor(context: Context) : SignInPresenter(context) {
-    private val signInService: GoogleSignInService = GoogleSignInService.instance()
+@Singleton
+class GoogleSignInPresenter @Inject constructor(
+    @ApplicationContext context: Context,
+    private val signInService: GoogleSignInService,
+) : SignInPresenter(context) {
     private var signInAction: Job? = null
     private var callback: Runnable? = null
 
     fun unhold() {
         Coroutines.disposeActions(signInAction)
-        instance = null
+        // A singleton can't be dropped as the old instance(context) did: reset what a recreated instance used to reset.
+        callback = null
+        resetWaiting()
     }
 
     override fun onViewDestroyed() {
@@ -69,17 +76,5 @@ class GoogleSignInPresenter private constructor(context: Context) : SignInPresen
 
     companion object {
         private const val TAG = "GoogleSignInPresenter"
-
-        @SuppressLint("StaticFieldLeak")
-        private var instance: GoogleSignInPresenter? = null
-
-        @JvmStatic
-        fun instance(context: Context?): GoogleSignInPresenter {
-            val current = instance ?: GoogleSignInPresenter(checkNotNull(context)).also { instance = it }
-
-            current.context = context
-
-            return current
-        }
     }
 }

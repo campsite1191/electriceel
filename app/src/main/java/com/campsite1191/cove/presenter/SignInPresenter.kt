@@ -1,6 +1,7 @@
 package com.campsite1191.cove.presenter
 
 import android.content.Context
+import com.campsite1191.cove.di.GoogleSignInEntryPoint
 import com.campsite1191.cove.di.YTSignInEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.view.SignInView
@@ -22,9 +23,9 @@ open class SignInPresenter @Inject constructor(
         }
 
         val context = checkNotNull(context) { "No context" }
-        // The entry point: the base can't inject its own subclass (see YTSignInEntryPoint).
+        // The entry points: the base can't inject its own subclasses (see YTSignInEntryPoint, GoogleSignInEntryPoint).
         val ytPresenter = YTSignInEntryPoint.from(context)
-        val googlePresenter = GoogleSignInPresenter.instance(context)
+        val googlePresenter = GoogleSignInEntryPoint.from(context)
 
         presenter = if (ytPresenter.isWaiting()) {
             ytPresenter
@@ -47,7 +48,7 @@ open class SignInPresenter @Inject constructor(
     fun onViewRestarted(): Boolean {
         val context = checkNotNull(context) { "No context" }
 
-        if (!YTSignInEntryPoint.from(context).isWaiting() && !GoogleSignInPresenter.instance(context).isWaiting()) {
+        if (!YTSignInEntryPoint.from(context).isWaiting() && !GoogleSignInEntryPoint.from(context).isWaiting()) {
             return false
         }
 
