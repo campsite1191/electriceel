@@ -88,6 +88,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
     private val railModel = RailModel()
     private val handler = Handler(Looper.getMainLooper())
     @Inject lateinit var presenter: BrowsePresenter
+    @Inject lateinit var ytSignInPresenter: YTSignInPresenter
     private lateinit var shellView: ComposeView
     private lateinit var shellController: ModernShellController
     private lateinit var shellState: ModernShellState
@@ -816,7 +817,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
 
                 override fun onAddAccount() {
                     hideAccountPicker()
-                    YTSignInPresenter.instance(context).start()
+                    ytSignInPresenter.also { it.context = context }.start()
                 }
             })
             // Below the rail, like the reference

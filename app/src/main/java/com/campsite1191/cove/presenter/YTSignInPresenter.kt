@@ -1,23 +1,29 @@
 package com.campsite1191.cove.presenter
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
-import com.campsite1191.cove.media.mediaserviceinterfaces.ServiceManager
+import com.campsite1191.cove.media.mediaserviceinterfaces.SignInService
 import com.campsite1191.cove.util.coroutines.Coroutines
-import com.campsite1191.cove.di.AccountSelectionEntryPoint
 import com.campsite1191.cove.util.ErrorMessages
-import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
+import com.campsite1191.cove.presenter.dialogs.AccountSelectionPresenter
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.Job
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 
-class YTSignInPresenter private constructor(context: Context) : SignInPresenter(context) {
-    private val service: ServiceManager = YouTubeServiceManager.instance()
+@Singleton
+class YTSignInPresenter @Inject constructor(
+    @ApplicationContext context: Context,
+    private val signInService: SignInService,
+    private val accountSelectionPresenter: AccountSelectionPresenter,
+) : SignInPresenter(context) {
     private var signInAction: Job? = null
 
     fun unhold() {
         Coroutines.disposeActions(signInAction)
-        instance = null
+        // A singleton can't be dropped as the old instance(context) did: reset what a recreated instance used to reset.
+        resetWaiting()
     }
 
     override fun onViewDestroyed() {
@@ -36,7 +42,7 @@ class YTSignInPresenter private constructor(context: Context) : SignInPresenter(
     }
 
     private fun updateUserCode() {
-        signInAction = service.getSignInService().signInObserve()
+        signInAction = signInService.signInObserve()
             .subscribe(
                 { userCode ->
                     view?.showCode(
@@ -55,7 +61,7 @@ class YTSignInPresenter private constructor(context: Context) : SignInPresenter(
 
                     val context = context
                     if (context != null) {
-                        AccountSelectionEntryPoint.from(context).show(true)
+                        accountSelectionPresenter.also { it.context = context }.show(true)
                     }
                 }
             )
@@ -67,17 +73,5 @@ class YTSignInPresenter private constructor(context: Context) : SignInPresenter(
         private const val QR_SIGN_IN_URL = "https://youtube.com/qr/activate/"
         //private static final String SIGN_IN_URL = "https://youtube.com/tv/activate"; // 18+, no search history
         //private static final String SIGN_IN_URL = "https://youtube.com/activate"; // age restricted, supports search history
-
-        @SuppressLint("StaticFieldLeak")
-        private var instance: YTSignInPresenter? = null
-
-        @JvmStatic
-        fun instance(context: Context?): YTSignInPresenter {
-            val current = instance ?: YTSignInPresenter(checkNotNull(context)).also { instance = it }
-
-            current.context = context
-
-            return current
-        }
     }
 }

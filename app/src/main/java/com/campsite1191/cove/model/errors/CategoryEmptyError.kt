@@ -3,7 +3,7 @@ package com.campsite1191.cove.model.errors
 import android.content.Context
 import androidx.annotation.Nullable
 import com.campsite1191.cove.R
-import com.campsite1191.cove.presenter.YTSignInPresenter
+import com.campsite1191.cove.di.YTSignInEntryPoint
 import com.campsite1191.cove.util.ErrorMessages
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.util.helpers.Helpers
@@ -13,7 +13,7 @@ class CategoryEmptyError(private val mContext: Context, @Nullable private val mE
         get() = mError
 
     override fun onAction() {
-        YTSignInPresenter.instance(mContext).start()
+        YTSignInEntryPoint.from(mContext).start()
     }
 
     override val message: String

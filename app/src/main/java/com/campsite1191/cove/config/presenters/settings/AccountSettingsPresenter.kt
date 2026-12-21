@@ -13,7 +13,7 @@ import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.di.BrowseEntryPoint
-import com.campsite1191.cove.presenter.YTSignInPresenter
+import com.campsite1191.cove.di.YTSignInEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.di.AccountSelectionEntryPoint
 import com.campsite1191.cove.manager.MediaServiceManager
@@ -147,7 +147,7 @@ class AccountSettingsPresenter(context: Context) : BasePresenter<Void>(context) 
 
     private fun appendSignInButton(settingsPresenter: AppDialogPresenter) {
         settingsPresenter.appendSingleButton(
-            UiOptionItem.from(context!!.getString(R.string.dialog_add_account)) { YTSignInPresenter.instance(context).start() }
+            UiOptionItem.from(context!!.getString(R.string.dialog_add_account)) { YTSignInEntryPoint.from(context).start() }
         )
     }
 

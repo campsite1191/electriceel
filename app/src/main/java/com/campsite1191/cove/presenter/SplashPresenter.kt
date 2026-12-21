@@ -48,6 +48,7 @@ class SplashPresenter @Inject constructor(
     private val mAiSListManager: Lazy<AiSListManager>,
     // Lazy: created when the background tasks run, as before
     private val mBlockedChannelResolver: Lazy<BlockedChannelResolver>,
+    private val mYTSignInPresenter: YTSignInPresenter,
 ) : BasePresenter<SplashView>(context) {
     private var mRunPerInstance = false
 
@@ -340,7 +341,7 @@ class SplashPresenter @Inject constructor(
         // another device, the sign-in screen shows a new one to do it with (4Z0TV6X2 #1, #2: two codes were played as videos)
         mIntentChain.add { intent ->
             if (IntentExtractor.isSignInUrl(intent)) {
-                YTSignInPresenter.instance(context).start()
+                mYTSignInPresenter.also { it.context = context }.start()
                 return@add true
             }
 

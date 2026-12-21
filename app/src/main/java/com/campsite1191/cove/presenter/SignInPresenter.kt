@@ -1,6 +1,7 @@
 package com.campsite1191.cove.presenter
 
 import android.content.Context
+import com.campsite1191.cove.di.YTSignInEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.view.SignInView
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -21,7 +22,8 @@ open class SignInPresenter @Inject constructor(
         }
 
         val context = checkNotNull(context) { "No context" }
-        val ytPresenter = YTSignInPresenter.instance(context)
+        // The entry point: the base can't inject its own subclass (see YTSignInEntryPoint).
+        val ytPresenter = YTSignInEntryPoint.from(context)
         val googlePresenter = GoogleSignInPresenter.instance(context)
 
         presenter = if (ytPresenter.isWaiting()) {
@@ -45,7 +47,7 @@ open class SignInPresenter @Inject constructor(
     fun onViewRestarted(): Boolean {
         val context = checkNotNull(context) { "No context" }
 
-        if (!YTSignInPresenter.instance(context).isWaiting() && !GoogleSignInPresenter.instance(context).isWaiting()) {
+        if (!YTSignInEntryPoint.from(context).isWaiting() && !GoogleSignInPresenter.instance(context).isWaiting()) {
             return false
         }
 
@@ -60,6 +62,10 @@ open class SignInPresenter @Inject constructor(
 
     private fun doWait(doWait: Boolean) {
         waiting = doWait
+    }
+
+    protected fun resetWaiting() {
+        doWait(false)
     }
 
     protected fun isWaiting(): Boolean = waiting
