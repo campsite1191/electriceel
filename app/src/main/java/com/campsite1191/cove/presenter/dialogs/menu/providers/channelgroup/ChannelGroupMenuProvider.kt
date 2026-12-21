@@ -20,7 +20,7 @@ import com.campsite1191.cove.presenter.service.SidebarService
 import com.campsite1191.cove.manager.CollaborationManager
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.di.MediaServiceEntryPoint
-import com.campsite1191.cove.manager.SubscriptionsManager
+import com.campsite1191.cove.di.SubscriptionsEntryPoint
 import com.campsite1191.cove.util.ErrorMessages
 import com.campsite1191.cove.util.SimpleEditDialog
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
@@ -135,7 +135,7 @@ class ChannelGroupMenuProvider(context: Context, idx: Int) : ContextMenuProvider
             }
         }
 
-        val subscribedName = SubscriptionsManager.instance(context).getName(channelId)
+        val subscribedName = SubscriptionsEntryPoint.from(context).getName(channelId)
 
         if (subscribedName != null) {
             return subscribedName

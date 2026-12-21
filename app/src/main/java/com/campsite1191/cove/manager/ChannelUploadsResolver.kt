@@ -10,6 +10,7 @@ import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.di.ChannelUploadsEntryPoint
+import com.campsite1191.cove.di.SubscriptionsEntryPoint
 import com.campsite1191.cove.util.LoadingManager
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import kotlinx.coroutines.async
@@ -102,10 +103,10 @@ class ChannelUploadsResolver private constructor() {
             val name = getName(cardItem)
             LoadingManager.showLoading(context, true)
 
-            sResolveAction = SubscriptionsManager.instance(context).resolve()
+            sResolveAction = SubscriptionsEntryPoint.from(context).resolve()
                 .take(1)
                 .flatMapConcat {
-                    val channelId = findSubscribedId(SubscriptionsManager.instance(context).getChannelIds(name))
+                    val channelId = findSubscribedId(SubscriptionsEntryPoint.from(context).getChannelIds(name))
 
                     if (channelId != null) flowOf(Result.of(channelId)) else resolveByUploads(context, cardItem, name)
                 }
@@ -136,7 +137,7 @@ class ChannelUploadsResolver private constructor() {
             val name = getName(cardItem)
             LoadingManager.showLoading(context, true)
 
-            sResolveAction = SubscriptionsManager.instance(context).resolve()
+            sResolveAction = SubscriptionsEntryPoint.from(context).resolve()
                 .take(1)
                 .flatMapConcat {
                     val uploads = ChannelUploadsEntryPoint.from(context!!).obtainUploadsObservable(cardItem)
@@ -188,7 +189,7 @@ class ChannelUploadsResolver private constructor() {
                 return flowOf(Result.of(card.channelId))
             }
 
-            val channelId = findSubscribedId(SubscriptionsManager.instance(context).getChannelIds(name))
+            val channelId = findSubscribedId(SubscriptionsEntryPoint.from(context).getChannelIds(name))
 
             return if (channelId != null) flowOf(Result.of(channelId)) else resolveByGroup(group, card, name)
         }

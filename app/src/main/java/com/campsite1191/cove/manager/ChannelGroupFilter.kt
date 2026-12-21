@@ -2,6 +2,7 @@ package com.campsite1191.cove.manager
 
 import android.content.Context
 
+import com.campsite1191.cove.di.SubscriptionsEntryPoint
 import com.campsite1191.cove.presenter.dialogs.menu.providers.channelgroup.ChannelGroupServiceWrapper
 import com.campsite1191.cove.config.prefs.ChannelGroupFilterData
 
@@ -33,8 +34,9 @@ class ChannelGroupFilter private constructor() {
             }
 
             val channelGroupService = ChannelGroupServiceWrapper.instance(context)!!
+            val subscriptionsManager = SubscriptionsEntryPoint.from(context)
 
-            return isChannelOf(context, Channels { id, name -> channelGroupService.containsChannel(id, name) }, channelId, author)
+            return isChannelOf(context, Channels { id, name -> channelGroupService.containsChannel(id, name, subscriptionsManager) }, channelId, author)
         }
 
         /**
@@ -48,7 +50,7 @@ class ChannelGroupFilter private constructor() {
                 return false
             }
 
-            val subscriptionsManager = SubscriptionsManager.instance(context)
+            val subscriptionsManager = SubscriptionsEntryPoint.from(context)
 
             return isChannelOf(context, Channels { id, name -> subscriptionsManager.contains(id, name) }, channelId, author)
         }

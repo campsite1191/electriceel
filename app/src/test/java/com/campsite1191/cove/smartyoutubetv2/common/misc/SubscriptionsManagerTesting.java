@@ -4,6 +4,7 @@ import android.content.Context;
 
 import java.util.Map;
 
+import com.campsite1191.cove.di.SubscriptionsEntryPoint;
 import com.campsite1191.cove.coroutines.TestFlows;
 
 /**
@@ -19,7 +20,7 @@ public final class SubscriptionsManagerTesting {
      * @param channels the name of each subscribed channel by its id
      */
     public static void setChannels(Context context, Map<String, String> channels) {
-        SubscriptionsManager manager = SubscriptionsManager.instance(context);
+        SubscriptionsManager manager = SubscriptionsEntryPoint.from(context);
         manager.resetForTesting(() -> TestFlows.just(channels), () -> ACCOUNT);
         TestFlows.subscribe(manager.resolve());
     }
@@ -28,6 +29,6 @@ public final class SubscriptionsManagerTesting {
      * Nothing is known, and nothing can be read
      */
     public static void reset(Context context) {
-        SubscriptionsManager.instance(context).resetForTesting(() -> TestFlows.error(new IllegalStateException("No network")), () -> ACCOUNT);
+        SubscriptionsEntryPoint.from(context).resetForTesting(() -> TestFlows.error(new IllegalStateException("No network")), () -> ACCOUNT);
     }
 }

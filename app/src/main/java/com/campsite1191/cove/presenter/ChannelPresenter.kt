@@ -23,7 +23,7 @@ import com.campsite1191.cove.manager.BrowseProcessorManager
 import com.campsite1191.cove.manager.ChannelUploadsResolver
 import com.campsite1191.cove.di.ChildModeEntryPoint
 import com.campsite1191.cove.manager.HiddenVideoResolver
-import com.campsite1191.cove.manager.SubscriptionsManager
+import com.campsite1191.cove.di.SubscriptionsEntryPoint
 import com.campsite1191.cove.util.LoadingManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.Job
@@ -162,7 +162,7 @@ class ChannelPresenter(context: Context?) : BasePresenter<ChannelView>(context),
 
         val subscribe = !isSubscribed
         setSubscribed(subscribe)
-        SubscriptionsManager.instance(context).onSubscriptionChanged(channelId, mChannel?.getAuthor(), subscribe)
+        SubscriptionsEntryPoint.from(context).onSubscriptionChanged(channelId, mChannel?.getAuthor(), subscribe)
 
         Coroutines.disposeActions(mSubscribeAction)
         mSubscribeAction = Coroutines.execute(

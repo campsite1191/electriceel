@@ -11,6 +11,7 @@ import com.campsite1191.cove.config.prefs.ChannelGroupFilterData
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.config.prefs.SectionFilterData
 import com.campsite1191.cove.config.prefs.MembersData
+import com.campsite1191.cove.di.SubscriptionsEntryPoint
 import com.campsite1191.cove.di.WatchLaterEntryPoint
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -180,7 +181,7 @@ class HiddenVideoResolver {
             val memberships =
                 if (membershipManager.isNeededFor(mediaGroups)) membershipManager.resolve() else flowOf(true)
             val subscriptions = if (isSubscriptionsNeeded(context, section)) {
-                SubscriptionsManager.instance(context).resolve()
+                SubscriptionsEntryPoint.from(context).resolve()
             } else {
                 flowOf(true)
             }

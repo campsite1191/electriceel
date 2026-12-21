@@ -17,7 +17,7 @@ import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.manager.BlockedChannelManager
-import com.campsite1191.cove.manager.SubscriptionsManager
+import com.campsite1191.cove.di.SubscriptionsEntryPoint
 import com.campsite1191.cove.config.prefs.BlockedChannelData
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import kotlinx.coroutines.flow.Flow
@@ -155,7 +155,7 @@ class CollaboratorsPresenter private constructor(context: Context?) : BasePresen
         Coroutines.execute(observable)
 
         channel.isSubscribed = !channel.isSubscribed
-        SubscriptionsManager.instance(context).onSubscriptionChanged(
+        SubscriptionsEntryPoint.from(context).onSubscriptionChanged(
             channel.channelId, channel.getAuthor(), channel.isSubscribed
         )
 

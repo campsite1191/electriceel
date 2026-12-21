@@ -94,7 +94,7 @@ class ChannelGroupServiceWrapper private constructor(context: Context) : Profile
      * was renamed. Called for each video of the rows, maybe off the main thread.
      */
     @Synchronized
-    fun containsChannel(channelId: String?, channelName: String?): Boolean {
+    fun containsChannel(channelId: String?, channelName: String?, subscriptionsManager: SubscriptionsManager): Boolean {
         if (Helpers.allNulls(channelId, channelName)) {
             return false
         }
@@ -114,7 +114,7 @@ class ChannelGroupServiceWrapper private constructor(context: Context) : Profile
             }
 
             if (channelName != null) {
-                for (subscribedId in SubscriptionsManager.instance(context).getChannelIds(channelName)) {
+                for (subscribedId in subscriptionsManager.getChannelIds(channelName)) {
                     if (channels.ids.contains(subscribedId)) {
                         return true
                     }

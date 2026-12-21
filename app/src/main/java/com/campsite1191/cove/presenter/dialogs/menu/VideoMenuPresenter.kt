@@ -43,7 +43,7 @@ import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.manager.NotInterestedManager
 import com.campsite1191.cove.manager.PlaylistOrderKeeper
 import com.campsite1191.cove.manager.PlaylistSearch
-import com.campsite1191.cove.manager.SubscriptionsManager
+import com.campsite1191.cove.di.SubscriptionsEntryPoint
 import com.campsite1191.cove.manager.WatchLaterManager
 import com.campsite1191.cove.di.WatchLaterEntryPoint
 import com.campsite1191.cove.config.prefs.BlockedChannelData
@@ -1426,7 +1426,7 @@ class VideoMenuPresenter private constructor(context: Context) : BaseMenuPresent
         subscribeAction = Coroutines.execute(observable)
 
         video.isSubscribed = !video.isSubscribed
-        SubscriptionsManager.instance(context).onSubscriptionChanged(video.channelId, video.getAuthor(), video.isSubscribed)
+        SubscriptionsEntryPoint.from(context).onSubscriptionChanged(video.channelId, video.getAuthor(), video.isSubscribed)
 
         if (!video.isSubscribed && callback != null) {
             callback?.onItemAction(video, VideoMenuCallback.ACTION_UNSUBSCRIBE)

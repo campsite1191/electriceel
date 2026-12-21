@@ -16,7 +16,7 @@ import com.campsite1191.cove.presenter.dialogs.menu.providers.ContextMenuManager
 import com.campsite1191.cove.presenter.dialogs.menu.providers.channelgroup.ChannelGroupMenuProvider
 import com.campsite1191.cove.manager.ChannelUploadsResolver
 import com.campsite1191.cove.manager.MediaServiceManager
-import com.campsite1191.cove.manager.SubscriptionsManager
+import com.campsite1191.cove.di.SubscriptionsEntryPoint
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import kotlinx.coroutines.Job
@@ -158,7 +158,7 @@ class ChannelUploadsMenuPresenter private constructor(context: Context) : BaseMe
 
         Coroutines.disposeActions(unsubscribeAction)
         unsubscribeAction = Coroutines.execute(itemManager.unsubscribeObserve(channelId))
-        SubscriptionsManager.instance(context).onSubscriptionChanged(channelId, null, false)
+        SubscriptionsEntryPoint.from(context).onSubscriptionChanged(channelId, null, false)
 
         val callback = callback
         if (callback != null && card != null) {

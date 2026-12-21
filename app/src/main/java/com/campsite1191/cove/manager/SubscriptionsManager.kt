@@ -1,10 +1,12 @@
 package com.campsite1191.cove.manager
 
 import com.campsite1191.cove.di.MediaServiceEntryPoint
-import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
 import androidx.annotation.VisibleForTesting
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.util.helpers.FileHelpers
 import com.campsite1191.cove.util.helpers.Helpers
@@ -41,7 +43,8 @@ import kotlinx.coroutines.flow.flow
  * A channel subscribed to or unsubscribed from in the app counts right away (see [onSubscriptionChanged]).<br></br>
  * Signed out, nothing is known: the channels kept on the device aren't read.
  */
-class SubscriptionsManager private constructor(context: Context) {
+@Singleton
+class SubscriptionsManager @Inject constructor(@ApplicationContext context: Context) {
     private var mLoader: Loader = Loader {
         YouTubeServiceManager.instance().getContentService().getSubscribedChannelsWithIdsObserve()
             .map { toChannels(it) }
@@ -397,22 +400,6 @@ class SubscriptionsManager private constructor(context: Context) {
 
         // A single request: the cards aren't held longer than a slow one takes
         private const val MAX_HOLD_MS = 5_000L
-
-        @SuppressLint("StaticFieldLeak")
-        private var sInstance: SubscriptionsManager? = null
-
-        /**
-         * Also off the main thread: the cards are filtered there too (see ChannelGroupServiceWrapper.containsChannel)
-         */
-        @JvmStatic
-        @Synchronized
-        fun instance(context: Context?): SubscriptionsManager {
-            if (sInstance == null) {
-                sInstance = SubscriptionsManager(context!!.applicationContext)
-            }
-
-            return sInstance!!
-        }
 
         private fun toChannels(group: MediaGroup): Map<String, String?> {
             val channels = HashMap<String, String?>()

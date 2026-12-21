@@ -44,7 +44,7 @@ import com.campsite1191.cove.manager.DescriptionTimestamps
 import com.campsite1191.cove.manager.DescriptionVideoLinks
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.manager.MusicAutoplayManager
-import com.campsite1191.cove.manager.SubscriptionsManager
+import com.campsite1191.cove.di.SubscriptionsEntryPoint
 import com.campsite1191.cove.config.prefs.PlayerClockData
 import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.config.prefs.SecondSubtitlesData
@@ -1458,7 +1458,7 @@ open class PlayerUIController : BasePlayerController() {
         }
 
         video.isSubscribed = buttonState == PlayerUI.BUTTON_OFF
-        SubscriptionsManager.instance(getContext()).onSubscriptionChanged(video.channelId, video.getAuthor(), video.isSubscribed)
+        SubscriptionsEntryPoint.from(getContext()).onSubscriptionChanged(video.channelId, video.getAuthor(), video.isSubscribed)
         syncCollaboratorSubscription(video)
         getPlayer()?.setButtonState(R.id.action_subscribe, if (buttonState == PlayerUI.BUTTON_OFF) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
     }

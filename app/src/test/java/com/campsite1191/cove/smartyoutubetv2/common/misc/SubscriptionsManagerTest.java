@@ -2,6 +2,7 @@ package com.campsite1191.cove.manager;
 
 import android.content.Context;
 
+import com.campsite1191.cove.di.SubscriptionsEntryPoint;
 import com.campsite1191.cove.util.prefs.GlobalPreferences;
 import com.campsite1191.cove.util.Utils;
 
@@ -51,6 +52,9 @@ public class SubscriptionsManagerTest {
 
     @Before
     public void setUp() {
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another manager than the one injected here.
+        GlobalPreferences.sInstance = null;
         GlobalPreferences.instance(mContext);
         Map<String, String> channels = new HashMap<>();
         channels.put("UCfexl", "Fexl");
@@ -58,7 +62,7 @@ public class SubscriptionsManagerTest {
         channels.put("UCnoname", null);
         mSubscriptions.put(ACCOUNT, channels);
         mSubscriptions.put(OTHER_ACCOUNT, Collections.singletonMap("UCother", "Other"));
-        mManager = SubscriptionsManager.instance(mContext);
+        mManager = SubscriptionsEntryPoint.from(mContext);
         mManager.resetForTesting(this::read, () -> mAccount);
     }
 

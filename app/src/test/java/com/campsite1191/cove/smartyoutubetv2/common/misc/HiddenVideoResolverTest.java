@@ -16,6 +16,7 @@ import com.campsite1191.cove.config.prefs.CollaborationsData;
 import com.campsite1191.cove.config.prefs.MembersData;
 import com.campsite1191.cove.config.prefs.WatchLaterData;
 import com.campsite1191.cove.config.prefs.SectionFilterData;
+import com.campsite1191.cove.di.SubscriptionsEntryPoint;
 import com.campsite1191.cove.di.WatchLaterEntryPoint;
 import com.campsite1191.cove.util.Utils;
 
@@ -120,7 +121,7 @@ public class HiddenVideoResolverTest {
         BlockedChannelManager.instance(mContext).resetForTesting(this::lookupHandle);
         MembersData.clearForTesting(mContext);
         MembershipManager.instance(mContext).resetForTesting(this::readMemberships, () -> "one@example.com");
-        SubscriptionsManager.instance(mContext).resetForTesting(this::readSubscriptions, () -> "one@example.com");
+        SubscriptionsEntryPoint.from(mContext).resetForTesting(this::readSubscriptions, () -> "one@example.com");
     }
 
     @After
