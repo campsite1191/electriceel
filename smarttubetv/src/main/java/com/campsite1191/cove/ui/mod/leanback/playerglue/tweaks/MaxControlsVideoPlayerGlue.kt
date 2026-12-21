@@ -111,13 +111,13 @@ abstract class MaxControlsVideoPlayerGlue<T : PlayerAdapter>(
         return rowPresenter
     }
 
-    override fun setQualityInfo(info: String) {
+    override fun setQualityInfo(info: String?) {
         qualityInfo = info
 
         transportViewHolder?.get()?.setQualityInfo(info)
     }
 
-    override fun setVideo(video: Video) {
+    override fun setVideo(video: Video?) {
         this.video = video
         updateLiveState()
     }

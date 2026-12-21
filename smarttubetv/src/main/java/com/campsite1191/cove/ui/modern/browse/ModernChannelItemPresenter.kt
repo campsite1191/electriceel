@@ -1,6 +1,6 @@
 package com.campsite1191.cove.ui.modern.browse
 
-import com.campsite1191.cove.smartyoutubetv2.common.R as CommonR
+import com.campsite1191.cove.R as CommonR
 
 import android.view.LayoutInflater
 import android.view.ViewGroup

@@ -1,6 +1,6 @@
 package com.campsite1191.cove.ui.modern.signin
 
-import com.campsite1191.cove.smartyoutubetv2.common.R as CommonR
+import com.campsite1191.cove.R as CommonR
 
 import android.os.Bundle
 import android.text.TextUtils

@@ -185,7 +185,7 @@ class KeywordWordsFragment : Fragment(), KeywordWordsView {
         mAccentColor = getThemeColor(context, R.attr.brandAccentColor, R.color.fastlane_background)
         mFocusedBackgroundColor = getThemeColor(context, R.attr.cardSelectedBackground, R.color.card_selected_background_white)
         mFocusedTextColor = ContextCompat.getColor(context, R.color.card_selected_text_grey)
-        mTextColor = ContextCompat.getColor(context, com.campsite1191.cove.smartyoutubetv2.common.R.color.white)
+        mTextColor = ContextCompat.getColor(context, com.campsite1191.cove.R.color.white)
         mDimTextColor = ContextCompat.getColor(context, R.color.keyword_words_dim_text)
         mWordBackgroundColor = ContextCompat.getColor(context, R.color.keyword_word_background)
         mCornerRadius = context.resources.getDimension(R.dimen.keyword_tab_corner_radius)

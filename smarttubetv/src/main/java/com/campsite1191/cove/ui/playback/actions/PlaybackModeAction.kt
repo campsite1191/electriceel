@@ -13,7 +13,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.manager.
 class PlaybackModeAction @JvmOverloads constructor(
     context: Context,
     selectionColor: Int = ActionHelpers.getIconHighlightColor(context)
-) : MultiAction(com.campsite1191.cove.smartyoutubetv2.common.R.id.action_repeat) {
+) : MultiAction(com.campsite1191.cove.R.id.action_repeat) {
     companion object {
         private const val INDEX_NONE = PlayerConstants.PLAYBACK_MODE_CLOSE
         private const val INDEX_ONE = PlayerConstants.PLAYBACK_MODE_ONE
@@ -26,13 +26,13 @@ class PlaybackModeAction @JvmOverloads constructor(
 
     init {
         val drawables = arrayOfNulls<Drawable>(7)
-        val repeatNoneDrawable = ContextCompat.getDrawable(context, com.campsite1191.cove.smartyoutubetv2.common.R.drawable.action_mode_none)
-        val repeatOneDrawable = ContextCompat.getDrawable(context, com.campsite1191.cove.smartyoutubetv2.common.R.drawable.action_mode_one)
-        val repeatAllDrawable = ContextCompat.getDrawable(context, com.campsite1191.cove.smartyoutubetv2.common.R.drawable.action_mode_all)
-        val repeatPauseDrawable = ContextCompat.getDrawable(context, com.campsite1191.cove.smartyoutubetv2.common.R.drawable.action_mode_pause)
-        val repeatListDrawable = ContextCompat.getDrawable(context, com.campsite1191.cove.smartyoutubetv2.common.R.drawable.action_mode_list)
-        val repeatShuffleDrawable = ContextCompat.getDrawable(context, com.campsite1191.cove.smartyoutubetv2.common.R.drawable.action_mode_shuffle)
-        val reverseListDrawable = ContextCompat.getDrawable(context, com.campsite1191.cove.smartyoutubetv2.common.R.drawable.action_mode_reverse_list)
+        val repeatNoneDrawable = ContextCompat.getDrawable(context, com.campsite1191.cove.R.drawable.action_mode_none)
+        val repeatOneDrawable = ContextCompat.getDrawable(context, com.campsite1191.cove.R.drawable.action_mode_one)
+        val repeatAllDrawable = ContextCompat.getDrawable(context, com.campsite1191.cove.R.drawable.action_mode_all)
+        val repeatPauseDrawable = ContextCompat.getDrawable(context, com.campsite1191.cove.R.drawable.action_mode_pause)
+        val repeatListDrawable = ContextCompat.getDrawable(context, com.campsite1191.cove.R.drawable.action_mode_list)
+        val repeatShuffleDrawable = ContextCompat.getDrawable(context, com.campsite1191.cove.R.drawable.action_mode_shuffle)
+        val reverseListDrawable = ContextCompat.getDrawable(context, com.campsite1191.cove.R.drawable.action_mode_reverse_list)
         drawables[INDEX_NONE] = ActionHelpers.createDrawable(context, repeatNoneDrawable as BitmapDrawable?, selectionColor)
         drawables[INDEX_ONE] = ActionHelpers.createDrawable(context, repeatOneDrawable as BitmapDrawable?, selectionColor)
         drawables[INDEX_ALL] = ActionHelpers.createDrawable(context, repeatAllDrawable as BitmapDrawable?, selectionColor)
@@ -44,13 +44,13 @@ class PlaybackModeAction @JvmOverloads constructor(
 
         val labels = arrayOfNulls<String>(drawables.size)
         // Note, labels denote the action taken when clicked
-        labels[INDEX_NONE] = context.getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.repeat_mode_none)
-        labels[INDEX_ONE] = context.getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.repeat_mode_one)
-        labels[INDEX_ALL] = context.getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.repeat_mode_all)
-        labels[INDEX_PAUSE] = context.getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.repeat_mode_pause)
-        labels[INDEX_LIST] = context.getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.repeat_mode_pause_alt)
-        labels[INDEX_SHUFFLE] = context.getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.repeat_mode_shuffle)
-        labels[INDEX_REVERSE_LIST] = context.getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.repeat_mode_reverse_list)
+        labels[INDEX_NONE] = context.getString(com.campsite1191.cove.R.string.repeat_mode_none)
+        labels[INDEX_ONE] = context.getString(com.campsite1191.cove.R.string.repeat_mode_one)
+        labels[INDEX_ALL] = context.getString(com.campsite1191.cove.R.string.repeat_mode_all)
+        labels[INDEX_PAUSE] = context.getString(com.campsite1191.cove.R.string.repeat_mode_pause)
+        labels[INDEX_LIST] = context.getString(com.campsite1191.cove.R.string.repeat_mode_pause_alt)
+        labels[INDEX_SHUFFLE] = context.getString(com.campsite1191.cove.R.string.repeat_mode_shuffle)
+        labels[INDEX_REVERSE_LIST] = context.getString(com.campsite1191.cove.R.string.repeat_mode_reverse_list)
         setLabels(labels)
     }
 }

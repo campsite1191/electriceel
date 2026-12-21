@@ -138,7 +138,7 @@ class ChannelUploadsFragment : VideoGridFragment(), ChannelUploadsView {
 
         SimpleEditDialog.showSearch(
             context,
-            getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.search_in_playlist),
+            getString(com.campsite1191.cove.R.string.search_in_playlist),
             mChannelUploadsPresenter.searchQuery
         ) { query ->
             if (!TextUtils.isEmpty(query)) {
@@ -173,8 +173,8 @@ class ChannelUploadsFragment : VideoGridFragment(), ChannelUploadsView {
         )
         // By its icon alone, no tooltip. Its name only for what reads the screen aloud.
         kindOrb.contentDescription = getString(
-            if (mIsShortsKind) com.campsite1191.cove.smartyoutubetv2.common.R.string.header_shorts
-            else com.campsite1191.cove.smartyoutubetv2.common.R.string.context_menu_videos
+            if (mIsShortsKind) com.campsite1191.cove.R.string.header_shorts
+            else com.campsite1191.cove.R.string.context_menu_videos
         )
         mIsKindOrbShown = true
     }

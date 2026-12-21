@@ -269,8 +269,8 @@ object ViewUtil {
         val mainFrame = rootView.findViewById<View>(R.id.main_frame)
         val itemsContainer = rootView.findViewById<View>(androidx.leanback.preference.R.id.list)
         val title = rootView.findViewById<View>(R.id.decor_title_container)
-        val transparent = ContextCompat.getColor(context, com.campsite1191.cove.smartyoutubetv2.common.R.color.transparent)
-        val semiTransparent = ContextCompat.getColor(context, com.campsite1191.cove.smartyoutubetv2.common.R.color.semi_grey)
+        val transparent = ContextCompat.getColor(context, com.campsite1191.cove.R.color.transparent)
+        val semiTransparent = ContextCompat.getColor(context, com.campsite1191.cove.R.color.semi_grey)
 
         // Disable shadow outline on parent fragment
         if (mainContainer is FrameLayout && VERSION.SDK_INT >= 21) {

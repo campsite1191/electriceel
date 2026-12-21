@@ -160,7 +160,7 @@ object LinkifyCompat {
 
     fun addLinks(text: TextView, @LinkifyMask mask: Int, onClick: LinkifyClickHandler?): Boolean {
         if (onClick != null) {
-            text.setTag(com.campsite1191.cove.smartyoutubetv2.common.R.id.linkify_click_handler, onClick)
+            text.setTag(com.campsite1191.cove.R.id.linkify_click_handler, onClick)
         }
 
         return addLinks(text, mask)
@@ -492,7 +492,7 @@ object LinkifyCompat {
     private fun applyLink(url: String, start: Int, end: Int, text: Spannable) {
         val span: URLSpan = object : URLSpan(url) {
             override fun onClick(widget: View) {
-                val tag = widget.getTag(com.campsite1191.cove.smartyoutubetv2.common.R.id.linkify_click_handler)
+                val tag = widget.getTag(com.campsite1191.cove.R.id.linkify_click_handler)
                 if (tag != null) {
                     (tag as LinkifyClickHandler).onUrlClick(url)
                 } else {
@@ -507,7 +507,7 @@ object LinkifyCompat {
     private fun applyTimeLink(url: String, start: Int, end: Int, text: Spannable) {
         val span: URLSpan = object : URLSpan(url) {
             override fun onClick(widget: View) {
-                val tag = widget.getTag(com.campsite1191.cove.smartyoutubetv2.common.R.id.linkify_click_handler)
+                val tag = widget.getTag(com.campsite1191.cove.R.id.linkify_click_handler)
                 if (tag != null) {
                     (tag as LinkifyClickHandler).onTimeClick(url)
                 }

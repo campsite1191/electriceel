@@ -4,7 +4,7 @@ import android.graphics.Bitmap
 import android.util.Log
 import com.bumptech.glide.load.engine.bitmap_recycle.BitmapPool
 import com.bumptech.glide.load.resource.bitmap.BitmapTransformation
-import com.campsite1191.cove.smartyoutubetv2.common.BuildConfig
+import com.campsite1191.cove.BuildConfig
 import java.nio.ByteBuffer
 import java.security.MessageDigest
 

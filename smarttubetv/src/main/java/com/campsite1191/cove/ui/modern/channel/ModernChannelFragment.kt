@@ -129,11 +129,11 @@ class ModernChannelFragment : Fragment(), ChannelView {
 
         val actions = root.findViewById<LinearLayout>(R.id.modern_channel_actions)
         this.actions = actions
-        addAction(inflater, actions, R.drawable.modern_ic_play_arrow_filled, com.campsite1191.cove.smartyoutubetv2.common.R.string.play_video).setOnClickListener {
+        addAction(inflater, actions, R.drawable.modern_ic_play_arrow_filled, com.campsite1191.cove.R.string.play_video).setOnClickListener {
             firstVideo?.let { presenter.onVideoItemClicked(it) }
         }
         // As YouTube's: Subscribe, or Subscribed, which reads Unsubscribe while it's focused. A press does what it reads.
-        subscribe = addAction(inflater, actions, R.drawable.modern_ic_notifications, com.campsite1191.cove.smartyoutubetv2.common.R.string.action_subscribe)
+        subscribe = addAction(inflater, actions, R.drawable.modern_ic_notifications, com.campsite1191.cove.R.string.action_subscribe)
         subscribeText = subscribe.findViewById(R.id.modern_pill_text)
         reserveSubscribeWidth()
         subscribe.setOnClickListener {
@@ -161,7 +161,7 @@ class ModernChannelFragment : Fragment(), ChannelView {
         voice = ModernVoiceSearch(requireContext(), object : ModernVoiceSearch.Callback {
             override fun onListening(listening: Boolean) {
                 voiceMic.setListening(listening)
-                searchBox.setText(if (listening) androidx.leanback.R.string.lb_search_bar_hint_speech else com.campsite1191.cove.smartyoutubetv2.common.R.string.settings_search)
+                searchBox.setText(if (listening) androidx.leanback.R.string.lb_search_bar_hint_speech else com.campsite1191.cove.R.string.settings_search)
             }
 
             override fun onPartialResult(text: String) {
@@ -181,7 +181,7 @@ class ModernChannelFragment : Fragment(), ChannelView {
         })
 
         if (isSearchEnabled) {
-            addAction(inflater, actions, R.drawable.modern_ic_swap_vert, com.campsite1191.cove.smartyoutubetv2.common.R.string.search_sorting).setOnClickListener { presenter.onSearchSettingsClicked() }
+            addAction(inflater, actions, R.drawable.modern_ic_swap_vert, com.campsite1191.cove.R.string.search_sorting).setOnClickListener { presenter.onSearchSettingsClicked() }
         }
 
         return root
@@ -421,9 +421,9 @@ class ModernChannelFragment : Fragment(), ChannelView {
         }
 
         subscribeText.setText(
-            if (!presenter.isSubscribed) com.campsite1191.cove.smartyoutubetv2.common.R.string.action_subscribe
-            else if (subscribe.isFocused) com.campsite1191.cove.smartyoutubetv2.common.R.string.action_unsubscribe
-            else com.campsite1191.cove.smartyoutubetv2.common.R.string.subscribed_to_channel
+            if (!presenter.isSubscribed) com.campsite1191.cove.R.string.action_subscribe
+            else if (subscribe.isFocused) com.campsite1191.cove.R.string.action_unsubscribe
+            else com.campsite1191.cove.R.string.subscribed_to_channel
         )
     }
 
@@ -434,9 +434,9 @@ class ModernChannelFragment : Fragment(), ChannelView {
         var textWidth = 0f
 
         for (labelResId in intArrayOf(
-            com.campsite1191.cove.smartyoutubetv2.common.R.string.action_subscribe,
-            com.campsite1191.cove.smartyoutubetv2.common.R.string.subscribed_to_channel,
-            com.campsite1191.cove.smartyoutubetv2.common.R.string.action_unsubscribe
+            com.campsite1191.cove.R.string.action_subscribe,
+            com.campsite1191.cove.R.string.subscribed_to_channel,
+            com.campsite1191.cove.R.string.action_unsubscribe
         )) {
             textWidth = max(textWidth, Layout.getDesiredWidth(getString(labelResId), subscribeText.paint))
         }

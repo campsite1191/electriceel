@@ -197,7 +197,7 @@ class ModernVideoCard @JvmOverloads constructor(
         // As the classic channel cards: the "AI" marker before the name of a listed channel
         titleView.text = if (cardKind == KIND_CHANNEL && video.aiMarkList != -1) {
             VideoCardPresenter.addMark(
-                context, video.getTitle(), com.campsite1191.cove.smartyoutubetv2.common.R.string.aislist_mark,
+                context, video.getTitle(), com.campsite1191.cove.R.string.aislist_mark,
                 AiSListFilterData.instance(context).getMarkColor(video.aiMarkList), false
             )
         } else {

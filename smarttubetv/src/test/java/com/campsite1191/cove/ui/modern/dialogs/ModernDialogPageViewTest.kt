@@ -119,8 +119,8 @@ class ModernDialogPageViewTest {
         val history = page.findViewById<ImageView>(R.id.settings_search_history_button)
         val pill = if (light) R.drawable.settings_search_field_light else R.drawable.settings_search_field
 
-        assertEquals(message + ": text", color(if (light) R.color.modern_on_light else com.campsite1191.cove.smartyoutubetv2.common.R.color.white), field.currentTextColor)
-        assertEquals(message + ": hint", color(if (light) R.color.modern_on_light_50 else com.campsite1191.cove.smartyoutubetv2.common.R.color.white_50), field.currentHintTextColor)
+        assertEquals(message + ": text", color(if (light) R.color.modern_on_light else com.campsite1191.cove.R.color.white), field.currentTextColor)
+        assertEquals(message + ": hint", color(if (light) R.color.modern_on_light_50 else com.campsite1191.cove.R.color.white_50), field.currentHintTextColor)
         assertEquals(message + ": field", pill, shadowOf(field.background).createdFromResId)
         assertEquals(message + ": history button", pill, shadowOf(history.background).createdFromResId)
         assertIconTint(message + ": search icon", light, TextViewCompat.getCompoundDrawableTintList(field))

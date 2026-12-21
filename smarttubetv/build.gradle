@@ -1,3 +1,7 @@
+plugins {
+    id "com.google.protobuf" version "0.10.0"
+}
+
 apply from: gradle.ext.sharedModulesConstants
 
 apply plugin: 'com.android.built-in-kotlin'
@@ -9,6 +13,59 @@ def keystorePropertiesFile = rootProject.file("keystore.properties")
 def keystoreProperties = new Properties()
 if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+}
+
+def gitOutput = { File repo, List<String> args ->
+    try {
+        return providers.exec {
+            commandLine(['git', '-C', repo.path] + args)
+            ignoreExitValue = true
+        }.standardOutput.asText.get().trim()
+    } catch (Exception e) {
+        return ''
+    }
+}
+def gitCommitOf = { File repo -> gitOutput(repo, ['rev-parse', '--short=12', 'HEAD']) }
+def gitDirtyOf = { File repo, String commit -> !commit.isEmpty() && !gitOutput(repo, ['status', '--porcelain', '--untracked-files=no']).isEmpty() }
+def gitCommit = gitCommitOf(rootDir)
+def gitDirty = gitDirtyOf(rootDir, gitCommit)
+// Bundled with the app in this repo (see settings.gradle)
+File mediaServiceCoreDir = gradle.ext.mediaServiceCoreRoot
+File sharedModulesDir = gradle.ext.sharedModulesRoot
+def mediaServiceCoreCommit = gitCommitOf(mediaServiceCoreDir)
+def mediaServiceCoreDirty = gitDirtyOf(mediaServiceCoreDir, mediaServiceCoreCommit)
+def sharedModulesCommit = gitCommitOf(sharedModulesDir)
+def sharedModulesDirty = gitDirtyOf(sharedModulesDir, sharedModulesCommit)
+/**
+ * The same for two builds of the same code and not otherwise, of the app and its bundled modules: two builds of a checkout with
+ * changes have the same commit and dirty, not the same id. Of each checkout, its commit, its changes and the files git doesn't
+ * ignore but doesn't have yet (e.g. a new class). Empty without git.
+ */
+def gitBuildId = {
+    if (gitCommit.isEmpty()) {
+        return ''
+    }
+
+    def digest = java.security.MessageDigest.getInstance('SHA-256')
+
+    [(rootDir): gitCommit, (mediaServiceCoreDir): mediaServiceCoreCommit, (sharedModulesDir): sharedModulesCommit].each { File repo, String commit ->
+        digest.update("${repo.name} ${commit}\n".getBytes('UTF-8'))
+        digest.update(gitOutput(repo, ['diff', 'HEAD']).getBytes('UTF-8'))
+        def untracked = gitOutput(repo, ['ls-files', '--others', '--exclude-standard']).readLines().findAll { !it.isEmpty() }
+
+        if (!untracked.isEmpty()) {
+            digest.update("${untracked.join('\n')}\n".getBytes('UTF-8'))
+            digest.update(gitOutput(repo, ['hash-object', '--'] + untracked).getBytes('UTF-8'))
+        }
+    }
+
+    return digest.digest().encodeHex().toString().substring(0, 12)
+}()
+def asJavaString = { String value -> value.isEmpty() ? 'null' : "\"${value}\"" }
+
+ext {
+    // SharedModules' constants have no protobuf version: it was the vendored ExoPlayer tree's (see protobuf below)
+    protobufVersion = '4.37.0'
 }
 
 android {
@@ -39,6 +96,13 @@ android {
         versionCode 2487
         versionName "32.97.1"
         buildConfigField "long", "TIMESTAMP", System.currentTimeMillis() + "L"
+        buildConfigField 'String', 'GIT_COMMIT', asJavaString(gitCommit)
+        buildConfigField 'boolean', 'GIT_DIRTY', "${gitDirty}"
+        buildConfigField 'String', 'BUILD_ID', asJavaString(gitBuildId)
+        buildConfigField 'String', 'MEDIA_SERVICE_CORE_COMMIT', asJavaString(mediaServiceCoreCommit)
+        buildConfigField 'boolean', 'MEDIA_SERVICE_CORE_DIRTY', "${mediaServiceCoreDirty}"
+        buildConfigField 'String', 'SHARED_MODULES_COMMIT', asJavaString(sharedModulesCommit)
+        buildConfigField 'boolean', 'SHARED_MODULES_DIRTY', "${sharedModulesDirty}"
     }
 
     // https://stackoverflow.com/questions/37382057/android-apk-how-to-exclude-a-so-file-from-a-3rd-party-dependency-using-gradle
@@ -108,6 +172,47 @@ androidComponents {
 }
 
 dependencies {
+    implementation 'com.google.protobuf:protobuf-javalite:' + protobufVersion
+    implementation 'commons-io:commons-io:' + commonsIoVersion
+    implementation 'androidx.preference:preference:' + preferenceXVersion
+    implementation 'com.squareup.okhttp3:logging-interceptor:' + okhttpVersion
+    implementation 'com.squareup.okhttp3:okhttp-brotli:' + okhttpBrotliVersion
+    implementation('com.localebro:okhttpprofiler:' + okhttpProfilerVersion) {
+        exclude group: 'com.squareup.okhttp3', module: 'okhttp'
+    }
+    implementation 'org.chromium.net:cronet-bundled:' + cronetApiVersion
+    implementation 'com.jakewharton:disklrucache:' + diskLruCacheVersion
+    implementation 'info.guardianproject.netcipher:netcipher:' + netcipherVersion
+    testImplementation 'co.infinum:retromock:' + retromockVersion
+    androidTestImplementation 'androidx.test:runner:' + testXSupportVersion
+    androidTestImplementation 'androidx.test:rules:' + testXSupportVersion
+        implementation 'com.squareup.retrofit2:retrofit:' + retrofitVersion
+    implementation 'com.squareup.retrofit2:converter-gson:' + retrofitVersion
+    implementation 'com.google.code.gson:gson:' + gsonVersion
+    implementation 'com.jayway.jsonpath:json-path:' + jsonPathVersion
+    implementation 'com.google.net.cronet:cronet-okhttp:' + cronetOkHttpVersion
+    implementation 'org.chromium.net:cronet:' + cronetApiVersion
+    implementation 'com.eclipsesource.j2v8:j2v8:' + j2v8Version + '@aar'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:' + kotlinxVersion
+    implementation 'com.github.florianingerl.util:regex:' + florianingerlRegexVersion
+    implementation 'com.grack:nanojson:' + nanojsonVersion
+    compileOnly 'org.checkerframework:checker-qual:' + checkerframeworkVersion
+    implementation 'androidx.appcompat:appcompat:' + appCompatXVersion
+    implementation('org.apache.commons:commons-text:' + commonsTextVersion) {
+        exclude group: 'org.apache.commons', module: 'commons-lang3'
+    }
+    implementation 'io.reactivex.rxjava2:rxandroid:' + rxAndroidVersion
+    implementation 'androidx.media3:media3-exoplayer-dash:' + media3Version
+    implementation 'androidx.media3:media3-exoplayer-hls:' + media3Version
+    implementation 'androidx.media3:media3-exoplayer-smoothstreaming:' + media3Version
+    implementation 'androidx.media3:media3-datasource-okhttp:' + media3Version
+    implementation 'androidx.media3:media3-datasource-cronet:' + media3Version
+    testImplementation 'com.google.guava:guava:' + guavaVersion // tests only
+    implementation 'androidx.browser:browser:' + browserXVersion
+    implementation 'androidx.webkit:webkit:' + webkitVersion // the WebView version of the diagnostics (youtubeapi has it already)
+    implementation 'com.google.zxing:core:3.5.4' // the QR codes (e.g. About, Share link (QR code)), made on the device (see QrCodeEncoder)
+    implementation 'androidx.core:core-ktx:' + kotlinCoreXVersion
+    implementation 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:' + kotlinVersion
     implementation fileTree(include: ['*.jar'], dir: 'libs')
 
     implementation 'androidx.leanback:leanback:' + leanbackXVersion
@@ -141,7 +246,6 @@ dependencies {
     testImplementation 'androidx.media3:media3-test-utils:' + media3Version
 
     implementation 'androidx.fragment:fragment:' + fragmentVersion
-    implementation project(':common')
     implementation 'com.google.android.material:material:' + materialVersion
     implementation platform('androidx.compose:compose-bom:' + composeBomVersion)
     implementation 'androidx.compose.ui:ui'
@@ -166,4 +270,20 @@ dependencies {
 
     // ByeByeDPI fix
     implementation 'org.conscrypt:conscrypt-android:' + conscryptVersion
+}
+
+protobuf {
+    protoc {
+        artifact = 'com.google.protobuf:protoc:' + protobufVersion
+    }
+
+    generateProtoTasks {
+        all().configureEach { task ->
+            task.builtins {
+                java {
+                    option "lite"
+                }
+            }
+        }
+    }
 }

@@ -299,7 +299,7 @@ abstract class SearchTagsFragmentBase : SearchSupportFragment(),
     private val defaultCallback: SpeechRecognitionCallback = SpeechRecognitionCallback {
         if (isAdded) {
             if (PermissionHelpers.hasMicPermissions(context)) {
-                MessageHelpers.showMessage(context, com.campsite1191.cove.smartyoutubetv2.common.R.string.disable_mic_permission)
+                MessageHelpers.showMessage(context, com.campsite1191.cove.R.string.disable_mic_permission)
             }
 
             try {

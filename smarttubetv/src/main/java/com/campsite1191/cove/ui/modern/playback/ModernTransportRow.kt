@@ -55,7 +55,7 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.campsite1191.cove.sharedutils.helpers.DateHelper
-import com.campsite1191.cove.smartyoutubetv2.common.R as CommonR
+import com.campsite1191.cove.R as CommonR
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerData
 import com.campsite1191.cove.R

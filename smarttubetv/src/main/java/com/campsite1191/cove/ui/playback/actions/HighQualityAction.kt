@@ -17,7 +17,7 @@ class HighQualityAction(context: Context) : Action(androidx.leanback.R.id.lb_con
         setIcon(uncoloredDrawable)
         setLabel1(
             context.getString(
-                com.campsite1191.cove.smartyoutubetv2.common.R.string.playback_settings
+                com.campsite1191.cove.R.string.playback_settings
             )
         )
     }

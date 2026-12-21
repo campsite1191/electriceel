@@ -27,7 +27,7 @@ class DoubleBackManager2(private val context: Context) {
 
     private fun showMsg() {
         if (repeatCount == DEFAULT_REPEAT_COUNT - 1) {
-            MessageHelpers.showMessage(context, com.campsite1191.cove.smartyoutubetv2.common.R.string.msg_press_again_to_exit)
+            MessageHelpers.showMessage(context, com.campsite1191.cove.R.string.msg_press_again_to_exit)
             msgShownTimeMs = System.currentTimeMillis()
         }
     }

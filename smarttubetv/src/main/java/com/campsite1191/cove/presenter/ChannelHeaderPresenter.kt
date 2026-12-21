@@ -146,7 +146,7 @@ class ChannelHeaderPresenter : RowPresenter() {
         val searchTextEditor = searchBar.findViewById<SearchEditText>(R.id.lb_search_text_editor)
         val searchSettingsOrbView = searchBar.findViewById<SearchOrbView>(R.id.search_settings_orb)
         val channelName = provider?.getChannelTitle()
-        searchBar.setTitle(channelName ?: context.getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.content_type_channel))
+        searchBar.setTitle(channelName ?: context.getString(com.campsite1191.cove.R.string.content_type_channel))
         when (SearchData.instance(context).speechRecognizerType) {
             SearchData.SPEECH_RECOGNIZER_SYSTEM -> {
                 // NOP
@@ -207,7 +207,7 @@ class ChannelHeaderPresenter : RowPresenter() {
     ) : SpeechRecognitionCallback {
         override fun recognizeSpeech() {
             if (PermissionHelpers.hasMicPermissions(context)) {
-                MessageHelpers.showMessage(context, com.campsite1191.cove.smartyoutubetv2.common.R.string.disable_mic_permission)
+                MessageHelpers.showMessage(context, com.campsite1191.cove.R.string.disable_mic_permission)
             }
 
             try {

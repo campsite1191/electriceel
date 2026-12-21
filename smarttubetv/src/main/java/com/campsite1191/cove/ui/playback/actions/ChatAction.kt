@@ -9,10 +9,10 @@ import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video
  */
 class ChatAction(context: Context) : TwoStateAction(
     context,
-    com.campsite1191.cove.smartyoutubetv2.common.R.id.action_chat,
-    com.campsite1191.cove.smartyoutubetv2.common.R.drawable.action_chat
+    com.campsite1191.cove.R.id.action_chat,
+    com.campsite1191.cove.R.drawable.action_chat
 ) {
-    private val label: String = context.getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.open_chat)
+    private val label: String = context.getString(com.campsite1191.cove.R.string.open_chat)
     private var count: String? = null
 
     init {

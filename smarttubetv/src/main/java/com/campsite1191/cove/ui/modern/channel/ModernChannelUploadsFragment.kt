@@ -141,7 +141,7 @@ class ModernChannelUploadsFragment : Fragment(), ChannelUploadsView {
 
         searchBox = searchGroup.findViewById(R.id.modern_top_bar_search)
         // Before a query: what it searches, not the main screen's Search (see setSearchQuery)
-        searchBox!!.setText(com.campsite1191.cove.smartyoutubetv2.common.R.string.search_box_playlists)
+        searchBox!!.setText(com.campsite1191.cove.R.string.search_box_playlists)
         searchBox!!.setOnClickListener { showSearchKeyboard() }
         val mic = searchGroup.findViewById<ImageView>(R.id.modern_top_bar_mic)
         // Listening in the accent of the scheme and throbbing, as the mic of the search screen
@@ -279,7 +279,7 @@ class ModernChannelUploadsFragment : Fragment(), ChannelUploadsView {
         if (query != null) {
             searchBox.text = query
         } else {
-            searchBox.setText(com.campsite1191.cove.smartyoutubetv2.common.R.string.search_box_playlists)
+            searchBox.setText(com.campsite1191.cove.R.string.search_box_playlists)
         }
     }
 
@@ -323,7 +323,7 @@ class ModernChannelUploadsFragment : Fragment(), ChannelUploadsView {
     }
 
     private fun showSearchKeyboard() {
-        SimpleEditDialog.showSearch(context, getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.search_in_playlist), presenter.searchQuery) { query ->
+        SimpleEditDialog.showSearch(context, getString(com.campsite1191.cove.R.string.search_in_playlist), presenter.searchQuery) { query ->
             if (!TextUtils.isEmpty(query)) {
                 presenter.onSearchSubmit(query)
             }

@@ -108,10 +108,10 @@ class ModernVideoPlayerGlue(
         adapter.addAll(adapter.size(), getShownActions(PlayerButtons.PLAYER_MODERN))
     }
 
-    override fun setQualityInfo(info: String) {
+    override fun setQualityInfo(info: String?) {
         super.setQualityInfo(info)
         qualityInfo = info
-        transportState?.quality = info
+        transportState?.quality = info ?: ""
     }
 
     override fun setSeekBarSegments(segments: List<SeekBarSegment>?) {

@@ -1,6 +1,6 @@
 package com.campsite1191.cove.ui.modern.compose
 
-import com.campsite1191.cove.smartyoutubetv2.common.R as CommonR
+import com.campsite1191.cove.R as CommonR
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember

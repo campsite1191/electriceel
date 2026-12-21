@@ -471,7 +471,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
         if (isChannelsSearch && section is ModernChannelsView) {
             // Empty: all the channels again
             SimpleEditDialog.showSearch(
-                context, getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.search_box_channels),
+                context, getString(com.campsite1191.cove.R.string.search_box_channels),
                 section.filter, { text ->
                     filterChannels(text)
                     true
@@ -529,7 +529,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
         if (isChannelsSearch) {
             val filter = (section as? ModernChannelsView)?.filter
             shellState.searchText = if (TextUtils.isEmpty(filter)) {
-                getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.search_box_channels)
+                getString(com.campsite1191.cove.R.string.search_box_channels)
             } else {
                 filter!!
             }
@@ -544,7 +544,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
         } else if (isSectionSearch) {
             shellState.searchText = getString(BrowsePresenter.getSectionSearchName(sectionId))
         } else {
-            shellState.searchText = getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.settings_search)
+            shellState.searchText = getString(com.campsite1191.cove.R.string.settings_search)
         }
     }
 
@@ -1054,7 +1054,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
 
         val toggle = presenter.getSingleToggle()
         shellState.quickToggleDescription = if (toggle == -1) {
-            getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.quick_toggles)
+            getString(com.campsite1191.cove.R.string.quick_toggles)
         } else {
             presenter.getState(toggle)
         }
@@ -1069,7 +1069,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
         val current = MediaServiceManager.instance().getSelectedAccount()
 
         shellState.accountName = if (current != null) current.name ?: current.email ?: ""
-        else getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.dialog_add_account)
+        else getString(com.campsite1191.cove.R.string.dialog_add_account)
     }
 
     private fun updateRailModel() {

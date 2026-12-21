@@ -62,8 +62,8 @@ class SignInFragment : GuidedStepSupportFragment(), SignInView {
 
     private fun showPlaceholder() {
         fullSignInUrl = null
-        guidanceStylist.titleView.setText(com.campsite1191.cove.smartyoutubetv2.common.R.string.signin_view_title)
-        guidanceStylist.descriptionView.text = getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.signin_view_description, "")
+        guidanceStylist.titleView.setText(com.campsite1191.cove.R.string.signin_view_title)
+        guidanceStylist.descriptionView.text = getString(com.campsite1191.cove.R.string.signin_view_description, "")
 
         val qrCode = createQrCode(YTSignInPresenter.SIGN_IN_URL)
 
@@ -76,7 +76,7 @@ class SignInFragment : GuidedStepSupportFragment(), SignInView {
         val context = context ?: return
 
         // No code and no error message: not left on "User Code is loading…" as if still loading
-        val code = if (TextUtils.isEmpty(userCode)) getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.signin_view_error) else userCode!!
+        val code = if (TextUtils.isEmpty(userCode)) getString(com.campsite1191.cove.R.string.signin_view_error) else userCode!!
 
         guidanceStylist.titleView.text = code
 
@@ -91,12 +91,12 @@ class SignInFragment : GuidedStepSupportFragment(), SignInView {
             guidanceStylist.iconView.setImageDrawable(qrCode)
         }
 
-        val description = getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.signin_view_description, url)
+        val description = getString(com.campsite1191.cove.R.string.signin_view_description, url)
         val start = description.indexOf(url)
         val end = start + url.length
         val coloredDescription = Utils.color(
             description,
-            ContextCompat.getColor(context, com.campsite1191.cove.smartyoutubetv2.common.R.color.red), start, end
+            ContextCompat.getColor(context, com.campsite1191.cove.R.color.red), start, end
         )
 
         guidanceStylist.descriptionView.text = coloredDescription
@@ -108,8 +108,8 @@ class SignInFragment : GuidedStepSupportFragment(), SignInView {
 
     @NonNull
     override fun onCreateGuidance(@NonNull savedInstanceState: Bundle?): GuidanceStylist.Guidance {
-        val title = getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.signin_view_title)
-        val description = getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.signin_view_description, "")
+        val title = getString(com.campsite1191.cove.R.string.signin_view_title)
+        val description = getString(com.campsite1191.cove.R.string.signin_view_description, "")
         // The sign-in page until the code arrives
         return GuidanceStylist.Guidance(title, description, "", createQrCode(YTSignInPresenter.SIGN_IN_URL))
     }
@@ -127,11 +127,11 @@ class SignInFragment : GuidedStepSupportFragment(), SignInView {
     override fun onCreateActions(@NonNull actions: MutableList<GuidedAction>, savedInstanceState: Bundle?) {
         val login = GuidedAction.Builder()
             .id(CONTINUE)
-            .title(getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.signin_view_action_text))
+            .title(getString(com.campsite1191.cove.R.string.signin_view_action_text))
             .build()
         val openBrowser = GuidedAction.Builder()
             .id(OPEN_BROWSER)
-            .title(getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.login_from_browser))
+            .title(getString(com.campsite1191.cove.R.string.login_from_browser))
             .build()
         actions.add(login)
         actions.add(openBrowser)

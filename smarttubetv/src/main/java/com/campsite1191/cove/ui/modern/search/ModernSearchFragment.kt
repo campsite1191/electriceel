@@ -128,7 +128,7 @@ class ModernSearchFragment : Fragment(), SearchView {
         voice = ModernVoiceSearch(requireContext(), object : ModernVoiceSearch.Callback {
             override fun onListening(listening: Boolean) {
                 voiceMic.setListening(listening)
-                field.setHint(if (listening) androidx.leanback.R.string.lb_search_bar_hint_speech else com.campsite1191.cove.smartyoutubetv2.common.R.string.settings_search)
+                field.setHint(if (listening) androidx.leanback.R.string.lb_search_bar_hint_speech else com.campsite1191.cove.R.string.settings_search)
             }
 
             override fun onPartialResult(text: String) {

@@ -133,7 +133,7 @@ class ProgressBarManager {
             val progressBarView = ProgressBar(rootView.context, null, android.R.attr.progressBarStyleLarge)
             progressBarView.isIndeterminate = true
             progressBarView.indeterminateDrawable =
-                ContextCompat.getDrawable(rootView.context, com.campsite1191.cove.smartyoutubetv2.common.R.drawable.progress_large_holo)
+                ContextCompat.getDrawable(rootView.context, com.campsite1191.cove.R.drawable.progress_large_holo)
 
             val progressBarParams = FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.WRAP_CONTENT,

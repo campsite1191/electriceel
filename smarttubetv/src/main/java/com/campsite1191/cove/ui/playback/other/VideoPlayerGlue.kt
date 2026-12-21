@@ -132,7 +132,7 @@ open class VideoPlayerGlue(
         }
 
         // While the row is in its default order, next frame stays where it always was: between play/pause and previous
-        val nextFrame = actions[com.campsite1191.cove.smartyoutubetv2.common.R.id.action_next_frame]
+        val nextFrame = actions[com.campsite1191.cove.R.id.action_next_frame]
         if (!playerTweaksData.isPlayerButtonsRowReordered(PlayerButtons.PLAYER_CLASSIC, PlayerButtons.CLASSIC_TOP_ROW)
             && nextFrame != null && shownActions.remove(nextFrame)
         ) {
@@ -279,7 +279,7 @@ open class VideoPlayerGlue(
      * A collaboration's first two channels as a group, of the size of one avatar (see ChannelAvatars)
      */
     fun setChannelIcons(iconUrls: List<String>?) {
-        val channelAction = actions[com.campsite1191.cove.smartyoutubetv2.common.R.id.action_channel] as ChannelAction?
+        val channelAction = actions[com.campsite1191.cove.R.id.action_channel] as ChannelAction?
 
         if (channelAction == null) {
             return
@@ -288,7 +288,7 @@ open class VideoPlayerGlue(
         val request = ++channelIconRequest
 
         if (iconUrls == null || iconUrls.isEmpty()) {
-            channelAction.setIcon(ContextCompat.getDrawable(getContext(), com.campsite1191.cove.smartyoutubetv2.common.R.drawable.action_channel))
+            channelAction.setIcon(ContextCompat.getDrawable(getContext(), com.campsite1191.cove.R.drawable.action_channel))
             invalidateUi(channelAction)
             return
         }
@@ -327,17 +327,17 @@ open class VideoPlayerGlue(
     }
 
     fun setNextTitle(title: CharSequence?) {
-        skipNextAction.setLabel1(title ?: getContext().getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.lb_playback_controls_skip_next))
+        skipNextAction.setLabel1(title ?: getContext().getString(com.campsite1191.cove.R.string.lb_playback_controls_skip_next))
         invalidateUi(skipNextAction)
     }
 
-    override fun setVideo(video: Video) {
+    override fun setVideo(video: Video?) {
         super.setVideo(video)
 
         // The comment count on the label of the comments button (shown on focus with the button tooltips)
-        val chatAction = actions[com.campsite1191.cove.smartyoutubetv2.common.R.id.action_chat] as ChatAction?
+        val chatAction = actions[com.campsite1191.cove.R.id.action_chat] as ChatAction?
 
-        if (chatAction != null && chatAction.setCount(video.commentCount)) {
+        if (video != null && chatAction != null && chatAction.setCount(video.commentCount)) {
             invalidateUi(chatAction)
         }
     }
@@ -514,7 +514,7 @@ open class VideoPlayerGlue(
             return false
         }
 
-        return (action === actions[androidx.leanback.R.id.lb_control_closed_captioning] || action === actions[com.campsite1191.cove.smartyoutubetv2.common.R.id.action_video_speed]) &&
+        return (action === actions[androidx.leanback.R.id.lb_control_closed_captioning] || action === actions[com.campsite1191.cove.R.id.action_video_speed]) &&
             dispatchLongClickAction(action) // replace short with long
     }
 
@@ -523,7 +523,7 @@ open class VideoPlayerGlue(
             return false
         }
 
-        return action.id == com.campsite1191.cove.smartyoutubetv2.common.R.id.action_chat.toLong()
+        return action.id == com.campsite1191.cove.R.id.action_chat.toLong()
     }
 
     override fun onAttachedToHost(host: PlaybackGlueHost) {

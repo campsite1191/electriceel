@@ -13,8 +13,8 @@ class ClosedCaptioningAction(context: Context) : TwoStateAction(
     init {
         val labels = arrayOfNulls<String>(2)
         // Note, labels denote the action taken when clicked
-        labels[TwoStateAction.INDEX_OFF] = context.getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.lb_playback_controls_closed_captioning_enable)
-        labels[TwoStateAction.INDEX_ON] = context.getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.lb_playback_controls_closed_captioning_disable)
+        labels[TwoStateAction.INDEX_OFF] = context.getString(com.campsite1191.cove.R.string.lb_playback_controls_closed_captioning_enable)
+        labels[TwoStateAction.INDEX_ON] = context.getString(com.campsite1191.cove.R.string.lb_playback_controls_closed_captioning_disable)
         setLabels(labels)
     }
 }

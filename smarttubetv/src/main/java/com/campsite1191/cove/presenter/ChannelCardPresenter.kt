@@ -64,7 +64,7 @@ class ChannelCardPresenter : LongClickPresenter() {
 
         container.setOnFocusChangeListener { _, hasFocus ->
             val backgroundColor = if (hasFocus) selectedBackgroundColor
-            else if (textView.getTag(com.campsite1191.cove.smartyoutubetv2.common.R.id.channel_new_content) != null) newContentBackgroundColor
+            else if (textView.getTag(com.campsite1191.cove.R.id.channel_new_content) != null) newContentBackgroundColor
             else defaultBackgroundColor
             val textColor = if (hasFocus) selectedTextColor else defaultTextColor
 
@@ -104,7 +104,7 @@ class ChannelCardPresenter : LongClickPresenter() {
 
         // We should setup props each time because object may be reused by the underlying RecyclerView
         textView.setBackgroundColor(if (video.hasNewContent) newContentBackgroundColor else defaultBackgroundColor)
-        textView.setTag(com.campsite1191.cove.smartyoutubetv2.common.R.id.channel_new_content, if (video.hasNewContent) true else null)
+        textView.setTag(com.campsite1191.cove.R.id.channel_new_content, if (video.hasNewContent) true else null)
 
         val imageView = viewHolder.view.findViewById<ImageView>(R.id.channel_image)
         imageView.visibility = View.VISIBLE
@@ -186,7 +186,7 @@ class ChannelCardPresenter : LongClickPresenter() {
             }
 
             return VideoCardPresenter.addMark(
-                context, video.getTitle(), com.campsite1191.cove.smartyoutubetv2.common.R.string.aislist_mark,
+                context, video.getTitle(), com.campsite1191.cove.R.string.aislist_mark,
                 AiSListFilterData.instance(context).getMarkColor(video.aiMarkList), selected
             )
         }

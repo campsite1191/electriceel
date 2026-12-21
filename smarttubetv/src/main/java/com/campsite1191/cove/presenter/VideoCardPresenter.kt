@@ -194,8 +194,8 @@ open class VideoCardPresenter : LongClickPresenter() {
         cardView.setProgress(if (video.percentWatched > 0 && video.percentWatched < 1) 1 else Math.round(video.percentWatched))
         cardView.setBadgeText(getBadgeText(context, video))
         cardView.setBadgeColor(
-            if (isBadgeHighlighted(video)) ContextCompat.getColor(context, com.campsite1191.cove.smartyoutubetv2.common.R.color.dark_red)
-            else ContextCompat.getColor(context, com.campsite1191.cove.smartyoutubetv2.common.R.color.black)
+            if (isBadgeHighlighted(video)) ContextCompat.getColor(context, com.campsite1191.cove.R.color.dark_red)
+            else ContextCompat.getColor(context, com.campsite1191.cove.R.color.black)
         )
 
         if (cardPreviewType != MainUIData.CARD_PREVIEW_DISABLED) {
@@ -277,7 +277,7 @@ open class VideoCardPresenter : LongClickPresenter() {
                 .addListener(ImageListener(cardView, video, imageUrl, version, isHeld, fallback == null))
 
             request = if (fallback != null) request!!.error(fallback)
-            else request!!.error(com.campsite1191.cove.smartyoutubetv2.common.R.drawable.card_placeholder) // androidx.leanback.R.color.lb_grey
+            else request!!.error(com.campsite1191.cove.R.drawable.card_placeholder) // androidx.leanback.R.color.lb_grey
         }
 
         request!!.into(cardView.getMainImageView())
@@ -480,11 +480,11 @@ open class VideoCardPresenter : LongClickPresenter() {
             var text = text
 
             if (video.isStreamedMarked) {
-                text = addMark(context, text, com.campsite1191.cove.smartyoutubetv2.common.R.string.streamed_label, StreamedData.instance(context).getMarkColor(), selected)
+                text = addMark(context, text, com.campsite1191.cove.R.string.streamed_label, StreamedData.instance(context).getMarkColor(), selected)
             }
 
             if (video.isLiveMarked) {
-                text = addMark(context, text, com.campsite1191.cove.smartyoutubetv2.common.R.string.live_label, StreamedData.instance(context).getMarkColor(), selected)
+                text = addMark(context, text, com.campsite1191.cove.R.string.live_label, StreamedData.instance(context).getMarkColor(), selected)
             }
 
             if (video.categoryMarks != 0) {
@@ -492,11 +492,11 @@ open class VideoCardPresenter : LongClickPresenter() {
             }
 
             if (video.isExploreTopicMarked) {
-                text = addMark(context, text, com.campsite1191.cove.smartyoutubetv2.common.R.string.explore_topic_label, ExploreTopicsData.instance(context).getMarkColor(), selected)
+                text = addMark(context, text, com.campsite1191.cove.R.string.explore_topic_label, ExploreTopicsData.instance(context).getMarkColor(), selected)
             }
 
             if (video.isTopChannelMarked) {
-                text = addMark(context, text, com.campsite1191.cove.smartyoutubetv2.common.R.string.top_channel_label, TopChannelsData.instance(context).getMarkColor(), selected)
+                text = addMark(context, text, com.campsite1191.cove.R.string.top_channel_label, TopChannelsData.instance(context).getMarkColor(), selected)
             }
 
             if (video.isMembersMarked) {
@@ -504,19 +504,19 @@ open class VideoCardPresenter : LongClickPresenter() {
             }
 
             if (video.isShowMarked) {
-                text = addMark(context, text, com.campsite1191.cove.smartyoutubetv2.common.R.string.show_label, ShowsData.instance(context).getMarkColor(), selected)
+                text = addMark(context, text, com.campsite1191.cove.R.string.show_label, ShowsData.instance(context).getMarkColor(), selected)
             }
 
             if (video.isInWatchLater) {
-                text = addMark(context, text, com.campsite1191.cove.smartyoutubetv2.common.R.string.watch_later_label, WatchLaterData.instance(context).getMarkColor(), selected)
+                text = addMark(context, text, com.campsite1191.cove.R.string.watch_later_label, WatchLaterData.instance(context).getMarkColor(), selected)
             }
 
             if (video.isCollaboration) {
-                text = addMark(context, text, com.campsite1191.cove.smartyoutubetv2.common.R.string.collaboration_mark, CollaborationsData.instance(context).getMarkColor(), selected)
+                text = addMark(context, text, com.campsite1191.cove.R.string.collaboration_mark, CollaborationsData.instance(context).getMarkColor(), selected)
             }
 
             if (video.aiMarkList != -1) {
-                text = addMark(context, text, com.campsite1191.cove.smartyoutubetv2.common.R.string.aislist_mark, AiSListFilterData.instance(context).getMarkColor(video.aiMarkList), selected)
+                text = addMark(context, text, com.campsite1191.cove.R.string.aislist_mark, AiSListFilterData.instance(context).getMarkColor(video.aiMarkList), selected)
             }
 
             return text
@@ -527,7 +527,7 @@ open class VideoCardPresenter : LongClickPresenter() {
          * label.
          */
         private fun getMembersLabel(context: Context, video: Video): CharSequence {
-            return if (!TextUtils.isEmpty(video.membersLabel)) video.membersLabel!! else context.getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.members_only_label)
+            return if (!TextUtils.isEmpty(video.membersLabel)) video.membersLabel!! else context.getString(com.campsite1191.cove.R.string.members_only_label)
         }
 
         /**
@@ -536,9 +536,9 @@ open class VideoCardPresenter : LongClickPresenter() {
          */
         @JvmStatic
         fun getBadgeText(context: Context, video: Video): String? {
-            return if (video.hasNewContent) context.getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.badge_new_content)
-            else if (video.isLive) context.getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.badge_live)
-            else if (video.isShorts && !video.belongsToShorts()) context.getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.header_shorts).uppercase(Locale.getDefault())
+            return if (video.hasNewContent) context.getString(com.campsite1191.cove.R.string.badge_new_content)
+            else if (video.isLive) context.getString(com.campsite1191.cove.R.string.badge_live)
+            else if (video.isShorts && !video.belongsToShorts()) context.getString(com.campsite1191.cove.R.string.header_shorts).uppercase(Locale.getDefault())
             else video.badge
         }
 

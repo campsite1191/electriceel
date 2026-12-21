@@ -156,12 +156,12 @@ class SettingsSearchBar private constructor(
 
         mField.setTextColor(
             if (light) ModernColorScheme.textPrimary(tone)
-            else ContextCompat.getColor(mContext, com.campsite1191.cove.smartyoutubetv2.common.R.color.white)
+            else ContextCompat.getColor(mContext, com.campsite1191.cove.R.color.white)
         )
         mField.setHintTextColor(
             ContextCompat.getColor(
                 mContext,
-                if (light) R.color.modern_on_light_50 else com.campsite1191.cove.smartyoutubetv2.common.R.color.white_50
+                if (light) R.color.modern_on_light_50 else com.campsite1191.cove.R.color.white_50
             )
         )
         mField.setBackgroundResource(background)
@@ -336,7 +336,7 @@ class SettingsSearchBar private constructor(
         }
 
         mEmptyView.text =
-            mContext.getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.find_setting_none, mSearchedText)
+            mContext.getString(com.campsite1191.cove.R.string.find_setting_none, mSearchedText)
         fitList(mAdapter.count)
         updateResultsShown()
     }
@@ -352,7 +352,7 @@ class SettingsSearchBar private constructor(
             mResults.adapter = mHistoryAdapter
         }
 
-        mEmptyView.setText(com.campsite1191.cove.smartyoutubetv2.common.R.string.settings_search_history_empty)
+        mEmptyView.setText(com.campsite1191.cove.R.string.settings_search_history_empty)
         fitList(mHistoryAdapter.count)
         updateResultsShown()
 
@@ -450,7 +450,7 @@ class SettingsSearchBar private constructor(
                 mIsStale = true
                 MessageHelpers.showMessage(
                     mContext,
-                    com.campsite1191.cove.smartyoutubetv2.common.R.string.find_setting_gone
+                    com.campsite1191.cove.R.string.find_setting_gone
                 )
                 search(mField.text.toString().trim())
             }
@@ -551,7 +551,7 @@ class SettingsSearchBar private constructor(
             mHasClearRow = texts.isNotEmpty()
 
             if (mHasClearRow) {
-                add(context.getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.clear_search_history))
+                add(context.getString(com.campsite1191.cove.R.string.clear_search_history))
             }
 
             notifyDataSetChanged()

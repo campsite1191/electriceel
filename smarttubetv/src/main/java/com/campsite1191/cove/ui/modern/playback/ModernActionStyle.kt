@@ -1,6 +1,6 @@
 package com.campsite1191.cove.ui.modern.playback
 
-import com.campsite1191.cove.smartyoutubetv2.common.R as CommonR
+import com.campsite1191.cove.R as CommonR
 
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerButtons

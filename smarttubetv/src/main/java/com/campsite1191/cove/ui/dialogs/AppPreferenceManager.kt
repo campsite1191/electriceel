@@ -464,7 +464,7 @@ class AppPreferenceManager @JvmOverloads constructor(
                             if (requiredItems != null) {
                                 for (requiredItem in requiredItems) {
                                     if (!requiredItem.isSelected()) {
-                                        MessageHelpers.showMessage(context, context.getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.require_checked, requiredItem.getTitle()))
+                                        MessageHelpers.showMessage(context, context.getString(com.campsite1191.cove.R.string.require_checked, requiredItem.getTitle()))
                                     }
                                 }
                             }
@@ -514,7 +514,7 @@ class AppPreferenceManager @JvmOverloads constructor(
             }
         }
 
-        return if (titles.isEmpty()) context.getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.modern_off) else TextUtils.join(", ", titles)
+        return if (titles.isEmpty()) context.getString(com.campsite1191.cove.R.string.modern_off) else TextUtils.join(", ", titles)
     }
 
     fun createListPreferenceData(items: List<OptionItem>): ListPreferenceData {

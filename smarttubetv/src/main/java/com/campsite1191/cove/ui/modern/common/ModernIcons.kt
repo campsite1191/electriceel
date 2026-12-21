@@ -1,6 +1,6 @@
 package com.campsite1191.cove.ui.modern.common
 
-import com.campsite1191.cove.smartyoutubetv2.common.R as CommonR
+import com.campsite1191.cove.R as CommonR
 
 import androidx.annotation.DrawableRes
 import com.campsite1191.cove.mediaserviceinterfaces.data.MediaGroup

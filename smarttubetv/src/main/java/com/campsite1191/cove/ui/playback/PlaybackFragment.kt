@@ -749,7 +749,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
             return false
         }
 
-        MessageHelpers.showMessage(getContext(), com.campsite1191.cove.smartyoutubetv2.common.R.string.msg_live_no_rewind)
+        MessageHelpers.showMessage(getContext(), com.campsite1191.cove.R.string.msg_live_no_rewind)
 
         return true
     }
@@ -849,7 +849,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         cornerClocksAlpha = -1f
         updateCornerClocks()
         // A new glue (e.g. an engine restart) starts with its button off: the video's state goes on
-        setButtonState(com.campsite1191.cove.smartyoutubetv2.common.R.id.action_clocks, if (isCornerClocksAutoHide()) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
+        setButtonState(com.campsite1191.cove.R.id.action_clocks, if (isCornerClocksAutoHide()) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
     }
 
     private fun isCornerClocksAutoHide(): Boolean {
@@ -1289,8 +1289,8 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
             result = TextUtils.concat(
                 result, " ", Video.TERTIARY_TEXT_DELIM, " ",
                 Utils.color(
-                    context.getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.badge_live),
-                    ContextCompat.getColor(context, com.campsite1191.cove.smartyoutubetv2.common.R.color.red)
+                    context.getString(com.campsite1191.cove.R.string.badge_live),
+                    ContextCompat.getColor(context, com.campsite1191.cove.R.color.red)
                 )
             )
         }
@@ -1715,7 +1715,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
     override fun setSpeed(speed: Float) {
         exoPlayerController.setSpeed(speed)
         // NOTE: Real speed isn't changed immediately, so use supplied speed data
-        setButtonState(com.campsite1191.cove.smartyoutubetv2.common.R.id.action_video_speed, if (speed != 1.0f) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
+        setButtonState(com.campsite1191.cove.R.id.action_video_speed, if (speed != 1.0f) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
     }
 
     override fun getPitch(): Float {

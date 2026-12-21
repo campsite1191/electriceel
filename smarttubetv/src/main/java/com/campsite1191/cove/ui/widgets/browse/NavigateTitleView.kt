@@ -219,7 +219,7 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
         }
         TooltipCompatHandler.setTooltipText(
             accountView,
-            context.getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.settings_accounts)
+            context.getString(com.campsite1191.cove.R.string.settings_accounts)
         )
 
         kindToggleView = findViewById(R.id.kind_toggle_orb)
@@ -248,7 +248,7 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
         }
         TooltipCompatHandler.setTooltipText(
             exitPip,
-            context.getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.return_to_background_video)
+            context.getString(com.campsite1191.cove.R.string.return_to_background_video)
         )
 
         globalClock = findViewById(R.id.global_clock)
@@ -351,12 +351,12 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
             accountView.setOrbIcon(
                 ContextCompat.getDrawable(
                     context,
-                    com.campsite1191.cove.smartyoutubetv2.common.R.drawable.browse_title_account
+                    com.campsite1191.cove.R.drawable.browse_title_account
                 )
             )
             TooltipCompatHandler.setTooltipText(
                 accountView,
-                context.getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.dialog_account_none)
+                context.getString(com.campsite1191.cove.R.string.dialog_account_none)
             )
         }
     }
@@ -390,8 +390,8 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
             )
         )
         kindToggle.contentDescription = context.getString(
-            if (isShortsShown) com.campsite1191.cove.smartyoutubetv2.common.R.string.header_shorts
-            else com.campsite1191.cove.smartyoutubetv2.common.R.string.context_menu_videos
+            if (isShortsShown) com.campsite1191.cove.R.string.header_shorts
+            else com.campsite1191.cove.R.string.context_menu_videos
         )
     }
 
@@ -435,7 +435,7 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
         quickToggleView.setOrbIcon(ContextCompat.getDrawable(context, R.drawable.browse_title_quick_toggles))
         TooltipCompatHandler.setTooltipText(
             quickToggleView,
-            if (toggle == -1) context.getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.quick_toggles)
+            if (toggle == -1) context.getString(com.campsite1191.cove.R.string.quick_toggles)
             else presenter.getState(toggle)
         )
     }

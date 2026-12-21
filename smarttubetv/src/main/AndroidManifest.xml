@@ -44,6 +44,7 @@
         android:supportsRtl="true"
         android:usesCleartextTraffic="true"
         android:allowBackup="true"
+        android:requestLegacyExternalStorage="true"
         android:allowAudioPlaybackCapture="true"
         android:hardwareAccelerated="true"
         android:largeHeap="true"
@@ -378,6 +379,10 @@
                 <action android:name="android.media.session.MediaButtonReceiver" />
             </intent-filter>
         </service>
+
+        <service
+            android:name="com.campsite1191.cove.smartyoutubetv2.common.misc.BackgroundPlaybackService"
+            android:enabled="true"/>
 
     </application>
 

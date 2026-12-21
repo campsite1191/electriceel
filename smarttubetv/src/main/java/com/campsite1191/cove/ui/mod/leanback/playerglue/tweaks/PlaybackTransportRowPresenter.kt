@@ -61,7 +61,7 @@ import java.util.Arrays
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import com.campsite1191.cove.R as AppR
-import com.campsite1191.cove.smartyoutubetv2.common.R as CommonR
+import com.campsite1191.cove.R as CommonR
 
 /**
  * A PlaybackTransportRowPresenter renders a [PlaybackControlsRow] to display a

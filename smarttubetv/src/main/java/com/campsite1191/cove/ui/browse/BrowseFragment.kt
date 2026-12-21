@@ -170,7 +170,7 @@ open class BrowseFragment : BrowseSupportFragment(), BrowseView {
             // Empty: all the channels again
             SimpleEditDialog.showSearch(
                 getContext(),
-                getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.search_box_channels),
+                getString(com.campsite1191.cove.R.string.search_box_channels),
                 channels.getChannelsFilter(),
                 { text ->
                     channels.setChannelsFilter(text)

@@ -85,18 +85,18 @@ class ModernShortsOverlay(context: Context, @Nullable attrs: AttributeSet?) : Fr
         state = findViewById(R.id.modern_shorts_state)
         time = findViewById(R.id.modern_shorts_time)
 
-        bindRow(subscribe, R.drawable.modern_ic_add, context.getString(com.campsite1191.cove.smartyoutubetv2.common.R.string.action_subscribe))
-        channel.setOnClickListener { listener!!.onShortsAction(com.campsite1191.cove.smartyoutubetv2.common.R.id.action_channel) }
+        bindRow(subscribe, R.drawable.modern_ic_add, context.getString(com.campsite1191.cove.R.string.action_subscribe))
+        channel.setOnClickListener { listener!!.onShortsAction(com.campsite1191.cove.R.id.action_channel) }
         subscribe.setOnClickListener {
-            listener!!.onShortsAction(com.campsite1191.cove.smartyoutubetv2.common.R.id.action_subscribe)
+            listener!!.onShortsAction(com.campsite1191.cove.R.id.action_subscribe)
             // The player updates the state asynchronously
             postDelayed({ refreshActions() }, 500)
         }
 
-        addAction(com.campsite1191.cove.smartyoutubetv2.common.R.id.action_thumbs_up, com.campsite1191.cove.smartyoutubetv2.common.R.string.action_like)
-        addAction(com.campsite1191.cove.smartyoutubetv2.common.R.id.action_thumbs_down, com.campsite1191.cove.smartyoutubetv2.common.R.string.action_dislike)
-        addAction(com.campsite1191.cove.smartyoutubetv2.common.R.id.action_chat, com.campsite1191.cove.smartyoutubetv2.common.R.string.open_comments)
-        val more = addButton(R.drawable.modern_ic_more_vert, com.campsite1191.cove.smartyoutubetv2.common.R.string.context_menu)
+        addAction(com.campsite1191.cove.R.id.action_thumbs_up, com.campsite1191.cove.R.string.action_like)
+        addAction(com.campsite1191.cove.R.id.action_thumbs_down, com.campsite1191.cove.R.string.action_dislike)
+        addAction(com.campsite1191.cove.R.id.action_chat, com.campsite1191.cove.R.string.open_comments)
+        val more = addButton(R.drawable.modern_ic_more_vert, com.campsite1191.cove.R.string.context_menu)
         more.setOnClickListener { listener!!.onShortsMore() }
     }
 
@@ -143,9 +143,9 @@ class ModernShortsOverlay(context: Context, @Nullable attrs: AttributeSet?) : Fr
      */
     fun refreshActions() {
         val listener = listener
-        val subscribed = listener != null && listener.isShortsActionActive(com.campsite1191.cove.smartyoutubetv2.common.R.id.action_subscribe)
+        val subscribed = listener != null && listener.isShortsActionActive(com.campsite1191.cove.R.id.action_subscribe)
         bindRow(subscribe, if (subscribed) R.drawable.modern_ic_notifications_filled else R.drawable.modern_ic_add,
-            context.getString(if (subscribed) com.campsite1191.cove.smartyoutubetv2.common.R.string.subscribed_to_channel else com.campsite1191.cove.smartyoutubetv2.common.R.string.action_subscribe))
+            context.getString(if (subscribed) com.campsite1191.cove.R.string.subscribed_to_channel else com.campsite1191.cove.R.string.action_subscribe))
 
         for (i in 0 until actions.childCount) {
             val button = actions.getChildAt(i)
