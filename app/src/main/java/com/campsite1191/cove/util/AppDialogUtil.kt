@@ -29,7 +29,7 @@ import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter.VideoMenu
 import com.campsite1191.cove.view.ViewManager
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.di.MediaServiceEntryPoint
-import com.campsite1191.cove.manager.MusicAutoplayManager
+import com.campsite1191.cove.di.MusicAutoplayManagerEntryPoint
 import com.campsite1191.cove.di.PlaylistOrderKeeperEntryPoint
 import com.campsite1191.cove.manager.WatchLaterManager
 import com.campsite1191.cove.di.WatchLaterEntryPoint
@@ -723,7 +723,8 @@ class AppDialogUtil private constructor() {
          */
         @JvmStatic
         fun createPlaybackModeCategory(context: Context, video: Video?, onModeSelected: Runnable): OptionCategory {
-            val playbackMode = MusicAutoplayManager.getPlaybackMode(context, video)
+            val musicAutoplayManager = MusicAutoplayManagerEntryPoint.from(context)
+            val playbackMode = musicAutoplayManager.getPlaybackMode(video)
             val options: MutableList<OptionItem> = ArrayList()
 
             for (pair in arrayOf(
@@ -739,7 +740,7 @@ class AppDialogUtil private constructor() {
                     UiOptionItem.from(
                         context.getString(pair[0]),
                         { _ ->
-                            MusicAutoplayManager.setPlaybackMode(context, video, pair[1])
+                            musicAutoplayManager.setPlaybackMode(video, pair[1])
                             onModeSelected.run()
                         },
                         playbackMode == pair[1]
@@ -750,7 +751,7 @@ class AppDialogUtil private constructor() {
             return OptionCategory.from(
                 PLAYER_REPEAT_ID,
                 OptionCategory.TYPE_RADIO_LIST,
-                context.getString(if (MusicAutoplayManager.isMusicVideo(context, video)) R.string.music_playback_mode else R.string.action_repeat_mode),
+                context.getString(if (musicAutoplayManager.isMusicVideo(video)) R.string.music_playback_mode else R.string.action_repeat_mode),
                 options
             )
         }

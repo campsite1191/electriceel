@@ -27,7 +27,9 @@ import com.campsite1191.cove.view.PlaybackView
 import com.campsite1191.cove.view.ViewManager
 import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
 import com.campsite1191.cove.manager.MediaServiceManager
+import com.campsite1191.cove.manager.MusicAutoplayManager
 import com.campsite1191.cove.di.MediaServiceEntryPoint
+import com.campsite1191.cove.di.MusicAutoplayManagerEntryPoint
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.config.prefs.PlayerData
@@ -275,6 +277,8 @@ abstract class BasePlayerController : PlayerEventListener {
     protected open fun getMainUIData(): MainUIData = MainUIData.instance(getContext())
 
     protected open fun getServiceManager(): MediaServiceManager = MediaServiceEntryPoint.from(getContext())
+
+    protected open fun getMusicAutoplayManager(): MusicAutoplayManager = MusicAutoplayManagerEntryPoint.from(getContext())
 
     protected open fun getViewManager(): ViewManager = ViewManager.instance(getContext()!!)
 

@@ -2,6 +2,7 @@ package com.campsite1191.cove.manager;
 
 import android.content.Context;
 
+import com.campsite1191.cove.di.MusicAutoplayManagerEntryPoint;
 import com.campsite1191.cove.di.VideoCategoryEntryPoint;
 import com.campsite1191.cove.util.prefs.GlobalPreferences;
 import com.campsite1191.cove.model.Video;
@@ -76,14 +77,14 @@ public class MusicAutoplayManagerTest {
         // Until its category is known
         assertEquals(PlayerConstants.PLAYBACK_MODE_PAUSE, getMode(UNKNOWN_ID));
         // E.g. the Playback mode card of the settings
-        assertEquals(PlayerConstants.PLAYBACK_MODE_PAUSE, MusicAutoplayManager.getPlaybackMode(getContext(), null));
+        assertEquals(PlayerConstants.PLAYBACK_MODE_PAUSE, getManager().getPlaybackMode(null));
     }
 
     @Test
     public void oneModeForEveryVideoWhileOff() {
         getData().setEnabled(false);
 
-        assertFalse(MusicAutoplayManager.isMusicVideo(getContext(), createVideo(MUSIC_ID)));
+        assertFalse(getManager().isMusicVideo(createVideo(MUSIC_ID)));
         assertEquals(PlayerConstants.PLAYBACK_MODE_PAUSE, getMode(MUSIC_ID));
 
         setMode(MUSIC_ID, PlayerConstants.PLAYBACK_MODE_ONE);
@@ -115,15 +116,19 @@ public class MusicAutoplayManagerTest {
 
         assertEquals(PlayerConstants.PLAYBACK_MODE_ONE, getMode(MUSIC_ID));
         assertEquals(PlayerConstants.PLAYBACK_MODE_CLOSE, getMode(VLOG_ID));
-        assertTrue(MusicAutoplayManager.isMusicVideo(getContext(), createVideo(MUSIC_ID)));
+        assertTrue(getManager().isMusicVideo(createVideo(MUSIC_ID)));
     }
 
     private static int getMode(String videoId) {
-        return MusicAutoplayManager.getPlaybackMode(getContext(), createVideo(videoId));
+        return getManager().getPlaybackMode(createVideo(videoId));
     }
 
     private static void setMode(String videoId, int mode) {
-        MusicAutoplayManager.setPlaybackMode(getContext(), createVideo(videoId), mode);
+        getManager().setPlaybackMode(createVideo(videoId), mode);
+    }
+
+    private static MusicAutoplayManager getManager() {
+        return MusicAutoplayManagerEntryPoint.from(getContext());
     }
 
     private static Video createVideo(String videoId) {

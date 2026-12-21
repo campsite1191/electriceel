@@ -44,7 +44,6 @@ import com.campsite1191.cove.di.ChildModeEntryPoint
 import com.campsite1191.cove.manager.DescriptionTimestamps
 import com.campsite1191.cove.manager.DescriptionVideoLinks
 import com.campsite1191.cove.manager.MediaServiceManager
-import com.campsite1191.cove.manager.MusicAutoplayManager
 import com.campsite1191.cove.di.SubscriptionsEntryPoint
 import com.campsite1191.cove.config.prefs.PlayerClockData
 import com.campsite1191.cove.config.prefs.PlayerData
@@ -1570,7 +1569,7 @@ open class PlayerUIController : BasePlayerController() {
         val nextMode = getNextRepeatMode(buttonState)
 
         // The mode of the music videos in a music video, with Music autoplay on
-        MusicAutoplayManager.setPlaybackMode(getContext(), getVideo(), nextMode)
+        getMusicAutoplayManager().setPlaybackMode(getVideo(), nextMode)
         getPlayer()!!.setButtonState(R.id.action_repeat, nextMode)
         onPlaybackModeChanged()
     }
@@ -1595,7 +1594,7 @@ open class PlayerUIController : BasePlayerController() {
                 return@createPlaybackModeCategory
             }
 
-            getPlayer()!!.setButtonState(R.id.action_repeat, MusicAutoplayManager.getPlaybackMode(getContext(), getVideo()))
+            getPlayer()!!.setButtonState(R.id.action_repeat, getMusicAutoplayManager().getPlaybackMode(getVideo()))
             onPlaybackModeChanged()
         }
 

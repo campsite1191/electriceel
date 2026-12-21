@@ -5,6 +5,9 @@ import com.campsite1191.cove.di.VideoCategoryEntryPoint
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.config.prefs.MusicAutoplayData
 import com.campsite1191.cove.config.prefs.PlayerData
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * Music autoplay: with it on, music videos have their own playback mode (see MusicAutoplayData) and the other videos keep
@@ -12,40 +15,35 @@ import com.campsite1191.cove.config.prefs.PlayerData
  * With it off (the default) or without the user's own Data API key, every video has the playback mode of PlayerData.<br></br>
  * A video is music once its category is known (see VideoCategoryManager.isMusic). Until then it has the mode of the other videos.
  */
-class MusicAutoplayManager private constructor() {
-    companion object {
-        @JvmStatic
-        fun isEnabled(context: Context?): Boolean {
-            return MusicAutoplayData.instance(context).isEnabled && VideoCategoryManager.isAvailable()
-        }
+@Singleton
+class MusicAutoplayManager @Inject constructor(@ApplicationContext private val context: Context) {
+    fun isEnabled(): Boolean {
+        return MusicAutoplayData.instance(context).isEnabled && VideoCategoryManager.isAvailable()
+    }
 
-        /**
-         * The video has the playback mode of the music videos
-         */
-        @JvmStatic
-        fun isMusicVideo(context: Context?, video: Video?): Boolean {
-            return video != null && isEnabled(context) && VideoCategoryEntryPoint.from(context).isMusic(video.videoId)
-        }
+    /**
+     * The video has the playback mode of the music videos
+     */
+    fun isMusicVideo(video: Video?): Boolean {
+        return video != null && isEnabled() && VideoCategoryEntryPoint.from(context).isMusic(video.videoId)
+    }
 
-        /**
-         * @return one of PlayerConstants.PLAYBACK_MODE_*, the one of the other videos when the video is null
-         */
-        @JvmStatic
-        fun getPlaybackMode(context: Context?, video: Video?): Int {
-            return if (isMusicVideo(context, video)) MusicAutoplayData.instance(context).musicPlaybackMode
-            else PlayerData.instance(context).playbackMode
-        }
+    /**
+     * @return one of PlayerConstants.PLAYBACK_MODE_*, the one of the other videos when the video is null
+     */
+    fun getPlaybackMode(video: Video?): Int {
+        return if (isMusicVideo(video)) MusicAutoplayData.instance(context).musicPlaybackMode
+        else PlayerData.instance(context).playbackMode
+    }
 
-        /**
-         * Sets the mode of the music videos when the video is one, the one of the other videos otherwise
-         */
-        @JvmStatic
-        fun setPlaybackMode(context: Context?, video: Video?, mode: Int) {
-            if (isMusicVideo(context, video)) {
-                MusicAutoplayData.instance(context).musicPlaybackMode = mode
-            } else {
-                PlayerData.instance(context).setPlaybackMode(mode)
-            }
+    /**
+     * Sets the mode of the music videos when the video is one, the one of the other videos otherwise
+     */
+    fun setPlaybackMode(video: Video?, mode: Int) {
+        if (isMusicVideo(video)) {
+            MusicAutoplayData.instance(context).musicPlaybackMode = mode
+        } else {
+            PlayerData.instance(context).setPlaybackMode(mode)
         }
     }
 }

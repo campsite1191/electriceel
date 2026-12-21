@@ -26,7 +26,6 @@ import com.campsite1191.cove.playback.models.service.VideoStateService.State
 import com.campsite1191.cove.presenter.dialogs.VideoActionPresenter
 import com.campsite1191.cove.playback.exoplayer.selector.TrackSelectorUtil
 import com.campsite1191.cove.manager.MediaServiceManager
-import com.campsite1191.cove.manager.MusicAutoplayManager
 import com.campsite1191.cove.di.VideoCategoryEntryPoint
 import com.campsite1191.cove.manager.VideoClientPicks
 import com.campsite1191.cove.config.prefs.PlayerData
@@ -1741,7 +1740,7 @@ open class VideoLoaderController : BasePlayerController() {
 
         if (isEmbedPlayer()) {
             mode = PlayerConstants.PLAYBACK_MODE_CLOSE
-        } else if (isNextVideoMode(video, mode) && MusicAutoplayManager.isMusicVideo(getContext(), video)) {
+        } else if (isNextVideoMode(video, mode) && getMusicAutoplayManager().isMusicVideo(video)) {
             applyMusicPlaybackMode(video, mode)
             return
         }
@@ -1903,7 +1902,7 @@ open class VideoLoaderController : BasePlayerController() {
 
         var playbackMode = getPlaybackMode()
 
-        if (isNextVideoMode(video, playbackMode) && MusicAutoplayManager.isMusicVideo(getContext(), video) && !isNextMusic()) {
+        if (isNextVideoMode(video, playbackMode) && getMusicAutoplayManager().isMusicVideo(video) && !isNextMusic()) {
             playbackMode = getPlayerData().playbackMode
         }
 
@@ -2025,7 +2024,7 @@ open class VideoLoaderController : BasePlayerController() {
     private fun resolveMusicCategory(item: Video?) {
         val current = getVideo()
 
-        if (item == null || current == null || !MusicAutoplayManager.isEnabled(getContext())) {
+        if (item == null || current == null || !getMusicAutoplayManager().isEnabled()) {
             return
         }
 
@@ -2062,7 +2061,7 @@ open class VideoLoaderController : BasePlayerController() {
 
         player.setButtonState(
             R.id.action_repeat, if (video.finishOnEnded) PlayerConstants.PLAYBACK_MODE_CLOSE
-            else MusicAutoplayManager.getPlaybackMode(getContext(), video)
+            else getMusicAutoplayManager().getPlaybackMode(video)
         )
     }
 
@@ -2243,7 +2242,7 @@ open class VideoLoaderController : BasePlayerController() {
             return
         }
 
-        if (MusicAutoplayManager.getPlaybackMode(getContext(), current) != PlayerConstants.PLAYBACK_MODE_SHUFFLE) {
+        if (getMusicAutoplayManager().getPlaybackMode(current) != PlayerConstants.PLAYBACK_MODE_SHUFFLE) {
             Coroutines.disposeActions(mShuffleAction)
 
             if (current.isShuffled) {
@@ -2293,7 +2292,7 @@ open class VideoLoaderController : BasePlayerController() {
 
                 // Another video or another mode meanwhile (its metadata loaded again disposes it, see initShuffle)
                 if (current != getVideo() || current !== mShuffleVideo || current.isShuffled ||
-                    MusicAutoplayManager.getPlaybackMode(getContext(), current) != PlayerConstants.PLAYBACK_MODE_SHUFFLE
+                    getMusicAutoplayManager().getPlaybackMode(current) != PlayerConstants.PLAYBACK_MODE_SHUFFLE
                 ) {
                     return@execute
                 }
@@ -2368,7 +2367,7 @@ open class VideoLoaderController : BasePlayerController() {
      */
     private fun getPlaybackMode(): Int {
         val video = getVideo()
-        var playbackMode = MusicAutoplayManager.getPlaybackMode(getContext(), video)
+        var playbackMode = getMusicAutoplayManager().getPlaybackMode(video)
 
         if (video != null && video.finishOnEnded) {
             playbackMode = PlayerConstants.PLAYBACK_MODE_CLOSE
