@@ -16,7 +16,7 @@ import androidx.media3.exoplayer.source.chunk.ChunkSampleStream
 import androidx.media3.exoplayer.video.MediaCodecVideoRenderer
 import androidx.media3.exoplayer.video.VideoRendererEventListener
 import com.campsite1191.cove.smartyoutubetv2.common.autoframerate.VideoFrameRateHint
-import com.campsite1191.cove.smartyoutubetv2.common.diagnostics.TunneledFrames
+import com.campsite1191.cove.diagnostics.TunneledFrames
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.ExoUtils
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.other.KeyframeResume
 import java.nio.ByteBuffer

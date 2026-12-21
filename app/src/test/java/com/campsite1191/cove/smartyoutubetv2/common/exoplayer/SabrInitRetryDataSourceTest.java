@@ -17,7 +17,7 @@ import com.campsite1191.cove.smartyoutubetv2.sabr.SabrNextHost;
 import androidx.media3.datasource.DataSource;
 import androidx.media3.datasource.DataSpec;
 import androidx.media3.datasource.TransferListener;
-import com.campsite1191.cove.smartyoutubetv2.common.diagnostics.InitResends;
+import com.campsite1191.cove.diagnostics.InitResends;
 
 import org.junit.After;
 import org.junit.Before;

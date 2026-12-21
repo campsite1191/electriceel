@@ -1,0 +1,1876 @@
+package com.campsite1191.cove.diagnostics
+
+import androidx.annotation.VisibleForTesting
+
+import com.campsite1191.cove.sharedutils.helpers.Helpers
+
+import java.util.ArrayDeque
+import java.util.ArrayList
+import java.util.Arrays
+import java.util.HashSet
+
+/**
+ * The failures that throw no error: the player is fed a sample every couple of seconds, closer at the start (see #getTickMs), and
+ * tells when the video never shows, freezes, drops many frames, stalls again and again, its clock crawls, or the sound is silent. Each
+ * once per format tried.
+ * Used on the main thread.
+ */
+class PlaybackHealth {
+    companion object {
+        const val KIND_NO_VIDEO = "no_video"
+        const val KIND_VIDEO_FROZEN = "video_frozen"
+
+        /**
+         * The picture stood still at the start while the sound played, then went on
+         */
+        const val KIND_START_FROZEN = "start_frozen"
+        const val KIND_FRAME_DROPS = "frame_drops"
+        const val KIND_STALLS = "stalls"
+        const val KIND_AUDIO_SILENT = "audio_silent"
+
+        /**
+         * The clock crawls while it plays, with or without a picture: the position moved less than half the time played for CRAWL_MS or
+         * more (see #checkCrawl). MGVXCBXR: 6 plays crawled at 0-30 % (6LzV95a1qt0 0.2 s in 5.0 s, T0GTIFP6fEs 2.8 s in 10.3 s,
+         * rycNQ5MAkxY 3.6 s in 16.7 s; 6XaouLDdijk sat 31.7 s at 0:00.0 with no surface) and the user left each, with nothing recorded:
+         * the clock rules need the picture shown, and a clock that moves at least half the time or stands still with it.
+         */
+        const val KIND_CLOCK_CRAWL = "clock_crawl"
+
+        /**
+         * What it plays again after (see #onInterrupted): a seek makes another AudioTrack, a pause or buffering pauses the one it has. Its
+         * clock starts over either way.
+         */
+        const val RESUMED_BY_SEEK = "seek"
+        const val RESUMED_BY_PAUSE = "pause"
+        const val RESUMED_BY_BUFFERING = "buffering"
+
+        /**
+         * The source was prepared again past the start (see #onStarted): its decoder and its AudioTrack started over
+         */
+        const val RESUMED_BY_PREPARE = "prepare"
+
+        /**
+         * The more likely to have started the audio clock over, the later: one comes before the ones it's in front of
+         */
+        private val RESUME_CAUSES: List<String> = Arrays.asList(RESUMED_BY_BUFFERING, RESUMED_BY_PAUSE, RESUMED_BY_SEEK)
+
+        /**
+         * Playing this long and no frame shown
+         */
+        @VisibleForTesting
+        @JvmField
+        internal val NO_VIDEO_MS = 6_000L
+
+        /**
+         * The position moved on this long and the frames didn't
+         */
+        @VisibleForTesting
+        @JvmField
+        internal val FROZEN_MS = 5_000L
+
+        /**
+         * Of playing time: the start, sampled closer and with its frames kept. A freeze there can end by itself: the renderer waits till
+         * the clock passes the next keyframe (about 5 s in) to drop what it's late for.
+         */
+        @VisibleForTesting
+        @JvmField
+        internal val START_MS = 10_000L
+
+        /**
+         * Times frame drops that got no fix are counted again, of a format tried (see #onDropsUnfixed)
+         */
+        private const val MAX_DROPS_UNFIXED_RETRIES = 1
+
+        /**
+         * This near the video's end, its picture may stay on its last frame (see #onSample)
+         */
+        private const val END_SLACK_MS = 500L
+
+        /**
+         * A freeze of the start this long is reported when it ends
+         */
+        @VisibleForTesting
+        @JvmField
+        internal val START_FROZEN_MS = 2_000L
+
+        /**
+         * A freeze of the start this long isn't one that ends by itself
+         */
+        @VisibleForTesting
+        @JvmField
+        internal val START_STUCK_MS = 8_000L
+
+        /**
+         * After the position stood still and jumped, or a seek, the renderer drops what it's now late for: at most this long
+         */
+        @VisibleForTesting
+        @JvmField
+        internal val CATCH_UP_MS = 2_000L
+
+        /**
+         * Past CATCH_UP_MS, a catch-up still dropping goes on till a sample drops none, at most this long: JN3YTH6J #1, a live seek's
+         * catch-up still dropping 40-50 frames a sample at 2.3 s, was ended by the timer and its next jump to a keyframe reported as frame
+         * drops
+         */
+        @VisibleForTesting
+        @JvmField
+        internal val CATCH_UP_MAX_MS = 5_000L
+
+        /**
+         * The position went back this far or more between two samples while it played, with no seek between them: the audio clock started
+         * over from earlier media (see #getClockBackMs)
+         */
+        @JvmField
+        internal val CLOCK_BACK_MIN_MS = 1_000L
+
+        /**
+         * Played again this soon after a seek, it's the seek's resume (see #onResumed): the buffering after it can come between, and a
+         * moment of playing before that
+         */
+        @VisibleForTesting
+        @JvmField
+        internal val SEEK_RESUME_MS = 5_000L
+        const val START_TICK_MS = 500L
+        private const val TICK_MS = 2_000L
+
+        /**
+         * Ticks farther apart stopped meanwhile (e.g. the player was released, then the video opened again): the time between isn't
+         * playing time
+         */
+        @VisibleForTesting
+        @JvmField
+        internal val MAX_TICK_GAP_MS = 3 * TICK_MS
+
+        /**
+         * A sample later than this wasn't held up by the main thread: the process didn't run (the device slept, e.g. a TV in standby with the
+         * playback left on for its sound), and the time to it isn't time played. F4C1JC2P #1: a sample 650 s late, the position 2.3 s on with
+         * no surface for 11 min, was told as a clock that crawled 652.6 s.
+         */
+        @VisibleForTesting
+        @JvmField
+        internal val MAX_LATE_TICK_MS = 60_000L
+
+        /**
+         * Pausing again and again doesn't add to the ticks of the start's playing time
+         */
+        private const val MAX_START_TRAIL = 40
+
+        @VisibleForTesting
+        @JvmField
+        internal val SILENT_MS = 15_000L
+
+        /**
+         * Silence that didn't start with the playback is the video's own, unless it goes on this long
+         */
+        @VisibleForTesting
+        @JvmField
+        internal val LONG_SILENT_MS = 60_000L
+
+        /**
+         * Played before the silence, for it to still be from the start
+         */
+        @VisibleForTesting
+        @JvmField
+        internal val SILENT_START_SLACK_MS = 3_000L
+
+        /**
+         * An audio track of fewer bits a second than this carries no sound (see #isSoundlessBitrate): the lowest an audio format offers is
+         * about 48 kbps
+         */
+        private const val MIN_SOUND_BITRATE = 16_000
+
+        @VisibleForTesting
+        @JvmField
+        internal val STALLS = 3
+
+        /**
+         * In all: stalls adding up to less can't be seen
+         */
+        @VisibleForTesting
+        @JvmField
+        internal val STALLS_MIN_MS = 1_000L
+
+        /**
+         * One stall that ended after this long is reported as well: ZB3SENJ6's 1p2uV5xZOac stalled 12.8 s once, under the long buffering's
+         * 20 s (see BufferingDetector), and nothing but the attempt's totals told it
+         */
+        @VisibleForTesting
+        @JvmField
+        internal val LONG_STALL_MS = 5_000L
+
+        @VisibleForTesting
+        @JvmField
+        internal val DROPS_WINDOW_MS = 10_000L
+
+        @VisibleForTesting
+        @JvmField
+        internal val DROPS_MIN = 30
+
+        /**
+         * Of the frames in the window
+         */
+        private const val DROPS_RATIO = 0.25
+
+        /**
+         * A sample this late or more: the main thread was held, and the drops of its window may be the device's catch-up after it (see
+         * #isDropsAtStillOrLate)
+         */
+        @VisibleForTesting
+        @JvmField
+        internal val HOLD_LATE_MS = 1_000L
+
+        /**
+         * The picture stood still this long while it played: the drops of its window may be its catch-up (see #isDropsAtStillOrLate)
+         */
+        @VisibleForTesting
+        @JvmField
+        internal val STILL_PICTURE_MS = 1_000L
+
+        /**
+         * Playing this long with the position moving less than CRAWL_RATIO of the time played (see KIND_CLOCK_CRAWL)
+         */
+        @VisibleForTesting
+        @JvmField
+        internal val CRAWL_MS = 5_000L
+
+        /**
+         * Of the time played, at the playback's speed: the clock moved less than this, as one that hasn't moved (see #onSample)
+         */
+        private const val CRAWL_RATIO = 0.5
+
+        /**
+         * Of the time played: a clock that moved less than this with the picture still stands still with it, a freeze the clock rules tell
+         * (see KIND_START_FROZEN, KIND_VIDEO_FROZEN)
+         */
+        private const val CRAWL_MIN_RATIO = 0.1
+
+        /**
+         * Of an audio track's bitrate, in bits a second (0 or less when unknown): too small to carry a sound, its silence is the video's.
+         * RF6HBNNH #5, #7, QNXREAK6 #1-#3: Opus at 3 and 4 kbps of videos with no sound.
+         */
+        @JvmStatic
+        fun isSoundlessBitrate(bitrate: Int): Boolean {
+            return bitrate > 0 && bitrate < MIN_SOUND_BITRATE
+        }
+
+        /**
+         * Silent for all it played: the stream, not a quiet part of the video. Not once a sound came in the format tried: the silence measured
+         * starts over at a seek (see SilenceDetector#flush), and a seek to a silent outro read as silent from the start within the slack.
+         * MQF426T1 #1: 1.6 s with sound, a skip to the last 16.6 s, silent, and its Opus was marked failed.
+         */
+        @JvmStatic
+        fun isSilentFromStart(sample: Sample): Boolean {
+            return sample.silentMs >= SILENT_MS && sample.playedMs - sample.silentMs <= SILENT_START_SLACK_MS && !sample.isSoundInAttempt
+        }
+
+        /**
+         * Silent for LONG_SILENT_MS that didn't start with the playback, not in the video's last LONG_SILENT_MS: there, the video's own outro
+         * or end screen. M9VD87Y0 #1: the last 60.5 s of a 26:15 video were silent, reported 10 s before its end, and it ended and autoplayed
+         * as usual.
+         */
+        private fun isLongSilenceOfVideo(sample: Sample): Boolean {
+            val isNearEnd = sample.durationMs > 0 && sample.durationMs - sample.positionMs <= LONG_SILENT_MS
+
+            return sample.silentMs >= LONG_SILENT_MS && !isNearEnd
+        }
+
+        /**
+         * The sample was due within MAX_TICK_GAP_MS of the one before and ran late, the main thread held: a gap of the sampling, not of the
+         * playing (see #onSample). A player stopped meanwhile (e.g. released, then the video opened again) asked for its first sample anew,
+         * which isn't late.
+         */
+        private fun isLateTick(sample: Sample, elapsedMs: Long): Boolean {
+            return sample.tickLateMs >= 0 && sample.tickLateMs <= MAX_LATE_TICK_MS && elapsedMs - sample.tickLateMs <= MAX_TICK_GAP_MS
+        }
+
+        private fun toFramesRow(sample: Sample): LongArray {
+            return longArrayOf(sample.nowMs, sample.renderedFrames, sample.droppedFrames, sample.droppedToKeyframes)
+        }
+
+        /**
+         * {played, position, rendered, dropped, given to the decoder, dropped to a keyframe, audio timestamp state, audio playhead, audio
+         * latency, video buffered ahead, sampled late by}. The last two tell a decoder given nothing for seconds that had nothing to take from
+         * one that took nothing, and a gap between rows from a main thread held up: T26RECBZ #1 had no row for 2.1 s while its decoder took
+         * no input, and neither could be told.
+         */
+        private fun toTrailRow(playedMs: Long, sample: Sample): LongArray {
+            return longArrayOf(playedMs, sample.positionMs, sample.renderedFrames, sample.droppedFrames, sample.inputBuffers,
+                sample.droppedToKeyframes, sample.audioTimestampState.toLong(), sample.audioPlayheadMs, sample.audioLatencyMs,
+                sample.videoBufferedAheadMs, sample.tickLateMs)
+        }
+    }
+
+    private var mAttempt = -1L
+    private val mReported: MutableSet<String> = HashSet()
+
+    /**
+     * The playback's, 0 till it's told (see #onSpeedChanged)
+     */
+    private var mSpeed = 0f
+
+    /**
+     * When the clock last stood still with the picture while it played (see #isDropsAfterStillClock), -1 for not in this attempt
+     */
+    private var mClockStillAtMs = -1L
+
+    /**
+     * When the picture had last stood still STILL_PICTURE_MS or more while it played, whatever the clock did (see
+     * #isDropsAtStillOrLate), -1 for not in this attempt. How long it has now.
+     */
+    private var mPictureStillAtMs = -1L
+    private var mPictureStillMs = 0L
+
+    /**
+     * The samples of the last DROPS_WINDOW_MS that had how late they were, oldest first: {time, sampled late by}. Of the main thread,
+     * whatever the format.
+     */
+    private val mLateSamples: ArrayDeque<LongArray> = ArrayDeque()
+
+    /**
+     * The clock's crawl going on (see #checkCrawl): the time it played, how far the position moved meanwhile, the frames shown before
+     * it (-1 when unknown), whether a picture was shown all along. 0 played for none. The frames it showed, as it was reported (-1 when
+     * unknown).
+     */
+    private var mCrawlMs = 0L
+    private var mCrawlMovedMs = 0L
+    private var mCrawlStartRendered = -1L
+    private var mIsCrawlShown = false
+    private var mCrawlFrames = -1L
+    private var mLastTickMs = -1L
+    private var mLastPositionMs = -1L
+    private var mLastRendered = -1L
+    private var mNoFrameMs = 0L
+    private var mFrozenMs = 0L
+
+    /**
+     * The position and the frames stood still this long, while it's playing (the audio clock, see AudioClockInfo)
+     */
+    private var mClockStillMs = 0L
+
+    /**
+     * The farthest the position went back while it played, with no seek, since the format was tried (see #getClockBackMs)
+     */
+    private var mClockBackMs = 0L
+    private var mIsStartClockStill = false
+
+    /**
+     * When frame drops were last let go for a hold and counted again (see #onDropsAtHold), -1 for not since the format was tried
+     */
+    private var mDropsAtHoldAtMs = -1L
+
+    /**
+     * When a let-go for a hold put off comes (see #onDropsAtHold), -1 for none
+     */
+    private var mDropsHoldRearmAtMs = -1L
+
+    /**
+     * Frame drops that got no fix and counted again (see #onDropsUnfixed), of the format tried
+     */
+    private var mDropsUnfixedRetries = 0
+
+    /**
+     * Played with a video format and no surface, the player's screen in front (see #onSample)
+     */
+    private var mNoSurfaceMs = 0L
+
+    /**
+     * A format was switched in the player: its catch-up starts at the next sample (see #onFormatSwitched)
+     */
+    private var mIsSwitchCatchUpDue = false
+
+    /**
+     * A format was switched in the player (see #onFormatSwitched): told at the next sample, when (elapsed realtime, -1 for none)
+     */
+    private var mIsSwitchDue = false
+    private var mSwitchedAtMs = -1L
+
+    /**
+     * The video it was switched in: another one's start isn't the switch's wait
+     */
+    private var mSwitchedVideoId: String? = null
+
+    /**
+     * A format was switched in the player and the attempt hasn't changed for it yet (see #onSample): a later change within the switch's
+     * wait (e.g. a reload's) is an attempt of its own
+     */
+    private var mIsSwitchAttemptDue = false
+
+    /**
+     * The position stands still with the picture, and an AudioTrack had played something while it did (see Sample#audioPlayheadMs). Not
+     * a playhead at 0: a track made that hasn't played yet. ZZ56RGVF #5 stood 2.66 s after a format pick, the playhead unknown for 2.1 s,
+     * then 0, then on: a wait for its audio to start, read as an audio clock that stopped.
+     */
+    private var mClockStillHadAudio = false
+
+    /**
+     * The clock's freeze just reported (KIND_START_FROZEN with the clock still, or KIND_VIDEO_FROZEN of a stuck clock) had no AudioTrack
+     * position: the player waited for its audio to start, not on an audio clock that stopped. The Allwinner box of 9EABRFQF #1, MP0WE4W9
+     * #3 and D8W9FGTK #1 stood 2-4.6 s so after a seek, a resume or an audio switch, reported as a start freeze.
+     */
+    private var mIsClockStillWithoutAudio = false
+
+    /**
+     * The freeze reported as KIND_VIDEO_FROZEN had the position stand still too, and it still did (see #isClockStuck)
+     */
+    private var mIsClockStuck = false
+    private var mCatchUpEndMs = -1L
+
+    /**
+     * The latest the catch-up goes on, still dropping (see CATCH_UP_MAX_MS)
+     */
+    private var mCatchUpMaxMs = -1L
+    private var mCatchUpDropped = -1L
+    private var mCatchUpRendered = -1L
+
+    /**
+     * Of the last sample that had it: the times the audio clock stopped waiting on a timestamp that didn't advance (see
+     * Sample#audioTotalHoldReleases), -1 for none yet
+     */
+    private var mLastHoldReleases = -1L
+
+    /**
+     * The drops' window row of the sample a catch-up ended at (see #isDropsAfterCatchUp), null for none
+     */
+    private var mCatchUpEndRow: LongArray? = null
+
+    /**
+     * Of the sample just given: how long the picture had stood still when a pause ended the freeze it reported (see
+     * #getPauseFrozenMs), -1 for none
+     */
+    private var mPauseFrozenMs = -1L
+
+    /**
+     * When it was last sent elsewhere, on the samples' clock (see #onSeek), -1 for not since the format was tried
+     */
+    private var mSeekMs = -1L
+
+    /**
+     * It buffered while paused since it last played (see #onBufferingInPause)
+     */
+    private var mBufferedInPause = false
+    private val mFrames: ArrayDeque<LongArray> = ArrayDeque() // {time, rendered, dropped, dropped to a keyframe}
+
+    /**
+     * Of the format tried, by the ticks
+     */
+    private var mPlayedMs = 0L
+    private var mIsPlaying = false
+
+    /**
+     * Of the format tried: the sound buffers decoded when it was reported silent, and how long it had played when the sound came
+     * back after that (see #takeSoundBackMs), -1 till then
+     */
+    private var mSoundBuffersSilent = -1L
+    private var mSoundBackMs = -1L
+    private var mIsSoundBackTaken = false
+    private var mLongestFrozenMs = 0L
+    private var mStartFrozenMs = 0L
+    private val mStartTrail: MutableList<LongArray> = ArrayList()
+    private var mIsStartMeasured = false
+    private var mStartFrames: StartFrames? = null
+    private var mVideoId: String? = null
+
+    /**
+     * Of the last sample with the video's counters: {rendered, dropped, dropped to a keyframe}
+     */
+    private var mLastFrames: LongArray? = null
+
+    /**
+     * The start's audio clock: what the counts of all the AudioTracks went up by in it, its timestamp's last state and the longest the
+     * position waited on one, -1 till a sample has them
+     */
+    private val mStartFramesMismatches = Increase()
+    private val mStartClockMismatches = Increase()
+    private val mStartHoldReleases = Increase()
+    private val mStartHoldSkips = Increase()
+    private var mStartTimestampState = -1
+    private var mStartLongestHoldMs = -1L
+
+    /**
+     * When it last played again after a seek, a pause or buffering, on the samples' clock (see #onResumed): the first seconds from
+     * there are sampled closely, as the start's are. -1 when it hasn't since the video started.
+     */
+    private var mResumedAtMs = -1L
+    private var mResumedBy: String? = null
+
+    /**
+     * Since it last played, see RESUME_CAUSES
+     */
+    private var mInterruption: String? = null
+    private val mResumeTrail: MutableList<LongArray> = ArrayList()
+
+    /**
+     * Where the player is at
+     */
+    class Sample {
+        @JvmField
+        var nowMs = 0L
+
+        /**
+         * Of the format tried
+         */
+        @JvmField
+        var videoId: String? = null
+
+        /**
+         * The format tried, see FormatAttempts#getAttemptId
+         */
+        @JvmField
+        var attempt = 0L
+
+        @JvmField
+        var isPlaying = false
+
+        /**
+         * Not playing as it was told not to (by the user or the app), not buffering
+         */
+        @JvmField
+        var isPaused = false
+
+        @JvmField
+        var positionMs = 0L
+
+        /**
+         * Of the video, -1 when not known (e.g. live)
+         */
+        @JvmField
+        var durationMs = -1L
+
+        /**
+         * In how long the next frame, decoded and held, is due (see DebugInfoMediaCodecVideoRenderer#getNextFrameDueInMs): -1 when none
+         * is, or not known
+         */
+        @JvmField
+        var nextFrameDueInMs = -1L
+
+        /**
+         * A video format is played, and the player has a surface to show it on (hasVideo is both)
+         */
+        @JvmField
+        var hasVideoFormat = false
+
+        @JvmField
+        var hasSurface = false
+
+        /**
+         * The player's screen is in front, not behind another one or the app in the background (see Plays#isViewInFront)
+         */
+        @JvmField
+        var isViewInFront = false
+
+        /**
+         * A live stream: its window moves, and the position in it with it
+         */
+        @JvmField
+        var isLive = false
+
+        @JvmField
+        var hasVideo = false
+
+        @JvmField
+        var hasAudio = false
+
+        /**
+         * Muted or volume 0: silence is meant
+         */
+        @JvmField
+        var isMuted = false
+
+        /**
+         * Of the video decoder, -1 when unknown
+         */
+        @JvmField
+        var renderedFrames = -1L
+
+        @JvmField
+        var droppedFrames = -1L
+
+        /**
+         * Times it dropped what it was late for up to a keyframe
+         */
+        @JvmField
+        var droppedToKeyframes = -1L
+
+        /**
+         * Samples given to the decoder
+         */
+        @JvmField
+        var inputBuffers = -1L
+
+        /**
+         * Of the video track alone: how far past the position its samples are loaded, -1 when unknown. None and nothing given to the
+         * decoder is no samples to give it, more is a decoder that doesn't take them.
+         */
+        @JvmField
+        var videoBufferedAheadMs = -1L
+
+        /**
+         * How long after it was due this sample was taken (e.g. the main thread was held up), -1 when unknown
+         */
+        @JvmField
+        var tickLateMs = -1L
+
+        /**
+         * Of the audio clock (see AudioClockInfo), -1 when unknown
+         */
+        @JvmField
+        var audioTimestampState = -1
+
+        @JvmField
+        var audioPlayheadMs = -1L
+
+        @JvmField
+        var audioLatencyMs = -1L
+
+        /**
+         * Of the audio clock of the AudioTrack in use (see AudioClockInfo), -1 when unknown: the longest the position waited on a
+         * timestamp that didn't advance
+         */
+        @JvmField
+        var audioLongestHoldMs = -1L
+
+        /**
+         * Of the audio clock of all the AudioTracks so far (see AudioClockInfo), -1 when unknown: the timestamps rejected for their
+         * frames or their time being too far off, and the times the position stopped waiting on one that didn't advance
+         */
+        @JvmField
+        var audioTotalFramesMismatches = -1L
+
+        @JvmField
+        var audioTotalClockMismatches = -1L
+
+        @JvmField
+        var audioTotalHoldReleases = -1L
+
+        /**
+         * Of all the AudioTracks so far (see AudioClockInfo), -1 when unknown: the times the position didn't wait on a timestamp that
+         * didn't advance, the device's having stood still before
+         */
+        @JvmField
+        var audioTotalHoldSkips = -1L
+
+        /**
+         * A frame of the format tried was shown
+         */
+        @JvmField
+        var isVideoRendered = false
+
+        @JvmField
+        var silentMs = 0L
+
+        /**
+         * Decoded with sound in them, so far (see SilenceDetector#getSoundBuffers)
+         */
+        @JvmField
+        var soundBuffers = 0L
+
+        /**
+         * A buffer with sound was decoded since the format tried began (soundBuffers went up): its stream has a sound, a silence after a
+         * seek is the video's (see #isSilentFromStart)
+         */
+        @JvmField
+        var isSoundInAttempt = false
+
+        /**
+         * Of the format tried (see FormatAttempts)
+         */
+        @JvmField
+        var stalls = 0
+
+        @JvmField
+        var stallMs = 0L
+
+        /**
+         * Of the format tried, its longest stall that ended (see FormatAttempts#getLongestStallMs)
+         */
+        @JvmField
+        var longestStallMs = 0L
+
+        /**
+         * As longestStallMs, of the stalls with no failure of their own (see FormatAttempts#getLongestUnfailedStallMs)
+         */
+        @JvmField
+        var longestUnfailedStallMs = 0L
+
+        /**
+         * Of the format tried (see FormatAttempts)
+         */
+        @JvmField
+        var playedMs = 0L
+    }
+
+    /**
+     * How the video's first seconds went, for the start's record (see VideoStarts#onFrames)
+     */
+    class StartFrames internal constructor(
+        videoId: String?,
+        playedMs: Long,
+        renderedFrames: Long,
+        droppedFrames: Long,
+        droppedToKeyframes: Long,
+        longestFrozenMs: Long,
+        audioClock: StartAudioClock?,
+    ) {
+        @JvmField
+        val videoId: String? = videoId
+
+        /**
+         * Under START_MS when the format tried ended sooner (see #endStart)
+         */
+        @JvmField
+        val playedMs: Long = playedMs
+
+        @JvmField
+        val renderedFrames: Long = renderedFrames
+
+        @JvmField
+        val droppedFrames: Long = droppedFrames
+
+        @JvmField
+        val droppedToKeyframes: Long = droppedToKeyframes
+
+        /**
+         * The picture stood still this long, while the position moved or stood still too
+         */
+        @JvmField
+        val longestFrozenMs: Long = longestFrozenMs
+
+        /**
+         * Null when its samples didn't have it
+         */
+        @JvmField
+        val audioClock: StartAudioClock? = audioClock
+
+        internal constructor(
+            videoId: String?,
+            playedMs: Long,
+            renderedFrames: Long,
+            droppedFrames: Long,
+            droppedToKeyframes: Long,
+            longestFrozenMs: Long,
+        ) : this(videoId, playedMs, renderedFrames, droppedFrames, droppedToKeyframes, longestFrozenMs, null)
+
+        /**
+         * Of all of START_MS: not ended sooner by the next video or a format switched in the player (see #endStart), when they're of
+         * the format that played then
+         */
+        fun isWhole(): Boolean {
+            return playedMs >= START_MS
+        }
+    }
+
+    /**
+     * The audio clock over a video's first seconds (see AudioClockInfo): whether it started on a timestamp that didn't advance, and
+     * what the position did about it
+     */
+    class StartAudioClock internal constructor(
+        timestampState: Int,
+        framesMismatches: Long,
+        clockMismatches: Long,
+        holdReleases: Long,
+        longestHoldMs: Long,
+        holdSkips: Long,
+    ) {
+        /**
+         * AudioTimestampPoller's, at their end: -1 unknown, 0 initializing, 1 not advancing, 2 advancing, 3 none, 4 rejected
+         */
+        @JvmField
+        val timestampState: Int = timestampState
+
+        /**
+         * Timestamps rejected in them for their frames or their time being too far off: the position waited on one that long
+         */
+        @JvmField
+        val framesMismatches: Long = framesMismatches
+
+        @JvmField
+        val clockMismatches: Long = clockMismatches
+
+        /**
+         * Times in them the position stopped waiting on a timestamp that didn't advance, and went by the playhead
+         */
+        @JvmField
+        val holdReleases: Long = holdReleases
+
+        /**
+         * The longest it waited on one: how far the playhead got past it meanwhile
+         */
+        @JvmField
+        val longestHoldMs: Long = longestHoldMs
+
+        /**
+         * Times in them it didn't wait on one, the device's timestamps having stood still before (see AudioClockInfo#holdSkips): -1
+         * when unknown
+         */
+        @JvmField
+        val holdSkips: Long = holdSkips
+    }
+
+    /**
+     * What a counter went up by from the first value given. Another player's starts over from 0.
+     */
+    private class Increase {
+        private var mIncrease = 0L
+        private var mLast = -1L
+
+        fun add(value: Long) {
+            if (value < 0) {
+                return
+            }
+
+            if (mLast >= 0) {
+                // Under the one before: it started over, all of it is new
+                mIncrease += if (value >= mLast) value - mLast else value
+            }
+
+            mLast = value
+        }
+
+        fun isKnown(): Boolean {
+            return mLast >= 0
+        }
+
+        fun get(): Long {
+            return mIncrease
+        }
+
+        fun reset() {
+            mIncrease = 0
+            mLast = -1
+        }
+    }
+    /**
+     * The kinds found, once each per format tried
+     */
+    fun onSample(sample: Sample): List<String> {
+        if (sample.attempt != mAttempt) {
+            // The video before ended in its start (e.g. the next one started): what it played of it. So did the start's format when
+            // the app switched another in the player (see #onFormatSwitched): its start was of the format it opened with, and the next
+            // one's first seconds aren't. HQ5FT4V7 SSWq1bVH_OQ: 1080p60 dropped 109 of 422 frames in its 7 s on a 720p TV and was lowered
+            // to 720p60, and the start's record had the 720p's first 10 s instead, 616 rendered and 14 dropped. Another format of the
+            // same video by a reload is measured on its own: it's a start of its own.
+            val isSameVideo = Helpers.equals(sample.videoId, mVideoId)
+            // The switch is told before its tracks change the attempt, maybe a sample sooner (see #isSwitchWait)
+            val isSwitched = mIsSwitchAttemptDue && (mIsSwitchDue || isSwitchWait(sample))
+            mIsSwitchAttemptDue = false
+            val early = if (!isSameVideo || isSwitched) endStart() else null
+            // The start played some of the format before, or all of it: the switched-to one's first seconds aren't a start, its catch-up
+            // drops among them (see ExoPlayerController#maybeAddSpeedDrops). One switched before anything played is the start's.
+            val isStartOver = isSameVideo && isSwitched && mIsStartMeasured
+            reset(sample.attempt)
+            mStartFrames = early
+            mIsStartMeasured = isStartOver
+
+            // A prepare's resume was the format's before (see onStarted): this one never played
+            if (!isSameVideo || RESUMED_BY_PREPARE == mResumedBy) {
+                endResume()
+            }
+        }
+
+        mVideoId = sample.videoId
+        mPauseFrozenMs = -1
+
+        // A format switched in the player: its catch-up, the frames counted from its end (see #onFormatSwitched)
+        if (mIsSwitchCatchUpDue) {
+            mIsSwitchCatchUpDue = false
+            mFrames.clear()
+            startCatchUp(sample.nowMs)
+        }
+
+        if (mIsSwitchDue) {
+            mIsSwitchDue = false
+            mSwitchedAtMs = sample.nowMs
+            mSwitchedVideoId = sample.videoId
+        }
+        val isHoldReleased = isHoldReleased(sample)
+        addLateSample(sample)
+
+        val result = ArrayList<String>()
+        mIsPlaying = sample.isPlaying
+        val elapsedMs = if (mLastTickMs >= 0) Math.max(0L, sample.nowMs - mLastTickMs) else 0L
+        // Not across a gap in the ticks: the same video opened again 77 s after it was left was "frozen" for those 77 s, with its clock
+        // still (CX17FXZW #12). The formats were the same, so the attempt went on (see FormatAttempts#onTracks). Not a sample that was
+        // due in time and ran late, the main thread held up: the player went on playing meanwhile. MGVXCBXR #2 had no sample for 6.6 s
+        // while its clock ran and its picture stood, taken for a stop and so for no freeze.
+        val isTickGap = elapsedMs > MAX_TICK_GAP_MS && !isLateTick(sample, elapsedMs)
+        val wasPlaying = mLastTickMs >= 0 && mLastPositionMs >= 0 && !isTickGap
+
+        if (isTickGap) {
+            mFrozenMs = 0
+            mClockStillMs = 0
+            mPictureStillMs = 0
+        }
+
+        // A long one that got its own stall failure (the long buffering's) isn't reported again (0A4V80D1 #2, see
+        // FormatAttempts#onStallFailure)
+        if (sample.stalls >= STALLS && sample.stallMs >= STALLS_MIN_MS || sample.longestUnfailedStallMs >= LONG_STALL_MS) {
+            report(result, KIND_STALLS)
+        }
+
+        if (!mIsStartMeasured) {
+            addStartAudioClock(sample)
+        }
+
+        if (!sample.isPlaying) {
+            if (sample.isPaused && wasPlaying) {
+                checkFreezeAtPause(sample, elapsedMs, result)
+            }
+
+            // Paused or buffering: the time between ticks isn't playing time
+            mLastTickMs = sample.nowMs
+            mLastPositionMs = -1
+            mFrozenMs = 0
+            mClockStillMs = 0
+            mPictureStillMs = 0
+            endCrawl()
+            return result
+        }
+
+        if (wasPlaying) {
+            mPlayedMs += elapsedMs
+
+            // Back with no seek since the last sample: the audio sink took samples from before the position as a discontinuity, and the
+            // picture waits there for the clock (KR3PR5X5 #2: sent to 23:56.5, it played from there, then 23:50.4 half a second later)
+            val backMs = mLastPositionMs - sample.positionMs
+
+            if (backMs >= CLOCK_BACK_MIN_MS && mSeekMs < mLastTickMs && !sample.isLive) {
+                mClockBackMs = Math.max(mClockBackMs, backMs)
+            }
+        }
+
+        // A live stream's position in its window moves with the window as much as with the playing: its crawl isn't told by it
+        if (wasPlaying && !sample.isLive) {
+            checkCrawl(sample, elapsedMs, result)
+        } else {
+            endCrawl()
+        }
+
+        if (!mIsStartMeasured && sample.hasVideo && sample.renderedFrames >= 0 && sample.droppedFrames >= 0) {
+            mLastFrames = longArrayOf(sample.renderedFrames, sample.droppedFrames, sample.droppedToKeyframes)
+        }
+
+        if (sample.hasVideo && sample.renderedFrames >= 0 && mPlayedMs <= START_MS && mStartTrail.size < MAX_START_TRAIL) {
+            mStartTrail.add(toTrailRow(mPlayedMs, sample))
+        }
+
+        if (sample.hasVideo && sample.renderedFrames >= 0 && isResuming(sample.nowMs) && mResumeTrail.size < MAX_START_TRAIL) {
+            mResumeTrail.add(toTrailRow(Math.max(0L, sample.nowMs - mResumedAtMs), sample))
+        }
+
+        if (sample.hasVideo && !sample.isVideoRendered && wasPlaying) {
+            mNoFrameMs += elapsedMs
+
+            if (mNoFrameMs >= NO_VIDEO_MS) {
+                report(result, KIND_NO_VIDEO)
+            }
+        }
+
+        // A video format played with no surface, the player's screen in front: nothing shows it, and the rules above, which need a
+        // surface, see nothing. 7ZBXTZ05: 6XaouLDdijk played 2m28s with sound and no picture (and in MGVXCBXR before), unrecorded.
+        if (sample.hasVideoFormat && !sample.hasSurface && sample.isViewInFront && wasPlaying) {
+            mNoSurfaceMs += elapsedMs
+
+            if (mNoSurfaceMs >= NO_VIDEO_MS) {
+                report(result, KIND_NO_VIDEO)
+            }
+        } else {
+            mNoSurfaceMs = 0
+        }
+
+        // At or past the video's end: its picture stays on its last frame while the audio, longer, plays on. MZX5291X #150: 0:28.5 of a
+        // 0:21.7 video, reported frozen, its AVC 720p24 marked failed.
+        val isPastEnd = sample.durationMs > 0 && sample.positionMs >= sample.durationMs - END_SLACK_MS
+
+        if (sample.hasVideo && sample.isVideoRendered && sample.renderedFrames >= 0 && wasPlaying && !isPastEnd) {
+            val hasMoved = sample.positionMs - mLastPositionMs >= elapsedMs / 2
+            val isStill = sample.renderedFrames == mLastRendered
+            // Its next frame held for its time while the position moves (see Sample#nextFrameDueInMs): the stream's frame spacing, not
+            // a picture that stands still. Not for a clock that stands still: the renderer holds its next frame at the same lead then.
+            val isFrameDue = sample.nextFrameDueInMs <= 0
+            val frozenMs = mFrozenMs
+            val clockStillMs = mClockStillMs
+            val clockStillHadAudio = mClockStillHadAudio
+            val isClockStill = !hasMoved && isStill
+            mClockStillHadAudio = isClockStill && (clockStillMs > 0 && mClockStillHadAudio || sample.audioPlayheadMs > 0)
+            mFrozenMs = if (hasMoved && isStill && isFrameDue) mFrozenMs + elapsedMs else 0
+            mClockStillMs = if (isClockStill) mClockStillMs + elapsedMs else 0
+            mPictureStillMs = if (isStill) mPictureStillMs + elapsedMs else 0
+
+            if (isClockStill) {
+                mClockStillAtMs = sample.nowMs
+            }
+
+            if (mPictureStillMs >= STILL_PICTURE_MS) {
+                mPictureStillAtMs = sample.nowMs
+            }
+            mLongestFrozenMs = Math.max(mLongestFrozenMs, Math.max(mFrozenMs, mClockStillMs))
+            val isOfStart = isFreezeOfStart(Math.max(frozenMs, mFrozenMs))
+
+            if (mFrozenMs >= (if (isOfStart) START_STUCK_MS else FROZEN_MS)) {
+                report(result, KIND_VIDEO_FROZEN)
+            } else if (isOfStart && !isStill && frozenMs >= START_FROZEN_MS && !mReported.contains(KIND_VIDEO_FROZEN)) {
+                mStartFrozenMs = frozenMs
+                report(result, KIND_START_FROZEN)
+                // What it dropped to catch up is this freeze, not frames dropped on top of it
+                mFrames.clear()
+            } else if (hasMoved && clockStillMs >= START_FROZEN_MS && !clockStillHadAudio && isSwitchWait(sample)) {
+                // The clock waited for the audio to start after a format switched in the player, no AudioTrack position yet: the
+                // switch's wait, not a freeze. 7FNNYDMQ #1, HYWXH932 #4, 94PWHG3P #1: 2.1 s each, right after the user's pick.
+                startCatchUp(sample.nowMs)
+            } else if (hasMoved && clockStillMs >= START_FROZEN_MS && isFreezeOfStart(clockStillMs) && !mReported.contains(KIND_VIDEO_FROZEN)) {
+                // The clock stood still with the picture, then went on: what it's now late for is dropped from here on
+                mStartFrozenMs = clockStillMs
+                mIsStartClockStill = true
+                mIsClockStillWithoutAudio = !clockStillHadAudio
+                report(result, KIND_START_FROZEN)
+                startCatchUp(sample.nowMs)
+            } else if (!hasMoved && mClockStillMs >= START_STUCK_MS && !mReported.contains(KIND_VIDEO_FROZEN)) {
+                // The clock stood still with the picture while it played, and still does: a start freeze is reported only once it
+                // goes on (above), so one that never did wasn't (51AQC7FS: 2 frames in 10.4 s after a reload, then on and on)
+                mIsClockStuck = true
+                mIsClockStillWithoutAudio = !mClockStillHadAudio
+                report(result, KIND_VIDEO_FROZEN)
+            }
+        } else {
+            // No picture told: whether it stood still isn't known
+            mPictureStillMs = 0
+        }
+
+        if (sample.hasVideo && sample.renderedFrames >= 0 && sample.droppedFrames >= 0) {
+            if (isHoldReleased) {
+                startCatchUp(sample.nowMs)
+            }
+
+            checkDrops(sample, result)
+        }
+
+        if (sample.hasAudio && !sample.isMuted && (isSilentFromStart(sample) || isLongSilenceOfVideo(sample))) {
+            if (mSoundBuffersSilent < 0) {
+                mSoundBuffersSilent = sample.soundBuffers
+            }
+
+            report(result, KIND_AUDIO_SILENT)
+        } else if (mSoundBuffersSilent >= 0 && mSoundBackMs < 0 && sample.soundBuffers > mSoundBuffersSilent) {
+            // A sound was decoded since: the silence reported ended (e.g. a silent intro). Not a seek's: it only empties the count.
+            mSoundBackMs = sample.playedMs
+        }
+
+        if (!mIsStartMeasured && mPlayedMs >= START_MS && sample.hasVideo && sample.renderedFrames >= 0 && sample.droppedFrames >= 0) {
+            mIsStartMeasured = true
+            mStartFrames = StartFrames(mVideoId, mPlayedMs, sample.renderedFrames, sample.droppedFrames, sample.droppedToKeyframes,
+                mLongestFrozenMs, getStartAudioClock())
+        }
+
+        mLastTickMs = sample.nowMs
+        mLastPositionMs = sample.positionMs
+        mLastRendered = sample.renderedFrames
+
+        return result
+    }
+
+    private fun checkDrops(sample: Sample, result: MutableList<String>) {
+        // A let-go for a hold put off (see #onDropsAtHold): counted again from now
+        if (mDropsHoldRearmAtMs >= 0 && sample.nowMs >= mDropsHoldRearmAtMs) {
+            countAgainAfterHold(sample.nowMs)
+        }
+
+        if (mCatchUpEndMs >= 0) {
+            // Till a sample that shows frames and drops none: the ones to come are counted from there. Not one that does neither, its
+            // decoder hasn't put out a frame yet: MD8RQZM2 #1, a start resumed at 0:02, showed none and dropped none in its first
+            // 571 ms, then dropped 75 of 83 by 1.6 s, counted as frame drops.
+            val isCaughtUp = mCatchUpDropped >= 0 && sample.droppedFrames <= mCatchUpDropped
+                && sample.renderedFrames > mCatchUpRendered
+            // Past its time, still dropping: still catching up, for a while (see CATCH_UP_MAX_MS)
+            val isStillDropping = mCatchUpDropped >= 0 && sample.droppedFrames > mCatchUpDropped && sample.nowMs < mCatchUpMaxMs
+            val isCatchingUp = !isCaughtUp && (sample.nowMs < mCatchUpEndMs || isStillDropping)
+            mCatchUpDropped = sample.droppedFrames
+            mCatchUpRendered = sample.renderedFrames
+            mCatchUpEndMs = if (isCatchingUp) mCatchUpEndMs else -1L
+            mFrames.clear()
+            val row = toFramesRow(sample)
+            mFrames.addLast(row)
+            mCatchUpEndRow = if (isCatchingUp) null else row
+            return
+        }
+
+        val last = mFrames.peekLast()
+
+        // The decoder was reset (e.g. the engine restarted, a codec changed): counting starts over, from its catch-up's end. Its new
+        // decoder catches up to the position as a seek's does: 671PQG5E #2 dropped 125 of 154 frames in the 2 s after a reset mid-play,
+        // reported as frame drops.
+        if (last != null && (sample.renderedFrames < last[1] || sample.droppedFrames < last[2])) {
+            mFrames.clear()
+            startCatchUp(sample.nowMs)
+            checkDrops(sample, result)
+            return
+        }
+
+        mFrames.addLast(toFramesRow(sample))
+
+        while (mFrames.size > 1 && sample.nowMs - mFrames.peekFirst()[0] > DROPS_WINDOW_MS) {
+            mFrames.removeFirst()
+        }
+
+        val first = mFrames.peekFirst()
+        val dropped = sample.droppedFrames - first[2]
+        val rendered = sample.renderedFrames - first[1]
+
+        // A freeze of the start going on: reported as that when it ends
+        val isFrozen = mFrozenMs >= START_FROZEN_MS && isFreezeOfStart(mFrozenMs)
+
+        if (!isFrozen && dropped >= DROPS_MIN && dropped >= DROPS_RATIO * (dropped + rendered)) {
+            report(result, KIND_FRAME_DROPS)
+        }
+    }
+
+    /**
+     * Paused while the picture stood still and the position went on: the freeze didn't end by itself, the pause ended it. Reported first,
+     * as one that ends, or goes on, while it plays is (see #onSample): H5B64KBE 11-21 12:00:57, still 5.2 s at the start and then paused,
+     * had none, and a freeze not reported never reaches its fix (see TunnelingFallback).
+     */
+    private fun checkFreezeAtPause(sample: Sample, elapsedMs: Long, result: MutableList<String>) {
+        // A seek since: not the picture it was
+        if (!sample.hasVideo || !sample.isVideoRendered || sample.renderedFrames < 0 || mSeekMs > mLastTickMs) {
+            return
+        }
+
+        // Still till the pause, it played on from the sample before. A frame shown since ended it by itself, as one whose picture goes on.
+        val isStill = sample.renderedFrames == mLastRendered
+        val frozenMs = if (isStill) mFrozenMs + Math.min(elapsedMs, Math.max(0L, sample.positionMs - mLastPositionMs)) else mFrozenMs
+        val isOfStart = isFreezeOfStart(mFrozenMs)
+        val kind: String
+
+        if (isStill && frozenMs >= (if (isOfStart) START_STUCK_MS else FROZEN_MS)) {
+            kind = KIND_VIDEO_FROZEN
+        } else if (isOfStart && frozenMs >= START_FROZEN_MS && !mReported.contains(KIND_VIDEO_FROZEN)) {
+            kind = KIND_START_FROZEN
+        } else {
+            return
+        }
+
+        if (mReported.contains(kind)) {
+            return
+        }
+
+        mLongestFrozenMs = Math.max(mLongestFrozenMs, frozenMs)
+        mPauseFrozenMs = if (isStill) frozenMs else -1L
+        report(result, kind)
+
+        if (KIND_START_FROZEN == kind) {
+            mStartFrozenMs = frozenMs
+            // What it dropped while still is this freeze, not frames dropped on top of it
+            mFrames.clear()
+        }
+    }
+
+    /**
+     * The position moved less than CRAWL_RATIO of the time played since the sample before, at the playback's speed: the clock crawls.
+     * Reported once it did for CRAWL_MS, unless it barely moved with the picture standing still all along: that's a clock that stands
+     * still with the picture, which the freeze rules tell (see #onSample). Without a picture shown (no surface, no frame yet) they don't
+     * see it at all: MGVXCBXR's 6XaouLDdijk sat 31.7 s at 0:00.0 with no surface, K0FLqPxlooc moved 0.8 s in 18.4 s.
+     */
+    private fun checkCrawl(sample: Sample, elapsedMs: Long, result: MutableList<String>) {
+        val speed = if (mSpeed > 0) mSpeed else 1f
+        val movedMs = sample.positionMs - mLastPositionMs
+        // Sent elsewhere since the sample before: the position's move isn't the clock's
+        val isSeek = mSeekMs >= mLastTickMs
+
+        if (isSeek || elapsedMs <= 0 || movedMs < 0 || movedMs >= elapsedMs * speed * CRAWL_RATIO) {
+            endCrawl()
+            return
+        }
+
+        if (mCrawlMs == 0L) {
+            // From the sample before: the frames it had shown are where the crawl's begin
+            mCrawlStartRendered = mLastRendered
+            mIsCrawlShown = true
+        }
+
+        mCrawlMs += elapsedMs
+        mCrawlMovedMs += movedMs
+        mIsCrawlShown = mIsCrawlShown && sample.hasVideo && sample.isVideoRendered && sample.renderedFrames >= 0
+
+        if (mCrawlMs < CRAWL_MS || mReported.contains(KIND_CLOCK_CRAWL)) {
+            return
+        }
+
+        val frames = if (mIsCrawlShown && mCrawlStartRendered >= 0 && sample.renderedFrames >= mCrawlStartRendered)
+            sample.renderedFrames - mCrawlStartRendered else -1L
+
+        if (mIsCrawlShown && frames == 0L && mCrawlMovedMs < mCrawlMs * speed * CRAWL_MIN_RATIO) {
+            return
+        }
+
+        mCrawlFrames = frames
+        report(result, KIND_CLOCK_CRAWL)
+    }
+
+    private fun endCrawl() {
+        mCrawlMs = 0
+        mCrawlMovedMs = 0
+        mCrawlStartRendered = -1
+        mIsCrawlShown = false
+    }
+
+    /**
+     * Of the main thread, kept for DROPS_WINDOW_MS (see #getLongestLateMs, #isDropsAtStillOrLate)
+     */
+    private fun addLateSample(sample: Sample) {
+        if (sample.tickLateMs >= 0) {
+            mLateSamples.addLast(longArrayOf(sample.nowMs, sample.tickLateMs))
+        }
+
+        while (mLateSamples.isNotEmpty() && sample.nowMs - mLateSamples.peekFirst()[0] > DROPS_WINDOW_MS) {
+            mLateSamples.removeFirst()
+        }
+    }
+
+    private fun isFreezeOfStart(frozenMs: Long): Boolean {
+        return mPlayedMs - frozenMs < START_MS
+    }
+    private fun addStartAudioClock(sample: Sample) {
+        if (sample.audioTotalHoldReleases < 0) {
+            return
+        }
+
+        mStartFramesMismatches.add(sample.audioTotalFramesMismatches)
+        mStartClockMismatches.add(sample.audioTotalClockMismatches)
+        mStartHoldReleases.add(sample.audioTotalHoldReleases)
+        mStartHoldSkips.add(sample.audioTotalHoldSkips)
+        mStartTimestampState = sample.audioTimestampState
+        mStartLongestHoldMs = Math.max(mStartLongestHoldMs, sample.audioLongestHoldMs)
+    }
+
+    private fun getStartAudioClock(): StartAudioClock? {
+        if (!mStartHoldReleases.isKnown()) {
+            return null
+        }
+
+        return StartAudioClock(mStartTimestampState, mStartFramesMismatches.get(), mStartClockMismatches.get(), mStartHoldReleases.get(),
+            mStartLongestHoldMs, if (mStartHoldSkips.isKnown()) mStartHoldSkips.get() else -1L)
+    }
+
+    /**
+     * It stopped playing: one of the RESUMED_BY_ kinds. Till it plays again, the one more likely to have started the audio clock over
+     * is kept.
+     */
+    fun onInterrupted(cause: String) {
+        val interruption = mInterruption
+        if (RESUME_CAUSES.indexOf(cause) > (if (interruption == null) -1 else RESUME_CAUSES.indexOf(interruption))) {
+            mInterruption = cause
+        }
+    }
+
+    /**
+     * The player was prepared with a source (e.g. the video opened again, a reload): the next sample is its first. The time since the
+     * last one, of the player before, isn't this one's. Its frame counters start over too.
+     */
+    fun onPrepare() {
+        mLastTickMs = -1
+        mLastPositionMs = -1
+        mLastRendered = -1
+        mNoFrameMs = 0
+        mNoSurfaceMs = 0
+        mFrozenMs = 0
+        mClockStillMs = 0
+        mPictureStillMs = 0
+        endCrawl()
+        // The seeks and the catch up of the source before. Not when the format tried changes (see #reset): its first sample may come
+        // after the start's seek, or after it played.
+        mSeekMs = -1
+        mBufferedInPause = false
+        mCatchUpEndMs = -1
+        mCatchUpDropped = -1
+        mCatchUpRendered = -1
+    }
+
+    /**
+     * It plays for the first time since the player was prepared: the start (see #getStartTrail). Sent to a position before (e.g. a
+     * resume, see VideoStateController#restorePosition), its decoder catches up to it as after a seek's resume (see #onResumed):
+     * YHN2G3G9 dropped 124 of 136 frames in the first 0.8 s of a start resumed at 20:20, none after. Not one sent where it was (see
+     * #onSeek): it has nothing to catch up on, the frames it drops are ones it couldn't decode in time.
+     *
+     * The format tried played past its start before (e.g. the video opened again where it was left, the same format): its seconds from
+     * here are sampled as a resume's, after RESUMED_BY_PREPARE. H5B64KBE #1 froze 1 s into such a play, 816 s into the format's, and had
+     * neither trail.
+     *
+     * @return whether they are: a sample now is the resume trail's first
+     */
+    fun onStarted(nowMs: Long): Boolean {
+        mInterruption = null
+        mBufferedInPause = false
+        endResume()
+
+        if (mSeekMs >= 0) {
+            startCatchUp(nowMs)
+        }
+
+        if (mPlayedMs <= START_MS) {
+            return false
+        }
+
+        mResumedAtMs = nowMs
+        mResumedBy = RESUMED_BY_PREPARE
+
+        return true
+    }
+
+    /**
+     * It plays again since the player was prepared, after a seek, a pause or buffering: the seconds from here are sampled closely,
+     * as the start's are (see #getResumeTrail). A sample now is the trail's first.
+     */
+    fun onResumed(nowMs: Long) {
+        mResumedAtMs = nowMs
+        mResumedBy = mInterruption
+        mInterruption = null
+        mResumeTrail.clear()
+
+        // Its decoder catches up from the new position: what the renderer drops meanwhile isn't frames it can't keep up with. 1440p60
+        // VP9 dropped 44 of 76 frames in the 1.35 s after a seek's resume, 12 in the 47 s before. So does one that buffered while
+        // paused: its renderers weren't ready, and start again from where they are. FC57NGEA #1: 74 frames dropped in the 0.5 s after
+        // a 2 s pause with buffering in it, 14 in the 5847 rendered before; reported, and a second such report lowers the format.
+        if (mSeekMs >= 0 && nowMs - mSeekMs <= SEEK_RESUME_MS || mBufferedInPause) {
+            startCatchUp(nowMs)
+        }
+
+        mBufferedInPause = false
+    }
+
+    /**
+     * It buffers while paused: its renderers aren't ready, and its resume is a catch-up (see #onResumed)
+     */
+    fun onBufferingInPause() {
+        mBufferedInPause = true
+    }
+
+    /**
+     * The audio clock stopped waiting on a timestamp that didn't advance since the sample before (see
+     * AudioTrackPositionTracker#MAX_TIMESTAMP_HOLD_US): the position jumped by the time it waited, and the picture drops what it's late
+     * for to catch up, as after a seek (see #startCatchUp). 5DATRWDH #1, #2: a SHIELD's 4K60 start and a resume each held 496 ms, then
+     * dropped 36 and 33 frames within the second, reported as frame drops; its 4K60 had played 67 times with none. The counts are of the
+     * player's AudioTracks: a new player's start over.
+     */
+    private fun isHoldReleased(sample: Sample): Boolean {
+        if (sample.audioTotalHoldReleases < 0) {
+            return false
+        }
+
+        val isReleased = mLastHoldReleases >= 0 && sample.audioTotalHoldReleases > mLastHoldReleases
+        mLastHoldReleases = sample.audioTotalHoldReleases
+
+        return isReleased
+    }
+
+    private fun startCatchUp(nowMs: Long) {
+        mCatchUpEndMs = nowMs + CATCH_UP_MS
+        mCatchUpMaxMs = nowMs + CATCH_UP_MAX_MS
+        mCatchUpDropped = -1
+        mCatchUpRendered = -1
+    }
+
+    /**
+     * Sent elsewhere (a seek of any kind): it stopped playing for it (see #onInterrupted), and the drops of its resume are its decoder
+     * catching up (see #onResumed). Not sent to where it was: ExoPlayer does nothing for that (see ExoPlayerImplInternal#seekToInternal),
+     * and VideoStateController#restorePosition makes one to 0:00 at the start of every video over 6 min with no position saved. Those
+     * starts' first-second drops were let go as a catch-up, the same of a 0:40 video, with no seek, were reported (EY23XNK9 #1).
+     *
+     * @param fromMs where it was, -1 when unknown
+     * @param toMs where it's sent
+     */
+    fun onSeek(nowMs: Long, fromMs: Long, toMs: Long) {
+        if (fromMs >= 0 && fromMs == toMs) {
+            return
+        }
+
+        onInterrupted(RESUMED_BY_SEEK)
+        mSeekMs = nowMs
+    }
+
+    /**
+     * The clock stood still with the picture while it played, within the drops' window: the device held (its main thread, or all of it),
+     * not the decoder, and the drops are its catch-up after. CQ4YADYT #1: the position stood still for 0.5 s, then 0.9 s with a sample
+     * 422 ms late, 31 frames were dropped catching up, and the video was lowered to the display's size with a 5.2 s engine restart.
+     */
+    fun isDropsAfterStillClock(nowMs: Long): Boolean {
+        return mClockStillAtMs >= 0 && nowMs - mClockStillAtMs <= DROPS_WINDOW_MS
+    }
+
+    /**
+     * Within the drops' window (see #getDropsWindow), a sample came HOLD_LATE_MS late or more (the main thread was held), the picture
+     * stood still STILL_PICTURE_MS or more, or the clock stood still with it (see #isDropsAfterStillClock): the drops are the device's
+     * catch-up after it held, not the decoder's (see ExoPlayerController#recordHealthFailure). A82ZMX0Z #9-#12, MGVXCBXR #2-#3 and the
+     * Proeletronic box's start drops went to FrameDropCodecs as the codec's.
+     */
+    fun isDropsAtStillOrLate(nowMs: Long): Boolean {
+        val fromMs = nowMs - getDropsWindowMs(nowMs)
+
+        for (late in mLateSamples) {
+            if (late[0] >= fromMs && late[1] >= HOLD_LATE_MS && !isDropsBefore(late[0])) {
+                return true
+            }
+        }
+
+        // A still picture with the renderer skipping to a keyframe again and again is a decoder too slow for the format, not a hold: it
+        // falls behind, skips, and shows nothing till the next keyframe each time. A hold is caught up with one skip.
+        val isPictureStillAtHold = mPictureStillAtMs >= 0 && mPictureStillAtMs >= fromMs && !isDropsRepeatedSkips()
+            && !isDropsBefore(mPictureStillAtMs)
+
+        return isPictureStillAtHold || isDropsAfterStillClock(nowMs) && !isDropsBefore(mClockStillAtMs)
+    }
+
+    /**
+     * The window's samples before the time dropped enough to be reported on their own (see DROPS_MIN, DROPS_RATIO): drops that went on
+     * before a hold there, not its catch-up. 0PH4WF62 #3: AV1 1080p60 at 2x dropped 572 of 763 frames over 5.3 s at a steady rate, then a
+     * sample ran 1079 ms late, and the window was let go as the hold's.
+     */
+    fun isDropsBefore(atMs: Long): Boolean {
+        val first = mFrames.peekFirst()
+        var before: LongArray? = null
+
+        for (row in mFrames) {
+            if (row[0] >= atMs) {
+                break
+            }
+
+            before = row
+        }
+
+        if (first == null || before == null || before === first) {
+            return false
+        }
+
+        val dropped = before[2] - first[2]
+        val rendered = before[1] - first[1]
+
+        return dropped >= DROPS_MIN && dropped >= DROPS_RATIO * (dropped + rendered)
+    }
+
+    /**
+     * The frames dropped in the window (see #getDropsWindow) went with two drops up to a keyframe or more (see #isDropsOneSkip)
+     */
+    private fun isDropsRepeatedSkips(): Boolean {
+        val first = mFrames.peekFirst()
+        val last = mFrames.peekLast()
+
+        return first != null && last != null && first[3] >= 0 && last[3] - first[3] >= 2
+    }
+
+    /**
+     * How far back the drops' window goes (see #getDropsWindow): from its first sample, DROPS_WINDOW_MS when it has none
+     */
+    fun getDropsWindowMs(nowMs: Long): Long {
+        val first = mFrames.peekFirst()
+
+        return if (first != null) Math.max(0L, nowMs - first[0]) else DROPS_WINDOW_MS
+    }
+
+    /**
+     * Of the samples in the last DROPS_WINDOW_MS, how late the latest of them to run was (the main thread held): -1 when none told. A
+     * late sample is a gap in the trails and the drops' window, not a player that stopped (MGVXCBXR #1-#3: 16 s, 6.6 s and 4 s without
+     * a row, no surface or no sample, couldn't be told apart).
+     */
+    fun getLongestLateMs(nowMs: Long): Long {
+        var result = -1L
+
+        for (late in mLateSamples) {
+            if (nowMs - late[0] <= DROPS_WINDOW_MS) {
+                result = Math.max(result, late[1])
+            }
+        }
+
+        return result
+    }
+
+    /**
+     * Of the crawl just reported (see KIND_CLOCK_CRAWL): the time it played crawling, and how far the position moved in it
+     */
+    fun getCrawlMs(): Long {
+        return mCrawlMs
+    }
+
+    fun getCrawlMovedMs(): Long {
+        return mCrawlMovedMs
+    }
+
+    /**
+     * Of the crawl just reported: the frames shown in it, -1 when unknown (e.g. no picture shown all along)
+     */
+    fun getCrawlFrames(): Long {
+        return mCrawlFrames
+    }
+
+    /**
+     * The crawl just reported had a picture shown all along: else no surface, or no frame of it yet
+     */
+    fun isCrawlShown(): Boolean {
+        return mIsCrawlShown
+    }
+
+    /**
+     * Frame drops reported were let go for a hold of the device in their window (see ExoPlayerController#isDropsAtHold): counted again
+     * from now, the hold behind, and reported again if they go on, once for the format tried. 6XHEW4RN #1: a 2.56 s hold, then AVC
+     * 1080p50 at 1.5x dropped 50 frames in 2 s; let go as the hold's, no drops of that format would have been reported again.
+     */
+    fun onDropsAtHold(nowMs: Long) {
+        // Not more than once a window: another let-go sooner is put off till then (see #checkDrops), not dropped. Once a format before,
+        // QERERR7C #1-#2: let go twice 1.1 s apart for the start's catch-up after a hold, and the 45,214 frames AV1 1440p dropped at
+        // 2x after it, 72% of them, were never reported.
+        if (mDropsAtHoldAtMs >= 0 && nowMs - mDropsAtHoldAtMs < DROPS_WINDOW_MS) {
+            mDropsHoldRearmAtMs = mDropsAtHoldAtMs + DROPS_WINDOW_MS
+            return
+        }
+
+        countAgainAfterHold(nowMs)
+    }
+
+    private fun countAgainAfterHold(nowMs: Long) {
+        mDropsAtHoldAtMs = nowMs
+        mDropsHoldRearmAtMs = -1
+        mReported.remove(KIND_FRAME_DROPS)
+        mFrames.clear()
+    }
+
+    /**
+     * Frame drops reported got no fix (e.g. the first video of its kind, see ErrorFixerController#onHealthFailure): counted again
+     * from now, once for the format tried, and reported again if they go on (see #isDropsReportedAgain). A kind is reported once a
+     * format, so drops left alone went on to the video's end with nothing more said or done: VW3JXSR4 #1 (160 more in 7.7 s),
+     * 28DKREDG #1 (3067 in 48 s), 0MN3HFCF #1 (205 of 761 in 10 s till the user changed the format by hand).
+     */
+    fun onDropsUnfixed() {
+        if (mDropsUnfixedRetries >= MAX_DROPS_UNFIXED_RETRIES) {
+            return
+        }
+
+        mDropsUnfixedRetries++
+        mReported.remove(KIND_FRAME_DROPS)
+        mFrames.clear()
+    }
+
+    /**
+     * The frame drops are reported again after a report that got no fix (see #onDropsUnfixed): they went on in the same play
+     */
+    fun isDropsReportedAgain(): Boolean {
+        return mDropsUnfixedRetries > 0
+    }
+
+    /**
+     * The app switched a format in the player that plays (e.g. a lowering, or the user's pick in the player). A video one's decoder
+     * catches up to the position, as after a seek (see #startCatchUp), from the next sample: MRPMC1GV #3 dropped 54 of 80 frames in the
+     * 1.1 s after a switch to 720p60, reported as frame drops. Either one's audio clock waits for its track to start (see isSwitchWait).
+     *
+     * @param isVideo a video format's
+     */
+    fun onFormatSwitched(isVideo: Boolean) {
+        mIsSwitchCatchUpDue = mIsSwitchCatchUpDue || isVideo
+        mIsSwitchDue = true
+        mIsSwitchAttemptDue = true
+    }
+
+    /**
+     * A format was switched in the player within START_MS (see #onFormatSwitched): its audio clock starts over
+     */
+    private fun isSwitchWait(sample: Sample): Boolean {
+        return mSwitchedAtMs >= 0 && sample.nowMs - mSwitchedAtMs <= START_MS && Helpers.equals(sample.videoId, mSwitchedVideoId)
+    }
+
+    /**
+     * The drops reported are of the start: the window of the drops covers about all it played (see #getDropsWindowMs), from its first
+     * frames on
+     */
+    fun isDropsOfStart(nowMs: Long): Boolean {
+        // Less the time the window's first sample ran late: the main thread held before it, and the window began that much later into
+        // the play. M9VD87Y0 #2: a 527 ms hold made the first sample 710 ms late, 1201 ms into the play, and the drops after it weren't
+        // the start's.
+        return mPlayedMs - getDropsWindowMs(nowMs) - getDropsWindowLateMs() <= START_TICK_MS * 2
+    }
+
+    /**
+     * How late the first sample of the drops' window ran (see #getDropsWindow), the main thread held before it: the hold ended in the
+     * time before the window, which its drops may be the catch-up of. 0 when it ran in time, or it isn't known.
+     */
+    fun getDropsWindowLateMs(): Long {
+        val first = mFrames.peekFirst() ?: return 0L
+
+        for (late in mLateSamples) {
+            if (late[0] == first[0]) {
+                return Math.max(0L, late[1])
+            }
+        }
+
+        return 0L
+    }
+
+    /**
+     * The playback's speed changed: its decoder decodes another number of frames a second from now on, and its drops are of another kind
+     * (see FrameDropCodecs). They're reported again, counted from here. FBHSKBXY #1: reported at 2.05x, then 26,998 frames dropped over
+     * 41 min at 2.15x with no report, and so no fix.
+     *
+     * @return whether it's another speed than the one told before (e.g. not a change of the pitch alone)
+     */
+    fun onSpeedChanged(speed: Float): Boolean {
+        if (speed == mSpeed) {
+            return false
+        }
+
+        mSpeed = speed
+        mReported.remove(KIND_FRAME_DROPS)
+        // The drops before were at the speed before
+        mFrames.clear()
+
+        return true
+    }
+
+    private fun isResuming(nowMs: Long): Boolean {
+        return mResumedAtMs >= 0 && nowMs - mResumedAtMs <= START_MS
+    }
+
+    /**
+     * Till the next sample
+     */
+    fun getTickMs(): Long {
+        // Paused in it (for hours maybe) there's nothing to watch closely
+        return if ((mPlayedMs < START_MS || isResuming(mLastTickMs)) && (mIsPlaying || mPlayedMs == 0L)) START_TICK_MS else TICK_MS
+    }
+
+    /**
+     * How long the freeze just reported as KIND_START_FROZEN was
+     */
+    fun getStartFrozenMs(): Long {
+        return mStartFrozenMs
+    }
+
+    /**
+     * The freeze just reported as KIND_START_FROZEN had the position stand still too: the clock's, not the renderer's
+     */
+    fun isStartClockStill(): Boolean {
+        return mIsStartClockStill
+    }
+
+    /**
+     * The clock's freeze just reported (see #isStartClockStill, #isClockStuck) had no AudioTrack position past 0 while it stood still: its
+     * audio hadn't started
+     */
+    fun isClockStillWithoutAudio(): Boolean {
+        return mIsClockStillWithoutAudio
+    }
+
+    /**
+     * The freeze reported as KIND_VIDEO_FROZEN is the position's too, standing still while it plays: the clock's (e.g. the audio's
+     * timestamp), not the video stream's
+     */
+    fun isClockStuck(): Boolean {
+        return mIsClockStuck
+    }
+
+    /**
+     * How long the position and the frames have stood still while it plays
+     */
+    fun getClockStillMs(): Long {
+        return mClockStillMs
+    }
+
+    /**
+     * Each sample of the start, oldest first: {played, position, rendered, dropped, given to the decoder, dropped to a keyframe, audio
+     * timestamp state, audio playhead, audio latency, video buffered ahead, sampled late by} (see Sample). Empty past it: it doesn't tell
+     * about what happens later.
+     */
+    fun getStartTrail(): List<LongArray> {
+        return if (mPlayedMs <= START_MS) mStartTrail else ArrayList<LongArray>()
+    }
+
+    /**
+     * The samples the frame drops were counted over (see DROPS_WINDOW_MS), oldest first: {ms before now, rendered, dropped, dropped to
+     * a keyframe}
+     */
+    fun getDropsWindow(nowMs: Long): List<LongArray> {
+        val result = ArrayList<LongArray>()
+
+        for (row in mFrames) {
+            result.add(longArrayOf(nowMs - row[0], row[1], row[2], row[3]))
+        }
+
+        return result
+    }
+
+    /**
+     * The frames dropped in the window (see #getDropsWindow) went with one drop up to a keyframe: the renderer was late by more than half
+     * a second once and skipped to the next keyframe (see MediaCodecVideoRenderer#shouldDropBuffersToKeyframe), a jump in the picture,
+     * not drops that go on (PQTQ5DCK: 102 of 5570 frames, one such skip).
+     * Not when the samples around the skip's dropped enough to be reported without it (see DROPS_MIN, DROPS_RATIO): those went on, and
+     * the skip is one more of them. 6QD5CYSK #1, ZKVH81BK #1: AVC 1080p60 on a 720p TV dropped 20-58 frames in each half second from its
+     * first (185 of 304, then 166 of 218), the tenth sample had a skip, and read as one skip it got no fix: 3420 dropped in 13 min, and
+     * the next one left after 37 s. The same format with no skip in its window was lowered to the display's size at once (5V8MA9ZF #2).
+     */
+    fun isDropsOneSkip(): Boolean {
+        val first = mFrames.peekFirst()
+        val last = mFrames.peekLast()
+
+        if (first == null || last == null || first[3] < 0 || last[3] - first[3] != 1L) {
+            return false
+        }
+
+        // A window of the skip's sample alone (two rows) says nothing of the samples around it: not one skip. 0PH4WF62 #1: AV1 1440p60
+        // at 2x, 228 dropped in the 2 s of a window that began at a speed change, read as one skip, and 28,007 dropped in the next 6 min
+        // with no fix.
+        if (mFrames.size < 3) {
+            return false
+        }
+
+        // Of the sample the skip came in: its frames are the skip's, however many
+        var skipDropped = 0L
+        var skipRendered = 0L
+        var before: LongArray? = null
+
+        for (row in mFrames) {
+            if (before != null && row[3] > before[3]) {
+                skipDropped = row[2] - before[2]
+                skipRendered = row[1] - before[1]
+                break
+            }
+
+            before = row
+        }
+
+        val dropped = last[2] - first[2] - skipDropped
+        val rendered = last[1] - first[1] - skipRendered
+
+        return dropped < DROPS_MIN || dropped < DROPS_RATIO * (dropped + rendered)
+    }
+
+    /**
+     * The frames dropped in the window (see #getDropsWindow) were counted from where a catch-up ended: a start's or a resume's decoder
+     * catching up to its position (see #onStarted, #onResumed), or a start's after its clock stood still. They went on past it.
+     */
+    fun isDropsAfterCatchUp(): Boolean {
+        val first = mFrames.peekFirst()
+
+        return first != null && first === mCatchUpEndRow
+    }
+
+    /**
+     * The farthest the position went back between two samples while it played, with no seek between them, since the format was tried:
+     * its audio clock started over from earlier media. 0 for none.
+     */
+    fun getClockBackMs(): Long {
+        return mClockBackMs
+    }
+
+    /**
+     * Of the freeze just reported as KIND_START_FROZEN or KIND_VIDEO_FROZEN: how long the picture had stood still when a pause ended it,
+     * -1 when it wasn't a pause
+     */
+    fun getPauseFrozenMs(): Long {
+        return mPauseFrozenMs
+    }
+
+    /**
+     * Each sample of the seconds since it last played again after a seek, a pause or buffering (see #onResumed), oldest first, as the
+     * start's (see #getStartTrail) but its first is the time since then. Empty past them.
+     */
+    fun getResumeTrail(): List<LongArray> {
+        return if (isResuming(mLastTickMs)) mResumeTrail else ArrayList<LongArray>()
+    }
+
+    /**
+     * What it last played again after (see #getResumeTrail): one of the RESUMED_BY_ kinds, null when unknown
+     */
+    fun getResumedBy(): String? {
+        return mResumedBy
+    }
+
+    /**
+     * The format tried ends before its start has played (e.g. the user left): what it played of it, once. Null when nothing of it
+     * played, or its start was measured.
+     */
+    fun endStart(): StartFrames? {
+        val lastFrames = mLastFrames
+
+        if (mIsStartMeasured || mPlayedMs <= 0 || lastFrames == null) {
+            return null
+        }
+
+        mIsStartMeasured = true
+
+        return StartFrames(mVideoId, mPlayedMs, lastFrames[0], lastFrames[1], lastFrames[2], mLongestFrozenMs, getStartAudioClock())
+    }
+
+    /**
+     * Once per format tried that was reported silent (see KIND_AUDIO_SILENT), when its sound came back: how long it had played then.
+     * -1 till then, and after it was taken.
+     */
+    fun takeSoundBackMs(): Long {
+        if (mSoundBackMs < 0 || mIsSoundBackTaken) {
+            return -1L
+        }
+
+        mIsSoundBackTaken = true
+
+        return mSoundBackMs
+    }
+
+    /**
+     * Once per format tried, when its start has played or the one before ended in its own: null till then
+     */
+    fun takeStartFrames(): StartFrames? {
+        val result = mStartFrames
+        mStartFrames = null
+
+        return result
+    }
+
+    private fun report(result: MutableList<String>, kind: String) {
+        if (mReported.add(kind)) {
+            result.add(kind)
+        }
+    }
+
+    private fun reset(attempt: Long) {
+        mAttempt = attempt
+        mReported.clear()
+        mDropsAtHoldAtMs = -1
+        mDropsHoldRearmAtMs = -1
+        mDropsUnfixedRetries = 0
+        mClockStillAtMs = -1
+        mPictureStillAtMs = -1
+        mPictureStillMs = 0
+        endCrawl()
+        mCrawlFrames = -1
+        mLastTickMs = -1
+        mLastPositionMs = -1
+        mLastRendered = -1
+        mNoFrameMs = 0
+        mNoSurfaceMs = 0
+        mFrozenMs = 0
+        mClockStillMs = 0
+        mClockBackMs = 0
+        mIsStartClockStill = false
+        mClockStillHadAudio = false
+        mIsClockStillWithoutAudio = false
+        mIsClockStuck = false
+        mFrames.clear()
+        mCatchUpEndRow = null
+        mPlayedMs = 0
+        mSoundBuffersSilent = -1
+        mSoundBackMs = -1
+        mIsSoundBackTaken = false
+        mLongestFrozenMs = 0
+        mStartFrozenMs = 0
+        mStartTrail.clear()
+        mIsStartMeasured = false
+        mStartFrames = null
+        mLastFrames = null
+        mStartFramesMismatches.reset()
+        mStartClockMismatches.reset()
+        mStartHoldReleases.reset()
+        mStartHoldSkips.reset()
+        mStartTimestampState = -1
+        mStartLongestHoldMs = -1
+        // Of the player's clock, not of a format: another one switched to (e.g. another quality) goes on with it
+    }
+
+    private fun endResume() {
+        mResumedAtMs = -1
+        mResumedBy = null
+        mResumeTrail.clear()
+    }
+}

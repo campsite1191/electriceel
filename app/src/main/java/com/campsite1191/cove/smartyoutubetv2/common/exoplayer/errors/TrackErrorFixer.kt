@@ -9,8 +9,8 @@ import androidx.media3.exoplayer.source.LoadEventInfo
 import androidx.media3.exoplayer.source.MediaLoadData
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.MediaSourceEventListener
-import com.campsite1191.cove.smartyoutubetv2.common.diagnostics.FormatAttempts
-import com.campsite1191.cove.smartyoutubetv2.common.diagnostics.PlayerFailure
+import com.campsite1191.cove.diagnostics.FormatAttempts
+import com.campsite1191.cove.diagnostics.PlayerFailure
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.TrackSelectorManager
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUtil
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.track.AudioTrack

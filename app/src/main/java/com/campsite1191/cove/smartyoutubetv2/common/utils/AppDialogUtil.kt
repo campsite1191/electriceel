@@ -28,7 +28,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.PlaybackPrese
 import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMenuPresenter.VideoMenuCallback
 import com.campsite1191.cove.smartyoutubetv2.common.app.views.PlaybackView
 import com.campsite1191.cove.smartyoutubetv2.common.app.views.ViewManager
-import com.campsite1191.cove.smartyoutubetv2.common.diagnostics.PlayerCommands
+import com.campsite1191.cove.diagnostics.PlayerCommands
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.other.SubtitleManager.SubtitleStyle
 import com.campsite1191.cove.smartyoutubetv2.common.misc.AppDataSourceManager
 import com.campsite1191.cove.smartyoutubetv2.common.misc.MediaServiceManager

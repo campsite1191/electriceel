@@ -27,8 +27,8 @@ import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.SeekB
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem
 import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.AppDialogPresenter
 import com.campsite1191.cove.smartyoutubetv2.common.app.presenters.PlaybackPresenter
-import com.campsite1191.cove.smartyoutubetv2.common.diagnostics.NextRequests
-import com.campsite1191.cove.smartyoutubetv2.common.diagnostics.Plays
+import com.campsite1191.cove.diagnostics.NextRequests
+import com.campsite1191.cove.diagnostics.Plays
 import com.campsite1191.cove.smartyoutubetv2.common.misc.BrowseProcessorManager
 import com.campsite1191.cove.smartyoutubetv2.common.misc.HiddenVideoResolver
 import com.campsite1191.cove.smartyoutubetv2.common.misc.MediaServiceManager

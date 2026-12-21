@@ -12,7 +12,7 @@ import androidx.media3.exoplayer.trackselection.ExoTrackSelection.Definition;
 import androidx.media3.datasource.DataSpec;
 import androidx.media3.datasource.HttpDataSource;
 import androidx.media3.common.MimeTypes;
-import com.campsite1191.cove.smartyoutubetv2.common.diagnostics.PlayerFailure;
+import com.campsite1191.cove.diagnostics.PlayerFailure;
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.errors.TrackErrorFixer;
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
 

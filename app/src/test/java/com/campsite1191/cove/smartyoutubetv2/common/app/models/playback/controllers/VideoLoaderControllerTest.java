@@ -10,9 +10,9 @@ import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.listener
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants;
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
 import com.campsite1191.cove.smartyoutubetv2.common.app.views.PlaybackView;
-import com.campsite1191.cove.smartyoutubetv2.common.diagnostics.PlayerFailure;
-import com.campsite1191.cove.smartyoutubetv2.common.diagnostics.PlayerFailureLog;
-import com.campsite1191.cove.smartyoutubetv2.common.diagnostics.Plays;
+import com.campsite1191.cove.diagnostics.PlayerFailure;
+import com.campsite1191.cove.diagnostics.PlayerFailureLog;
+import com.campsite1191.cove.diagnostics.Plays;
 import com.campsite1191.cove.smartyoutubetv2.common.misc.VideoClientPicks;
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils;

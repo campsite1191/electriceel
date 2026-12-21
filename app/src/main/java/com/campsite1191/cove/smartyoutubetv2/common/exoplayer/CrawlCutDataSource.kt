@@ -16,8 +16,8 @@ import androidx.media3.datasource.HttpDataSource.HttpDataSourceException
 import androidx.media3.datasource.TransferListener
 import androidx.media3.exoplayer.source.chunk.Chunk
 import androidx.media3.exoplayer.upstream.Loader
-import com.campsite1191.cove.smartyoutubetv2.common.diagnostics.FormatAttempts
-import com.campsite1191.cove.smartyoutubetv2.common.diagnostics.PlaybackSpeed
+import com.campsite1191.cove.diagnostics.FormatAttempts
+import com.campsite1191.cove.diagnostics.PlaybackSpeed
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.other.CurrentLoad
 import com.campsite1191.cove.smartyoutubetv2.common.utils.Utils
 import com.campsite1191.cove.smartyoutubetv2.sabr.SabrChunkSource

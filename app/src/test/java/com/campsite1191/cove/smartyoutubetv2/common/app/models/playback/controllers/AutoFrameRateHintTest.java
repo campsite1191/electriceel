@@ -4,7 +4,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.autoframerate.VideoFrameRate
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video;
 import com.campsite1191.cove.smartyoutubetv2.common.app.views.PlaybackView;
 import com.campsite1191.cove.smartyoutubetv2.common.autoframerate.AutoFrameRateHelper;
-import com.campsite1191.cove.smartyoutubetv2.common.diagnostics.AfrStatus;
+import com.campsite1191.cove.diagnostics.AfrStatus;
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerData;
 

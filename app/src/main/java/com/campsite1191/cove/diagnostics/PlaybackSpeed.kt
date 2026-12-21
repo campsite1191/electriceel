@@ -1,0 +1,57 @@
+package com.campsite1191.cove.diagnostics
+
+import androidx.annotation.VisibleForTesting
+
+/**
+ * The player's speed (its PlaybackParameters), for the records: a failure's (see DiagnosticsReport#buildPlaybackSettings), the time each
+ * format attempt and each play played at each speed (see FormatAttempts, Plays), a start's first seconds (see VideoStarts#onFrames). A
+ * 50 fps video at 1.5x is 75 frames a second to decode: a Sansui's frame drops of AV1 and AVC 1080p50 were all at 1.5x, its 1x plays of
+ * them dropped none, and the speed was found only from the position against the time (0HCC641V, 27XPFNZC, Y36K953Z). Used on the main
+ * thread.
+ */
+object PlaybackSpeed {
+    /**
+     * Read on the loads' threads too (see the app's CrawlCutDataSource)
+     */
+    @Volatile
+    private var sSpeed = 1f
+
+    /**
+     * 1 for the normal speed
+     */
+    @JvmStatic
+    fun get(): Float {
+        return sSpeed
+    }
+
+    /**
+     * The player that plays is at this speed (it changed, or another player plays, e.g. a card's preview): the time played till now
+     * was at the speed before
+     */
+    @JvmStatic
+    fun onChanged(speed: Float) {
+        val rounded = round(speed)
+
+        if (rounded <= 0 || rounded == sSpeed) {
+            return
+        }
+
+        FormatAttempts.onSpeedChanged()
+        Plays.onSpeedChanged()
+        sSpeed = rounded
+    }
+
+    /**
+     * To the hundredth, as the player's menu has them: 1.1f is 1.1, not 1.100000023841858 in the report
+     */
+    @JvmStatic
+    fun round(speed: Float): Float {
+        return Math.round(speed * 100) / 100f
+    }
+
+    @VisibleForTesting
+    @JvmStatic
+    fun resetForTesting() {
+        sSpeed = 1f
+    }
+}

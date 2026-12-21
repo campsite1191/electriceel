@@ -15,7 +15,7 @@ import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.SimpleMediaI
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.Video;
 import com.campsite1191.cove.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.campsite1191.cove.smartyoutubetv2.common.app.views.PlaybackView;
-import com.campsite1191.cove.smartyoutubetv2.common.diagnostics.Plays;
+import com.campsite1191.cove.diagnostics.Plays;
 import com.campsite1191.cove.smartyoutubetv2.common.misc.BrowseProcessorManager;
 import com.campsite1191.cove.smartyoutubetv2.common.misc.PlaylistSearch;
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.AiSListFilterData;

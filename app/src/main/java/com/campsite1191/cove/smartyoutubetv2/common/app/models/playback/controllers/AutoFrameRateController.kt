@@ -23,9 +23,9 @@ import com.campsite1191.cove.smartyoutubetv2.common.autoframerate.VideoFrameRate
 import com.campsite1191.cove.smartyoutubetv2.common.autoframerate.internal.DisplayHolder.Mode
 import com.campsite1191.cove.smartyoutubetv2.common.autoframerate.internal.DisplaySyncHelper.AutoFrameRateListener
 import com.campsite1191.cove.smartyoutubetv2.common.autoframerate.internal.UhdHelper
-import com.campsite1191.cove.smartyoutubetv2.common.diagnostics.AfrStatus
-import com.campsite1191.cove.smartyoutubetv2.common.diagnostics.DeviceCapabilities
-import com.campsite1191.cove.smartyoutubetv2.common.diagnostics.VideoStarts
+import com.campsite1191.cove.diagnostics.AfrStatus
+import com.campsite1191.cove.diagnostics.DeviceCapabilities
+import com.campsite1191.cove.diagnostics.VideoStarts
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.other.FrameRateMeter
 import com.campsite1191.cove.smartyoutubetv2.common.exoplayer.selector.FormatItem
 import com.campsite1191.cove.smartyoutubetv2.common.prefs.PlayerData
