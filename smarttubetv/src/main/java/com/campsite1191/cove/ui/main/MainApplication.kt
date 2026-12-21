@@ -3,6 +3,7 @@ package com.campsite1191.cove.ui.main
 import android.app.Application
 import android.content.ComponentCallbacks2
 import android.content.Context
+import dagger.hilt.android.HiltAndroidApp
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.disk.DiskCache
@@ -49,6 +50,7 @@ import org.conscrypt.Conscrypt
 import java.security.Provider
 import java.security.Security
 
+@HiltAndroidApp
 class MainApplication : Application(), SingletonImageLoader.Factory {
     override fun onCreate() {
         super.onCreate()

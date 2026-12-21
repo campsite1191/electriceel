@@ -4,10 +4,12 @@ plugins {
 
 apply from: gradle.ext.sharedModulesConstants
 
-apply plugin: 'com.android.built-in-kotlin'
+apply plugin: 'org.jetbrains.kotlin.android'
 apply plugin: 'org.jetbrains.kotlin.plugin.compose'
 apply plugin: 'org.jetbrains.kotlin.plugin.serialization'
 apply plugin: 'com.android.application'
+apply plugin: 'org.jetbrains.kotlin.kapt'
+apply plugin: 'com.google.dagger.hilt.android'
 
 def keystorePropertiesFile = rootProject.file("keystore.properties")
 def keystoreProperties = new Properties()
@@ -172,6 +174,13 @@ androidComponents {
 }
 
 dependencies {
+    implementation 'com.google.dagger:hilt-android:' + hiltVersion
+    kapt 'com.google.dagger:hilt-compiler:' + hiltVersion
+    // Hilt's processor reads Kotlin 2.4 metadata, newer than the one it brings
+    kapt 'org.jetbrains.kotlin:kotlin-metadata-jvm:' + kotlinVersion
+    implementation 'androidx.hilt:hilt-navigation-compose:' + hiltNavigationComposeVersion
+    testImplementation 'com.google.dagger:hilt-android-testing:' + hiltVersion
+    kaptTest 'com.google.dagger:hilt-compiler:' + hiltVersion
     implementation 'com.google.protobuf:protobuf-javalite:' + protobufVersion
     implementation 'commons-io:commons-io:' + commonsIoVersion
     implementation 'androidx.preference:preference:' + preferenceXVersion
@@ -286,4 +295,8 @@ protobuf {
             }
         }
     }
+}
+
+kapt {
+    correctErrorTypes true
 }

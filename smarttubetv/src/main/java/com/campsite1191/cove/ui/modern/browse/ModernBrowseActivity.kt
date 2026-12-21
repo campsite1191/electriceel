@@ -3,9 +3,11 @@ package com.campsite1191.cove.ui.modern.browse
 import android.os.Bundle
 import android.widget.FrameLayout
 import com.campsite1191.cove.R
+import dagger.hilt.android.AndroidEntryPoint
 import com.campsite1191.cove.ui.common.LeanbackActivity
 import com.campsite1191.cove.ui.modern.common.ModernColorScheme
 
+@AndroidEntryPoint
 class ModernBrowseActivity : LeanbackActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

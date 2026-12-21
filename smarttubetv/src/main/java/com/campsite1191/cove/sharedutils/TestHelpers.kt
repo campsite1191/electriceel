@@ -61,7 +61,7 @@ object TestHelpers {
      *
      * - `\b \f \n \r \t \" \'`: BS, FF, NL, CR, TAB, double and single quote.
      * - `\X \XX \XXX`: octal character specification (0 - 377, 0x00 - 0xFF).
-     * - `\uXXXX`: hexadecimal based Unicode character.
+     * - `\\uXXXX`: hexadecimal based Unicode character.
      */
     @JvmStatic
     fun unescapeJavaString(st: String): String {
