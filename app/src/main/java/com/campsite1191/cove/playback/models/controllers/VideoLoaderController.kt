@@ -23,7 +23,7 @@ import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.playback.models.BasePlayerController
 import com.campsite1191.cove.playback.models.manager.PlayerConstants
 import com.campsite1191.cove.playback.models.service.VideoStateService.State
-import com.campsite1191.cove.presenter.dialogs.VideoActionPresenter
+import com.campsite1191.cove.di.VideoActionEntryPoint
 import com.campsite1191.cove.playback.exoplayer.selector.TrackSelectorUtil
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.di.VideoCategoryEntryPoint
@@ -1639,7 +1639,7 @@ open class VideoLoaderController : BasePlayerController() {
             getMainController()?.onNewVideo(item)
             //getPlayer().showOverlay(true);
         } else {
-            VideoActionPresenter.instance(getContext()).apply(item)
+            VideoActionEntryPoint.from(getContext()).apply(item)
         }
     }
 

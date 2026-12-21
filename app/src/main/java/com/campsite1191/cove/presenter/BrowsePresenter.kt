@@ -94,6 +94,7 @@ import javax.inject.Singleton
 @Singleton
 class BrowsePresenter @Inject constructor(
     @ApplicationContext context: Context,
+    private val mVideoActionPresenter: VideoActionPresenter,
     private val mMediaServiceManager: MediaServiceManager,
     private val mVideoCategoryManager: VideoCategoryManager,
     private val mAiSListManager: AiSListManager,
@@ -797,12 +798,12 @@ class BrowsePresenter @Inject constructor(
         // Check that channels new look enabled and we're on the first column
         if (belongsToChannelUploadsMultiGrid(item)) {
             if (getMainUIData().isUploadsAutoLoadEnabled) {
-                VideoActionPresenter.instance(context).apply(item)
+                mVideoActionPresenter.also { it.context = context }.apply(item)
             } else {
                 updateChannelUploadsMultiGrid(item)
             }
         } else {
-            VideoActionPresenter.instance(context).apply(item)
+            mVideoActionPresenter.also { it.context = context }.apply(item)
         }
     }
 

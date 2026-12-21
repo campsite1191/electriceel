@@ -37,6 +37,7 @@ import javax.inject.Singleton
 @Singleton
 class ChannelPresenter @Inject constructor(
     @ApplicationContext context: Context,
+    private val videoActionPresenter: VideoActionPresenter,
     browseProcessorManager: BrowseProcessorManager,
 ) : BasePresenter<ChannelView>(context), VideoGroupPresenter {
     private val mBrowseProcessor: BrowseProcessor = browseProcessorManager.create { video -> syncItem(video) }
@@ -109,7 +110,7 @@ class ChannelPresenter @Inject constructor(
     }
 
     override fun onVideoItemClicked(item: Video) {
-        VideoActionPresenter.instance(context).apply(item)
+        videoActionPresenter.also { it.context = context }.apply(item)
     }
 
     override fun onVideoItemLongClicked(item: Video) {

@@ -53,6 +53,7 @@ import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 @Singleton
 class ChannelUploadsPresenter @Inject constructor(
     @ApplicationContext context: Context,
+    private val mVideoActionPresenter: VideoActionPresenter,
     private val mMediaServiceManager: MediaServiceManager,
     private val mHiddenVideoResolver: HiddenVideoResolver,
     private val mPlaylistOrderKeeper: PlaylistOrderKeeper,
@@ -143,7 +144,7 @@ class ChannelUploadsPresenter @Inject constructor(
     }
 
     override fun onVideoItemClicked(item: Video) {
-        VideoActionPresenter.instance(context).apply(item)
+        mVideoActionPresenter.also { it.context = context }.apply(item)
     }
 
     override fun onVideoItemLongClicked(item: Video) {

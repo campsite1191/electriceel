@@ -36,6 +36,7 @@ import com.campsite1191.cove.di.AppDialogEntryPoint
 @Singleton
 class SearchPresenter @Inject constructor(
     @ApplicationContext context: Context,
+    private val mVideoActionPresenter: VideoActionPresenter,
     private val mMediaServiceManager: MediaServiceManager,
     private val mHiddenVideoResolver: HiddenVideoResolver,
     browseProcessorManager: BrowseProcessorManager,
@@ -106,7 +107,7 @@ class SearchPresenter @Inject constructor(
             return
         }
 
-        VideoActionPresenter.instance(context).apply(item)
+        mVideoActionPresenter.also { it.context = context }.apply(item)
     }
 
     override fun onVideoItemLongClicked(item: Video) {
