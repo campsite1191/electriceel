@@ -56,8 +56,8 @@ class ModernControlButtonPresenterSelector(tooltipsEnabled: Boolean) :
             root.setTag(R.id.play_pause, action is PlaybackControlsRow.PlayPauseAction)
 
             val size = res.getDimensionPixelSize(
-                if (action is PlaybackControlsRow.PlayPauseAction) R.dimen.modern_player_play_button
-                else R.dimen.modern_player_button,
+                if (action is PlaybackControlsRow.PlayPauseAction) R.dimen.player_play_button
+                else R.dimen.player_button,
             )
             val params = button.layoutParams
             params.height = size
@@ -89,7 +89,7 @@ class ModernControlButtonPresenterSelector(tooltipsEnabled: Boolean) :
 
         private fun applyIcon(icon: ImageView, action: Action, actionId: Int, shape: Int, res: Resources) {
             val iconSize = res.getDimensionPixelSize(
-                if (isTransport(action)) R.dimen.modern_player_transport_icon else R.dimen.modern_player_button_icon
+                if (isTransport(action)) R.dimen.player_transport_icon else R.dimen.player_button_icon
             )
             val params = icon.layoutParams
             params.width = iconSize
@@ -124,7 +124,7 @@ class ModernControlButtonPresenterSelector(tooltipsEnabled: Boolean) :
             val context = root.context
             val color = ContextCompat.getColor(
                 context,
-                if (focused) R.color.modern_on_light else R.color.modern_text_primary,
+                if (focused) R.color.on_light else R.color.text_primary,
             )
             val icon = root.findViewById<ImageView>(R.id.icon)
             val tinted = icon.tag == true

@@ -32,9 +32,9 @@ class ModernSearchColumns(root: View, private val endColumn: List<View>) {
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
         )
         field.minHeight = field.measuredHeight
-        narrow = resources.getDimensionPixelSize(R.dimen.modern_settings_title_x) +
-            resources.getDimensionPixelSize(R.dimen.modern_dialog_page_list_width) -
-            resources.getDimensionPixelSize(R.dimen.modern_settings_title_text_x) -
+        narrow = resources.getDimensionPixelSize(R.dimen.settings_title_x) +
+            resources.getDimensionPixelSize(R.dimen.dialog_page_list_width) -
+            resources.getDimensionPixelSize(R.dimen.settings_title_text_x) -
             resources.getDimensionPixelSize(R.dimen.settings_search_history_button_size) -
             resources.getDimensionPixelSize(R.dimen.settings_search_history_button_gap)
         setWide(false)

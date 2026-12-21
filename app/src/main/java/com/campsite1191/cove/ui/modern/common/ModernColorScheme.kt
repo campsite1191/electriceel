@@ -175,7 +175,7 @@ object ModernColorScheme {
     }
 
     @JvmStatic
-    fun background(context: Context): Int = color(context, R.attr.modernBackground, R.color.modern_bg)
+    fun background(context: Context): Int = color(context, R.attr.modernBackground, R.color.bg)
 
     /**
      * The gradient of the scheme (GradientThemes), null for the other schemes.
@@ -421,13 +421,13 @@ object ModernColorScheme {
      * Expanded rail, like the headers of the classic interface.
      */
     @JvmStatic
-    fun brand(context: Context): Int = color(context, R.attr.modernBrand, R.color.modern_bg)
+    fun brand(context: Context): Int = color(context, R.attr.modernBrand, R.color.bg)
 
     /**
      * Watch progress, seek bar, live badge, voice search.
      */
     @JvmStatic
-    fun accent(context: Context): Int = color(context, R.attr.modernAccent, R.color.modern_progress)
+    fun accent(context: Context): Int = color(context, R.attr.modernAccent, R.color.progress)
 
     /**
      * Logo of the top bar, 0 when the scheme hides it (OLED).
@@ -507,35 +507,35 @@ object ModernColorScheme {
     }
 
     @JvmStatic
-    fun textPrimary(context: Context): Int = color(context, R.attr.modernTextPrimary, R.color.modern_text_primary)
+    fun textPrimary(context: Context): Int = color(context, R.attr.modernTextPrimary, R.color.text_primary)
 
     @JvmStatic
-    fun textSecondary(context: Context): Int = color(context, R.attr.modernTextSecondary, R.color.modern_text_secondary)
+    fun textSecondary(context: Context): Int = color(context, R.attr.modernTextSecondary, R.color.text_secondary)
 
     @JvmStatic
     fun textHeaderUnfocused(context: Context): Int =
-        color(context, R.attr.modernTextHeaderUnfocused, R.color.modern_text_header_unfocused)
+        color(context, R.attr.modernTextHeaderUnfocused, R.color.text_header_unfocused)
 
     @JvmStatic
-    fun iconInactive(context: Context): Int = color(context, R.attr.modernIconInactive, R.color.modern_icon_inactive)
+    fun iconInactive(context: Context): Int = color(context, R.attr.modernIconInactive, R.color.icon_inactive)
 
     @JvmStatic
-    fun focusedPill(context: Context): Int = color(context, R.attr.modernFocusedPill, R.color.modern_rail_selected_pill)
+    fun focusedPill(context: Context): Int = color(context, R.attr.modernFocusedPill, R.color.rail_selected_pill)
 
     @JvmStatic
-    fun onFocusedPill(context: Context): Int = color(context, R.attr.modernOnFocusedPill, R.color.modern_on_light)
+    fun onFocusedPill(context: Context): Int = color(context, R.attr.modernOnFocusedPill, R.color.on_light)
 
     @JvmStatic
-    fun surface10(context: Context): Int = color(context, R.attr.modernSurface10, R.color.modern_white_10)
+    fun surface10(context: Context): Int = color(context, R.attr.modernSurface10, R.color.white_10)
 
     @JvmStatic
     fun surface20(context: Context): Int = color(context, R.attr.modernSurface20, R.color.modern_white_20)
 
     @JvmStatic
-    fun surface30(context: Context): Int = color(context, R.attr.modernSurface30, R.color.modern_white_30)
+    fun surface30(context: Context): Int = color(context, R.attr.modernSurface30, R.color.white_30)
 
     @JvmStatic
-    fun focusRing(context: Context): Int = color(context, R.attr.modernFocusRing, R.color.modern_focus_ring)
+    fun focusRing(context: Context): Int = color(context, R.attr.modernFocusRing, R.color.focus_ring)
 
     private fun oval(color: Int): Drawable {
         val oval = GradientDrawable()

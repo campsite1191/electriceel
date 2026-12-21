@@ -182,7 +182,7 @@ private fun ModernSignInScreen(
     fun dimenDp(id: Int): Dp = with(density) { resources.getDimension(id).toDp() }
     val redColor = Color(ContextCompat.getColor(context, CommonR.color.red))
     val doneRequester = remember { FocusRequester() }
-    val qrSizePx = resources.getDimensionPixelSize(R.dimen.modern_signin_qr_size)
+    val qrSizePx = resources.getDimensionPixelSize(R.dimen.signin_qr_size)
     var qrBitmap by remember { mutableStateOf<ImageBitmap?>(null) }
 
     LaunchedEffect(state.qrUrl, qrSizePx) {
@@ -210,35 +210,35 @@ private fun ModernSignInScreen(
             contentScale = ContentScale.Fit,
             modifier = Modifier
                 .align(Alignment.TopStart)
-                .padding(start = dimenDp(R.dimen.modern_signin_left), top = dimenDp(R.dimen.modern_player_margin))
-                .size(dimenDp(R.dimen.modern_logo_width), dimenDp(R.dimen.modern_logo_height)),
+                .padding(start = dimenDp(R.dimen.signin_left), top = dimenDp(R.dimen.player_margin))
+                .size(dimenDp(R.dimen.logo_width), dimenDp(R.dimen.logo_height)),
         )
 
         Column(
             modifier = Modifier
                 .align(Alignment.TopStart)
-                .padding(start = dimenDp(R.dimen.modern_signin_left), top = dimenDp(R.dimen.modern_signin_title_top)),
+                .padding(start = dimenDp(R.dimen.signin_left), top = dimenDp(R.dimen.signin_title_top)),
         ) {
             Text(
                 text = context.getString(CommonR.string.add_account),
                 style = MaterialTheme.typography.displayMedium,
-                modifier = Modifier.width(dimenDp(R.dimen.modern_signin_item_width)),
+                modifier = Modifier.width(dimenDp(R.dimen.signin_item_width)),
             )
 
-            Spacer(Modifier.height(dimenDp(R.dimen.modern_signin_list_top)))
+            Spacer(Modifier.height(dimenDp(R.dimen.signin_list_top)))
 
             SignInAction(
                 iconRes = R.drawable.ic_smartphone,
                 text = context.getString(CommonR.string.signin_view_action_text),
-                radius = dimenDp(R.dimen.modern_rail_item_radius),
+                radius = dimenDp(R.dimen.rail_item_radius),
                 focusedPill = palette.focusedPill,
                 onFocusedPill = palette.onFocusedPill,
-                width = dimenDp(R.dimen.modern_signin_item_width),
-                height = dimenDp(R.dimen.modern_signin_item_height),
-                itemGap = dimenDp(R.dimen.modern_signin_item_gap),
-                iconSize = dimenDp(R.dimen.modern_rail_icon_size),
-                iconStart = dimenDp(R.dimen.modern_signin_item_icon_start),
-                textStart = dimenDp(R.dimen.modern_signin_item_text_start),
+                width = dimenDp(R.dimen.signin_item_width),
+                height = dimenDp(R.dimen.signin_item_height),
+                itemGap = dimenDp(R.dimen.signin_item_gap),
+                iconSize = dimenDp(R.dimen.rail_icon_size),
+                iconStart = dimenDp(R.dimen.signin_item_icon_start),
+                textStart = dimenDp(R.dimen.signin_item_text_start),
                 focusRequester = doneRequester,
                 onClick = onDone,
             )
@@ -246,15 +246,15 @@ private fun ModernSignInScreen(
             SignInAction(
                 iconRes = R.drawable.ic_open_in_browser,
                 text = context.getString(CommonR.string.login_from_browser),
-                radius = dimenDp(R.dimen.modern_rail_item_radius),
+                radius = dimenDp(R.dimen.rail_item_radius),
                 focusedPill = palette.focusedPill,
                 onFocusedPill = palette.onFocusedPill,
-                width = dimenDp(R.dimen.modern_signin_item_width),
-                height = dimenDp(R.dimen.modern_signin_item_height),
-                itemGap = dimenDp(R.dimen.modern_signin_item_gap),
-                iconSize = dimenDp(R.dimen.modern_rail_icon_size),
-                iconStart = dimenDp(R.dimen.modern_signin_item_icon_start),
-                textStart = dimenDp(R.dimen.modern_signin_item_text_start),
+                width = dimenDp(R.dimen.signin_item_width),
+                height = dimenDp(R.dimen.signin_item_height),
+                itemGap = dimenDp(R.dimen.signin_item_gap),
+                iconSize = dimenDp(R.dimen.rail_icon_size),
+                iconStart = dimenDp(R.dimen.signin_item_icon_start),
+                textStart = dimenDp(R.dimen.signin_item_text_start),
                 onClick = { state.fullSignInUrl?.let(onOpenBrowser) },
             )
         }
@@ -262,11 +262,11 @@ private fun ModernSignInScreen(
         Box(
             modifier = Modifier
                 .align(Alignment.TopStart)
-                .padding(start = dimenDp(R.dimen.modern_signin_qr_left), top = dimenDp(R.dimen.modern_signin_qr_top))
-                .size(dimenDp(R.dimen.modern_signin_qr_size))
-                .clip(RoundedCornerShape(dimenDp(R.dimen.modern_signin_qr_radius)))
+                .padding(start = dimenDp(R.dimen.signin_qr_left), top = dimenDp(R.dimen.signin_qr_top))
+                .size(dimenDp(R.dimen.signin_qr_size))
+                .clip(RoundedCornerShape(dimenDp(R.dimen.signin_qr_radius)))
                 .background(Color.White)
-                .padding(dimenDp(R.dimen.modern_signin_qr_padding)),
+                .padding(dimenDp(R.dimen.signin_qr_padding)),
         ) {
             val bitmap = qrBitmap
             if (bitmap != null) {
@@ -282,8 +282,8 @@ private fun ModernSignInScreen(
         Column(
             modifier = Modifier
                 .align(Alignment.TopStart)
-                .padding(start = dimenDp(R.dimen.modern_signin_text_left), top = dimenDp(R.dimen.modern_signin_text_top))
-                .width(dimenDp(R.dimen.modern_signin_text_width)),
+                .padding(start = dimenDp(R.dimen.signin_text_left), top = dimenDp(R.dimen.signin_text_top))
+                .width(dimenDp(R.dimen.signin_text_width)),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             val description = if (state.highlight.isNotEmpty() && state.description.contains(state.highlight)) {
@@ -301,7 +301,7 @@ private fun ModernSignInScreen(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
-            Spacer(Modifier.height(dimenDp(R.dimen.modern_signin_item_gap)))
+            Spacer(Modifier.height(dimenDp(R.dimen.signin_item_gap)))
             Text(
                 text = state.userCode,
                 style = MaterialTheme.typography.headlineSmall,

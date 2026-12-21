@@ -123,7 +123,7 @@ class ModernChannelFragment : Fragment(), ChannelView {
             }
         }
         rows = ModernRowsView(requireContext(), presenter, SinglePresenterSelector(cardPresenter))
-        rows.setContentLeft(resources.getDimensionPixelSize(R.dimen.modern_channel_left))
+        rows.setContentLeft(resources.getDimensionPixelSize(R.dimen.channel_left))
         rows.setEnlargeFocusedShelf(false)
         (root.findViewById<FrameLayout>(R.id.modern_channel_rows)).addView(rows)
 
@@ -512,7 +512,7 @@ class ModernChannelFragment : Fragment(), ChannelView {
         }
 
         val inRows = isInside(focused, rows)
-        val target = if (inRows) resources.getDimension(R.dimen.modern_channel_rows_focused_top) - resources.getDimension(R.dimen.modern_channel_rows_top) else 0f
+        val target = if (inRows) resources.getDimension(R.dimen.channel_rows_focused_top) - resources.getDimension(R.dimen.channel_rows_top) else 0f
 
         if (page.translationY != target) {
             page.animate().translationY(target).setDuration(ModernTheme.ANIM_SCROLL_MS.toLong()).interpolator = ModernTheme.scrollInterpolator()

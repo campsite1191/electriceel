@@ -4,27 +4,27 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="@color/modern_player_scrim_base" />
+            <solid android:color="@color/player_scrim_base" />
         </shape>
     </item>
-    <item android:height="@dimen/modern_player_top_scrim_height" android:gravity="top|fill_horizontal">
+    <item android:height="@dimen/player_top_scrim_height" android:gravity="top|fill_horizontal">
         <shape android:shape="rectangle">
             <gradient
                 android:angle="90"
                 android:centerY="0.5"
                 android:startColor="@android:color/transparent"
-                android:centerColor="@color/modern_player_scrim_top_mid"
-                android:endColor="@color/modern_player_scrim_top_color" />
+                android:centerColor="@color/player_scrim_top_mid"
+                android:endColor="@color/player_scrim_top_color" />
         </shape>
     </item>
-    <item android:top="@dimen/modern_player_scrim_top">
+    <item android:top="@dimen/player_scrim_top">
         <shape android:shape="rectangle">
             <gradient
                 android:angle="270"
                 android:centerY="0.33"
                 android:startColor="@android:color/transparent"
-                android:centerColor="@color/modern_player_scrim_center_oled"
-                android:endColor="@color/modern_bg_oled" />
+                android:centerColor="@color/player_scrim_center_oled"
+                android:endColor="@color/bg_oled" />
         </shape>
     </item>
 </layer-list>

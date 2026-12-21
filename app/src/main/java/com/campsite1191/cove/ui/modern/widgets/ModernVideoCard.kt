@@ -129,26 +129,26 @@ class ModernVideoCard @JvmOverloads constructor(
 
         primaryColor = ModernColorScheme.textPrimary(context)
         secondaryColor = ModernColorScheme.textSecondary(context)
-        titleBottom = resources.getDimensionPixelSize(R.dimen.modern_tile_title_bottom)
+        titleBottom = resources.getDimensionPixelSize(R.dimen.tile_title_bottom)
 
         ringPaint.style = Paint.Style.STROKE
-        ringPaint.strokeWidth = resources.getDimension(R.dimen.modern_focus_ring_width)
+        ringPaint.strokeWidth = resources.getDimension(R.dimen.focus_ring_width)
         ringPaint.color = ModernColorScheme.focusRing(context)
         ringHaloPaint.style = Paint.Style.STROKE
-        ringHaloPaint.strokeWidth = ringPaint.strokeWidth + 2 * resources.getDimension(R.dimen.modern_focus_ring_halo)
-        ringHaloPaint.color = ContextCompat.getColor(context, R.color.modern_focus_ring_halo)
-        ringInset = resources.getDimension(R.dimen.modern_focus_ring_inset)
-        ringRadius = resources.getDimension(R.dimen.modern_focus_ring_radius)
-        thumbRadius = resources.getDimension(R.dimen.modern_tile_thumb_radius)
-        channelSize = ModernTiles.size(context, R.dimen.modern_channel_tile_size)
-        tabWidth = ModernTiles.size(context, R.dimen.modern_tab_tile_width)
-        tabHeight = ModernTiles.size(context, R.dimen.modern_tab_tile_height)
+        ringHaloPaint.strokeWidth = ringPaint.strokeWidth + 2 * resources.getDimension(R.dimen.focus_ring_halo)
+        ringHaloPaint.color = ContextCompat.getColor(context, R.color.focus_ring_halo)
+        ringInset = resources.getDimension(R.dimen.focus_ring_inset)
+        ringRadius = resources.getDimension(R.dimen.focus_ring_radius)
+        thumbRadius = resources.getDimension(R.dimen.tile_thumb_radius)
+        channelSize = ModernTiles.size(context, R.dimen.channel_tile_size)
+        tabWidth = ModernTiles.size(context, R.dimen.tab_tile_width)
+        tabHeight = ModernTiles.size(context, R.dimen.tab_tile_height)
         stackPaint.color = ModernColorScheme.surface20(context)
 
         // The marquee view adds its own vertical padding: keep the measured title layout
         titleView.setPadding(0, 0, 0, titleBottom)
 
-        applyLineHeight(titleView, resources.getDimensionPixelSize(R.dimen.modern_tile_title_line_height))
+        applyLineHeight(titleView, resources.getDimensionPixelSize(R.dimen.tile_title_line_height))
         clipThumbnail()
     }
 
@@ -179,8 +179,8 @@ class ModernVideoCard @JvmOverloads constructor(
      * UI tweak setting: square thumbnails (and focus ring) when rounded corners are off.
      */
     fun setRoundedCorners(rounded: Boolean) {
-        val thumbRadius = if (rounded) resources.getDimension(R.dimen.modern_tile_thumb_radius) else 0f
-        val ringRadius = if (rounded) resources.getDimension(R.dimen.modern_focus_ring_radius) else resources.getDimension(R.dimen.modern_focus_ring_width)
+        val thumbRadius = if (rounded) resources.getDimension(R.dimen.tile_thumb_radius) else 0f
+        val ringRadius = if (rounded) resources.getDimension(R.dimen.focus_ring_radius) else resources.getDimension(R.dimen.focus_ring_width)
 
         if (thumbRadius != this.thumbRadius) {
             this.thumbRadius = thumbRadius
@@ -516,10 +516,10 @@ class ModernVideoCard @JvmOverloads constructor(
     }
 
     private fun drawStack(canvas: Canvas, left: Float, top: Float, right: Float) {
-        val inset = resources.getDimension(R.dimen.modern_stack_inset)
-        val height = resources.getDimension(R.dimen.modern_stack_height)
-        val gap = resources.getDimension(R.dimen.modern_stack_gap)
-        val radius = resources.getDimension(R.dimen.modern_stack_radius)
+        val inset = resources.getDimension(R.dimen.stack_inset)
+        val height = resources.getDimension(R.dimen.stack_height)
+        val gap = resources.getDimension(R.dimen.stack_gap)
+        val radius = resources.getDimension(R.dimen.stack_radius)
         val stackBottom = top - gap
         val stackTop = stackBottom - height
 

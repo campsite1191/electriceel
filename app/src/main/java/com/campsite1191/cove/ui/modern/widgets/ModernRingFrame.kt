@@ -20,12 +20,12 @@ class ModernRingFrame @JvmOverloads constructor(
     attrs: AttributeSet? = null,
 ) : FrameLayout(context, attrs) {
     private val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val ringInset: Float = resources.getDimension(R.dimen.modern_focus_ring_inset)
+    private val ringInset: Float = resources.getDimension(R.dimen.focus_ring_inset)
     private var extraFocusListener: OnFocusChangeListener? = null
 
     init {
         ringPaint.style = Paint.Style.STROKE
-        ringPaint.strokeWidth = resources.getDimension(R.dimen.modern_focus_ring_width)
+        ringPaint.strokeWidth = resources.getDimension(R.dimen.focus_ring_width)
         ringPaint.color = ModernColorScheme.focusRing(context)
         setWillNotDraw(false)
 

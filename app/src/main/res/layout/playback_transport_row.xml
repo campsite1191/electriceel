@@ -4,7 +4,7 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="@dimen/modern_player_row_height"
+    android:layout_height="@dimen/player_row_height"
     android:clipChildren="false"
     android:clipToPadding="false">
 
@@ -16,8 +16,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="top|start"
-        android:layout_marginStart="@dimen/modern_player_margin"
-        android:layout_marginTop="@dimen/modern_player_margin"
+        android:layout_marginStart="@dimen/player_margin"
+        android:layout_marginTop="@dimen/player_margin"
         android:clipToPadding="false"
         android:orientation="horizontal"
         android:visibility="gone">
@@ -42,7 +42,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        android:layout_marginBottom="@dimen/modern_player_thumbs_bottom"
+        android:layout_marginBottom="@dimen/player_thumbs_bottom"
         android:orientation="vertical"
         android:visibility="invisible">
 
@@ -65,7 +65,7 @@
     <androidx.compose.ui.platform.ComposeView
         android:id="@+id/modern_transport_compose"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/modern_player_transport_height"
+        android:layout_height="@dimen/player_transport_height"
         android:layout_gravity="bottom" />
 
     <com.campsite1191.cove.playback.ui.playerglue.tweaks.PlaybackTransportRowView
@@ -76,9 +76,9 @@
         android:clipChildren="false"
         android:clipToPadding="false"
         android:orientation="vertical"
-        android:paddingStart="@dimen/modern_player_margin"
-        android:paddingEnd="@dimen/modern_player_margin"
-        android:paddingBottom="@dimen/modern_player_controls_bottom">
+        android:paddingStart="@dimen/player_margin"
+        android:paddingEnd="@dimen/player_margin"
+        android:paddingBottom="@dimen/player_controls_bottom">
 
         <!-- Hides player controls on UP -->
         <LinearLayout
@@ -93,7 +93,7 @@
         <RelativeLayout
             android:id="@+id/time_info"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/modern_player_time_height"
+            android:layout_height="@dimen/player_time_height"
             android:clipChildren="false"
             android:focusable="false"
             android:layoutDirection="ltr"
@@ -114,8 +114,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_centerVertical="true"
-                android:layout_marginStart="@dimen/modern_player_time_gap"
-                android:layout_marginEnd="@dimen/modern_player_time_gap"
+                android:layout_marginStart="@dimen/player_time_gap"
+                android:layout_marginEnd="@dimen/player_time_gap"
                 android:layout_toRightOf="@id/current_time"
                 android:importantForAccessibility="no"
                 android:text="@string/player_separator"
@@ -157,8 +157,8 @@
                     style="@style/Modern.Player.Separator"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/modern_player_separator_gap"
-                    android:layout_marginEnd="@dimen/modern_player_separator_gap"
+                    android:layout_marginStart="@dimen/player_separator_gap"
+                    android:layout_marginEnd="@dimen/player_separator_gap"
                     android:importantForAccessibility="no"
                     android:text="@string/player_separator"
                     android:visibility="gone" />
@@ -177,16 +177,16 @@
         <com.campsite1191.cove.ui.mod.leanback.misc.SeekBar
             android:id="@+id/playback_progress"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/modern_player_seek_height"
-            android:layout_marginTop="@dimen/modern_player_seek_top"
+            android:layout_height="@dimen/player_seek_height"
+            android:layout_marginTop="@dimen/player_seek_top"
             android:focusable="true"
             android:focusableInTouchMode="true" />
 
         <!-- Both docks share one parent: left/right navigation searches inside it -->
         <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="@dimen/modern_player_controls_height"
-            android:layout_marginTop="@dimen/modern_player_seek_bottom"
+            android:layout_height="@dimen/player_controls_height"
+            android:layout_marginTop="@dimen/player_seek_bottom"
             android:clipChildren="false"
             android:clipToPadding="false"
             android:layoutDirection="ltr">

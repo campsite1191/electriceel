@@ -90,15 +90,15 @@ class ModernNavRail(context: Context) : FrameLayout(context) {
 
     init {
         val res = resources
-        listShiftCollapsed = res.getDimensionPixelSize(R.dimen.modern_rail_first_item_y_collapsed) -
-                res.getDimensionPixelSize(R.dimen.modern_rail_first_item_y_expanded)
+        listShiftCollapsed = res.getDimensionPixelSize(R.dimen.rail_first_item_y_collapsed) -
+                res.getDimensionPixelSize(R.dimen.rail_first_item_y_expanded)
         primaryColor = ModernColorScheme.textPrimary(context)
         inactiveColor = ModernColorScheme.iconInactive(context)
         onLightColor = ModernColorScheme.onFocusedPill(context)
-        val itemX = res.getDimensionPixelSize(R.dimen.modern_rail_item_x)
-        val itemHeight = res.getDimensionPixelSize(R.dimen.modern_rail_item_height)
+        val itemX = res.getDimensionPixelSize(R.dimen.rail_item_x)
+        val itemHeight = res.getDimensionPixelSize(R.dimen.rail_item_height)
         // The strip of the icons, from the edge of the screen
-        collapsedWidth = itemX + res.getDimensionPixelSize(R.dimen.modern_rail_item_width_collapsed)
+        collapsedWidth = itemX + res.getDimensionPixelSize(R.dimen.rail_item_width_collapsed)
 
         // Collapsed the rail is transparent so tiles next to it are never covered
         backgroundView = View(context)
@@ -118,7 +118,7 @@ class ModernNavRail(context: Context) : FrameLayout(context) {
             edge = View(context)
             edge.setBackgroundColor(ModernColorScheme.borderSubtle(context))
             edge.alpha = 0f
-            addView(edge, LayoutParams(res.getDimensionPixelSize(R.dimen.modern_layer_edge), LayoutParams.MATCH_PARENT, Gravity.END))
+            addView(edge, LayoutParams(res.getDimensionPixelSize(R.dimen.layer_edge), LayoutParams.MATCH_PARENT, Gravity.END))
         } else {
             edge = null
         }
@@ -126,19 +126,19 @@ class ModernNavRail(context: Context) : FrameLayout(context) {
         accountItem = createItem(Entry(TYPE_ACCOUNT, -1))
 
         // The avatar twice the size of the icons, on the same center (its name stays with the other labels)
-        val iconSize = res.getDimensionPixelSize(R.dimen.modern_rail_icon_size)
-        val avatarSize = res.getDimensionPixelSize(R.dimen.modern_rail_account_avatar_size)
+        val iconSize = res.getDimensionPixelSize(R.dimen.rail_icon_size)
+        val avatarSize = res.getDimensionPixelSize(R.dimen.rail_account_avatar_size)
         val avatar = accountItem.findViewById<View>(R.id.modern_rail_icon)
         val avatarParams = avatar.layoutParams as FrameLayout.LayoutParams
         avatarParams.width = avatarSize
         avatarParams.height = avatarSize
-        avatarParams.marginStart = res.getDimensionPixelSize(R.dimen.modern_rail_icon_start) - (avatarSize - iconSize) / 2
+        avatarParams.marginStart = res.getDimensionPixelSize(R.dimen.rail_icon_start) - (avatarSize - iconSize) / 2
         avatar.layoutParams = avatarParams
 
         val accountParams = LayoutParams(LayoutParams.MATCH_PARENT, itemHeight)
         accountParams.leftMargin = itemX
         accountParams.rightMargin = itemX
-        accountParams.topMargin = res.getDimensionPixelSize(R.dimen.modern_rail_account_y)
+        accountParams.topMargin = res.getDimensionPixelSize(R.dimen.rail_account_y)
         addView(accountItem, accountParams)
 
         scroll = ScrollView(context)
@@ -150,12 +150,12 @@ class ModernNavRail(context: Context) : FrameLayout(context) {
         list.setPadding(itemX, 0, itemX, 0)
         scroll.addView(list, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         val scrollParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
-        scrollParams.topMargin = res.getDimensionPixelSize(R.dimen.modern_rail_first_item_y_expanded)
+        scrollParams.topMargin = res.getDimensionPixelSize(R.dimen.rail_first_item_y_expanded)
         // One list, as the classic sidebar: Settings in its place, no separator, no Search (the top bar searches)
-        scrollParams.bottomMargin = res.getDimensionPixelSize(R.dimen.modern_rail_settings_bottom)
+        scrollParams.bottomMargin = res.getDimensionPixelSize(R.dimen.rail_settings_bottom)
         addView(scroll, scrollParams)
 
-        layoutParams = ViewGroup.LayoutParams(res.getDimensionPixelSize(R.dimen.modern_rail_width_expanded), ViewGroup.LayoutParams.MATCH_PARENT)
+        layoutParams = ViewGroup.LayoutParams(res.getDimensionPixelSize(R.dimen.rail_width_expanded), ViewGroup.LayoutParams.MATCH_PARENT)
         descendantFocusability = FOCUS_BLOCK_DESCENDANTS
         applyExpand()
     }
@@ -165,7 +165,7 @@ class ModernNavRail(context: Context) : FrameLayout(context) {
     }
 
     val expandShift: Int
-        get() = resources.getDimensionPixelSize(R.dimen.modern_rail_content_shift_expanded)
+        get() = resources.getDimensionPixelSize(R.dimen.rail_content_shift_expanded)
 
     /**
      * Rebuild items after sections changed.
@@ -388,7 +388,7 @@ class ModernNavRail(context: Context) : FrameLayout(context) {
     }
 
     private fun addListItem(item: View) {
-        list.addView(item, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, resources.getDimensionPixelSize(R.dimen.modern_rail_item_height)))
+        list.addView(item, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, resources.getDimensionPixelSize(R.dimen.rail_item_height)))
         items.add(item)
     }
 

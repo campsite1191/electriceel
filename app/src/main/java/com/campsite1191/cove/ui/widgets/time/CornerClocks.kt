@@ -60,7 +60,7 @@ fun TitleClocks(clocks: CornerClocksUpdater, textColor: Color) {
                 color = textColor, textAlign = TextAlign.End)
         }
         if (clocks.showDate) {
-            Spacer(Modifier.height(dimensionResource(R.dimen.modern_clock_date_gap)))
+            Spacer(Modifier.height(dimensionResource(R.dimen.clock_date_gap)))
             Text(clocks.dateText, style = MaterialTheme.typography.labelLarge
                 .copy(fontWeight = FontWeight.Bold),
                 color = textColor, textAlign = TextAlign.End)

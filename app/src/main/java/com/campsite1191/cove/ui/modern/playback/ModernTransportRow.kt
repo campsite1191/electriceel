@@ -139,7 +139,7 @@ fun ModernTransportRow(state: ModernTransportState, callbacks: ModernTransportCa
     TimeText(player, tickIntervalMs = TICK_MS) {
         val progress: ProgressStateWithTickInterval = this
         val palette = rememberModernPalette()
-        val margin = dimensionResource(R.dimen.modern_player_margin)
+        val margin = dimensionResource(R.dimen.player_margin)
         val context = LocalContext.current
         val playerData = remember(context) { PlayerData.instance(context) }
 
@@ -149,9 +149,9 @@ fun ModernTransportRow(state: ModernTransportState, callbacks: ModernTransportCa
                 .padding(horizontal = margin),
         ) {
             TimeLine(progress, state, playerData, palette)
-            Spacer(Modifier.height(dimensionResource(R.dimen.modern_player_seek_top)))
+            Spacer(Modifier.height(dimensionResource(R.dimen.player_seek_top)))
             TransportSeekBar(progress, state, callbacks, palette)
-            Spacer(Modifier.height(dimensionResource(R.dimen.modern_player_seek_bottom)))
+            Spacer(Modifier.height(dimensionResource(R.dimen.player_seek_bottom)))
             PlayPause(player, state, callbacks, palette)
         }
     }
@@ -172,7 +172,7 @@ private fun TimeLine(
     val isLive = state.player?.isCurrentMediaItemLive == true
     val style = MaterialTheme.typography.labelSmall
 
-    Row(Modifier.fillMaxWidth().height(dimensionResource(R.dimen.modern_player_time_height))) {
+    Row(Modifier.fillMaxWidth().height(dimensionResource(R.dimen.player_time_height))) {
         Row {
             TimeLabel(formatTime(positionMs), style)
             if (durationMs > 0 && !isLive) {
@@ -187,7 +187,7 @@ private fun TimeLine(
             }
         }
 
-        Spacer(Modifier.width(dimensionResource(R.dimen.modern_player_time_gap)))
+        Spacer(Modifier.width(dimensionResource(R.dimen.player_time_gap)))
 
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End) {
             if (state.quality.isNotEmpty()) {
@@ -214,7 +214,7 @@ private fun TimeLabel(text: String, style: androidx.compose.ui.text.TextStyle) {
 /** The dot between two labels (as Modern.Player.Separator). */
 @Composable
 private fun Separator(style: androidx.compose.ui.text.TextStyle, palette: ModernPalette) {
-    val gap = dimensionResource(R.dimen.modern_player_separator_gap)
+    val gap = dimensionResource(R.dimen.player_separator_gap)
     Text(
         text = stringResource(R.string.player_separator),
         style = style,
@@ -242,14 +242,14 @@ private fun TransportSeekBar(
     val durationMs = progress.durationMs
     val progressFraction = fraction(progress.currentPositionMs, durationMs)
     val bufferedFraction = fraction(progress.bufferedPositionMs, durationMs)
-    val barHeight = dimensionResource(R.dimen.modern_player_bar_height)
-    val activeBarHeight = dimensionResource(R.dimen.modern_player_bar_active_height)
-    val knobRadius = dimensionResource(R.dimen.modern_player_knob_radius)
+    val barHeight = dimensionResource(R.dimen.player_bar_height)
+    val activeBarHeight = dimensionResource(R.dimen.player_bar_active_height)
+    val knobRadius = dimensionResource(R.dimen.player_knob_radius)
 
     Canvas(
         modifier = Modifier
             .fillMaxWidth()
-            .height(dimensionResource(R.dimen.modern_player_seek_height))
+            .height(dimensionResource(R.dimen.player_seek_height))
             .focusRequester(state.seekRequester)
             .focusable()
             .focusProperties { down = state.playPauseRequester }
@@ -382,8 +382,8 @@ private fun PlayPause(
 ) {
     val playPause = rememberPlayPauseButtonState(player)
     var focused by remember { mutableStateOf(false) }
-    val size = dimensionResource(R.dimen.modern_player_play_button)
-    val labelTop = dimensionResource(R.dimen.modern_player_label_top)
+    val size = dimensionResource(R.dimen.player_play_button)
+    val labelTop = dimensionResource(R.dimen.player_label_top)
 
     Box(
         modifier = Modifier
@@ -426,7 +426,7 @@ private fun PlayPause(
                     },
                 ),
                 tint = if (focused) palette.onFocusedPill else palette.primary,
-                modifier = Modifier.size(dimensionResource(R.dimen.modern_player_transport_icon)),
+                modifier = Modifier.size(dimensionResource(R.dimen.player_transport_icon)),
             )
         }
     }

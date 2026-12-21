@@ -26,7 +26,7 @@ object ModernSpinner {
             ProgressBar(context, null, android.R.attr.progressBarStyleLarge).indeterminateDrawable
         spinner.indeterminateTintList = ColorStateList.valueOf(ModernColorScheme.textPrimary(context))
 
-        val size = context.resources.getDimensionPixelSize(R.dimen.modern_spinner_size)
+        val size = context.resources.getDimensionPixelSize(R.dimen.spinner_size)
         val params = spinner.layoutParams
 
         if (params != null) {

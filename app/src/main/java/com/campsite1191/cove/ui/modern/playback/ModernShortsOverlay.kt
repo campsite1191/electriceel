@@ -67,11 +67,11 @@ class ModernShortsOverlay(context: Context, @Nullable attrs: AttributeSet?) : Fr
     init {
         setWillNotDraw(false)
         backgroundPaint.color = if (ModernColorScheme.isLight(context)) {
-            ContextCompat.getColor(context, R.color.modern_bg)
+            ContextCompat.getColor(context, R.color.bg)
         } else {
             ModernColorScheme.background(context)
         }
-        trackPaint.color = ContextCompat.getColor(context, R.color.modern_white_30)
+        trackPaint.color = ContextCompat.getColor(context, R.color.white_30)
         progressPaint.color = ModernColorScheme.accent(context)
     }
 
@@ -131,7 +131,7 @@ class ModernShortsOverlay(context: Context, @Nullable attrs: AttributeSet?) : Fr
 
         // An avatar still loading would come over the group
         Glide.with(context).clear(avatar)
-        ChannelAvatars.loadGroup(context, urls, resources.getDimensionPixelSize(R.dimen.modern_rail_avatar_size)) { group ->
+        ChannelAvatars.loadGroup(context, urls, resources.getDimensionPixelSize(R.dimen.rail_avatar_size)) { group ->
             if (group != null && request == channelIconRequest) {
                 avatar.setImageDrawable(group)
             }
@@ -163,13 +163,13 @@ class ModernShortsOverlay(context: Context, @Nullable attrs: AttributeSet?) : Fr
         videoRect.set(left.toFloat(), top.toFloat(), right.toFloat(), bottom.toFloat())
 
         // Play icon in the middle of the video, time at its bottom start
-        val stateSize = resources.getDimensionPixelSize(R.dimen.modern_shorts_state_size)
+        val stateSize = resources.getDimensionPixelSize(R.dimen.shorts_state_size)
         val stateParams = state.layoutParams as LayoutParams
         stateParams.leftMargin = (left + right - stateSize) / 2
         stateParams.topMargin = (top + bottom - stateSize) / 2
         state.layoutParams = stateParams
 
-        val margin = resources.getDimensionPixelSize(R.dimen.modern_shorts_time_margin)
+        val margin = resources.getDimensionPixelSize(R.dimen.shorts_time_margin)
         val timeParams = time.layoutParams as LayoutParams
         timeParams.gravity = Gravity.BOTTOM or Gravity.START
         timeParams.leftMargin = left + margin
@@ -332,7 +332,7 @@ class ModernShortsOverlay(context: Context, @Nullable attrs: AttributeSet?) : Fr
 
     override fun onDraw(canvas: Canvas) {
         // Everything but the video area (rounded)
-        val radius = resources.getDimension(R.dimen.modern_shorts_video_radius)
+        val radius = resources.getDimension(R.dimen.shorts_video_radius)
         background.reset()
         background.fillType = Path.FillType.EVEN_ODD
         background.addRect(0f, 0f, width.toFloat(), height.toFloat(), Path.Direction.CW)
@@ -343,7 +343,7 @@ class ModernShortsOverlay(context: Context, @Nullable attrs: AttributeSet?) : Fr
 
         if (!videoRect.isEmpty) {
             // Progress line along the bottom of the video, inside its rounded corners
-            val height = resources.getDimensionPixelSize(R.dimen.modern_shorts_progress_height)
+            val height = resources.getDimensionPixelSize(R.dimen.shorts_progress_height)
             videoClip.reset()
             videoClip.addRoundRect(videoRect, radius, radius, Path.Direction.CW)
             canvas.save()
@@ -377,8 +377,8 @@ class ModernShortsOverlay(context: Context, @Nullable attrs: AttributeSet?) : Fr
 
     private fun addButton(iconResId: Int, labelResId: Int): View {
         val button = ImageView(context)
-        val size = resources.getDimensionPixelSize(R.dimen.modern_player_button)
-        val padding = (size - resources.getDimensionPixelSize(R.dimen.modern_player_button_icon)) / 2
+        val size = resources.getDimensionPixelSize(R.dimen.player_button)
+        val padding = (size - resources.getDimensionPixelSize(R.dimen.player_button_icon)) / 2
         button.setPadding(padding, padding, padding, padding)
         button.setImageResource(iconResId)
         button.setBackgroundResource(R.drawable.player_button_bg_grouped)
@@ -388,7 +388,7 @@ class ModernShortsOverlay(context: Context, @Nullable attrs: AttributeSet?) : Fr
         val tint = ContextCompat.getColorStateList(context, R.color.pill_text)
         ImageViewCompat.setImageTintList(button, tint)
         val params = LinearLayout.LayoutParams(size, size)
-        params.rightMargin = resources.getDimensionPixelSize(R.dimen.modern_player_group_gap) * 2
+        params.rightMargin = resources.getDimensionPixelSize(R.dimen.player_group_gap) * 2
         actions.addView(button, params)
         return button
     }

@@ -36,7 +36,7 @@ class ModernRowsDemoActivity : LeanbackActivity() {
 
         val root = FrameLayout(this)
         val params = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-        params.topMargin = resources.getDimensionPixelSize(R.dimen.modern_first_shelf_y)
+        params.topMargin = resources.getDimensionPixelSize(R.dimen.first_shelf_y)
         root.addView(section, params)
         setContentView(root)
 

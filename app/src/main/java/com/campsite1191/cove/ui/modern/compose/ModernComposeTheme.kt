@@ -55,8 +55,8 @@ fun rememberModernPalette(): ModernPalette {
             background = Color(ModernColorScheme.background(context)),
             borderSubtle = Color(ModernColorScheme.borderSubtle(context)),
             liveBadge = Color(ContextCompat.getColor(context, CommonR.color.dark_red)),
-            durationBadge = Color(ContextCompat.getColor(context, R.color.modern_duration_bg)),
-            thumbPlaceholder = Color(ContextCompat.getColor(context, R.color.modern_surface_thumb_placeholder)),
+            durationBadge = Color(ContextCompat.getColor(context, R.color.duration_bg)),
+            thumbPlaceholder = Color(ContextCompat.getColor(context, R.color.surface_thumb_placeholder)),
             isLight = ModernColorScheme.isLight(context),
         )
     }

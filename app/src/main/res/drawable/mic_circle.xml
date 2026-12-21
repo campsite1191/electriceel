@@ -8,7 +8,7 @@
     <!-- Listening to the voice search -->
     <item android:state_activated="true">
         <shape android:shape="oval">
-            <solid android:color="@color/modern_progress" />
+            <solid android:color="@color/progress" />
         </shape>
     </item>
     <item>

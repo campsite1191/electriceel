@@ -20,13 +20,13 @@ object ModernTiles {
      * The width of a Shorts tile.
      */
     @JvmStatic
-    fun shortsWidth(context: Context): Int = size(context, R.dimen.modern_shorts_tile_width)
+    fun shortsWidth(context: Context): Int = size(context, R.dimen.shorts_tile_width)
 
     /**
      * The thumbnail height of a Shorts tile.
      */
     @JvmStatic
-    fun shortsHeight(context: Context): Int = size(context, R.dimen.modern_shorts_tile_height)
+    fun shortsHeight(context: Context): Int = size(context, R.dimen.shorts_tile_height)
 
     private fun gridScale(context: Context): Float {
         val scale = MainUIData.instance(context).videoGridScale

@@ -1384,7 +1384,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         var drawable = ContextCompat.getDrawable(context!!, resId) ?: return ""
 
         drawable = drawable.mutate()
-        DrawableCompat.setTint(drawable, ContextCompat.getColor(context!!, R.color.modern_player_meta_text))
+        DrawableCompat.setTint(drawable, ContextCompat.getColor(context!!, R.color.player_meta_text))
 
         val result = SpannableString(" ")
         result.setSpan(

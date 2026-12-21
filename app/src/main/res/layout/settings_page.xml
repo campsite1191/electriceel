@@ -6,20 +6,20 @@
         android:id="@+id/modern_settings_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/modern_settings_title_text_x"
-        android:layout_marginTop="@dimen/modern_settings_title_top"
+        android:layout_marginStart="@dimen/settings_title_text_x"
+        android:layout_marginTop="@dimen/settings_title_top"
         android:includeFontPadding="false"
         android:textColor="?attr/modernTextPrimary"
-        android:textSize="@dimen/modern_settings_title_size"
+        android:textSize="@dimen/settings_title_size"
         android:textStyle="bold" />
 
     <ScrollView
         android:id="@+id/modern_settings_scroll"
-        android:layout_width="@dimen/modern_dialog_page_list_width"
+        android:layout_width="@dimen/dialog_page_list_width"
         android:layout_height="match_parent"
-        android:layout_marginStart="@dimen/modern_settings_title_x"
-        android:layout_marginTop="@dimen/modern_settings_list_top_under_search"
-        android:fadingEdgeLength="@dimen/modern_settings_row_height"
+        android:layout_marginStart="@dimen/settings_title_x"
+        android:layout_marginTop="@dimen/settings_list_top_under_search"
+        android:fadingEdgeLength="@dimen/settings_row_height"
         android:requiresFadingEdge="vertical"
         android:scrollbars="none">
 
@@ -28,17 +28,17 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingBottom="@dimen/modern_settings_list_top" />
+            android:paddingBottom="@dimen/settings_list_top" />
     </ScrollView>
 
     <!-- Where the pages' divider is (see modern_dialog_page), beside the search bar from its top (set in code, see
          ModernSearchColumns.endColumnTop): the columns of every settings screen on the same pixels -->
     <View
         android:id="@+id/modern_settings_divider"
-        android:layout_width="@dimen/modern_rail_divider"
+        android:layout_width="@dimen/rail_divider"
         android:layout_height="match_parent"
-        android:layout_marginStart="@dimen/modern_dialog_page_divider_x"
-        android:layout_marginTop="@dimen/modern_settings_list_top_under_search"
+        android:layout_marginStart="@dimen/dialog_page_divider_x"
+        android:layout_marginTop="@dimen/settings_list_top_under_search"
         android:background="?attr/modernSurface10" />
 
     <!-- The focused card's (see modern_settings_preview), as on a page of menus (modern_dialog_page) -->

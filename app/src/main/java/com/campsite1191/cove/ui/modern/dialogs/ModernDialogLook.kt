@@ -54,22 +54,22 @@ open class ModernDialogLook protected constructor(
 
     init {
         val res = context.resources
-        primary = ContextCompat.getColor(context, if (light) R.color.modern_on_light else R.color.modern_text_primary)
+        primary = ContextCompat.getColor(context, if (light) R.color.on_light else R.color.text_primary)
         secondary = ContextCompat.getColor(
             context,
-            if (light) R.color.modern_text_secondary_light else R.color.modern_text_secondary,
+            if (light) R.color.text_secondary_light else R.color.text_secondary,
         )
-        surface10 = ContextCompat.getColor(context, if (light) R.color.modern_black_10 else R.color.modern_white_10)
+        surface10 = ContextCompat.getColor(context, if (light) R.color.black_10 else R.color.white_10)
         pill = ContextCompat.getColor(
             context,
-            if (light) R.color.modern_on_light else R.color.modern_rail_selected_pill,
+            if (light) R.color.on_light else R.color.rail_selected_pill,
         )
         onPill = ContextCompat.getColor(
             context,
-            if (light) R.color.modern_text_primary else R.color.modern_on_light,
+            if (light) R.color.text_primary else R.color.on_light,
         )
         border = ModernColorScheme.borderSubtle(light)
-        corner = res.getDimension(R.dimen.modern_edit_dialog_corner)
+        corner = res.getDimension(R.dimen.edit_dialog_corner)
         line = res.displayMetrics.density.roundToInt()
         ring = 2 * line
     }
@@ -82,7 +82,7 @@ open class ModernDialogLook protected constructor(
         val window = dialog.window
 
         if (window != null) {
-            val radius = res.getDimension(R.dimen.modern_edit_dialog_radius)
+            val radius = res.getDimension(R.dimen.edit_dialog_radius)
             val gradient = gradient(context, radius)
             val panel = roundedRect(
                 if (gradient != null) backgroundColor else ColorUtils.compositeColors(surface10, backgroundColor),
@@ -103,12 +103,12 @@ open class ModernDialogLook protected constructor(
             window.setLayout(res.getDimensionPixelSize(widthResId), android.view.WindowManager.LayoutParams.WRAP_CONTENT)
             val attrs = window.attributes
             attrs.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-            attrs.y = res.getDimensionPixelSize(R.dimen.modern_edit_dialog_top)
+            attrs.y = res.getDimensionPixelSize(R.dimen.edit_dialog_top)
             window.attributes = attrs
         }
 
-        val padding = res.getDimensionPixelSize(R.dimen.modern_edit_dialog_padding)
-        content.setPaddingRelative(padding, res.getDimensionPixelSize(R.dimen.modern_edit_dialog_gap), padding, 0)
+        val padding = res.getDimensionPixelSize(R.dimen.edit_dialog_padding)
+        content.setPaddingRelative(padding, res.getDimensionPixelSize(R.dimen.edit_dialog_gap), padding, 0)
         styleViews(content, res)
 
         for (which in intArrayOf(
@@ -139,9 +139,9 @@ open class ModernDialogLook protected constructor(
         field.setTextColor(primary)
         field.setHintTextColor(secondary)
         field.highlightColor = ColorUtils.setAlphaComponent(accentColor, 0x66)
-        field.setTextSize(TypedValue.COMPLEX_UNIT_PX, res.getDimension(R.dimen.modern_edit_dialog_field_size))
-        val fieldH = res.getDimensionPixelSize(R.dimen.modern_edit_dialog_field_padding_h)
-        val fieldV = res.getDimensionPixelSize(R.dimen.modern_edit_dialog_field_padding_v)
+        field.setTextSize(TypedValue.COMPLEX_UNIT_PX, res.getDimension(R.dimen.edit_dialog_field_size))
+        val fieldH = res.getDimensionPixelSize(R.dimen.edit_dialog_field_padding_h)
+        val fieldV = res.getDimensionPixelSize(R.dimen.edit_dialog_field_padding_v)
         field.setPaddingRelative(fieldH, fieldV, fieldH, fieldV)
         field.minHeight = 0
         field.minimumHeight = 0
@@ -170,7 +170,7 @@ open class ModernDialogLook protected constructor(
             if (isColumn && i > 0 && (view is EditText || view is ViewGroup)) {
                 val params = view.layoutParams
                 if (params is ViewGroup.MarginLayoutParams) {
-                    params.topMargin = res.getDimensionPixelSize(R.dimen.modern_edit_dialog_field_gap)
+                    params.topMargin = res.getDimensionPixelSize(R.dimen.edit_dialog_field_gap)
                     view.layoutParams = params
                 }
             }
@@ -180,12 +180,12 @@ open class ModernDialogLook protected constructor(
     private fun styleChoice(choice: CompoundButton, isRow: Boolean, isAfter: Boolean, res: Resources) {
         choice.setButtonDrawable(null)
         choice.gravity = Gravity.CENTER
-        val buttonHeight = res.getDimensionPixelSize(R.dimen.modern_edit_dialog_button_height)
+        val buttonHeight = res.getDimensionPixelSize(R.dimen.edit_dialog_button_height)
         choice.minHeight = buttonHeight
         choice.minimumHeight = buttonHeight
-        val paddingH = res.getDimensionPixelSize(R.dimen.modern_edit_dialog_field_padding_h)
+        val paddingH = res.getDimensionPixelSize(R.dimen.edit_dialog_field_padding_h)
         choice.setPaddingRelative(paddingH, 0, paddingH, 0)
-        choice.setTextSize(TypedValue.COMPLEX_UNIT_PX, res.getDimension(R.dimen.modern_edit_dialog_choice_size))
+        choice.setTextSize(TypedValue.COMPLEX_UNIT_PX, res.getDimension(R.dimen.edit_dialog_choice_size))
         choice.typeface = Typeface.DEFAULT_BOLD
 
         val background = StateListDrawable()
@@ -222,14 +222,14 @@ open class ModernDialogLook protected constructor(
             params.width = 0
             params.weight = 1f
             params.height = buttonHeight
-            params.marginStart = if (isAfter) res.getDimensionPixelSize(R.dimen.modern_edit_dialog_button_gap) else 0
+            params.marginStart = if (isAfter) res.getDimensionPixelSize(R.dimen.edit_dialog_button_gap) else 0
             choice.layoutParams = params
         }
     }
 
     private fun styleText(text: TextView, res: Resources) {
         text.setTextColor(secondary)
-        text.setTextSize(TypedValue.COMPLEX_UNIT_PX, res.getDimension(R.dimen.modern_edit_dialog_text_size))
+        text.setTextSize(TypedValue.COMPLEX_UNIT_PX, res.getDimension(R.dimen.edit_dialog_text_size))
         text.setPaddingRelative(0, 0, 0, 0)
     }
 
@@ -245,7 +245,7 @@ open class ModernDialogLook protected constructor(
                 ModernColorScheme.isLight(context),
                 ModernColorScheme.accent(scheme),
                 ModernColorScheme.shelfBackground(scheme),
-                R.dimen.modern_edit_dialog_width,
+                R.dimen.edit_dialog_width,
             )
         }
 

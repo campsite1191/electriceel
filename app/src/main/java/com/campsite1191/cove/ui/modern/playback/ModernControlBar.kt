@@ -47,22 +47,22 @@ class ModernControlBar @JvmOverloads constructor(
 
     init {
         val res = resources
-        buttonsHeight = res.getDimensionPixelSize(R.dimen.modern_player_controls_height)
-        centerGap = res.getDimensionPixelSize(R.dimen.modern_player_center_gap)
-        labelTop = res.getDimensionPixelSize(R.dimen.modern_player_label_top)
-        transportGap = res.getDimensionPixelSize(R.dimen.modern_player_transport_min_gap)
-        buttonSize = res.getDimensionPixelSize(R.dimen.modern_player_button)
-        compactButtonSize = res.getDimensionPixelSize(R.dimen.modern_player_button_compact)
+        buttonsHeight = res.getDimensionPixelSize(R.dimen.player_controls_height)
+        centerGap = res.getDimensionPixelSize(R.dimen.player_center_gap)
+        labelTop = res.getDimensionPixelSize(R.dimen.player_label_top)
+        transportGap = res.getDimensionPixelSize(R.dimen.player_transport_min_gap)
+        buttonSize = res.getDimensionPixelSize(R.dimen.player_button)
+        compactButtonSize = res.getDimensionPixelSize(R.dimen.player_button_compact)
         // The label under the focused button: always on in this bar (the row reserves its space)
         labelsEnabled = true
-        transportWidth = 2 * buttonSize + res.getDimensionPixelSize(R.dimen.modern_player_play_button) + 2 * centerGap
+        transportWidth = 2 * buttonSize + res.getDimensionPixelSize(R.dimen.player_play_button) + 2 * centerGap
 
         pillPaint.color = ContextCompat.getColor(context, R.color.modern_white_20)
         pillBorderPaint.color = ContextCompat.getColor(context, R.color.modern_white_20)
-        pillBorderPaint.strokeWidth = res.getDimensionPixelSize(R.dimen.modern_player_pill_border).toFloat()
+        pillBorderPaint.strokeWidth = res.getDimensionPixelSize(R.dimen.player_pill_border).toFloat()
         pillBorderPaint.style = Paint.Style.STROKE
-        labelPaint.color = ContextCompat.getColor(context, R.color.modern_text_primary)
-        labelPaint.textSize = res.getDimension(R.dimen.modern_player_pill_text)
+        labelPaint.color = ContextCompat.getColor(context, R.color.text_primary)
+        labelPaint.textSize = res.getDimension(R.dimen.player_pill_text)
         labelPaint.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         labelPaint.textAlign = Paint.Align.CENTER
 

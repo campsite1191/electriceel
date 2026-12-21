@@ -51,44 +51,44 @@ abstract class ModernSideListView(
 
         // Content starts below the top bar: compensate the browse content offset. The title is below the search group of the
         // top bar too, shown or not (see ModernBrowseFragment.updateSearchGroup)
-        val offsetTop = -res.getDimensionPixelSize(R.dimen.modern_first_shelf_y)
+        val offsetTop = -res.getDimensionPixelSize(R.dimen.first_shelf_y)
 
         val titleView = TextView(context)
         titleView.text = ModernText.sentenceCase(title)
         titleView.setTextColor(ModernColorScheme.textPrimary(context))
-        titleView.setTextSize(TypedValue.COMPLEX_UNIT_PX, res.getDimension(R.dimen.modern_subs_title_size))
+        titleView.setTextSize(TypedValue.COMPLEX_UNIT_PX, res.getDimension(R.dimen.subs_title_size))
         titleView.setTypeface(titleView.typeface, Typeface.BOLD)
         titleView.includeFontPadding = false
         val titleParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT)
-        titleParams.marginStart = res.getDimensionPixelSize(R.dimen.modern_subs_title_left)
-        titleParams.topMargin = offsetTop + res.getDimensionPixelSize(R.dimen.modern_subs_title_top)
+        titleParams.marginStart = res.getDimensionPixelSize(R.dimen.subs_title_left)
+        titleParams.topMargin = offsetTop + res.getDimensionPixelSize(R.dimen.subs_title_top)
         addView(titleView, titleParams)
 
         column = FrameLayout(context)
         column.alpha = 0f
-        val columnParams = LayoutParams(res.getDimensionPixelSize(R.dimen.modern_subs_column_width), LayoutParams.MATCH_PARENT)
-        columnParams.marginStart = res.getDimensionPixelSize(R.dimen.modern_subs_column_left)
-        columnParams.topMargin = offsetTop + res.getDimensionPixelSize(R.dimen.modern_subs_column_top)
+        val columnParams = LayoutParams(res.getDimensionPixelSize(R.dimen.subs_column_width), LayoutParams.MATCH_PARENT)
+        columnParams.marginStart = res.getDimensionPixelSize(R.dimen.subs_column_left)
+        columnParams.topMargin = offsetTop + res.getDimensionPixelSize(R.dimen.subs_column_top)
         addView(column, columnParams)
 
         divider = View(context)
         divider.setBackgroundColor(ModernColorScheme.surface10(context))
         divider.alpha = 0f
-        val dividerParams = LayoutParams(res.getDimensionPixelSize(R.dimen.modern_rail_divider), LayoutParams.MATCH_PARENT)
-        dividerParams.marginStart = res.getDimensionPixelSize(R.dimen.modern_subs_divider_left)
+        val dividerParams = LayoutParams(res.getDimensionPixelSize(R.dimen.rail_divider), LayoutParams.MATCH_PARENT)
+        dividerParams.marginStart = res.getDimensionPixelSize(R.dimen.subs_divider_left)
         dividerParams.topMargin = columnParams.topMargin
         addView(divider, dividerParams)
 
-        val gridLeft = res.getDimensionPixelSize(R.dimen.modern_subs_grid_left)
-        val gridTop = offsetTop + res.getDimensionPixelSize(R.dimen.modern_subs_grid_top)
+        val gridLeft = res.getDimensionPixelSize(R.dimen.subs_grid_left)
+        val gridTop = offsetTop + res.getDimensionPixelSize(R.dimen.subs_grid_top)
 
         mGrid = ModernGridView(context, presenter, cardPresenter)
         mGrid.setContentLeft(gridLeft)
         mGrid.setSoftReplace(true)
         // While the grid has the focus the list slides out and the grid takes the content start: every column is fully visible
-        gridShift = res.getDimensionPixelSize(R.dimen.modern_content_left) - gridLeft
-        columnShift = -res.getDimensionPixelSize(R.dimen.modern_subs_divider_left)
-        val gridWidth = gridLeft + mGrid.getColumnsWidth() + res.getDimensionPixelSize(R.dimen.modern_tile_gap)
+        gridShift = res.getDimensionPixelSize(R.dimen.content_left) - gridLeft
+        columnShift = -res.getDimensionPixelSize(R.dimen.subs_divider_left)
+        val gridWidth = gridLeft + mGrid.getColumnsWidth() + res.getDimensionPixelSize(R.dimen.tile_gap)
         val gridParams = LayoutParams(gridWidth, LayoutParams.MATCH_PARENT)
         gridParams.topMargin = gridTop
         addView(mGrid, gridParams)
@@ -96,9 +96,9 @@ abstract class ModernSideListView(
         // Centered on the grid columns
         spinner = ModernSpinner.create(context)
         spinner.visibility = View.GONE
-        val spinnerSize = res.getDimensionPixelSize(R.dimen.modern_spinner_size)
+        val spinnerSize = res.getDimensionPixelSize(R.dimen.spinner_size)
         val spinnerParams = LayoutParams(spinnerSize, spinnerSize, Gravity.CENTER_VERTICAL or Gravity.START)
-        val columnsWidth = gridWidth - gridLeft - res.getDimensionPixelSize(R.dimen.modern_tile_gap)
+        val columnsWidth = gridWidth - gridLeft - res.getDimensionPixelSize(R.dimen.tile_gap)
         spinnerParams.marginStart = gridLeft + (columnsWidth - spinnerSize) / 2
         addView(spinner, spinnerParams)
 

@@ -7,8 +7,8 @@
             <gradient
                 android:angle="0"
                 android:centerX="0.45"
-                android:startColor="@color/modern_bg_oled"
-                android:centerColor="@color/modern_player_scrim_center_oled"
+                android:startColor="@color/bg_oled"
+                android:centerColor="@color/player_scrim_center_oled"
                 android:endColor="@android:color/transparent" />
         </shape>
     </item>
@@ -18,8 +18,8 @@
                 android:angle="270"
                 android:centerY="0.6"
                 android:startColor="@android:color/transparent"
-                android:centerColor="@color/modern_player_scrim_center_oled"
-                android:endColor="@color/modern_bg_oled" />
+                android:centerColor="@color/player_scrim_center_oled"
+                android:endColor="@color/bg_oled" />
         </shape>
     </item>
 </layer-list>

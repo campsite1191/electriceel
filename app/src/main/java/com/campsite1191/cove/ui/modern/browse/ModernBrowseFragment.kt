@@ -598,7 +598,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
 
     override fun onExpandChanged(fraction: Float) {
         // Away from the rail: toward the end of the screen
-        val shift = ModernRtl.towardEnd(content, resources.getDimensionPixelSize(R.dimen.modern_rail_content_shift_expanded) * fraction)
+        val shift = ModernRtl.towardEnd(content, resources.getDimensionPixelSize(R.dimen.rail_content_shift_expanded) * fraction)
         content.translationX = shift
         // Spinner and page states are centered in the page body: they follow the content too
         progress?.translationX = shift

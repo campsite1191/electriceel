@@ -66,8 +66,8 @@ class ModernAccountPickerView @JvmOverloads constructor(
         scroll = findViewById(R.id.modern_picker_scroll)
         accountsView = findViewById(R.id.modern_picker_accounts)
         scroll.setOnScrollChangeListener { _, _, _, _, _ -> invalidate() }
-        ringExtent = resources.getDimension(R.dimen.modern_focus_ring_inset) +
-            resources.getDimension(R.dimen.modern_focus_ring_width)
+        ringExtent = resources.getDimension(R.dimen.focus_ring_inset) +
+            resources.getDimension(R.dimen.focus_ring_width)
         guest = findViewById(R.id.modern_picker_guest)
         guest.setOnClickListener { listener?.onAccountSelected(null) }
     }
@@ -85,7 +85,7 @@ class ModernAccountPickerView @JvmOverloads constructor(
         accountsView.removeAllViews()
         failedAvatars.clear()
         NetworkReturn.removeListener(networkListener)
-        val gap = resources.getDimensionPixelSize(R.dimen.modern_picker_gap)
+        val gap = resources.getDimensionPixelSize(R.dimen.picker_gap)
         var focus: View? = null
 
         if (accounts != null) {

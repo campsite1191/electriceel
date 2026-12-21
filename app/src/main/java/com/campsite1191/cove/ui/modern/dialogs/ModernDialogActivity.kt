@@ -26,7 +26,7 @@ class ModernDialogActivity : AppDialogActivity() {
         super.onCreate(savedInstanceState)
 
         val decor = window.decorView
-        val length = resources.getDimensionPixelSize(R.dimen.modern_panel_fading_edge)
+        val length = resources.getDimensionPixelSize(R.dimen.panel_fading_edge)
         decor.viewTreeObserver.addOnGlobalLayoutListener {
             ModernEdgeFade.attachAll(decor, length)
         }

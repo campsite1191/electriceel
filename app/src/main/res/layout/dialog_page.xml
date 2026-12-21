@@ -6,43 +6,43 @@
         android:id="@+id/modern_dialog_page_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/modern_settings_title_text_x"
-        android:layout_marginTop="@dimen/modern_settings_title_top"
-        android:layout_marginEnd="@dimen/modern_settings_title_x"
+        android:layout_marginStart="@dimen/settings_title_text_x"
+        android:layout_marginTop="@dimen/settings_title_top"
+        android:layout_marginEnd="@dimen/settings_title_x"
         android:includeFontPadding="false"
         android:textColor="?attr/modernTextPrimary"
-        android:textSize="@dimen/modern_settings_title_size"
+        android:textSize="@dimen/settings_title_size"
         android:textStyle="bold" />
 
     <!-- A page of menus only (see ModernDialogPageView.isMenus): in the start column, under the search bar, as the cards of a
          section's screen (modern_settings_page) -->
     <androidx.leanback.widget.VerticalGridView
         android:id="@+id/modern_dialog_page_menus"
-        android:layout_width="@dimen/modern_dialog_page_list_width"
+        android:layout_width="@dimen/dialog_page_list_width"
         android:layout_height="match_parent"
-        android:layout_marginStart="@dimen/modern_settings_title_x"
-        android:layout_marginTop="@dimen/modern_settings_list_top_under_search"
+        android:layout_marginStart="@dimen/settings_title_x"
+        android:layout_marginTop="@dimen/settings_list_top_under_search"
         android:clipToPadding="false"
-        android:fadingEdgeLength="@dimen/modern_settings_row_height"
-        android:paddingBottom="@dimen/modern_settings_list_top"
+        android:fadingEdgeLength="@dimen/settings_row_height"
+        android:paddingBottom="@dimen/settings_list_top"
         android:requiresFadingEdge="vertical" />
 
     <View
         android:id="@+id/modern_dialog_page_divider"
-        android:layout_width="@dimen/modern_rail_divider"
+        android:layout_width="@dimen/rail_divider"
         android:layout_height="match_parent"
-        android:layout_marginStart="@dimen/modern_dialog_page_divider_x"
-        android:layout_marginTop="@dimen/modern_settings_list_top_under_search"
+        android:layout_marginStart="@dimen/dialog_page_divider_x"
+        android:layout_marginTop="@dimen/settings_list_top_under_search"
         android:background="?attr/modernSurface10" />
     <androidx.leanback.widget.VerticalGridView
         android:id="@+id/modern_dialog_page_options"
-        android:layout_width="@dimen/modern_dialog_page_options_width"
+        android:layout_width="@dimen/dialog_page_options_width"
         android:layout_height="match_parent"
-        android:layout_marginStart="@dimen/modern_dialog_page_details_x"
-        android:layout_marginTop="@dimen/modern_settings_list_top_under_search"
+        android:layout_marginStart="@dimen/dialog_page_details_x"
+        android:layout_marginTop="@dimen/settings_list_top_under_search"
         android:clipToPadding="false"
-        android:fadingEdgeLength="@dimen/modern_settings_row_height"
-        android:paddingBottom="@dimen/modern_settings_list_top"
+        android:fadingEdgeLength="@dimen/settings_row_height"
+        android:paddingBottom="@dimen/settings_list_top"
         android:requiresFadingEdge="vertical" />
 
     <!-- A page of menus only: the focused menu's title and value, as the focused card's on a settings screen -->
@@ -56,8 +56,8 @@
         android:id="@+id/modern_dialog_page_preview"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginStart="@dimen/modern_dialog_page_details_x"
-        android:layout_marginEnd="@dimen/modern_settings_title_x"
+        android:layout_marginStart="@dimen/dialog_page_details_x"
+        android:layout_marginEnd="@dimen/settings_title_x"
         android:gravity="center"
         android:orientation="vertical"
         android:visibility="gone"
@@ -68,11 +68,11 @@
          starts, scrolled with Up and Down -->
     <ScrollView
         android:id="@+id/modern_dialog_page_text"
-        android:layout_width="@dimen/modern_dialog_page_options_width"
+        android:layout_width="@dimen/dialog_page_options_width"
         android:layout_height="match_parent"
-        android:layout_marginStart="@dimen/modern_dialog_page_details_x"
-        android:layout_marginTop="@dimen/modern_settings_list_top_under_search"
-        android:fadingEdgeLength="@dimen/modern_settings_row_height"
+        android:layout_marginStart="@dimen/dialog_page_details_x"
+        android:layout_marginTop="@dimen/settings_list_top_under_search"
+        android:fadingEdgeLength="@dimen/settings_row_height"
         android:focusable="true"
         android:requiresFadingEdge="vertical"
         android:scrollbars="none"
@@ -82,11 +82,11 @@
             android:id="@+id/modern_dialog_page_text_content"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingStart="@dimen/modern_settings_row_padding"
-            android:paddingEnd="@dimen/modern_settings_row_padding"
+            android:paddingStart="@dimen/settings_row_padding"
+            android:paddingEnd="@dimen/settings_row_padding"
             android:textAlignment="viewStart"
             android:textColor="?attr/modernTextPrimary"
-            android:textSize="@dimen/modern_rail_label_size" />
+            android:textSize="@dimen/rail_label_size" />
     </ScrollView>
 
     <!-- The search bar of the settings screens, under the title, where its text starts (see SettingsSearchBar), in the start

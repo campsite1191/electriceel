@@ -10,7 +10,7 @@
         <shape android:shape="oval">
             <solid android:color="?attr/modernSurface20" />
             <stroke
-                android:width="@dimen/modern_player_pill_border"
+                android:width="@dimen/player_pill_border"
                 android:color="?attr/modernSurface20" />
         </shape>
     </item>

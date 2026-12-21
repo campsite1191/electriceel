@@ -30,8 +30,8 @@
             android:id="@+id/modern_channel_header"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/modern_channel_left"
-            android:layout_marginTop="@dimen/modern_channel_header_top"
+            android:layout_marginStart="@dimen/channel_left"
+            android:layout_marginTop="@dimen/channel_header_top"
             android:orientation="vertical">
 
             <LinearLayout
@@ -42,9 +42,9 @@
 
                 <ImageView
                     android:id="@+id/modern_channel_avatar"
-                    android:layout_width="@dimen/modern_channel_avatar"
-                    android:layout_height="@dimen/modern_channel_avatar"
-                    android:layout_marginEnd="@dimen/modern_channel_pill_icon_gap"
+                    android:layout_width="@dimen/channel_avatar"
+                    android:layout_height="@dimen/channel_avatar"
+                    android:layout_marginEnd="@dimen/channel_pill_icon_gap"
                     android:importantForAccessibility="no" />
 
                 <LinearLayout
@@ -59,18 +59,18 @@
                         android:includeFontPadding="false"
                         android:singleLine="true"
                         android:textColor="?attr/modernTextPrimary"
-                        android:textSize="@dimen/modern_channel_name_size"
+                        android:textSize="@dimen/channel_name_size"
                         android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/modern_channel_info"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/modern_tile_meta_line_gap"
+                        android:layout_marginTop="@dimen/tile_meta_line_gap"
                         android:includeFontPadding="false"
                         android:singleLine="true"
                         android:textColor="?attr/modernTextPrimary"
-                        android:textSize="@dimen/modern_tile_meta_size" />
+                        android:textSize="@dimen/tile_meta_size" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -78,15 +78,15 @@
                 android:id="@+id/modern_channel_actions"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/modern_channel_actions_top"
+                android:layout_marginTop="@dimen/channel_actions_top"
                 android:orientation="horizontal" />
         </LinearLayout>
 
         <FrameLayout
             android:id="@+id/modern_channel_rows"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/modern_channel_rows_height"
-            android:layout_marginTop="@dimen/modern_channel_rows_top" />
+            android:layout_height="@dimen/channel_rows_height"
+            android:layout_marginTop="@dimen/channel_rows_top" />
     </FrameLayout>
 
     <!-- Search inside the channel (UI setting, like the sort button): the mic and the search box of the main screen, on the
@@ -96,9 +96,9 @@
     <LinearLayout
         android:id="@+id/modern_channel_search_group"
         android:layout_width="wrap_content"
-        android:layout_height="@dimen/modern_search_box_height"
-        android:layout_marginStart="@dimen/modern_content_left"
-        android:layout_marginTop="@dimen/modern_topbar_top"
+        android:layout_height="@dimen/search_box_height"
+        android:layout_marginStart="@dimen/content_left"
+        android:layout_marginTop="@dimen/topbar_top"
         android:clipChildren="false"
         android:orientation="horizontal">
 
@@ -108,8 +108,8 @@
     <ProgressBar
         android:id="@+id/modern_channel_progress"
         style="?android:attr/progressBarStyleLarge"
-        android:layout_width="@dimen/modern_spinner_size"
-        android:layout_height="@dimen/modern_spinner_size"
+        android:layout_width="@dimen/spinner_size"
+        android:layout_height="@dimen/spinner_size"
         android:layout_gravity="center"
         android:visibility="gone" />
 </FrameLayout>

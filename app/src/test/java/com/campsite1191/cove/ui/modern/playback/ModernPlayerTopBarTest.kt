@@ -90,7 +90,7 @@ class ModernPlayerTopBarTest {
     private fun metaIconInk(resId: Int): FloatArray {
         val context = RuntimeEnvironment.getApplication()
         val drawable = ContextCompat.getDrawable(context, resId)!!.mutate()
-        DrawableCompat.setTint(drawable, ContextCompat.getColor(context, R.color.modern_player_meta_text))
+        DrawableCompat.setTint(drawable, ContextCompat.getColor(context, R.color.player_meta_text))
         val method = PlaybackFragment::class.java.getDeclaredMethod("measureMetaIconInk", Int::class.javaPrimitiveType, Drawable::class.java)
         method.isAccessible = true
         return method.invoke(null, resId, drawable) as FloatArray

@@ -75,9 +75,9 @@ fun ModernPlayerTopBar(state: ModernPlayerTopBarState) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(
-                start = dimensionResource(R.dimen.modern_player_margin),
-                end = dimensionResource(R.dimen.modern_player_margin),
-                top = dimensionResource(R.dimen.modern_player_top),
+                start = dimensionResource(R.dimen.player_margin),
+                end = dimensionResource(R.dimen.player_margin),
+                top = dimensionResource(R.dimen.player_top),
             ),
     ) {
         Text(
@@ -90,7 +90,7 @@ fun ModernPlayerTopBar(state: ModernPlayerTopBarState) {
         val subtitle = state.subtitle
 
         if (subtitle != null) {
-            Spacer(Modifier.height(dimensionResource(R.dimen.modern_player_meta_top)))
+            Spacer(Modifier.height(dimensionResource(R.dimen.player_meta_top)))
             MetaLineText(subtitle, metaStyle, palette.secondary)
         }
     }

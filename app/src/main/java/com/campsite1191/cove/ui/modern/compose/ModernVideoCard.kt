@@ -130,13 +130,13 @@ fun ModernCard(
         label = "cardFocusRing",
     )
 
-    val ringWidthPx = resources.getDimension(R.dimen.modern_focus_ring_width)
-    val ringInsetPx = resources.getDimension(R.dimen.modern_focus_ring_inset)
-    val ringRadiusPx = resources.getDimension(R.dimen.modern_focus_ring_radius)
-    val stackInsetPx = resources.getDimension(R.dimen.modern_stack_inset)
-    val stackHeightPx = resources.getDimension(R.dimen.modern_stack_height)
-    val stackGapPx = resources.getDimension(R.dimen.modern_stack_gap)
-    val thumbRadiusPx = resources.getDimension(R.dimen.modern_tile_thumb_radius)
+    val ringWidthPx = resources.getDimension(R.dimen.focus_ring_width)
+    val ringInsetPx = resources.getDimension(R.dimen.focus_ring_inset)
+    val ringRadiusPx = resources.getDimension(R.dimen.focus_ring_radius)
+    val stackInsetPx = resources.getDimension(R.dimen.stack_inset)
+    val stackHeightPx = resources.getDimension(R.dimen.stack_height)
+    val stackGapPx = resources.getDimension(R.dimen.stack_gap)
+    val thumbRadiusPx = resources.getDimension(R.dimen.tile_thumb_radius)
     val effectiveThumbRadius = if (roundedCorners) thumbRadiusPx else 0f
     val effectiveRingRadius = if (roundedCorners) ringRadiusPx else ringWidthPx
     val thumbShape = if (isChannel) CircleShape else RoundedCornerShape(with(density) { effectiveThumbRadius.toDp() })
@@ -284,13 +284,13 @@ fun ModernCard(
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(dimenDp(R.dimen.modern_tab_tile_padding)),
+                        .padding(dimenDp(R.dimen.tab_tile_padding)),
                 ) {
                     Image(
                         painter = painterResource(com.campsite1191.cove.ui.modern.common.ModernIcons.forChannelTab(video.channelTab)),
                         contentDescription = null,
                         colorFilter = ColorFilter.tint(palette.primary),
-                        modifier = Modifier.size(dimenDp(R.dimen.modern_tab_tile_icon)),
+                        modifier = Modifier.size(dimenDp(R.dimen.tab_tile_icon)),
                     )
                     Spacer(Modifier.weight(1f))
                     Text(
@@ -308,13 +308,13 @@ fun ModernCard(
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
                             .padding(
-                                end = dimenDp(R.dimen.modern_duration_margin),
-                                bottom = dimenDp(R.dimen.modern_duration_margin),
+                                end = dimenDp(R.dimen.duration_margin),
+                                bottom = dimenDp(R.dimen.duration_margin),
                             )
-                            .clip(RoundedCornerShape(dimenDp(R.dimen.modern_badge_radius)))
+                            .clip(RoundedCornerShape(dimenDp(R.dimen.badge_radius)))
                             .background(if (badgeHighlighted) palette.liveBadge else palette.durationBadge)
-                            .height(dimenDp(R.dimen.modern_badge_height))
-                            .padding(horizontal = dimenDp(R.dimen.modern_badge_padding_h)),
+                            .height(dimenDp(R.dimen.badge_height))
+                            .padding(horizontal = dimenDp(R.dimen.badge_padding_h)),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         if (isPlaylist) {
@@ -323,8 +323,8 @@ fun ModernCard(
                                 contentDescription = null,
                                 colorFilter = ColorFilter.tint(Color.White),
                                 modifier = Modifier
-                                    .padding(end = dimenDp(R.dimen.modern_badge_padding_h))
-                                    .size(dimenDp(R.dimen.modern_badge_icon_size)),
+                                    .padding(end = dimenDp(R.dimen.badge_padding_h))
+                                    .size(dimenDp(R.dimen.badge_icon_size)),
                             )
                         }
                         Text(
@@ -340,7 +340,7 @@ fun ModernCard(
                         modifier = Modifier
                             .align(Alignment.BottomStart)
                             .fillMaxWidth()
-                            .height(dimenDp(R.dimen.modern_resume_bar_height))
+                            .height(dimenDp(R.dimen.resume_bar_height))
                             .background(palette.surface30),
                     ) {
                         Box(
@@ -362,8 +362,8 @@ fun ModernCard(
                     .width(thumbWidth)
                     .height(textAreaHeight)
                     .padding(
-                        top = dimenDp(R.dimen.modern_tile_title_top),
-                        bottom = dimenDp(R.dimen.modern_tile_title_bottom),
+                        top = dimenDp(R.dimen.tile_title_top),
+                        bottom = dimenDp(R.dimen.tile_title_bottom),
                     ),
                 horizontalAlignment = horizontalAlignment,
             ) {
@@ -390,7 +390,7 @@ fun ModernCard(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(top = dimenDp(R.dimen.modern_tile_meta_line_gap)),
+                            .padding(top = dimenDp(R.dimen.tile_meta_line_gap)),
                     )
                 }
 
@@ -399,7 +399,7 @@ fun ModernCard(
                 if (!label.isNullOrEmpty() || !line2.isNullOrEmpty()) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(top = dimenDp(R.dimen.modern_tile_meta_line_gap)),
+                        modifier = Modifier.padding(top = dimenDp(R.dimen.tile_meta_line_gap)),
                     ) {
                         if (!label.isNullOrEmpty()) {
                             Text(
@@ -407,11 +407,11 @@ fun ModernCard(
                                 style = MaterialTheme.typography.labelSmall,
                                 color = palette.secondary,
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(dimenDp(R.dimen.modern_badge_radius)))
+                                    .clip(RoundedCornerShape(dimenDp(R.dimen.badge_radius)))
                                     .background(palette.surface10)
-                                    .padding(horizontal = dimenDp(R.dimen.modern_badge_padding_h)),
+                                    .padding(horizontal = dimenDp(R.dimen.badge_padding_h)),
                             )
-                            Spacer(Modifier.width(dimenDp(R.dimen.modern_badge_padding_h)))
+                            Spacer(Modifier.width(dimenDp(R.dimen.badge_padding_h)))
                         }
                         if (!line2.isNullOrEmpty()) {
                             Text(

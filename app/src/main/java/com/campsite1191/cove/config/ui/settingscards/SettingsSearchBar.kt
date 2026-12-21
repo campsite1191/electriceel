@@ -161,7 +161,7 @@ class SettingsSearchBar private constructor(
         mField.setHintTextColor(
             ContextCompat.getColor(
                 mContext,
-                if (light) R.color.modern_on_light_50 else com.campsite1191.cove.R.color.white_50
+                if (light) R.color.on_light_50 else com.campsite1191.cove.R.color.white_50
             )
         )
         mField.setBackgroundResource(background)

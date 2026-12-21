@@ -98,7 +98,7 @@ class ModernComposeRowsSection(
     private val _state = MutableStateFlow(RowsState())
     val state: StateFlow<RowsState> = _state.asStateFlow()
     internal val focusRequests = MutableStateFlow<FocusRequest?>(null)
-    private var contentLeftPx by mutableStateOf(resources.getDimensionPixelSize(R.dimen.modern_content_left))
+    private var contentLeftPx by mutableStateOf(resources.getDimensionPixelSize(R.dimen.content_left))
     private var enlargeShelf by mutableStateOf(true)
     private var pendingPosition = -1
     private var pendingFocusWhenReady = false
@@ -311,7 +311,7 @@ private fun ModernRowsContent(section: ModernComposeRowsSection) {
     val listState = rememberLazyListState()
     val context = LocalContext.current
     val density = LocalDensity.current
-    val shelfSpacing = with(density) { context.resources.getDimension(R.dimen.modern_shelf_spacing).toDp() }
+    val shelfSpacing = with(density) { context.resources.getDimension(R.dimen.shelf_spacing).toDp() }
 
     LaunchedEffect(state.focusedShelf, state.shelves.size) {
         if (state.shelves.isNotEmpty()) {
@@ -361,13 +361,13 @@ private fun ShelfRow(
     var focusedItemIndex by remember { mutableStateOf(-1) }
 
     val contentLeft = with(density) { section.contentLeft.toDp() }
-    val clipRoom = with(density) { resources.getDimensionPixelSize(R.dimen.modern_tile_clip_room).toDp() }
-    val gap = with(density) { resources.getDimensionPixelSize(R.dimen.modern_tile_gap).toDp() }
-    val topMargin = with(density) { dimenDp(R.dimen.modern_tile_top_margin) }
-    val textAreaHeight = with(density) { dimenDp(R.dimen.modern_tile_text_area) }
+    val clipRoom = with(density) { resources.getDimensionPixelSize(R.dimen.tile_clip_room).toDp() }
+    val gap = with(density) { resources.getDimensionPixelSize(R.dimen.tile_gap).toDp() }
+    val topMargin = with(density) { dimenDp(R.dimen.tile_top_margin) }
+    val textAreaHeight = with(density) { dimenDp(R.dimen.tile_text_area) }
     val kind = shelf.videos.firstOrNull()?.let { LegacyCard.kindOf(it) } ?: LegacyCard.KIND_VIDEO
     val ringRoom = if (kind == LegacyCard.KIND_TAB) {
-        with(density) { ceil(resources.getDimension(R.dimen.modern_focus_ring_inset)).toDp() }
+        with(density) { ceil(resources.getDimension(R.dimen.focus_ring_inset)).toDp() }
     } else {
         0.dp
     }
@@ -401,10 +401,10 @@ private fun ShelfRow(
                 modifier = Modifier
                     .padding(
                         start = contentLeft,
-                        top = dimenDp(R.dimen.modern_shelf_header_top),
-                        bottom = dimenDp(R.dimen.modern_shelf_header_bottom),
+                        top = dimenDp(R.dimen.shelf_header_top),
+                        bottom = dimenDp(R.dimen.shelf_header_bottom),
                     )
-                    .height(dimenDp(R.dimen.modern_shelf_header_line_height)),
+                    .height(dimenDp(R.dimen.shelf_header_line_height)),
             )
         }
 
@@ -425,18 +425,18 @@ private fun ShelfRow(
                 val isChannel = kindOfVideo == LegacyCard.KIND_CHANNEL
                 val isTab = kindOfVideo == LegacyCard.KIND_TAB
                 val widthRes = when {
-                    isChannel -> R.dimen.modern_channel_tile_size
-                    isTab -> R.dimen.modern_tab_tile_width
-                    shorts -> R.dimen.modern_shorts_tile_width
-                    enlargeRow -> R.dimen.modern_tile_width_focused_row
-                    else -> R.dimen.modern_tile_width_row
+                    isChannel -> R.dimen.channel_tile_size
+                    isTab -> R.dimen.tab_tile_width
+                    shorts -> R.dimen.shorts_tile_width
+                    enlargeRow -> R.dimen.tile_width_focused_row
+                    else -> R.dimen.tile_width_row
                 }
                 val heightRes = when {
-                    isChannel -> R.dimen.modern_channel_tile_size
-                    isTab -> R.dimen.modern_tab_tile_height
-                    shorts -> R.dimen.modern_shorts_tile_height
-                    enlargeRow -> R.dimen.modern_tile_thumb_height_focused_row
-                    else -> R.dimen.modern_tile_thumb_height_row
+                    isChannel -> R.dimen.channel_tile_size
+                    isTab -> R.dimen.tab_tile_height
+                    shorts -> R.dimen.shorts_tile_height
+                    enlargeRow -> R.dimen.tile_thumb_height_focused_row
+                    else -> R.dimen.tile_thumb_height_row
                 }
                 val cardWidth = with(density) { ModernTiles.size(context, widthRes).toDp() }
                 val thumbHeight = with(density) { ModernTiles.size(context, heightRes).toDp() }

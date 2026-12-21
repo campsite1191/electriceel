@@ -12,8 +12,8 @@
          part from the left (as the seek bar of the player) -->
     <FrameLayout
         android:id="@+id/modern_card_thumb_frame"
-        android:layout_width="@dimen/modern_tile_width_row"
-        android:layout_height="@dimen/modern_tile_thumb_height_row"
+        android:layout_width="@dimen/tile_width_row"
+        android:layout_height="@dimen/tile_thumb_height_row"
         android:background="@drawable/thumb_placeholder"
         android:layoutDirection="ltr">
 
@@ -32,13 +32,13 @@
             android:layout_height="match_parent"
             android:layoutDirection="locale"
             android:orientation="vertical"
-            android:padding="@dimen/modern_tab_tile_padding"
+            android:padding="@dimen/tab_tile_padding"
             android:visibility="gone">
 
             <ImageView
                 android:id="@+id/modern_card_tab_icon"
-                android:layout_width="@dimen/modern_tab_tile_icon"
-                android:layout_height="@dimen/modern_tab_tile_icon"
+                android:layout_width="@dimen/tab_tile_icon"
+                android:layout_height="@dimen/tab_tile_icon"
                 android:importantForAccessibility="no" />
 
             <TextView
@@ -52,28 +52,28 @@
                 android:includeFontPadding="false"
                 android:singleLine="true"
                 android:textAlignment="viewStart"
-                android:textColor="@color/modern_text_secondary"
-                android:textSize="@dimen/modern_tile_title_size" />
+                android:textColor="@color/text_secondary"
+                android:textSize="@dimen/tile_title_size" />
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/modern_card_duration_box"
             android:layout_width="wrap_content"
-            android:layout_height="@dimen/modern_badge_height"
+            android:layout_height="@dimen/badge_height"
             android:layout_gravity="bottom|end"
-            android:layout_marginEnd="@dimen/modern_duration_margin"
-            android:layout_marginBottom="@dimen/modern_duration_margin"
+            android:layout_marginEnd="@dimen/duration_margin"
+            android:layout_marginBottom="@dimen/duration_margin"
             android:background="@drawable/duration_bg"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="@dimen/modern_badge_padding_h"
-            android:paddingEnd="@dimen/modern_badge_padding_h">
+            android:paddingStart="@dimen/badge_padding_h"
+            android:paddingEnd="@dimen/badge_padding_h">
 
             <ImageView
                 android:id="@+id/modern_card_duration_icon"
-                android:layout_width="@dimen/modern_badge_icon_size"
-                android:layout_height="@dimen/modern_badge_icon_size"
-                android:layout_marginEnd="@dimen/modern_badge_padding_h"
+                android:layout_width="@dimen/badge_icon_size"
+                android:layout_height="@dimen/badge_icon_size"
+                android:layout_marginEnd="@dimen/badge_padding_h"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_playlist_play"
                 android:visibility="gone" />
@@ -83,17 +83,17 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:includeFontPadding="false"
-                android:textColor="@color/modern_text_primary"
-                android:textSize="@dimen/modern_tile_meta_size"
+                android:textColor="@color/text_primary"
+                android:textSize="@dimen/tile_meta_size"
                 android:textStyle="bold" />
         </LinearLayout>
 
         <FrameLayout
             android:id="@+id/modern_card_resume"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/modern_resume_bar_height"
+            android:layout_height="@dimen/resume_bar_height"
             android:layout_gravity="bottom"
-            android:background="@color/modern_white_30"
+            android:background="@color/white_30"
             android:visibility="gone">
 
             <View
@@ -107,50 +107,50 @@
     <!-- Marquee with the speed of the card text scroll speed setting -->
     <com.campsite1191.cove.ui.widgets.marqueetextviewcompat.MarqueeTextViewCompat
         android:id="@+id/modern_card_title"
-        android:layout_width="@dimen/modern_tile_width_row"
+        android:layout_width="@dimen/tile_width_row"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/modern_tile_title_top"
+        android:layout_marginTop="@dimen/tile_title_top"
         android:ellipsize="end"
         android:fontFamily="sans-serif-medium"
         android:includeFontPadding="false"
         android:maxLines="2"
-        android:paddingBottom="@dimen/modern_tile_title_bottom"
+        android:paddingBottom="@dimen/tile_title_bottom"
         android:textColor="?attr/modernTextSecondary"
-        android:textSize="@dimen/modern_tile_title_size" />
+        android:textSize="@dimen/tile_title_size" />
 
     <TextView
         android:id="@+id/modern_card_line1"
-        android:layout_width="@dimen/modern_tile_width_row"
-        android:layout_height="@dimen/modern_tile_meta_line_height"
-        android:layout_marginTop="@dimen/modern_tile_meta_line_gap"
+        android:layout_width="@dimen/tile_width_row"
+        android:layout_height="@dimen/tile_meta_line_height"
+        android:layout_marginTop="@dimen/tile_meta_line_gap"
         android:ellipsize="end"
         android:gravity="center_vertical"
         android:includeFontPadding="false"
         android:singleLine="true"
         android:textColor="?attr/modernTextSecondary"
-        android:textSize="@dimen/modern_tile_meta_size" />
+        android:textSize="@dimen/tile_meta_size" />
 
     <LinearLayout
         android:id="@+id/modern_card_line2_container"
-        android:layout_width="@dimen/modern_tile_width_row"
-        android:layout_height="@dimen/modern_tile_meta_line_height"
-        android:layout_marginTop="@dimen/modern_tile_meta_line_gap"
+        android:layout_width="@dimen/tile_width_row"
+        android:layout_height="@dimen/tile_meta_line_height"
+        android:layout_marginTop="@dimen/tile_meta_line_gap"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
         <TextView
             android:id="@+id/modern_card_label"
             android:layout_width="wrap_content"
-            android:layout_height="@dimen/modern_badge_height"
-            android:layout_marginEnd="@dimen/modern_badge_padding_h"
+            android:layout_height="@dimen/badge_height"
+            android:layout_marginEnd="@dimen/badge_padding_h"
             android:background="@drawable/badge_bg"
             android:fontFamily="sans-serif-medium"
             android:gravity="center"
             android:includeFontPadding="false"
-            android:paddingStart="@dimen/modern_badge_padding_h"
-            android:paddingEnd="@dimen/modern_badge_padding_h"
+            android:paddingStart="@dimen/badge_padding_h"
+            android:paddingEnd="@dimen/badge_padding_h"
             android:textColor="?attr/modernTextSecondary"
-            android:textSize="@dimen/modern_tile_meta_size" />
+            android:textSize="@dimen/tile_meta_size" />
 
         <TextView
             android:id="@+id/modern_card_line2"
@@ -160,6 +160,6 @@
             android:includeFontPadding="false"
             android:singleLine="true"
             android:textColor="?attr/modernTextSecondary"
-            android:textSize="@dimen/modern_tile_meta_size" />
+            android:textSize="@dimen/tile_meta_size" />
     </LinearLayout>
 </com.campsite1191.cove.ui.modern.widgets.ModernVideoCard>

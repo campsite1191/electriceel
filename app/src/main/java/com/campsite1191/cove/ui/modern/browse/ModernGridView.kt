@@ -79,10 +79,10 @@ class ModernGridView(
     private var scope = createScope()
     private val adapter = VideoGroupObjectAdapter(cardPresenter)
     private val resources = context.resources
-    private val gapPx = resources.getDimensionPixelSize(R.dimen.modern_tile_gap)
-    private val textAreaPx = resources.getDimensionPixelSize(R.dimen.modern_tile_text_area)
-    private val gridEndMarginPx = resources.getDimensionPixelSize(R.dimen.modern_grid_end_margin)
-    private val contentLeftPx = resources.getDimensionPixelSize(R.dimen.modern_content_left)
+    private val gapPx = resources.getDimensionPixelSize(R.dimen.tile_gap)
+    private val textAreaPx = resources.getDimensionPixelSize(R.dimen.tile_text_area)
+    private val gridEndMarginPx = resources.getDimensionPixelSize(R.dimen.grid_end_margin)
+    private val contentLeftPx = resources.getDimensionPixelSize(R.dimen.content_left)
     private val availableWidthPx = resources.displayMetrics.widthPixels - contentLeftPx - gridEndMarginPx
     private var tileWidthPx = 0
     private var tileHeightPx = 0
@@ -115,8 +115,8 @@ class ModernGridView(
 
     init {
         fitTiles(
-            ModernTiles.size(context, R.dimen.modern_tile_width_row),
-            ModernTiles.size(context, R.dimen.modern_tile_thumb_height_row),
+            ModernTiles.size(context, R.dimen.tile_width_row),
+            ModernTiles.size(context, R.dimen.tile_thumb_height_row),
         )
         adapter.setOnFiltered { publish() }
         val composeView = ComposeView(context)
@@ -227,8 +227,8 @@ class ModernGridView(
 
         channelGrid = true
         fitTiles(
-            ModernTiles.size(context, R.dimen.modern_channel_tile_size),
-            ModernTiles.size(context, R.dimen.modern_channel_tile_size),
+            ModernTiles.size(context, R.dimen.channel_tile_size),
+            ModernTiles.size(context, R.dimen.channel_tile_size),
         )
     }
 
@@ -404,10 +404,10 @@ private fun ModernGridContent(section: ModernGridView) {
     val columns = section.columnCount()
     val tileWidthPx = section.tileWidth()
     val tileHeightPx = section.tileHeight()
-    val gapPx = resources.getDimensionPixelSize(R.dimen.modern_tile_gap)
+    val gapPx = resources.getDimensionPixelSize(R.dimen.tile_gap)
     val textAreaDp = with(density) { section.textAreaHeight().toDp() }
-    val topMarginDp = dimenDp(R.dimen.modern_tile_top_margin)
-    val shelfSpacingDp = dimenDp(R.dimen.modern_shelf_spacing)
+    val topMarginDp = dimenDp(R.dimen.tile_top_margin)
+    val shelfSpacingDp = dimenDp(R.dimen.shelf_spacing)
     val message = section.messageText
     val stale = section.stale
     val gridAlpha by animateFloatAsState(
@@ -460,7 +460,7 @@ private fun ModernGridContent(section: ModernGridView) {
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = startDp, end = dimenDp(R.dimen.modern_grid_end_margin), top = topMarginDp),
+                        .padding(start = startDp, end = dimenDp(R.dimen.grid_end_margin), top = topMarginDp),
                 )
             }
 

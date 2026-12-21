@@ -163,7 +163,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
     }
 
     override fun onCreateCardPresenter(imageHold: CardHold): LongClickPresenter {
-        val presenter = ModernCardPresenter(R.dimen.modern_player_tile_width, R.dimen.modern_player_tile_thumb_height)
+        val presenter = ModernCardPresenter(R.dimen.player_tile_width, R.dimen.player_tile_thumb_height)
         presenter.enableImageHold(imageHold)
         return presenter
     }
@@ -176,7 +176,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
      * Chapters are many and short: smaller tiles, more of them on screen.
      */
     override fun onCreateChaptersPresenter(imageHold: CardHold): LongClickPresenter? {
-        val presenter = ModernCardPresenter(R.dimen.modern_player_chapter_width, R.dimen.modern_player_chapter_thumb_height)
+        val presenter = ModernCardPresenter(R.dimen.player_chapter_width, R.dimen.player_chapter_thumb_height)
         presenter.enableImageHold(imageHold)
         return presenter
     }
@@ -225,11 +225,11 @@ class ModernPlaybackFragment : PlaybackFragment() {
         }
 
         val grid = holder.gridView
-        val margin = resources.getDimensionPixelSize(R.dimen.modern_player_margin)
-        grid.setPadding(margin, resources.getDimensionPixelSize(R.dimen.modern_tile_top_margin), margin, grid.paddingBottom)
+        val margin = resources.getDimensionPixelSize(R.dimen.player_margin)
+        grid.setPadding(margin, resources.getDimensionPixelSize(R.dimen.tile_top_margin), margin, grid.paddingBottom)
         grid.clipToPadding = false
         grid.clipChildren = false
-        grid.horizontalSpacing = resources.getDimensionPixelSize(R.dimen.modern_tile_gap)
+        grid.horizontalSpacing = resources.getDimensionPixelSize(R.dimen.tile_gap)
         grid.windowAlignment = BaseGridView.WINDOW_ALIGN_NO_EDGE
         grid.windowAlignmentOffset = margin
         grid.windowAlignmentOffsetPercent = BaseGridView.WINDOW_ALIGN_OFFSET_PERCENT_DISABLED
@@ -586,11 +586,11 @@ class ModernPlaybackFragment : PlaybackFragment() {
         if (surface != null && surface.layoutParams is FrameLayout.LayoutParams) {
             val params = surface.layoutParams as FrameLayout.LayoutParams
             if (shorts) {
-                params.width = resources.getDimensionPixelSize(R.dimen.modern_shorts_video_width)
+                params.width = resources.getDimensionPixelSize(R.dimen.shorts_video_width)
                 params.height = ViewGroup.LayoutParams.MATCH_PARENT
                 // At the left in every language: the shorts overlay is laid out left to right around it
                 params.gravity = Gravity.LEFT or Gravity.TOP
-                params.leftMargin = resources.getDimensionPixelSize(R.dimen.modern_shorts_video_left)
+                params.leftMargin = resources.getDimensionPixelSize(R.dimen.shorts_video_left)
             } else {
                 params.width = ViewGroup.LayoutParams.MATCH_PARENT
                 params.height = ViewGroup.LayoutParams.MATCH_PARENT
@@ -608,10 +608,10 @@ class ModernPlaybackFragment : PlaybackFragment() {
             if (shorts) {
                 hideControlsOverlay(false)
                 overlay.bind(video!!)
-                val left = resources.getDimensionPixelSize(R.dimen.modern_shorts_video_left)
+                val left = resources.getDimensionPixelSize(R.dimen.shorts_video_left)
                 // Before the first layout the root has no size yet
                 val height = if (root.height > 0) root.height else resources.displayMetrics.heightPixels
-                overlay.setVideoRect(left, 0, left + resources.getDimensionPixelSize(R.dimen.modern_shorts_video_width), height)
+                overlay.setVideoRect(left, 0, left + resources.getDimensionPixelSize(R.dimen.shorts_video_width), height)
             }
         }
     }
@@ -620,8 +620,8 @@ class ModernPlaybackFragment : PlaybackFragment() {
      * The loading spinner is centered on the screen: in shorts it follows the video area instead.
      */
     private fun centerProgressBar(root: ViewGroup, shorts: Boolean) {
-        val videoCenter = resources.getDimensionPixelSize(R.dimen.modern_shorts_video_left) +
-                resources.getDimensionPixelSize(R.dimen.modern_shorts_video_width) / 2
+        val videoCenter = resources.getDimensionPixelSize(R.dimen.shorts_video_left) +
+                resources.getDimensionPixelSize(R.dimen.shorts_video_width) / 2
         val width = if (root.width > 0) root.width else resources.displayMetrics.widthPixels
         val shift = if (shorts) videoCenter - width / 2f else 0f
 
@@ -789,8 +789,8 @@ class ModernPlaybackFragment : PlaybackFragment() {
         transportCompose.getLocationOnScreen(origin)
         val centerX = origin[0] + transportCompose.width / 2f
         val centerY = origin[1] + transportCompose.height -
-                resources.getDimensionPixelSize(R.dimen.modern_player_controls_bottom) -
-                resources.getDimensionPixelSize(R.dimen.modern_player_controls_height) / 2f
+                resources.getDimensionPixelSize(R.dimen.player_controls_bottom) -
+                resources.getDimensionPixelSize(R.dimen.player_controls_height) / 2f
         val focusables = ArrayList<View>()
         collectFocusables(dock, focusables)
         var best: View? = null
@@ -843,7 +843,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
      * Nothing changes while scrolling, so the rows move in one smooth step.
      */
     private fun alignRows(grid: VerticalGridView) {
-        val offset = resources.getDimensionPixelSize(R.dimen.modern_player_suggestions_top)
+        val offset = resources.getDimensionPixelSize(R.dimen.player_suggestions_top)
 
         if (grid.windowAlignment != BaseGridView.WINDOW_ALIGN_NO_EDGE || grid.windowAlignmentOffset != offset) {
             grid.windowAlignment = BaseGridView.WINDOW_ALIGN_NO_EDGE
@@ -902,7 +902,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
 
         // The title's top margin too (see above)
         if (subtitle != null) {
-            setTopMargin(subtitle, resources.getDimensionPixelSize(R.dimen.modern_player_meta_top))
+            setTopMargin(subtitle, resources.getDimensionPixelSize(R.dimen.player_meta_top))
         }
 
         // Title and metadata line (author, views, date and the SmartTube extras: likes, dislikes, comments, subscribers) on one
@@ -922,10 +922,10 @@ class ModernPlaybackFragment : PlaybackFragment() {
         }
 
         view.setTag(R.id.action_group, true)
-        view.setBarHeight( resources.getDimensionPixelSize(R.dimen.modern_player_bar_height))
-        view.setActiveBarHeight( resources.getDimensionPixelSize(R.dimen.modern_player_bar_active_height))
-        view.setActiveRadius( resources.getDimensionPixelSize(R.dimen.modern_player_knob_radius))
-        view.setTrackColor( ContextCompat.getColor(requireContext(), R.color.modern_white_30))
+        view.setBarHeight( resources.getDimensionPixelSize(R.dimen.player_bar_height))
+        view.setActiveBarHeight( resources.getDimensionPixelSize(R.dimen.player_bar_active_height))
+        view.setActiveRadius( resources.getDimensionPixelSize(R.dimen.player_knob_radius))
+        view.setTrackColor( ContextCompat.getColor(requireContext(), R.color.white_30))
         // The played part in the color of the scheme (as the classic player), focused or not: the focus shows as the taller
         // bar and its knob
         val accent = ModernColorScheme.accent(requireContext())

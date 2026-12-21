@@ -13,7 +13,7 @@ class ModernScrollRow @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
 ) : HorizontalScrollView(context, attrs) {
-    private val edge = resources.getDimensionPixelSize(R.dimen.modern_content_left)
+    private val edge = resources.getDimensionPixelSize(R.dimen.content_left)
 
     override fun computeScrollDeltaToGetChildRectOnScreen(rect: Rect): Int {
         val withEdges = Rect(rect)

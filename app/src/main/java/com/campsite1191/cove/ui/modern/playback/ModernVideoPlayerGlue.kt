@@ -49,12 +49,12 @@ class ModernVideoPlayerGlue(
             presenter.setLayouts(R.layout.playback_transport_row, R.layout.modern_control_bar)
             val facet = ItemAlignmentFacet()
             val def = ItemAlignmentFacet.ItemAlignmentDef()
-            def.setItemAlignmentOffset(context.resources.getDimensionPixelSize(R.dimen.modern_player_suggestions_top))
+            def.setItemAlignmentOffset(context.resources.getDimensionPixelSize(R.dimen.player_suggestions_top))
             def.setItemAlignmentOffsetPercent(0f)
             facet.setAlignmentDefs(arrayOf(def))
             presenter.setFacet(ItemAlignmentFacet::class.java, facet)
             presenter.setProgressColor(ModernColorScheme.accent(context))
-            presenter.setSecondaryProgressColor(ContextCompat.getColor(context, R.color.modern_white_30))
+            presenter.setSecondaryProgressColor(ContextCompat.getColor(context, R.color.white_30))
             presenter.setMaxSecondaryControls(Int.MAX_VALUE)
         }
 

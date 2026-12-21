@@ -14,16 +14,16 @@
         <!-- Not clipping: the mic throbs past its edges while it listens (see ModernVoiceMic) -->
         <LinearLayout
             android:layout_width="wrap_content"
-            android:layout_height="@dimen/modern_search_box_height"
-            android:layout_marginStart="@dimen/modern_content_left"
-            android:layout_marginTop="@dimen/modern_topbar_top"
+            android:layout_height="@dimen/search_box_height"
+            android:layout_marginStart="@dimen/content_left"
+            android:layout_marginTop="@dimen/topbar_top"
             android:clipChildren="false"
             android:orientation="horizontal">
 
             <androidx.appcompat.widget.AppCompatImageView
                 android:id="@+id/modern_search_mic"
-                android:layout_width="@dimen/modern_search_mic_size"
-                android:layout_height="@dimen/modern_search_mic_size"
+                android:layout_width="@dimen/search_mic_size"
+                android:layout_height="@dimen/search_mic_size"
                 android:background="@drawable/mic_circle"
                 android:contentDescription="@string/search_by_voice"
                 android:focusable="true"
@@ -35,9 +35,9 @@
             <!-- The query: typed with the system keyboard (OK opens it), any language -->
             <EditText
                 android:id="@+id/modern_search_field"
-                android:layout_width="@dimen/modern_search_field_width"
-                android:layout_height="@dimen/modern_search_box_height"
-                android:layout_marginStart="@dimen/modern_search_box_gap"
+                android:layout_width="@dimen/search_field_width"
+                android:layout_height="@dimen/search_box_height"
+                android:layout_marginStart="@dimen/search_box_gap"
                 android:background="@drawable/search_pill"
                 android:gravity="center_vertical"
                 android:hint="@string/settings_search"
@@ -51,16 +51,16 @@
                 android:textColor="@color/pill_text"
                 android:textColorHint="@color/search_hint"
                 android:textCursorDrawable="@drawable/search_cursor"
-                android:textSize="@dimen/modern_search_field_text"
+                android:textSize="@dimen/search_field_text"
                 android:textStyle="bold" />
 
             <!-- The search filters (upload date, duration, type, features, sort), as the classic search bar's settings orb.
                  Activated while any is set. -->
             <androidx.appcompat.widget.AppCompatImageView
                 android:id="@+id/modern_search_filters"
-                android:layout_width="@dimen/modern_search_mic_size"
-                android:layout_height="@dimen/modern_search_mic_size"
-                android:layout_marginStart="@dimen/modern_search_box_gap"
+                android:layout_width="@dimen/search_mic_size"
+                android:layout_height="@dimen/search_mic_size"
+                android:layout_marginStart="@dimen/search_box_gap"
                 android:background="@drawable/mic_circle"
                 android:contentDescription="@string/search_filters"
                 android:focusable="true"
@@ -75,24 +75,24 @@
             android:id="@+id/modern_search_suggestions"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/modern_content_left"
-            android:layout_marginEnd="@dimen/modern_content_left"
-            android:layout_marginTop="@dimen/modern_search_panel_top"
+            android:layout_marginStart="@dimen/content_left"
+            android:layout_marginEnd="@dimen/content_left"
+            android:layout_marginTop="@dimen/search_panel_top"
             android:orientation="vertical" />
 
         <FrameLayout
             android:id="@+id/modern_search_results"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/modern_search_results_height"
-            android:layout_marginTop="@dimen/modern_search_results_top" />
+            android:layout_height="@dimen/search_results_height"
+            android:layout_marginTop="@dimen/search_results_top" />
     </FrameLayout>
 
     <ProgressBar
         android:id="@+id/modern_search_progress"
         style="?android:attr/progressBarStyleLarge"
-        android:layout_width="@dimen/modern_spinner_size"
-        android:layout_height="@dimen/modern_spinner_size"
+        android:layout_width="@dimen/spinner_size"
+        android:layout_height="@dimen/spinner_size"
         android:layout_gravity="center_horizontal|top"
-        android:layout_marginTop="@dimen/modern_search_progress_top"
+        android:layout_marginTop="@dimen/search_progress_top"
         android:visibility="gone" />
 </FrameLayout>

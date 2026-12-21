@@ -104,8 +104,8 @@ class ModernNavRailTest {
      * The strip of the icons: the edge of the screen to the end of a collapsed item
      */
     private fun stripWidth(): Int {
-        return root.resources.getDimensionPixelSize(R.dimen.modern_rail_item_x) +
-            root.resources.getDimensionPixelSize(R.dimen.modern_rail_item_width_collapsed)
+        return root.resources.getDimensionPixelSize(R.dimen.rail_item_x) +
+            root.resources.getDimensionPixelSize(R.dimen.rail_item_width_collapsed)
     }
 
     /**
@@ -156,7 +156,7 @@ class ModernNavRailTest {
     @Test
     fun collapsed_clickBetweenAndBelowTheRows_reachesTheContent() {
         show(HOME, SUBSCRIPTIONS, HISTORY)
-        val rowHeight = root.resources.getDimensionPixelSize(R.dimen.modern_rail_item_height)
+        val rowHeight = root.resources.getDimensionPixelSize(R.dimen.rail_item_height)
 
         // Below the last row: the list of the rail, no row
         click(fromStart(stripWidth() + dp(30f)), rowCenterY(HISTORY) + rowHeight * 2)
@@ -167,11 +167,11 @@ class ModernNavRailTest {
     @Test
     fun collapsed_clickOverTheAccountRow_reachesTheContent() {
         show(HOME, SUBSCRIPTIONS, HISTORY)
-        val accountCenterY = root.resources.getDimensionPixelSize(R.dimen.modern_rail_account_y) +
-            root.resources.getDimensionPixelSize(R.dimen.modern_rail_item_height) / 2
+        val accountCenterY = root.resources.getDimensionPixelSize(R.dimen.rail_account_y) +
+            root.resources.getDimensionPixelSize(R.dimen.rail_item_height) / 2
 
         // The mic of the top bar is there
-        click(fromStart(root.resources.getDimensionPixelSize(R.dimen.modern_content_left) + dp(10f)), accountCenterY)
+        click(fromStart(root.resources.getDimensionPixelSize(R.dimen.content_left) + dp(10f)), accountCenterY)
 
         assertEquals(listOf("content"), clicks)
     }

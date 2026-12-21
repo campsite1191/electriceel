@@ -81,14 +81,14 @@ class ModernChannelUploadsFragment : Fragment(), ChannelUploadsView {
         val res = resources
         grid = createGrid(false)
         val params = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-        params.topMargin = res.getDimensionPixelSize(R.dimen.modern_first_shelf_y)
+        params.topMargin = res.getDimensionPixelSize(R.dimen.first_shelf_y)
         root.addView(grid, params)
 
         addSearchGroup(inflater, root)
 
         val progress = ModernSpinner.create(requireContext())
         progress.visibility = View.GONE
-        val spinnerSize = res.getDimensionPixelSize(R.dimen.modern_spinner_size)
+        val spinnerSize = res.getDimensionPixelSize(R.dimen.spinner_size)
         root.addView(progress, FrameLayout.LayoutParams(spinnerSize, spinnerSize, Gravity.CENTER))
         this.progress = progress
 
@@ -132,10 +132,10 @@ class ModernChannelUploadsFragment : Fragment(), ChannelUploadsView {
 
         val params = FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT,
-            res.getDimensionPixelSize(R.dimen.modern_search_box_height)
+            res.getDimensionPixelSize(R.dimen.search_box_height)
         )
-        params.marginStart = res.getDimensionPixelSize(R.dimen.modern_content_left)
-        params.topMargin = res.getDimensionPixelSize(R.dimen.modern_topbar_top)
+        params.marginStart = res.getDimensionPixelSize(R.dimen.content_left)
+        params.topMargin = res.getDimensionPixelSize(R.dimen.topbar_top)
         root.addView(searchGroup, params)
         this.searchGroup = searchGroup
 

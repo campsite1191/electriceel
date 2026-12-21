@@ -304,7 +304,7 @@ class ModernDialogPageView(
             }
         }
         // Where the search bar starts: under the title, as far as the bar is (see SettingsSearchBar.alignWithTitle)
-        startColumnTop = resources.getDimensionPixelSize(R.dimen.modern_settings_list_top_under_search)
+        startColumnTop = resources.getDimensionPixelSize(R.dimen.settings_list_top_under_search)
         startColumn.add(menus)
         endColumnTop = ModernSearchColumns.endColumnTop(titleView)
         endColumn.add(findViewById(R.id.modern_dialog_page_divider))
@@ -451,10 +451,10 @@ class ModernDialogPageView(
      * and the check of the one picked, out of its corner (see SwatchHolder). The grid's edges cut what's out of it.
      */
     private fun fitOptions() {
-        val room = if (isSwatchList) resources.getDimensionPixelSize(R.dimen.modern_swatch_room) else 0
-        val width = if (isSwatchList) ViewGroup.LayoutParams.MATCH_PARENT else resources.getDimensionPixelSize(R.dimen.modern_dialog_page_options_width)
-        val start = resources.getDimensionPixelSize(R.dimen.modern_dialog_page_details_x) - room
-        val end = if (isSwatchList) resources.getDimensionPixelSize(R.dimen.modern_settings_title_x) - room else 0
+        val room = if (isSwatchList) resources.getDimensionPixelSize(R.dimen.swatch_room) else 0
+        val width = if (isSwatchList) ViewGroup.LayoutParams.MATCH_PARENT else resources.getDimensionPixelSize(R.dimen.dialog_page_options_width)
+        val start = resources.getDimensionPixelSize(R.dimen.dialog_page_details_x) - room
+        val end = if (isSwatchList) resources.getDimensionPixelSize(R.dimen.settings_title_x) - room else 0
         val top = endColumnTop + titleExtra() - room
         val params = options.layoutParams as MarginLayoutParams
 
@@ -803,8 +803,8 @@ class ModernDialogPageView(
         isSwatchList = swatchList
         fitOptions()
         options.setNumColumns(if (swatchList) SWATCH_COLUMNS else 1)
-        options.horizontalSpacing = if (swatchList) resources.getDimensionPixelSize(R.dimen.modern_swatch_gap) else 0
-        options.verticalSpacing = resources.getDimensionPixelSize(if (swatchList) R.dimen.modern_swatch_gap else R.dimen.modern_dialog_page_row_gap)
+        options.horizontalSpacing = if (swatchList) resources.getDimensionPixelSize(R.dimen.swatch_gap) else 0
+        options.verticalSpacing = resources.getDimensionPixelSize(if (swatchList) R.dimen.swatch_gap else R.dimen.dialog_page_row_gap)
         if (!swatchList) {
             endSwatchPreview()
         }
@@ -1689,7 +1689,7 @@ class ModernDialogPageView(
             ring = View(view.context)
             view.addView(ring, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
 
-            val badge = resources.getDimensionPixelSize(R.dimen.modern_swatch_check_size)
+            val badge = resources.getDimensionPixelSize(R.dimen.swatch_check_size)
             check = ImageView(view.context)
             check.setImageResource(R.drawable.ic_check)
             ImageViewCompat.setImageTintList(check, ColorStateList.valueOf(Color.WHITE))
@@ -1749,7 +1749,7 @@ class ModernDialogPageView(
 
         fun bind(row: Row) {
             isChecked = row.checked == true
-            val radius = resources.getDimension(R.dimen.modern_swatch_radius)
+            val radius = resources.getDimension(R.dimen.swatch_radius)
 
             if (row.swatchId != boundSwatchId) {
                 boundSwatchId = row.swatchId
@@ -1775,10 +1775,10 @@ class ModernDialogPageView(
             }
 
             val background = GradientDrawable()
-            background.cornerRadius = resources.getDimension(R.dimen.modern_swatch_radius)
+            background.cornerRadius = resources.getDimension(R.dimen.swatch_radius)
             background.setColor(Color.TRANSPARENT)
             background.setStroke(
-                resources.getDimensionPixelSize(R.dimen.modern_focus_ring_width),
+                resources.getDimensionPixelSize(R.dimen.focus_ring_width),
                 if (focused) ModernColorScheme.focusedPill(toneContext(previewLight)) else ModernColorScheme.accent(activity)
             )
             ring.background = background
@@ -1819,7 +1819,7 @@ class ModernDialogPageView(
             // Scrolled only for a row out of sight: every page opens with its first row at the top when its focused one is in sight
             // (e.g. 80% of Screen dimming amount), not with it cut off to bring the focused one to a third of the height
             grid.focusScrollStrategy = BaseGridView.FOCUS_SCROLL_ITEM
-            grid.verticalSpacing = grid.resources.getDimensionPixelSize(R.dimen.modern_dialog_page_row_gap)
+            grid.verticalSpacing = grid.resources.getDimensionPixelSize(R.dimen.dialog_page_row_gap)
         }
 
         private fun findList(page: Page, old: OptionCategory?): OptionCategory? {

@@ -69,19 +69,19 @@ class ModernRowsView(
         clipChildren = true
 
         val res = resources
-        contentLeft = res.getDimensionPixelSize(R.dimen.modern_content_left)
-        tileGap = res.getDimensionPixelSize(R.dimen.modern_tile_gap)
-        focusedWidth = ModernTiles.size(context, R.dimen.modern_tile_width_focused_row)
-        focusedThumbHeight = ModernTiles.size(context, R.dimen.modern_tile_thumb_height_focused_row)
-        width = ModernTiles.size(context, R.dimen.modern_tile_width_row)
-        thumbHeight = ModernTiles.size(context, R.dimen.modern_tile_thumb_height_row)
-        textArea = res.getDimensionPixelSize(R.dimen.modern_tile_text_area)
-        tileTopMargin = res.getDimensionPixelSize(R.dimen.modern_tile_top_margin)
+        contentLeft = res.getDimensionPixelSize(R.dimen.content_left)
+        tileGap = res.getDimensionPixelSize(R.dimen.tile_gap)
+        focusedWidth = ModernTiles.size(context, R.dimen.tile_width_focused_row)
+        focusedThumbHeight = ModernTiles.size(context, R.dimen.tile_thumb_height_focused_row)
+        width = ModernTiles.size(context, R.dimen.tile_width_row)
+        thumbHeight = ModernTiles.size(context, R.dimen.tile_thumb_height_row)
+        textArea = res.getDimensionPixelSize(R.dimen.tile_text_area)
+        tileTopMargin = res.getDimensionPixelSize(R.dimen.tile_top_margin)
         ringRoom = 0
-        channelSize = ModernTiles.size(context, R.dimen.modern_channel_tile_size)
-        tabHeight = ModernTiles.size(context, R.dimen.modern_tab_tile_height)
+        channelSize = ModernTiles.size(context, R.dimen.channel_tile_size)
+        tabHeight = ModernTiles.size(context, R.dimen.tab_tile_height)
         // The tabs of a channel's page have no text below their tiles: room there for the focus ring, in both skins
-        tabRingRoom = ceil(res.getDimension(R.dimen.modern_focus_ring_inset).toDouble()).toInt()
+        tabRingRoom = ceil(res.getDimension(R.dimen.focus_ring_inset).toDouble()).toInt()
         shortsWidth = ModernTiles.shortsWidth(context)
         shortsHeight = ModernTiles.shortsHeight(context)
         // The headers keep the primary color without the focus: only the ring and the row growth show it
@@ -91,7 +91,7 @@ class ModernRowsView(
         cardPool.setMaxRecycledViews(0, 30)
         shelvesView = VerticalGridView(context)
         shelvesView.clipChildren = false
-        shelvesView.verticalSpacing = res.getDimensionPixelSize(R.dimen.modern_shelf_spacing)
+        shelvesView.verticalSpacing = res.getDimensionPixelSize(R.dimen.shelf_spacing)
         shelvesView.windowAlignment = BaseGridView.WINDOW_ALIGN_NO_EDGE
         shelvesView.windowAlignmentOffset = 0
         shelvesView.windowAlignmentOffsetPercent = BaseGridView.WINDOW_ALIGN_OFFSET_PERCENT_DISABLED
@@ -271,7 +271,7 @@ class ModernRowsView(
             itemsView.setRecycledViewPool(cardPool)
             // The row is clipped a little before the content start: room for the focus ring,
             // previous tiles never slide under the navigation rail
-            val clipRoom = resources.getDimensionPixelSize(R.dimen.modern_tile_clip_room)
+            val clipRoom = resources.getDimensionPixelSize(R.dimen.tile_clip_room)
             itemsView.setPaddingRelative(clipRoom, itemsView.paddingTop, itemsView.paddingEnd, ringRoom)
             val itemsParams = itemsView.layoutParams as ViewGroup.MarginLayoutParams
             itemsParams.marginStart = contentLeft - clipRoom

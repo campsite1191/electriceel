@@ -372,12 +372,12 @@ class ModernSearchFragment : Fragment(), SearchView {
      */
     private val maxSuggestions: Int
         get() {
-            val rowHeight = resources.getDimensionPixelSize(R.dimen.modern_search_suggestion_height)
-            val top = resources.getDimensionPixelSize(R.dimen.modern_search_panel_top)
+            val rowHeight = resources.getDimensionPixelSize(R.dimen.search_suggestion_height)
+            val top = resources.getDimensionPixelSize(R.dimen.search_panel_top)
             val bottom: Int
 
             if (!results.isEmpty()) {
-                bottom = resources.getDimensionPixelSize(R.dimen.modern_search_results_top)
+                bottom = resources.getDimensionPixelSize(R.dimen.search_results_top)
             } else {
                 bottom = if (this::page.isInitialized && page.height > 0) page.height else resources.displayMetrics.heightPixels
             }
@@ -485,7 +485,7 @@ class ModernSearchFragment : Fragment(), SearchView {
         }
 
         val target = if (isInside(focused, results)) {
-            resources.getDimension(R.dimen.modern_first_shelf_y) - resources.getDimension(R.dimen.modern_search_results_top)
+            resources.getDimension(R.dimen.first_shelf_y) - resources.getDimension(R.dimen.search_results_top)
         } else {
             0f
         }

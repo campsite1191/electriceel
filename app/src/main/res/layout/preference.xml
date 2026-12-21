@@ -10,10 +10,10 @@
     android:descendantFocusability="blocksDescendants"
     android:focusable="true"
     android:gravity="center_vertical"
-    android:minHeight="@dimen/modern_panel_item_height_with_gap"
+    android:minHeight="@dimen/panel_item_height_with_gap"
     android:orientation="horizontal"
-    android:paddingStart="@dimen/modern_panel_item_padding_start"
-    android:paddingEnd="@dimen/modern_panel_item_padding_end">
+    android:paddingStart="@dimen/panel_item_padding_start"
+    android:paddingEnd="@dimen/panel_item_padding_end">
 
     <FrameLayout
         android:id="@+id/icon_frame"
@@ -24,9 +24,9 @@
 
         <ImageView
             android:id="@android:id/icon"
-            android:layout_width="@dimen/modern_player_button_icon"
-            android:layout_height="@dimen/modern_player_button_icon"
-            android:layout_marginEnd="@dimen/modern_panel_icon_gap"
+            android:layout_width="@dimen/player_button_icon"
+            android:layout_height="@dimen/player_button_icon"
+            android:layout_marginEnd="@dimen/panel_icon_gap"
             android:duplicateParentState="true"
             android:importantForAccessibility="no" />
     </FrameLayout>
@@ -37,8 +37,8 @@
         android:layout_weight="1"
         android:duplicateParentState="true"
         android:orientation="vertical"
-        android:paddingTop="@dimen/modern_panel_text_padding"
-        android:paddingBottom="@dimen/modern_panel_text_padding">
+        android:paddingTop="@dimen/panel_text_padding"
+        android:paddingBottom="@dimen/panel_text_padding">
 
         <TextView
             android:id="@android:id/title"
@@ -48,20 +48,20 @@
             android:fontFamily="sans-serif-medium"
             android:includeFontPadding="false"
             android:textColor="@color/pill_text"
-            android:textSize="@dimen/modern_rail_label_size" />
+            android:textSize="@dimen/rail_label_size" />
 
         <TextView
             android:id="@android:id/summary"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/modern_panel_summary_top"
+            android:layout_marginTop="@dimen/panel_summary_top"
             android:duplicateParentState="true"
             android:fontFamily="sans-serif-medium"
             android:includeFontPadding="false"
             android:ellipsize="end"
             android:maxLines="2"
             android:textColor="@color/pref_summary"
-            android:textSize="@dimen/modern_panel_summary_size" />
+            android:textSize="@dimen/panel_summary_size" />
     </LinearLayout>
 
     <LinearLayout

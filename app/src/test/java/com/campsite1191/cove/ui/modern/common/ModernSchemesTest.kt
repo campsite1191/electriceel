@@ -119,8 +119,8 @@ class ModernSchemesTest {
      */
     @Test
     fun lightSchemesInvertChromeButKeepPlayerDark() {
-        val lightPrimary = context.getColor(R.color.modern_on_light)
-        val darkPrimary = context.getColor(R.color.modern_text_primary)
+        val lightPrimary = context.getColor(R.color.on_light)
+        val darkPrimary = context.getColor(R.color.text_primary)
         var lightCount = 0
 
         for (theme in GradientThemes.getAll()) {

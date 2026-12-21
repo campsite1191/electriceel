@@ -44,7 +44,7 @@ class ModernSettingsView(context: Context, title: CharSequence) : FrameLayout(co
         LayoutInflater.from(context).inflate(R.layout.settings_page, this, true)
 
         // Content starts below the top bar: compensate the browse content offset
-        offsetTop = resources.getDimensionPixelSize(R.dimen.modern_first_shelf_y)
+        offsetTop = resources.getDimensionPixelSize(R.dimen.first_shelf_y)
         translationY = -offsetTop.toFloat()
 
         titleView = findViewById(R.id.modern_settings_title)
