@@ -26,7 +26,7 @@
     <attr name="PlayerScrimControls" format="reference" />
     <attr name="PlayerScrimSuggestions" format="reference" />
     <attr name="ChannelScrim" format="reference" />
-    <!-- Light vs dark surface text, icon, pill and focus colors (dark defaults in Theme.Modern*, light overrides in ThemeOverlay.Modern.Light*) -->
+    <!-- Surface text, icon, pill and focus colors -->
     <attr name="TextPrimary" format="reference|color" />
     <attr name="TextSecondary" format="reference|color" />
     <attr name="TextHeaderUnfocused" format="reference|color" />
@@ -39,14 +39,12 @@
     <attr name="Surface20" format="reference|color" />
     <attr name="Surface30" format="reference|color" />
     <attr name="FocusRing" format="reference|color" />
-    <!-- The labels of the choice lists (dialog_list_preference_item_label): the library's secondary text color, dark in a light
-         scheme's panels -->
+    <!-- The labels of the choice lists (dialog_list_preference_item_label): the library's secondary text color -->
     <attr name="PrefSecondaryTextColor" format="reference|color" />
-    <!-- The notes of the choice lists (dialog_list_preference_item_note): the library's primary text color, dark in a light
-         scheme's panels -->
+    <!-- The notes of the choice lists (dialog_list_preference_item_note): the library's primary text color -->
     <attr name="PrefNoteTextColor" format="reference|color" />
-    <!-- The text of the chat and comments bubbles: white, dark in a light scheme's panels -->
-    <!-- What's drawn pure white (the check marks and boxes, the add and settings icons, the account picker's title): white in the
-         dark schemes, dark in a light one. Not modernTextPrimary, a shade off white. -->
+    <!-- The text of the chat and comments bubbles -->
+    <!-- What's drawn pure white (the check marks and boxes, the add and settings icons, the account picker's title): not
+         modernTextPrimary, a shade off white. -->
     <attr name="Foreground" format="reference|color" />
 </resources>

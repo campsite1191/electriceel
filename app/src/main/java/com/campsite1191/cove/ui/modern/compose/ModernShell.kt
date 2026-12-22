@@ -3,7 +3,6 @@ package com.campsite1191.cove.ui.modern.compose
 import com.campsite1191.cove.R as CommonR
 
 import android.content.Context
-import android.view.View
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -64,7 +63,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.viewinterop.AndroidView
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.modern.common.ModernColorScheme
 import com.campsite1191.cove.ui.modern.common.ModernIcons
@@ -618,7 +616,6 @@ private fun Rail(
     focusedKey: String?,
     onFocusedKey: (String?) -> Unit,
 ) {
-    var isLayer by remember { mutableStateOf(false) }
     val density = LocalDensity.current.density
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val startKey = if (rtl) Key.DirectionRight else Key.DirectionLeft
@@ -629,35 +626,13 @@ private fun Rail(
             .fillMaxHeight()
             .width(ModernTokens.Rail.width),
     ) {
-        // The rail background: transparent collapsed, the brand / gradient layer expanded
+        // The rail background: transparent collapsed, the brand color expanded
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .graphicsLayer { alpha = expandFraction },
-        ) {
-            AndroidView(
-                factory = { ctx ->
-                    View(ctx).also {
-                        isLayer = ModernColorScheme.setLayerBackground(it, ModernColorScheme.Layer.HIGHER)
-                        if (!isLayer) {
-                            it.setBackgroundColor(ModernColorScheme.brand(ctx))
-                        }
-                    }
-                },
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
-
-        if (isLayer) {
-            Box(
-                modifier = Modifier
-                    .align(Alignment.CenterEnd)
-                    .width(ModernTokens.Rail.border)
-                    .fillMaxHeight()
-                    .graphicsLayer { alpha = expandFraction }
-                    .background(Color(ModernColorScheme.borderSubtle(context))),
-            )
-        }
+                .graphicsLayer { alpha = expandFraction }
+                .background(Color(ModernColorScheme.brand(context))),
+        )
 
         // Account item: avatar 36dp at rail top, name beside it
         if (state.accountVisible) {

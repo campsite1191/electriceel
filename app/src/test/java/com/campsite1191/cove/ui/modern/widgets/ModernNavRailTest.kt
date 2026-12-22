@@ -22,7 +22,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.ConscryptMode
-import org.robolectric.annotation.GraphicsMode
 
 /**
  * A mouse over the rail: collapsed, only its icons take the clicks, past them the content under it does (#154)
@@ -31,8 +30,6 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [31], application = MainApplication::class, qualifiers = "w960dp-h540dp-mdpi")
 // The app's Conscrypt has no native library here, and no TLS is used
 @ConscryptMode(ConscryptMode.Mode.OFF)
-// The rail's gradient dithers an RGBA_F16 bitmap, which the legacy shadows can't hold
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ModernNavRailTest {
     private lateinit var root: FrameLayout
     private lateinit var rail: ModernNavRail

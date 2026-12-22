@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Panel over the browse content: it paints its own background (the one behind the cards: the scheme's color in the
-     hybrid skin, grey in the modern one) and takes the touches meant for the content below (its account tiles are the
-     focusable items) -->
+<!-- Panel over the browse content: it paints its own background (the scheme's color) and takes the touches meant for the
+     content below (its account tiles are the focusable items) -->
 <com.campsite1191.cove.ui.modern.browse.ModernAccountPickerView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"

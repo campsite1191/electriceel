@@ -10,6 +10,4 @@
     <item name="settings_cards_content" type="id" />
     <!-- The Compose top bar over the modern player (title, metadata line) -->
     <item name="player_top_bar" type="id" />
-    <!-- A view whose gradient background spans the window (ModernGradientDrawable.anchorToWindow) -->
-    <item name="window_gradient" type="id" />
 </resources>

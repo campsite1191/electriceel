@@ -18,7 +18,6 @@ import coil3.toBitmap
 import com.campsite1191.cove.R
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.model.Video
-import com.campsite1191.cove.ui.modern.common.ModernGradientDrawable
 
 class UriBackgroundManager(private val activity: Activity) {
     private var backgroundURI: Uri? = null
@@ -39,31 +38,12 @@ class UriBackgroundManager(private val activity: Activity) {
     }
 
     private fun prepareBackgroundManager() {
-        // Read before the background manager takes the window over
-        defaultBackground = windowGradient()
         backgroundManager = BackgroundManager.getInstance(activity)
         backgroundManager!!.attach(activity.window)
 
-        if (defaultBackground == null) {
-            defaultBackground = ContextCompat.getDrawable(activity, Helpers.getThemeAttr(activity, R.attr.shelfBackground))
-        }
+        defaultBackground = ContextCompat.getDrawable(activity, Helpers.getThemeAttr(activity, R.attr.shelfBackground))
         backgroundTask = UpdateBackgroundTask()
         activity.windowManager.defaultDisplay.getMetrics(metrics)
-    }
-
-    /**
-     * A gradient color scheme of the modern and hybrid skins: the gradient the window was given, as it is (see
-     * ModernColorScheme.apply). Not one made again: a screen only the classic look has takes it dark, its text being the
-     * classic one (see ModernColorScheme.applyToClassicScreen). Null for the other schemes and skins.
-     */
-    private fun windowGradient(): Drawable? {
-        val window = activity.window.decorView.background
-
-        if (window !is ModernGradientDrawable || window.constantState == null) {
-            return null
-        }
-
-        return window.constantState!!.newDrawable()
     }
 
     private fun startBackgroundTimer(backgroundURI: Uri) {

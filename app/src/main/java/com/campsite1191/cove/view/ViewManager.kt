@@ -215,9 +215,9 @@ class ViewManager private constructor(appContext: Context) {
 
     /**
      * An activity coming back in an old skin or color scheme (picked since it was hidden): Android 11 shows the screenshot of
-     * its task while it comes back (taken in the old colors, e.g. Hybrid's blue for half a second before Modern's grey on the
-     * Shield). An intent with extras makes it skip that screenshot (ActivityRecord#allowTaskSnapshot): the screen before
-     * stays until the activity draws, in the new colors (see MotherActivity#recreateIfThemeOrLocaleChanged).
+     * its task while it comes back (taken in the old colors, for half a second before the new ones on the Shield). An intent
+     * with extras makes it skip that screenshot (ActivityRecord#allowTaskSnapshot): the screen before stays until the activity
+     * draws, in the new colors (see MotherActivity#recreateIfThemeOrLocaleChanged).
      */
     private fun skipStaleSnapshot(intent: Intent, activityClass: Class<*>) {
         if (MotherActivity.hasStaleInstance(activityClass)) {

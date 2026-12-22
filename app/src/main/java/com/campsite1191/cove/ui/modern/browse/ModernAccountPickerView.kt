@@ -56,10 +56,6 @@ class ModernAccountPickerView @JvmOverloads constructor(
 
     override fun onFinishInflate() {
         super.onFinishInflate()
-        val gradient = ModernColorScheme.backgroundDrawable(context)
-        if (gradient != null) {
-            background = gradient
-        }
         scroll = findViewById(R.id.modern_picker_scroll)
         accountsView = findViewById(R.id.modern_picker_accounts)
         scroll.setOnScrollChangeListener { _, _, _, _, _ -> invalidate() }

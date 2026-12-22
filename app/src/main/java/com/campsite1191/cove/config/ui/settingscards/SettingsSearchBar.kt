@@ -1,7 +1,6 @@
 package com.campsite1191.cove.config.ui.settingscards
 
 import android.content.Context
-import android.content.res.ColorStateList
 import android.text.Editable
 import android.text.Layout
 import android.text.TextUtils
@@ -16,13 +15,9 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.ArrayAdapter
 import android.widget.EditText
-import android.widget.ImageView
 import android.widget.ListView
 import android.widget.TextView
-import androidx.core.content.ContextCompat
 import androidx.core.util.Consumer
-import androidx.core.widget.ImageViewCompat
-import androidx.core.widget.TextViewCompat
 import com.campsite1191.cove.R
 import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.config.settingssearch.SettingEntry
@@ -30,7 +25,6 @@ import com.campsite1191.cove.config.settingssearch.SettingsCatalog
 import com.campsite1191.cove.config.settingssearch.SettingsSearch
 import com.campsite1191.cove.config.settingssearch.SettingsSearchHistory
 import com.campsite1191.cove.util.TypingCorrection
-import com.campsite1191.cove.ui.modern.common.ModernColorScheme
 import java.util.ArrayList
 
 /**
@@ -141,44 +135,10 @@ class SettingsSearchBar private constructor(
     }
 
     /**
-     * The field and the history button in the colors of the light or the dark tone: the scheme's as the bar is attached, then
-     * the one of a scheme previewed behind it (see ModernDialogPageView.applyTone). The dark ones are the layout's own
-     * (settings_search_bar), as in the classic skin. The list under the bar is the same in both.
-     *
-     * @param tone a context whose theme is of that tone
-     */
-    fun applyTone(tone: Context, light: Boolean) {
-        val background =
-            if (light) R.drawable.settings_search_field_light else R.drawable.settings_search_field
-        // None in the dark tone: the icons' own color (settings_search_icon)
-        val iconTint: ColorStateList? =
-            if (light) ColorStateList.valueOf(ModernColorScheme.iconInactive(tone)) else null
-
-        mField.setTextColor(
-            if (light) ModernColorScheme.textPrimary(tone)
-            else ContextCompat.getColor(mContext, com.campsite1191.cove.R.color.white)
-        )
-        mField.setHintTextColor(
-            ContextCompat.getColor(
-                mContext,
-                if (light) R.color.on_light_50 else com.campsite1191.cove.R.color.white_50
-            )
-        )
-        mField.setBackgroundResource(background)
-        TextViewCompat.setCompoundDrawableTintList(mField, iconTint)
-        mHistoryButton.setBackgroundResource(background)
-        val historyButton = mHistoryButton
-        if (historyButton is ImageView) {
-            ImageViewCompat.setImageTintList(historyButton, iconTint)
-        }
-    }
-
-    /**
      * Its other listeners are set, not added: a bar attached again replaces them
      */
     private fun setup() {
         mContainer.visibility = View.VISIBLE
-        applyTone(mContext, ModernColorScheme.isLight(mContext))
         TypingCorrection.applySearchSetting(mField)
         mResults.nextFocusUpId = R.id.settings_search_field
 

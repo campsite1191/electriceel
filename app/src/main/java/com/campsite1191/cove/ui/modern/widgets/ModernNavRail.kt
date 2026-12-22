@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.os.Handler
 import android.os.Looper
-import android.view.Gravity
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.MotionEvent
@@ -49,10 +48,6 @@ class ModernNavRail(context: Context) : FrameLayout(context) {
     private val handler = Handler(Looper.getMainLooper())
     private val items = ArrayList<View>()
     private val backgroundView: View
-    /**
-     * Of a gradient color scheme, null for the others
-     */
-    private val edge: View?
     private val list: LinearLayout
     private val scroll: ScrollView
     private val accountItem: View
@@ -100,26 +95,11 @@ class ModernNavRail(context: Context) : FrameLayout(context) {
 
         // Collapsed the rail is transparent so tiles next to it are never covered
         backgroundView = View(context)
-        // A gradient scheme: a layer of it as Discord's server rail, lighter than the screen, the gradient staying still and one
-        // across both, with Discord's subtle edge where the rows begin. The others: their brand color.
-        val isLayer = ModernColorScheme.setLayerBackground(backgroundView, ModernColorScheme.Layer.HIGHER)
-
-        if (!isLayer) {
-            backgroundView.setBackgroundColor(ModernColorScheme.brand(context))
-        }
+        backgroundView.setBackgroundColor(ModernColorScheme.brand(context))
 
         // Only its alpha changes as the rail expands: no offscreen layer needed
         backgroundView.alpha = 0f
         addView(backgroundView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-
-        if (isLayer) {
-            edge = View(context)
-            edge.setBackgroundColor(ModernColorScheme.borderSubtle(context))
-            edge.alpha = 0f
-            addView(edge, LayoutParams(res.getDimensionPixelSize(R.dimen.layer_edge), LayoutParams.MATCH_PARENT, Gravity.END))
-        } else {
-            edge = null
-        }
 
         accountItem = createItem(Entry(TYPE_ACCOUNT, -1))
 
@@ -502,7 +482,6 @@ class ModernNavRail(context: Context) : FrameLayout(context) {
     private fun applyExpand() {
         val collapse = 1 - expandFraction
         backgroundView.alpha = expandFraction
-        edge?.alpha = expandFraction
         scroll.translationY = (listShiftCollapsed * collapse).toFloat()
 
         for (item in items) {

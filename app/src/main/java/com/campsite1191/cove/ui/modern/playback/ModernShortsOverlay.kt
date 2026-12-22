@@ -68,11 +68,7 @@ class ModernShortsOverlay(context: Context, @Nullable attrs: AttributeSet?) : Fr
 
     init {
         setWillNotDraw(false)
-        backgroundPaint.color = if (ModernColorScheme.isLight(context)) {
-            ContextCompat.getColor(context, R.color.bg)
-        } else {
-            ModernColorScheme.background(context)
-        }
+        backgroundPaint.color = ModernColorScheme.background(context)
         trackPaint.color = ContextCompat.getColor(context, R.color.white_30)
         progressPaint.color = ModernColorScheme.accent(context)
     }

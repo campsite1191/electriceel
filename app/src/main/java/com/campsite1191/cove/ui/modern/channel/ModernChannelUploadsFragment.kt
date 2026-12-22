@@ -1,7 +1,6 @@
 package com.campsite1191.cove.ui.modern.channel
 
 import android.content.res.Resources
-import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.text.TextUtils
 import android.view.Gravity
@@ -71,14 +70,7 @@ class ModernChannelUploadsFragment : Fragment(), ChannelUploadsView {
         val root = FrameLayout(requireContext())
         // Not clipping: the mic throbs past its edges while it listens (see ModernVoiceMic). The grid clips itself.
         root.clipChildren = false
-        // A gradient color scheme shows its gradient, as behind the other screens
-        val gradient: Drawable? = ModernColorScheme.backgroundDrawable(requireContext())
-
-        if (gradient != null) {
-            root.background = gradient
-        } else {
-            root.setBackgroundColor(ModernColorScheme.shelfBackground(requireContext()))
-        }
+        root.setBackgroundColor(ModernColorScheme.shelfBackground(requireContext()))
 
         val res = resources
         grid = createGrid(false)

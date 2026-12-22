@@ -27,17 +27,15 @@ import androidx.core.widget.TextViewCompat
 import com.campsite1191.cove.util.DialogLook
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.modern.common.ModernColorScheme
-import com.campsite1191.cove.ui.modern.common.ModernColorScheme.Layer
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
- * The app's own dialogs in the modern skins, in the colors of the scheme.
+ * The app's own dialogs in the modern skin, in the colors of the scheme.
  */
 open class ModernDialogLook protected constructor(
     context: Context,
-    private val light: Boolean,
     private val accentColor: Int,
     private val backgroundColor: Int,
     @DimenRes private val widthResId: Int,
@@ -54,27 +52,18 @@ open class ModernDialogLook protected constructor(
 
     init {
         val res = context.resources
-        primary = ContextCompat.getColor(context, if (light) R.color.on_light else R.color.text_primary)
-        secondary = ContextCompat.getColor(
-            context,
-            if (light) R.color.text_secondary_light else R.color.text_secondary,
-        )
-        surface10 = ContextCompat.getColor(context, if (light) R.color.black_10 else R.color.white_10)
-        pill = ContextCompat.getColor(
-            context,
-            if (light) R.color.on_light else R.color.rail_selected_pill,
-        )
-        onPill = ContextCompat.getColor(
-            context,
-            if (light) R.color.text_primary else R.color.on_light,
-        )
-        border = ModernColorScheme.borderSubtle(light)
+        primary = ContextCompat.getColor(context, R.color.text_primary)
+        secondary = ContextCompat.getColor(context, R.color.text_secondary)
+        surface10 = ContextCompat.getColor(context, R.color.white_10)
+        pill = ContextCompat.getColor(context, R.color.rail_selected_pill)
+        onPill = ContextCompat.getColor(context, R.color.on_light)
+        border = ModernColorScheme.borderSubtle()
         corner = res.getDimension(R.dimen.edit_dialog_corner)
         line = res.displayMetrics.density.roundToInt()
         ring = 2 * line
     }
 
-    override fun getTheme(): Int = if (light) R.style.Modern_EditDialog_Light else R.style.Modern_EditDialog
+    override fun getTheme(): Int = R.style.Modern_EditDialog
 
     override fun apply(dialog: AlertDialog, content: ViewGroup) {
         val context = dialog.context
@@ -83,22 +72,15 @@ open class ModernDialogLook protected constructor(
 
         if (window != null) {
             val radius = res.getDimension(R.dimen.edit_dialog_radius)
-            val gradient = gradient(context, radius)
             val panel = roundedRect(
-                if (gradient != null) backgroundColor else ColorUtils.compositeColors(surface10, backgroundColor),
+                ColorUtils.compositeColors(surface10, backgroundColor),
                 radius,
                 0,
                 0,
             )
             val edge = roundedRect(Color.TRANSPARENT, radius, line, border)
             window.setBackgroundDrawable(
-                LayerDrawable(
-                    if (gradient != null) {
-                        arrayOf<Drawable>(panel, gradient, edge)
-                    } else {
-                        arrayOf<Drawable>(panel, edge)
-                    },
-                ),
+                LayerDrawable(arrayOf<Drawable>(panel, edge)),
             )
             window.setLayout(res.getDimensionPixelSize(widthResId), android.view.WindowManager.LayoutParams.WRAP_CONTENT)
             val attrs = window.attributes
@@ -124,10 +106,6 @@ open class ModernDialogLook protected constructor(
             ViewCompat.setBackgroundTintList(button, null)
             button.setTextColor(byFocus(onPill, primary))
         }
-    }
-
-    protected open fun gradient(context: Context, radius: Float): Drawable? {
-        return ModernColorScheme.layerDrawable(context, Layer.HIGHEST, radius)
     }
 
     protected open fun styleField(field: EditText, res: Resources) {
@@ -242,7 +220,6 @@ open class ModernDialogLook protected constructor(
             val scheme = ModernColorScheme.schemeThemed(context)
             return ModernDialogLook(
                 context,
-                ModernColorScheme.isLight(context),
                 ModernColorScheme.accent(scheme),
                 ModernColorScheme.shelfBackground(scheme),
                 R.dimen.edit_dialog_width,

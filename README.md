@@ -4,8 +4,7 @@
 Electric Eel is a fork of [SmartTube](https://github.com/yuliskov/SmartTube), and is a free and open-source media client for Android TVs and TV boxes.
 
 ## Features
-- Hybrid, Modern, and Classic skins
-- Ability to create themes with custom colors and gradients
+- Modern and Classic skins
 - Ability to bi-directionally sync `Electric Eel` settings between devices using [electriceel-storage](https://github.com/cygnusx-1-org/electriceel-storage)
 - Ability to control Home rows and their order
 - Ability to add Subscriptions and individual subscribed channels as Home rows

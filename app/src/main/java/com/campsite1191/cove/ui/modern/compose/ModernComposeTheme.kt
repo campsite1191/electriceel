@@ -27,11 +27,9 @@ data class ModernPalette(
     val focusRing: Color,
     val brand: Color,
     val background: Color,
-    val borderSubtle: Color,
     val liveBadge: Color,
     val durationBadge: Color,
     val thumbPlaceholder: Color,
-    val isLight: Boolean,
 )
 
 @Composable
@@ -53,11 +51,9 @@ fun rememberModernPalette(): ModernPalette {
             focusRing = Color(ModernColorScheme.focusRing(context)),
             brand = Color(ModernColorScheme.brand(context)),
             background = Color(ModernColorScheme.background(context)),
-            borderSubtle = Color(ModernColorScheme.borderSubtle(context)),
             liveBadge = Color(ContextCompat.getColor(context, CommonR.color.dark_red)),
             durationBadge = Color(ContextCompat.getColor(context, R.color.duration_bg)),
             thumbPlaceholder = Color(ContextCompat.getColor(context, R.color.surface_thumb_placeholder)),
-            isLight = ModernColorScheme.isLight(context),
         )
     }
 }

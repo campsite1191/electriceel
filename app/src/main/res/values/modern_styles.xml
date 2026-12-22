@@ -210,33 +210,7 @@
         <item name="android:layout">@layout/preference</item>
     </style>
 
-    <!-- Applied on top of Theme.Modern / Theme.Modern.Preferences when a light gradient scheme is active -->
-    <style name="ThemeOverlay.Modern.Light" parent="">
-        <item name="TextPrimary">@color/on_light</item>
-        <item name="TextSecondary">@color/text_secondary_light</item>
-        <item name="TextHeaderUnfocused">@color/text_header_unfocused_light</item>
-        <item name="IconInactive">@color/icon_inactive_light</item>
-        <item name="FocusedPill">@color/on_light</item>
-        <item name="OnFocusedPill">@color/text_primary</item>
-        <item name="OnFocusedPillSecondary">@color/text_secondary_on_dark_pill</item>
-        <item name="OnFocusedPill50">@color/on_dark_50</item>
-        <item name="Surface10">@color/black_10</item>
-        <item name="Surface20">@color/black_20</item>
-        <item name="Surface30">@color/black_30</item>
-        <item name="FocusRing">@color/on_light</item>
-        <item name="Foreground">@color/on_light</item>
-    </style>
-
-    <style name="ThemeOverlay.Modern.Light.Preferences" parent="">
-        <item name="android:textColorPrimary">@color/on_light</item>
-        <item name="android:textColorSecondary">@color/text_secondary_light</item>
-        <item name="android:colorForeground">@color/on_light</item>
-        <item name="android:colorAccent">@color/on_light</item>
-        <item name="PrefSecondaryTextColor">@color/text_secondary_light</item>
-        <item name="PrefNoteTextColor">@color/on_light</item>
-    </style>
-
-    <!-- The app's own dialogs in the modern skins (SimpleEditDialog, WebProxyDialog, see DialogLook): AppCompat's alert, without
+    <!-- The app's own dialogs in the modern skin (SimpleEditDialog, WebProxyDialog, see DialogLook): AppCompat's alert, without
          AppDialog's panel color on every view. The panel, fields and colors are the scheme's, set once it's shown
          (ModernDialogLook). -->
     <style name="Modern.EditDialog" parent="Theme.AppCompat.Dialog.Alert">
@@ -249,18 +223,10 @@
         <item name="buttonBarPositiveButtonStyle">@style/Modern.EditDialogButton.End</item>
     </style>
 
-    <style name="Modern.EditDialog.Light" parent="Modern.EditDialog">
-        <item name="android:windowTitleStyle">@style/Modern.EditDialogTitle.Light</item>
-    </style>
-
     <style name="Modern.EditDialogTitle" parent="">
         <item name="android:textSize">18sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/text_primary</item>
-    </style>
-
-    <style name="Modern.EditDialogTitle.Light" parent="Modern.EditDialogTitle">
-        <item name="android:textColor">@color/on_light</item>
     </style>
 
     <!-- AppCompat's buttons are 12dp in from the sides of the bar, 4dp from its top and bottom: the sides as far in as the title

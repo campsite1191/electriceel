@@ -6,7 +6,6 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
-import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.text.StaticLayout
 import android.text.TextPaint
@@ -131,18 +130,6 @@ class ModernDialogPageView(
      */
     private var isSwatchList = false
     private var isSwatchPreviewed = false
-    /**
-     * The tone of the page (light or dark): the one of the scheme previewed while its tile is focused (see #applyTone)
-     */
-    private var previewLight: Boolean
-    /**
-     * The tone of the activity's theme, the one its layouts take their colors in
-     */
-    private val themeLight: Boolean
-    /**
-     * The theme of the other tone, while a tile of a scheme of it is focused (see #toneContext)
-     */
-    private var otherTone: Context? = null
     private var id = 0
 
     /**
@@ -276,8 +263,6 @@ class ModernDialogPageView(
      * @param requestedPath where it was opened from (see ModernDialogActivity.requestPage), for a first dialog shown without one
      */
     init {
-        themeLight = ModernColorScheme.isLight(activity)
-        previewLight = themeLight
         applyPageBackground()
         LayoutInflater.from(activity).inflate(R.layout.dialog_page, this, true)
 
@@ -374,8 +359,6 @@ class ModernDialogPageView(
                 finish()
             }
         }
-        // In the page's tone, as its title: the bar takes the one of the scheme in use as it's attached
-        searchBar!!.applyTone(toneContext(previewLight), previewLight)
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -1311,16 +1294,10 @@ class ModernDialogPageView(
     }
 
     /**
-     * Behind the page: the color scheme's gradient or the hybrid shelf background
+     * Behind the page: the background of the scheme in use
      */
     private fun applyPageBackground() {
-        val gradient: Drawable? = ModernColorScheme.backgroundDrawable(activity)
-        if (gradient != null) {
-            background = gradient
-        } else {
-            // As the screens behind it: the classic background of the scheme in the hybrid skin (see ThemeOverlay.Modern.Hybrid)
-            setBackgroundColor(ModernColorScheme.shelfBackground(activity))
-        }
+        setBackgroundColor(ModernColorScheme.shelfBackground(activity))
     }
 
     /**
@@ -1328,10 +1305,9 @@ class ModernDialogPageView(
      */
     private fun previewSwatch(row: Row) {
         isSwatchPreviewed = true
-        background = ModernColorScheme.backgroundDrawable(activity, row.swatchId)
+        setBackgroundColor(ModernColorScheme.schemeBackground(activity, row.swatchId))
         titleView.text = row.title
         titleView.setTextSize(TypedValue.COMPLEX_UNIT_PX, titleSize)
-        applyTone(ModernColorScheme.isLight(activity, row.swatchId))
     }
 
     private fun endSwatchPreview() {
@@ -1341,62 +1317,10 @@ class ModernDialogPageView(
 
         isSwatchPreviewed = false
         applyPageBackground()
-        applyTone(ModernColorScheme.isLight(activity))
 
         if (top() != null) {
             titleView.text = TextUtils.join(TITLE_SEPARATOR, titleSections())
             fitTitle()
-        }
-    }
-
-    /**
-     * The page and its rows in the colors of a light or a dark scheme, as the scheme previewed (see #previewSwatch): the colors
-     * of its layouts, from the theme of that tone
-     */
-    private fun applyTone(light: Boolean) {
-        if (previewLight == light) {
-            return
-        }
-
-        previewLight = light
-        val tone = toneContext(light)
-        val primary = ModernColorScheme.textPrimary(tone)
-        val secondary = ModernColorScheme.textSecondary(tone)
-
-        titleView.setTextColor(primary)
-        menuPreviewTitle.setTextColor(primary)
-        menuPreviewDescription.setTextColor(secondary)
-        textContent.setTextColor(primary)
-        divider.setBackgroundColor(ModernColorScheme.surface10(tone))
-
-        searchBar?.applyTone(tone, light)
-
-        applyToneToGrid(menus, light)
-        applyToneToGrid(options, light)
-    }
-
-    /**
-     * The colors of the light or the dark tone: the activity's own for the tone of its theme, a theme of the other one (see
-     * ModernColorScheme.panelTone) while a tile of a scheme of that tone is focused
-     */
-    private fun toneContext(light: Boolean): Context {
-        if (light == themeLight) {
-            return activity
-        }
-
-        if (otherTone == null) {
-            otherTone = ModernColorScheme.panelTone(activity, light)
-        }
-
-        return otherTone!!
-    }
-
-    private fun applyToneToGrid(grid: VerticalGridView, light: Boolean) {
-        for (i in 0 until grid.childCount) {
-            when (val holder = grid.getChildViewHolder(grid.getChildAt(i))) {
-                is RowHolder -> holder.applyTone(light)
-                is SwatchHolder -> holder.onToneChanged()
-            }
         }
     }
 
@@ -1539,10 +1463,6 @@ class ModernDialogPageView(
         private val separatorView: View = view.findViewById(R.id.modern_dialog_page_row_separator)
         private val mark: View = view.findViewById(R.id.modern_dialog_page_row_mark)
         private val minHeight: Int = view.minimumHeight
-        /**
-         * The tone its colors are of (see #applyTone): the theme's, as inflated
-         */
-        private var light: Boolean = themeLight
 
         init {
             ImageViewCompat.setImageTintList(indicator, ContextCompat.getColorStateList(view.context, R.color.pill_text))
@@ -1642,30 +1562,6 @@ class ModernDialogPageView(
             indicator.setImageResource(if (hasIcon) row.indicator else 0)
             indicator.visibility = if (hasIcon) View.VISIBLE else View.INVISIBLE
             busy.visibility = if (row.busy) View.VISIBLE else View.INVISIBLE
-            applyTone(previewLight)
-        }
-
-        /**
-         * In the colors of the light or the dark tone (see ModernDialogPageView#applyTone): its layout's, from the theme of that
-         * tone. Only when the tone changes: a row of the theme's tone keeps the ones it was inflated with.
-         */
-        fun applyTone(light: Boolean) {
-            if (this.light == light) {
-                return
-            }
-
-            this.light = light
-            val tone = toneContext(light)
-            itemView.background = ContextCompat.getDrawable(
-                tone,
-                if (isCard) R.drawable.settings_row_bg else R.drawable.dialog_page_row_bg
-            )
-            val pillText = ContextCompat.getColorStateList(tone, R.color.pill_text)
-            rowTitle.setTextColor(pillText)
-            ImageViewCompat.setImageTintList(indicator, pillText)
-            busy.indeterminateTintList = pillText
-            summaryView.setTextColor(ContextCompat.getColorStateList(tone, R.color.pref_summary))
-            separatorView.setBackgroundColor(ModernColorScheme.surface10(tone))
         }
     }
 
@@ -1761,12 +1657,8 @@ class ModernDialogPageView(
             updateRing(itemView.hasFocus(), isChecked)
         }
 
-        fun onToneChanged() {
-            updateRing(itemView.hasFocus(), isChecked)
-        }
-
         /**
-         * The focused pill's color while focused (white, dark on a light page), the accent around the scheme picked, none otherwise
+         * The focused pill's color while focused, the accent around the scheme picked, none otherwise
          */
         private fun updateRing(focused: Boolean, checked: Boolean) {
             if (!focused && !checked) {
@@ -1779,7 +1671,7 @@ class ModernDialogPageView(
             background.setColor(Color.TRANSPARENT)
             background.setStroke(
                 resources.getDimensionPixelSize(R.dimen.focus_ring_width),
-                if (focused) ModernColorScheme.focusedPill(toneContext(previewLight)) else ModernColorScheme.accent(activity)
+                if (focused) ModernColorScheme.focusedPill(activity) else ModernColorScheme.accent(activity)
             )
             ring.background = background
         }

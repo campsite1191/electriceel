@@ -10,13 +10,13 @@ import com.campsite1191.cove.R
  */
 object PlayerButtons {
     /**
-     * The player of the classic skin and of Hybrid (Classic player): two rows of buttons, under the progress bar
+     * The player of the classic skin: two rows of buttons, under the progress bar
      */
     const val PLAYER_CLASSIC = 0
 
     /**
-     * The player of the modern skin and of Hybrid: one row, previous, play/pause and next in the middle and the others in groups
-     * on both sides (see SkinTraits#hasModernPlayer)
+     * The player of the modern skin: one row, previous, play/pause and next in the middle and the others in groups on both
+     * sides
      */
     const val PLAYER_MODERN = 1
     const val PLAYER_COUNT = 2
