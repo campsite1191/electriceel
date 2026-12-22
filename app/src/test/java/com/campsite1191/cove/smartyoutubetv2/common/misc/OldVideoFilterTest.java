@@ -8,6 +8,7 @@ import com.campsite1191.cove.model.BrowseSection;
 import com.campsite1191.cove.model.Video;
 import com.campsite1191.cove.model.VideoGroup;
 import com.campsite1191.cove.config.prefs.OldVideosData;
+import com.campsite1191.cove.di.OldVideosDataEntryPoint;
 import com.campsite1191.cove.util.Utils;
 
 import org.junit.After;
@@ -34,8 +35,11 @@ public class OldVideoFilterTest {
     @Before
     public void setUp() {
         Context context = RuntimeEnvironment.getApplication();
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
         GlobalPreferences.instance(context);
-        mData = OldVideosData.instance(context);
+        mData = OldVideosDataEntryPoint.from(context);
         mData.setEnabled(false);
         mData.setPeriodMonths(12);
         mData.setSectionEnabled(MediaGroup.TYPE_HOME, true);

@@ -3,7 +3,7 @@ package com.campsite1191.cove.manager
 import android.content.Context
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.R
-import com.campsite1191.cove.config.prefs.OldVideosData
+import com.campsite1191.cove.di.OldVideosDataEntryPoint
 import java.util.Locale
 import java.util.regex.Pattern
 
@@ -29,7 +29,7 @@ class OldVideoFilter {
          */
         @JvmStatic
         fun isHidden(context: Context, sectionId: Int, info: CharSequence?): Boolean {
-            val data = OldVideosData.instance(context)
+            val data = OldVideosDataEntryPoint.from(context)
 
             return data.isHidingEnabled(sectionId) && isOlderThan(info, data.getPeriodMonths())
         }

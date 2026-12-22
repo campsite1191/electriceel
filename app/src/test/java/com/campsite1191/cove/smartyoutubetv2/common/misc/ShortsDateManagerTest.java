@@ -50,6 +50,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import com.campsite1191.cove.di.MainUIDataEntryPoint;
+import com.campsite1191.cove.di.OldVideosDataEntryPoint;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 31)
@@ -70,7 +71,7 @@ public class ShortsDateManagerTest {
         GlobalPreferences.instance(mContext);
         mMainUIData = MainUIDataEntryPoint.from(mContext);
         mMainUIData.setShortsDateEnabled(true);
-        mOldVideosData = OldVideosData.instance(mContext);
+        mOldVideosData = OldVideosDataEntryPoint.from(mContext);
         mOldVideosData.setEnabled(false);
         mManager = ShortsDateManagerEntryPoint.from(mContext);
         mManager.resetForTesting(this::lookup);

@@ -19,6 +19,7 @@ import com.campsite1191.cove.config.prefs.WatchLaterData;
 import com.campsite1191.cove.di.ChannelGroupFilterDataEntryPoint;
 import com.campsite1191.cove.di.CollaborationsDataEntryPoint;
 import com.campsite1191.cove.di.HomeRowsDataEntryPoint;
+import com.campsite1191.cove.di.OldVideosDataEntryPoint;
 import com.campsite1191.cove.di.WatchLaterDataEntryPoint;
 import com.campsite1191.cove.di.QuickTogglePresenterEntryPoint;
 import com.campsite1191.cove.util.Utils;
@@ -174,7 +175,7 @@ public class QuickTogglePresenterTest {
     public void severalQuickTogglesOpenThePanel() {
         enableHiding(StreamedData.instance(getContext()));
         enableHiding(CollaborationsDataEntryPoint.from(getContext()));
-        OldVideosData.instance(getContext()).setQuickToggleEnabled(true);
+        OldVideosDataEntryPoint.from(getContext()).setQuickToggleEnabled(true);
 
         QuickTogglePresenter presenter = getPresenter();
 
@@ -271,7 +272,7 @@ public class QuickTogglePresenterTest {
             }
         }
 
-        OldVideosData.instance(context).setQuickToggleEnabled(false);
+        OldVideosDataEntryPoint.from(context).setQuickToggleEnabled(false);
         MediaServiceData.instance().setShortsQuickToggleEnabled(false);
         // The account's copy too (see HideContentData)
         HideContentData hideContentData = HideContentData.instance(context);

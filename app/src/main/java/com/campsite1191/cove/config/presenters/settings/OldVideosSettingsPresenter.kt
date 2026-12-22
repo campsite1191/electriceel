@@ -12,6 +12,7 @@ import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.presenter.service.SidebarService
 import com.campsite1191.cove.manager.OldVideoFilter
+import com.campsite1191.cove.di.OldVideosDataEntryPoint
 import com.campsite1191.cove.config.prefs.OldVideosData
 import com.campsite1191.cove.config.prefs.SectionFilterData
 
@@ -40,7 +41,7 @@ class OldVideosSettingsPresenter private constructor(context: Context) : BasePre
      * The rows of the panel show shows (see SettingsPanel)
      */
     fun appendRows(presenter: SettingsRows) {
-        val data: OldVideosData = OldVideosData.instance(context!!)
+        val data: OldVideosData = OldVideosDataEntryPoint.from(context!!)
 
         val periods = mutableListOf<OptionItem>()
 
@@ -96,7 +97,7 @@ class OldVideosSettingsPresenter private constructor(context: Context) : BasePre
      */
     private fun showOldVideosSectionsMenu() {
         val presenter: AppDialogPresenter = AppDialogEntryPoint.from(context)
-        val data: OldVideosData = OldVideosData.instance(context!!)
+        val data: OldVideosData = OldVideosDataEntryPoint.from(context!!)
 
         val options = mutableListOf<OptionItem>()
 

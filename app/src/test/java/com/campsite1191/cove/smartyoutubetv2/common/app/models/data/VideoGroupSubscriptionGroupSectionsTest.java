@@ -13,6 +13,7 @@ import com.campsite1191.cove.config.prefs.ChannelGroupFilterData;
 import com.campsite1191.cove.config.prefs.HomeRowsData.Row;
 import com.campsite1191.cove.config.prefs.KeywordFilterData;
 import com.campsite1191.cove.config.prefs.OldVideosData;
+import com.campsite1191.cove.di.OldVideosDataEntryPoint;
 import com.campsite1191.cove.config.prefs.SectionFilterData;
 import com.campsite1191.cove.config.prefs.ShowsData;
 import com.campsite1191.cove.util.Utils;
@@ -141,7 +142,7 @@ public class VideoGroupSubscriptionGroupSectionsTest {
      */
     @Test
     public void oldVideosInRowsOfHomeGoByTheirSections() {
-        OldVideosData oldVideos = OldVideosData.instance(RuntimeEnvironment.getApplication());
+        OldVideosData oldVideos = OldVideosDataEntryPoint.from(RuntimeEnvironment.getApplication());
 
         try {
             oldVideos.setPeriodMonths(12);

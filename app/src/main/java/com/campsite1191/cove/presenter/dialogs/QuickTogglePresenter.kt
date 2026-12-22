@@ -44,6 +44,7 @@ class QuickTogglePresenter @Inject constructor(
     private val channelGroupFilterData: ChannelGroupFilterData,
     private val watchLaterData: WatchLaterData,
     private val collaborationsData: CollaborationsData,
+    private val oldVideosData: OldVideosData,
 ) : BasePresenter<Void>(context) {
     /**
      * The quick toggle of the filter is enabled. The hiding of Hide or mark content and AiSList also has to be set to hide, and
@@ -51,7 +52,7 @@ class QuickTogglePresenter @Inject constructor(
      */
     fun isToggleEnabled(toggle: Int): Boolean {
         return when (toggle) {
-            TOGGLE_OLD_VIDEOS -> OldVideosData.instance(context).isQuickToggleEnabled()
+            TOGGLE_OLD_VIDEOS -> oldVideosData.isQuickToggleEnabled()
             TOGGLE_SHORTS -> MediaServiceData.instance().isShortsQuickToggleEnabled()
             TOGGLE_WATCHED -> MediaServiceData.instance().isWatchedQuickToggleEnabled() && isWatchedHidden()
             TOGGLE_AI -> {
@@ -84,7 +85,7 @@ class QuickTogglePresenter @Inject constructor(
      */
     fun isHiding(toggle: Int): Boolean {
         return when (toggle) {
-            TOGGLE_OLD_VIDEOS -> OldVideosData.instance(context).isEnabled()
+            TOGGLE_OLD_VIDEOS -> oldVideosData.isEnabled()
             TOGGLE_SHORTS -> MediaServiceData.instance().isShortsQuickToggleHiding()
             TOGGLE_WATCHED -> MediaServiceData.instance().isWatchedQuickToggleHiding()
             TOGGLE_AI -> AiSListFilterData.instance(context).isQuickToggleHiding()
@@ -94,7 +95,7 @@ class QuickTogglePresenter @Inject constructor(
 
     private fun setHiding(toggle: Int, hide: Boolean) {
         when (toggle) {
-            TOGGLE_OLD_VIDEOS -> OldVideosData.instance(context).setEnabled(hide)
+            TOGGLE_OLD_VIDEOS -> oldVideosData.setEnabled(hide)
             TOGGLE_SHORTS -> HideContentData.instance(context).setShortsQuickToggleHiding(hide)
             TOGGLE_WATCHED -> HideContentData.instance(context).setWatchedQuickToggleHiding(hide)
             TOGGLE_AI -> AiSListFilterData.instance(context).setQuickToggleHiding(hide)
@@ -127,7 +128,7 @@ class QuickTogglePresenter @Inject constructor(
 
         return when (toggle) {
             TOGGLE_OLD_VIDEOS -> {
-                val data = OldVideosData.instance(context)
+                val data = oldVideosData
 
                 if (isHiding) {
                     context.getString(R.string.hide_old_videos_on, OldVideoFilter.getPeriodTitle(context, data.getPeriodMonths()))
@@ -158,7 +159,7 @@ class QuickTogglePresenter @Inject constructor(
         return when (toggle) {
             TOGGLE_OLD_VIDEOS -> context.getString(
                 R.string.hide_old_videos_period,
-                OldVideoFilter.getPeriodTitle(context, OldVideosData.instance(context).getPeriodMonths())
+                OldVideoFilter.getPeriodTitle(context, oldVideosData.getPeriodMonths())
             )
             TOGGLE_SHORTS -> context.getString(R.string.enable_hide_shorts_options)
             TOGGLE_WATCHED -> context.getString(R.string.quick_toggle_watched)
@@ -276,7 +277,7 @@ class QuickTogglePresenter @Inject constructor(
      */
     private fun appliesTo(toggle: Int, groupType: Int, filterSectionId: Int, aiSListSection: Int): Boolean {
         return when (toggle) {
-            TOGGLE_OLD_VIDEOS -> OldVideosData.instance(context).isSectionEnabled(filterSectionId)
+            TOGGLE_OLD_VIDEOS -> oldVideosData.isSectionEnabled(filterSectionId)
             TOGGLE_SHORTS -> isShortsSection(groupType)
             TOGGLE_WATCHED -> VideoGroup.isOpenedVideoSection(aiSListSection, groupType)
             TOGGLE_AI -> AiSListEntryPoint.from(context).isSetToHide(aiSListSection)

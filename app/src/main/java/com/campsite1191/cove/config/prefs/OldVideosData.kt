@@ -3,13 +3,17 @@ package com.campsite1191.cove.config.prefs
 import android.content.Context
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.config.prefs.common.DataSaverBase
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * Hides videos older than the chosen period from the chosen sections (see OldVideoFilter).<br></br>
  * The period is kept while the filter is off, so the quick toggle on the main screen turns it back on as it was.<br></br>
  * Each account has its own values.
  */
-class OldVideosData private constructor(context: Context) :
+@Singleton
+class OldVideosData @Inject constructor(@ApplicationContext context: Context) :
     // Saved right away: a save still pending when the account changes is dropped
     DataSaverBase(context, true, true) {
     fun isEnabled(): Boolean = getBoolean(ENABLED_INDEX)
@@ -95,20 +99,6 @@ class OldVideosData private constructor(context: Context) :
         private val DEFAULT_SECTIONS = (1 shl MediaGroup.TYPE_HOME) or (1 shl MediaGroup.TYPE_SUBSCRIPTIONS) or
             (1 shl SectionFilterData.SECTION_CHANNEL_GROUPS)
 
-        private var instance: OldVideosData? = null
-
         private fun isSection(sectionId: Int): Boolean = sectionId in 0..MAX_SECTION_ID
-
-        @JvmStatic
-        fun instance(context: Context?): OldVideosData =
-            instance ?: OldVideosData(checkNotNull(context)).also { instance = it }
-
-        /**
-         * The next instance reads the saved values again
-         */
-        @JvmStatic
-        fun resetInstanceForTesting() {
-            instance = null
-        }
     }
 }

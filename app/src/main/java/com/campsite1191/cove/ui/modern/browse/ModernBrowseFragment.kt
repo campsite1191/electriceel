@@ -95,6 +95,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
     @Inject lateinit var channelGroupFilterData: ChannelGroupFilterData
     @Inject lateinit var watchLaterData: WatchLaterData
     @Inject lateinit var collaborationsData: CollaborationsData
+    @Inject lateinit var oldVideosData: OldVideosData
     private lateinit var shellView: ComposeView
     private lateinit var shellController: ModernShellController
     private lateinit var shellState: ModernShellState
@@ -207,7 +208,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
             }
         })
         // The quick toggles are changed in the settings and in the panel of the button too
-        OldVideosData.instance(context).setOnChange(onQuickToggleChange)
+        oldVideosData.setOnChange(onQuickToggleChange)
         HideContentData.instance(context).setOnChange(onQuickToggleChange)
         watchLaterData.setOnChange(onQuickToggleChange)
         AiSListFilterData.instance(context).setOnChange(onQuickToggleChange)
