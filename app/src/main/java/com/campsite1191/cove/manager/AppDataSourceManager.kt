@@ -12,7 +12,7 @@ import com.campsite1191.cove.di.ContentFilteringSettingsPresenterEntryPoint
 import com.campsite1191.cove.di.MainUISectionSettingsPresenterEntryPoint
 import com.campsite1191.cove.di.PlayerSectionSettingsPresenterEntryPoint
 import com.campsite1191.cove.di.SearchSectionSettingsPresenterEntryPoint
-import com.campsite1191.cove.config.presenters.settings.SystemSectionSettingsPresenter
+import com.campsite1191.cove.di.SystemSectionSettingsPresenterEntryPoint
 import com.campsite1191.cove.playback.exoplayer.selector.ExoFormatItem
 import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
 import com.campsite1191.cove.playback.exoplayer.selector.FormatItem.VideoPreset
@@ -25,9 +25,10 @@ class AppDataSourceManager private constructor() {
 
         settingItems.add(SettingsItem(
             context.getString(R.string.settings_accounts), Runnable { AccountSettingsPresenterEntryPoint.from(context).show() }, R.drawable.settings_account))
+        val systemSectionSettingsPresenter = SystemSectionSettingsPresenterEntryPoint.from(context)
         settingItems.add(SettingsItem(
-            context.getString(R.string.settings_system), Runnable { SystemSectionSettingsPresenter.instance(context).show() }, R.drawable.settings_app)
-            .setCards(SystemSectionSettingsPresenter.instance(context)))
+            context.getString(R.string.settings_system), Runnable { systemSectionSettingsPresenter.show() }, R.drawable.settings_app)
+            .setCards(systemSectionSettingsPresenter))
         val mainUISectionSettingsPresenter = MainUISectionSettingsPresenterEntryPoint.from(context)
         settingItems.add(SettingsItem(
             context.getString(R.string.settings_main_ui), Runnable { mainUISectionSettingsPresenter.show() }, R.drawable.settings_main_ui)
