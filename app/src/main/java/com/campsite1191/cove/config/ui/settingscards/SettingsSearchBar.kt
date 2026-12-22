@@ -24,6 +24,7 @@ import com.campsite1191.cove.config.settingssearch.SettingEntry
 import com.campsite1191.cove.config.settingssearch.SettingsCatalog
 import com.campsite1191.cove.config.settingssearch.SettingsSearch
 import com.campsite1191.cove.config.settingssearch.SettingsSearchHistory
+import com.campsite1191.cove.di.SettingsSearchHistoryEntryPoint
 import com.campsite1191.cove.util.TypingCorrection
 import java.util.ArrayList
 
@@ -50,6 +51,7 @@ class SettingsSearchBar private constructor(
     private val mAdapter: ResultsAdapter
     private val mHistoryButton: View
     private val mHistoryAdapter: HistoryAdapter
+    private val mSearchHistory: SettingsSearchHistory
     /**
      * Between the title's text and the bar under it
      */
@@ -82,6 +84,7 @@ class SettingsSearchBar private constructor(
         mResults.adapter = mAdapter
         mHistoryButton = root.findViewById(R.id.settings_search_history_button)
         mHistoryAdapter = HistoryAdapter(mContext)
+        mSearchHistory = SettingsSearchHistoryEntryPoint.from(mContext)
         mTitleGap = mContext.resources.getDimensionPixelSize(R.dimen.settings_search_title_gap)
     }
 
@@ -306,7 +309,7 @@ class SettingsSearchBar private constructor(
      */
     private fun showHistory() {
         mIsShowingHistory = true
-        mHistoryAdapter.setTexts(SettingsSearchHistory.instance(mContext).get())
+        mHistoryAdapter.setTexts(mSearchHistory.get())
 
         if (mResults.adapter !== mHistoryAdapter) {
             mResults.adapter = mHistoryAdapter
@@ -324,7 +327,7 @@ class SettingsSearchBar private constructor(
 
     private fun onHistoryClick(position: Int) {
         if (mHistoryAdapter.isClearRow(position)) {
-            SettingsSearchHistory.instance(mContext).clear()
+            mSearchHistory.clear()
             // The list goes: the focus stays with the button, which says there's none now
             mHistoryButton.requestFocus()
             showHistory()
@@ -362,7 +365,7 @@ class SettingsSearchBar private constructor(
     }
 
     private fun addToHistory() {
-        SettingsSearchHistory.instance(mContext).add(mField.text.toString())
+        mSearchHistory.add(mField.text.toString())
     }
 
     /**

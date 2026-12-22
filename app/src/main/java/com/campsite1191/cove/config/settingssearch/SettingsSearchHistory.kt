@@ -1,15 +1,19 @@
 package com.campsite1191.cove.config.settingssearch
 
 import android.content.Context
-import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.config.prefs.AppPrefs
+import com.campsite1191.cove.util.helpers.Helpers
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Locale
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * The texts searched in the settings, the latest first, as the search history of the videos: each account has its own. A text is
  * kept once, at the place of its latest search (case doesn't matter), and the oldest go past [MAX_SIZE].
  */
-class SettingsSearchHistory private constructor(context: Context) {
+@Singleton
+class SettingsSearchHistory @Inject constructor(@ApplicationContext context: Context) {
     private val mAppPrefs: AppPrefs = AppPrefs.instance(context)
 
     /**
@@ -58,8 +62,5 @@ class SettingsSearchHistory private constructor(context: Context) {
          * Between the texts kept (see Helpers.mergeList): a text can't have it
          */
         private const val DELIM = "%AR%"
-
-        @JvmStatic
-        fun instance(context: Context): SettingsSearchHistory = SettingsSearchHistory(context.applicationContext)
     }
 }
