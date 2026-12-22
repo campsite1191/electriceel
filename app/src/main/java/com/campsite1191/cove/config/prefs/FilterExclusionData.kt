@@ -15,8 +15,10 @@ import javax.inject.Singleton
  * A channel is known by its id, or by its name when a card has no id (most TV cards). Each account has its own channels.
  */
 @Singleton
-class FilterExclusionData @Inject constructor(@ApplicationContext context: Context) : ProfileChangeListener {
-    private val appPrefs: AppPrefs = AppPrefs.instance(context)
+class FilterExclusionData @Inject constructor(
+    @ApplicationContext context: Context,
+    private val appPrefs: AppPrefs,
+) : ProfileChangeListener {
 
     // Read while the videos are added, maybe off the main thread. Replaced on each change.
     @Volatile

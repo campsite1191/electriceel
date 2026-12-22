@@ -1,5 +1,7 @@
 package com.campsite1191.cove.playback.models.controllers;
 
+import com.campsite1191.cove.di.AppPrefsEntryPoint;
+
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint;
 
 import com.campsite1191.cove.R;
@@ -39,7 +41,7 @@ public class CornerClocksButtonTest {
     public void setUp() {
         // Reaches this test application's graph: the legacy static helpers keep its context.
         GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication());
-        AppPrefs.instance(RuntimeEnvironment.getApplication()).onAccountChanged(null); // the anonymous account
+        AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication()).onAccountChanged(null); // the anonymous account
     }
 
     @After

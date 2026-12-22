@@ -1,5 +1,7 @@
 package com.campsite1191.cove.presenter.service;
 
+import com.campsite1191.cove.di.AppPrefsEntryPoint;
+
 import com.campsite1191.cove.config.prefs.AppPrefs;
 
 import org.robolectric.RuntimeEnvironment;
@@ -13,6 +15,6 @@ public final class SidebarServiceTesting {
     }
 
     public static void reset() {
-        AppPrefs.instance(RuntimeEnvironment.getApplication()).removeListenersOfType(SidebarService.class);
+        AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication()).removeListenersOfType(SidebarService.class);
     }
 }

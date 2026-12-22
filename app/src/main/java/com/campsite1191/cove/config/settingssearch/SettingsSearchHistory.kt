@@ -13,8 +13,10 @@ import javax.inject.Singleton
  * kept once, at the place of its latest search (case doesn't matter), and the oldest go past [MAX_SIZE].
  */
 @Singleton
-class SettingsSearchHistory @Inject constructor(@ApplicationContext context: Context) {
-    private val mAppPrefs: AppPrefs = AppPrefs.instance(context)
+class SettingsSearchHistory @Inject constructor(
+    @ApplicationContext context: Context,
+    private val mAppPrefs: AppPrefs,
+) {
 
     /**
      * @return the latest first

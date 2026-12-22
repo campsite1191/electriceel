@@ -29,8 +29,8 @@ import com.campsite1191.cove.R
 import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.di.ViewManagerEntryPoint
 import com.campsite1191.cove.view.ViewManager
-import com.campsite1191.cove.config.prefs.AppPrefs
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
+import com.campsite1191.cove.di.AppPrefsEntryPoint
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.config.prefs.PlayerData
@@ -228,7 +228,7 @@ open class MotherActivity : FragmentActivity() {
 
         mWasHidden = false
         // Switching the account (e.g. the account button on Home) changes the profile without pausing this activity
-        AppPrefs.instance(this).addListener(mOnProfileChanged)
+        AppPrefsEntryPoint.from(this).addListener(mOnProfileChanged)
     }
 
     /**
@@ -365,7 +365,7 @@ open class MotherActivity : FragmentActivity() {
         super.onPause()
 
         // onResume checks the scheme again
-        AppPrefs.instance(this).removeListener(mOnProfileChanged)
+        AppPrefsEntryPoint.from(this).removeListener(mOnProfileChanged)
         Utils.removeCallbacks(mRecreateIfThemeOrLocaleChanged)
     }
 

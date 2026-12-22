@@ -20,8 +20,10 @@ import javax.inject.Singleton
  * Each account has its own, as it has its own sidebar.
  */
 @Singleton
-class HomeRowsData @Inject constructor(@ApplicationContext context: Context) : ProfileChangeListener {
-    private val prefs: AppPrefs = AppPrefs.instance(context)
+class HomeRowsData @Inject constructor(
+    @ApplicationContext context: Context,
+    private val prefs: AppPrefs,
+) : ProfileChangeListener {
     private val rows: MutableList<Row> = ArrayList()
 
     // YouTube's rows taken out of Home, by their kind: MediaGroup.ROW_KIND_NONE is the rest of them (see isYouTubeRowShown)

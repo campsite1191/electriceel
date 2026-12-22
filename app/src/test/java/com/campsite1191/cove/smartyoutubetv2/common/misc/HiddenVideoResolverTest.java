@@ -1,5 +1,7 @@
 package com.campsite1191.cove.manager;
 
+import com.campsite1191.cove.di.AppPrefsEntryPoint;
+
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint;
 
 import android.content.Context;
@@ -905,7 +907,7 @@ public class HiddenVideoResolverTest {
      * AppPrefs outlives the test, so do the saved values
      */
     private void clearSavedMembersData() {
-        AppPrefs prefs = AppPrefs.instance(mContext);
+        AppPrefs prefs = AppPrefsEntryPoint.from(mContext);
         String key = MembersData.class.getSimpleName();
         prefs.setData(key, "");
         prefs.setData("anonymous_" + key, "");

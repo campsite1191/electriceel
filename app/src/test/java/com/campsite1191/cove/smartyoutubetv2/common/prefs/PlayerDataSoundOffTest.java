@@ -1,5 +1,7 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.di.AppPrefsEntryPoint;
+
 import com.campsite1191.cove.di.PlayerDataEntryPoint;
 
 import com.campsite1191.cove.util.helpers.Helpers;
@@ -78,7 +80,7 @@ public class PlayerDataSoundOffTest {
         PlayerData data = getData();
         String[] legacy = new String[11];
         legacy[10] = FormatItem.NO_AUDIO.toString();
-        AppPrefs.instance(RuntimeEnvironment.getApplication()).setProfileData(PlayerData.VIDEO_PLAYER_DATA, Helpers.mergeData((Object[]) legacy));
+        AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication()).setProfileData(PlayerData.VIDEO_PLAYER_DATA, Helpers.mergeData((Object[]) legacy));
 
         data.onProfileChanged();
 
@@ -93,7 +95,7 @@ public class PlayerDataSoundOffTest {
         PlayerData data = getData();
         String[] legacy = new String[11];
         legacy[10] = OPUS_DRC.toString();
-        AppPrefs.instance(RuntimeEnvironment.getApplication()).setProfileData(PlayerData.VIDEO_PLAYER_DATA, Helpers.mergeData((Object[]) legacy));
+        AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication()).setProfileData(PlayerData.VIDEO_PLAYER_DATA, Helpers.mergeData((Object[]) legacy));
 
         data.onProfileChanged();
 

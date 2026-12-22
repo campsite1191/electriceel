@@ -15,8 +15,10 @@ import javax.inject.Singleton
  * Each account has its own keywords.
  */
 @Singleton
-class KeywordFilterData @Inject constructor(@ApplicationContext context: Context) : ProfileChangeListener {
-    private val appPrefs: AppPrefs = AppPrefs.instance(context)
+class KeywordFilterData @Inject constructor(
+    @ApplicationContext context: Context,
+    private val appPrefs: AppPrefs,
+) : ProfileChangeListener {
     private val keywords = TreeSet<String>()
 
     // Read while the videos are added, maybe off the main thread. Replaced on each change.

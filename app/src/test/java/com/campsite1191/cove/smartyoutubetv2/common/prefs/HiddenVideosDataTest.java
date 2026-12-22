@@ -1,5 +1,7 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.di.AppPrefsEntryPoint;
+
 import com.campsite1191.cove.di.HiddenVideosEntryPoint;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem;
@@ -422,7 +424,7 @@ public class HiddenVideosDataTest {
     }
 
     private static AppPrefs getPrefs() {
-        return AppPrefs.instance(RuntimeEnvironment.getApplication());
+        return AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 
     private static HiddenVideosData getData() {

@@ -8,7 +8,7 @@ import android.util.Log
 import android.view.Window
 import androidx.annotation.VisibleForTesting
 import com.campsite1191.cove.playback.autoframerate.internal.DisplayHolder.Mode
-import com.campsite1191.cove.config.prefs.AppPrefs
+import com.campsite1191.cove.di.AppPrefsEntryPoint
 import java.util.TreeSet
 import java.util.function.Predicate
 import kotlin.math.abs
@@ -808,7 +808,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
                     originalMode = mode
                     UhdHelper.setDefaultModeSize(mode)
 
-                    AppPrefs.instance(appContext).setBootResolution(UhdHelper.toResolution(mode))
+                    AppPrefsEntryPoint.from(appContext).setBootResolution(UhdHelper.toResolution(mode))
                 }
             }
         }
@@ -916,7 +916,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
 
         if (defaultMode != null) {
             originalMode = defaultMode
-            AppPrefs.instance(appContext).setBootResolution(UhdHelper.toResolution(originalMode))
+            AppPrefsEntryPoint.from(appContext).setBootResolution(UhdHelper.toResolution(originalMode))
         }
     }
 

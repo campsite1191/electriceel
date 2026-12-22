@@ -1,5 +1,7 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.di.AppPrefsEntryPoint;
+
 import com.campsite1191.cove.di.GeneralDataEntryPoint;
 
 import com.campsite1191.cove.util.Utils;
@@ -71,7 +73,7 @@ public class GeneralDataChangelogTest {
     }
 
     private static AppPrefs getPrefs() {
-        return AppPrefs.instance(RuntimeEnvironment.getApplication());
+        return AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 
     private static GeneralData getData() {

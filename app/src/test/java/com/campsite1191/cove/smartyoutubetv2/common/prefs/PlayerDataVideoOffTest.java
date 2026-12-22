@@ -1,5 +1,7 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.di.AppPrefsEntryPoint;
+
 import com.campsite1191.cove.di.PlayerDataEntryPoint;
 
 import com.campsite1191.cove.util.helpers.Helpers;
@@ -104,7 +106,7 @@ public class PlayerDataVideoOffTest {
         PlayerData data = getData();
         String[] legacy = new String[10];
         legacy[9] = FormatItem.NO_VIDEO.toString();
-        AppPrefs.instance(RuntimeEnvironment.getApplication()).setProfileData(PlayerData.VIDEO_PLAYER_DATA, Helpers.mergeData((Object[]) legacy));
+        AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication()).setProfileData(PlayerData.VIDEO_PLAYER_DATA, Helpers.mergeData((Object[]) legacy));
 
         data.onProfileChanged();
 
@@ -119,7 +121,7 @@ public class PlayerDataVideoOffTest {
         PlayerData data = getData();
         String[] legacy = new String[10];
         legacy[9] = AV1_FHD.toString();
-        AppPrefs.instance(RuntimeEnvironment.getApplication()).setProfileData(PlayerData.VIDEO_PLAYER_DATA, Helpers.mergeData((Object[]) legacy));
+        AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication()).setProfileData(PlayerData.VIDEO_PLAYER_DATA, Helpers.mergeData((Object[]) legacy));
 
         data.onProfileChanged();
 

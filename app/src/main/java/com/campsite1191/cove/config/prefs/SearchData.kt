@@ -11,8 +11,10 @@ import javax.inject.Singleton
  * Each account has its own
  */
 @Singleton
-class SearchData @Inject constructor(@ApplicationContext appContext: Context) : ProfileChangeListener {
-    private val appPrefs: AppPrefs = AppPrefs.instance(appContext)
+class SearchData @Inject constructor(
+    @ApplicationContext appContext: Context,
+    private val appPrefs: AppPrefs,
+) : ProfileChangeListener {
     private var isRestoring = false
 
     var isInstantVoiceSearchEnabled: Boolean = false

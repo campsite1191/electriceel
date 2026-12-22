@@ -1,5 +1,7 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.di.AppPrefsEntryPoint;
+
 import com.campsite1191.cove.di.PlayerDataEntryPoint;
 
 import com.campsite1191.cove.util.helpers.Helpers;
@@ -36,7 +38,7 @@ public class PlayerDataMinVideoHeightTest {
         PlayerData data = getData();
         String[] older = new String[66];
         older[12] = "1";
-        AppPrefs.instance(RuntimeEnvironment.getApplication()).setProfileData(PlayerData.VIDEO_PLAYER_DATA, Helpers.mergeData((Object[]) older));
+        AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication()).setProfileData(PlayerData.VIDEO_PLAYER_DATA, Helpers.mergeData((Object[]) older));
 
         data.onProfileChanged();
 

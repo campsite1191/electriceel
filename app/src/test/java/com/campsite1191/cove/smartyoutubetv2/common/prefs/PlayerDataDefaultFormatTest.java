@@ -1,5 +1,7 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.di.AppPrefsEntryPoint;
+
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint;
 
 import com.campsite1191.cove.util.prefs.GlobalPreferences;
@@ -12,7 +14,6 @@ import com.campsite1191.cove.playback.exoplayer.selector.ExoFormatItem;
 import com.campsite1191.cove.playback.exoplayer.selector.FormatItem;
 import com.campsite1191.cove.playback.exoplayer.selector.TrackSelectorManager;
 import com.campsite1191.cove.manager.MediaServiceManager;
-import com.campsite1191.cove.di.MediaServiceEntryPoint;
 import com.campsite1191.cove.util.Utils;
 
 import org.junit.After;
@@ -48,34 +49,27 @@ public class PlayerDataDefaultFormatTest {
      * See PlayerData#SUBTITLES_OFF_PREFS
      */
     private static final String SUBTITLES_OFF_PREFS = "subtitles_off_videos";
-    private AppPrefs mSharedPrefs;
     /**
-     * The one of this test: made on its own settings, not the app graph's, which it puts back after it
+     * The one of this test, on the app graph's preferences
      */
     private static PlayerData sData;
 
     @Before
-    public void setUp() throws Exception {
+    public void setUp() {
         // Reaches this test application's graph: the legacy static helpers keep its context.
         GlobalPreferencesEntryPoint.from(getContext());
         // Made with the shared settings, as it would be without this test
         PlayerTweaksDataEntryPoint.from(getContext());
-        mSharedPrefs = (AppPrefs) swapInstance(AppPrefs.class, null);
-        sData = new PlayerData(getContext());
+        sData = new PlayerData(getContext(), AppPrefsEntryPoint.from(getContext()));
     }
 
     @After
-    public void tearDown() throws Exception {
+    public void tearDown() {
         PlayerData data = sData;
         sData = null;
-        AppPrefs prefs = (AppPrefs) swapInstance(AppPrefs.class, mSharedPrefs);
 
-        if (prefs != null) {
-            if (data != null) {
-                prefs.removeListener(data);
-            }
-
-            MediaServiceEntryPoint.from(RuntimeEnvironment.getApplication()).removeAccountListener(prefs);
+        if (data != null) {
+            AppPrefsEntryPoint.from(getContext()).removeListener(data);
         }
 
         Utils.sHandler.removeCallbacksAndMessages(null);
@@ -228,13 +222,13 @@ public class PlayerDataDefaultFormatTest {
     private static void saveVideoFormat(FormatItem format) {
         String[] data = new String[10];
         data[9] = format.toString();
-        AppPrefs.instance(getContext()).setProfileData(PlayerData.VIDEO_PLAYER_DATA, Helpers.mergeData((Object[]) data));
+        AppPrefsEntryPoint.from(getContext()).setProfileData(PlayerData.VIDEO_PLAYER_DATA, Helpers.mergeData((Object[]) data));
     }
 
     private static void saveAudioFormat(FormatItem format) {
         String[] data = new String[11];
         data[10] = format.toString();
-        AppPrefs.instance(getContext()).setProfileData(PlayerData.VIDEO_PLAYER_DATA, Helpers.mergeData((Object[]) data));
+        AppPrefsEntryPoint.from(getContext()).setProfileData(PlayerData.VIDEO_PLAYER_DATA, Helpers.mergeData((Object[]) data));
     }
 
     /**
@@ -244,10 +238,10 @@ public class PlayerDataDefaultFormatTest {
         PlayerData old = sData;
 
         if (old != null) {
-            AppPrefs.instance(getContext()).removeListener(old);
+            AppPrefsEntryPoint.from(getContext()).removeListener(old);
         }
 
-        sData = new PlayerData(getContext());
+        sData = new PlayerData(getContext(), AppPrefsEntryPoint.from(getContext()));
     }
 
     @SuppressWarnings("unchecked")
@@ -256,29 +250,6 @@ public class PlayerDataDefaultFormatTest {
         field.setAccessible(true);
 
         return (Map<String, Long>) field.get(getData());
-    }
-
-    /**
-     * @return the one before
-     */
-    private static Object swapInstance(Class<?> clazz, Object instance) throws Exception {
-        Field field = getInstanceField(clazz);
-        field.setAccessible(true);
-        Object old = field.get(null);
-        field.set(null, instance);
-
-        return old;
-    }
-
-    /**
-     * The instance of a Kotlin class is kept in the field of its companion object
-     */
-    private static Field getInstanceField(Class<?> clazz) throws Exception {
-        try {
-            return clazz.getDeclaredField("sInstance");
-        } catch (NoSuchFieldException e) {
-            return clazz.getDeclaredField("instance");
-        }
     }
 
     private static SharedPreferences getSubtitlesOffPrefs() {

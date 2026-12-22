@@ -1,5 +1,7 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.di.AppPrefsEntryPoint;
+
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint;
 
 import com.campsite1191.cove.di.SearchDataEntryPoint;
@@ -136,7 +138,7 @@ public class SearchDataTest {
     }
 
     private static AppPrefs getPrefs() {
-        return AppPrefs.instance(RuntimeEnvironment.getApplication());
+        return AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 
     private static SearchData getData() {

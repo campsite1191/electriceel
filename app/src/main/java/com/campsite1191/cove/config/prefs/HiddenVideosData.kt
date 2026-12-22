@@ -22,8 +22,10 @@ import javax.inject.Singleton
  * Each account has its own. Not settings: copying the settings of another account leaves them alone (see AppPrefs.copyProfileData).
  */
 @Singleton
-class HiddenVideosData @Inject constructor(@ApplicationContext context: Context) : ProfileChangeListener {
-    private val prefs: AppPrefs = AppPrefs.instance(context)
+class HiddenVideosData @Inject constructor(
+    @ApplicationContext context: Context,
+    private val prefs: AppPrefs,
+) : ProfileChangeListener {
 
     // Read for each video of the rows, off the main thread too. Replaced, never changed.
     @Volatile

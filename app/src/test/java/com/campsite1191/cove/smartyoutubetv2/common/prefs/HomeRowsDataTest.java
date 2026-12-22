@@ -1,5 +1,7 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.di.AppPrefsEntryPoint;
+
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint;
 
 import com.campsite1191.cove.di.HomeRowsDataEntryPoint;
@@ -402,7 +404,7 @@ public class HomeRowsDataTest {
     }
 
     private static AppPrefs getPrefs() {
-        return AppPrefs.instance(RuntimeEnvironment.application);
+        return AppPrefsEntryPoint.from(RuntimeEnvironment.application);
     }
 
     private static HomeRowsData getData() {

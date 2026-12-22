@@ -12,9 +12,11 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class AccountsData @Inject constructor(@ApplicationContext appContext: Context) :
+class AccountsData @Inject constructor(
+    @ApplicationContext appContext: Context,
+    private val appPrefs: AppPrefs,
+) :
     AccountChangeListener, AppPrefs.ProfileChangeListener {
-    private val appPrefs: AppPrefs = AppPrefs.instance(appContext)
     private val mediaServiceManager: MediaServiceManager = MediaServiceEntryPoint.from(appContext)
     private var isSelectAccountOnBootEnabled = false
     private var isNoneAccountHidden = false

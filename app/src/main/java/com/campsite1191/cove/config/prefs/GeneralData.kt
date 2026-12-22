@@ -12,8 +12,10 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class GeneralData @Inject constructor(@ApplicationContext context: Context) : ProfileChangeListener {
-    private val prefs: AppPrefs = AppPrefs.instance(context)
+class GeneralData @Inject constructor(
+    @ApplicationContext context: Context,
+    private val prefs: AppPrefs,
+) : ProfileChangeListener {
     private var backupZipName: String? = null
     private var mAppExitShortcut = 0
     private var mPlayerExitShortcut = 0

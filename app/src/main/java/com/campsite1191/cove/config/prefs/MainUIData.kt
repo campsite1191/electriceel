@@ -18,9 +18,11 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class MainUIData @Inject constructor(@ApplicationContext context: Context) : DataChangeBase(), ProfileChangeListener {
+class MainUIData @Inject constructor(
+    @ApplicationContext context: Context,
+    private val prefs: AppPrefs,
+) : DataChangeBase(), ProfileChangeListener {
     private val context: Context = context
-    private val prefs: AppPrefs = AppPrefs.instance(context)
     private var mIsCardMultilineTitleEnabled = false
     private var mIsCardMultilineSubtitleEnabled = false
     private var mIsCardTextAutoScrollEnabled = false

@@ -14,8 +14,10 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class PlayerTweaksData @Inject constructor(@ApplicationContext context: Context) : ProfileChangeListener {
-    private val prefs: AppPrefs = AppPrefs.instance(context)
+class PlayerTweaksData @Inject constructor(
+    @ApplicationContext context: Context,
+    private val prefs: AppPrefs,
+) : ProfileChangeListener {
     private var isAmlogicFixEnabled = false
     private var isAmazonFrameDropFixEnabled = false
     private var isSnapToVsyncDisabled = false

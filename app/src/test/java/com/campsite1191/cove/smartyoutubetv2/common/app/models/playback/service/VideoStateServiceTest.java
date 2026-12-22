@@ -1,5 +1,7 @@
 package com.campsite1191.cove.playback.models.service;
 
+import com.campsite1191.cove.di.AppPrefsEntryPoint;
+
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint;
 
 import com.campsite1191.cove.util.helpers.Helpers;
@@ -249,7 +251,7 @@ public class VideoStateServiceTest {
     }
 
     private static AppPrefs getPrefs() {
-        return AppPrefs.instance(RuntimeEnvironment.getApplication());
+        return AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 
     private static VideoStateService getService() {

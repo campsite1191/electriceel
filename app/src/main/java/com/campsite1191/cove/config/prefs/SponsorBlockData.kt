@@ -20,9 +20,9 @@ import javax.inject.Singleton
 @Singleton
 class SponsorBlockData @Inject constructor(
     @ApplicationContext context: Context,
+    private val appPrefs: AppPrefs,
     private val globalPreferences: GlobalPreferences,
 ) : ProfileChangeListener {
-    private val appPrefs: AppPrefs = AppPrefs.instance(context)
     private val colorCategories: MutableSet<String> = LinkedHashSet()
     private val actions: MutableSet<SegmentAction> = LinkedHashSet()
     private var isDontSkipSegmentAgainEnabled = false

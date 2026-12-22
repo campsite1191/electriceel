@@ -18,8 +18,10 @@ import javax.inject.Singleton
  * This keeps a copy per account and puts the account's into MediaServiceData when the account changes.
  */
 @Singleton
-class HideContentData @Inject constructor(@ApplicationContext context: Context) : DataChangeBase(), ProfileChangeListener {
-    private val appPrefs: AppPrefs = AppPrefs.instance(context)
+class HideContentData @Inject constructor(
+    @ApplicationContext context: Context,
+    private val appPrefs: AppPrefs,
+) : DataChangeBase(), ProfileChangeListener {
 
     init {
         // They were for all the accounts before: each account that has been used keeps them. Empty once that's done.

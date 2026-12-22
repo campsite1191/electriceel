@@ -1,5 +1,7 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.di.AppPrefsEntryPoint;
+
 import android.app.Activity;
 import android.content.Context;
 
@@ -1329,7 +1331,7 @@ public class MainUIDataTest {
     }
 
     private static AppPrefs getPrefs() {
-        return AppPrefs.instance(RuntimeEnvironment.getApplication());
+        return AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 
     private static MainUIData sData;
@@ -1347,7 +1349,7 @@ public class MainUIDataTest {
 
     private static MainUIData getData() {
         if (sData == null) {
-            sData = new MainUIData(RuntimeEnvironment.getApplication());
+            sData = new MainUIData(RuntimeEnvironment.getApplication(), getPrefs());
         }
 
         return sData;

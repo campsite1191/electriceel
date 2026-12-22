@@ -1,5 +1,7 @@
 package com.campsite1191.cove.manager;
 
+import com.campsite1191.cove.di.AppPrefsEntryPoint;
+
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint;
 
 import android.content.Context;
@@ -61,7 +63,7 @@ public class MembershipManagerTest {
         // Reaches this test application's graph: the legacy static helpers keep its context.
         GlobalPreferencesEntryPoint.from(mContext);
         clearSaved();
-        AppPrefs.instance(mContext).onAccountChanged(null); // the anonymous account
+        AppPrefsEntryPoint.from(mContext).onAccountChanged(null); // the anonymous account
         mMemberships.put(ACCOUNT, Collections.singletonList(CHANNEL));
         mMemberships.put(OTHER_ACCOUNT, Collections.emptyList());
         mManager = new MembershipManager(mContext, () -> MembersDataEntryPoint.from(mContext));
@@ -78,7 +80,7 @@ public class MembershipManagerTest {
      * AppPrefs outlives the test, so do the saved values
      */
     private static void clearSaved() {
-        AppPrefs prefs = AppPrefs.instance(RuntimeEnvironment.getApplication());
+        AppPrefs prefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication());
         String key = MembersData.class.getSimpleName();
         prefs.setData(key, "");
         prefs.setData("anonymous_" + key, "");

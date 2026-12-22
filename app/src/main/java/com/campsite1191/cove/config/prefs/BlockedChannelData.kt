@@ -17,8 +17,10 @@ import javax.inject.Singleton
  * Read for each video of the rows, maybe off the main thread, so the channels are read and changed under the lock.
  */
 @Singleton
-class BlockedChannelData @Inject constructor(@ApplicationContext context: Context) : ProfileChangeListener {
-    private val prefs: AppPrefs = AppPrefs.instance(context)
+class BlockedChannelData @Inject constructor(
+    @ApplicationContext context: Context,
+    private val prefs: AppPrefs,
+) : ProfileChangeListener {
 
     // Alphabetical, as the Blocked channels section shows them. Two channels of the same name are two entries.
     private val channels = TreeSet<Channel>(Comparator { channel1, channel2 -> compare(channel1, channel2) })

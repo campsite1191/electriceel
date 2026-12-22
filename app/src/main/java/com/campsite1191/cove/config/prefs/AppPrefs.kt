@@ -2,7 +2,6 @@ package com.campsite1191.cove.config.prefs
 
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.text.TextUtils
 import androidx.annotation.Nullable
@@ -17,11 +16,16 @@ import com.campsite1191.cove.presenter.service.SidebarService
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.manager.MediaServiceManager.AccountChangeListener
 import com.campsite1191.cove.di.MediaServiceEntryPoint
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.util.LinkedHashMap
 import java.util.LinkedHashSet
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class AppPrefs private constructor(context: Context) : SharedPreferencesBase(context, null, -1, false), AccountChangeListener {
+@Singleton
+class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
+    SharedPreferencesBase(context, null, -1, false), AccountChangeListener {
     private var bootResolution: String? = null
 
     /**
@@ -682,8 +686,6 @@ class AppPrefs private constructor(context: Context) : SharedPreferencesBase(con
     companion object {
         private const val PREFS_DIR = "app_prefs"
 
-        @SuppressLint("StaticFieldLeak")
-        private var instance: AppPrefs? = null
         private const val ANONYMOUS_PROFILE_NAME = "anonymous"
 
         /**
@@ -730,10 +732,6 @@ class AppPrefs private constructor(context: Context) : SharedPreferencesBase(con
             OpenedVideosData::class.java.simpleName, CategoryFilterData.MUSIC_KEY, CategoryFilterData.GAMING_KEY,
             CategoryFilterData.SPORTS_KEY, CategoryFilterData.NEWS_KEY, CategoryFilterData.TECH_KEY
         )
-
-        @JvmStatic
-        fun instance(context: Context?): AppPrefs =
-            instance ?: AppPrefs(checkNotNull(context)).also { instance = it }
 
         @VisibleForTesting
         @JvmStatic

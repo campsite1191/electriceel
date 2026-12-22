@@ -4,6 +4,7 @@ import android.content.Context
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.config.prefs.AppPrefs
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
+import com.campsite1191.cove.di.AppPrefsEntryPoint
 
 abstract class DataSaverBase(
     context: Context,
@@ -21,7 +22,9 @@ abstract class DataSaverBase(
     constructor(context: Context, persistImmediately: Boolean, isProfileData: Boolean) :
         this(context, persistImmediately, isProfileData, null)
 
-    private val appPrefs = AppPrefs.instance(context)
+    // An entry point: the saved settings are extended by classes Hilt doesn't make (legacy presenters, models), and
+    // the app preferences are a singleton of the app graph.
+    private val appPrefs = AppPrefsEntryPoint.from(context)
     private val dataKey = key ?: javaClass.simpleName
     private val values = mutableListOf<Any?>()
     private val persistState = PendingSave(this::persistStateInt)

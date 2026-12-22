@@ -1,5 +1,7 @@
 package com.campsite1191.cove.presenter.service;
 
+import com.campsite1191.cove.di.AppPrefsEntryPoint;
+
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.model.Video;
 import com.campsite1191.cove.config.prefs.AppPrefs;
@@ -39,7 +41,7 @@ public class SidebarServiceTest {
     public void tearDown() {
         Utils.sHandler.removeCallbacksAndMessages(null);
         resetService();
-        AppPrefs.instance(RuntimeEnvironment.getApplication()).setSidebarData("");
+        AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication()).setSidebarData("");
     }
 
     /**
@@ -225,7 +227,7 @@ public class SidebarServiceTest {
      */
     private static void resetSidebar() {
         resetService();
-        AppPrefs.instance(RuntimeEnvironment.getApplication()).setSidebarData(""); // not null: it isn't written, the old data stays
+        AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication()).setSidebarData(""); // not null: it isn't written, the old data stays
         getService();
     }
 
@@ -238,7 +240,7 @@ public class SidebarServiceTest {
         SidebarService service = getService();
         assertTrue(service.isSettingsSectionEnabled());
         service.persistState();
-        AppPrefs prefs = AppPrefs.instance(RuntimeEnvironment.getApplication());
+        AppPrefs prefs = AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication());
         String hidden = prefs.getSidebarData().replaceFirst("%OB%true$", "%OB%false");
         assertTrue(hidden.endsWith("%OB%false"));
 
@@ -258,7 +260,7 @@ public class SidebarServiceTest {
         if (mService == null) {
             mService = new SidebarService(
                 RuntimeEnvironment.getApplication(),
-                AppPrefs.instance(RuntimeEnvironment.getApplication()),
+                AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication()),
                 GeneralDataEntryPoint.from(RuntimeEnvironment.getApplication())
             );
         }
@@ -271,7 +273,7 @@ public class SidebarServiceTest {
      */
     private static void resetService() {
         if (mService != null) {
-            AppPrefs.instance(RuntimeEnvironment.getApplication()).removeListener(mService);
+            AppPrefsEntryPoint.from(RuntimeEnvironment.getApplication()).removeListener(mService);
             mService = null;
         }
     }

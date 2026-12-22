@@ -25,8 +25,10 @@ import java.util.Collections
 import java.util.Locale
 
 @Singleton
-class PlayerData @Inject constructor(@ApplicationContext context: Context) : DataChangeBase(), PlayerConstants, ProfileChangeListener {
-    private val prefs: AppPrefs = AppPrefs.instance(context)
+class PlayerData @Inject constructor(
+    @ApplicationContext context: Context,
+    private val prefs: AppPrefs,
+) : DataChangeBase(), PlayerConstants, ProfileChangeListener {
     private var mOKButtonBehavior = 0
     private var mUiHideTimeoutSec = 0
     private var mSeekUiHideTimeoutMs = 0
