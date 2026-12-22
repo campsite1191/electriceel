@@ -1,5 +1,6 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.di.CollaborationsDataEntryPoint;
 import com.campsite1191.cove.di.WatchLaterDataEntryPoint;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.util.Utils;
@@ -57,7 +58,7 @@ public class WatchLaterDataTest {
     @Test
     public void savedApartFromCollaborations() {
         WatchLaterData watchLater = getData();
-        CollaborationsData collaborations = CollaborationsData.instance(RuntimeEnvironment.getApplication());
+        CollaborationsData collaborations = CollaborationsDataEntryPoint.from(RuntimeEnvironment.getApplication());
 
         watchLater.setMode(WatchLaterData.MODE_HIDE);
         watchLater.setMode(MediaGroup.TYPE_GAMING, WatchLaterData.MODE_SHOW);
@@ -96,7 +97,7 @@ public class WatchLaterDataTest {
     private static void clearSaved() {
         TestAccounts.clearSaved(getPrefs(), WatchLaterData.class.getSimpleName());
         TestAccounts.clearSaved(getPrefs(), CollaborationsData.class.getSimpleName());
-        CollaborationsData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the cleared values again
     }
 
     private static AppPrefs getPrefs() {

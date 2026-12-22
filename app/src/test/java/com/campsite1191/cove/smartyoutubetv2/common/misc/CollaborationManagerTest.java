@@ -11,6 +11,7 @@ import com.campsite1191.cove.manager.CollaborationManager.Answer;
 import com.campsite1191.cove.manager.CollaborationManager.Verdict;
 import com.campsite1191.cove.config.prefs.CollaborationsData;
 import com.campsite1191.cove.di.CollaborationManagerEntryPoint;
+import com.campsite1191.cove.di.CollaborationsDataEntryPoint;
 import com.campsite1191.cove.config.prefs.FilterExclusionData;
 import com.campsite1191.cove.config.prefs.SectionFilterData;
 import com.campsite1191.cove.util.Utils;
@@ -76,7 +77,7 @@ public class CollaborationManagerTest {
         // per application, so a stale context would resolve another manager than the one the video group uses.
         GlobalPreferences.sInstance = null;
         GlobalPreferences.instance(context);
-        mData = CollaborationsData.instance(context);
+        mData = CollaborationsDataEntryPoint.from(context);
         setMode(mData, CollaborationsData.MODE_SHOW);
         mManager = CollaborationManagerEntryPoint.from(context);
         mManager.resetForTesting(this::search, () -> mNowMs);

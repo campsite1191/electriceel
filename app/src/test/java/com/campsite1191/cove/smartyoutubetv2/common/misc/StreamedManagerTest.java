@@ -15,6 +15,7 @@ import com.campsite1191.cove.config.prefs.CollaborationsData;
 import com.campsite1191.cove.config.prefs.MainUIData;
 import com.campsite1191.cove.config.prefs.StreamedData;
 import com.campsite1191.cove.config.prefs.WatchLaterData;
+import com.campsite1191.cove.di.CollaborationsDataEntryPoint;
 import com.campsite1191.cove.di.MembersDataEntryPoint;
 import com.campsite1191.cove.di.WatchLaterDataEntryPoint;
 import com.campsite1191.cove.di.ChannelGroupFilterDataEntryPoint;
@@ -86,7 +87,7 @@ public class StreamedManagerTest {
     public void tearDown() {
         // The defaults
         mData.setMode(StreamedData.MODE_MARK);
-        CollaborationsData.instance(mContext).setMode(mCollaborationsMode);
+        CollaborationsDataEntryPoint.from(mContext).setMode(mCollaborationsMode);
         WatchLaterDataEntryPoint.from(mContext).setMode(mWatchLaterMode);
         MainUIDataEntryPoint.from(mContext).setShortsDateEnabled(mShortsDateEnabled);
         deleteVideosFile();
@@ -259,7 +260,7 @@ public class StreamedManagerTest {
      * Nothing else holds the cards (see HiddenVideoResolver)
      */
     private void disableOtherLookups() {
-        CollaborationsData collaborationsData = CollaborationsData.instance(mContext);
+        CollaborationsData collaborationsData = CollaborationsDataEntryPoint.from(mContext);
         mCollaborationsMode = collaborationsData.getMode();
         collaborationsData.setMode(CollaborationsData.MODE_SHOW);
         WatchLaterData watchLaterData = WatchLaterDataEntryPoint.from(mContext);

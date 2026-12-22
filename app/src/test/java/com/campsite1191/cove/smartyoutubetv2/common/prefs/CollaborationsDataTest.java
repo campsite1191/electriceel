@@ -1,8 +1,10 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.di.CollaborationsDataEntryPoint;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.util.helpers.Helpers;
 import com.campsite1191.cove.util.Utils;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
 
 import org.junit.After;
 import org.junit.Before;
@@ -22,6 +24,10 @@ import static org.junit.Assert.assertTrue;
 public class CollaborationsDataTest {
     @Before
     public void setUp() {
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
+        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
         getPrefs().onAccountChanged(null); // the anonymous account
         clearSaved();
     }
@@ -198,7 +204,7 @@ public class CollaborationsDataTest {
         data.setMode(MediaGroup.TYPE_SUBSCRIPTIONS, CollaborationsData.MODE_SHOW);
         data.persistNow();
         ShadowLooper.shadowMainLooper().idle();
-        CollaborationsData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the saved values again: what the next start does
 
         CollaborationsData restored = getData();
 
@@ -238,7 +244,7 @@ public class CollaborationsDataTest {
         data.setMarkColor(AiSListFilterData.MARK_COLOR_RED);
         data.persistNow();
         ShadowLooper.shadowMainLooper().idle();
-        CollaborationsData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the saved values again: what the next start does
 
         CollaborationsData restored = getData();
 
@@ -261,7 +267,7 @@ public class CollaborationsDataTest {
 
         data.persistNow();
         ShadowLooper.shadowMainLooper().idle();
-        CollaborationsData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the saved values again: what the next start does
 
         CollaborationsData restored = getData();
 
@@ -286,7 +292,7 @@ public class CollaborationsDataTest {
         data.setMode(MediaGroup.TYPE_CHANNEL, CollaborationsData.MODE_MARK);
         data.persistNow();
         ShadowLooper.shadowMainLooper().idle();
-        CollaborationsData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the saved values again: what the next start does
 
         CollaborationsData restored = getData();
 
@@ -305,7 +311,7 @@ public class CollaborationsDataTest {
         data.setMarkColor(AiSListFilterData.MARK_COLOR_BLUE);
         data.persistNow();
         ShadowLooper.shadowMainLooper().idle();
-        CollaborationsData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the saved values again: what the next start does
 
         CollaborationsData restored = getData();
 
@@ -325,7 +331,7 @@ public class CollaborationsDataTest {
         data.setMode(CollaborationsData.MODE_SHOW);
         data.persistNow();
         ShadowLooper.shadowMainLooper().idle();
-        CollaborationsData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the saved values again: what the next start does
 
         CollaborationsData restored = getData();
 
@@ -343,7 +349,7 @@ public class CollaborationsDataTest {
         data.setMarkColor(AiSListFilterData.MARK_COLOR_OFF);
         data.persistNow();
         ShadowLooper.shadowMainLooper().idle();
-        CollaborationsData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the saved values again: what the next start does
 
         assertEquals(AiSListFilterData.MARK_COLOR_OFF, getData().getMarkColor());
     }
@@ -424,7 +430,7 @@ public class CollaborationsDataTest {
         data.setQuickToggleEnabled(true);
         data.setQuickToggleHiding(false);
         ShadowLooper.shadowMainLooper().idle(); // saved right away
-        CollaborationsData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the saved values again: what the next start does
 
         CollaborationsData restored = getData();
 
@@ -441,14 +447,14 @@ public class CollaborationsDataTest {
 
         data.setMarkColor(AiSListFilterData.MARK_COLOR_RED);
         ShadowLooper.shadowMainLooper().idle();
-        CollaborationsData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the saved values again: what the next start does
 
         assertFalse(getData().isQuickToggleEnabled());
         assertTrue(getData().isQuickToggleHiding());
 
         getData().setQuickToggleEnabled(true);
         ShadowLooper.shadowMainLooper().idle();
-        CollaborationsData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the saved values again: what the next start does
 
         assertTrue(getData().isQuickToggleEnabled());
         assertTrue(getData().isQuickToggleHiding());
@@ -456,7 +462,7 @@ public class CollaborationsDataTest {
 
     private static void clearSaved() {
         TestAccounts.clearSaved(getPrefs(), CollaborationsData.class.getSimpleName());
-        CollaborationsData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the saved values again: what the next start does
     }
 
     /**
@@ -464,7 +470,7 @@ public class CollaborationsDataTest {
      */
     private static void saveOld(Object... values) {
         getPrefs().setProfileData(CollaborationsData.class.getSimpleName(), Helpers.mergeData(values));
-        CollaborationsData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the saved values again: what the next start does
     }
 
     private static AppPrefs getPrefs() {
@@ -472,6 +478,6 @@ public class CollaborationsDataTest {
     }
 
     private static CollaborationsData getData() {
-        return CollaborationsData.instance(RuntimeEnvironment.getApplication());
+        return CollaborationsDataEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 }

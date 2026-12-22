@@ -7,11 +7,13 @@ import com.campsite1191.cove.R;
 import com.campsite1191.cove.model.SettingsPanel;
 import com.campsite1191.cove.playback.models.ui.OptionCategory;
 import com.campsite1191.cove.playback.models.ui.OptionItem;
+import com.campsite1191.cove.di.CollaborationsDataEntryPoint;
 import com.campsite1191.cove.presenter.service.SidebarServiceTesting;
 import com.campsite1191.cove.config.prefs.CategoryFilterData;
 import com.campsite1191.cove.config.prefs.CollaborationsData;
 import com.campsite1191.cove.config.prefs.SectionFilterData;
 import com.campsite1191.cove.util.Utils;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
 
 import org.junit.After;
 import org.junit.Before;
@@ -43,7 +45,11 @@ public class SectionFilterSettingsPresenterTest {
     @Before
     public void setUp() {
         mApp = RuntimeEnvironment.getApplication();
-        mData = CollaborationsData.instance(mApp);
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
+        GlobalPreferences.instance(mApp);
+        mData = CollaborationsDataEntryPoint.from(mApp);
         mData.setMode(SectionFilterData.MODE_MARK); // the default
     }
 

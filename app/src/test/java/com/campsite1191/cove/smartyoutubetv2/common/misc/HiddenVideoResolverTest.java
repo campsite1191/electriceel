@@ -22,6 +22,7 @@ import com.campsite1191.cove.di.BlockedChannelManagerEntryPoint;
 import com.campsite1191.cove.di.ChannelGroupFilterDataEntryPoint;
 import com.campsite1191.cove.di.CollaborationManagerEntryPoint;
 import com.campsite1191.cove.di.ShortsDateManagerEntryPoint;
+import com.campsite1191.cove.di.CollaborationsDataEntryPoint;
 import com.campsite1191.cove.di.MembersDataEntryPoint;
 import com.campsite1191.cove.di.SubscriptionsEntryPoint;
 import com.campsite1191.cove.di.StreamedManagerEntryPoint;
@@ -116,7 +117,7 @@ public class HiddenVideoResolverTest {
         mMembershipManager = new MembershipManager(mContext, () -> MembersDataEntryPoint.from(mContext));
         mCollaborationManager = CollaborationManagerEntryPoint.from(mContext);
         mHiddenVideoResolver = new HiddenVideoResolver(mContext, StreamedManagerEntryPoint.from(mContext), ShortsDateManagerEntryPoint.from(mContext), mMembershipManager, mCollaborationManager, () -> MembersDataEntryPoint.from(mContext), () -> ChannelGroupFilterDataEntryPoint.from(mContext));
-        mCollaborationsData = CollaborationsData.instance(mContext);
+        mCollaborationsData = CollaborationsDataEntryPoint.from(mContext);
         setMode(mCollaborationsData, CollaborationsData.MODE_SHOW);
         mCollaborationManager.resetForTesting(this::search);
 

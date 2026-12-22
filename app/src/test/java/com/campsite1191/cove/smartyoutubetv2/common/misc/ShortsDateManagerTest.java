@@ -15,6 +15,7 @@ import com.campsite1191.cove.config.prefs.CollaborationsData;
 import com.campsite1191.cove.config.prefs.MainUIData;
 import com.campsite1191.cove.config.prefs.OldVideosData;
 import com.campsite1191.cove.config.prefs.WatchLaterData;
+import com.campsite1191.cove.di.CollaborationsDataEntryPoint;
 import com.campsite1191.cove.di.MembersDataEntryPoint;
 import com.campsite1191.cove.di.WatchLaterDataEntryPoint;
 import com.campsite1191.cove.di.ChannelGroupFilterDataEntryPoint;
@@ -330,7 +331,7 @@ public class ShortsDateManagerTest {
      * Nothing else holds the cards (see HiddenVideoResolver)
      */
     private void disableOtherLookups() {
-        CollaborationsData.instance(mContext).setMode(CollaborationsData.MODE_SHOW);
+        CollaborationsDataEntryPoint.from(mContext).setMode(CollaborationsData.MODE_SHOW);
         WatchLaterDataEntryPoint.from(mContext).setMode(WatchLaterData.MODE_SHOW);
         AiSListFilterData aiSListData = AiSListFilterData.instance(mContext);
 

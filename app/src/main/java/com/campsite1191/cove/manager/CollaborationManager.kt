@@ -24,6 +24,7 @@ import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import dagger.Lazy
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -38,7 +39,12 @@ import javax.inject.Singleton
  * Only the English "and" is known: in another app language no collaboration is found.
  */
 @Singleton
-class CollaborationManager @Inject constructor(@ApplicationContext private val mContext: Context) {
+class CollaborationManager @Inject constructor(
+    @ApplicationContext private val mContext: Context,
+    // Lazy: the app preferences reach the media service manager, which needs this manager's consumer, HiddenVideoResolver,
+    // and the collaborations' data reads the app preferences
+    private val mCollaborationsData: Lazy<CollaborationsData>,
+) {
     private val mNamesFile: File = File(FileHelpers.getFilesDir(mContext), NAMES_FILE)
     private var mChannelSearch: ChannelSearch = ChannelSearch { query ->
         YouTubeServiceManager.instance().getContentService().getChannelNamesObserve(query)
@@ -131,11 +137,8 @@ class CollaborationManager @Inject constructor(@ApplicationContext private val m
         return getData().isMarkingEnabled(sectionId)
     }
 
-    /**
-     * Not kept, like in OldVideoFilter: after CollaborationsData.resetInstanceForTesting a kept one would be stale
-     */
     private fun getData(): CollaborationsData {
-        return CollaborationsData.instance(mContext)
+        return mCollaborationsData.get()
     }
 
     /**

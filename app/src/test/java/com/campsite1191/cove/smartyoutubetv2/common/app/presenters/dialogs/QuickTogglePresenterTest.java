@@ -17,6 +17,7 @@ import com.campsite1191.cove.config.prefs.SectionFilterData;
 import com.campsite1191.cove.config.prefs.StreamedData;
 import com.campsite1191.cove.config.prefs.WatchLaterData;
 import com.campsite1191.cove.di.ChannelGroupFilterDataEntryPoint;
+import com.campsite1191.cove.di.CollaborationsDataEntryPoint;
 import com.campsite1191.cove.di.HomeRowsDataEntryPoint;
 import com.campsite1191.cove.di.WatchLaterDataEntryPoint;
 import com.campsite1191.cove.di.QuickTogglePresenterEntryPoint;
@@ -172,7 +173,7 @@ public class QuickTogglePresenterTest {
     @Test
     public void severalQuickTogglesOpenThePanel() {
         enableHiding(StreamedData.instance(getContext()));
-        enableHiding(CollaborationsData.instance(getContext()));
+        enableHiding(CollaborationsDataEntryPoint.from(getContext()));
         OldVideosData.instance(getContext()).setQuickToggleEnabled(true);
 
         QuickTogglePresenter presenter = getPresenter();
@@ -190,7 +191,7 @@ public class QuickTogglePresenterTest {
      */
     @Test
     public void stateFollowsTheFilter() {
-        CollaborationsData data = CollaborationsData.instance(getContext());
+        CollaborationsData data = CollaborationsDataEntryPoint.from(getContext());
         enableHiding(data);
 
         QuickTogglePresenter presenter = getPresenter();
@@ -212,7 +213,7 @@ public class QuickTogglePresenterTest {
      */
     @Test
     public void homeFollowsTheSectionsOfItsRows() {
-        CollaborationsData data = CollaborationsData.instance(getContext());
+        CollaborationsData data = CollaborationsDataEntryPoint.from(getContext());
         HomeRowsData homeRows = HomeRowsDataEntryPoint.from(getContext());
         BrowseSection home = new BrowseSection(MediaGroup.TYPE_HOME, "Home", BrowseSection.TYPE_ROW, 0);
         BrowseSection subscriptions = new BrowseSection(MediaGroup.TYPE_SUBSCRIPTIONS, "Subscriptions", BrowseSection.TYPE_GRID, 0);
@@ -253,7 +254,7 @@ public class QuickTogglePresenterTest {
         Context context = getContext();
 
         for (SectionFilterData data : new SectionFilterData[] {WatchLaterDataEntryPoint.from(context), StreamedData.instance(context),
-                CollaborationsData.instance(context)}) {
+                CollaborationsDataEntryPoint.from(context)}) {
             data.setMode(SectionFilterData.MODE_MARK);
             data.setQuickToggleEnabled(false);
             data.setQuickToggleHiding(true);

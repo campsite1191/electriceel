@@ -13,7 +13,7 @@ import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.presenter.service.SidebarService
 import com.campsite1191.cove.config.prefs.CategoryFilterData
-import com.campsite1191.cove.config.prefs.CollaborationsData
+import com.campsite1191.cove.di.CollaborationsDataEntryPoint
 import com.campsite1191.cove.config.prefs.ExploreTopicsData
 import com.campsite1191.cove.config.prefs.FilterExclusionData
 import com.campsite1191.cove.config.prefs.SectionFilterData
@@ -254,7 +254,7 @@ class SectionFilterSettingsPresenter private constructor(
         @JvmStatic
         fun collaborations(context: Context): SectionFilterSettingsPresenter =
             SectionFilterSettingsPresenter(
-                context, CollaborationsData.instance(context), R.string.collaborations,
+                context, CollaborationsDataEntryPoint.from(context), R.string.collaborations,
                 R.string.collaborations_show, R.string.collaborations_mark, R.string.collaborations_mark_desc, R.string.collaborations_hide,
                 true, true, FilterExclusionData.FILTER_COLLABORATIONS, true
             )

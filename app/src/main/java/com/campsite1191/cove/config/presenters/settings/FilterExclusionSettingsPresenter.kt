@@ -7,7 +7,7 @@ import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
-import com.campsite1191.cove.config.prefs.CollaborationsData
+import com.campsite1191.cove.di.CollaborationsDataEntryPoint
 import com.campsite1191.cove.config.prefs.FilterExclusionData
 import com.campsite1191.cove.config.prefs.SectionFilterData
 import com.campsite1191.cove.config.prefs.StreamedData
@@ -83,7 +83,7 @@ class FilterExclusionSettingsPresenter private constructor(context: Context) : B
         }
 
         private fun getFilterData(context: Context, filter: Int): SectionFilterData = when (filter) {
-            FilterExclusionData.FILTER_COLLABORATIONS -> CollaborationsData.instance(context)
+            FilterExclusionData.FILTER_COLLABORATIONS -> CollaborationsDataEntryPoint.from(context)
             FilterExclusionData.FILTER_WATCH_LATER -> WatchLaterDataEntryPoint.from(context)
             else -> StreamedData.instance(context)
         }
