@@ -23,6 +23,7 @@ import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.config.prefs.SentenceSubtitlesData
 import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
+import com.campsite1191.cove.di.SentenceSubtitlesDataEntryPoint
 import com.campsite1191.cove.util.Utils
 
 /**
@@ -37,7 +38,7 @@ import com.campsite1191.cove.util.Utils
  * A second track's file is shown under the first's subtitles the same way, if set (see #setSecond, SecondSubtitles).
  */
 class SentenceSubtitles(context: Context) : SubtitleDecoderFactory, OnDataChange, TextOutput {
-    private val data = SentenceSubtitlesData.instance(context)
+    private val data = SentenceSubtitlesDataEntryPoint.from(context)
 
     // Written on the playback thread once there's a player (see #onDataChange), and read there. The decoders read it too, to make
     // the sentences ahead.

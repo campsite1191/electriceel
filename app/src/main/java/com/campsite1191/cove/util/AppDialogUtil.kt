@@ -41,11 +41,11 @@ import com.campsite1191.cove.manager.WatchLaterManager
 import com.campsite1191.cove.di.WatchLaterEntryPoint
 import com.campsite1191.cove.di.CaptionStylesDataEntryPoint
 import com.campsite1191.cove.di.CensoredWordsDataEntryPoint
+import com.campsite1191.cove.di.SentenceSubtitlesDataEntryPoint
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.config.prefs.PlayerTweaksData
-import com.campsite1191.cove.config.prefs.SentenceSubtitlesData
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.playlist.impl.YouTubePlaylistInfo
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeMediaItemService
@@ -486,7 +486,7 @@ class AppDialogUtil private constructor() {
 
         @JvmStatic
         fun createSentenceSubtitlesOption(context: Context): OptionItem {
-            val data = SentenceSubtitlesData.instance(context)
+            val data = SentenceSubtitlesDataEntryPoint.from(context)
             return UiOptionItem.from(
                 context.getString(R.string.subtitle_sentences),
                 context.getString(R.string.subtitle_sentences_desc),

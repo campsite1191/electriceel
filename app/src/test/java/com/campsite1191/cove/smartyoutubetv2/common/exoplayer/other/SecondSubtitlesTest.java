@@ -14,6 +14,9 @@ import androidx.media3.exoplayer.text.TextRenderer;
 import androidx.media3.common.MimeTypes;
 import androidx.media3.common.util.Util;
 
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
+
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
@@ -44,6 +47,14 @@ public class SecondSubtitlesTest {
             "WEBVTT\n\n"
                     + "00:00:01.000 --> 00:00:03.000\nHallo.\n\n"
                     + "00:00:04.000 --> 00:00:07.000\nWie geht es dir?\n\n";
+
+    @Before
+    public void setUp() {
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
+        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
+    }
 
     @Test
     public void merged_hasTheEventsOfBoth_eachOnce() throws Exception {
