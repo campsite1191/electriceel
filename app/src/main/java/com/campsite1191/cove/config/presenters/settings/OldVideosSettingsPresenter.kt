@@ -7,26 +7,34 @@ import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.presenter.service.SidebarService
 import com.campsite1191.cove.manager.OldVideoFilter
-import com.campsite1191.cove.di.OldVideosDataEntryPoint
 import com.campsite1191.cove.config.prefs.OldVideosData
 import com.campsite1191.cove.config.prefs.SectionFilterData
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * The Hide videos older than menu of the Hide content setting
  */
-class OldVideosSettingsPresenter private constructor(context: Context) : BasePresenter<Void>(context) {
-    private val mSidebarService: SidebarService = getSidebarService()
+@Singleton
+class OldVideosSettingsPresenter @Inject constructor(
+    @ApplicationContext context: Context,
+    private val mSidebarService: SidebarService,
+    private val mAppDialogPresenter: AppDialogPresenter,
+    private val mOldVideosData: OldVideosData,
+) : BasePresenter<Void>(context) {
 
     /**
      * The periods are radio buttons. Pressing the checked one turns the filter off and keeps the period for the quick toggle.
      */
     fun show() {
-        AppDialogEntryPoint.from(context).showPanel(
+        // The caller's context localizes the panel it opens (see BasePresenter.context)
+        mAppDialogPresenter.context = context
+        mAppDialogPresenter.showPanel(
             context!!.getString(R.string.hide_old_videos),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -41,7 +49,7 @@ class OldVideosSettingsPresenter private constructor(context: Context) : BasePre
      * The rows of the panel show shows (see SettingsPanel)
      */
     fun appendRows(presenter: SettingsRows) {
-        val data: OldVideosData = OldVideosDataEntryPoint.from(context!!)
+        val data: OldVideosData = mOldVideosData
 
         val periods = mutableListOf<OptionItem>()
 
@@ -96,8 +104,10 @@ class OldVideosSettingsPresenter private constructor(context: Context) : BasePre
      * (see SectionFilterData.SECTION_CHANNEL_GROUPS)
      */
     private fun showOldVideosSectionsMenu() {
-        val presenter: AppDialogPresenter = AppDialogEntryPoint.from(context)
-        val data: OldVideosData = OldVideosDataEntryPoint.from(context!!)
+        // The caller's context localizes the dialog it opens (see BasePresenter.context)
+        mAppDialogPresenter.context = context
+        val presenter: AppDialogPresenter = mAppDialogPresenter
+        val data: OldVideosData = mOldVideosData
 
         val options = mutableListOf<OptionItem>()
 
@@ -124,9 +134,4 @@ class OldVideosSettingsPresenter private constructor(context: Context) : BasePre
             { option -> data.setSectionEnabled(sectionId, option.isSelected()) },
             data.isSectionEnabled(sectionId)
         )
-
-    companion object {
-        @JvmStatic
-        fun instance(context: Context): OldVideosSettingsPresenter = OldVideosSettingsPresenter(context)
-    }
 }

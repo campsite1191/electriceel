@@ -34,6 +34,7 @@ class HideContentSettingsPresenter @Inject constructor(
     private val mDuplicatesData: DuplicatesData,
     private val mOpenedVideosData: OpenedVideosData,
     private val mKeywordFilterSettingsPresenter: KeywordFilterSettingsPresenter,
+    private val mOldVideosSettingsPresenter: OldVideosSettingsPresenter,
 ) : BasePresenter<Void>(context) {
     // Still a legacy singleton: MediaServiceData isn't in the Hilt graph yet
     private val mMediaServiceData: MediaServiceData = MediaServiceData.instance()
@@ -71,8 +72,15 @@ class HideContentSettingsPresenter @Inject constructor(
         options.add(
             createMenuItem(
                 R.string.hide_old_videos,
-                Runnable { OldVideosSettingsPresenter.instance(context!!).show() },
-                settingsPanel { rows -> OldVideosSettingsPresenter.instance(context!!).appendRows(rows) }
+                Runnable {
+                    // The card's context localizes the panel it opens (see BasePresenter.context)
+                    mOldVideosSettingsPresenter.context = context
+                    mOldVideosSettingsPresenter.show()
+                },
+                settingsPanel { rows ->
+                    mOldVideosSettingsPresenter.context = context
+                    mOldVideosSettingsPresenter.appendRows(rows)
+                }
             )
         )
         options.add(
