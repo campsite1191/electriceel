@@ -10,7 +10,7 @@ import com.campsite1191.cove.di.AccountSettingsPresenterEntryPoint
 import com.campsite1191.cove.di.AboutSettingsPresenterEntryPoint
 import com.campsite1191.cove.di.ContentFilteringSettingsPresenterEntryPoint
 import com.campsite1191.cove.di.MainUISectionSettingsPresenterEntryPoint
-import com.campsite1191.cove.config.presenters.settings.PlayerSectionSettingsPresenter
+import com.campsite1191.cove.di.PlayerSectionSettingsPresenterEntryPoint
 import com.campsite1191.cove.config.presenters.settings.SearchSectionSettingsPresenter
 import com.campsite1191.cove.config.presenters.settings.SystemSectionSettingsPresenter
 import com.campsite1191.cove.playback.exoplayer.selector.ExoFormatItem
@@ -36,9 +36,10 @@ class AppDataSourceManager private constructor() {
         settingItems.add(SettingsItem(
             context.getString(R.string.settings_content_filtering), Runnable { contentFilteringSettingsPresenter.show() }, R.drawable.settings_content_filtering)
             .setCards(contentFilteringSettingsPresenter))
+        val playerSectionSettingsPresenter = PlayerSectionSettingsPresenterEntryPoint.from(context)
         settingItems.add(SettingsItem(
-            context.getString(R.string.settings_player), Runnable { PlayerSectionSettingsPresenter.instance(context).show() }, R.drawable.settings_player)
-            .setCards(PlayerSectionSettingsPresenter.instance(context)))
+            context.getString(R.string.settings_player), Runnable { playerSectionSettingsPresenter.show() }, R.drawable.settings_player)
+            .setCards(playerSectionSettingsPresenter))
         settingItems.add(SettingsItem(
             context.getString(R.string.settings_search), Runnable { SearchSectionSettingsPresenter.instance(context).show() }, R.drawable.settings_search)
             .setCards(SearchSectionSettingsPresenter.instance(context)))
