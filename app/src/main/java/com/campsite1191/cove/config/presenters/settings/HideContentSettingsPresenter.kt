@@ -19,7 +19,7 @@ import com.campsite1191.cove.config.prefs.ChannelGroupFilterData
 import com.campsite1191.cove.config.prefs.DuplicatesData
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.HideContentData
-import com.campsite1191.cove.config.prefs.OpenedVideosData
+import com.campsite1191.cove.di.OpenedVideosDataEntryPoint
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 
 /**
@@ -267,7 +267,7 @@ class HideContentSettingsPresenter private constructor(context: Context) : BaseP
                 channelGroups.isWatchedHidden()
             )
         )
-        val openedVideos: OpenedVideosData = OpenedVideosData.instance(context!!)
+        val openedVideos = OpenedVideosDataEntryPoint.from(context!!)
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.hide_opened_videos),

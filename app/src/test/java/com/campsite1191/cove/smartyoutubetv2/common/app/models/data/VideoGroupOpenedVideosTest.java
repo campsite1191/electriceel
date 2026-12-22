@@ -8,6 +8,7 @@ import com.campsite1191.cove.util.prefs.GlobalPreferences;
 import com.campsite1191.cove.playback.models.service.VideoStateService;
 import com.campsite1191.cove.playback.models.service.VideoStateService.State;
 import com.campsite1191.cove.config.prefs.OpenedVideosData;
+import com.campsite1191.cove.di.OpenedVideosDataEntryPoint;
 import com.campsite1191.cove.util.Utils;
 
 import org.junit.After;
@@ -38,8 +39,11 @@ public class VideoGroupOpenedVideosTest {
     @Before
     public void setUp() {
         Context context = RuntimeEnvironment.getApplication();
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
         GlobalPreferences.instance(context);
-        mData = OpenedVideosData.instance(context);
+        mData = OpenedVideosDataEntryPoint.from(context);
         mStateService = VideoStateService.instance(context);
     }
 

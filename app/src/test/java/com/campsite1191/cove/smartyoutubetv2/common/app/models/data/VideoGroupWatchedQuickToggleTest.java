@@ -10,6 +10,7 @@ import com.campsite1191.cove.playback.models.service.VideoStateService;
 import com.campsite1191.cove.playback.models.service.VideoStateService.State;
 import com.campsite1191.cove.config.prefs.ChannelGroupFilterData;
 import com.campsite1191.cove.config.prefs.OpenedVideosData;
+import com.campsite1191.cove.di.OpenedVideosDataEntryPoint;
 import com.campsite1191.cove.util.Utils;
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData;
 
@@ -50,7 +51,7 @@ public class VideoGroupWatchedQuickToggleTest {
         GlobalPreferences.instance(context);
         mMediaServiceData = MediaServiceData.instance();
         mChannelGroupData = ChannelGroupFilterDataEntryPoint.from(context);
-        mOpenedVideosData = OpenedVideosData.instance(context);
+        mOpenedVideosData = OpenedVideosDataEntryPoint.from(context);
         mStateService = VideoStateService.instance(context);
     }
 

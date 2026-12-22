@@ -96,6 +96,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
     @Inject lateinit var watchLaterData: WatchLaterData
     @Inject lateinit var collaborationsData: CollaborationsData
     @Inject lateinit var oldVideosData: OldVideosData
+    @Inject lateinit var openedVideosData: OpenedVideosData
     @Inject lateinit var streamedData: StreamedData
     @Inject lateinit var hideContentData: HideContentData
     private lateinit var shellView: ComposeView
@@ -218,7 +219,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
         collaborationsData.setOnChange(onQuickToggleChange)
         // The watched quick toggle waits for a watched option, some of them are here
         channelGroupFilterData.setOnChange(onQuickToggleChange)
-        OpenedVideosData.instance(context).setOnChange(onQuickToggleChange)
+        openedVideosData.setOnChange(onQuickToggleChange)
         updateBadge()
 
         return root

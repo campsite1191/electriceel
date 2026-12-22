@@ -1,6 +1,8 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.di.OpenedVideosDataEntryPoint;
 import com.campsite1191.cove.util.Utils;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
 
 import org.junit.After;
 import org.junit.Before;
@@ -19,6 +21,10 @@ import static org.junit.Assert.assertTrue;
 public class OpenedVideosDataTest {
     @Before
     public void setUp() {
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
+        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
         getPrefs().onAccountChanged(null); // the anonymous account
         clearSaved();
     }
@@ -39,7 +45,7 @@ public class OpenedVideosDataTest {
     public void valueSurvivesRestart() {
         getData().setHidden(true);
         ShadowLooper.shadowMainLooper().idle(); // saved right away
-        OpenedVideosData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the saved values again: what the next start does
 
         assertTrue(getData().isHidden());
     }
@@ -65,7 +71,7 @@ public class OpenedVideosDataTest {
 
     private static void clearSaved() {
         TestAccounts.clearSaved(getPrefs(), OpenedVideosData.class.getSimpleName());
-        OpenedVideosData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the cleared values again
     }
 
     private static AppPrefs getPrefs() {
@@ -73,6 +79,6 @@ public class OpenedVideosDataTest {
     }
 
     private static OpenedVideosData getData() {
-        return OpenedVideosData.instance(RuntimeEnvironment.getApplication());
+        return OpenedVideosDataEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 }

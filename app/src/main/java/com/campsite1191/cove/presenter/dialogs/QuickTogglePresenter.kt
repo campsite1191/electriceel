@@ -45,6 +45,7 @@ class QuickTogglePresenter @Inject constructor(
     private val watchLaterData: WatchLaterData,
     private val collaborationsData: CollaborationsData,
     private val oldVideosData: OldVideosData,
+    private val openedVideosData: OpenedVideosData,
     private val streamedData: StreamedData,
     private val hideContentData: HideContentData,
 ) : BasePresenter<Void>(context) {
@@ -297,7 +298,7 @@ class QuickTogglePresenter @Inject constructor(
         return data.isContentHiddenInSettings(MediaServiceData.CONTENT_WATCHED_HOME) ||
             data.isContentHiddenInSettings(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS) ||
             channelGroupFilterData.isWatchedHidden() ||
-            OpenedVideosData.instance(context).isHidden
+            openedVideosData.isHidden
     }
 
     /**

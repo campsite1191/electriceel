@@ -43,7 +43,7 @@ import com.campsite1191.cove.config.prefs.HiddenVideosData
 import com.campsite1191.cove.config.prefs.HomeRowsData.Row
 import com.campsite1191.cove.config.prefs.KeywordFilterData
 import com.campsite1191.cove.di.MembersDataEntryPoint
-import com.campsite1191.cove.config.prefs.OpenedVideosData
+import com.campsite1191.cove.di.OpenedVideosDataEntryPoint
 import com.campsite1191.cove.config.prefs.SectionFilterData
 import com.campsite1191.cove.di.ShowsDataEntryPoint
 import com.campsite1191.cove.di.StreamedDataEntryPoint
@@ -997,7 +997,7 @@ class VideoGroup {
         val context = GlobalPreferences.context()
         // No context before the app is initialized (GlobalPreferences)
         if (video.isChapter || video.videoId == null || video.isLive || context == null
-            || !OpenedVideosData.instance(context).isHidden || !isOpenedVideoSection()
+            || !OpenedVideosDataEntryPoint.from(context).isHidden || !isOpenedVideoSection()
             || MediaServiceData.instance().isWatchedQuickToggleShowing()
         ) {
             return false

@@ -12,7 +12,6 @@ import com.campsite1191.cove.config.prefs.GeneralData;
 import com.campsite1191.cove.config.prefs.HideContentData;
 import com.campsite1191.cove.config.prefs.HomeRowsData;
 import com.campsite1191.cove.config.prefs.OldVideosData;
-import com.campsite1191.cove.config.prefs.OpenedVideosData;
 import com.campsite1191.cove.config.prefs.SectionFilterData;
 import com.campsite1191.cove.config.prefs.WatchLaterData;
 import com.campsite1191.cove.di.StreamedDataEntryPoint;
@@ -21,6 +20,7 @@ import com.campsite1191.cove.di.CollaborationsDataEntryPoint;
 import com.campsite1191.cove.di.HideContentDataEntryPoint;
 import com.campsite1191.cove.di.HomeRowsDataEntryPoint;
 import com.campsite1191.cove.di.OldVideosDataEntryPoint;
+import com.campsite1191.cove.di.OpenedVideosDataEntryPoint;
 import com.campsite1191.cove.di.WatchLaterDataEntryPoint;
 import com.campsite1191.cove.di.QuickTogglePresenterEntryPoint;
 import com.campsite1191.cove.util.Utils;
@@ -128,7 +128,7 @@ public class QuickTogglePresenterTest {
                 () -> MediaServiceData.instance().setContentHidden(MediaServiceData.CONTENT_WATCHED_HOME, true),
                 () -> MediaServiceData.instance().setContentHidden(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS, true),
                 () -> ChannelGroupFilterDataEntryPoint.from(getContext()).setWatchedHidden(true),
-                () -> OpenedVideosData.instance(getContext()).setHidden(true)
+                () -> OpenedVideosDataEntryPoint.from(getContext()).setHidden(true)
         };
 
         for (int i = 0; i < options.length; i++) {
@@ -288,7 +288,7 @@ public class QuickTogglePresenterTest {
 
         HideContentDataEntryPoint.from(context).setContentHidden(MediaServiceData.CONTENT_WATCHED_ALL, false);
         ChannelGroupFilterDataEntryPoint.from(context).setWatchedHidden(false);
-        OpenedVideosData.instance(context).setHidden(false);
+        OpenedVideosDataEntryPoint.from(context).setHidden(false);
     }
 
     private static QuickTogglePresenter getPresenter() {

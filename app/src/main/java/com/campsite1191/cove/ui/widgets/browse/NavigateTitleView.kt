@@ -42,7 +42,7 @@ import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.di.HideContentDataEntryPoint
 import com.campsite1191.cove.di.OldVideosDataEntryPoint
-import com.campsite1191.cove.config.prefs.OpenedVideosData
+import com.campsite1191.cove.di.OpenedVideosDataEntryPoint
 import com.campsite1191.cove.di.StreamedDataEntryPoint
 import com.campsite1191.cove.di.WatchLaterDataEntryPoint
 import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
@@ -205,7 +205,7 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
         CollaborationsDataEntryPoint.from(context).setOnChange(onQuickToggleChange)
         // The watched quick toggle waits for a watched option, some of them are here
         ChannelGroupFilterDataEntryPoint.from(context).setOnChange(onQuickToggleChange)
-        OpenedVideosData.instance(context).setOnChange(onQuickToggleChange)
+        OpenedVideosDataEntryPoint.from(context).setOnChange(onQuickToggleChange)
 
         initDone = true
     }
