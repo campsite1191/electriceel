@@ -12,9 +12,9 @@
         app:layout_viewType="main">
     </com.campsite1191.cove.ui.widgets.complexcardview.ComplexImageView>
 
-    <androidx.leanback.widget.NonOverlappingRelativeLayout
+    <RelativeLayout
         android:id="@+id/info_field"
         style="?attr/imageCardViewInfoAreaStyle">
-    </androidx.leanback.widget.NonOverlappingRelativeLayout>
+    </RelativeLayout>
 
 </merge>
