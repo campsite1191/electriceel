@@ -2,8 +2,10 @@ package com.campsite1191.cove.config.prefs;
 
 import android.util.Pair;
 
+import com.campsite1191.cove.di.BlockedChannelDataEntryPoint;
 import com.campsite1191.cove.util.helpers.Helpers;
 import com.campsite1191.cove.util.Utils;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
 
 import org.junit.After;
 import org.junit.Before;
@@ -34,6 +36,10 @@ public class BlockedChannelDataTest {
 
     @Before
     public void setUp() {
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
+        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
         getPrefs().onAccountChanged(null); // the anonymous account
         clearSaved();
     }
@@ -184,7 +190,8 @@ public class BlockedChannelDataTest {
         data.addChannel(OTHER_NEWS_ID, "News");
         data.addChannel(null, "Gaming");
         data.persistPendingData();
-        BlockedChannelData.resetInstanceForTesting();
+        // Reads the saved values again: what the next start does
+        data.onProfileChanged();
 
         BlockedChannelData restored = getData();
 
@@ -202,13 +209,13 @@ public class BlockedChannelDataTest {
         List<String> channels = Collections.singletonList(Helpers.mergeObj(NEWS_ID, "News Daily"));
         getPrefs().setProfileData(BlockedChannelData.BLOCKED_CHANNEL_DATA,
                 Helpers.mergeData(channels, Collections.singletonMap(NEWS_ID, "News")));
-        BlockedChannelData.resetInstanceForTesting();
+        getData().onProfileChanged();
 
         assertEquals(Collections.singletonList(new Pair<>(NEWS_ID, "News Daily")), getData().getChannelIdsWithNames());
 
         getPrefs().setProfileData(BlockedChannelData.BLOCKED_CHANNEL_DATA,
                 Helpers.mergeData(channels, Collections.singletonMap(OTHER_NEWS_ID, "News")));
-        BlockedChannelData.resetInstanceForTesting();
+        getData().onProfileChanged();
 
         assertEquals(2, getData().getChannelCount());
     }
@@ -292,7 +299,7 @@ public class BlockedChannelDataTest {
 
     private static void clearSaved() {
         TestAccounts.clearSaved(getPrefs(), BlockedChannelData.BLOCKED_CHANNEL_DATA);
-        BlockedChannelData.resetInstanceForTesting();
+        getData().onProfileChanged();
     }
 
     private static AppPrefs getPrefs() {
@@ -300,6 +307,6 @@ public class BlockedChannelDataTest {
     }
 
     private static BlockedChannelData getData() {
-        return BlockedChannelData.instance(RuntimeEnvironment.getApplication());
+        return BlockedChannelDataEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 }

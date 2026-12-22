@@ -10,13 +10,13 @@ import com.campsite1191.cove.model.SimpleMediaItem;
 import com.campsite1191.cove.model.Video;
 import com.campsite1191.cove.model.VideoGroup;
 import com.campsite1191.cove.config.prefs.AiSListFilterData;
-import com.campsite1191.cove.config.prefs.BlockedChannelData;
 import com.campsite1191.cove.config.prefs.ChannelGroupFilterData;
 import com.campsite1191.cove.config.prefs.CollaborationsData;
 import com.campsite1191.cove.config.prefs.MembersData;
 import com.campsite1191.cove.config.prefs.WatchLaterData;
 import com.campsite1191.cove.config.prefs.SectionFilterData;
 import com.campsite1191.cove.di.AiSListEntryPoint;
+import com.campsite1191.cove.di.BlockedChannelDataEntryPoint;
 import com.campsite1191.cove.di.BlockedChannelManagerEntryPoint;
 import com.campsite1191.cove.di.CollaborationManagerEntryPoint;
 import com.campsite1191.cove.di.ShortsDateManagerEntryPoint;
@@ -128,7 +128,7 @@ public class HiddenVideoResolverTest {
         AiSListManager aiSListManager = AiSListEntryPoint.from(mContext);
         aiSListManager.setListsForTesting(new HashSet<>(Collections.singletonList(AI_HANDLE.toLowerCase())), Collections.emptySet());
         aiSListManager.setHandleLookupForTesting(this::lookupHandle);
-        BlockedChannelData.instance(mContext).clear();
+        BlockedChannelDataEntryPoint.from(mContext).clear();
         BlockedChannelManagerEntryPoint.from(mContext).resetForTesting(this::lookupHandle);
         MembersData.clearForTesting(mContext);
         mMembershipManager.resetForTesting(this::readMemberships, () -> "one@example.com");
@@ -140,7 +140,7 @@ public class HiddenVideoResolverTest {
         mCollaborationsData.setMode(CollaborationsData.MODE_SHOW);
         mWatchLaterData.setMode(WatchLaterData.MODE_SHOW);
         disableAiSList();
-        BlockedChannelData.instance(mContext).clear();
+        BlockedChannelDataEntryPoint.from(mContext).clear();
         MembersData.clearForTesting(mContext);
         ChannelGroupFilterData channelGroups = ChannelGroupFilterData.instance(mContext);
 
@@ -753,7 +753,7 @@ public class HiddenVideoResolverTest {
      */
     @Test
     public void renamedBlockedChannelNeverAppears() {
-        BlockedChannelData.instance(mContext).addChannel(NEWS_ID, NEWS);
+        BlockedChannelDataEntryPoint.from(mContext).addChannel(NEWS_ID, NEWS);
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
@@ -770,7 +770,7 @@ public class HiddenVideoResolverTest {
      */
     @Test
     public void otherChannelOfBlockedNameAppears() {
-        BlockedChannelData.instance(mContext).addChannel(NEWS_ID, NEWS);
+        BlockedChannelDataEntryPoint.from(mContext).addChannel(NEWS_ID, NEWS);
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
@@ -785,7 +785,7 @@ public class HiddenVideoResolverTest {
     public void cardOfBlockedNameIsHeldWhileItsVideoIsLookedUp() {
         TestSubject<Map<String, String>> fakeLookup = new TestSubject<>();
         BlockedChannelManagerEntryPoint.from(mContext).resetForTesting(videoId -> "fake".equals(videoId) ? fakeLookup : lookupHandle(videoId));
-        BlockedChannelData.instance(mContext).addChannel(NEWS_ID, NEWS);
+        BlockedChannelDataEntryPoint.from(mContext).addChannel(NEWS_ID, NEWS);
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
@@ -805,7 +805,7 @@ public class HiddenVideoResolverTest {
      */
     @Test
     public void blockedNameIsHiddenWhenTheLookupFails() {
-        BlockedChannelData.instance(mContext).addChannel(NEWS_ID, NEWS);
+        BlockedChannelDataEntryPoint.from(mContext).addChannel(NEWS_ID, NEWS);
         mIsNetworkDown = true;
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
@@ -822,7 +822,7 @@ public class HiddenVideoResolverTest {
      */
     @Test
     public void aiSListOffNeitherMarksNorHides() {
-        BlockedChannelData.instance(mContext).addChannel(NEWS_ID, NEWS);
+        BlockedChannelDataEntryPoint.from(mContext).addChannel(NEWS_ID, NEWS);
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 
@@ -839,7 +839,7 @@ public class HiddenVideoResolverTest {
      */
     @Test
     public void nothingIsLookedUpForChannelsBlockedByName() {
-        BlockedChannelData.instance(mContext).addChannel(null, NEWS);
+        BlockedChannelDataEntryPoint.from(mContext).addChannel(null, NEWS);
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
         List<MediaGroup> shown = new ArrayList<>();
 

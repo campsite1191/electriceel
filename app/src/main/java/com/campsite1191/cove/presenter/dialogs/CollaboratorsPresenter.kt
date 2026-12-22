@@ -35,6 +35,7 @@ class CollaboratorsPresenter @Inject constructor(
     private val dialogPresenter: AppDialogPresenter,
     private val mediaItemService: MediaItemService,
     private val blockedChannelManager: BlockedChannelManager,
+    private val blockedChannelData: BlockedChannelData,
     private val subscriptionsManager: SubscriptionsManager,
     // Lazy: the browse presenter holds the video menu presenter, which holds this one
     private val browsePresenter: Provider<BrowsePresenter>,
@@ -179,7 +180,7 @@ class CollaboratorsPresenter @Inject constructor(
      * go too (see BlockedChannelManager.isBlocked)
      */
     private fun toggleBlock(channel: Video, isBlocked: Boolean) {
-        val data = BlockedChannelData.instance(context)
+        val data = blockedChannelData
 
         if (isBlocked) {
             blockedChannelManager.unblock(channel)

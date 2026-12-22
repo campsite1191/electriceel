@@ -43,6 +43,7 @@ class AiSListReportPresenter @Inject constructor(
     // Lazy: the browse presenter holds the video menu presenter, which holds this one
     private val browsePresenter: Provider<BrowsePresenter>,
     private val serviceManager: MediaServiceManager,
+    private val blockedChannelData: BlockedChannelData,
 ) : BasePresenter<Void>(context) {
     private val filterData: AiSListFilterData = AiSListFilterData.instance(context)
     private var action: Job? = null
@@ -207,7 +208,7 @@ class AiSListReportPresenter @Inject constructor(
 
         blockedChannelManager.block(video)
 
-        if (BlockedChannelData.instance(requireContext()).getChannelCount() == 1) { // show on add first channel
+        if (blockedChannelData.getChannelCount() == 1) { // show on add first channel
             browsePresenter.get().also { it.context = requireContext() }
                 .enableSection(MediaGroup.TYPE_BLOCKED_CHANNELS, true)
         }

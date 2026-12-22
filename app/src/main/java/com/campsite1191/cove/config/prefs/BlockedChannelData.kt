@@ -1,20 +1,23 @@
 package com.campsite1191.cove.config.prefs
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Pair
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
 import com.campsite1191.cove.config.prefs.common.PendingSave
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Comparator
 import java.util.TreeSet
 import java.util.concurrent.CopyOnWriteArrayList
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * The channels are matched by the channel id, by the name only when there's no channel id to compare (see Channel#matches).<br></br>
  * Read for each video of the rows, maybe off the main thread, so the channels are read and changed under the lock.
  */
-class BlockedChannelData private constructor(context: Context) : ProfileChangeListener {
+@Singleton
+class BlockedChannelData @Inject constructor(@ApplicationContext context: Context) : ProfileChangeListener {
     private val prefs: AppPrefs = AppPrefs.instance(context)
 
     // Alphabetical, as the Blocked channels section shows them. Two channels of the same name are two entries.
@@ -313,13 +316,6 @@ class BlockedChannelData private constructor(context: Context) : ProfileChangeLi
         const val BLOCKED_CHANNEL_DATA = "blocked_channel_data"
         private const val CHANNEL_ID_PREFIX = "UC"
 
-        @SuppressLint("StaticFieldLeak")
-        private var instance: BlockedChannelData? = null
-
-        @JvmStatic
-        fun instance(context: Context?): BlockedChannelData =
-            instance ?: BlockedChannelData(checkNotNull(context).applicationContext).also { instance = it }
-
         /**
          * A channel's id ("UC..."), not a playlist page's ("VL...")
          */
@@ -341,14 +337,6 @@ class BlockedChannelData private constructor(context: Context) : ProfileChangeLi
             }
 
             return channel1.channelId.compareTo(channel2.channelId)
-        }
-
-        /**
-         * The next instance reads the saved values again
-         */
-        @JvmStatic
-        fun resetInstanceForTesting() {
-            instance = null
         }
     }
 }

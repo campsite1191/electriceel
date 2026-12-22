@@ -114,6 +114,7 @@ class BrowsePresenter @Inject constructor(
     private val mSidebarService: SidebarService,
     // A new filter for each section load: the rows of one load share it, other loads don't
     private val mDuplicateFilterProvider: Provider<DuplicateFilter>,
+    private val blockedChannelData: BlockedChannelData,
 ) : BasePresenter<BrowseView>(context), SectionPresenter, VideoGroupPresenter, AccountChangeListener {
     private val mSections: MutableList<BrowseSection> = ArrayList()
     private val mErrorSections: MutableList<BrowseSection> = ArrayList()
@@ -473,7 +474,6 @@ class BrowsePresenter @Inject constructor(
      * for the name, and says when no channel or several have that name now (see BlockedChannelResolver).
      */
     private fun getBlockedChannels(): List<Video> {
-        val blockedChannelData = BlockedChannelData.instance(context)
         val videos: MutableList<Video> = ArrayList()
 
         for (entry in blockedChannelData.getChannelIdsWithNames()) {
@@ -524,7 +524,7 @@ class BrowsePresenter @Inject constructor(
             return
         }
 
-        val channels = BlockedChannelData.instance(context).getChannelIdsWithNames()
+        val channels = blockedChannelData.getChannelIdsWithNames()
 
         if (!isSameChannelNames(shown, channels)) {
             refresh(false)

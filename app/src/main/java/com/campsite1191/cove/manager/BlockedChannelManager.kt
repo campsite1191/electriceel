@@ -47,6 +47,7 @@ class BlockedChannelManager @Inject constructor(
     @ApplicationContext context: Context,
     // Lazy: the resolver is created when a channel is blocked, as before
     private val mBlockedChannelResolver: Lazy<BlockedChannelResolver>,
+    private val blockedChannelData: BlockedChannelData,
 ) {
     private val mContext: Context = context
 
@@ -305,7 +306,7 @@ class BlockedChannelManager @Inject constructor(
     }
 
     private fun getData(): BlockedChannelData {
-        return BlockedChannelData.instance(mContext)
+        return blockedChannelData
     }
 
     /**

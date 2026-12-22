@@ -74,6 +74,7 @@ class VideoMenuPresenter @Inject constructor(
     private val collaboratorsPresenter: CollaboratorsPresenter,
     private val generalData: GeneralData,
     private val hiddenVideosData: HiddenVideosData,
+    private val blockedChannelData: BlockedChannelData,
 ) : BaseMenuPresenter(context) {
     private var notInterestedAction: Job? = null
     private var subscribeAction: Job? = null
@@ -820,7 +821,7 @@ class VideoMenuPresenter @Inject constructor(
             callback.onItemAction(video, VideoMenuCallback.ACTION_REMOVE)
         }
         dialogPresenter.closeDialog()
-        showHideBlockedChannelsSection(BlockedChannelData.instance(context))
+        showHideBlockedChannelsSection(blockedChannelData)
     }
 
     /**

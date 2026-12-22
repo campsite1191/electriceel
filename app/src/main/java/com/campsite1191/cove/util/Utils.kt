@@ -80,7 +80,7 @@ import com.campsite1191.cove.playback.exoplayer.selector.track.MediaTrack
 import com.campsite1191.cove.manager.AppDataSourceManager
 import com.campsite1191.cove.manager.MotherActivity
 import com.campsite1191.cove.config.prefs.AiSListFilterData
-import com.campsite1191.cove.config.prefs.BlockedChannelData
+import com.campsite1191.cove.di.BlockedChannelDataEntryPoint
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.HiddenPrefs
 import com.campsite1191.cove.config.prefs.MainUIData
@@ -1488,7 +1488,7 @@ class Utils {
             GeneralDataEntryPoint.from(context).persistNow()
             val mediaServiceData = MediaServiceData.instance()
             mediaServiceData.persistNow()
-            BlockedChannelData.instance(context).persistNow()
+            BlockedChannelDataEntryPoint.from(context).persistNow()
             AiSListFilterData.instance(context).persistNow()
         }
     }

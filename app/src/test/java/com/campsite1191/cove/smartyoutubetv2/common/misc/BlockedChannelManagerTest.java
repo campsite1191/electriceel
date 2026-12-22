@@ -4,6 +4,7 @@ import android.content.Context;
 import android.util.Pair;
 
 import com.campsite1191.cove.di.AiSListEntryPoint;
+import com.campsite1191.cove.di.BlockedChannelDataEntryPoint;
 import com.campsite1191.cove.di.BlockedChannelManagerEntryPoint;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem;
 import com.campsite1191.cove.util.prefs.GlobalPreferences;
@@ -287,7 +288,7 @@ public class BlockedChannelManagerTest {
     }
 
     private BlockedChannelData getData() {
-        return BlockedChannelData.instance(mContext);
+        return BlockedChannelDataEntryPoint.from(mContext);
     }
 
     /**

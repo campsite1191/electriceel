@@ -55,7 +55,10 @@ import kotlinx.coroutines.flow.map
  * Used on the main thread.
  */
 @Singleton
-class BlockedChannelResolver @Inject constructor(@ApplicationContext context: Context) {
+class BlockedChannelResolver @Inject constructor(
+    @ApplicationContext context: Context,
+    private val blockedChannelData: BlockedChannelData,
+) {
     private val mContext: Context = context
     private val mScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val mFileDispatcher = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
@@ -444,7 +447,7 @@ class BlockedChannelResolver @Inject constructor(@ApplicationContext context: Co
         return check == null || isDue(check.checkedMs, RECHECK_MS, now)
     }
 
-    private fun getData(): BlockedChannelData = BlockedChannelData.instance(mContext)
+    private fun getData(): BlockedChannelData = blockedChannelData
 
     private fun scheduleSave() {
         Utils.postDelayed(mSave, SAVE_DELAY_MS)

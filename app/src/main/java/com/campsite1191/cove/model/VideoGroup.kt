@@ -32,7 +32,7 @@ import com.campsite1191.cove.manager.OldVideoFilter
 import com.campsite1191.cove.di.ShortsDateManagerEntryPoint
 import com.campsite1191.cove.manager.WatchLaterManager
 import com.campsite1191.cove.config.prefs.AiSListFilterData
-import com.campsite1191.cove.config.prefs.BlockedChannelData
+import com.campsite1191.cove.di.BlockedChannelDataEntryPoint
 import com.campsite1191.cove.config.prefs.ChannelGroupFilterData
 import com.campsite1191.cove.config.prefs.ExploreTopicsData
 import com.campsite1191.cove.config.prefs.FilterExclusionData
@@ -716,7 +716,7 @@ class VideoGroup {
             return false
         }
 
-        if (BlockedChannelData.instance(context).isEmpty) {
+        if (BlockedChannelDataEntryPoint.from(context).isEmpty) {
             return false
         }
 
