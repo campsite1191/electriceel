@@ -4,6 +4,7 @@ import com.campsite1191.cove.di.MediaServiceEntryPoint
 import android.content.Context
 import android.util.Log
 import androidx.annotation.VisibleForTesting
+import dagger.Lazy
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -33,7 +34,12 @@ import kotlinx.coroutines.flow.flow
  * later ones after [RETRY_PERIOD_MS].
  */
 @Singleton
-class MembershipManager @Inject constructor(@ApplicationContext private val mContext: Context) {
+class MembershipManager @Inject constructor(
+    @ApplicationContext private val mContext: Context,
+    // Lazy: the app preferences reach the media service manager, which needs this manager's consumer, HiddenVideoResolver,
+    // and the members' data reads the app preferences
+    private val mMembersData: Lazy<MembersData>,
+) {
     private var mLoader: Loader = Loader {
         YouTubeServiceManager.instance().getContentService().getMembershipChannelIdsObserve()
     }
@@ -62,11 +68,8 @@ class MembershipManager @Inject constructor(@ApplicationContext private val mCon
         fun getAccount(): String?
     }
 
-    /**
-     * Not kept: after MembersData.clearForTesting a kept one would be stale
-     */
     private fun getData(): MembersData {
-        return MembersData.instance(mContext)
+        return mMembersData.get()
     }
 
     /**

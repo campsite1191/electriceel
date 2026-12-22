@@ -10,6 +10,7 @@ import com.campsite1191.cove.model.SimpleMediaItem;
 import com.campsite1191.cove.model.Video;
 import com.campsite1191.cove.model.VideoGroup;
 import com.campsite1191.cove.config.prefs.AiSListFilterData;
+import com.campsite1191.cove.config.prefs.AppPrefs;
 import com.campsite1191.cove.config.prefs.ChannelGroupFilterData;
 import com.campsite1191.cove.config.prefs.CollaborationsData;
 import com.campsite1191.cove.config.prefs.MembersData;
@@ -21,6 +22,7 @@ import com.campsite1191.cove.di.BlockedChannelManagerEntryPoint;
 import com.campsite1191.cove.di.ChannelGroupFilterDataEntryPoint;
 import com.campsite1191.cove.di.CollaborationManagerEntryPoint;
 import com.campsite1191.cove.di.ShortsDateManagerEntryPoint;
+import com.campsite1191.cove.di.MembersDataEntryPoint;
 import com.campsite1191.cove.di.SubscriptionsEntryPoint;
 import com.campsite1191.cove.di.StreamedManagerEntryPoint;
 import com.campsite1191.cove.di.WatchLaterEntryPoint;
@@ -111,9 +113,9 @@ public class HiddenVideoResolverTest {
         // per application, so a stale context would resolve another manager than the one injected here.
         GlobalPreferences.sInstance = null;
         GlobalPreferences.instance(mContext);
-        mMembershipManager = new MembershipManager(mContext);
+        mMembershipManager = new MembershipManager(mContext, () -> MembersDataEntryPoint.from(mContext));
         mCollaborationManager = CollaborationManagerEntryPoint.from(mContext);
-        mHiddenVideoResolver = new HiddenVideoResolver(mContext, StreamedManagerEntryPoint.from(mContext), ShortsDateManagerEntryPoint.from(mContext), mMembershipManager, mCollaborationManager, () -> ChannelGroupFilterDataEntryPoint.from(mContext));
+        mHiddenVideoResolver = new HiddenVideoResolver(mContext, StreamedManagerEntryPoint.from(mContext), ShortsDateManagerEntryPoint.from(mContext), mMembershipManager, mCollaborationManager, () -> MembersDataEntryPoint.from(mContext), () -> ChannelGroupFilterDataEntryPoint.from(mContext));
         mCollaborationsData = CollaborationsData.instance(mContext);
         setMode(mCollaborationsData, CollaborationsData.MODE_SHOW);
         mCollaborationManager.resetForTesting(this::search);
@@ -132,7 +134,7 @@ public class HiddenVideoResolverTest {
         aiSListManager.setHandleLookupForTesting(this::lookupHandle);
         BlockedChannelDataEntryPoint.from(mContext).clear();
         BlockedChannelManagerEntryPoint.from(mContext).resetForTesting(this::lookupHandle);
-        MembersData.clearForTesting(mContext);
+        clearSavedMembersData();
         mMembershipManager.resetForTesting(this::readMemberships, () -> "one@example.com");
         SubscriptionsEntryPoint.from(mContext).resetForTesting(this::readSubscriptions, () -> "one@example.com");
     }
@@ -143,7 +145,7 @@ public class HiddenVideoResolverTest {
         mWatchLaterData.setMode(WatchLaterData.MODE_SHOW);
         disableAiSList();
         BlockedChannelDataEntryPoint.from(mContext).clear();
-        MembersData.clearForTesting(mContext);
+        clearSavedMembersData();
         ChannelGroupFilterData channelGroups = ChannelGroupFilterDataEntryPoint.from(mContext);
 
         for (int area = 0; area <= ChannelGroupFilterData.AREA_HOME_SUBSCRIPTIONS_ROW; area++) {
@@ -895,6 +897,16 @@ public class HiddenVideoResolverTest {
         }
 
         return TestFlows.just(HANDLES.get(videoId));
+    }
+
+    /**
+     * AppPrefs outlives the test, so do the saved values
+     */
+    private void clearSavedMembersData() {
+        AppPrefs prefs = AppPrefs.instance(mContext);
+        String key = MembersData.class.getSimpleName();
+        prefs.setData(key, "");
+        prefs.setData("anonymous_" + key, "");
     }
 
     private void disableAiSList() {

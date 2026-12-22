@@ -1,7 +1,9 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.di.MembersDataEntryPoint;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.util.Utils;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
 
 import org.junit.After;
 import org.junit.Before;
@@ -35,6 +37,10 @@ public class MembersDataTest {
 
     @Before
     public void setUp() {
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
+        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
         getPrefs().onAccountChanged(null); // the anonymous account
         clearSaved();
     }
@@ -264,7 +270,7 @@ public class MembersDataTest {
         getData().onMembershipsRead(Arrays.asList(CHANNEL, OTHER_CHANNEL));
         getData().setMode(MembersData.MODE_HIDE);
         ShadowLooper.shadowMainLooper().idle(); // saved right away
-        MembersData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the saved values again: what the next start does
 
         MembersData restored = getData();
 
@@ -299,7 +305,6 @@ public class MembersDataTest {
     private static void clearSaved() {
         TestAccounts.clearSaved(getPrefs(), MembersData.class.getSimpleName());
         TestAccounts.clearSaved(getPrefs(), ShowsData.class.getSimpleName());
-        MembersData.resetInstanceForTesting();
         ShowsData.resetInstanceForTesting();
     }
 
@@ -308,6 +313,6 @@ public class MembersDataTest {
     }
 
     private static MembersData getData() {
-        return MembersData.instance(RuntimeEnvironment.getApplication());
+        return MembersDataEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 }

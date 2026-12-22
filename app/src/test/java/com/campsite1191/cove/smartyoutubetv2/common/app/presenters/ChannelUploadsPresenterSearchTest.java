@@ -7,6 +7,7 @@ import androidx.annotation.Nullable;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem;
 import com.campsite1191.cove.util.prefs.GlobalPreferences;
+import com.campsite1191.cove.di.MembersDataEntryPoint;
 import com.campsite1191.cove.di.BrowseProcessorManagerEntryPoint;
 import com.campsite1191.cove.di.ChannelGroupFilterDataEntryPoint;
 import com.campsite1191.cove.di.CollaborationManagerEntryPoint;
@@ -74,7 +75,7 @@ public class ChannelUploadsPresenterSearchTest {
         mPresenter = new ChannelUploadsPresenter(RuntimeEnvironment.getApplication(),
                 VideoActionEntryPoint.from(RuntimeEnvironment.getApplication()),
                 MediaServiceEntryPoint.from(RuntimeEnvironment.getApplication()),
-                new HiddenVideoResolver(RuntimeEnvironment.getApplication(), StreamedManagerEntryPoint.from(RuntimeEnvironment.getApplication()), ShortsDateManagerEntryPoint.from(RuntimeEnvironment.getApplication()), new MembershipManager(RuntimeEnvironment.getApplication()), CollaborationManagerEntryPoint.from(RuntimeEnvironment.getApplication()), () -> ChannelGroupFilterDataEntryPoint.from(RuntimeEnvironment.getApplication())),
+                new HiddenVideoResolver(RuntimeEnvironment.getApplication(), StreamedManagerEntryPoint.from(RuntimeEnvironment.getApplication()), ShortsDateManagerEntryPoint.from(RuntimeEnvironment.getApplication()), new MembershipManager(RuntimeEnvironment.getApplication(), () -> MembersDataEntryPoint.from(RuntimeEnvironment.getApplication())), CollaborationManagerEntryPoint.from(RuntimeEnvironment.getApplication()), () -> MembersDataEntryPoint.from(RuntimeEnvironment.getApplication()), () -> ChannelGroupFilterDataEntryPoint.from(RuntimeEnvironment.getApplication())),
                 PlaylistOrderKeeperEntryPoint.from(RuntimeEnvironment.getApplication()),
                 VideoMenuPresenterEntryPoint.from(RuntimeEnvironment.getApplication()),
                 BrowseProcessorManagerEntryPoint.from(RuntimeEnvironment.getApplication()));

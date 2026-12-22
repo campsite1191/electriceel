@@ -16,11 +16,11 @@ import com.campsite1191.cove.config.prefs.CategoryFilterData
 import com.campsite1191.cove.config.prefs.CollaborationsData
 import com.campsite1191.cove.config.prefs.ExploreTopicsData
 import com.campsite1191.cove.config.prefs.FilterExclusionData
-import com.campsite1191.cove.config.prefs.MembersData
 import com.campsite1191.cove.config.prefs.SectionFilterData
 import com.campsite1191.cove.config.prefs.ShowsData
 import com.campsite1191.cove.config.prefs.StreamedData
 import com.campsite1191.cove.config.prefs.TopChannelsData
+import com.campsite1191.cove.di.MembersDataEntryPoint
 import com.campsite1191.cove.di.WatchLaterDataEntryPoint
 
 /**
@@ -281,7 +281,7 @@ class SectionFilterSettingsPresenter private constructor(
         @JvmStatic
         fun members(context: Context): SectionFilterSettingsPresenter =
             SectionFilterSettingsPresenter(
-                context, MembersData.instance(context), R.string.members,
+                context, MembersDataEntryPoint.from(context), R.string.members,
                 R.string.members_show, R.string.members_mark, R.string.members_mark_desc, R.string.members_hide,
                 true, true, 0, false
             )

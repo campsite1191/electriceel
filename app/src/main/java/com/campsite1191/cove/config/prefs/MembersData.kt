@@ -1,10 +1,12 @@
 package com.campsite1191.cove.config.prefs
 
 import android.content.Context
-import androidx.annotation.VisibleForTesting
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.util.helpers.Helpers
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.LinkedHashSet
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * Hides or marks the videos only the channel's members watch, now ("Members only") or before everyone else ("Members first"), found by
@@ -14,7 +16,8 @@ import java.util.LinkedHashSet
  * Unlike the other filters, it also applies where no section is (a playlist page) and in all of the player's suggestions: a hidden
  * one is never played, not even next (see isHidingEverywhere).
  */
-class MembersData private constructor(context: Context) : SectionFilterData(context) {
+@Singleton
+class MembersData @Inject constructor(@ApplicationContext context: Context) : SectionFilterData(context) {
     // The channels the account was found to be a member of, ever (see onMembershipsRead)
     private val membershipsIndex = SectionFilterData.OWN_VALUES_INDEX
 
@@ -106,31 +109,7 @@ class MembersData private constructor(context: Context) : SectionFilterData(cont
     }
 
     companion object {
-        private var instance: MembersData? = null
-
         private fun isEverywhereSection(sectionId: Int): Boolean =
             sectionId == -1 || sectionId == MediaGroup.TYPE_SUGGESTIONS
-
-        @JvmStatic
-        fun instance(context: Context?): MembersData =
-            instance ?: MembersData(checkNotNull(context)).also { instance = it }
-
-        /**
-         * The next instance reads the saved values again
-         */
-        @JvmStatic
-        fun resetInstanceForTesting() {
-            instance = null
-        }
-
-        /**
-         * Forgets the saved values: the next instance has the defaults, no mode picked
-         */
-        @JvmStatic
-        @VisibleForTesting
-        fun clearForTesting(context: Context) {
-            AppPrefs.instance(context).setProfileData(MembersData::class.java.simpleName, "")
-            instance = null
-        }
     }
 }

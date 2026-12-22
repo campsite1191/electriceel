@@ -3,7 +3,7 @@ package com.campsite1191.cove.manager
 import android.content.Context
 import androidx.annotation.VisibleForTesting
 import com.campsite1191.cove.model.Video
-import com.campsite1191.cove.config.prefs.MembersData
+import com.campsite1191.cove.di.MembersDataEntryPoint
 import java.util.Collections
 
 /**
@@ -48,7 +48,7 @@ class MembersVideos private constructor() {
          */
         @JvmStatic
         fun isHidden(context: Context?, video: Video?): Boolean {
-            return context != null && isMembers(video) && MembersData.instance(context).isHidingEverywhere()
+            return context != null && isMembers(video) && MembersDataEntryPoint.from(context).isHidingEverywhere()
         }
 
         @VisibleForTesting

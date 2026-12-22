@@ -15,6 +15,7 @@ import com.campsite1191.cove.config.prefs.CollaborationsData;
 import com.campsite1191.cove.config.prefs.MainUIData;
 import com.campsite1191.cove.config.prefs.OldVideosData;
 import com.campsite1191.cove.config.prefs.WatchLaterData;
+import com.campsite1191.cove.di.MembersDataEntryPoint;
 import com.campsite1191.cove.di.WatchLaterDataEntryPoint;
 import com.campsite1191.cove.di.ChannelGroupFilterDataEntryPoint;
 import com.campsite1191.cove.di.CollaborationManagerEntryPoint;
@@ -151,7 +152,7 @@ public class ShortsDateManagerTest {
         mManager.resetForTesting(videoIds -> lookup);
         List<MediaGroup> shown = new ArrayList<>();
 
-        TestFlows.subscribe(new HiddenVideoResolver(mContext, StreamedManagerEntryPoint.from(mContext), mManager, new MembershipManager(mContext), CollaborationManagerEntryPoint.from(mContext), () -> ChannelGroupFilterDataEntryPoint.from(mContext)).resolveGroup(TestFlows.just(createRow(createShort("short"))), createSection(MediaGroup.TYPE_SUBSCRIPTIONS)), shown::add);
+        TestFlows.subscribe(new HiddenVideoResolver(mContext, StreamedManagerEntryPoint.from(mContext), mManager, new MembershipManager(mContext, () -> MembersDataEntryPoint.from(mContext)), CollaborationManagerEntryPoint.from(mContext), () -> MembersDataEntryPoint.from(mContext), () -> ChannelGroupFilterDataEntryPoint.from(mContext)).resolveGroup(TestFlows.just(createRow(createShort("short"))), createSection(MediaGroup.TYPE_SUBSCRIPTIONS)), shown::add);
 
         // Held while the date is looked up
         assertTrue(shown.isEmpty());

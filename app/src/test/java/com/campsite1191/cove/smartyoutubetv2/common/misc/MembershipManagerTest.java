@@ -7,6 +7,7 @@ import com.campsite1191.cove.util.prefs.GlobalPreferences;
 import com.campsite1191.cove.model.Video;
 import com.campsite1191.cove.config.prefs.AppPrefs;
 import com.campsite1191.cove.config.prefs.MembersData;
+import com.campsite1191.cove.di.MembersDataEntryPoint;
 import com.campsite1191.cove.util.Utils;
 
 import org.junit.After;
@@ -55,19 +56,32 @@ public class MembershipManagerTest {
 
     @Before
     public void setUp() {
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
         GlobalPreferences.instance(mContext);
+        clearSaved();
         AppPrefs.instance(mContext).onAccountChanged(null); // the anonymous account
-        MembersData.clearForTesting(mContext);
         mMemberships.put(ACCOUNT, Collections.singletonList(CHANNEL));
         mMemberships.put(OTHER_ACCOUNT, Collections.emptyList());
-        mManager = new MembershipManager(mContext);
+        mManager = new MembershipManager(mContext, () -> MembersDataEntryPoint.from(mContext));
         mManager.resetForTesting(this::read, () -> mAccount);
     }
 
     @After
     public void tearDown() {
-        MembersData.clearForTesting(mContext);
+        clearSaved();
         Utils.sHandler.removeCallbacksAndMessages(null);
+    }
+
+    /**
+     * AppPrefs outlives the test, so do the saved values
+     */
+    private static void clearSaved() {
+        AppPrefs prefs = AppPrefs.instance(RuntimeEnvironment.getApplication());
+        String key = MembersData.class.getSimpleName();
+        prefs.setData(key, "");
+        prefs.setData("anonymous_" + key, "");
     }
 
     @Test
@@ -263,7 +277,7 @@ public class MembershipManagerTest {
     }
 
     private MembersData getData() {
-        return MembersData.instance(mContext);
+        return MembersDataEntryPoint.from(mContext);
     }
 
     private static MediaGroup createGroup(Video... videos) {

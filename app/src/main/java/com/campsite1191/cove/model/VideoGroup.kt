@@ -41,7 +41,7 @@ import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.HiddenVideosData
 import com.campsite1191.cove.config.prefs.HomeRowsData.Row
 import com.campsite1191.cove.config.prefs.KeywordFilterData
-import com.campsite1191.cove.config.prefs.MembersData
+import com.campsite1191.cove.di.MembersDataEntryPoint
 import com.campsite1191.cove.config.prefs.OpenedVideosData
 import com.campsite1191.cove.config.prefs.SectionFilterData
 import com.campsite1191.cove.config.prefs.ShowsData
@@ -1190,7 +1190,7 @@ class VideoGroup {
 
         MembersVideos.add(video.videoId)
         val sectionId = getFilterSectionId()
-        val data = MembersData.instance(GlobalPreferences.context())
+        val data = MembersDataEntryPoint.from(GlobalPreferences.context())
 
         if (data.isHidingEnabledIn(sectionId)) {
             return true

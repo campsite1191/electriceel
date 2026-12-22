@@ -16,6 +16,7 @@ import com.campsite1191.cove.di.BlockedChannelManagerEntryPoint
 import com.campsite1191.cove.di.SubscriptionsEntryPoint
 import com.campsite1191.cove.di.VideoCategoryEntryPoint
 import com.campsite1191.cove.di.WatchLaterEntryPoint
+import dagger.Lazy
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Provider
@@ -56,6 +57,9 @@ class HiddenVideoResolver @Inject constructor(
     private val shortsDateManager: ShortsDateManager,
     private val membershipManager: MembershipManager,
     private val collaborationManager: CollaborationManager,
+    // Lazy: the app preferences reach the media service manager, which needs this resolver, and the members' data reads
+    // the app preferences
+    private val membersData: Lazy<MembersData>,
     // Provided, not injected: the app preferences reach the media service manager, which needs this resolver, so a direct
     // dependency would cycle back to the channel group filter data.
     private val channelGroupFilterData: Provider<ChannelGroupFilterData>,
@@ -253,7 +257,7 @@ class HiddenVideoResolver @Inject constructor(
             lookups = lookups or LOOKUP_SUBSCRIPTIONS
         }
 
-        if (MembersData.instance(context).getMode() == SectionFilterData.MODE_HIDE) {
+        if (membersData.get().getMode() == SectionFilterData.MODE_HIDE) {
             lookups = lookups or LOOKUP_MEMBERSHIPS
         }
 

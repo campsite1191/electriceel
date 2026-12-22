@@ -33,10 +33,10 @@ import com.campsite1191.cove.config.prefs.CategoryFilterData
 import com.campsite1191.cove.config.prefs.CollaborationsData
 import com.campsite1191.cove.config.prefs.ExploreTopicsData
 import com.campsite1191.cove.config.prefs.MainUIData
-import com.campsite1191.cove.config.prefs.MembersData
 import com.campsite1191.cove.config.prefs.ShowsData
 import com.campsite1191.cove.config.prefs.StreamedData
 import com.campsite1191.cove.config.prefs.TopChannelsData
+import com.campsite1191.cove.di.MembersDataEntryPoint
 import com.campsite1191.cove.di.WatchLaterDataEntryPoint
 import com.campsite1191.cove.util.CardImageUrls
 import com.campsite1191.cove.util.ClickbaitRemover
@@ -479,7 +479,7 @@ open class VideoCardPresenter : LongClickPresenter() {
             }
 
             if (video.isMembersMarked) {
-                text = addMark(context, text, getMembersLabel(context, video), MembersData.instance(context).getMarkColor(), selected)
+                text = addMark(context, text, getMembersLabel(context, video), MembersDataEntryPoint.from(context).getMarkColor(), selected)
             }
 
             if (video.isShowMarked) {
