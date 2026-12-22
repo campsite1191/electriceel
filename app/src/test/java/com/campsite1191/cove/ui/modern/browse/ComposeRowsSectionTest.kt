@@ -2,7 +2,6 @@ package com.campsite1191.cove.ui.modern.browse
 
 import android.app.Activity
 import android.app.Application
-import androidx.leanback.widget.SinglePresenterSelector
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.presenter.interfaces.VideoGroupPresenter
@@ -50,7 +49,7 @@ class ComposeRowsSectionTest {
         return ComposeRowsSection(
             activity,
             presenter,
-            SinglePresenterSelector(CardPresenter()),
+            CardPresenter(),
         )
     }
 

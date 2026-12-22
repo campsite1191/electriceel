@@ -2,7 +2,7 @@ package com.campsite1191.cove.ui.modern.browse
 
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 
-import androidx.leanback.widget.PresenterSelector
+import com.campsite1191.cove.ui.modern.widgets.CardPresenter
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.di.ShownVideoFilterEntryPoint
@@ -17,7 +17,7 @@ import java.util.regex.Pattern
  * Applies VideoGroup actions with the same semantics as the classic rows fragment.
  */
 class ShelfListModel(
-    private val cardPresenter: PresenterSelector,
+    private val cardPresenter: CardPresenter,
     private val listener: Listener,
 ) {
     interface Listener {

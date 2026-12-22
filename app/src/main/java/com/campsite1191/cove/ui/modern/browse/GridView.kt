@@ -35,8 +35,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.leanback.widget.PresenterSelector
-import androidx.leanback.widget.SinglePresenterSelector
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.presenter.interfaces.VideoGroupPresenter
@@ -76,7 +74,7 @@ internal data class GridScrollRequest(val index: Int, val generation: Long)
 class GridView(
     context: Context,
     private val presenter: VideoGroupPresenter,
-    cardPresenter: PresenterSelector,
+    cardPresenter: CardPresenter,
 ) : FrameLayout(context), Section {
     private var scope = createScope()
     private val adapter = VideoGroupObjectAdapter(cardPresenter)
@@ -91,10 +89,10 @@ class GridView(
     private var columns = 1
 
     /**
-     * The cards are Compose (see [VideoCard]): the presenter selector is only the adapter's, no card view is bound from it.
+     * The cards are Compose (see [VideoCard]): the presenter is only the adapter's, no card view is bound from it.
      */
     constructor(context: Context, presenter: VideoGroupPresenter) :
-        this(context, presenter, SinglePresenterSelector(CardPresenter()))
+        this(context, presenter, CardPresenter())
 
     private val _state = MutableStateFlow(GridState())
     val state: StateFlow<GridState> = _state.asStateFlow()

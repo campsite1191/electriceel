@@ -1,9 +1,8 @@
 package com.campsite1191.cove.ui.modern.browse
 
 import android.app.Application
-import androidx.leanback.widget.Presenter
-import androidx.leanback.widget.PresenterSelector
 import com.campsite1191.cove.model.Video
+import com.campsite1191.cove.ui.modern.widgets.CardPresenter
 import com.campsite1191.cove.model.VideoGroup
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -55,7 +54,7 @@ class ShelfListModelTest {
     @Test
     fun newGroups_appendAsShelves() {
         val listener = RecordingListener()
-        val model = ShelfListModel(noPresenter, listener)
+        val model = ShelfListModel(cardPresenter, listener)
 
         model.apply(group(1, -1, "a", "b"))
         model.apply(group(2, -1, "c"))
@@ -68,7 +67,7 @@ class ShelfListModelTest {
 
     @Test
     fun sameGroupId_continuesExistingShelf() {
-        val model = ShelfListModel(noPresenter, RecordingListener())
+        val model = ShelfListModel(cardPresenter, RecordingListener())
         model.apply(group(1, -1, "a", "b"))
         model.apply(group(1, -1, "c"))
 
@@ -78,7 +77,7 @@ class ShelfListModelTest {
 
     @Test
     fun emptyGroup_isIgnored() {
-        val model = ShelfListModel(noPresenter, RecordingListener())
+        val model = ShelfListModel(cardPresenter, RecordingListener())
         model.apply(group(1, -1))
 
         assertEquals(0, model.size())
@@ -86,7 +85,7 @@ class ShelfListModelTest {
 
     @Test
     fun groupWithPosition_insertsAtPosition() {
-        val model = ShelfListModel(noPresenter, RecordingListener())
+        val model = ShelfListModel(cardPresenter, RecordingListener())
         model.apply(group(1, -1, "a"))
         model.apply(group(2, -1, "b"))
         model.apply(group(3, 1, "c"))
@@ -97,7 +96,7 @@ class ShelfListModelTest {
     @Test
     fun replaceWithoutPosition_clearsAll() {
         val listener = RecordingListener()
-        val model = ShelfListModel(noPresenter, listener)
+        val model = ShelfListModel(cardPresenter, listener)
         model.apply(group(1, -1, "a"))
 
         val replace = group(2, -1, "b")
@@ -111,7 +110,7 @@ class ShelfListModelTest {
 
     @Test
     fun replaceWithPosition_replacesOnlyThatShelf() {
-        val model = ShelfListModel(noPresenter, RecordingListener())
+        val model = ShelfListModel(cardPresenter, RecordingListener())
         model.apply(group(1, -1, "a"))
         model.apply(group(2, -1, "b"))
 
@@ -126,7 +125,7 @@ class ShelfListModelTest {
 
     @Test
     fun remove_removesVideosFromShelf() {
-        val model = ShelfListModel(noPresenter, RecordingListener())
+        val model = ShelfListModel(cardPresenter, RecordingListener())
         val first = group(1, -1, "a", "b")
         model.apply(first)
 
@@ -140,7 +139,7 @@ class ShelfListModelTest {
 
     @Test
     fun nearEnd_followsContinueThreshold() {
-        val model = ShelfListModel(noPresenter, RecordingListener())
+        val model = ShelfListModel(cardPresenter, RecordingListener())
         model.apply(group(1, -1, "a", "b", "c", "d", "e", "f", "g", "h", "i", "j"))
 
         assertEquals(false, model.isNearEnd(0, 0))
@@ -161,10 +160,6 @@ class ShelfListModelTest {
     }
 
     companion object {
-        private val noPresenter = object : PresenterSelector() {
-            override fun getPresenter(item: Any?): Presenter? {
-                return null
-            }
-        }
+        private val cardPresenter = CardPresenter()
     }
 }

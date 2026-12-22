@@ -50,7 +50,6 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
-import androidx.leanback.widget.PresenterSelector
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.transformations
@@ -67,6 +66,7 @@ import com.campsite1191.cove.ui.modern.compose.CoveTheme
 import com.campsite1191.cove.ui.modern.compose.Palette
 import com.campsite1191.cove.ui.modern.compose.rememberPalette
 import com.campsite1191.cove.ui.modern.compose.videoKeys
+import com.campsite1191.cove.ui.modern.widgets.CardPresenter
 import com.campsite1191.cove.util.ViewUtil
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -100,7 +100,7 @@ class ChannelsView(
     context: Context,
     title: String,
     private val presenter: VideoGroupPresenter,
-    cardPresenter: PresenterSelector,
+    cardPresenter: CardPresenter,
 ) : SideListView(context, title, presenter, cardPresenter) {
     // The presenter is only the adapter's: the channels are drawn in Compose (see ChannelRow)
     private val channels = HeaderVideoGroupObjectAdapter(cardPresenter)

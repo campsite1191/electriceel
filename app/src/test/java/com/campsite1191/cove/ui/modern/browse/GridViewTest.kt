@@ -2,12 +2,10 @@ package com.campsite1191.cove.ui.modern.browse
 
 import android.app.Activity
 import com.campsite1191.cove.ui.main.MainApplication
-import androidx.leanback.widget.SinglePresenterSelector
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.presenter.interfaces.VideoGroupPresenter
 import com.campsite1191.cove.R
-import com.campsite1191.cove.ui.modern.widgets.CardPresenter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -33,7 +31,7 @@ class GridViewTest {
     private fun grid(): GridView {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
         activity.setTheme(R.style.Theme_Modern)
-        return GridView(activity, NoOpPresenter(), SinglePresenterSelector(CardPresenter()))
+        return GridView(activity, NoOpPresenter())
     }
 
     private fun group(id: Int, vararg ids: String, action: Int = VideoGroup.ACTION_APPEND): VideoGroup {

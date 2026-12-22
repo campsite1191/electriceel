@@ -32,7 +32,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.leanback.widget.PresenterSelector
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.campsite1191.cove.model.Video
@@ -44,6 +43,7 @@ import com.campsite1191.cove.ui.modern.common.StatePage
 import com.campsite1191.cove.ui.modern.common.Theme
 import com.campsite1191.cove.ui.modern.common.sentenceCase
 import com.campsite1191.cove.ui.modern.compose.CoveTheme
+import com.campsite1191.cove.ui.modern.widgets.CardPresenter
 
 /**
  * Page with a title, a list on the start side and a videos grid on the end side (channels).<br></br>
@@ -56,7 +56,7 @@ abstract class SideListView(
     context: Context,
     private val title: String,
     presenter: VideoGroupPresenter,
-    cardPresenter: PresenterSelector,
+    cardPresenter: CardPresenter,
 ) : FrameLayout(context), Section, Section.LoadingHost {
     // Kept a field: the Java subclasses of this class read it
     @JvmField

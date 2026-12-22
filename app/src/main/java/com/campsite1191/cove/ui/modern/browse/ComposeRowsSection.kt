@@ -36,8 +36,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.leanback.widget.PresenterSelector
-import androidx.leanback.widget.SinglePresenterSelector
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.presenter.interfaces.VideoGroupPresenter
@@ -88,7 +86,7 @@ internal data class FocusRequest(val key: String, val generation: Long)
 class ComposeRowsSection(
     context: Context,
     private val presenter: VideoGroupPresenter,
-    cardPresenter: PresenterSelector,
+    cardPresenter: CardPresenter,
 ) : FrameLayout(context), Section {
     private var scope = createScope()
     private var applyingModel = false
@@ -112,11 +110,8 @@ class ComposeRowsSection(
     private val shelfIds = IdentityHashMap<Any, Int>()
     private var nextShelfId = 0
 
-    constructor(context: Context, presenter: VideoGroupPresenter, cardPresenter: CardPresenter) :
-        this(context, presenter, SinglePresenterSelector(cardPresenter))
-
     constructor(context: Context, presenter: VideoGroupPresenter) :
-        this(context, presenter, SinglePresenterSelector(CardPresenter()))
+        this(context, presenter, CardPresenter())
 
     init {
         val composeView = ComposeView(context)

@@ -4,8 +4,6 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.view.View
 import android.widget.FrameLayout
-import androidx.leanback.widget.PresenterSelector
-import androidx.leanback.widget.SinglePresenterSelector
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.presenter.interfaces.VideoGroupPresenter
@@ -23,15 +21,12 @@ import com.campsite1191.cove.ui.modern.widgets.CardPresenter
 class RowsView(
     context: Context,
     presenter: VideoGroupPresenter,
-    cardPresenter: PresenterSelector,
+    cardPresenter: CardPresenter,
 ) : FrameLayout(context), Section {
     private val rows = ComposeRowsSection(context, presenter, cardPresenter)
 
-    constructor(context: Context, presenter: VideoGroupPresenter, cardPresenter: CardPresenter) :
-        this(context, presenter, SinglePresenterSelector(cardPresenter))
-
     constructor(context: Context, presenter: VideoGroupPresenter) :
-        this(context, presenter, SinglePresenterSelector(CardPresenter()))
+        this(context, presenter, CardPresenter())
 
     init {
         addView(rows, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))

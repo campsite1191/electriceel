@@ -17,9 +17,6 @@ import androidx.annotation.NonNull
 import androidx.annotation.Nullable
 import androidx.compose.ui.platform.ComposeView
 import androidx.fragment.app.Fragment
-import androidx.leanback.widget.BaseGridView
-import androidx.leanback.widget.HorizontalGridView
-import androidx.leanback.widget.SinglePresenterSelector
 import androidx.recyclerview.widget.RecyclerView
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
@@ -119,7 +116,7 @@ class BrowseFragment : Fragment(), BrowseView, ShellHost, AccountChangeListener 
     private val updateAccount = Runnable { updateAccount() }
     // A field: the data classes hold their listeners weakly
     private val onQuickToggleChange = OnDataChange { updateQuickToggle() }
-    private lateinit var cardPresenter: SinglePresenterSelector
+    private lateinit var cardPresenter: CardPresenter
     private lateinit var crashRestorer: CrashRestorer
     private var sectionId = -1
     private var focusOnContent = false
@@ -143,7 +140,7 @@ class BrowseFragment : Fragment(), BrowseView, ShellHost, AccountChangeListener 
                 presenter.onVideoItemLongClicked(item)
             }
         }
-        this.cardPresenter = SinglePresenterSelector(cardPresenter)
+        this.cardPresenter = cardPresenter
     }
 
     @Nullable
@@ -186,7 +183,7 @@ class BrowseFragment : Fragment(), BrowseView, ShellHost, AccountChangeListener 
                 shellState.micListening = listening
 
                 if (listening) {
-                    shellState.searchText = getString(androidx.leanback.R.string.lb_search_bar_hint_speech)
+                    shellState.searchText = getString(R.string.search_speak_now)
                 } else {
                     updateSearchBox()
                 }
@@ -770,12 +767,12 @@ class BrowseFragment : Fragment(), BrowseView, ShellHost, AccountChangeListener 
         var parent: ViewParent? = focused.parent
 
         while (parent is View && parent !== content) {
-            if (parent is BaseGridView) {
+            if (parent is RecyclerView) {
                 val grid = parent
                 val position = grid.getChildAdapterPosition(child)
 
                 if (position != RecyclerView.NO_POSITION && grid.layoutManager != null) {
-                    val horizontal = grid is HorizontalGridView
+                    val horizontal = grid.layoutManager!!.canScrollHorizontally()
 
                     if (direction == View.FOCUS_LEFT || direction == View.FOCUS_RIGHT) {
                         if (horizontal) {
