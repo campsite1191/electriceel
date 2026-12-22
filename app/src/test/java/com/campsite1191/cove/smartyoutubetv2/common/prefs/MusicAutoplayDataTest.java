@@ -1,7 +1,9 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.di.MusicAutoplayDataEntryPoint;
 import com.campsite1191.cove.playback.models.manager.PlayerConstants;
 import com.campsite1191.cove.util.Utils;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
 
 import org.junit.After;
 import org.junit.Before;
@@ -21,6 +23,10 @@ import static org.junit.Assert.assertTrue;
 public class MusicAutoplayDataTest {
     @Before
     public void setUp() {
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
+        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
         getPrefs().onAccountChanged(null); // the anonymous account
         clearSaved();
     }
@@ -43,7 +49,7 @@ public class MusicAutoplayDataTest {
         getData().setEnabled(true);
         getData().setMusicPlaybackMode(PlayerConstants.PLAYBACK_MODE_PAUSE);
         ShadowLooper.shadowMainLooper().idle(); // saved right away
-        MusicAutoplayData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the saved values again: what the next start does
 
         assertTrue(getData().isEnabled());
         assertEquals(PlayerConstants.PLAYBACK_MODE_PAUSE, getData().getMusicPlaybackMode());
@@ -56,7 +62,7 @@ public class MusicAutoplayDataTest {
     public void enabledStaysOffWhenOnlyTheModeIsSaved() {
         getData().setMusicPlaybackMode(PlayerConstants.PLAYBACK_MODE_ONE);
         ShadowLooper.shadowMainLooper().idle();
-        MusicAutoplayData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the saved values again: what the next start does
 
         assertFalse(getData().isEnabled());
         assertEquals(PlayerConstants.PLAYBACK_MODE_ONE, getData().getMusicPlaybackMode());
@@ -99,7 +105,7 @@ public class MusicAutoplayDataTest {
 
     private static void clearSaved() {
         TestAccounts.clearSaved(getPrefs(), MusicAutoplayData.class.getSimpleName());
-        MusicAutoplayData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the cleared values again: what the next start does
     }
 
     private static AppPrefs getPrefs() {
@@ -107,6 +113,6 @@ public class MusicAutoplayDataTest {
     }
 
     private static MusicAutoplayData getData() {
-        return MusicAutoplayData.instance(RuntimeEnvironment.getApplication());
+        return MusicAutoplayDataEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 }

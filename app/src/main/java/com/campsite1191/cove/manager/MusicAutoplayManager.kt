@@ -19,9 +19,10 @@ import javax.inject.Singleton
 class MusicAutoplayManager @Inject constructor(
     @ApplicationContext private val context: Context,
     private val playerData: PlayerData,
+    private val musicAutoplayData: MusicAutoplayData,
 ) {
     fun isEnabled(): Boolean {
-        return MusicAutoplayData.instance(context).isEnabled && VideoCategoryManager.isAvailable()
+        return musicAutoplayData.isEnabled && VideoCategoryManager.isAvailable()
     }
 
     /**
@@ -35,7 +36,7 @@ class MusicAutoplayManager @Inject constructor(
      * @return one of PlayerConstants.PLAYBACK_MODE_*, the one of the other videos when the video is null
      */
     fun getPlaybackMode(video: Video?): Int {
-        return if (isMusicVideo(video)) MusicAutoplayData.instance(context).musicPlaybackMode
+        return if (isMusicVideo(video)) musicAutoplayData.musicPlaybackMode
         else playerData.playbackMode
     }
 
@@ -44,7 +45,7 @@ class MusicAutoplayManager @Inject constructor(
      */
     fun setPlaybackMode(video: Video?, mode: Int) {
         if (isMusicVideo(video)) {
-            MusicAutoplayData.instance(context).musicPlaybackMode = mode
+            musicAutoplayData.musicPlaybackMode = mode
         } else {
             playerData.setPlaybackMode(mode)
         }

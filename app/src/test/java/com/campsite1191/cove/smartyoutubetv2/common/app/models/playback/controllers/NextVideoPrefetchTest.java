@@ -20,7 +20,7 @@ import com.campsite1191.cove.di.VideoCategoryEntryPoint;
 import com.campsite1191.cove.manager.HiddenVideoResolver;
 import com.campsite1191.cove.manager.MembershipManager;
 import com.campsite1191.cove.manager.VideoCategoryManager;
-import com.campsite1191.cove.config.prefs.MusicAutoplayData;
+import com.campsite1191.cove.di.MusicAutoplayDataEntryPoint;
 import com.campsite1191.cove.config.prefs.PlayerData;
 import com.campsite1191.cove.util.Utils;
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData;
@@ -75,11 +75,11 @@ public class NextVideoPrefetchTest {
         GlobalPreferences.instance(context);
         // AppPrefs outlives the test, so do the saved values
         mPlaybackMode = PlayerDataEntryPoint.from(context).getPlaybackMode();
-        mIsMusicAutoplay = MusicAutoplayData.instance(context).isEnabled();
-        mMusicPlaybackMode = MusicAutoplayData.instance(context).getMusicPlaybackMode();
+        mIsMusicAutoplay = MusicAutoplayDataEntryPoint.from(context).isEnabled();
+        mMusicPlaybackMode = MusicAutoplayDataEntryPoint.from(context).getMusicPlaybackMode();
 
         PlayerDataEntryPoint.from(context).setPlaybackMode(PlayerConstants.PLAYBACK_MODE_ALL);
-        MusicAutoplayData.instance(context).setEnabled(false);
+        MusicAutoplayDataEntryPoint.from(context).setEnabled(false);
         // No queue (it outlives a test): Close and Pause would go on to its next video
         Playlist.instance().clear();
 
@@ -92,8 +92,8 @@ public class NextVideoPrefetchTest {
     public void tearDown() throws Exception {
         Context context = getContext();
         PlayerDataEntryPoint.from(context).setPlaybackMode(mPlaybackMode);
-        MusicAutoplayData.instance(context).setEnabled(mIsMusicAutoplay);
-        MusicAutoplayData.instance(context).setMusicPlaybackMode(mMusicPlaybackMode);
+        MusicAutoplayDataEntryPoint.from(context).setEnabled(mIsMusicAutoplay);
+        MusicAutoplayDataEntryPoint.from(context).setMusicPlaybackMode(mMusicPlaybackMode);
         MediaServiceData.instance().setDataApiKey(null);
         Utils.sHandler.removeCallbacksAndMessages(null);
         // Static: held for the cards' fetches ahead past the test otherwise
@@ -370,8 +370,8 @@ public class NextVideoPrefetchTest {
     private void enableMusicAutoplay(int otherMode, int musicMode) {
         MediaServiceData.instance().setDataApiKey("key");
         PlayerDataEntryPoint.from(getContext()).setPlaybackMode(otherMode);
-        MusicAutoplayData.instance(getContext()).setEnabled(true);
-        MusicAutoplayData.instance(getContext()).setMusicPlaybackMode(musicMode);
+        MusicAutoplayDataEntryPoint.from(getContext()).setEnabled(true);
+        MusicAutoplayDataEntryPoint.from(getContext()).setMusicPlaybackMode(musicMode);
     }
 
     private static void idle(long ms) {

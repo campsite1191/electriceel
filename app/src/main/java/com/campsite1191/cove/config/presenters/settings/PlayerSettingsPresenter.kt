@@ -30,6 +30,7 @@ import com.campsite1191.cove.config.prefs.MusicAutoplayData
 import com.campsite1191.cove.config.prefs.PlayerButtons
 import com.campsite1191.cove.config.prefs.PlayerClockData
 import com.campsite1191.cove.config.prefs.PlayerData
+import com.campsite1191.cove.di.MusicAutoplayDataEntryPoint
 import com.campsite1191.cove.di.InfoCardDataEntryPoint
 import com.campsite1191.cove.di.PlayerClockDataEntryPoint
 import com.campsite1191.cove.config.prefs.PlayerTweaksData
@@ -1107,7 +1108,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
      * Only with the user's own Data API key (see VideoCategoryManager), the option keeps its state without one
      */
     private fun appendMusicAutoplayCategory(settingsPresenter: SettingsRows) {
-        val musicAutoplayData: MusicAutoplayData = MusicAutoplayData.instance(context!!)
+        val musicAutoplayData: MusicAutoplayData = MusicAutoplayDataEntryPoint.from(context)
         val options = mutableListOf<OptionItem>()
 
         val musicAutoplay: OptionItem = UiOptionItem.from(

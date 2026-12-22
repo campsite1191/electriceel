@@ -4,6 +4,7 @@ import com.campsite1191.cove.di.PlayerDataEntryPoint;
 
 import android.content.Context;
 
+import com.campsite1191.cove.di.MusicAutoplayDataEntryPoint;
 import com.campsite1191.cove.di.MusicAutoplayManagerEntryPoint;
 import com.campsite1191.cove.di.VideoCategoryEntryPoint;
 import com.campsite1191.cove.util.prefs.GlobalPreferences;
@@ -140,7 +141,7 @@ public class MusicAutoplayManagerTest {
     }
 
     private static MusicAutoplayData getData() {
-        return MusicAutoplayData.instance(getContext());
+        return MusicAutoplayDataEntryPoint.from(getContext());
     }
 
     private static Context getContext() {
