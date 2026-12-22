@@ -46,7 +46,7 @@ import com.campsite1191.cove.manager.DescriptionTimestamps
 import com.campsite1191.cove.manager.DescriptionVideoLinks
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.di.SubscriptionsEntryPoint
-import com.campsite1191.cove.config.prefs.PlayerClockData
+import com.campsite1191.cove.di.PlayerClockDataEntryPoint
 import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.config.prefs.SecondSubtitlesData
 import com.campsite1191.cove.util.AppDialogUtil
@@ -696,7 +696,7 @@ open class PlayerUIController : BasePlayerController() {
         player.setButtonState(R.id.action_chat, PlayerUI.BUTTON_OFF)
         player.setButtonState(R.id.action_subscribe, PlayerUI.BUTTON_OFF)
         // The clocks button is for that video only: the next one starts with the setting
-        applyClocksAutoHide(PlayerClockData.instance(getContext()).isAutoHideEnabled)
+        applyClocksAutoHide(PlayerClockDataEntryPoint.from(getContext()).isAutoHideEnabled)
     }
 
     /**

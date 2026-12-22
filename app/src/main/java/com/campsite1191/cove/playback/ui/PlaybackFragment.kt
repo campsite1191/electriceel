@@ -221,6 +221,8 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
     lateinit var generalData: GeneralData
     @Inject
     lateinit var mPlayerTweaksData: PlayerTweaksData
+    @Inject
+    lateinit var playerClockData: PlayerClockData
     private var rowsAdapter: ArrayObjectAdapter? = null
     private lateinit var rowPresenter: CustomListRowPresenter
     private lateinit var cardPresenter: LongClickPresenter
@@ -870,8 +872,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
             return autoHide
         }
 
-        val context = getContext() ?: return false
-        return PlayerClockData.instance(context).isAutoHideEnabled
+        return playerClockData.isAutoHideEnabled
     }
 
     /**

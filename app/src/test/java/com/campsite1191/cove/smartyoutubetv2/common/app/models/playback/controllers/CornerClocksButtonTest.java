@@ -4,10 +4,13 @@ import com.campsite1191.cove.R;
 import com.campsite1191.cove.model.Video;
 import com.campsite1191.cove.playback.models.manager.PlayerUI;
 import com.campsite1191.cove.view.PlaybackView;
-import com.campsite1191.cove.config.prefs.PlayerClockData;
+import com.campsite1191.cove.di.PlayerClockDataEntryPoint;
+import com.campsite1191.cove.config.prefs.AppPrefs;
 import com.campsite1191.cove.util.Utils;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
 
 import org.junit.After;
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
@@ -30,10 +33,19 @@ import static org.junit.Assert.assertTrue;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 31)
 public class CornerClocksButtonTest {
+    @Before
+    public void setUp() {
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
+        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
+        AppPrefs.instance(RuntimeEnvironment.getApplication()).onAccountChanged(null); // the anonymous account
+    }
+
     @After
     public void tearDown() {
         Utils.sHandler.removeCallbacksAndMessages(null);
-        PlayerClockData.instance(RuntimeEnvironment.getApplication()).setAutoHideEnabled(false);
+        PlayerClockDataEntryPoint.from(RuntimeEnvironment.getApplication()).setAutoHideEnabled(false);
     }
 
     @Test
@@ -70,7 +82,7 @@ public class CornerClocksButtonTest {
 
     @Test
     public void anotherVideo_startsWithTheSettingOn() {
-        PlayerClockData.instance(RuntimeEnvironment.getApplication()).setAutoHideEnabled(true);
+        PlayerClockDataEntryPoint.from(RuntimeEnvironment.getApplication()).setAutoHideEnabled(true);
         TestController controller = new TestController(video("dQw4w9WgXcQ"));
         controller.onButtonClicked(R.id.action_clocks, PlayerUI.BUTTON_ON);
 

@@ -30,6 +30,7 @@ import com.campsite1191.cove.config.prefs.MusicAutoplayData
 import com.campsite1191.cove.config.prefs.PlayerButtons
 import com.campsite1191.cove.config.prefs.PlayerClockData
 import com.campsite1191.cove.config.prefs.PlayerData
+import com.campsite1191.cove.di.PlayerClockDataEntryPoint
 import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.config.prefs.SearchData
 import com.campsite1191.cove.di.SearchDataEntryPoint
@@ -1028,7 +1029,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
      * the panel itself, beside the time of the controls bar
      */
     private fun appendCornerClocksRows(settingsPresenter: SettingsRows) {
-        val clockData: PlayerClockData = PlayerClockData.instance(context!!)
+        val clockData: PlayerClockData = PlayerClockDataEntryPoint.from(context)
 
         settingsPresenter.appendSingleSwitch(
             UiOptionItem.from(
