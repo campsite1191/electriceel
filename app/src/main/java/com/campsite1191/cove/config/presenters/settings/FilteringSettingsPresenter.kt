@@ -6,23 +6,30 @@ import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.di.AppDialogEntryPoint
+import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.manager.VideoCategoryManager
-import com.campsite1191.cove.di.CategoryFilterDataEntryPoint
+import com.campsite1191.cove.config.prefs.CategoryFilterData
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * The Hide or mark content card of the Content Filtering settings: Collaborations, Watch later, Shows, Streamed or Live,
  * Top channels you watch, Explore more topics and the categories of Home
  */
-class FilteringSettingsPresenter private constructor(
-    context: Context,
-    // Passed in: the caller has it from the graph (see ContentFilteringSettingsPresenter)
-    private val mSectionFilterSettingsPresenter: SectionFilterSettingsPresenter
+@Singleton
+class FilteringSettingsPresenter @Inject constructor(
+    @ApplicationContext context: Context,
+    private val mSectionFilterSettingsPresenter: SectionFilterSettingsPresenter,
+    private val mAppDialogPresenter: AppDialogPresenter,
+    private val mCategoryFilterData: Array<CategoryFilterData>,
 ) : BasePresenter<Void>(context) {
 
     fun show() {
-        AppDialogEntryPoint.from(context).showPanel(
+        // The caller's context localizes the panel it opens (see BasePresenter.context)
+        mAppDialogPresenter.context = context
+        mAppDialogPresenter.showPanel(
             context!!.getString(R.string.content_filtering_filtering),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -102,7 +109,7 @@ class FilteringSettingsPresenter private constructor(
             settingsPanel { rows -> appendCategoriesMenuRows(rows) }
         )
         options.add(categories)
-        appendCategoriesKeyNote(context!!, categories, options)
+        appendCategoriesKeyNote(categories, options)
 
         val title = context!!.getString(R.string.content_filtering_filtering)
         presenter.appendCheckedCategory(title, options)
@@ -112,7 +119,9 @@ class FilteringSettingsPresenter private constructor(
      * Music, gaming, sports, news and tech in Home. Only with the user's own Data API key (see VideoCategoryManager).
      */
     private fun showCategoriesMenu() {
-        AppDialogEntryPoint.from(context).showPanel(
+        // The caller's context localizes the panel it opens (see BasePresenter.context)
+        mAppDialogPresenter.context = context
+        mAppDialogPresenter.showPanel(
             context!!.getString(R.string.hide_content_categories),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -129,7 +138,7 @@ class FilteringSettingsPresenter private constructor(
     private fun appendCategoriesMenuRows(presenter: SettingsRows) {
         val options = mutableListOf<OptionItem>()
 
-        for (data in CategoryFilterDataEntryPoint.from(context)) {
+        for (data in mCategoryFilterData) {
             options.add(
                 createMenuItem(
                     data.getTitleResId(),
@@ -153,26 +162,19 @@ class FilteringSettingsPresenter private constructor(
         return item
     }
 
-    companion object {
-        @JvmStatic
-        fun instance(context: Context, sectionFilterSettingsPresenter: SectionFilterSettingsPresenter): FilteringSettingsPresenter =
-            FilteringSettingsPresenter(context, sectionFilterSettingsPresenter)
-
-        /**
-         * Without the user's own Data API key (see VideoCategoryManager), greys out the categories and adds the note below them.
-         * They're last in the list: the rows above stay where they are. Also the Categories of Hide content.
-         */
-        @JvmStatic
-        fun appendCategoriesKeyNote(context: Context, categories: OptionItem, options: MutableList<OptionItem>) {
-            if (VideoCategoryManager.isAvailable()) {
-                return
-            }
-
-            categories.setEnabled(false)
-            val note = UiOptionItem.from(context.getString(R.string.hide_content_categories_needs_key))
-            note.setNote(true)
-            options.add(note)
+    /**
+     * Without the user's own Data API key (see VideoCategoryManager), greys out the categories and adds the note below them.
+     * They're last in the list: the rows above stay where they are. Also the Categories of Hide content.
+     */
+    fun appendCategoriesKeyNote(categories: OptionItem, options: MutableList<OptionItem>) {
+        if (VideoCategoryManager.isAvailable()) {
+            return
         }
+
+        categories.setEnabled(false)
+        val note = UiOptionItem.from(context!!.getString(R.string.hide_content_categories_needs_key))
+        note.setNote(true)
+        options.add(note)
     }
 }
 

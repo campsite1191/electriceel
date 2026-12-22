@@ -21,6 +21,7 @@ class ContentFilteringSettingsPresenter @Inject constructor(
     private val mSponsorBlockSettingsPresenter: SponsorBlockSettingsPresenter,
     private val mAiSListSettingsPresenter: AiSListSettingsPresenter,
     private val mSectionFilterSettingsPresenter: SectionFilterSettingsPresenter,
+    private val mFilteringSettingsPresenter: FilteringSettingsPresenter,
 ) : BasePresenter<Void>(context), SettingsCardsPresenter.Cards {
 
     fun show() {
@@ -30,21 +31,24 @@ class ContentFilteringSettingsPresenter @Inject constructor(
     override fun getTitle(context: Context): String = context.getString(R.string.settings_content_filtering)
 
     override fun getItems(context: Context): List<SettingsItem> {
+        // The cards' context localizes the panels they open (see BasePresenter.context)
+        mFilteringSettingsPresenter.context = context
+        val hideContentSettingsPresenter = HideContentSettingsPresenter.instance(context, mFilteringSettingsPresenter)
         val items = mutableListOf<SettingsItem>()
         items.add(
             SettingsItem(
                 context.getString(R.string.content_filtering_filtering),
-                Runnable { FilteringSettingsPresenter.instance(context!!, mSectionFilterSettingsPresenter).show() },
+                Runnable { mFilteringSettingsPresenter.show() },
                 R.drawable.settings_content_filtering
-            ).setPanel(settingsPanel { rows -> FilteringSettingsPresenter.instance(context!!, mSectionFilterSettingsPresenter).appendRows(rows) })
+            ).setPanel(settingsPanel { rows -> mFilteringSettingsPresenter.appendRows(rows) })
                 .setDescription(context.getString(R.string.card_desc_filtering))
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.hide_unwanted_content),
-                Runnable { HideContentSettingsPresenter.instance(context!!).show() },
+                Runnable { hideContentSettingsPresenter.show() },
                 R.drawable.settings_hide_content
-            ).setPanel(settingsPanel { rows -> HideContentSettingsPresenter.instance(context!!).appendRows(rows) })
+            ).setPanel(settingsPanel { rows -> hideContentSettingsPresenter.appendRows(rows) })
                 .setDescription(context.getString(R.string.card_desc_hide_content))
         )
         // The card's context localizes the panel it opens (see BasePresenter.context)

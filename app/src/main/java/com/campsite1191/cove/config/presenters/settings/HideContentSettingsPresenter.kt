@@ -25,7 +25,10 @@ import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 /**
  * The Hide content card of the Content Filtering settings (was a part of General)
  */
-class HideContentSettingsPresenter private constructor(context: Context) : BasePresenter<Void>(context) {
+class HideContentSettingsPresenter private constructor(
+    context: Context,
+    private val mFilteringSettingsPresenter: FilteringSettingsPresenter
+) : BasePresenter<Void>(context) {
     private val mGeneralData: GeneralData = GeneralDataEntryPoint.from(context)
     private val mMediaServiceData: MediaServiceData = MediaServiceData.instance()
     private val mHideContentData: HideContentData = HideContentDataEntryPoint.from(context)
@@ -76,7 +79,7 @@ class HideContentSettingsPresenter private constructor(context: Context) : BaseP
 
         val categories = createMenuItem(R.string.hide_content_categories, Runnable { showCategoriesMenu() }, settingsPanel { rows -> appendCategoriesMenuRows(rows) })
         options.add(categories)
-        FilteringSettingsPresenter.appendCategoriesKeyNote(context!!, categories, options)
+        mFilteringSettingsPresenter.appendCategoriesKeyNote(categories, options)
 
         val title = context!!.getString(R.string.hide_unwanted_content)
         presenter.appendCheckedCategory(title, options)
@@ -499,7 +502,8 @@ class HideContentSettingsPresenter private constructor(context: Context) : BaseP
 
     companion object {
         @JvmStatic
-        fun instance(context: Context): HideContentSettingsPresenter = HideContentSettingsPresenter(context)
+        fun instance(context: Context, filteringSettingsPresenter: FilteringSettingsPresenter): HideContentSettingsPresenter =
+            HideContentSettingsPresenter(context, filteringSettingsPresenter)
     }
 }
 
