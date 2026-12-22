@@ -8,7 +8,6 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.annotation.NonNull
 import androidx.annotation.Nullable
-import androidx.leanback.widget.VerticalGridView
 import androidx.preference.DialogPreference
 import androidx.recyclerview.widget.RecyclerView
 import com.campsite1191.cove.R
@@ -22,7 +21,6 @@ import java.util.ArrayList
  */
 class ReorderListPreferenceDialogFragment : LeanbackListPreferenceDialogFragment() {
     private var isTransparent = false
-    private var gridView: VerticalGridView? = null
 
     override fun onCreateAdapter(): RecyclerView.Adapter<LeanbackListPreferenceDialogFragment.ViewHolder> {
         return AdapterReorder()
@@ -32,12 +30,8 @@ class ReorderListPreferenceDialogFragment : LeanbackListPreferenceDialogFragment
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         val view = super.onCreateView(inflater, container, savedInstanceState)
 
-        if (view != null) {
-            if (isTransparent) {
-                ViewUtil.enableTransparentDialog(activity, view)
-            }
-
-            gridView = view.findViewById(android.R.id.list)
+        if (isTransparent) {
+            ViewUtil.enableTransparentDialog(activity, view)
         }
 
         return view
@@ -152,7 +146,7 @@ class ReorderListPreferenceDialogFragment : LeanbackListPreferenceDialogFragment
             notifyItemChanged(from, PAYLOAD_NUMBER)
             notifyItemChanged(to, PAYLOAD_NUMBER)
 
-            gridView?.selectedPosition = to
+            scrollToAndFocus(to)
 
             onReorder()
         }

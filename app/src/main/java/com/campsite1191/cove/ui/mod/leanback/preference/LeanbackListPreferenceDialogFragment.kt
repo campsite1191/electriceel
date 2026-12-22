@@ -17,8 +17,11 @@
 package com.campsite1191.cove.ui.mod.leanback.preference
 
 import android.annotation.SuppressLint
+import android.app.Fragment
 import android.content.Context
+import android.graphics.Rect
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.text.TextUtils
 import android.view.LayoutInflater
@@ -27,10 +30,12 @@ import android.view.ViewGroup
 import android.widget.Checkable
 import android.widget.TextView
 import androidx.collection.ArraySet
-import androidx.leanback.widget.VerticalGridView
+import androidx.core.view.OneShotPreDrawListener
 import androidx.preference.DialogPreference
 import androidx.preference.ListPreference
 import androidx.preference.MultiSelectListPreference
+import androidx.preference.Preference
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.campsite1191.cove.R
 import com.campsite1191.cove.playback.models.ui.BusyState
@@ -44,7 +49,9 @@ import com.campsite1191.cove.ui.mod.clickable.LinkifyCompat
 import com.campsite1191.cove.ui.mod.clickable.LinkifyCompat.LinkifyClickHandler
 import java.util.HashSet
 
-open class LeanbackListPreferenceDialogFragment : LeanbackPreferenceDialogFragment() {
+open class LeanbackListPreferenceDialogFragment : Fragment() {
+
+    private var mPreference: Preference? = null
 
     private var mMulti = false
     protected lateinit var mEntries: Array<CharSequence>
@@ -64,6 +71,26 @@ open class LeanbackListPreferenceDialogFragment : LeanbackPreferenceDialogFragme
      * MOD: the value of the row focused when the list opens (e.g. a setting the settings search opens), null for the first
      */
     private var mFocusedValue: String? = null
+
+    init {
+        if (Build.VERSION.SDK_INT >= 21) {
+            LeanbackPreferenceFragmentTransitionHelperApi21.addTransitions(this)
+        }
+    }
+
+    // MOD: Fix Android 9 error by allowing null fragments
+    // Target fragment doesn't belongs to this fragment manager
+    override fun setTargetFragment(fragment: Fragment?, requestCode: Int) {
+        // NOP
+    }
+
+    fun setPreference(pref: Preference?) {
+        mPreference = pref
+    }
+
+    // MOD: allow use this fragment without target fragment
+    val preference: DialogPreference?
+        get() = mPreference as? DialogPreference
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -130,33 +157,29 @@ open class LeanbackListPreferenceDialogFragment : LeanbackPreferenceDialogFragme
         }
     }
 
-    @SuppressLint("WrongConstant")
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        val view = inflater.inflate(
-            androidx.leanback.preference.R.layout.leanback_list_preference_fragment, container,
-            false
-        )
-        val verticalGridView = view.findViewById<VerticalGridView>(android.R.id.list)
+        val view = inflater.inflate(R.layout.dialog_list_preference_fragment, container, false)
+        val list = view.findViewById<RecyclerView>(android.R.id.list)
 
-        verticalGridView.setWindowAlignment(VerticalGridView.WINDOW_ALIGN_BOTH_EDGE)
-        verticalGridView.setFocusScrollStrategy(VerticalGridView.FOCUS_SCROLL_ALIGNED)
-        verticalGridView.setAdapter(onCreateAdapter())
-        verticalGridView.requestFocus()
+        list.layoutManager = AlignedLinearLayoutManager(view.context)
+        list.adapter = onCreateAdapter()
 
         // MOD: a row focused (see setFocusedValue)
         val focused = findPosition(mFocusedValue)
 
         if (focused >= 0) {
-            verticalGridView.setSelectedPosition(focused)
+            scrollToAndFocus(focused)
+        } else {
+            OneShotPreDrawListener.add(list) { if (!focusFirstRow(list)) list.requestFocus() }
         }
 
         val title = mDialogTitle
         if (!TextUtils.isEmpty(title)) {
-            val titleView = view.findViewById<TextView>(androidx.leanback.preference.R.id.decor_title)
+            val titleView = view.findViewById<TextView>(R.id.decor_title)
             titleView.setText(title)
         }
 
@@ -201,11 +224,26 @@ open class LeanbackListPreferenceDialogFragment : LeanbackPreferenceDialogFragme
             })
 
             // Modified. Remove other views.
-            val parent = verticalGridView.parent as ViewGroup
-            parent.removeView(verticalGridView)
+            val parent = list.parent as ViewGroup
+            parent.removeView(list)
         }
 
         return view
+    }
+
+    /**
+     * The first row that takes the focus, as a grid's requestFocus does: a note row can't
+     */
+    private fun focusFirstRow(list: RecyclerView): Boolean {
+        for (i in 0 until list.childCount) {
+            val child = list.getChildAt(i)
+
+            if (child.isFocusable && child.requestFocus()) {
+                return true
+            }
+        }
+
+        return false
     }
 
     open fun onCreateAdapter(): RecyclerView.Adapter<ViewHolder> {
@@ -222,8 +260,7 @@ open class LeanbackListPreferenceDialogFragment : LeanbackPreferenceDialogFragme
      * in place, the focus where it is
      */
     fun refreshSelections() {
-        val view = view
-        val list = view?.findViewById<VerticalGridView>(android.R.id.list)
+        val list = view?.findViewById<RecyclerView>(android.R.id.list)
         val adapter = list?.adapter
         val preference = preference
 
@@ -242,6 +279,13 @@ open class LeanbackListPreferenceDialogFragment : LeanbackPreferenceDialogFragme
     }
 
     /**
+     * MOD: whether a row was given the focus when the list opened (see setFocusedValue)
+     */
+    protected fun hasFocusedRow(): Boolean {
+        return findPosition(mFocusedValue) > 0
+    }
+
+    /**
      * MOD: the row whose value it is, -1 when none is
      */
     protected open fun findPosition(value: String?): Int {
@@ -256,6 +300,18 @@ open class LeanbackListPreferenceDialogFragment : LeanbackPreferenceDialogFragme
         }
 
         return -1
+    }
+
+    /**
+     * MOD: the row at this place takes the focus, once it's laid out (see ReorderListPreferenceDialogFragment)
+     */
+    protected fun scrollToAndFocus(position: Int) {
+        val list = view?.findViewById<RecyclerView>(android.R.id.list) ?: return
+
+        list.scrollToPosition(position)
+        OneShotPreDrawListener.add(list) {
+            list.findViewHolderForAdapterPosition(position)?.itemView?.requestFocus()
+        }
     }
 
     open inner class AdapterSingle(
@@ -296,7 +352,7 @@ open class LeanbackListPreferenceDialogFragment : LeanbackPreferenceDialogFragme
                 when (viewType) {
                     VIEW_TYPE_NOTE -> R.layout.dialog_list_preference_item_radio_note
                     VIEW_TYPE_RADIO_BUSY -> R.layout.dialog_list_preference_item_radio_busy
-                    else -> androidx.leanback.preference.R.layout.leanback_list_preference_item_single
+                    else -> R.layout.leanback_list_preference_item_single
                 }, parent, false
             )
             return ViewHolder(view, this)
@@ -432,8 +488,8 @@ open class LeanbackListPreferenceDialogFragment : LeanbackPreferenceDialogFragme
                 VIEW_TYPE_SWITCH -> R.layout.dialog_list_preference_item_switch
                 VIEW_TYPE_MENU -> R.layout.dialog_list_preference_item_menu
                 // The checkbox row with a radio button
-                VIEW_TYPE_RADIO -> androidx.leanback.preference.R.layout.leanback_list_preference_item_single
-                else -> androidx.leanback.preference.R.layout.leanback_list_preference_item_multi
+                VIEW_TYPE_RADIO -> R.layout.leanback_list_preference_item_single
+                else -> R.layout.leanback_list_preference_item_multi
             }
             val view = inflater.inflate(layoutResId, parent, false)
             return ViewHolder(view, this)
@@ -553,9 +609,9 @@ open class LeanbackListPreferenceDialogFragment : LeanbackPreferenceDialogFragme
             fun onItemClick(viewHolder: ViewHolder)
         }
 
-        val widgetView: Checkable = view.findViewById(androidx.leanback.preference.R.id.button)
+        val widgetView: Checkable = view.findViewById(R.id.button)
         val titleView: TextView = view.findViewById(android.R.id.title)
-        val container: ViewGroup = view.findViewById(androidx.leanback.preference.R.id.container)
+        val container: ViewGroup = view.findViewById(R.id.container)
 
         init {
             container.setOnClickListener(this)
@@ -563,6 +619,37 @@ open class LeanbackListPreferenceDialogFragment : LeanbackPreferenceDialogFragme
 
         override fun onClick(v: View) {
             mListener.onItemClick(this)
+        }
+    }
+
+    /**
+     * A list of rows for the remote: the row focused is kept in sight, aligned to the window's edge when the list scrolls
+     * to it (as the grid's WINDOW_ALIGN_BOTH_EDGE and FOCUS_SCROLL_ALIGNED did).
+     */
+    private class AlignedLinearLayoutManager(context: Context) : LinearLayoutManager(context) {
+        override fun requestChildRectangleOnScreen(
+            recyclerView: RecyclerView,
+            child: View,
+            rectangle: Rect,
+            immediate: Boolean
+        ): Boolean {
+            val top = child.top + rectangle.top
+            val bottom = child.top + rectangle.bottom
+            val windowTop = recyclerView.paddingTop
+            val windowBottom = recyclerView.height - recyclerView.paddingBottom
+            val delta = when {
+                top < windowTop -> top - windowTop
+                bottom > windowBottom -> bottom - windowBottom
+                else -> 0
+            }
+
+            if (delta == 0) {
+                return false
+            }
+
+            recyclerView.scrollBy(0, delta)
+
+            return true
         }
     }
 
@@ -590,6 +677,8 @@ open class LeanbackListPreferenceDialogFragment : LeanbackPreferenceDialogFragme
         private const val VIEW_TYPE_SEPARATOR = 5
         private const val VIEW_TYPE_LABEL = 6
         private const val VIEW_TYPE_RADIO_BUSY = 7 // MOD: see RadioListPreference#setBusyState
+
+        const val ARG_KEY = "key"
 
         @JvmStatic
         fun newInstanceSingle(key: String): LeanbackListPreferenceDialogFragment {

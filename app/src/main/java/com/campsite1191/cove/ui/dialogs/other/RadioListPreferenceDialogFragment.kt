@@ -5,7 +5,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.Nullable
-import androidx.leanback.widget.VerticalGridView
 import androidx.preference.DialogPreference
 import androidx.preference.ListPreference
 import androidx.recyclerview.widget.RecyclerView
@@ -31,11 +30,11 @@ class RadioListPreferenceDialogFragment : LeanbackListPreferenceDialogFragment()
                 ViewUtil.enableTransparentDialog(activity, view)
             }
 
-            val verticalGridView = view.findViewById<VerticalGridView>(android.R.id.list)
-            if (verticalGridView != null) {
+            val list = view.findViewById<RecyclerView>(android.R.id.list)
+            if (list != null) {
                 // Unless a row is focused (see setFocusedValue)
-                if (verticalGridView.selectedPosition <= 0) {
-                    verticalGridView.scrollToPosition(findSelectedPosition())
+                if (!hasFocusedRow()) {
+                    scrollToAndFocus(findSelectedPosition())
                 }
             }
         }
