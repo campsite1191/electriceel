@@ -1,7 +1,9 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.di.CensoredWordsDataEntryPoint;
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account;
 import com.campsite1191.cove.util.Utils;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
 
 import org.junit.After;
 import org.junit.Before;
@@ -24,6 +26,10 @@ public class CensoredWordsDataTest {
 
     @Before
     public void setUp() {
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
+        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
         getPrefs().onAccountChanged(null); // the anonymous account
         clearSaved();
     }
@@ -45,7 +51,7 @@ public class CensoredWordsDataTest {
         getData().setMuteEnabled(true);
         getData().persistNow();
         ShadowLooper.shadowMainLooper().idle();
-        CensoredWordsData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the saved values again: what the next start does
 
         assertTrue(getData().isMuteEnabled());
     }
@@ -90,7 +96,7 @@ public class CensoredWordsDataTest {
 
     private static void clearSaved() {
         TestAccounts.clearSaved(getPrefs(), CensoredWordsData.class.getSimpleName());
-        CensoredWordsData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the cleared values again: what the next start does
     }
 
     private static AppPrefs getPrefs() {
@@ -98,6 +104,6 @@ public class CensoredWordsDataTest {
     }
 
     private static CensoredWordsData getData() {
-        return CensoredWordsData.instance(RuntimeEnvironment.getApplication());
+        return CensoredWordsDataEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 }

@@ -40,7 +40,7 @@ import com.campsite1191.cove.di.PlaylistOrderKeeperEntryPoint
 import com.campsite1191.cove.manager.WatchLaterManager
 import com.campsite1191.cove.di.WatchLaterEntryPoint
 import com.campsite1191.cove.config.prefs.CaptionStylesData
-import com.campsite1191.cove.config.prefs.CensoredWordsData
+import com.campsite1191.cove.di.CensoredWordsDataEntryPoint
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.config.prefs.PlayerData
@@ -511,7 +511,7 @@ class AppDialogUtil private constructor() {
 
         @JvmStatic
         fun createMuteCensoredWordsOption(context: Context): OptionItem {
-            val data = CensoredWordsData.instance(context)
+            val data = CensoredWordsDataEntryPoint.from(context)
             return UiOptionItem.from(
                 context.getString(R.string.mute_censored_words),
                 context.getString(R.string.mute_censored_words_desc),

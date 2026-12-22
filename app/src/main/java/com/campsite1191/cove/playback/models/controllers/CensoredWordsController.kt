@@ -16,6 +16,7 @@ import com.campsite1191.cove.playback.exoplayer.other.CensoredWords
 import com.campsite1191.cove.playback.exoplayer.other.CensoredWords.Range
 import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
 import com.campsite1191.cove.config.prefs.CensoredWordsData
+import com.campsite1191.cove.di.CensoredWordsDataEntryPoint
 import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
 import kotlinx.coroutines.Job
 import java.io.IOException
@@ -39,7 +40,7 @@ class CensoredWordsController : BasePlayerController(), OnDataChange {
     private var mIsDubbedAudio = false
 
     override fun onInit() {
-        mData = CensoredWordsData.instance(getContext())
+        mData = CensoredWordsDataEntryPoint.from(getContext())
         mData?.setOnChange(this)
     }
 
