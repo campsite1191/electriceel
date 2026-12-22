@@ -33,6 +33,7 @@ class HideContentSettingsPresenter @Inject constructor(
     private val mChannelGroupFilterData: ChannelGroupFilterData,
     private val mDuplicatesData: DuplicatesData,
     private val mOpenedVideosData: OpenedVideosData,
+    private val mKeywordFilterSettingsPresenter: KeywordFilterSettingsPresenter,
 ) : BasePresenter<Void>(context) {
     // Still a legacy singleton: MediaServiceData isn't in the Hilt graph yet
     private val mMediaServiceData: MediaServiceData = MediaServiceData.instance()
@@ -77,8 +78,15 @@ class HideContentSettingsPresenter @Inject constructor(
         options.add(
             createMenuItem(
                 R.string.keyword_filtering,
-                Runnable { KeywordFilterSettingsPresenter.instance(context!!).show() },
-                settingsPanel { rows -> KeywordFilterSettingsPresenter.instance(context!!).appendRows(rows) }
+                Runnable {
+                    // The card's context localizes the panel it opens (see BasePresenter.context)
+                    mKeywordFilterSettingsPresenter.context = context
+                    mKeywordFilterSettingsPresenter.show()
+                },
+                settingsPanel { rows ->
+                    mKeywordFilterSettingsPresenter.context = context
+                    mKeywordFilterSettingsPresenter.appendRows(rows)
+                }
             )
         )
 

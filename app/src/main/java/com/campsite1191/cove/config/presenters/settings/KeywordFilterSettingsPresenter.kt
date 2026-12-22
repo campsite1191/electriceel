@@ -19,11 +19,9 @@ import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
-import com.campsite1191.cove.di.BrowseEntryPoint
-import com.campsite1191.cove.di.KeywordFilterDataEntryPoint
-import com.campsite1191.cove.di.KeywordWordsEntryPoint
+import com.campsite1191.cove.presenter.BrowsePresenter
+import com.campsite1191.cove.presenter.KeywordWordsPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.manager.KeywordFilter
 import com.campsite1191.cove.manager.MotherActivity
@@ -31,10 +29,14 @@ import com.campsite1191.cove.config.prefs.KeywordFilterData
 import com.campsite1191.cove.util.ErrorMessages
 import com.campsite1191.cove.util.SimpleEditDialog
 import com.campsite1191.cove.util.Utils
+import dagger.Lazy
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.Job
 import java.util.Collections
 import java.util.LinkedHashSet
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
 
@@ -42,8 +44,15 @@ import kotlinx.coroutines.flow.toList
  * The Keyword filtering menu of the Hide content setting. The keywords are picked from lists (the common ones, the words of a feed),
  * said or typed. The video context menu picks them from the title of the video.
  */
-class KeywordFilterSettingsPresenter private constructor(context: Context) : BasePresenter<Void>(context) {
-    private val mData: KeywordFilterData = KeywordFilterDataEntryPoint.from(context)
+@Singleton
+class KeywordFilterSettingsPresenter @Inject constructor(
+    @ApplicationContext context: Context,
+    private val mData: KeywordFilterData,
+    private val mAppDialogPresenter: AppDialogPresenter,
+    private val mKeywordWordsPresenter: KeywordWordsPresenter,
+    // Lazy: Browse uses the video menu, which uses this presenter (see VideoMenuPresenter.appendHideKeywordsButton)
+    private val mBrowsePresenter: Lazy<BrowsePresenter>,
+) : BasePresenter<Void>(context) {
 
     /**
      * The titles of a feed, page by page
@@ -56,7 +65,9 @@ class KeywordFilterSettingsPresenter private constructor(context: Context) : Bas
     }
 
     fun show() {
-        AppDialogEntryPoint.from(context).showPanel(
+        // The caller's context localizes the panel it opens (see BasePresenter.context)
+        mAppDialogPresenter.context = context
+        mAppDialogPresenter.showPanel(
             context!!.getString(R.string.keyword_filtering),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -88,7 +99,8 @@ class KeywordFilterSettingsPresenter private constructor(context: Context) : Bas
      * @param onFinish runs when the whole dialog closes
      */
     fun showWords(title: CharSequence, words: List<String>, onFinish: Runnable?) {
-        val presenter: AppDialogPresenter = AppDialogEntryPoint.from(context)
+        // The caller's context localizes the dialog (see BasePresenter.context)
+        mAppDialogPresenter.context = context
 
         val options = mutableListOf<OptionItem>()
 
@@ -108,24 +120,24 @@ class KeywordFilterSettingsPresenter private constructor(context: Context) : Bas
             )
         }
 
-        presenter.appendCheckedCategory(title, options)
-        presenter.showDialog(title, onFinish)
+        mAppDialogPresenter.appendCheckedCategory(title, options)
+        mAppDialogPresenter.showDialog(title, onFinish)
     }
 
     /**
      * Over the Keyword filtering menu, so Back goes there. The menu opens again when the settings were closed (e.g. for the mic prompt).
      */
     private fun showOverMenu(showList: Runnable) {
-        val presenter: AppDialogPresenter = AppDialogEntryPoint.from(context)
+        mAppDialogPresenter.context = context
 
-        if (presenter.isDialogShown()) {
+        if (mAppDialogPresenter.isDialogShown()) {
             showList.run()
             return
         }
 
         // Before the menu is shown: a dialog that's still there shows it right away.
         // Posted: the menu is added to the stack first.
-        presenter.setOnStart(Runnable { Utils.post(showList) })
+        mAppDialogPresenter.setOnStart(Runnable { Utils.post(showList) })
         show()
     }
 
@@ -157,7 +169,8 @@ class KeywordFilterSettingsPresenter private constructor(context: Context) : Bas
      */
     private fun showKeywordEditor() {
         // The dialog's own activity: the keyboard dialog opens behind the settings otherwise
-        val context: Context = AppDialogEntryPoint.from(context).context!!
+        mAppDialogPresenter.context = context
+        val context: Context = mAppDialogPresenter.context!!
 
         SimpleEditDialog.showList(
             context,
@@ -179,14 +192,14 @@ class KeywordFilterSettingsPresenter private constructor(context: Context) : Bas
     }
 
     private fun showFeeds() {
-        val feeds: List<BrowseSection> = BrowseEntryPoint.from(context).getVideoSections()
+        val feeds: List<BrowseSection> = mBrowsePresenter.get().also { it.context = context }.getVideoSections()
 
         if (feeds.isEmpty()) {
             MessageHelpers.showMessage(context, R.string.keyword_filter_no_feeds)
             return
         }
 
-        val presenter: AppDialogPresenter = AppDialogEntryPoint.from(context)
+        mAppDialogPresenter.context = context
 
         val options = mutableListOf<OptionItem>()
 
@@ -197,12 +210,12 @@ class KeywordFilterSettingsPresenter private constructor(context: Context) : Bas
         }
 
         val title = context!!.getString(R.string.keyword_filter_feed_words)
-        presenter.appendCheckedCategory(title, options)
-        presenter.showDialog(title)
+        mAppDialogPresenter.appendCheckedCategory(title, options)
+        mAppDialogPresenter.showDialog(title)
     }
 
     private fun loadFeedWords(feed: BrowseSection) {
-        val content: Flow<List<MediaGroup>>? = BrowseEntryPoint.from(context).getSectionContentObserve(feed.id)
+        val content: Flow<List<MediaGroup>>? = mBrowsePresenter.get().also { it.context = context }.getSectionContentObserve(feed.id)
 
         if (content == null) {
             return
@@ -247,7 +260,7 @@ class KeywordFilterSettingsPresenter private constructor(context: Context) : Bas
 
     private fun showFeedWords(feed: BrowseSection, titles: List<String>) {
         // Closed while loading
-        if (!AppDialogEntryPoint.from(context).isDialogShown()) {
+        if (!mAppDialogPresenter.also { it.context = context }.isDialogShown()) {
             return
         }
 
@@ -259,7 +272,7 @@ class KeywordFilterSettingsPresenter private constructor(context: Context) : Bas
         }
 
         // The whole screen: a feed has too many words for the settings panel
-        KeywordWordsEntryPoint.from(context).show(
+        mKeywordWordsPresenter.also { it.context = context }.show(
             context!!.getString(R.string.keyword_filter_feed_words_title, feed.getTitle()), words,
             Runnable { showOverMenu(Runnable { showFeeds() }) } // Back to the feeds
         )
@@ -288,7 +301,7 @@ class KeywordFilterSettingsPresenter private constructor(context: Context) : Bas
         val activity: MotherActivity = context
 
         // The prompt opens behind the settings otherwise
-        AppDialogEntryPoint.from(context).closeDialog()
+        mAppDialogPresenter.also { it.context = context }.closeDialog()
 
         activity.addOnPermissions { requestCode, _, grantResults ->
             if (requestCode != PermissionHelpers.REQUEST_MIC) {
@@ -402,9 +415,6 @@ class KeywordFilterSettingsPresenter private constructor(context: Context) : Bas
         @SuppressLint("StaticFieldLeak") // made with the application context
         private var sRecognizer: SpeechRecognizer? = null
         private var sFeedAction: Job? = null
-
-        @JvmStatic
-        fun instance(context: Context): KeywordFilterSettingsPresenter = KeywordFilterSettingsPresenter(context)
 
         /**
          * One keyword by its words. A list by its count: the ones that were there already hide the videos too.

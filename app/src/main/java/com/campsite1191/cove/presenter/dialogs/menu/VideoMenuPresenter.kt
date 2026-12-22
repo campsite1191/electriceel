@@ -77,6 +77,7 @@ class VideoMenuPresenter @Inject constructor(
     private val blockedChannelData: BlockedChannelData,
     private val videoStateService: VideoStateService,
     private val filterExclusionSettingsPresenter: FilterExclusionSettingsPresenter,
+    private val keywordFilterSettingsPresenter: KeywordFilterSettingsPresenter,
 ) : BaseMenuPresenter(context) {
     private var notInterestedAction: Job? = null
     private var subscribeAction: Job? = null
@@ -869,7 +870,7 @@ class VideoMenuPresenter @Inject constructor(
 
         dialogPresenter.appendSingleButton(
             UiOptionItem.from(title) {
-                KeywordFilterSettingsPresenter.instance(requireContext()).showWords(title, words) {
+                keywordFilterSettingsPresenter.also { it.context = requireContext() }.showWords(title, words) {
                     // Like Block channel: the video goes now, and so do the others with the word, on every screen (see ShownVideoFilter)
                     val group = video.getGroup()
 
