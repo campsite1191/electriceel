@@ -93,6 +93,7 @@ class BrowseFragment : Fragment(), BrowseView, ShellHost, AccountChangeListener 
     @Inject lateinit var ytSignInPresenter: YTSignInPresenter
     @Inject lateinit var quickTogglePresenter: QuickTogglePresenter
     @Inject lateinit var accountSettingsPresenter: AccountSettingsPresenter
+    @Inject lateinit var viewManager: ViewManager
     @Inject lateinit var channelGroupFilterData: ChannelGroupFilterData
     @Inject lateinit var watchLaterData: WatchLaterData
     @Inject lateinit var collaborationsData: CollaborationsData
@@ -648,7 +649,7 @@ class BrowseFragment : Fragment(), BrowseView, ShellHost, AccountChangeListener 
     }
 
     override fun onBackgroundVideoClicked() {
-        ViewManager.instance(context).startView(PlaybackView::class.java)
+        viewManager.startView(PlaybackView::class.java)
     }
 
     override fun onKindToggleClicked() {

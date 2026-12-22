@@ -26,6 +26,7 @@ import com.campsite1191.cove.view.ChannelView
 import com.campsite1191.cove.view.PlaybackView
 import com.campsite1191.cove.view.SearchView
 import com.campsite1191.cove.view.ViewManager
+import com.campsite1191.cove.di.ViewManagerEntryPoint
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.di.MediaServiceEntryPoint
 import com.campsite1191.cove.di.ShownVideoFilterEntryPoint
@@ -245,7 +246,7 @@ abstract class BasePresenter<T>(context: Context?) : Presenter<T> {
 
     protected fun getServiceManager(): MediaServiceManager = MediaServiceEntryPoint.from(context)
 
-    protected fun getViewManager(): ViewManager = ViewManager.instance(requireContext())
+    protected fun getViewManager(): ViewManager = ViewManagerEntryPoint.from(requireContext())
 
     protected fun getTickleManager(): TickleManager = TickleManager.instance()
 

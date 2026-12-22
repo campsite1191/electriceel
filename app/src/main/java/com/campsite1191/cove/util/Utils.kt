@@ -77,7 +77,7 @@ import com.campsite1191.cove.di.VideoStateServiceEntryPoint
 import com.campsite1191.cove.di.SplashEntryPoint
 import com.campsite1191.cove.di.WebBrowserEntryPoint
 import com.campsite1191.cove.view.PlaybackView
-import com.campsite1191.cove.view.ViewManager
+import com.campsite1191.cove.di.ViewManagerEntryPoint
 import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
 import com.campsite1191.cove.playback.exoplayer.selector.FormatItem.VideoPreset
 import com.campsite1191.cove.playback.exoplayer.selector.TrackSelectorUtil
@@ -169,7 +169,7 @@ class Utils {
             val intent = Intent(Intent.ACTION_VIEW)
             intent.setData(url)
             intent.setPackage(context.packageName)
-            //intent.setClass(context, ViewManager.instance(context).getActivity(SplashView.class));
+            //intent.setClass(context, ViewManagerEntryPoint.from(context).getActivity(SplashView.class));
             val packageManager = context.packageManager
             if (intent.resolveActivity(packageManager) != null) {
                 val splashPresenter = SplashEntryPoint.from(context)
@@ -1091,7 +1091,7 @@ class Utils {
          */
         @JvmStatic
         fun properlyFinishTheApp(context: Context) {
-            ViewManager.instance(context).properlyFinishTheApp(context)
+            ViewManagerEntryPoint.from(context).properlyFinishTheApp(context)
         }
 
         /**
@@ -1105,7 +1105,7 @@ class Utils {
 
         @JvmStatic
         fun cancelFinishTheApp(context: Context) {
-            ViewManager.instance(context).cancelOnFinish()
+            ViewManagerEntryPoint.from(context).cancelOnFinish()
             removeCallbacks(sForceFinishTheApp)
         }
 

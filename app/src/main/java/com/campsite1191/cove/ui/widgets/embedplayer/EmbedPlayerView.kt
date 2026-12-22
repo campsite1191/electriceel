@@ -20,7 +20,7 @@ import com.campsite1191.cove.presenter.PlaybackPresenter
 import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.view.PlaybackView
-import com.campsite1191.cove.view.ViewManager
+import com.campsite1191.cove.di.ViewManagerEntryPoint
 import com.campsite1191.cove.playback.exoplayer.controller.ExoPlayerController
 import com.campsite1191.cove.playback.exoplayer.other.CensoredWords.Range
 import com.campsite1191.cove.playback.exoplayer.other.PlayerFactory
@@ -452,7 +452,7 @@ class EmbedPlayerView : PlayerView, PlaybackView {
         val video = videoItem ?: return
 
         if (!isMuted && isPositionChanged()) {
-            val presenter: BasePresenter<*>? = ViewManager.instance(context).topPresenter
+            val presenter: BasePresenter<*>? = ViewManagerEntryPoint.from(context).topPresenter
             if (presenter != null) {
                 presenter.syncItem(video)
             }
@@ -485,7 +485,7 @@ class EmbedPlayerView : PlayerView, PlaybackView {
             val view = presenter.view
             // Fix Android TV 12 playing on Home (top view check)
             return view == null || view is EmbedPlayerView ||
-                (!presenter.isEngineInitialized() && ViewManager.instance(context).topView != PlaybackView::class.java)
+                (!presenter.isEngineInitialized() && ViewManagerEntryPoint.from(context).topView != PlaybackView::class.java)
         }
 
         const val QUALITY_LOW = 0

@@ -1,6 +1,5 @@
 package com.campsite1191.cove.view
 
-import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.Fragment
 import android.content.ActivityNotFoundException
@@ -27,9 +26,13 @@ import com.campsite1191.cove.di.MediaServiceEntryPoint
 import com.campsite1191.cove.manager.MotherActivity
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Stack
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class ViewManager private constructor(appContext: Context) {
+@Singleton
+class ViewManager @Inject constructor(@ApplicationContext appContext: Context) {
     private val context: Context = appContext
     private val viewMapping: MutableMap<Class<*>, Class<out Activity>> = HashMap()
     private val parentMapping: MutableMap<Class<out Activity>, Class<out Activity>> = HashMap()
@@ -531,18 +534,6 @@ class ViewManager private constructor(appContext: Context) {
          */
         private const val EXTRA_THEME_CHANGED = "theme_changed"
         private const val TAG = "ViewManager"
-
-        @SuppressLint("StaticFieldLeak")
-        private var viewManager: ViewManager? = null
-
-        @JvmStatic
-        fun instance(context: Context?): ViewManager {
-            viewManager?.let { return it }
-
-            val appContext = checkNotNull(context) { "No context" }
-
-            return ViewManager(appContext.applicationContext).also { viewManager = it }
-        }
 
         @JvmStatic
         fun getMotherActivity(view: Any?): MotherActivity? {

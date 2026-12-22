@@ -12,13 +12,13 @@ import com.campsite1191.cove.view.ChannelUploadsView
 import com.campsite1191.cove.view.ChannelView
 import com.campsite1191.cove.view.PlaybackView
 import com.campsite1191.cove.view.SearchView
-import com.campsite1191.cove.view.ViewManager
+import com.campsite1191.cove.di.ViewManagerEntryPoint
 
 class LoadingManager private constructor() {
     companion object {
         @JvmStatic
         fun showLoading(context: Context?, show: Boolean, view: Class<*>?) {
-            val topView: Class<*>? = ViewManager.instance(context!!).topView
+            val topView: Class<*>? = ViewManagerEntryPoint.from(context!!).topView
 
             if (topView == view) {
                 showLoading(context, show)
@@ -31,7 +31,7 @@ class LoadingManager private constructor() {
                 return
             }
 
-            val topView: Class<*>? = ViewManager.instance(context).getView(context.javaClass)
+            val topView: Class<*>? = ViewManagerEntryPoint.from(context).getView(context.javaClass)
 
             if (topView == BrowseView::class.java) {
                 val browseView: BrowseView? = BrowseEntryPoint.from(context).view

@@ -7,6 +7,8 @@ import android.view.View;
 import com.campsite1191.cove.playback.models.ui.OptionCategory;
 import com.campsite1191.cove.playback.models.ui.OptionItem;
 import com.campsite1191.cove.playback.models.ui.UiOptionItem;
+import com.campsite1191.cove.di.ViewManagerEntryPoint;
+import com.campsite1191.cove.ui.main.MainApplication;
 import com.campsite1191.cove.view.AppDialogView;
 import com.campsite1191.cove.view.ViewManager;
 
@@ -32,7 +34,7 @@ import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 31)
+@Config(sdk = 31, application = MainApplication.class)
 public class AppDialogPresenterTest {
     public static class HostActivity extends Activity {}
 
@@ -112,7 +114,7 @@ public class AppDialogPresenterTest {
         // A view started by another test stays "pending" for a second (see ViewManager.isNewViewPending): not this test's
         Field pendingMs = ViewManager.class.getDeclaredField("pendingActivityMs");
         pendingMs.setAccessible(true);
-        pendingMs.setLong(ViewManager.instance(RuntimeEnvironment.getApplication()), 0);
+        pendingMs.setLong(ViewManagerEntryPoint.from(RuntimeEnvironment.getApplication()), 0);
         mPresenter = new AppDialogPresenter(RuntimeEnvironment.getApplication());
     }
 

@@ -7,7 +7,7 @@ import com.campsite1191.cove.playback.models.service.VideoStateService
 import com.campsite1191.cove.playback.models.service.VideoStateService.State
 import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.di.VideoStateServiceEntryPoint
-import com.campsite1191.cove.view.ViewManager
+import com.campsite1191.cove.di.ViewManagerEntryPoint
 
 class CrashRestorer(context: Context?, savedState: Bundle?) {
     private var mSelectedHeaderIndex = -1
@@ -46,7 +46,7 @@ class CrashRestorer(context: Context?, savedState: Bundle?) {
         if (video != null) {
             outState.putString(SELECTED_VIDEO, video.toString())
         }
-        outState.putBoolean(IS_PLAYER_IN_FOREGROUND, ViewManager.instance(mContext).isPlayerInForeground())
+        outState.putBoolean(IS_PLAYER_IN_FOREGROUND, ViewManagerEntryPoint.from(mContext).isPlayerInForeground())
     }
 
     fun restorePlayback() {

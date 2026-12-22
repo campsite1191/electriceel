@@ -30,6 +30,7 @@ import com.campsite1191.cove.view.SignInView
 import com.campsite1191.cove.view.SplashView
 import com.campsite1191.cove.view.ViewManager
 import com.campsite1191.cove.view.WebBrowserView
+import javax.inject.Inject
 import com.campsite1191.cove.playback.exoplayer.PlayerMediaSourceFactory
 import com.campsite1191.cove.di.ShownVideoFilterEntryPoint
 import com.campsite1191.cove.playback.models.manager.PlayerConstants
@@ -52,6 +53,8 @@ import com.campsite1191.cove.ui.webbrowser.WebBrowserActivity
 
 @HiltAndroidApp
 class MainApplication : Application(), SingletonImageLoader.Factory {
+    @Inject lateinit var viewManager: ViewManager
+
     override fun onCreate() {
         super.onCreate()
 
@@ -100,7 +103,6 @@ class MainApplication : Application(), SingletonImageLoader.Factory {
      * Each view with its activity. The modern look is the app's only one.
      */
     private fun setupViewManager() {
-        val viewManager = ViewManager.instance(this)
         viewManager.unregisterAll()
         viewManager.setRoot(BrowseActivity::class.java)
 
@@ -166,7 +168,7 @@ class MainApplication : Application(), SingletonImageLoader.Factory {
                 "Attempt to invoke virtual method 'android.view.ViewGroup\$LayoutParams android.view.View.getLayoutParams()' on a null object reference"
             )
         ) {
-            val view = ViewManager.instance(applicationContext).topView
+            val view = viewManager.topView
             var section: BrowseSection? = null
 
             if (view == BrowseView::class.java) {
@@ -180,7 +182,7 @@ class MainApplication : Application(), SingletonImageLoader.Factory {
 
     private fun applyCrashFixes(e: Throwable) {
         if (e is OutOfMemoryError || e.cause is OutOfMemoryError) {
-            val view = ViewManager.instance(applicationContext).topView
+            val view = viewManager.topView
             if (view == PlaybackView::class.java) {
                 val tweaksData = PlayerTweaksDataEntryPoint.from(applicationContext)
                 val playerData = PlayerDataEntryPoint.from(applicationContext)

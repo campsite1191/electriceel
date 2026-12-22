@@ -15,6 +15,7 @@ import javax.inject.Inject
 class SplashActivity : MotherActivity(), SplashView {
     override var newIntent: Intent? = null
     @Inject lateinit var presenter: SplashPresenter
+    @Inject lateinit var viewManagerService: ViewManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -22,7 +23,7 @@ class SplashActivity : MotherActivity(), SplashView {
         // FIX: shown at a start from the launcher or a link, asking for no mode it took the display out of the mode kept after the
         // player (see ModeSyncManager#keepMode). Not over the player: its mode is the AFR's (see
         // SplashPresenter#releasePlayerDisplayMode). The screen below, not the presenter's view: a card's preview stays its view.
-        if (ViewManager.instance(this).topView != PlaybackView::class.java) {
+        if (viewManagerService.topView != PlaybackView::class.java) {
             ModeSyncManager.instance().register(this)
         }
 

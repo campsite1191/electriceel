@@ -14,7 +14,7 @@ import androidx.leanback.widget.VerticalGridView
 import androidx.recyclerview.widget.RecyclerView
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.model.VideoGroup
-import com.campsite1191.cove.view.ViewManager
+import com.campsite1191.cove.di.ViewManagerEntryPoint
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.R
 import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
@@ -55,7 +55,7 @@ object GridFragmentHelper {
             return cached
         }
 
-        ViewManager.instance(context).addOnFinish(invalidateAction)
+        ViewManagerEntryPoint.from(context).addOnFinish(invalidateAction)
 
         val maxCols = getMaxColsNumFloatInt(context, cardWidthResId, cardScale)
 

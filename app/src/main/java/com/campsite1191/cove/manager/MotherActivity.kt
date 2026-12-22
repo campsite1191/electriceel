@@ -27,6 +27,7 @@ import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.KeyHelpers
 import com.campsite1191.cove.R
 import com.campsite1191.cove.di.PlaybackEntryPoint
+import com.campsite1191.cove.di.ViewManagerEntryPoint
 import com.campsite1191.cove.view.ViewManager
 import com.campsite1191.cove.config.prefs.AppPrefs
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
@@ -517,7 +518,7 @@ open class MotherActivity : FragmentActivity() {
     //}
 
     protected open fun getViewManager(): ViewManager {
-        return ViewManager.instance(this)
+        return ViewManagerEntryPoint.from(this)
     }
 
     protected open fun getGeneralData(): GeneralData {

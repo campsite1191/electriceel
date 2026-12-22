@@ -33,7 +33,7 @@ import com.campsite1191.cove.di.AccountSelectionEntryPoint
 import com.campsite1191.cove.di.QuickTogglePresenterEntryPoint
 import com.campsite1191.cove.di.AccountSettingsPresenterEntryPoint
 import com.campsite1191.cove.view.PlaybackView
-import com.campsite1191.cove.view.ViewManager
+import com.campsite1191.cove.di.ViewManagerEntryPoint
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.di.MediaServiceEntryPoint
 import com.campsite1191.cove.manager.MediaServiceManager.AccountChangeListener
@@ -246,7 +246,7 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
 
         exitPip = findViewById(R.id.exit_pip)
         pipTitle = findViewById(R.id.pip_title)
-        exitPip?.setOnOrbClickedListener { ViewManager.instance(context).startView(PlaybackView::class.java) }
+        exitPip?.setOnOrbClickedListener { ViewManagerEntryPoint.from(context).startView(PlaybackView::class.java) }
         pipTitle?.let {
             ViewUtil.enableMarquee(it)
             ViewUtil.setTextScrollSpeed(it, mainUIData.cardTextScrollSpeed)

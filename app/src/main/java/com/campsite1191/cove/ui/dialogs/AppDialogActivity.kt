@@ -12,7 +12,6 @@ import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.view.AppDialogView
 import com.campsite1191.cove.view.PlaybackView
-import com.campsite1191.cove.view.ViewManager
 import com.campsite1191.cove.manager.MotherActivity
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.playback.ui.PlaybackActivity
@@ -130,7 +129,7 @@ open class AppDialogActivity : MotherActivity() {
         super.onUserLeaveHint()
 
         // Respect PIP mode
-        if (ViewManager.instance(this).topView == PlaybackView::class.java &&
+        if (getViewManager().topView == PlaybackView::class.java &&
             PlaybackEntryPoint.from(this).context is PlaybackActivity
         ) {
             (PlaybackEntryPoint.from(this).context as PlaybackActivity).onUserLeaveHint()

@@ -32,7 +32,7 @@ import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter.VideoMenuCallback
-import com.campsite1191.cove.view.ViewManager
+import com.campsite1191.cove.di.ViewManagerEntryPoint
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.di.MediaServiceEntryPoint
 import com.campsite1191.cove.di.MusicAutoplayManagerEntryPoint
@@ -1141,7 +1141,7 @@ class AppDialogUtil private constructor() {
                                 { error -> MessageHelpers.showMessage(context, R.string.owned_playlist_warning) },
                                 {
                                     generalData.setPlaylistOrder(playlistId, pair[1])
-                                    ViewManager.instance(context).refreshCurrentView()
+                                    ViewManagerEntryPoint.from(context).refreshCurrentView()
                                     if (onClose != null) {
                                         dialogPresenter.closeDialog()
                                         onClose.run()
