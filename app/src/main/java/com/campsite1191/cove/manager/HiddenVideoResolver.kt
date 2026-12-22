@@ -18,6 +18,7 @@ import com.campsite1191.cove.di.VideoCategoryEntryPoint
 import com.campsite1191.cove.di.WatchLaterEntryPoint
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
+import javax.inject.Provider
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -55,6 +56,9 @@ class HiddenVideoResolver @Inject constructor(
     private val shortsDateManager: ShortsDateManager,
     private val membershipManager: MembershipManager,
     private val collaborationManager: CollaborationManager,
+    // Provided, not injected: the app preferences reach the media service manager, which needs this resolver, so a direct
+    // dependency would cycle back to the channel group filter data.
+    private val channelGroupFilterData: Provider<ChannelGroupFilterData>,
 ) {
     companion object {
         private val TAG: String = HiddenVideoResolver::class.java.simpleName
@@ -380,7 +384,7 @@ class HiddenVideoResolver @Inject constructor(
             return false
         }
 
-        val data = ChannelGroupFilterData.instance(context)
+        val data = channelGroupFilterData.get()
         val sectionId = section.id
 
         return data.isSubscribedHidden(sectionId) || data.isHidden(sectionId) ||

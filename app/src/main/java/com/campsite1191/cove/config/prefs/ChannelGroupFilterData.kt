@@ -3,6 +3,9 @@ package com.campsite1191.cove.config.prefs
 import android.content.Context
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.config.prefs.common.DataSaverBase
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * The areas the channels of the subscription groups are hidden from, a channel of any group (see ChannelGroupFilter):
@@ -10,7 +13,8 @@ import com.campsite1191.cove.config.prefs.common.DataSaverBase
  * The areas every subscribed channel is hidden from, apart (see isSupportedSubscribedArea). None by default.<br></br>
  * And whether the watched videos are hidden from the groups (see VideoGroup). Each account has its own values.
  */
-class ChannelGroupFilterData private constructor(context: Context) :
+@Singleton
+class ChannelGroupFilterData @Inject constructor(@ApplicationContext context: Context) :
     // Saved right away: a save still pending when the account changes is dropped
     DataSaverBase(context, true, true) {
     /**
@@ -73,12 +77,6 @@ class ChannelGroupFilterData private constructor(context: Context) :
         private const val SUBSCRIBED_AREAS_INDEX = 2 // a bit per area of the subscribed channels, by the section id
         private const val DEFAULT_AREAS = 0
 
-        private var instance: ChannelGroupFilterData? = null
-
-        @JvmStatic
-        fun instance(context: Context?): ChannelGroupFilterData =
-            instance ?: ChannelGroupFilterData(checkNotNull(context)).also { instance = it }
-
         /**
          * Home is YouTube's rows: the rows added to it are left alone, but for the Subscriptions row (see AREA_HOME_SUBSCRIPTIONS_ROW).
          * Then the sections of the feeds. Not History, Watch later, Playlists or My videos: the lists the user keeps.
@@ -106,13 +104,5 @@ class ChannelGroupFilterData private constructor(context: Context) :
         @JvmStatic
         fun isSupportedSubscribedArea(area: Int): Boolean =
             isSupportedArea(area) && area != MediaGroup.TYPE_SUBSCRIPTIONS && area != AREA_HOME_SUBSCRIPTIONS_ROW
-
-        /**
-         * The next instance reads the saved values again
-         */
-        @JvmStatic
-        fun resetInstanceForTesting() {
-            instance = null
-        }
     }
 }

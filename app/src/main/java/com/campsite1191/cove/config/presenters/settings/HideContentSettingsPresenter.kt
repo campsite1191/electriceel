@@ -11,6 +11,7 @@ import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.di.BrowseEntryPoint
+import com.campsite1191.cove.di.ChannelGroupFilterDataEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.config.prefs.ChannelGroupFilterData
 import com.campsite1191.cove.config.prefs.DuplicatesData
@@ -26,6 +27,7 @@ class HideContentSettingsPresenter private constructor(context: Context) : BaseP
     private val mGeneralData: GeneralData = GeneralDataEntryPoint.from(context)
     private val mMediaServiceData: MediaServiceData = MediaServiceData.instance()
     private val mHideContentData: HideContentData = HideContentData.instance(context)
+    private val mChannelGroupFilterData: ChannelGroupFilterData = ChannelGroupFilterDataEntryPoint.from(context)
 
     /**
      * A submenu per kind of content
@@ -255,7 +257,7 @@ class HideContentSettingsPresenter private constructor(context: Context) : BaseP
                 mGeneralData.isHideWatchedFromNotificationsEnabled()
             )
         )
-        val channelGroups: ChannelGroupFilterData = ChannelGroupFilterData.instance(context!!)
+        val channelGroups: ChannelGroupFilterData = mChannelGroupFilterData
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.hide_watched_from_subscription_groups),
@@ -365,7 +367,7 @@ class HideContentSettingsPresenter private constructor(context: Context) : BaseP
      * The rows of the menu showSubscribedChannelsMenu shows (see SettingsPanel)
      */
     private fun appendSubscribedChannelsMenuRows(rows: SettingsRows) {
-        val data: ChannelGroupFilterData = ChannelGroupFilterData.instance(context!!)
+        val data: ChannelGroupFilterData = mChannelGroupFilterData
         val options = mutableListOf<OptionItem>()
 
         for (section in getSidebarService().getDefaultSections().entries) {
@@ -409,7 +411,7 @@ class HideContentSettingsPresenter private constructor(context: Context) : BaseP
      * The rows of the menu showChannelGroupsMenu shows (see SettingsPanel)
      */
     private fun appendChannelGroupsMenuRows(rows: SettingsRows) {
-        val data: ChannelGroupFilterData = ChannelGroupFilterData.instance(context!!)
+        val data: ChannelGroupFilterData = mChannelGroupFilterData
         val options = mutableListOf<OptionItem>()
 
         for (section in getSidebarService().getDefaultSections().entries) {

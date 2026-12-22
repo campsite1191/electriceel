@@ -15,6 +15,7 @@ import com.campsite1191.cove.playback.models.service.VideoStateService.State
 import com.campsite1191.cove.manager.AiSListManager
 import com.campsite1191.cove.di.AiSListEntryPoint
 import com.campsite1191.cove.di.BlockedChannelManagerEntryPoint
+import com.campsite1191.cove.di.ChannelGroupFilterDataEntryPoint
 import com.campsite1191.cove.di.ChannelGroupFilterEntryPoint
 import com.campsite1191.cove.di.ChildModeEntryPoint
 import com.campsite1191.cove.di.CollaborationManagerEntryPoint
@@ -953,7 +954,7 @@ class VideoGroup {
         val context = GlobalPreferences.context()
         // No context before the app is initialized (GlobalPreferences)
         if (video.isChapter || video.videoId == null || video.isLive || !isChannelGroup() || context == null
-            || !ChannelGroupFilterData.instance(context).isWatchedHidden()
+            || !ChannelGroupFilterDataEntryPoint.from(context).isWatchedHidden()
             || MediaServiceData.instance().isWatchedQuickToggleShowing()
         ) {
             return false

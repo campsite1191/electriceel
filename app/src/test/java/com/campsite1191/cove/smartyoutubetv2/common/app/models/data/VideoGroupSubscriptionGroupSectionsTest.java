@@ -4,6 +4,7 @@ import android.content.Context;
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem;
+import com.campsite1191.cove.di.ChannelGroupFilterDataEntryPoint;
 import com.campsite1191.cove.util.prefs.GlobalPreferences;
 import com.campsite1191.cove.playback.models.service.VideoStateService;
 import com.campsite1191.cove.playback.models.service.VideoStateService.State;
@@ -50,9 +51,12 @@ public class VideoGroupSubscriptionGroupSectionsTest {
     @Before
     public void setUp() {
         Context context = RuntimeEnvironment.getApplication();
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
         GlobalPreferences.instance(context);
         mShowsData = ShowsData.instance(context);
-        mChannelGroupData = ChannelGroupFilterData.instance(context);
+        mChannelGroupData = ChannelGroupFilterDataEntryPoint.from(context);
         mStateService = VideoStateService.instance(context);
     }
 

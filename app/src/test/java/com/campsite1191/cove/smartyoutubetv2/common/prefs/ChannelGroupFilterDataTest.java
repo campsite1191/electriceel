@@ -1,7 +1,9 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.di.ChannelGroupFilterDataEntryPoint;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.util.Utils;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
 
 import org.junit.After;
 import org.junit.Before;
@@ -27,6 +29,10 @@ public class ChannelGroupFilterDataTest {
 
     @Before
     public void setUp() {
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
+        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
         getPrefs().onAccountChanged(null); // the anonymous account
         clearSaved();
     }
@@ -97,7 +103,7 @@ public class ChannelGroupFilterDataTest {
         data.setHidden(SUBSCRIPTIONS_ROW, true);
         data.persistNow();
         ShadowLooper.shadowMainLooper().idle();
-        ChannelGroupFilterData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the saved values again: what the next start does
 
         ChannelGroupFilterData restored = getData();
 
@@ -143,7 +149,7 @@ public class ChannelGroupFilterDataTest {
 
         data.persistNow();
         ShadowLooper.shadowMainLooper().idle();
-        ChannelGroupFilterData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the saved values again: what the next start does
 
         ChannelGroupFilterData restored = getData();
 
@@ -169,7 +175,7 @@ public class ChannelGroupFilterDataTest {
         data.setWatchedHidden(true);
         data.persistNow();
         ShadowLooper.shadowMainLooper().idle();
-        ChannelGroupFilterData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the saved values again: what the next start does
 
         ChannelGroupFilterData restored = getData();
 
@@ -215,7 +221,6 @@ public class ChannelGroupFilterDataTest {
 
     private static void clearSaved() {
         TestAccounts.clearSaved(getPrefs(), ChannelGroupFilterData.class.getSimpleName());
-        ChannelGroupFilterData.resetInstanceForTesting();
     }
 
     private static AppPrefs getPrefs() {
@@ -223,6 +228,6 @@ public class ChannelGroupFilterDataTest {
     }
 
     private static ChannelGroupFilterData getData() {
-        return ChannelGroupFilterData.instance(RuntimeEnvironment.getApplication());
+        return ChannelGroupFilterDataEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 }

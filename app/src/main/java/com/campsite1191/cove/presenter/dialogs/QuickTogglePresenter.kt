@@ -41,6 +41,7 @@ import javax.inject.Singleton
 class QuickTogglePresenter @Inject constructor(
     @ApplicationContext context: Context,
     private val homeRowsData: HomeRowsData,
+    private val channelGroupFilterData: ChannelGroupFilterData,
 ) : BasePresenter<Void>(context) {
     /**
      * The quick toggle of the filter is enabled. The hiding of Hide or mark content and AiSList also has to be set to hide, and
@@ -290,7 +291,7 @@ class QuickTogglePresenter @Inject constructor(
 
         return data.isContentHiddenInSettings(MediaServiceData.CONTENT_WATCHED_HOME) ||
             data.isContentHiddenInSettings(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS) ||
-            ChannelGroupFilterData.instance(context).isWatchedHidden() ||
+            channelGroupFilterData.isWatchedHidden() ||
             OpenedVideosData.instance(context).isHidden
     }
 

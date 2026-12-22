@@ -10,6 +10,7 @@ import com.campsite1191.cove.playback.models.listener.PlayerEventListener;
 import com.campsite1191.cove.playback.models.manager.PlayerConstants;
 import com.campsite1191.cove.playback.models.service.VideoStateService;
 import com.campsite1191.cove.view.PlaybackView;
+import com.campsite1191.cove.di.ChannelGroupFilterDataEntryPoint;
 import com.campsite1191.cove.di.CollaborationManagerEntryPoint;
 import com.campsite1191.cove.di.ShortsDateManagerEntryPoint;
 import com.campsite1191.cove.di.StreamedManagerEntryPoint;
@@ -1086,7 +1087,7 @@ public class VideoLoaderControllerTest {
         }
 
         private NextSuggestions(boolean isShortsGroupPlaying) {
-            super(new HiddenVideoResolver(RuntimeEnvironment.getApplication(), StreamedManagerEntryPoint.from(RuntimeEnvironment.getApplication()), ShortsDateManagerEntryPoint.from(RuntimeEnvironment.getApplication()), new MembershipManager(RuntimeEnvironment.getApplication()), CollaborationManagerEntryPoint.from(RuntimeEnvironment.getApplication())));
+            super(new HiddenVideoResolver(RuntimeEnvironment.getApplication(), StreamedManagerEntryPoint.from(RuntimeEnvironment.getApplication()), ShortsDateManagerEntryPoint.from(RuntimeEnvironment.getApplication()), new MembershipManager(RuntimeEnvironment.getApplication()), CollaborationManagerEntryPoint.from(RuntimeEnvironment.getApplication()), () -> ChannelGroupFilterDataEntryPoint.from(RuntimeEnvironment.getApplication())));
             mIsShortsGroupPlaying = isShortsGroupPlaying;
         }
 

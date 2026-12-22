@@ -7,7 +7,6 @@ import android.content.Context;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.model.BrowseSection;
 import com.campsite1191.cove.config.prefs.AiSListFilterData;
-import com.campsite1191.cove.config.prefs.ChannelGroupFilterData;
 import com.campsite1191.cove.config.prefs.CollaborationsData;
 import com.campsite1191.cove.config.prefs.GeneralData;
 import com.campsite1191.cove.config.prefs.HideContentData;
@@ -17,6 +16,7 @@ import com.campsite1191.cove.config.prefs.OpenedVideosData;
 import com.campsite1191.cove.config.prefs.SectionFilterData;
 import com.campsite1191.cove.config.prefs.StreamedData;
 import com.campsite1191.cove.config.prefs.WatchLaterData;
+import com.campsite1191.cove.di.ChannelGroupFilterDataEntryPoint;
 import com.campsite1191.cove.di.HomeRowsDataEntryPoint;
 import com.campsite1191.cove.di.QuickTogglePresenterEntryPoint;
 import com.campsite1191.cove.util.Utils;
@@ -123,7 +123,7 @@ public class QuickTogglePresenterTest {
         Runnable[] options = {
                 () -> MediaServiceData.instance().setContentHidden(MediaServiceData.CONTENT_WATCHED_HOME, true),
                 () -> MediaServiceData.instance().setContentHidden(MediaServiceData.CONTENT_WATCHED_SUBSCRIPTIONS, true),
-                () -> ChannelGroupFilterData.instance(getContext()).setWatchedHidden(true),
+                () -> ChannelGroupFilterDataEntryPoint.from(getContext()).setWatchedHidden(true),
                 () -> OpenedVideosData.instance(getContext()).setHidden(true)
         };
 
@@ -283,7 +283,7 @@ public class QuickTogglePresenterTest {
         Context context = getContext();
 
         HideContentData.instance(context).setContentHidden(MediaServiceData.CONTENT_WATCHED_ALL, false);
-        ChannelGroupFilterData.instance(context).setWatchedHidden(false);
+        ChannelGroupFilterDataEntryPoint.from(context).setWatchedHidden(false);
         OpenedVideosData.instance(context).setHidden(false);
     }
 

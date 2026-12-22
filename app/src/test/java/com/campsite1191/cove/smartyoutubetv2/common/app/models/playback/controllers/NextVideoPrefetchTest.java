@@ -11,6 +11,7 @@ import com.campsite1191.cove.model.Playlist;
 import com.campsite1191.cove.model.Video;
 import com.campsite1191.cove.playback.models.manager.PlayerConstants;
 import com.campsite1191.cove.view.PlaybackView;
+import com.campsite1191.cove.di.ChannelGroupFilterDataEntryPoint;
 import com.campsite1191.cove.di.CollaborationManagerEntryPoint;
 import com.campsite1191.cove.di.ShortsDateManagerEntryPoint;
 import com.campsite1191.cove.di.StreamedManagerEntryPoint;
@@ -441,7 +442,7 @@ public class NextVideoPrefetchTest {
 
                         return null;
                     });
-            setSuggestions(new SuggestionsController(new HiddenVideoResolver(RuntimeEnvironment.getApplication(), StreamedManagerEntryPoint.from(RuntimeEnvironment.getApplication()), ShortsDateManagerEntryPoint.from(RuntimeEnvironment.getApplication()), new MembershipManager(RuntimeEnvironment.getApplication()), CollaborationManagerEntryPoint.from(RuntimeEnvironment.getApplication()))) {
+            setSuggestions(new SuggestionsController(new HiddenVideoResolver(RuntimeEnvironment.getApplication(), StreamedManagerEntryPoint.from(RuntimeEnvironment.getApplication()), ShortsDateManagerEntryPoint.from(RuntimeEnvironment.getApplication()), new MembershipManager(RuntimeEnvironment.getApplication()), CollaborationManagerEntryPoint.from(RuntimeEnvironment.getApplication()), () -> ChannelGroupFilterDataEntryPoint.from(RuntimeEnvironment.getApplication()))) {
                 @Override
                 public Video getNext() {
                     return mNext;

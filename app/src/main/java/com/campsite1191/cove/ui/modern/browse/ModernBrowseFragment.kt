@@ -92,6 +92,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
     @Inject lateinit var presenter: BrowsePresenter
     @Inject lateinit var ytSignInPresenter: YTSignInPresenter
     @Inject lateinit var quickTogglePresenter: QuickTogglePresenter
+    @Inject lateinit var channelGroupFilterData: ChannelGroupFilterData
     private lateinit var shellView: ComposeView
     private lateinit var shellController: ModernShellController
     private lateinit var shellState: ModernShellState
@@ -211,7 +212,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
         StreamedData.instance(context).setOnChange(onQuickToggleChange)
         CollaborationsData.instance(context).setOnChange(onQuickToggleChange)
         // The watched quick toggle waits for a watched option, some of them are here
-        ChannelGroupFilterData.instance(context).setOnChange(onQuickToggleChange)
+        channelGroupFilterData.setOnChange(onQuickToggleChange)
         OpenedVideosData.instance(context).setOnChange(onQuickToggleChange)
         updateBadge()
 

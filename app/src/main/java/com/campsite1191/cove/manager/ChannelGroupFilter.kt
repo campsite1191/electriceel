@@ -1,10 +1,7 @@
 package com.campsite1191.cove.manager
 
-import android.content.Context
-
 import com.campsite1191.cove.presenter.dialogs.menu.providers.channelgroup.ChannelGroupServiceWrapper
 import com.campsite1191.cove.config.prefs.ChannelGroupFilterData
-import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -17,10 +14,10 @@ import javax.inject.Singleton
  */
 @Singleton
 class ChannelGroupFilter @Inject constructor(
-    @ApplicationContext private val context: Context,
     private val subscriptionsManager: SubscriptionsManager,
     private val collaborationManager: CollaborationManager,
     private val channelGroupService: ChannelGroupServiceWrapper,
+    private val channelGroupFilterData: ChannelGroupFilterData,
 ) {
     private fun interface Channels {
         /**
@@ -35,7 +32,7 @@ class ChannelGroupFilter @Inject constructor(
      * @param area a section id or ChannelGroupFilterData.AREA_HOME_SUBSCRIPTIONS_ROW
      */
     fun isHidden(area: Int, channelId: String?, author: String?): Boolean {
-        if (!ChannelGroupFilterData.instance(context).isHidden(area)) {
+        if (!channelGroupFilterData.isHidden(area)) {
             return false
         }
 
@@ -48,7 +45,7 @@ class ChannelGroupFilter @Inject constructor(
      * @param area a section id (see ChannelGroupFilterData.isSupportedSubscribedArea)
      */
     fun isSubscribedHidden(area: Int, channelId: String?, author: String?): Boolean {
-        if (!ChannelGroupFilterData.instance(context).isSubscribedHidden(area)) {
+        if (!channelGroupFilterData.isSubscribedHidden(area)) {
             return false
         }
 

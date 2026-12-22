@@ -6,6 +6,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem;
 import com.campsite1191.cove.util.prefs.GlobalPreferences;
+import com.campsite1191.cove.di.ChannelGroupFilterDataEntryPoint;
 import com.campsite1191.cove.di.ChannelGroupServiceWrapperEntryPoint;
 import com.campsite1191.cove.presenter.dialogs.menu.providers.channelgroup.ChannelGroupServiceWrapper;
 import com.campsite1191.cove.manager.SubscriptionsManagerTesting;
@@ -54,7 +55,7 @@ public class VideoGroupChannelGroupsTest {
         GlobalPreferences.sInstance = null;
         GlobalPreferences.instance(context);
         mService = ChannelGroupServiceWrapperEntryPoint.from(context);
-        mData = ChannelGroupFilterData.instance(context);
+        mData = ChannelGroupFilterDataEntryPoint.from(context);
         mClimbing = createGroup("Climbing", "UCclimbing", "World Climbing", "UCifsc", "IFSC");
     }
 

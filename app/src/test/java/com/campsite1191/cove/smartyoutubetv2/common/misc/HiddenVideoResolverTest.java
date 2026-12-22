@@ -18,6 +18,7 @@ import com.campsite1191.cove.config.prefs.SectionFilterData;
 import com.campsite1191.cove.di.AiSListEntryPoint;
 import com.campsite1191.cove.di.BlockedChannelDataEntryPoint;
 import com.campsite1191.cove.di.BlockedChannelManagerEntryPoint;
+import com.campsite1191.cove.di.ChannelGroupFilterDataEntryPoint;
 import com.campsite1191.cove.di.CollaborationManagerEntryPoint;
 import com.campsite1191.cove.di.ShortsDateManagerEntryPoint;
 import com.campsite1191.cove.di.SubscriptionsEntryPoint;
@@ -111,7 +112,7 @@ public class HiddenVideoResolverTest {
         GlobalPreferences.instance(mContext);
         mMembershipManager = new MembershipManager(mContext);
         mCollaborationManager = CollaborationManagerEntryPoint.from(mContext);
-        mHiddenVideoResolver = new HiddenVideoResolver(mContext, StreamedManagerEntryPoint.from(mContext), ShortsDateManagerEntryPoint.from(mContext), mMembershipManager, mCollaborationManager);
+        mHiddenVideoResolver = new HiddenVideoResolver(mContext, StreamedManagerEntryPoint.from(mContext), ShortsDateManagerEntryPoint.from(mContext), mMembershipManager, mCollaborationManager, () -> ChannelGroupFilterDataEntryPoint.from(mContext));
         mCollaborationsData = CollaborationsData.instance(mContext);
         setMode(mCollaborationsData, CollaborationsData.MODE_SHOW);
         mCollaborationManager.resetForTesting(this::search);
@@ -142,7 +143,7 @@ public class HiddenVideoResolverTest {
         disableAiSList();
         BlockedChannelDataEntryPoint.from(mContext).clear();
         MembersData.clearForTesting(mContext);
-        ChannelGroupFilterData channelGroups = ChannelGroupFilterData.instance(mContext);
+        ChannelGroupFilterData channelGroups = ChannelGroupFilterDataEntryPoint.from(mContext);
 
         for (int area = 0; area <= ChannelGroupFilterData.AREA_HOME_SUBSCRIPTIONS_ROW; area++) {
             channelGroups.setHidden(area, false);
@@ -157,7 +158,7 @@ public class HiddenVideoResolverTest {
      */
     @Test
     public void subscribedChannelNeverAppears() {
-        ChannelGroupFilterData.instance(mContext).setSubscribedHidden(MediaGroup.TYPE_HOME, true);
+        ChannelGroupFilterDataEntryPoint.from(mContext).setSubscribedHidden(MediaGroup.TYPE_HOME, true);
         TestSubject<Map<String, String>> subscriptions = new TestSubject<>();
         mPendingSubscriptions = subscriptions;
         BrowseSection home = createSection(MediaGroup.TYPE_HOME);
@@ -183,7 +184,7 @@ public class HiddenVideoResolverTest {
      */
     @Test
     public void groupChannelsWaitForTheSubscriptions() {
-        ChannelGroupFilterData.instance(mContext).setHidden(ChannelGroupFilterData.AREA_HOME_SUBSCRIPTIONS_ROW, true);
+        ChannelGroupFilterDataEntryPoint.from(mContext).setHidden(ChannelGroupFilterData.AREA_HOME_SUBSCRIPTIONS_ROW, true);
         List<MediaGroup> shown = new ArrayList<>();
 
         TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(createRow(createVideo("human", HUMAN_CHANNEL))),
@@ -200,7 +201,7 @@ public class HiddenVideoResolverTest {
 
         TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(createRow(createVideo("human", HUMAN_CHANNEL))),
                 createSection(MediaGroup.TYPE_HOME)), shown::add);
-        ChannelGroupFilterData.instance(mContext).setSubscribedHidden(MediaGroup.TYPE_HOME, true);
+        ChannelGroupFilterDataEntryPoint.from(mContext).setSubscribedHidden(MediaGroup.TYPE_HOME, true);
         TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(createRow(createVideo("human", HUMAN_CHANNEL))),
                 createSection(MediaGroup.TYPE_GAMING)), shown::add);
         TestFlows.subscribe(mHiddenVideoResolver.resolveGroup(TestFlows.just(createRow(createVideo("human", HUMAN_CHANNEL))), null), shown::add);
