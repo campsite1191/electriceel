@@ -1,5 +1,7 @@
 package com.campsite1191.cove.util
 
+import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
+
 import com.campsite1191.cove.di.GeneralDataEntryPoint
 
 import com.campsite1191.cove.di.PlayerDataEntryPoint
@@ -1285,7 +1287,7 @@ class Utils {
                 return NETWORK_ENGINE_OKHTTP
             }
 
-            val source = PlayerTweaksData.instance(context).playerDataSource
+            val source = PlayerTweaksDataEntryPoint.from(context).playerDataSource
 
             if (source == PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET && CronetManager.getEngine(context) == null) {
                 return NETWORK_ENGINE_DEFAULT
@@ -1304,7 +1306,7 @@ class Utils {
         fun warmUpNetworkEngine(context: Context?) {
             try {
                 if (context == null || NetworkEngineFallback.isOkHttp()
-                    || PlayerTweaksData.instance(context).playerDataSource != PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET
+                    || PlayerTweaksDataEntryPoint.from(context).playerDataSource != PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET
                 ) {
                     return
                 }
@@ -1483,7 +1485,7 @@ class Utils {
         private fun persistData(context: Context) {
             VideoStateService.instance(context)!!.persistNow()
             PlayerDataEntryPoint.from(context).persistNow()
-            PlayerTweaksData.instance(context).persistNow()
+            PlayerTweaksDataEntryPoint.from(context).persistNow()
             MainUIDataEntryPoint.from(context).persistNow()
             GeneralDataEntryPoint.from(context).persistNow()
             val mediaServiceData = MediaServiceData.instance()

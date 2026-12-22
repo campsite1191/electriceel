@@ -13,6 +13,7 @@ import javax.inject.Inject
 import com.campsite1191.cove.view.PlaybackView
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.MainUIData
+import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.common.LeanbackActivity
@@ -27,6 +28,9 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 open class PlaybackActivity : LeanbackActivity() {
     @Inject lateinit var appDialogPresenter: AppDialogPresenter
+    @Inject lateinit var mPlayerTweaksData: PlayerTweaksData
+
+    override fun getPlayerTweaksData(): PlayerTweaksData = mPlayerTweaksData
     private companion object {
         private val TAG = PlaybackActivity::class.java.simpleName
         private const val GAMEPAD_TRIGGER_INTENSITY_ON = 0.5f

@@ -1,5 +1,7 @@
 package com.campsite1191.cove.playback.models
 
+import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
+
 import com.campsite1191.cove.di.GeneralDataEntryPoint
 
 import com.campsite1191.cove.di.PlayerDataEntryPoint
@@ -272,7 +274,7 @@ abstract class BasePlayerController : PlayerEventListener {
 
     protected open fun getMediaServiceData(): MediaServiceData = MediaServiceData.instance()
 
-    protected open fun getPlayerTweaksData(): PlayerTweaksData = PlayerTweaksData.instance(getContext())
+    protected open fun getPlayerTweaksData(): PlayerTweaksData = PlayerTweaksDataEntryPoint.from(getContext())
 
     protected open fun getStateService(): VideoStateService = VideoStateService.instance(getContext())!!
 

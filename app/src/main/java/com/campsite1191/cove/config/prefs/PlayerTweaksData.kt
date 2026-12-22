@@ -1,6 +1,5 @@
 package com.campsite1191.cove.config.prefs
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Build.VERSION
 import android.text.TextUtils
@@ -9,9 +8,13 @@ import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
 import com.campsite1191.cove.config.prefs.common.PendingSave
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Collections
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class PlayerTweaksData private constructor(context: Context) : ProfileChangeListener {
+@Singleton
+class PlayerTweaksData @Inject constructor(@ApplicationContext context: Context) : ProfileChangeListener {
     private val prefs: AppPrefs = AppPrefs.instance(context)
     private var isAmlogicFixEnabled = false
     private var isAmazonFrameDropFixEnabled = false
@@ -938,21 +941,6 @@ class PlayerTweaksData private constructor(context: Context) : ProfileChangeList
          */
         const val PLAYER_BUTTONS_ORDER_DATA = "player_buttons_order_data"
 
-        @SuppressLint("StaticFieldLeak")
-        private var instance: PlayerTweaksData? = null
-
-        @JvmStatic
-        fun instance(context: Context?): PlayerTweaksData =
-            instance ?: PlayerTweaksData(checkNotNull(context).applicationContext).also { instance = it }
-
         private fun toLong(first: Int, second: Int): Long = (first.toLong() and 0xFFFFFFFFL) or (second.toLong() shl 32)
-
-        /**
-         * The next instance reads the saved values again
-         */
-        @JvmStatic
-        fun resetInstanceForTesting() {
-            instance = null
-        }
     }
 }

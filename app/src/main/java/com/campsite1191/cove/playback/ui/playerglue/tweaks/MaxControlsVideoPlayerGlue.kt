@@ -1,5 +1,7 @@
 package com.campsite1191.cove.playback.ui.playerglue.tweaks
 
+import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
+
 import android.content.Context
 import android.view.View
 import android.widget.LinearLayout
@@ -264,7 +266,7 @@ abstract class MaxControlsVideoPlayerGlue<T : PlayerAdapter>(
 
             val isBehind = LiveEdge.isBehind(
                 controlsRow.duration, controlsRow.currentPosition,
-                PlayerTweaksData.instance(context).isBufferOnStreamsDisabled
+                PlayerTweaksDataEntryPoint.from(context).isBufferOnStreamsDisabled
             )
 
             return if (isBehind) PlaybackTransportRowPresenter.LIVE_BEHIND else PlaybackTransportRowPresenter.LIVE_AT_EDGE

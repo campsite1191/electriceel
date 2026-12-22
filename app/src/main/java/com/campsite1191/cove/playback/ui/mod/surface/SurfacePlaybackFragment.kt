@@ -1,5 +1,7 @@
 package com.campsite1191.cove.playback.ui.mod.surface
 
+import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
+
 import android.os.Bundle
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -54,7 +56,7 @@ open class SurfacePlaybackFragment : PlaybackSupportFragment() {
             onComposeSurfaceCreated(videoSurfaceRoot!!)
         } else {
             videoSurfaceWrapper =
-                if (!hdrPlayback && PlayerTweaksData.instance(context).isTextureViewEnabled) {
+                if (!hdrPlayback && PlayerTweaksDataEntryPoint.from(context).isTextureViewEnabled) {
                     TextureViewWrapper(requireContext(), root)
                 } else {
                     SurfaceViewWrapper(requireContext(), root)

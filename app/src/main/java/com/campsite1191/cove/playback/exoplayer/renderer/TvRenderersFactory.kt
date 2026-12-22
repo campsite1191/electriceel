@@ -1,5 +1,7 @@
 package com.campsite1191.cove.playback.exoplayer.renderer
 
+import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
+
 import com.campsite1191.cove.di.PlayerDataEntryPoint
 
 import android.content.Context
@@ -27,7 +29,7 @@ import com.campsite1191.cove.config.prefs.PlayerTweaksData
  */
 class TvRenderersFactory(activity: Context) : DefaultRenderersFactory(activity) {
     private val mPlayerData = PlayerDataEntryPoint.from(activity)
-    private val mPlayerTweaksData = PlayerTweaksData.instance(activity)
+    private val mPlayerTweaksData = PlayerTweaksDataEntryPoint.from(activity)
     private val mSentenceSubtitles = SentenceSubtitles(activity)
     private var mVideoRenderer: DebugInfoMediaCodecVideoRenderer? = null
 

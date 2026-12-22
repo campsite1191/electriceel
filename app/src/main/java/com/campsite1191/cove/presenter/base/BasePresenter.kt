@@ -1,5 +1,7 @@
 package com.campsite1191.cove.presenter.base
 
+import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
+
 import com.campsite1191.cove.di.GeneralDataEntryPoint
 
 import android.app.Activity
@@ -248,7 +250,7 @@ abstract class BasePresenter<T>(context: Context?) : Presenter<T> {
 
     protected fun getPlaybackPresenter(): PlaybackPresenter = PlaybackEntryPoint.from(requireContext())
 
-    protected fun getPlayerTweaksData(): PlayerTweaksData = PlayerTweaksData.instance(requireContext())
+    protected fun getPlayerTweaksData(): PlayerTweaksData = PlayerTweaksDataEntryPoint.from(requireContext())
 
     /**
      * The presenters' context is an application one when no activity is alive: the instances that need an activity still

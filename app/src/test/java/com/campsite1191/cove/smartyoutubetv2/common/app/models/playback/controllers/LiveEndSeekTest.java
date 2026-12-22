@@ -1,5 +1,7 @@
 package com.campsite1191.cove.playback.models.controllers;
 
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
+import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint;
 import com.campsite1191.cove.model.Video;
 import com.campsite1191.cove.playback.models.service.VideoStateService;
 import com.campsite1191.cove.playback.models.service.VideoStateService.State;
@@ -36,6 +38,10 @@ public class LiveEndSeekTest {
 
     @Before
     public void setUp() {
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
+        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
         getStateService().clear();
     }
 
@@ -155,7 +161,7 @@ public class LiveEndSeekTest {
     }
 
     private static PlayerTweaksData getTweaksData() {
-        return PlayerTweaksData.instance(RuntimeEnvironment.getApplication());
+        return PlayerTweaksDataEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 
     private static class TestStateController extends VideoStateController {

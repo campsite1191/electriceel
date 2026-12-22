@@ -1,5 +1,7 @@
 package com.campsite1191.cove.playback.models.controllers;
 
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
+import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint;
 import android.os.Looper;
 import android.view.KeyEvent;
 
@@ -69,14 +71,18 @@ public class VideoLoaderControllerTest {
 
     @Before
     public void setUp() {
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
+        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
         // Cronet can't load under Robolectric
-        mSavedEngine = PlayerTweaksData.instance(RuntimeEnvironment.getApplication()).getPlayerDataSource();
-        PlayerTweaksData.instance(RuntimeEnvironment.getApplication()).setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP);
+        mSavedEngine = PlayerTweaksDataEntryPoint.from(RuntimeEnvironment.getApplication()).getPlayerDataSource();
+        PlayerTweaksDataEntryPoint.from(RuntimeEnvironment.getApplication()).setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP);
     }
 
     @After
     public void tearDown() {
-        PlayerTweaksData.instance(RuntimeEnvironment.getApplication()).setPlayerDataSource(mSavedEngine);
+        PlayerTweaksDataEntryPoint.from(RuntimeEnvironment.getApplication()).setPlayerDataSource(mSavedEngine);
         YouTubeServiceManager.instance().clearPickedClient();
         Utils.sHandler.removeCallbacksAndMessages(null);
     }

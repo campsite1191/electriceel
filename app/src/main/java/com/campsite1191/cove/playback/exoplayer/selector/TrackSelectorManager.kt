@@ -1,5 +1,7 @@
 package com.campsite1191.cove.playback.exoplayer.selector
 
+import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
+
 import com.campsite1191.cove.di.PlayerDataEntryPoint
 
 import android.content.Context
@@ -182,7 +184,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
                     continue
                 }
 
-                if (!PlayerTweaksData.instance(mContext).isAllFormatsUnlocked() && !Utils.isFormatSupported(mContext, mediaTrack)) {
+                if (!PlayerTweaksDataEntryPoint.from(mContext).isAllFormatsUnlocked() && !Utils.isFormatSupported(mContext, mediaTrack)) {
                     // The formats dialog says why its HDR ones are missing (see hasHiddenHdrFormats)
                     renderer.hasHiddenHdr = renderer.hasHiddenHdr || Utils.isHdrUndecodable(mContext, mediaTrack)
                     continue
@@ -679,7 +681,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
 
     private fun bestByVideoPolicy(candidates: List<MediaTrack>): MediaTrack {
         // Unlocking all formats adds the device's unsupported ones to the dialog only: the auto pick stays playable
-        val skipUnsupported = PlayerTweaksData.instance(mContext).isAllFormatsUnlocked()
+        val skipUnsupported = PlayerTweaksDataEntryPoint.from(mContext).isAllFormatsUnlocked()
         var result: MediaTrack? = null
         var best: MediaTrack? = null
 
@@ -1286,7 +1288,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
     private fun isErrorInAudio(mediaTrack: MediaTrack): Boolean {
         val format = mediaTrack.format ?: return false
 
-        if (!PlayerTweaksData.instance(mContext).isUnsafeAudioFormatsEnabled()) {
+        if (!PlayerTweaksDataEntryPoint.from(mContext).isUnsafeAudioFormatsEnabled()) {
             return isUnsafeFormat(mediaTrack)
         }
 

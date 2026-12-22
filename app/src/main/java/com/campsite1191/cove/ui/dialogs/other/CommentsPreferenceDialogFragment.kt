@@ -1,5 +1,7 @@
 package com.campsite1191.cove.ui.dialogs.other
 
+import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
+
 import android.os.Bundle
 import android.text.TextUtils
 import android.view.LayoutInflater
@@ -162,7 +164,7 @@ class CommentsPreferenceDialogFragment : LeanbackPreferenceDialogFragment() {
             ViewUtil.enableTransparentDialog(activity, view)
         }
 
-        if (PlayerTweaksData.instance(activity).isCommentsPlacedLeft) {
+        if (PlayerTweaksDataEntryPoint.from(activity).isCommentsPlacedLeft) {
             ViewUtil.enableLeftDialog(activity, container)
         }
 

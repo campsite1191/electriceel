@@ -1,5 +1,7 @@
 package com.campsite1191.cove.manager
 
+import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
+
 import com.campsite1191.cove.di.GeneralDataEntryPoint
 
 import com.campsite1191.cove.di.PlayerDataEntryPoint
@@ -80,7 +82,7 @@ open class MotherActivity : FragmentActivity() {
 
         Log.d(TAG, String.format("Starting %s...", javaClass.simpleName))
 
-        mIsOculusQuestFixEnabled = PlayerTweaksData.instance(this).isOculusQuestFixEnabled()
+        mIsOculusQuestFixEnabled = PlayerTweaksDataEntryPoint.from(this).isOculusQuestFixEnabled()
         mIsFullscreenModeEnabled = GeneralDataEntryPoint.from(this).isFullscreenModeEnabled()
 
         sInstances.add(this)
@@ -523,7 +525,7 @@ open class MotherActivity : FragmentActivity() {
     }
 
     protected open fun getPlayerTweaksData(): PlayerTweaksData {
-        return PlayerTweaksData.instance(this)
+        return PlayerTweaksDataEntryPoint.from(this)
     }
 
     protected open fun getPlayerData(): PlayerData {

@@ -1,5 +1,7 @@
 package com.campsite1191.cove.ui.widgets.chat
 
+import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
+
 import android.content.Context
 import android.util.AttributeSet
 import android.view.Gravity
@@ -62,7 +64,7 @@ class LiveChatView @JvmOverloads constructor(
 
     private fun alignChat() {
         val parent = parent as? ViewGroup ?: return
-        (parent.layoutParams as? LayoutParams)?.gravity = if (PlayerTweaksData.instance(context).isChatPlacedLeft) {
+        (parent.layoutParams as? LayoutParams)?.gravity = if (PlayerTweaksDataEntryPoint.from(context).isChatPlacedLeft) {
             Gravity.LEFT
         } else {
             Gravity.RIGHT

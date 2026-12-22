@@ -34,7 +34,6 @@ import androidx.recyclerview.widget.RecyclerView
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.controllers.VideoLoaderController
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter
-import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.R
 import com.campsite1191.cove.presenter.CardHold
@@ -136,7 +135,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
         }
 
         val texture = !isHdrPlayback() &&
-                (PlayerTweaksData.instance(context).isTextureViewEnabled ||
+                (mPlayerTweaksData.isTextureViewEnabled ||
                         surfaceRoot.rotation != 0f || surfaceRoot.scaleX < 0f)
 
         surfaceState.surfaceType = if (texture) SURFACE_TYPE_TEXTURE_VIEW else SURFACE_TYPE_SURFACE_VIEW
@@ -507,7 +506,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
         focusPlayOnShow = false
 
         if (event.keyCode == KeyEvent.KEYCODE_DPAD_UP && !isControlsOverlayVisible
-            && !PlayerTweaksData.instance(context).isQuickSkipVideosAltEnabled && !isDpadUpNextChapter()
+            && !mPlayerTweaksData.isQuickSkipVideosAltEnabled && !isDpadUpNextChapter()
         ) {
             notifyKey(event)
             // Not this class' showControlsOverlay: it moves the focus to play/pause, a frame later

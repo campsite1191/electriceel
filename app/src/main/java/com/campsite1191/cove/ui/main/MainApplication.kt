@@ -1,5 +1,7 @@
 package com.campsite1191.cove.ui.main
 
+import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
+
 import com.campsite1191.cove.di.PlayerDataEntryPoint
 
 import android.app.Application
@@ -180,7 +182,7 @@ class MainApplication : Application(), SingletonImageLoader.Factory {
         if (e is OutOfMemoryError || e.cause is OutOfMemoryError) {
             val view = ViewManager.instance(applicationContext).topView
             if (view == PlaybackView::class.java) {
-                val tweaksData = PlayerTweaksData.instance(applicationContext)
+                val tweaksData = PlayerTweaksDataEntryPoint.from(applicationContext)
                 val playerData = PlayerDataEntryPoint.from(applicationContext)
                 val playerDataSource = tweaksData.playerDataSource
                 val videoBufferType = playerData.videoBufferType

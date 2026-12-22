@@ -15,6 +15,8 @@
  */
 package com.campsite1191.cove.playback.ui.playerglue.tweaks
 
+import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
+
 import com.campsite1191.cove.di.PlayerDataEntryPoint
 
 import android.content.Context
@@ -223,7 +225,7 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
         init {
             mPlayerData = PlayerDataEntryPoint.from(rootView.context)
             // MOD: switch between navigation modes
-            val tweaksData = PlayerTweaksData.instance(rootView.context)
+            val tweaksData = PlayerTweaksDataEntryPoint.from(rootView.context)
             this@PlaybackTransportRowPresenter.mPlaybackControlsPresenter
                 .setSharedFocusEnabled(tweaksData.isSyncRowButtonIndexEnabled())
             this@PlaybackTransportRowPresenter.mSecondaryControlsPresenter

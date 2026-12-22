@@ -1,5 +1,7 @@
 package com.campsite1191.cove.playback.ui.other
 
+import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
+
 import com.campsite1191.cove.di.GeneralDataEntryPoint
 
 import com.campsite1191.cove.di.PlayerDataEntryPoint
@@ -90,7 +92,7 @@ open class VideoPlayerGlue(
     private val fastForwardAction = PlaybackControlsRow.FastForwardAction(context)
     private val rewindAction = PlaybackControlsRow.RewindAction(context)
     private val actions = HashMap<Int, Action>()
-    private val playerTweaksData = PlayerTweaksData.instance(getContext())
+    private val playerTweaksData = PlayerTweaksDataEntryPoint.from(getContext())
     private val generalData = GeneralDataEntryPoint.from(getContext())
     private var previousAction = KeyEvent.ACTION_UP
 

@@ -1,5 +1,7 @@
 package com.campsite1191.cove.playback.exoplayer.controller
 
+import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
+
 import com.campsite1191.cove.di.PlayerDataEntryPoint
 
 import android.content.Context
@@ -895,7 +897,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
      * The setting is on, and it wasn't turned off in this run (see TunnelingFallback)
      */
     private fun isTunnelingAllowed(): Boolean =
-        trackSelector != null && PlayerTweaksData.instance(context).isTunneledPlaybackEnabled() &&
+        trackSelector != null && PlayerTweaksDataEntryPoint.from(context).isTunneledPlaybackEnabled() &&
             !TunnelingFallback.isOff(context)
 
     /**
@@ -1193,7 +1195,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         return if (pitch > 0) pitch else 1.0f
     }
 
-    private fun isTimeStretching(): Boolean = PlayerTweaksData.instance(context).isAudioTimeStretchingEnabled()
+    private fun isTimeStretching(): Boolean = PlayerTweaksDataEntryPoint.from(context).isAudioTimeStretchingEnabled()
 
     fun setVolume(volume: Float) {
         val player = player

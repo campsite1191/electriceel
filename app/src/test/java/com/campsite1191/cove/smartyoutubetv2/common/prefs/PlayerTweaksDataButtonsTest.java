@@ -1,5 +1,7 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
+import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint;
 import android.text.TextUtils;
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account;
@@ -35,17 +37,22 @@ public class PlayerTweaksDataButtonsTest {
      */
     private static final int OLD_BUTTONS = (int) (PlayerTweaksData.PLAYER_BUTTON_DEFAULT & ~PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS);
     private static final int BUTTONS_INDEX = 13;
+    private static Account sAccount;
 
     @Before
     public void setUp() {
-        getPrefs().onAccountChanged(null); // the anonymous account
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
+        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
+        selectAccount(null); // the anonymous account
         clearSaved();
     }
 
     @After
     public void tearDown() {
         Utils.sHandler.removeCallbacksAndMessages(null);
-        getPrefs().onAccountChanged(null);
+        selectAccount(null);
         clearSaved();
     }
 
@@ -92,20 +99,18 @@ public class PlayerTweaksDataButtonsTest {
 
     @Test
     public void eachAccountTurnsItOnOnce() {
-        AppPrefs prefs = getPrefs();
-
-        prefs.onAccountChanged(FIRST_ACCOUNT);
+        selectAccount(FIRST_ACCOUNT);
         saveButtons(OLD_BUTTONS);
         getData().setPlayerButtonDisabled(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS);
         ShadowLooper.shadowMainLooper().idle(); // saved before the account changes
 
-        prefs.onAccountChanged(SECOND_ACCOUNT);
+        selectAccount(SECOND_ACCOUNT);
         saveButtons(OLD_BUTTONS);
 
         // Turned on for this one too, though the other one turned it off
         assertTrue(getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS));
 
-        prefs.onAccountChanged(FIRST_ACCOUNT);
+        selectAccount(FIRST_ACCOUNT);
 
         assertFalse(getData().isPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS));
     }
@@ -118,11 +123,11 @@ public class PlayerTweaksDataButtonsTest {
     public void copiedSettingsKeepItOff() {
         AppPrefs prefs = getPrefs();
 
-        prefs.onAccountChanged(FIRST_ACCOUNT);
+        selectAccount(FIRST_ACCOUNT);
         getData().setPlayerButtonDisabled(PlayerTweaksData.PLAYER_BUTTON_TIMESTAMPS);
         ShadowLooper.shadowMainLooper().idle(); // saved before the account changes
 
-        prefs.onAccountChanged(SECOND_ACCOUNT);
+        selectAccount(SECOND_ACCOUNT);
         saveButtons(OLD_BUTTONS);
         prefs.setProfileData(PlayerTweaksData.PLAYER_BUTTONS_ADDED_DATA, "");
         prefs.copyProfileData(FIRST_ACCOUNT);
@@ -278,9 +283,15 @@ public class PlayerTweaksDataButtonsTest {
         return Helpers.parseInt(split, BUTTONS_INDEX, -1);
     }
 
+    private static void selectAccount(Account account) {
+        sAccount = account;
+        getPrefs().onAccountChanged(account);
+    }
+
     private static void restart() {
         ShadowLooper.shadowMainLooper().idle();
-        PlayerTweaksData.resetInstanceForTesting();
+        // Reads the saved values again, as the next start does, for the same account
+        getPrefs().onAccountChanged(sAccount);
     }
 
     private static void clearSaved() {
@@ -289,7 +300,7 @@ public class PlayerTweaksDataButtonsTest {
         TestAccounts.clearSaved(prefs, PlayerTweaksData.PLAYER_BUTTONS_ADDED_DATA);
         TestAccounts.clearSaved(prefs, PlayerTweaksData.PLAYER_BUTTONS2_DATA);
         TestAccounts.clearSaved(prefs, PlayerTweaksData.PLAYER_BUTTONS2_ADDED_DATA);
-        PlayerTweaksData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the cleared values again
     }
 
     private static AppPrefs getPrefs() {
@@ -297,6 +308,6 @@ public class PlayerTweaksDataButtonsTest {
     }
 
     private static PlayerTweaksData getData() {
-        return PlayerTweaksData.instance(RuntimeEnvironment.getApplication());
+        return PlayerTweaksDataEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 }

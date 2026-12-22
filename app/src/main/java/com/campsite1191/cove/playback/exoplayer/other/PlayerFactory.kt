@@ -1,5 +1,7 @@
 package com.campsite1191.cove.playback.exoplayer.other
 
+import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
+
 import com.campsite1191.cove.di.PlayerDataEntryPoint
 
 import android.content.Context
@@ -28,7 +30,7 @@ class PlayerFactory(context: Context) {
     private val maxBufferBytes: Int
     private var allocator: DefaultAllocator? = null
     private val playerData = PlayerDataEntryPoint.from(context)
-    private val playerTweaksData = PlayerTweaksData.instance(context)
+    private val playerTweaksData = PlayerTweaksDataEntryPoint.from(context)
     private var volumeBooster: VolumeBooster? = null
     private var volumeBoost = 0f
     private var player: ExoPlayer? = null

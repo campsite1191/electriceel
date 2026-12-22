@@ -1,5 +1,7 @@
 package com.campsite1191.cove.util
 
+import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
+
 import com.campsite1191.cove.di.GeneralDataEntryPoint
 
 import com.campsite1191.cove.di.PlayerDataEntryPoint
@@ -406,7 +408,7 @@ class AppDialogUtil private constructor() {
         @JvmStatic
         fun createAudioVolumeCategory(context: Context, onSetCallback: Runnable): OptionCategory {
             val playerData = PlayerDataEntryPoint.from(context)
-            //val playerTweaksData = PlayerTweaksData.instance(context)
+            //val playerTweaksData = PlayerTweaksDataEntryPoint.from(context)
             val title = context.getString(R.string.player_volume)
 
             val options: MutableList<OptionItem> = ArrayList()
@@ -624,7 +626,7 @@ class AppDialogUtil private constructor() {
             val playerData = PlayerDataEntryPoint.from(context)
             val items: MutableList<OptionItem> = ArrayList()
 
-            val data = PlayerTweaksData.instance(context)
+            val data = PlayerTweaksDataEntryPoint.from(context)
             for (speed in if (data.isLongSpeedListEnabled()) Utils.SPEED_LIST_LONG
             else if (data.isExtraLongSpeedListEnabled()) Utils.SPEED_LIST_EXTRA_LONG else Utils.SPEED_LIST_SHORT) {
                 items.add(
@@ -694,7 +696,7 @@ class AppDialogUtil private constructor() {
 
         @JvmStatic
         fun createSpeedMiscCategory(context: Context): OptionCategory {
-            val playerTweaksData = PlayerTweaksData.instance(context)
+            val playerTweaksData = PlayerTweaksDataEntryPoint.from(context)
             val options: MutableList<OptionItem> = ArrayList()
 
             options.add(
@@ -778,7 +780,7 @@ class AppDialogUtil private constructor() {
 
         @JvmStatic
         fun createNetworkEngineCategory(context: Context, onModeSelected: Runnable): OptionCategory {
-            val playerTweaksData = PlayerTweaksData.instance(context)
+            val playerTweaksData = PlayerTweaksDataEntryPoint.from(context)
             val options: MutableList<OptionItem> = ArrayList()
 
             options.add(

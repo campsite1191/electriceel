@@ -1,5 +1,7 @@
 package com.campsite1191.cove.config.presenters.settings
 
+import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
+
 import com.campsite1191.cove.di.GeneralDataEntryPoint
 
 import com.campsite1191.cove.di.PlayerDataEntryPoint
@@ -37,7 +39,7 @@ import com.campsite1191.cove.di.MainUIDataEntryPoint
 class GeneralSettingsPresenter private constructor(context: Context) : BasePresenter<Void>(context) {
     private val mGeneralData: GeneralData = GeneralDataEntryPoint.from(context)
     private val mPlayerData: PlayerData = PlayerDataEntryPoint.from(context)
-    private val mPlayerTweaksData: PlayerTweaksData = PlayerTweaksData.instance(context)
+    private val mPlayerTweaksData: PlayerTweaksData = PlayerTweaksDataEntryPoint.from(context)
     private val mMainUIData: MainUIData = MainUIDataEntryPoint.from(context)
     private val mMediaServiceData: MediaServiceData = MediaServiceData.instance()
     private val mNetworkData: NetworkData = NetworkDataEntryPoint.from(context)
@@ -561,7 +563,7 @@ class GeneralSettingsPresenter private constructor(context: Context) : BasePrese
         val menuItems = MainUIData.MENU_ITEM_SHOW_QUEUE or MainUIData.MENU_ITEM_ADD_TO_QUEUE or MainUIData.MENU_ITEM_PLAY_NEXT or
             MainUIData.MENU_ITEM_SAVE_REMOVE_PLAYLIST
 
-        val tweaksData: PlayerTweaksData = PlayerTweaksData.instance(context!!)
+        val tweaksData: PlayerTweaksData = PlayerTweaksDataEntryPoint.from(context!!)
         val searchData: SearchData = SearchData.instance(context!!)
 
         // Remove all

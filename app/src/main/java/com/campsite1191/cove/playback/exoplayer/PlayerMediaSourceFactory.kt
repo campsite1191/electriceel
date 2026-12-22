@@ -1,5 +1,7 @@
 package com.campsite1191.cove.playback.exoplayer
 
+import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.net.Uri
@@ -145,7 +147,7 @@ class PlayerMediaSourceFactory(appContext: Context) {
         if (NetworkEngineFallback.isOkHttp()) {
             PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP
         } else {
-            PlayerTweaksData.instance(context).playerDataSource
+            PlayerTweaksDataEntryPoint.from(context).playerDataSource
         }
 
     /**

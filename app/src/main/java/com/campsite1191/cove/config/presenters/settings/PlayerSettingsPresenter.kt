@@ -1,5 +1,7 @@
 package com.campsite1191.cove.config.presenters.settings
 
+import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
+
 import com.campsite1191.cove.di.GeneralDataEntryPoint
 
 import com.campsite1191.cove.di.PlayerDataEntryPoint
@@ -38,7 +40,7 @@ import java.util.Locale
 
 class PlayerSettingsPresenter private constructor(context: Context) : BasePresenter<Void>(context) {
     private val mPlayerData: PlayerData = PlayerDataEntryPoint.from(context)
-    private val mPlayerTweaksData: PlayerTweaksData = PlayerTweaksData.instance(context)
+    private val mPlayerTweaksData: PlayerTweaksData = PlayerTweaksDataEntryPoint.from(context)
     private val mSearchData: SearchData = SearchData.instance(context)
     private val mGeneralData: GeneralData = GeneralDataEntryPoint.from(context)
     private val mSidebarService: SidebarService = getSidebarService()
