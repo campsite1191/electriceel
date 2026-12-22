@@ -16,7 +16,6 @@ import android.widget.TextView
 import androidx.annotation.NonNull
 import androidx.annotation.Nullable
 import androidx.fragment.app.Fragment
-import androidx.leanback.widget.SinglePresenterSelector
 import coil3.dispose
 import coil3.load
 import coil3.request.transformations
@@ -126,7 +125,7 @@ class ChannelFragment : Fragment(), ChannelView {
                 presenter.onVideoItemLongClicked(item)
             }
         }
-        rows = RowsView(requireContext(), presenter, SinglePresenterSelector(cardPresenter))
+        rows = RowsView(requireContext(), presenter, cardPresenter)
         rows.setContentLeft(resources.getDimensionPixelSize(R.dimen.channel_left))
         rows.setEnlargeFocusedShelf(false)
         (root.findViewById<FrameLayout>(R.id.modern_channel_rows)).addView(rows)
@@ -165,7 +164,7 @@ class ChannelFragment : Fragment(), ChannelView {
         voice = VoiceSearch(requireContext(), object : VoiceSearch.Callback {
             override fun onListening(listening: Boolean) {
                 voiceMic.setListening(listening)
-                searchBox.setText(if (listening) androidx.leanback.R.string.lb_search_bar_hint_speech else com.campsite1191.cove.R.string.settings_search)
+                searchBox.setText(if (listening) com.campsite1191.cove.R.string.search_speak_now else com.campsite1191.cove.R.string.settings_search)
             }
 
             override fun onPartialResult(text: String) {
@@ -451,7 +450,7 @@ class ChannelFragment : Fragment(), ChannelView {
     }
 
     private fun showSearchKeyboard() {
-        SimpleEditDialog.showSearch(context, getString(androidx.leanback.R.string.lb_search_bar_hint), null) { query ->
+        SimpleEditDialog.showSearch(context, getString(com.campsite1191.cove.R.string.settings_search), null) { query ->
             if (!TextUtils.isEmpty(query)) {
                 presenter.onSearchSubmit(query)
             }

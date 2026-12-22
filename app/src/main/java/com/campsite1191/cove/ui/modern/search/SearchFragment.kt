@@ -20,7 +20,6 @@ import android.widget.TextView
 import androidx.annotation.NonNull
 import androidx.annotation.Nullable
 import androidx.fragment.app.Fragment
-import androidx.leanback.widget.SinglePresenterSelector
 import com.campsite1191.cove.util.helpers.KeyHelpers
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
@@ -116,7 +115,7 @@ class SearchFragment : Fragment(), SearchView {
                 presenter.onVideoItemLongClicked(item)
             }
         }
-        results = ComposeRowsSection(requireContext(), presenter, SinglePresenterSelector(cardPresenter))
+        results = ComposeRowsSection(requireContext(), presenter, cardPresenter)
         (root.findViewById<FrameLayout>(R.id.modern_search_results)).addView(results)
         updateResultsFocusability()
 
@@ -131,7 +130,7 @@ class SearchFragment : Fragment(), SearchView {
         voice = VoiceSearch(requireContext(), object : VoiceSearch.Callback {
             override fun onListening(listening: Boolean) {
                 voiceMic.setListening(listening)
-                field.setHint(if (listening) androidx.leanback.R.string.lb_search_bar_hint_speech else com.campsite1191.cove.R.string.settings_search)
+                field.setHint(if (listening) com.campsite1191.cove.R.string.search_speak_now else com.campsite1191.cove.R.string.settings_search)
             }
 
             override fun onPartialResult(text: String) {

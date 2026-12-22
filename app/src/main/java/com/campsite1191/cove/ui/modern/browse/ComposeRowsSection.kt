@@ -36,6 +36,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.leanback.widget.PresenterSelector
+import androidx.leanback.widget.SinglePresenterSelector
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.presenter.interfaces.VideoGroupPresenter
@@ -44,6 +46,7 @@ import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
 import com.campsite1191.cove.ui.modern.common.Tiles
 import com.campsite1191.cove.ui.modern.compose.VideoCard
 import com.campsite1191.cove.ui.modern.compose.CoveTheme
+import com.campsite1191.cove.ui.modern.widgets.CardPresenter
 import com.campsite1191.cove.ui.modern.widgets.VideoCardView as LegacyCard
 import com.campsite1191.cove.util.RowContinuation
 import kotlinx.coroutines.CoroutineScope
@@ -85,7 +88,7 @@ internal data class FocusRequest(val key: String, val generation: Long)
 class ComposeRowsSection(
     context: Context,
     private val presenter: VideoGroupPresenter,
-    cardPresenter: androidx.leanback.widget.PresenterSelector,
+    cardPresenter: PresenterSelector,
 ) : FrameLayout(context), Section {
     private var scope = createScope()
     private var applyingModel = false
@@ -108,6 +111,12 @@ class ComposeRowsSection(
     private val lastFocusedItemByShelf = mutableMapOf<Int, Int>()
     private val shelfIds = IdentityHashMap<Any, Int>()
     private var nextShelfId = 0
+
+    constructor(context: Context, presenter: VideoGroupPresenter, cardPresenter: CardPresenter) :
+        this(context, presenter, SinglePresenterSelector(cardPresenter))
+
+    constructor(context: Context, presenter: VideoGroupPresenter) :
+        this(context, presenter, SinglePresenterSelector(CardPresenter()))
 
     init {
         val composeView = ComposeView(context)

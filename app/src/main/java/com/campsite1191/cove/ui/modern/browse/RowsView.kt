@@ -13,6 +13,7 @@ import androidx.leanback.widget.HorizontalGridView
 import androidx.leanback.widget.ItemBridgeAdapter
 import androidx.leanback.widget.OnChildViewHolderSelectedListener
 import androidx.leanback.widget.PresenterSelector
+import androidx.leanback.widget.SinglePresenterSelector
 import androidx.leanback.widget.VerticalGridView
 import androidx.recyclerview.widget.RecyclerView
 import com.campsite1191.cove.model.Video
@@ -23,6 +24,7 @@ import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
 import com.campsite1191.cove.ui.modern.common.ColorScheme
 import com.campsite1191.cove.ui.modern.common.Tiles
 import com.campsite1191.cove.ui.modern.common.sentenceCase
+import com.campsite1191.cove.ui.modern.widgets.CardPresenter
 import com.campsite1191.cove.ui.modern.widgets.VideoCardView
 import com.campsite1191.cove.util.RowContinuation
 import kotlin.math.ceil
@@ -63,6 +65,12 @@ class RowsView(
     private val headerColor: Int
     private var focusedShelf = 0
     private var pendingPosition = -1
+
+    constructor(context: Context, presenter: VideoGroupPresenter, cardPresenter: CardPresenter) :
+        this(context, presenter, SinglePresenterSelector(cardPresenter))
+
+    constructor(context: Context, presenter: VideoGroupPresenter) :
+        this(context, presenter, SinglePresenterSelector(CardPresenter()))
 
     init {
         // Shelves scrolled above the content top never show under the top bar
