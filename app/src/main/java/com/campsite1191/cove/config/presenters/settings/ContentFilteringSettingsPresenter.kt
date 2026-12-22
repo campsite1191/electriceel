@@ -19,6 +19,7 @@ import javax.inject.Singleton
 class ContentFilteringSettingsPresenter @Inject constructor(
     @ApplicationContext context: Context,
     private val mSponsorBlockSettingsPresenter: SponsorBlockSettingsPresenter,
+    private val mAiSListSettingsPresenter: AiSListSettingsPresenter,
 ) : BasePresenter<Void>(context), SettingsCardsPresenter.Cards {
 
     fun show() {
@@ -57,12 +58,14 @@ class ContentFilteringSettingsPresenter @Inject constructor(
             )
                 .setDescription(context.getString(R.string.card_desc_sponsorblock))
         )
+        // The card's context localizes the panels it opens (see BasePresenter.context)
+        mAiSListSettingsPresenter.context = context
         items.add(
             SettingsItem(
                 context.getString(R.string.aislist_provider),
-                Runnable { AiSListSettingsPresenter.instance(context!!).show() },
+                Runnable { mAiSListSettingsPresenter.show() },
                 R.drawable.settings_aislist
-            ).setPanel(settingsPanel { rows -> AiSListSettingsPresenter.instance(context!!).appendRows(rows) })
+            ).setPanel(settingsPanel { rows -> mAiSListSettingsPresenter.appendRows(rows) })
                 .setDescription(context.getString(R.string.card_desc_aislist))
         )
 

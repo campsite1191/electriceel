@@ -6,22 +6,27 @@ import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.di.AiSListEntryPoint
-import com.campsite1191.cove.di.AiSListFilterDataEntryPoint
-import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.manager.AiSListManager
 import com.campsite1191.cove.config.prefs.AiSListFilterData
 import com.campsite1191.cove.util.Utils
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class AiSListSettingsPresenter private constructor(context: Context) : BasePresenter<Void>(context) {
-    private val mFilterData: AiSListFilterData = AiSListFilterDataEntryPoint.from(context)
+@Singleton
+class AiSListSettingsPresenter @Inject constructor(
+    @ApplicationContext context: Context,
+    private val mFilterData: AiSListFilterData,
+    private val mAiSListManager: AiSListManager,
+    private val mAppDialogPresenter: AppDialogPresenter,
+) : BasePresenter<Void>(context) {
 
     fun show(onFinish: Runnable?) {
         // As it opens, not as its rows are made (the settings search makes them too): e.g. the download at start failed
-        AiSListEntryPoint.from(context!!).loadIfNeeded()
-        AppDialogEntryPoint.from(context).showPanel(
+        mAiSListManager.loadIfNeeded()
+        mAppDialogPresenter.showPanel(
             context!!.getString(R.string.aislist_provider),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -82,9 +87,8 @@ class AiSListSettingsPresenter private constructor(context: Context) : BasePrese
     }
 
     private fun showListMenu(list: Int, title: String) {
-        val dialogPresenter: AppDialogPresenter = AppDialogEntryPoint.from(context)
-        appendListMenuRows(dialogPresenter, list)
-        dialogPresenter.showDialog(title)
+        appendListMenuRows(mAppDialogPresenter, list)
+        mAppDialogPresenter.showDialog(title)
     }
 
     /**
@@ -184,9 +188,8 @@ class AiSListSettingsPresenter private constructor(context: Context) : BasePrese
     }
 
     private fun showReportsMenu(title: String) {
-        val dialogPresenter: AppDialogPresenter = AppDialogEntryPoint.from(context)
-        appendReportsMenuRows(dialogPresenter)
-        dialogPresenter.showDialog(title)
+        appendReportsMenuRows(mAppDialogPresenter)
+        mAppDialogPresenter.showDialog(title)
     }
 
     /**
@@ -221,7 +224,7 @@ class AiSListSettingsPresenter private constructor(context: Context) : BasePrese
     }
 
     private fun appendStatus(settingsPresenter: SettingsRows) {
-        val manager: AiSListManager = AiSListEntryPoint.from(context!!)
+        val manager = mAiSListManager
 
         val status = if (manager.getUpdatedTimeMs() > 0)
             context!!.getString(R.string.aislist_status, manager.getBlocklistSize(), manager.getWarnlistSize())
@@ -271,9 +274,6 @@ class AiSListSettingsPresenter private constructor(context: Context) : BasePrese
             intArrayOf(R.string.aislist_color_blue, AiSListFilterData.MARK_COLOR_BLUE),
             intArrayOf(R.string.aislist_color_purple, AiSListFilterData.MARK_COLOR_PURPLE)
         )
-
-        @JvmStatic
-        fun instance(context: Context): AiSListSettingsPresenter = AiSListSettingsPresenter(context)
     }
 }
 
