@@ -1,5 +1,7 @@
 package com.campsite1191.cove.playback.exoplayer.selector;
 
+import com.campsite1191.cove.di.PlayerDataEntryPoint;
+
 import android.util.Pair;
 
 import androidx.media3.common.Format;
@@ -33,7 +35,7 @@ public class OriginalAudioSelectionTest {
     @Before
     public void setUp() {
         mManager = new TrackSelectorManager(RuntimeEnvironment.getApplication());
-        PlayerData.instance(RuntimeEnvironment.getApplication()).setAudioLanguage("");
+        PlayerDataEntryPoint.from(RuntimeEnvironment.getApplication()).setAudioLanguage("");
     }
 
     @Test

@@ -1,5 +1,7 @@
 package com.campsite1191.cove.playback.models.controllers;
 
+import com.campsite1191.cove.di.PlayerDataEntryPoint;
+
 import com.campsite1191.cove.model.Video;
 import com.campsite1191.cove.playback.models.ui.OptionItem;
 import com.campsite1191.cove.playback.models.ui.UiOptionItem;
@@ -139,7 +141,7 @@ public class PerVideoAudioFormatTest {
     }
 
     private static PlayerData getPlayerData() {
-        return PlayerData.instance(RuntimeEnvironment.getApplication());
+        return PlayerDataEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 
     private static class TestHQController extends HQDialogController {

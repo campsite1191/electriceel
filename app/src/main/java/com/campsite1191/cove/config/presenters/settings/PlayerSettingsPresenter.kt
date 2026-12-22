@@ -1,5 +1,7 @@
 package com.campsite1191.cove.config.presenters.settings
 
+import com.campsite1191.cove.di.PlayerDataEntryPoint
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Pair
@@ -33,7 +35,7 @@ import java.text.NumberFormat
 import java.util.Locale
 
 class PlayerSettingsPresenter private constructor(context: Context) : BasePresenter<Void>(context) {
-    private val mPlayerData: PlayerData = PlayerData.instance(context)
+    private val mPlayerData: PlayerData = PlayerDataEntryPoint.from(context)
     private val mPlayerTweaksData: PlayerTweaksData = PlayerTweaksData.instance(context)
     private val mSearchData: SearchData = SearchData.instance(context)
     private val mGeneralData: GeneralData = GeneralData.instance(context)

@@ -1,5 +1,7 @@
 package com.campsite1191.cove.playback.models.controllers;
 
+import com.campsite1191.cove.di.PlayerDataEntryPoint;
+
 import com.campsite1191.cove.playback.autoframerate.VideoFrameRateHint;
 import com.campsite1191.cove.model.Video;
 import com.campsite1191.cove.view.PlaybackView;
@@ -156,7 +158,7 @@ public class AutoFrameRateHintTest {
     }
 
     private static PlayerData getPlayerData() {
-        return PlayerData.instance(RuntimeEnvironment.getApplication());
+        return PlayerDataEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 
     private static class TestController extends AutoFrameRateController {

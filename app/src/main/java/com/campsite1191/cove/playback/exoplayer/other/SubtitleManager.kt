@@ -1,5 +1,7 @@
 package com.campsite1191.cove.playback.exoplayer.other
 
+import com.campsite1191.cove.di.PlayerDataEntryPoint
+
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
@@ -25,7 +27,7 @@ class SubtitleManager(view: SubtitleView) : TextOutput, OnDataChange {
     private val subtitleView: SubtitleView = view
     private val context: Context = view.context
     private val subtitleStyles = ArrayList<SubtitleStyle>()
-    private val playerData = PlayerData.instance(context)
+    private val playerData = PlayerDataEntryPoint.from(context)
     private val captionStylesData = CaptionStylesData.instance(context)
 
     // The first track's cues and the second's shown under them (see SecondSubtitles)

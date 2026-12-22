@@ -1,5 +1,7 @@
 package com.campsite1191.cove.playback.models
 
+import com.campsite1191.cove.di.PlayerDataEntryPoint
+
 import android.app.Activity
 import android.content.Context
 import android.view.Gravity
@@ -261,7 +263,7 @@ abstract class BasePlayerController : PlayerEventListener {
         return true
     }
 
-    protected open fun getPlayerData(): PlayerData = PlayerData.instance(getContext())
+    protected open fun getPlayerData(): PlayerData = PlayerDataEntryPoint.from(getContext())
 
     protected open fun getGeneralData(): GeneralData = GeneralData.instance(getContext())
 

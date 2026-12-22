@@ -1,5 +1,7 @@
 package com.campsite1191.cove.config.presenters.settings
 
+import com.campsite1191.cove.di.PlayerDataEntryPoint
+
 import android.content.Context
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.SettingsPanel
@@ -13,7 +15,7 @@ import com.campsite1191.cove.util.AppDialogUtil
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 
 class SubtitleSettingsPresenter(context: Context) : BasePresenter<Void>(context) {
-    private val mPlayerData: PlayerData = PlayerData.instance(context!!)
+    private val mPlayerData: PlayerData = PlayerDataEntryPoint.from(context!!)
 
     fun show() {
         AppDialogEntryPoint.from(context!!).showPanel(

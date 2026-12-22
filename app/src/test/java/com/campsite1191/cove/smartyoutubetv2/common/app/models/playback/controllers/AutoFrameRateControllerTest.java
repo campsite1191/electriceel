@@ -1,5 +1,7 @@
 package com.campsite1191.cove.playback.models.controllers;
 
+import com.campsite1191.cove.di.PlayerDataEntryPoint;
+
 import android.app.Activity;
 import android.content.Intent;
 
@@ -731,7 +733,7 @@ public class AutoFrameRateControllerTest {
     }
 
     private static PlayerData getPlayerData() {
-        return PlayerData.instance(RuntimeEnvironment.getApplication());
+        return PlayerDataEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 
     /**

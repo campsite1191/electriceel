@@ -16,6 +16,8 @@
 
 package com.campsite1191.cove.playback.ui.playerglue.framedrops
 
+import com.campsite1191.cove.di.PlayerDataEntryPoint
+
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.text.TextUtils
@@ -279,7 +281,7 @@ abstract class PlaybackBaseControlGlue<T : PlayerAdapter>(
      * Presenter selector of the primary and secondary control buttons.
      */
     protected open fun onCreateControlButtonPresenterSelector(): ControlButtonPresenterSelector {
-        return ControlButtonPresenterSelector(PlayerData.instance(context).isTooltipsEnabled)
+        return ControlButtonPresenterSelector(PlayerDataEntryPoint.from(context).isTooltipsEnabled)
     }
 
     /**

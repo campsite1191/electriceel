@@ -1,5 +1,7 @@
 package com.campsite1191.cove.manager;
 
+import com.campsite1191.cove.di.PlayerDataEntryPoint;
+
 import android.content.Context;
 
 import com.campsite1191.cove.di.MusicAutoplayManagerEntryPoint;
@@ -45,12 +47,12 @@ public class MusicAutoplayManagerTest {
         GlobalPreferences.sInstance = null;
         GlobalPreferences.instance(context);
         // AppPrefs outlives the test, so do the saved values
-        mPlaybackMode = PlayerData.instance(context).getPlaybackMode();
+        mPlaybackMode = PlayerDataEntryPoint.from(context).getPlaybackMode();
         mIsEnabled = getData().isEnabled();
         mMusicPlaybackMode = getData().getMusicPlaybackMode();
 
         MediaServiceData.instance().setDataApiKey("key");
-        PlayerData.instance(context).setPlaybackMode(PlayerConstants.PLAYBACK_MODE_PAUSE);
+        PlayerDataEntryPoint.from(context).setPlaybackMode(PlayerConstants.PLAYBACK_MODE_PAUSE);
         getData().setEnabled(true);
         getData().setMusicPlaybackMode(PlayerConstants.PLAYBACK_MODE_ALL);
 
@@ -62,7 +64,7 @@ public class MusicAutoplayManagerTest {
 
     @After
     public void tearDown() {
-        PlayerData.instance(getContext()).setPlaybackMode(mPlaybackMode);
+        PlayerDataEntryPoint.from(getContext()).setPlaybackMode(mPlaybackMode);
         getData().setEnabled(mIsEnabled);
         getData().setMusicPlaybackMode(mMusicPlaybackMode);
         MediaServiceData.instance().setDataApiKey(null);

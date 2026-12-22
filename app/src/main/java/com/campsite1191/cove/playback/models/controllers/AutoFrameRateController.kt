@@ -1,5 +1,7 @@
 package com.campsite1191.cove.playback.models.controllers
 
+import com.campsite1191.cove.di.PlayerDataEntryPoint
+
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
@@ -1331,14 +1333,14 @@ open class AutoFrameRateController : BasePlayerController(), AutoFrameRateListen
         val context = getContext()
         if (mAutoFrameRateHelper.isSupportedAsRead() && context != null) {
             val afrCategory = createAutoFrameRateCategory(
-                context, PlayerData.instance(context),
+                context, PlayerDataEntryPoint.from(context),
                 {}, { onResolutionSwitchClick() }, { onFpsCorrectionClick() }, { onDoubleRefreshRateClick() }, { onSkip24RateClick() }
             )
 
-            val afrPauseCategory = createAutoFrameRatePauseCategory(context, PlayerData.instance(context))
-            val keepModeCategory = createAutoFrameRateKeepModeCategory(context, PlayerData.instance(context))
-            val skipFrameRatesCategory = createAutoFrameRateSkipFrameRatesCategory(context, PlayerData.instance(context))
-            val skipRefreshRatesCategory = createAutoFrameRateSkipRefreshRatesCategory(context, PlayerData.instance(context))
+            val afrPauseCategory = createAutoFrameRatePauseCategory(context, PlayerDataEntryPoint.from(context))
+            val keepModeCategory = createAutoFrameRateKeepModeCategory(context, PlayerDataEntryPoint.from(context))
+            val skipFrameRatesCategory = createAutoFrameRateSkipFrameRatesCategory(context, PlayerDataEntryPoint.from(context))
+            val skipRefreshRatesCategory = createAutoFrameRateSkipRefreshRatesCategory(context, PlayerDataEntryPoint.from(context))
             val modesCategory = createAutoFrameRateModesCategory(context)
 
             // Create nested dialogs

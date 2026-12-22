@@ -1,5 +1,7 @@
 package com.campsite1191.cove.config.presenters.settings;
 
+import com.campsite1191.cove.di.PlayerDataEntryPoint;
+
 import android.app.Application;
 
 import com.campsite1191.cove.R;
@@ -73,7 +75,7 @@ public class SettingsTogglesTest {
     public void sharedLists_areSwitches() {
         Application app = RuntimeEnvironment.getApplication();
         List<OptionCategory> lists = Arrays.asList(
-                AutoFrameRateController.createAutoFrameRateCategory(app, PlayerData.instance(app)),
+                AutoFrameRateController.createAutoFrameRateCategory(app, PlayerDataEntryPoint.from(app)),
                 AppDialogUtil.createAudioDelayCategory(app),
                 AppDialogUtil.createSpeedMiscCategory(app));
 

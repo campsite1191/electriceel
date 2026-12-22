@@ -1,5 +1,7 @@
 package com.campsite1191.cove.playback.models.controllers;
 
+import com.campsite1191.cove.di.PlayerDataEntryPoint;
+
 import android.content.Context;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -70,11 +72,11 @@ public class NextVideoPrefetchTest {
         GlobalPreferences.sInstance = null;
         GlobalPreferences.instance(context);
         // AppPrefs outlives the test, so do the saved values
-        mPlaybackMode = PlayerData.instance(context).getPlaybackMode();
+        mPlaybackMode = PlayerDataEntryPoint.from(context).getPlaybackMode();
         mIsMusicAutoplay = MusicAutoplayData.instance(context).isEnabled();
         mMusicPlaybackMode = MusicAutoplayData.instance(context).getMusicPlaybackMode();
 
-        PlayerData.instance(context).setPlaybackMode(PlayerConstants.PLAYBACK_MODE_ALL);
+        PlayerDataEntryPoint.from(context).setPlaybackMode(PlayerConstants.PLAYBACK_MODE_ALL);
         MusicAutoplayData.instance(context).setEnabled(false);
         // No queue (it outlives a test): Close and Pause would go on to its next video
         Playlist.instance().clear();
@@ -87,7 +89,7 @@ public class NextVideoPrefetchTest {
     @After
     public void tearDown() throws Exception {
         Context context = getContext();
-        PlayerData.instance(context).setPlaybackMode(mPlaybackMode);
+        PlayerDataEntryPoint.from(context).setPlaybackMode(mPlaybackMode);
         MusicAutoplayData.instance(context).setEnabled(mIsMusicAutoplay);
         MusicAutoplayData.instance(context).setMusicPlaybackMode(mMusicPlaybackMode);
         MediaServiceData.instance().setDataApiKey(null);
@@ -172,7 +174,7 @@ public class NextVideoPrefetchTest {
     public void notWhenTheEndOpensNoVideo() {
         for (int mode : new int[] {PlayerConstants.PLAYBACK_MODE_ONE, PlayerConstants.PLAYBACK_MODE_PAUSE,
                 PlayerConstants.PLAYBACK_MODE_CLOSE, PlayerConstants.PLAYBACK_MODE_LIST}) {
-            PlayerData.instance(getContext()).setPlaybackMode(mode);
+            PlayerDataEntryPoint.from(getContext()).setPlaybackMode(mode);
             PrefetchController controller = new PrefetchController(video("current"), video("next"), 590_000, 1.0f);
 
             controller.onPlay();
@@ -196,7 +198,7 @@ public class NextVideoPrefetchTest {
         playlist.setCurrent(current);
 
         for (int mode : new int[] {PlayerConstants.PLAYBACK_MODE_PAUSE, PlayerConstants.PLAYBACK_MODE_CLOSE}) {
-            PlayerData.instance(getContext()).setPlaybackMode(mode);
+            PlayerDataEntryPoint.from(getContext()).setPlaybackMode(mode);
             PrefetchController controller = new PrefetchController(current, queued, 590_000, 1.0f);
 
             controller.onPlay();
@@ -220,7 +222,7 @@ public class NextVideoPrefetchTest {
         playlist.setCurrent(current);
 
         for (int mode : new int[] {PlayerConstants.PLAYBACK_MODE_PAUSE, PlayerConstants.PLAYBACK_MODE_CLOSE}) {
-            PlayerData.instance(getContext()).setPlaybackMode(mode);
+            PlayerDataEntryPoint.from(getContext()).setPlaybackMode(mode);
             PrefetchController controller = new PrefetchController(current, played, 590_000, 1.0f);
 
             controller.onPlay();
@@ -365,7 +367,7 @@ public class NextVideoPrefetchTest {
 
     private void enableMusicAutoplay(int otherMode, int musicMode) {
         MediaServiceData.instance().setDataApiKey("key");
-        PlayerData.instance(getContext()).setPlaybackMode(otherMode);
+        PlayerDataEntryPoint.from(getContext()).setPlaybackMode(otherMode);
         MusicAutoplayData.instance(getContext()).setEnabled(true);
         MusicAutoplayData.instance(getContext()).setMusicPlaybackMode(musicMode);
     }

@@ -1,5 +1,7 @@
 package com.campsite1191.cove.playback.exoplayer.controller
 
+import com.campsite1191.cove.di.PlayerDataEntryPoint
+
 import android.content.Context
 import android.os.Build
 import android.os.SystemClock
@@ -258,7 +260,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         this.isEmbed = isEmbed
 
         // A card's preview is its video, not audio only (see PlayerData#setVideoOff): the video off was picked in the constructor
-        val playerData = PlayerData.instance(context)
+        val playerData = PlayerDataEntryPoint.from(context)
 
         if (isEmbed && playerData.isVideoOff) {
             // A preview shows its video (by the policy ranking) even with audio only on
@@ -304,7 +306,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
     }
 
     private fun applyShield720pFix() {
-        val playerData = PlayerData.instance(context)
+        val playerData = PlayerDataEntryPoint.from(context)
         // No saved video format: the policy ranking unless the video is off (audio only)
         if (playerData.isVideoOff) {
             trackSelectorManager.selectTrack(FormatItem.toMediaTrack(FormatItem.NO_VIDEO))
@@ -1077,7 +1079,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         if (isPlayPressed) {
             // Audio only (video off, see PlayerData#setVideoOff): no frame comes, the start is timed to its sound. 0PH4WF62 10:46:44: an
             // audio-only open ready in 3.5 s read as a 24 s start, timed to the first frame after the user turned the video on.
-            val isAudioOnly = !isEmbed && PlayerData.instance(context).isVideoOff
+            val isAudioOnly = !isEmbed && PlayerDataEntryPoint.from(context).isVideoOff
             eventListener.onPlay()
         } else if (isPausePressed) {
             eventListener.onPause()
@@ -1187,7 +1189,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
      * The user's pitch effect, 1 for none
      */
     private fun getPitchEffect(): Float {
-        val pitch = PlayerData.instance(context).getPitch()
+        val pitch = PlayerDataEntryPoint.from(context).getPitch()
         return if (pitch > 0) pitch else 1.0f
     }
 

@@ -16,7 +16,10 @@ import javax.inject.Singleton
  * A video is music once its category is known (see VideoCategoryManager.isMusic). Until then it has the mode of the other videos.
  */
 @Singleton
-class MusicAutoplayManager @Inject constructor(@ApplicationContext private val context: Context) {
+class MusicAutoplayManager @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val playerData: PlayerData,
+) {
     fun isEnabled(): Boolean {
         return MusicAutoplayData.instance(context).isEnabled && VideoCategoryManager.isAvailable()
     }
@@ -33,7 +36,7 @@ class MusicAutoplayManager @Inject constructor(@ApplicationContext private val c
      */
     fun getPlaybackMode(video: Video?): Int {
         return if (isMusicVideo(video)) MusicAutoplayData.instance(context).musicPlaybackMode
-        else PlayerData.instance(context).playbackMode
+        else playerData.playbackMode
     }
 
     /**
@@ -43,7 +46,7 @@ class MusicAutoplayManager @Inject constructor(@ApplicationContext private val c
         if (isMusicVideo(video)) {
             MusicAutoplayData.instance(context).musicPlaybackMode = mode
         } else {
-            PlayerData.instance(context).setPlaybackMode(mode)
+            playerData.setPlaybackMode(mode)
         }
     }
 }

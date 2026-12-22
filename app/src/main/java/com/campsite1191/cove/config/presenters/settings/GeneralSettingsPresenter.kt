@@ -1,5 +1,7 @@
 package com.campsite1191.cove.config.presenters.settings
 
+import com.campsite1191.cove.di.PlayerDataEntryPoint
+
 import android.content.Context
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.util.helpers.MessageHelpers
@@ -32,7 +34,7 @@ import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 class GeneralSettingsPresenter private constructor(context: Context) : BasePresenter<Void>(context) {
     private val mGeneralData: GeneralData = GeneralData.instance(context)
-    private val mPlayerData: PlayerData = PlayerData.instance(context)
+    private val mPlayerData: PlayerData = PlayerDataEntryPoint.from(context)
     private val mPlayerTweaksData: PlayerTweaksData = PlayerTweaksData.instance(context)
     private val mMainUIData: MainUIData = MainUIDataEntryPoint.from(context)
     private val mMediaServiceData: MediaServiceData = MediaServiceData.instance()

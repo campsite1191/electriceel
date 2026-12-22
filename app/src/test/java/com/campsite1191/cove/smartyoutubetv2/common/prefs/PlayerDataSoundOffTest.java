@@ -1,5 +1,7 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.di.PlayerDataEntryPoint;
+
 import com.campsite1191.cove.util.helpers.Helpers;
 import com.campsite1191.cove.playback.exoplayer.selector.ExoFormatItem;
 import com.campsite1191.cove.playback.exoplayer.selector.FormatItem;
@@ -108,6 +110,6 @@ public class PlayerDataSoundOffTest {
     }
 
     private static PlayerData getData() {
-        return PlayerData.instance(RuntimeEnvironment.getApplication());
+        return PlayerDataEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 }

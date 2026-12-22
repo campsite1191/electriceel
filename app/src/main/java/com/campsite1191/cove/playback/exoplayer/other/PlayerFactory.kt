@@ -1,5 +1,7 @@
 package com.campsite1191.cove.playback.exoplayer.other
 
+import com.campsite1191.cove.di.PlayerDataEntryPoint
+
 import android.content.Context
 import android.os.Build
 import androidx.media3.common.AudioAttributes
@@ -25,7 +27,7 @@ import kotlin.math.min
 class PlayerFactory(context: Context) {
     private val maxBufferBytes: Int
     private var allocator: DefaultAllocator? = null
-    private val playerData = PlayerData.instance(context)
+    private val playerData = PlayerDataEntryPoint.from(context)
     private val playerTweaksData = PlayerTweaksData.instance(context)
     private var volumeBooster: VolumeBooster? = null
     private var volumeBoost = 0f

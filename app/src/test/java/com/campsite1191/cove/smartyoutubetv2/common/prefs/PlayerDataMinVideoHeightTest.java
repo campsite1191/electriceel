@@ -1,5 +1,7 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.di.PlayerDataEntryPoint;
+
 import com.campsite1191.cove.util.helpers.Helpers;
 import com.campsite1191.cove.playback.exoplayer.selector.TrackSelectorUtil;
 import com.campsite1191.cove.util.Utils;
@@ -71,6 +73,6 @@ public class PlayerDataMinVideoHeightTest {
     }
 
     private static PlayerData getData() {
-        return PlayerData.instance(RuntimeEnvironment.getApplication());
+        return PlayerDataEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 }

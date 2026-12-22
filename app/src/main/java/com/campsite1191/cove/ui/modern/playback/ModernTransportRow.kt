@@ -1,5 +1,7 @@
 package com.campsite1191.cove.ui.modern.playback
 
+import com.campsite1191.cove.di.PlayerDataEntryPoint
+
 import android.os.SystemClock
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -141,7 +143,7 @@ fun ModernTransportRow(state: ModernTransportState, callbacks: ModernTransportCa
         val palette = rememberModernPalette()
         val margin = dimensionResource(R.dimen.player_margin)
         val context = LocalContext.current
-        val playerData = remember(context) { PlayerData.instance(context) }
+        val playerData = remember(context) { PlayerDataEntryPoint.from(context) }
 
         Column(
             modifier = Modifier
@@ -238,7 +240,7 @@ private fun TransportSeekBar(
     var focused by remember { mutableStateOf(false) }
     val accelerator = remember { SeekAccelerator() }
     val context = LocalContext.current
-    val seekIntervalMs = remember(context) { PlayerData.instance(context).seekIncrementMs.toLong() }
+    val seekIntervalMs = remember(context) { PlayerDataEntryPoint.from(context).seekIncrementMs.toLong() }
     val durationMs = progress.durationMs
     val progressFraction = fraction(progress.currentPositionMs, durationMs)
     val bufferedFraction = fraction(progress.bufferedPositionMs, durationMs)

@@ -45,19 +45,23 @@ public class PlayerDataDefaultFormatTest {
      */
     private static final String SUBTITLES_OFF_PREFS = "subtitles_off_videos";
     private AppPrefs mSharedPrefs;
-    private PlayerData mSharedData;
+    /**
+     * The one of this test: made on its own settings, not the app graph's, which it puts back after it
+     */
+    private static PlayerData sData;
 
     @Before
     public void setUp() throws Exception {
         // Made with the shared settings, as it would be without this test
         PlayerTweaksData.instance(getContext());
         mSharedPrefs = (AppPrefs) swapInstance(AppPrefs.class, null);
-        mSharedData = (PlayerData) swapInstance(PlayerData.class, null);
+        sData = new PlayerData(getContext());
     }
 
     @After
     public void tearDown() throws Exception {
-        PlayerData data = (PlayerData) swapInstance(PlayerData.class, mSharedData);
+        PlayerData data = sData;
+        sData = null;
         AppPrefs prefs = (AppPrefs) swapInstance(AppPrefs.class, mSharedPrefs);
 
         if (prefs != null) {
@@ -231,11 +235,13 @@ public class PlayerDataDefaultFormatTest {
      * A new process: the PlayerData before is gone, what it saved stays
      */
     private static void newProcess() throws Exception {
-        PlayerData old = (PlayerData) swapInstance(PlayerData.class, null);
+        PlayerData old = sData;
 
         if (old != null) {
             AppPrefs.instance(getContext()).removeListener(old);
         }
+
+        sData = new PlayerData(getContext());
     }
 
     @SuppressWarnings("unchecked")
@@ -274,7 +280,7 @@ public class PlayerDataDefaultFormatTest {
     }
 
     private static PlayerData getData() {
-        return PlayerData.instance(getContext());
+        return sData;
     }
 
     private static Context getContext() {

@@ -1,12 +1,14 @@
 package com.campsite1191.cove.config.prefs
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.Build.VERSION
 import androidx.annotation.NonNull
 import androidx.annotation.Nullable
 import androidx.media3.ui.CaptionStyleCompat
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.R
 import com.campsite1191.cove.playback.models.manager.PlayerConstants
@@ -22,7 +24,8 @@ import com.campsite1191.cove.util.Utils
 import java.util.Collections
 import java.util.Locale
 
-class PlayerData private constructor(context: Context) : DataChangeBase(), PlayerConstants, ProfileChangeListener {
+@Singleton
+class PlayerData @Inject constructor(@ApplicationContext context: Context) : DataChangeBase(), PlayerConstants, ProfileChangeListener {
     private val prefs: AppPrefs = AppPrefs.instance(context)
     private var mOKButtonBehavior = 0
     private var mUiHideTimeoutSec = 0
@@ -938,13 +941,6 @@ class PlayerData private constructor(context: Context) : DataChangeBase(), Playe
         const val SEEK_PREVIEW_CAROUSEL_SLOW = 2
         const val SEEK_PREVIEW_CAROUSEL_FAST = 3
         const val AFR_PAUSE_AUTO = -1
-
-        @SuppressLint("StaticFieldLeak")
-        private var instance: PlayerData? = null
-
-        @JvmStatic
-        fun instance(context: Context?): PlayerData =
-            instance ?: PlayerData(checkNotNull(context).applicationContext).also { instance = it }
 
         private fun setListed(list: MutableList<Int>, value: Int, listed: Boolean) {
             list.remove(value)

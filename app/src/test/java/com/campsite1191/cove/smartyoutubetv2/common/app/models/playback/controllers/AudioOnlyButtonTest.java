@@ -1,5 +1,7 @@
 package com.campsite1191.cove.playback.models.controllers;
 
+import com.campsite1191.cove.di.PlayerDataEntryPoint;
+
 import com.campsite1191.cove.R;
 import com.campsite1191.cove.model.Video;
 import com.campsite1191.cove.playback.models.listener.PlayerEventListener;
@@ -163,7 +165,7 @@ public class AudioOnlyButtonTest {
     }
 
     private static PlayerData getData() {
-        return PlayerData.instance(RuntimeEnvironment.getApplication());
+        return PlayerDataEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 
     private static class TestController extends PlayerUIController {

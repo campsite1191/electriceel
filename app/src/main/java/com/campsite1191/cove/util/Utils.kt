@@ -1,5 +1,7 @@
 package com.campsite1191.cove.util
 
+import com.campsite1191.cove.di.PlayerDataEntryPoint
+
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.ActivityManager
@@ -479,7 +481,7 @@ class Utils {
 
                 player.setVolume(newVolume / 100f)
 
-                PlayerData.instance(context).setPlayerVolume(newVolume / 100f)
+                PlayerDataEntryPoint.from(context).setPlayerVolume(newVolume / 100f)
 
                 // Check that volume is set.
                 // Because global value may not be supported (see FireTV Stick).
@@ -1478,7 +1480,7 @@ class Utils {
 
         private fun persistData(context: Context) {
             VideoStateService.instance(context)!!.persistNow()
-            PlayerData.instance(context).persistNow()
+            PlayerDataEntryPoint.from(context).persistNow()
             PlayerTweaksData.instance(context).persistNow()
             MainUIDataEntryPoint.from(context).persistNow()
             GeneralData.instance(context).persistNow()

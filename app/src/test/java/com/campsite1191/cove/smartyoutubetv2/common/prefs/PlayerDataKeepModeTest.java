@@ -1,5 +1,7 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.di.PlayerDataEntryPoint;
+
 import com.campsite1191.cove.playback.autoframerate.AutoFrameRateHelper;
 import com.campsite1191.cove.playback.autoframerate.ModeSyncManager;
 import com.campsite1191.cove.playback.autoframerate.internal.DisplayHolder.Mode;
@@ -134,6 +136,6 @@ public class PlayerDataKeepModeTest {
     }
 
     private static PlayerData getData() {
-        return PlayerData.instance(RuntimeEnvironment.getApplication());
+        return PlayerDataEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 }

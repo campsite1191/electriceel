@@ -16,6 +16,8 @@
 
 package com.campsite1191.cove.playback.ui.playerglue.framedrops
 
+import com.campsite1191.cove.di.PlayerDataEntryPoint
+
 import android.content.Context
 import android.os.Handler
 import android.os.Message
@@ -294,7 +296,7 @@ open class PlaybackTransportControlGlue<T : PlayerAdapter>(
         private var mPositionBeforeSeek = 0L
         private var mLastUserPosition = 0L
         internal var mIsSeek = false
-        private val mPlayerData: PlayerData = PlayerData.instance(context)
+        private val mPlayerData: PlayerData = PlayerDataEntryPoint.from(context)
 
         override fun getPlaybackSeekDataProvider(): PlaybackSeekDataProvider? {
             return mSeekProvider

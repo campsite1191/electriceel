@@ -1,5 +1,7 @@
 package com.campsite1191.cove.playback.ui.other
 
+import com.campsite1191.cove.di.PlayerDataEntryPoint
+
 import android.content.Context
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
@@ -207,7 +209,7 @@ open class VideoPlayerGlue(
     }
 
     private fun hasCornerClocks(): Boolean {
-        val playerData = PlayerData.instance(getContext())
+        val playerData = PlayerDataEntryPoint.from(getContext())
         return playerData.isGlobalClockEnabled() || playerData.isGlobalEndingTimeEnabled()
     }
 

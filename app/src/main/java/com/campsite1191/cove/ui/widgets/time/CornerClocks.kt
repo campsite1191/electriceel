@@ -1,5 +1,7 @@
 package com.campsite1191.cove.ui.widgets.time
 
+import com.campsite1191.cove.di.PlayerDataEntryPoint
+
 import android.content.Context
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -91,7 +93,7 @@ class CornerClocksUpdater(context: Context) : TickleManager.TickleListener, OnDa
     var endingText by mutableStateOf<String?>(null)
 
     private val appContext = context.applicationContext
-    private val playerData = PlayerData.instance(appContext)
+    private val playerData = PlayerDataEntryPoint.from(appContext)
     private var isRegistered = false
 
     fun setEnabled(enabled: Boolean) {

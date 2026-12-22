@@ -1,5 +1,7 @@
 package com.campsite1191.cove.manager
 
+import com.campsite1191.cove.di.PlayerDataEntryPoint
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
@@ -523,7 +525,7 @@ open class MotherActivity : FragmentActivity() {
     }
 
     protected open fun getPlayerData(): PlayerData {
-        return PlayerData.instance(this)
+        return PlayerDataEntryPoint.from(this)
     }
 
     protected open fun getMainUIData(): MainUIData {

@@ -1,5 +1,7 @@
 package com.campsite1191.cove.ui.main
 
+import com.campsite1191.cove.di.PlayerDataEntryPoint
+
 import android.app.Application
 import android.content.ComponentCallbacks2
 import android.content.Context
@@ -213,7 +215,7 @@ class MainApplication : Application(), SingletonImageLoader.Factory {
             val view = ViewManager.instance(applicationContext).topView
             if (view == PlaybackView::class.java) {
                 val tweaksData = PlayerTweaksData.instance(applicationContext)
-                val playerData = PlayerData.instance(applicationContext)
+                val playerData = PlayerDataEntryPoint.from(applicationContext)
                 val playerDataSource = tweaksData.playerDataSource
                 val videoBufferType = playerData.videoBufferType
                 if (playerDataSource == PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP) {

@@ -215,6 +215,8 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
     lateinit var playbackPresenter: PlaybackPresenter
     @Inject
     lateinit var appDialogPresenter: AppDialogPresenter
+    @Inject
+    lateinit var mPlayerData: PlayerData
     private var rowsAdapter: ArrayObjectAdapter? = null
     private lateinit var rowPresenter: CustomListRowPresenter
     private lateinit var cardPresenter: LongClickPresenter
@@ -2252,7 +2254,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
     }
 
     private fun getPlayerData(): PlayerData {
-        return PlayerData.instance(context)
+        return mPlayerData
     }
 
     private fun getPlayerTweaksData(): PlayerTweaksData {

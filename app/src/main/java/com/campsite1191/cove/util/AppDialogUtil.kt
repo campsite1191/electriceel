@@ -1,5 +1,7 @@
 package com.campsite1191.cove.util
 
+import com.campsite1191.cove.di.PlayerDataEntryPoint
+
 import android.annotation.TargetApi
 import android.content.Context
 import android.os.Build
@@ -185,7 +187,7 @@ class AppDialogUtil private constructor() {
 
         @JvmStatic
         fun createVideoBufferCategory(context: Context, onBufferSelected: Runnable): OptionCategory {
-            val playerData = PlayerData.instance(context)
+            val playerData = PlayerDataEntryPoint.from(context)
             val videoBufferTitle = context.getString(R.string.video_buffer)
             val optionItems: MutableList<OptionItem> = ArrayList()
             optionItems.add(createVideoBufferOption(context, playerData, R.string.video_buffer_size_low, PlayerConstants.BUFFER_LOW, onBufferSelected))
@@ -211,7 +213,7 @@ class AppDialogUtil private constructor() {
          */
         @JvmStatic
         fun createMinVideoHeightCategory(context: Context): OptionCategory {
-            val playerData = PlayerData.instance(context)
+            val playerData = PlayerDataEntryPoint.from(context)
             val options: MutableList<OptionItem> = ArrayList()
 
             for (height in PlayerData.MIN_VIDEO_HEIGHTS) {
@@ -234,7 +236,7 @@ class AppDialogUtil private constructor() {
 
         @JvmStatic
         fun createAudioLanguageCategory(context: Context, onSetCallback: Runnable): OptionCategory {
-            val playerData = PlayerData.instance(context)
+            val playerData = PlayerDataEntryPoint.from(context)
             val title = context.getString(R.string.audio_language)
 
             val options: MutableList<OptionItem> = ArrayList()
@@ -310,7 +312,7 @@ class AppDialogUtil private constructor() {
 
         @JvmStatic
         fun createAudioDelayCategory(context: Context, onSetCallback: Runnable): OptionCategory {
-            val playerData = PlayerData.instance(context)
+            val playerData = PlayerDataEntryPoint.from(context)
             val title = context.getString(R.string.audio_shift)
             val dialogTitle = context.resources.getQuantityString(R.plurals.seconds, 10, context.getString(R.string.audio_shift))
 
@@ -401,7 +403,7 @@ class AppDialogUtil private constructor() {
 
         @JvmStatic
         fun createAudioVolumeCategory(context: Context, onSetCallback: Runnable): OptionCategory {
-            val playerData = PlayerData.instance(context)
+            val playerData = PlayerDataEntryPoint.from(context)
             //val playerTweaksData = PlayerTweaksData.instance(context)
             val title = context.getString(R.string.player_volume)
 
@@ -445,7 +447,7 @@ class AppDialogUtil private constructor() {
 
         private fun addPitches(context: Context, options: MutableList<OptionItem>, pitchList: FloatArray) {
             val playerManager = PlaybackEntryPoint.from(context).getPlayer()!!
-            val playerData = PlayerData.instance(context)
+            val playerData = PlayerDataEntryPoint.from(context)
 
             for (pitch in pitchList) {
                 options.add(
@@ -470,7 +472,7 @@ class AppDialogUtil private constructor() {
 
         @JvmStatic
         fun createSubtitleChannelOption(context: Context): OptionItem {
-            val playerData = PlayerData.instance(context)
+            val playerData = PlayerDataEntryPoint.from(context)
             return UiOptionItem.from(
                 context.getString(R.string.subtitle_remember),
                 { optionItem -> playerData.setSubtitlesPerChannelEnabled(optionItem.isSelected()) },
@@ -516,7 +518,7 @@ class AppDialogUtil private constructor() {
 
         @TargetApi(19)
         private fun createSubtitleStyles(context: Context): MutableList<OptionItem> {
-            val playerData = PlayerData.instance(context)
+            val playerData = PlayerDataEntryPoint.from(context)
             val subtitleStyles = playerData.getSubtitleStyles()
             val styleOptions: MutableList<OptionItem> = ArrayList()
 
@@ -538,7 +540,7 @@ class AppDialogUtil private constructor() {
 
         @JvmStatic
         fun createSubtitleSizeCategory(context: Context): OptionCategory {
-            val playerData = PlayerData.instance(context)
+            val playerData = PlayerDataEntryPoint.from(context)
             val options: MutableList<OptionItem> = ArrayList()
 
             for (scalePercent in Helpers.range(10, 200, 10)) {
@@ -560,7 +562,7 @@ class AppDialogUtil private constructor() {
 
         @JvmStatic
         fun createSubtitlePositionCategory(context: Context): OptionCategory {
-            val playerData = PlayerData.instance(context)
+            val playerData = PlayerDataEntryPoint.from(context)
             val options: MutableList<OptionItem> = ArrayList()
 
             for (positionPercent in Helpers.range(0f, 100f, 2.5f)) {
@@ -617,7 +619,7 @@ class AppDialogUtil private constructor() {
 
         @JvmStatic
         fun createSpeedListCategory(context: Context, playbackController: PlayerManager?): OptionCategory {
-            val playerData = PlayerData.instance(context)
+            val playerData = PlayerDataEntryPoint.from(context)
             val items: MutableList<OptionItem> = ArrayList()
 
             val data = PlayerTweaksData.instance(context)
@@ -644,7 +646,7 @@ class AppDialogUtil private constructor() {
 
         @JvmStatic
         fun createRememberSpeedCategory(context: Context): OptionCategory {
-            val playerData = PlayerData.instance(context)
+            val playerData = PlayerDataEntryPoint.from(context)
             val options: MutableList<OptionItem> = ArrayList()
 
             options.add(

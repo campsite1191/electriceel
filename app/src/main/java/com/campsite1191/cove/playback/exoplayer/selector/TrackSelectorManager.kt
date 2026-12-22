@@ -1,5 +1,7 @@
 package com.campsite1191.cove.playback.exoplayer.selector
 
+import com.campsite1191.cove.di.PlayerDataEntryPoint
+
 import android.content.Context
 import android.os.Build
 import android.text.TextUtils
@@ -934,7 +936,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
             return trackGroups
         }
 
-        val preferredLanguage = fixLangCode(PlayerData.instance(mContext).audioLanguage)
+        val preferredLanguage = fixLangCode(PlayerDataEntryPoint.from(mContext).audioLanguage)
         val hasPreferred = !preferredLanguage.isNullOrEmpty()
 
         val original = ArrayList<TrackRow?>()
@@ -1131,7 +1133,7 @@ open class TrackSelectorManager(context: Context) : TrackSelectorCallback {
             return trackGroupList
         }
 
-        val audioLanguage = fixLangCode(PlayerData.instance(mContext).audioLanguage)
+        val audioLanguage = fixLangCode(PlayerDataEntryPoint.from(mContext).audioLanguage)
 
         var resultLanguage: String? = null
         var originLanguage: String? = null

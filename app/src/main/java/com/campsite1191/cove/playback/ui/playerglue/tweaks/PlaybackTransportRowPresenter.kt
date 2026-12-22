@@ -15,6 +15,8 @@
  */
 package com.campsite1191.cove.playback.ui.playerglue.tweaks
 
+import com.campsite1191.cove.di.PlayerDataEntryPoint
+
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
@@ -219,7 +221,7 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
             }
 
         init {
-            mPlayerData = PlayerData.instance(rootView.context)
+            mPlayerData = PlayerDataEntryPoint.from(rootView.context)
             // MOD: switch between navigation modes
             val tweaksData = PlayerTweaksData.instance(rootView.context)
             this@PlaybackTransportRowPresenter.mPlaybackControlsPresenter

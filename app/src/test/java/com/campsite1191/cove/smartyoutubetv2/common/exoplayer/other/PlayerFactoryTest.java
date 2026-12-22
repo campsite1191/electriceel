@@ -1,5 +1,7 @@
 package com.campsite1191.cove.playback.exoplayer.other;
 
+import com.campsite1191.cove.di.PlayerDataEntryPoint;
+
 import androidx.media3.common.C;
 import androidx.media3.common.Timeline;
 import androidx.media3.exoplayer.LoadControl;
@@ -89,7 +91,7 @@ public class PlayerFactoryTest {
     }
 
     private static PlayerData getPlayerData() {
-        return PlayerData.instance(RuntimeEnvironment.getApplication());
+        return PlayerDataEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 
     /**
