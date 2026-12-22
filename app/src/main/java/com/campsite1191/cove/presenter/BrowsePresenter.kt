@@ -115,6 +115,7 @@ class BrowsePresenter @Inject constructor(
     // A new filter for each section load: the rows of one load share it, other loads don't
     private val mDuplicateFilterProvider: Provider<DuplicateFilter>,
     private val blockedChannelData: BlockedChannelData,
+    private val duplicatesData: DuplicatesData,
 ) : BasePresenter<BrowseView>(context), SectionPresenter, VideoGroupPresenter, AccountChangeListener {
     private val mSections: MutableList<BrowseSection> = ArrayList()
     private val mErrorSections: MutableList<BrowseSection> = ArrayList()
@@ -1554,7 +1555,7 @@ class BrowsePresenter @Inject constructor(
         // The top row (Recommended) mixes everything: the categories leave it its single video (see VideoGroup.hideCategoryRowIfNeeded)
         val isTopRowPending = AtomicBoolean(true)
         // The rows of this load share it: a video is kept by the first row that has it
-        val duplicateFilter = if (DuplicatesData.instance(context).isSectionEnabled(section.id)) mDuplicateFilterProvider.get() else null
+        val duplicateFilter = if (duplicatesData.isSectionEnabled(section.id)) mDuplicateFilterProvider.get() else null
 
         val updateAction = mHiddenVideoResolver.resolveGroups(
             mVideoCategoryManager.resolveGroups(groups)!!, section

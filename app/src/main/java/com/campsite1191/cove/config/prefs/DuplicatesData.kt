@@ -3,12 +3,16 @@ package com.campsite1191.cove.config.prefs
 import android.content.Context
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.config.prefs.common.DataSaverBase
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * Shows each video once in the rows of the chosen sections (see DuplicateFilter). None by default.<br></br>
  * Each account has its own values.
  */
-class DuplicatesData private constructor(context: Context) :
+@Singleton
+class DuplicatesData @Inject constructor(@ApplicationContext context: Context) :
     // Saved right away: a save still pending when the account changes is dropped
     DataSaverBase(context, true, true) {
     /**
@@ -31,12 +35,6 @@ class DuplicatesData private constructor(context: Context) :
         private const val SECTIONS_INDEX = 0 // a bit per section, by the section id (MediaGroup.TYPE_*)
         private const val DEFAULT_SECTIONS = 0
 
-        private var instance: DuplicatesData? = null
-
-        @JvmStatic
-        fun instance(context: Context?): DuplicatesData =
-            instance ?: DuplicatesData(checkNotNull(context)).also { instance = it }
-
         /**
          * The sections of rows from the feeds. Not Playlists or My videos: the lists the user made may share their videos.
          * Pinned items use hash ids, they're never filtered.
@@ -51,14 +49,6 @@ class DuplicatesData private constructor(context: Context) :
             MediaGroup.TYPE_NEWS,
             MediaGroup.TYPE_MUSIC -> true
             else -> false
-        }
-
-        /**
-         * The next instance reads the saved values again
-         */
-        @JvmStatic
-        fun resetInstanceForTesting() {
-            instance = null
         }
     }
 }

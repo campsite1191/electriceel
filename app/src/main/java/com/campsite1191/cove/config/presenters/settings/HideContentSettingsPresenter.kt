@@ -12,6 +12,7 @@ import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.di.ChannelGroupFilterDataEntryPoint
+import com.campsite1191.cove.di.DuplicatesDataEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.config.prefs.ChannelGroupFilterData
 import com.campsite1191.cove.config.prefs.DuplicatesData
@@ -322,7 +323,7 @@ class HideContentSettingsPresenter private constructor(context: Context) : BaseP
      * The rows of the menu showDuplicatesMenu shows (see SettingsPanel)
      */
     private fun appendDuplicatesMenuRows(rows: SettingsRows) {
-        val data: DuplicatesData = DuplicatesData.instance(context!!)
+        val data: DuplicatesData = DuplicatesDataEntryPoint.from(context)
         val options = mutableListOf<OptionItem>()
 
         for (section in getSidebarService().getDefaultSections().entries) {

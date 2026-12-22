@@ -1,8 +1,10 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.di.DuplicatesDataEntryPoint;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account;
 import com.campsite1191.cove.util.Utils;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
 
 import org.junit.After;
 import org.junit.Before;
@@ -28,6 +30,10 @@ public class DuplicatesDataTest {
 
     @Before
     public void setUp() {
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
+        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
         getPrefs().onAccountChanged(null); // the anonymous account
         clearSaved();
     }
@@ -97,7 +103,7 @@ public class DuplicatesDataTest {
         data.setSectionEnabled(MediaGroup.TYPE_LIVE, true);
         data.persistNow();
         ShadowLooper.shadowMainLooper().idle();
-        DuplicatesData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the saved values again: what the next start does
 
         DuplicatesData restored = getData();
 
@@ -136,7 +142,7 @@ public class DuplicatesDataTest {
 
     private static void clearSaved() {
         TestAccounts.clearSaved(getPrefs(), DuplicatesData.class.getSimpleName());
-        DuplicatesData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the saved values again: what the next start does
     }
 
     private static AppPrefs getPrefs() {
@@ -144,6 +150,6 @@ public class DuplicatesDataTest {
     }
 
     private static DuplicatesData getData() {
-        return DuplicatesData.instance(RuntimeEnvironment.getApplication());
+        return DuplicatesDataEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 }
