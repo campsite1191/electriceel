@@ -41,6 +41,7 @@ import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.config.prefs.SearchData
+import com.campsite1191.cove.di.SearchDataEntryPoint
 import com.campsite1191.cove.config.prefs.SponsorBlockData
 import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
@@ -280,7 +281,7 @@ abstract class BasePlayerController : PlayerEventListener {
 
     protected open fun getSponsorBlockData(): SponsorBlockData = SponsorBlockDataEntryPoint.from(getContext())
 
-    protected open fun getSearchData(): SearchData = SearchData.instance(getContext())
+    protected open fun getSearchData(): SearchData = SearchDataEntryPoint.from(getContext())
 
     protected open fun getMainUIData(): MainUIData = MainUIDataEntryPoint.from(getContext())
 

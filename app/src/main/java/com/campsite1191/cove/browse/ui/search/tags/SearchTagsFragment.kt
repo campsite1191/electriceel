@@ -71,7 +71,7 @@ class SearchTagsFragment : SearchTagsFragmentBase() {
     private var newQuery: String? = null
     private lateinit var cardPresenter: VideoCardPresenter
     private lateinit var shortsPresenter: ShortsCardPresenter
-    private lateinit var searchData: SearchData
+    @Inject lateinit var searchData: SearchData
     private var isFragmentCreated = false
     private lateinit var crashRestorer: CrashRestorer
 
@@ -90,7 +90,6 @@ class SearchTagsFragment : SearchTagsFragmentBase() {
         cardPresenter.enableImageHold(getImageHold())
         shortsPresenter.enableImageHold(getImageHold())
         searchGroupAdapters = HashMap()
-        searchData = SearchData.instance(context)
 
         setupEventListeners()
         setKeyboardAutoShowEnabled(searchData.isKeyboardAutoShowEnabled)

@@ -22,6 +22,7 @@ import com.campsite1191.cove.model.search.vineyard.Tag
 import com.campsite1191.cove.view.SearchView
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.config.prefs.SearchData
+import com.campsite1191.cove.di.SearchDataEntryPoint
 import com.campsite1191.cove.util.MicPermission
 import com.campsite1191.cove.browse.adapter.vineyard.PaginationAdapter
 import com.campsite1191.cove.browse.adapter.vineyard.TagAdapter
@@ -293,7 +294,7 @@ abstract class SearchTagsFragmentBase : SearchSupportFragment(),
     }
 
     private fun getSearchData(): SearchData {
-        return SearchData.instance(context)
+        return SearchDataEntryPoint.from(context)
     }
 
     @Suppress("DEPRECATION")

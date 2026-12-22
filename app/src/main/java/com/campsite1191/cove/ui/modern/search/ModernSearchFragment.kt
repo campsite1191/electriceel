@@ -52,6 +52,7 @@ import kotlin.math.min
 @AndroidEntryPoint
 class ModernSearchFragment : Fragment(), SearchView {
     @Inject lateinit var presenter: SearchPresenter
+    @Inject lateinit var searchData: SearchData
     private var tagsProvider: MediaServiceSearchTagProvider? = null
     private lateinit var crashRestorer: CrashRestorer
     private lateinit var page: View
@@ -223,7 +224,7 @@ class ModernSearchFragment : Fragment(), SearchView {
         // Search setting: the results take the focus once they arrive
         if (focusResultsPending && !results.isEmpty()) {
             focusResultsPending = false
-            if (SearchData.instance(context).isFocusOnResultsEnabled) {
+            if (searchData.isFocusOnResultsEnabled) {
                 results.post { results.focusContent() }
             }
         }
@@ -412,7 +413,7 @@ class ModernSearchFragment : Fragment(), SearchView {
         // Search setting, as the classic search: no suggestions or corrections from the keyboard
         TypingCorrection.applySearchSetting(field)
 
-        if (SearchData.instance(context).isKeyboardFixEnabled) {
+        if (searchData.isKeyboardFixEnabled) {
             // Search setting, as the classic search: OK doesn't open the keyboard (G20s and other remotes)
             KeyHelpers.fixEnterKey(field)
         }
@@ -448,7 +449,7 @@ class ModernSearchFragment : Fragment(), SearchView {
     private fun focusField() {
         field.requestFocus()
 
-        if (SearchData.instance(context).isKeyboardAutoShowEnabled) {
+        if (searchData.isKeyboardAutoShowEnabled) {
             if (field.hasWindowFocus()) {
                 requestKeyboard()
             } else {

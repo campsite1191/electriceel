@@ -1,14 +1,17 @@
 package com.campsite1191.cove.config.prefs
 
-import android.annotation.SuppressLint
 import android.content.Context
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * Each account has its own
  */
-class SearchData private constructor(appContext: Context) : ProfileChangeListener {
+@Singleton
+class SearchData @Inject constructor(@ApplicationContext appContext: Context) : ProfileChangeListener {
     private val appPrefs: AppPrefs = AppPrefs.instance(appContext)
     private var isRestoring = false
 
@@ -155,20 +158,5 @@ class SearchData private constructor(appContext: Context) : ProfileChangeListene
 
         @JvmField
         val SEARCH_DATA = "search_data"
-
-        @SuppressLint("StaticFieldLeak")
-        private var instance: SearchData? = null
-
-        @JvmStatic
-        fun instance(context: Context?): SearchData =
-            instance ?: SearchData(checkNotNull(context).applicationContext).also { instance = it }
-
-        /**
-         * The next instance reads the saved values again
-         */
-        @JvmStatic
-        fun resetInstanceForTesting() {
-            instance = null
-        }
     }
 }

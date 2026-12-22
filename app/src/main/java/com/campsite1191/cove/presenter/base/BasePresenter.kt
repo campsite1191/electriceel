@@ -35,6 +35,7 @@ import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.config.prefs.SearchData
+import com.campsite1191.cove.di.SearchDataEntryPoint
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import java.lang.ref.WeakReference
@@ -228,7 +229,7 @@ abstract class BasePresenter<T>(context: Context?) : Presenter<T> {
 
     protected fun getGeneralData(): GeneralData = GeneralDataEntryPoint.from(context)
 
-    protected fun getSearchData(): SearchData = SearchData.instance(context)
+    protected open fun getSearchData(): SearchData = SearchDataEntryPoint.from(context)
 
     protected fun getSidebarService(): SidebarService = SidebarServiceEntryPoint.from(requireContext())
 

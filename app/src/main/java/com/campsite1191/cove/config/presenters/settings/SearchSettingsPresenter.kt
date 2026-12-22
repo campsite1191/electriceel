@@ -13,9 +13,10 @@ import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.di.AmazonBridgePresenterEntryPoint
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.config.prefs.SearchData
+import com.campsite1191.cove.di.SearchDataEntryPoint
 
 class SearchSettingsPresenter(context: Context) : BasePresenter<Void>(context) {
-    private val mSearchData: SearchData = SearchData.instance(context)
+    private val mSearchData: SearchData = SearchDataEntryPoint.from(context)
 
     /**
      * The General card of the Search settings (was Misc). The disables were the Disables card.

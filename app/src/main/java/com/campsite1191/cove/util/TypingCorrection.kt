@@ -4,6 +4,7 @@ import android.text.InputType
 import android.widget.EditText
 import androidx.annotation.VisibleForTesting
 import com.campsite1191.cove.config.prefs.SearchData
+import com.campsite1191.cove.di.SearchDataEntryPoint
 
 /**
  * The keyboard's corrections and suggestions while a search is typed: off by default (Settings, Search), in every search field
@@ -26,7 +27,7 @@ class TypingCorrection private constructor() {
          */
         @JvmStatic
         fun applySearchSetting(field: EditText) {
-            if (SearchData.instance(field.context).isTypingCorrectionDisabled) {
+            if (SearchDataEntryPoint.from(field.context).isTypingCorrectionDisabled) {
                 turnOff(field)
             }
         }

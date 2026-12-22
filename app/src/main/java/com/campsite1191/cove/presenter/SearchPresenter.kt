@@ -22,6 +22,7 @@ import com.campsite1191.cove.manager.BrowseProcessorManager
 import com.campsite1191.cove.manager.HiddenVideoResolver
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.config.prefs.AccountsData
+import com.campsite1191.cove.config.prefs.SearchData
 import com.campsite1191.cove.util.AppDialogUtil
 import com.campsite1191.cove.util.SimpleEditDialog
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -41,6 +42,7 @@ class SearchPresenter @Inject constructor(
     private val mHiddenVideoResolver: HiddenVideoResolver,
     private val mVideoMenuPresenter: VideoMenuPresenter,
     browseProcessorManager: BrowseProcessorManager,
+    private val mSearchData: SearchData,
 ) : BasePresenter<SearchView>(context), VideoGroupPresenter {
     private val mBrowseProcessor: BrowseProcessor = browseProcessorManager.create { video -> syncItem(video) }
     private var mScrollAction: Job? = null
@@ -57,6 +59,8 @@ class SearchPresenter @Inject constructor(
     private var mFeatureOptions = 0
     private var mSortingOptions = 0
     private var mCurrentVideo: Video? = null
+
+    override fun getSearchData(): SearchData = mSearchData
 
     /**
      * The cards shown again get their DeArrow and unlocalized titles too: the ones that have them aren't asked again

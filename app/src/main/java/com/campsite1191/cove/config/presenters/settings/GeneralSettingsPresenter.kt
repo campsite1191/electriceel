@@ -31,6 +31,7 @@ import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.config.prefs.ProxyConfig
 import com.campsite1191.cove.config.prefs.ProxyType
 import com.campsite1191.cove.config.prefs.SearchData
+import com.campsite1191.cove.di.SearchDataEntryPoint
 import com.campsite1191.cove.util.AppDialogUtil
 import com.campsite1191.cove.util.SimpleEditDialog
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
@@ -564,7 +565,7 @@ class GeneralSettingsPresenter private constructor(context: Context) : BasePrese
             MainUIData.MENU_ITEM_SAVE_REMOVE_PLAYLIST
 
         val tweaksData: PlayerTweaksData = PlayerTweaksDataEntryPoint.from(context!!)
-        val searchData: SearchData = SearchData.instance(context!!)
+        val searchData: SearchData = SearchDataEntryPoint.from(context!!)
 
         // Remove all
         mMainUIData.setTopButtonDisabled(Int.MAX_VALUE)

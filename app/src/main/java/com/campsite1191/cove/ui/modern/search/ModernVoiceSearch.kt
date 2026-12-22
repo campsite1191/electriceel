@@ -9,6 +9,7 @@ import android.speech.SpeechRecognizer
 import android.util.Log
 import com.campsite1191.cove.util.helpers.PermissionHelpers
 import com.campsite1191.cove.config.prefs.SearchData
+import com.campsite1191.cove.di.SearchDataEntryPoint
 import com.campsite1191.cove.util.MicPermission
 import net.gotev.speech.GoogleVoiceTypingDisabledException
 import net.gotev.speech.Speech
@@ -36,7 +37,7 @@ class ModernVoiceSearch(
     fun start() {
         stop()
 
-        when (SearchData.instance(context).speechRecognizerType) {
+        when (SearchDataEntryPoint.from(context).speechRecognizerType) {
             SearchData.SPEECH_RECOGNIZER_SYSTEM -> startSystem()
             SearchData.SPEECH_RECOGNIZER_GOTEV -> startGotev()
             else -> callback.onUnavailable()

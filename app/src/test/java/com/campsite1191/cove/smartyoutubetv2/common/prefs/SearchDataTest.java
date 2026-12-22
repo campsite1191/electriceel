@@ -1,6 +1,9 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.di.SearchDataEntryPoint;
+import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account;
 import com.campsite1191.cove.util.Utils;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
 
 import org.junit.After;
 import org.junit.Before;
@@ -18,17 +21,22 @@ import static org.junit.Assert.assertTrue;
 @Config(sdk = 31)
 public class SearchDataTest {
     private static final String SEARCH_DATA = "search_data";
+    private static Account sAccount;
 
     @Before
     public void setUp() {
-        getPrefs().onAccountChanged(null); // the anonymous account
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
+        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
+        selectAccount(null); // the anonymous account
         clearSaved();
     }
 
     @After
     public void tearDown() {
         Utils.sHandler.removeCallbacksAndMessages(null);
-        getPrefs().onAccountChanged(null);
+        selectAccount(null);
         clearSaved();
     }
 
@@ -40,7 +48,7 @@ public class SearchDataTest {
     @Test
     public void keyboardAutoShowOffSurvivesRestart() {
         getData().setKeyboardAutoShowEnabled(false);
-        SearchData.resetInstanceForTesting();
+        restart();
 
         assertFalse(getData().isKeyboardAutoShowEnabled());
     }
@@ -51,7 +59,7 @@ public class SearchDataTest {
     @Test
     public void keyboardAutoShowStaysOnWhenAnotherValueIsSaved() {
         getData().setFocusOnResultsEnabled(false);
-        SearchData.resetInstanceForTesting();
+        restart();
 
         assertTrue(getData().isKeyboardAutoShowEnabled());
         assertFalse(getData().isFocusOnResultsEnabled());
@@ -65,7 +73,7 @@ public class SearchDataTest {
     @Test
     public void typingCorrectionOnSurvivesRestart() {
         getData().setTypingCorrectionDisabled(false);
-        SearchData.resetInstanceForTesting();
+        restart();
 
         assertFalse(getData().isTypingCorrectionDisabled());
     }
@@ -76,7 +84,7 @@ public class SearchDataTest {
     @Test
     public void typingCorrectionStaysOffWhenAnotherValueIsSaved() {
         getData().setFocusOnResultsEnabled(false);
-        SearchData.resetInstanceForTesting();
+        restart();
 
         assertTrue(getData().isTypingCorrectionDisabled());
         assertFalse(getData().isFocusOnResultsEnabled());
@@ -84,14 +92,13 @@ public class SearchDataTest {
 
     @Test
     public void eachAccountHasItsOwnValues() {
-        AppPrefs prefs = getPrefs();
         SearchData data = getData();
 
-        prefs.onAccountChanged(TestAccounts.FIRST);
+        selectAccount(TestAccounts.FIRST);
         data.setKeyboardAutoShowEnabled(false);
         data.setSpeechRecognizerType(SearchData.SPEECH_RECOGNIZER_GOTEV);
 
-        prefs.onAccountChanged(TestAccounts.SECOND);
+        selectAccount(TestAccounts.SECOND);
 
         // Starts from the defaults, not the other account's
         assertTrue(data.isKeyboardAutoShowEnabled());
@@ -99,15 +106,25 @@ public class SearchDataTest {
 
         data.setSearchHistoryDisabled(true);
 
-        prefs.onAccountChanged(TestAccounts.FIRST);
+        selectAccount(TestAccounts.FIRST);
 
         assertFalse(data.isKeyboardAutoShowEnabled());
         assertEquals(SearchData.SPEECH_RECOGNIZER_GOTEV, data.getSpeechRecognizerType());
         assertFalse(data.isSearchHistoryDisabled());
 
-        prefs.onAccountChanged(TestAccounts.SECOND);
+        selectAccount(TestAccounts.SECOND);
 
         assertTrue(data.isSearchHistoryDisabled());
+    }
+
+    private static void restart() {
+        // Reads the saved values again, as the next start does, for the same account
+        getPrefs().onAccountChanged(sAccount);
+    }
+
+    private static void selectAccount(Account account) {
+        sAccount = account;
+        getPrefs().onAccountChanged(account);
     }
 
     /**
@@ -115,7 +132,7 @@ public class SearchDataTest {
      */
     private static void clearSaved() {
         TestAccounts.clearSaved(getPrefs(), SEARCH_DATA);
-        SearchData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the cleared values again
     }
 
     private static AppPrefs getPrefs() {
@@ -123,6 +140,6 @@ public class SearchDataTest {
     }
 
     private static SearchData getData() {
-        return SearchData.instance(RuntimeEnvironment.getApplication());
+        return SearchDataEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 }

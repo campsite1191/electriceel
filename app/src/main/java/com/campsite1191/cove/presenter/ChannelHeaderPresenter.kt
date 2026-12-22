@@ -26,6 +26,7 @@ import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.util.helpers.PermissionHelpers
 import com.campsite1191.cove.manager.MotherActivity
 import com.campsite1191.cove.config.prefs.SearchData
+import com.campsite1191.cove.di.SearchDataEntryPoint
 import com.campsite1191.cove.util.MicPermission
 import com.campsite1191.cove.util.TypingCorrection
 import com.campsite1191.cove.BuildConfig
@@ -81,7 +82,7 @@ class ChannelHeaderPresenter : RowPresenter() {
 
     private fun init(header: View) {
         val context = header.context
-        val searchData = SearchData.instance(context)
+        val searchData = SearchDataEntryPoint.from(context)
         isKeyboardAutoShowEnabled = searchData.isKeyboardAutoShowEnabled
         isKeyboardFixEnabled = searchData.isKeyboardFixEnabled
         val searchBar = header.findViewById<SearchBar>(R.id.lb_search_bar)
@@ -147,7 +148,7 @@ class ChannelHeaderPresenter : RowPresenter() {
         val searchSettingsOrbView = searchBar.findViewById<SearchOrbView>(R.id.search_settings_orb)
         val channelName = provider?.getChannelTitle()
         searchBar.setTitle(channelName ?: context.getString(com.campsite1191.cove.R.string.content_type_channel))
-        when (SearchData.instance(context).speechRecognizerType) {
+        when (SearchDataEntryPoint.from(context).speechRecognizerType) {
             SearchData.SPEECH_RECOGNIZER_SYSTEM -> {
                 // NOP
             }
@@ -348,7 +349,7 @@ class ChannelHeaderPresenter : RowPresenter() {
     private fun stopSpeechService(context: Context) {
         // Note: Other services don't need to be stopped
 
-        if (SearchData.instance(context).speechRecognizerType != SearchData.SPEECH_RECOGNIZER_GOTEV) {
+        if (SearchDataEntryPoint.from(context).speechRecognizerType != SearchData.SPEECH_RECOGNIZER_GOTEV) {
             return
         }
 

@@ -32,6 +32,7 @@ import com.campsite1191.cove.config.prefs.PlayerClockData
 import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.config.prefs.SearchData
+import com.campsite1191.cove.di.SearchDataEntryPoint
 import com.campsite1191.cove.util.AppDialogUtil
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
@@ -41,7 +42,7 @@ import java.util.Locale
 class PlayerSettingsPresenter private constructor(context: Context) : BasePresenter<Void>(context) {
     private val mPlayerData: PlayerData = PlayerDataEntryPoint.from(context)
     private val mPlayerTweaksData: PlayerTweaksData = PlayerTweaksDataEntryPoint.from(context)
-    private val mSearchData: SearchData = SearchData.instance(context)
+    private val mSearchData: SearchData = SearchDataEntryPoint.from(context)
     private val mGeneralData: GeneralData = GeneralDataEntryPoint.from(context)
     private val mSidebarService: SidebarService = getSidebarService()
     private val mMediaServiceData: MediaServiceData = MediaServiceData.instance()
