@@ -1,13 +1,13 @@
 package com.campsite1191.cove.ui.mod.leanback.widget
 
-import androidx.leanback.widget.Action
+import com.campsite1191.cove.playback.ui.actions.PlaybackAction
 
 /**
- * Interface for receiving notification when an [Action] is long clicked.
+ * Interface for receiving notification when a [PlaybackAction] is long clicked.
  */
 fun interface OnActionLongClickedListener {
     /**
      * Callback fired when the host fragment receives an action.
      */
-    fun onActionLongClicked(action: Action): Boolean
+    fun onActionLongClicked(action: PlaybackAction): Boolean
 }

@@ -258,7 +258,7 @@ open class VideoPlayerGlue(
         }
     }
 
-    override fun onActionLongClicked(action: Action): Boolean {
+    override fun onActionLongClicked(action: PlaybackAction): Boolean {
         return dispatchLongClickAction(action)
     }
 
@@ -279,7 +279,7 @@ open class VideoPlayerGlue(
     fun onPlaybackActionLongClicked(action: PlaybackAction): Boolean {
         val leanbackAction = leanbackActions[action.id]
         return if (leanbackAction != null) {
-            onActionLongClicked(leanbackAction)
+            onActionLongClicked(leanbackAction.delegate)
         } else {
             action.onLongClick?.invoke(action) ?: false
         }
@@ -505,21 +505,19 @@ open class VideoPlayerGlue(
         return true
     }
 
-    private fun dispatchLongClickAction(action: Action?): Boolean {
-        if (action == null) {
+    private fun dispatchLongClickAction(action: PlaybackAction): Boolean {
+        // Only actions the classic row bridges are handled, as before: match the bridge's own
+        // delegate, not just an action that shares its id.
+        val leanbackAction = leanbackActions[action.id]
+        if (leanbackAction?.delegate !== action) {
             return false
         }
 
-        if (action !is LeanbackPlaybackAction) {
+        if (checkLongActionDisabled(action)) {
             return false
         }
 
-        val playbackAction = action.delegate
-        if (checkLongActionDisabled(playbackAction)) {
-            return false
-        }
-
-        return playbackAction.onLongClick?.invoke(playbackAction) ?: false
+        return action.onLongClick?.invoke(action) ?: false
     }
 
     private fun dispatchLongClickPlaybackAction(action: PlaybackAction): Boolean {

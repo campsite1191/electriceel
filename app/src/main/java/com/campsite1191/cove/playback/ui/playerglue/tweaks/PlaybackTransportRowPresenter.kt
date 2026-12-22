@@ -51,6 +51,7 @@ import androidx.leanback.widget.Presenter
 import androidx.leanback.widget.RowPresenter
 import com.campsite1191.cove.util.helpers.DateHelper
 import com.campsite1191.cove.playback.models.ui.SeekBarSegment
+import com.campsite1191.cove.playback.ui.actions.LeanbackPlaybackAction
 import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.ui.mod.leanback.misc.SeekBar
@@ -1154,10 +1155,14 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
                 data: ControlBarPresenter.BoundData?
             ): Boolean {
                 val listener = mOnActionLongClickedListener
-                if (listener != null && item is Action) {
-                    return listener.onActionLongClicked(item)
+                if (listener != null && item is LeanbackPlaybackAction) {
+                    // The row holds Leanback actions: hand the listener the app-owned action
+                    // behind the bridge.
+                    return listener.onActionLongClicked(item.delegate)
                 }
 
+                // Unbridged Leanback actions (the classically native ones) have no app-owned
+                // counterpart and no app-owned long-click handling, so they stay ignored.
                 return false
             }
         }
