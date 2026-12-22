@@ -22,6 +22,7 @@ import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.di.BrowseEntryPoint
+import com.campsite1191.cove.di.KeywordFilterDataEntryPoint
 import com.campsite1191.cove.di.KeywordWordsEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.manager.KeywordFilter
@@ -42,7 +43,7 @@ import kotlinx.coroutines.flow.toList
  * said or typed. The video context menu picks them from the title of the video.
  */
 class KeywordFilterSettingsPresenter private constructor(context: Context) : BasePresenter<Void>(context) {
-    private val mData: KeywordFilterData = KeywordFilterData.instance(context)
+    private val mData: KeywordFilterData = KeywordFilterDataEntryPoint.from(context)
 
     /**
      * The titles of a feed, page by page

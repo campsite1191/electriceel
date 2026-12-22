@@ -2,6 +2,7 @@ package com.campsite1191.cove.manager
 
 import android.content.Context
 import com.campsite1191.cove.config.prefs.KeywordFilterData
+import com.campsite1191.cove.di.KeywordFilterDataEntryPoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaGroup
@@ -44,8 +45,9 @@ class GroupFillerTest {
     @Before
     fun setUp() {
         val context: Context = RuntimeEnvironment.getApplication()
+        GlobalPreferences.sInstance = null
         GlobalPreferences.instance(context)
-        mKeywordData = KeywordFilterData.instance(context)
+        mKeywordData = KeywordFilterDataEntryPoint.from(context)
         clearKeywords()
     }
 

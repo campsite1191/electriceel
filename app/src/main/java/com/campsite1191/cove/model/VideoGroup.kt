@@ -41,7 +41,7 @@ import com.campsite1191.cove.config.prefs.FilterExclusionData
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.HiddenVideosData
 import com.campsite1191.cove.config.prefs.HomeRowsData.Row
-import com.campsite1191.cove.config.prefs.KeywordFilterData
+import com.campsite1191.cove.di.KeywordFilterDataEntryPoint
 import com.campsite1191.cove.di.MembersDataEntryPoint
 import com.campsite1191.cove.di.OpenedVideosDataEntryPoint
 import com.campsite1191.cove.config.prefs.SectionFilterData
@@ -1335,7 +1335,7 @@ class VideoGroup {
             return false
         }
 
-        val data = KeywordFilterData.instance(GlobalPreferences.context())
+        val data = KeywordFilterDataEntryPoint.from(GlobalPreferences.context())
 
         if (data.isEmpty || !KeywordFilter.isSupportedSection(getAiSListSection())) {
             return false

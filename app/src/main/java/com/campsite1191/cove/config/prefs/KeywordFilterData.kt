@@ -1,18 +1,21 @@
 package com.campsite1191.cove.config.prefs
 
-import android.annotation.SuppressLint
 import android.content.Context
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.manager.KeywordFilter
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Collections
 import java.util.TreeSet
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * The keywords that hide videos by their title (see KeywordFilter). Kept as lower case words split by a space.<br></br>
  * Each account has its own keywords.
  */
-class KeywordFilterData private constructor(context: Context) : ProfileChangeListener {
+@Singleton
+class KeywordFilterData @Inject constructor(@ApplicationContext context: Context) : ProfileChangeListener {
     private val appPrefs: AppPrefs = AppPrefs.instance(context)
     private val keywords = TreeSet<String>()
 
@@ -171,20 +174,5 @@ class KeywordFilterData private constructor(context: Context) : ProfileChangeLis
 
     companion object {
         const val KEYWORD_FILTER_DATA = "keyword_filter_data"
-
-        @SuppressLint("StaticFieldLeak")
-        private var instance: KeywordFilterData? = null
-
-        @JvmStatic
-        fun instance(context: Context?): KeywordFilterData =
-            instance ?: KeywordFilterData(checkNotNull(context).applicationContext).also { instance = it }
-
-        /**
-         * The next instance reads the saved values again
-         */
-        @JvmStatic
-        fun resetInstanceForTesting() {
-            instance = null
-        }
     }
 }

@@ -7,6 +7,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem;
 import com.campsite1191.cove.util.prefs.GlobalPreferences;
 import com.campsite1191.cove.manager.DuplicateFilter;
 import com.campsite1191.cove.config.prefs.KeywordFilterData;
+import com.campsite1191.cove.di.KeywordFilterDataEntryPoint;
 import com.campsite1191.cove.util.Utils;
 
 import org.junit.After;
@@ -40,8 +41,9 @@ public class VideoGroupDuplicatesTest {
     @Before
     public void setUp() {
         Context context = RuntimeEnvironment.getApplication();
+        GlobalPreferences.sInstance = null;
         GlobalPreferences.instance(context);
-        mKeywordData = KeywordFilterData.instance(context);
+        mKeywordData = KeywordFilterDataEntryPoint.from(context);
         clearKeywords();
     }
 

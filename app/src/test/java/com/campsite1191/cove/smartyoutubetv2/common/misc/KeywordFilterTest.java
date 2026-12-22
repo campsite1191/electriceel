@@ -9,6 +9,7 @@ import com.campsite1191.cove.model.Video;
 import com.campsite1191.cove.model.VideoGroup;
 import com.campsite1191.cove.config.prefs.AiSListFilterData;
 import com.campsite1191.cove.config.prefs.KeywordFilterData;
+import com.campsite1191.cove.di.KeywordFilterDataEntryPoint;
 import com.campsite1191.cove.util.Utils;
 
 import org.junit.After;
@@ -38,8 +39,9 @@ public class KeywordFilterTest {
     @Before
     public void setUp() {
         Context context = RuntimeEnvironment.getApplication();
+        GlobalPreferences.sInstance = null;
         GlobalPreferences.instance(context);
-        mData = KeywordFilterData.instance(context);
+        mData = KeywordFilterDataEntryPoint.from(context);
         clearKeywords();
     }
 

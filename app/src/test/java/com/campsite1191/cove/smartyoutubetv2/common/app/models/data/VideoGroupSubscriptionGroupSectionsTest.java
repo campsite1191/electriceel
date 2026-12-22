@@ -12,6 +12,7 @@ import com.campsite1191.cove.config.prefs.AiSListFilterData;
 import com.campsite1191.cove.config.prefs.ChannelGroupFilterData;
 import com.campsite1191.cove.config.prefs.HomeRowsData.Row;
 import com.campsite1191.cove.config.prefs.KeywordFilterData;
+import com.campsite1191.cove.di.KeywordFilterDataEntryPoint;
 import com.campsite1191.cove.config.prefs.OldVideosData;
 import com.campsite1191.cove.di.OldVideosDataEntryPoint;
 import com.campsite1191.cove.config.prefs.SectionFilterData;
@@ -175,7 +176,7 @@ public class VideoGroupSubscriptionGroupSectionsTest {
      */
     @Test
     public void keywordsAreHiddenFromGroupSections() {
-        KeywordFilterData keywords = KeywordFilterData.instance(RuntimeEnvironment.getApplication());
+        KeywordFilterData keywords = KeywordFilterDataEntryPoint.from(RuntimeEnvironment.getApplication());
         keywords.addKeyword("Rally");
 
         try {
@@ -193,7 +194,7 @@ public class VideoGroupSubscriptionGroupSectionsTest {
 
     @Test
     public void keywordsAreHiddenFromGroupRowsOfHome() {
-        KeywordFilterData keywords = KeywordFilterData.instance(RuntimeEnvironment.getApplication());
+        KeywordFilterData keywords = KeywordFilterDataEntryPoint.from(RuntimeEnvironment.getApplication());
         keywords.addKeyword("Rally");
 
         try {

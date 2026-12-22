@@ -3,7 +3,6 @@ package com.campsite1191.cove.di
 import android.content.Context
 import com.campsite1191.cove.config.prefs.AppPrefs
 import com.campsite1191.cove.config.prefs.CategoryFilterData
-import com.campsite1191.cove.config.prefs.KeywordFilterData
 import com.campsite1191.cove.media.googleapi.oauth2.impl.GoogleSignInService
 import com.campsite1191.cove.media.mediaserviceinterfaces.ChannelGroupService
 import com.campsite1191.cove.media.mediaserviceinterfaces.MediaItemService
@@ -36,11 +35,6 @@ object AppModule {
     @Singleton
     fun provideCategoryFilterData(@ApplicationContext context: Context): Array<CategoryFilterData> =
         Array(CategoryFilterData.KEYS.size) { CategoryFilterData(context, it) }
-
-    @Provides
-    @Singleton
-    fun provideKeywordFilterData(@ApplicationContext context: Context): KeywordFilterData =
-        KeywordFilterData.instance(context)
 
     @Provides
     @Singleton
