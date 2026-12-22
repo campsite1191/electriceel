@@ -1,6 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.browse.v2
 
-import com.google.gson.Gson
+import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.util.TestHelpers
 import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.BrowseResultTV
 import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.getContinuationToken
@@ -26,12 +26,11 @@ internal class TimeWalkingSubscriptionsApi(
     private val firstTime: Long,
     private val stepS: Long,
     private val ignoresMovedTimes: Boolean = false
-): BrowseApi by MockUtils.mockWithGson(InstantSubscriptionsApiMock::class.java) {
-    private val mGson = Gson()
+): BrowseApi by MockUtils.mockWithJson(InstantSubscriptionsApiMock::class.java) {
     private val mFirstPageJson = TestHelpers.readResource("browse/tv/2025.08.22_subscriptions.json")
     private val mNextPageJson = TestHelpers.readResource("browse/tv/2025.08.22_subscriptions_continuation.json")
-    private val mFirstPageKey = mGson.fromJson(mFirstPageJson, BrowseResultTV::class.java).getContinuationToken()!!
-    private val mNextPageKey = mGson.fromJson(mNextPageJson, WatchNextResultContinuation::class.java).getContinuationToken()!!
+    private val mFirstPageKey = APP_JSON.decodeFromString<BrowseResultTV>(mFirstPageJson).getContinuationToken()!!
+    private val mNextPageKey = APP_JSON.decodeFromString<WatchNextResultContinuation>(mNextPageJson).getContinuationToken()!!
     val continuations = AtomicInteger()
     /**
      * The times of the continuations read
@@ -41,7 +40,7 @@ internal class TimeWalkingSubscriptionsApi(
 
     override fun getBrowseResultTV(browseQuery: String?): Call<BrowseResultTV?> {
         val json = mFirstPageJson.replace(mFirstPageKey, SubscriptionsCursor.withTime(mFirstPageKey, firstTime)!!)
-        return FixedCall(mGson.fromJson(json, BrowseResultTV::class.java))
+        return FixedCall(APP_JSON.decodeFromString<BrowseResultTV>(json))
     }
 
     override fun getContinuationResultTV(continuationQuery: String?): Call<WatchNextResultContinuation?> {
@@ -55,7 +54,7 @@ internal class TimeWalkingSubscriptionsApi(
         mGivenTimes.add(pageTime - stepS)
         val json = mNextPageJson.replace(mNextPageKey, SubscriptionsCursor.withTime(mNextPageKey, pageTime - stepS)!!)
 
-        return FixedCall(mGson.fromJson(json, WatchNextResultContinuation::class.java))
+        return FixedCall(APP_JSON.decodeFromString<WatchNextResultContinuation>(json))
     }
 }
 

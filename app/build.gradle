@@ -186,8 +186,6 @@ dependencies {
     androidTestImplementation 'androidx.test:runner:' + testXSupportVersion
     androidTestImplementation 'androidx.test:rules:' + testXSupportVersion
         implementation 'com.squareup.retrofit2:retrofit:' + retrofitVersion
-    implementation 'com.squareup.retrofit2:converter-gson:' + retrofitVersion
-    implementation 'com.google.code.gson:gson:' + gsonVersion
     implementation 'com.jayway.jsonpath:json-path:' + jsonPathVersion
     implementation 'com.google.net.cronet:cronet-okhttp:' + cronetOkHttpVersion
     implementation 'org.chromium.net:cronet:' + cronetApiVersion

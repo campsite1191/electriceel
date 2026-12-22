@@ -1,8 +1,9 @@
 package com.campsite1191.cove.media.youtubeapi.actions
 
+import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
+
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 
-import com.google.gson.Gson
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata.Companion.LIKE_STATUS_DISLIKE
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata.Companion.LIKE_STATUS_INDIFFERENT
@@ -78,6 +79,6 @@ class RecentRatingsMetadataTest {
             ]}}}}}
         """
 
-        return MediaItemMetadataImpl(Gson().fromJson(json, WatchNextResult::class.java))
+        return MediaItemMetadataImpl(APP_JSON.decodeFromString<WatchNextResult>(json))
     }
 }

@@ -11,6 +11,7 @@ import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.FetchStages
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -247,7 +248,7 @@ open class JsonPathTypeAdapter<T>(private val mParser: ParseContext, private val
             obj = instance
 
             val parseStartNs = System.nanoTime()
-            // A part is a kotlinx element (see processField), the rest of the parse Gson's (the parser's provider): written out as text
+            // The document is text; a part is a kotlinx element (see processField), whose text is JSON
             val parser = mParser.parse(if (json is String) json else json.toString())
             cost.onParsed(System.nanoTime() - parseStartNs)
 
@@ -291,9 +292,15 @@ open class JsonPathTypeAdapter<T>(private val mParser: ParseContext, private val
         }
 
         try {
-            // The parser's provider is Gson's (see RetrofitHelper), so its values are Gson's elements: the same tree, read as
-            // kotlinx's, whose text is what readType parses again.
-            val json = Json.parseToJsonElement(jsonVal.toString())
+            // The parser's provider is json-smart (see RetrofitHelper): primitives need wrapping, and its maps and lists are not
+            // written as JSON by their own toString, so the provider serializes them.
+            val json = when (jsonVal) {
+                is JsonElement -> jsonVal
+                is String -> JsonPrimitive(jsonVal)
+                is Boolean -> JsonPrimitive(jsonVal)
+                is Number -> JsonPrimitive(jsonVal)
+                else -> Json.parseToJsonElement(parser.configuration().jsonProvider().toJson(jsonVal))
+            }
 
             if (info.isPathObj) {
                 val value = readType(field.type, part(json, cost), cost)

@@ -1,6 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.app.potokencloud
 
-import com.google.gson.Gson
+import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
+
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.media.youtubeapi.app.potoken.PoTokenService
@@ -110,7 +111,7 @@ internal class PoTokenCloudServiceTest {
             if (part2?.integrityTokenData == null)
                 continue
 
-            poToken = RetrofitHelper.get(api.getPoTokenPart2("$baseUrl/part2", Gson().toJson(part2)))
+            poToken = RetrofitHelper.get(api.getPoTokenPart2("$baseUrl/part2", APP_JSON.encodeToString(part2)))
 
             if (poToken?.poToken != null)
                 break

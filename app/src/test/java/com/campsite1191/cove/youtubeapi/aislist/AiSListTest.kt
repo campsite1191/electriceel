@@ -125,7 +125,7 @@ class AiSListTest {
 
     @Test
     fun testThatHomeTilesHaveHandles() {
-        val api = MockUtils.mockWithGson(HomeApiMock2::class.java)
+        val api = MockUtils.mockWithJson(HomeApiMock2::class.java)
         val browseResult = api.getBrowseResultTV("").execute().body()
 
         val videos = browseResult?.getShelves()
@@ -139,7 +139,7 @@ class AiSListTest {
 
     @Test
     fun testThatSubscriptionTilesHaveHandles() {
-        val api = MockUtils.mockWithGson(SubscriptionsApiMock::class.java)
+        val api = MockUtils.mockWithJson(SubscriptionsApiMock::class.java)
         val browseResult = api.getBrowseResultTV("").execute().body()
 
         val videos = browseResult?.let { BrowseMediaGroupTV(it, MediaGroupOptions.create(MediaGroup.TYPE_SUBSCRIPTIONS)).mediaItems }
@@ -153,7 +153,7 @@ class AiSListTest {
     @Test
     fun testThatSuggestionsHaveHandles() {
         val watchNextService = WatchNextService()
-        watchNextService.setWatchNextApi(MockUtils.mockWithGson(WatchNextApiMock3::class.java))
+        watchNextService.setWatchNextApi(MockUtils.mockWithJson(WatchNextApiMock3::class.java))
 
         val metadata = watchNextService.getMetadata("dQw4w9WgXcQ")
         val handles = metadata?.suggestions?.flatMap { it?.mediaItems?.filterNotNull() ?: emptyList() }?.mapNotNull { it.channelHandle }
@@ -169,7 +169,7 @@ class AiSListTest {
     @Test
     fun testThatCollaborationHasEveryHandle() {
         val watchNextService = WatchNextService()
-        watchNextService.setWatchNextApi(MockUtils.mockWithGson(CollaborationWatchNextApiMock::class.java))
+        watchNextService.setWatchNextApi(MockUtils.mockWithJson(CollaborationWatchNextApiMock::class.java))
 
         val handles = watchNextService.getChannelHandles("UCgVlHlNWpA")
 
@@ -181,7 +181,7 @@ class AiSListTest {
     @Test
     fun testThatSingleOwnerHasOnlyItsHandle() {
         val watchNextService = WatchNextService()
-        watchNextService.setWatchNextApi(MockUtils.mockWithGson(SingleOwnerWatchNextApiMock::class.java))
+        watchNextService.setWatchNextApi(MockUtils.mockWithJson(SingleOwnerWatchNextApiMock::class.java))
 
         assertEquals(mapOf("@fexl" to "UCFlnKDqG512KkbDvPa2ybRw"), watchNextService.getChannelHandles("mY8W8kTtIuU"))
     }
@@ -191,7 +191,7 @@ class AiSListTest {
      */
     @Test
     fun testThatSearchChannelHasHandle() {
-        val api = MockUtils.mockWithGson(SearchLockupsApiMock::class.java)
+        val api = MockUtils.mockWithJson(SearchLockupsApiMock::class.java)
         val items = api.getSearchResult("").execute().body()?.getSections()
             ?.flatMap { SearchSectionMediaGroup(it!!).mediaItems?.filterNotNull() ?: emptyList() }
 

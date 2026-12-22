@@ -1,8 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.innertube.initialresponse
 
-import com.google.gson.Gson
-import com.google.gson.JsonSyntaxException
-import com.google.gson.reflect.TypeToken
+import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.converter.JsonPathConverterFactory
 import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.converter.JsonPathResponseBodyConverter
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
@@ -12,6 +10,8 @@ import com.campsite1191.cove.util.okhttp.OkHttpManager
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.innertube.models.PlayerResult
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoInfo
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.decodeFromString
 import java.util.regex.Pattern
 
 internal object InitialResponseService {
@@ -32,12 +32,9 @@ internal object InitialResponseService {
 
     fun getPlayerResult(videoId: String, auth: Boolean = false): PlayerResult? {
         getPlayerResponse(videoId, auth)?.let {
-            val gson = Gson()
-            val playerResultType = object : TypeToken<PlayerResult>() {}.type
-
             return try {
-                gson.fromJson(it, playerResultType)
-            } catch (_: JsonSyntaxException) {
+                APP_JSON.decodeFromString<PlayerResult>(it)
+            } catch (_: SerializationException) {
                 null
             }
         }

@@ -1,13 +1,13 @@
 package com.campsite1191.cove.media.youtubeapi.app.potokennp2.visitor
 
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.visitor.data.VisitorResult
-import com.campsite1191.cove.media.googlecommon.common.converters.gson.WithGson
+import com.campsite1191.cove.media.googlecommon.common.converters.json.WithJson
 import retrofit2.Call
 import retrofit2.http.Body
 import retrofit2.http.Headers
 import retrofit2.http.POST
 
-@WithGson
+@WithJson
 internal interface VisitorApi {
     @Headers(
         "Content-Type: application/json",

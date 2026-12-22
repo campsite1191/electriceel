@@ -2,12 +2,12 @@ package com.campsite1191.cove.media.googleapi.youtubedata3
 
 import com.campsite1191.cove.media.googleapi.youtubedata3.data.SnippetResponse
 import com.campsite1191.cove.media.googlecommon.common.constants.ConstantsService
-import com.campsite1191.cove.media.googlecommon.common.converters.gson.WithGson
+import com.campsite1191.cove.media.googlecommon.common.converters.json.WithJson
 import retrofit2.Call
 import retrofit2.http.GET
 import retrofit2.http.Query
 
-@WithGson
+@WithJson
 internal interface YouTubeDataApi {
     @GET("https://www.googleapis.com/youtube/v3/channels?part=snippet")
     fun getChannelMetadata(@Query("id") ids: String, @Query("key") key: String? = getKey()): Call<SnippetResponse?>

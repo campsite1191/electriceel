@@ -1,11 +1,14 @@
 package com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup
 
+import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
+import kotlinx.serialization.json.decodeFromJsonElement
+
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 
 import androidx.test.platform.app.InstrumentationRegistry
-import com.google.gson.Gson
-import com.google.gson.JsonArray
-import com.google.gson.JsonObject
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonArray
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.util.TestHelpers
 import com.campsite1191.cove.util.prefs.GlobalPreferences
@@ -49,16 +52,14 @@ class PlaylistsSectionOrderTest {
      * Four lockups, as the cards of the section: not by title as YouTube gives them
      */
     private fun section(options: MediaGroupOptions): ShelfSectionMediaGroup {
-        val lockups = Gson().fromJson(TestHelpers.readResource(LOCKUPS), JsonArray::class.java)
-        val shelf = JsonObject().apply {
-            add("shelfRenderer", JsonObject().apply {
-                add("content", JsonObject().apply {
-                    add("horizontalListRenderer", JsonObject().apply { add("items", lockups) })
-                })
-            })
-        }
+        val lockups = APP_JSON.parseToJsonElement(TestHelpers.readResource(LOCKUPS)).jsonArray
+        val shelf = JsonObject(mapOf("shelfRenderer" to JsonObject(mapOf(
+            "content" to JsonObject(mapOf(
+                "horizontalListRenderer" to JsonObject(mapOf("items" to lockups))
+            ))
+        ))))
 
-        return ShelfSectionMediaGroup(Gson().fromJson(shelf, Shelf::class.java), options)
+        return ShelfSectionMediaGroup(APP_JSON.decodeFromJsonElement<Shelf>(shelf), options)
     }
 
     private companion object {

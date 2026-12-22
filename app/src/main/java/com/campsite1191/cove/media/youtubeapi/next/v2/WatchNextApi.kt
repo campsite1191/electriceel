@@ -1,6 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.next.v2
 
-import com.campsite1191.cove.media.googlecommon.common.converters.gson.WithGson
+import com.campsite1191.cove.media.googlecommon.common.converters.json.WithJson
 import com.campsite1191.cove.media.youtubeapi.next.v2.gen.DislikesResult
 import com.campsite1191.cove.media.youtubeapi.next.v2.gen.UnlocalizedTitleResult
 import com.campsite1191.cove.media.youtubeapi.next.v2.gen.WatchNextResult
@@ -8,7 +8,7 @@ import com.campsite1191.cove.media.youtubeapi.next.v2.gen.WatchNextResultContinu
 import retrofit2.Call
 import retrofit2.http.*
 
-@WithGson
+@WithJson
 internal interface WatchNextApi {
     @Headers("Content-Type: application/json")
     @POST("https://www.youtube.com/youtubei/v1/next")

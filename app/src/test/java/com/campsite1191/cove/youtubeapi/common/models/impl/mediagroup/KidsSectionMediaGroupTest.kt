@@ -1,6 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup
 
-import com.google.gson.Gson
+import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
+
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.util.TestHelpers
 import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.BrowseResultKids
@@ -44,7 +45,7 @@ class KidsSectionMediaGroupTest {
     }
 
     private fun section(index: Int) = KidsSectionMediaGroup(
-        Gson().fromJson(TestHelpers.readResource(KIDS_HOME), BrowseResultKids::class.java).getSections()!![index]!!,
+        APP_JSON.decodeFromString<BrowseResultKids>(TestHelpers.readResource(KIDS_HOME)).getSections()!![index]!!,
         MediaGroupOptions.create(MediaGroup.TYPE_KIDS_HOME))
 
     private companion object {

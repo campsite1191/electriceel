@@ -48,9 +48,9 @@ class BrowseApiSignedTest {
         System.setProperty("javax.net.ssl.trustStoreType", "JKS")
         ShadowLog.stream = System.out // catch Log class output
         mBrowseService = RetrofitHelper.create(BrowseApi::class.java)
-        mHomeMockService = MockUtils.mockWithGson(HomeApiMock::class.java)
-        mHomeMockService2 = MockUtils.mockWithGson(HomeApiMock2::class.java)
-        mSubscriptionsMockService = MockUtils.mockWithGson(SubscriptionsApiMock::class.java)
+        mHomeMockService = MockUtils.mockWithJson(HomeApiMock::class.java)
+        mHomeMockService2 = MockUtils.mockWithJson(HomeApiMock2::class.java)
+        mSubscriptionsMockService = MockUtils.mockWithJson(SubscriptionsApiMock::class.java)
         RetrofitOkHttpHelper.authHeaders["Authorization"] = TestHelpers.getAuthorization()
         RetrofitOkHttpHelper.disableCompression = true
     }

@@ -1,9 +1,8 @@
 package com.campsite1191.cove.media.youtubeapi.channelgroups.importing.grayjay
 
-import com.google.gson.Gson
-import com.google.gson.JsonSyntaxException
-import com.google.gson.reflect.TypeToken
+import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.util.TestHelpers
+import kotlinx.serialization.SerializationException
 import com.campsite1191.cove.media.youtubeapi.channelgroups.importing.grayjay.gen.GrayJayGroup
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -36,10 +35,7 @@ class GrayJayApiTest {
             ?.replace("}\"", "}")
             ?.replace("\\\"", "\"")
 
-        val gson = Gson()
-        val listType = object : TypeToken<List<GrayJayGroup>>() {}.type
-
-        val response: List<GrayJayGroup> = gson.fromJson(grayJayContentFixed, listType)
+        val response = APP_JSON.decodeFromString<List<GrayJayGroup>>(grayJayContentFixed!!)
 
         assertTrue("Response not empty", response.isNotEmpty())
     }
@@ -58,12 +54,9 @@ class GrayJayApiTest {
             ?.replace("}\"", "}")
             ?.replace("\\\"", "\"")
 
-        val gson = Gson()
-        val listType = object : TypeToken<List<GrayJayGroup>>() {}.type
-
         val response: List<GrayJayGroup> = try {
-            gson.fromJson(grayJayContentFixed, listType)
-        } catch (e: JsonSyntaxException) {
+            APP_JSON.decodeFromString(grayJayContentFixed!!)
+        } catch (e: SerializationException) {
             return
         }
 

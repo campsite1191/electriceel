@@ -1,7 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.app.potoken
 
-import com.google.gson.JsonElement
-import com.campsite1191.cove.media.googlecommon.common.converters.gson.WithGson
+import com.campsite1191.cove.media.googlecommon.common.converters.json.WithJson
+import kotlinx.serialization.json.JsonElement
 import retrofit2.Call
 import retrofit2.http.Body
 import retrofit2.http.Headers
@@ -13,7 +13,7 @@ private const val USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) 
 private const val GRPC_CLIENT = "grpc-web-javascript/0.1"
 private const val PROTOBUF_CONTENT = "application/json+protobuf"
 
-@WithGson
+@WithJson
 internal interface PoTokenApi {
     @Headers(
         "Content-Type: $PROTOBUF_CONTENT",

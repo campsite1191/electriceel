@@ -1,6 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.search.v2
 
-import com.campsite1191.cove.media.googlecommon.common.converters.gson.WithGson
+import com.campsite1191.cove.media.googlecommon.common.converters.json.WithJson
 import com.campsite1191.cove.media.youtubeapi.next.v2.gen.WatchNextResultContinuation
 import com.campsite1191.cove.media.youtubeapi.search.v2.gen.SearchResult
 import retrofit2.Call
@@ -9,7 +9,7 @@ import retrofit2.http.Header
 import retrofit2.http.Headers
 import retrofit2.http.POST
 
-@WithGson
+@WithJson
 internal interface SearchApi {
     companion object {
         const val SEARCH_URL = "https://www.youtube.com/youtubei/v1/search"

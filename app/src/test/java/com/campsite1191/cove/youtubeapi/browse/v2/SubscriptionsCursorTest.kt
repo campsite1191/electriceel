@@ -1,6 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.browse.v2
 
-import com.google.gson.Gson
+import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
+
 import com.campsite1191.cove.util.TestHelpers
 import com.campsite1191.cove.media.youtubeapi.next.v2.gen.WatchNextResultContinuation
 import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getContinuationToken
@@ -42,8 +43,7 @@ class SubscriptionsCursorTest {
         assertNull(SubscriptionsCursor.getTime("not base64!"))
     }
 
-    private fun getKey(): String = Gson().fromJson(TestHelpers.readResource("browse/tv/2025.08.22_subscriptions_continuation.json"),
-        WatchNextResultContinuation::class.java).getContinuationToken()!!
+    private fun getKey(): String = APP_JSON.decodeFromString<WatchNextResultContinuation>(TestHelpers.readResource("browse/tv/2025.08.22_subscriptions_continuation.json")).getContinuationToken()!!
 
     private companion object {
         /**

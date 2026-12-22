@@ -1,6 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.aislist
 
-import com.campsite1191.cove.media.googlecommon.common.converters.gson.WithGson
+import com.campsite1191.cove.media.googlecommon.common.converters.json.WithJson
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Call
@@ -8,7 +8,7 @@ import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
 
-@WithGson
+@WithJson
 internal interface AiSListApi {
     @GET(AiSListApiHelper.BLOCKLIST_URL)
     fun getBlocklist(): Call<ResponseBody?>?

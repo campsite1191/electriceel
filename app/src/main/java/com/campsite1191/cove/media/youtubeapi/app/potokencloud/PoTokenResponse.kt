@@ -1,14 +1,17 @@
 package com.campsite1191.cove.media.youtubeapi.app.potokencloud
 
+import kotlinx.serialization.Serializable
+
 import com.campsite1191.cove.util.helpers.Helpers
 
 private const val DELIM: String = "%pot%"
 
+@Serializable
 internal data class PoTokenResponse(
-    var visitorData: String?,
-    val placeholderPoToken: String?,
-    val poToken: String?,
-    val mintRefreshDate: String?,
+    var visitorData: String? = null,
+    val placeholderPoToken: String? = null,
+    val poToken: String? = null,
+    val mintRefreshDate: String? = null,
     val timestamp: Long = System.currentTimeMillis()
 ) {
     override fun toString(): String {
@@ -34,7 +37,8 @@ internal data class PoTokenResponse(
     }
 }
 
+@Serializable
 internal data class PoTokenPart1Response(
-    val requestKey: String?,
-    val botguardResponse: String?
+    val requestKey: String? = null,
+    val botguardResponse: String? = null
 )

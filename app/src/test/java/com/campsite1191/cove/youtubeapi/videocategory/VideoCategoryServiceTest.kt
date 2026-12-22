@@ -1,6 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.videocategory
 
-import com.google.gson.Gson
+import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
+
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -91,7 +92,7 @@ class VideoCategoryServiceTest {
     }
 
     private fun isStreamed(json: String): Boolean? {
-        return VideoCategoryService.isStreamed(Gson().fromJson(json, VideoCategoryResult::class.java))
+        return VideoCategoryService.isStreamed(APP_JSON.decodeFromString<VideoCategoryResult>(json))
     }
 
     private companion object {

@@ -1,8 +1,13 @@
 package com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup
 
-import com.google.gson.Gson
-import com.google.gson.JsonElement
-import com.google.gson.JsonObject
+import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
+
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.util.TestHelpers
 import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.BrowseResultTV
@@ -81,13 +86,16 @@ class RowKindTest {
      */
     @Test
     fun adsDontCount() {
-        val json = Gson().fromJson(TestHelpers.readResource(HOME_ROWS), JsonObject::class.java)
-        val shows = rows(json)[SHOWS].items()
-        shows.add(Gson().fromJson("{\"adSlotRenderer\": {}}", JsonObject::class.java))
+        val json = APP_JSON.parseToJsonElement(TestHelpers.readResource(HOME_ROWS)).jsonObject
+        val contents = rows(json).toMutableList()
+        val shows = contents[SHOWS].items().toMutableList()
+        shows.add(APP_JSON.parseToJsonElement("{\"adSlotRenderer\": {}}"))
+        contents[SHOWS] = contents[SHOWS].jsonObject.withAt(SHELF_ITEMS, JsonArray(shows))
+        val updated = json.withAt(SECTION_CONTENTS, JsonArray(contents))
 
-        assertEquals(MediaGroup.ROW_KIND_SHOWS, homeRows(json.toString(), isPath = false)[SHOWS].rowKind)
-        assertEquals("adSlotRenderer", rows(json)[RECOMMENDED].items()[0].asJsonObject.keySet().first())
-        assertEquals(MediaGroup.ROW_KIND_RECOMMENDED, homeRows(json.toString(), isPath = false)[RECOMMENDED].rowKind)
+        assertEquals(MediaGroup.ROW_KIND_SHOWS, homeRows(updated.toString(), isPath = false)[SHOWS].rowKind)
+        assertEquals("adSlotRenderer", rows(updated)[RECOMMENDED].items()[0].jsonObject.keys.first())
+        assertEquals(MediaGroup.ROW_KIND_RECOMMENDED, homeRows(updated.toString(), isPath = false)[RECOMMENDED].rowKind)
     }
 
     /**
@@ -110,13 +118,15 @@ class RowKindTest {
 
     @Test
     fun brokenTrackingParamsHaveNoKind() {
-        val json = Gson().fromJson(TestHelpers.readResource(HOME_ROWS), JsonObject::class.java)
+        val json = APP_JSON.parseToJsonElement(TestHelpers.readResource(HOME_ROWS)).jsonObject
+        val contents = rows(json).toMutableList()
+        contents[RECOMMENDED] = contents[RECOMMENDED].jsonObject.withAt(
+            SHELF_ITEMS,
+            JsonArray(contents[RECOMMENDED].items().map { it.withBrokenTrackingParams() })
+        )
+        val updated = json.withAt(SECTION_CONTENTS, JsonArray(contents))
 
-        rows(json)[RECOMMENDED].items().forEach {
-            it.asJsonObject.getAsJsonObject("tileRenderer")?.getAsJsonObject("onSelectCommand")?.addProperty("clickTrackingParams", "%%not base64")
-        }
-
-        assertEquals(MediaGroup.ROW_KIND_NONE, homeRows(json.toString(), isPath = false)[RECOMMENDED].rowKind)
+        assertEquals(MediaGroup.ROW_KIND_NONE, homeRows(updated.toString(), isPath = false)[RECOMMENDED].rowKind)
     }
 
     @Test
@@ -124,20 +134,34 @@ class RowKindTest {
         assertEquals(MediaGroup.ROW_KIND_NONE, ShelfRenderer(null, null, null, null, null, null).getRowKind())
     }
 
-    private fun rows(json: JsonObject) = json.getAsJsonObject("contents").getAsJsonObject("tvBrowseRenderer")
-        .getAsJsonObject("content").getAsJsonObject("tvSurfaceContentRenderer").getAsJsonObject("content")
-        .getAsJsonObject("sectionListRenderer").getAsJsonArray("contents")
+    private fun rows(json: JsonObject): JsonArray =
+        json["contents"]!!.jsonObject["tvBrowseRenderer"]!!.jsonObject["content"]!!.jsonObject["tvSurfaceContentRenderer"]!!
+            .jsonObject["content"]!!.jsonObject["sectionListRenderer"]!!.jsonObject["contents"]!!.jsonArray
 
-    private fun JsonElement.items() = asJsonObject.getAsJsonObject("shelfRenderer").getAsJsonObject("content")
-        .getAsJsonObject("horizontalListRenderer").getAsJsonArray("items")
+    private fun JsonElement.items(): JsonArray = jsonObject["shelfRenderer"]!!.jsonObject["content"]!!.jsonObject
+        .jsonObject["horizontalListRenderer"]!!.jsonObject["items"]!!.jsonArray
+
+    private fun JsonObject.withAt(path: List<String>, value: JsonElement): JsonObject {
+        val key = path.first()
+        val replaced = if (path.size == 1) value else this[key]!!.jsonObject.withAt(path.drop(1), value)
+        return JsonObject(this + (key to replaced))
+    }
+
+    private fun JsonElement.withBrokenTrackingParams(): JsonElement {
+        if (this !is JsonObject) return this
+        val tile = this["tileRenderer"] as? JsonObject ?: return this
+        val onSelectCommand = tile["onSelectCommand"] as? JsonObject ?: return this
+        return JsonObject(this + ("tileRenderer" to JsonObject(tile + ("onSelectCommand" to
+            JsonObject(onSelectCommand + ("clickTrackingParams" to JsonPrimitive("%%not base64")))))))
+    }
 
     private fun homeRows(path: String) = homeRows(path, isPath = true)
 
     private fun homeRows(source: String, isPath: Boolean) =
-        Gson().fromJson(if (isPath) TestHelpers.readResource(source) else source, BrowseResultTV::class.java).getShelves()!!
+        APP_JSON.decodeFromString<BrowseResultTV>(if (isPath) TestHelpers.readResource(source) else source).getShelves()!!
             .filterNotNull().map { ShelfSectionMediaGroup(it, MediaGroupOptions.create(MediaGroup.TYPE_HOME)) }
 
-    private fun continuationRows(path: String) = Gson().fromJson(TestHelpers.readResource(path), WatchNextResultContinuation::class.java)
+    private fun continuationRows(path: String) = APP_JSON.decodeFromString<WatchNextResultContinuation>(TestHelpers.readResource(path))
         .getShelves()!!.filterNotNull().map { ShelfSectionMediaGroup(it, MediaGroupOptions.create(MediaGroup.TYPE_HOME)) }
 
     private companion object {
@@ -148,5 +172,7 @@ class RowKindTest {
         const val HOME_EN = "browse/tv/2025.07.30_home.json" // Recommended, Shorts
         const val HOME_RU = "browse/tv/2025.04.06_home.json"
         const val CHANNELS_CONTINUATION = "browse/tv/2025.07.30_home_continuation.json" // Top channels you watch
+        val SECTION_CONTENTS = listOf("contents", "tvBrowseRenderer", "content", "tvSurfaceContentRenderer", "content", "sectionListRenderer", "contents")
+        val SHELF_ITEMS = listOf("shelfRenderer", "content", "horizontalListRenderer", "items")
     }
 }

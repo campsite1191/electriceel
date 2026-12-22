@@ -1,6 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup
 
-import com.google.gson.Gson
+import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
+
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.util.TestHelpers
 import com.campsite1191.cove.media.youtubeapi.next.v2.gen.WatchNextResultContinuation
@@ -55,7 +56,7 @@ class FilteredVideoCountTest {
      * Two videos, the first 100% watched
      */
     private fun homeRow() = ShelfSectionMediaGroup(
-        Gson().fromJson(TestHelpers.readResource(HOME_CONTINUATION), WatchNextResultContinuation::class.java).getShelves()!![0]!!,
+        APP_JSON.decodeFromString<WatchNextResultContinuation>(TestHelpers.readResource(HOME_CONTINUATION)).getShelves()!![0]!!,
         MediaGroupOptions.create(MediaGroup.TYPE_HOME))
 
     private companion object {

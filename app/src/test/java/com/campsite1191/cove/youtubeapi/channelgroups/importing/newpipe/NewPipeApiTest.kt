@@ -1,9 +1,8 @@
 package com.campsite1191.cove.media.youtubeapi.channelgroups.importing.newpipe
 
-import com.google.gson.Gson
-import com.google.gson.JsonSyntaxException
-import com.google.gson.reflect.TypeToken
+import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.util.TestHelpers
+import kotlinx.serialization.SerializationException
 import com.campsite1191.cove.media.youtubeapi.channelgroups.importing.grayjay.gen.GrayJayGroup
 import com.campsite1191.cove.media.youtubeapi.channelgroups.importing.newpipe.gen.NewPipeSubscriptionsGroup
 import org.junit.Assert.assertTrue
@@ -27,12 +26,9 @@ class NewPipeApiTest {
     fun testResponse() {
         val newPipeContent = TestHelpers.readResource("channelgroups/newpipe_subscriptions.json")
 
-        val gson = Gson()
-        val myType = object : TypeToken<NewPipeSubscriptionsGroup>() {}.type
-
         val response: NewPipeSubscriptionsGroup = try {
-            gson.fromJson(newPipeContent, myType)
-        } catch (e: JsonSyntaxException) {
+            APP_JSON.decodeFromString(newPipeContent!!)
+        } catch (e: SerializationException) {
             return
         }
 

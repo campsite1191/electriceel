@@ -1,11 +1,14 @@
 package com.campsite1191.cove.media.youtubeapi.browse.v2
 
+import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
+import kotlinx.serialization.json.decodeFromJsonElement
+
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 
 import androidx.test.platform.app.InstrumentationRegistry
-import com.google.gson.Gson
-import com.google.gson.JsonArray
-import com.google.gson.JsonObject
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonArray
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.util.TestHelpers
 import com.campsite1191.cove.util.prefs.GlobalPreferences
@@ -160,17 +163,15 @@ class ShortsProbeTest {
      * portrait lockup, both marked as shorts
      */
     private fun watchLater(part: FeedPart, videoLength: String): ShelfSectionMediaGroup {
-        val lockups = Gson().fromJson(TestHelpers.readResource(LOCKUPS).replace(LONG_LENGTH, videoLength), JsonArray::class.java)
-        val items = JsonArray().apply { add(lockups[VIDEO]); add(lockups[LANDSCAPE_SHORT]); add(lockups[PORTRAIT_SHORT]) }
-        val shelf = JsonObject().apply {
-            add("shelfRenderer", JsonObject().apply {
-                add("content", JsonObject().apply {
-                    add("horizontalListRenderer", JsonObject().apply { add("items", items) })
-                })
-            })
-        }
+        val lockups = APP_JSON.parseToJsonElement(TestHelpers.readResource(LOCKUPS).replace(LONG_LENGTH, videoLength)).jsonArray
+        val items = JsonArray(listOf(lockups[VIDEO], lockups[LANDSCAPE_SHORT], lockups[PORTRAIT_SHORT]))
+        val shelf = JsonObject(mapOf("shelfRenderer" to JsonObject(mapOf(
+            "content" to JsonObject(mapOf(
+                "horizontalListRenderer" to JsonObject(mapOf("items" to items))
+            ))
+        ))))
 
-        return ShelfSectionMediaGroup(Gson().fromJson(shelf, Shelf::class.java), MediaGroupOptions.create(MediaGroup.TYPE_WATCH_LATER, part))
+        return ShelfSectionMediaGroup(APP_JSON.decodeFromJsonElement<Shelf>(shelf), MediaGroupOptions.create(MediaGroup.TYPE_WATCH_LATER, part))
             .apply { probeShorts() }
     }
 

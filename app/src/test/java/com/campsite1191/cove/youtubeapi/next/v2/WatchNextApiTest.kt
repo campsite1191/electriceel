@@ -44,9 +44,9 @@ class WatchNextApiTest {
         mApi = RetrofitHelper.create(WatchNextApi::class.java)
         mWatchNextService = WatchNextService()
 
-        mApiMock = MockUtils.mockWithGson(WatchNextApiMock::class.java)
-        mApiMock2 = MockUtils.mockWithGson(WatchNextApiMock2::class.java)
-        mApiMock3 = MockUtils.mockWithGson(WatchNextApiMock3::class.java)
+        mApiMock = MockUtils.mockWithJson(WatchNextApiMock::class.java)
+        mApiMock2 = MockUtils.mockWithJson(WatchNextApiMock2::class.java)
+        mApiMock3 = MockUtils.mockWithJson(WatchNextApiMock3::class.java)
         RetrofitOkHttpHelper.disableCompression = true
     }
 

@@ -1,8 +1,12 @@
 package com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup
 
-import com.google.gson.Gson
-import com.google.gson.JsonElement
-import com.google.gson.JsonObject
+import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
+
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.util.TestHelpers
 import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.BrowseResultTV
@@ -61,12 +65,16 @@ class SearchTopicRowTest {
      */
     @Test
     fun topicInARowOfVideosIsNotASearchTopicRow() {
-        val json = Gson().fromJson(TestHelpers.readResource(TOPICS_CONTINUATION), JsonObject::class.java)
-        val rows = json.getAsJsonObject("continuationContents").getAsJsonObject("sectionListContinuation").getAsJsonArray("contents")
+        val json = APP_JSON.parseToJsonElement(TestHelpers.readResource(TOPICS_CONTINUATION)).jsonObject
+        val continuation = json["continuationContents"]!!.jsonObject
+        val section = continuation["sectionListContinuation"]!!.jsonObject
+        val rows = section["contents"]!!.jsonArray.toMutableList()
         val topic = rows[TOPICS].items()[0]
-        rows[VIDEOS].items().add(topic)
+        rows[VIDEOS] = rows[VIDEOS].jsonObject.withItems(JsonArray(rows[VIDEOS].items() + topic))
+        val updated = JsonObject(json + ("continuationContents" to JsonObject(continuation + (
+            "sectionListContinuation" to JsonObject(section + ("contents" to JsonArray(rows)))))))
 
-        val row = continuationRows(json.toString())[VIDEOS]
+        val row = continuationRows(updated.toString())[VIDEOS]
 
         assertTrue(row.mediaItems!!.any { it?.searchQuery != null })
         assertFalse(row.isSearchTopicRow)
@@ -77,13 +85,21 @@ class SearchTopicRowTest {
         assertFalse(ShelfRenderer(null, null, null, null, null, null).isSearchTopicRow())
     }
 
-    private fun JsonElement.items() = asJsonObject.getAsJsonObject("shelfRenderer").getAsJsonObject("content")
-        .getAsJsonObject("horizontalListRenderer").getAsJsonArray("items")
+    private fun JsonElement.items(): JsonArray = jsonObject["shelfRenderer"]!!.jsonObject["content"]!!.jsonObject
+        .jsonObject["horizontalListRenderer"]!!.jsonObject["items"]!!.jsonArray
 
-    private fun continuationRows(json: String) = Gson().fromJson(json, WatchNextResultContinuation::class.java).getShelves()!!
+    private fun JsonObject.withItems(items: JsonArray): JsonObject {
+        val shelf = this["shelfRenderer"]!!.jsonObject
+        val content = shelf["content"]!!.jsonObject
+        val horizontal = content["horizontalListRenderer"]!!.jsonObject
+        return JsonObject(this + ("shelfRenderer" to JsonObject(shelf + (
+            "content" to JsonObject(content + ("horizontalListRenderer" to JsonObject(horizontal + ("items" to items))))))))
+    }
+
+    private fun continuationRows(json: String) = APP_JSON.decodeFromString<WatchNextResultContinuation>(json).getShelves()!!
         .filterNotNull().map { ShelfSectionMediaGroup(it, MediaGroupOptions.create(MediaGroup.TYPE_HOME)) }
 
-    private fun homeRows(path: String) = Gson().fromJson(TestHelpers.readResource(path), BrowseResultTV::class.java).getShelves()!!
+    private fun homeRows(path: String) = APP_JSON.decodeFromString<BrowseResultTV>(TestHelpers.readResource(path)).getShelves()!!
         .filterNotNull().map { ShelfSectionMediaGroup(it, MediaGroupOptions.create(MediaGroup.TYPE_HOME)) }
 
     private companion object {

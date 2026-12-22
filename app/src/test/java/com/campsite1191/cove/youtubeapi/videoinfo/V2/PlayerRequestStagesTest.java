@@ -2,8 +2,8 @@ package com.campsite1191.cove.media.youtubeapi.videoinfo.V2;
 
 import com.jayway.jsonpath.Configuration;
 import com.jayway.jsonpath.JsonPath;
-import com.jayway.jsonpath.spi.json.GsonJsonProvider;
-import com.jayway.jsonpath.spi.mapper.GsonMappingProvider;
+import com.jayway.jsonpath.spi.json.JsonSmartJsonProvider;
+import com.jayway.jsonpath.spi.mapper.JsonSmartMappingProvider;
 import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.typeadapter.JsonPathTypeAdapter;
 import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.FetchStages.Stage;
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoInfo;
@@ -114,8 +114,8 @@ public class PlayerRequestStagesTest {
     private static VideoInfo read(String json) {
         Configuration conf = Configuration
                 .builder()
-                .mappingProvider(new GsonMappingProvider())
-                .jsonProvider(new GsonJsonProvider())
+                .mappingProvider(new JsonSmartMappingProvider())
+                .jsonProvider(new JsonSmartJsonProvider())
                 .build();
 
         JsonPathTypeAdapter<VideoInfo> adapter = new JsonPathTypeAdapter<>(JsonPath.using(conf), VideoInfo.class);

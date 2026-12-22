@@ -90,7 +90,7 @@ internal object PoTokenCloudService {
     //        if (part2?.integrityTokenData == null)
     //            continue
     //
-    //        poToken = RetrofitHelper.get(api.getPoTokenPart2("$baseUrl/part2", Gson().toJson(part2)))
+    //        poToken = RetrofitHelper.get(api.getPoTokenPart2("$baseUrl/part2", APP_JSON.encodeToString(part2)))
     //
     //        if (poToken?.poToken != null)
     //            break

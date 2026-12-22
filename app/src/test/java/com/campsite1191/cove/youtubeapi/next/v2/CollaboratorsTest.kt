@@ -68,8 +68,8 @@ class CollaboratorsTest {
     }
 
     private fun collaboration(): MediaItemMetadata =
-        MediaItemMetadataImpl(MockUtils.mockWithGson(CollaborationWatchNextApiMock::class.java).getWatchNextResult("").execute().body()!!)
+        MediaItemMetadataImpl(MockUtils.mockWithJson(CollaborationWatchNextApiMock::class.java).getWatchNextResult("").execute().body()!!)
 
     private fun singleOwner(): MediaItemMetadata =
-        MediaItemMetadataImpl(MockUtils.mockWithGson(SingleOwnerWatchNextApiMock::class.java).getWatchNextResult("").execute().body()!!)
+        MediaItemMetadataImpl(MockUtils.mockWithJson(SingleOwnerWatchNextApiMock::class.java).getWatchNextResult("").execute().body()!!)
 }

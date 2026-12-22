@@ -1,17 +1,18 @@
 package com.campsite1191.cove.media.googlecommon.common.helpers
 
 import android.util.Log
-import com.google.gson.GsonBuilder
-import com.google.gson.JsonSyntaxException
 import com.jayway.jsonpath.Configuration
 import com.jayway.jsonpath.JsonPath
 import com.jayway.jsonpath.ParseContext
-import com.jayway.jsonpath.spi.json.GsonJsonProvider
-import com.jayway.jsonpath.spi.mapper.GsonMappingProvider
+import com.jayway.jsonpath.spi.json.JsonSmartJsonProvider
+import com.jayway.jsonpath.spi.mapper.JsonSmartMappingProvider
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.coroutines.Coroutines
-import com.campsite1191.cove.media.googlecommon.common.converters.gson.GsonConverterFactory
-import com.campsite1191.cove.media.googlecommon.common.converters.gson.WithGson
+import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
+import com.campsite1191.cove.media.googlecommon.common.converters.json.JsonConverterFactory
+import com.campsite1191.cove.media.googlecommon.common.converters.json.WithJson
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.decodeFromString
 import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.WithJsonPath
 import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.WithJsonPathSkip
 import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.converter.JsonPathConverterFactory
@@ -66,7 +67,7 @@ object RetrofitHelper {
         Coroutines.setNoResultReason { takeFailureReason() }
     }
 
-    private fun <T> withGson(clazz: Class<T>): T = buildRetrofit(GsonConverterFactory.create()).create(clazz)
+    private fun <T> withJson(clazz: Class<T>): T = buildRetrofit(JsonConverterFactory.create()).create(clazz)
 
     private fun <T> withJsonPath(clazz: Class<T>): T = buildRetrofit(JsonPathConverterFactory.create()).create(clazz)
 
@@ -303,8 +304,8 @@ object RetrofitHelper {
     fun <T> adaptJsonPathSkip(clazz: Class<*>): JsonPathTypeAdapter<T> {
         val conf = Configuration
             .builder()
-            .mappingProvider(GsonMappingProvider())
-            .jsonProvider(GsonJsonProvider())
+            .mappingProvider(JsonSmartMappingProvider())
+            .jsonProvider(JsonSmartJsonProvider())
             .build()
 
         val parser: ParseContext = JsonPath.using(conf)
@@ -378,8 +379,8 @@ object RetrofitHelper {
                 return withJsonPathSkip(clazz)
             } else if (annotation is WithQueryString) {
                 return withQueryString(clazz)
-            } else if (annotation is WithGson) {
-                return withGson(clazz)
+            } else if (annotation is WithJson) {
+                return withJson(clazz)
             }
         }
 
@@ -394,7 +395,6 @@ object RetrofitHelper {
         // 428 - sign in error. The normal behavior when the app constantly pulling for the user code.
         // 401 - Unauthorized
         if (response.code() == 400 || response.code() == 401 || response.code() == 403 || response.code() == 428) {
-            val gson = GsonBuilder().create()
             try {
                 response.errorBody().use { body ->
                     var errorMsg: String? = null
@@ -402,13 +402,13 @@ object RetrofitHelper {
                     val errorData = body?.string()
 
                     try {
-                        val error = if (errorData != null) gson.fromJson(errorData, ErrorResponse::class.java) else null
+                        val error = if (errorData.isNullOrBlank()) null else APP_JSON.decodeFromString<ErrorResponse?>(errorData)
                         errorMsg = error?.error?.let { ErrorResponse::class.java.simpleName + ": " + it.message }
-                    } catch (e: JsonSyntaxException) {
-                        val authError = gson.fromJson(errorData, AuthErrorResponse::class.java)
-                        errorMsg = "AuthError: " + authError.error
+                    } catch (e: SerializationException) {
+                        val authError = if (errorData.isNullOrBlank()) null else APP_JSON.decodeFromString<AuthErrorResponse?>(errorData)
+                        errorMsg = "AuthError: " + authError?.error
                         // Why, e.g. invalid_grant: "Token has been expired or revoked." or "Bad Request"
-                        errorDescription = authError.error_description
+                        errorDescription = authError?.error_description
                     }
 
                     errorMsg = withHost(errorMsg ?: "HTTP " + response.code(), response.raw().request.url.host)

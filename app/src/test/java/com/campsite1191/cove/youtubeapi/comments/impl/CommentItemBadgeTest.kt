@@ -1,6 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.comments.impl
 
-import com.google.gson.Gson
+import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
+
 import com.campsite1191.cove.media.youtubeapi.comments.gen.CommentItemWrapper
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -38,8 +39,8 @@ class CommentItemBadgeTest {
         """{"commentThreadRenderer":{"comment":{"commentRenderer":{"commentId":"1","authorText":{"simpleText":"Blender"},"authorBadges":[$badge],"contentText":{"simpleText":"Nice"}}}}}"""
 
     private fun read(json: String): CommentItemImpl {
-        // As CommentsApi reads its answers: plain Gson (see @WithGson)
-        return CommentItemImpl(Gson().fromJson(json, CommentItemWrapper::class.java))
+        // As CommentsApi reads its answers (see @WithJson)
+        return CommentItemImpl(APP_JSON.decodeFromString<CommentItemWrapper>(json))
     }
 
     private companion object {

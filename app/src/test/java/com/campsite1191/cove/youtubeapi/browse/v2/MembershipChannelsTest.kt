@@ -1,6 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.browse.v2
 
-import com.google.gson.Gson
+import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
+
 import com.campsite1191.cove.util.TestHelpers
 import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.GuideResult
 import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.getMembershipChannelIds
@@ -33,7 +34,7 @@ class MembershipChannelsTest {
     fun sectionsAreNotChannels() {
         val json = TestHelpers.readResource(MEMBER).replace(UP_IS_NOT_JUMP, "FEsomething_new")
 
-        assertTrue(Gson().fromJson(json, GuideResult::class.java).getMembershipChannelIds().isEmpty())
+        assertTrue(APP_JSON.decodeFromString<GuideResult>(json).getMembershipChannelIds().isEmpty())
     }
 
     @Test
@@ -49,7 +50,7 @@ class MembershipChannelsTest {
         assertTrue(GuideResult(null, null).getMembershipChannelIds().isEmpty())
     }
 
-    private fun guide(name: String) = Gson().fromJson(TestHelpers.readResource(name), GuideResult::class.java)
+    private fun guide(name: String) = APP_JSON.decodeFromString<GuideResult>(TestHelpers.readResource(name))
 
     private companion object {
         const val MEMBER = "browse/tv/2026.11.23_guide_member.json"

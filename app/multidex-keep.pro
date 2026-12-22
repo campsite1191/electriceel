@@ -190,8 +190,6 @@
 #-keep class androidx.leanback.widget.ItemBridgeAdapter { *; }
 #-keep class androidx.leanback.app.BrowseSupportFragment { *; }
 #-keep class io.reactivex.internal.operators.observable.ObservableDelaySubscriptionOther { *; }
-#-keep class com.google.gson.internal.bind.TypeAdapters$7 { *; }
-#-keep class com.google.gson.internal.bind.TypeAdapters { *; }
 #-keep class androidx.leanback.widget.ItemAlignmentFacet$ItemAlignmentDef { *; }
 #-keep class com.campsite1191.cove.smartyoutubetv2.common.app.models.playback.ui.OptionCategory { *; }
 #-keep class com.campsite1191.cove.leanbackassistant.channels.UpdateChannelsReceiver { *; }

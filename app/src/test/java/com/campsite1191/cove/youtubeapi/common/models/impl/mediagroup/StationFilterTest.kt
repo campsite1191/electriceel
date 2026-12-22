@@ -1,9 +1,13 @@
 package com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup
 
-import com.google.gson.Gson
-import com.google.gson.JsonArray
-import com.google.gson.JsonElement
-import com.google.gson.JsonObject
+import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
+import kotlinx.serialization.json.decodeFromJsonElement
+
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.util.TestHelpers
 import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.BrowseResultTV
@@ -108,25 +112,23 @@ class StationFilterTest {
         assertEquals(shown, homeRows().map { row -> row.mediaItems?.map { it?.title } })
     }
 
-    private fun item(index: Int) = Gson().fromJson(items()[index], ItemWrapper::class.java)
+    private fun item(index: Int) = APP_JSON.decodeFromJsonElement<ItemWrapper>(items()[index])
 
     private fun row(groupType: Int, vararg indexes: Int): ShelfSectionMediaGroup {
         val all = items()
-        val picked = JsonArray().apply { indexes.forEach { add(all[it]) } }
-        val shelf = JsonObject().apply {
-            add("shelfRenderer", JsonObject().apply {
-                add("content", JsonObject().apply {
-                    add("horizontalListRenderer", JsonObject().apply { add("items", picked) })
-                })
-            })
-        }
+        val picked = JsonArray(indexes.map { all[it] })
+        val shelf = JsonObject(mapOf("shelfRenderer" to JsonObject(mapOf(
+            "content" to JsonObject(mapOf(
+                "horizontalListRenderer" to JsonObject(mapOf("items" to picked))
+            ))
+        ))))
 
-        return ShelfSectionMediaGroup(Gson().fromJson(shelf, Shelf::class.java), MediaGroupOptions.create(groupType))
+        return ShelfSectionMediaGroup(APP_JSON.decodeFromJsonElement<Shelf>(shelf), MediaGroupOptions.create(groupType))
     }
 
-    private fun items() = Gson().fromJson(TestHelpers.readResource(ITEMS), JsonArray::class.java)
+    private fun items() = APP_JSON.parseToJsonElement(TestHelpers.readResource(ITEMS)).jsonArray
 
-    private fun homeRows() = Gson().fromJson(TestHelpers.readResource(HOME_ROWS), BrowseResultTV::class.java).getShelves()!!
+    private fun homeRows() = APP_JSON.decodeFromString<BrowseResultTV>(TestHelpers.readResource(HOME_ROWS)).getShelves()!!
         .filterNotNull().map { ShelfSectionMediaGroup(it, MediaGroupOptions.create(MediaGroup.TYPE_HOME)) }
 
     /**
@@ -136,21 +138,20 @@ class StationFilterTest {
         val tiles = mutableListOf<ItemWrapper>()
 
         fun collect(element: JsonElement) {
-            when {
-                element.isJsonArray -> element.asJsonArray.forEach { collect(it) }
-                element.isJsonObject -> {
-                    val obj = element.asJsonObject
-
-                    if (obj.has("tileRenderer")) {
-                        tiles.add(Gson().fromJson(obj, ItemWrapper::class.java))
+            when (element) {
+                is JsonArray -> element.forEach { collect(it) }
+                is JsonObject -> {
+                    if ("tileRenderer" in element) {
+                        tiles.add(APP_JSON.decodeFromJsonElement<ItemWrapper>(element))
                     } else {
-                        obj.entrySet().forEach { collect(it.value) }
+                        element.values.forEach { collect(it) }
                     }
                 }
+                else -> Unit
             }
         }
 
-        collect(Gson().fromJson(json, JsonElement::class.java))
+        collect(APP_JSON.parseToJsonElement(json))
 
         return tiles
     }

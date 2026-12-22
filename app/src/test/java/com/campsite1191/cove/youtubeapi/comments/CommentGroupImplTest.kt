@@ -1,5 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.comments
 
+import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.media.youtubeapi.comments.gen.CommentItemWrapper
 import com.campsite1191.cove.media.youtubeapi.comments.gen.CommentRenderer
 import com.campsite1191.cove.media.youtubeapi.comments.gen.CommentsResult
@@ -25,7 +26,7 @@ class CommentGroupImplTest {
     fun anEmptyAnswerSaysWhatItLacked() {
         assertEquals("no continuationContents", CommentGroupImpl(CommentsResult(null)).emptyReason)
         assertEquals("no continuationContents, onResponseReceivedEndpoints instead",
-            CommentGroupImpl(CommentsResult(null, listOf(mapOf("reloadContinuationItemsCommand" to null)))).emptyReason)
+            CommentGroupImpl(CommentsResult(null, listOf(APP_JSON.parseToJsonElement("""{"reloadContinuationItemsCommand":null}""")))).emptyReason)
         assertEquals("no itemSectionContinuation", CommentGroupImpl(CommentsResult(ContinuationContents(null))).emptyReason)
         assertEquals("no contents", group(null).emptyReason)
         assertEquals("2 items, none a comment", group(listOf(CommentItemWrapper(null, null), null)).emptyReason)

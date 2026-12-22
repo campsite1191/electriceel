@@ -1,7 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.notifications
 
-import com.google.gson.Gson
-import com.google.gson.JsonParseException
+import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.youtubeapi.browse.v2.BrowseService2
 import com.campsite1191.cove.media.youtubeapi.browse.v2.BrowseService2Wrapper
@@ -11,6 +10,10 @@ import com.campsite1191.cove.media.youtubeapi.common.models.gen.getVideoId
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.ItemsMediaGroup
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.MediaGroupOptions
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServicePrefs
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
@@ -44,11 +47,12 @@ internal object NotificationFeed: MediaServicePrefs.ProfileChangeListener {
      * Read from the stored JSON: any of it can be missing
      * @param fullReadTime when all of them were read: the newer ones have been added since
      */
+    @Serializable
     private data class Feed(
-        val items: List<ItemWrapper?>?,
-        val newestVideoIds: List<String>?,
-        val channelIds: Set<String>?,
-        val fullReadTime: Long
+        val items: List<ItemWrapper?>? = null,
+        val newestVideoIds: List<String>? = null,
+        val channelIds: Set<String>? = null,
+        val fullReadTime: Long = 0
     )
 
     init {
@@ -111,8 +115,8 @@ internal object NotificationFeed: MediaServicePrefs.ProfileChangeListener {
         val data = MediaServicePrefs.getProfileData(NOTIFICATION_FEED) ?: return null
 
         return try {
-            Gson().fromJson(data, Feed::class.java)
-        } catch (e: JsonParseException) {
+            APP_JSON.decodeFromString<Feed>(data)
+        } catch (e: SerializationException) {
             e.printStackTrace()
             null
         }?.also { mFeed = it }
@@ -129,7 +133,7 @@ internal object NotificationFeed: MediaServicePrefs.ProfileChangeListener {
         }
 
         mFeed = feed
-        MediaServicePrefs.setProfileData(NOTIFICATION_FEED, Gson().toJson(feed))
+        MediaServicePrefs.setProfileData(NOTIFICATION_FEED, APP_JSON.encodeToString(feed))
     }
 
     private fun createGroup(items: List<ItemWrapper?>): MediaGroup =

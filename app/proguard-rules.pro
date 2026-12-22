@@ -21,8 +21,8 @@
 #-ignorewarnings
 -dontobfuscate
 
-# The JSON and RegExp adapters instantiate the response models reflectively. R8 merges such
-# classes when it can't see that use (a Gson model became kotlin.io.CloseableKt) and marks
+# The JSONPath and RegExp adapters instantiate the response models reflectively. R8 merges such
+# classes when it can't see that use (a response model became kotlin.io.CloseableKt) and marks
 # AppInfo abstract, so keep the response models as they are.
 -keep class com.campsite1191.cove.media.googlecommon.**.models.** { *; }
 -keep class com.campsite1191.cove.media.youtubeapi.**.models.** { *; }
@@ -31,9 +31,6 @@
 -keep class com.campsite1191.cove.media.youtubeapi.next.infocards.** { *; }
 -keep class com.campsite1191.cove.media.youtubeapi.block.data.** { *; }
 
-# Gson reads the generic superclass of the anonymous TypeToken classes. R8 merges them away,
-# and the classes named only by that signature (the solver's output) are shrunk.
--keep class * extends com.google.gson.reflect.TypeToken { *; }
 -keep class com.campsite1191.cove.media.youtubeapi.app.nsigsolver.** { *; }
 
 # Cronet 500.1.0: native code looks up JniZero.init(Z) by its exact signature. Cronet's own

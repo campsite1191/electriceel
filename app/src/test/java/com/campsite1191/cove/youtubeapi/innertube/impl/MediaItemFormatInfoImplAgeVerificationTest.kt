@@ -1,6 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.innertube.impl
 
-import com.google.gson.Gson
+import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
+
 import com.campsite1191.cove.media.youtubeapi.innertube.models.PlayerResult
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -19,5 +20,5 @@ class MediaItemFormatInfoImplAgeVerificationTest {
         assertTrue(formatInfo.isAgeGated())
     }
 
-    private fun parse(json: String) = Gson().fromJson(json, PlayerResult::class.java)
+    private fun parse(json: String) = APP_JSON.decodeFromString<PlayerResult>(json)
 }

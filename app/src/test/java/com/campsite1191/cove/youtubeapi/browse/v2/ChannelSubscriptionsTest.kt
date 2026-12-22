@@ -200,7 +200,7 @@ class ChannelSubscriptionsTest {
         const val STEP_S = DAY_S / 2
         const val PART_S = 21 * DAY_S / 4
         const val FIRST_TIME = 1_760_000_000L
-        val MOCK: BrowseApi by lazy { MockUtils.mockWithGson(InstantSubscriptionsApiMock::class.java) }
+        val MOCK: BrowseApi by lazy { MockUtils.mockWithJson(InstantSubscriptionsApiMock::class.java) }
     }
 }
 

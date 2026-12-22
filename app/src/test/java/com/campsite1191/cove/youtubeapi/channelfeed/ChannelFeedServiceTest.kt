@@ -1,8 +1,8 @@
 package com.campsite1191.cove.media.youtubeapi.channelfeed
 
+import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 
-import com.google.gson.Gson
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.util.TestHelpers
@@ -198,8 +198,7 @@ class ChannelFeedServiceTest {
     /**
      * The playlists of the channels from the files. Another channel has none (404).
      */
-    private class PlaylistsApi: BrowseApi by MockUtils.mockWithGson(InstantSubscriptionsApiMock::class.java) {
-        private val mGson = Gson()
+    private class PlaylistsApi: BrowseApi by MockUtils.mockWithJson(InstantSubscriptionsApiMock::class.java) {
         private val mFiles = mapOf(
             videosPlaylist(CHANNEL_MKBHD) to "browse/tv/2026.11.01_channel_videos.json",
             videosPlaylist(CHANNEL_SNL) to "browse/tv/2026.11.01_channel_videos2.json",
@@ -222,7 +221,7 @@ class ChannelFeedServiceTest {
             for (file in mFiles.values) {
                 var previousMs = Long.MAX_VALUE
 
-                for (wrapper in mGson.fromJson(TestHelpers.readResource(file), BrowseResultTV::class.java).getItems().orEmpty()) {
+                for (wrapper in APP_JSON.decodeFromString<BrowseResultTV>(TestHelpers.readResource(file)).getItems().orEmpty()) {
                     val item = ChannelFeedMediaItem(wrapper ?: continue, CHANNEL_NONE)
                     val videoId = item.videoId ?: continue
                     val latestMs = RelativeDate.getTimeMs(item.secondTitle, NOW_MS) ?: continue
@@ -254,7 +253,7 @@ class ChannelFeedServiceTest {
 
             val file = mFiles[browseId] ?: return NotFoundCall()
 
-            return FixedCall(mGson.fromJson(TestHelpers.readResource(file), BrowseResultTV::class.java))
+            return FixedCall(APP_JSON.decodeFromString<BrowseResultTV>(TestHelpers.readResource(file)))
         }
 
         // The channel's page in the WEB client (see BrowseService2.getChannelAsGrid)

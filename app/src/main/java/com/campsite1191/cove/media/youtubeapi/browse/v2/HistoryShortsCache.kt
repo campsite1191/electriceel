@@ -2,8 +2,8 @@ package com.campsite1191.cove.media.youtubeapi.browse.v2
 
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 
-import com.google.gson.Gson
 import android.util.Log
+import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CacheService
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CachedData
@@ -12,6 +12,9 @@ import com.campsite1191.cove.media.youtubeapi.common.models.gen.getFeedbackToken
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.getFeedbackToken2
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.getVideoId
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeSignInService
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
 
 /**
  * The shorts of History, its row of Shorts History (see BrowseService2.getHistoryRows), kept between the runs for the selected
@@ -37,7 +40,12 @@ internal object HistoryShortsCache {
     data class Entry(val shorts: List<ItemWrapper?>, val nextKey: String?, val pageIds: List<String>)
 
     // As kept on disk: a field can come back null
-    private class Stored(val shorts: List<ItemWrapper?>?, val nextKey: String?, val pageIds: List<String?>?)
+    @Serializable
+    private data class Stored(
+        val shorts: List<ItemWrapper?>? = null,
+        val nextKey: String? = null,
+        val pageIds: List<String?>? = null
+    )
 
     // One for all the functions, the static ones of Java's calls too
     private val lock = Any()
@@ -172,7 +180,7 @@ internal object HistoryShortsCache {
                 return null
             }
 
-            val stored = Gson().fromJson(cached.code, Stored::class.java) ?: return null
+            val stored = APP_JSON.decodeFromString<Stored>(cached.code)
 
             Entry(stored.shorts ?: return null, stored.nextKey, stored.pageIds?.filterNotNull() ?: return null)
         } catch (e: Exception) {
@@ -183,7 +191,7 @@ internal object HistoryShortsCache {
 
     private fun store(profile: String, entry: Entry) {
         try {
-            CacheService.store(SECTION, KEY, CachedData(Gson().toJson(Stored(entry.shorts, entry.nextKey, entry.pageIds)), profile))
+            CacheService.store(SECTION, KEY, CachedData(APP_JSON.encodeToString(Stored(entry.shorts, entry.nextKey, entry.pageIds)), profile))
         } catch (e: Exception) {
             Log.e(TAG, String.format("Can't store the shorts of History: %s", e.message))
         }

@@ -1,8 +1,9 @@
 package com.campsite1191.cove.media.youtubeapi.service.internal
 
+import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
+
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 
-import com.google.gson.Gson
 import com.campsite1191.cove.media.googlecommon.common.models.auth.AuthHeader
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import org.junit.After
@@ -175,7 +176,7 @@ class KeptTokensTest {
     @Test
     fun aBrokenOneIsNone() {
         MediaServiceData.instance().keptTvPoToken = "{broken"
-        MediaServiceData.instance().keptAuthHeader = Gson().toJson(listOf(1, 2))
+        MediaServiceData.instance().keptAuthHeader = APP_JSON.encodeToString(listOf(1, 2))
 
         assertNull(KeptTokens.loadTvPoToken(TV_USER_AGENT))
         assertNull(KeptTokens.loadAuthHeader("refresh1"))

@@ -3,7 +3,7 @@ package com.campsite1191.cove.media.youtubeapi.next.v2
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 
 import android.os.SystemClock
-import com.campsite1191.cove.media.googlecommon.common.converters.gson.GsonConverterFactory
+import com.campsite1191.cove.media.googlecommon.common.converters.json.JsonConverterFactory
 import com.campsite1191.cove.media.googlecommon.common.helpers.NextExchanges
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
@@ -60,7 +60,7 @@ class NextRefusalProbesTest {
             }
         }).build()
 
-        api = Retrofit.Builder().baseUrl("https://www.youtube.com").client(client).addConverterFactory(GsonConverterFactory.create())
+        api = Retrofit.Builder().baseUrl("https://www.youtube.com").client(client).addConverterFactory(JsonConverterFactory.create())
             .build().create(WatchNextApi::class.java)
     }
 

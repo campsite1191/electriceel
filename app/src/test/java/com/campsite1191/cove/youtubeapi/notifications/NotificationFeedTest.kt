@@ -129,7 +129,7 @@ class NotificationFeedTest {
     private fun getChannelB(): String = getSharedChannelIds().last()
 
     private fun getSharedChannelIds(): List<String> {
-        val mock = MockUtils.mockWithGson(InstantSubscriptionsApiMock::class.java)
+        val mock = MockUtils.mockWithJson(InstantSubscriptionsApiMock::class.java)
         val firstPage = mock.getBrowseResultTV("").execute().body()!!.getItems()!!.mapNotNull { it?.getChannelId() }
         val nextPage = mock.getContinuationResultTV("").execute().body()!!.getItems()!!.mapNotNull { it?.getChannelId() }
 

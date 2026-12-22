@@ -2,7 +2,7 @@ package com.campsite1191.cove.media.youtubeapi.innertube.core
 
 import android.net.Uri
 import androidx.core.net.toUri
-import com.campsite1191.cove.media.googlecommon.common.converters.gson.WithGson
+import com.campsite1191.cove.media.googlecommon.common.converters.json.WithJson
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.util.querystringparser.UrlEncodedQueryString
 import com.campsite1191.cove.media.youtubeapi.app.ReloadPlaybackGate
@@ -22,7 +22,7 @@ import kotlin.collections.get
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 
-@WithGson
+@WithJson
 private interface InnertubePlayerApi {
     @POST
     fun retrievePlayer(@Url url: String, @HeaderMap headers: Map<String, String>, @Body jsonBody: String): Call<PlayerResult?>

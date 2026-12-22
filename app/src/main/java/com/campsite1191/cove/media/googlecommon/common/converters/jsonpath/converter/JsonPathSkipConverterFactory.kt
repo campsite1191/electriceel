@@ -3,8 +3,8 @@ package com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.conv
 import com.jayway.jsonpath.Configuration
 import com.jayway.jsonpath.JsonPath
 import com.jayway.jsonpath.ParseContext
-import com.jayway.jsonpath.spi.json.GsonJsonProvider
-import com.jayway.jsonpath.spi.mapper.GsonMappingProvider
+import com.jayway.jsonpath.spi.json.JsonSmartJsonProvider
+import com.jayway.jsonpath.spi.mapper.JsonSmartMappingProvider
 import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.typeadapter.JsonPathSkipTypeAdapter
 import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.typeadapter.JsonPathTypeAdapter
 import okhttp3.RequestBody
@@ -36,8 +36,8 @@ class JsonPathSkipConverterFactory private constructor(private val mParser: Pars
         fun create(): JsonPathSkipConverterFactory {
             val conf = Configuration
                 .builder()
-                .mappingProvider(GsonMappingProvider())
-                .jsonProvider(GsonJsonProvider())
+                .mappingProvider(JsonSmartMappingProvider())
+                .jsonProvider(JsonSmartJsonProvider())
                 .build()
 
             val parser = JsonPath.using(conf)

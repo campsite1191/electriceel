@@ -1,6 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.innertube.impl
 
-import com.google.gson.Gson
+import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
+
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaFormat
 import com.campsite1191.cove.util.TestHelpers
 import com.campsite1191.cove.media.youtubeapi.innertube.models.PlayerResult
@@ -78,5 +79,5 @@ class MediaItemFormatInfoImplTest {
     }
 
     private fun parsePlayerResponse(path: String) =
-        Gson().fromJson(TestHelpers.readResource(path), PlayerResult::class.java)
+        APP_JSON.decodeFromString<PlayerResult>(TestHelpers.readResource(path))
 }

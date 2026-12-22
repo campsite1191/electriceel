@@ -1,10 +1,12 @@
 package com.campsite1191.cove.media.youtubeapi.app.potoken
 
-import com.google.gson.JsonElement
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 import java.nio.charset.Charset
 import kotlin.random.Random
 
@@ -45,9 +47,9 @@ internal object PoTokenService {
 
     private fun getConfig() = BotGuardConfig(RetrofitHelper.create(PoTokenApi::class.java), requestKey = REQUEST_KEY, identifier = appService.getVisitorData()!!)
 
-    private fun asInt(intElem: JsonElement?) = if (intElem?.isJsonNull == true) null else intElem?.asInt
+    private fun asInt(intElem: JsonElement?) = (intElem as? JsonPrimitive)?.contentOrNull?.toInt()
 
-    private fun asString(strElem: JsonElement?) = if (strElem?.isJsonNull == true) null else strElem?.asString
+    private fun asString(strElem: JsonElement?) = (strElem as? JsonPrimitive)?.contentOrNull
 
     @JvmStatic
     fun generateColdStartToken(identifier: String, clientState: Int? = null): String {

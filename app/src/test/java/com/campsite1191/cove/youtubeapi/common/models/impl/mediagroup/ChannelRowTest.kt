@@ -1,8 +1,11 @@
 package com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup
 
-import com.google.gson.Gson
-import com.google.gson.JsonElement
-import com.google.gson.JsonObject
+import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
+import kotlinx.serialization.json.decodeFromJsonElement
+
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.util.TestHelpers
@@ -81,26 +84,26 @@ class ChannelRowTest {
         assertFalse(ShelfRenderer(null, null, null, null, null, null).isChannelRow())
     }
 
-    private fun continuationRows(json: String) = Gson().fromJson(json, WatchNextResultContinuation::class.java).getShelves()!!
+    private fun continuationRows(json: String) = APP_JSON.decodeFromString<WatchNextResultContinuation>(json).getShelves()!!
         .filterNotNull().map { ShelfSectionMediaGroup(it, MediaGroupOptions.create(MediaGroup.TYPE_HOME)) }
 
-    private fun homeRows(path: String) = Gson().fromJson(TestHelpers.readResource(path), BrowseResultTV::class.java).getShelves()!!
+    private fun homeRows(path: String) = APP_JSON.decodeFromString<BrowseResultTV>(TestHelpers.readResource(path)).getShelves()!!
         .filterNotNull().map { ShelfSectionMediaGroup(it, MediaGroupOptions.create(MediaGroup.TYPE_HOME)) }
 
     private fun findShelves(json: String): List<ShelfRenderer> {
         val result = mutableListOf<ShelfRenderer>()
-        collectShelves(Gson().fromJson(json, JsonElement::class.java), result)
+        collectShelves(APP_JSON.parseToJsonElement(json), result)
         return result
     }
 
     private fun collectShelves(element: JsonElement, result: MutableList<ShelfRenderer>) {
-        when {
-            element.isJsonObject -> {
-                val obj: JsonObject = element.asJsonObject
-                obj.getAsJsonObject("shelfRenderer")?.let { result.add(Gson().fromJson(it, ShelfRenderer::class.java)) }
-                obj.entrySet().forEach { collectShelves(it.value, result) }
+        when (element) {
+            is JsonObject -> {
+                element["shelfRenderer"]?.let { result.add(APP_JSON.decodeFromJsonElement<ShelfRenderer>(it)) }
+                element.values.forEach { collectShelves(it, result) }
             }
-            element.isJsonArray -> element.asJsonArray.forEach { collectShelves(it, result) }
+            is JsonArray -> element.forEach { collectShelves(it, result) }
+            else -> Unit
         }
     }
 

@@ -1,7 +1,8 @@
 package com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup
 
+import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
+
 import android.util.Base64
-import com.google.gson.Gson
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.TabRenderer
 import org.junit.Assert.assertEquals
@@ -45,7 +46,7 @@ class ChannelListTest {
     private fun titles(tabs: List<TabRenderer>): List<String?> =
         ChannelListMediaGroup(tabs, MediaGroupOptions.create(MediaGroup.TYPE_CHANNEL_UPLOADS)).mediaItems!!.map { it?.title }
 
-    private fun tab(title: String): TabRenderer = Gson().fromJson("""{"title": "$title"}""", TabRenderer::class.java)
+    private fun tab(title: String): TabRenderer = APP_JSON.decodeFromString<TabRenderer>("""{"title": "$title"}""")
 
     private fun channel(title: String, channelId: String? = null): TabRenderer {
         val endpoint = channelId?.let {
@@ -54,8 +55,7 @@ class ChannelListTest {
             """, "endpoint": {"browseEndpoint": {"browseId": "FEsubscriptions", "params": "$params"}}"""
         } ?: ""
 
-        return Gson().fromJson("""{"title": "$title", "thumbnail": {"thumbnails": [{"url": "https://yt3.ggpht.com/a"}]}$endpoint}""",
-            TabRenderer::class.java)
+        return APP_JSON.decodeFromString<TabRenderer>("""{"title": "$title", "thumbnail": {"thumbnails": [{"url": "https://yt3.ggpht.com/a"}]}$endpoint}""")
     }
 
     private companion object {

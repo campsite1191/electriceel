@@ -1,6 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.innertube.core
 
-import com.campsite1191.cove.media.googlecommon.common.converters.gson.WithGson
+import com.campsite1191.cove.media.googlecommon.common.converters.json.WithJson
 import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.WithJsonPathSkip
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
@@ -25,7 +25,7 @@ private interface SessionApi {
     fun getSessionData(@HeaderMap headers: Map<String, String>): Call<SessionDataResult?>
 }
 
-@WithGson
+@WithJson
 private interface InnertubeConfigApi {
     @Headers(
         "Content-Type: application/json"

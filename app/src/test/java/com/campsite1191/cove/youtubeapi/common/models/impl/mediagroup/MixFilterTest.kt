@@ -1,6 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup
 
-import com.google.gson.Gson
+import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
+
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.util.TestHelpers
 import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.BrowseResultTV
@@ -58,7 +59,7 @@ class MixFilterTest {
 
     private fun otherRows() = homeRows().filter { it.title != MIX_ROW }
 
-    private fun homeRows() = Gson().fromJson(TestHelpers.readResource(HOME_ROWS), BrowseResultTV::class.java).getShelves()!!
+    private fun homeRows() = APP_JSON.decodeFromString<BrowseResultTV>(TestHelpers.readResource(HOME_ROWS)).getShelves()!!
         .filterNotNull().map { ShelfSectionMediaGroup(it, MediaGroupOptions.create(MediaGroup.TYPE_HOME)) }
 
     private companion object {
