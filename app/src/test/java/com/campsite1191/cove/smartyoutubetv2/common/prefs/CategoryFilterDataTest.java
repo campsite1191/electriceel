@@ -1,8 +1,10 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.di.CategoryFilterDataEntryPoint;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.R;
 import com.campsite1191.cove.util.Utils;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData;
 
 import org.junit.After;
@@ -31,6 +33,10 @@ public class CategoryFilterDataTest {
 
     @Before
     public void setUp() {
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
+        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
         getPrefs().onAccountChanged(null); // the anonymous account
         clearSaved();
     }
@@ -172,7 +178,7 @@ public class CategoryFilterDataTest {
         TestAccounts.clearSaved(getPrefs(), HideContentData.HIDE_CONTENT_DATA);
         HideContentData.resetInstanceForTesting();
         MediaServiceData.instance().setHiddenContentInSettings(MediaServiceData.CONTENT_HIDDEN_DEFAULT);
-        resetInstances();
+        getPrefs().onAccountChanged(null); // reads the cleared values again
     }
 
     /**
@@ -184,11 +190,7 @@ public class CategoryFilterDataTest {
         }
 
         ShadowLooper.shadowMainLooper().idle();
-        resetInstances();
-    }
-
-    private static void resetInstances() {
-        CategoryFilterData.resetInstancesForTesting();
+        getPrefs().onAccountChanged(null); // reads the saved values again: what the next start does
     }
 
     private static AppPrefs getPrefs() {
@@ -196,7 +198,7 @@ public class CategoryFilterDataTest {
     }
 
     private static CategoryFilterData[] all() {
-        return CategoryFilterData.all(RuntimeEnvironment.getApplication());
+        return CategoryFilterDataEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 
     private static CategoryFilterData getMusic() {

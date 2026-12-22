@@ -6,6 +6,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem;
 import com.campsite1191.cove.util.prefs.GlobalPreferences;
 import com.campsite1191.cove.config.prefs.ShowsData;
+import com.campsite1191.cove.di.ShowsDataEntryPoint;
 import com.campsite1191.cove.util.Utils;
 
 import org.junit.After;
@@ -33,8 +34,11 @@ public class VideoGroupShowsTest {
     @Before
     public void setUp() {
         Context context = RuntimeEnvironment.getApplication();
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
         GlobalPreferences.instance(context);
-        mData = ShowsData.instance(context);
+        mData = ShowsDataEntryPoint.from(context);
         setMode(ShowsData.MODE_SHOW);
     }
 

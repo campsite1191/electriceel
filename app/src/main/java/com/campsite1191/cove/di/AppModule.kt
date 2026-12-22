@@ -2,6 +2,7 @@ package com.campsite1191.cove.di
 
 import android.content.Context
 import com.campsite1191.cove.config.prefs.AppPrefs
+import com.campsite1191.cove.config.prefs.CategoryFilterData
 import com.campsite1191.cove.config.prefs.DeArrowData
 import com.campsite1191.cove.config.prefs.KeywordFilterData
 import com.campsite1191.cove.media.googleapi.oauth2.impl.GoogleSignInService
@@ -28,6 +29,14 @@ object AppModule {
     @Provides
     @Singleton
     fun provideAppPrefs(@ApplicationContext context: Context): AppPrefs = AppPrefs.instance(context)
+
+    /**
+     * Music, gaming, sports, news and tech, in the order of the settings (see CategoryFilterData).
+     */
+    @Provides
+    @Singleton
+    fun provideCategoryFilterData(@ApplicationContext context: Context): Array<CategoryFilterData> =
+        Array(CategoryFilterData.KEYS.size) { CategoryFilterData(context, it) }
 
     @Provides
     @Singleton

@@ -13,6 +13,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.VideoCategory
 import com.campsite1191.cove.util.helpers.FileHelpers
 import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.config.prefs.CategoryFilterData
+import com.campsite1191.cove.di.CategoryFilterDataEntryPoint
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
@@ -100,7 +101,7 @@ class VideoCategoryManager @Inject constructor(@ApplicationContext context: Cont
     }
 
     /**
-     * The categories the video found earlier is marked with in the group: bits by the index of the filter (see CategoryFilterData.all).
+     * The categories the video found earlier is marked with in the group: bits by the index of the filter (see CategoryFilterData).
      * Home only.
      */
     fun getMarks(videoId: String?, groupType: Int): Int {
@@ -168,11 +169,8 @@ class VideoCategoryManager @Inject constructor(@ApplicationContext context: Cont
         return false
     }
 
-    /**
-     * Read anew each time: a test may start over with new ones
-     */
     private fun getFilters(): Array<CategoryFilterData> {
-        return CategoryFilterData.all(mContext)
+        return CategoryFilterDataEntryPoint.from(mContext)
     }
 
     /**
@@ -547,7 +545,7 @@ class VideoCategoryManager @Inject constructor(@ApplicationContext context: Cont
         private const val MUSIC_CATEGORY = "Music"
         private const val MUSIC_TOPIC = "Music"
         private const val GAMING_CATEGORY = "Gaming"
-        // CATEGORIES, VIDEO_TOPICS and TOPICS go by the index of the filter (see CategoryFilterData.all).
+        // CATEGORIES, VIDEO_TOPICS and TOPICS go by the index of the filter (see CategoryFilterData).
         // The category YouTube gives the video (always in English).
         private val CATEGORIES = arrayOf(MUSIC_CATEGORY, GAMING_CATEGORY, "Sports", "News & Politics", "Science & Technology")
         // The parent topics of the Data API (Wikipedia page names), every sub-genre carries them too (e.g. Electronic_music + Music)
@@ -603,7 +601,7 @@ class VideoCategoryManager @Inject constructor(@ApplicationContext context: Cont
         }
 
         /**
-         * The category or one of the topics is the one of the filter at the index (see CategoryFilterData.all)
+         * The category or one of the topics is the one of the filter at the index (see CategoryFilterData)
          */
         private fun isCategory(index: Int, category: String?, topics: List<String>?): Boolean {
             return CATEGORIES[index] == category || (topics != null && topics.contains(VIDEO_TOPICS[index]))

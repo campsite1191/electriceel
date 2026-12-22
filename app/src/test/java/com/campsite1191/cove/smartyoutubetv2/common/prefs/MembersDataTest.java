@@ -1,6 +1,7 @@
 package com.campsite1191.cove.config.prefs;
 
 import com.campsite1191.cove.di.MembersDataEntryPoint;
+import com.campsite1191.cove.di.ShowsDataEntryPoint;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.util.Utils;
 import com.campsite1191.cove.util.prefs.GlobalPreferences;
@@ -148,7 +149,7 @@ public class MembersDataTest {
     public void otherFiltersKeepTheirDefaults() {
         getData();
 
-        assertEquals(ShowsData.MODE_SHOW, ShowsData.instance(RuntimeEnvironment.getApplication()).getMode());
+        assertEquals(ShowsData.MODE_SHOW, ShowsDataEntryPoint.from(RuntimeEnvironment.getApplication()).getMode());
     }
 
     /**
@@ -305,7 +306,7 @@ public class MembersDataTest {
     private static void clearSaved() {
         TestAccounts.clearSaved(getPrefs(), MembersData.class.getSimpleName());
         TestAccounts.clearSaved(getPrefs(), ShowsData.class.getSimpleName());
-        ShowsData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the cleared values again
     }
 
     private static AppPrefs getPrefs() {

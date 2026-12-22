@@ -10,6 +10,7 @@ import com.campsite1191.cove.playback.models.ui.OptionItem;
 import com.campsite1191.cove.di.CollaborationsDataEntryPoint;
 import com.campsite1191.cove.presenter.service.SidebarServiceTesting;
 import com.campsite1191.cove.config.prefs.CategoryFilterData;
+import com.campsite1191.cove.di.CategoryFilterDataEntryPoint;
 import com.campsite1191.cove.config.prefs.CollaborationsData;
 import com.campsite1191.cove.config.prefs.SectionFilterData;
 import com.campsite1191.cove.util.Utils;
@@ -61,7 +62,7 @@ public class SectionFilterSettingsPresenterTest {
         mData.setMode(SectionFilterData.MODE_MARK);
         mData.setQuickToggleEnabled(false);
 
-        for (CategoryFilterData category : CategoryFilterData.all(mApp)) {
+        for (CategoryFilterData category : CategoryFilterDataEntryPoint.from(mApp)) {
             category.setMode(SectionFilterData.MODE_SHOW);
         }
 
@@ -157,7 +158,7 @@ public class SectionFilterSettingsPresenterTest {
      */
     @Test
     public void filterOfOneSectionHasOneMode() {
-        CategoryFilterData music = CategoryFilterData.all(mApp)[0];
+        CategoryFilterData music = CategoryFilterDataEntryPoint.from(mApp)[0];
         List<OptionCategory> rows = SettingsPanel.collect(SectionFilterSettingsPresenter.category(mApp, music)::appendRows);
         OptionCategory mode = find(rows, R.string.content_block_action_type);
 

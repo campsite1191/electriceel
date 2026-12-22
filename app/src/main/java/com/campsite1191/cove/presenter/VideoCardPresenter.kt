@@ -29,13 +29,13 @@ import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.controllers.VideoLoaderController
 import com.campsite1191.cove.config.prefs.AiSListFilterData
-import com.campsite1191.cove.config.prefs.CategoryFilterData
+import com.campsite1191.cove.di.CategoryFilterDataEntryPoint
 import com.campsite1191.cove.di.CollaborationsDataEntryPoint
-import com.campsite1191.cove.config.prefs.ExploreTopicsData
+import com.campsite1191.cove.di.ExploreTopicsDataEntryPoint
 import com.campsite1191.cove.config.prefs.MainUIData
-import com.campsite1191.cove.config.prefs.ShowsData
+import com.campsite1191.cove.di.ShowsDataEntryPoint
 import com.campsite1191.cove.di.StreamedDataEntryPoint
-import com.campsite1191.cove.config.prefs.TopChannelsData
+import com.campsite1191.cove.di.TopChannelsDataEntryPoint
 import com.campsite1191.cove.di.MembersDataEntryPoint
 import com.campsite1191.cove.di.WatchLaterDataEntryPoint
 import com.campsite1191.cove.util.CardImageUrls
@@ -471,11 +471,11 @@ open class VideoCardPresenter : LongClickPresenter() {
             }
 
             if (video.isExploreTopicMarked) {
-                text = addMark(context, text, com.campsite1191.cove.R.string.explore_topic_label, ExploreTopicsData.instance(context).getMarkColor(), selected)
+                text = addMark(context, text, com.campsite1191.cove.R.string.explore_topic_label, ExploreTopicsDataEntryPoint.from(context).getMarkColor(), selected)
             }
 
             if (video.isTopChannelMarked) {
-                text = addMark(context, text, com.campsite1191.cove.R.string.top_channel_label, TopChannelsData.instance(context).getMarkColor(), selected)
+                text = addMark(context, text, com.campsite1191.cove.R.string.top_channel_label, TopChannelsDataEntryPoint.from(context).getMarkColor(), selected)
             }
 
             if (video.isMembersMarked) {
@@ -483,7 +483,7 @@ open class VideoCardPresenter : LongClickPresenter() {
             }
 
             if (video.isShowMarked) {
-                text = addMark(context, text, com.campsite1191.cove.R.string.show_label, ShowsData.instance(context).getMarkColor(), selected)
+                text = addMark(context, text, com.campsite1191.cove.R.string.show_label, ShowsDataEntryPoint.from(context).getMarkColor(), selected)
             }
 
             if (video.isInWatchLater) {
@@ -540,10 +540,10 @@ open class VideoCardPresenter : LongClickPresenter() {
         /**
          * In the order of the settings: each marker goes before the text, so the last category comes first
          *
-         * @param categoryMarks bits by the index of the filter (see CategoryFilterData.all)
+         * @param categoryMarks bits by the index of the filter (see CategoryFilterData)
          */
         private fun addCategoryMarks(context: Context, text: CharSequence?, categoryMarks: Int, selected: Boolean): CharSequence? {
-            val filters = CategoryFilterData.all(context)
+            val filters = CategoryFilterDataEntryPoint.from(context)
             var text = text
 
             for (i in filters.indices.reversed()) {

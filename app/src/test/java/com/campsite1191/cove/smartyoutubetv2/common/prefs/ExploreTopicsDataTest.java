@@ -1,7 +1,10 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.di.ExploreTopicsDataEntryPoint;
+import com.campsite1191.cove.di.TopChannelsDataEntryPoint;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.util.Utils;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
 
 import org.junit.After;
 import org.junit.Before;
@@ -23,6 +26,10 @@ import static org.junit.Assert.assertTrue;
 public class ExploreTopicsDataTest {
     @Before
     public void setUp() {
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
+        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
         getPrefs().onAccountChanged(null); // the anonymous account
         clearSaved();
     }
@@ -49,7 +56,7 @@ public class ExploreTopicsDataTest {
     @Test
     public void savedApartFromTopChannels() {
         ExploreTopicsData exploreTopics = getData();
-        TopChannelsData topChannels = TopChannelsData.instance(RuntimeEnvironment.getApplication());
+        TopChannelsData topChannels = TopChannelsDataEntryPoint.from(RuntimeEnvironment.getApplication());
 
         exploreTopics.setMode(ExploreTopicsData.MODE_HIDE);
         exploreTopics.setMode(MediaGroup.TYPE_GAMING, ExploreTopicsData.MODE_SHOW);
@@ -70,8 +77,7 @@ public class ExploreTopicsDataTest {
     private static void clearSaved() {
         TestAccounts.clearSaved(getPrefs(), ExploreTopicsData.class.getSimpleName());
         TestAccounts.clearSaved(getPrefs(), TopChannelsData.class.getSimpleName());
-        ExploreTopicsData.resetInstanceForTesting();
-        TopChannelsData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the cleared values again
     }
 
     private static AppPrefs getPrefs() {
@@ -79,6 +85,6 @@ public class ExploreTopicsDataTest {
     }
 
     private static ExploreTopicsData getData() {
-        return ExploreTopicsData.instance(RuntimeEnvironment.getApplication());
+        return ExploreTopicsDataEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 }

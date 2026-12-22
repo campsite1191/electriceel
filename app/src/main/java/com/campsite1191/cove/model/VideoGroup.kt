@@ -35,7 +35,7 @@ import com.campsite1191.cove.manager.WatchLaterManager
 import com.campsite1191.cove.config.prefs.AiSListFilterData
 import com.campsite1191.cove.di.BlockedChannelDataEntryPoint
 import com.campsite1191.cove.config.prefs.ChannelGroupFilterData
-import com.campsite1191.cove.config.prefs.ExploreTopicsData
+import com.campsite1191.cove.di.ExploreTopicsDataEntryPoint
 import com.campsite1191.cove.config.prefs.FilterExclusionData
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.HiddenVideosData
@@ -44,9 +44,9 @@ import com.campsite1191.cove.config.prefs.KeywordFilterData
 import com.campsite1191.cove.di.MembersDataEntryPoint
 import com.campsite1191.cove.config.prefs.OpenedVideosData
 import com.campsite1191.cove.config.prefs.SectionFilterData
-import com.campsite1191.cove.config.prefs.ShowsData
+import com.campsite1191.cove.di.ShowsDataEntryPoint
 import com.campsite1191.cove.di.StreamedDataEntryPoint
-import com.campsite1191.cove.config.prefs.TopChannelsData
+import com.campsite1191.cove.di.TopChannelsDataEntryPoint
 import com.campsite1191.cove.util.CompactInfo
 import com.campsite1191.cove.media.youtubeapi.service.internal.ContentFilter
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
@@ -1160,7 +1160,7 @@ class VideoGroup {
             return false
         }
 
-        val data = ShowsData.instance(GlobalPreferences.context())
+        val data = ShowsDataEntryPoint.from(GlobalPreferences.context())
 
         if (!data.isEnabled(sectionId)) {
             return false
@@ -1296,7 +1296,7 @@ class VideoGroup {
             return SectionFilterData.MODE_SHOW
         }
 
-        return TopChannelsData.instance(GlobalPreferences.context()).getMode(section.id)
+        return TopChannelsDataEntryPoint.from(GlobalPreferences.context()).getMode(section.id)
     }
 
     /**
@@ -1322,7 +1322,7 @@ class VideoGroup {
             return SectionFilterData.MODE_SHOW
         }
 
-        return ExploreTopicsData.instance(GlobalPreferences.context()).getMode(section.id)
+        return ExploreTopicsDataEntryPoint.from(GlobalPreferences.context()).getMode(section.id)
     }
 
     /**

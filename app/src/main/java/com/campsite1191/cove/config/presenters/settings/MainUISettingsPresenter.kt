@@ -26,14 +26,14 @@ import com.campsite1191.cove.presenter.dialogs.menu.providers.channelgroup.Chann
 import com.campsite1191.cove.presenter.service.SidebarService
 import com.campsite1191.cove.manager.MotherActivity
 import com.campsite1191.cove.config.prefs.DeArrowData
-import com.campsite1191.cove.config.prefs.ExploreTopicsData
+import com.campsite1191.cove.di.ExploreTopicsDataEntryPoint
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.HomeRowsData
 import com.campsite1191.cove.config.prefs.HomeRowsData.Row
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.config.prefs.MainUIData.ColorScheme
-import com.campsite1191.cove.config.prefs.ShowsData
-import com.campsite1191.cove.config.prefs.TopChannelsData
+import com.campsite1191.cove.di.ShowsDataEntryPoint
+import com.campsite1191.cove.di.TopChannelsDataEntryPoint
 import com.campsite1191.cove.di.WatchLaterDataEntryPoint
 import com.campsite1191.cove.util.ClickbaitRemover
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
@@ -529,9 +529,9 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
      */
     private fun isHiddenByHideContent(kind: Int): Boolean = when (kind) {
         MediaGroup.ROW_KIND_SHORTS -> MediaServiceData.instance().isContentHidden(MediaServiceData.CONTENT_SHORTS_HOME)
-        MediaGroup.ROW_KIND_SHOWS -> ShowsData.instance(context!!).isHidingEnabled(MediaGroup.TYPE_HOME)
-        MediaGroup.ROW_KIND_TOP_CHANNELS -> TopChannelsData.instance(context!!).isHidingEnabled(MediaGroup.TYPE_HOME)
-        MediaGroup.ROW_KIND_SEARCH_TOPICS -> ExploreTopicsData.instance(context!!).isHidingEnabled(MediaGroup.TYPE_HOME)
+        MediaGroup.ROW_KIND_SHOWS -> ShowsDataEntryPoint.from(context).isHidingEnabled(MediaGroup.TYPE_HOME)
+        MediaGroup.ROW_KIND_TOP_CHANNELS -> TopChannelsDataEntryPoint.from(context).isHidingEnabled(MediaGroup.TYPE_HOME)
+        MediaGroup.ROW_KIND_SEARCH_TOPICS -> ExploreTopicsDataEntryPoint.from(context).isHidingEnabled(MediaGroup.TYPE_HOME)
         MediaGroup.ROW_KIND_WATCH_LATER -> WatchLaterDataEntryPoint.from(context!!).isHidingEnabled(MediaGroup.TYPE_HOME)
         else -> false
     }

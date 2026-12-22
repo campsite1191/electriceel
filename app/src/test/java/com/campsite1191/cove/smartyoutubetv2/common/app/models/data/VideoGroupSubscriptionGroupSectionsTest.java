@@ -16,6 +16,7 @@ import com.campsite1191.cove.config.prefs.OldVideosData;
 import com.campsite1191.cove.di.OldVideosDataEntryPoint;
 import com.campsite1191.cove.config.prefs.SectionFilterData;
 import com.campsite1191.cove.config.prefs.ShowsData;
+import com.campsite1191.cove.di.ShowsDataEntryPoint;
 import com.campsite1191.cove.util.Utils;
 
 import org.junit.After;
@@ -56,7 +57,7 @@ public class VideoGroupSubscriptionGroupSectionsTest {
         // per application, so a stale context would resolve another instance than the one injected here.
         GlobalPreferences.sInstance = null;
         GlobalPreferences.instance(context);
-        mShowsData = ShowsData.instance(context);
+        mShowsData = ShowsDataEntryPoint.from(context);
         mChannelGroupData = ChannelGroupFilterDataEntryPoint.from(context);
         mStateService = VideoStateService.instance(context);
     }

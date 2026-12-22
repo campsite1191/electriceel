@@ -7,6 +7,8 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem;
 import com.campsite1191.cove.util.prefs.GlobalPreferences;
 import com.campsite1191.cove.config.prefs.ExploreTopicsData;
 import com.campsite1191.cove.config.prefs.TopChannelsData;
+import com.campsite1191.cove.di.ExploreTopicsDataEntryPoint;
+import com.campsite1191.cove.di.TopChannelsDataEntryPoint;
 import com.campsite1191.cove.util.Utils;
 
 import org.junit.After;
@@ -35,8 +37,11 @@ public class VideoGroupExploreTopicsTest {
     @Before
     public void setUp() {
         Context context = RuntimeEnvironment.getApplication();
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
         GlobalPreferences.instance(context);
-        mData = ExploreTopicsData.instance(context);
+        mData = ExploreTopicsDataEntryPoint.from(context);
         setMode(ExploreTopicsData.MODE_SHOW);
     }
 
@@ -44,7 +49,7 @@ public class VideoGroupExploreTopicsTest {
     public void tearDown() {
         // The defaults
         mData.setMode(ExploreTopicsData.MODE_SHOW);
-        TopChannelsData.instance(RuntimeEnvironment.getApplication()).setMode(TopChannelsData.MODE_SHOW);
+        TopChannelsDataEntryPoint.from(RuntimeEnvironment.getApplication()).setMode(TopChannelsData.MODE_SHOW);
         Utils.sHandler.removeCallbacksAndMessages(null);
     }
 
@@ -144,7 +149,7 @@ public class VideoGroupExploreTopicsTest {
     @Test
     public void topChannelsSettingIsApart() {
         setMode(ExploreTopicsData.MODE_HIDE);
-        TopChannelsData.instance(RuntimeEnvironment.getApplication()).setMode(TopChannelsData.MODE_MARK);
+        TopChannelsDataEntryPoint.from(RuntimeEnvironment.getApplication()).setMode(TopChannelsData.MODE_MARK);
 
         VideoGroup channels = createGroup(MediaGroup.TYPE_HOME, new TestMediaGroup(true, false, createChannel()));
 
@@ -152,7 +157,7 @@ public class VideoGroupExploreTopicsTest {
         assertTrue(channels.get(0).isTopChannelMarked);
 
         setMode(ExploreTopicsData.MODE_MARK);
-        TopChannelsData.instance(RuntimeEnvironment.getApplication()).setMode(TopChannelsData.MODE_HIDE);
+        TopChannelsDataEntryPoint.from(RuntimeEnvironment.getApplication()).setMode(TopChannelsData.MODE_HIDE);
 
         VideoGroup topics = createGroup(MediaGroup.TYPE_HOME, createTopicRow());
 

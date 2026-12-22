@@ -9,7 +9,7 @@ import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.manager.VideoCategoryManager
-import com.campsite1191.cove.config.prefs.CategoryFilterData
+import com.campsite1191.cove.di.CategoryFilterDataEntryPoint
 
 /**
  * The Hide or mark content card of the Content Filtering settings: Collaborations, Watch later, Shows, Streamed or Live,
@@ -125,7 +125,7 @@ class FilteringSettingsPresenter private constructor(context: Context) : BasePre
     private fun appendCategoriesMenuRows(presenter: SettingsRows) {
         val options = mutableListOf<OptionItem>()
 
-        for (data in CategoryFilterData.all(context!!)) {
+        for (data in CategoryFilterDataEntryPoint.from(context)) {
             options.add(
                 createMenuItem(
                     data.getTitleResId(),

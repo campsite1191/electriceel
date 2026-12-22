@@ -1,7 +1,10 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.di.ShowsDataEntryPoint;
+import com.campsite1191.cove.di.TopChannelsDataEntryPoint;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.util.Utils;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
 
 import org.junit.After;
 import org.junit.Before;
@@ -23,6 +26,10 @@ import static org.junit.Assert.assertTrue;
 public class TopChannelsDataTest {
     @Before
     public void setUp() {
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
+        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
         getPrefs().onAccountChanged(null); // the anonymous account
         clearSaved();
     }
@@ -49,7 +56,7 @@ public class TopChannelsDataTest {
     @Test
     public void savedApartFromShows() {
         TopChannelsData topChannels = getData();
-        ShowsData shows = ShowsData.instance(RuntimeEnvironment.getApplication());
+        ShowsData shows = ShowsDataEntryPoint.from(RuntimeEnvironment.getApplication());
 
         topChannels.setMode(TopChannelsData.MODE_HIDE);
         topChannels.setMode(MediaGroup.TYPE_GAMING, TopChannelsData.MODE_SHOW);
@@ -71,8 +78,7 @@ public class TopChannelsDataTest {
     private static void clearSaved() {
         TestAccounts.clearSaved(getPrefs(), TopChannelsData.class.getSimpleName());
         TestAccounts.clearSaved(getPrefs(), ShowsData.class.getSimpleName());
-        TopChannelsData.resetInstanceForTesting();
-        ShowsData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the cleared values again
     }
 
     private static AppPrefs getPrefs() {
@@ -80,6 +86,6 @@ public class TopChannelsDataTest {
     }
 
     private static TopChannelsData getData() {
-        return TopChannelsData.instance(RuntimeEnvironment.getApplication());
+        return TopChannelsDataEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 }

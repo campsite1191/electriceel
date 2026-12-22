@@ -101,7 +101,7 @@ class Video {
     var isExploreTopicMarked = false // marked as a topic of a row of topics (see ExploreTopicsData)
 
     @JvmField
-    var categoryMarks = 0 // the categories marked in Home, bits by the index of the filter (see CategoryFilterData.all)
+    var categoryMarks = 0 // the categories marked in Home, bits by the index of the filter (see CategoryFilterData)
 
     @JvmField
     var isDateAdded = false // the date of a short is in the second title (see ShortsDateManager)

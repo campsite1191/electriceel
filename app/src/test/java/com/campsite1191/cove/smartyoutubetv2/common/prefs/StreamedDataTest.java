@@ -1,5 +1,6 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.di.ShowsDataEntryPoint;
 import com.campsite1191.cove.di.StreamedDataEntryPoint;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.util.Utils;
@@ -73,7 +74,7 @@ public class StreamedDataTest {
     @Test
     public void savedApartFromShows() {
         StreamedData streamed = getData();
-        ShowsData shows = ShowsData.instance(RuntimeEnvironment.getApplication());
+        ShowsData shows = ShowsDataEntryPoint.from(RuntimeEnvironment.getApplication());
 
         streamed.setMode(StreamedData.MODE_HIDE);
         streamed.setMode(MediaGroup.TYPE_GAMING, StreamedData.MODE_SHOW);
@@ -107,7 +108,6 @@ public class StreamedDataTest {
     private static void clearSaved() {
         TestAccounts.clearSaved(getPrefs(), StreamedData.class.getSimpleName());
         TestAccounts.clearSaved(getPrefs(), ShowsData.class.getSimpleName());
-        ShowsData.resetInstanceForTesting();
         getPrefs().onAccountChanged(null); // reads the cleared values again
     }
 

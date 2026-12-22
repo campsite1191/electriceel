@@ -10,7 +10,7 @@ import com.campsite1191.cove.model.BrowseSection;
 import com.campsite1191.cove.model.SimpleMediaItem;
 import com.campsite1191.cove.model.Video;
 import com.campsite1191.cove.model.VideoGroup;
-import com.campsite1191.cove.config.prefs.CategoryFilterData;
+import com.campsite1191.cove.di.CategoryFilterDataEntryPoint;
 import com.campsite1191.cove.config.prefs.SectionFilterData;
 import com.campsite1191.cove.util.Utils;
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData;
@@ -52,7 +52,7 @@ public class VideoCategoryManagerTest {
     private static final String PLAYER_VLOG_ID = "playerVlog"; // People & Blogs, found by the player (no topics)
     private static final String AI_ID = "ai"; // Science & Technology with game footage: the gaming topic alone, no game genre
     private static final String NO_TOPICS_ID = "noTopics"; // Entertainment, YouTube found no topics
-    // The bits of the category marks (see CategoryFilterData.all)
+    // The bits of the category marks (see CategoryFilterData)
     private static final int MUSIC = 0;
     private static final int GAMING = 1;
     private static final int SPORTS = 2;
@@ -664,7 +664,7 @@ public class VideoCategoryManagerTest {
                 return;
         }
 
-        CategoryFilterData.all(RuntimeEnvironment.getApplication())[index].setMode(mode);
+        CategoryFilterDataEntryPoint.from(RuntimeEnvironment.getApplication())[index].setMode(mode);
     }
 
     private static VideoGroup createGroup(int type) {

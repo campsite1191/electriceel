@@ -14,12 +14,12 @@ import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.presenter.service.SidebarService
 import com.campsite1191.cove.config.prefs.CategoryFilterData
 import com.campsite1191.cove.di.CollaborationsDataEntryPoint
-import com.campsite1191.cove.config.prefs.ExploreTopicsData
 import com.campsite1191.cove.config.prefs.FilterExclusionData
 import com.campsite1191.cove.config.prefs.SectionFilterData
-import com.campsite1191.cove.config.prefs.ShowsData
+import com.campsite1191.cove.di.ExploreTopicsDataEntryPoint
+import com.campsite1191.cove.di.ShowsDataEntryPoint
 import com.campsite1191.cove.di.StreamedDataEntryPoint
-import com.campsite1191.cove.config.prefs.TopChannelsData
+import com.campsite1191.cove.di.TopChannelsDataEntryPoint
 import com.campsite1191.cove.di.MembersDataEntryPoint
 import com.campsite1191.cove.di.WatchLaterDataEntryPoint
 
@@ -270,7 +270,7 @@ class SectionFilterSettingsPresenter private constructor(
         @JvmStatic
         fun shows(context: Context): SectionFilterSettingsPresenter =
             SectionFilterSettingsPresenter(
-                context, ShowsData.instance(context), R.string.shows,
+                context, ShowsDataEntryPoint.from(context), R.string.shows,
                 R.string.shows_show, R.string.shows_mark, R.string.shows_mark_desc, R.string.shows_hide,
                 true, true, 0, false
             )
@@ -297,7 +297,7 @@ class SectionFilterSettingsPresenter private constructor(
         @JvmStatic
         fun topChannels(context: Context): SectionFilterSettingsPresenter =
             SectionFilterSettingsPresenter(
-                context, TopChannelsData.instance(context), R.string.top_channels,
+                context, TopChannelsDataEntryPoint.from(context), R.string.top_channels,
                 R.string.top_channels_show, R.string.top_channels_mark, R.string.top_channels_mark_desc, R.string.top_channels_hide,
                 true, false, 0, false
             )
@@ -316,7 +316,7 @@ class SectionFilterSettingsPresenter private constructor(
         @JvmStatic
         fun exploreTopics(context: Context): SectionFilterSettingsPresenter =
             SectionFilterSettingsPresenter(
-                context, ExploreTopicsData.instance(context), R.string.explore_topics,
+                context, ExploreTopicsDataEntryPoint.from(context), R.string.explore_topics,
                 R.string.explore_topics_show, R.string.explore_topics_mark, R.string.explore_topics_mark_desc, R.string.explore_topics_hide,
                 true, false, 0, false
             )
