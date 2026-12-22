@@ -2,6 +2,9 @@ package com.campsite1191.cove.config.prefs
 
 import android.content.Context
 import com.campsite1191.cove.config.prefs.common.DataSaverBase
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * Where to hide videos from channels listed by AiSList, and how channels are reported to it.<br></br>
@@ -9,7 +12,8 @@ import com.campsite1191.cove.config.prefs.common.DataSaverBase
  * Search is off because its cards carry no channel handles: each new channel would have to be looked up before it could be
  * marked (see AiSListManager.resolveHandles), which holds the results back. Each account has its own.
  */
-class AiSListFilterData private constructor(context: Context) :
+@Singleton
+class AiSListFilterData @Inject constructor(@ApplicationContext context: Context) :
     // Saved right away: a save still pending when the account changes is dropped
     DataSaverBase(context, true, true) {
 
@@ -177,12 +181,6 @@ class AiSListFilterData private constructor(context: Context) :
             intArrayOf(MARK_COLOR_PURPLE, 0xFFD69CF6.toInt(), 0xFFA742D6.toInt())
         )
 
-        private var instance: AiSListFilterData? = null
-
-        @JvmStatic
-        fun instance(context: Context?): AiSListFilterData =
-            instance ?: AiSListFilterData(checkNotNull(context)).also { instance = it }
-
         /**
          * The shade of a saved marker color that reads well on the card
          * @param selected the card is selected (light background)
@@ -217,14 +215,6 @@ class AiSListFilterData private constructor(context: Context) :
             }
 
             return MORE_SECTIONS_INDEX + list * MORE_SECTION_COUNT + section - FIRST_SECTION_COUNT
-        }
-
-        /**
-         * The next instance reads the saved values again
-         */
-        @JvmStatic
-        fun resetInstanceForTesting() {
-            instance = null
         }
     }
 }

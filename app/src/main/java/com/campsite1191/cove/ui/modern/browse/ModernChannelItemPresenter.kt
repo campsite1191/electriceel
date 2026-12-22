@@ -14,6 +14,7 @@ import coil3.request.transformations
 import coil3.transform.CircleCropTransformation
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.config.prefs.AiSListFilterData
+import com.campsite1191.cove.di.AiSListFilterDataEntryPoint
 import com.campsite1191.cove.R
 import com.campsite1191.cove.presenter.VideoCardPresenter
 
@@ -36,7 +37,7 @@ class ModernChannelItemPresenter : Presenter() {
                 view.context,
                 channel.title,
                 CommonR.string.aislist_mark,
-                AiSListFilterData.instance(view.context).getMarkColor(channel.aiMarkList),
+                AiSListFilterDataEntryPoint.from(view.context).getMarkColor(channel.aiMarkList),
                 false,
             )
         } else {

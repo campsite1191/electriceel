@@ -57,8 +57,10 @@ import javax.inject.Singleton
  * The channels reported to AiSList from this device are kept on disk, so none is sent twice (see AiSListReportPresenter).
  */
 @Singleton
-class AiSListManager @Inject constructor(@ApplicationContext context: Context) : OnDataChange {
-    private val mFilterData: AiSListFilterData
+class AiSListManager @Inject constructor(
+    @ApplicationContext context: Context,
+    private val mFilterData: AiSListFilterData,
+) : OnDataChange {
     private val mItemService: MediaItemService
     private var mHandleLookup: HandleLookup
     private var mBatchHandleLookup: BatchHandleLookup?
@@ -121,7 +123,6 @@ class AiSListManager @Inject constructor(@ApplicationContext context: Context) :
     }
 
     init {
-        mFilterData = AiSListFilterData.instance(context)
         mFilterData.setOnChange(this)
         mIsBlocklistMarked = isNeverHidden(AiSListFilterData.LIST_BLOCKLIST)
         mIsWarnlistMarked = isNeverHidden(AiSListFilterData.LIST_WARNLIST)

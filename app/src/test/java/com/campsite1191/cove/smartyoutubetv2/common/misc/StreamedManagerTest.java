@@ -16,6 +16,7 @@ import com.campsite1191.cove.config.prefs.MainUIData;
 import com.campsite1191.cove.config.prefs.StreamedData;
 import com.campsite1191.cove.config.prefs.WatchLaterData;
 import com.campsite1191.cove.di.CollaborationsDataEntryPoint;
+import com.campsite1191.cove.di.AiSListFilterDataEntryPoint;
 import com.campsite1191.cove.di.MembersDataEntryPoint;
 import com.campsite1191.cove.di.WatchLaterDataEntryPoint;
 import com.campsite1191.cove.di.ChannelGroupFilterDataEntryPoint;
@@ -270,7 +271,7 @@ public class StreamedManagerTest {
         MainUIData mainUIData = MainUIDataEntryPoint.from(mContext);
         mShortsDateEnabled = mainUIData.isShortsDateEnabled();
         mainUIData.setShortsDateEnabled(false);
-        AiSListFilterData aiSListData = AiSListFilterData.instance(mContext);
+        AiSListFilterData aiSListData = AiSListFilterDataEntryPoint.from(mContext);
 
         for (int list : new int[] {AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.LIST_WARNLIST}) {
             aiSListData.setEverythingEnabled(list, false);

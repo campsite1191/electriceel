@@ -3,6 +3,7 @@ package com.campsite1191.cove.manager;
 import android.content.Context;
 
 import com.campsite1191.cove.di.AiSListEntryPoint;
+import com.campsite1191.cove.di.AiSListFilterDataEntryPoint;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.VideoChannel;
@@ -54,7 +55,7 @@ public class AiSListManagerTest {
         // per application, so a stale context would resolve another manager than the one injected here.
         GlobalPreferences.sInstance = null;
         GlobalPreferences.instance(context);
-        mFilterData = AiSListFilterData.instance(context);
+        mFilterData = AiSListFilterDataEntryPoint.from(context);
         disableAll();
 
         // Lists are stored lowercased

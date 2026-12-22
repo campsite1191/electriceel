@@ -79,6 +79,7 @@ import com.campsite1191.cove.ui.modern.widgets.ModernVideoCard as LegacyCard
 import com.campsite1191.cove.ui.widgets.embedplayer.EmbedPlayerView
 import kotlinx.coroutines.delay
 import com.campsite1191.cove.di.MainUIDataEntryPoint
+import com.campsite1191.cove.di.AiSListFilterDataEntryPoint
 
 private const val PREVIEW_START_DELAY_MS = 2_000L
 private const val PREVIEW_STOP_DELAY_MS = 500L
@@ -152,7 +153,7 @@ fun ModernCard(
                 context,
                 video.title,
                 CommonR.string.aislist_mark,
-                AiSListFilterData.instance(context).getMarkColor(video.aiMarkList),
+                AiSListFilterDataEntryPoint.from(context).getMarkColor(video.aiMarkList),
                 false,
             ).toAnnotatedString() ?: AnnotatedString("")
         } else {

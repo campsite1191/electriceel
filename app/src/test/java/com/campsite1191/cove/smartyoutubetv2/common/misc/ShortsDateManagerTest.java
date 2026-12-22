@@ -16,6 +16,7 @@ import com.campsite1191.cove.config.prefs.MainUIData;
 import com.campsite1191.cove.config.prefs.OldVideosData;
 import com.campsite1191.cove.config.prefs.WatchLaterData;
 import com.campsite1191.cove.di.CollaborationsDataEntryPoint;
+import com.campsite1191.cove.di.AiSListFilterDataEntryPoint;
 import com.campsite1191.cove.di.MembersDataEntryPoint;
 import com.campsite1191.cove.di.WatchLaterDataEntryPoint;
 import com.campsite1191.cove.di.ChannelGroupFilterDataEntryPoint;
@@ -334,7 +335,7 @@ public class ShortsDateManagerTest {
     private void disableOtherLookups() {
         CollaborationsDataEntryPoint.from(mContext).setMode(CollaborationsData.MODE_SHOW);
         WatchLaterDataEntryPoint.from(mContext).setMode(WatchLaterData.MODE_SHOW);
-        AiSListFilterData aiSListData = AiSListFilterData.instance(mContext);
+        AiSListFilterData aiSListData = AiSListFilterDataEntryPoint.from(mContext);
 
         for (int list : new int[] {AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.LIST_WARNLIST}) {
             aiSListData.setEverythingEnabled(list, false);

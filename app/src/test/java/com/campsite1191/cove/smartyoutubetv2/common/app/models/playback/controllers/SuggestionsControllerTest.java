@@ -16,6 +16,7 @@ import com.campsite1191.cove.model.Video;
 import com.campsite1191.cove.model.VideoGroup;
 import com.campsite1191.cove.view.PlaybackView;
 import com.campsite1191.cove.di.MembersDataEntryPoint;
+import com.campsite1191.cove.di.AiSListFilterDataEntryPoint;
 import com.campsite1191.cove.di.ChannelGroupFilterDataEntryPoint;
 import com.campsite1191.cove.di.CollaborationManagerEntryPoint;
 import com.campsite1191.cove.di.ShortsDateManagerEntryPoint;
@@ -83,7 +84,7 @@ public class SuggestionsControllerTest {
         mShortsWatchLaterMode = watchLater.getMode(MediaGroup.TYPE_SHORTS);
         watchLater.setMode(MediaGroup.TYPE_SHORTS, WatchLaterData.MODE_SHOW);
         // On in every section by default too: the page would wait for AiSList's first load, which never ends here (see HiddenVideoResolver)
-        AiSListFilterData aiSList = AiSListFilterData.instance(RuntimeEnvironment.getApplication());
+        AiSListFilterData aiSList = AiSListFilterDataEntryPoint.from(RuntimeEnvironment.getApplication());
         mAiSListEverything = new boolean[2];
         mAiSListSections = new boolean[2][AiSListFilterData.SECTION_COUNT];
 
@@ -100,7 +101,7 @@ public class SuggestionsControllerTest {
 
     @After
     public void tearDown() {
-        AiSListFilterData aiSList = AiSListFilterData.instance(RuntimeEnvironment.getApplication());
+        AiSListFilterData aiSList = AiSListFilterDataEntryPoint.from(RuntimeEnvironment.getApplication());
 
         for (int list = 0; list < 2; list++) {
             aiSList.setEverythingEnabled(list, mAiSListEverything[list]);

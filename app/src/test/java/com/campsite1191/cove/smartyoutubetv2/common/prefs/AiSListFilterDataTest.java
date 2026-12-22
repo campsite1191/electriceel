@@ -1,6 +1,8 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.di.AiSListFilterDataEntryPoint;
 import com.campsite1191.cove.util.Utils;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
 
 import org.junit.After;
 import org.junit.Before;
@@ -20,6 +22,10 @@ import static org.junit.Assert.assertTrue;
 public class AiSListFilterDataTest {
     @Before
     public void setUp() {
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
+        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
         getPrefs().onAccountChanged(null); // the anonymous account
         clearSaved();
     }
@@ -69,7 +75,7 @@ public class AiSListFilterDataTest {
     public void valuesSurviveRestart() {
         getData().setBlockOnReportEnabled(true);
         ShadowLooper.shadowMainLooper().idle(); // saved right away
-        AiSListFilterData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the saved values again: what the next start does
 
         assertTrue(getData().isBlockOnReportEnabled());
     }
@@ -95,7 +101,7 @@ public class AiSListFilterDataTest {
         getData().setQuickToggleEnabled(true);
         getData().setQuickToggleHiding(false);
         ShadowLooper.shadowMainLooper().idle(); // saved right away
-        AiSListFilterData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the saved values again: what the next start does
 
         assertTrue(getData().isQuickToggleEnabled());
         assertFalse(getData().isQuickToggleHiding());
@@ -108,14 +114,14 @@ public class AiSListFilterDataTest {
     public void quickToggleIsOnUntilTurnedOff() {
         getData().setBlockOnReportEnabled(true);
         ShadowLooper.shadowMainLooper().idle();
-        AiSListFilterData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the saved values again: what the next start does
 
         assertFalse(getData().isQuickToggleEnabled());
         assertTrue(getData().isQuickToggleHiding());
 
         getData().setQuickToggleEnabled(true);
         ShadowLooper.shadowMainLooper().idle();
-        AiSListFilterData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the saved values again: what the next start does
 
         assertTrue(getData().isQuickToggleEnabled());
         assertTrue(getData().isQuickToggleHiding());
@@ -225,7 +231,7 @@ public class AiSListFilterDataTest {
         assertTrue(data.isHideEnabled(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_CHANNEL_GROUPS));
 
         ShadowLooper.shadowMainLooper().idle(); // saved right away
-        AiSListFilterData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the saved values again: what the next start does
 
         assertTrue(getData().isSectionChecked(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.SECTION_CHANNEL_GROUPS));
         assertFalse(getData().isSectionChecked(AiSListFilterData.LIST_WARNLIST, AiSListFilterData.SECTION_CHANNEL_GROUPS));
@@ -233,7 +239,7 @@ public class AiSListFilterDataTest {
 
     private static void clearSaved() {
         TestAccounts.clearSaved(getPrefs(), AiSListFilterData.class.getSimpleName());
-        AiSListFilterData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the saved values again: what the next start does
     }
 
     private static AppPrefs getPrefs() {
@@ -241,6 +247,6 @@ public class AiSListFilterDataTest {
     }
 
     private static AiSListFilterData getData() {
-        return AiSListFilterData.instance(RuntimeEnvironment.getApplication());
+        return AiSListFilterDataEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 }

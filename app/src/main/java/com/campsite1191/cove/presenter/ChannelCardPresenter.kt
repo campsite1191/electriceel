@@ -24,6 +24,7 @@ import com.campsite1191.cove.ui.modern.common.ModernColorScheme
 import com.campsite1191.cove.util.ViewUtil
 import kotlin.math.max
 import com.campsite1191.cove.di.MainUIDataEntryPoint
+import com.campsite1191.cove.di.AiSListFilterDataEntryPoint
 
 class ChannelCardPresenter : LongClickPresenter() {
     private var defaultBackgroundColor = 0
@@ -162,7 +163,7 @@ class ChannelCardPresenter : LongClickPresenter() {
 
             return VideoCardPresenter.addMark(
                 context, video.getTitle(), com.campsite1191.cove.R.string.aislist_mark,
-                AiSListFilterData.instance(context).getMarkColor(video.aiMarkList), selected
+                AiSListFilterDataEntryPoint.from(context).getMarkColor(video.aiMarkList), selected
             )
         }
     }

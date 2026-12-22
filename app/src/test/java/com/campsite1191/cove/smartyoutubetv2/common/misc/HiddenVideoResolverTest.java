@@ -17,6 +17,7 @@ import com.campsite1191.cove.config.prefs.MembersData;
 import com.campsite1191.cove.config.prefs.WatchLaterData;
 import com.campsite1191.cove.config.prefs.SectionFilterData;
 import com.campsite1191.cove.di.AiSListEntryPoint;
+import com.campsite1191.cove.di.AiSListFilterDataEntryPoint;
 import com.campsite1191.cove.di.BlockedChannelDataEntryPoint;
 import com.campsite1191.cove.di.BlockedChannelManagerEntryPoint;
 import com.campsite1191.cove.di.ChannelGroupFilterDataEntryPoint;
@@ -125,7 +126,7 @@ public class HiddenVideoResolverTest {
         setMode(mWatchLaterData, WatchLaterData.MODE_SHOW);
         WatchLaterEntryPoint.from(mContext).resetForTesting(this::loadWatchLater, () -> "one@example.com");
 
-        mAiSListData = AiSListFilterData.instance(mContext);
+        mAiSListData = AiSListFilterDataEntryPoint.from(mContext);
         disableAiSList();
         // Toggling the mark mode also clears the channels collected for Blocked AI Channels
         mAiSListData.setMarkMode(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.MARK_MODE_ALL);

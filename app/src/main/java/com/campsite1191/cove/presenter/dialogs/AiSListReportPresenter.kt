@@ -44,8 +44,8 @@ class AiSListReportPresenter @Inject constructor(
     private val browsePresenter: Provider<BrowsePresenter>,
     private val serviceManager: MediaServiceManager,
     private val blockedChannelData: BlockedChannelData,
+    private val filterData: AiSListFilterData,
 ) : BasePresenter<Void>(context) {
-    private val filterData: AiSListFilterData = AiSListFilterData.instance(context)
     private var action: Job? = null
 
     /**

@@ -27,6 +27,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
 import com.campsite1191.cove.model.BrowseSection
 import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.di.ChannelGroupFilterDataEntryPoint
+import com.campsite1191.cove.di.AiSListFilterDataEntryPoint
 import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.di.AccountSelectionEntryPoint
 import com.campsite1191.cove.di.QuickTogglePresenterEntryPoint
@@ -200,7 +201,7 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
         OldVideosDataEntryPoint.from(context).setOnChange(onQuickToggleChange)
         HideContentDataEntryPoint.from(context).setOnChange(onQuickToggleChange)
         WatchLaterDataEntryPoint.from(context).setOnChange(onQuickToggleChange)
-        AiSListFilterData.instance(context).setOnChange(onQuickToggleChange)
+        AiSListFilterDataEntryPoint.from(context).setOnChange(onQuickToggleChange)
         StreamedDataEntryPoint.from(context).setOnChange(onQuickToggleChange)
         CollaborationsDataEntryPoint.from(context).setOnChange(onQuickToggleChange)
         // The watched quick toggle waits for a watched option, some of them are here

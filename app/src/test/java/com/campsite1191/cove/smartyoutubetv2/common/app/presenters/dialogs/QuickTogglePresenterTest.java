@@ -15,6 +15,7 @@ import com.campsite1191.cove.config.prefs.OldVideosData;
 import com.campsite1191.cove.config.prefs.SectionFilterData;
 import com.campsite1191.cove.config.prefs.WatchLaterData;
 import com.campsite1191.cove.di.StreamedDataEntryPoint;
+import com.campsite1191.cove.di.AiSListFilterDataEntryPoint;
 import com.campsite1191.cove.di.ChannelGroupFilterDataEntryPoint;
 import com.campsite1191.cove.di.CollaborationsDataEntryPoint;
 import com.campsite1191.cove.di.HideContentDataEntryPoint;
@@ -91,7 +92,7 @@ public class QuickTogglePresenterTest {
 
     @Test
     public void aiNeedsAListSetToHide() {
-        AiSListFilterData data = AiSListFilterData.instance(getContext());
+        AiSListFilterData data = AiSListFilterDataEntryPoint.from(getContext());
         data.setQuickToggleEnabled(true);
 
         assertFalse(getPresenter().isToggleEnabled(QuickTogglePresenter.TOGGLE_AI));
@@ -262,7 +263,7 @@ public class QuickTogglePresenterTest {
             data.setQuickToggleHiding(true);
         }
 
-        AiSListFilterData aiData = AiSListFilterData.instance(context);
+        AiSListFilterData aiData = AiSListFilterDataEntryPoint.from(context);
         aiData.setQuickToggleEnabled(false);
         aiData.setQuickToggleHiding(true);
         for (int list : new int[] {AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.LIST_WARNLIST}) {

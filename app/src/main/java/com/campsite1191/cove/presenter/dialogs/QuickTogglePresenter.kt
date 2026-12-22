@@ -48,6 +48,7 @@ class QuickTogglePresenter @Inject constructor(
     private val openedVideosData: OpenedVideosData,
     private val streamedData: StreamedData,
     private val hideContentData: HideContentData,
+    private val aiSListFilterData: AiSListFilterData,
 ) : BasePresenter<Void>(context) {
     /**
      * The quick toggle of the filter is enabled. The hiding of Hide or mark content and AiSList also has to be set to hide, and
@@ -59,8 +60,7 @@ class QuickTogglePresenter @Inject constructor(
             TOGGLE_SHORTS -> MediaServiceData.instance().isShortsQuickToggleEnabled()
             TOGGLE_WATCHED -> MediaServiceData.instance().isWatchedQuickToggleEnabled() && isWatchedHidden()
             TOGGLE_AI -> {
-                val aiData = AiSListFilterData.instance(context)
-                aiData.isQuickToggleEnabled() && aiData.isSetToHide()
+                aiSListFilterData.isQuickToggleEnabled() && aiSListFilterData.isSetToHide()
             }
             else -> {
                 val data = getFilterData(toggle)
@@ -91,7 +91,7 @@ class QuickTogglePresenter @Inject constructor(
             TOGGLE_OLD_VIDEOS -> oldVideosData.isEnabled()
             TOGGLE_SHORTS -> MediaServiceData.instance().isShortsQuickToggleHiding()
             TOGGLE_WATCHED -> MediaServiceData.instance().isWatchedQuickToggleHiding()
-            TOGGLE_AI -> AiSListFilterData.instance(context).isQuickToggleHiding()
+            TOGGLE_AI -> aiSListFilterData.isQuickToggleHiding()
             else -> getFilterData(toggle).isQuickToggleHiding()
         }
     }
@@ -101,7 +101,7 @@ class QuickTogglePresenter @Inject constructor(
             TOGGLE_OLD_VIDEOS -> oldVideosData.setEnabled(hide)
             TOGGLE_SHORTS -> hideContentData.setShortsQuickToggleHiding(hide)
             TOGGLE_WATCHED -> hideContentData.setWatchedQuickToggleHiding(hide)
-            TOGGLE_AI -> AiSListFilterData.instance(context).setQuickToggleHiding(hide)
+            TOGGLE_AI -> aiSListFilterData.setQuickToggleHiding(hide)
             else -> getFilterData(toggle).setQuickToggleHiding(hide)
         }
     }

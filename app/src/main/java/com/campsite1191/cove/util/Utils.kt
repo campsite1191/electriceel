@@ -83,6 +83,7 @@ import com.campsite1191.cove.manager.AppDataSourceManager
 import com.campsite1191.cove.manager.MotherActivity
 import com.campsite1191.cove.config.prefs.AiSListFilterData
 import com.campsite1191.cove.di.BlockedChannelDataEntryPoint
+import com.campsite1191.cove.di.AiSListFilterDataEntryPoint
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.config.prefs.PlayerData
@@ -1491,7 +1492,7 @@ class Utils {
             val mediaServiceData = MediaServiceData.instance()
             mediaServiceData.persistNow()
             BlockedChannelDataEntryPoint.from(context).persistNow()
-            AiSListFilterData.instance(context).persistNow()
+            AiSListFilterDataEntryPoint.from(context).persistNow()
         }
     }
 }

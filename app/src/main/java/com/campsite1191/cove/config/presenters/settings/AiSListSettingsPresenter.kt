@@ -7,6 +7,7 @@ import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.di.AiSListEntryPoint
+import com.campsite1191.cove.di.AiSListFilterDataEntryPoint
 import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
@@ -15,7 +16,7 @@ import com.campsite1191.cove.config.prefs.AiSListFilterData
 import com.campsite1191.cove.util.Utils
 
 class AiSListSettingsPresenter private constructor(context: Context) : BasePresenter<Void>(context) {
-    private val mFilterData: AiSListFilterData = AiSListFilterData.instance(context)
+    private val mFilterData: AiSListFilterData = AiSListFilterDataEntryPoint.from(context)
 
     fun show(onFinish: Runnable?) {
         // As it opens, not as its rows are made (the settings search makes them too): e.g. the download at start failed

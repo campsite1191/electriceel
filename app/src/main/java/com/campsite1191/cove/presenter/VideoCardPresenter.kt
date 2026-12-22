@@ -30,6 +30,7 @@ import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.controllers.VideoLoaderController
 import com.campsite1191.cove.config.prefs.AiSListFilterData
 import com.campsite1191.cove.di.CategoryFilterDataEntryPoint
+import com.campsite1191.cove.di.AiSListFilterDataEntryPoint
 import com.campsite1191.cove.di.CollaborationsDataEntryPoint
 import com.campsite1191.cove.di.ExploreTopicsDataEntryPoint
 import com.campsite1191.cove.config.prefs.MainUIData
@@ -495,7 +496,7 @@ open class VideoCardPresenter : LongClickPresenter() {
             }
 
             if (video.aiMarkList != -1) {
-                text = addMark(context, text, com.campsite1191.cove.R.string.aislist_mark, AiSListFilterData.instance(context).getMarkColor(video.aiMarkList), selected)
+                text = addMark(context, text, com.campsite1191.cove.R.string.aislist_mark, AiSListFilterDataEntryPoint.from(context).getMarkColor(video.aiMarkList), selected)
             }
 
             return text

@@ -26,6 +26,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.controllers.VideoLoaderController
 import com.campsite1191.cove.config.prefs.AiSListFilterData
+import com.campsite1191.cove.di.AiSListFilterDataEntryPoint
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.R
@@ -198,7 +199,7 @@ class ModernVideoCard @JvmOverloads constructor(
         titleView.text = if (cardKind == KIND_CHANNEL && video.aiMarkList != -1) {
             VideoCardPresenter.addMark(
                 context, video.getTitle(), com.campsite1191.cove.R.string.aislist_mark,
-                AiSListFilterData.instance(context).getMarkColor(video.aiMarkList), false
+                AiSListFilterDataEntryPoint.from(context).getMarkColor(video.aiMarkList), false
             )
         } else {
             video.getTitle()

@@ -99,6 +99,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
     @Inject lateinit var openedVideosData: OpenedVideosData
     @Inject lateinit var streamedData: StreamedData
     @Inject lateinit var hideContentData: HideContentData
+    @Inject lateinit var aiSListFilterData: AiSListFilterData
     private lateinit var shellView: ComposeView
     private lateinit var shellController: ModernShellController
     private lateinit var shellState: ModernShellState
@@ -214,7 +215,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
         oldVideosData.setOnChange(onQuickToggleChange)
         hideContentData.setOnChange(onQuickToggleChange)
         watchLaterData.setOnChange(onQuickToggleChange)
-        AiSListFilterData.instance(context).setOnChange(onQuickToggleChange)
+        aiSListFilterData.setOnChange(onQuickToggleChange)
         streamedData.setOnChange(onQuickToggleChange)
         collaborationsData.setOnChange(onQuickToggleChange)
         // The watched quick toggle waits for a watched option, some of them are here
