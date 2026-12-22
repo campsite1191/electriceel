@@ -1,22 +1,14 @@
 package com.campsite1191.cove.playback.ui.actions
 
 import android.content.Context
-import androidx.leanback.widget.Action
+import androidx.core.content.ContextCompat
 
 /**
  * An action for pausing and showing the next frame.
  */
-class NextFrameAction(context: Context) : Action(com.campsite1191.cove.R.id.action_next_frame.toLong()) {
+class NextFrameAction(context: Context) : PlaybackAction(com.campsite1191.cove.R.id.action_next_frame) {
     init {
-        val uncoloredDrawable = androidx.core.content.ContextCompat.getDrawable(
-            context, com.campsite1191.cove.R.drawable.action_next_frame
-        )
-
-        setIcon(uncoloredDrawable)
-        setLabel1(
-            context.getString(
-                com.campsite1191.cove.R.string.action_next_frame
-            )
-        )
+        icon = ContextCompat.getDrawable(context, com.campsite1191.cove.R.drawable.action_next_frame)
+        label1 = context.getString(com.campsite1191.cove.R.string.action_next_frame)
     }
 }

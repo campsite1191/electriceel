@@ -4,7 +4,6 @@ import android.content.Context
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import androidx.core.content.ContextCompat
-import androidx.leanback.widget.PlaybackControlsRow.MultiAction
 import com.campsite1191.cove.playback.models.manager.PlayerConstants
 
 /**
@@ -13,7 +12,7 @@ import com.campsite1191.cove.playback.models.manager.PlayerConstants
 class PlaybackModeAction @JvmOverloads constructor(
     context: Context,
     selectionColor: Int = ActionHelpers.getIconHighlightColor(context)
-) : MultiAction(com.campsite1191.cove.R.id.action_repeat) {
+) : PlaybackAction(com.campsite1191.cove.R.id.action_repeat) {
     companion object {
         private const val INDEX_NONE = PlayerConstants.PLAYBACK_MODE_CLOSE
         private const val INDEX_ONE = PlayerConstants.PLAYBACK_MODE_ONE

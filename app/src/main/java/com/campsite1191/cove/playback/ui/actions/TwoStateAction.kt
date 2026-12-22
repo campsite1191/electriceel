@@ -4,10 +4,9 @@ import android.content.Context
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import androidx.core.content.ContextCompat
-import androidx.leanback.widget.PlaybackControlsRow.MultiAction
 import com.campsite1191.cove.util.helpers.Helpers
 
-open class TwoStateAction : MultiAction {
+open class TwoStateAction : PlaybackAction {
     companion object {
         /**
          * Action index for the outline thumb icon.

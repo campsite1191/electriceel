@@ -1,19 +1,11 @@
 package com.campsite1191.cove.playback.ui.actions
 
 import android.content.Context
-import androidx.leanback.widget.Action
+import androidx.core.content.ContextCompat
 
-class SearchAction(context: Context) : Action(com.campsite1191.cove.R.id.action_search.toLong()) {
+class SearchAction(context: Context) : PlaybackAction(com.campsite1191.cove.R.id.action_search) {
     init {
-        val uncoloredDrawable = androidx.core.content.ContextCompat.getDrawable(
-            context, com.campsite1191.cove.R.drawable.action_search
-        )
-
-        setIcon(uncoloredDrawable)
-        setLabel1(
-            context.getString(
-                com.campsite1191.cove.R.string.action_search
-            )
-        )
+        icon = ContextCompat.getDrawable(context, com.campsite1191.cove.R.drawable.action_search)
+        label1 = context.getString(com.campsite1191.cove.R.string.action_search)
     }
 }

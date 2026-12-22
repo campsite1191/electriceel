@@ -767,11 +767,11 @@ class ModernPlaybackFragment : PlaybackFragment() {
         }
 
         override fun onPillClicked(pill: TransportPill) {
-            glue?.onActionClicked(pill.action)
+            glue?.onPlaybackActionClicked(pill.action)
         }
 
         override fun onPillLongClicked(pill: TransportPill): Boolean {
-            return glue?.onActionLongClicked(pill.action) == true
+            return glue?.onPlaybackActionLongClicked(pill.action) == true
         }
 
         override fun onFocusSeek() {

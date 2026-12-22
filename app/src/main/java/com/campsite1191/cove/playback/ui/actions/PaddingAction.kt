@@ -1,11 +1,9 @@
 package com.campsite1191.cove.playback.ui.actions
 
-import androidx.leanback.widget.Action
-
 /**
  * An action for displaying smaller icon.
  */
-open class PaddingAction(id: Long) : Action(id) {
+open class PaddingAction(id: Int) : PlaybackAction(id) {
     /**
      * Padding in px
      */

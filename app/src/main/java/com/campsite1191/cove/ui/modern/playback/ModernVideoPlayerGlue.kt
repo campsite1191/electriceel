@@ -10,6 +10,7 @@ import androidx.leanback.widget.ItemAlignmentFacet
 import androidx.leanback.widget.ObjectAdapter
 import androidx.leanback.widget.PlaybackRowPresenter
 import com.campsite1191.cove.playback.models.ui.SeekBarSegment
+import com.campsite1191.cove.playback.ui.actions.PlaybackAction
 import com.campsite1191.cove.config.prefs.PlayerButtons
 import com.campsite1191.cove.R
 import com.campsite1191.cove.playback.ui.playerglue.tooltips.ControlButtonPresenterSelector
@@ -41,6 +42,7 @@ class ModernVideoPlayerGlue(
     private var qualityInfo: String? = null
     private var seekSegments: List<SeekBarSegment> = emptyList()
     private var secondaryAdapter: ArrayObjectAdapter? = null
+    private var modernActions: List<PlaybackAction> = emptyList()
 
     /** The pills are a snapshot of the controls row: re-render them whenever its adapter changes. */
     private val pillsObserver = object : ObjectAdapter.DataObserver() {
@@ -128,6 +130,8 @@ class ModernVideoPlayerGlue(
     }
 
     override fun onCreateSecondaryActions(adapter: ArrayObjectAdapter) {
+        // The app-owned actions are what the Compose pills show; the classic row still gets their bridges
+        modernActions = getShownPlaybackActions(PlayerButtons.PLAYER_MODERN)
         adapter.addAll(adapter.size(), getShownActions(PlayerButtons.PLAYER_MODERN))
 
         if (secondaryAdapter !== adapter) {
@@ -142,22 +146,21 @@ class ModernVideoPlayerGlue(
     /** The same actions, icons, labels and order the controls row adapter holds. */
     private fun publishPills() {
         val state = transportState ?: return
-        val adapter = secondaryAdapter ?: return
-        val pills = ArrayList<TransportPill>(adapter.size())
+        val pills = ArrayList<TransportPill>(modernActions.size)
 
-        for (i in 0 until adapter.size()) {
-            val action = adapter.get(i) as? Action ?: continue
-            val actionId = action.id.toInt()
+        for (action in modernActions) {
+            val actionId = action.id
             val label = if (!TextUtils.isEmpty(action.label1)) action.label1 else action.label2
             val description = if (TextUtils.isEmpty(action.label2)) action.label1 else action.label2
 
+            action.group = ActionStyle.groupOf(actionId, false)
             pills.add(
                 TransportPill(
                     action = action,
                     label = label,
                     contentDescription = description,
                     icon = action.icon,
-                    group = ActionStyle.groupOf(actionId, PlayerControlButtonPresenterSelector.isTransport(action)),
+                    group = action.group,
                 )
             )
         }

@@ -7,21 +7,21 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.leanback.widget.Action
+import com.campsite1191.cove.playback.ui.actions.PlaybackAction
 
 /**
  * One action pill of the modern player controls, as the controls row adapter holds it at this
  * snapshot: [ModernVideoPlayerGlue] republishes the list when the adapter changes.
  */
 class TransportPill(
-    val action: Action,
+    val action: PlaybackAction,
     val label: CharSequence?,
     val contentDescription: CharSequence?,
     val icon: Drawable?,
     val group: Int,
 ) {
     val actionId: Int
-        get() = action.id.toInt()
+        get() = action.id
 }
 
 /** Draws a platform [Drawable] in Compose: the action icons are platform drawables. */

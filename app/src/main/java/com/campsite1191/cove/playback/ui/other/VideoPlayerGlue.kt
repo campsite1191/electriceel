@@ -19,7 +19,6 @@ import androidx.leanback.widget.Action
 import androidx.leanback.widget.ArrayObjectAdapter
 import androidx.leanback.widget.ObjectAdapter
 import androidx.leanback.widget.PlaybackControlsRow
-import androidx.leanback.widget.PlaybackControlsRow.MultiAction
 import androidx.leanback.widget.PlaybackRowPresenter
 import coil3.asDrawable
 import coil3.imageLoader
@@ -44,7 +43,9 @@ import com.campsite1191.cove.playback.ui.actions.ChatAction
 import com.campsite1191.cove.playback.ui.actions.ClocksAction
 import com.campsite1191.cove.playback.ui.actions.ClosedCaptioningAction
 import com.campsite1191.cove.playback.ui.actions.HighQualityAction
+import com.campsite1191.cove.playback.ui.actions.LeanbackPlaybackAction
 import com.campsite1191.cove.playback.ui.actions.NextFrameAction
+import com.campsite1191.cove.playback.ui.actions.PlaybackAction
 import com.campsite1191.cove.playback.ui.actions.PlaybackModeAction
 import com.campsite1191.cove.playback.ui.actions.PlaybackQueueAction
 import com.campsite1191.cove.playback.ui.actions.PlaylistAddAction
@@ -91,7 +92,8 @@ open class VideoPlayerGlue(
     private val skipNextAction = PlaybackControlsRow.SkipNextAction(context)
     private val fastForwardAction = PlaybackControlsRow.FastForwardAction(context)
     private val rewindAction = PlaybackControlsRow.RewindAction(context)
-    private val actions = HashMap<Int, Action>()
+    private val actions = HashMap<Int, PlaybackAction>()
+    private val leanbackActions = HashMap<Int, LeanbackPlaybackAction>()
     private val playerTweaksData = PlayerTweaksDataEntryPoint.from(getContext())
     private val generalData = GeneralDataEntryPoint.from(getContext())
     private var previousAction = KeyEvent.ACTION_UP
@@ -140,7 +142,7 @@ open class VideoPlayerGlue(
         }
 
         // While the row is in its default order, next frame stays where it always was: between play/pause and previous
-        val nextFrame = actions[com.campsite1191.cove.R.id.action_next_frame]
+        val nextFrame = actions[com.campsite1191.cove.R.id.action_next_frame]?.let { leanbackActions[it.id] }
         if (!playerTweaksData.isPlayerButtonsRowReordered(PlayerButtons.PLAYER_CLASSIC, PlayerButtons.CLASSIC_TOP_ROW)
             && nextFrame != null && shownActions.remove(nextFrame)
         ) {
@@ -192,6 +194,30 @@ open class VideoPlayerGlue(
     private fun getShownActions(player: Int, buttons: List<Long>): MutableList<Action> {
         val result = ArrayList<Action>()
 
+        for (action in getShownPlaybackActions(player, buttons)) {
+            val leanbackAction = leanbackActions[action.id]
+            if (leanbackAction != null) {
+                result.add(leanbackAction)
+            }
+        }
+
+        return result
+    }
+
+    /**
+     * The app-owned actions of the player that are on, in its order: what the modern player shows.
+     */
+    protected fun getShownPlaybackActions(player: Int): MutableList<PlaybackAction> {
+        return getShownPlaybackActions(player, PlayerButtons.getButtons(player))
+    }
+
+    protected fun getShownPlaybackActions(player: Int, row: Int): MutableList<PlaybackAction> {
+        return getShownPlaybackActions(player, PlayerButtons.getRows(player).get(row).buttons)
+    }
+
+    private fun getShownPlaybackActions(player: Int, buttons: List<Long>): MutableList<PlaybackAction> {
+        val result = ArrayList<PlaybackAction>()
+
         for (button in playerTweaksData.getPlayerButtonsOrder(player)) {
             if (!buttons.contains(button) || !isButtonShown(button)) {
                 continue
@@ -236,6 +262,29 @@ open class VideoPlayerGlue(
         return dispatchLongClickAction(action)
     }
 
+    /**
+     * Clicks an app-owned action (the modern Compose pills): the classic row dispatches it through
+     * its Leanback bridge, so both paths share the same handling.
+     */
+    fun onPlaybackActionClicked(action: PlaybackAction) {
+        val leanbackAction = leanbackActions[action.id]
+        if (leanbackAction != null) {
+            onActionClicked(leanbackAction)
+        } else {
+            action.onClick?.invoke(action)
+        }
+    }
+
+    /** Long clicks an app-owned action (the modern Compose pills). */
+    fun onPlaybackActionLongClicked(action: PlaybackAction): Boolean {
+        val leanbackAction = leanbackActions[action.id]
+        return if (leanbackAction != null) {
+            onActionLongClicked(leanbackAction)
+        } else {
+            action.onLongClick?.invoke(action) ?: false
+        }
+    }
+
     override fun play() {
         super.play()
     }
@@ -276,11 +325,25 @@ open class VideoPlayerGlue(
     }
 
     fun getButtonState(buttonId: Int): Int {
-        return getActionIndex(actions[buttonId])
+        return actions[buttonId]?.getIndex() ?: 0
     }
 
     fun setButtonState(buttonId: Int, buttonState: Int) {
-        setActionIndex(actions[buttonId], buttonState)
+        val action = actions[buttonId] ?: return
+
+        if (buttonState == -1) { // button disabled
+            disablePlaybackAction(action)
+        } else if (action.getActionCount() > 0) {
+            action.enabled = true
+            action.setIndex(buttonState)
+            invalidatePlaybackAction(action)
+
+            // TwoStateAction.setIndex(ON) turns its bound action OFF (like/dislike), so redraw that one too.
+            // Without it a key remap (e.g. Channel Up/Down -> Like/Dislike) leaves both buttons drawn as on.
+            if (action is TwoStateAction) {
+                invalidatePlaybackAction(action.getBoundAction())
+            }
+        }
     }
 
     /**
@@ -296,12 +359,12 @@ open class VideoPlayerGlue(
         val request = ++channelIconRequest
 
         if (iconUrls == null || iconUrls.isEmpty()) {
-            channelAction.setIcon(ContextCompat.getDrawable(getContext(), com.campsite1191.cove.R.drawable.action_channel))
-            invalidateUi(channelAction)
+            channelAction.icon = ContextCompat.getDrawable(getContext(), com.campsite1191.cove.R.drawable.action_channel)
+            invalidatePlaybackAction(channelAction)
             return
         }
 
-        val originIcon = channelAction.icon
+        val originIcon = channelAction.icon!!
 
         if (iconUrls.size > 1) {
             ChannelAvatars.loadGroup(
@@ -334,9 +397,9 @@ open class VideoPlayerGlue(
     }
 
     private fun setChannelIcon(channelAction: ChannelAction, avatar: Drawable) {
-        channelAction.setIcon(avatar)
+        channelAction.icon = avatar
         channelAction.padding = 3
-        invalidateUi(channelAction)
+        invalidatePlaybackAction(channelAction)
     }
 
     fun setNextTitle(title: CharSequence?) {
@@ -351,7 +414,7 @@ open class VideoPlayerGlue(
         val chatAction = actions[com.campsite1191.cove.R.id.action_chat] as ChatAction?
 
         if (video != null && chatAction != null && chatAction.setCount(video.commentCount)) {
-            invalidateUi(chatAction)
+            invalidatePlaybackAction(chatAction)
         }
     }
 
@@ -394,8 +457,25 @@ open class VideoPlayerGlue(
             return false
         }
 
-        if (checkShortActionDisabled(action)) {
-            return true
+        // The app-owned action behind the classic row's bridge
+        if (action is LeanbackPlaybackAction) {
+            val playbackAction = action.delegate
+
+            if (checkShortActionDisabled(playbackAction)) {
+                return true
+            }
+
+            val handled = playbackAction.onClick?.invoke(playbackAction) ?: false
+
+            if (handled) {
+                invalidatePlaybackAction(playbackAction)
+
+                if (playbackAction is TwoStateAction) {
+                    invalidatePlaybackAction(playbackAction.getBoundAction())
+                }
+            }
+
+            return handled
         }
 
         var handled = false
@@ -407,20 +487,22 @@ open class VideoPlayerGlue(
         } else if (action === fastForwardAction) {
             fastForward()
             handled = true
-        } else if (actions.containsKey(action.id.toInt())) {
-            actionListener.onAction(action.id.toInt(), getActionIndex(action))
-            handled = true
         }
 
         if (handled) {
             invalidateUi(action)
-
-            if (action is TwoStateAction) {
-                invalidateUi(action.getBoundAction())
-            }
         }
 
         return handled
+    }
+
+    private fun dispatchPlaybackAction(action: PlaybackAction): Boolean {
+        if (actions[action.id] !== action) {
+            return false
+        }
+
+        actionListener.onAction(action.id, action.getIndex())
+        return true
     }
 
     private fun dispatchLongClickAction(action: Action?): Boolean {
@@ -428,18 +510,25 @@ open class VideoPlayerGlue(
             return false
         }
 
-        if (checkLongActionDisabled(action)) {
+        if (action !is LeanbackPlaybackAction) {
             return false
         }
 
-        var handled = false
-
-        if (actions.containsKey(action.id.toInt())) {
-            actionListener.onLongAction(action.id.toInt(), getActionIndex(action))
-            handled = true
+        val playbackAction = action.delegate
+        if (checkLongActionDisabled(playbackAction)) {
+            return false
         }
 
-        return handled
+        return playbackAction.onLongClick?.invoke(playbackAction) ?: false
+    }
+
+    private fun dispatchLongClickPlaybackAction(action: PlaybackAction): Boolean {
+        if (actions[action.id] !== action) {
+            return false
+        }
+
+        actionListener.onLongAction(action.id, action.getIndex())
+        return true
     }
 
     /**
@@ -458,6 +547,17 @@ open class VideoPlayerGlue(
                 action,
                 getControlsRow().getSecondaryActionsAdapter() as ArrayObjectAdapter?
             )
+        }
+    }
+
+    /** Mirrors the app-owned action into the classic row's bridge, then redraws it. */
+    private fun invalidatePlaybackAction(action: PlaybackAction?) {
+        if (action != null) {
+            val leanbackAction = leanbackActions[action.id]
+            if (leanbackAction != null) {
+                leanbackAction.sync()
+                invalidateUi(leanbackAction)
+            }
         }
     }
 
@@ -486,57 +586,43 @@ open class VideoPlayerGlue(
         return action
     }
 
-    private fun putAction(action: Action) {
-        actions[action.id.toInt()] = action
+    private fun putAction(action: PlaybackAction) {
+        actions[action.id] = action
+        leanbackActions[action.id] = LeanbackPlaybackAction(action)
+
+        action.onClick = { dispatchPlaybackAction(it) }
+        action.onLongClick = { dispatchLongClickPlaybackAction(it) }
     }
 
-    private fun getActionIndex(action: Action?): Int {
-        if (action is MultiAction) {
-            return action.index
-        }
-
-        return 0
-    }
-
-    private fun setActionIndex(action: Action?, actionIndex: Int) {
-        if (actionIndex == -1) { // button disabled
-            disableAction(action!!)
-        } else if (action is MultiAction) {
-            action.setIndex(actionIndex)
-            invalidateUi(action)
-
-            // TwoStateAction.setIndex(ON) turns its bound action OFF (like/dislike), so redraw that one too.
-            // Without it a key remap (e.g. Channel Up/Down -> Like/Dislike) leaves both buttons drawn as on.
-            if (action is TwoStateAction) {
-                invalidateUi(action.getBoundAction())
-            }
-        }
-    }
-
-    private fun disableAction(action: Action) {
+    private fun disablePlaybackAction(action: PlaybackAction) {
+        action.enabled = false
         val icon = action.icon
-        action.setIcon(ActionHelpers.createDrawable(getContext(), icon as BitmapDrawable?, ActionHelpers.getIconGrayedOutColor(getContext())))
-        invalidateUi(action)
+        action.icon = ActionHelpers.createDrawable(
+            getContext(),
+            icon as BitmapDrawable?,
+            ActionHelpers.getIconGrayedOutColor(getContext())
+        )
+        invalidatePlaybackAction(action)
     }
 
     /**
      * Long press actions usually more important than short ones. So, try to use it first in case long click is disabled.
      */
-    private fun checkShortActionDisabled(action: Action): Boolean {
+    private fun checkShortActionDisabled(action: PlaybackAction): Boolean {
         if (!generalData.isOkButtonLongPressDisabled() && playerTweaksData.isButtonLongClickEnabled()) {
             return false
         }
 
-        return (action === actions[androidx.leanback.R.id.lb_control_closed_captioning] || action === actions[com.campsite1191.cove.R.id.action_video_speed]) &&
-            dispatchLongClickAction(action) // replace short with long
+        return (action.id == androidx.leanback.R.id.lb_control_closed_captioning || action.id == com.campsite1191.cove.R.id.action_video_speed) &&
+            (action.onLongClick?.invoke(action) ?: false) // replace short with long
     }
 
-    private fun checkLongActionDisabled(action: Action): Boolean {
+    private fun checkLongActionDisabled(action: PlaybackAction): Boolean {
         if (!generalData.isOkButtonLongPressDisabled() && playerTweaksData.isButtonLongClickEnabled()) {
             return false
         }
 
-        return action.id == com.campsite1191.cove.R.id.action_chat.toLong()
+        return action.id == com.campsite1191.cove.R.id.action_chat
     }
 
     override fun onAttachedToHost(host: PlaybackGlueHost) {

@@ -24,6 +24,7 @@ import androidx.leanback.widget.Action
 import androidx.leanback.widget.PlaybackControlsRow
 import androidx.leanback.widget.Presenter
 import androidx.leanback.widget.PresenterSelector
+import com.campsite1191.cove.playback.ui.actions.LeanbackPlaybackAction
 import com.campsite1191.cove.playback.ui.actions.PaddingAction
 import androidx.leanback.R as LbR
 
@@ -93,8 +94,10 @@ open class ControlButtonPresenterSelector @JvmOverloads constructor(
             val vh = viewHolder as ActionViewHolder
 
             vh.icon.setImageDrawable(action.icon)
-            if (action is PaddingAction) {
-                val padding = action.padding
+            // The classic row holds the bridge of an app-owned action
+            val playbackAction = (action as? LeanbackPlaybackAction)?.delegate
+            if (playbackAction is PaddingAction) {
+                val padding = playbackAction.padding
                 if (padding > 0) {
                     vh.icon.setPadding(padding, padding, padding, padding)
                 }

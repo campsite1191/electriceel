@@ -1,22 +1,14 @@
 package com.campsite1191.cove.playback.ui.actions
 
 import android.content.Context
-import androidx.leanback.widget.Action
+import androidx.core.content.ContextCompat
 
 /**
  * An action for sharing a video link.
  */
-class SeekIntervalAction(context: Context) : Action(com.campsite1191.cove.R.id.action_seek_interval.toLong()) {
+class SeekIntervalAction(context: Context) : PlaybackAction(com.campsite1191.cove.R.id.action_seek_interval) {
     init {
-        val uncoloredDrawable = androidx.core.content.ContextCompat.getDrawable(
-            context, com.campsite1191.cove.R.drawable.action_seek_interval
-        )
-
-        setIcon(uncoloredDrawable)
-        setLabel1(
-            context.getString(
-                com.campsite1191.cove.R.string.seek_interval
-            )
-        )
+        icon = ContextCompat.getDrawable(context, com.campsite1191.cove.R.drawable.action_seek_interval)
+        label1 = context.getString(com.campsite1191.cove.R.string.seek_interval)
     }
 }

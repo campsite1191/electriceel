@@ -4,6 +4,8 @@ import android.content.Context
 
 /**
  * An action for displaying a CC (Closed Captioning) icon.
+ *
+ * Its id is the Leanback one: the player's settings and the modern action styles are keyed by it.
  */
 class ClosedCaptioningAction(context: Context) : TwoStateAction(
     context,
