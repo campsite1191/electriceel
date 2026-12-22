@@ -1,11 +1,5 @@
 package com.campsite1191.cove.config.presenters.settings
 
-import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
-
-import com.campsite1191.cove.di.GeneralDataEntryPoint
-
-import com.campsite1191.cove.di.PlayerDataEntryPoint
-
 import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Pair
@@ -30,25 +24,30 @@ import com.campsite1191.cove.config.prefs.MusicAutoplayData
 import com.campsite1191.cove.config.prefs.PlayerButtons
 import com.campsite1191.cove.config.prefs.PlayerClockData
 import com.campsite1191.cove.config.prefs.PlayerData
-import com.campsite1191.cove.di.EndScreenDataEntryPoint
-import com.campsite1191.cove.di.MusicAutoplayDataEntryPoint
-import com.campsite1191.cove.di.InfoCardDataEntryPoint
-import com.campsite1191.cove.di.PlayerClockDataEntryPoint
 import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.config.prefs.SearchData
-import com.campsite1191.cove.di.SearchDataEntryPoint
 import com.campsite1191.cove.util.AppDialogUtil
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.text.NumberFormat
 import java.util.Locale
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class PlayerSettingsPresenter private constructor(context: Context) : BasePresenter<Void>(context) {
-    private val mPlayerData: PlayerData = PlayerDataEntryPoint.from(context)
-    private val mPlayerTweaksData: PlayerTweaksData = PlayerTweaksDataEntryPoint.from(context)
-    private val mSearchData: SearchData = SearchDataEntryPoint.from(context)
-    private val mGeneralData: GeneralData = GeneralDataEntryPoint.from(context)
-    private val mSidebarService: SidebarService = getSidebarService()
+@Singleton
+class PlayerSettingsPresenter @Inject constructor(
+    @ApplicationContext context: Context,
+    private val mPlayerData: PlayerData,
+    private val mPlayerTweaksData: PlayerTweaksData,
+    private val mSearchData: SearchData,
+    private val mGeneralData: GeneralData,
+    private val mSidebarService: SidebarService,
+    private val mEndScreenData: EndScreenData,
+    private val mInfoCardData: InfoCardData,
+    private val mPlayerClockData: PlayerClockData,
+    private val mMusicAutoplayData: MusicAutoplayData,
+) : BasePresenter<Void>(context) {
     private val mMediaServiceData: MediaServiceData = MediaServiceData.instance()
     private var mRestartApp = false
     private val mOnFinish = Runnable {
@@ -280,23 +279,21 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
             )
         )
 
-        val endScreenData: EndScreenData = EndScreenDataEntryPoint.from(context)
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.player_end_screen),
                 context!!.getString(R.string.player_end_screen_desc),
-                { option -> endScreenData.isShowEnabled = option.isSelected() },
-                endScreenData.isShowEnabled
+                { option -> mEndScreenData.isShowEnabled = option.isSelected() },
+                mEndScreenData.isShowEnabled
             )
         )
 
-        val infoCardData: InfoCardData = InfoCardDataEntryPoint.from(context)
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.player_info_cards),
                 context!!.getString(R.string.player_info_cards_desc),
-                { option -> infoCardData.isShowEnabled = option.isSelected() },
-                infoCardData.isShowEnabled
+                { option -> mInfoCardData.isShowEnabled = option.isSelected() },
+                mInfoCardData.isShowEnabled
             )
         )
 
@@ -1032,8 +1029,6 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
      * the panel itself, beside the time of the controls bar
      */
     private fun appendCornerClocksRows(settingsPresenter: SettingsRows) {
-        val clockData: PlayerClockData = PlayerClockDataEntryPoint.from(context)
-
         settingsPresenter.appendSingleSwitch(
             UiOptionItem.from(
                 context!!.getString(R.string.player_corner_clock),
@@ -1053,8 +1048,8 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
         settingsPresenter.appendSingleSwitch(
             UiOptionItem.from(
                 context!!.getString(R.string.player_corner_clocks_auto_hide),
-                { option -> clockData.isAutoHideEnabled = option.isSelected() },
-                clockData.isAutoHideEnabled
+                { option -> mPlayerClockData.isAutoHideEnabled = option.isSelected() },
+                mPlayerClockData.isAutoHideEnabled
             )
         )
 
@@ -1109,14 +1104,13 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
      * Only with the user's own Data API key (see VideoCategoryManager), the option keeps its state without one
      */
     private fun appendMusicAutoplayCategory(settingsPresenter: SettingsRows) {
-        val musicAutoplayData: MusicAutoplayData = MusicAutoplayDataEntryPoint.from(context)
         val options = mutableListOf<OptionItem>()
 
         val musicAutoplay: OptionItem = UiOptionItem.from(
             context!!.getString(R.string.music_autoplay_enable),
             context!!.getString(R.string.music_autoplay_description),
-            { option -> musicAutoplayData.isEnabled = option.isSelected() },
-            musicAutoplayData.isEnabled
+            { option -> mMusicAutoplayData.isEnabled = option.isSelected() },
+            mMusicAutoplayData.isEnabled
         )
         options.add(musicAutoplay)
 
@@ -1396,11 +1390,6 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
         //        mPlayerTweaksData.isSetOutputSurfaceWorkaroundEnabled()));
 
         settingsPresenter.appendToggleCategory(context!!.getString(R.string.player_tweaks), options)
-    }
-
-    companion object {
-        @JvmStatic
-        fun instance(context: Context): PlayerSettingsPresenter = PlayerSettingsPresenter(context)
     }
 }
 

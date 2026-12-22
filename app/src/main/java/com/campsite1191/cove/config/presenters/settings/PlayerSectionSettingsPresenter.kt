@@ -6,6 +6,7 @@ import com.campsite1191.cove.model.SettingsItem
 import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.di.SettingsCardsEntryPoint
+import com.campsite1191.cove.di.PlayerSettingsPresenterEntryPoint
 import com.campsite1191.cove.presenter.SettingsCardsPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
 
@@ -23,6 +24,7 @@ class PlayerSectionSettingsPresenter private constructor(context: Context) :
 
     override fun getItems(context: Context): List<SettingsItem> {
         val items = mutableListOf<SettingsItem>()
+        val playerSettingsPresenter = PlayerSettingsPresenterEntryPoint.from(context)
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_general),
@@ -33,16 +35,16 @@ class PlayerSectionSettingsPresenter private constructor(context: Context) :
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_video),
-                Runnable { PlayerSettingsPresenter.instance(context!!).showVideo() },
+                Runnable { playerSettingsPresenter.showVideo() },
                 R.drawable.settings_video
-            ).setPanel(settingsPanel { rows -> PlayerSettingsPresenter.instance(context!!).appendVideoRows(rows) }).setRebuildable()
+            ).setPanel(settingsPanel { rows -> playerSettingsPresenter.appendVideoRows(rows) }).setRebuildable()
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_audio),
-                Runnable { PlayerSettingsPresenter.instance(context!!).showAudio() },
+                Runnable { playerSettingsPresenter.showAudio() },
                 R.drawable.settings_audio
-            ).setPanel(settingsPanel { rows -> PlayerSettingsPresenter.instance(context!!).appendAudioRows(rows) }).setRebuildable()
+            ).setPanel(settingsPanel { rows -> playerSettingsPresenter.appendAudioRows(rows) }).setRebuildable()
         )
         // Don't add afr support check here.
         // Users want even fake afr settings.

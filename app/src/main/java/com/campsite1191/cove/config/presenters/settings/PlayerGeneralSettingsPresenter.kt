@@ -6,6 +6,7 @@ import com.campsite1191.cove.model.SettingsItem
 import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.di.SettingsCardsEntryPoint
+import com.campsite1191.cove.di.PlayerSettingsPresenterEntryPoint
 import com.campsite1191.cove.presenter.SettingsCardsPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
 
@@ -24,130 +25,131 @@ class PlayerGeneralSettingsPresenter private constructor(context: Context) :
 
     override fun getItems(context: Context): List<SettingsItem> {
         val items = mutableListOf<SettingsItem>()
+        val playerSettingsPresenter = PlayerSettingsPresenterEntryPoint.from(context)
         items.add(
             SettingsItem(
                 context.getString(R.string.player_ui_hide_behavior),
-                Runnable { PlayerSettingsPresenter.instance(context!!).showUIAutoHide() },
+                Runnable { playerSettingsPresenter.showUIAutoHide() },
                 R.drawable.settings_auto_hide_ui
-            ).setPanel(settingsPanel { rows -> PlayerSettingsPresenter.instance(context!!).appendUIAutoHideRows(rows) })
+            ).setPanel(settingsPanel { rows -> playerSettingsPresenter.appendUIAutoHideRows(rows) })
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_button_options),
-                Runnable { PlayerSettingsPresenter.instance(context!!).showButtons() },
+                Runnable { playerSettingsPresenter.showButtons() },
                 R.drawable.settings_player_buttons
-            ).setPanel(settingsPanel { rows -> PlayerSettingsPresenter.instance(context!!).appendButtonsRows(rows) })
+            ).setPanel(settingsPanel { rows -> playerSettingsPresenter.appendButtonsRows(rows) })
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_show_options),
-                Runnable { PlayerSettingsPresenter.instance(context!!).showShows() },
+                Runnable { playerSettingsPresenter.showShows() },
                 R.drawable.settings_show
-            ).setPanel(settingsPanel { rows -> PlayerSettingsPresenter.instance(context!!).appendShowsRows(rows) })
+            ).setPanel(settingsPanel { rows -> playerSettingsPresenter.appendShowsRows(rows) })
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_places),
-                Runnable { PlayerSettingsPresenter.instance(context!!).showPlaces() },
+                Runnable { playerSettingsPresenter.showPlaces() },
                 R.drawable.settings_place_left
-            ).setPanel(settingsPanel { rows -> PlayerSettingsPresenter.instance(context!!).appendPlacesRows(rows) })
+            ).setPanel(settingsPanel { rows -> playerSettingsPresenter.appendPlacesRows(rows) })
                 .setDescription(context.getString(R.string.card_desc_places))
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_seek_options),
-                Runnable { PlayerSettingsPresenter.instance(context!!).showSeeks() },
+                Runnable { playerSettingsPresenter.showSeeks() },
                 R.drawable.settings_seek
-            ).setPanel(settingsPanel { rows -> PlayerSettingsPresenter.instance(context!!).appendSeeksRows(rows) })
+            ).setPanel(settingsPanel { rows -> playerSettingsPresenter.appendSeeksRows(rows) })
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_misc_options),
-                Runnable { PlayerSettingsPresenter.instance(context!!).showMisc() },
+                Runnable { playerSettingsPresenter.showMisc() },
                 R.drawable.settings_misc
-            ).setPanel(settingsPanel { rows -> PlayerSettingsPresenter.instance(context!!).appendMiscRows(rows) })
+            ).setPanel(settingsPanel { rows -> playerSettingsPresenter.appendMiscRows(rows) })
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.player_network_stack),
-                Runnable { PlayerSettingsPresenter.instance(context!!).showNetworkEngine() },
+                Runnable { playerSettingsPresenter.showNetworkEngine() },
                 R.drawable.settings_network_engine
-            ).setPanel(settingsPanel { rows -> PlayerSettingsPresenter.instance(context!!).appendNetworkEngineRows(rows) })
+            ).setPanel(settingsPanel { rows -> playerSettingsPresenter.appendNetworkEngineRows(rows) })
                 .setDescription(context.getString(R.string.card_desc_network_engine))
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.client_order),
-                Runnable { PlayerSettingsPresenter.instance(context!!).showClientOrder() },
+                Runnable { playerSettingsPresenter.showClientOrder() },
                 R.drawable.settings_client_order
-            ).setPanel(settingsPanel { rows -> PlayerSettingsPresenter.instance(context!!).appendClientOrderRows(rows) })
+            ).setPanel(settingsPanel { rows -> playerSettingsPresenter.appendClientOrderRows(rows) })
                 .setDescription(context.getString(R.string.card_desc_client_order))
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.player_pixel_ratio),
-                Runnable { PlayerSettingsPresenter.instance(context!!).showPixelRatio() },
+                Runnable { playerSettingsPresenter.showPixelRatio() },
                 R.drawable.settings_pixel_ratio
-            ).setPanel(settingsPanel { rows -> PlayerSettingsPresenter.instance(context!!).appendPixelRatioRows(rows) })
+            ).setPanel(settingsPanel { rows -> playerSettingsPresenter.appendPixelRatioRows(rows) })
                 .setDescription(context.getString(R.string.card_desc_pixel_ratio))
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.action_repeat_mode),
-                Runnable { PlayerSettingsPresenter.instance(context!!).showPlaybackMode() },
+                Runnable { playerSettingsPresenter.showPlaybackMode() },
                 R.drawable.settings_playback_mode
-            ).setPanel(settingsPanel { rows -> PlayerSettingsPresenter.instance(context!!).appendPlaybackModeRows(rows) })
+            ).setPanel(settingsPanel { rows -> playerSettingsPresenter.appendPlaybackModeRows(rows) })
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.music_autoplay),
-                Runnable { PlayerSettingsPresenter.instance(context!!).showMusicAutoplay() },
+                Runnable { playerSettingsPresenter.showMusicAutoplay() },
                 R.drawable.settings_music_autoplay
-            ).setPanel(settingsPanel { rows -> PlayerSettingsPresenter.instance(context!!).appendMusicAutoplayRows(rows) })
+            ).setPanel(settingsPanel { rows -> playerSettingsPresenter.appendMusicAutoplayRows(rows) })
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_time_options),
-                Runnable { PlayerSettingsPresenter.instance(context!!).showTime() },
+                Runnable { playerSettingsPresenter.showTime() },
                 R.drawable.settings_time
-            ).setPanel(settingsPanel { rows -> PlayerSettingsPresenter.instance(context!!).appendTimeRows(rows) })
+            ).setPanel(settingsPanel { rows -> playerSettingsPresenter.appendTimeRows(rows) })
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.player_tweaks),
-                Runnable { PlayerSettingsPresenter.instance(context!!).showDeveloper() },
+                Runnable { playerSettingsPresenter.showDeveloper() },
                 R.drawable.settings_developer
-            ).setPanel(settingsPanel { rows -> PlayerSettingsPresenter.instance(context!!).appendDeveloperRows(rows) })
+            ).setPanel(settingsPanel { rows -> playerSettingsPresenter.appendDeveloperRows(rows) })
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_disable_options),
-                Runnable { PlayerSettingsPresenter.instance(context!!).showDisables() },
+                Runnable { playerSettingsPresenter.showDisables() },
                 R.drawable.settings_disable
-            ).setPanel(settingsPanel { rows -> PlayerSettingsPresenter.instance(context!!).appendDisablesRows(rows) })
+            ).setPanel(settingsPanel { rows -> playerSettingsPresenter.appendDisablesRows(rows) })
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_unlock_options),
-                Runnable { PlayerSettingsPresenter.instance(context!!).showUnlocks() },
+                Runnable { playerSettingsPresenter.showUnlocks() },
                 R.drawable.settings_unlock
-            ).setPanel(settingsPanel { rows -> PlayerSettingsPresenter.instance(context!!).appendUnlocksRows(rows) })
+            ).setPanel(settingsPanel { rows -> playerSettingsPresenter.appendUnlocksRows(rows) })
                 .setDescription(context.getString(R.string.card_desc_unlock))
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_frame_options),
-                Runnable { PlayerSettingsPresenter.instance(context!!).showFrameDrops() },
+                Runnable { playerSettingsPresenter.showFrameDrops() },
                 R.drawable.settings_frame
-            ).setPanel(settingsPanel { rows -> PlayerSettingsPresenter.instance(context!!).appendFrameDropsRows(rows) })
+            ).setPanel(settingsPanel { rows -> playerSettingsPresenter.appendFrameDropsRows(rows) })
                 .setDescription(context.getString(R.string.card_desc_frame))
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_fix_options),
-                Runnable { PlayerSettingsPresenter.instance(context!!).showFixes() },
+                Runnable { playerSettingsPresenter.showFixes() },
                 R.drawable.settings_fix
-            ).setPanel(settingsPanel { rows -> PlayerSettingsPresenter.instance(context!!).appendFixesRows(rows) })
+            ).setPanel(settingsPanel { rows -> playerSettingsPresenter.appendFixesRows(rows) })
                 .setDescription(context.getString(R.string.card_desc_fix))
         )
 
