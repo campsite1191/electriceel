@@ -35,6 +35,12 @@ class SettingsCardsPresenter @Inject constructor(
     private var mSavedCard = -1
 
     /**
+     * Opens this screen elsewhere, e.g. the NavHost: the path shown. Returns true when it did, false
+     * to start the activity.
+     */
+    var openHandler: ((String?) -> Boolean)? = null
+
+    /**
      * The cards of a section. They're made when the screen opens, with its context, so their settings open over it.
      */
     interface Cards {
@@ -59,7 +65,7 @@ class SettingsCardsPresenter @Inject constructor(
         mSavedCard = -1
         mStack.add(cards)
 
-        getViewManager().startView(SettingsCardsView::class.java)
+        showScreen()
     }
 
     /**
@@ -85,6 +91,19 @@ class SettingsCardsPresenter @Inject constructor(
         }
 
         mSavedCard = focusedCard
+
+        showScreen()
+    }
+
+    /**
+     * The NavHost when it hosts the screen, else its activity (see ViewManager).
+     */
+    private fun showScreen() {
+        val handler = openHandler
+
+        if (handler != null && handler.invoke(path)) {
+            return
+        }
 
         getViewManager().startView(SettingsCardsView::class.java)
     }

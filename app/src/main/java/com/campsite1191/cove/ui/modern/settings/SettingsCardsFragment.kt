@@ -47,6 +47,12 @@ class SettingsCardsFragment : Fragment(), SettingsCardsView {
     private var cardsTitle: String? = null
     override var selectedPosition = 0
 
+    /** Where to go when the screen can't show anything: the activity finishes, a destination pops. */
+    var finishAction: (() -> Unit)? = null
+
+    /** The path the destination was opened on, when the presenter has none (e.g. restored). */
+    private val routePath: String? get() = arguments?.getString(ARG_PATH)
+
     override fun onCreate(@Nullable savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -102,7 +108,7 @@ class SettingsCardsFragment : Fragment(), SettingsCardsView {
         }
 
         this.cardsTitle = cardsTitle
-        val path = presenter.path
+        val path = presenter.path ?: routePath
         this.title.text = if (path != null) sectionsTitle(path) else title
         this.items.clear()
         this.items.addAll(items)
@@ -137,7 +143,8 @@ class SettingsCardsFragment : Fragment(), SettingsCardsView {
     }
 
     override fun finish() {
-        activity?.finish()
+        val action = finishAction
+        if (action != null) action() else activity?.finish()
     }
 
     /**
@@ -232,10 +239,20 @@ class SettingsCardsFragment : Fragment(), SettingsCardsView {
         preview.animate().alpha(1f).duration = Theme.ANIM_FAST_MS.toLong()
     }
 
-    private companion object {
+    companion object {
         /**
          * Between the sections of the title, as SettingsCardsPresenter.getPath joins them
          */
         private const val SECTION_SEPARATOR = " - "
+
+        private const val ARG_PATH = "path"
+
+        /**
+         * @param path the settings path shown, as the presenter opened it: kept with the destination
+         *             so its route restores what it was opened on
+         */
+        fun newInstance(path: String?): SettingsCardsFragment = SettingsCardsFragment().apply {
+            arguments = Bundle().apply { putString(ARG_PATH, path) }
+        }
     }
 }
