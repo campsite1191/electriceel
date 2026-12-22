@@ -1,5 +1,7 @@
 package com.campsite1191.cove.presenter.dialogs.menu;
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint;
+
 import android.content.Context;
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.FeedbackEndpoint;
@@ -46,10 +48,8 @@ public class VideoMenuPresenterTest {
     @Before
     public void setUp() {
         mContext = RuntimeEnvironment.getApplication();
-        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
-        // per application, so a stale context would resolve another instance than the one injected here.
-        GlobalPreferences.sInstance = null;
-        GlobalPreferences.instance(mContext);
+        // Reaches this test application's graph: the legacy static helpers keep its context.
+        GlobalPreferencesEntryPoint.from(mContext);
         mHiddenVideosData = HiddenVideosEntryPoint.from(mContext);
     }
 

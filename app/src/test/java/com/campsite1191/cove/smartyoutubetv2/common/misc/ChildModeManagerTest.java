@@ -1,5 +1,7 @@
 package com.campsite1191.cove.manager;
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint;
+
 import com.campsite1191.cove.di.GeneralDataEntryPoint;
 
 import android.content.Context;
@@ -59,10 +61,8 @@ public class ChildModeManagerTest {
     @Before
     public void setUp() {
         mContext = RuntimeEnvironment.getApplication();
-        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
-        // per application, so a stale context would resolve another manager than the one injected here.
-        GlobalPreferences.sInstance = null;
-        GlobalPreferences.instance(mContext);
+        // Reaches this test application's graph: the legacy static helpers keep its context.
+        GlobalPreferencesEntryPoint.from(mContext);
         mGeneralData = GeneralDataEntryPoint.from(mContext);
         mGeneralData.setChildModeEnabled(true);
         mSubscriptions.put(ACCOUNT, Collections.singletonList(SUBSCRIBED));

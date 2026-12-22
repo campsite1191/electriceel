@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.service.internal
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import android.content.Context
 import android.util.Log
 import com.campsite1191.cove.util.helpers.AppInfoHelpers
@@ -92,7 +94,7 @@ class MediaServiceData private constructor() {
         @JvmStatic
         fun instance(): MediaServiceData {
             if (sInstance == null) {
-                if (GlobalPreferences.sInstance == null && !Helpers.isJUnitTest()) {
+                if (!GlobalPreferencesEntryPoint.isInitialized() && !Helpers.isJUnitTest()) {
                     throw IllegalStateException("Can't init MediaServiceData. GlobalPreferences isn't initialized yet.")
                 }
                 sInstance = MediaServiceData()
@@ -212,7 +214,7 @@ class MediaServiceData private constructor() {
             mEnabledFormats = FORMATS_ALL // Debug
             mVideoInfoType = -1 // Required for testing
         } else {
-            mGlobalPrefs = GlobalPreferences.sInstance
+            mGlobalPrefs = GlobalPreferencesEntryPoint.from(GlobalPreferencesEntryPoint.context())
             mCachedPrefs = MediaServiceCache(mGlobalPrefs!!.context)
 
             restoreData()

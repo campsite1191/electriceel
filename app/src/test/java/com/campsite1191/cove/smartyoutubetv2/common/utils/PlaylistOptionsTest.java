@@ -1,5 +1,7 @@
 package com.campsite1191.cove.util;
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint;
+
 import android.content.Context;
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.PlaylistInfo;
@@ -38,7 +40,7 @@ public class PlaylistOptionsTest {
 
     @Before
     public void setUp() {
-        GlobalPreferences.instance(getContext());
+        GlobalPreferencesEntryPoint.from(getContext());
         // Not from the defaults: another test may have picked another (see MainUIDataTest for them)
         getData().setAddToPlaylistSorting(MainUIData.ADD_TO_PLAYLIST_SORTING_NAME);
     }

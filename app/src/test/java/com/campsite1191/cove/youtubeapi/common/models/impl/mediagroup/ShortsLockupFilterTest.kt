@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import androidx.test.platform.app.InstrumentationRegistry
 import com.google.gson.Gson
 import com.google.gson.JsonArray
@@ -34,7 +36,7 @@ class ShortsLockupFilterTest {
         // https://github.com/robolectric/robolectric/issues/5115
         System.setProperty("javax.net.ssl.trustStoreType", "JKS")
 
-        GlobalPreferences.instance(InstrumentationRegistry.getInstrumentation().context)
+        GlobalPreferencesEntryPoint.from(InstrumentationRegistry.getInstrumentation().context)
         RetrofitOkHttpHelper.disableCompression = true
     }
 

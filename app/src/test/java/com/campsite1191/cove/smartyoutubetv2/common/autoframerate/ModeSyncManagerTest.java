@@ -1,5 +1,7 @@
 package com.campsite1191.cove.playback.autoframerate;
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint;
+
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -45,10 +47,8 @@ public class ModeSyncManagerTest {
 
     @Before
     public void setUp() throws Exception {
-        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
-        // per application, so a stale context would resolve another instance than the one injected here.
-        GlobalPreferences.sInstance = null;
-        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
+        // Reaches this test application's graph: the legacy static helpers keep its context.
+        GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication());
         ShadowDisplay display = Shadow.extract(ShadowDisplay.getDefaultDisplay());
         display.setRealWidth(3840);
         display.setRealHeight(2160);

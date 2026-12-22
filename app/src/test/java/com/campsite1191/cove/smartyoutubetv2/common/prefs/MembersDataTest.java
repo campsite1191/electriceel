@@ -1,5 +1,7 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint;
+
 import com.campsite1191.cove.di.MembersDataEntryPoint;
 import com.campsite1191.cove.di.ShowsDataEntryPoint;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
@@ -38,10 +40,8 @@ public class MembersDataTest {
 
     @Before
     public void setUp() {
-        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
-        // per application, so a stale context would resolve another instance than the one injected here.
-        GlobalPreferences.sInstance = null;
-        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
+        // Reaches this test application's graph: the legacy static helpers keep its context.
+        GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication());
         getPrefs().onAccountChanged(null); // the anonymous account
         clearSaved();
     }

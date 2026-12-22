@@ -1,5 +1,6 @@
 package com.campsite1191.cove.config.prefs
 
+
 import android.content.Context
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.SponsorSegment
 import com.campsite1191.cove.util.helpers.Helpers
@@ -17,7 +18,10 @@ import javax.inject.Singleton
  * Each account has its own, except the alt server: the shared modules read it from GlobalPreferences
  */
 @Singleton
-class SponsorBlockData @Inject constructor(@ApplicationContext context: Context) : ProfileChangeListener {
+class SponsorBlockData @Inject constructor(
+    @ApplicationContext context: Context,
+    private val globalPreferences: GlobalPreferences,
+) : ProfileChangeListener {
     private val appPrefs: AppPrefs = AppPrefs.instance(context)
     private val colorCategories: MutableSet<String> = LinkedHashSet()
     private val actions: MutableSet<SegmentAction> = LinkedHashSet()
@@ -165,11 +169,10 @@ class SponsorBlockData @Inject constructor(@ApplicationContext context: Context)
         persistState()
     }
 
-    fun isAltServerEnabled(): Boolean =
-        GlobalPreferences.instance(appPrefs.context).isContentBlockAltServerEnabled()
+    fun isAltServerEnabled(): Boolean = globalPreferences.isContentBlockAltServerEnabled()
 
     fun enableAltServer(enabled: Boolean) {
-        GlobalPreferences.instance(appPrefs.context).setContentBlockAltServerEnabled(enabled)
+        globalPreferences.setContentBlockAltServerEnabled(enabled)
     }
 
     private fun restoreState() {

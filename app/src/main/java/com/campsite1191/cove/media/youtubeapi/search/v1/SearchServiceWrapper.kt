@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.search.v1
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.search.SearchTagStorage
 import com.campsite1191.cove.media.youtubeapi.search.v1.models.SearchResult
@@ -36,7 +38,7 @@ class SearchServiceWrapper : SearchService() {
     }
 
     private fun getTagsIfNeeded(): List<String>? {
-        if (GlobalPreferences.sInstance != null) {
+        if (GlobalPreferencesEntryPoint.isInitialized()) {
             return SearchTagStorage.tags
         }
 
@@ -44,7 +46,7 @@ class SearchServiceWrapper : SearchService() {
     }
 
     private fun saveTagIfNeeded(searchText: String?) {
-        if (GlobalPreferences.sInstance != null) {
+        if (GlobalPreferencesEntryPoint.isInitialized()) {
             SearchTagStorage.saveTag(searchText)
         }
     }

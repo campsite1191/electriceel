@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.channelfeed
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import com.google.gson.Gson
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
@@ -50,7 +52,7 @@ class ChannelFeedServiceTest {
 
     @Before
     fun setUp() {
-        GlobalPreferences.instance(RuntimeEnvironment.getApplication())
+        GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
         mApi = PlaylistsApi()
         ChannelFeedService.setBrowseService(BrowseService2().apply { setBrowseApi(mApi) })
         PublishedDates.clearForTesting()

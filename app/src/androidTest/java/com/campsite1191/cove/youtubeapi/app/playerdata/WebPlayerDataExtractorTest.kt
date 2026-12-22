@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.app.playerdata
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import android.Manifest
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
@@ -24,7 +26,7 @@ class WebPlayerDataExtractorTest {
 
     @Before
     fun setUp() {
-        GlobalPreferences.instance(InstrumentationRegistry.getInstrumentation().context)
+        GlobalPreferencesEntryPoint.from(InstrumentationRegistry.getInstrumentation().context)
     }
 
     /**

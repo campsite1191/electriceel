@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.browse.v2
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import com.google.gson.Gson
 import android.util.Log
 import com.campsite1191.cove.util.prefs.GlobalPreferences
@@ -154,7 +156,7 @@ internal object HistoryShortsCache {
     }
 
     private fun getProfile(): String? {
-        if (!GlobalPreferences.isInitialized()) {
+        if (!GlobalPreferencesEntryPoint.isInitialized()) {
             return null
         }
 

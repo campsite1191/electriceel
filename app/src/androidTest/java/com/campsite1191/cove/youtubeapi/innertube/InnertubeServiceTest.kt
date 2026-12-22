@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.innertube
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import androidx.test.platform.app.InstrumentationRegistry
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.util.prefs.GlobalPreferences
@@ -28,7 +30,7 @@ private const val VIDEO_ID = "K04WmBtVsOs"
 class InnertubeServiceTest {
     @Before
     fun setUp() {
-        GlobalPreferences.instance(InstrumentationRegistry.getInstrumentation().context)
+        GlobalPreferencesEntryPoint.from(InstrumentationRegistry.getInstrumentation().context)
     }
 
     @Test

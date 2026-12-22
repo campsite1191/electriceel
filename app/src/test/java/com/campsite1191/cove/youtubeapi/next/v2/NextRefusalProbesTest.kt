@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.next.v2
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import android.os.SystemClock
 import com.campsite1191.cove.media.googlecommon.common.converters.gson.GsonConverterFactory
 import com.campsite1191.cove.media.googlecommon.common.helpers.NextExchanges
@@ -40,7 +42,7 @@ class NextRefusalProbesTest {
 
     @Before
     fun setUp() {
-        GlobalPreferences.instance(RuntimeEnvironment.getApplication())
+        GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
         NextExchanges.setListener { told.add(it) }
         NextExchanges.begin()
         NextRefusalProbes.resetForTesting()

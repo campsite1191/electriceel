@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.service.internal
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import android.util.Base64
 import com.campsite1191.cove.media.googlecommon.common.models.auth.AuthHeader
 import android.util.Log
@@ -131,7 +133,7 @@ internal object KeptTokens {
 
     private inline fun <reified T> toJson(value: T): String = json.encodeToString(value)
 
-    private fun getData(): MediaServiceData? = if (GlobalPreferences.isInitialized()) MediaServiceData.instance() else null
+    private fun getData(): MediaServiceData? = if (GlobalPreferencesEntryPoint.isInitialized()) MediaServiceData.instance() else null
 
     private fun hash(text: String): String {
         return MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }

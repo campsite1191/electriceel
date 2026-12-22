@@ -1,5 +1,7 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint;
+
 import com.campsite1191.cove.util.prefs.GlobalPreferences;
 import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint;
 import android.content.Context;
@@ -54,10 +56,8 @@ public class PlayerDataDefaultFormatTest {
 
     @Before
     public void setUp() throws Exception {
-        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
-        // per application, so a stale context would resolve another instance than the one injected here.
-        GlobalPreferences.sInstance = null;
-        GlobalPreferences.instance(getContext());
+        // Reaches this test application's graph: the legacy static helpers keep its context.
+        GlobalPreferencesEntryPoint.from(getContext());
         // Made with the shared settings, as it would be without this test
         PlayerTweaksDataEntryPoint.from(getContext());
         mSharedPrefs = (AppPrefs) swapInstance(AppPrefs.class, null);

@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.googleapi.oauth2.manager
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import android.util.Log
 import com.campsite1191.cove.media.googleapi.oauth2.OAuth2Service
 import com.campsite1191.cove.media.googlecommon.common.models.auth.AccessToken
@@ -48,7 +50,7 @@ class OAuth2AccountManager private constructor() : OAuth2AccountManagerBase() {
     }
 
     init {
-        GlobalPreferences.setOnInit {
+        GlobalPreferencesEntryPoint.setOnInit {
             init()
             try {
                 updateAuthHeadersIfNeeded()
@@ -205,25 +207,25 @@ class OAuth2AccountManager private constructor() : OAuth2AccountManagerBase() {
     private fun setAccountManagerData(data: String?) {
         // We don't have context, so can't create instance here.
         // Let's hope someone already created one for us.
-        val prefs = GlobalPreferences.sInstance
-        if (prefs == null) {
+        val context = GlobalPreferencesEntryPoint.context()
+        if (context == null) {
             Log.e(TAG, "GlobalPreferences is null!")
             return
         }
 
-        prefs.setOAuth2AccountData(data)
+        GlobalPreferencesEntryPoint.from(context).setOAuth2AccountData(data)
     }
 
     private fun getAccountManagerData(): String? {
         // We don't have context, so can't create instance here.
         // Let's hope someone already created one for us.
-        val prefs = GlobalPreferences.sInstance
-        if (prefs == null) {
+        val context = GlobalPreferencesEntryPoint.context()
+        if (context == null) {
             Log.e(TAG, "GlobalPreferences is null!")
             return null
         }
 
-        return prefs.getOAuth2AccountData()
+        return GlobalPreferencesEntryPoint.from(context).getOAuth2AccountData()
     }
 
     fun init() {
@@ -251,7 +253,7 @@ class OAuth2AccountManager private constructor() : OAuth2AccountManagerBase() {
     override fun obtainAccessToken(refreshToken: String?): AccessToken? {
         // We don't have context, so can't create instance here.
         // Let's hope someone already created one for us.
-        if (GlobalPreferences.sInstance == null) {
+        if (!GlobalPreferencesEntryPoint.isInitialized()) {
             Log.e(TAG, "GlobalPreferences is null!")
             return null
         }

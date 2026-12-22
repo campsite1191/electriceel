@@ -1,5 +1,7 @@
 package com.campsite1191.cove.model;
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint;
+
 import android.content.Context;
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
@@ -55,10 +57,8 @@ public class VideoGroupSubscriptionGroupSectionsTest {
     @Before
     public void setUp() {
         Context context = RuntimeEnvironment.getApplication();
-        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
-        // per application, so a stale context would resolve another instance than the one injected here.
-        GlobalPreferences.sInstance = null;
-        GlobalPreferences.instance(context);
+        // Reaches this test application's graph: the legacy static helpers keep its context.
+        GlobalPreferencesEntryPoint.from(context);
         mShowsData = ShowsDataEntryPoint.from(context);
         mChannelGroupData = ChannelGroupFilterDataEntryPoint.from(context);
         mStateService = VideoStateServiceEntryPoint.from(context);

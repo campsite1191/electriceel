@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.next.v2
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import androidx.test.platform.app.InstrumentationRegistry
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
@@ -37,7 +39,7 @@ class WatchNextApiTest {
         System.setProperty("javax.net.ssl.trustStoreType", "JKS")
         ShadowLog.stream = System.out // catch Log class output
 
-        GlobalPreferences.instance(InstrumentationRegistry.getInstrumentation().context)
+        GlobalPreferencesEntryPoint.from(InstrumentationRegistry.getInstrumentation().context)
 
         mApi = RetrofitHelper.create(WatchNextApi::class.java)
         mWatchNextService = WatchNextService()

@@ -1,5 +1,7 @@
 package com.campsite1191.cove.manager;
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint;
+
 import android.content.Context;
 
 import com.campsite1191.cove.di.VideoCategoryEntryPoint;
@@ -62,10 +64,8 @@ public class VideoCategoryManagerTest {
     @Before
     public void setUp() {
         Context context = RuntimeEnvironment.getApplication();
-        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
-        // per application, so a stale context would resolve another manager than the one injected here.
-        GlobalPreferences.sInstance = null;
-        GlobalPreferences.instance(context);
+        // Reaches this test application's graph: the legacy static helpers keep its context.
+        GlobalPreferencesEntryPoint.from(context);
         setHidden(MediaServiceData.CONTENT_MUSIC_HOME, false);
         setHidden(MediaServiceData.CONTENT_GAMING_HOME, false);
         setHidden(MediaServiceData.CONTENT_SPORTS_HOME, false);

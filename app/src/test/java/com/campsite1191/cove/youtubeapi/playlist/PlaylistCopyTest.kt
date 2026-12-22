@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.playlist
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
@@ -49,7 +51,7 @@ class PlaylistCopyTest {
 
     @Before
     fun setUp() {
-        GlobalPreferences.instance(RuntimeEnvironment.getApplication())
+        GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
         PlaylistGroupServiceImpl.onDataSynced("")
         // No network: the videos have no publish date to find (see PlaylistItemInfoTest)
         PlaylistItemInfo.resetForTesting { _, _ -> emptyMap() }

@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.service
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import android.util.Log
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
 import com.campsite1191.cove.media.googlecommon.common.models.auth.AccessToken
@@ -102,7 +104,7 @@ class YouTubeSignInService private constructor() : SignInService {
     init {
         RetrofitOkHttpHelper.addUnauthorizedHandler(this::onUnauthorized)
 
-        GlobalPreferences.setOnInit {
+        GlobalPreferencesEntryPoint.setOnInit {
             mAccountManager.init()
             try {
                 updateAuthHeadersIfNeeded()
@@ -287,7 +289,7 @@ class YouTubeSignInService private constructor() : SignInService {
     private fun obtainAccessToken(refreshToken: String?): AccessToken? {
         // We don't have context, so can't create instance here.
         // Let's hope someone already created one for us.
-        if (GlobalPreferences.sInstance == null) {
+        if (!GlobalPreferencesEntryPoint.isInitialized()) {
             Log.e(TAG, "GlobalPreferences is null!")
             return null
         }

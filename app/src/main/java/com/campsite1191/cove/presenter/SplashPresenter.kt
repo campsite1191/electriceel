@@ -1,5 +1,7 @@
 package com.campsite1191.cove.presenter
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import android.content.Context
 import android.content.Intent
 import android.util.Log
@@ -262,7 +264,7 @@ class SplashPresenter @Inject constructor(
 
         val context = context
         if (context != null) {
-            GlobalPreferences.instance(context)
+            GlobalPreferencesEntryPoint.from(context)
         }
     }
 

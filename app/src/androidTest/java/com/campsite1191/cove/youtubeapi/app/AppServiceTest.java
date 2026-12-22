@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.app;
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint;
+
 import android.Manifest;
 import android.text.TextUtils;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -32,7 +34,7 @@ public class AppServiceTest {
 
     @Before
     public void setUp() {
-        GlobalPreferences.instance(InstrumentationRegistry.getInstrumentation().getContext());
+        GlobalPreferencesEntryPoint.from(InstrumentationRegistry.getInstrumentation().getContext());
         mAppService = AppService.instance();
     }
 

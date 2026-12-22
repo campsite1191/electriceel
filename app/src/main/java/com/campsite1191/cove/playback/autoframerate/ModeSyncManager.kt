@@ -1,5 +1,7 @@
 package com.campsite1191.cove.playback.autoframerate
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import android.app.Activity
 import com.campsite1191.cove.di.AutoFrameRateHelperEntryPoint
 import com.campsite1191.cove.playback.autoframerate.internal.DisplayHolder.Mode
@@ -79,7 +81,7 @@ class ModeSyncManager private constructor() {
         // opened meanwhile saved the kept mode as the original, the guard on it timed from the player left, maybe long ago (see
         // DisplaySyncHelper#saveOriginalState)
         // A kept mode means the app is initialized: the helper is reached from its context
-        GlobalPreferences.context()?.let { AutoFrameRateHelperEntryPoint.from(it).onDisplayGoingBack() }
+        GlobalPreferencesEntryPoint.context()?.let { AutoFrameRateHelperEntryPoint.from(it).onDisplayGoingBack() }
     }
 
     /**

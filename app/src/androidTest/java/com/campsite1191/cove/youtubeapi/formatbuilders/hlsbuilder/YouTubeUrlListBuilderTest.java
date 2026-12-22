@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.formatbuilders.hlsbuilder;
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint;
+
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.campsite1191.cove.media.mediaserviceinterfaces.ServiceManager;
 import com.campsite1191.cove.media.googlecommon.common.helpers.tests.TestHelpers;
@@ -24,7 +26,7 @@ public class YouTubeUrlListBuilderTest {
         // Fix temp video url ban
         Thread.sleep(3_000);
 
-        GlobalPreferences.instance(InstrumentationRegistry.getInstrumentation().getContext());
+        GlobalPreferencesEntryPoint.from(InstrumentationRegistry.getInstrumentation().getContext());
         mService = YouTubeServiceManager.instance();
         mService.invalidateCache();
     }

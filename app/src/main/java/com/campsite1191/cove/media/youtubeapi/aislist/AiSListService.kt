@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.aislist
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import com.campsite1191.cove.media.googlecommon.common.helpers.ConnectionErrors
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.AiSListData
@@ -192,7 +194,7 @@ internal object AiSListService {
     }
 
     private fun getFile(name: String): File? {
-        val context = GlobalPreferences.context() ?: return null
+        val context = GlobalPreferencesEntryPoint.context() ?: return null
         val dir = File(FileHelpers.getFilesDir(context), DIR_NAME)
 
         if (!dir.exists() && !dir.mkdirs()) {

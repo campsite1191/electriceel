@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.googlecommon.common.helpers
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
@@ -31,7 +33,7 @@ class RetrofitOkHttpHelperUnauthorizedTest {
 
     @Before
     fun setUp() {
-        GlobalPreferences.instance(RuntimeEnvironment.getApplication())
+        GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
         RetrofitOkHttpHelper.authHeaders["Authorization"] = "Bearer old"
         RetrofitOkHttpHelper.addUnauthorizedHandler(handler)
         // In place of the network: 401 for any header but the accepted one

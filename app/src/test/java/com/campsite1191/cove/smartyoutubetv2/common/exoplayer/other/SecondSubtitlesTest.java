@@ -1,5 +1,7 @@
 package com.campsite1191.cove.playback.exoplayer.other;
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint;
+
 import androidx.media3.common.C;
 import androidx.media3.exoplayer.ExoPlaybackException;
 import androidx.media3.common.Format;
@@ -50,10 +52,8 @@ public class SecondSubtitlesTest {
 
     @Before
     public void setUp() {
-        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
-        // per application, so a stale context would resolve another instance than the one injected here.
-        GlobalPreferences.sInstance = null;
-        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
+        // Reaches this test application's graph: the legacy static helpers keep its context.
+        GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 
     @Test

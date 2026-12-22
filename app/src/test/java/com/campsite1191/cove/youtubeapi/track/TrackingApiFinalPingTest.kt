@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.track
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import org.junit.Assert.assertEquals
@@ -18,7 +20,7 @@ class TrackingApiFinalPingTest {
 
     @Before
     fun setUp() {
-        GlobalPreferences.instance(RuntimeEnvironment.getApplication())
+        GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
         api = RetrofitHelper.create(TrackingApi::class.java)
     }
 

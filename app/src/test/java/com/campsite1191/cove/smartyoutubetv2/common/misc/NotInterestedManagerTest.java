@@ -1,5 +1,7 @@
 package com.campsite1191.cove.manager;
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint;
+
 import android.content.Context;
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
@@ -37,10 +39,8 @@ public class NotInterestedManagerTest {
     @Before
     public void setUp() {
         Context context = RuntimeEnvironment.getApplication();
-        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
-        // per application, so a stale context would resolve another manager than the one injected here.
-        GlobalPreferences.sInstance = null;
-        GlobalPreferences.instance(context);
+        // Reaches this test application's graph: the legacy static helpers keep its context.
+        GlobalPreferencesEntryPoint.from(context);
         mManager = NotInterestedManagerEntryPoint.from(context);
         mManager.resetForTesting(() -> mAccount);
     }

@@ -1,5 +1,7 @@
 package com.campsite1191.cove.presenter.dialogs;
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint;
+
 import com.campsite1191.cove.di.GeneralDataEntryPoint;
 
 import android.content.Context;
@@ -48,10 +50,8 @@ import static org.junit.Assert.assertTrue;
 public class QuickTogglePresenterTest {
     @Before
     public void setUp() {
-        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
-        // per application, so a stale context would resolve another instance than the one injected here.
-        GlobalPreferences.sInstance = null;
-        GlobalPreferences.instance(getContext());
+        // Reaches this test application's graph: the legacy static helpers keep its context.
+        GlobalPreferencesEntryPoint.from(getContext());
         disableAll();
     }
 

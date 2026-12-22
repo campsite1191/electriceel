@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.block
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
 import com.campsite1191.cove.util.prefs.GlobalPreferences
@@ -54,11 +56,11 @@ class SponsorBlockService private constructor() {
     }
 
     private fun isAltServerEnabled(): Boolean {
-        if (!GlobalPreferences.isInitialized()) {
+        if (!GlobalPreferencesEntryPoint.isInitialized()) {
             return false
         }
 
-        return GlobalPreferences.sInstance!!.isContentBlockAltServerEnabled()
+        return GlobalPreferencesEntryPoint.from(GlobalPreferencesEntryPoint.context()).isContentBlockAltServerEnabled()
     }
 
     companion object {

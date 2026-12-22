@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.notifications
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.browse.v2.BrowseService2
@@ -29,7 +31,7 @@ class NotificationFeedTest {
 
     @Before
     fun setUp() {
-        GlobalPreferences.instance(RuntimeEnvironment.getApplication())
+        GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
         mApi = TimeWalkingSubscriptionsApi(FIRST_TIME, DAY_S / 2)
         NotificationFeed.setBrowseService(BrowseService2().apply { setBrowseApi(mApi) })
         forgetFeed()

@@ -1,5 +1,7 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint;
+
 import com.campsite1191.cove.di.HomeRowsDataEntryPoint;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.util.helpers.Helpers;
@@ -36,10 +38,8 @@ public class HomeRowsDataTest {
 
     @Before
     public void setUp() {
-        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
-        // per application, so a stale context would resolve another instance than the one injected here.
-        GlobalPreferences.sInstance = null;
-        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
+        // Reaches this test application's graph: the legacy static helpers keep its context.
+        GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication());
         getPrefs().onAccountChanged(null); // the anonymous account
         TestAccounts.clearSaved(getPrefs(), HomeRowsData.HOME_ROWS_DATA);
         // YouTube's rows only, as the tests of the order and the added rows expect. The fresh install defaults are in their test.

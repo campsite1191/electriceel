@@ -1,5 +1,7 @@
 package com.campsite1191.cove.model
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
 
 import android.content.Context
@@ -856,8 +858,8 @@ class Video {
 
             if (suggestions != null && suggestions.size > 1) {
                 val mediaItems = suggestions[1]?.mediaItems
-                val blockedChannelData = BlockedChannelDataEntryPoint.from(GlobalPreferences.context())
-                val aiSListManager = AiSListEntryPoint.from(GlobalPreferences.context())
+                val blockedChannelData = BlockedChannelDataEntryPoint.from(GlobalPreferencesEntryPoint.context())
+                val aiSListManager = AiSListEntryPoint.from(GlobalPreferencesEntryPoint.context())
                 nextVideo = Helpers.findFirst(mediaItems) { item ->
                     // TV cards carry only the channel name: its handle was looked up with the suggestions (see HiddenVideoResolver)
                     val handle = item?.channelHandle ?: aiSListManager.getCachedHandle(
@@ -875,7 +877,7 @@ class Video {
 
                     val video = item?.let { Video.from(it) }
                     video != null && video.videoId != null &&
-                            !BlockedChannelManagerEntryPoint.from(GlobalPreferences.context()).isBlocked(video)
+                            !BlockedChannelManagerEntryPoint.from(GlobalPreferencesEntryPoint.context()).isBlocked(video)
                 }
             }
         }

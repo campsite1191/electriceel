@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo.V2
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import com.campsite1191.cove.media.googlecommon.common.locale.LocaleManager
 import android.util.Log
 import com.campsite1191.cove.util.prefs.GlobalPreferences
@@ -23,7 +25,7 @@ internal object TranslationLanguagesCache {
 
     @JvmStatic
     fun load(): List<TranslationLanguage>? {
-        if (!GlobalPreferences.isInitialized()) {
+        if (!GlobalPreferencesEntryPoint.isInitialized()) {
             return null
         }
 
@@ -45,7 +47,7 @@ internal object TranslationLanguagesCache {
 
     @JvmStatic
     fun store(languages: List<TranslationLanguage>) {
-        if (!GlobalPreferences.isInitialized()) {
+        if (!GlobalPreferencesEntryPoint.isInitialized()) {
             return
         }
 

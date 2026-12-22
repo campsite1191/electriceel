@@ -1,5 +1,7 @@
 package com.campsite1191.cove.model;
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint;
+
 import android.content.Context;
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
@@ -32,7 +34,7 @@ public class VideoGroupFilteredVideosTest {
     @Before
     public void setUp() {
         Context context = RuntimeEnvironment.getApplication();
-        GlobalPreferences.instance(context);
+        GlobalPreferencesEntryPoint.from(context);
     }
 
     @After

@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.app
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import android.content.Context
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.prefs.GlobalPreferences
@@ -254,7 +256,7 @@ class AppService private constructor() {
     }
 
     fun getContext(): Context {
-        val context = GlobalPreferences.context()
+        val context = GlobalPreferencesEntryPoint.context()
 
         if (context == null) {
             throw IllegalStateException("The Context isn't initialized yet")

@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import androidx.test.platform.app.InstrumentationRegistry
 import com.google.gson.Gson
 import com.google.gson.JsonArray
@@ -24,7 +26,7 @@ import org.robolectric.RobolectricTestRunner
 class PlaylistsSectionOrderTest {
     @Before
     fun setUp() {
-        GlobalPreferences.instance(InstrumentationRegistry.getInstrumentation().context)
+        GlobalPreferencesEntryPoint.from(InstrumentationRegistry.getInstrumentation().context)
     }
 
     @Test

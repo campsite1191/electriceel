@@ -1,5 +1,7 @@
 package com.campsite1191.cove.manager;
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint;
+
 import android.content.Context;
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
@@ -68,8 +70,7 @@ public class ShortsDateManagerTest {
 
     @Before
     public void setUp() {
-        GlobalPreferences.sInstance = null;
-        GlobalPreferences.instance(mContext);
+        GlobalPreferencesEntryPoint.from(mContext);
         mMainUIData = MainUIDataEntryPoint.from(mContext);
         mMainUIData.setShortsDateEnabled(true);
         mOldVideosData = OldVideosDataEntryPoint.from(mContext);

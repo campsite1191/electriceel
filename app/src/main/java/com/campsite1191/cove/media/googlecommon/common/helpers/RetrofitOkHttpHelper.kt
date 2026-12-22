@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.googlecommon.common.helpers
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import android.os.SystemClock
 import com.google.net.cronet.okhttptransport.CronetInterceptor
 import com.campsite1191.cove.util.cronet.CronetManager
@@ -264,7 +266,7 @@ internal object RetrofitOkHttpHelper {
             cronet?.let { return it }
 
             // Not AppService's context: the service builds this client while it's being made, so asking for it here makes it again
-            val context = GlobalPreferences.context() ?: return null
+            val context = GlobalPreferencesEntryPoint.context() ?: return null
             val engine = CronetManager.getEngine(context) ?: return null
 
             return CronetInterceptor.newBuilder(engine).build().also { cronet = it }

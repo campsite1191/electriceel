@@ -1,5 +1,7 @@
 package com.campsite1191.cove.model
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import com.campsite1191.cove.di.FilterExclusionDataEntryPoint
 import com.campsite1191.cove.di.GeneralDataEntryPoint
 import com.campsite1191.cove.di.VideoStateServiceEntryPoint
@@ -481,7 +483,7 @@ class VideoGroup {
     private fun isCategoryRowHidden(): Boolean {
         val allVideos = mAllVideos ?: return false
         // No context before the app is initialized (GlobalPreferences)
-        val context = GlobalPreferences.context() ?: return false
+        val context = GlobalPreferencesEntryPoint.context() ?: return false
 
         val manager = VideoCategoryEntryPoint.from(context)
 
@@ -531,7 +533,7 @@ class VideoGroup {
 
     private fun initLookups() {
         // No context before the app is initialized (GlobalPreferences)
-        val context = GlobalPreferences.context()
+        val context = GlobalPreferencesEntryPoint.context()
         if (context != null) {
             mLookups = HiddenVideoResolverEntryPoint.from(context).getLookups(this)
         }
@@ -642,7 +644,7 @@ class VideoGroup {
      */
     private fun syncWithApp(video: Video) {
         // No context before the app is initialized (GlobalPreferences)
-        val context = GlobalPreferences.context() ?: return
+        val context = GlobalPreferencesEntryPoint.context() ?: return
 
         if (video.percentWatched == -1f) {
             val state = VideoStateServiceEntryPoint.from(context).getByVideoId(video.videoId)
@@ -693,7 +695,7 @@ class VideoGroup {
     private fun isServiceHidden(video: Video): Boolean {
         val mediaItem = video.mediaItem ?: return false
         // No context before the app is initialized (GlobalPreferences)
-        if (mediaItem.contentFlags == 0 || GlobalPreferences.context() == null) {
+        if (mediaItem.contentFlags == 0 || GlobalPreferencesEntryPoint.context() == null) {
             return false
         }
 
@@ -715,7 +717,7 @@ class VideoGroup {
 
     private fun isChannelBlocked(video: Video): Boolean {
         // No context before the app is initialized (GlobalPreferences)
-        val context = GlobalPreferences.context()
+        val context = GlobalPreferencesEntryPoint.context()
         if (video.isChapter || context == null) {
             return false
         }
@@ -746,7 +748,7 @@ class VideoGroup {
             return false
         }
 
-        return NotInterestedManagerEntryPoint.from(GlobalPreferences.context()).isHidden(video)
+        return NotInterestedManagerEntryPoint.from(GlobalPreferencesEntryPoint.context()).isHidden(video)
     }
 
     /**
@@ -754,7 +756,7 @@ class VideoGroup {
      */
     private fun isHiddenWithMenu(video: Video): Boolean {
         // No context before the app is initialized (GlobalPreferences)
-        val context = GlobalPreferences.context()
+        val context = GlobalPreferencesEntryPoint.context()
         if (!isHideableCard(video) || context == null) {
             return false
         }
@@ -815,7 +817,7 @@ class VideoGroup {
         }
 
         val section = getAiSListSection()
-        val manager = AiSListEntryPoint.from(GlobalPreferences.context())
+        val manager = AiSListEntryPoint.from(GlobalPreferencesEntryPoint.context())
 
         if (!manager.isSectionEnabled(section)) {
             return false
@@ -858,11 +860,11 @@ class VideoGroup {
     private fun isHiddenCategory(video: Video): Boolean {
         val videoId = video.videoId
         // No context before the app is initialized (GlobalPreferences)
-        if (video.isChapter || videoId == null || GlobalPreferences.context() == null) {
+        if (video.isChapter || videoId == null || GlobalPreferencesEntryPoint.context() == null) {
             return false
         }
 
-        val manager = VideoCategoryEntryPoint.from(GlobalPreferences.context())
+        val manager = VideoCategoryEntryPoint.from(GlobalPreferencesEntryPoint.context())
 
         if (!manager.isGroupEnabled(getType())) {
             return false
@@ -884,11 +886,11 @@ class VideoGroup {
     private fun addShortsDate(video: Video) {
         val videoId = video.videoId
         // No context before the app is initialized (GlobalPreferences)
-        if (video.isChapter || videoId == null || GlobalPreferences.context() == null) {
+        if (video.isChapter || videoId == null || GlobalPreferencesEntryPoint.context() == null) {
             return
         }
 
-        ShortsDateManagerEntryPoint.from(GlobalPreferences.context()).addDate(video)
+        ShortsDateManagerEntryPoint.from(GlobalPreferencesEntryPoint.context()).addDate(video)
     }
 
     /**
@@ -898,7 +900,7 @@ class VideoGroup {
     private fun isHiddenChannelGroupChannel(video: Video): Boolean {
         val area = getChannelGroupFilterArea()
         val subscribedArea = getSubscribedFilterArea()
-        val context = GlobalPreferences.context()
+        val context = GlobalPreferencesEntryPoint.context()
 
         // No context before the app is initialized (GlobalPreferences)
         if (video.isChapter || video.videoId == null || (area == -1 && subscribedArea == -1) || context == null) {
@@ -954,7 +956,7 @@ class VideoGroup {
      * A live stream is left alone.
      */
     private fun isWatchedInChannelGroup(video: Video): Boolean {
-        val context = GlobalPreferences.context()
+        val context = GlobalPreferencesEntryPoint.context()
         // No context before the app is initialized (GlobalPreferences)
         if (video.isChapter || video.videoId == null || video.isLive || !isChannelGroup() || context == null
             || !ChannelGroupFilterDataEntryPoint.from(context).isWatchedHidden()
@@ -996,7 +998,7 @@ class VideoGroup {
      * (see isOpenedVideoSection). A live stream is left alone.
      */
     private fun isHiddenOpened(video: Video): Boolean {
-        val context = GlobalPreferences.context()
+        val context = GlobalPreferencesEntryPoint.context()
         // No context before the app is initialized (GlobalPreferences)
         if (video.isChapter || video.videoId == null || video.isLive || context == null
             || !OpenedVideosDataEntryPoint.from(context).isHidden || !isOpenedVideoSection()
@@ -1034,7 +1036,7 @@ class VideoGroup {
      */
     private fun getStateInApp(video: Video): State? {
         // No context before the app is initialized (GlobalPreferences)
-        val context = GlobalPreferences.context() ?: return null
+        val context = GlobalPreferencesEntryPoint.context() ?: return null
 
         return VideoStateServiceEntryPoint.from(context).getByVideoId(video.videoId)
     }
@@ -1045,7 +1047,7 @@ class VideoGroup {
      */
     private fun isOld(video: Video): Boolean {
         // No context before the app is initialized (GlobalPreferences)
-        val context = GlobalPreferences.context()
+        val context = GlobalPreferencesEntryPoint.context()
         if (video.isChapter || video.videoId == null || getSection() == null || context == null) {
             return false
         }
@@ -1061,7 +1063,7 @@ class VideoGroup {
         val isChannelCard = video.isChannel() || (video.videoId == null && video.itemType == MediaItem.TYPE_CHANNEL)
 
         // No context before the app is initialized (GlobalPreferences)
-        val context = GlobalPreferences.context()
+        val context = GlobalPreferencesEntryPoint.context()
         if (getType() != MediaGroup.TYPE_CHANNEL || !isChannelCard || context == null) {
             return false
         }
@@ -1082,7 +1084,7 @@ class VideoGroup {
         val sectionId = getFilterSectionId(video)
 
         // No context before the app is initialized (GlobalPreferences)
-        val context = GlobalPreferences.context()
+        val context = GlobalPreferencesEntryPoint.context()
         if (video.isChapter || video.videoId == null || sectionId == -1 || context == null) {
             return false
         }
@@ -1114,7 +1116,7 @@ class VideoGroup {
      * The card follows the changes made after (see refilter and WatchLaterManager.OnChanged).
      */
     private fun isHiddenWatchLater(video: Video): Boolean {
-        if (!isWatchLaterCard(video) || !WatchLaterEntryPoint.from(GlobalPreferences.context()).contains(video.videoId)) {
+        if (!isWatchLaterCard(video) || !WatchLaterEntryPoint.from(GlobalPreferencesEntryPoint.context()).contains(video.videoId)) {
             return false
         }
 
@@ -1135,7 +1137,7 @@ class VideoGroup {
         val sectionId = getFilterSectionId(video)
 
         // No context before the app is initialized (GlobalPreferences)
-        if (!isHideableCard(video) || sectionId == -1 || GlobalPreferences.context() == null) {
+        if (!isHideableCard(video) || sectionId == -1 || GlobalPreferencesEntryPoint.context() == null) {
             return false
         }
 
@@ -1143,14 +1145,14 @@ class VideoGroup {
             return false
         }
 
-        return WatchLaterEntryPoint.from(GlobalPreferences.context()).isEnabled(sectionId)
+        return WatchLaterEntryPoint.from(GlobalPreferencesEntryPoint.context()).isEnabled(sectionId)
     }
 
     /**
      * Hidden rather than marked, when it's in Watch later
      */
     private fun isHiddenInWatchLater(video: Video): Boolean =
-        WatchLaterEntryPoint.from(GlobalPreferences.context()).isHidden(getFilterSectionId(video))
+        WatchLaterEntryPoint.from(GlobalPreferencesEntryPoint.context()).isHidden(getFilterSectionId(video))
                 && !isExcludedChannel(FilterExclusionData.FILTER_WATCH_LATER, video)
 
     /**
@@ -1160,11 +1162,11 @@ class VideoGroup {
         val sectionId = getFilterSectionId(video)
 
         // No context before the app is initialized (GlobalPreferences)
-        if (!video.isShow || sectionId == -1 || GlobalPreferences.context() == null) {
+        if (!video.isShow || sectionId == -1 || GlobalPreferencesEntryPoint.context() == null) {
             return false
         }
 
-        val data = ShowsDataEntryPoint.from(GlobalPreferences.context())
+        val data = ShowsDataEntryPoint.from(GlobalPreferencesEntryPoint.context())
 
         if (!data.isEnabled(sectionId)) {
             return false
@@ -1188,13 +1190,13 @@ class VideoGroup {
      */
     private fun isHiddenMembers(video: Video): Boolean {
         // No context before the app is initialized (GlobalPreferences)
-        if (video.isChapter || video.membersLabel == null || GlobalPreferences.context() == null) {
+        if (video.isChapter || video.membersLabel == null || GlobalPreferencesEntryPoint.context() == null) {
             return false
         }
 
         MembersVideos.add(video.videoId)
         val sectionId = getFilterSectionId()
-        val data = MembersDataEntryPoint.from(GlobalPreferences.context())
+        val data = MembersDataEntryPoint.from(GlobalPreferencesEntryPoint.context())
 
         if (data.isHidingEnabledIn(sectionId)) {
             return true
@@ -1215,11 +1217,11 @@ class VideoGroup {
         val sectionId = getFilterSectionId(video)
 
         // No context before the app is initialized (GlobalPreferences)
-        if (video.isChapter || video.videoId == null || video.isUpcoming || sectionId == -1 || GlobalPreferences.context() == null) {
+        if (video.isChapter || video.videoId == null || video.isUpcoming || sectionId == -1 || GlobalPreferencesEntryPoint.context() == null) {
             return false
         }
 
-        val data = StreamedDataEntryPoint.from(GlobalPreferences.context())
+        val data = StreamedDataEntryPoint.from(GlobalPreferencesEntryPoint.context())
 
         if (!data.isEnabled(sectionId) || (!video.isLive && !isStreamed(video))) {
             return false
@@ -1242,14 +1244,14 @@ class VideoGroup {
      * The date on the card says it, or a lookup found it (see StreamedManager)
      */
     private fun isStreamed(video: Video): Boolean =
-        CompactInfo.isStreamed(video.getSecondTitle()) || StreamedManagerEntryPoint.from(GlobalPreferences.context()).isStreamed(video.videoId)
+        CompactInfo.isStreamed(video.getSecondTitle()) || StreamedManagerEntryPoint.from(GlobalPreferencesEntryPoint.context()).isStreamed(video.videoId)
 
     /**
      * The channel of the video is excluded from the hiding of the filter (see FilterExclusionData): the video is marked instead
      * @param filter one of FilterExclusionData.FILTER_*
      */
     private fun isExcludedChannel(filter: Int, video: Video): Boolean =
-        FilterExclusionDataEntryPoint.from(GlobalPreferences.context()).isExcluded(filter, video.channelId, video.getAuthor())
+        FilterExclusionDataEntryPoint.from(GlobalPreferencesEntryPoint.context()).isExcluded(filter, video.channelId, video.getAuthor())
 
     /**
      * Excluded as a whole or by one of its channels: the card only has "X and Y" (see CollaborationManager.getChannelNames)
@@ -1259,7 +1261,7 @@ class VideoGroup {
             return true
         }
 
-        val data = FilterExclusionDataEntryPoint.from(GlobalPreferences.context())
+        val data = FilterExclusionDataEntryPoint.from(GlobalPreferencesEntryPoint.context())
 
         for (name in CollaborationManager.getChannelNames(author)) {
             if (data.isExcluded(FilterExclusionData.FILTER_COLLABORATIONS, null, name)) {
@@ -1296,11 +1298,11 @@ class VideoGroup {
     private fun getTopChannelsMode(): Int {
         // No context before the app is initialized (GlobalPreferences)
         val section = getSection()
-        if (!mIsChannelRow || section == null || GlobalPreferences.context() == null) {
+        if (!mIsChannelRow || section == null || GlobalPreferencesEntryPoint.context() == null) {
             return SectionFilterData.MODE_SHOW
         }
 
-        return TopChannelsDataEntryPoint.from(GlobalPreferences.context()).getMode(section.id)
+        return TopChannelsDataEntryPoint.from(GlobalPreferencesEntryPoint.context()).getMode(section.id)
     }
 
     /**
@@ -1322,11 +1324,11 @@ class VideoGroup {
     private fun getExploreTopicsMode(): Int {
         // No context before the app is initialized (GlobalPreferences)
         val section = getSection()
-        if (!mIsSearchTopicRow || section == null || GlobalPreferences.context() == null) {
+        if (!mIsSearchTopicRow || section == null || GlobalPreferencesEntryPoint.context() == null) {
             return SectionFilterData.MODE_SHOW
         }
 
-        return ExploreTopicsDataEntryPoint.from(GlobalPreferences.context()).getMode(section.id)
+        return ExploreTopicsDataEntryPoint.from(GlobalPreferencesEntryPoint.context()).getMode(section.id)
     }
 
     /**
@@ -1334,11 +1336,11 @@ class VideoGroup {
      */
     fun hasHiddenKeyword(video: Video): Boolean {
         // No context before the app is initialized (GlobalPreferences)
-        if (video.isChapter || video.videoId == null || GlobalPreferences.context() == null) {
+        if (video.isChapter || video.videoId == null || GlobalPreferencesEntryPoint.context() == null) {
             return false
         }
 
-        val data = KeywordFilterDataEntryPoint.from(GlobalPreferences.context())
+        val data = KeywordFilterDataEntryPoint.from(GlobalPreferencesEntryPoint.context())
 
         if (data.isEmpty || !KeywordFilter.isSupportedSection(getAiSListSection())) {
             return false

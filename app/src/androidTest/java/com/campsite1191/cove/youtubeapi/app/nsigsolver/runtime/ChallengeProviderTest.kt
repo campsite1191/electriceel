@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.app.nsigsolver.runtime
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import androidx.test.platform.app.InstrumentationRegistry
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.impl.V8ChallengeProvider
@@ -83,7 +85,7 @@ internal class ChallengeProviderTest {
 
     @Before
     fun setUp() {
-        GlobalPreferences.instance(InstrumentationRegistry.getInstrumentation().context)
+        GlobalPreferencesEntryPoint.from(InstrumentationRegistry.getInstrumentation().context)
     }
 
     @Test

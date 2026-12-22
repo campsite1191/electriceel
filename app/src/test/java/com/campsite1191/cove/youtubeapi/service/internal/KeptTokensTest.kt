@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.service.internal
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import com.google.gson.Gson
 import com.campsite1191.cove.media.googlecommon.common.models.auth.AuthHeader
 import com.campsite1191.cove.util.prefs.GlobalPreferences
@@ -24,7 +26,7 @@ class KeptTokensTest {
 
     @Before
     fun setUp() {
-        GlobalPreferences.instance(RuntimeEnvironment.getApplication())
+        GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
     }
 
     @After

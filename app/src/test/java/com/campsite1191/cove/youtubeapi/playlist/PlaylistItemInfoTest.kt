@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.playlist
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.util.helpers.Helpers
@@ -41,7 +43,7 @@ class PlaylistItemInfoTest {
 
     @Before
     fun setUp() {
-        GlobalPreferences.instance(RuntimeEnvironment.getApplication())
+        GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
         PlaylistGroupServiceImpl.onDataSynced("")
         mDefaultLocale = Locale.getDefault()
         Locale.setDefault(Locale.US)

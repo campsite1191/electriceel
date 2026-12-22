@@ -1,5 +1,7 @@
 package com.campsite1191.cove.presenter;
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint;
+
 import android.app.Activity;
 
 import androidx.annotation.Nullable;
@@ -68,7 +70,7 @@ public class ChannelUploadsPresenterSearchTest {
 
     @Before
     public void setUp() {
-        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
+        GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication());
         ShadowToast.reset();
 
         mView = Robolectric.buildActivity(FakeView.class).setup().get();

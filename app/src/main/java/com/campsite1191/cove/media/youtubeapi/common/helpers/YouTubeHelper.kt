@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.googlecommon.common.helpers
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import android.net.Uri
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
@@ -122,7 +124,7 @@ object YouTubeHelper {
             mediaGroup.setAllMediaItems(null)
         }
 
-        if (GlobalPreferences.isInitialized()) {
+        if (GlobalPreferencesEntryPoint.isInitialized()) {
             val type = mediaGroup.type
 
             for (mediaItem in mediaItems) {

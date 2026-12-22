@@ -1,5 +1,7 @@
 package com.campsite1191.cove.manager;
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint;
+
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem;
 import com.campsite1191.cove.util.prefs.GlobalPreferences;
@@ -35,7 +37,7 @@ import static org.junit.Assert.assertTrue;
 public class SectionSearchTest {
     @Before
     public void setUp() {
-        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
+        GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 
     /**

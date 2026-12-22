@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo;
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint;
+
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -33,7 +35,7 @@ public abstract class BaseVideoInfoApiTest {
     private AppService mAppService;
 
     protected void initBase() {
-        GlobalPreferences.instance(InstrumentationRegistry.getInstrumentation().getContext());
+        GlobalPreferencesEntryPoint.from(InstrumentationRegistry.getInstrumentation().getContext());
         mService = RetrofitHelper.create(VideoInfoApi.class);
         mAppService = AppService.instance();
     }

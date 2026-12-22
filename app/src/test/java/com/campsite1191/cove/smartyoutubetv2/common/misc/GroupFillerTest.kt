@@ -1,5 +1,7 @@
 package com.campsite1191.cove.manager
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import android.content.Context
 import com.campsite1191.cove.config.prefs.KeywordFilterData
 import com.campsite1191.cove.di.KeywordFilterDataEntryPoint
@@ -45,8 +47,7 @@ class GroupFillerTest {
     @Before
     fun setUp() {
         val context: Context = RuntimeEnvironment.getApplication()
-        GlobalPreferences.sInstance = null
-        GlobalPreferences.instance(context)
+        GlobalPreferencesEntryPoint.from(context)
         mKeywordData = KeywordFilterDataEntryPoint.from(context)
         clearKeywords()
     }

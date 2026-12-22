@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.videocategory
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import android.util.Log
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CacheService
@@ -89,7 +91,7 @@ internal object PublishedDates {
     }
 
     private fun load(): String? {
-        if (!GlobalPreferences.isInitialized()) {
+        if (!GlobalPreferencesEntryPoint.isInitialized()) {
             return null
         }
 
@@ -102,7 +104,7 @@ internal object PublishedDates {
     }
 
     private fun save() {
-        if (!GlobalPreferences.isInitialized()) {
+        if (!GlobalPreferencesEntryPoint.isInitialized()) {
             return
         }
 

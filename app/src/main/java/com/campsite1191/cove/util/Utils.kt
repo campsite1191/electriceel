@@ -1,5 +1,7 @@
 package com.campsite1191.cove.util
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
 
 import com.campsite1191.cove.di.GeneralDataEntryPoint
@@ -942,7 +944,7 @@ class Utils {
          */
         @JvmStatic
         fun isHdrUndecodable(mediaTrack: MediaTrack): Boolean {
-            return isHdrUndecodable(GlobalPreferences.context(), mediaTrack)
+            return isHdrUndecodable(GlobalPreferencesEntryPoint.context(), mediaTrack)
         }
 
         /**
@@ -989,7 +991,7 @@ class Utils {
 
         @JvmStatic
         fun isFormatSupported(mediaTrack: MediaTrack): Boolean {
-            return isFormatSupported(GlobalPreferences.context(), mediaTrack)
+            return isFormatSupported(GlobalPreferencesEntryPoint.context(), mediaTrack)
         }
 
         /**

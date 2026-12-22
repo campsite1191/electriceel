@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.playlistgroups
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import android.icu.text.CompactDecimalFormat
 import android.icu.text.RelativeDateTimeFormatter
 import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
@@ -130,7 +132,7 @@ internal object PlaylistItemInfo {
      */
     fun formatViews(count: Long): String {
         val number = CompactDecimalFormat.getInstance(Locale.getDefault(), CompactDecimalFormat.CompactStyle.SHORT).format(count)
-        val context = if (GlobalPreferences.isInitialized()) GlobalPreferences.sInstance?.context else null
+        val context = GlobalPreferencesEntryPoint.context()
         // Shortened (from 1,000, e.g. "1.2K"), the word goes with the thousands or millions, not with the count: ru "1 тыс.
         // просмотров" for 1,001, never "1 тыс. просмотр"
         val quantity = if (count < 1_000) count.coerceAtLeast(0).toInt() else 1_000

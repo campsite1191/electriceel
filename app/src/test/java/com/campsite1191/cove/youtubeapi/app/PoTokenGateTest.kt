@@ -1,6 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.app
 
-import com.campsite1191.cove.util.prefs.GlobalPreferences
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.TvPoTokenProvider
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.TvPoTokenProvider.Source
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.TvPoTokenProvider.Taken
@@ -588,8 +588,8 @@ class PoTokenGateTest {
      */
     @Test
     fun aNameNotResolvedBeforeTheContextIsSetUpCounts() {
-        val prefs = GlobalPreferences.sInstance
-        GlobalPreferences.sInstance = null
+        val context = GlobalPreferencesEntryPoint.context()
+        GlobalPreferencesEntryPoint.clearContextForTesting()
 
         try {
             attemptEnded(BotGuardRequestException("interpreter www.google.com", UnknownHostException("www.google.com")))
@@ -597,7 +597,9 @@ class PoTokenGateTest {
 
             assertTrue(TvPoTokenProvider.isCoolingDown())
         } finally {
-            GlobalPreferences.sInstance = prefs
+            if (context != null) {
+                GlobalPreferencesEntryPoint.from(context)
+            }
         }
     }
 

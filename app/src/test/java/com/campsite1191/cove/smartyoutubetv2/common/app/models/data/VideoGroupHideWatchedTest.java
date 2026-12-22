@@ -1,5 +1,7 @@
 package com.campsite1191.cove.model;
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint;
+
 import android.content.Context;
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
@@ -44,8 +46,7 @@ public class VideoGroupHideWatchedTest {
     @Before
     public void setUp() {
         Context context = RuntimeEnvironment.getApplication();
-        GlobalPreferences.sInstance = null;
-        GlobalPreferences.instance(context);
+        GlobalPreferencesEntryPoint.from(context);
         mMediaServiceData = MediaServiceData.instance();
         mStateService = VideoStateServiceEntryPoint.from(context);
     }

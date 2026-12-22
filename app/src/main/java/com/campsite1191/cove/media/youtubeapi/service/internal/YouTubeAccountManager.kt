@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.service.internal
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import android.util.Log
 import com.campsite1191.cove.media.googlecommon.common.models.auth.info.AccountInt
 import com.campsite1191.cove.media.googlecommon.service.oauth.YouTubeAccount
@@ -242,7 +244,7 @@ class YouTubeAccountManager private constructor(signInService: YouTubeSignInServ
 
         synchronized(mRestoreLock) {
             // Not stored yet
-            if (mRestored || GlobalPreferences.sInstance == null) {
+            if (mRestored || !GlobalPreferencesEntryPoint.isInitialized()) {
                 return
             }
 
@@ -275,23 +277,25 @@ class YouTubeAccountManager private constructor(signInService: YouTubeSignInServ
     private fun setAccountManagerData(data: String?) {
         // We don't have context, so can't create instance here.
         // Let's hope someone already created one for us.
-        if (GlobalPreferences.sInstance == null) {
+        val context = GlobalPreferencesEntryPoint.context()
+        if (context == null) {
             Log.e(TAG, "GlobalPreferences is null!")
             return
         }
 
-        GlobalPreferences.sInstance!!.setMediaServiceAccountData(data)
+        GlobalPreferencesEntryPoint.from(context).setMediaServiceAccountData(data)
     }
 
     private fun getAccountManagerData(): String? {
         // We don't have context, so can't create instance here.
         // Let's hope someone already created one for us.
-        if (GlobalPreferences.sInstance == null) {
+        val context = GlobalPreferencesEntryPoint.context()
+        if (context == null) {
             Log.e(TAG, "GlobalPreferences is null!")
             return null
         }
 
-        return GlobalPreferences.sInstance!!.getMediaServiceAccountData()
+        return GlobalPreferencesEntryPoint.from(context).getMediaServiceAccountData()
     }
 
     fun init() {

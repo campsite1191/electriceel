@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.formatbuilders.mpdbuilder;
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint;
+
 import com.campsite1191.cove.media.mediaserviceinterfaces.ServiceManager;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem;
@@ -32,7 +34,7 @@ public class YouTubeMPDBuilderTest {
         // Fix temp video url ban
         Thread.sleep(3_000);
 
-        GlobalPreferences.instance(InstrumentationRegistry.getInstrumentation().getContext());
+        GlobalPreferencesEntryPoint.from(InstrumentationRegistry.getInstrumentation().getContext());
         mService = YouTubeServiceManager.instance();
         mService.invalidateCache();
     }

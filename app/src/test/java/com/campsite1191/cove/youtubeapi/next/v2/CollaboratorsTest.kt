@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.next.v2
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import androidx.test.platform.app.InstrumentationRegistry
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
 import com.campsite1191.cove.util.prefs.GlobalPreferences
@@ -24,7 +26,7 @@ class CollaboratorsTest {
     @Before
     fun setUp() {
         ShadowLog.stream = System.out // catch Log class output
-        GlobalPreferences.instance(InstrumentationRegistry.getInstrumentation().context)
+        GlobalPreferencesEntryPoint.from(InstrumentationRegistry.getInstrumentation().context)
     }
 
     /**

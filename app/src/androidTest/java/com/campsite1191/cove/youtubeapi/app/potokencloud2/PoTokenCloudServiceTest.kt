@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.app.potokencloud2
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import androidx.test.platform.app.InstrumentationRegistry
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.tests.TestHelpers
@@ -23,7 +25,7 @@ internal class PoTokenCloudServiceTest {
 
     @Before
     fun setUp() {
-        GlobalPreferences.instance(InstrumentationRegistry.getInstrumentation().context)
+        GlobalPreferencesEntryPoint.from(InstrumentationRegistry.getInstrumentation().context)
         api = RetrofitHelper.create(PoTokenCloudApi::class.java)
     }
 

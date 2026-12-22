@@ -1,5 +1,7 @@
 package com.campsite1191.cove.manager;
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint;
+
 import com.campsite1191.cove.di.PlayerDataEntryPoint;
 
 import android.content.Context;
@@ -43,10 +45,8 @@ public class MusicAutoplayManagerTest {
     @Before
     public void setUp() {
         Context context = getContext();
-        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
-        // per application, so a stale context would resolve another manager than the one injected here.
-        GlobalPreferences.sInstance = null;
-        GlobalPreferences.instance(context);
+        // Reaches this test application's graph: the legacy static helpers keep its context.
+        GlobalPreferencesEntryPoint.from(context);
         // AppPrefs outlives the test, so do the saved values
         mPlaybackMode = PlayerDataEntryPoint.from(context).getPlaybackMode();
         mIsEnabled = getData().isEnabled();

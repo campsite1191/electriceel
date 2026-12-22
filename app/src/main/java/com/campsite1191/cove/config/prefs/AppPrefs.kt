@@ -1,5 +1,7 @@
 package com.campsite1191.cove.config.prefs
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.text.TextUtils
@@ -106,7 +108,7 @@ class AppPrefs private constructor(context: Context) : SharedPreferencesBase(con
      */
     private fun initAccountProfile() {
         // The accounts are kept in it
-        GlobalPreferences.instance(context)
+        GlobalPreferencesEntryPoint.from(context)
 
         copySharedProfiles(mediaServiceManager.getAccounts())
 

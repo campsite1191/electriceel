@@ -1,5 +1,7 @@
 package com.campsite1191.cove.ui.modern.browse
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import androidx.leanback.widget.PresenterSelector
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.model.VideoGroup
@@ -69,7 +71,7 @@ class ShelfListModel(
                     }
                 }
 
-                GlobalPreferences.context()?.let { ShownVideoFilterEntryPoint.from(it).apply() }
+                GlobalPreferencesEntryPoint.context()?.let { ShownVideoFilterEntryPoint.from(it).apply() }
                 return
             }
             VideoGroup.ACTION_REMOVE_AUTHOR -> {

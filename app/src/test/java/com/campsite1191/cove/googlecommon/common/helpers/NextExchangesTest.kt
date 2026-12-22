@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.googlecommon.common.helpers
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import android.os.SystemClock
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import okhttp3.Connection
@@ -41,7 +43,7 @@ class NextExchangesTest {
 
     @Before
     fun setUp() {
-        GlobalPreferences.instance(RuntimeEnvironment.getApplication())
+        GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
         NextExchanges.setListener { told.add(it) }
         NextExchanges.begin()
     }

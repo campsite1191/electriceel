@@ -1,5 +1,7 @@
 package com.campsite1191.cove.manager;
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint;
+
 import android.content.Context;
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
@@ -39,8 +41,7 @@ public class KeywordFilterTest {
     @Before
     public void setUp() {
         Context context = RuntimeEnvironment.getApplication();
-        GlobalPreferences.sInstance = null;
-        GlobalPreferences.instance(context);
+        GlobalPreferencesEntryPoint.from(context);
         mData = KeywordFilterDataEntryPoint.from(context);
         clearKeywords();
     }

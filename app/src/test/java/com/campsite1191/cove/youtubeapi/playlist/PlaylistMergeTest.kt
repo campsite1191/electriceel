@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.playlist
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.util.helpers.Helpers
@@ -30,7 +32,7 @@ class PlaylistMergeTest {
 
     @Before
     fun setUp() {
-        GlobalPreferences.instance(RuntimeEnvironment.getApplication())
+        GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
         PlaylistGroupServiceImpl.onDataSynced("")
     }
 

@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.channelgroups
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.prefs.GlobalPreferences
@@ -23,7 +25,7 @@ import org.robolectric.RuntimeEnvironment
 class ChannelGroupIdsTest {
     @Before
     fun setUp() {
-        GlobalPreferences.instance(RuntimeEnvironment.getApplication())
+        GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
         ChannelGroupServiceImpl.exportData("")
     }
 

@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo.V2
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import com.campsite1191.cove.media.googlecommon.common.locale.LocaleManager
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CacheService
@@ -23,7 +25,7 @@ class TranslationLanguagesCacheTest {
 
     @Before
     fun setUp() {
-        GlobalPreferences.instance(RuntimeEnvironment.getApplication())
+        GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
         language = LocaleManager.instance().getLanguage()
         LocaleManager.instance().setLanguage("en")
     }

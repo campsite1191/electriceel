@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.videocategory
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CacheService
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CachedData
@@ -22,7 +24,7 @@ class PublishedDatesTest {
 
     @Before
     fun setUp() {
-        GlobalPreferences.instance(RuntimeEnvironment.getApplication())
+        GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
         PublishedDates.clearForTesting()
         PublishedDates.resetForTesting(::lookUp)
     }

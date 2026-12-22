@@ -1,5 +1,7 @@
 package com.campsite1191.cove.manager
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import android.content.Context
 import android.os.SystemClock
 import android.util.Log
@@ -633,7 +635,7 @@ class MediaServiceManager @Inject constructor(
         @JvmStatic
         fun getFormatInfoObserve(videoId: String?): Flow<MediaItemFormatInfo> {
             val service = YouTubeServiceManager.instance()
-            val context = GlobalPreferences.context()
+            val context = GlobalPreferencesEntryPoint.context()
 
             service.allowRestrictedVideos(context == null || !GeneralDataEntryPoint.from(context).isChildModeEnabled)
 
@@ -647,7 +649,7 @@ class MediaServiceManager @Inject constructor(
         @JvmStatic
         fun getFormatInfoObserveNow(videoId: String?): Flow<MediaItemFormatInfo> {
             val service = YouTubeServiceManager.instance()
-            val context = GlobalPreferences.context()
+            val context = GlobalPreferencesEntryPoint.context()
 
             service.allowRestrictedVideos(context == null || !GeneralDataEntryPoint.from(context).isChildModeEnabled)
             val itemService = service.getMediaItemService()

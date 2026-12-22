@@ -1,24 +1,23 @@
 package com.campsite1191.cove.util.prefs
 
-import android.annotation.SuppressLint
 import android.content.Context
-import java.util.concurrent.CopyOnWriteArrayList
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class GlobalPreferences private constructor(context: Context?) :
+/**
+ * The settings shared by every account: the media service data, the OAuth2 data and the content block server.
+ * Inject it where Hilt makes the caller; the legacy static helpers reach it through
+ * [com.campsite1191.cove.di.GlobalPreferencesEntryPoint].
+ */
+@Singleton
+class GlobalPreferences @Inject constructor(@ApplicationContext context: Context) :
     SharedPreferencesBase(context, SHARED_PREFERENCES_NAME) {
     var recommendedPlaylistType: String?
         get() = getString(RECOMMENDED_PLAYLIST_TYPE, PLAYLIST_TYPE_RECOMMENDATIONS)
         set(type) {
             putString(RECOMMENDED_PLAYLIST_TYPE, type)
         }
-
-    //public String getMediaServiceAccountData() {
-    //    return getString(MEDIA_SERVICE_ACCOUNT_DATA, null);
-    //}
-    //
-    //public void setMediaServiceAccountData(String data) {
-    //    putString(MEDIA_SERVICE_ACCOUNT_DATA, data);
-    //}
 
     fun getMediaServiceAccountData(): String? {
         return getData(MEDIA_SERVICE_ACCOUNT_DATA)
@@ -28,14 +27,6 @@ class GlobalPreferences private constructor(context: Context?) :
         setData(MEDIA_SERVICE_ACCOUNT_DATA, data)
     }
 
-    //public String getOAuth2AccountData() {
-    //    return getString(OAUTH2_ACCOUNT_DATA, null);
-    //}
-    //
-    //public void setOAuth2AccountData(String data) {
-    //    putString(OAUTH2_ACCOUNT_DATA, data);
-    //}
-
     fun getOAuth2AccountData(): String? {
         return getData(OAUTH2_ACCOUNT_DATA)
     }
@@ -43,14 +34,6 @@ class GlobalPreferences private constructor(context: Context?) :
     fun setOAuth2AccountData(data: String?) {
         setData(OAUTH2_ACCOUNT_DATA, data)
     }
-
-    //public String getMediaServiceData() {
-    //    return getString(MEDIA_SERVICE_DATA, null);
-    //}
-    //
-    //public void setMediaServiceData(String data) {
-    //    putString(MEDIA_SERVICE_DATA, data);
-    //}
 
     fun getMediaServiceData(): String? {
         return getData(MEDIA_SERVICE_DATA)
@@ -77,53 +60,11 @@ class GlobalPreferences private constructor(context: Context?) :
         const val PLAYLIST_TYPE_RECOMMENDATIONS = "playlist_type_recommendations"
         const val PLAYLIST_TYPE_SUBSCRIPTIONS = "playlist_type_subscriptions"
         const val PLAYLIST_TYPE_HISTORY = "playlist_type_history"
-        @field:SuppressLint("StaticFieldLeak")
-        @JvmField
-        var sInstance: GlobalPreferences? = null
         private val SHARED_PREFERENCES_NAME = GlobalPreferences::class.java.name
         private const val MEDIA_SERVICE_ACCOUNT_DATA = "media_service_account_data"
         private const val OAUTH2_ACCOUNT_DATA = "oauth2_account_data"
         private const val MEDIA_SERVICE_DATA = "media_service_data"
         private const val RECOMMENDED_PLAYLIST_TYPE = "recommended_playlist_type"
         private const val CONTENT_BLOCK_ALT_SERVER = "content_block_alt_server"
-        private val sCallbacks: MutableList<Runnable?> = CopyOnWriteArrayList() // fix ConcurrentModificationException
-
-        @JvmStatic
-        fun instance(context: Context?): GlobalPreferences {
-            var result = sInstance
-            if (result == null) {
-                result = GlobalPreferences(context!!.getApplicationContext())
-                sInstance = result
-
-                for (callback in sCallbacks) {
-                    Thread(callback).start() // fix network on main thread exception
-                }
-
-                // make callbacks garbage collected
-                sCallbacks.clear()
-            }
-
-            return result
-        }
-
-        @JvmStatic
-        fun setOnInit(callback: Runnable?) {
-            // Fix lost account after reboot bug
-            if (sInstance == null) {
-                sCallbacks.add(callback)
-            } else {
-                Thread(callback).start() // fix network on main thread exception
-            }
-        }
-
-        @JvmStatic
-        fun isInitialized(): Boolean {
-            return sInstance?.context != null
-        }
-
-        @JvmStatic
-        fun context(): Context? {
-            return sInstance?.context
-        }
     }
 }

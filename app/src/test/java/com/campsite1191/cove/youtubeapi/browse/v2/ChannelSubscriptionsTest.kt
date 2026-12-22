@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.browse.v2
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import co.infinum.retromock.meta.Mock
 import co.infinum.retromock.meta.MockBehavior
 import co.infinum.retromock.meta.MockResponse
@@ -40,7 +42,7 @@ class ChannelSubscriptionsTest {
 
     @Before
     fun setUp() {
-        GlobalPreferences.instance(RuntimeEnvironment.getApplication())
+        GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
         mApi = TimeWalkingSubscriptionsApi(FIRST_TIME, STEP_S)
         mService = BrowseService2().apply { setBrowseApi(mApi) }
     }

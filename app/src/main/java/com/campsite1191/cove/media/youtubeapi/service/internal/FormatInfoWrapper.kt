@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.service.internal
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import android.net.Uri
 import android.os.SystemClock
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
@@ -1036,7 +1038,7 @@ internal object FormatInfoWrapper {
     }
 
     private fun persistFormatInfoType(formatInfo: MediaItemFormatInfo?) {
-        if (!GlobalPreferences.isInitialized()) {
+        if (!GlobalPreferencesEntryPoint.isInitialized()) {
             return
         }
 

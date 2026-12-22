@@ -1,5 +1,7 @@
 package com.campsite1191.cove.manager;
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint;
+
 import android.content.Context;
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
@@ -111,10 +113,8 @@ public class HiddenVideoResolverTest {
 
     @Before
     public void setUp() {
-        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
-        // per application, so a stale context would resolve another manager than the one injected here.
-        GlobalPreferences.sInstance = null;
-        GlobalPreferences.instance(mContext);
+        // Reaches this test application's graph: the legacy static helpers keep its context.
+        GlobalPreferencesEntryPoint.from(mContext);
         mMembershipManager = new MembershipManager(mContext, () -> MembersDataEntryPoint.from(mContext));
         mCollaborationManager = CollaborationManagerEntryPoint.from(mContext);
         mHiddenVideoResolver = new HiddenVideoResolver(mContext, StreamedManagerEntryPoint.from(mContext), ShortsDateManagerEntryPoint.from(mContext), mMembershipManager, mCollaborationManager, () -> MembersDataEntryPoint.from(mContext), () -> ChannelGroupFilterDataEntryPoint.from(mContext));

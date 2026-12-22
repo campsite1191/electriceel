@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.actions
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import com.google.gson.Gson
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata.Companion.LIKE_STATUS_DISLIKE
@@ -26,7 +28,7 @@ class RecentRatingsMetadataTest {
 
     @Before
     fun setUp() {
-        GlobalPreferences.instance(RuntimeEnvironment.getApplication())
+        GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
         ratings = ActionsServiceWrapper.instance().mRecentRatings
     }
 

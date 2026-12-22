@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.track;
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint;
+
 import com.campsite1191.cove.util.prefs.GlobalPreferences;
 import com.campsite1191.cove.media.youtubeapi.app.AppService;
 import com.campsite1191.cove.media.youtubeapi.browse.v1.BrowseService;
@@ -36,7 +38,7 @@ public class TrackingApiTest {
         // Fix temp video url ban
         Thread.sleep(3_000);
 
-        GlobalPreferences.instance(InstrumentationRegistry.getInstrumentation().getContext());
+        GlobalPreferencesEntryPoint.from(InstrumentationRegistry.getInstrumentation().getContext());
         mTrackingApi = RetrofitHelper.create(TrackingApi.class);
         mAppService = AppService.instance();
         mVideoInfoService = VideoInfoService.instance();

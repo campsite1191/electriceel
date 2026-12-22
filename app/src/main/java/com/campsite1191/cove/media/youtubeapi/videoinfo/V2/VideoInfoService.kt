@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo.V2
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import android.os.SystemClock
 import android.text.TextUtils
 import android.util.Log
@@ -415,7 +417,7 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
             val walls = getWalls()
             walls[client] = System.currentTimeMillis() + WALL_SKIP_MS
 
-            if (GlobalPreferences.isInitialized()) {
+            if (GlobalPreferencesEntryPoint.isInitialized()) {
                 VideoInfoServiceBase.getData().setAttestationWalls(writeWalls(walls))
             }
         }
@@ -512,7 +514,7 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
         synchronized(mWallLock) {
             getWalls().clear()
 
-            if (GlobalPreferences.isInitialized()) {
+            if (GlobalPreferencesEntryPoint.isInitialized()) {
                 VideoInfoServiceBase.getData().setAttestationWalls(null)
             }
         }
@@ -520,7 +522,7 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
 
     private fun getWalls(): MutableMap<AppClient, Long> {
         if (mWalls == null) {
-            mWalls = readWalls(if (GlobalPreferences.isInitialized()) VideoInfoServiceBase.getData().getAttestationWalls() else null)
+            mWalls = readWalls(if (GlobalPreferencesEntryPoint.isInitialized()) VideoInfoServiceBase.getData().getAttestationWalls() else null)
         }
 
         return mWalls!!
@@ -1160,7 +1162,7 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
     }
 
     private fun persistVideoInfoType() {
-        if (!GlobalPreferences.isInitialized()) {
+        if (!GlobalPreferencesEntryPoint.isInitialized()) {
             return
         }
 

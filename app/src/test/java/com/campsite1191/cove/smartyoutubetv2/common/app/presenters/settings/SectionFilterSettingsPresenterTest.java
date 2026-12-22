@@ -1,5 +1,7 @@
 package com.campsite1191.cove.config.presenters.settings;
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint;
+
 import android.app.Application;
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
@@ -46,10 +48,8 @@ public class SectionFilterSettingsPresenterTest {
     @Before
     public void setUp() {
         mApp = RuntimeEnvironment.getApplication();
-        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
-        // per application, so a stale context would resolve another instance than the one injected here.
-        GlobalPreferences.sInstance = null;
-        GlobalPreferences.instance(mApp);
+        // Reaches this test application's graph: the legacy static helpers keep its context.
+        GlobalPreferencesEntryPoint.from(mApp);
         mData = CollaborationsDataEntryPoint.from(mApp);
         mData.setMode(SectionFilterData.MODE_MARK); // the default
     }

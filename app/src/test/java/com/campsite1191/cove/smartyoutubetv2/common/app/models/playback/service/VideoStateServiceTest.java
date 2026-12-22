@@ -1,5 +1,7 @@
 package com.campsite1191.cove.playback.models.service;
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint;
+
 import com.campsite1191.cove.util.helpers.Helpers;
 import com.campsite1191.cove.model.Video;
 import com.campsite1191.cove.playback.models.service.VideoStateService.State;
@@ -33,10 +35,8 @@ public class VideoStateServiceTest {
 
     @Before
     public void setUp() throws InterruptedException {
-        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
-        // per application, so a stale context would resolve another instance than the one injected here.
-        GlobalPreferences.sInstance = null;
-        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
+        // Reaches this test application's graph: the legacy static helpers keep its context.
+        GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication());
         getPrefs().onAccountChanged(null); // the anonymous account
         clearSaved();
     }

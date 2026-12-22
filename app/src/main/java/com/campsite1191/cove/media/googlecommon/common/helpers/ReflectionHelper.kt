@@ -1,5 +1,7 @@
 package com.campsite1191.cove.media.googlecommon.common.helpers
 
+import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
+
 import android.content.Context
 import com.campsite1191.cove.util.helpers.AppInfoHelpers
 import com.campsite1191.cove.util.helpers.FileHelpers
@@ -70,11 +72,11 @@ object ReflectionHelper {
     @JvmStatic
     fun dumpDebugInfo(type: Class<*>, content: InputStream?) {
         // Thread probably has been interrupted. Do skip.
-        if (content == null || !GlobalPreferences.isInitialized()) {
+        if (content == null || !GlobalPreferencesEntryPoint.isInitialized()) {
             return
         }
 
-        val context = GlobalPreferences.sInstance?.context ?: return
+        val context = GlobalPreferencesEntryPoint.context() ?: return
         val fileName = String.format("%s_%s", type.simpleName, AppInfoHelpers.getAppVersionName(context))
 
         val filesDir: File?
