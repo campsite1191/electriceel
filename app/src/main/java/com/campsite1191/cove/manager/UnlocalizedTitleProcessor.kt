@@ -15,12 +15,13 @@ import kotlinx.coroutines.flow.flatMapMerge
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.Job
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
+import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 class UnlocalizedTitleProcessor(context: Context, onItemReady: BrowseProcessor.OnItemReady) : OnDataChange, BrowseProcessor {
     private val TAG = UnlocalizedTitleProcessor::class.java.simpleName
     private val mOnItemReady: BrowseProcessor.OnItemReady = onItemReady
     private val mItemService: MediaItemService = YouTubeServiceManager.instance().getMediaItemService()
-    private val mMainUIData: MainUIData = MainUIData.instance(context)
+    private val mMainUIData: MainUIData = MainUIDataEntryPoint.from(context)
     private var mIsUnlocalizedTitlesEnabled = false
     private var mResult: Job? = null
 

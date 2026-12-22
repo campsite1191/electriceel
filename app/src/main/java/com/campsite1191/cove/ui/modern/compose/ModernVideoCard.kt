@@ -78,6 +78,7 @@ import com.campsite1191.cove.ui.modern.widgets.CardMetadata
 import com.campsite1191.cove.ui.modern.widgets.ModernVideoCard as LegacyCard
 import com.campsite1191.cove.ui.widgets.embedplayer.EmbedPlayerView
 import kotlinx.coroutines.delay
+import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 private const val PREVIEW_START_DELAY_MS = 2_000L
 private const val PREVIEW_STOP_DELAY_MS = 500L
@@ -111,7 +112,7 @@ fun ModernCard(
     val isTab = kind == LegacyCard.KIND_TAB
     val isPlaylist = kind == LegacyCard.KIND_PLAYLIST
 
-    val mainUiData = remember(context) { MainUIData.instance(context) }
+    val mainUiData = remember(context) { MainUIDataEntryPoint.from(context) }
     val multilineTitle = mainUiData.isCardMultilineTitleEnabled
     val titleAutoScroll = mainUiData.isCardTextAutoScrollEnabled
     val roundedCorners = mainUiData.isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS)

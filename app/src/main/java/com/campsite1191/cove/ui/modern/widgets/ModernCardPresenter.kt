@@ -32,6 +32,7 @@ import java.util.WeakHashMap
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
+import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 /**
  * Binds [Video] items to [ModernVideoCard].<br></br>
@@ -67,12 +68,12 @@ class ModernCardPresenter @JvmOverloads constructor(
         val context = parent.context
 
         if (thumbQuality == -1) {
-            thumbQuality = MainUIData.instance(context).thumbQuality
-            previewType = MainUIData.instance(context).cardPreviewType
-            multilineTitle = MainUIData.instance(context).isCardMultilineTitleEnabled
-            titleAutoScroll = MainUIData.instance(context).isCardTextAutoScrollEnabled
-            titleScrollSpeed = MainUIData.instance(context).cardTextScrollSpeed
-            roundedCorners = MainUIData.instance(context).isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS)
+            thumbQuality = MainUIDataEntryPoint.from(context).thumbQuality
+            previewType = MainUIDataEntryPoint.from(context).cardPreviewType
+            multilineTitle = MainUIDataEntryPoint.from(context).isCardMultilineTitleEnabled
+            titleAutoScroll = MainUIDataEntryPoint.from(context).isCardTextAutoScrollEnabled
+            titleScrollSpeed = MainUIDataEntryPoint.from(context).cardTextScrollSpeed
+            roundedCorners = MainUIDataEntryPoint.from(context).isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS)
         }
 
         val card = LayoutInflater.from(context).inflate(R.layout.video_card, parent, false) as ModernVideoCard

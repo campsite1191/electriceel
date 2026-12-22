@@ -1,30 +1,22 @@
 package com.campsite1191.cove.ui.modern.dialogs
 
 import android.app.Activity
-import android.app.Application
+import android.graphics.drawable.ColorDrawable
 import android.content.res.ColorStateList
+import com.campsite1191.cove.ui.main.MainApplication
 import android.os.Looper
 import android.text.TextUtils
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
-import android.widget.EditText
-import android.widget.ImageView
-import androidx.core.content.ContextCompat
-import androidx.core.widget.ImageViewCompat
-import androidx.core.widget.TextViewCompat
 import com.campsite1191.cove.playback.models.ui.OptionCallback
 import com.campsite1191.cove.playback.models.ui.OptionCategory
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.presenter.AppDialogPresenter
-import com.campsite1191.cove.config.prefs.GradientThemes
-import com.campsite1191.cove.config.prefs.GradientThemes.GradientTheme
 import com.campsite1191.cove.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -37,10 +29,10 @@ import org.robolectric.annotation.ConscryptMode
 
 /**
  * The page of the color schemes (Settings - User interface - Theme): the scheme of the focused tile is behind the page before
- * it's picked, and the whole page is in its tone, the search bar too (#165)
+ * it's picked (#165)
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [31], application = Application::class, qualifiers = "w960dp-h540dp-mdpi")
+@Config(sdk = [31], application = MainApplication::class, qualifiers = "w960dp-h540dp-mdpi")
 // The app's Conscrypt has no native library here, and no TLS is used
 @ConscryptMode(ConscryptMode.Mode.OFF)
 class ModernDialogPageViewTest {
@@ -48,7 +40,7 @@ class ModernDialogPageViewTest {
     private lateinit var presenter: AppDialogPresenter
 
     /**
-     * The page in a dark scheme, as ModernDialogActivity shows it: a tile of a dark scheme, the one in use, and one of a light
+     * The page in the dark scheme, as ModernDialogActivity shows it: a tile of that scheme, the one in use, and one of the OLED
      */
     @Before
     fun setUp() {
@@ -59,8 +51,8 @@ class ModernDialogPageViewTest {
         activity.setContentView(page)
 
         val schemes = ArrayList<OptionItem>()
-        schemes.add(scheme(DARK, false, true))
-        schemes.add(scheme(LIGHT, true, false))
+        schemes.add(scheme(DARK, 1, true))
+        schemes.add(scheme(OLED, 3, false))
         val categories = ArrayList<OptionCategory>()
         categories.add(OptionCategory.radioList("Theme", schemes))
         page.show(categories, "Theme", true, false, false, 0)
@@ -68,29 +60,29 @@ class ModernDialogPageViewTest {
     }
 
     @Test
-    fun searchBarIsInTheToneOfTheSchemePreviewed() {
-        assertBar("As the page opens", false)
+    fun focusedTilePreviewsItsSchemeBehindThePage() {
+        assertBackground("As the page opens", R.color.bg)
 
-        focus(LIGHT)
-        assertBar("A light scheme previewed", true)
+        focus(OLED)
+        assertBackground("An OLED scheme previewed", R.color.bg_oled)
 
         focus(DARK)
-        assertBar("A dark scheme previewed after it", false)
+        assertBackground("The dark scheme previewed after it", R.color.bg)
     }
 
     /**
      * Up from the tiles: the bar has the focus, over the scheme in use again
      */
     @Test
-    fun searchBarIsInTheToneOfTheSchemeInUseOnceThePreviewEnds() {
-        focus(LIGHT)
-        assertBar("A light scheme previewed", true)
+    fun upFromTilesReturnsToTheSchemeInUseAndFocusesSearchBar() {
+        focus(OLED)
+        assertBackground("An OLED scheme previewed", R.color.bg_oled)
 
-        tile(LIGHT).dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_UP))
+        tile(OLED).dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_UP))
         idle()
 
         assertTrue("The field has the focus", page.findViewById<View>(R.id.settings_search_field).hasFocus())
-        assertBar("The preview over", false)
+        assertBackground("The preview over", R.color.bg)
     }
 
     /**
@@ -112,37 +104,10 @@ class ModernDialogPageViewTest {
         assertTrue("In front again", presenter.isDialogShown())
     }
 
-    /**
-     * The field and the history button: the text, the hint, the pill behind them and their icons
-     */
-    private fun assertBar(message: String, light: Boolean) {
-        val field = page.findViewById<EditText>(R.id.settings_search_field)
-        val history = page.findViewById<ImageView>(R.id.settings_search_history_button)
-        val pill = if (light) R.drawable.settings_search_field_light else R.drawable.settings_search_field
-
-        assertEquals(message + ": text", color(if (light) R.color.on_light else com.campsite1191.cove.R.color.white), field.currentTextColor)
-        assertEquals(message + ": hint", color(if (light) R.color.on_light_50 else com.campsite1191.cove.R.color.white_50), field.currentHintTextColor)
-        assertEquals(message + ": field", pill, shadowOf(field.background).createdFromResId)
-        assertEquals(message + ": history button", pill, shadowOf(history.background).createdFromResId)
-        assertIconTint(message + ": search icon", light, TextViewCompat.getCompoundDrawableTintList(field))
-        assertIconTint(message + ": history icon", light, ImageViewCompat.getImageTintList(history))
-    }
-
-    /**
-     * None in the dark tone: the icons' own color (settings_search_icon)
-     */
-    private fun assertIconTint(message: String, light: Boolean, tint: ColorStateList?) {
-        if (!light) {
-            assertNull(message, tint)
-            return
-        }
-
-        assertNotNull(message, tint)
-        assertEquals(message, color(R.color.icon_inactive_light), tint!!.defaultColor)
-    }
-
-    private fun color(resId: Int): Int {
-        return ContextCompat.getColor(page.context, resId)
+    private fun assertBackground(message: String, colorResId: Int) {
+        val color = page.context.getColor(colorResId)
+        val background = page.background as ColorDrawable
+        assertEquals(message + ": background", color, background.color)
     }
 
     private fun focus(name: String) {
@@ -164,23 +129,15 @@ class ModernDialogPageViewTest {
 
     companion object {
         private const val DARK = "Dark scheme"
-        private const val LIGHT = "Light scheme"
+        private const val OLED = "OLED scheme"
 
         /**
-         * A choice of the list of color schemes, as MainUISettingsPresenter makes them: a gradient scheme of that tone, its tile
+         * A choice of the list of color schemes, as MainUISettingsPresenter makes them: a scheme of that id, its tile
          */
-        private fun scheme(name: String, light: Boolean, inUse: Boolean): OptionItem {
+        private fun scheme(name: String, id: Int, inUse: Boolean): OptionItem {
             val item = UiOptionItem.from(name, OptionCallback { }, inUse)
-
-            for (theme in GradientThemes.getAll()) {
-                // Not a picture (Moon): a gradient only
-                if (theme.light == light && theme.imageResId == 0) {
-                    item.setSwatchId(theme.id)
-                    return item
-                }
-            }
-
-            throw AssertionError("No " + (if (light) "light" else "dark") + " gradient scheme")
+            item.setSwatchId(id)
+            return item
         }
 
         private fun idle() {

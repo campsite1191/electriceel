@@ -90,6 +90,7 @@ import okhttp3.Callback
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
+import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 class Utils {
     fun interface ChainProcessor<T> {
@@ -1479,7 +1480,7 @@ class Utils {
             VideoStateService.instance(context)!!.persistNow()
             PlayerData.instance(context).persistNow()
             PlayerTweaksData.instance(context).persistNow()
-            MainUIData.instance(context).persistNow()
+            MainUIDataEntryPoint.from(context).persistNow()
             GeneralData.instance(context).persistNow()
             val mediaServiceData = MediaServiceData.instance()
             mediaServiceData.persistNow()

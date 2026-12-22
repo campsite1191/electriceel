@@ -1,7 +1,7 @@
 package com.campsite1191.cove.ui.modern.browse
 
 import android.app.Activity
-import android.app.Application
+import com.campsite1191.cove.ui.main.MainApplication
 import androidx.leanback.widget.SinglePresenterSelector
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
@@ -19,7 +19,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.ConscryptMode
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [31], application = Application::class, qualifiers = "w960dp-h540dp-mdpi")
+@Config(sdk = [31], application = MainApplication::class, qualifiers = "w960dp-h540dp-mdpi")
 @ConscryptMode(ConscryptMode.Mode.OFF)
 class ModernGridViewTest {
     private class NoOpPresenter : VideoGroupPresenter {

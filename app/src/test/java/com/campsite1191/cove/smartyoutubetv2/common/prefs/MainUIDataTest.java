@@ -152,25 +152,25 @@ public class MainUIDataTest {
     }
 
     /**
-     * A used profile that never saved these settings gets Electric Blue Gradient
+     * A used profile that never saved these settings gets Electric Blue
      */
     @Test
-    public void usedProfileWithoutSettingsIsElectricBlueGradient() {
+    public void usedProfileWithoutSettingsIsElectricBlue() {
         setUsed();
-        MainUIData.resetInstanceForTesting();
+        resetData();
 
-        assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT, getData().getColorScheme().id);
+        assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE, getData().getColorScheme().id);
     }
 
     /**
-     * A saved color scheme stays: Electric Blue isn't turned into its gradient
+     * A saved color scheme stays
      */
     @Test
     public void colorSchemeSavedStays() {
         Object[] data = new Object[33];
         data[3] = MainUIData.COLOR_SCHEME_ELECTRIC_BLUE;
         getPrefs().setProfileData(DATA_KEY, Helpers.mergeData(data));
-        MainUIData.resetInstanceForTesting();
+        resetData();
 
         assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE, getData().getColorScheme().id);
     }
@@ -182,7 +182,7 @@ public class MainUIDataTest {
     public void menuPickedIsKept() {
         getData().setMenuItemDisabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_MARK_AS_WATCHED);
         ShadowLooper.shadowMainLooper().idle();
-        MainUIData.resetInstanceForTesting();
+        resetData();
 
         assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_MARK_AS_WATCHED));
     }
@@ -193,7 +193,7 @@ public class MainUIDataTest {
     @Test
     public void addToPlaylistSortingIsByTitleInSettingsSavedBefore() {
         getPrefs().setProfileData(DATA_KEY, sharedSettings(getData().getColorSchemes().get(0)));
-        MainUIData.resetInstanceForTesting();
+        resetData();
 
         assertEquals(MainUIData.ADD_TO_PLAYLIST_SORTING_NAME, getData().getAddToPlaylistSorting());
     }
@@ -205,7 +205,7 @@ public class MainUIDataTest {
     public void addToPlaylistSortingPickedIsKept() {
         getData().setAddToPlaylistSorting(MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED);
         ShadowLooper.shadowMainLooper().idle();
-        MainUIData.resetInstanceForTesting();
+        resetData();
 
         assertEquals(MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED, getData().getAddToPlaylistSorting());
     }
@@ -216,7 +216,7 @@ public class MainUIDataTest {
     @Test
     public void playlistsSortingIsByTitleInSettingsSavedBefore() {
         getPrefs().setProfileData(DATA_KEY, sharedSettings(getData().getColorSchemes().get(0)));
-        MainUIData.resetInstanceForTesting();
+        resetData();
 
         assertEquals(MainUIData.PLAYLISTS_SORTING_NAME, getData().getPlaylistsSorting());
     }
@@ -229,7 +229,7 @@ public class MainUIDataTest {
         getData().setAddToPlaylistSorting(MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED);
         getData().setPlaylistsSorting(MainUIData.PLAYLISTS_SORTING_LAST_EDITED);
         ShadowLooper.shadowMainLooper().idle();
-        MainUIData.resetInstanceForTesting();
+        resetData();
 
         assertEquals(MainUIData.PLAYLISTS_SORTING_LAST_EDITED, getData().getPlaylistsSorting());
         assertEquals(MainUIData.ADD_TO_PLAYLIST_SORTING_LAST_EDITED, getData().getAddToPlaylistSorting());
@@ -276,7 +276,7 @@ public class MainUIDataTest {
         prefs.copyProfileData(FIRST_ACCOUNT);
 
         // The defaults of an account that had settings of its own
-        assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT, data.getColorScheme().id);
+        assertEquals(MainUIData.COLOR_SCHEME_ELECTRIC_BLUE, data.getColorScheme().id);
     }
 
     @Test
@@ -329,7 +329,7 @@ public class MainUIDataTest {
     public void markAsWatchedTurnedOnStaysOn() {
         getData().setMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_MARK_AS_WATCHED);
         ShadowLooper.shadowMainLooper().idle();
-        MainUIData.resetInstanceForTesting();
+        resetData();
 
         assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_MARK_AS_WATCHED));
     }
@@ -351,7 +351,7 @@ public class MainUIDataTest {
     public void likeTurnedOnStaysOn() {
         getData().setMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_LIKE);
         ShadowLooper.shadowMainLooper().idle();
-        MainUIData.resetInstanceForTesting();
+        resetData();
 
         assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_LIKE));
     }
@@ -407,7 +407,7 @@ public class MainUIDataTest {
     public void playAsRegularVideoTurnedOnStaysOn() {
         getData().setMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO);
         ShadowLooper.shadowMainLooper().idle();
-        MainUIData.resetInstanceForTesting();
+        resetData();
 
         assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO));
         assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_PLAY_AS_REGULAR_VIDEO));
@@ -439,7 +439,7 @@ public class MainUIDataTest {
     public void excludeChannelFromHidingTurnedOnStaysOn() {
         getData().setMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_EXCLUDE_CHANNEL_FROM_HIDING);
         ShadowLooper.shadowMainLooper().idle();
-        MainUIData.resetInstanceForTesting();
+        resetData();
 
         assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_EXCLUDE_CHANNEL_FROM_HIDING));
     }
@@ -501,7 +501,7 @@ public class MainUIDataTest {
     public void refreshSectionTurnedOffStaysOff() {
         getData().setMenuItemDisabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_REFRESH_SECTION);
         ShadowLooper.shadowMainLooper().idle();
-        MainUIData.resetInstanceForTesting();
+        resetData();
 
         assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_REFRESH_SECTION));
         assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_REFRESH_SECTION));
@@ -545,7 +545,7 @@ public class MainUIDataTest {
     public void mergePlaylistTurnedOnStaysOn() {
         getData().setMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_MERGE_PLAYLIST);
         ShadowLooper.shadowMainLooper().idle();
-        MainUIData.resetInstanceForTesting();
+        resetData();
 
         assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_MERGE_PLAYLIST));
     }
@@ -597,7 +597,7 @@ public class MainUIDataTest {
     public void searchPlaylistTurnedOffStaysOff() {
         getData().setMenuItemDisabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST);
         ShadowLooper.shadowMainLooper().idle();
-        MainUIData.resetInstanceForTesting();
+        resetData();
 
         assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_PLAYLISTS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST));
         assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SEARCH_PLAYLIST));
@@ -641,7 +641,7 @@ public class MainUIDataTest {
     public void searchHistoryTurnedOffStaysOff() {
         getData().setMenuItemDisabled(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_SEARCH_HISTORY);
         ShadowLooper.shadowMainLooper().idle();
-        MainUIData.resetInstanceForTesting();
+        resetData();
 
         assertFalse(getData().isMenuItemEnabled(MainUIData.MENU_HISTORY, MainUIData.MENU_ITEM_SEARCH_HISTORY));
     }
@@ -685,7 +685,7 @@ public class MainUIDataTest {
     public void searchSubscriptionsTurnedOnStaysOn() {
         getData().setMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS);
         ShadowLooper.shadowMainLooper().idle();
-        MainUIData.resetInstanceForTesting();
+        resetData();
 
         assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_SEARCH_SUBSCRIPTIONS));
     }
@@ -729,7 +729,7 @@ public class MainUIDataTest {
     public void searchMyVideosTurnedOnStaysOn() {
         getData().setMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS);
         ShadowLooper.shadowMainLooper().idle();
-        MainUIData.resetInstanceForTesting();
+        resetData();
 
         assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SEARCH_MY_VIDEOS));
     }
@@ -813,7 +813,7 @@ public class MainUIDataTest {
         data.setMenuItemDisabled(MainUIData.MENU_VIDEOS, MainUIData.MENU_ITEM_SUBSCRIPTION_GROUP);
         data.setMenuItemsOrder(MainUIData.MENU_VIDEOS, order); // the others first: it comes after them
         ShadowLooper.shadowMainLooper().idle();
-        MainUIData.resetInstanceForTesting();
+        resetData();
 
         data = getData();
 
@@ -837,7 +837,7 @@ public class MainUIDataTest {
         }
         order.add(MainUIData.MENU_ITEM_SUBSCRIPTION_GROUP);
         getPrefs().setProfileData(DATA_KEY, oldMenuSettings(MainUIData.MENU_ITEM_DEFAULT & ~MainUIData.MENU_ITEM_SUBSCRIPTION_GROUP, order));
-        MainUIData.resetInstanceForTesting();
+        resetData();
 
         MainUIData data = getData();
 
@@ -907,7 +907,7 @@ public class MainUIDataTest {
 
         data.setMenuItemsOrder(MainUIData.MENU_PLAYLISTS, order); // the others first: it comes after them
         ShadowLooper.shadowMainLooper().idle();
-        MainUIData.resetInstanceForTesting();
+        resetData();
 
         data = getData();
 
@@ -938,7 +938,7 @@ public class MainUIDataTest {
 
         getData().setMenuItemsOrder(MainUIData.MENU_VIDEOS, order);
         ShadowLooper.shadowMainLooper().idle();
-        MainUIData.resetInstanceForTesting();
+        resetData();
 
         assertEquals(order, getData().getMenuItemsOrdered(MainUIData.MENU_VIDEOS).subList(0, order.size()));
     }
@@ -1013,7 +1013,7 @@ public class MainUIDataTest {
     public void notInterestedTurnedOnInSubscriptionsStaysOn() {
         getData().setMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_NOT_INTERESTED);
         ShadowLooper.shadowMainLooper().idle();
-        MainUIData.resetInstanceForTesting();
+        resetData();
 
         assertTrue(getData().isMenuItemEnabled(MainUIData.MENU_SUBSCRIPTIONS, MainUIData.MENU_ITEM_NOT_INTERESTED));
     }
@@ -1139,7 +1139,7 @@ public class MainUIDataTest {
             }
         }
         getPrefs().setProfileData(DATA_KEY, oldMenuSettings(menuItems, order));
-        MainUIData.resetInstanceForTesting();
+        resetData();
 
         MainUIData data = getData();
 
@@ -1279,7 +1279,7 @@ public class MainUIDataTest {
             }
 
             getPrefs().setProfileData(DATA_KEY, Helpers.mergeData(data));
-            MainUIData.resetInstanceForTesting();
+            resetData();
         }
     }
 
@@ -1325,14 +1325,31 @@ public class MainUIDataTest {
         TestAccounts.clearProfiles(getPrefs());
         // As at the first start
         getPrefs().setNewProfileForTesting(true);
-        MainUIData.resetInstanceForTesting();
+        resetData();
     }
 
     private static AppPrefs getPrefs() {
         return AppPrefs.instance(RuntimeEnvironment.getApplication());
     }
 
+    private static MainUIData sData;
+
+    /**
+     * The next instance reads the saved values again. This one stops following the profiles: it would read them again on each
+     * change and save its values into them before the account changes (see AppPrefs.persistPendingData).
+     */
+    private static void resetData() {
+        if (sData != null) {
+            getPrefs().removeListener(sData);
+            sData = null;
+        }
+    }
+
     private static MainUIData getData() {
-        return MainUIData.instance(RuntimeEnvironment.getApplication());
+        if (sData == null) {
+            sData = new MainUIData(RuntimeEnvironment.getApplication());
+        }
+
+        return sData;
     }
 }

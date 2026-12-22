@@ -45,6 +45,7 @@ import kotlinx.coroutines.flow.Flow;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import com.campsite1191.cove.di.MainUIDataEntryPoint;
 
 /**
  * The live streams that ended among the History cards, which come without the date (see StreamedManager)
@@ -84,7 +85,7 @@ public class StreamedManagerTest {
         mData.setMode(StreamedData.MODE_MARK);
         CollaborationsData.instance(mContext).setMode(mCollaborationsMode);
         WatchLaterData.instance(mContext).setMode(mWatchLaterMode);
-        MainUIData.instance(mContext).setShortsDateEnabled(mShortsDateEnabled);
+        MainUIDataEntryPoint.from(mContext).setShortsDateEnabled(mShortsDateEnabled);
         deleteVideosFile();
         Utils.sHandler.removeCallbacksAndMessages(null);
     }
@@ -261,7 +262,7 @@ public class StreamedManagerTest {
         WatchLaterData watchLaterData = WatchLaterData.instance(mContext);
         mWatchLaterMode = watchLaterData.getMode();
         watchLaterData.setMode(WatchLaterData.MODE_SHOW);
-        MainUIData mainUIData = MainUIData.instance(mContext);
+        MainUIData mainUIData = MainUIDataEntryPoint.from(mContext);
         mShortsDateEnabled = mainUIData.isShortsDateEnabled();
         mainUIData.setShortsDateEnabled(false);
         AiSListFilterData aiSListData = AiSListFilterData.instance(mContext);

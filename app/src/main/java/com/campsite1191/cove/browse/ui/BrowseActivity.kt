@@ -24,7 +24,7 @@ class BrowseActivity : LeanbackActivity() {
     }
 
     override fun initTheme() {
-        val browseThemeResId = MainUIData.instance(this).colorScheme.browseThemeResId
+        val browseThemeResId = getMainUIData().colorScheme.browseThemeResId
         if (browseThemeResId > 0) {
             setTheme(browseThemeResId)
         }

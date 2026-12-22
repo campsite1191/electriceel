@@ -45,6 +45,7 @@ import kotlinx.coroutines.flow.Flow;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import com.campsite1191.cove.di.MainUIDataEntryPoint;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 31)
@@ -63,7 +64,7 @@ public class ShortsDateManagerTest {
     public void setUp() {
         GlobalPreferences.sInstance = null;
         GlobalPreferences.instance(mContext);
-        mMainUIData = MainUIData.instance(mContext);
+        mMainUIData = MainUIDataEntryPoint.from(mContext);
         mMainUIData.setShortsDateEnabled(true);
         mOldVideosData = OldVideosData.instance(mContext);
         mOldVideosData.setEnabled(false);

@@ -23,6 +23,7 @@ import java.util.List;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import com.campsite1191.cove.di.MainUIDataEntryPoint;
 
 /**
  * The playlists of Add/Remove from playlist in the order picked in Sort options
@@ -167,7 +168,7 @@ public class PlaylistOptionsTest {
     }
 
     private static MainUIData getData() {
-        return MainUIData.instance(getContext());
+        return MainUIDataEntryPoint.from(getContext());
     }
 
     private static Context getContext() {

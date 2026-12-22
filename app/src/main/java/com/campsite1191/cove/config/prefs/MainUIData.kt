@@ -1,6 +1,5 @@
 package com.campsite1191.cove.config.prefs
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Build
 import android.text.TextUtils
@@ -12,10 +11,14 @@ import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
 import com.campsite1191.cove.config.prefs.common.DataChangeBase
 import com.campsite1191.cove.config.prefs.common.PendingSave
 import com.campsite1191.cove.util.ClickbaitRemover
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Collections
 import java.util.HashSet
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class MainUIData private constructor(context: Context) : DataChangeBase(), ProfileChangeListener {
+@Singleton
+class MainUIData @Inject constructor(@ApplicationContext context: Context) : DataChangeBase(), ProfileChangeListener {
     private val context: Context = context
     private val prefs: AppPrefs = AppPrefs.instance(context)
     private var mIsCardMultilineTitleEnabled = false
@@ -452,19 +455,6 @@ class MainUIData private constructor(context: Context) : DataChangeBase(), Profi
             )
         )
 
-        // The gradients of the modern and hybrid skins, Dark Grey in the classic one (see GradientThemes)
-        for (theme in GradientThemes.getAll()) {
-            colorSchemes.add(
-                ColorScheme(
-                    theme.id,
-                    theme.nameResId,
-                    "App.Theme.DarkGrey.Player",
-                    "App.Theme.DarkGrey.Browse",
-                    "App.Theme.DarkGrey.Preferences",
-                    context
-                )
-            )
-        }
     }
 
     private fun restoreState() {
@@ -550,9 +540,9 @@ class MainUIData private constructor(context: Context) : DataChangeBase(), Profi
     }
 
     /**
-     * Of an account that never saved a color scheme: Electric Blue Gradient
+     * Of an account that never saved a color scheme: Electric Blue
      */
-    private fun getDefaultColorSchemeId(): Int = COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT
+    private fun getDefaultColorSchemeId(): Int = COLOR_SCHEME_ELECTRIC_BLUE
 
     /**
      * The items of each menu and their order. Saved before each menu had its own: the ones of all of them, as far as the menu
@@ -710,11 +700,6 @@ class MainUIData private constructor(context: Context) : DataChangeBase(), Profi
 
         @JvmField
         val settingsThemeResId: Int = Helpers.getResourceId(settingsTheme, "style", context)
-
-        /**
-         * A gradient behind the screens of the modern and hybrid skins (see GradientThemes)
-         */
-        fun isGradient(): Boolean = GradientThemes.find(id) != null
     }
 
     private fun updateDefaultValues() {
@@ -939,18 +924,6 @@ class MainUIData private constructor(context: Context) : DataChangeBase(), Profi
         const val COLOR_SCHEME_DARK_GREY_OLED = 3
 
         /**
-         * Electric Blue's colors as a gradient (GradientThemes)
-         */
-        const val COLOR_SCHEME_ELECTRIC_BLUE_GRADIENT = 46
-
-        @SuppressLint("StaticFieldLeak")
-        private var instance: MainUIData? = null
-
-        @JvmStatic
-        fun instance(context: Context?): MainUIData =
-            instance ?: MainUIData(checkNotNull(context).applicationContext).also { instance = it }
-
-        /**
          * The items the menu can have, the ones of the providers aside (see ContextMenuManager)
          */
         private fun getDefaultMenuItemsOrder(menu: Int): List<Long> {
@@ -1008,18 +981,5 @@ class MainUIData private constructor(context: Context) : DataChangeBase(), Profi
 
         private fun getProviderMenuType(menu: Int): Int =
             if (menu == MENU_SIDEBAR) ContextMenuProvider.MENU_TYPE_SECTION else ContextMenuProvider.MENU_TYPE_VIDEO
-
-        /**
-         * The next instance reads the saved values again. This one stops following the profiles: it would read them again on each
-         * change and save its values into them before the account changes (see AppPrefs.persistPendingData).
-         */
-        @JvmStatic
-        fun resetInstanceForTesting() {
-            instance?.let { current ->
-                current.prefs.removeListener(current)
-            }
-
-            instance = null
-        }
     }
 }

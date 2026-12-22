@@ -22,6 +22,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Job
+import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 @Singleton
 class ChannelUploadsMenuPresenter @Inject constructor(
@@ -143,7 +144,7 @@ class ChannelUploadsMenuPresenter @Inject constructor(
 
         for (provider in ContextMenuManager(requireContext()).getProviders()) {
             if (provider is ChannelGroupMenuProvider &&
-                MainUIData.instance(context).isMenuItemEnabled(getMenu(), provider.id)
+                MainUIDataEntryPoint.from(context).isMenuItemEnabled(getMenu(), provider.id)
             ) {
                 dialogPresenter.appendSingleButton(
                     UiOptionItem.from(requireContext().getString(provider.getTitleResId())) {

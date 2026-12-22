@@ -47,6 +47,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
+import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 @Singleton
 class MediaServiceManager @Inject constructor(
@@ -702,7 +703,7 @@ class MediaServiceManager @Inject constructor(
         }
 
         private fun getMinGroupSize(context: Context?, isGrid: Boolean): Int {
-            val mainUIData = MainUIData.instance(context)
+            val mainUIData = MainUIDataEntryPoint.from(context)
 
             val isScaledUIEnabled = mainUIData.getUIScale() < 0.8f || mainUIData.videoGridScale < 0.8f
 

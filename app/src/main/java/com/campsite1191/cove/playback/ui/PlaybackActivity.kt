@@ -55,7 +55,7 @@ open class PlaybackActivity : LeanbackActivity() {
     }
 
     override fun initTheme() {
-        val playerThemeResId = MainUIData.instance(this).colorScheme.playerThemeResId
+        val playerThemeResId = getMainUIData().colorScheme.playerThemeResId
         if (playerThemeResId > 0) {
             setTheme(playerThemeResId)
         }

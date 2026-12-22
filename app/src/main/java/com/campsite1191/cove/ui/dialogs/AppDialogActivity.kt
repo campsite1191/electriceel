@@ -16,6 +16,7 @@ import com.campsite1191.cove.view.ViewManager
 import com.campsite1191.cove.manager.MotherActivity
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.playback.ui.PlaybackActivity
+import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 open class AppDialogActivity : MotherActivity() {
     private var fragment: AppDialogView? = null
@@ -36,7 +37,7 @@ open class AppDialogActivity : MotherActivity() {
 
     override fun initTheme() {
         super.initTheme()
-        val settingsThemeResId = MainUIData.instance(this).colorScheme.settingsThemeResId
+        val settingsThemeResId = MainUIDataEntryPoint.from(this).colorScheme.settingsThemeResId
         if (settingsThemeResId > 0) {
             setTheme(settingsThemeResId)
         }

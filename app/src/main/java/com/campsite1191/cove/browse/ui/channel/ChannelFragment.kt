@@ -19,6 +19,7 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class ChannelFragment : MultipleRowsFragment(), ChannelView {
+    @Inject lateinit var mainUIData: MainUIData
     @Inject lateinit var channelPresenter: ChannelPresenter
     private lateinit var progressBarManager: ProgressBarManager
     private var isFragmentCreated = false
@@ -34,7 +35,7 @@ class ChannelFragment : MultipleRowsFragment(), ChannelView {
         channelPresenter.view = this
 
         progressBarManager = ProgressBarManager()
-        if (MainUIData.instance(context).isChannelSearchBarEnabled) {
+        if (mainUIData.isChannelSearchBarEnabled) {
             addHeader(object : ChannelHeaderCallback() {
                 override fun onSearchSettingsClicked() {
                     channelPresenter.onSearchSettingsClicked()

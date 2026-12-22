@@ -19,6 +19,7 @@ import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.R
 import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
 import java.util.HashMap
+import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 object GridFragmentHelper {
     private val cardDimensPx = HashMap<Int, Pair<Int, Int>>()
@@ -64,7 +65,7 @@ object GridFragmentHelper {
     }
 
     private fun getMaxColsNumFloatInt(context: Context, cardWidthResId: Int, cardScale: Float): Float {
-        val uiScale = MainUIData.instance(context).getUIScale()
+        val uiScale = MainUIDataEntryPoint.from(context).getUIScale()
 
         val res = context.getResources()
         val displayWidthPx: Int

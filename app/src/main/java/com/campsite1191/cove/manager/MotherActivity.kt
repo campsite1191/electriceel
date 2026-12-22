@@ -33,6 +33,7 @@ import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import java.util.ArrayList
 import java.util.Collections
 import java.util.WeakHashMap
+import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 open class MotherActivity : FragmentActivity() {
     private var mLastKeyDownTime: Long = 0
@@ -84,7 +85,7 @@ open class MotherActivity : FragmentActivity() {
         initTheme()
         // Kept on while the app is used: the screensaver and the screen-off timeout are gone (see FR-008)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        val mainUiData = MainUIData.instance(this)
+        val mainUiData = MainUIDataEntryPoint.from(this)
         mColorSchemeId = mainUiData.colorScheme.id
 
         // Search Fullscreen routine inside onPause() method
@@ -282,16 +283,16 @@ open class MotherActivity : FragmentActivity() {
     }
 
     /**
-     * The window shows before the recreated activity does: it shows the background of the new theme (e.g. the grey of
-     * Modern after Hybrid's blue), not the content in the old colors, which would flash between the two.
+     * The window shows before the recreated activity does: it shows the background of the new theme, not the content in the
+     * old colors, which would flash between the two.
      */
     private fun showNewThemeBackground() {
         // The new theme on this instance too (it's recreated next), for its window background
         val oldBackground: Drawable? = window.decorView.background
         initTheme()
 
-        // The modern screens set the window's background themselves (e.g. the gradient of a gradient color scheme, see
-        // ModernColorScheme.apply): kept. The others: the one of the new theme.
+        // The modern screens set the window's background themselves (see ModernColorScheme.apply): kept. The others: the one
+        // of the new theme.
         if (window.decorView.background === oldBackground) {
             val windowAttributes = obtainStyledAttributes(intArrayOf(android.R.attr.windowBackground))
             val background = windowAttributes.getDrawable(0)
@@ -334,7 +335,7 @@ open class MotherActivity : FragmentActivity() {
      * The color scheme is no longer the one this activity was created with
      */
     private fun isThemeOrLocaleStale(): Boolean {
-        val mainUiData = MainUIData.instance(this)
+        val mainUiData = MainUIDataEntryPoint.from(this)
         val schemeId = mainUiData.colorScheme.id
 
         return schemeId != mColorSchemeId
@@ -374,7 +375,7 @@ open class MotherActivity : FragmentActivity() {
     }
 
     protected open fun initTheme() {
-        val rootThemeResId = MainUIData.instance(this).colorScheme.browseThemeResId
+        val rootThemeResId = MainUIDataEntryPoint.from(this).colorScheme.browseThemeResId
         if (rootThemeResId > 0) {
             setTheme(rootThemeResId)
         }
@@ -396,7 +397,7 @@ open class MotherActivity : FragmentActivity() {
         // NOTE: Don't replace with getResources().getDisplayMetrics(). Shows wrong metrics here!
         val displayMetrics = DisplayMetrics()
         windowManager.defaultDisplay.getMetrics(displayMetrics)
-        val uiScale = MainUIData.instance(context).getUIScale()
+        val uiScale = MainUIDataEntryPoint.from(context).getUIScale()
         // Take into the account screen orientation (e.g. when running on phone)
         val widthPixels = Math.max(displayMetrics.widthPixels, displayMetrics.heightPixels)
         // The display mode may change while the app runs (e.g. the AFR resolution switch): the cached density follows it
@@ -526,7 +527,7 @@ open class MotherActivity : FragmentActivity() {
     }
 
     protected open fun getMainUIData(): MainUIData {
-        return MainUIData.instance(this)
+        return MainUIDataEntryPoint.from(this)
     }
 
     protected open fun getMediaServiceData(): MediaServiceData {

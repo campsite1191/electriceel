@@ -82,6 +82,7 @@ import kotlin.math.min
  */
 @AndroidEntryPoint
 class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountChangeListener {
+    @Inject lateinit var mainUIData: MainUIData
     @Inject lateinit var searchPresenter: SearchPresenter
     @Inject lateinit var splashPresenter: SplashPresenter
     @Inject lateinit var mediaServiceManager: MediaServiceManager
@@ -467,7 +468,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
      * by name (see ModernChannelsView), not YouTube
      */
     private val isChannelsSearch: Boolean
-        get() = section is ModernChannelsView && MainUIData.instance(context).isChannelsFilterEnabled
+        get() = section is ModernChannelsView && mainUIData.isChannelsFilterEnabled
 
     /**
      * The keyboard of the search of the shown page: its channels, History, Subscriptions, Watch later or My videos
@@ -519,7 +520,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
         val isShown = isChannelsSearch || !(section is ModernSideListView || section is ModernSettingsView)
         shellState.searchGroupVisible = isShown
 
-        val search = isChannelsSearch || MainUIData.instance(context).isTopButtonEnabled(MainUIData.TOP_BUTTON_SEARCH)
+        val search = isChannelsSearch || mainUIData.isTopButtonEnabled(MainUIData.TOP_BUTTON_SEARCH)
         shellState.searchEnabled = search
     }
 
@@ -1015,7 +1016,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
             return
         }
 
-        val mainUIData = MainUIData.instance(context)
+        val mainUIData = this.mainUIData
         // The channels filter may have been switched in the settings
         updateSearchGroup()
         updateSearchBox()

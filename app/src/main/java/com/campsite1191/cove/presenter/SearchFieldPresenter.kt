@@ -15,6 +15,7 @@ import com.campsite1191.cove.util.TypingCorrection
 import com.campsite1191.cove.R
 import com.campsite1191.cove.browse.ui.video.GridFragmentHelper
 import com.campsite1191.cove.util.ViewUtil
+import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 class SearchFieldPresenter : Presenter() {
     private var width = 0
@@ -90,7 +91,7 @@ class SearchFieldPresenter : Presenter() {
     private fun getCardDimensPx(context: Context) = GridFragmentHelper.getCardDimensPx(
             context, R.dimen.channel_card_width,
             R.dimen.channel_card_height,
-            MainUIData.instance(context).videoGridScale,
+            MainUIDataEntryPoint.from(context).videoGridScale,
             true
         )
 

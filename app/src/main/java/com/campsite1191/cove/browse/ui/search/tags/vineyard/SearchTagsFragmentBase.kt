@@ -37,6 +37,7 @@ import net.gotev.speech.SpeechDelegate
 import net.gotev.speech.SpeechRecognitionNotAvailable
 import net.gotev.speech.SpeechUtil
 import java.util.ArrayList
+import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 abstract class SearchTagsFragmentBase : SearchSupportFragment(),
     SearchSupportFragment.SearchResultProvider, SearchView {
@@ -288,7 +289,7 @@ abstract class SearchTagsFragmentBase : SearchSupportFragment(),
     }
 
     private fun getMainUIData(): MainUIData {
-        return MainUIData.instance(context)
+        return MainUIDataEntryPoint.from(context)
     }
 
     private fun getSearchData(): SearchData {

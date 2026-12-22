@@ -9,7 +9,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
-import com.campsite1191.cove.config.prefs.GradientThemes
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.config.prefs.MainUIData.ColorScheme
 import com.campsite1191.cove.R
@@ -27,6 +26,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.ConscryptMode
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowLog
+import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 /**
  * Every color scheme has its modern looks (overlays, dialog) and they differ from each other
@@ -43,7 +43,7 @@ class ModernSchemesTest {
      */
     @Test
     fun everyColorSchemeHasAModernOverlay() {
-        for (scheme in MainUIData.instance(context).getColorSchemes()) {
+        for (scheme in MainUIDataEntryPoint.from(context).getColorSchemes()) {
             assertNotEquals("Scheme " + scheme.id, 0, ModernColorScheme.getOverlayResId(scheme.id))
         }
     }
@@ -52,7 +52,7 @@ class ModernSchemesTest {
     fun modernOverlaysDiffer() {
         val overlays = ArrayList<Int>()
 
-        for (scheme in MainUIData.instance(context).getColorSchemes()) {
+        for (scheme in MainUIDataEntryPoint.from(context).getColorSchemes()) {
             val overlay = ModernColorScheme.getOverlayResId(scheme.id)
             assertFalse("Scheme " + scheme.id, overlays.contains(overlay))
             overlays.add(overlay)
@@ -60,11 +60,11 @@ class ModernSchemesTest {
     }
 
     /**
-     * The modern skin keeps its own background behind the cards (the hybrid skin has the classic one)
+     * The modern skin keeps its own background behind the cards
      */
     @Test
     fun modernCardScreensKeepTheModernBackground() {
-        for (scheme in MainUIData.instance(context).getColorSchemes()) {
+        for (scheme in MainUIDataEntryPoint.from(context).getColorSchemes()) {
             val modern = newTheme(R.style.Theme_Modern)
             modern.applyStyle(ModernColorScheme.getOverlayResId(scheme.id), true)
             val expected = resolve(modern, R.attr.Background).data
@@ -115,35 +115,6 @@ class ModernSchemesTest {
     }
 
     /**
-     * Light gradient schemes invert browse and panel text/pills to dark, while keeping the player dark.
-     */
-    @Test
-    fun lightSchemesInvertChromeButKeepPlayerDark() {
-        val lightPrimary = context.getColor(R.color.on_light)
-        val darkPrimary = context.getColor(R.color.text_primary)
-        var lightCount = 0
-
-        for (theme in GradientThemes.getAll()) {
-            val modern = newTheme(R.style.Theme_Modern)
-            modern.applyStyle(ModernColorScheme.getOverlayResId(theme.id), true)
-
-            if (theme.light) {
-                lightCount++
-                modern.applyStyle(R.style.ThemeOverlay_Modern_Light, true)
-                assertEquals("Light scheme " + theme.id, lightPrimary, resolve(modern, R.attr.TextPrimary).data)
-            } else {
-                assertEquals("Dark scheme " + theme.id, darkPrimary, resolve(modern, R.attr.TextPrimary).data)
-            }
-
-            val player = newTheme(R.style.Theme_Modern_Player)
-            player.applyStyle(ModernColorScheme.getOverlayResId(theme.id), true)
-            assertEquals("Player " + theme.id, darkPrimary, resolve(player, R.attr.TextPrimary).data)
-        }
-
-        assertEquals(9, lightCount)
-    }
-
-    /**
      * The AppCompat widgets of the modern layouts (AppCompatImageView, for app:tint) under each modern theme: AppCompat takes
      * the theme as its own (windowActionBar), it logs no error for each of them (ThemeUtils)
      */
@@ -179,7 +150,7 @@ class ModernSchemesTest {
         result.add(R.style.App_Theme_Leanback_Preferences)
         result.add(R.style.App_Theme_Leanback_Preferences_Opaque)
 
-        for (scheme in MainUIData.instance(context).getColorSchemes()) {
+        for (scheme in MainUIDataEntryPoint.from(context).getColorSchemes()) {
             if (scheme.settingsThemeResId > 0 && !result.contains(scheme.settingsThemeResId)) {
                 result.add(scheme.settingsThemeResId)
             }

@@ -51,6 +51,7 @@ import com.campsite1191.cove.ui.widgets.complexcardview.ComplexImageCardView
 import com.campsite1191.cove.util.ViewUtil
 import java.util.Locale
 import java.util.WeakHashMap
+import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 /*
  * A CardPresenter is used to generate Views and bind Objects to them on demand.
@@ -378,31 +379,31 @@ open class VideoCardPresenter : LongClickPresenter() {
     }
 
     protected open fun getCardDimensPx(context: Context): Pair<Int, Int> {
-        return GridFragmentHelper.getCardDimensPx(context, R.dimen.card_width, R.dimen.card_height, MainUIData.instance(context).videoGridScale)
+        return GridFragmentHelper.getCardDimensPx(context, R.dimen.card_width, R.dimen.card_height, MainUIDataEntryPoint.from(context).videoGridScale)
     }
 
     protected fun isCardTextAutoScrollEnabled(context: Context): Boolean {
-        return MainUIData.instance(context).isCardTextAutoScrollEnabled
+        return MainUIDataEntryPoint.from(context).isCardTextAutoScrollEnabled
     }
 
     protected fun getCardPreviewType(context: Context): Int {
-        return MainUIData.instance(context).cardPreviewType
+        return MainUIDataEntryPoint.from(context).cardPreviewType
     }
 
     protected fun isCardMultilineTitleEnabled(context: Context): Boolean {
-        return MainUIData.instance(context).isCardMultilineTitleEnabled
+        return MainUIDataEntryPoint.from(context).isCardMultilineTitleEnabled
     }
 
     protected fun isCardMultilineSubtitleEnabled(context: Context): Boolean {
-        return MainUIData.instance(context).isCardMultilineSubtitleEnabled
+        return MainUIDataEntryPoint.from(context).isCardMultilineSubtitleEnabled
     }
 
     protected fun getCardTextScrollSpeed(context: Context): Float {
-        return MainUIData.instance(context).cardTextScrollSpeed
+        return MainUIDataEntryPoint.from(context).cardTextScrollSpeed
     }
 
     protected fun getThumbQuality(context: Context): Int {
-        return MainUIData.instance(context).thumbQuality
+        return MainUIDataEntryPoint.from(context).thumbQuality
     }
 
     protected fun isContentEnabled(): Boolean {

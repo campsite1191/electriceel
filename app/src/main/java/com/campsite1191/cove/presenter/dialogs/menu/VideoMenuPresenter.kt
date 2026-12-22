@@ -59,6 +59,7 @@ import java.lang.ref.WeakReference
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
+import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 @Singleton
 class VideoMenuPresenter @Inject constructor(
@@ -237,7 +238,7 @@ class VideoMenuPresenter @Inject constructor(
 
         appendReturnToBackgroundVideoButton()
 
-        for (menuItem in MainUIData.instance(context).getMenuItemsOrdered(menu)) {
+        for (menuItem in MainUIDataEntryPoint.from(context).getMenuItemsOrdered(menu)) {
             menuMapping[menuItem]?.run()
         }
 
@@ -255,7 +256,7 @@ class VideoMenuPresenter @Inject constructor(
 
         appendReturnToBackgroundVideoButton()
 
-        for (menuItem in MainUIData.instance(context).getMenuItemsOrdered(menu)) {
+        for (menuItem in MainUIDataEntryPoint.from(context).getMenuItemsOrdered(menu)) {
             val menuAction = menuMapping[menuItem]
             if (menuAction != null && !menuAction.isAuth()) {
                 menuAction.run()
@@ -1453,7 +1454,7 @@ class VideoMenuPresenter @Inject constructor(
     override fun updateEnabledMenuItems() {
         super.updateEnabledMenuItems()
 
-        val mainUIData = MainUIData.instance(context)
+        val mainUIData = MainUIDataEntryPoint.from(context)
 
         isOpenChannelUploadsButtonEnabled = true
         isReturnToBackgroundVideoEnabled = true
@@ -1554,7 +1555,7 @@ class VideoMenuPresenter @Inject constructor(
     }
 
     private fun appendContextMenuItem(provider: ContextMenuProvider) {
-        val mainUIData = MainUIData.instance(requireContext())
+        val mainUIData = MainUIDataEntryPoint.from(requireContext())
         val video = getVideo()
         if (mainUIData.isMenuItemEnabled(menu, provider.id) && provider.isEnabled(video)) {
             dialogPresenter.appendSingleButton(

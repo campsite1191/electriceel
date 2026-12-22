@@ -24,6 +24,7 @@ import com.campsite1191.cove.util.SimpleEditDialog
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
+import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 @Singleton
 class SectionMenuPresenter @Inject constructor(
@@ -89,7 +90,7 @@ class SectionMenuPresenter @Inject constructor(
         appendMarkAllChannelsWatchedButton()
         appendRemoveWatchedButton()
 
-        for (menuItem in MainUIData.instance(context).getMenuItemsOrdered(MainUIData.MENU_SIDEBAR)) {
+        for (menuItem in MainUIDataEntryPoint.from(context).getMenuItemsOrdered(MainUIData.MENU_SIDEBAR)) {
             menuMapping[menuItem]?.run()
         }
 
@@ -105,7 +106,7 @@ class SectionMenuPresenter @Inject constructor(
         appendReturnToBackgroundVideoButton()
         appendRefreshButton()
 
-        for (menuItem in MainUIData.instance(context).getMenuItemsOrdered(MainUIData.MENU_SIDEBAR)) {
+        for (menuItem in MainUIDataEntryPoint.from(context).getMenuItemsOrdered(MainUIData.MENU_SIDEBAR)) {
             val menuAction = menuMapping[menuItem]
             if (menuAction != null && !menuAction.isAuth()) {
                 menuAction.run()
@@ -309,7 +310,7 @@ class SectionMenuPresenter @Inject constructor(
         isRefreshEnabled = true
         isMarkAllChannelsWatchedEnabled = true
 
-        val mainUIData = MainUIData.instance(requireContext())
+        val mainUIData = MainUIDataEntryPoint.from(requireContext())
 
         isMoveSectionUpEnabled = mainUIData.isMenuItemEnabled(MainUIData.MENU_SIDEBAR, MainUIData.MENU_ITEM_MOVE_SECTION_UP)
         isMoveSectionDownEnabled = mainUIData.isMenuItemEnabled(MainUIData.MENU_SIDEBAR, MainUIData.MENU_ITEM_MOVE_SECTION_DOWN)
@@ -353,7 +354,7 @@ class SectionMenuPresenter @Inject constructor(
     }
 
     private fun appendContextMenuItem(provider: ContextMenuProvider) {
-        val mainUIData = MainUIData.instance(requireContext())
+        val mainUIData = MainUIDataEntryPoint.from(requireContext())
         val video = getVideo()
         if (mainUIData.isMenuItemEnabled(MainUIData.MENU_SIDEBAR, provider.id) && provider.isEnabled(video)) {
             dialogPresenter.appendSingleButton(

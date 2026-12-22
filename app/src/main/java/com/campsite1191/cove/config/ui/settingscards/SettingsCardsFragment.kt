@@ -31,6 +31,7 @@ import javax.inject.Inject
  */
 @AndroidEntryPoint
 class SettingsCardsFragment : GridFragment(), SettingsCardsView {
+    @Inject lateinit var mainUIData: MainUIData
     @Inject lateinit var presenter: SettingsCardsPresenter
     @Inject lateinit var appDialogPresenter: AppDialogPresenter
     private lateinit var cardsAdapter: ArrayObjectAdapter
@@ -45,7 +46,7 @@ class SettingsCardsFragment : GridFragment(), SettingsCardsView {
 
         // The same grid as the Settings section (see SettingsGridFragment)
         val gridPresenter = VerticalGridPresenter(ViewUtil.FOCUS_ZOOM_FACTOR, ViewUtil.FOCUS_DIMMER_ENABLED)
-        gridPresenter.enableChildRoundedCorners(MainUIData.instance(requireContext()).isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS))
+        gridPresenter.enableChildRoundedCorners(mainUIData.isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS))
         gridPresenter.numberOfColumns = GridFragmentHelper.getMaxColsNum(requireContext(), R.dimen.settings_card_width)
         setGridPresenter(gridPresenter)
 

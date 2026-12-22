@@ -37,6 +37,7 @@ import com.campsite1191.cove.util.RowContinuation
 import java.lang.ref.WeakReference
 import java.util.ArrayList
 import java.util.HashMap
+import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 abstract class MultipleRowsFragment : RowsSupportFragment(), VideoSection {
     private companion object {
@@ -426,7 +427,7 @@ abstract class MultipleRowsFragment : RowsSupportFragment(), VideoSection {
     }
 
     private fun getMainUIData(): MainUIData {
-        return MainUIData.instance(getContext())
+        return MainUIDataEntryPoint.from(getContext())
     }
 
     private inner class ItemViewLongPressedListener : OnItemLongPressedListener {

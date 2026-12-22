@@ -10,6 +10,7 @@ import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.config.prefs.MainUIData
+import com.campsite1191.cove.di.MainUIDataEntryPoint
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import kotlinx.coroutines.flow.Flow
@@ -66,7 +67,7 @@ class ShortsDateManager @Inject constructor(@ApplicationContext context: Context
      * Not kept: the option is the account's (see MainUIData)
      */
     private fun isEnabled(): Boolean {
-        return MainUIData.instance(mContext).isShortsDateEnabled()
+        return MainUIDataEntryPoint.from(mContext).isShortsDateEnabled()
     }
 
     /**

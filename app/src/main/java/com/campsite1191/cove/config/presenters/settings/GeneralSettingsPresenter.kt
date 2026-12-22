@@ -28,12 +28,13 @@ import com.campsite1191.cove.config.prefs.SearchData
 import com.campsite1191.cove.util.AppDialogUtil
 import com.campsite1191.cove.util.SimpleEditDialog
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
+import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 class GeneralSettingsPresenter private constructor(context: Context) : BasePresenter<Void>(context) {
     private val mGeneralData: GeneralData = GeneralData.instance(context)
     private val mPlayerData: PlayerData = PlayerData.instance(context)
     private val mPlayerTweaksData: PlayerTweaksData = PlayerTweaksData.instance(context)
-    private val mMainUIData: MainUIData = MainUIData.instance(context)
+    private val mMainUIData: MainUIData = MainUIDataEntryPoint.from(context)
     private val mMediaServiceData: MediaServiceData = MediaServiceData.instance()
     private val mNetworkData: NetworkData = NetworkDataEntryPoint.from(context)
     private var mRestartApp = false

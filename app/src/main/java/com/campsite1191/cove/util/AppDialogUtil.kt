@@ -49,6 +49,7 @@ import java.util.Collections
 import java.util.LinkedHashMap
 import java.util.Locale
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
+import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 class AppDialogUtil private constructor() {
     fun interface OnVideoClick {
@@ -964,7 +965,7 @@ class AppDialogUtil private constructor() {
 
             // As YouTube gives them, the latest edited first, or by title, so that they don't move around (Sort options). A new list:
             // the player keeps the one given for the next time (see PlayerUIController).
-            val infos = if (MainUIData.instance(context).getAddToPlaylistSorting() == MainUIData.ADD_TO_PLAYLIST_SORTING_NAME) {
+            val infos = if (MainUIDataEntryPoint.from(context).getAddToPlaylistSorting() == MainUIData.ADD_TO_PLAYLIST_SORTING_NAME) {
                 itemService.sortPlaylistsByTitle(playlistInfos)
             } else {
                 playlistInfos

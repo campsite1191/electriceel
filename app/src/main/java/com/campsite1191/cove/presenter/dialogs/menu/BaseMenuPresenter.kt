@@ -32,6 +32,7 @@ import com.campsite1191.cove.util.SimpleEditDialog
 import com.campsite1191.cove.media.youtubeapi.playlist.LocalPlaylistException
 import com.campsite1191.cove.media.youtubeapi.playlist.PlaylistMergeResult
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeMediaItemService
+import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context) {
     private val serviceManager: MediaServiceManager = getServiceManager()
@@ -661,7 +662,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
         val options = ArrayList<OptionItem>()
 
         if (playlistInfos != null) {
-            if (MainUIData.instance(context).getAddToPlaylistSorting() == MainUIData.ADD_TO_PLAYLIST_SORTING_NAME) {
+            if (MainUIDataEntryPoint.from(context).getAddToPlaylistSorting() == MainUIData.ADD_TO_PLAYLIST_SORTING_NAME) {
                 playlistInfos = itemService.sortPlaylistsByTitle(playlistInfos)
             }
 
@@ -896,7 +897,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
     }
 
     protected open fun updateEnabledMenuItems() {
-        val mainUIData = MainUIData.instance(context)
+        val mainUIData = MainUIDataEntryPoint.from(context)
         val menu = getMenu()
 
         isPinToSidebarEnabled = mainUIData.isMenuItemEnabled(menu, MainUIData.MENU_ITEM_PIN_TO_SIDEBAR)

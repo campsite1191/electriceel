@@ -53,6 +53,7 @@ import kotlin.math.max
  */
 @AndroidEntryPoint
 class ModernChannelFragment : Fragment(), ChannelView {
+    @Inject lateinit var mainUIData: MainUIData
     private lateinit var actions: LinearLayout
     @Inject lateinit var presenter: ChannelPresenter
     @Inject lateinit var videoMenuPresenter: VideoMenuPresenter
@@ -152,7 +153,7 @@ class ModernChannelFragment : Fragment(), ChannelView {
 
         // UI setting: search inside the channel and sort its videos, like the classic channel header. The search is the mic and
         // the search box of the main screen (see modern_channel), its results in place of the rows; the sort an action.
-        val isSearchEnabled = MainUIData.instance(context).isChannelSearchBarEnabled
+        val isSearchEnabled = mainUIData.isChannelSearchBarEnabled
         searchGroup = root.findViewById(R.id.modern_channel_search_group)
         searchGroup.visibility = if (isSearchEnabled) View.VISIBLE else View.INVISIBLE
         searchBox = root.findViewById(R.id.modern_top_bar_search)
@@ -459,7 +460,7 @@ class ModernChannelFragment : Fragment(), ChannelView {
     }
 
     /**
-     * The art and its scrim together: a channel without art keeps the background of the skin as it is (e.g. the hybrid's)
+     * The art and its scrim together: a channel without art keeps the background of the skin as it is
      */
     private fun showArt(show: Boolean) {
         val visibility = if (show) View.VISIBLE else View.INVISIBLE

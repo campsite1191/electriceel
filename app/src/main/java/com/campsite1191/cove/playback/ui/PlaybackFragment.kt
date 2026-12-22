@@ -116,6 +116,7 @@ import java.util.HashMap
 import java.util.HashSet
 import java.util.regex.Pattern
 import javax.inject.Inject
+import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 /**
  * Plays selected video, loads playlist and related videos, and delegates playback to
@@ -2247,7 +2248,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
     }
 
     private fun getMainUIData(): MainUIData {
-        return MainUIData.instance(context)
+        return MainUIDataEntryPoint.from(context)
     }
 
     private fun getPlayerData(): PlayerData {

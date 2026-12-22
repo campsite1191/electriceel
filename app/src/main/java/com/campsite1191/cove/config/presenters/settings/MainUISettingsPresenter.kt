@@ -37,9 +37,10 @@ import com.campsite1191.cove.util.ClickbaitRemover
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import java.util.HashMap
 import java.util.HashSet
+import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 class MainUISettingsPresenter private constructor(context: Context) : BasePresenter<Void>(context) {
-    private val mMainUIData: MainUIData = MainUIData.instance(context)
+    private val mMainUIData: MainUIData = MainUIDataEntryPoint.from(context)
     private val mGeneralData: GeneralData = GeneralData.instance(context)
     private val mDeArrowData: DeArrowData = DeArrowData.instance(context)
     private val mSidebarService: SidebarService = getSidebarService()

@@ -35,6 +35,7 @@ import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import java.lang.ref.WeakReference
 import java.util.Collections
+import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 abstract class BasePresenter<T>(context: Context?) : Presenter<T> {
     private var viewRef = WeakReference<T>(null)
@@ -219,7 +220,7 @@ abstract class BasePresenter<T>(context: Context?) : Presenter<T> {
         }
     }
 
-    protected fun getMainUIData(): MainUIData = MainUIData.instance(context)
+    protected fun getMainUIData(): MainUIData = MainUIDataEntryPoint.from(context)
 
     protected fun getGeneralData(): GeneralData = GeneralData.instance(context)
 

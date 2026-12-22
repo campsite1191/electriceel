@@ -34,6 +34,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import com.campsite1191.cove.util.coroutines.Coroutines.concatMapEager
 import java.util.IdentityHashMap
+import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 /**
  * Holds each emission until what hides its videos after a lookup is known: the channel handles of AiSList,
@@ -252,7 +253,7 @@ class HiddenVideoResolver @Inject constructor(
             lookups = lookups or LOOKUP_MEMBERSHIPS
         }
 
-        if (MainUIData.instance(context).isShortsDateEnabled()) {
+        if (MainUIDataEntryPoint.from(context).isShortsDateEnabled()) {
             lookups = lookups or LOOKUP_SHORTS_DATES
         }
 

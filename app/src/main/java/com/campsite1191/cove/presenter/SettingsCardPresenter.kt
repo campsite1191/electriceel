@@ -14,6 +14,7 @@ import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.modern.common.ModernColorScheme
 import com.campsite1191.cove.util.ViewUtil
+import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 class SettingsCardPresenter : Presenter() {
     private var defaultBackgroundColor = 0
@@ -76,10 +77,10 @@ class SettingsCardPresenter : Presenter() {
     }
 
     protected fun isCardTextAutoScrollEnabled(context: Context): Boolean {
-        return MainUIData.instance(context).isCardTextAutoScrollEnabled
+        return MainUIDataEntryPoint.from(context).isCardTextAutoScrollEnabled
     }
 
     protected fun getCardTextScrollSpeed(context: Context): Float {
-        return MainUIData.instance(context).cardTextScrollSpeed
+        return MainUIDataEntryPoint.from(context).cardTextScrollSpeed
     }
 }

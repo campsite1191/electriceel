@@ -50,6 +50,7 @@ import com.campsite1191.cove.ui.widgets.search.LongClickSearchOrbView
 import com.campsite1191.cove.ui.widgets.time.CornerClocksUpdater
 import com.campsite1191.cove.ui.widgets.time.setTitleClocksContent
 import com.campsite1191.cove.util.ViewUtil
+import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 /**
  * View that supports dpad navigation between children<br></br>
@@ -191,7 +192,7 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
 
         setupButtons()
 
-        val mainUIData = MainUIData.instance(context)
+        val mainUIData = MainUIDataEntryPoint.from(context)
         mainUIData.setOnChange(this)
 
         OldVideosData.instance(context).setOnChange(onQuickToggleChange)
@@ -208,7 +209,7 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
     }
 
     private fun setupButtons() {
-        val mainUIData = MainUIData.instance(context)
+        val mainUIData = MainUIDataEntryPoint.from(context)
 
         searchOrbView = findViewById(R.id.title_orb)
 
@@ -274,7 +275,7 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
     }
 
     private fun updateButtonsVisibility() {
-        val mainUIData = MainUIData.instance(context)
+        val mainUIData = MainUIDataEntryPoint.from(context)
 
         isSearchOrbEnabled = !mainUIData.isTopButtonEnabled(MainUIData.TOP_BUTTON_SEARCH)
         // Another account would leave Child mode (it's kept per account)

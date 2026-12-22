@@ -7,48 +7,25 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.content.res.Resources
 import android.graphics.Color as AndroidColor
-import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.StateListDrawable
 import android.util.TypedValue
 import android.view.ContextThemeWrapper
-import android.view.View
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.drawable.DrawableCompat
-import com.campsite1191.cove.config.prefs.GradientThemes
-import com.campsite1191.cove.config.prefs.GradientThemes.GradientTheme
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.R
-import kotlin.math.roundToInt
+import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 /**
  * Color scheme of the modern interface (User interface > Theme), see values/modern_schemes.xml.
  * Layouts read the scheme through theme attributes, code through these helpers.
  */
 object ModernColorScheme {
-    private const val LAYER_MIX = 0.5f
     private const val BORDER_SUBTLE_DARK = 0x1F97979F
-    private const val BORDER_SUBTLE_LIGHT = 0x1F000000
-
-    /**
-     * The surfaces of a gradient scheme, as Discord stacks the panels of its client themes.
-     */
-    enum class Layer(base: Float, factor: Float, private val lightOpacity: Float) {
-        LOWEST(0.54f, 0.9f, 0.51f + LAYER_MIX * 0.4f * 0.85f),
-        LOWER(0.51f, 0.85f, 0.48f + LAYER_MIX * 0.4f * 0.8f),
-        LOW(0.48f, 0.8f, 0.45f + LAYER_MIX * 0.4f * 0.75f),
-        CHAT(0.48f, 0.8f, 0.95f * (0.6f + LAYER_MIX * 0.4f)),
-        HIGH(0.45f, 0.75f, 0.42f + LAYER_MIX * 0.4f * 0.7f),
-        HIGHER(0.42f, 0.7f, 0.325f + LAYER_MIX * 0.5f * 0.65f),
-        HIGHEST(0.39f, 0.65f, 1.0f * (0.8f + LAYER_MIX * 0.2f));
-
-        private val opacity = base + LAYER_MIX * 0.4f * factor
-
-        fun getOpacity(light: Boolean): Float = if (light) lightOpacity else opacity
-    }
 
     /**
      * Call right after {@code setTheme()} with one of the modern themes.
@@ -72,20 +49,11 @@ object ModernColorScheme {
     @JvmStatic
     fun applyPreferences(activity: Activity) {
         applyKeepingWindow(activity)
-
-        if (isLight(activity, MainUIData.instance(activity).colorScheme.id)) {
-            activity.getTheme().applyStyle(R.style.ThemeOverlay_Modern_Light, true)
-            activity.getTheme().applyStyle(R.style.ThemeOverlay_Modern_Light_Preferences, true)
-        }
     }
 
     private fun apply(activity: Activity, windowOverlayResId: Int) {
-        val schemeId = MainUIData.instance(activity).colorScheme.id
+        val schemeId = MainUIDataEntryPoint.from(activity).colorScheme.id
         applySchemeOverlays(activity, activity.getTheme(), schemeId)
-
-        if (windowOverlayResId != 0 && isLight(activity, schemeId)) {
-            activity.getTheme().applyStyle(R.style.ThemeOverlay_Modern_Light, true)
-        }
 
         if (windowOverlayResId != 0) {
             activity.getTheme().applyStyle(windowOverlayResId, true)
@@ -94,12 +62,6 @@ object ModernColorScheme {
         val window = activity.obtainStyledAttributes(intArrayOf(android.R.attr.windowBackground))
         activity.getWindow().setBackgroundDrawable(window.getDrawable(0))
         window.recycle()
-
-        val gradient = if (windowOverlayResId != 0) backgroundDrawable(activity) else null
-
-        if (gradient != null) {
-            activity.getWindow().setBackgroundDrawable(gradient)
-        }
     }
 
     /**
@@ -107,13 +69,12 @@ object ModernColorScheme {
      */
     @JvmStatic
     fun applyToClassicScreen(activity: Activity) {
-        applySchemeOverlays(activity, activity.getTheme(), MainUIData.instance(activity).colorScheme.id)
+        applySchemeOverlays(activity, activity.getTheme(), MainUIDataEntryPoint.from(activity).colorScheme.id)
 
         activity.getTheme().applyStyle(R.style.ThemeOverlay_Modern_ClassicScreen, true)
 
         val window = activity.obtainStyledAttributes(intArrayOf(android.R.attr.windowBackground))
-        val gradient = gradient(activity)?.let { layerDrawable(activity, it, Layer.CHAT, true) }
-        activity.getWindow().setBackgroundDrawable(gradient ?: window.getDrawable(0))
+        activity.getWindow().setBackgroundDrawable(window.getDrawable(0))
         window.recycle()
     }
 
@@ -144,32 +105,6 @@ object ModernColorScheme {
             6 -> R.style.ThemeOverlay_Modern_Scheme_Blue
             7 -> R.style.ThemeOverlay_Modern_Scheme_Oled_Blue
             8 -> R.style.ThemeOverlay_Modern_Scheme_ElectricBlue
-            20 -> R.style.ThemeOverlay_Modern_Scheme_Gradient_Sunset
-            21 -> R.style.ThemeOverlay_Modern_Scheme_Gradient_ChromaGlow
-            22 -> R.style.ThemeOverlay_Modern_Scheme_Gradient_Forest
-            23 -> R.style.ThemeOverlay_Modern_Scheme_Gradient_CrimsonMoon
-            24 -> R.style.ThemeOverlay_Modern_Scheme_Gradient_MidnightIndigo
-            25 -> R.style.ThemeOverlay_Modern_Scheme_Gradient_Mars
-            26 -> R.style.ThemeOverlay_Modern_Scheme_Gradient_Dusk
-            27 -> R.style.ThemeOverlay_Modern_Scheme_Gradient_UnderTheSea
-            28 -> R.style.ThemeOverlay_Modern_Scheme_Gradient_RetroStorm
-            29 -> R.style.ThemeOverlay_Modern_Scheme_Gradient_NeonNights
-            30 -> R.style.ThemeOverlay_Modern_Scheme_Gradient_StrawberryLemonade
-            31 -> R.style.ThemeOverlay_Modern_Scheme_Gradient_Aurora
-            32 -> R.style.ThemeOverlay_Modern_Scheme_Gradient_Sepia
-            33 -> R.style.ThemeOverlay_Modern_Scheme_Gradient_BlueTwilight
-            34 -> R.style.ThemeOverlay_Modern_Scheme_Gradient_Synthwave
-            35 -> R.style.ThemeOverlay_Modern_Scheme_Gradient_Moon
-            46 -> R.style.ThemeOverlay_Modern_Scheme_Gradient_ElectricBlueGradient
-            36 -> R.style.ThemeOverlay_Modern_Scheme_Gradient_MintApple
-            37 -> R.style.ThemeOverlay_Modern_Scheme_Gradient_CitrusSherbet
-            38 -> R.style.ThemeOverlay_Modern_Scheme_Gradient_RetroRaincloud
-            39 -> R.style.ThemeOverlay_Modern_Scheme_Gradient_Hanami
-            40 -> R.style.ThemeOverlay_Modern_Scheme_Gradient_Sunrise
-            41 -> R.style.ThemeOverlay_Modern_Scheme_Gradient_CottonCandy
-            42 -> R.style.ThemeOverlay_Modern_Scheme_Gradient_LofiVibes
-            43 -> R.style.ThemeOverlay_Modern_Scheme_Gradient_DesertKhaki
-            44 -> R.style.ThemeOverlay_Modern_Scheme_Gradient_MemoryLane
             else -> 0
         }
     }
@@ -178,171 +113,29 @@ object ModernColorScheme {
     fun background(context: Context): Int = color(context, R.attr.Background, R.color.bg)
 
     /**
-     * The gradient of the scheme (GradientThemes), null for the other schemes.
+     * Behind the page of the settings: the background of the scheme previewed.
      */
     @JvmStatic
-    fun gradient(context: Context): GradientTheme? = gradient(context, MainUIData.instance(context).colorScheme.id)
-
-    @JvmStatic
-    fun gradient(context: Context, colorSchemeId: Int): GradientTheme? = GradientThemes.find(colorSchemeId)
-
-    @JvmStatic
-    fun isLight(context: Context): Boolean = isLight(context, MainUIData.instance(context).colorScheme.id)
-
-    @JvmStatic
-    fun isLight(context: Context, colorSchemeId: Int): Boolean = isLight(colorSchemeId)
-
-    @JvmStatic
-    fun isLight(colorSchemeId: Int): Boolean {
-        val theme = GradientThemes.find(colorSchemeId)
-        return theme != null && theme.light
-    }
+    fun schemeBackground(context: Context, colorSchemeId: Int): Int =
+        background(schemeThemed(context, colorSchemeId))
 
     /**
-     * Behind the screens of a gradient scheme: its gradient as Discord's messages (Layer#CHAT).
+     * The edge of a panel over another.
      */
     @JvmStatic
-    fun backgroundDrawable(context: Context): Drawable? {
-        return gradient(context)?.let { layerDrawable(context, it, Layer.CHAT, false) }
-    }
-
-    /**
-     * Behind the screens of any scheme (e.g. the one focused in the settings).
-     */
-    @JvmStatic
-    fun backgroundDrawable(context: Context, colorSchemeId: Int): Drawable {
-        val layer = gradient(context, colorSchemeId)?.let { layerDrawable(context, it, Layer.CHAT, false) }
-        return layer ?: ColorDrawable(shelfBackground(themed(context, colorSchemeId)))
-    }
-
-    /**
-     * A surface of a gradient scheme over the screen (e.g. the open side menu).
-     */
-    @JvmStatic
-    fun setLayerBackground(view: View, layer: Layer): Boolean {
-        return setLayerBackground(view, gradient(view.getContext()), layer)
-    }
-
-    /**
-     * As setLayerBackground(View, Layer) for any scheme.
-     */
-    @JvmStatic
-    fun setLayerBackground(view: View, colorSchemeId: Int, layer: Layer): Boolean {
-        if (!setLayerBackground(view, gradient(view.getContext(), colorSchemeId), layer)) {
-            view.setBackground(null)
-            return false
-        }
-
-        return true
-    }
-
-    private fun setLayerBackground(view: View, gradient: GradientTheme?, layer: Layer): Boolean {
-        val drawable = gradient?.let { layerDrawable(view.getContext(), it, layer, false) }
-
-        if (drawable == null) {
-            return false
-        }
-
-        view.setBackground(drawable)
-        ModernGradientDrawable.anchorToWindow(view)
-        return true
-    }
-
-    /**
-     * A floating panel of a gradient scheme (e.g. a dialog, see ModernDialogLook).
-     */
-    @JvmStatic
-    fun layerDrawable(context: Context, layer: Layer, cornerRadius: Float): Drawable? {
-        return gradient(context)?.let { layerDrawable(context, it, layer, false, cornerRadius) }
-    }
-
-    /**
-     * The edge of a panel over another of a gradient scheme, as Discord's.
-     */
-    @JvmStatic
-    fun borderSubtle(context: Context): Int = borderSubtle(isLight(context))
-
-    /**
-     * As borderSubtle(Context), in a tone that may not be the scheme's.
-     */
-    @JvmStatic
-    fun borderSubtle(light: Boolean): Int = if (light) BORDER_SUBTLE_LIGHT else BORDER_SUBTLE_DARK
-
-    private fun layerDrawable(context: Context, gradient: GradientTheme, layer: Layer, forceDark: Boolean): ModernGradientDrawable? {
-        return layerDrawable(context, gradient, layer, forceDark, 0f)
-    }
-
-    private fun layerDrawable(
-        context: Context,
-        gradient: GradientTheme?,
-        layer: Layer,
-        forceDark: Boolean,
-        cornerRadius: Float,
-    ): ModernGradientDrawable? {
-        if (gradient == null) {
-            return null
-        }
-
-        val light = gradient.light && !forceDark
-        val scrim = if (light) AndroidColor.WHITE else AndroidColor.BLACK
-        return ModernGradientDrawable(
-            context.getResources(),
-            gradient,
-            AndroidColor.argb(
-                (255 * layer.getOpacity(light)).roundToInt(),
-                AndroidColor.red(scrim),
-                AndroidColor.green(scrim),
-                AndroidColor.blue(scrim),
-            ),
-            cornerRadius,
-        )
-    }
+    fun borderSubtle(): Int = BORDER_SUBTLE_DARK
 
     /**
      * The tile of a scheme in the settings.
      */
     @JvmStatic
     fun swatch(context: Context, colorSchemeId: Int, cornerRadius: Float): Drawable {
-        return ModernGradientDrawable(context.getResources(), tileGradient(context, colorSchemeId), 0, cornerRadius)
-    }
-
-    private fun tileGradient(context: Context, colorSchemeId: Int): GradientTheme {
-        val gradient = gradient(context, colorSchemeId)
-
-        if (gradient != null) {
-            return gradient
-        }
-
-        val colors = schemeFlatColors(context.getResources(), colorSchemeId)
-        return GradientTheme(colorSchemeId, 0, 135f, colors, floatArrayOf(0f, 0.5f, 1f))
-    }
-
-    private const val FLAT_COLORS = 3
-    private val FLAT_SCHEMES = intArrayOf(8, 0, 4, 2, 1, 3, 5, 6, 7)
-    private var sFlatSchemeColors: Array<IntArray>? = null
-
-    @Synchronized
-    private fun flatSchemeColors(res: Resources): Array<IntArray> {
-        var cached = sFlatSchemeColors
-
-        if (cached == null) {
-            cached = Array(FLAT_SCHEMES.size) { i ->
-                flatColors(res, getOverlayResId(FLAT_SCHEMES[i]))
-            }
-            sFlatSchemeColors = cached
-        }
-
-        return cached
-    }
-
-    private fun schemeFlatColors(res: Resources, colorSchemeId: Int): IntArray {
-        for (i in FLAT_SCHEMES.indices) {
-            if (FLAT_SCHEMES[i] == colorSchemeId) {
-                return flatSchemeColors(res)[i].copyOf(FLAT_COLORS)
-            }
-        }
-
-        return flatColors(res, getOverlayResId(colorSchemeId))
+        val drawable = GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            flatColors(context.resources, getOverlayResId(colorSchemeId)),
+        )
+        drawable.cornerRadius = cornerRadius
+        return drawable
     }
 
     private fun flatColors(res: Resources, overlayResId: Int): IntArray {
@@ -376,26 +169,12 @@ object ModernColorScheme {
      * The modern theme in the colors of the scheme applied, whatever the context's theme.
      */
     @JvmStatic
-    fun schemeThemed(context: Context): Context = themed(context, MainUIData.instance(context).colorScheme.id)
+    fun schemeThemed(context: Context): Context = schemeThemed(context, MainUIDataEntryPoint.from(context).colorScheme.id)
 
-    private fun themed(context: Context, colorSchemeId: Int): Context {
+    @JvmStatic
+    fun schemeThemed(context: Context, colorSchemeId: Int): Context {
         val themed = ContextThemeWrapper(context, R.style.Theme_Modern)
         applySchemeOverlays(context, themed.getTheme(), colorSchemeId)
-        return themed
-    }
-
-    /**
-     * The side panels' theme in the light or the dark tone, whatever the scheme.
-     */
-    @JvmStatic
-    fun panelTone(context: Context, light: Boolean): Context {
-        val themed = ContextThemeWrapper(context, R.style.Theme_Modern_Preferences)
-
-        if (light) {
-            themed.getTheme().applyStyle(R.style.ThemeOverlay_Modern_Light, true)
-            themed.getTheme().applyStyle(R.style.ThemeOverlay_Modern_Light_Preferences, true)
-        }
-
         return themed
     }
 

@@ -3,6 +3,7 @@ package com.campsite1191.cove.ui.modern.common
 import android.content.Context
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.R
+import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 /**
  * Tile sizes of the browse pages, scaled by the "Video grid scale" setting (UI scale settings).
@@ -29,7 +30,7 @@ object ModernTiles {
     fun shortsHeight(context: Context): Int = size(context, R.dimen.shorts_tile_height)
 
     private fun gridScale(context: Context): Float {
-        val scale = MainUIData.instance(context).videoGridScale
+        val scale = MainUIDataEntryPoint.from(context).videoGridScale
         return if (scale > 0) scale else 1f
     }
 

@@ -25,6 +25,7 @@ import com.campsite1191.cove.config.ui.settingscards.SettingsCardsLayout
 import com.campsite1191.cove.config.ui.settingscards.SettingsSearchBar
 import com.campsite1191.cove.util.ViewUtil
 import java.util.ArrayList
+import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 /**
  * The Settings section: its cards under its title, like a settings section on its own screen (see SettingsCardsLayout), and a
@@ -147,7 +148,7 @@ class SettingsGridFragment : GridFragment(), SettingsSection {
     }
 
     private fun getMainUIData(): MainUIData {
-        return MainUIData.instance(getContext())
+        return MainUIDataEntryPoint.from(getContext())
     }
 
     private inner class ItemViewClickedListener : OnItemViewClickedListener {

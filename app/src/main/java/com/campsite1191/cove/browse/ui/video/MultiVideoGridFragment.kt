@@ -33,6 +33,7 @@ import com.campsite1191.cove.ui.common.UriBackgroundManager
 import com.campsite1191.cove.ui.mod.fragments.MultiGridFragment
 import com.campsite1191.cove.util.ViewUtil
 import java.util.ArrayList
+import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 open class MultiVideoGridFragment : MultiGridFragment(), VideoSection {
     private var gridAdapter1: HeaderVideoGroupObjectAdapter? = null
@@ -58,7 +59,7 @@ open class MultiVideoGridFragment : MultiGridFragment(), VideoSection {
         cardPresenter2.enableImageHold()
         this.cardPresenter2 = cardPresenter2
         backgroundManager = (getActivity() as LeanbackActivity).getBackgroundManager()
-        videoGridScale = MainUIData.instance(getActivity()).videoGridScale
+        videoGridScale = MainUIDataEntryPoint.from(getActivity()).videoGridScale
 
         setupAdapter()
         setupEventListeners()
@@ -418,7 +419,7 @@ open class MultiVideoGridFragment : MultiGridFragment(), VideoSection {
     }
 
     private fun getMainUIData(): MainUIData {
-        return MainUIData.instance(getContext())
+        return MainUIDataEntryPoint.from(getContext())
     }
 
     private inner class ItemViewLongPressedListener : OnItemLongPressedListener {

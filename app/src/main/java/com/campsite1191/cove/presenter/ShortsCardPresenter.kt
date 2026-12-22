@@ -8,6 +8,7 @@ import com.campsite1191.cove.util.ClickbaitRemover
 import com.campsite1191.cove.R
 import com.campsite1191.cove.browse.ui.video.GridFragmentHelper
 import java.util.regex.Pattern
+import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 class ShortsCardPresenter : VideoCardPresenter() {
     // A landscape thumbnail of YouTube's (e.g. "sd2.jpg" of a short of a playlist: 4:3 with black sides),
@@ -42,7 +43,7 @@ class ShortsCardPresenter : VideoCardPresenter() {
     override fun getCardDimensPx(context: Context): Pair<Int, Int> {
         return GridFragmentHelper.getCardDimensPx(
             context, R.dimen.shorts_card_width, R.dimen.shorts_card_height,
-            MainUIData.instance(context).videoGridScale
+            MainUIDataEntryPoint.from(context).videoGridScale
         )
     }
 

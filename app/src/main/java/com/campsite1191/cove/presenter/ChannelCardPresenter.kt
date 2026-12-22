@@ -23,6 +23,7 @@ import com.campsite1191.cove.browse.ui.video.GridFragmentHelper
 import com.campsite1191.cove.ui.modern.common.ModernColorScheme
 import com.campsite1191.cove.util.ViewUtil
 import kotlin.math.max
+import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 class ChannelCardPresenter : LongClickPresenter() {
     private var defaultBackgroundColor = 0
@@ -135,17 +136,17 @@ class ChannelCardPresenter : LongClickPresenter() {
         return GridFragmentHelper.getCardDimensPx(
             context, R.dimen.channel_card_width,
             R.dimen.channel_card_height,
-            MainUIData.instance(context).videoGridScale,
+            MainUIDataEntryPoint.from(context).videoGridScale,
             true
         )
     }
 
     protected fun isCardTextAutoScrollEnabled(context: Context): Boolean {
-        return MainUIData.instance(context).isCardTextAutoScrollEnabled
+        return MainUIDataEntryPoint.from(context).isCardTextAutoScrollEnabled
     }
 
     protected fun getCardTextScrollSpeed(context: Context): Float {
-        return MainUIData.instance(context).cardTextScrollSpeed
+        return MainUIDataEntryPoint.from(context).cardTextScrollSpeed
     }
 
     private companion object {

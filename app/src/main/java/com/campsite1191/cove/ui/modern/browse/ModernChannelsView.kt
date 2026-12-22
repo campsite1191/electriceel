@@ -17,6 +17,7 @@ import com.campsite1191.cove.presenter.interfaces.VideoGroupPresenter
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.browse.adapter.HeaderVideoGroupObjectAdapter
 import com.campsite1191.cove.util.ViewUtil
+import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 /**
  * Channels: subscribed channels on the start side, uploads of the selected channel on the end side.
@@ -233,7 +234,7 @@ class ModernChannelsView(
         }
     }
 
-    private fun isAutoLoad(): Boolean = MainUIData.instance(context).isUploadsAutoLoadEnabled
+    private fun isAutoLoad(): Boolean = MainUIDataEntryPoint.from(context).isUploadsAutoLoadEnabled
 
     override fun focusColumn(): Boolean = !isEmpty() && list.requestFocus()
 
