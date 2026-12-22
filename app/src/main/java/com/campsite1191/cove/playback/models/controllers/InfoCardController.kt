@@ -10,6 +10,7 @@ import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.BasePlayerController
 import com.campsite1191.cove.view.PlaybackView
 import com.campsite1191.cove.config.prefs.InfoCardData
+import com.campsite1191.cove.di.InfoCardDataEntryPoint
 import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
 import com.campsite1191.cove.util.Utils
 import kotlinx.coroutines.Job
@@ -42,7 +43,7 @@ class InfoCardController : BasePlayerController(), OnDataChange {
     private var mFetchAction: Job? = null
 
     override fun onInit() {
-        mData = InfoCardData.instance(getContext())
+        mData = InfoCardDataEntryPoint.from(getContext())
         mData?.setOnChange(this)
     }
 

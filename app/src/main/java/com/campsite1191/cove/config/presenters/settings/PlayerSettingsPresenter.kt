@@ -30,6 +30,7 @@ import com.campsite1191.cove.config.prefs.MusicAutoplayData
 import com.campsite1191.cove.config.prefs.PlayerButtons
 import com.campsite1191.cove.config.prefs.PlayerClockData
 import com.campsite1191.cove.config.prefs.PlayerData
+import com.campsite1191.cove.di.InfoCardDataEntryPoint
 import com.campsite1191.cove.di.PlayerClockDataEntryPoint
 import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.config.prefs.SearchData
@@ -287,7 +288,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
             )
         )
 
-        val infoCardData: InfoCardData = InfoCardData.instance(context)
+        val infoCardData: InfoCardData = InfoCardDataEntryPoint.from(context)
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.player_info_cards),

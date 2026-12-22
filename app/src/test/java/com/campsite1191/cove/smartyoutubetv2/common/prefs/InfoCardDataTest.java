@@ -1,7 +1,9 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.di.InfoCardDataEntryPoint;
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account;
 import com.campsite1191.cove.util.Utils;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
 
 import org.junit.After;
 import org.junit.Before;
@@ -24,6 +26,10 @@ public class InfoCardDataTest {
 
     @Before
     public void setUp() {
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
+        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
         getPrefs().onAccountChanged(null); // the anonymous account
         clearSaved();
     }
@@ -45,7 +51,7 @@ public class InfoCardDataTest {
         getData().setShowEnabled(false);
         getData().persistNow();
         ShadowLooper.shadowMainLooper().idle();
-        InfoCardData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the saved values again: what the next start does
 
         assertFalse(getData().isShowEnabled());
     }
@@ -90,7 +96,7 @@ public class InfoCardDataTest {
 
     private static void clearSaved() {
         TestAccounts.clearSaved(getPrefs(), InfoCardData.class.getSimpleName());
-        InfoCardData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the cleared values again: what the next start does
     }
 
     private static AppPrefs getPrefs() {
@@ -98,6 +104,6 @@ public class InfoCardDataTest {
     }
 
     private static InfoCardData getData() {
-        return InfoCardData.instance(RuntimeEnvironment.getApplication());
+        return InfoCardDataEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 }
