@@ -3,6 +3,9 @@ package com.campsite1191.cove.config.prefs
 import android.content.Context
 import android.view.accessibility.CaptioningManager
 import com.campsite1191.cove.config.prefs.common.DataSaverBase
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * Captions in the colors, italics and places their author gave them (see StyledCaptions), e.g. a color per speaker (issue #95).<br></br>
@@ -10,7 +13,8 @@ import com.campsite1191.cove.config.prefs.common.DataSaverBase
  * or while the captions shown have them.<br></br>
  * Each account has its own value.
  */
-class CaptionStylesData private constructor(context: Context) :
+@Singleton
+class CaptionStylesData @Inject constructor(@ApplicationContext context: Context) :
     // Saved right away: a save still pending when the account changes is dropped
     DataSaverBase(context, true, true) {
     private val context: Context = context.applicationContext
@@ -55,19 +59,5 @@ class CaptionStylesData private constructor(context: Context) :
         private const val MODE_DEFAULT = 0
         private const val MODE_ON = 1
         private const val MODE_OFF = 2
-
-        private var instance: CaptionStylesData? = null
-
-        @JvmStatic
-        fun instance(context: Context?): CaptionStylesData =
-            instance ?: CaptionStylesData(checkNotNull(context)).also { instance = it }
-
-        /**
-         * The next instance reads the saved values again
-         */
-        @JvmStatic
-        fun resetInstanceForTesting() {
-            instance = null
-        }
     }
 }

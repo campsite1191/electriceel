@@ -39,7 +39,7 @@ import com.campsite1191.cove.di.MusicAutoplayManagerEntryPoint
 import com.campsite1191.cove.di.PlaylistOrderKeeperEntryPoint
 import com.campsite1191.cove.manager.WatchLaterManager
 import com.campsite1191.cove.di.WatchLaterEntryPoint
-import com.campsite1191.cove.config.prefs.CaptionStylesData
+import com.campsite1191.cove.di.CaptionStylesDataEntryPoint
 import com.campsite1191.cove.di.CensoredWordsDataEntryPoint
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.MainUIData
@@ -500,7 +500,7 @@ class AppDialogUtil private constructor() {
          */
         @JvmStatic
         fun createCaptionStylesOption(context: Context, isShownStyled: Boolean): OptionItem {
-            val data = CaptionStylesData.instance(context)
+            val data = CaptionStylesDataEntryPoint.from(context)
             return UiOptionItem.from(
                 context.getString(R.string.caption_styles),
                 context.getString(R.string.caption_styles_desc),

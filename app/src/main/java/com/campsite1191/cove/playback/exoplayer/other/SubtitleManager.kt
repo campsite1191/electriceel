@@ -19,8 +19,8 @@ import androidx.media3.ui.CaptionStyleCompat
 import androidx.media3.ui.SubtitleView
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.R
-import com.campsite1191.cove.config.prefs.CaptionStylesData
 import com.campsite1191.cove.config.prefs.PlayerData
+import com.campsite1191.cove.di.CaptionStylesDataEntryPoint
 import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
 
 class SubtitleManager(view: SubtitleView) : TextOutput, OnDataChange {
@@ -28,7 +28,7 @@ class SubtitleManager(view: SubtitleView) : TextOutput, OnDataChange {
     private val context: Context = view.context
     private val subtitleStyles = ArrayList<SubtitleStyle>()
     private val playerData = PlayerDataEntryPoint.from(context)
-    private val captionStylesData = CaptionStylesData.instance(context)
+    private val captionStylesData = CaptionStylesDataEntryPoint.from(context)
 
     // The first track's cues and the second's shown under them (see SecondSubtitles)
     private val firstLane = Lane()
