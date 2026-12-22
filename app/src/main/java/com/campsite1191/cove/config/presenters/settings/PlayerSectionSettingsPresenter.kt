@@ -7,6 +7,7 @@ import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.di.AutoFrameRateSettingsPresenterEntryPoint
 import com.campsite1191.cove.di.SettingsCardsEntryPoint
+import com.campsite1191.cove.di.PlayerGeneralSettingsPresenterEntryPoint
 import com.campsite1191.cove.di.PlayerSettingsPresenterEntryPoint
 import com.campsite1191.cove.di.SubtitleSettingsPresenterEntryPoint
 import com.campsite1191.cove.presenter.SettingsCardsPresenter
@@ -29,12 +30,13 @@ class PlayerSectionSettingsPresenter private constructor(context: Context) :
         val playerSettingsPresenter = PlayerSettingsPresenterEntryPoint.from(context)
         val subtitleSettingsPresenter = SubtitleSettingsPresenterEntryPoint.from(context)
         val autoFrameRateSettingsPresenter = AutoFrameRateSettingsPresenterEntryPoint.from(context)
+        val playerGeneralSettingsPresenter = PlayerGeneralSettingsPresenterEntryPoint.from(context)
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_general),
-                Runnable { PlayerGeneralSettingsPresenter.instance(context!!).show() },
+                Runnable { playerGeneralSettingsPresenter.show() },
                 R.drawable.settings_general
-            ).setCards(PlayerGeneralSettingsPresenter.instance(context!!))
+            ).setCards(playerGeneralSettingsPresenter)
         )
         items.add(
             SettingsItem(
