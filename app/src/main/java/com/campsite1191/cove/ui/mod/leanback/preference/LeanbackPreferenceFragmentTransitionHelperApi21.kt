@@ -16,10 +16,12 @@
 package com.campsite1191.cove.ui.mod.leanback.preference
 
 import android.app.Fragment
+import android.transition.Fade
+import android.transition.Slide
 import android.transition.Transition
+import android.transition.TransitionSet
 import android.view.Gravity
 import androidx.annotation.RequiresApi
-import com.campsite1191.cove.ui.mod.leanback.transition.FadeAndShortSlide
 
 /**
  * @hide
@@ -28,12 +30,21 @@ import com.campsite1191.cove.ui.mod.leanback.transition.FadeAndShortSlide
 object LeanbackPreferenceFragmentTransitionHelperApi21 {
     @JvmStatic
     fun addTransitions(f: Fragment) {
-        val transitionStartEdge: Transition = FadeAndShortSlide(Gravity.START)
-        val transitionEndEdge: Transition = FadeAndShortSlide(Gravity.END)
+        val transitionStartEdge: Transition = shortSlide(Gravity.START)
+        val transitionEndEdge: Transition = shortSlide(Gravity.END)
 
         f.enterTransition = transitionEndEdge
         f.exitTransition = transitionStartEdge
         f.reenterTransition = transitionStartEdge
         f.returnTransition = transitionEndEdge
+    }
+
+    /**
+     * A short slide from the edge, fading in: what Leanback's FadeAndShortSlide did.
+     */
+    private fun shortSlide(edge: Int): Transition {
+        return TransitionSet()
+            .addTransition(Slide(edge))
+            .addTransition(Fade())
     }
 }
