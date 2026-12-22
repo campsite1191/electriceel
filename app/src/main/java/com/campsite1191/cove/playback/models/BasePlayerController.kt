@@ -44,6 +44,7 @@ import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import com.campsite1191.cove.di.MainUIDataEntryPoint
+import com.campsite1191.cove.di.SponsorBlockDataEntryPoint
 
 abstract class BasePlayerController : PlayerEventListener {
     private var mMainController: PlaybackPresenter? = null
@@ -275,7 +276,7 @@ abstract class BasePlayerController : PlayerEventListener {
 
     protected open fun getStateService(): VideoStateService = VideoStateService.instance(getContext())!!
 
-    protected open fun getSponsorBlockData(): SponsorBlockData = SponsorBlockData.instance(getContext())
+    protected open fun getSponsorBlockData(): SponsorBlockData = SponsorBlockDataEntryPoint.from(getContext())
 
     protected open fun getSearchData(): SearchData = SearchData.instance(getContext())
 

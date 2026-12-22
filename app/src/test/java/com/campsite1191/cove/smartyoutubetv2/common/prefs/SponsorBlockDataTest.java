@@ -1,7 +1,9 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.di.SponsorBlockDataEntryPoint;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.SponsorSegment;
 import com.campsite1191.cove.util.Utils;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
 
 import org.junit.After;
 import org.junit.Before;
@@ -22,6 +24,10 @@ public class SponsorBlockDataTest {
 
     @Before
     public void setUp() {
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
+        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
         getPrefs().onAccountChanged(null); // the anonymous account
         clearSaved();
     }
@@ -61,14 +67,16 @@ public class SponsorBlockDataTest {
     @Test
     public void actionsSurviveRestart() {
         getData().setAction(SponsorSegment.CATEGORY_INTRO, SponsorBlockData.ACTION_DO_NOTHING);
-        SponsorBlockData.resetInstanceForTesting();
+
+        // Reads the saved values again: what the next start does
+        getData().onProfileChanged();
 
         assertEquals(SponsorBlockData.ACTION_DO_NOTHING, getData().getAction(SponsorSegment.CATEGORY_INTRO));
     }
 
     private static void clearSaved() {
         TestAccounts.clearSaved(getPrefs(), SponsorBlockData.SPONSOR_BLOCK_DATA);
-        SponsorBlockData.resetInstanceForTesting();
+        getData().onProfileChanged();
     }
 
     private static AppPrefs getPrefs() {
@@ -76,6 +84,6 @@ public class SponsorBlockDataTest {
     }
 
     private static SponsorBlockData getData() {
-        return SponsorBlockData.instance(RuntimeEnvironment.getApplication());
+        return SponsorBlockDataEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 }

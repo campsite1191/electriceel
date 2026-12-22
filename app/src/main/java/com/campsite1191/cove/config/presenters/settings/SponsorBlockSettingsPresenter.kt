@@ -11,6 +11,7 @@ import com.campsite1191.cove.playback.models.ui.OptionCategory
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.di.AppDialogEntryPoint
+import com.campsite1191.cove.di.SponsorBlockDataEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.config.prefs.SponsorBlockData
@@ -18,7 +19,7 @@ import com.campsite1191.cove.util.AppDialogUtil
 import com.campsite1191.cove.util.Utils
 
 class SponsorBlockSettingsPresenter(context: Context) : BasePresenter<Void>(context) {
-    private val mSponsorBlockData: SponsorBlockData = SponsorBlockData.instance(context)
+    private val mSponsorBlockData: SponsorBlockData = SponsorBlockDataEntryPoint.from(context)
 
     fun show(onFinish: Runnable?) {
         AppDialogEntryPoint.from(context).showPanel(

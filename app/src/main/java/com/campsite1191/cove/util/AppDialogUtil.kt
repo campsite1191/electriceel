@@ -44,7 +44,6 @@ import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.config.prefs.SentenceSubtitlesData
-import com.campsite1191.cove.config.prefs.SponsorBlockData
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.playlist.impl.YouTubePlaylistInfo
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeMediaItemService
@@ -54,6 +53,7 @@ import java.util.LinkedHashMap
 import java.util.Locale
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 import com.campsite1191.cove.di.MainUIDataEntryPoint
+import com.campsite1191.cove.di.SponsorBlockDataEntryPoint
 
 class AppDialogUtil private constructor() {
     fun interface OnVideoClick {
@@ -832,7 +832,7 @@ class AppDialogUtil private constructor() {
 
         @JvmStatic
         fun createIgnoreShortSegmentsCategory(context: Context, onSetCallback: Runnable): OptionCategory {
-            val sponsorBlockData = SponsorBlockData.instance(context)
+            val sponsorBlockData = SponsorBlockDataEntryPoint.from(context)
             val title = context.getString(R.string.ignore_short_segments)
 
             val options: MutableList<OptionItem> = ArrayList()

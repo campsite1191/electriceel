@@ -1,6 +1,5 @@
 package com.campsite1191.cove.config.prefs
 
-import android.annotation.SuppressLint
 import android.content.Context
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.SponsorSegment
 import com.campsite1191.cove.util.helpers.Helpers
@@ -8,13 +7,17 @@ import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.R
 import com.campsite1191.cove.playback.models.controllers.SponsorBlockController.SegmentAction
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Collections
 import java.util.LinkedHashSet
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * Each account has its own, except the alt server: the shared modules read it from GlobalPreferences
  */
-class SponsorBlockData private constructor(context: Context) : ProfileChangeListener {
+@Singleton
+class SponsorBlockData @Inject constructor(@ApplicationContext context: Context) : ProfileChangeListener {
     private val appPrefs: AppPrefs = AppPrefs.instance(context)
     private val colorCategories: MutableSet<String> = LinkedHashSet()
     private val actions: MutableSet<SegmentAction> = LinkedHashSet()
@@ -248,13 +251,6 @@ class SponsorBlockData private constructor(context: Context) : ProfileChangeList
         const val ACTION_DO_NOTHING = 3
         const val SPONSOR_BLOCK_DATA = "content_block_data"
 
-        @SuppressLint("StaticFieldLeak")
-        private var instance: SponsorBlockData? = null
-
-        @JvmStatic
-        fun instance(context: Context?): SponsorBlockData =
-            instance ?: SponsorBlockData(checkNotNull(context).applicationContext).also { instance = it }
-
         /**
          * The action of a category the settings never had: a dialog for the ones the user picks to skip, skipping for the rest.
          * Filler does nothing: it's very extreme and recommended to be left off.
@@ -266,14 +262,6 @@ class SponsorBlockData private constructor(context: Context) : ProfileChangeList
 
             SponsorSegment.CATEGORY_FILLER -> ACTION_DO_NOTHING
             else -> ACTION_SKIP_WITH_TOAST
-        }
-
-        /**
-         * The next instance reads the saved values again
-         */
-        @JvmStatic
-        fun resetInstanceForTesting() {
-            instance = null
         }
     }
 }
