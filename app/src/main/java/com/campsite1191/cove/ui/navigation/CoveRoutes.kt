@@ -20,6 +20,14 @@ data object BrowseRoute
 data object SearchRoute
 
 /**
+ * A channel page, opened over the browse shell.
+ *
+ * Its channel id is the one ChannelPresenter shows: the presenter keeps the page's state until the fragment shows.
+ */
+@Serializable
+data class ChannelRoute(val channelId: String? = null)
+
+/**
  * A settings screen, optionally opened on one page.
  *
  * Not a destination yet: the settings screens move onto the NavHost in a later slice.

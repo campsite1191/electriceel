@@ -59,6 +59,12 @@ class ChannelPresenter @Inject constructor(
     // Not disposed with the page: leaving it doesn't take the change back
     private var mSubscribeAction: Job? = null
 
+    /**
+     * Opens the channel screen elsewhere, e.g. the NavHost: the channel id it shows.
+     * Returns true when it did, false to start the activity.
+     */
+    var openHandler: ((String?) -> Boolean)? = null
+
     private fun interface OnChannelId {
         fun onChannelId(channelId: String?)
     }
@@ -224,12 +230,12 @@ class ChannelPresenter @Inject constructor(
         if (view == null) { // starting from outside (e.g. MediaServiceManager)
             mChannelId = null
             mPendingGroups.add(mediaGroups)
-            getViewManager().startView(ChannelView::class.java)
+            startChannelView(mChannelId)
             return
         }
 
         // The view could be running in the background
-        getViewManager().startView(ChannelView::class.java)
+        startChannelView(getChannelId())
 
         for (mediaGroup in mediaGroups) {
             // Once: not over a change made meanwhile
@@ -480,6 +486,18 @@ class ChannelPresenter @Inject constructor(
             updateRows(obtainChannelObservable(channelId))
             // Fix double results. Prevent from doing the same in onViewInitialized()
             //mChannelId = null;
+        }
+
+        startChannelView(channelId)
+    }
+
+    /**
+     * Shows the channel page: on the NavHost when it handles it, else in its activity.
+     */
+    private fun startChannelView(channelId: String?) {
+        val handler = openHandler
+        if (handler != null && handler.invoke(channelId)) {
+            return
         }
 
         getViewManager().startView(ChannelView::class.java)

@@ -1,6 +1,7 @@
 package com.campsite1191.cove.ui.modern.browse
 
 import android.os.Bundle
+import android.view.KeyEvent
 import androidx.compose.ui.platform.ComposeView
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
@@ -9,10 +10,13 @@ import com.campsite1191.cove.config.prefs.GeneralData
 import dagger.hilt.android.AndroidEntryPoint
 import com.campsite1191.cove.ui.common.LeanbackActivity
 import com.campsite1191.cove.ui.common.keyhandler.DoubleBackManager2
+import com.campsite1191.cove.ui.modern.channel.ChannelFragment
 import com.campsite1191.cove.ui.modern.common.ColorScheme
 import com.campsite1191.cove.ui.modern.settings.SettingsCardsFragment
 import com.campsite1191.cove.ui.navigation.BROWSE_FRAGMENT_TAG
 import com.campsite1191.cove.ui.navigation.BrowseRoute
+import com.campsite1191.cove.ui.navigation.CHANNEL_FRAGMENT_TAG
+import com.campsite1191.cove.ui.navigation.ChannelRoute
 import com.campsite1191.cove.ui.navigation.CoveNavHost
 import com.campsite1191.cove.ui.navigation.SearchRoute
 import com.campsite1191.cove.ui.navigation.SETTINGS_FRAGMENT_TAG
@@ -41,6 +45,21 @@ class BrowseActivity : LeanbackActivity() {
         ColorScheme.apply(this)
     }
 
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        // As the channel activity: up from the first shelf goes to the header actions.
+        if (event.action == KeyEvent.ACTION_DOWN && event.keyCode == KeyEvent.KEYCODE_DPAD_UP &&
+            navController?.currentDestination?.hasRoute(ChannelRoute::class) == true
+        ) {
+            val fragment = supportFragmentManager.findFragmentByTag(CHANNEL_FRAGMENT_TAG)
+
+            if (fragment is ChannelFragment && fragment.onUpKey()) {
+                return true
+            }
+        }
+
+        return super.dispatchKeyEvent(event)
+    }
+
     override fun onBackPressed() {
         val current = navController?.currentDestination
 
@@ -57,6 +76,10 @@ class BrowseActivity : LeanbackActivity() {
             } else {
                 navController?.popBackStack()
             }
+            return
+        } else if (current.hasRoute(ChannelRoute::class)) {
+            // As the channel activity: back goes to Browse. The destination's fragment finishes with it.
+            navController?.popBackStack()
             return
         } else if (current.hasRoute(SettingsRoute::class)) {
             // The sections opened one in another close first, as in SettingsCardsActivity;
