@@ -15,21 +15,17 @@ import android.widget.TextView
 import androidx.annotation.NonNull
 import androidx.annotation.Nullable
 import androidx.fragment.app.Fragment
-import androidx.leanback.widget.SinglePresenterSelector
-import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.presenter.ChannelUploadsPresenter
 import com.campsite1191.cove.view.ChannelUploadsView
 import com.campsite1191.cove.util.SimpleEditDialog
 import com.campsite1191.cove.R
-import com.campsite1191.cove.presenter.CardHold
 import com.campsite1191.cove.ui.modern.browse.GridView
 import com.campsite1191.cove.ui.modern.common.ColorScheme
 import com.campsite1191.cove.ui.modern.common.KindToggle
 import com.campsite1191.cove.ui.modern.common.Spinner
 import com.campsite1191.cove.ui.modern.search.VoiceMic
 import com.campsite1191.cove.ui.modern.search.VoiceSearch
-import com.campsite1191.cove.ui.modern.widgets.CardPresenter
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -93,15 +89,8 @@ class ChannelUploadsFragment : Fragment(), ChannelUploadsView {
      * The grid of the playlist's cards: its videos, or its shorts as the Shorts section shows them (see setKind)
      */
     private fun createGrid(isShorts: Boolean): GridView {
-        val cardPresenter = CardPresenter()
-        // As the classic screens: the cards bound together show together, with their images (see CardHold)
-        cardPresenter.enableImageHold(CardHold())
-        cardPresenter.setOnItemViewLongPressedListener { _, item ->
-            if (item is Video) {
-                presenter.onVideoItemLongClicked(item)
-            }
-        }
-        val grid = GridView(requireContext(), presenter, SinglePresenterSelector(cardPresenter))
+        // The cards are Compose (see GridView): clicks and long presses go to the presenter from there.
+        val grid = GridView(requireContext(), presenter)
         grid.setShorts(isShorts)
         isShortsGrid = isShorts
 
@@ -146,7 +135,7 @@ class ChannelUploadsFragment : Fragment(), ChannelUploadsView {
                 voiceMic.setListening(listening)
 
                 if (listening) {
-                    searchBox!!.setText(androidx.leanback.R.string.lb_search_bar_hint_speech)
+                    searchBox!!.setText(com.campsite1191.cove.R.string.search_speak_now)
                 } else {
                     setSearchQuery(presenter.searchQuery)
                 }

@@ -36,6 +36,7 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.leanback.widget.PresenterSelector
+import androidx.leanback.widget.SinglePresenterSelector
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.presenter.interfaces.VideoGroupPresenter
@@ -46,6 +47,7 @@ import com.campsite1191.cove.ui.modern.common.Theme
 import com.campsite1191.cove.ui.modern.common.Tiles
 import com.campsite1191.cove.ui.modern.compose.VideoCard
 import com.campsite1191.cove.ui.modern.compose.rememberPalette
+import com.campsite1191.cove.ui.modern.widgets.CardPresenter
 import com.campsite1191.cove.ui.modern.widgets.VideoCardView as LegacyCard
 import com.campsite1191.cove.util.ViewUtil
 import kotlinx.coroutines.CoroutineScope
@@ -87,6 +89,12 @@ class GridView(
     private var tileWidthPx = 0
     private var tileHeightPx = 0
     private var columns = 1
+
+    /**
+     * The cards are Compose (see [VideoCard]): the presenter selector is only the adapter's, no card view is bound from it.
+     */
+    constructor(context: Context, presenter: VideoGroupPresenter) :
+        this(context, presenter, SinglePresenterSelector(CardPresenter()))
 
     private val _state = MutableStateFlow(GridState())
     val state: StateFlow<GridState> = _state.asStateFlow()

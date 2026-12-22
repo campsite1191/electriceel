@@ -120,6 +120,7 @@
 <string name="open_channel">Open channel</string>
 <string name="open_playlist">Open playlist</string>
 <string name="search_in_playlist">Search in playlist</string>
+<string name="search_speak_now">Speak now</string>
 <string name="search_box_playlists">Search playlist</string>
 <string name="search_box_history">Search history</string>
 <string name="search_box_channels">Search channels</string>
