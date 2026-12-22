@@ -10,13 +10,14 @@ import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.config.prefs.DeArrowData
 import com.campsite1191.cove.config.prefs.MainUIData
+import com.campsite1191.cove.di.DeArrowDataEntryPoint
 import com.campsite1191.cove.util.ClickbaitRemover
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 class DeArrowSettingsPresenter private constructor(context: Context) : BasePresenter<Void>(context) {
     private val mMainUIData: MainUIData = MainUIDataEntryPoint.from(context)
-    private val mDeArrowData: DeArrowData = DeArrowData.instance(context)
+    private val mDeArrowData: DeArrowData = DeArrowDataEntryPoint.from(context)
 
     fun show(onFinish: Runnable?) {
         AppDialogEntryPoint.from(context).showPanel(

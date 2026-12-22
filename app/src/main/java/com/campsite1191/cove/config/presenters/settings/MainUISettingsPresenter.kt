@@ -26,6 +26,7 @@ import com.campsite1191.cove.presenter.dialogs.menu.providers.channelgroup.Chann
 import com.campsite1191.cove.presenter.service.SidebarService
 import com.campsite1191.cove.manager.MotherActivity
 import com.campsite1191.cove.config.prefs.DeArrowData
+import com.campsite1191.cove.di.DeArrowDataEntryPoint
 import com.campsite1191.cove.di.ExploreTopicsDataEntryPoint
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.HomeRowsData
@@ -46,7 +47,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
     private val mMainUIData: MainUIData = MainUIDataEntryPoint.from(context)
     private val mHomeRowsData: HomeRowsData = HomeRowsDataEntryPoint.from(context)
     private val mGeneralData: GeneralData = GeneralDataEntryPoint.from(context)
-    private val mDeArrowData: DeArrowData = DeArrowData.instance(context)
+    private val mDeArrowData: DeArrowData = DeArrowDataEntryPoint.from(context)
     private val mSidebarService: SidebarService = getSidebarService()
     private val mChannelGroupService: ChannelGroupServiceWrapper = ChannelGroupServiceWrapperEntryPoint.from(context)
     private var mRestartApp = false
