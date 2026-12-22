@@ -21,6 +21,7 @@ import com.campsite1191.cove.playback.exoplayer.other.SecondSubtitles
 import com.campsite1191.cove.playback.exoplayer.other.SubtitleAligner
 import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
 import com.campsite1191.cove.config.prefs.SecondSubtitlesData
+import com.campsite1191.cove.di.SecondSubtitlesDataEntryPoint
 import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
 import com.campsite1191.cove.util.ErrorMessages
 import kotlinx.coroutines.Job
@@ -118,7 +119,7 @@ class SecondSubtitlesController : BasePlayerController(), OnDataChange {
     }
 
     override fun onInit() {
-        mData = SecondSubtitlesData.instance(getContext())
+        mData = SecondSubtitlesDataEntryPoint.from(getContext())
         mData?.setOnChange(this)
     }
 

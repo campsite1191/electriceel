@@ -1,7 +1,9 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.di.SecondSubtitlesDataEntryPoint;
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account;
 import com.campsite1191.cove.util.Utils;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
 
 import org.junit.After;
 import org.junit.Before;
@@ -23,6 +25,10 @@ public class SecondSubtitlesDataTest {
 
     @Before
     public void setUp() {
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
+        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
         getPrefs().onAccountChanged(null); // the anonymous account
         clearSaved();
     }
@@ -45,7 +51,7 @@ public class SecondSubtitlesDataTest {
         getData().setLanguage("zh-Hans", "Chinese (Simplified)");
         getData().persistNow();
         ShadowLooper.shadowMainLooper().idle();
-        SecondSubtitlesData.resetInstanceForTesting();
+        restart();
 
         assertEquals("zh-Hans", getData().getLanguage());
         assertEquals("Chinese (Simplified)", getData().getName());
@@ -57,7 +63,7 @@ public class SecondSubtitlesDataTest {
         getData().setLanguage(null, "German");
         getData().persistNow();
         ShadowLooper.shadowMainLooper().idle();
-        SecondSubtitlesData.resetInstanceForTesting();
+        restart();
 
         assertNull(getData().getLanguage());
         assertNull(getData().getName());
@@ -105,7 +111,14 @@ public class SecondSubtitlesDataTest {
 
     private static void clearSaved() {
         TestAccounts.clearSaved(getPrefs(), SecondSubtitlesData.class.getSimpleName());
-        SecondSubtitlesData.resetInstanceForTesting();
+        restart();
+    }
+
+    /**
+     * Reads the saved values again: what the next start does
+     */
+    private static void restart() {
+        getPrefs().onAccountChanged(null);
     }
 
     private static AppPrefs getPrefs() {
@@ -113,6 +126,6 @@ public class SecondSubtitlesDataTest {
     }
 
     private static SecondSubtitlesData getData() {
-        return SecondSubtitlesData.instance(RuntimeEnvironment.getApplication());
+        return SecondSubtitlesDataEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 }

@@ -3,12 +3,16 @@ package com.campsite1191.cove.config.prefs
 import android.content.Context
 import android.text.TextUtils
 import com.campsite1191.cove.config.prefs.common.DataSaverBase
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * The language of the second subtitles, shown under the first (see SecondSubtitlesController). Off by default.<br></br>
  * Each account has its own value.
  */
-class SecondSubtitlesData private constructor(context: Context) :
+@Singleton
+class SecondSubtitlesData @Inject constructor(@ApplicationContext context: Context) :
     // Saved right away: a save still pending when the account changes is dropped
     DataSaverBase(context, true, true) {
     /**
@@ -39,19 +43,5 @@ class SecondSubtitlesData private constructor(context: Context) :
         // Storage layout. Don't change: the values are saved by index.
         private const val LANGUAGE_INDEX = 0
         private const val NAME_INDEX = 1
-
-        private var instance: SecondSubtitlesData? = null
-
-        @JvmStatic
-        fun instance(context: Context?): SecondSubtitlesData =
-            instance ?: SecondSubtitlesData(checkNotNull(context)).also { instance = it }
-
-        /**
-         * The next instance reads the saved values again
-         */
-        @JvmStatic
-        fun resetInstanceForTesting() {
-            instance = null
-        }
     }
 }

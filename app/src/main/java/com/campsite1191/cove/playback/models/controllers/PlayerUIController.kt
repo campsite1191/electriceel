@@ -48,7 +48,7 @@ import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.di.SubscriptionsEntryPoint
 import com.campsite1191.cove.di.PlayerClockDataEntryPoint
 import com.campsite1191.cove.config.prefs.PlayerData
-import com.campsite1191.cove.config.prefs.SecondSubtitlesData
+import com.campsite1191.cove.di.SecondSubtitlesDataEntryPoint
 import com.campsite1191.cove.util.AppDialogUtil
 import com.campsite1191.cove.util.ErrorMessages
 import com.campsite1191.cove.util.Utils
@@ -338,7 +338,7 @@ open class PlayerUIController : BasePlayerController() {
      * @param button the button that shows the list: it says the language picked
      */
     private fun showSecondSubtitleList(button: OptionItem) {
-        val data = SecondSubtitlesData.instance(getContext())
+        val data = SecondSubtitlesDataEntryPoint.from(getContext())
         val picked = data.language
         val options = ArrayList<OptionItem>()
         options.add(
@@ -364,7 +364,7 @@ open class PlayerUIController : BasePlayerController() {
     }
 
     private fun pickSecondSubtitles(@Nullable language: String?, @Nullable name: String?, button: OptionItem) {
-        SecondSubtitlesData.instance(getContext()).setLanguage(language, name)
+        SecondSubtitlesDataEntryPoint.from(getContext()).setLanguage(language, name)
         button.setDescription(getSecondSubtitlesName())
     }
 
@@ -372,8 +372,8 @@ open class PlayerUIController : BasePlayerController() {
      * The language of the second subtitles, or "Off"
      */
     private fun getSecondSubtitlesName(): String? {
-        val name = SecondSubtitlesData.instance(getContext()).name
-        val language = SecondSubtitlesData.instance(getContext()).language
+        val name = SecondSubtitlesDataEntryPoint.from(getContext()).name
+        val language = SecondSubtitlesDataEntryPoint.from(getContext()).language
 
         return if (language == null) getContext()!!.getString(R.string.off) else name ?: language
     }
