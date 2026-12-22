@@ -8,6 +8,7 @@ import com.campsite1191.cove.media.youtubeapi.browse.v1.models.sections.SectionC
 import com.campsite1191.cove.media.youtubeapi.browse.v1.models.sections.SectionList
 import com.campsite1191.cove.media.youtubeapi.browse.v1.models.sections.SectionTabContinuation
 import com.campsite1191.cove.media.youtubeapi.browse.v1.models.sections.SectionTabList
+import okhttp3.RequestBody
 import retrofit2.Call
 import retrofit2.http.Body
 import retrofit2.http.Header
@@ -21,45 +22,45 @@ import retrofit2.http.POST
 interface BrowseApi {
     @Headers("Content-Type: application/json")
     @POST("https://www.youtube.com/youtubei/v1/browse")
-    fun getGridTabList(@Body browseQuery: String?): Call<GridTabList>
+    fun getGridTabList(@Body browseQuery: RequestBody?): Call<GridTabList>
 
     @Headers("Content-Type: application/json")
     @POST("https://www.youtube.com/youtubei/v1/browse")
-    fun continueGridTab(@Body browseQuery: String?): Call<GridTabContinuation>
+    fun continueGridTab(@Body browseQuery: RequestBody?): Call<GridTabContinuation>
 
     @Headers("Content-Type: application/json")
     @POST("https://www.youtube.com/youtubei/v1/browse")
-    fun getSectionTabList(@Body browseQuery: String?): Call<SectionTabList>
+    fun getSectionTabList(@Body browseQuery: RequestBody?): Call<SectionTabList>
 
     @Headers("Content-Type: application/json")
     @POST("https://www.youtube.com/youtubei/v1/browse")
-    fun getSectionTabList(@Body browseQuery: String?, @Header("X-Goog-Visitor-Id") visitorId: String?): Call<SectionTabList>
+    fun getSectionTabList(@Body browseQuery: RequestBody?, @Header("X-Goog-Visitor-Id") visitorId: String?): Call<SectionTabList>
 
     @Headers("Content-Type: application/json")
     @POST("https://www.youtube.com/youtubei/v1/browse")
-    fun continueSectionTab(@Body browseQuery: String?): Call<SectionTabContinuation>
+    fun continueSectionTab(@Body browseQuery: RequestBody?): Call<SectionTabContinuation>
 
     @Headers("Content-Type: application/json")
     @POST("https://www.youtube.com/youtubei/v1/browse")
-    fun continueSectionTab(@Body browseQuery: String?, @Header("X-Goog-Visitor-Id") visitorId: String?): Call<SectionTabContinuation>
+    fun continueSectionTab(@Body browseQuery: RequestBody?, @Header("X-Goog-Visitor-Id") visitorId: String?): Call<SectionTabContinuation>
 
     @Headers("Content-Type: application/json")
     @POST("https://www.youtube.com/youtubei/v1/browse")
-    fun continueSection(@Body browseQuery: String?): Call<SectionContinuation>
+    fun continueSection(@Body browseQuery: RequestBody?): Call<SectionContinuation>
 
     @Headers("Content-Type: application/json")
     @POST("https://www.youtube.com/youtubei/v1/browse")
-    fun continueSection(@Body browseQuery: String?, @Header("X-Goog-Visitor-Id") visitorId: String?): Call<SectionContinuation>
+    fun continueSection(@Body browseQuery: RequestBody?, @Header("X-Goog-Visitor-Id") visitorId: String?): Call<SectionContinuation>
 
     @Headers("Content-Type: application/json")
     @POST("https://www.youtube.com/youtubei/v1/browse")
-    fun getSectionList(@Body browseQuery: String?): Call<SectionList>
+    fun getSectionList(@Body browseQuery: RequestBody?): Call<SectionList>
 
     @Headers("Content-Type: application/json")
     @POST("https://www.youtube.com/youtubei/v1/browse")
-    fun getSectionList(@Body browseQuery: String?, @Header("X-Goog-Visitor-Id") visitorId: String?): Call<SectionList>
+    fun getSectionList(@Body browseQuery: RequestBody?, @Header("X-Goog-Visitor-Id") visitorId: String?): Call<SectionList>
 
     @Headers("Content-Type: application/json")
     @POST("https://www.youtube.com/youtubei/v1/guide")
-    fun getGuide(@Body browseQuery: String?): Call<Guide>
+    fun getGuide(@Body browseQuery: RequestBody?): Call<Guide>
 }

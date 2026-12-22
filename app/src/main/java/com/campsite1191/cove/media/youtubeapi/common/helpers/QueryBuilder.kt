@@ -4,6 +4,8 @@ import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.googlecommon.common.locale.LocaleManager
 import com.campsite1191.cove.media.youtubeapi.innertube.ytcfg.YtCfgService
+import com.campsite1191.cove.media.googlecommon.common.converters.json.toJsonRequestBody
+import okhttp3.RequestBody
 
 internal enum class PostDataType { Player, Browse }
 
@@ -53,7 +55,7 @@ internal class QueryBuilder(private val client: AppClient) {
     fun setVisitorData(visitorData: String?) = apply { this.visitorData = visitorData }
     fun enableGeoFix(enableGeoFix: Boolean) = apply { isGeoFixEnabled = enableGeoFix }
 
-    fun build(): String {
+    fun build(): RequestBody {
         // TODO: need more robust type detection
         if (browseId != null || continuationId != null || params != null)
             type = PostDataType.Browse
@@ -110,7 +112,7 @@ internal class QueryBuilder(private val client: AppClient) {
 
         // fix JSON validation
         //return result
-        return result.replace(",}", "}")
+        return result.replace(",}", "}").toJsonRequestBody()
     }
 
     private fun createClientChunk(): String {

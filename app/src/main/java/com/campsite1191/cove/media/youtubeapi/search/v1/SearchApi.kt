@@ -4,6 +4,7 @@ import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.WithJ
 import com.campsite1191.cove.media.youtubeapi.search.v1.models.SearchResult
 import com.campsite1191.cove.media.youtubeapi.search.v1.models.SearchResultContinuation
 import com.campsite1191.cove.media.youtubeapi.search.v1.models.SearchTags
+import okhttp3.RequestBody
 import retrofit2.Call
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -21,15 +22,15 @@ interface SearchApi {
 
     @Headers("Content-Type: application/json")
     @POST(SEARCH_URL)
-    fun getSearchResult(@Body searchQuery: String?): Call<SearchResult>
+    fun getSearchResult(@Body searchQuery: RequestBody?): Call<SearchResult>
 
     @Headers("Content-Type: application/json")
     @POST(SEARCH_URL)
-    fun getSearchResult(@Body searchQuery: String?, @Header("X-Goog-Visitor-Id") visitorId: String?): Call<SearchResult>
+    fun getSearchResult(@Body searchQuery: RequestBody?, @Header("X-Goog-Visitor-Id") visitorId: String?): Call<SearchResult>
 
     @Headers("Content-Type: application/json")
     @POST(SEARCH_URL)
-    fun continueSearchResult(@Body searchQuery: String?): Call<SearchResultContinuation>
+    fun continueSearchResult(@Body searchQuery: RequestBody?): Call<SearchResultContinuation>
 
     @GET(TAGS_URL + "&hl=en&gl=us")
     fun getSearchTags(@Query("q") searchQuery: String?, @Query("tok") suggestToken: String?): Call<SearchTags>

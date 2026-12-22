@@ -3,6 +3,7 @@ package com.campsite1191.cove.media.youtubeapi.next.v2
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 
 import androidx.test.platform.app.InstrumentationRegistry
+import com.campsite1191.cove.media.googlecommon.common.converters.json.toJsonRequestBody
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.aislist.CollaborationWatchNextApiMock
@@ -68,8 +69,8 @@ class CollaboratorsTest {
     }
 
     private fun collaboration(): MediaItemMetadata =
-        MediaItemMetadataImpl(MockUtils.mockWithJson(CollaborationWatchNextApiMock::class.java).getWatchNextResult("").execute().body()!!)
+        MediaItemMetadataImpl(MockUtils.mockWithJson(CollaborationWatchNextApiMock::class.java).getWatchNextResult("".toJsonRequestBody()).execute().body()!!)
 
     private fun singleOwner(): MediaItemMetadata =
-        MediaItemMetadataImpl(MockUtils.mockWithJson(SingleOwnerWatchNextApiMock::class.java).getWatchNextResult("").execute().body()!!)
+        MediaItemMetadataImpl(MockUtils.mockWithJson(SingleOwnerWatchNextApiMock::class.java).getWatchNextResult("".toJsonRequestBody()).execute().body()!!)
 }

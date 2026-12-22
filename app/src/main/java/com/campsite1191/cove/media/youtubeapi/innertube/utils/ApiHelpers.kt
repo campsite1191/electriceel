@@ -3,6 +3,10 @@ package com.campsite1191.cove.media.youtubeapi.innertube.utils
 import com.campsite1191.cove.media.youtubeapi.innertube.models.InnertubeContext
 import com.campsite1191.cove.media.youtubeapi.innertube.models.SessionArgs
 import com.campsite1191.cove.media.youtubeapi.innertube.models.SessionDataResult
+import kotlinx.serialization.Serializable
+
+@Serializable
+internal data class InnertubeJsonConfig(val context: InnertubeContext)
 
 internal object ApiHelpers {
     fun createSessionDataHeaders(options: SessionArgs): Map<String, String> {
@@ -36,7 +40,6 @@ internal object ApiHelpers {
         }
     }
 
-    fun createInnertubeJsonConfig(innertubeContext: InnertubeContext): String {
-        return toJsonString(mapOf("context" to innertubeContext))
-    }
+    fun createInnertubeJsonConfig(innertubeContext: InnertubeContext): InnertubeJsonConfig =
+        InnertubeJsonConfig(innertubeContext)
 }

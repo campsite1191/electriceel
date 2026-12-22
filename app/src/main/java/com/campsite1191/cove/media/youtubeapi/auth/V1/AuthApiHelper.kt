@@ -1,6 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.auth.V1
 
 import com.campsite1191.cove.media.youtubeapi.common.helpers.PostDataHelper
+import okhttp3.RequestBody
 
 object AuthApiHelper {
     private const val APP_SCOPE =
@@ -24,7 +25,7 @@ object AuthApiHelper {
     }
 
     @JvmStatic
-    fun getAccountsListQuery(): String {
+    fun getAccountsListQuery(): RequestBody {
         return PostDataHelper.createQueryTV("\"accountReadMask\":{\"returnOwner\":true}")
     }
 }

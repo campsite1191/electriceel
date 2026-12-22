@@ -2,6 +2,7 @@ package com.campsite1191.cove.media.youtubeapi.comments
 
 import com.campsite1191.cove.media.youtubeapi.comments.gen.CommentsResult
 import com.campsite1191.cove.media.googlecommon.common.converters.json.WithJson
+import okhttp3.RequestBody
 import retrofit2.Call
 import retrofit2.http.Body
 import retrofit2.http.Headers
@@ -11,9 +12,9 @@ import retrofit2.http.POST
 internal interface CommentsApi {
     @Headers("Content-Type: application/json")
     @POST("https://www.youtube.com/youtubei/v1/next")
-    fun getComments(@Body commentsQuery: String): Call<CommentsResult?>
+    fun getComments(@Body commentsQuery: RequestBody): Call<CommentsResult?>
 
     @Headers("Content-Type: application/json")
     @POST("https://www.youtube.com/youtubei/v1/comment/perform_comment_action")
-    fun commentAction(@Body actionQuery: String): Call<Void?>
+    fun commentAction(@Body actionQuery: RequestBody): Call<Void?>
 }

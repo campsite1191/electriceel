@@ -2,8 +2,6 @@ package com.campsite1191.cove.media.youtubeapi.app.potoken
 
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -31,7 +29,7 @@ internal object PoTokenService {
 
     @JvmStatic
     fun generateIntegrityToken(requestKey: String, botguardResponse: String): BotGuardResult? {
-        val wrapper = getConfig().api.generateIntegrityToken(Json.encodeToString(arrayOf(requestKey, botguardResponse)))
+        val wrapper = getConfig().api.generateIntegrityToken(listOf(requestKey, botguardResponse))
 
         val response = RetrofitHelper.get(wrapper) ?: return null
 

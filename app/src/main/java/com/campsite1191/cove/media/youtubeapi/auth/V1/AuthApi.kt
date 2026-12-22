@@ -46,5 +46,5 @@ interface AuthApi {
 
     @Headers("Content-Type: application/json")
     @POST("https://www.youtube.com/youtubei/v1/account/accounts_list")
-    fun getAccountsList(@Body authQuery: String?, @Header("Authorization") auth: String?): Call<AccountsList>
+    fun getAccountsList(@Body authQuery: RequestBody?, @Header("Authorization") auth: String?): Call<AccountsList>
 }

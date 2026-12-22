@@ -14,6 +14,7 @@ import com.campsite1191.cove.media.youtubeapi.browse.v1.models.sections.SectionL
 import com.campsite1191.cove.media.youtubeapi.browse.v1.models.sections.SectionTab
 import com.campsite1191.cove.media.youtubeapi.browse.v1.models.sections.SectionTabContinuation
 import com.campsite1191.cove.media.youtubeapi.browse.v1.models.sections.SectionTabList
+import okhttp3.RequestBody
 import retrofit2.Call
 import java.util.Collections
 import java.util.HashMap
@@ -131,7 +132,7 @@ class BrowseService private constructor() {
      * Make synchronized to fix race conditions between launcher channels and section items
      */
     @Synchronized
-    private fun getGridTabs(query: String?): List<GridTab>? {
+    private fun getGridTabs(query: RequestBody): List<GridTab>? {
         var result: List<GridTab>? = null
 
         val wrapper: Call<GridTabList> = mBrowseManagerSigned.getGridTabList(query)
@@ -147,7 +148,7 @@ class BrowseService private constructor() {
         return result
     }
 
-    private fun getGridTab(query: String?): GridTab? {
+    private fun getGridTab(query: RequestBody): GridTab? {
         val gridTabs = getGridTabs(query)
 
         return firstWithItems(gridTabs)
@@ -167,7 +168,7 @@ class BrowseService private constructor() {
         return gridTabs[0] // fallback to first item (don't know whether it's used somewhere)
     }
 
-    private fun getGridTabs(fromIndex: Int, query: String?): List<GridTab>? {
+    private fun getGridTabs(fromIndex: Int, query: RequestBody): List<GridTab>? {
         val gridTabs = getGridTabs(query)
 
         var result: MutableList<GridTab>? = null
@@ -254,15 +255,15 @@ class BrowseService private constructor() {
         return result
     }
 
-    private fun getSectionTabList(query: String?): SectionTabList? {
-        Log.d(TAG, String.format("Getting section tab list for query: %s", query))
+    private fun getSectionTabList(query: RequestBody): SectionTabList? {
+        Log.d(TAG, "Getting section tab list")
 
         val wrapper: Call<SectionTabList> = mBrowseManagerSigned.getSectionTabList(query, mAppService.getVisitorData())
 
         return RetrofitHelper.get(wrapper)
     }
 
-    private fun getSectionTab(query: String?): SectionTab? {
+    private fun getSectionTab(query: RequestBody): SectionTab? {
         val tabs = getSectionTabList(query)
 
         if (tabs == null) {
@@ -273,7 +274,7 @@ class BrowseService private constructor() {
         return firstNotEmpty(tabs)
     }
 
-    private fun getSectionList(query: String?): SectionList? {
+    private fun getSectionList(query: RequestBody): SectionList? {
         val wrapper: Call<SectionList> = mBrowseManagerSigned.getSectionList(query, mAppService.getVisitorData())
 
         return RetrofitHelper.get(wrapper)

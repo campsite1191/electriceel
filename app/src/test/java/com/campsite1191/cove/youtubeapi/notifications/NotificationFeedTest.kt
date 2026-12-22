@@ -2,6 +2,7 @@ package com.campsite1191.cove.media.youtubeapi.notifications
 
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 
+import com.campsite1191.cove.media.googlecommon.common.converters.json.toJsonRequestBody
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.media.youtubeapi.browse.v2.BrowseService2
@@ -130,8 +131,8 @@ class NotificationFeedTest {
 
     private fun getSharedChannelIds(): List<String> {
         val mock = MockUtils.mockWithJson(InstantSubscriptionsApiMock::class.java)
-        val firstPage = mock.getBrowseResultTV("").execute().body()!!.getItems()!!.mapNotNull { it?.getChannelId() }
-        val nextPage = mock.getContinuationResultTV("").execute().body()!!.getItems()!!.mapNotNull { it?.getChannelId() }
+        val firstPage = mock.getBrowseResultTV("".toJsonRequestBody()).execute().body()!!.getItems()!!.mapNotNull { it?.getChannelId() }
+        val nextPage = mock.getContinuationResultTV("".toJsonRequestBody()).execute().body()!!.getItems()!!.mapNotNull { it?.getChannelId() }
 
         return firstPage.filter { it in nextPage }.distinct()
     }

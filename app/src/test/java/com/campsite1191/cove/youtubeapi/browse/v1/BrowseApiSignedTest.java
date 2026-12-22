@@ -263,7 +263,7 @@ public class BrowseApiSignedTest extends BrowseApiTestBase {
             }
         }
 
-        Call<SectionTabContinuation> continuation = mService.continueSectionTab(continuationTab.getNextPageKey());
+        Call<SectionTabContinuation> continuation = mService.continueSectionTab(BrowseApiHelper.getContinuationQuery(continuationTab.getNextPageKey()));
 
 
         return getChipsSection(continuation.execute().body());

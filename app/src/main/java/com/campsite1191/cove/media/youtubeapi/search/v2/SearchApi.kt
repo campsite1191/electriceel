@@ -3,6 +3,7 @@ package com.campsite1191.cove.media.youtubeapi.search.v2
 import com.campsite1191.cove.media.googlecommon.common.converters.json.WithJson
 import com.campsite1191.cove.media.youtubeapi.next.v2.gen.WatchNextResultContinuation
 import com.campsite1191.cove.media.youtubeapi.search.v2.gen.SearchResult
+import okhttp3.RequestBody
 import retrofit2.Call
 import retrofit2.http.Body
 import retrofit2.http.Header
@@ -17,13 +18,13 @@ internal interface SearchApi {
 
     @Headers("Content-Type: application/json")
     @POST(SEARCH_URL)
-    fun getSearchResult(@Body searchQuery: String?): Call<SearchResult?>
+    fun getSearchResult(@Body searchQuery: RequestBody?): Call<SearchResult?>
 
     @Headers("Content-Type: application/json")
     @POST(SEARCH_URL)
-    fun getSearchResult(@Body searchQuery: String?, @Header("X-Goog-Visitor-Id") visitorId: String?): Call<SearchResult?>
+    fun getSearchResult(@Body searchQuery: RequestBody?, @Header("X-Goog-Visitor-Id") visitorId: String?): Call<SearchResult?>
 
     @Headers("Content-Type: application/json")
     @POST(SEARCH_URL)
-    fun continueSearchResult(@Body searchQuery: String?): Call<WatchNextResultContinuation?>
+    fun continueSearchResult(@Body searchQuery: RequestBody?): Call<WatchNextResultContinuation?>
 }

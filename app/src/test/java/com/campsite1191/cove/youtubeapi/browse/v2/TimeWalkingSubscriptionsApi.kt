@@ -8,6 +8,8 @@ import com.campsite1191.cove.media.youtubeapi.next.v2.gen.WatchNextResultContinu
 import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getContinuationToken
 import com.campsite1191.cove.media.youtubeapi.next.v2.mock.MockUtils
 import okhttp3.Request
+import okhttp3.RequestBody
+import okio.Buffer
 import okio.Timeout
 import retrofit2.Call
 import retrofit2.Callback
@@ -15,6 +17,8 @@ import retrofit2.Response
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.atomic.AtomicInteger
+
+private fun RequestBody.text(): String = Buffer().also { writeTo(it) }.readUtf8()
 
 /**
  * Subscriptions that go back in time: a page read with a continuation of a given time (see SubscriptionsCursor) ends
@@ -38,15 +42,15 @@ internal class TimeWalkingSubscriptionsApi(
     val readTimes = ConcurrentLinkedQueue<Long>()
     private val mGivenTimes = ConcurrentHashMap.newKeySet<Long>().apply { add(firstTime) }
 
-    override fun getBrowseResultTV(browseQuery: String?): Call<BrowseResultTV?> {
+    override fun getBrowseResultTV(browseQuery: RequestBody?): Call<BrowseResultTV?> {
         val json = mFirstPageJson.replace(mFirstPageKey, SubscriptionsCursor.withTime(mFirstPageKey, firstTime)!!)
         return FixedCall(APP_JSON.decodeFromString<BrowseResultTV>(json))
     }
 
-    override fun getContinuationResultTV(continuationQuery: String?): Call<WatchNextResultContinuation?> {
+    override fun getContinuationResultTV(continuationQuery: RequestBody?): Call<WatchNextResultContinuation?> {
         continuations.incrementAndGet()
 
-        val key = Regex("\"continuation\":\"([^\"]+)\"").find(continuationQuery!!)!!.groupValues[1]
+        val key = Regex("\"continuation\":\"([^\"]+)\"").find(continuationQuery!!.text())!!.groupValues[1]
         val time = SubscriptionsCursor.getTime(key)!!
         readTimes.add(time)
 

@@ -2,6 +2,7 @@ package com.campsite1191.cove.media.youtubeapi.browse.v1
 
 import com.campsite1191.cove.media.youtubeapi.browse.v1.models.grid.GridTab
 import com.campsite1191.cove.media.youtubeapi.common.helpers.PostDataHelper
+import okhttp3.RequestBody
 
 object BrowseApiHelper {
     private const val HOME = "\"browseId\":\"default\""
@@ -25,52 +26,52 @@ object BrowseApiHelper {
     //private const val MUSIC = "\"browseId\":\"FEtopics\",\"params\":\"-gIFbXVzaWM%3D\""
 
     @JvmStatic
-    fun getHomeQuery(): String {
+    fun getHomeQuery(): RequestBody {
         return PostDataHelper.createQueryTV(HOME)
     }
 
     @JvmStatic
-    fun getSubscriptionsQuery(): String {
+    fun getSubscriptionsQuery(): RequestBody {
         return PostDataHelper.createQueryTV(SUBSCRIPTIONS)
     }
 
     @JvmStatic
-    fun getMyLibraryQuery(): String {
+    fun getMyLibraryQuery(): RequestBody {
         return PostDataHelper.createQueryTV(MY_LIBRARY)
     }
 
     @JvmStatic
-    fun getHistoryQuery(): String {
+    fun getHistoryQuery(): RequestBody {
         return PostDataHelper.createQueryTV(HISTORY)
     }
 
     @JvmStatic
-    fun getGamingQuery(): String {
+    fun getGamingQuery(): RequestBody {
         return PostDataHelper.createQueryTV(GAMING)
     }
 
     @JvmStatic
-    fun getNewsQuery(): String {
+    fun getNewsQuery(): RequestBody {
         return PostDataHelper.createQueryTV(NEWS)
     }
 
     @JvmStatic
-    fun getNewsQueryUA(): String {
+    fun getNewsQueryUA(): RequestBody {
         return PostDataHelper.createQueryTV_UA(NEWS)
     }
 
     @JvmStatic
-    fun getMusicQuery(): String {
+    fun getMusicQuery(): RequestBody {
         return PostDataHelper.createQueryTV(MUSIC)
     }
 
     @JvmStatic
-    fun getChannelQuery(channelId: String?): String {
+    fun getChannelQuery(channelId: String?): RequestBody {
         return getChannelQuery(channelId, null)
     }
 
     @JvmStatic
-    fun getChannelQuery(channelId: String?, params: String?): String {
+    fun getChannelQuery(channelId: String?, params: String?): RequestBody {
         val channelTemplate = if (params != null) String.format(CHANNEL_FULL, channelId, params) else String.format(CHANNEL, channelId)
         return PostDataHelper.createQueryTV(channelTemplate)
     }
@@ -81,13 +82,13 @@ object BrowseApiHelper {
      * @return data param
      */
     @JvmStatic
-    fun getContinuationQuery(nextPageKey: String?): String {
+    fun getContinuationQuery(nextPageKey: String?): RequestBody {
         val continuation = String.format(CONTINUATION, nextPageKey)
         return PostDataHelper.createQueryTV(continuation)
     }
 
     @JvmStatic
-    fun getGuideQuery(): String {
+    fun getGuideQuery(): RequestBody {
         return PostDataHelper.createQueryTV("")
     }
 

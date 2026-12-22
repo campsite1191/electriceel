@@ -12,7 +12,6 @@ import com.campsite1191.cove.media.youtubeapi.innertube.utils.CLIENTS
 import com.campsite1191.cove.media.youtubeapi.innertube.utils.CLIENT_NAME_IDS
 import com.campsite1191.cove.media.youtubeapi.innertube.utils.SUPPORTED_CLIENTS
 import com.campsite1191.cove.media.youtubeapi.innertube.utils.URLS
-import com.campsite1191.cove.media.youtubeapi.innertube.utils.toJsonString
 import retrofit2.Call
 import retrofit2.http.Body
 import retrofit2.http.HeaderMap
@@ -25,7 +24,7 @@ import kotlinx.serialization.Transient
 @WithJson
 private interface InnertubePlayerApi {
     @POST
-    fun retrievePlayer(@Url url: String, @HeaderMap headers: Map<String, String>, @Body jsonBody: String): Call<PlayerResult?>
+    fun retrievePlayer(@Url url: String, @HeaderMap headers: Map<String, String>, @Body jsonBody: RequestInitBody): Call<PlayerResult?>
 }
 
 internal class HTTPClient(val session: Session) {
@@ -48,7 +47,7 @@ internal class HTTPClient(val session: Session) {
 
         //val isInnertubeReq = baseURL == innertubeUrl || baseURL == URLS.YT_UPLOAD
 
-        var requestBody: String? = null
+        var requestBody: RequestInitBody? = null
         var isWebKids: Boolean? = false
 
         if (requestHeaders["Content-Type"] == "application/json") {
@@ -165,7 +164,7 @@ internal class HTTPClient(val session: Session) {
         val isWebKids = newPayload.context?.client?.clientName == CLIENTS.WEB_KIDS.NAME
 
         return JsonPayloadProcessed(
-            toJsonString(newPayload),
+            newPayload,
             isWebKids,
             clientVersion,
             clientNameId,
@@ -317,7 +316,7 @@ internal class RequestInitBody(
 }
 
 internal data class JsonPayloadProcessed(
-    val newBody: String,
+    val newBody: RequestInitBody,
     val isWebKids: Boolean,
     val clientVersion: String?,
     val clientNameId: String?,

@@ -1,16 +1,17 @@
 package com.campsite1191.cove.media.youtubeapi.next.v1
 
 import com.campsite1191.cove.media.youtubeapi.common.helpers.PostDataHelper
+import okhttp3.RequestBody
 
 class WatchNextApiHelper {
     companion object {
         @JvmStatic
-        fun getWatchNextQuery(videoId: String): String {
+        fun getWatchNextQuery(videoId: String): RequestBody {
             return getWatchNextQuery(videoId, null, 0)
         }
 
         @JvmStatic
-        fun getWatchNextQuery(videoId: String?, playlistId: String?, playlistIndex: Int): String {
+        fun getWatchNextQuery(videoId: String?, playlistId: String?, playlistIndex: Int): RequestBody {
             return getWatchNextQuery(videoId, playlistId, playlistIndex, null)
         }
 
@@ -20,7 +21,7 @@ class WatchNextApiHelper {
          * PlaylistParams is used inside browse channel queries
          */
         @JvmStatic
-        fun getWatchNextQuery(videoId: String?, playlistId: String?, playlistIndex: Int, playlistParams: String?): String {
+        fun getWatchNextQuery(videoId: String?, playlistId: String?, playlistIndex: Int, playlistParams: String?): RequestBody {
             // always presents
             var videoData = String.format("\"videoId\":\"%s\"", videoId)
 

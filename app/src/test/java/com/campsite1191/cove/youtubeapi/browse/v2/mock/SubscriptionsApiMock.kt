@@ -6,6 +6,7 @@ import com.campsite1191.cove.media.youtubeapi.browse.v2.BrowseApi
 import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.BrowseResultTV
 import com.campsite1191.cove.media.googlecommon.common.helpers.DefaultHeaders
 import com.campsite1191.cove.media.youtubeapi.next.v2.gen.WatchNextResultContinuation
+import okhttp3.RequestBody
 import retrofit2.Call
 import retrofit2.http.Body
 import retrofit2.http.Headers
@@ -20,7 +21,7 @@ internal interface SubscriptionsApiMock: BrowseApi {
         "Referer: https://www.youtube.com/tv"
     )
     @POST("https://www.youtube.com/youtubei/v1/browse")
-    override fun getBrowseResultTV(browseQuery: String?): Call<BrowseResultTV?>
+    override fun getBrowseResultTV(browseQuery: RequestBody?): Call<BrowseResultTV?>
 
     @Mock
     @MockResponse(body = "browse/tv/2025.08.22_subscriptions_continuation.json")
@@ -30,5 +31,5 @@ internal interface SubscriptionsApiMock: BrowseApi {
         "Referer: https://www.youtube.com/tv"
     )
     @POST("https://www.youtube.com/youtubei/v1/browse")
-    override fun getContinuationResultTV(@Body continuationQuery: String?): Call<WatchNextResultContinuation?>
+    override fun getContinuationResultTV(@Body continuationQuery: RequestBody?): Call<WatchNextResultContinuation?>
 }

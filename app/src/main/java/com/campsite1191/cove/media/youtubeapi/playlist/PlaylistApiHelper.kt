@@ -4,6 +4,7 @@ import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.common.helpers.PostDataHelper
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import okhttp3.RequestBody
 
 class PlaylistApiHelper {
     companion object {
@@ -25,19 +26,19 @@ class PlaylistApiHelper {
         private const val DELETE_PLAYLIST_QUERY = "\"playlistId\":\"%s\""
 
         @JvmStatic
-        fun getPlaylistsInfoQuery(videoId: String?): String {
+        fun getPlaylistsInfoQuery(videoId: String?): RequestBody {
             val queryTemplate = String.format(PLAYLISTS_INFO_QUERY, videoId)
             return PostDataHelper.createQueryTV(queryTemplate)
         }
 
         @JvmStatic
-        fun getAddToPlaylistQuery(playlistId: String?, videoId: String?): String {
+        fun getAddToPlaylistQuery(playlistId: String?, videoId: String?): RequestBody {
             val queryTemplate = String.format(ADD_TO_PLAYLISTS_QUERY, playlistId, videoId)
             return PostDataHelper.createQueryTV(queryTemplate)
         }
 
         @JvmStatic
-        fun getRemoveFromPlaylistsQuery(playlistId: String?, videoId: String?): String {
+        fun getRemoveFromPlaylistsQuery(playlistId: String?, videoId: String?): RequestBody {
             val queryTemplate = String.format(REMOVE_FROM_PLAYLISTS_QUERY, playlistId, videoId)
             return PostDataHelper.createQueryTV(queryTemplate)
         }
@@ -46,25 +47,25 @@ class PlaylistApiHelper {
          * What the YouTube app sends for Remove watched videos of Watch later. YouTube picks the videos: every one with any of it watched.
          */
         @JvmStatic
-        fun getRemoveWatchedQuery(playlistId: String?): String {
+        fun getRemoveWatchedQuery(playlistId: String?): RequestBody {
             val queryTemplate = String.format(REMOVE_WATCHED_QUERY, playlistId)
             return PostDataHelper.createQueryTV(queryTemplate)
         }
 
         @JvmStatic
-        fun getRenamePlaylistsQuery(playlistId: String?, newName: String?): String {
+        fun getRenamePlaylistsQuery(playlistId: String?, newName: String?): RequestBody {
             val queryTemplate = String.format(RENAME_PLAYLISTS_QUERY, playlistId, toJsonString(newName))
             return PostDataHelper.createQueryTV(queryTemplate)
         }
 
         @JvmStatic
-        fun getPlaylistOrderQuery(playlistId: String?, playlistOrder: Int): String {
+        fun getPlaylistOrderQuery(playlistId: String?, playlistOrder: Int): RequestBody {
             val queryTemplate = String.format(PLAYLIST_ORDER_QUERY, playlistId, playlistOrder)
             return PostDataHelper.createQueryTV(queryTemplate)
         }
 
         @JvmStatic
-        fun getSaveRemoveForeignPlaylistQuery(playlistId: String?): String {
+        fun getSaveRemoveForeignPlaylistQuery(playlistId: String?): RequestBody {
             val queryTemplate = String.format(SAVE_REMOVE_PLAYLIST_QUERY, playlistId)
             return PostDataHelper.createQueryTV(queryTemplate)
         }
@@ -74,7 +75,7 @@ class PlaylistApiHelper {
          * WEB answers 400 INVALID_ARGUMENT and TV answers 400 FAILED_PRECONDITION
          */
         @JvmStatic
-        fun getCreatePlaylistQuery(playlistName: String?, videoId: String?): String {
+        fun getCreatePlaylistQuery(playlistName: String?, videoId: String?): RequestBody {
             val title = toJsonString(playlistName)
             val queryTemplate = if (videoId == null) {
                 String.format(CREATE_PLAYLIST_QUERY, title)
@@ -88,7 +89,7 @@ class PlaylistApiHelper {
          * One request takes all the videos (tried with 104)
          */
         @JvmStatic
-        fun getCreatePlaylistQuery(playlistName: String?, videoIds: List<String>): String {
+        fun getCreatePlaylistQuery(playlistName: String?, videoIds: List<String>): RequestBody {
             if (videoIds.isEmpty()) {
                 return getCreatePlaylistQuery(playlistName, null as String?)
             }
@@ -99,7 +100,7 @@ class PlaylistApiHelper {
         }
 
         @JvmStatic
-        fun getRemovePlaylistQuery(playlistName: String?): String {
+        fun getRemovePlaylistQuery(playlistName: String?): RequestBody {
             val queryTemplate = String.format(DELETE_PLAYLIST_QUERY, playlistName)
             return PostDataHelper.createQuery(AppClient.TV_EMBED, queryTemplate)
         }

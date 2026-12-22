@@ -1,6 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.search
 
 import com.campsite1191.cove.media.youtubeapi.common.helpers.PostDataHelper
+import okhttp3.RequestBody
 
 class SearchApiHelper {
     companion object {
@@ -9,12 +10,12 @@ class SearchApiHelper {
         private const val CONTINUATION_SEARCH = "\"continuation\":\"%s\""
 
         @JvmStatic
-        fun getSearchQuery(searchText: String?): String {
+        fun getSearchQuery(searchText: String?): RequestBody {
             return getSearchQuery(searchText, -1)
         }
 
         @JvmStatic
-        fun getSearchQuery(searchText: String?, options: Int): String {
+        fun getSearchQuery(searchText: String?, options: Int): RequestBody {
             val params = SearchFilterHelper.toParams(options)
             val search = if (params != null) {
                 String.format(FIRST_SEARCH_EXT, escape(searchText), params)
@@ -30,7 +31,7 @@ class SearchApiHelper {
          * @return data param
          */
         @JvmStatic
-        fun getContinuationQuery(nextPageKey: String?): String {
+        fun getContinuationQuery(nextPageKey: String?): RequestBody {
             val continuation = String.format(CONTINUATION_SEARCH, nextPageKey)
             return PostDataHelper.createQueryTV(continuation)
         }

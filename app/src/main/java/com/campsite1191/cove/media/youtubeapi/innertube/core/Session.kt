@@ -5,6 +5,7 @@ import com.campsite1191.cove.media.googlecommon.common.converters.jsonpath.WithJ
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.innertube.utils.ApiHelpers
+import com.campsite1191.cove.media.youtubeapi.innertube.utils.InnertubeJsonConfig
 import com.campsite1191.cove.media.youtubeapi.innertube.utils.URLS
 import com.campsite1191.cove.media.youtubeapi.innertube.models.InnertubeConfigResult
 import com.campsite1191.cove.media.youtubeapi.innertube.models.InnertubeContext
@@ -31,7 +32,7 @@ private interface InnertubeConfigApi {
         "Content-Type: application/json"
     )
     @POST("${URLS.API.PRODUCTION_1}v1/config")
-    fun retrieveInnertubeConfig(@HeaderMap headers: Map<String, String>, @Body jsonConfig: String): Call<InnertubeConfigResult?>
+    fun retrieveInnertubeConfig(@HeaderMap headers: Map<String, String>, @Body jsonConfig: InnertubeJsonConfig): Call<InnertubeConfigResult?>
 }
 
 internal class Session private constructor(

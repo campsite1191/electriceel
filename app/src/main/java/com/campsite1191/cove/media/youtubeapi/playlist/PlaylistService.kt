@@ -5,6 +5,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.PlaylistInfo
 import com.campsite1191.cove.media.youtubeapi.actions.models.ActionResult
 import com.campsite1191.cove.media.youtubeapi.playlist.impl.YouTubePlaylistInfo
 import com.campsite1191.cove.media.youtubeapi.playlist.models.PlaylistsResult
+import okhttp3.RequestBody
 import retrofit2.Call
 
 open class PlaylistService {
@@ -32,7 +33,7 @@ open class PlaylistService {
     /**
      * Throws when YouTube refused the edit or never got it (e.g. the playlist is full, 5000 videos at most)
      */
-    private fun editPlaylist(editPlaylistQuery: String?) {
+    private fun editPlaylist(editPlaylistQuery: RequestBody) {
         val wrapper: Call<ActionResult> = mPlaylistManager.editPlaylist(editPlaylistQuery)
 
         RetrofitHelper.getWithErrorsStrict(wrapper)

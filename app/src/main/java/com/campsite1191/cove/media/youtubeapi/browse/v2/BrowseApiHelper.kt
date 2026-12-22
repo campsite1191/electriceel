@@ -5,6 +5,7 @@ import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.common.helpers.PostDataHelper
 import com.campsite1191.cove.media.youtubeapi.common.helpers.PostDataType
 import com.campsite1191.cove.media.youtubeapi.common.helpers.QueryBuilder
+import okhttp3.RequestBody
 
 internal object BrowseApiHelper {
     const val WATCH_LATER_CHANNEL_ID = "VLWL"
@@ -53,143 +54,143 @@ internal object BrowseApiHelper {
     private const val REEL_CONTINUATION = "\"sequenceParams\":\"%s\""
     private const val CONTINUATION = "\"continuation\":\"%s\""
 
-    fun getHomeQuery(client: AppClient): String {
+    fun getHomeQuery(client: AppClient): RequestBody {
         return PostDataHelper.createQuery(client.browseTemplate, HOME_TV)
     }
 
-    fun getHypeQuery(client: AppClient): String {
+    fun getHypeQuery(client: AppClient): RequestBody {
         return PostDataHelper.createQuery(client.browseTemplate, HYPE)
     }
 
-    fun getChannelQuery(client: AppClient, channelId: String, params: String? = null): String {
+    fun getChannelQuery(client: AppClient, channelId: String, params: String? = null): RequestBody {
         val channelTemplate =
             if (params != null) String.format(CHANNEL_FULL, channelId, params) else String.format(CHANNEL, channelId)
         return PostDataHelper.createQuery(client.browseTemplate, channelTemplate)
     }
 
-    fun getChannelHomeQuery(client: AppClient, channelId: String): String {
+    fun getChannelHomeQuery(client: AppClient, channelId: String): RequestBody {
         return PostDataHelper.createQuery(client.browseTemplate, String.format(CHANNEL_HOME, channelId))
     }
 
-    fun getChannelVideosQuery(client: AppClient, channelId: String): String {
+    fun getChannelVideosQuery(client: AppClient, channelId: String): RequestBody {
         return PostDataHelper.createQuery(client.browseTemplate, String.format(CHANNEL_VIDEOS, channelId))
     }
 
-    fun getChannelShortsQuery(client: AppClient, channelId: String): String {
+    fun getChannelShortsQuery(client: AppClient, channelId: String): RequestBody {
         return PostDataHelper.createQuery(client.browseTemplate, String.format(CHANNEL_SHORTS, channelId))
     }
 
-    fun getChannelLiveQuery(client: AppClient, channelId: String): String {
+    fun getChannelLiveQuery(client: AppClient, channelId: String): RequestBody {
         return PostDataHelper.createQuery(client.browseTemplate, String.format(CHANNEL_LIVE, channelId))
     }
 
-    fun getChannelPlaylistsQuery(client: AppClient, channelId: String): String {
+    fun getChannelPlaylistsQuery(client: AppClient, channelId: String): RequestBody {
         return PostDataHelper.createQuery(client.browseTemplate, String.format(CHANNEL_PLAYLISTS, channelId))
     }
 
-    fun getChannelReleasesQuery(client: AppClient, channelId: String): String {
+    fun getChannelReleasesQuery(client: AppClient, channelId: String): RequestBody {
         return PostDataHelper.createQuery(client.browseTemplate, String.format(CHANNEL_RELEASES, channelId))
     }
 
-    fun getChannelCommunityQuery(client: AppClient, channelId: String): String {
+    fun getChannelCommunityQuery(client: AppClient, channelId: String): RequestBody {
         return PostDataHelper.createQuery(client.browseTemplate, String.format(CHANNEL_COMMUNITY, channelId))
     }
 
-    fun getChannelSearchQuery(client: AppClient, channelId: String, query: String): String {
+    fun getChannelSearchQuery(client: AppClient, channelId: String, query: String): RequestBody {
         return PostDataHelper.createQuery(client.browseTemplate, String.format(CHANNEL_SEARCH, channelId, query))
     }
 
-    fun getKidsHomeQuery(): String {
+    fun getKidsHomeQuery(): RequestBody {
         return PostDataHelper.createQueryKids(KIDS_HOME)
     }
 
-    fun getKidsHomeQuery(params: String): String {
+    fun getKidsHomeQuery(params: String): RequestBody {
         return PostDataHelper.createQueryKids(String.format(KIDS_HOME_PARAMS, params))
     }
 
-    fun getReelQuery(): String {
+    fun getReelQuery(): RequestBody {
         return PostDataHelper.createQueryWeb(REEL)
     }
 
-    fun getMusicQuery(client: AppClient): String {
+    fun getMusicQuery(client: AppClient): RequestBody {
         return PostDataHelper.createQuery(client.browseTemplate, MUSIC)
     }
 
-    fun getLikedMusicQuery(client: AppClient): String {
+    fun getLikedMusicQuery(client: AppClient): RequestBody {
         return PostDataHelper.createQuery(client.browseTemplate, LIKED_MUSIC)
     }
 
-    fun getLikedMusicContinuation(client: AppClient): String {
+    fun getLikedMusicContinuation(client: AppClient): RequestBody {
         return getContinuationQuery(client, LIKED_MUSIC_CONTINUATION)
     }
 
-    fun getNewMusicAlbumsQuery(): String {
+    fun getNewMusicAlbumsQuery(): RequestBody {
         return PostDataHelper.createQueryRemix(NEW_MUSIC_ALBUMS)
     }
 
-    fun getNewMusicVideosQuery(): String {
+    fun getNewMusicVideosQuery(): RequestBody {
         return PostDataHelper.createQueryRemix(NEW_MUSIC_VIDEOS)
     }
 
-    fun getNewsQuery(client: AppClient): String {
+    fun getNewsQuery(client: AppClient): RequestBody {
         return PostDataHelper.createQuery(client.browseTemplate, NEWS)
     }
 
-    fun getGamingQuery(client: AppClient): String {
+    fun getGamingQuery(client: AppClient): RequestBody {
         return PostDataHelper.createQuery(client.browseTemplate, GAMING)
     }
 
-    fun getMyLibraryQuery(client: AppClient): String {
+    fun getMyLibraryQuery(client: AppClient): RequestBody {
         return PostDataHelper.createQuery(client.browseTemplate, MY_LIBRARY2)
     }
 
-    fun getMyHistoryQuery(client: AppClient): String {
+    fun getMyHistoryQuery(client: AppClient): RequestBody {
         return PostDataHelper.createQuery(client.browseTemplate, MY_HISTORY)
     }
 
-    fun getMyWatchLaterQuery(client: AppClient): String {
+    fun getMyWatchLaterQuery(client: AppClient): RequestBody {
         return PostDataHelper.createQuery(client.browseTemplate, MY_WATCH_LATER)
     }
 
-    fun getReelDetailsQuery(client: AppClient, videoId: String, params: String): String {
+    fun getReelDetailsQuery(client: AppClient, videoId: String, params: String): RequestBody {
         val details = String.format(REEL_DETAILS, params, videoId)
         return PostDataHelper.createQuery(client.browseTemplate, details)
     }
 
-    fun getReelContinuationQuery(client: AppClient, sequenceParams: String): String {
+    fun getReelContinuationQuery(client: AppClient, sequenceParams: String): RequestBody {
         val continuation = String.format(REEL_CONTINUATION, sequenceParams)
         return PostDataHelper.createQuery(client.browseTemplate, continuation)
     }
 
-    fun getReelContinuation2Query(client: AppClient, nextPageKey: String): String {
+    fun getReelContinuation2Query(client: AppClient, nextPageKey: String): RequestBody {
         val continuation = String.format(CONTINUATION, nextPageKey)
         return PostDataHelper.createQuery(client.browseTemplate, continuation)
     }
 
-    fun getSubscriptionsQuery(client: AppClient): String {
+    fun getSubscriptionsQuery(client: AppClient): RequestBody {
         return PostDataHelper.createQuery(client.browseTemplate, SUBSCRIPTIONS)
     }
 
     /**
      * The left nav of the TV app (see GuideResult.getMembershipChannelIds)
      */
-    fun getGuideQuery(client: AppClient): String {
+    fun getGuideQuery(client: AppClient): RequestBody {
         return PostDataHelper.createQuery(client.browseTemplate, "")
     }
 
-    fun getSportsQuery(client: AppClient): String {
+    fun getSportsQuery(client: AppClient): RequestBody {
         return PostDataHelper.createQuery(client.browseTemplate, SPORTS)
     }
 
-    fun getLiveQuery(client: AppClient): String {
+    fun getLiveQuery(client: AppClient): RequestBody {
         return PostDataHelper.createQuery(client.browseTemplate, LIVE)
     }
 
-    fun getMyVideosQuery(client: AppClient): String {
+    fun getMyVideosQuery(client: AppClient): RequestBody {
         return PostDataHelper.createQuery(client.browseTemplate, MY_VIDEOS)
     }
 
-    fun getMoviesQuery(client: AppClient): String {
+    fun getMoviesQuery(client: AppClient): RequestBody {
         return PostDataHelper.createQuery(client.browseTemplate, MOVIES)
     }
 
@@ -198,16 +199,16 @@ internal object BrowseApiHelper {
      * @param nextPageKey [GridTab.getNextPageKey]
      * @return data param
      */
-    fun getContinuationQuery(client: AppClient, nextPageKey: String): String {
+    fun getContinuationQuery(client: AppClient, nextPageKey: String): RequestBody {
         val continuation = String.format(CONTINUATION, nextPageKey)
         return PostDataHelper.createQuery(client.browseTemplate, continuation)
     }
 
-    fun getMyPlaylistQuery(client: AppClient): String {
+    fun getMyPlaylistQuery(client: AppClient): RequestBody {
         return PostDataHelper.createQuery(client.browseTemplate, MY_PLAYLISTS)
     }
 
-    private fun createQuery(client: AppClient, browseId: String, params: String? = null): String {
+    private fun createQuery(client: AppClient, browseId: String, params: String? = null): RequestBody {
         return QueryBuilder(client)
             .setType(PostDataType.Browse)
             .setBrowseId(browseId)

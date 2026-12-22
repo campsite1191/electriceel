@@ -1,7 +1,9 @@
 package com.campsite1191.cove.media.youtubeapi.auth.V2
 
+import com.campsite1191.cove.media.googlecommon.common.converters.json.toJsonRequestBody
 import com.campsite1191.cove.media.youtubeapi.common.helpers.PostDataHelper
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
+import okhttp3.RequestBody
 
 object AuthApiHelper {
     private const val USER_CODE = "{\"client_id\":\"%s\",\"device_id\":\"%s\",\"model_name\":\"%s\",\"scope\":\"%s\"}"
@@ -13,24 +15,24 @@ object AuthApiHelper {
     private const val MODEL_NAME = "ytlr::"
 
     @JvmStatic
-    fun getAccountsListQuery(): String {
+    fun getAccountsListQuery(): RequestBody {
         return PostDataHelper.createQueryTV(
             "\"accountReadMask\":{\"returnOwner\":true,\"returnBrandAccounts\":true,\"returnPersonaAccounts\":false}"
         )
     }
 
     @JvmStatic
-    fun getUserCodeQuery(clientId: String?): String {
-        return String.format(USER_CODE, clientId, MediaServiceData.instance().getDeviceId(), MODEL_NAME, APP_SCOPE)
+    fun getUserCodeQuery(clientId: String?): RequestBody {
+        return String.format(USER_CODE, clientId, MediaServiceData.instance().getDeviceId(), MODEL_NAME, APP_SCOPE).toJsonRequestBody()
     }
 
     @JvmStatic
-    fun getRefreshTokenQuery(deviceCode: String?, clientId: String?, clientSecret: String?): String {
-        return String.format(REFRESH_TOKEN, deviceCode, clientId, clientSecret, GRANT_TYPE_DEFAULT)
+    fun getRefreshTokenQuery(deviceCode: String?, clientId: String?, clientSecret: String?): RequestBody {
+        return String.format(REFRESH_TOKEN, deviceCode, clientId, clientSecret, GRANT_TYPE_DEFAULT).toJsonRequestBody()
     }
 
     @JvmStatic
-    fun getAccessTokenQuery(refreshToken: String?, clientId: String?, clientSecret: String?): String {
-        return String.format(ACCESS_TOKEN, refreshToken, clientId, clientSecret, GRANT_TYPE_REFRESH)
+    fun getAccessTokenQuery(refreshToken: String?, clientId: String?, clientSecret: String?): RequestBody {
+        return String.format(ACCESS_TOKEN, refreshToken, clientId, clientSecret, GRANT_TYPE_REFRESH).toJsonRequestBody()
     }
 }

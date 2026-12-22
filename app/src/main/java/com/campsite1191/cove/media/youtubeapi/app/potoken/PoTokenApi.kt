@@ -22,7 +22,7 @@ internal interface PoTokenApi {
         "X-User-Agent: $GRPC_CLIENT"
     )
     @POST("$BASE_URL/\$rpc/google.internal.waa.v1.Waa/Create")
-    fun createChallenge(@Body jsonPayload: String?): Call<List<String?>?>
+    fun createChallenge(@Body jsonPayload: List<String>): Call<List<String?>?>
 
     @Headers(
         "Content-Type: $PROTOBUF_CONTENT",
@@ -31,5 +31,5 @@ internal interface PoTokenApi {
         "X-User-Agent: $GRPC_CLIENT"
     )
     @POST("$BASE_URL/\$rpc/google.internal.waa.v1.Waa/GenerateIT")
-    fun generateIntegrityToken(@Body jsonPayload: String?): Call<List<JsonElement?>?>
+    fun generateIntegrityToken(@Body jsonPayload: List<String>): Call<List<JsonElement?>?>
 }

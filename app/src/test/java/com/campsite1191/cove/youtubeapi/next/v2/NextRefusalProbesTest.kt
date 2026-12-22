@@ -4,6 +4,7 @@ import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 
 import android.os.SystemClock
 import com.campsite1191.cove.media.googlecommon.common.converters.json.JsonConverterFactory
+import com.campsite1191.cove.media.googlecommon.common.converters.json.toJsonRequestBody
 import com.campsite1191.cove.media.googlecommon.common.helpers.NextExchanges
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
@@ -154,7 +155,7 @@ class NextRefusalProbesTest {
      * The refused answer, as RetrofitHelper.get has it: what it asked and told isn't counted
      */
     private fun refused(): retrofit2.Response<*>? {
-        val response = RetrofitHelper.getAuthResponse(api.getWatchNextResult(QUERY, VISITOR), true)
+        val response = RetrofitHelper.getAuthResponse(api.getWatchNextResult(QUERY.toJsonRequestBody(), VISITOR), true)
         asked.clear()
         told.clear()
 
@@ -162,8 +163,8 @@ class NextRefusalProbesTest {
     }
 
     private fun probe(response: retrofit2.Response<*>?) {
-        NextRefusalProbes.probeIfRefused(response, VIDEO_ID, { api.getWatchNextResult(QUERY, VISITOR) },
-            { api.getWatchNextResult(QUERY, VISITOR, AppClient.TV.innerTubeName, AppClient.TV.clientVersion) })
+        NextRefusalProbes.probeIfRefused(response, VIDEO_ID, { api.getWatchNextResult(QUERY.toJsonRequestBody(), VISITOR) },
+            { api.getWatchNextResult(QUERY.toJsonRequestBody(), VISITOR, AppClient.TV.innerTubeName, AppClient.TV.clientVersion) })
     }
 
     private fun bodyOf(request: Request): String = Buffer().also { request.body?.writeTo(it) }.readUtf8()

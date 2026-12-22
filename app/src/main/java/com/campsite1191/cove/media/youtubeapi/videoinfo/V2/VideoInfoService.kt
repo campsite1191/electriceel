@@ -33,6 +33,7 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 import java.util.regex.Pattern
 import okhttp3.MediaType
+import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Call
 import retrofit2.Response
@@ -917,11 +918,11 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
         return result
     }
 
-    private fun getVideoInfo(client: AppClient, videoInfoQuery: String?): VideoInfo? {
+    private fun getVideoInfo(client: AppClient, videoInfoQuery: RequestBody): VideoInfo? {
         return getVideoInfo(client, videoInfoQuery, client.isAuthSupported && mUseAuth)
     }
 
-    private fun getVideoInfo(client: AppClient, videoInfoQuery: String?, auth: Boolean): VideoInfo? {
+    private fun getVideoInfo(client: AppClient, videoInfoQuery: RequestBody, auth: Boolean): VideoInfo? {
         val visitorData = getVisitorData(client)
 
         if (client.isReelClient) {
@@ -994,7 +995,7 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
         return getVideoInfoHls(IOS_CLIENT, videoInfoQuery)
     }
 
-    private fun getVideoInfoHls(client: AppClient, videoInfoQuery: String?): VideoInfoHls? {
+    private fun getVideoInfoHls(client: AppClient, videoInfoQuery: RequestBody): VideoInfoHls? {
         val wrapper = mVideoInfoApi.getVideoInfoHls(videoInfoQuery, mAppService.getVisitorData(),
             client.userAgent, client.innerTubeName, client.clientVersion)
 

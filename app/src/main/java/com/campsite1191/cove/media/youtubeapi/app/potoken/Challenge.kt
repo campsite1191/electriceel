@@ -2,7 +2,6 @@ package com.campsite1191.cove.media.youtubeapi.app.potoken
 
 import android.util.Base64
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -31,7 +30,7 @@ internal class Challenge {
     fun create(bgConfig: BotGuardConfig, interpreterHash: String? = null): Result? {
         val requestKey = bgConfig.requestKey
         val payload = listOfNotNull(requestKey, interpreterHash)
-        val wrapper = bgConfig.api.createChallenge(Json.encodeToString(payload))
+        val wrapper = bgConfig.api.createChallenge(payload)
 
         val result = RetrofitHelper.get(wrapper) ?: return null
 
