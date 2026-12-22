@@ -5,24 +5,25 @@ import com.campsite1191.cove.R
 import com.campsite1191.cove.model.SettingsItem
 import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
-import com.campsite1191.cove.di.GeneralSettingsPresenterEntryPoint
-import com.campsite1191.cove.di.SettingsCardsEntryPoint
 import com.campsite1191.cove.presenter.SettingsCardsPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * The General card of the System settings: the cards of the general settings on their own screen (System - General).
  * It was the Options card, the general settings panel was broken up into it.
  */
-class SystemGeneralSettingsPresenter private constructor(context: Context) :
-    BasePresenter<Void>(context), SettingsCardsPresenter.Cards {
-
-    // The panels of the general settings, from the app graph: this presenter is still made by its legacy instance() accessor
-    private val mGeneralSettingsPresenter: GeneralSettingsPresenter
-        get() = GeneralSettingsPresenterEntryPoint.from(context)
+@Singleton
+class SystemGeneralSettingsPresenter @Inject constructor(
+    @ApplicationContext context: Context,
+    private val mGeneralSettingsPresenter: GeneralSettingsPresenter,
+    private val mSettingsCardsPresenter: SettingsCardsPresenter,
+) : BasePresenter<Void>(context), SettingsCardsPresenter.Cards {
 
     fun show() {
-        SettingsCardsEntryPoint.from(context!!).show(this)
+        mSettingsCardsPresenter.show(this)
     }
 
     override fun getTitle(context: Context): String = context.getString(R.string.settings_general)
@@ -95,11 +96,6 @@ class SystemGeneralSettingsPresenter private constructor(context: Context) :
         )
 
         return items
-    }
-
-    companion object {
-        @JvmStatic
-        fun instance(context: Context): SystemGeneralSettingsPresenter = SystemGeneralSettingsPresenter(context)
     }
 }
 

@@ -4,6 +4,7 @@ import android.content.Context
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.SettingsItem
 import com.campsite1191.cove.di.SettingsCardsEntryPoint
+import com.campsite1191.cove.di.SystemGeneralSettingsPresenterEntryPoint
 import com.campsite1191.cove.presenter.SettingsCardsPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
 
@@ -22,12 +23,13 @@ class SystemSectionSettingsPresenter private constructor(context: Context) :
 
     override fun getItems(context: Context): List<SettingsItem> {
         val items = mutableListOf<SettingsItem>()
+        val generalSettingsPresenter = SystemGeneralSettingsPresenterEntryPoint.from(context)
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_general),
-                Runnable { SystemGeneralSettingsPresenter.instance(context!!).show() },
+                Runnable { generalSettingsPresenter.show() },
                 R.drawable.settings_general
-            ).setCards(SystemGeneralSettingsPresenter.instance(context!!))
+            ).setCards(generalSettingsPresenter)
         )
 
         return items
