@@ -1,16 +1,15 @@
 package com.campsite1191.cove.config.presenters.settings
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.text.TextUtils
+import com.campsite1191.cove.media.mediaserviceinterfaces.SignInService
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.R
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.di.YTSignInEntryPoint
@@ -18,22 +17,27 @@ import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.di.AccountSelectionEntryPoint
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.config.prefs.AccountsData
-import com.campsite1191.cove.di.AccountsDataEntryPoint
 import com.campsite1191.cove.config.prefs.AppPrefs
 import com.campsite1191.cove.util.AppDialogUtil
 import com.campsite1191.cove.util.IconFetcher
 import com.campsite1191.cove.util.PasswordDialog
 import com.campsite1191.cove.util.Utils
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class AccountSettingsPresenter(context: Context) : BasePresenter<Void>(context) {
-    private val mMediaServiceManager: MediaServiceManager = getServiceManager()
-
-    fun unhold() {
-        sInstance = null
-    }
+@Singleton
+class AccountSettingsPresenter @Inject constructor(
+    @ApplicationContext context: Context,
+    private val mediaServiceManager: MediaServiceManager,
+    private val appDialogPresenter: AppDialogPresenter,
+    private val accountsData: AccountsData,
+    private val signInService: SignInService,
+    private val appPrefs: AppPrefs,
+) : BasePresenter<Void>(context) {
 
     fun show() {
-        mMediaServiceManager.loadAccounts { accounts -> fetchImagesAndShowDialog(accounts) }
+        mediaServiceManager.loadAccounts { accounts -> fetchImagesAndShowDialog(accounts) }
     }
 
     private fun fetchImagesAndShowDialog(accounts: List<Account>?) {
@@ -45,7 +49,8 @@ class AccountSettingsPresenter(context: Context) : BasePresenter<Void>(context) 
     }
 
     private fun createAndShowDialog(accounts: List<Account>?, icons: MutableList<Drawable?>?) {
-        val settingsPresenter: AppDialogPresenter = AppDialogEntryPoint.from(context)
+        // The caller's context localizes the dialog (see BasePresenter.context)
+        val settingsPresenter: AppDialogPresenter = appDialogPresenter.also { it.context = context }
 
         appendSelectAccountSection(accounts, icons, settingsPresenter)
         appendSignInButton(settingsPresenter)
@@ -55,13 +60,13 @@ class AccountSettingsPresenter(context: Context) : BasePresenter<Void>(context) 
         appendSelectAccountOnBoot(settingsPresenter)
         appendHideNoneAccount(settingsPresenter)
 
-        val account: Account? = getSignInService().getSelectedAccount()
+        val account: Account? = signInService.getSelectedAccount()
         val accountIndex = if (accounts != null) accounts.indexOf(account) else -1
         val accountIcon: CharSequence? = if (accountIndex != -1) Utils.icon(icons!![accountIndex]) else null
         settingsPresenter.showDialog(
             if (account != null) TextUtils.concat(accountIcon, " ", account.name)
             else context!!.getString(R.string.settings_accounts),
-            Runnable { unhold() }
+            null
         )
     }
 
@@ -156,8 +161,8 @@ class AccountSettingsPresenter(context: Context) : BasePresenter<Void>(context) 
         settingsPresenter.appendSingleSwitch(
             UiOptionItem.from(
                 context!!.getString(R.string.select_account_on_boot),
-                { optionItem -> AccountsDataEntryPoint.from(context).selectAccountOnBoot(optionItem.isSelected()) },
-                AccountsDataEntryPoint.from(context).isSelectAccountOnBootEnabled()
+                { optionItem -> accountsData.selectAccountOnBoot(optionItem.isSelected()) },
+                accountsData.isSelectAccountOnBootEnabled()
             )
         )
     }
@@ -166,8 +171,6 @@ class AccountSettingsPresenter(context: Context) : BasePresenter<Void>(context) 
      * The account button goes from the last account back to the first, never to None
      */
     private fun appendHideNoneAccount(settingsPresenter: AppDialogPresenter) {
-        val accountsData: AccountsData = AccountsDataEntryPoint.from(context)
-
         settingsPresenter.appendSingleSwitch(
             UiOptionItem.from(
                 context!!.getString(R.string.hide_none_account, context!!.getString(R.string.dialog_account_none)),
@@ -188,7 +191,7 @@ class AccountSettingsPresenter(context: Context) : BasePresenter<Void>(context) 
                         showRemovePasswordDialog(settingsPresenter)
                     }
                 },
-                AccountsDataEntryPoint.from(context).accountPassword != null
+                accountsData.accountPassword != null
             )
         )
     }
@@ -221,7 +224,7 @@ class AccountSettingsPresenter(context: Context) : BasePresenter<Void>(context) 
                         context!!,
                         context!!.getString(R.string.copy_settings_from_account_confirm, getSimpleName(account)),
                         Runnable {
-                            AppPrefs.instance(context).copyProfileData(account)
+                            appPrefs.copyProfileData(account)
                             BrowseEntryPoint.from(context).updateSections()
                             settingsPresenter.closeDialog()
                             MessageHelpers.showMessage(context, R.string.msg_done)
@@ -249,7 +252,7 @@ class AccountSettingsPresenter(context: Context) : BasePresenter<Void>(context) 
     private fun getSimpleName(account: Account): String? = account.name ?: account.email
 
     private fun removeAccount(account: Account) {
-        getSignInService().removeAccount(account)
+        signInService.removeAccount(account)
         BrowseEntryPoint.from(context).refresh(false)
     }
 
@@ -259,7 +262,7 @@ class AccountSettingsPresenter(context: Context) : BasePresenter<Void>(context) 
             context!!,
             context!!.getString(R.string.enter_account_password)
         ) { newValue ->
-            AccountsDataEntryPoint.from(context).setAccountPassword(newValue)
+            accountsData.setAccountPassword(newValue)
             BrowseEntryPoint.from(context).updateSections()
             //onSuccess.run();
             true
@@ -267,7 +270,7 @@ class AccountSettingsPresenter(context: Context) : BasePresenter<Void>(context) 
     }
 
     private fun showRemovePasswordDialog(settingsPresenter: AppDialogPresenter) {
-        val password: String? = AccountsDataEntryPoint.from(context).accountPassword
+        val password: String? = accountsData.accountPassword
 
         if (password == null) {
             return
@@ -280,7 +283,7 @@ class AccountSettingsPresenter(context: Context) : BasePresenter<Void>(context) 
             password
         ) { newValue ->
             if (Utils.passwordMatch(password, newValue)) {
-                AccountsDataEntryPoint.from(context).setAccountPassword(null)
+                accountsData.setAccountPassword(null)
                 BrowseEntryPoint.from(context).updateSections()
                 //onSuccess.run();
                 true
@@ -291,7 +294,7 @@ class AccountSettingsPresenter(context: Context) : BasePresenter<Void>(context) 
     }
 
     fun showCheckPasswordDialog() {
-        val password: String? = AccountsDataEntryPoint.from(context).accountPassword
+        val password: String? = accountsData.accountPassword
 
         if (password == null) {
             return
@@ -303,31 +306,13 @@ class AccountSettingsPresenter(context: Context) : BasePresenter<Void>(context) 
             password
         ) { newValue ->
             if (Utils.passwordMatch(password, newValue)) {
-                AccountsDataEntryPoint.from(context).setPasswordAccepted(true)
+                accountsData.setPasswordAccepted(true)
                 BrowseEntryPoint.from(context).updateSections()
                 //onSuccess.run();
                 true
             } else {
                 false
             }
-        }
-    }
-
-    companion object {
-        private const val TAG = "AccountSettingsPresenter"
-
-        @SuppressLint("StaticFieldLeak")
-        private var sInstance: AccountSettingsPresenter? = null
-
-        @JvmStatic
-        fun instance(context: Context): AccountSettingsPresenter {
-            if (sInstance == null) {
-                sInstance = AccountSettingsPresenter(context)
-            }
-
-            sInstance!!.context = context
-
-            return sInstance!!
         }
     }
 }

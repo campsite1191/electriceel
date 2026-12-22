@@ -31,7 +31,7 @@ import com.campsite1191.cove.di.AiSListFilterDataEntryPoint
 import com.campsite1191.cove.di.PlaybackEntryPoint
 import com.campsite1191.cove.di.AccountSelectionEntryPoint
 import com.campsite1191.cove.di.QuickTogglePresenterEntryPoint
-import com.campsite1191.cove.config.presenters.settings.AccountSettingsPresenter
+import com.campsite1191.cove.di.AccountSettingsPresenterEntryPoint
 import com.campsite1191.cove.view.PlaybackView
 import com.campsite1191.cove.view.ViewManager
 import com.campsite1191.cove.manager.MediaServiceManager
@@ -219,7 +219,7 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
         accountView = findViewById(R.id.account_orb)
         accountView.setOnOrbClickedListener { AccountSelectionEntryPoint.from(context).nextAccountOrDialog() }
         accountView.setOnOrbLongClickedListener {
-            AccountSettingsPresenter.instance(context).show()
+            AccountSettingsPresenterEntryPoint.from(context).show()
             true
         }
         TooltipCompatHandler.setTooltipText(

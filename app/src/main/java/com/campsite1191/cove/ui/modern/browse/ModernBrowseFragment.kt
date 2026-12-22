@@ -92,6 +92,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
     @Inject lateinit var presenter: BrowsePresenter
     @Inject lateinit var ytSignInPresenter: YTSignInPresenter
     @Inject lateinit var quickTogglePresenter: QuickTogglePresenter
+    @Inject lateinit var accountSettingsPresenter: AccountSettingsPresenter
     @Inject lateinit var channelGroupFilterData: ChannelGroupFilterData
     @Inject lateinit var watchLaterData: WatchLaterData
     @Inject lateinit var collaborationsData: CollaborationsData
@@ -609,7 +610,8 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
     }
 
     override fun onAccountLongClicked() {
-        AccountSettingsPresenter.instance(requireContext()).show()
+        // The caller's context localizes the settings dialog (see BasePresenter.context)
+        accountSettingsPresenter.also { it.context = requireContext() }.show()
     }
 
     override fun onExpandChanged(fraction: Float) {
@@ -823,7 +825,8 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
                 }
 
                 override fun onAccountSettings() {
-                    AccountSettingsPresenter.instance(requireContext()).show()
+                    // The caller's context localizes the settings dialog (see BasePresenter.context)
+                    accountSettingsPresenter.also { it.context = requireContext() }.show()
                 }
 
                 override fun onAddAccount() {

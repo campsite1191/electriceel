@@ -27,6 +27,7 @@ class AccountSelectionPresenter @Inject constructor(
     private val signInService: SignInService,
     private val mediaServiceManager: MediaServiceManager,
     private val accountsData: AccountsData,
+    private val accountSettingsPresenter: AccountSettingsPresenter,
 ) : BasePresenter<Void>(context) {
     fun show() {
         show(false)
@@ -101,7 +102,7 @@ class AccountSelectionPresenter @Inject constructor(
 
     private fun nextAccountOrDialog(accounts: List<Account>?) {
         if (accounts.isNullOrEmpty()) {
-            AccountSettingsPresenter.instance(requireContext()).show()
+            showAccountSettings()
             return
         }
 
@@ -110,11 +111,16 @@ class AccountSelectionPresenter @Inject constructor(
 
         // One account and None hidden: nothing to switch to
         if (next == current) {
-            AccountSettingsPresenter.instance(requireContext()).show()
+            showAccountSettings()
             return
         }
 
         selectAccount(next)
+    }
+
+    private fun showAccountSettings() {
+        // The caller's context localizes the settings dialog (see BasePresenter.context)
+        accountSettingsPresenter.also { it.context = requireContext() }.show()
     }
 
     fun selectAccount(account: Account?) {

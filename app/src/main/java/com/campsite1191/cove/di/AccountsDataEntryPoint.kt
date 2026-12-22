@@ -8,9 +8,9 @@ import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 
 /**
- * Reaches the account settings from the places Hilt can't inject into: the legacy settings presenter (AccountSettingsPresenter)
- * and the tests. They all have a context, and the data is a singleton of the app graph, so this narrow entry point avoids
- * threading it through every caller between. Hilt-created callers take it in their constructor instead.
+ * Reaches the account settings from the places Hilt can't inject into: the tests. They have a context, and the data is a
+ * singleton of the app graph, so this narrow entry point avoids threading it through every caller between. Hilt-created
+ * callers take it in their constructor instead.
  */
 @EntryPoint
 @InstallIn(SingletonComponent::class)

@@ -6,7 +6,7 @@ import com.campsite1191.cove.R
 import com.campsite1191.cove.model.SettingsItem
 import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
-import com.campsite1191.cove.config.presenters.settings.AccountSettingsPresenter
+import com.campsite1191.cove.di.AccountSettingsPresenterEntryPoint
 import com.campsite1191.cove.di.AboutSettingsPresenterEntryPoint
 import com.campsite1191.cove.di.ContentFilteringSettingsPresenterEntryPoint
 import com.campsite1191.cove.config.presenters.settings.MainUISectionSettingsPresenter
@@ -24,7 +24,7 @@ class AppDataSourceManager private constructor() {
         val settingItems: MutableList<SettingsItem> = ArrayList()
 
         settingItems.add(SettingsItem(
-            context.getString(R.string.settings_accounts), Runnable { AccountSettingsPresenter.instance(context).show() }, R.drawable.settings_account))
+            context.getString(R.string.settings_accounts), Runnable { AccountSettingsPresenterEntryPoint.from(context).show() }, R.drawable.settings_account))
         settingItems.add(SettingsItem(
             context.getString(R.string.settings_system), Runnable { SystemSectionSettingsPresenter.instance(context).show() }, R.drawable.settings_app)
             .setCards(SystemSectionSettingsPresenter.instance(context)))
