@@ -11,7 +11,7 @@ import com.campsite1191.cove.di.AboutSettingsPresenterEntryPoint
 import com.campsite1191.cove.di.ContentFilteringSettingsPresenterEntryPoint
 import com.campsite1191.cove.di.MainUISectionSettingsPresenterEntryPoint
 import com.campsite1191.cove.di.PlayerSectionSettingsPresenterEntryPoint
-import com.campsite1191.cove.config.presenters.settings.SearchSectionSettingsPresenter
+import com.campsite1191.cove.di.SearchSectionSettingsPresenterEntryPoint
 import com.campsite1191.cove.config.presenters.settings.SystemSectionSettingsPresenter
 import com.campsite1191.cove.playback.exoplayer.selector.ExoFormatItem
 import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
@@ -40,9 +40,10 @@ class AppDataSourceManager private constructor() {
         settingItems.add(SettingsItem(
             context.getString(R.string.settings_player), Runnable { playerSectionSettingsPresenter.show() }, R.drawable.settings_player)
             .setCards(playerSectionSettingsPresenter))
+        val searchSectionSettingsPresenter = SearchSectionSettingsPresenterEntryPoint.from(context)
         settingItems.add(SettingsItem(
-            context.getString(R.string.settings_search), Runnable { SearchSectionSettingsPresenter.instance(context).show() }, R.drawable.settings_search)
-            .setCards(SearchSectionSettingsPresenter.instance(context)))
+            context.getString(R.string.settings_search), Runnable { searchSectionSettingsPresenter.show() }, R.drawable.settings_search)
+            .setCards(searchSectionSettingsPresenter))
 
         if (Helpers.equalsAny(context.packageName, *Utils.KNOWN_PACKAGES)) {
             val aboutSettingsPresenter = AboutSettingsPresenterEntryPoint.from(context)
