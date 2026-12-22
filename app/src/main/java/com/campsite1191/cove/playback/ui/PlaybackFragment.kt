@@ -89,7 +89,7 @@ import com.campsite1191.cove.presenter.CardHold
 import com.campsite1191.cove.presenter.CustomListRowPresenter
 import com.campsite1191.cove.presenter.ShortsCardPresenter
 import com.campsite1191.cove.presenter.VideoCardPresenter
-import com.campsite1191.cove.presenter.base.LongClickPresenter
+import com.campsite1191.cove.presenter.base.LongClickable
 import com.campsite1191.cove.presenter.base.OnItemLongPressedListener
 import com.campsite1191.cove.media.service.PlaybackMediaSessionService
 import com.campsite1191.cove.browse.ui.video.GridFragmentHelper
@@ -225,9 +225,9 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
     lateinit var playerClockData: PlayerClockData
     private var rowsAdapter: ArrayObjectAdapter? = null
     private lateinit var rowPresenter: CustomListRowPresenter
-    private lateinit var cardPresenter: LongClickPresenter
-    private lateinit var shortsPresenter: LongClickPresenter
-    private var chaptersPresenter: LongClickPresenter? = null
+    private lateinit var cardPresenter: Presenter
+    private lateinit var shortsPresenter: Presenter
+    private var chaptersPresenter: Presenter? = null
     private lateinit var videoGroupAdapters: HashMap<Int, VideoGroupObjectAdapter>
     private val rowContinuation = RowContinuation()
 
@@ -1148,13 +1148,13 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
     /**
      * @param imageHold shared by the rows and their cards, so all bound together shows together (see CardHold)
      */
-    protected open fun onCreateCardPresenter(imageHold: CardHold): LongClickPresenter {
+    protected open fun onCreateCardPresenter(imageHold: CardHold): Presenter {
         val presenter = VideoCardPresenter()
         presenter.enableImageHold(imageHold)
         return presenter
     }
 
-    protected open fun onCreateShortsPresenter(imageHold: CardHold): LongClickPresenter {
+    protected open fun onCreateShortsPresenter(imageHold: CardHold): Presenter {
         val presenter = ShortsCardPresenter()
         presenter.enableImageHold(imageHold)
         return presenter
@@ -1163,20 +1163,20 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
     /**
      * Presenter of the chapters row. Null to use the card presenter.
      */
-    protected open fun onCreateChaptersPresenter(imageHold: CardHold): LongClickPresenter? {
+    protected open fun onCreateChaptersPresenter(imageHold: CardHold): Presenter? {
         return null
     }
 
     private fun setupEventListeners() {
         setOnItemViewClickedListener(ItemViewClickedListener())
         setOnItemViewSelectedListener(ItemViewSelectedListener())
-        cardPresenter.setOnItemViewLongPressedListener(ItemViewLongPressedListener())
-        shortsPresenter.setOnItemViewLongPressedListener(ItemViewLongPressedListener())
-        chaptersPresenter?.setOnItemViewLongPressedListener(ItemViewLongPressedListener())
+        (cardPresenter as LongClickable).setOnItemViewLongPressedListener(ItemViewLongPressedListener())
+        (shortsPresenter as LongClickable).setOnItemViewLongPressedListener(ItemViewLongPressedListener())
+        (chaptersPresenter as LongClickable?)?.setOnItemViewLongPressedListener(ItemViewLongPressedListener())
     }
 
     private inner class ItemViewLongPressedListener : OnItemLongPressedListener {
-        override fun onItemLongPressed(itemViewHolder: Presenter.ViewHolder?, item: Any?) {
+        override fun onItemLongPressed(view: View, item: Any?) {
             if (item is Video) {
                 playbackPresenter.onSuggestionItemLongClicked(item)
             }
@@ -1982,7 +1982,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
             val rowHeader = HeaderItem(group.getTitle())
             val videoGroupId = group.getId() // Create unique int from category.
 
-            val presenter: LongClickPresenter =
+            val presenter: Presenter =
                 if (group.isShorts()) shortsPresenter
                 else if (group.isChapters() && chaptersPresenter != null) chaptersPresenter!!
                 else cardPresenter

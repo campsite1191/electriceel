@@ -1,7 +1,7 @@
 package com.campsite1191.cove.presenter.base
 
-import androidx.leanback.widget.Presenter
+import android.view.View
 
 fun interface OnItemLongPressedListener {
-    fun onItemLongPressed(itemViewHolder: Presenter.ViewHolder?, item: Any?)
+    fun onItemLongPressed(view: View, item: Any?)
 }

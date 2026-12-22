@@ -45,7 +45,9 @@ import com.campsite1191.cove.util.CompactInfo
 import com.campsite1191.cove.util.ImageRefresh
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.R
-import com.campsite1191.cove.presenter.base.LongClickPresenter
+import com.campsite1191.cove.presenter.base.LongClickHelper
+import com.campsite1191.cove.presenter.base.LongClickable
+import com.campsite1191.cove.presenter.base.OnItemLongPressedListener
 import com.campsite1191.cove.browse.ui.video.GridFragmentHelper
 import com.campsite1191.cove.ui.modern.common.ColorScheme
 import com.campsite1191.cove.ui.widgets.complexcardview.ComplexImageCardView
@@ -58,7 +60,8 @@ import com.campsite1191.cove.di.MainUIDataEntryPoint
  * A CardPresenter is used to generate Views and bind Objects to them on demand.
  * It contains an Image CardView
  */
-open class VideoCardPresenter : LongClickPresenter() {
+open class VideoCardPresenter : Presenter(), LongClickable {
+    private val longClicks = LongClickHelper()
     private var defaultBackgroundColor = -1
     private var defaultTextColor = -1
     private var selectedBackgroundColor = -1
@@ -72,6 +75,10 @@ open class VideoCardPresenter : LongClickPresenter() {
     private val shownImages = WeakHashMap<View, Pair<String, String>>()
     // The video each card shows: the focus resting on a card fetches its formats ahead (see onFocusPrefetch)
     private val boundVideos = WeakHashMap<View, Video>()
+
+    override fun setOnItemViewLongPressedListener(listener: OnItemLongPressedListener?) {
+        longClicks.setOnItemViewLongPressedListener(listener)
+    }
 
     /**
      * A new card shows when its image is in, together with the others bound with it (see CardHold)
@@ -180,7 +187,7 @@ open class VideoCardPresenter : LongClickPresenter() {
     }
 
     override fun onBindViewHolder(viewHolder: ViewHolder, item: Any?) {
-        super.onBindViewHolder(viewHolder, item)
+        longClicks.bindLongClicks(viewHolder.view, item)
 
         val video = item as Video
 
@@ -334,7 +341,7 @@ open class VideoCardPresenter : LongClickPresenter() {
     }
 
     override fun onUnbindViewHolder(viewHolder: ViewHolder) {
-        super.onUnbindViewHolder(viewHolder)
+        longClicks.unbindLongClicks(viewHolder.view)
 
         val cardView = viewHolder.view as ComplexImageCardView
 

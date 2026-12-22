@@ -10,6 +10,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.Nullable
+import androidx.leanback.widget.Presenter
 import coil3.dispose
 import coil3.load
 import coil3.request.crossfade
@@ -25,7 +26,9 @@ import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.R
 import com.campsite1191.cove.presenter.CardHold
 import com.campsite1191.cove.presenter.VideoCardPresenter
-import com.campsite1191.cove.presenter.base.LongClickPresenter
+import com.campsite1191.cove.presenter.base.LongClickHelper
+import com.campsite1191.cove.presenter.base.LongClickable
+import com.campsite1191.cove.presenter.base.OnItemLongPressedListener
 import com.campsite1191.cove.ui.modern.common.Theme
 import com.campsite1191.cove.util.ViewUtil
 import java.util.WeakHashMap
@@ -36,12 +39,13 @@ import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 /**
  * Binds [Video] items to [VideoCardView].<br></br>
- * Clicks are handled by the host, long press by [LongClickPresenter].
+ * Clicks are handled by the host, long press by [LongClickHelper].
  */
 class CardPresenter @JvmOverloads constructor(
     private val widthResId: Int = 0,
     private val thumbHeightResId: Int = 0
-) : LongClickPresenter() {
+) : Presenter(), LongClickable {
+    private val longClicks = LongClickHelper()
     private var thumbQuality = -1
     private var previewType = 0
     private var multilineTitle = false
@@ -56,6 +60,10 @@ class CardPresenter @JvmOverloads constructor(
     private val pendingImages = WeakHashMap<View, Any>()
     // The size the image a card shows was loaded at: the host may grow the card after the load (see OnThumbSizeChangedListener)
     private val shownSizes = WeakHashMap<View, IntArray>()
+
+    override fun setOnItemViewLongPressedListener(listener: OnItemLongPressedListener?) {
+        longClicks.setOnItemViewLongPressedListener(listener)
+    }
 
     /**
      * As the classic cards (see VideoCardPresenter): a new card shows when its image is in, together with the others bound with it
@@ -92,7 +100,7 @@ class CardPresenter @JvmOverloads constructor(
     }
 
     override fun onBindViewHolder(viewHolder: ViewHolder, item: Any?) {
-        super.onBindViewHolder(viewHolder, item)
+        longClicks.bindLongClicks(viewHolder.view, item)
 
         val card = viewHolder.view as VideoCardView
         val video = item as Video
@@ -376,7 +384,7 @@ class CardPresenter @JvmOverloads constructor(
     }
 
     override fun onUnbindViewHolder(viewHolder: ViewHolder) {
-        super.onUnbindViewHolder(viewHolder)
+        longClicks.unbindLongClicks(viewHolder.view)
 
         val card = viewHolder.view as VideoCardView
 

@@ -37,7 +37,6 @@ import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.R
 import com.campsite1191.cove.presenter.CardHold
-import com.campsite1191.cove.presenter.base.LongClickPresenter
 import com.campsite1191.cove.ui.mod.leanback.misc.SeekBar
 import com.campsite1191.cove.ui.modern.common.ColorScheme
 import com.campsite1191.cove.ui.modern.common.Spinner
@@ -163,20 +162,20 @@ class ModernPlaybackFragment : PlaybackFragment() {
         transportState?.player = null
     }
 
-    override fun onCreateCardPresenter(imageHold: CardHold): LongClickPresenter {
+    override fun onCreateCardPresenter(imageHold: CardHold): CardPresenter {
         val presenter = CardPresenter(R.dimen.player_tile_width, R.dimen.player_tile_thumb_height)
         presenter.enableImageHold(imageHold)
         return presenter
     }
 
-    override fun onCreateShortsPresenter(imageHold: CardHold): LongClickPresenter {
+    override fun onCreateShortsPresenter(imageHold: CardHold): CardPresenter {
         return onCreateCardPresenter(imageHold)
     }
 
     /**
      * Chapters are many and short: smaller tiles, more of them on screen.
      */
-    override fun onCreateChaptersPresenter(imageHold: CardHold): LongClickPresenter? {
+    override fun onCreateChaptersPresenter(imageHold: CardHold): CardPresenter? {
         val presenter = CardPresenter(R.dimen.player_chapter_width, R.dimen.player_chapter_thumb_height)
         presenter.enableImageHold(imageHold)
         return presenter
