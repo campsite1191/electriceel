@@ -116,6 +116,7 @@ class BrowsePresenter @Inject constructor(
     private val mDuplicateFilterProvider: Provider<DuplicateFilter>,
     private val blockedChannelData: BlockedChannelData,
     private val duplicatesData: DuplicatesData,
+    private val accountsData: AccountsData,
 ) : BasePresenter<BrowseView>(context), SectionPresenter, VideoGroupPresenter, AccountChangeListener {
     private val mSections: MutableList<BrowseSection> = ArrayList()
     private val mErrorSections: MutableList<BrowseSection> = ArrayList()
@@ -2234,7 +2235,6 @@ class BrowsePresenter @Inject constructor(
     fun getCurrentVideo(): Video? = mCurrentVideo
 
     private fun initPasswordSection() {
-        val accountsData = AccountsData.instance(context)
         if (accountsData.accountPassword == null || accountsData.isPasswordAccepted()) {
             return
         }

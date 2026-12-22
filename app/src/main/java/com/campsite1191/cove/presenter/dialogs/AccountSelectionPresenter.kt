@@ -26,13 +26,14 @@ class AccountSelectionPresenter @Inject constructor(
     @ApplicationContext context: Context,
     private val signInService: SignInService,
     private val mediaServiceManager: MediaServiceManager,
+    private val accountsData: AccountsData,
 ) : BasePresenter<Void>(context) {
     fun show() {
         show(false)
     }
 
     fun show(force: Boolean) {
-        if (!AccountsData.instance(context).isSelectAccountOnBootEnabled() && !force) {
+        if (!accountsData.isSelectAccountOnBootEnabled() && !force) {
             // user don't want to see selection dialog
             return
         }
@@ -105,7 +106,7 @@ class AccountSelectionPresenter @Inject constructor(
         }
 
         val current = getSelected(accounts)
-        val next = getNext(accounts, current, AccountsData.instance(context).isNoneAccountHidden())
+        val next = getNext(accounts, current, accountsData.isNoneAccountHidden())
 
         // One account and None hidden: nothing to switch to
         if (next == current) {

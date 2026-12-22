@@ -52,6 +52,7 @@ class SplashPresenter @Inject constructor(
     private val mGeneralData: GeneralData,
     // Lazy: created in runOnceTasks, after the global preferences are initialized, as before (see initHideContentData)
     private val mHideContentData: Lazy<HideContentData>,
+    private val accountsData: AccountsData,
 ) : BasePresenter<SplashView>(context) {
     private var mRunPerInstance = false
 
@@ -229,7 +230,7 @@ class SplashPresenter @Inject constructor(
     }
 
     private fun checkAccountPassword() {
-        val data = AccountsData.instance(context)
+        val data = accountsData
         // Block even if the password was accepted before
         if (data.accountPassword != null) {
             data.setPasswordAccepted(false)

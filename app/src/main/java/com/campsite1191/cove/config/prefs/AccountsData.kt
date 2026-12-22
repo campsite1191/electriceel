@@ -1,15 +1,19 @@
 package com.campsite1191.cove.config.prefs
 
-import android.annotation.SuppressLint
 import android.content.Context
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.manager.MediaServiceManager.AccountChangeListener
 import com.campsite1191.cove.di.MediaServiceEntryPoint
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.HashMap
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class AccountsData private constructor(appContext: Context) : AccountChangeListener {
+@Singleton
+class AccountsData @Inject constructor(@ApplicationContext appContext: Context) :
+    AccountChangeListener, AppPrefs.ProfileChangeListener {
     private val appPrefs: AppPrefs = AppPrefs.instance(appContext)
     private val mediaServiceManager: MediaServiceManager = MediaServiceEntryPoint.from(appContext)
     private var isSelectAccountOnBootEnabled = false
@@ -19,6 +23,12 @@ class AccountsData private constructor(appContext: Context) : AccountChangeListe
 
     init {
         mediaServiceManager.addAccountListener(this)
+        restoreState()
+        // The values are the device's, but a profile change may have written them: read them again, as a restart does
+        appPrefs.addListener(this)
+    }
+
+    override fun onProfileChanged() {
         restoreState()
     }
 
@@ -78,6 +88,8 @@ class AccountsData private constructor(appContext: Context) : AccountChangeListe
         val passwordSpecs = Helpers.parseArray(split, 3)
         isNoneAccountHidden = Helpers.parseBoolean(split, 4, false)
 
+        passwords.clear()
+
         if (passwordSpecs != null) {
             for (passwordSpec in passwordSpecs) {
                 val item = PasswordItem.fromString(passwordSpec)
@@ -125,12 +137,5 @@ class AccountsData private constructor(appContext: Context) : AccountChangeListe
 
     companion object {
         private const val ACCOUNTS_DATA = "accounts_data"
-
-        @SuppressLint("StaticFieldLeak")
-        private var instance: AccountsData? = null
-
-        @JvmStatic
-        fun instance(context: Context?): AccountsData =
-            instance ?: AccountsData(checkNotNull(context).applicationContext).also { instance = it }
     }
 }

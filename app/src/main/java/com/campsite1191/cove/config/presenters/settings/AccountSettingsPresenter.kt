@@ -18,6 +18,7 @@ import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.di.AccountSelectionEntryPoint
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.config.prefs.AccountsData
+import com.campsite1191.cove.di.AccountsDataEntryPoint
 import com.campsite1191.cove.config.prefs.AppPrefs
 import com.campsite1191.cove.util.AppDialogUtil
 import com.campsite1191.cove.util.IconFetcher
@@ -155,8 +156,8 @@ class AccountSettingsPresenter(context: Context) : BasePresenter<Void>(context) 
         settingsPresenter.appendSingleSwitch(
             UiOptionItem.from(
                 context!!.getString(R.string.select_account_on_boot),
-                { optionItem -> AccountsData.instance(context).selectAccountOnBoot(optionItem.isSelected()) },
-                AccountsData.instance(context).isSelectAccountOnBootEnabled()
+                { optionItem -> AccountsDataEntryPoint.from(context).selectAccountOnBoot(optionItem.isSelected()) },
+                AccountsDataEntryPoint.from(context).isSelectAccountOnBootEnabled()
             )
         )
     }
@@ -165,7 +166,7 @@ class AccountSettingsPresenter(context: Context) : BasePresenter<Void>(context) 
      * The account button goes from the last account back to the first, never to None
      */
     private fun appendHideNoneAccount(settingsPresenter: AppDialogPresenter) {
-        val accountsData: AccountsData = AccountsData.instance(context!!)
+        val accountsData: AccountsData = AccountsDataEntryPoint.from(context)
 
         settingsPresenter.appendSingleSwitch(
             UiOptionItem.from(
@@ -187,7 +188,7 @@ class AccountSettingsPresenter(context: Context) : BasePresenter<Void>(context) 
                         showRemovePasswordDialog(settingsPresenter)
                     }
                 },
-                AccountsData.instance(context).accountPassword != null
+                AccountsDataEntryPoint.from(context).accountPassword != null
             )
         )
     }
@@ -258,7 +259,7 @@ class AccountSettingsPresenter(context: Context) : BasePresenter<Void>(context) 
             context!!,
             context!!.getString(R.string.enter_account_password)
         ) { newValue ->
-            AccountsData.instance(context).setAccountPassword(newValue)
+            AccountsDataEntryPoint.from(context).setAccountPassword(newValue)
             BrowseEntryPoint.from(context).updateSections()
             //onSuccess.run();
             true
@@ -266,7 +267,7 @@ class AccountSettingsPresenter(context: Context) : BasePresenter<Void>(context) 
     }
 
     private fun showRemovePasswordDialog(settingsPresenter: AppDialogPresenter) {
-        val password: String? = AccountsData.instance(context).accountPassword
+        val password: String? = AccountsDataEntryPoint.from(context).accountPassword
 
         if (password == null) {
             return
@@ -279,7 +280,7 @@ class AccountSettingsPresenter(context: Context) : BasePresenter<Void>(context) 
             password
         ) { newValue ->
             if (Utils.passwordMatch(password, newValue)) {
-                AccountsData.instance(context).setAccountPassword(null)
+                AccountsDataEntryPoint.from(context).setAccountPassword(null)
                 BrowseEntryPoint.from(context).updateSections()
                 //onSuccess.run();
                 true
@@ -290,7 +291,7 @@ class AccountSettingsPresenter(context: Context) : BasePresenter<Void>(context) 
     }
 
     fun showCheckPasswordDialog() {
-        val password: String? = AccountsData.instance(context).accountPassword
+        val password: String? = AccountsDataEntryPoint.from(context).accountPassword
 
         if (password == null) {
             return
@@ -302,7 +303,7 @@ class AccountSettingsPresenter(context: Context) : BasePresenter<Void>(context) 
             password
         ) { newValue ->
             if (Utils.passwordMatch(password, newValue)) {
-                AccountsData.instance(context).setPasswordAccepted(true)
+                AccountsDataEntryPoint.from(context).setPasswordAccepted(true)
                 BrowseEntryPoint.from(context).updateSections()
                 //onSuccess.run();
                 true

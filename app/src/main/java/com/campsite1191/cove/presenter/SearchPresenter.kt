@@ -43,6 +43,7 @@ class SearchPresenter @Inject constructor(
     private val mVideoMenuPresenter: VideoMenuPresenter,
     browseProcessorManager: BrowseProcessorManager,
     private val mSearchData: SearchData,
+    private val accountsData: AccountsData,
 ) : BasePresenter<SearchView>(context), VideoGroupPresenter {
     private val mBrowseProcessor: BrowseProcessor = browseProcessorManager.create { video -> syncItem(video) }
     private var mScrollAction: Job? = null
@@ -74,7 +75,7 @@ class SearchPresenter @Inject constructor(
     override fun onViewInitialized() {
         super.onViewInitialized()
 
-        if (!AccountsData.instance(context).isPasswordAccepted()) {
+        if (!accountsData.isPasswordAccepted()) {
             view!!.finishReally()
             return
         }

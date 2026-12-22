@@ -1,9 +1,9 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.di.AccountsDataEntryPoint;
 import com.campsite1191.cove.util.helpers.Helpers;
-import com.campsite1191.cove.manager.MediaServiceManager;
-import com.campsite1191.cove.di.MediaServiceEntryPoint;
 import com.campsite1191.cove.util.Utils;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
 
 import org.junit.After;
 import org.junit.Before;
@@ -12,8 +12,6 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
-
-import java.lang.reflect.Field;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -28,15 +26,20 @@ public class AccountsDataTest {
     private static final String ACCOUNTS_DATA = "accounts_data";
 
     @Before
-    public void setUp() throws Exception {
+    public void setUp() {
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
+        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
         getPrefs().setData(ACCOUNTS_DATA, "");
-        restart();
     }
 
     @After
-    public void tearDown() throws Exception {
+    public void tearDown() {
         getPrefs().setData(ACCOUNTS_DATA, "");
-        restart();
+        getPrefs().onAccountChanged(null); // reads the cleared values again
+        // AppPrefs outlives the test: the listener of this application must not keep reading in the next one
+        getPrefs().removeListenersOfType(AccountsData.class);
         Utils.sHandler.removeCallbacksAndMessages(null);
     }
 
@@ -46,7 +49,7 @@ public class AccountsDataTest {
     }
 
     @Test
-    public void hiddenNoneKeptAfterRestart() throws Exception {
+    public void hiddenNoneKeptAfterRestart() {
         getData().setNoneAccountHidden(true);
         restart();
 
@@ -54,7 +57,7 @@ public class AccountsDataTest {
     }
 
     @Test
-    public void shownNoneKeptAfterRestart() throws Exception {
+    public void shownNoneKeptAfterRestart() {
         getData().setNoneAccountHidden(true);
         getData().setNoneAccountHidden(false);
         restart();
@@ -66,7 +69,7 @@ public class AccountsDataTest {
      * Its own field: the account selection on boot is kept apart
      */
     @Test
-    public void selectionOnBootKeptApart() throws Exception {
+    public void selectionOnBootKeptApart() {
         getData().selectAccountOnBoot(true);
         getData().setNoneAccountHidden(true);
         getData().selectAccountOnBoot(false);
@@ -80,7 +83,7 @@ public class AccountsDataTest {
      * Saved by a version without it: the selection on boot, the two unused fields and the passwords (none)
      */
     @Test
-    public void noneShownWithOldData() throws Exception {
+    public void noneShownWithOldData() {
         getPrefs().setData(ACCOUNTS_DATA, Helpers.mergeData(true, null, null, Helpers.mergeArray()));
         restart();
 
@@ -89,18 +92,10 @@ public class AccountsDataTest {
     }
 
     /**
-     * A new instance restores the saved data, as when the app starts. The old one stops listening for account changes.
+     * A restart reads the saved data again, as when the app starts.
      */
-    private static void restart() throws Exception {
-        Field field = AccountsData.class.getDeclaredField("instance");
-        field.setAccessible(true);
-        AccountsData old = (AccountsData) field.get(null);
-
-        if (old != null) {
-            MediaServiceEntryPoint.from(RuntimeEnvironment.getApplication()).removeAccountListener(old);
-        }
-
-        field.set(null, null);
+    private static void restart() {
+        getPrefs().onAccountChanged(null); // reads the saved values again: what the next start does
     }
 
     private static AppPrefs getPrefs() {
@@ -108,6 +103,6 @@ public class AccountsDataTest {
     }
 
     private static AccountsData getData() {
-        return AccountsData.instance(RuntimeEnvironment.getApplication());
+        return AccountsDataEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 }
