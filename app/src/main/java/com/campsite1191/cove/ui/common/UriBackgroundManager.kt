@@ -8,7 +8,6 @@ import android.util.DisplayMetrics
 import android.util.Log
 import android.view.View
 import androidx.core.content.ContextCompat
-import androidx.leanback.app.BackgroundManager
 import coil3.imageLoader
 import coil3.request.CachePolicy
 import coil3.request.Disposable
@@ -38,7 +37,7 @@ class UriBackgroundManager(private val activity: Activity) {
     }
 
     private fun prepareBackgroundManager() {
-        backgroundManager = BackgroundManager.getInstance(activity)
+        backgroundManager = BackgroundManager(activity)
         backgroundManager!!.attach(activity.window)
 
         defaultBackground = ContextCompat.getDrawable(activity, Helpers.getThemeAttr(activity, R.attr.shelfBackground))
@@ -73,11 +72,12 @@ class UriBackgroundManager(private val activity: Activity) {
     }
 
     fun onStop() {
-        backgroundManager!!.release()
+        backgroundManager?.release()
     }
 
     fun onDestroy() {
         handler.removeCallbacks(backgroundTask)
+        backgroundManager?.release()
         backgroundManager = null
 
         val target = backgroundTarget
