@@ -88,6 +88,12 @@ class ChannelUploadsPresenter @Inject constructor(
     private var mPendingQueryPlaylistId: String? = null
     private var mPendingQueryTimeMs = 0L
 
+    /**
+     * Opens the uploads screen elsewhere, e.g. the NavHost: the channel id and the playlist id it shows.
+     * Returns true when it did, false to start the activity.
+     */
+    var openHandler: ((String?, String?) -> Boolean)? = null
+
     // Reads a playlist whole (see ContentService.getPlaylistVideosObserve). Replaced in tests.
     @JvmField
     var mPlaylistReader: PlaylistReader = PlaylistReader { playlistId -> getContentService().getPlaylistVideosObserve(playlistId) }
@@ -195,7 +201,7 @@ class ChannelUploadsPresenter @Inject constructor(
         // The search box of this playlist, not of the one shown before
         updateSearchState()
 
-        getViewManager().startView(ChannelUploadsView::class.java)
+        startUploadsView()
 
         if (view != null) {
             update(item)
@@ -244,6 +250,34 @@ class ChannelUploadsPresenter @Inject constructor(
         mChannel = channel
         // The search box of this playlist, not of the one shown before
         updateSearchState()
+    }
+
+    /**
+     * The uploads screen the route names: its channel and playlist ids. The item the presenter has is kept as
+     * it is; after the process was killed, the screen reads the playlist again from them.
+     */
+    fun setChannelIds(channelId: String?, playlistId: String?) {
+        if (mChannel != null || (channelId == null && playlistId == null)) {
+            return
+        }
+
+        mChannel = Video().apply {
+            this.channelId = channelId
+            this.playlistId = playlistId
+        }
+    }
+
+    /**
+     * Shows the uploads screen: on the NavHost when it handles it, else in its activity.
+     */
+    private fun startUploadsView() {
+        val channel = mChannel
+        val handler = openHandler
+        if (handler != null && handler.invoke(channel?.channelId, channel?.findPlaylistId())) {
+            return
+        }
+
+        getViewManager().startView(ChannelUploadsView::class.java)
     }
 
     private fun disposeActions() {
@@ -328,7 +362,7 @@ class ChannelUploadsPresenter @Inject constructor(
 
     fun update(mediaGroup: MediaGroup?) {
         // The view could be running in the background
-        getViewManager().startView(ChannelUploadsView::class.java)
+        startUploadsView()
 
         if (view == null) { // starting from outside (e.g. MediaServiceManager)
             mPendingGroup = mediaGroup // start loading from this group

@@ -24,10 +24,12 @@ import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.toRoute
 import com.campsite1191.cove.R
 import com.campsite1191.cove.di.ChannelEntryPoint
+import com.campsite1191.cove.di.ChannelUploadsEntryPoint
 import com.campsite1191.cove.di.SearchEntryPoint
 import com.campsite1191.cove.di.SettingsCardsEntryPoint
 import com.campsite1191.cove.ui.modern.browse.BrowseFragment
 import com.campsite1191.cove.ui.modern.channel.ChannelFragment
+import com.campsite1191.cove.ui.modern.channel.ChannelUploadsFragment
 import com.campsite1191.cove.ui.modern.search.SearchFragment
 import com.campsite1191.cove.ui.modern.settings.SettingsCardsFragment
 
@@ -40,12 +42,15 @@ const val SEARCH_FRAGMENT_TAG = "modern_search"
 /** The tag of the channel fragment, shared with [com.campsite1191.cove.ui.modern.browse.BrowseActivity]'s key handling. */
 const val CHANNEL_FRAGMENT_TAG = "modern_channel"
 
+/** The tag of the channel uploads fragment, shared with [com.campsite1191.cove.ui.modern.browse.BrowseActivity]'s key handling. */
+const val CHANNEL_UPLOADS_FRAGMENT_TAG = "modern_channel_uploads"
+
 /** The tag of the settings fragment, shared with [com.campsite1191.cove.ui.modern.browse.BrowseActivity]'s back handling. */
 const val SETTINGS_FRAGMENT_TAG = "modern_settings"
 
 /**
  * The app's navigation graph: a single activity hosts this [NavHost], and each destination is a
- * type-safe route (see [BrowseRoute], [SearchRoute], [ChannelRoute], [SettingsRoute]).
+ * type-safe route (see [BrowseRoute], [SearchRoute], [ChannelRoute], [ChannelUploadsRoute], [SettingsRoute]).
  */
 @Composable
 fun CoveNavHost(
@@ -125,6 +130,31 @@ fun CoveNavHost(
         onDispose { if (presenter.openHandler === handler) presenter.openHandler = null }
     }
 
+    // A channel's uploads or a playlist opens on this graph from the browse screen or a channel page, or while
+    // one is shown (it updates in place, as its activity did). Elsewhere (e.g. under playback) it still starts
+    // its activity.
+    DisposableEffect(navController, lifecycleOwner) {
+        val presenter = ChannelUploadsEntryPoint.from(context)
+        val handler: (String?, String?) -> Boolean = { channelId, playlistId ->
+            when {
+                !lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) -> false
+
+                navController.currentDestination?.hasRoute(BrowseRoute::class) == true ||
+                    navController.currentDestination?.hasRoute(ChannelRoute::class) == true -> {
+                    navController.navigate(ChannelUploadsRoute(channelId, playlistId))
+                    true
+                }
+
+                // Already there: the fragment shows the uploads the presenter now has.
+                navController.currentDestination?.hasRoute(ChannelUploadsRoute::class) == true -> true
+
+                else -> false
+            }
+        }
+        presenter.openHandler = handler
+        onDispose { if (presenter.openHandler === handler) presenter.openHandler = null }
+    }
+
     NavHost(
         navController = navController,
         startDestination = BrowseRoute,
@@ -185,6 +215,32 @@ fun CoveNavHost(
                 // The presenter shows the channel the route names, as its activity did.
                 ChannelEntryPoint.from(context).setChannelId(route.channelId)
                 ChannelFragment()
+            }
+        }
+
+        composable<ChannelUploadsRoute> { entry ->
+            val route = entry.toRoute<ChannelUploadsRoute>()
+
+            // As the activity that ends: the fragment goes with the destination, so the presenter
+            // isn't left with it when the screen is opened again.
+            DisposableEffect(fragmentManager) {
+                onDispose {
+                    val fragment = fragmentManager.findFragmentByTag(CHANNEL_UPLOADS_FRAGMENT_TAG)
+                    if (fragment != null) {
+                        (fragment as? ChannelUploadsFragment)?.onFinish()
+                        fragmentManager.commit { remove(fragment) }
+                    }
+                }
+            }
+
+            FragmentContainer(
+                fragmentManager = fragmentManager,
+                containerId = R.id.channel_uploads_container,
+                tag = CHANNEL_UPLOADS_FRAGMENT_TAG,
+            ) {
+                // The presenter shows the uploads the route names, as its activity did.
+                ChannelUploadsEntryPoint.from(context).setChannelIds(route.channelId, route.playlistId)
+                ChannelUploadsFragment()
             }
         }
 

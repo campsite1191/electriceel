@@ -11,12 +11,15 @@ import dagger.hilt.android.AndroidEntryPoint
 import com.campsite1191.cove.ui.common.LeanbackActivity
 import com.campsite1191.cove.ui.common.keyhandler.DoubleBackManager2
 import com.campsite1191.cove.ui.modern.channel.ChannelFragment
+import com.campsite1191.cove.ui.modern.channel.ChannelUploadsFragment
 import com.campsite1191.cove.ui.modern.common.ColorScheme
 import com.campsite1191.cove.ui.modern.settings.SettingsCardsFragment
 import com.campsite1191.cove.ui.navigation.BROWSE_FRAGMENT_TAG
 import com.campsite1191.cove.ui.navigation.BrowseRoute
 import com.campsite1191.cove.ui.navigation.CHANNEL_FRAGMENT_TAG
+import com.campsite1191.cove.ui.navigation.CHANNEL_UPLOADS_FRAGMENT_TAG
 import com.campsite1191.cove.ui.navigation.ChannelRoute
+import com.campsite1191.cove.ui.navigation.ChannelUploadsRoute
 import com.campsite1191.cove.ui.navigation.CoveNavHost
 import com.campsite1191.cove.ui.navigation.SearchRoute
 import com.campsite1191.cove.ui.navigation.SETTINGS_FRAGMENT_TAG
@@ -57,6 +60,17 @@ class BrowseActivity : LeanbackActivity() {
             }
         }
 
+        // As the uploads activity: up from the first row goes to the search box.
+        if (event.action == KeyEvent.ACTION_DOWN && event.keyCode == KeyEvent.KEYCODE_DPAD_UP &&
+            navController?.currentDestination?.hasRoute(ChannelUploadsRoute::class) == true
+        ) {
+            val fragment = supportFragmentManager.findFragmentByTag(CHANNEL_UPLOADS_FRAGMENT_TAG)
+
+            if (fragment is ChannelUploadsFragment && fragment.onUpKey()) {
+                return true
+            }
+        }
+
         return super.dispatchKeyEvent(event)
     }
 
@@ -79,6 +93,17 @@ class BrowseActivity : LeanbackActivity() {
             return
         } else if (current.hasRoute(ChannelRoute::class)) {
             // As the channel activity: back goes to Browse. The destination's fragment finishes with it.
+            navController?.popBackStack()
+            return
+        } else if (current.hasRoute(ChannelUploadsRoute::class)) {
+            // As the uploads activity: the results of a search close first, then back goes up one level,
+            // to the channel or Browse.
+            val fragment = supportFragmentManager.findFragmentByTag(CHANNEL_UPLOADS_FRAGMENT_TAG)
+
+            if (fragment is ChannelUploadsFragment && fragment.onBackPressed()) {
+                return
+            }
+
             navController?.popBackStack()
             return
         } else if (current.hasRoute(SettingsRoute::class)) {

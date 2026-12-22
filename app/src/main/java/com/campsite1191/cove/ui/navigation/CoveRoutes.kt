@@ -28,6 +28,15 @@ data object SearchRoute
 data class ChannelRoute(val channelId: String? = null)
 
 /**
+ * A channel's uploads, or a playlist, opened over the browse shell or a channel page.
+ *
+ * Its channel id and playlist id are the ones ChannelUploadsPresenter shows: the presenter keeps the screen's
+ * state until the fragment shows.
+ */
+@Serializable
+data class ChannelUploadsRoute(val channelId: String? = null, val playlistId: String? = null)
+
+/**
  * A settings screen, optionally opened on one page.
  *
  * Not a destination yet: the settings screens move onto the NavHost in a later slice.

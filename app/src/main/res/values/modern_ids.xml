@@ -3,6 +3,7 @@
     <item name="browse_container" type="id" />
     <item name="search_container" type="id" />
     <item name="channel_container" type="id" />
+    <item name="channel_uploads_container" type="id" />
     <item name="settings_container" type="id" />
     <item name="action_id" type="id" />
     <item name="action_label" type="id" />
