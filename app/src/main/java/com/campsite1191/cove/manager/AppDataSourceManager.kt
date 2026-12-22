@@ -8,7 +8,7 @@ import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.config.presenters.settings.AboutSettingsPresenter
 import com.campsite1191.cove.config.presenters.settings.AccountSettingsPresenter
-import com.campsite1191.cove.config.presenters.settings.ContentFilteringSettingsPresenter
+import com.campsite1191.cove.di.ContentFilteringSettingsPresenterEntryPoint
 import com.campsite1191.cove.config.presenters.settings.MainUISectionSettingsPresenter
 import com.campsite1191.cove.config.presenters.settings.PlayerSectionSettingsPresenter
 import com.campsite1191.cove.config.presenters.settings.SearchSectionSettingsPresenter
@@ -31,9 +31,10 @@ class AppDataSourceManager private constructor() {
         settingItems.add(SettingsItem(
             context.getString(R.string.settings_main_ui), Runnable { MainUISectionSettingsPresenter.instance(context).show() }, R.drawable.settings_main_ui)
             .setCards(MainUISectionSettingsPresenter.instance(context)))
+        val contentFilteringSettingsPresenter = ContentFilteringSettingsPresenterEntryPoint.from(context)
         settingItems.add(SettingsItem(
-            context.getString(R.string.settings_content_filtering), Runnable { ContentFilteringSettingsPresenter.instance(context).show() }, R.drawable.settings_content_filtering)
-            .setCards(ContentFilteringSettingsPresenter.instance(context)))
+            context.getString(R.string.settings_content_filtering), Runnable { contentFilteringSettingsPresenter.show() }, R.drawable.settings_content_filtering)
+            .setCards(contentFilteringSettingsPresenter))
         settingItems.add(SettingsItem(
             context.getString(R.string.settings_player), Runnable { PlayerSectionSettingsPresenter.instance(context).show() }, R.drawable.settings_player)
             .setCards(PlayerSectionSettingsPresenter.instance(context)))

@@ -6,15 +6,20 @@ import com.campsite1191.cove.model.SettingsItem
 import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.di.SettingsCardsEntryPoint
-import com.campsite1191.cove.di.SponsorBlockSettingsPresenterEntryPoint
 import com.campsite1191.cove.presenter.SettingsCardsPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * The Content Filtering section of the settings, as cards on its own screen
  */
-class ContentFilteringSettingsPresenter private constructor(context: Context) :
-    BasePresenter<Void>(context), SettingsCardsPresenter.Cards {
+@Singleton
+class ContentFilteringSettingsPresenter @Inject constructor(
+    @ApplicationContext context: Context,
+    private val mSponsorBlockSettingsPresenter: SponsorBlockSettingsPresenter,
+) : BasePresenter<Void>(context), SettingsCardsPresenter.Cards {
 
     fun show() {
         SettingsCardsEntryPoint.from(context!!).show(this)
@@ -40,13 +45,15 @@ class ContentFilteringSettingsPresenter private constructor(context: Context) :
             ).setPanel(settingsPanel { rows -> HideContentSettingsPresenter.instance(context!!).appendRows(rows) })
                 .setDescription(context.getString(R.string.card_desc_hide_content))
         )
+        // The card's context localizes the panel it opens (see BasePresenter.context)
+        mSponsorBlockSettingsPresenter.context = context
         items.add(
             SettingsItem(
                 context.getString(R.string.content_block_provider),
-                Runnable { SponsorBlockSettingsPresenterEntryPoint.from(context!!).show() },
+                Runnable { mSponsorBlockSettingsPresenter.show() },
                 R.drawable.settings_block
             ).setPanel(
-                settingsPanel { rows -> SponsorBlockSettingsPresenterEntryPoint.from(context!!).appendRows(rows) }
+                settingsPanel { rows -> mSponsorBlockSettingsPresenter.appendRows(rows) }
             )
                 .setDescription(context.getString(R.string.card_desc_sponsorblock))
         )
@@ -65,11 +72,6 @@ class ContentFilteringSettingsPresenter private constructor(context: Context) :
         }
 
         return items
-    }
-
-    companion object {
-        @JvmStatic
-        fun instance(context: Context): ContentFilteringSettingsPresenter = ContentFilteringSettingsPresenter(context)
     }
 }
 
