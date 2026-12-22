@@ -7,10 +7,9 @@ import android.os.Build.VERSION
 import android.util.DisplayMetrics
 import android.util.Pair
 import android.view.KeyEvent
+import android.view.View
 import android.view.WindowManager
 import androidx.annotation.Nullable
-import androidx.leanback.widget.BaseGridView
-import androidx.leanback.widget.VerticalGridView
 import androidx.recyclerview.widget.RecyclerView
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.model.VideoGroup
@@ -19,6 +18,7 @@ import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.R
 import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
 import java.util.HashMap
+import java.util.WeakHashMap
 import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 object GridFragmentHelper {
@@ -205,20 +205,34 @@ object GridFragmentHelper {
     }
 
     /**
+     * The keys of a grid (the grid has one listener), for those it and its items leave unhandled, null for none.
+     */
+    fun interface OnKeyInterceptListener {
+        fun onInterceptKeyEvent(event: KeyEvent): Boolean
+    }
+
+    /**
+     * The listener of each grid (see setOnKeyInterceptListener). Weak, as the views are: a grid's entry goes with it.
+     */
+    private val keyInterceptors = WeakHashMap<RecyclerView, OnKeyInterceptListener?>()
+    private val interceptingGrids = WeakHashMap<RecyclerView, Boolean>()
+    private val interceptingViews = WeakHashMap<View, Boolean>()
+
+    /**
      * Down on a card with no card below it goes to the last card of the next row, when that row is shorter
      * (e.g. from the 3rd to 5th card of a row of five onto a row of two). The grid ignores it otherwise.
      */
     @JvmStatic
-    fun enableDownToShorterRow(grid: VerticalGridView?, numColumns: Int) {
+    fun enableDownToShorterRow(grid: RecyclerView?, numColumns: Int) {
         enableDownToShorterRow(grid, numColumns, null)
     }
 
     /**
-     * @param otherKeys the keys this doesn't take go to it first (the grid has one listener), null for none
+     * @param otherKeys the keys this doesn't take go to it (the grid has one listener), null for none
      */
     @JvmStatic
     fun enableDownToShorterRow(
-        grid: VerticalGridView?, numColumns: Int, @Nullable otherKeys: BaseGridView.OnKeyInterceptListener?
+        grid: RecyclerView?, numColumns: Int, @Nullable otherKeys: OnKeyInterceptListener?
     ) {
         if (grid == null) {
             return
@@ -234,14 +248,14 @@ object GridFragmentHelper {
                 return@setOnKeyInterceptListener otherKeys != null && otherKeys.onInterceptKeyEvent(event)
             }
 
-            val adapter: RecyclerView.Adapter<*>? = grid.getAdapter()
-            val selected = grid.selectedPosition
+            val adapter: RecyclerView.Adapter<*>? = grid.adapter
+            val selected = grid.selectedPosition()
 
             if (adapter == null || selected < 0) {
                 return@setOnKeyInterceptListener false
             }
 
-            val count = adapter.getItemCount()
+            val count = adapter.itemCount
             val hasCardBelow = selected + numColumns < count
             val isLastRow = selected / numColumns >= (count - 1) / numColumns
 
@@ -256,5 +270,78 @@ object GridFragmentHelper {
 
             true
         }
+    }
+
+    /**
+     * The position of the item with the focus, as the Leanback grid's selected position: -1 for none.
+     */
+    private fun RecyclerView.selectedPosition(): Int {
+        val child: View = focusedChild ?: return RecyclerView.NO_POSITION
+        return getChildAdapterPosition(child)
+    }
+
+    /**
+     * Focuses the item at the position, scrolling to it, as the Leanback grid's setSelectedPositionSmooth did.
+     */
+    private fun RecyclerView.setSelectedPositionSmooth(position: Int) {
+        smoothScrollToPosition(position)
+
+        // Focused once it's laid out: at the end of the scroll, or at once when it's in sight
+        val listener = object : RecyclerView.OnScrollListener() {
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                if (newState != RecyclerView.SCROLL_STATE_IDLE) {
+                    return
+                }
+
+                removeOnScrollListener(this)
+                findViewHolderForAdapterPosition(position)?.itemView?.requestFocus()
+            }
+        }
+
+        addOnScrollListener(listener)
+        post {
+            if (scrollState != RecyclerView.SCROLL_STATE_IDLE) {
+                return@post
+            }
+
+            removeOnScrollListener(listener)
+            findViewHolderForAdapterPosition(position)?.itemView?.requestFocus()
+        }
+    }
+
+    /**
+     * Intercepts the keys the grid and its items leave unhandled, before the window takes them. Their own listeners stay:
+     * these are added to them.
+     */
+    private fun RecyclerView.setOnKeyInterceptListener(listener: OnKeyInterceptListener?) {
+        keyInterceptors[this] = listener
+
+        if (interceptingGrids.containsKey(this)) {
+            return
+        }
+
+        interceptingGrids[this] = true
+        addOnUnhandledKeyEventListener { _, event -> keyInterceptors[this]?.onInterceptKeyEvent(event) == true }
+        addOnChildAttachStateChangeListener(object : RecyclerView.OnChildAttachStateChangeListener {
+            override fun onChildViewAttachedToWindow(view: View) {
+                view.setOnKeyInterceptListener(this@setOnKeyInterceptListener)
+            }
+
+            override fun onChildViewDetachedFromWindow(view: View) {
+            }
+        })
+
+        for (i in 0 until childCount) {
+            getChildAt(i).setOnKeyInterceptListener(this)
+        }
+    }
+
+    private fun View.setOnKeyInterceptListener(grid: RecyclerView) {
+        if (interceptingViews.containsKey(this)) {
+            return
+        }
+
+        interceptingViews[this] = true
+        addOnUnhandledKeyEventListener { _, event -> keyInterceptors[grid]?.onInterceptKeyEvent(event) == true }
     }
 }
