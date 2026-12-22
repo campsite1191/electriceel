@@ -7,6 +7,7 @@ import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.di.SettingsCardsEntryPoint
 import com.campsite1191.cove.di.PlayerSettingsPresenterEntryPoint
+import com.campsite1191.cove.di.SubtitleSettingsPresenterEntryPoint
 import com.campsite1191.cove.presenter.SettingsCardsPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
 
@@ -25,6 +26,7 @@ class PlayerSectionSettingsPresenter private constructor(context: Context) :
     override fun getItems(context: Context): List<SettingsItem> {
         val items = mutableListOf<SettingsItem>()
         val playerSettingsPresenter = PlayerSettingsPresenterEntryPoint.from(context)
+        val subtitleSettingsPresenter = SubtitleSettingsPresenterEntryPoint.from(context)
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_general),
@@ -59,9 +61,9 @@ class PlayerSectionSettingsPresenter private constructor(context: Context) :
         items.add(
             SettingsItem(
                 context.getString(R.string.subtitle_category_title),
-                Runnable { SubtitleSettingsPresenter.instance(context!!).show() },
+                Runnable { subtitleSettingsPresenter.show() },
                 R.drawable.settings_subtitles
-            ).setPanel(settingsPanel { rows -> SubtitleSettingsPresenter.instance(context!!).appendRows(rows) }).setRebuildable()
+            ).setPanel(settingsPanel { rows -> subtitleSettingsPresenter.appendRows(rows) }).setRebuildable()
         )
 
         return items

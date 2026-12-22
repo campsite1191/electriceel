@@ -1,7 +1,5 @@
 package com.campsite1191.cove.config.presenters.settings
 
-import com.campsite1191.cove.di.PlayerDataEntryPoint
-
 import android.content.Context
 import com.campsite1191.cove.R
 import com.campsite1191.cove.model.SettingsPanel
@@ -13,9 +11,15 @@ import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.util.AppDialogUtil
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class SubtitleSettingsPresenter(context: Context) : BasePresenter<Void>(context) {
-    private val mPlayerData: PlayerData = PlayerDataEntryPoint.from(context!!)
+@Singleton
+class SubtitleSettingsPresenter @Inject constructor(
+    @ApplicationContext context: Context,
+    private val mPlayerData: PlayerData,
+) : BasePresenter<Void>(context) {
 
     fun show() {
         AppDialogEntryPoint.from(context!!).showPanel(
@@ -69,10 +73,5 @@ class SubtitleSettingsPresenter(context: Context) : BasePresenter<Void>(context)
                 MediaServiceData.instance().isMoreSubtitlesUnlocked()
             )
         )
-    }
-
-    companion object {
-        @JvmStatic
-        fun instance(context: Context): SubtitleSettingsPresenter = SubtitleSettingsPresenter(context)
     }
 }
