@@ -84,7 +84,6 @@ import com.campsite1191.cove.manager.MotherActivity
 import com.campsite1191.cove.config.prefs.AiSListFilterData
 import com.campsite1191.cove.di.BlockedChannelDataEntryPoint
 import com.campsite1191.cove.config.prefs.GeneralData
-import com.campsite1191.cove.config.prefs.HiddenPrefs
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.config.prefs.PlayerTweaksData
@@ -97,6 +96,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
 import com.campsite1191.cove.di.MainUIDataEntryPoint
+import com.campsite1191.cove.di.HiddenPrefsEntryPoint
 
 class Utils {
     fun interface ChainProcessor<T> {
@@ -1201,7 +1201,7 @@ class Utils {
         @Suppress("MissingPermission")
         @JvmStatic
         fun getUniqueId(context: Context): String {
-            val savedId = HiddenPrefs.instance(context).getUniqueId()
+            val savedId = HiddenPrefsEntryPoint.from(context).getUniqueId()
 
             if (savedId != null) {
                 return savedId
@@ -1233,7 +1233,7 @@ class Utils {
             }
 
             val uniqueId = uuid?.toString() ?: createTransactionID()
-            HiddenPrefs.instance(context).setUniqueId(uniqueId)
+            HiddenPrefsEntryPoint.from(context).setUniqueId(uniqueId)
 
             return uniqueId
         }
