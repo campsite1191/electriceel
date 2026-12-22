@@ -1,7 +1,5 @@
 package com.campsite1191.cove.config.presenters.settings
 
-import com.campsite1191.cove.di.GeneralDataEntryPoint
-
 import android.content.Context
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.R
@@ -9,36 +7,43 @@ import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.di.BrowseEntryPoint
-import com.campsite1191.cove.di.ChannelGroupFilterDataEntryPoint
-import com.campsite1191.cove.di.DuplicatesDataEntryPoint
-import com.campsite1191.cove.di.HideContentDataEntryPoint
+import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.config.prefs.ChannelGroupFilterData
 import com.campsite1191.cove.config.prefs.DuplicatesData
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.HideContentData
-import com.campsite1191.cove.di.OpenedVideosDataEntryPoint
+import com.campsite1191.cove.config.prefs.OpenedVideosData
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * The Hide content card of the Content Filtering settings (was a part of General)
  */
-class HideContentSettingsPresenter private constructor(
-    context: Context,
-    private val mFilteringSettingsPresenter: FilteringSettingsPresenter
+@Singleton
+class HideContentSettingsPresenter @Inject constructor(
+    @ApplicationContext context: Context,
+    private val mFilteringSettingsPresenter: FilteringSettingsPresenter,
+    private val mAppDialogPresenter: AppDialogPresenter,
+    private val mGeneralData: GeneralData,
+    private val mHideContentData: HideContentData,
+    private val mChannelGroupFilterData: ChannelGroupFilterData,
+    private val mDuplicatesData: DuplicatesData,
+    private val mOpenedVideosData: OpenedVideosData,
 ) : BasePresenter<Void>(context) {
-    private val mGeneralData: GeneralData = GeneralDataEntryPoint.from(context)
+    // Still a legacy singleton: MediaServiceData isn't in the Hilt graph yet
     private val mMediaServiceData: MediaServiceData = MediaServiceData.instance()
-    private val mHideContentData: HideContentData = HideContentDataEntryPoint.from(context)
-    private val mChannelGroupFilterData: ChannelGroupFilterData = ChannelGroupFilterDataEntryPoint.from(context)
 
     /**
      * A submenu per kind of content
      */
     fun show() {
-        AppDialogEntryPoint.from(context).showPanel(
+        // The caller's context localizes the panel it opens (see BasePresenter.context)
+        mAppDialogPresenter.context = context
+        mAppDialogPresenter.showPanel(
             context!!.getString(R.string.hide_unwanted_content),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -89,7 +94,9 @@ class HideContentSettingsPresenter private constructor(
      * With the quick toggle enabled, its button on the main screen turns the other options off and on, as they're set
      */
     private fun showShortsMenu() {
-        AppDialogEntryPoint.from(context).showPanel(
+        // The caller's context localizes the panel it opens (see BasePresenter.context)
+        mAppDialogPresenter.context = context
+        mAppDialogPresenter.showPanel(
             context!!.getString(R.string.header_shorts),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -168,7 +175,9 @@ class HideContentSettingsPresenter private constructor(
     }
 
     private fun showMixesMenu() {
-        AppDialogEntryPoint.from(context).showPanel(
+        // The caller's context localizes the panel it opens (see BasePresenter.context)
+        mAppDialogPresenter.context = context
+        mAppDialogPresenter.showPanel(
             context!!.getString(R.string.hide_content_mixes),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -194,7 +203,9 @@ class HideContentSettingsPresenter private constructor(
      * The live streams YouTube marks "STATION" (e.g. an artist's station, a "24/7" radio), in every section as the mixes
      */
     private fun showStationsMenu() {
-        AppDialogEntryPoint.from(context).showPanel(
+        // The caller's context localizes the panel it opens (see BasePresenter.context)
+        mAppDialogPresenter.context = context
+        mAppDialogPresenter.showPanel(
             context!!.getString(R.string.hide_content_stations),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -221,7 +232,9 @@ class HideContentSettingsPresenter private constructor(
      * Notifications: it removes the notification on YouTube once the video is played, which the toggle couldn't bring back.
      */
     private fun showWatchedMenu() {
-        AppDialogEntryPoint.from(context).showPanel(
+        // The caller's context localizes the panel it opens (see BasePresenter.context)
+        mAppDialogPresenter.context = context
+        mAppDialogPresenter.showPanel(
             context!!.getString(R.string.hide_content_watched),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -270,7 +283,7 @@ class HideContentSettingsPresenter private constructor(
                 channelGroups.isWatchedHidden()
             )
         )
-        val openedVideos = OpenedVideosDataEntryPoint.from(context!!)
+        val openedVideos = mOpenedVideosData
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.hide_opened_videos),
@@ -284,7 +297,9 @@ class HideContentSettingsPresenter private constructor(
     }
 
     private fun showUpcomingMenu() {
-        AppDialogEntryPoint.from(context).showPanel(
+        // The caller's context localizes the panel it opens (see BasePresenter.context)
+        mAppDialogPresenter.context = context
+        mAppDialogPresenter.showPanel(
             context!!.getString(R.string.hide_content_upcoming),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -312,7 +327,9 @@ class HideContentSettingsPresenter private constructor(
      * The sections of rows from the feeds (see DuplicatesData), in the sidebar's order
      */
     private fun showDuplicatesMenu() {
-        AppDialogEntryPoint.from(context).showPanel(
+        // The caller's context localizes the panel it opens (see BasePresenter.context)
+        mAppDialogPresenter.context = context
+        mAppDialogPresenter.showPanel(
             context!!.getString(R.string.hide_content_duplicates),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -327,7 +344,7 @@ class HideContentSettingsPresenter private constructor(
      * The rows of the menu showDuplicatesMenu shows (see SettingsPanel)
      */
     private fun appendDuplicatesMenuRows(rows: SettingsRows) {
-        val data: DuplicatesData = DuplicatesDataEntryPoint.from(context)
+        val data: DuplicatesData = mDuplicatesData
         val options = mutableListOf<OptionItem>()
 
         for (section in getSidebarService().getDefaultSections().entries) {
@@ -357,7 +374,9 @@ class HideContentSettingsPresenter private constructor(
      * The areas every subscribed channel is hidden from (see ChannelGroupFilterData.isSupportedSubscribedArea), in the sidebar's order
      */
     private fun showSubscribedChannelsMenu() {
-        AppDialogEntryPoint.from(context).showPanel(
+        // The caller's context localizes the panel it opens (see BasePresenter.context)
+        mAppDialogPresenter.context = context
+        mAppDialogPresenter.showPanel(
             context!!.getString(R.string.subscribed_channels),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -401,7 +420,9 @@ class HideContentSettingsPresenter private constructor(
      * the Subscriptions row of Home after Home
      */
     private fun showChannelGroupsMenu() {
-        AppDialogEntryPoint.from(context).showPanel(
+        // The caller's context localizes the panel it opens (see BasePresenter.context)
+        mAppDialogPresenter.context = context
+        mAppDialogPresenter.showPanel(
             context!!.getString(R.string.subscription_groups),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -458,7 +479,9 @@ class HideContentSettingsPresenter private constructor(
      * Only with the user's own Data API key (see VideoCategoryManager).
      */
     private fun showCategoriesMenu() {
-        AppDialogEntryPoint.from(context).showPanel(
+        // The caller's context localizes the panel it opens (see BasePresenter.context)
+        mAppDialogPresenter.context = context
+        mAppDialogPresenter.showPanel(
             context!!.getString(R.string.hide_content_categories),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -498,12 +521,6 @@ class HideContentSettingsPresenter private constructor(
         item.setMenu(true)
         item.setPanel(panel)
         return item
-    }
-
-    companion object {
-        @JvmStatic
-        fun instance(context: Context, filteringSettingsPresenter: FilteringSettingsPresenter): HideContentSettingsPresenter =
-            HideContentSettingsPresenter(context, filteringSettingsPresenter)
     }
 }
 

@@ -22,6 +22,7 @@ class ContentFilteringSettingsPresenter @Inject constructor(
     private val mAiSListSettingsPresenter: AiSListSettingsPresenter,
     private val mSectionFilterSettingsPresenter: SectionFilterSettingsPresenter,
     private val mFilteringSettingsPresenter: FilteringSettingsPresenter,
+    private val mHideContentSettingsPresenter: HideContentSettingsPresenter,
 ) : BasePresenter<Void>(context), SettingsCardsPresenter.Cards {
 
     fun show() {
@@ -33,7 +34,8 @@ class ContentFilteringSettingsPresenter @Inject constructor(
     override fun getItems(context: Context): List<SettingsItem> {
         // The cards' context localizes the panels they open (see BasePresenter.context)
         mFilteringSettingsPresenter.context = context
-        val hideContentSettingsPresenter = HideContentSettingsPresenter.instance(context, mFilteringSettingsPresenter)
+        // The card's context localizes the panel it opens (see BasePresenter.context)
+        mHideContentSettingsPresenter.context = context
         val items = mutableListOf<SettingsItem>()
         items.add(
             SettingsItem(
@@ -46,9 +48,9 @@ class ContentFilteringSettingsPresenter @Inject constructor(
         items.add(
             SettingsItem(
                 context.getString(R.string.hide_unwanted_content),
-                Runnable { hideContentSettingsPresenter.show() },
+                Runnable { mHideContentSettingsPresenter.show() },
                 R.drawable.settings_hide_content
-            ).setPanel(settingsPanel { rows -> hideContentSettingsPresenter.appendRows(rows) })
+            ).setPanel(settingsPanel { rows -> mHideContentSettingsPresenter.appendRows(rows) })
                 .setDescription(context.getString(R.string.card_desc_hide_content))
         )
         // The card's context localizes the panel it opens (see BasePresenter.context)
