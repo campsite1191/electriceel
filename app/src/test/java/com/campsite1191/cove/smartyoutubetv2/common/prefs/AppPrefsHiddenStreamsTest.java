@@ -1,5 +1,6 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.di.HideContentDataEntryPoint;
 import com.campsite1191.cove.di.StreamedDataEntryPoint;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.util.helpers.Helpers;
@@ -40,7 +41,7 @@ public class AppPrefsHiddenStreamsTest {
         getPrefs().onAccountChanged(null); // the anonymous account
         clearSaved();
         // As at the start: they read the account's settings again when it changes
-        HideContentData.instance(RuntimeEnvironment.getApplication());
+        HideContentDataEntryPoint.from(RuntimeEnvironment.getApplication());
         getStreamed();
     }
 
@@ -156,7 +157,6 @@ public class AppPrefsHiddenStreamsTest {
     private static void clearSaved() {
         TestAccounts.clearSaved(getPrefs(), HideContentData.HIDE_CONTENT_DATA);
         TestAccounts.clearSaved(getPrefs(), STREAMED_KEY);
-        HideContentData.resetInstanceForTesting();
         getPrefs().onAccountChanged(null); // reads the cleared values again
         getMedia().setHiddenContentInSettings(MediaServiceData.CONTENT_HIDDEN_DEFAULT);
     }

@@ -1,6 +1,7 @@
 package com.campsite1191.cove.config.prefs;
 
 import com.campsite1191.cove.di.CategoryFilterDataEntryPoint;
+import com.campsite1191.cove.di.HideContentDataEntryPoint;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.R;
 import com.campsite1191.cove.util.Utils;
@@ -92,7 +93,7 @@ public class CategoryFilterDataTest {
      */
     @Test
     public void hiddenWhileTheReplacedOptionIsChecked() {
-        HideContentData hideContent = HideContentData.instance(RuntimeEnvironment.getApplication());
+        HideContentData hideContent = HideContentDataEntryPoint.from(RuntimeEnvironment.getApplication());
         hideContent.setContentHidden(MediaServiceData.CONTENT_GAMING_HOME, true);
         hideContent.setContentHidden(MediaServiceData.CONTENT_TECH_HOME, true);
         MediaServiceData media = MediaServiceData.instance();
@@ -132,7 +133,7 @@ public class CategoryFilterDataTest {
         AppPrefs prefs = getPrefs();
 
         prefs.onAccountChanged(TestAccounts.FIRST);
-        HideContentData.instance(RuntimeEnvironment.getApplication()).setContentHidden(MediaServiceData.CONTENT_MUSIC_HOME, true);
+        HideContentDataEntryPoint.from(RuntimeEnvironment.getApplication()).setContentHidden(MediaServiceData.CONTENT_MUSIC_HOME, true);
         ShadowLooper.shadowMainLooper().idle(); // saved before the account changes
         prefs.onAccountChanged(TestAccounts.SECOND);
 
@@ -176,9 +177,8 @@ public class CategoryFilterDataTest {
         }
 
         TestAccounts.clearSaved(getPrefs(), HideContentData.HIDE_CONTENT_DATA);
-        HideContentData.resetInstanceForTesting();
-        MediaServiceData.instance().setHiddenContentInSettings(MediaServiceData.CONTENT_HIDDEN_DEFAULT);
         getPrefs().onAccountChanged(null); // reads the cleared values again
+        MediaServiceData.instance().setHiddenContentInSettings(MediaServiceData.CONTENT_HIDDEN_DEFAULT);
     }
 
     /**

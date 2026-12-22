@@ -1,8 +1,10 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.di.HideContentDataEntryPoint;
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account;
 import com.campsite1191.cove.util.helpers.FileHelpers;
 import com.campsite1191.cove.util.Utils;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData;
 
 import org.junit.After;
@@ -31,9 +33,12 @@ public class HideContentDataTest {
 
     @Before
     public void setUp() {
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
+        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
         getPrefs().onAccountChanged(null); // the anonymous account
         clearSaved();
-        getData(); // the account's, as at the start
     }
 
     @After
@@ -49,6 +54,7 @@ public class HideContentDataTest {
     public void eachAccountHasItsOwnHiddenContent() {
         AppPrefs prefs = getPrefs();
         MediaServiceData media = getMediaServiceData();
+        getData(); // the account's, as at the start
 
         prefs.onAccountChanged(TestAccounts.FIRST);
         getData().setContentHidden(MediaServiceData.CONTENT_MIXES, true);
@@ -76,6 +82,7 @@ public class HideContentDataTest {
     public void eachAccountHasItsOwnShortsQuickToggle() {
         AppPrefs prefs = getPrefs();
         MediaServiceData media = getMediaServiceData();
+        getData(); // the account's, as at the start
 
         prefs.onAccountChanged(TestAccounts.FIRST);
         getData().setShortsQuickToggleEnabled(true);
@@ -96,6 +103,7 @@ public class HideContentDataTest {
     public void eachAccountHasItsOwnWatchedQuickToggle() {
         AppPrefs prefs = getPrefs();
         MediaServiceData media = getMediaServiceData();
+        getData(); // the account's, as at the start
 
         prefs.onAccountChanged(TestAccounts.FIRST);
         getData().setWatchedQuickToggleEnabled(true);
@@ -125,6 +133,7 @@ public class HideContentDataTest {
     public void copiedSettingsAreTheOnesInUse() {
         AppPrefs prefs = getPrefs();
         MediaServiceData media = getMediaServiceData();
+        getData(); // the account's, as at the start
 
         prefs.onAccountChanged(TestAccounts.FIRST);
         getData().setContentHidden(MediaServiceData.CONTENT_MIXES, true);
@@ -146,7 +155,6 @@ public class HideContentDataTest {
         prefs.setData(TestAccounts.FIRST.getName() + "_" + SIDEBAR_DATA, "first's"); // used before
         prefs.onAccountChanged(TestAccounts.SECOND);
         media.setContentHidden(MediaServiceData.CONTENT_MIXES, true);
-        HideContentData.resetInstanceForTesting();
         // Never saved
         new File(FileHelpers.getFilesDir(prefs.getContext()), PREFS_DIR + "/" + HideContentData.HIDE_CONTENT_DATA).delete();
 
@@ -163,11 +171,14 @@ public class HideContentDataTest {
         assertEquals(MediaServiceData.CONTENT_HIDDEN_DEFAULT, media.getHiddenContentInSettings());
     }
 
+    /**
+     * AppPrefs outlives the test, so do the saved values. So does MediaServiceData, which doesn't read its saved values in the tests.
+     */
     private static void clearSaved() {
         AppPrefs prefs = getPrefs();
         TestAccounts.clearSaved(prefs, HideContentData.HIDE_CONTENT_DATA);
         TestAccounts.clearSaved(prefs, SIDEBAR_DATA);
-        HideContentData.resetInstanceForTesting();
+        prefs.onAccountChanged(null); // reads the cleared values again
         MediaServiceData media = getMediaServiceData();
         media.setHiddenContentInSettings(MediaServiceData.CONTENT_HIDDEN_DEFAULT);
         media.setShortsQuickToggleEnabled(false);
@@ -181,7 +192,7 @@ public class HideContentDataTest {
     }
 
     private static HideContentData getData() {
-        return HideContentData.instance(RuntimeEnvironment.getApplication());
+        return HideContentDataEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 
     private static MediaServiceData getMediaServiceData() {

@@ -4,6 +4,7 @@ import android.content.Context
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.R
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
+import com.campsite1191.cove.di.HideContentDataEntryPoint
 
 /**
  * Marks or hides the videos of Home in a category: music, gaming, sports, news or tech, by the category the uploader picked
@@ -32,7 +33,7 @@ class CategoryFilterData internal constructor(context: Context, private val inde
      */
     override fun onModePicked() {
         if (MediaServiceData.instance().isContentHiddenInSettings(HIDDEN_CONTENT[index])) {
-            HideContentData.instance(appContext).setContentHidden(HIDDEN_CONTENT[index], false)
+            HideContentDataEntryPoint.from(appContext).setContentHidden(HIDDEN_CONTENT[index], false)
         }
     }
 

@@ -1,11 +1,13 @@
 package com.campsite1191.cove.config.prefs
 
-import android.annotation.SuppressLint
 import android.content.Context
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
 import com.campsite1191.cove.config.prefs.common.DataChangeBase
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * The content hidden in the sections (Shorts, watched, upcoming, mixes, non-gaming videos of Gaming) and the Shorts and watched
@@ -15,7 +17,8 @@ import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
  * The ones in use stay in MediaServiceData: the shared modules hide the content by them.
  * This keeps a copy per account and puts the account's into MediaServiceData when the account changes.
  */
-class HideContentData private constructor(context: Context) : DataChangeBase(), ProfileChangeListener {
+@Singleton
+class HideContentData @Inject constructor(@ApplicationContext context: Context) : DataChangeBase(), ProfileChangeListener {
     private val appPrefs: AppPrefs = AppPrefs.instance(context)
 
     init {
@@ -117,13 +120,6 @@ class HideContentData private constructor(context: Context) : DataChangeBase(), 
         @JvmField
         val HIDE_CONTENT_DATA = "hide_content_data"
 
-        @SuppressLint("StaticFieldLeak")
-        private var instance: HideContentData? = null
-
-        @JvmStatic
-        fun instance(context: Context?): HideContentData =
-            instance ?: HideContentData(checkNotNull(context).applicationContext).also { instance = it }
-
         /**
          * The saved values without hidden streams in Subscriptions (see AppPrefs.migrateHiddenStreams)
          *
@@ -152,18 +148,5 @@ class HideContentData private constructor(context: Context) : DataChangeBase(), 
                     data.isWatchedQuickToggleEnabled(), data.isWatchedQuickToggleHiding()
                 )
             }
-
-        /**
-         * The next instance reads the saved values again. This one stops putting them in MediaServiceData, which the other tests use too.
-         */
-        @JvmStatic
-        fun resetInstanceForTesting() {
-            val current = instance
-            if (current != null) {
-                current.appPrefs.removeListener(current)
-            }
-
-            instance = null
-        }
     }
 }

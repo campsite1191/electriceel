@@ -46,6 +46,7 @@ class QuickTogglePresenter @Inject constructor(
     private val collaborationsData: CollaborationsData,
     private val oldVideosData: OldVideosData,
     private val streamedData: StreamedData,
+    private val hideContentData: HideContentData,
 ) : BasePresenter<Void>(context) {
     /**
      * The quick toggle of the filter is enabled. The hiding of Hide or mark content and AiSList also has to be set to hide, and
@@ -97,8 +98,8 @@ class QuickTogglePresenter @Inject constructor(
     private fun setHiding(toggle: Int, hide: Boolean) {
         when (toggle) {
             TOGGLE_OLD_VIDEOS -> oldVideosData.setEnabled(hide)
-            TOGGLE_SHORTS -> HideContentData.instance(context).setShortsQuickToggleHiding(hide)
-            TOGGLE_WATCHED -> HideContentData.instance(context).setWatchedQuickToggleHiding(hide)
+            TOGGLE_SHORTS -> hideContentData.setShortsQuickToggleHiding(hide)
+            TOGGLE_WATCHED -> hideContentData.setWatchedQuickToggleHiding(hide)
             TOGGLE_AI -> AiSListFilterData.instance(context).setQuickToggleHiding(hide)
             else -> getFilterData(toggle).setQuickToggleHiding(hide)
         }

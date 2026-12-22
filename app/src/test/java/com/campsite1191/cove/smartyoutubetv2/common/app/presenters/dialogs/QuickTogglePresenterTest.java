@@ -18,6 +18,7 @@ import com.campsite1191.cove.config.prefs.WatchLaterData;
 import com.campsite1191.cove.di.StreamedDataEntryPoint;
 import com.campsite1191.cove.di.ChannelGroupFilterDataEntryPoint;
 import com.campsite1191.cove.di.CollaborationsDataEntryPoint;
+import com.campsite1191.cove.di.HideContentDataEntryPoint;
 import com.campsite1191.cove.di.HomeRowsDataEntryPoint;
 import com.campsite1191.cove.di.OldVideosDataEntryPoint;
 import com.campsite1191.cove.di.WatchLaterDataEntryPoint;
@@ -151,7 +152,7 @@ public class QuickTogglePresenterTest {
 
     @Test
     public void watchedStateFollowsItsQuickToggle() {
-        HideContentData data = HideContentData.instance(getContext());
+        HideContentData data = HideContentDataEntryPoint.from(getContext());
         data.setContentHidden(MediaServiceData.CONTENT_WATCHED_HOME, true);
         data.setWatchedQuickToggleEnabled(true);
         data.setWatchedQuickToggleHiding(true);
@@ -275,7 +276,7 @@ public class QuickTogglePresenterTest {
         OldVideosDataEntryPoint.from(context).setQuickToggleEnabled(false);
         MediaServiceData.instance().setShortsQuickToggleEnabled(false);
         // The account's copy too (see HideContentData)
-        HideContentData hideContentData = HideContentData.instance(context);
+        HideContentData hideContentData = HideContentDataEntryPoint.from(context);
         hideContentData.setWatchedQuickToggleEnabled(false);
         hideContentData.setWatchedQuickToggleHiding(false);
         disableWatchedOptions();
@@ -285,7 +286,7 @@ public class QuickTogglePresenterTest {
     private static void disableWatchedOptions() {
         Context context = getContext();
 
-        HideContentData.instance(context).setContentHidden(MediaServiceData.CONTENT_WATCHED_ALL, false);
+        HideContentDataEntryPoint.from(context).setContentHidden(MediaServiceData.CONTENT_WATCHED_ALL, false);
         ChannelGroupFilterDataEntryPoint.from(context).setWatchedHidden(false);
         OpenedVideosData.instance(context).setHidden(false);
     }

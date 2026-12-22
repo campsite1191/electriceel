@@ -13,6 +13,7 @@ import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.di.ChannelGroupFilterDataEntryPoint
 import com.campsite1191.cove.di.DuplicatesDataEntryPoint
+import com.campsite1191.cove.di.HideContentDataEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.config.prefs.ChannelGroupFilterData
 import com.campsite1191.cove.config.prefs.DuplicatesData
@@ -27,7 +28,7 @@ import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 class HideContentSettingsPresenter private constructor(context: Context) : BasePresenter<Void>(context) {
     private val mGeneralData: GeneralData = GeneralDataEntryPoint.from(context)
     private val mMediaServiceData: MediaServiceData = MediaServiceData.instance()
-    private val mHideContentData: HideContentData = HideContentData.instance(context)
+    private val mHideContentData: HideContentData = HideContentDataEntryPoint.from(context)
     private val mChannelGroupFilterData: ChannelGroupFilterData = ChannelGroupFilterDataEntryPoint.from(context)
 
     /**

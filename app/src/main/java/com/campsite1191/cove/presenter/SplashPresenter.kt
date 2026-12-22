@@ -50,6 +50,8 @@ class SplashPresenter @Inject constructor(
     private val mBlockedChannelResolver: Lazy<BlockedChannelResolver>,
     private val mYTSignInPresenter: YTSignInPresenter,
     private val mGeneralData: GeneralData,
+    // Lazy: created in runOnceTasks, after the global preferences are initialized, as before (see initHideContentData)
+    private val mHideContentData: Lazy<HideContentData>,
 ) : BasePresenter<SplashView>(context) {
     private var mRunPerInstance = false
 
@@ -266,10 +268,7 @@ class SplashPresenter @Inject constructor(
      * Before an account change: it puts the account's hidden content and Shorts quick toggle in use
      */
     private fun initHideContentData() {
-        val context = context
-        if (context != null) {
-            HideContentData.instance(context)
-        }
+        mHideContentData.get()
     }
 
     fun getBridgePackageName(): String? = mBridgePackageName
