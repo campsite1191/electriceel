@@ -76,6 +76,7 @@ class VideoMenuPresenter @Inject constructor(
     private val hiddenVideosData: HiddenVideosData,
     private val blockedChannelData: BlockedChannelData,
     private val videoStateService: VideoStateService,
+    private val filterExclusionSettingsPresenter: FilterExclusionSettingsPresenter,
 ) : BaseMenuPresenter(context) {
     private var notInterestedAction: Job? = null
     private var subscribeAction: Job? = null
@@ -899,7 +900,7 @@ class VideoMenuPresenter @Inject constructor(
         val channelId = video.channelId ?: return
         val channelName = video.getAuthor()
 
-        if (channelName == null || FilterExclusionSettingsPresenter.getHidingFilters(requireContext()).isEmpty()) {
+        if (channelName == null || filterExclusionSettingsPresenter.getHidingFilters().isEmpty()) {
             return
         }
 
@@ -914,7 +915,7 @@ class VideoMenuPresenter @Inject constructor(
 
         dialogPresenter.appendSingleButton(
             UiOptionItem.from(requireContext().getString(R.string.exclude_channel_from_hiding)) {
-                FilterExclusionSettingsPresenter.instance(requireContext()).show(channelId, channelName, onChanged)
+                filterExclusionSettingsPresenter.also { it.context = context }.show(channelId, channelName, onChanged)
             }
         )
     }
