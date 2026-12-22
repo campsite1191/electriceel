@@ -185,7 +185,8 @@ dependencies {
     testImplementation 'co.infinum:retromock:' + retromockVersion
     androidTestImplementation 'androidx.test:runner:' + testXSupportVersion
     androidTestImplementation 'androidx.test:rules:' + testXSupportVersion
-        implementation 'com.squareup.retrofit2:retrofit:' + retrofitVersion
+    implementation 'com.squareup.retrofit2:retrofit:' + retrofitVersion
+    implementation 'com.squareup.retrofit2:converter-kotlinx-serialization:' + retrofitVersion
     implementation 'com.jayway.jsonpath:json-path:' + jsonPathVersion
     implementation 'com.google.net.cronet:cronet-okhttp:' + cronetOkHttpVersion
     implementation 'org.chromium.net:cronet:' + cronetApiVersion
