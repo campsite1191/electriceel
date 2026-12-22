@@ -16,7 +16,7 @@
 
     <!-- A page of menus only (see DialogPageView.isMenus): in the start column, under the search bar, as the cards of a
          section's screen (modern_settings_page) -->
-    <androidx.leanback.widget.VerticalGridView
+    <com.campsite1191.cove.ui.modern.dialogs.RowsView
         android:id="@+id/modern_dialog_page_menus"
         android:layout_width="@dimen/dialog_page_list_width"
         android:layout_height="match_parent"
@@ -34,7 +34,7 @@
         android:layout_marginStart="@dimen/dialog_page_divider_x"
         android:layout_marginTop="@dimen/settings_list_top_under_search"
         android:background="?attr/Surface10" />
-    <androidx.leanback.widget.VerticalGridView
+    <com.campsite1191.cove.ui.modern.dialogs.RowsView
         android:id="@+id/modern_dialog_page_options"
         android:layout_width="@dimen/dialog_page_options_width"
         android:layout_height="match_parent"

@@ -5,11 +5,13 @@ import android.app.Activity
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.Rect
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
+import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.KeyEvent
@@ -27,8 +29,8 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.OneShotPreDrawListener
 import androidx.core.view.ViewCompat
 import androidx.core.widget.ImageViewCompat
-import androidx.leanback.widget.BaseGridView
-import androidx.leanback.widget.VerticalGridView
+import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.campsite1191.cove.ui.modern.common.sentenceCase
 import com.campsite1191.cove.util.helpers.MessageHelpers
@@ -85,7 +87,8 @@ class DialogPageView(
     /**
      * A page's rows when they're all menus (see isMenus)
      */
-    private val menus: VerticalGridView
+    private val menus: RowsView
+    private val menusSpacing = RowSpacing()
     private val menusAdapter = RowAdapter(true)
     /**
      * Beside a page's menus: the focused one's title and value, as the focused card's on a settings screen (modern_settings_preview)
@@ -97,7 +100,8 @@ class DialogPageView(
     /**
      * The page's rows
      */
-    private val options: VerticalGridView
+    private val options: RowsView
+    private val optionsSpacing = RowSpacing()
     private val preview: View
     private val divider: View
     /**
@@ -310,10 +314,10 @@ class DialogPageView(
         }
         followTitle()
 
-        setupGrid(menus, menusAdapter)
+        setupGrid(menus, menusAdapter, menusSpacing)
         // As a settings screen's cards: they overlap by their own gap (modern_settings_row_gap)
-        menus.verticalSpacing = 0
-        setupGrid(options, optionsAdapter)
+        menusSpacing.vertical = 0
+        setupGrid(options, optionsAdapter, optionsSpacing)
     }
 
     /**
@@ -659,7 +663,7 @@ class DialogPageView(
     /**
      * The column of the page shown: the start one for menus only (see isMenus)
      */
-    private fun grid(): VerticalGridView {
+    private fun grid(): RowsView {
         val page = top()
         return if (page != null && page.isMenus) menus else options
     }
@@ -785,9 +789,9 @@ class DialogPageView(
         val swatchList = !page.isMenus && page.list != null && isSwatchList(page.list)
         isSwatchList = swatchList
         fitOptions()
-        options.setNumColumns(if (swatchList) SWATCH_COLUMNS else 1)
-        options.horizontalSpacing = if (swatchList) resources.getDimensionPixelSize(R.dimen.swatch_gap) else 0
-        options.verticalSpacing = resources.getDimensionPixelSize(if (swatchList) R.dimen.swatch_gap else R.dimen.dialog_page_row_gap)
+        setColumns(options, if (swatchList) SWATCH_COLUMNS else 1)
+        optionsSpacing.horizontal = if (swatchList) resources.getDimensionPixelSize(R.dimen.swatch_gap) else 0
+        optionsSpacing.vertical = resources.getDimensionPixelSize(if (swatchList) R.dimen.swatch_gap else R.dimen.dialog_page_row_gap)
         if (!swatchList) {
             endSwatchPreview()
         }
@@ -822,43 +826,74 @@ class DialogPageView(
         val selected = focusable(adapter, clamp(position, adapter))
         // The row as it was left (not one asked for): on the same pixels, the column scrolled as it was (see restoreTop)
         val top = if (found < 0 && selected == page.focused) page.focusedTop else NO_TOP
-        // A grid laid out anew (e.g. the page made again in a theme picked on it) starts from its top: a row out of sight from
-        // there (e.g. a light scheme's tile) is never laid out, nor focused (FOCUS_SCROLL_ITEM, see setupGrid). Laid out from the
-        // row then, aligned, and put where it was before the frame is drawn (see restoreTop).
+        grid.select(selected)
+
         if (top != NO_TOP) {
-            grid.focusScrollStrategy = BaseGridView.FOCUS_SCROLL_ALIGNED
+            // A list laid out anew (e.g. the page made again in a theme picked on it) starts from its top: laid out from the row,
+            // and put where it was before the frame is drawn (see restoreTop)
+            grid.scrollToPosition(selected)
+        } else if (grid.findViewHolderForAdapterPosition(selected) == null) {
+            // Out of sight: laid out from it, as far as a scroll just enough would
+            scrollToRow(grid, selected)
         }
-        // The row itself focused, once it's laid out: the focus given to the grid goes to its first row in sight instead, not to
-        // the one selected (FOCUS_SCROLL_ITEM, see setupGrid), e.g. Theme when it opens again after a dialog of its own
-        grid.setSelectedPosition(selected) { holder -> holder.itemView.requestFocus() }
 
         // Its row may take the focus before it's bound: the preview of a page of menus is filled now
         if (page.isMenus) {
             showMenuPreview(adapter.getRow(selected))
         }
-        // Its rows are laid out before the next frame (none yet on a page shown as the activity starts): focused then
+        // Its rows are laid out before the next frame (none yet on a page shown as the activity starts): focused then, where it
+        // was
         OneShotPreDrawListener.add(grid) {
-            // Laid out: only scrolled for a row out of sight from now on, as every page
-            grid.focusScrollStrategy = BaseGridView.FOCUS_SCROLL_ITEM
-
             if (top() !== page) {
                 return@add
             }
 
-            restoreTop(grid, selected, top)
+            // The row itself focused: the focus given to the list goes to its first row in sight instead, not to the one selected,
+            // e.g. Theme when it opens again after a dialog of its own
+            val holder = grid.findViewHolderForAdapterPosition(selected)
 
-            if (!grid.hasFocus()) {
+            if (holder != null && !holder.itemView.hasFocus()) {
+                holder.itemView.requestFocus()
+            } else if (!grid.hasFocus()) {
                 grid.requestFocus()
+            }
+
+            restoreTop(grid, selected, top)
+        }
+    }
+
+    /**
+     * Lays a list out from a row out of sight, as the focus going to it scrolls: at the top from over it, at the bottom from under
+     * it, just enough.
+     */
+    private fun scrollToRow(grid: RecyclerView, position: Int) {
+        val manager = grid.layoutManager as? LinearLayoutManager ?: return
+        val first = manager.findFirstVisibleItemPosition()
+
+        grid.scrollToPosition(position)
+
+        if (first == RecyclerView.NO_POSITION || position < first) {
+            return
+        }
+
+        // Laid out at the top: down to the bottom edge, as a scroll just enough leaves it
+        OneShotPreDrawListener.add(grid) {
+            val holder = grid.findViewHolderForAdapterPosition(position) ?: return@add
+            val viewport = grid.height - grid.paddingTop - grid.paddingBottom
+            val height = holder.itemView.height
+
+            if (height < viewport) {
+                grid.scrollBy(0, height - viewport)
             }
         }
     }
 
     /**
      * Scrolls the column so its row is where it was (see saveFocus): a page shown again (Back, a theme picked on it, its dialog
-     * built again) isn't shown from where its column happens to be, e.g. from the top. The selection alone would only bring the
-     * row into sight (FOCUS_SCROLL_ITEM, see setupGrid), which keeps the scroll from now on.
+     * built again) isn't shown from where its column happens to be, e.g. from the top, as focusing the row would only bring it
+     * into sight.
      */
-    private fun restoreTop(grid: VerticalGridView, position: Int, top: Int) {
+    private fun restoreTop(grid: RecyclerView, position: Int, top: Int) {
         if (top == NO_TOP) {
             return
         }
@@ -1206,7 +1241,14 @@ class DialogPageView(
         category.onReorder?.onReorder(ArrayList(items))
 
         onOptionsChanged(onChanged)
-        grid().setSelectedPosition(to)
+
+        // The focus goes with it, as it did: to the row it moved to
+        val grid = grid()
+        grid.select(to)
+
+        if (grid.findViewHolderForAdapterPosition(to)?.itemView?.requestFocus() != true) {
+            grid.scrollToPosition(to)
+        }
     }
 
     private fun onOptionsChanged(onChanged: Runnable) {
@@ -1577,7 +1619,7 @@ class DialogPageView(
 
         init {
             // As wide as a column of the grid, as tall (see SwatchTile). Not RecyclerView's params: the grid's layout manager
-            // (leanback's) takes only its own, made from these (generateLayoutParams).
+            // makes its own from these (generateLayoutParams).
             view.layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             view.isFocusable = true
             view.isFocusableInTouchMode = true
@@ -1686,6 +1728,38 @@ class DialogPageView(
         }
     }
 
+    /**
+     * The room between the rows of a list, and between its columns: under a row, after a column, never after the last one.
+     */
+    private class RowSpacing : RecyclerView.ItemDecoration() {
+        var vertical = 0
+        var horizontal = 0
+
+        override fun getItemOffsets(outRect: Rect, view: View, parent: RecyclerView, state: RecyclerView.State) {
+            val position = parent.getChildAdapterPosition(view)
+
+            if (position == RecyclerView.NO_POSITION) {
+                return
+            }
+
+            val columns = (parent.layoutManager as? GridLayoutManager)?.spanCount ?: 1
+            val column = position % columns
+
+            if (position + columns < state.itemCount) {
+                outRect.bottom = vertical
+            }
+
+            if (column < columns - 1) {
+                // Between the columns, from the start's side
+                if (parent.layoutDirection == View.LAYOUT_DIRECTION_RTL) {
+                    outRect.left = horizontal
+                } else {
+                    outRect.right = horizontal
+                }
+            }
+        }
+    }
+
     private companion object {
         private const val TITLE_SEPARATOR = " - "
         /**
@@ -1703,15 +1777,23 @@ class DialogPageView(
         private const val VIEW_TYPE_ROW = 0
         private const val VIEW_TYPE_SWATCH = 1
 
-        private fun setupGrid(grid: VerticalGridView, adapter: RowAdapter) {
+        private fun setupGrid(grid: RowsView, adapter: RowAdapter, spacing: RowSpacing) {
             grid.adapter = adapter
             grid.itemAnimator = null
-            grid.windowAlignment = BaseGridView.WINDOW_ALIGN_BOTH_EDGE
-            grid.windowAlignmentOffsetPercent = 35f
-            // Scrolled only for a row out of sight: every page opens with its first row at the top when its focused one is in sight
-            // (e.g. 80% of Screen dimming amount), not with it cut off to bring the focused one to a third of the height
-            grid.focusScrollStrategy = BaseGridView.FOCUS_SCROLL_ITEM
-            grid.verticalSpacing = grid.resources.getDimensionPixelSize(R.dimen.dialog_page_row_gap)
+            // A column of rows, or as many as the color scheme tiles (see setColumns). Focus scrolling keeps the row in sight,
+            // just enough: every page opens with its first row at the top when its focused one is in sight (e.g. 80% of Screen
+            // dimming amount), not with it cut off to bring the focused one to a third of the height
+            grid.layoutManager = GridLayoutManager(grid.context, 1)
+            grid.addItemDecoration(spacing)
+            spacing.vertical = grid.resources.getDimensionPixelSize(R.dimen.dialog_page_row_gap)
+        }
+
+        private fun setColumns(grid: RecyclerView, columns: Int) {
+            val manager = grid.layoutManager as? GridLayoutManager ?: return
+
+            if (manager.spanCount != columns) {
+                manager.spanCount = columns
+            }
         }
 
         private fun findList(page: Page, old: OptionCategory?): OptionCategory? {
@@ -1846,6 +1928,34 @@ class DialogPageView(
             }
 
             return true
+        }
+    }
+}
+
+/**
+ * A list of a page's rows: it keeps the row selected, the focused one (as the grid's selected position did), so the page shows
+ * again where it was left.
+ */
+internal class RowsView(context: Context, attrs: AttributeSet?) : RecyclerView(context, attrs) {
+    var selectedPosition = 0
+        private set
+
+    /**
+     * The row at this place is selected, before it's laid out (see DialogPageView.render)
+     */
+    fun select(position: Int) {
+        selectedPosition = position
+    }
+
+    override fun requestChildFocus(child: View?, focused: View?) {
+        super.requestChildFocus(child, focused)
+
+        if (focused != null) {
+            val position = findContainingViewHolder(focused)?.absoluteAdapterPosition ?: RecyclerView.NO_POSITION
+
+            if (position != RecyclerView.NO_POSITION) {
+                selectedPosition = position
+            }
         }
     }
 }
