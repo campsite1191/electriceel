@@ -6,21 +6,28 @@ import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.di.AppDialogEntryPoint
+import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.config.prefs.DeArrowData
 import com.campsite1191.cove.config.prefs.MainUIData
-import com.campsite1191.cove.di.DeArrowDataEntryPoint
 import com.campsite1191.cove.util.ClickbaitRemover
 import com.campsite1191.cove.util.Utils
-import com.campsite1191.cove.di.MainUIDataEntryPoint
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class DeArrowSettingsPresenter private constructor(context: Context) : BasePresenter<Void>(context) {
-    private val mMainUIData: MainUIData = MainUIDataEntryPoint.from(context)
-    private val mDeArrowData: DeArrowData = DeArrowDataEntryPoint.from(context)
+@Singleton
+class DeArrowSettingsPresenter @Inject constructor(
+    @ApplicationContext context: Context,
+    private val mMainUIData: MainUIData,
+    private val mDeArrowData: DeArrowData,
+    private val mAppDialogPresenter: AppDialogPresenter,
+) : BasePresenter<Void>(context) {
 
     fun show(onFinish: Runnable?) {
-        AppDialogEntryPoint.from(context).showPanel(
+        // The caller's context localizes the panel it opens (see BasePresenter.context)
+        mAppDialogPresenter.context = context
+        mAppDialogPresenter.showPanel(
             context!!.getString(R.string.dearrow_provider),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -131,8 +138,4 @@ class DeArrowSettingsPresenter private constructor(context: Context) : BasePrese
         settingsPresenter.appendSingleSwitch(sponsorBlockOption)
     }
 
-    companion object {
-        @JvmStatic
-        fun instance(context: Context): DeArrowSettingsPresenter = DeArrowSettingsPresenter(context)
-    }
 }

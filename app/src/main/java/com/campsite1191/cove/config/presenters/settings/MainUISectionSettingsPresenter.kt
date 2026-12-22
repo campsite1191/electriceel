@@ -5,6 +5,7 @@ import com.campsite1191.cove.R
 import com.campsite1191.cove.model.SettingsItem
 import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
+import com.campsite1191.cove.di.DeArrowSettingsPresenterEntryPoint
 import com.campsite1191.cove.di.MainUISettingsPresenterEntryPoint
 import com.campsite1191.cove.di.SettingsCardsEntryPoint
 import com.campsite1191.cove.presenter.SettingsCardsPresenter
@@ -26,6 +27,7 @@ class MainUISectionSettingsPresenter private constructor(context: Context) :
     override fun getItems(context: Context): List<SettingsItem> {
         val items = mutableListOf<SettingsItem>()
         val mainUISettingsPresenter = MainUISettingsPresenterEntryPoint.from(context)
+        val deArrowSettingsPresenter = DeArrowSettingsPresenterEntryPoint.from(context)
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_general),
@@ -44,9 +46,9 @@ class MainUISectionSettingsPresenter private constructor(context: Context) :
         items.add(
             SettingsItem(
                 context.getString(R.string.dearrow_provider),
-                Runnable { DeArrowSettingsPresenter.instance(context!!).show() },
+                Runnable { deArrowSettingsPresenter.show() },
                 R.drawable.settings_dearrow
-            ).setPanel(settingsPanel { rows -> DeArrowSettingsPresenter.instance(context!!).appendRows(rows) })
+            ).setPanel(settingsPanel { rows -> deArrowSettingsPresenter.appendRows(rows) })
                 .setDescription(context.getString(R.string.card_desc_dearrow)).setRebuildable()
         )
         items.add(
