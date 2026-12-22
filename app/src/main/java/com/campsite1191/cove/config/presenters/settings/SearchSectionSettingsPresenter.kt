@@ -5,6 +5,7 @@ import com.campsite1191.cove.R
 import com.campsite1191.cove.model.SettingsItem
 import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
+import com.campsite1191.cove.di.SearchSettingsPresenterEntryPoint
 import com.campsite1191.cove.di.SettingsCardsEntryPoint
 import com.campsite1191.cove.presenter.SettingsCardsPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
@@ -23,25 +24,26 @@ class SearchSectionSettingsPresenter private constructor(context: Context) :
 
     override fun getItems(context: Context): List<SettingsItem> {
         val items = mutableListOf<SettingsItem>()
+        val searchSettingsPresenter = SearchSettingsPresenterEntryPoint.from(context)
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_general),
-                Runnable { SearchSettingsPresenter.instance(context!!).showGeneral() },
+                Runnable { searchSettingsPresenter.showGeneral() },
                 R.drawable.settings_general
             ).setPanel(object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
-                    SearchSettingsPresenter.instance(context!!).appendGeneralRows(rows)
+                    searchSettingsPresenter.appendGeneralRows(rows)
                 }
             }).setRebuildable()
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_voice_engine),
-                Runnable { SearchSettingsPresenter.instance(context!!).showVoiceEngine() },
+                Runnable { searchSettingsPresenter.showVoiceEngine() },
                 R.drawable.settings_search
             ).setPanel(object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
-                    SearchSettingsPresenter.instance(context!!).appendVoiceEngineRows(rows)
+                    searchSettingsPresenter.appendVoiceEngineRows(rows)
                 }
             })
         )

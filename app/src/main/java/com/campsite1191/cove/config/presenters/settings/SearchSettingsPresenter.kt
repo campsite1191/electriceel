@@ -7,22 +7,31 @@ import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.di.AppDialogEntryPoint
-import com.campsite1191.cove.di.ATVBridgePresenterEntryPoint
+import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
-import com.campsite1191.cove.di.AmazonBridgePresenterEntryPoint
+import com.campsite1191.cove.presenter.dialogs.ATVBridgePresenter
+import com.campsite1191.cove.presenter.dialogs.AmazonBridgePresenter
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.config.prefs.SearchData
-import com.campsite1191.cove.di.SearchDataEntryPoint
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class SearchSettingsPresenter(context: Context) : BasePresenter<Void>(context) {
-    private val mSearchData: SearchData = SearchDataEntryPoint.from(context)
+@Singleton
+class SearchSettingsPresenter @Inject constructor(
+    @ApplicationContext context: Context,
+    private val mSearchData: SearchData,
+    private val mDialogPresenter: AppDialogPresenter,
+    private val mAtvBridgePresenter: ATVBridgePresenter,
+    private val mAmazonBridgePresenter: AmazonBridgePresenter,
+    private val mMediaServiceManager: MediaServiceManager,
+) : BasePresenter<Void>(context) {
 
     /**
      * The General card of the Search settings (was Misc). The disables were the Disables card.
      */
     fun showGeneral() {
-        AppDialogEntryPoint.from(context).showPanel(
+        mDialogPresenter.also { it.context = context }.showPanel(
             context!!.getString(R.string.settings_general),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -31,7 +40,7 @@ class SearchSettingsPresenter(context: Context) : BasePresenter<Void>(context) {
             },
             Runnable {
                 if (mSearchData.isSearchHistoryDisabled) {
-                    getServiceManager().clearSearchHistory()
+                    mMediaServiceManager.clearSearchHistory()
                 }
             }
         )
@@ -116,16 +125,16 @@ class SearchSettingsPresenter(context: Context) : BasePresenter<Void>(context) {
     private fun startBridgePresenter() {
         MessageHelpers.showLongMessage(context, R.string.enable_voice_search_desc)
 
-        ATVBridgePresenterEntryPoint.from(context).runBridgeInstaller(true)
+        mAtvBridgePresenter.also { it.context = context }.runBridgeInstaller(true)
 
-        AmazonBridgePresenterEntryPoint.from(context).runBridgeInstaller(true)
+        mAmazonBridgePresenter.also { it.context = context }.runBridgeInstaller(true)
     }
 
     /**
      * The Voice engine card of the Search settings
      */
     fun showVoiceEngine() {
-        AppDialogEntryPoint.from(context).showPanel(
+        mDialogPresenter.also { it.context = context }.showPanel(
             context!!.getString(R.string.settings_voice_engine),
             object : SettingsPanel {
                 override fun appendRows(rows: SettingsRows) {
@@ -158,10 +167,5 @@ class SearchSettingsPresenter(context: Context) : BasePresenter<Void>(context) {
 
         val title = context!!.getString(R.string.settings_voice_engine)
         settingsPresenter.appendRadioCategory(title, options)
-    }
-
-    companion object {
-        @JvmStatic
-        fun instance(context: Context): SearchSettingsPresenter = SearchSettingsPresenter(context)
     }
 }
