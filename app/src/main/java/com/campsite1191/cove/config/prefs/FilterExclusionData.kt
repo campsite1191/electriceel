@@ -1,18 +1,21 @@
 package com.campsite1191.cove.config.prefs
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Pair
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Collections
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * The channels excluded from the hiding of the Hide or mark content filters, each from the ones picked
  * (Collaborations, Watch later, Streamed): their videos are marked instead (see VideoGroup).<br></br>
  * A channel is known by its id, or by its name when a card has no id (most TV cards). Each account has its own channels.
  */
-class FilterExclusionData private constructor(context: Context) : ProfileChangeListener {
+@Singleton
+class FilterExclusionData @Inject constructor(@ApplicationContext context: Context) : ProfileChangeListener {
     private val appPrefs: AppPrefs = AppPrefs.instance(context)
 
     // Read while the videos are added, maybe off the main thread. Replaced on each change.
@@ -175,13 +178,6 @@ class FilterExclusionData private constructor(context: Context) : ProfileChangeL
         @JvmField
         val FILTERS = intArrayOf(FILTER_COLLABORATIONS, FILTER_WATCH_LATER, FILTER_STREAMED)
 
-        @SuppressLint("StaticFieldLeak")
-        private var instance: FilterExclusionData? = null
-
-        @JvmStatic
-        fun instance(context: Context?): FilterExclusionData =
-            instance ?: FilterExclusionData(checkNotNull(context).applicationContext).also { instance = it }
-
         private fun getTitle(channel: Channel): String? = channel.channelName ?: channel.channelId
 
         private fun findChannel(channels: List<Channel>, channelId: String?, channelName: String?): Channel? {
@@ -196,14 +192,6 @@ class FilterExclusionData private constructor(context: Context) : ProfileChangeL
             }
 
             return null
-        }
-
-        /**
-         * The next instance reads the saved values again
-         */
-        @JvmStatic
-        fun resetInstanceForTesting() {
-            instance = null
         }
     }
 }

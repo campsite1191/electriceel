@@ -5,6 +5,7 @@ import android.content.Context;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.util.prefs.GlobalPreferences;
 import com.campsite1191.cove.config.prefs.FilterExclusionData;
+import com.campsite1191.cove.di.FilterExclusionDataEntryPoint;
 import com.campsite1191.cove.config.prefs.StreamedData;
 import com.campsite1191.cove.di.StreamedDataEntryPoint;
 import com.campsite1191.cove.util.Utils;
@@ -40,7 +41,7 @@ public class VideoGroupStreamedTest {
         GlobalPreferences.sInstance = null;
         GlobalPreferences.instance(context);
         mData = StreamedDataEntryPoint.from(context);
-        mExclusions = FilterExclusionData.instance(context);
+        mExclusions = FilterExclusionDataEntryPoint.from(context);
         setMode(StreamedData.MODE_MARK);
     }
 

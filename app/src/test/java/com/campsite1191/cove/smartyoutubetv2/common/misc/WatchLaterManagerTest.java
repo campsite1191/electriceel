@@ -8,6 +8,7 @@ import com.campsite1191.cove.model.BrowseSection;
 import com.campsite1191.cove.model.Video;
 import com.campsite1191.cove.model.VideoGroup;
 import com.campsite1191.cove.config.prefs.FilterExclusionData;
+import com.campsite1191.cove.di.FilterExclusionDataEntryPoint;
 import com.campsite1191.cove.config.prefs.WatchLaterData;
 import com.campsite1191.cove.config.prefs.SectionFilterData;
 import com.campsite1191.cove.di.WatchLaterEntryPoint;
@@ -476,7 +477,7 @@ public class WatchLaterManagerTest {
     }
 
     private static FilterExclusionData getExclusions() {
-        return FilterExclusionData.instance(RuntimeEnvironment.getApplication());
+        return FilterExclusionDataEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 
     /**

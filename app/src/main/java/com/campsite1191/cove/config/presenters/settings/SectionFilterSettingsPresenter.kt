@@ -16,6 +16,7 @@ import com.campsite1191.cove.config.prefs.CategoryFilterData
 import com.campsite1191.cove.di.CollaborationsDataEntryPoint
 import com.campsite1191.cove.config.prefs.FilterExclusionData
 import com.campsite1191.cove.config.prefs.SectionFilterData
+import com.campsite1191.cove.di.FilterExclusionDataEntryPoint
 import com.campsite1191.cove.di.ExploreTopicsDataEntryPoint
 import com.campsite1191.cove.di.ShowsDataEntryPoint
 import com.campsite1191.cove.di.StreamedDataEntryPoint
@@ -221,7 +222,7 @@ class SectionFilterSettingsPresenter private constructor(
             return
         }
 
-        val data: FilterExclusionData = FilterExclusionData.instance(context!!)
+        val data: FilterExclusionData = FilterExclusionDataEntryPoint.from(context)
         val channels = data.getChannels(mExclusionFilter)
 
         if (channels.isEmpty()) {

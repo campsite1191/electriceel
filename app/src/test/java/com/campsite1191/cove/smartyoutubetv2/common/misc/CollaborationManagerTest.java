@@ -13,6 +13,7 @@ import com.campsite1191.cove.config.prefs.CollaborationsData;
 import com.campsite1191.cove.di.CollaborationManagerEntryPoint;
 import com.campsite1191.cove.di.CollaborationsDataEntryPoint;
 import com.campsite1191.cove.config.prefs.FilterExclusionData;
+import com.campsite1191.cove.di.FilterExclusionDataEntryPoint;
 import com.campsite1191.cove.config.prefs.SectionFilterData;
 import com.campsite1191.cove.util.Utils;
 
@@ -525,7 +526,7 @@ public class CollaborationManagerTest {
     }
 
     private static FilterExclusionData getExclusions() {
-        return FilterExclusionData.instance(RuntimeEnvironment.getApplication());
+        return FilterExclusionDataEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 
     private static Video createVideo(String videoId, String author) {

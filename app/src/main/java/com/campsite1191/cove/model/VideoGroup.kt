@@ -1,5 +1,6 @@
 package com.campsite1191.cove.model
 
+import com.campsite1191.cove.di.FilterExclusionDataEntryPoint
 import com.campsite1191.cove.di.GeneralDataEntryPoint
 
 import android.content.Context
@@ -1245,7 +1246,7 @@ class VideoGroup {
      * @param filter one of FilterExclusionData.FILTER_*
      */
     private fun isExcludedChannel(filter: Int, video: Video): Boolean =
-        FilterExclusionData.instance(GlobalPreferences.context()).isExcluded(filter, video.channelId, video.getAuthor())
+        FilterExclusionDataEntryPoint.from(GlobalPreferences.context()).isExcluded(filter, video.channelId, video.getAuthor())
 
     /**
      * Excluded as a whole or by one of its channels: the card only has "X and Y" (see CollaborationManager.getChannelNames)
@@ -1255,7 +1256,7 @@ class VideoGroup {
             return true
         }
 
-        val data = FilterExclusionData.instance(GlobalPreferences.context())
+        val data = FilterExclusionDataEntryPoint.from(GlobalPreferences.context())
 
         for (name in CollaborationManager.getChannelNames(author)) {
             if (data.isExcluded(FilterExclusionData.FILTER_COLLABORATIONS, null, name)) {

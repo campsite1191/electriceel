@@ -2,7 +2,9 @@ package com.campsite1191.cove.config.prefs;
 
 import android.util.Pair;
 
+import com.campsite1191.cove.di.FilterExclusionDataEntryPoint;
 import com.campsite1191.cove.util.Utils;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
 
 import org.junit.After;
 import org.junit.Before;
@@ -31,6 +33,10 @@ public class FilterExclusionDataTest {
 
     @Before
     public void setUp() {
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
+        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
         getPrefs().onAccountChanged(null); // the anonymous account
         clearSaved();
     }
@@ -138,7 +144,7 @@ public class FilterExclusionDataTest {
 
         data.setExcluded(STREAMED, "UCclimbing", "World Climbing", true);
         data.setExcluded(COLLABORATIONS, null, "Sidemen", true);
-        FilterExclusionData.resetInstanceForTesting();
+        restart();
 
         FilterExclusionData restored = getData();
 
@@ -153,7 +159,7 @@ public class FilterExclusionDataTest {
 
         data.setExcluded(STREAMED, "UCclimbing", "World Climbing", true);
         data.setExcluded(STREAMED, "UCclimbing", "World Climbing", false);
-        FilterExclusionData.resetInstanceForTesting();
+        restart();
 
         assertTrue(getData().getChannels(STREAMED).isEmpty());
     }
@@ -205,7 +211,14 @@ public class FilterExclusionDataTest {
 
     private static void clearSaved() {
         TestAccounts.clearSaved(getPrefs(), DATA_KEY);
-        FilterExclusionData.resetInstanceForTesting();
+        restart();
+    }
+
+    /**
+     * Reads the saved values again: what the next start does
+     */
+    private static void restart() {
+        getPrefs().onAccountChanged(null);
     }
 
     private static AppPrefs getPrefs() {
@@ -213,6 +226,6 @@ public class FilterExclusionDataTest {
     }
 
     private static FilterExclusionData getData() {
-        return FilterExclusionData.instance(RuntimeEnvironment.getApplication());
+        return FilterExclusionDataEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 }

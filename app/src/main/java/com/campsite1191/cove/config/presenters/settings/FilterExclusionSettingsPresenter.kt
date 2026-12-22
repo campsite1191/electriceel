@@ -10,6 +10,7 @@ import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.di.CollaborationsDataEntryPoint
 import com.campsite1191.cove.config.prefs.FilterExclusionData
 import com.campsite1191.cove.config.prefs.SectionFilterData
+import com.campsite1191.cove.di.FilterExclusionDataEntryPoint
 import com.campsite1191.cove.di.StreamedDataEntryPoint
 import com.campsite1191.cove.di.WatchLaterDataEntryPoint
 
@@ -18,7 +19,7 @@ import com.campsite1191.cove.di.WatchLaterDataEntryPoint
  * The videos of the channel are marked instead (see FilterExclusionData).
  */
 class FilterExclusionSettingsPresenter private constructor(context: Context) : BasePresenter<Void>(context) {
-    private val mData: FilterExclusionData = FilterExclusionData.instance(context)
+    private val mData: FilterExclusionData = FilterExclusionDataEntryPoint.from(context)
 
     /**
      * A checked filter doesn't hide the videos of the channel. It's checked already when the channel is excluded from it.
