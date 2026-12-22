@@ -12,6 +12,14 @@ import kotlinx.serialization.Serializable
 data object BrowseRoute
 
 /**
+ * The search screen, opened over the browse shell.
+ *
+ * Its query and voice ask stay in SearchPresenter until the fragment shows, as with its activity.
+ */
+@Serializable
+data object SearchRoute
+
+/**
  * A settings screen, optionally opened on one page.
  *
  * Not a destination yet: the settings screens move onto the NavHost in a later slice.

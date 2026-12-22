@@ -23,19 +23,24 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.toRoute
 import com.campsite1191.cove.R
+import com.campsite1191.cove.di.SearchEntryPoint
 import com.campsite1191.cove.di.SettingsCardsEntryPoint
 import com.campsite1191.cove.ui.modern.browse.BrowseFragment
+import com.campsite1191.cove.ui.modern.search.SearchFragment
 import com.campsite1191.cove.ui.modern.settings.SettingsCardsFragment
 
 /** The tag of the browse fragment, shared with [com.campsite1191.cove.ui.modern.browse.BrowseActivity]'s back handling. */
 const val BROWSE_FRAGMENT_TAG = "modern_browse"
+
+/** The tag of the search fragment, shared with [com.campsite1191.cove.ui.modern.browse.BrowseActivity]'s back handling. */
+const val SEARCH_FRAGMENT_TAG = "modern_search"
 
 /** The tag of the settings fragment, shared with [com.campsite1191.cove.ui.modern.browse.BrowseActivity]'s back handling. */
 const val SETTINGS_FRAGMENT_TAG = "modern_settings"
 
 /**
  * The app's navigation graph: a single activity hosts this [NavHost], and each destination is a
- * type-safe route (see [BrowseRoute], [SettingsRoute]).
+ * type-safe route (see [BrowseRoute], [SearchRoute], [SettingsRoute]).
  */
 @Composable
 fun CoveNavHost(
@@ -72,6 +77,26 @@ fun CoveNavHost(
         onDispose { if (presenter.openHandler === handler) presenter.openHandler = null }
     }
 
+    // Search opens on this graph while the browse screen is shown. Elsewhere (e.g. under playback) it
+    // still starts its activity. The query and voice ask stay in the presenter until the fragment shows.
+    DisposableEffect(navController, lifecycleOwner) {
+        val presenter = SearchEntryPoint.from(context)
+        val handler: (String?, Boolean) -> Boolean = { _, _ ->
+            when {
+                !lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) -> false
+
+                navController.currentDestination?.hasRoute(BrowseRoute::class) == true -> {
+                    navController.navigate(SearchRoute)
+                    true
+                }
+
+                else -> false
+            }
+        }
+        presenter.openHandler = handler
+        onDispose { if (presenter.openHandler === handler) presenter.openHandler = null }
+    }
+
     NavHost(
         navController = navController,
         startDestination = BrowseRoute,
@@ -83,6 +108,30 @@ fun CoveNavHost(
                 containerId = R.id.browse_container,
                 tag = BROWSE_FRAGMENT_TAG,
             ) { BrowseFragment() }
+        }
+
+        composable<SearchRoute> {
+            // As the activity that ends: the fragment goes with the destination, so the presenter
+            // isn't left with it when the screen is opened again.
+            DisposableEffect(fragmentManager) {
+                onDispose {
+                    val fragment = fragmentManager.findFragmentByTag(SEARCH_FRAGMENT_TAG)
+                    if (fragment != null) {
+                        (fragment as? SearchFragment)?.onFinish()
+                        fragmentManager.commit { remove(fragment) }
+                    }
+                }
+            }
+
+            FragmentContainer(
+                fragmentManager = fragmentManager,
+                containerId = R.id.search_container,
+                tag = SEARCH_FRAGMENT_TAG,
+            ) {
+                SearchFragment().apply {
+                    finishAction = { navController.popBackStack() }
+                }
+            }
         }
 
         composable<SettingsRoute> { entry ->

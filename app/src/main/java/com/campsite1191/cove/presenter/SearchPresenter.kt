@@ -61,6 +61,12 @@ class SearchPresenter @Inject constructor(
     private var mSortingOptions = 0
     private var mCurrentVideo: Video? = null
 
+    /**
+     * Opens the search screen elsewhere, e.g. the NavHost: the query and whether voice was asked.
+     * Returns true when it did, false to start the activity.
+     */
+    var openHandler: ((String?, Boolean) -> Boolean)? = null
+
     override fun getSearchData(): SearchData = mSearchData
 
     /**
@@ -328,6 +334,11 @@ class SearchPresenter @Inject constructor(
         mSearchText = searchText
         mIsVoice = isVoice
         mStartPlay = startPlay
+
+        val handler = openHandler
+        if (handler != null && handler.invoke(searchText, isVoice)) {
+            return
+        }
 
         getViewManager().startView(SearchView::class.java)
         startSearchInt()

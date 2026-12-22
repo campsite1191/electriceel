@@ -87,6 +87,9 @@ class SearchFragment : Fragment(), SearchView {
         }
     }
 
+    /** Where to go when the screen can't stay: the activity finishes, a destination pops. */
+    var finishAction: (() -> Unit)? = null
+
     override fun onCreate(@Nullable savedInstanceState: Bundle?) {
         super.onCreate(null)
         crashRestorer = CrashRestorer(context, savedInstanceState)
@@ -308,7 +311,12 @@ class SearchFragment : Fragment(), SearchView {
     }
 
     override fun finishReally() {
-        (activity as? LeanbackActivity)?.finishReally()
+        val finishAction = finishAction
+        if (finishAction != null) {
+            finishAction()
+        } else {
+            (activity as? LeanbackActivity)?.finishReally()
+        }
     }
 
     override fun setSearchOptionsActive(active: Boolean) {

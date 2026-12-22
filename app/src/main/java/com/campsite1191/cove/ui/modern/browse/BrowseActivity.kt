@@ -5,19 +5,23 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import com.campsite1191.cove.R
+import com.campsite1191.cove.config.prefs.GeneralData
 import dagger.hilt.android.AndroidEntryPoint
 import com.campsite1191.cove.ui.common.LeanbackActivity
+import com.campsite1191.cove.ui.common.keyhandler.DoubleBackManager2
 import com.campsite1191.cove.ui.modern.common.ColorScheme
 import com.campsite1191.cove.ui.modern.settings.SettingsCardsFragment
 import com.campsite1191.cove.ui.navigation.BROWSE_FRAGMENT_TAG
 import com.campsite1191.cove.ui.navigation.BrowseRoute
 import com.campsite1191.cove.ui.navigation.CoveNavHost
+import com.campsite1191.cove.ui.navigation.SearchRoute
 import com.campsite1191.cove.ui.navigation.SETTINGS_FRAGMENT_TAG
 import com.campsite1191.cove.ui.navigation.SettingsRoute
 
 @AndroidEntryPoint
 class BrowseActivity : LeanbackActivity() {
     private var navController: NavHostController? = null
+    private val searchDoubleBack by lazy { DoubleBackManager2(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -46,6 +50,14 @@ class BrowseActivity : LeanbackActivity() {
             if (fragment is BrowseFragment && fragment.onBackPressed()) {
                 return
             }
+        } else if (current.hasRoute(SearchRoute::class)) {
+            // As the search activity: the search exit shortcut, then the NavHost goes back to Browse.
+            if (getGeneralData().searchExitShortcut == GeneralData.EXIT_DOUBLE_BACK) {
+                searchDoubleBack.enableDoubleBackExit(Runnable { navController?.popBackStack() })
+            } else {
+                navController?.popBackStack()
+            }
+            return
         } else if (current.hasRoute(SettingsRoute::class)) {
             // The sections opened one in another close first, as in SettingsCardsActivity;
             // else the NavHost goes back to Browse.
