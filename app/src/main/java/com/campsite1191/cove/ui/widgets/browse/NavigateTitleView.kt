@@ -347,7 +347,7 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
         } else {
             val orbColors = accountView.getOrbColors()
             accountView.setOrbColors(
-                Colors(
+                LongClickSearchOrbView.Colors(
                     orbColors.color,
                     orbColors.brightColor,
                     ContextCompat.getColor(context, R.color.orb_icon_color)
@@ -445,7 +445,7 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
         )
     }
 
-    private fun loadIcon(view: SearchOrbView?, url: String, useCache: Boolean) {
+    private fun loadIcon(view: View?, url: String, useCache: Boolean) {
         if (view == null) {
             return
         }
@@ -489,7 +489,7 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
     companion object {
         private fun loadIcon(
             context: Context,
-            view: SearchOrbView,
+            view: View,
             url: String,
             iconWidth: Int,
             iconHeight: Int,
@@ -505,9 +505,24 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
                     .target(
                         onSuccess = { image ->
                             val resource = image.asDrawable(context.resources)
-                            val orbColors = view.getOrbColors()
-                            view.setOrbColors(Colors(orbColors.color, orbColors.brightColor, Color.TRANSPARENT))
-                            view.setOrbIcon(resource)
+                            when (view) {
+                                is SearchOrbView -> {
+                                    val orbColors = view.getOrbColors()
+                                    view.setOrbColors(Colors(orbColors.color, orbColors.brightColor, Color.TRANSPARENT))
+                                    view.setOrbIcon(resource)
+                                }
+                                is LongClickSearchOrbView -> {
+                                    val orbColors = view.getOrbColors()
+                                    view.setOrbColors(
+                                        LongClickSearchOrbView.Colors(
+                                            orbColors.color,
+                                            orbColors.brightColor,
+                                            Color.TRANSPARENT
+                                        )
+                                    )
+                                    view.setOrbIcon(resource)
+                                }
+                            }
                         }
                     )
                     .build()
