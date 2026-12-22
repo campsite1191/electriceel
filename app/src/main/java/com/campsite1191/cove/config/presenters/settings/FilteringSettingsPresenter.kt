@@ -15,7 +15,11 @@ import com.campsite1191.cove.di.CategoryFilterDataEntryPoint
  * The Hide or mark content card of the Content Filtering settings: Collaborations, Watch later, Shows, Streamed or Live,
  * Top channels you watch, Explore more topics and the categories of Home
  */
-class FilteringSettingsPresenter private constructor(context: Context) : BasePresenter<Void>(context) {
+class FilteringSettingsPresenter private constructor(
+    context: Context,
+    // Passed in: the caller has it from the graph (see ContentFilteringSettingsPresenter)
+    private val mSectionFilterSettingsPresenter: SectionFilterSettingsPresenter
+) : BasePresenter<Void>(context) {
 
     fun show() {
         AppDialogEntryPoint.from(context).showPanel(
@@ -38,56 +42,56 @@ class FilteringSettingsPresenter private constructor(context: Context) : BasePre
             createMenuItem(
                 R.string.collaborations,
                 R.string.collaborations_desc,
-                Runnable { SectionFilterSettingsPresenter.collaborations(context!!).show() },
-                settingsPanel { rows -> SectionFilterSettingsPresenter.collaborations(context!!).appendRows(rows) }
+                Runnable { mSectionFilterSettingsPresenter.collaborations(context!!).show() },
+                settingsPanel { rows -> mSectionFilterSettingsPresenter.collaborations(context!!).appendRows(rows) }
             )
         )
         options.add(
             createMenuItem(
                 R.string.watch_later,
                 R.string.watch_later_desc,
-                Runnable { SectionFilterSettingsPresenter.watchLater(context!!).show() },
-                settingsPanel { rows -> SectionFilterSettingsPresenter.watchLater(context!!).appendRows(rows) }
+                Runnable { mSectionFilterSettingsPresenter.watchLater(context!!).show() },
+                settingsPanel { rows -> mSectionFilterSettingsPresenter.watchLater(context!!).appendRows(rows) }
             )
         )
         options.add(
             createMenuItem(
                 R.string.shows,
                 R.string.shows_desc,
-                Runnable { SectionFilterSettingsPresenter.shows(context!!).show() },
-                settingsPanel { rows -> SectionFilterSettingsPresenter.shows(context!!).appendRows(rows) }
+                Runnable { mSectionFilterSettingsPresenter.shows(context!!).show() },
+                settingsPanel { rows -> mSectionFilterSettingsPresenter.shows(context!!).appendRows(rows) }
             )
         )
         options.add(
             createMenuItem(
                 R.string.members,
                 R.string.members_desc,
-                Runnable { SectionFilterSettingsPresenter.members(context!!).show() },
-                settingsPanel { rows -> SectionFilterSettingsPresenter.members(context!!).appendRows(rows) }
+                Runnable { mSectionFilterSettingsPresenter.members(context!!).show() },
+                settingsPanel { rows -> mSectionFilterSettingsPresenter.members(context!!).appendRows(rows) }
             )
         )
         options.add(
             createMenuItem(
                 R.string.streamed,
                 R.string.streamed_desc,
-                Runnable { SectionFilterSettingsPresenter.streamed(context!!).show() },
-                settingsPanel { rows -> SectionFilterSettingsPresenter.streamed(context!!).appendRows(rows) }
+                Runnable { mSectionFilterSettingsPresenter.streamed(context!!).show() },
+                settingsPanel { rows -> mSectionFilterSettingsPresenter.streamed(context!!).appendRows(rows) }
             )
         )
         options.add(
             createMenuItem(
                 R.string.top_channels,
                 R.string.top_channels_desc,
-                Runnable { SectionFilterSettingsPresenter.topChannels(context!!).show() },
-                settingsPanel { rows -> SectionFilterSettingsPresenter.topChannels(context!!).appendRows(rows) }
+                Runnable { mSectionFilterSettingsPresenter.topChannels(context!!).show() },
+                settingsPanel { rows -> mSectionFilterSettingsPresenter.topChannels(context!!).appendRows(rows) }
             )
         )
         options.add(
             createMenuItem(
                 R.string.explore_topics,
                 R.string.explore_topics_desc,
-                Runnable { SectionFilterSettingsPresenter.exploreTopics(context!!).show() },
-                settingsPanel { rows -> SectionFilterSettingsPresenter.exploreTopics(context!!).appendRows(rows) }
+                Runnable { mSectionFilterSettingsPresenter.exploreTopics(context!!).show() },
+                settingsPanel { rows -> mSectionFilterSettingsPresenter.exploreTopics(context!!).appendRows(rows) }
             )
         )
 
@@ -130,8 +134,8 @@ class FilteringSettingsPresenter private constructor(context: Context) : BasePre
                 createMenuItem(
                     data.getTitleResId(),
                     data.getDescResId(),
-                    Runnable { SectionFilterSettingsPresenter.category(context!!, data).show() },
-                    settingsPanel { rows -> SectionFilterSettingsPresenter.category(context!!, data).appendRows(rows) }
+                    Runnable { mSectionFilterSettingsPresenter.category(context!!, data).show() },
+                    settingsPanel { rows -> mSectionFilterSettingsPresenter.category(context!!, data).appendRows(rows) }
                 )
             )
         }
@@ -151,7 +155,8 @@ class FilteringSettingsPresenter private constructor(context: Context) : BasePre
 
     companion object {
         @JvmStatic
-        fun instance(context: Context): FilteringSettingsPresenter = FilteringSettingsPresenter(context)
+        fun instance(context: Context, sectionFilterSettingsPresenter: SectionFilterSettingsPresenter): FilteringSettingsPresenter =
+            FilteringSettingsPresenter(context, sectionFilterSettingsPresenter)
 
         /**
          * Without the user's own Data API key (see VideoCategoryManager), greys out the categories and adds the note below them.

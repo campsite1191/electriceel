@@ -13,6 +13,7 @@ import com.campsite1191.cove.di.CollaborationsDataEntryPoint;
 import com.campsite1191.cove.presenter.service.SidebarServiceTesting;
 import com.campsite1191.cove.config.prefs.CategoryFilterData;
 import com.campsite1191.cove.di.CategoryFilterDataEntryPoint;
+import com.campsite1191.cove.di.SectionFilterSettingsPresenterEntryPoint;
 import com.campsite1191.cove.config.prefs.CollaborationsData;
 import com.campsite1191.cove.config.prefs.SectionFilterData;
 import com.campsite1191.cove.util.Utils;
@@ -43,11 +44,13 @@ import static org.junit.Assert.assertTrue;
 @Config(sdk = 31)
 public class SectionFilterSettingsPresenterTest {
     private Application mApp;
+    private SectionFilterSettingsPresenter mPresenter;
     private CollaborationsData mData;
 
     @Before
     public void setUp() {
         mApp = RuntimeEnvironment.getApplication();
+        mPresenter = SectionFilterSettingsPresenterEntryPoint.from(mApp);
         // Reaches this test application's graph: the legacy static helpers keep its context.
         GlobalPreferencesEntryPoint.from(mApp);
         mData = CollaborationsDataEntryPoint.from(mApp);
@@ -159,7 +162,7 @@ public class SectionFilterSettingsPresenterTest {
     @Test
     public void filterOfOneSectionHasOneMode() {
         CategoryFilterData music = CategoryFilterDataEntryPoint.from(mApp)[0];
-        List<OptionCategory> rows = SettingsPanel.collect(SectionFilterSettingsPresenter.category(mApp, music)::appendRows);
+        List<OptionCategory> rows = SettingsPanel.collect(mPresenter.category(mApp, music)::appendRows);
         OptionCategory mode = find(rows, R.string.content_block_action_type);
 
         assertNotNull(mode);
@@ -172,7 +175,7 @@ public class SectionFilterSettingsPresenterTest {
     }
 
     private List<OptionCategory> collaborationsRows() {
-        return SettingsPanel.collect(SectionFilterSettingsPresenter.collaborations(mApp)::appendRows);
+        return SettingsPanel.collect(mPresenter.collaborations(mApp)::appendRows);
     }
 
     /**

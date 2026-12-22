@@ -20,6 +20,7 @@ class ContentFilteringSettingsPresenter @Inject constructor(
     @ApplicationContext context: Context,
     private val mSponsorBlockSettingsPresenter: SponsorBlockSettingsPresenter,
     private val mAiSListSettingsPresenter: AiSListSettingsPresenter,
+    private val mSectionFilterSettingsPresenter: SectionFilterSettingsPresenter,
 ) : BasePresenter<Void>(context), SettingsCardsPresenter.Cards {
 
     fun show() {
@@ -33,9 +34,9 @@ class ContentFilteringSettingsPresenter @Inject constructor(
         items.add(
             SettingsItem(
                 context.getString(R.string.content_filtering_filtering),
-                Runnable { FilteringSettingsPresenter.instance(context!!).show() },
+                Runnable { FilteringSettingsPresenter.instance(context!!, mSectionFilterSettingsPresenter).show() },
                 R.drawable.settings_content_filtering
-            ).setPanel(settingsPanel { rows -> FilteringSettingsPresenter.instance(context!!).appendRows(rows) })
+            ).setPanel(settingsPanel { rows -> FilteringSettingsPresenter.instance(context!!, mSectionFilterSettingsPresenter).appendRows(rows) })
                 .setDescription(context.getString(R.string.card_desc_filtering))
         )
         items.add(
