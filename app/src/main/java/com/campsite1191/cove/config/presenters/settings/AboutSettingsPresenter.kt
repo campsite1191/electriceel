@@ -8,15 +8,26 @@ import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
-import com.campsite1191.cove.di.AppDialogEntryPoint
-import com.campsite1191.cove.di.ATVBridgePresenterEntryPoint
+import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
-import com.campsite1191.cove.di.AmazonBridgePresenterEntryPoint
+import com.campsite1191.cove.presenter.dialogs.ATVBridgePresenter
+import com.campsite1191.cove.presenter.dialogs.AmazonBridgePresenter
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class AboutSettingsPresenter(context: Context) : BasePresenter<Void>(context) {
+@Singleton
+class AboutSettingsPresenter @Inject constructor(
+    @ApplicationContext context: Context,
+    private val mAppDialogPresenter: AppDialogPresenter,
+    private val mATVBridgePresenter: ATVBridgePresenter,
+    private val mAmazonBridgePresenter: AmazonBridgePresenter,
+) : BasePresenter<Void>(context) {
 
     fun show() {
-        AppDialogEntryPoint.from(context!!).showPanel(
+        // The caller's context localizes the panel it opens (see BasePresenter.context)
+        mAppDialogPresenter.context = context
+        mAppDialogPresenter.showPanel(
             String.format(
                 "%s %s",
                 context!!.getString(com.campsite1191.cove.R.string.app_name),
@@ -49,13 +60,11 @@ class AboutSettingsPresenter(context: Context) : BasePresenter<Void>(context) {
     private fun startBridgePresenter() {
         MessageHelpers.showLongMessage(context, R.string.enable_voice_search_desc)
 
-        ATVBridgePresenterEntryPoint.from(context).runBridgeInstaller(true)
+        // The caller's context localizes and installs from the bridges (see BasePresenter.context)
+        mATVBridgePresenter.context = context
+        mATVBridgePresenter.runBridgeInstaller(true)
 
-        AmazonBridgePresenterEntryPoint.from(context).runBridgeInstaller(true)
-    }
-
-    companion object {
-        @JvmStatic
-        fun instance(context: Context): AboutSettingsPresenter = AboutSettingsPresenter(context)
+        mAmazonBridgePresenter.context = context
+        mAmazonBridgePresenter.runBridgeInstaller(true)
     }
 }

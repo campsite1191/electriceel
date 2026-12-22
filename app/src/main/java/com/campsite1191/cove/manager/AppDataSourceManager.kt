@@ -6,8 +6,8 @@ import com.campsite1191.cove.R
 import com.campsite1191.cove.model.SettingsItem
 import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
-import com.campsite1191.cove.config.presenters.settings.AboutSettingsPresenter
 import com.campsite1191.cove.config.presenters.settings.AccountSettingsPresenter
+import com.campsite1191.cove.di.AboutSettingsPresenterEntryPoint
 import com.campsite1191.cove.di.ContentFilteringSettingsPresenterEntryPoint
 import com.campsite1191.cove.config.presenters.settings.MainUISectionSettingsPresenter
 import com.campsite1191.cove.config.presenters.settings.PlayerSectionSettingsPresenter
@@ -43,11 +43,12 @@ class AppDataSourceManager private constructor() {
             .setCards(SearchSectionSettingsPresenter.instance(context)))
 
         if (Helpers.equalsAny(context.packageName, *Utils.KNOWN_PACKAGES)) {
+            val aboutSettingsPresenter = AboutSettingsPresenterEntryPoint.from(context)
             settingItems.add(SettingsItem(
-                context.getString(R.string.settings_about), Runnable { AboutSettingsPresenter.instance(context).show() }, R.drawable.settings_about)
+                context.getString(R.string.settings_about), Runnable { aboutSettingsPresenter.show() }, R.drawable.settings_about)
                 .setPanel(object : SettingsPanel {
                     override fun appendRows(rows: SettingsRows) {
-                        AboutSettingsPresenter.instance(context).appendRows(rows)
+                        aboutSettingsPresenter.appendRows(rows)
                     }
                 }))
         }
