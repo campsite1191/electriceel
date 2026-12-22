@@ -11,15 +11,20 @@ import com.campsite1191.cove.playback.models.ui.OptionCategory
 import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.di.AppDialogEntryPoint
-import com.campsite1191.cove.di.SponsorBlockDataEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.config.prefs.SponsorBlockData
 import com.campsite1191.cove.util.AppDialogUtil
 import com.campsite1191.cove.util.Utils
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class SponsorBlockSettingsPresenter(context: Context) : BasePresenter<Void>(context) {
-    private val mSponsorBlockData: SponsorBlockData = SponsorBlockDataEntryPoint.from(context)
+@Singleton
+class SponsorBlockSettingsPresenter @Inject constructor(
+    @ApplicationContext context: Context,
+    private val mSponsorBlockData: SponsorBlockData,
+) : BasePresenter<Void>(context) {
 
     fun show(onFinish: Runnable?) {
         AppDialogEntryPoint.from(context).showPanel(
@@ -185,10 +190,5 @@ class SponsorBlockSettingsPresenter(context: Context) : BasePresenter<Void>(cont
         val origin = context!!.getString(strResId)
         val colorMark = Utils.color("●", ContextCompat.getColor(context!!, colorResId))
         return TextUtils.concat(colorMark, " ", origin)
-    }
-
-    companion object {
-        @JvmStatic
-        fun instance(context: Context): SponsorBlockSettingsPresenter = SponsorBlockSettingsPresenter(context)
     }
 }

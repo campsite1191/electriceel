@@ -6,6 +6,7 @@ import com.campsite1191.cove.model.SettingsItem
 import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.di.SettingsCardsEntryPoint
+import com.campsite1191.cove.di.SponsorBlockSettingsPresenterEntryPoint
 import com.campsite1191.cove.presenter.SettingsCardsPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
 
@@ -42,9 +43,11 @@ class ContentFilteringSettingsPresenter private constructor(context: Context) :
         items.add(
             SettingsItem(
                 context.getString(R.string.content_block_provider),
-                Runnable { SponsorBlockSettingsPresenter.instance(context!!).show() },
+                Runnable { SponsorBlockSettingsPresenterEntryPoint.from(context!!).show() },
                 R.drawable.settings_block
-            ).setPanel(settingsPanel { rows -> SponsorBlockSettingsPresenter.instance(context!!).appendRows(rows) })
+            ).setPanel(
+                settingsPanel { rows -> SponsorBlockSettingsPresenterEntryPoint.from(context!!).appendRows(rows) }
+            )
                 .setDescription(context.getString(R.string.card_desc_sponsorblock))
         )
         items.add(
