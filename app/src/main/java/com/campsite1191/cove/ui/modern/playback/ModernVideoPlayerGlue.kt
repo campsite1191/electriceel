@@ -1,11 +1,13 @@
 package com.campsite1191.cove.ui.modern.playback
 
 import android.content.Context
+import android.text.TextUtils
 import androidx.core.content.ContextCompat
 import androidx.leanback.media.PlayerAdapter
 import androidx.leanback.widget.Action
 import androidx.leanback.widget.ArrayObjectAdapter
 import androidx.leanback.widget.ItemAlignmentFacet
+import androidx.leanback.widget.ObjectAdapter
 import androidx.leanback.widget.PlaybackRowPresenter
 import com.campsite1191.cove.playback.models.ui.SeekBarSegment
 import com.campsite1191.cove.config.prefs.PlayerButtons
@@ -33,10 +35,31 @@ class ModernVideoPlayerGlue(
             field = value
             value?.quality = qualityInfo.orEmpty()
             value?.segments = seekSegments
+            publishPills()
         }
 
     private var qualityInfo: String? = null
     private var seekSegments: List<SeekBarSegment> = emptyList()
+    private var secondaryAdapter: ArrayObjectAdapter? = null
+
+    /** The pills are a snapshot of the controls row: re-render them whenever its adapter changes. */
+    private val pillsObserver = object : ObjectAdapter.DataObserver() {
+        override fun onChanged() {
+            publishPills()
+        }
+
+        override fun onItemRangeChanged(positionStart: Int, itemCount: Int) {
+            publishPills()
+        }
+
+        override fun onItemRangeInserted(positionStart: Int, itemCount: Int) {
+            publishPills()
+        }
+
+        override fun onItemRangeRemoved(positionStart: Int, itemCount: Int) {
+            publishPills()
+        }
+    }
 
     override fun onCreateControlButtonPresenterSelector(): ControlButtonPresenterSelector {
         return ControlButtonPresenterSelector(false)
@@ -106,6 +129,40 @@ class ModernVideoPlayerGlue(
 
     override fun onCreateSecondaryActions(adapter: ArrayObjectAdapter) {
         adapter.addAll(adapter.size(), getShownActions(PlayerButtons.PLAYER_MODERN))
+
+        if (secondaryAdapter !== adapter) {
+            secondaryAdapter?.unregisterObserver(pillsObserver)
+            secondaryAdapter = adapter
+            adapter.registerObserver(pillsObserver)
+        }
+
+        publishPills()
+    }
+
+    /** The same actions, icons, labels and order the controls row adapter holds. */
+    private fun publishPills() {
+        val state = transportState ?: return
+        val adapter = secondaryAdapter ?: return
+        val pills = ArrayList<TransportPill>(adapter.size())
+
+        for (i in 0 until adapter.size()) {
+            val action = adapter.get(i) as? Action ?: continue
+            val actionId = action.id.toInt()
+            val label = if (!TextUtils.isEmpty(action.label1)) action.label1 else action.label2
+            val description = if (TextUtils.isEmpty(action.label2)) action.label1 else action.label2
+
+            pills.add(
+                TransportPill(
+                    action = action,
+                    label = label,
+                    contentDescription = description,
+                    icon = action.icon,
+                    group = ActionStyle.groupOf(actionId, PlayerControlButtonPresenterSelector.isTransport(action)),
+                )
+            )
+        }
+
+        state.pills = pills
     }
 
     override fun setQualityInfo(info: String?) {

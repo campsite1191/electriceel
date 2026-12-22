@@ -49,8 +49,6 @@ import com.campsite1191.cove.playback.ui.other.VideoPlayerGlue
 import com.campsite1191.cove.playback.ui.other.VideoPlayerGlue.OnActionClickedListener
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
-import java.util.ArrayList
-import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
@@ -705,9 +703,9 @@ class ModernPlaybackFragment : PlaybackFragment() {
     }
 
     /**
-     * The Compose transport row (times, seek bar, play/pause) over the row's bottom: it takes the
-     * place of the leanback transport views, which stay in the layout (the presenter binds them)
-     * but are hidden. The action pills stay a leanback control bar (stage 2b removes it).
+     * The Compose transport row (times, seek bar, play/pause and the action pills) over the row's
+     * bottom: it takes the place of the leanback transport views and control bars, which stay in
+     * the layout (the presenter binds them) but are hidden.
      */
     private fun styleTransport(root: View) {
         if (transportCompose == null) {
@@ -739,6 +737,8 @@ class ModernPlaybackFragment : PlaybackFragment() {
         hideView(root, R.id.playback_progress)
         // The transport bar (previous, play/pause, next): the Compose row has play/pause
         hideView(root, R.id.controls_dock)
+        // The action pills: the Compose row shows them (see TransportRow), the bar stays bound but hidden
+        hideView(root, R.id.secondary_controls_dock)
     }
 
     /**
@@ -763,7 +763,15 @@ class ModernPlaybackFragment : PlaybackFragment() {
         }
 
         override fun onFocusExit(forward: Boolean) {
-            moveFocusToPill(forward)
+            transportState?.requestPillFocus(forward)
+        }
+
+        override fun onPillClicked(pill: TransportPill) {
+            glue?.onActionClicked(pill.action)
+        }
+
+        override fun onPillLongClicked(pill: TransportPill): Boolean {
+            return glue?.onActionLongClicked(pill.action) == true
         }
 
         override fun onFocusSeek() {
@@ -773,51 +781,6 @@ class ModernPlaybackFragment : PlaybackFragment() {
         override fun onTopEdgeFocused() {
             showOverlay(false)
         }
-    }
-
-    /**
-     * Left/right left the transport: the nearest focusable pill button on that side takes the focus
-     * (the pills are laid out by ControlBar, not in a known order).
-     */
-    private fun moveFocusToPill(forward: Boolean) {
-        val root = view
-        val dock = root?.findViewById<View>(R.id.secondary_controls_dock)
-        val transportCompose = transportCompose
-
-        if (dock == null || transportCompose == null) {
-            return
-        }
-
-        val origin = IntArray(2)
-        transportCompose.getLocationOnScreen(origin)
-        val centerX = origin[0] + transportCompose.width / 2f
-        val centerY = origin[1] + transportCompose.height -
-                resources.getDimensionPixelSize(R.dimen.player_controls_bottom) -
-                resources.getDimensionPixelSize(R.dimen.player_controls_height) / 2f
-        val focusables = ArrayList<View>()
-        collectFocusables(dock, focusables)
-        var best: View? = null
-        var bestDistance = Float.MAX_VALUE
-
-        for (view in focusables) {
-            val location = IntArray(2)
-            view.getLocationOnScreen(location)
-            val x = location[0] + view.width / 2f
-
-            if (if (forward) x <= centerX else x >= centerX) {
-                continue
-            }
-
-            val y = location[1] + view.height / 2f
-            val distance = abs(x - centerX) + abs(y - centerY) * 0.25f
-
-            if (distance < bestDistance) {
-                bestDistance = distance
-                best = view
-            }
-        }
-
-        best?.requestFocus(if (forward) View.FOCUS_RIGHT else View.FOCUS_LEFT)
     }
 
     /**
@@ -984,18 +947,6 @@ class ModernPlaybackFragment : PlaybackFragment() {
                 // No focus first: hiding a focused view moves the focus, and the top edge clears it right back
                 view.isFocusable = false
                 view.visibility = View.INVISIBLE
-            }
-        }
-
-        private fun collectFocusables(view: View, out: MutableList<View>) {
-            if (view.visibility == View.VISIBLE && view.isFocusable) {
-                out.add(view)
-            }
-
-            if (view is ViewGroup) {
-                for (i in 0 until view.childCount) {
-                    collectFocusables(view.getChildAt(i), out)
-                }
             }
         }
 

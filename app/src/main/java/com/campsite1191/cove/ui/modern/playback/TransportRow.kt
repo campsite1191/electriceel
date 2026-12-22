@@ -4,11 +4,14 @@ import com.campsite1191.cove.di.PlayerDataEntryPoint
 
 import android.os.SystemClock
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -27,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -35,6 +40,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -47,8 +53,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.media3.common.Player
 import androidx.media3.ui.compose.state.ProgressStateWithTickInterval
 import androidx.media3.ui.compose.state.rememberPlayPauseButtonState
@@ -75,8 +84,15 @@ class TransportState {
     var segments by mutableStateOf<List<SeekBarSegment>>(emptyList())
     var focusRequest by mutableStateOf(TransportFocus.NONE)
 
+    /** The controls row's action pills, in the adapter's order (see [ModernVideoPlayerGlue]). */
+    var pills by mutableStateOf<List<TransportPill>>(emptyList())
+
+    /** The pill to focus on the next frame, if any. */
+    internal var pillFocusRequest by mutableStateOf<Int?>(null)
+
     internal val playPauseRequester = FocusRequester()
     internal val seekRequester = FocusRequester()
+    private val pillRequesters = HashMap<Int, FocusRequester>()
 
     /** Asks the row to move its focus to play/pause on the next frame. */
     fun requestPlayPauseFocus() {
@@ -87,6 +103,22 @@ class TransportState {
     fun requestSeekFocus() {
         focusRequest = TransportFocus.SEEK
     }
+
+    /**
+     * Asks the row to move its focus to the nearest pill on that side: the first one after
+     * play/pause when [forward], the last one before it otherwise.
+     * @return false when there is no pill on that side
+     */
+    fun requestPillFocus(forward: Boolean): Boolean {
+        val start = pills.filter { it.group == ActionStyle.GROUP_LEFT }
+        val end = pills.filter { it.group != ActionStyle.GROUP_LEFT }
+        val target = (if (forward) end.firstOrNull() else start.lastOrNull()) ?: return false
+        pillFocusRequest = target.actionId
+        return true
+    }
+
+    internal fun requesterFor(actionId: Int): FocusRequester =
+        pillRequesters.getOrPut(actionId) { FocusRequester() }
 }
 
 /** Where the transport row should put the focus (see [TransportState.focusRequest]). */
@@ -108,6 +140,12 @@ interface TransportCallbacks {
 
     /** Up from the seek bar: hide the overlay. */
     fun onTopEdgeFocused()
+
+    /** An action pill was pressed. */
+    fun onPillClicked(pill: TransportPill)
+
+    /** An action pill was held: the same long click the Leanback controls row sent. */
+    fun onPillLongClicked(pill: TransportPill): Boolean
 }
 
 /** Sets the transport row content. For the Java side (ModernPlaybackFragment), which owns the player. */
@@ -154,7 +192,7 @@ fun TransportRow(state: TransportState, callbacks: TransportCallbacks) {
             Spacer(Modifier.height(dimensionResource(R.dimen.player_seek_top)))
             TransportSeekBar(progress, state, callbacks, palette)
             Spacer(Modifier.height(dimensionResource(R.dimen.player_seek_bottom)))
-            PlayPause(player, state, callbacks, palette)
+            TransportControls(player, state, callbacks, palette)
         }
     }
 }
@@ -450,6 +488,207 @@ private fun PlayPause(
         }
     }
 }
+
+/**
+ * The play/pause in the middle, the action pills of the controls row on both sides: the start
+ * group at the start, the social and other groups at the end (as ActionStyle groups them).
+ */
+@Composable
+private fun TransportControls(
+    player: Player,
+    state: TransportState,
+    callbacks: TransportCallbacks,
+    palette: Palette,
+) {
+    val playSize = dimensionResource(R.dimen.player_play_button)
+    val buttonSize = dimensionResource(R.dimen.player_button)
+    val compactButtonSize = dimensionResource(R.dimen.player_button_compact)
+    val centerGap = dimensionResource(R.dimen.player_center_gap)
+    val start = remember(state.pills) { state.pills.filter { it.group == ActionStyle.GROUP_LEFT } }
+    val end = remember(state.pills) {
+        state.pills.filter { it.group == ActionStyle.GROUP_SOCIAL } +
+            state.pills.filter { it.group != ActionStyle.GROUP_LEFT && it.group != ActionStyle.GROUP_SOCIAL }
+    }
+
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        // Many buttons: narrower buttons, as the ControlBar does, so the pills stay off play/pause
+        val needed = buttonSize * (start.size + end.size) + playSize + centerGap * 2
+        val pillButtonSize = if (needed > maxWidth) compactButtonSize else buttonSize
+
+        PlayPause(player, state, callbacks, palette)
+
+        if (start.isNotEmpty()) {
+            PillGroup(
+                pills = start,
+                isStart = true,
+                state = state,
+                callbacks = callbacks,
+                palette = palette,
+                buttonWidth = pillButtonSize,
+                modifier = Modifier.align(Alignment.TopStart),
+            )
+        }
+
+        if (end.isNotEmpty()) {
+            PillGroup(
+                pills = end,
+                isStart = false,
+                state = state,
+                callbacks = callbacks,
+                palette = palette,
+                buttonWidth = pillButtonSize,
+                modifier = Modifier.align(Alignment.TopEnd),
+            )
+        }
+    }
+}
+
+/**
+ * One side's pill (the bar draws one pill around the side's buttons): its buttons side by side,
+ * the focus moving through them and to play/pause at the inner edge.
+ */
+@Composable
+private fun PillGroup(
+    pills: List<TransportPill>,
+    isStart: Boolean,
+    state: TransportState,
+    callbacks: TransportCallbacks,
+    palette: Palette,
+    buttonWidth: Dp,
+    modifier: Modifier = Modifier,
+) {
+    val shape = RoundedCornerShape(percent = 50)
+
+    Row(
+        modifier = modifier
+            .height(dimensionResource(R.dimen.player_controls_height))
+            .background(palette.surface20, shape)
+            .border(dimensionResource(R.dimen.player_pill_border), palette.surface20, shape),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        pills.forEachIndexed { index, pill ->
+            val previous = when {
+                index > 0 -> state.requesterFor(pills[index - 1].actionId)
+                !isStart -> state.playPauseRequester
+                else -> null
+            }
+            val next = when {
+                index < pills.lastIndex -> state.requesterFor(pills[index + 1].actionId)
+                isStart -> state.playPauseRequester
+                else -> null
+            }
+
+            Pill(
+                pill = pill,
+                requester = remember(pill.actionId) { state.requesterFor(pill.actionId) },
+                previous = previous,
+                next = next,
+                state = state,
+                callbacks = callbacks,
+                palette = palette,
+                buttonWidth = buttonWidth,
+            )
+        }
+    }
+}
+
+/**
+ * One action pill: its icon (the action's own drawable), the focused pill behind it, and the
+ * action's content description. A held OK is the long click the Leanback button had.
+ */
+@Composable
+private fun Pill(
+    pill: TransportPill,
+    requester: FocusRequester,
+    previous: FocusRequester?,
+    next: FocusRequester?,
+    state: TransportState,
+    callbacks: TransportCallbacks,
+    palette: Palette,
+    buttonWidth: Dp,
+) {
+    var focused by remember { mutableStateOf(false) }
+    var longClicked by remember { mutableStateOf(false) }
+    val painter = rememberDrawablePainter(pill.icon)
+    val avatar = ActionStyle.shapeOf(pill.actionId) == ActionStyle.SHAPE_AVATAR
+    val tintable = !avatar
+    val description = pill.contentDescription?.toString().orEmpty()
+
+    LaunchedEffect(state.pillFocusRequest, pill.actionId) {
+        if (state.pillFocusRequest == pill.actionId) {
+            requester.requestFocus()
+            state.pillFocusRequest = null
+        }
+    }
+
+    Box(
+        modifier = Modifier
+            .width(buttonWidth)
+            .height(dimensionResource(R.dimen.player_button))
+            .focusRequester(requester)
+            .focusProperties {
+                up = state.seekRequester
+                if (previous != null) {
+                    left = previous
+                }
+                if (next != null) {
+                    right = next
+                }
+            }
+            .onFocusChanged { focused = it.isFocused }
+            .onPreviewKeyEvent { event ->
+                val center = event.key == Key.DirectionCenter || event.key == Key.Enter
+
+                when {
+                    // A held OK: the long click, once, and its release doesn't click
+                    center && event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount > 0 -> {
+                        if (!longClicked) {
+                            longClicked = true
+                            callbacks.onPillLongClicked(pill)
+                        }
+                        true
+                    }
+                    center && event.type == KeyEventType.KeyUp && longClicked -> {
+                        longClicked = false
+                        true
+                    }
+                    else -> false
+                }
+            }
+            .clickable { callbacks.onPillClicked(pill) }
+            .background(if (focused) palette.focusedPill else Color.Transparent, CircleShape)
+            .semantics {
+                if (description.isNotEmpty()) {
+                    contentDescription = description
+                }
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        if (painter != null) {
+            Image(
+                painter = painter,
+                contentDescription = null,
+                colorFilter = if (tintable) {
+                    ColorFilter.tint(if (focused) palette.onFocusedPill else palette.primary)
+                } else {
+                    null
+                },
+                modifier = Modifier
+                    .size(dimensionResource(R.dimen.player_button_icon))
+                    .alpha(if (tintable || focused) 1f else AVATAR_UNFOCUSED_ALPHA),
+            )
+        } else if (pill.label != null) {
+            Text(
+                text = pill.label.toString(),
+                style = MaterialTheme.typography.labelMedium,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+/** The channel avatar of an unfocused pill: dimmed with it, still recognizable. */
+private const val AVATAR_UNFOCUSED_ALPHA = 0.65f
 
 /** The progress of [positionMs] in [durationMs], clamped to 0..1 (0 when the duration is unknown). */
 private fun fraction(positionMs: Long, durationMs: Long): Float =
