@@ -6,6 +6,7 @@ import com.campsite1191.cove.model.SettingsItem
 import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.di.DeArrowSettingsPresenterEntryPoint
+import com.campsite1191.cove.di.MainUIGeneralSettingsPresenterEntryPoint
 import com.campsite1191.cove.di.MainUISettingsPresenterEntryPoint
 import com.campsite1191.cove.di.SettingsCardsEntryPoint
 import com.campsite1191.cove.presenter.SettingsCardsPresenter
@@ -28,12 +29,13 @@ class MainUISectionSettingsPresenter private constructor(context: Context) :
         val items = mutableListOf<SettingsItem>()
         val mainUISettingsPresenter = MainUISettingsPresenterEntryPoint.from(context)
         val deArrowSettingsPresenter = DeArrowSettingsPresenterEntryPoint.from(context)
+        val generalSettingsPresenter = MainUIGeneralSettingsPresenterEntryPoint.from(context)
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_general),
-                Runnable { MainUIGeneralSettingsPresenter.instance(context!!).show() },
+                Runnable { generalSettingsPresenter.show() },
                 R.drawable.settings_general
-            ).setCards(MainUIGeneralSettingsPresenter.instance(context!!))
+            ).setCards(generalSettingsPresenter)
         )
         // Was Color scheme options, in General
         items.add(
