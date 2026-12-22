@@ -5,6 +5,7 @@ import android.content.Context;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem;
 import com.campsite1191.cove.di.ChannelGroupFilterDataEntryPoint;
+import com.campsite1191.cove.di.VideoStateServiceEntryPoint;
 import com.campsite1191.cove.util.prefs.GlobalPreferences;
 import com.campsite1191.cove.playback.models.service.VideoStateService;
 import com.campsite1191.cove.playback.models.service.VideoStateService.State;
@@ -52,7 +53,7 @@ public class VideoGroupWatchedQuickToggleTest {
         mMediaServiceData = MediaServiceData.instance();
         mChannelGroupData = ChannelGroupFilterDataEntryPoint.from(context);
         mOpenedVideosData = OpenedVideosDataEntryPoint.from(context);
-        mStateService = VideoStateService.instance(context);
+        mStateService = VideoStateServiceEntryPoint.from(context);
     }
 
     @After

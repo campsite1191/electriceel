@@ -9,6 +9,7 @@ import com.campsite1191.cove.playback.models.service.VideoStateService;
 import com.campsite1191.cove.playback.models.service.VideoStateService.State;
 import com.campsite1191.cove.config.prefs.OpenedVideosData;
 import com.campsite1191.cove.di.OpenedVideosDataEntryPoint;
+import com.campsite1191.cove.di.VideoStateServiceEntryPoint;
 import com.campsite1191.cove.util.Utils;
 
 import org.junit.After;
@@ -44,7 +45,7 @@ public class VideoGroupOpenedVideosTest {
         GlobalPreferences.sInstance = null;
         GlobalPreferences.instance(context);
         mData = OpenedVideosDataEntryPoint.from(context);
-        mStateService = VideoStateService.instance(context);
+        mStateService = VideoStateServiceEntryPoint.from(context);
     }
 
     @After

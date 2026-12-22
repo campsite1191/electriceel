@@ -3,6 +3,7 @@ package com.campsite1191.cove.playback.models.controllers;
 import com.campsite1191.cove.util.prefs.GlobalPreferences;
 import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint;
 import com.campsite1191.cove.model.Video;
+import com.campsite1191.cove.di.VideoStateServiceEntryPoint;
 import com.campsite1191.cove.playback.models.service.VideoStateService;
 import com.campsite1191.cove.playback.models.service.VideoStateService.State;
 import com.campsite1191.cove.view.PlaybackView;
@@ -157,7 +158,7 @@ public class LiveEndSeekTest {
     }
 
     private static VideoStateService getStateService() {
-        return VideoStateService.instance(RuntimeEnvironment.getApplication());
+        return VideoStateServiceEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 
     private static PlayerTweaksData getTweaksData() {

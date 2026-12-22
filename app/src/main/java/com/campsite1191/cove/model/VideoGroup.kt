@@ -2,6 +2,7 @@ package com.campsite1191.cove.model
 
 import com.campsite1191.cove.di.FilterExclusionDataEntryPoint
 import com.campsite1191.cove.di.GeneralDataEntryPoint
+import com.campsite1191.cove.di.VideoStateServiceEntryPoint
 
 import android.content.Context
 import android.util.Log
@@ -640,10 +641,11 @@ class VideoGroup {
      * Keep remote completion when an older local playback position exists.
      */
     private fun syncWithApp(video: Video) {
-        val stateService = VideoStateService.instance(null)
+        // No context before the app is initialized (GlobalPreferences)
+        val context = GlobalPreferences.context() ?: return
 
-        if (stateService != null && video.percentWatched == -1f) {
-            val state = stateService.getByVideoId(video.videoId)
+        if (video.percentWatched == -1f) {
+            val state = VideoStateServiceEntryPoint.from(context).getByVideoId(video.videoId)
             video.sync(state)
         }
     }
@@ -1031,9 +1033,10 @@ class VideoGroup {
      * Where the app left the video when it played it, or null
      */
     private fun getStateInApp(video: Video): State? {
-        val stateService = VideoStateService.instance(null)
+        // No context before the app is initialized (GlobalPreferences)
+        val context = GlobalPreferences.context() ?: return null
 
-        return stateService?.getByVideoId(video.videoId)
+        return VideoStateServiceEntryPoint.from(context).getByVideoId(video.videoId)
     }
 
     /**

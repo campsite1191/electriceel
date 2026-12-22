@@ -3,8 +3,10 @@ package com.campsite1191.cove.playback.models.controllers;
 import com.campsite1191.cove.model.Video;
 import com.campsite1191.cove.playback.models.service.VideoStateService;
 import com.campsite1191.cove.playback.models.service.VideoStateService.State;
+import com.campsite1191.cove.di.VideoStateServiceEntryPoint;
 import com.campsite1191.cove.view.PlaybackView;
 import com.campsite1191.cove.util.Utils;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
 
 import org.junit.After;
 import org.junit.Before;
@@ -32,6 +34,10 @@ public class PlayFromStartTest {
 
     @Before
     public void setUp() {
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
+        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
         getStateService().clear();
     }
 
@@ -104,7 +110,7 @@ public class PlayFromStartTest {
     }
 
     private static VideoStateService getStateService() {
-        return VideoStateService.instance(RuntimeEnvironment.getApplication());
+        return VideoStateServiceEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 
     private static class TestStateController extends VideoStateController {

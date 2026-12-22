@@ -1,8 +1,10 @@
 package com.campsite1191.cove.playback.autoframerate
 
 import android.app.Activity
+import com.campsite1191.cove.di.AutoFrameRateHelperEntryPoint
 import com.campsite1191.cove.playback.autoframerate.internal.DisplayHolder.Mode
 import com.campsite1191.cove.playback.autoframerate.internal.UhdHelper
+import com.campsite1191.cove.util.prefs.GlobalPreferences
 import java.lang.ref.WeakReference
 
 class ModeSyncManager private constructor() {
@@ -76,7 +78,8 @@ class ModeSyncManager private constructor() {
         // FIX: the display goes back from the kept mode now (e.g. the option turned off in the settings, or another account's): a player
         // opened meanwhile saved the kept mode as the original, the guard on it timed from the player left, maybe long ago (see
         // DisplaySyncHelper#saveOriginalState)
-        AutoFrameRateHelper.instance(null).onDisplayGoingBack()
+        // A kept mode means the app is initialized: the helper is reached from its context
+        GlobalPreferences.context()?.let { AutoFrameRateHelperEntryPoint.from(it).onDisplayGoingBack() }
     }
 
     /**

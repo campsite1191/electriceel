@@ -1,6 +1,8 @@
 package com.campsite1191.cove.playback.models.controllers;
 
+import com.campsite1191.cove.di.AutoFrameRateHelperEntryPoint;
 import com.campsite1191.cove.di.PlayerDataEntryPoint;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
 
 import android.app.Activity;
 import android.content.Intent;
@@ -65,6 +67,10 @@ public class AutoFrameRateControllerTest {
 
     @Before
     public void setUp() {
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
+        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
         mSavedPauseMs = getPlayerData().getAfrPauseMs();
         mSavedAfrEnabled = getPlayerData().isAfrEnabled();
         mSavedKeepMode = getPlayerData().isAfrKeepModeEnabled();
@@ -89,7 +95,7 @@ public class AutoFrameRateControllerTest {
         getPlayerData().setAfrFpsCorrectionEnabled(mSavedFpsCorrection);
         ModeSyncManager.instance().clearKeptMode();
         setOriginalMode(null);
-        AutoFrameRateHelper.resetInstance(); // a display read (see aSkippedRefreshRateIsToldAsTheRefreshRate) isn't left to the next tests
+        AutoFrameRateHelper.resetForTesting(); // a display read (see aSkippedRefreshRateIsToldAsTheRefreshRate) isn't left to the next tests
         Utils.sHandler.removeCallbacksAndMessages(null);
         FrameRateMeter.setOnMeasured(null); // set by onInit
     }
@@ -805,7 +811,7 @@ public class AutoFrameRateControllerTest {
 
         controller.onInit();
 
-        assertSame(MODE_60HZ, AutoFrameRateHelper.instance(null).getOriginalMode());
+        assertSame(MODE_60HZ, AutoFrameRateHelperEntryPoint.from(RuntimeEnvironment.getApplication()).getOriginalMode());
     }
 
     /**
@@ -1209,7 +1215,7 @@ public class AutoFrameRateControllerTest {
      * The display the app's AFR switches, with modes of these refresh rates at its size, in the first one
      */
     private static AutoFrameRateHelper setDisplayRates(float... refreshRates) throws Exception {
-        AutoFrameRateHelper helper = AutoFrameRateHelper.instance(RuntimeEnvironment.getApplication());
+        AutoFrameRateHelper helper = AutoFrameRateHelperEntryPoint.from(RuntimeEnvironment.getApplication());
         Mode current = helper.getCurrentMode();
         android.view.Display.Mode[] modes = new android.view.Display.Mode[refreshRates.length];
 
@@ -1748,7 +1754,7 @@ public class AutoFrameRateControllerTest {
     @Test
     public void aSettingChangedInThePanelIsAppliedWithTheAfr() throws Exception {
         TestController controller = new TestController(true);
-        AutoFrameRateHelper helper = AutoFrameRateHelper.instance(null);
+        AutoFrameRateHelper helper = AutoFrameRateHelperEntryPoint.from(RuntimeEnvironment.getApplication());
         helper.setFpsCorrectionEnabled(mSavedFpsCorrection);
         getPlayerData().setAfrFpsCorrectionEnabled(!mSavedFpsCorrection);
 
@@ -1799,7 +1805,7 @@ public class AutoFrameRateControllerTest {
 
         controller.onInit();
 
-        assertNull(AutoFrameRateHelper.instance(null).getOriginalMode());
+        assertNull(AutoFrameRateHelperEntryPoint.from(RuntimeEnvironment.getApplication()).getOriginalMode());
     }
 
     @Test
@@ -1811,7 +1817,7 @@ public class AutoFrameRateControllerTest {
 
         controller.onInit();
 
-        assertNotNull(AutoFrameRateHelper.instance(null).getOriginalMode());
+        assertNotNull(AutoFrameRateHelperEntryPoint.from(RuntimeEnvironment.getApplication()).getOriginalMode());
     }
 
     /**
@@ -1827,7 +1833,7 @@ public class AutoFrameRateControllerTest {
 
         controller.applyAfr();
 
-        assertNotNull(AutoFrameRateHelper.instance(null).getOriginalMode());
+        assertNotNull(AutoFrameRateHelperEntryPoint.from(RuntimeEnvironment.getApplication()).getOriginalMode());
     }
 
     /**
@@ -1871,7 +1877,7 @@ public class AutoFrameRateControllerTest {
      */
     @Test
     public void afrIsSupportedAfterOnInitWithAfrOff() throws Exception {
-        AutoFrameRateHelper.resetInstance();
+        AutoFrameRateHelper.resetForTesting();
         setDisplayRates(60f, 50f);
         getPlayerData().setAfrEnabled(false);
         TestController controller = new TestController(true);
@@ -1879,8 +1885,8 @@ public class AutoFrameRateControllerTest {
 
         controller.onInit();
 
-        assertNull(AutoFrameRateHelper.instance(null).getOriginalMode());
-        assertTrue(AutoFrameRateHelper.instance(null).isSupportedAsRead());
+        assertNull(AutoFrameRateHelperEntryPoint.from(RuntimeEnvironment.getApplication()).getOriginalMode());
+        assertTrue(AutoFrameRateHelperEntryPoint.from(RuntimeEnvironment.getApplication()).isSupportedAsRead());
     }
 
     /**
@@ -1926,7 +1932,7 @@ public class AutoFrameRateControllerTest {
     private static void setOriginalMode(Mode mode) throws Exception {
         Field helperField = AutoFrameRateHelper.class.getDeclaredField("syncHelper");
         helperField.setAccessible(true);
-        Object syncHelper = helperField.get(AutoFrameRateHelper.instance(null));
+        Object syncHelper = helperField.get(AutoFrameRateHelperEntryPoint.from(RuntimeEnvironment.getApplication()));
         Field modeField = DisplaySyncHelper.class.getDeclaredField("originalMode");
         modeField.setAccessible(true);
         modeField.set(syncHelper, mode);

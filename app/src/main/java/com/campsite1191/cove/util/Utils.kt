@@ -71,6 +71,7 @@ import com.campsite1191.cove.playback.models.manager.PlayerConstants
 import com.campsite1191.cove.playback.models.manager.PlayerManager
 import com.campsite1191.cove.playback.models.service.VideoStateService
 import com.campsite1191.cove.di.PlaybackEntryPoint
+import com.campsite1191.cove.di.VideoStateServiceEntryPoint
 import com.campsite1191.cove.di.SplashEntryPoint
 import com.campsite1191.cove.di.WebBrowserEntryPoint
 import com.campsite1191.cove.view.PlaybackView
@@ -864,9 +865,7 @@ class Utils {
 
         @JvmStatic
         fun isFirstRun(context: Context): Boolean {
-            val stateService = VideoStateService.instance(context)
-
-            return stateService!!.isEmpty()
+            return VideoStateServiceEntryPoint.from(context).isEmpty()
         }
 
         @JvmStatic
@@ -1484,7 +1483,7 @@ class Utils {
         }
 
         private fun persistData(context: Context) {
-            VideoStateService.instance(context)!!.persistNow()
+            VideoStateServiceEntryPoint.from(context).persistNow()
             PlayerDataEntryPoint.from(context).persistNow()
             PlayerTweaksDataEntryPoint.from(context).persistNow()
             MainUIDataEntryPoint.from(context).persistNow()

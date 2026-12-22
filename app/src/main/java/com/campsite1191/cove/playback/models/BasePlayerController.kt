@@ -23,6 +23,7 @@ import com.campsite1191.cove.R
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.listener.PlayerEventListener
 import com.campsite1191.cove.playback.models.service.VideoStateService
+import com.campsite1191.cove.di.VideoStateServiceEntryPoint
 import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.PlaybackPresenter
@@ -277,7 +278,7 @@ abstract class BasePlayerController : PlayerEventListener {
 
     protected open fun getPlayerTweaksData(): PlayerTweaksData = PlayerTweaksDataEntryPoint.from(getContext())
 
-    protected open fun getStateService(): VideoStateService = VideoStateService.instance(getContext())!!
+    protected open fun getStateService(): VideoStateService = VideoStateServiceEntryPoint.from(getContext()!!)
 
     protected open fun getSponsorBlockData(): SponsorBlockData = SponsorBlockDataEntryPoint.from(getContext())
 

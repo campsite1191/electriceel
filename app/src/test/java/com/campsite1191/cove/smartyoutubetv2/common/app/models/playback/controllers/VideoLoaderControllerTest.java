@@ -10,6 +10,7 @@ import com.campsite1191.cove.model.SimpleMediaItem;
 import com.campsite1191.cove.model.Video;
 import com.campsite1191.cove.playback.models.listener.PlayerEventListener;
 import com.campsite1191.cove.playback.models.manager.PlayerConstants;
+import com.campsite1191.cove.di.VideoStateServiceEntryPoint;
 import com.campsite1191.cove.playback.models.service.VideoStateService;
 import com.campsite1191.cove.view.PlaybackView;
 import com.campsite1191.cove.di.MembersDataEntryPoint;
@@ -557,7 +558,7 @@ public class VideoLoaderControllerTest {
 
         assertEquals(1, controller.mReloads);
         assertTrue(controller.mSeeks.isEmpty());
-        assertEquals(0, VideoStateService.instance(RuntimeEnvironment.getApplication()).getByVideoId("9TJXo63g6JA").positionMs);
+        assertEquals(0, VideoStateServiceEntryPoint.from(RuntimeEnvironment.getApplication()).getByVideoId("9TJXo63g6JA").positionMs);
     }
 
     /**

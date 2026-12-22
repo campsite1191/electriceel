@@ -8,9 +8,11 @@ import android.app.Activity;
 import android.view.Display;
 import android.view.Window;
 
+import com.campsite1191.cove.di.AutoFrameRateHelperEntryPoint;
 import com.campsite1191.cove.playback.autoframerate.internal.DisplayHolder.Mode;
 import com.campsite1191.cove.playback.autoframerate.internal.DisplaySyncHelper;
 import com.campsite1191.cove.playback.autoframerate.internal.UhdHelper;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
 
 import org.junit.After;
 import org.junit.Before;
@@ -18,6 +20,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadow.api.Shadow;
@@ -42,6 +45,10 @@ public class ModeSyncManagerTest {
 
     @Before
     public void setUp() throws Exception {
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
+        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
         ShadowDisplay display = Shadow.extract(ShadowDisplay.getDefaultDisplay());
         display.setRealWidth(3840);
         display.setRealHeight(2160);
@@ -56,7 +63,7 @@ public class ModeSyncManagerTest {
     public void tearDown() {
         mManager.clearKeptMode();
         mManager.unregister(mBrowse);
-        AutoFrameRateHelper.resetInstance();
+        AutoFrameRateHelper.resetForTesting();
     }
 
     @Test
@@ -162,7 +169,7 @@ public class ModeSyncManagerTest {
      */
     @Test
     public void theKeptModeLetGoIsTheDisplayGoingBack() throws Exception {
-        AutoFrameRateHelper.resetInstance();
+        AutoFrameRateHelper.resetForTesting();
         mManager.keepMode(UHD_24);
         assertEquals(0L, getGoingBackMs());
 
@@ -180,7 +187,7 @@ public class ModeSyncManagerTest {
         mManager.keepMode(UHD_24);
         setWindowMode(mPlayer, 1);
 
-        assertTrue(AutoFrameRateHelper.instance(mPlayer).releaseMode(mPlayer));
+        assertTrue(AutoFrameRateHelperEntryPoint.from(mPlayer).releaseMode(mPlayer));
 
         assertEquals(2, mPlayer.getWindow().getAttributes().preferredDisplayModeId);
     }
@@ -190,7 +197,7 @@ public class ModeSyncManagerTest {
         mManager.keepMode(UHD_24);
         setWindowMode(mPlayer, 2);
 
-        assertFalse(AutoFrameRateHelper.instance(mPlayer).releaseMode(mPlayer));
+        assertFalse(AutoFrameRateHelperEntryPoint.from(mPlayer).releaseMode(mPlayer));
 
         assertEquals(2, mPlayer.getWindow().getAttributes().preferredDisplayModeId);
     }
@@ -199,7 +206,7 @@ public class ModeSyncManagerTest {
     public void aReleasedPlayerWithNothingKeptAsksForNoMode() {
         setWindowMode(mPlayer, 1);
 
-        assertTrue(AutoFrameRateHelper.instance(mPlayer).releaseMode(mPlayer));
+        assertTrue(AutoFrameRateHelperEntryPoint.from(mPlayer).releaseMode(mPlayer));
 
         assertEquals(0, mPlayer.getWindow().getAttributes().preferredDisplayModeId);
     }
@@ -236,7 +243,7 @@ public class ModeSyncManagerTest {
     private static long getGoingBackMs() throws Exception {
         Field helperField = AutoFrameRateHelper.class.getDeclaredField("syncHelper");
         helperField.setAccessible(true);
-        Object syncHelper = helperField.get(AutoFrameRateHelper.instance(null));
+        Object syncHelper = helperField.get(AutoFrameRateHelperEntryPoint.from(RuntimeEnvironment.getApplication()));
         Field field = DisplaySyncHelper.class.getDeclaredField("goingBackMs");
         field.setAccessible(true);
         return field.getLong(syncHelper);

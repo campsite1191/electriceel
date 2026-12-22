@@ -61,6 +61,8 @@ class MediaServiceManager @Inject constructor(
     private val mGroupFiller: GroupFiller,
     // Lazy: AppPrefs asks for this manager while being built, and GeneralData reads AppPrefs
     private val mGeneralData: Lazy<GeneralData>,
+    // Lazy: the state service reads AppPrefs, which asks for this manager while being built
+    private val mVideoStateService: Lazy<VideoStateService>,
 ) : OnAccountChange {
     private val mItemService: MediaItemService
     private val mContentService: ContentService
@@ -444,7 +446,7 @@ class MediaServiceManager @Inject constructor(
 
     fun clearHistory(context: Context?, onFinish: Runnable?) {
         Coroutines.runAsyncUser(Runnable { mContentService.clearHistory() }, onFinish)
-        VideoStateService.instance(context)!!.clear() // even for the logged users this needed too
+        mVideoStateService.get().clear() // even for the logged users this needed too
     }
 
     fun clearSearchHistory() {
@@ -613,11 +615,7 @@ class MediaServiceManager @Inject constructor(
     }
 
     private fun setHistoryBroken(isBroken: Boolean) {
-        val stateService = VideoStateService.instance(null)
-
-        if (stateService != null) {
-            stateService.setHistoryBroken(isBroken)
-        }
+        mVideoStateService.get().setHistoryBroken(isBroken)
     }
 
     companion object {

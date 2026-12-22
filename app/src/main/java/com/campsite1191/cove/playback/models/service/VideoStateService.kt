@@ -1,7 +1,5 @@
 package com.campsite1191.cove.playback.models.service
 
-import android.annotation.SuppressLint
-import android.content.Context
 import androidx.annotation.NonNull
 import androidx.annotation.Nullable
 import com.campsite1191.cove.util.helpers.Helpers
@@ -20,9 +18,11 @@ import java.util.concurrent.Future
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 import java.util.stream.IntStream
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class VideoStateService private constructor(context: Context) : ProfileChangeListener {
-    private val mPrefs: AppPrefs = AppPrefs.instance(context)
+@Singleton
+class VideoStateService @Inject constructor(private val mPrefs: AppPrefs) : ProfileChangeListener {
     private val mMaxSize: Int
     // Don't store state inside Video object.
     // As one video might correspond to multiple Video objects.
@@ -351,8 +351,6 @@ class VideoStateService private constructor(context: Context) : ProfileChangeLis
     }
 
     companion object {
-        @SuppressLint("StaticFieldLeak")
-        private var sInstance: VideoStateService? = null
         private const val LOW_RAM_STATE_MAX_SIZE = 500
         private const val HIGH_RAM_STATE_MAX_SIZE = 5_000
 
@@ -363,31 +361,6 @@ class VideoStateService private constructor(context: Context) : ProfileChangeLis
         private val STATE_DELIM_BYTES = State.DELIM.toByteArray(UTF_8)
         private val DATA_DELIM_BYTES = "%OB%".toByteArray(UTF_8) // Helpers.mergeData's
         private val NULL_BYTES = "null".toByteArray(UTF_8)
-
-        @JvmStatic
-        fun instance(context: Context?): VideoStateService? {
-            if (sInstance == null && context != null) {
-                sInstance = VideoStateService(context.applicationContext)
-            }
-
-            return sInstance
-        }
-
-        /**
-         * The next instance reads the saved states again. A write under way finishes first, so it can't land in the next test.
-         */
-        @Throws(InterruptedException::class)
-        @JvmStatic
-        fun resetInstanceForTesting() {
-            val instance = sInstance
-            if (instance != null) {
-                instance.mPrefs.removeListener(instance)
-                instance.mPersistExecutor.shutdown()
-                instance.mPersistExecutor.awaitTermination(PERSIST_NOW_TIMEOUT_MS, TimeUnit.MILLISECONDS)
-            }
-
-            sInstance = null
-        }
 
         /**
          * State.from of the text in [start, end), split as Helpers.split splits it, so each part is decoded once

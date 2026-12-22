@@ -4,6 +4,7 @@ import android.content.Context;
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem;
+import com.campsite1191.cove.di.VideoStateServiceEntryPoint;
 import com.campsite1191.cove.util.prefs.GlobalPreferences;
 import com.campsite1191.cove.playback.models.service.VideoStateService;
 import com.campsite1191.cove.playback.models.service.VideoStateService.State;
@@ -43,9 +44,10 @@ public class VideoGroupHideWatchedTest {
     @Before
     public void setUp() {
         Context context = RuntimeEnvironment.getApplication();
+        GlobalPreferences.sInstance = null;
         GlobalPreferences.instance(context);
         mMediaServiceData = MediaServiceData.instance();
-        mStateService = VideoStateService.instance(context);
+        mStateService = VideoStateServiceEntryPoint.from(context);
     }
 
     @After

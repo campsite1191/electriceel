@@ -117,6 +117,7 @@ class BrowsePresenter @Inject constructor(
     private val blockedChannelData: BlockedChannelData,
     private val duplicatesData: DuplicatesData,
     private val accountsData: AccountsData,
+    private val videoStateService: VideoStateService,
 ) : BasePresenter<BrowseView>(context), SectionPresenter, VideoGroupPresenter, AccountChangeListener {
     private val mSections: MutableList<BrowseSection> = ArrayList()
     private val mErrorSections: MutableList<BrowseSection> = ArrayList()
@@ -575,7 +576,7 @@ class BrowsePresenter @Inject constructor(
         var bootSectionId = mSidebarService.getBootSectionId()
 
         // Empty Home on first run fix. Switch to something non-empty.
-        if (!getSignInService().isSigned() && VideoStateService.instance(context)!!.isEmpty()) {
+        if (!getSignInService().isSigned() && videoStateService.isEmpty()) {
             bootSectionId = MediaGroup.TYPE_MUSIC
         }
 
@@ -1928,7 +1929,7 @@ class BrowsePresenter @Inject constructor(
         if (getSignInService().isSigned()) {
             callback.run()
         } else if (view != null) {
-            if (isHistorySection() && !VideoStateService.instance(context)!!.isEmpty()) {
+            if (isHistorySection() && !videoStateService.isEmpty()) {
                 updateLocalHistory()
             } else {
                 view!!.showProgressBar(false)
@@ -2299,7 +2300,7 @@ class BrowsePresenter @Inject constructor(
      * @return they're shown
      */
     private fun showLocalHistoryIfEmpty(): Boolean {
-        if (isHistorySection() && view != null && view!!.isEmpty() && !VideoStateService.instance(context)!!.isEmpty()) {
+        if (isHistorySection() && view != null && view!!.isEmpty() && !videoStateService.isEmpty()) {
             updateLocalHistory()
             return true
         }
@@ -2341,7 +2342,7 @@ class BrowsePresenter @Inject constructor(
             return
         }
 
-        val stateService = VideoStateService.instance(context)!!
+        val stateService = videoStateService
 
         if (stateService.isEmpty() || (!isHistoryEmpty && !stateService.isHistoryBroken())) {
             return

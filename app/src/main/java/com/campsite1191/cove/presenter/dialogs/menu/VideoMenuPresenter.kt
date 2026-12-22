@@ -75,6 +75,7 @@ class VideoMenuPresenter @Inject constructor(
     private val generalData: GeneralData,
     private val hiddenVideosData: HiddenVideosData,
     private val blockedChannelData: BlockedChannelData,
+    private val videoStateService: VideoStateService,
 ) : BaseMenuPresenter(context) {
     private var notInterestedAction: Job? = null
     private var subscribeAction: Job? = null
@@ -963,7 +964,7 @@ class VideoMenuPresenter @Inject constructor(
         } else {
             MessageHelpers.showMessage(context, R.string.removed_from_history)
         }
-        VideoStateService.instance(context)?.removeByVideoId(video.videoId)
+        videoStateService.removeByVideoId(video.videoId)
     }
 
     /**
@@ -1028,7 +1029,7 @@ class VideoMenuPresenter @Inject constructor(
             UiOptionItem.from(requireContext().getString(R.string.mark_as_watched)) {
                 getServiceManager().updateHistory(video, video.getDurationMs())
                 video.markFullyViewed()
-                VideoStateService.instance(context)?.save(State(video, video.getDurationMs()))
+                videoStateService.save(State(video, video.getDurationMs()))
                 Playlist.instance().sync(video)
                 dialogPresenter.closeDialog()
             }
@@ -1145,7 +1146,7 @@ class VideoMenuPresenter @Inject constructor(
 
         dialogPresenter.appendSingleButton(
             UiOptionItem.from(requireContext().getString(R.string.play_from_start)) {
-                VideoStateService.instance(context)?.save(State(video, 0))
+                videoStateService.save(State(video, 0))
                 // The saved position isn't enough: a live stream drops it and opens at the live edge,
                 // and the video already in the player saves its own position over it on open.
                 video.pendingPosMs = VideoStateController.START_POSITION_MS

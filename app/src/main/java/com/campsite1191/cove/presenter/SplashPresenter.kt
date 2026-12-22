@@ -53,6 +53,10 @@ class SplashPresenter @Inject constructor(
     // Lazy: created in runOnceTasks, after the global preferences are initialized, as before (see initHideContentData)
     private val mHideContentData: Lazy<HideContentData>,
     private val accountsData: AccountsData,
+    // Lazy: created in runOnceTasks, after the global preferences are initialized, as before (see initVideoStateService)
+    private val mVideoStateService: Lazy<VideoStateService>,
+    // Lazy: made when a player's display mode is released, as before
+    private val mAutoFrameRateHelper: Lazy<AutoFrameRateHelper>,
 ) : BasePresenter<SplashView>(context) {
     private var mRunPerInstance = false
 
@@ -117,7 +121,7 @@ class SplashPresenter @Inject constructor(
 
         val playbackPresenter = PlaybackEntryPoint.from(context!!)
 
-        if (!AutoFrameRateHelper.instance(null).releaseMode(ViewManager.getMotherActivity(playbackPresenter.view))) {
+        if (!mAutoFrameRateHelper.get().releaseMode(ViewManager.getMotherActivity(playbackPresenter.view))) {
             return false
         }
 
@@ -240,10 +244,7 @@ class SplashPresenter @Inject constructor(
     }
 
     private fun initVideoStateService() {
-        val context = context
-        if (context != null) {
-            VideoStateService.instance(context)
-        }
+        mVideoStateService.get()
     }
 
     private fun initAiSList() {

@@ -1,6 +1,8 @@
 package com.campsite1191.cove.playback.models.controllers;
 
+import com.campsite1191.cove.di.AutoFrameRateHelperEntryPoint;
 import com.campsite1191.cove.di.PlayerDataEntryPoint;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
 
 import com.campsite1191.cove.playback.autoframerate.VideoFrameRateHint;
 import com.campsite1191.cove.model.Video;
@@ -40,12 +42,16 @@ public class AutoFrameRateHintTest {
 
     @Before
     public void setUp() {
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
+        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
         mSavedAfrEnabled = getPlayerData().isAfrEnabled();
         mSavedSkipShorts = getPlayerData().isSkipShortsEnabled();
         getPlayerData().setSkipShortsEnabled(false);
         // The display the app's AFR switches (one mode, 60 Hz, in Robolectric), read afresh: not as another test left it
-        AutoFrameRateHelper.resetInstance();
-        AutoFrameRateHelper.instance(RuntimeEnvironment.getApplication());
+        AutoFrameRateHelper.resetForTesting();
+        AutoFrameRateHelperEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 
     @After
@@ -53,7 +59,7 @@ public class AutoFrameRateHintTest {
         getPlayerData().setAfrEnabled(mSavedAfrEnabled);
         getPlayerData().setSkipShortsEnabled(mSavedSkipShorts);
         // FIX: the shared state these tests leave (the display read) isn't left to the next tests
-        AutoFrameRateHelper.resetInstance();
+        AutoFrameRateHelper.resetForTesting();
     }
 
     /**

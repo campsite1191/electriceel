@@ -10,9 +10,13 @@ import com.campsite1191.cove.playback.autoframerate.internal.DisplaySyncHelper
 import com.campsite1191.cove.playback.autoframerate.internal.DisplaySyncHelper.AutoFrameRateListener
 import com.campsite1191.cove.playback.autoframerate.internal.UhdHelper
 import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlin.math.abs
 
-class AutoFrameRateHelper private constructor(context: Context?) {
+@Singleton
+class AutoFrameRateHelper @Inject constructor(@ApplicationContext context: Context) {
     private val syncHelper = DisplaySyncHelper(context)
 
     private var isFpsCorrectionEnabled = false
@@ -327,8 +331,6 @@ class AutoFrameRateHelper private constructor(context: Context?) {
     companion object {
         private const val TAG = "AutoFrameRateHelper"
 
-        private var instance: AutoFrameRateHelper? = null
-
         /**
          * The fps correction's: the exact NTSC rates (e.g. 24000/1001), not 23.97. The debug overlay checks the display's 23.976 Hz
          * against it (see AfrStatus#describeMatch), and 23.97 on 23.976 Hz was a frame repeated each 167 s. The mode picked is the
@@ -358,25 +360,12 @@ class AutoFrameRateHelper private constructor(context: Context?) {
          */
         private const val MAX_MEASURED_ERROR = 0.002f
 
-        @JvmStatic
-        fun instance(context: Context?): AutoFrameRateHelper {
-            val current = instance ?: AutoFrameRateHelper(context).also { instance = it }
-
-            if (context != null) {
-                current.setContext(context)
-            }
-
-            return current
-        }
-
         /**
-         * Forgets the instance, and with it what was read of the display (its modes, the failed switches) and the settings given: for
-         * tests, which share it otherwise
+         * The display's statics, which outlive the Hilt graph of a test's application: for tests, which share them otherwise
          */
         @VisibleForTesting
         @JvmStatic
-        fun resetInstance() {
-            instance = null
+        fun resetForTesting() {
             // FIX: the default mode's size read with them (see UhdHelper#setDefaultModeSize): it was left to the next tests
             UhdHelper.resetDefaultModeSize()
         }

@@ -9,6 +9,7 @@ import static org.junit.Assert.assertTrue;
 
 import android.view.Display;
 
+import com.campsite1191.cove.di.AutoFrameRateHelperEntryPoint;
 import com.campsite1191.cove.playback.autoframerate.internal.DisplayHolder;
 import com.campsite1191.cove.playback.autoframerate.internal.UhdHelper;
 import com.campsite1191.cove.playback.exoplayer.selector.ExoFormatItem;
@@ -33,13 +34,13 @@ public class AutoFrameRateHelperTest {
 
     @Before
     public void setUp() {
-        AutoFrameRateHelper.resetInstance();
-        mHelper = AutoFrameRateHelper.instance(RuntimeEnvironment.getApplication());
+        AutoFrameRateHelper.resetForTesting();
+        mHelper = AutoFrameRateHelperEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 
     @After
     public void tearDown() {
-        AutoFrameRateHelper.resetInstance();
+        AutoFrameRateHelper.resetForTesting();
     }
 
     @Test
@@ -101,7 +102,7 @@ public class AutoFrameRateHelperTest {
     public void theDefaultModesSizeIsForgottenWithTheInstance() throws Exception {
         UhdHelper.setDefaultModeSize(new DisplayHolder.Mode(0, 3840, 2160, 60f));
 
-        AutoFrameRateHelper.resetInstance();
+        AutoFrameRateHelper.resetForTesting();
 
         Field width = UhdHelper.class.getDeclaredField("defaultModeWidth");
         width.setAccessible(true);

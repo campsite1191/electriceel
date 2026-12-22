@@ -6,6 +6,7 @@ import com.campsite1191.cove.playback.autoframerate.AutoFrameRateHelper;
 import com.campsite1191.cove.playback.autoframerate.ModeSyncManager;
 import com.campsite1191.cove.playback.autoframerate.internal.DisplayHolder.Mode;
 import com.campsite1191.cove.util.Utils;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
 
 import java.util.Collections;
 
@@ -34,6 +35,10 @@ public class PlayerDataKeepModeTest {
 
     @Before
     public void setUp() {
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
+        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
         mSavedAfrEnabled = getData().isAfrEnabled();
         mSavedKeepMode = getData().isAfrKeepModeEnabled();
     }
@@ -48,7 +53,7 @@ public class PlayerDataKeepModeTest {
         getData().setAfrSkipRefreshRate(24_000, false);
         ShadowLooper.shadowMainLooper().idle();
         ModeSyncManager.instance().clearKeptMode();
-        AutoFrameRateHelper.resetInstance();
+        AutoFrameRateHelper.resetForTesting();
         Utils.sHandler.removeCallbacksAndMessages(null);
     }
 
