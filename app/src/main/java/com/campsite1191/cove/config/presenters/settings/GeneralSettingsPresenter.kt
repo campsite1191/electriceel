@@ -1,11 +1,5 @@
 package com.campsite1191.cove.config.presenters.settings
 
-import com.campsite1191.cove.di.PlayerTweaksDataEntryPoint
-
-import com.campsite1191.cove.di.GeneralDataEntryPoint
-
-import com.campsite1191.cove.di.PlayerDataEntryPoint
-
 import android.content.Context
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.util.helpers.MessageHelpers
@@ -26,24 +20,28 @@ import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.config.prefs.NetworkData
 import com.campsite1191.cove.config.prefs.PlayerData
-import com.campsite1191.cove.di.NetworkDataEntryPoint
 import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.config.prefs.ProxyConfig
 import com.campsite1191.cove.config.prefs.ProxyType
 import com.campsite1191.cove.config.prefs.SearchData
-import com.campsite1191.cove.di.SearchDataEntryPoint
 import com.campsite1191.cove.util.AppDialogUtil
 import com.campsite1191.cove.util.SimpleEditDialog
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
-import com.campsite1191.cove.di.MainUIDataEntryPoint
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class GeneralSettingsPresenter private constructor(context: Context) : BasePresenter<Void>(context) {
-    private val mGeneralData: GeneralData = GeneralDataEntryPoint.from(context)
-    private val mPlayerData: PlayerData = PlayerDataEntryPoint.from(context)
-    private val mPlayerTweaksData: PlayerTweaksData = PlayerTweaksDataEntryPoint.from(context)
-    private val mMainUIData: MainUIData = MainUIDataEntryPoint.from(context)
+@Singleton
+class GeneralSettingsPresenter @Inject constructor(
+    @ApplicationContext context: Context,
+    private val mGeneralData: GeneralData,
+    private val mPlayerData: PlayerData,
+    private val mPlayerTweaksData: PlayerTweaksData,
+    private val mMainUIData: MainUIData,
+    private val mNetworkData: NetworkData,
+    private val mSearchData: SearchData,
+) : BasePresenter<Void>(context) {
     private val mMediaServiceData: MediaServiceData = MediaServiceData.instance()
-    private val mNetworkData: NetworkData = NetworkDataEntryPoint.from(context)
     private var mRestartApp = false
     private val mOnFinish = Runnable {
         if (mRestartApp) {
@@ -564,19 +562,16 @@ class GeneralSettingsPresenter private constructor(context: Context) : BasePrese
         val menuItems = MainUIData.MENU_ITEM_SHOW_QUEUE or MainUIData.MENU_ITEM_ADD_TO_QUEUE or MainUIData.MENU_ITEM_PLAY_NEXT or
             MainUIData.MENU_ITEM_SAVE_REMOVE_PLAYLIST
 
-        val tweaksData: PlayerTweaksData = PlayerTweaksDataEntryPoint.from(context!!)
-        val searchData: SearchData = SearchDataEntryPoint.from(context!!)
-
         // Remove all
         mMainUIData.setTopButtonDisabled(Int.MAX_VALUE)
-        tweaksData.setPlayerButtonDisabled(Long.MAX_VALUE)
+        mPlayerTweaksData.setPlayerButtonDisabled(Long.MAX_VALUE)
         mMainUIData.setAllMenuItemsDisabled()
         BrowseEntryPoint.from(context).enableAllSections(false)
-        searchData.isPopularSearchesDisabled = true
+        mSearchData.isPopularSearchesDisabled = true
 
         if (enable) {
             // apply child tweaks. No top buttons: no search and no other account (see NavigateTitleView)
-            tweaksData.setPlayerButtonEnabled(playerButtons.toLong())
+            mPlayerTweaksData.setPlayerButtonEnabled(playerButtons.toLong())
             mMainUIData.setMenuItemsEnabled(menuItems)
             mPlayerData.setPlaybackMode(PlayerConstants.PLAYBACK_MODE_LIST)
             BrowseEntryPoint.from(context).enableSection(MediaGroup.TYPE_HISTORY, true)
@@ -586,14 +581,14 @@ class GeneralSettingsPresenter private constructor(context: Context) : BasePrese
         } else {
             // apply default tweaks
             mMainUIData.setTopButtonEnabled(MainUIData.TOP_BUTTON_DEFAULT)
-            tweaksData.setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_DEFAULT)
+            mPlayerTweaksData.setPlayerButtonEnabled(PlayerTweaksData.PLAYER_BUTTON_DEFAULT)
             mMainUIData.setDefaultMenuItemsEnabled()
             BrowseEntryPoint.from(context).enableAllSections(true)
             // Each one is enabled again at its default index in a shorter list (see SidebarService.enableSection), so they're out of order
             BrowseEntryPoint.from(context).sortSectionsByDefault()
-            tweaksData.setSuggestionsDisabled(false)
+            mPlayerTweaksData.setSuggestionsDisabled(false)
             mPlayerData.setPlaybackMode(PlayerConstants.PLAYBACK_MODE_ALL)
-            searchData.isPopularSearchesDisabled = false
+            mSearchData.isPopularSearchesDisabled = false
         }
     }
 
@@ -634,9 +629,6 @@ class GeneralSettingsPresenter private constructor(context: Context) : BasePrese
     companion object {
         // Shown for a password that's set: it isn't shown itself
         private const val PASSWORD_MASK = "••••"
-
-        @JvmStatic
-        fun instance(context: Context): GeneralSettingsPresenter = GeneralSettingsPresenter(context)
     }
 }
 
