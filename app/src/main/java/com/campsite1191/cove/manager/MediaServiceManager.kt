@@ -27,6 +27,7 @@ import com.campsite1191.cove.di.ChannelEntryPoint
 import com.campsite1191.cove.di.ChannelUploadsEntryPoint
 import com.campsite1191.cove.di.ChildModeEntryPoint
 import com.campsite1191.cove.di.MediaServiceEntryPoint
+import dagger.Lazy
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -47,6 +48,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
+import com.campsite1191.cove.di.GeneralDataEntryPoint
 import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 @Singleton
@@ -56,6 +58,8 @@ class MediaServiceManager @Inject constructor(
     private val mHiddenVideoResolver: HiddenVideoResolver,
     private val mPlaylistOrderKeeper: PlaylistOrderKeeper,
     private val mGroupFiller: GroupFiller,
+    // Lazy: AppPrefs asks for this manager while being built, and GeneralData reads AppPrefs
+    private val mGeneralData: Lazy<GeneralData>,
 ) : OnAccountChange {
     private val mItemService: MediaItemService
     private val mContentService: ContentService
@@ -430,7 +434,7 @@ class MediaServiceManager @Inject constructor(
      * The only place the account's history is resumed or paused: when the user picks it, never on launch or an account switch
      */
     fun applyHistoryState(context: Context?, historyState: Int) {
-        GeneralData.instance(context).setHistoryState(historyState)
+        mGeneralData.get().setHistoryState(historyState)
 
         if (historyState == GeneralData.HISTORY_ENABLED || historyState == GeneralData.HISTORY_PAUSED) {
             Coroutines.runAsyncUser { mContentService.enableHistory(historyState == GeneralData.HISTORY_ENABLED) }
@@ -632,7 +636,7 @@ class MediaServiceManager @Inject constructor(
             val service = YouTubeServiceManager.instance()
             val context = GlobalPreferences.context()
 
-            service.allowRestrictedVideos(context == null || !GeneralData.instance(context).isChildModeEnabled)
+            service.allowRestrictedVideos(context == null || !GeneralDataEntryPoint.from(context).isChildModeEnabled)
 
             return service.getMediaItemService().getFormatInfoObserve(videoId)
         }
@@ -646,7 +650,7 @@ class MediaServiceManager @Inject constructor(
             val service = YouTubeServiceManager.instance()
             val context = GlobalPreferences.context()
 
-            service.allowRestrictedVideos(context == null || !GeneralData.instance(context).isChildModeEnabled)
+            service.allowRestrictedVideos(context == null || !GeneralDataEntryPoint.from(context).isChildModeEnabled)
             val itemService = service.getMediaItemService()
 
             return Coroutines.fromCallableNow { itemService.getFormatInfo(videoId) }

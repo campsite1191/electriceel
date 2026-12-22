@@ -217,6 +217,8 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
     lateinit var appDialogPresenter: AppDialogPresenter
     @Inject
     lateinit var mPlayerData: PlayerData
+    @Inject
+    lateinit var generalData: GeneralData
     private var rowsAdapter: ArrayObjectAdapter? = null
     private lateinit var rowPresenter: CustomListRowPresenter
     private lateinit var cardPresenter: LongClickPresenter
@@ -489,7 +491,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
     }
 
     private fun isDpadUpRemapped(): Boolean {
-        val action = GeneralData.instance(context).getDpadUpDownAction()
+        val action = generalData.getDpadUpDownAction()
 
         return action == GeneralData.ACTION_SPEED_UP_DOWN || action == GeneralData.ACTION_VOLUME_UP_DOWN ||
             getPlayerTweaksData().isQuickSkipVideosAltEnabled || isDpadUpNextChapter()

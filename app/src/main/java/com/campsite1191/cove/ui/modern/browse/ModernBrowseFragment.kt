@@ -83,6 +83,7 @@ import kotlin.math.min
 @AndroidEntryPoint
 class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountChangeListener {
     @Inject lateinit var mainUIData: MainUIData
+    @Inject lateinit var generalData: GeneralData
     @Inject lateinit var searchPresenter: SearchPresenter
     @Inject lateinit var splashPresenter: SplashPresenter
     @Inject lateinit var mediaServiceManager: MediaServiceManager
@@ -1024,7 +1025,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
         shellState.accountVisible = !isChildMode && mainUIData.isTopButtonEnabled(MainUIData.TOP_BUTTON_BROWSE_ACCOUNTS)
         updateQuickToggle()
 
-        val clockEnabled = GeneralData.instance(context).isGlobalClockEnabled
+        val clockEnabled = generalData.isGlobalClockEnabled
         shellState.showClock = clockEnabled
 
         if (this::clockUpdater.isInitialized) {
@@ -1039,7 +1040,7 @@ class ModernBrowseFragment : Fragment(), BrowseView, ModernShellHost, AccountCha
     }
 
     private val isChildMode: Boolean
-        get() = GeneralData.instance(context).isChildModeEnabled
+        get() = generalData.isChildModeEnabled
 
     /**
      * As the classic title bar (see NavigateTitleView): shown while a filter has its quick toggle on, not in Child mode.

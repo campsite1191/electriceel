@@ -1,5 +1,7 @@
 package com.campsite1191.cove.manager;
 
+import com.campsite1191.cove.di.GeneralDataEntryPoint;
+
 import android.content.Context;
 
 import com.campsite1191.cove.di.PlaylistOrderKeeperEntryPoint;
@@ -45,7 +47,7 @@ public class PlaylistOrderKeeperTest {
     public void setUp() {
         mContext = RuntimeEnvironment.getApplication();
         GlobalPreferences.instance(mContext);
-        mGeneralData = GeneralData.instance(mContext);
+        mGeneralData = GeneralDataEntryPoint.from(mContext);
         mKeeper = PlaylistOrderKeeperEntryPoint.from(mContext);
         mKeeper.setForTesting((playlistId, playlistOrder) -> TestFlows.unit(() -> {
             mEvents.add("send " + playlistId + " " + playlistOrder);

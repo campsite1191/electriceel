@@ -1,5 +1,7 @@
 package com.campsite1191.cove.playback.ui.other
 
+import com.campsite1191.cove.di.GeneralDataEntryPoint
+
 import com.campsite1191.cove.di.PlayerDataEntryPoint
 
 import android.content.Context
@@ -89,7 +91,7 @@ open class VideoPlayerGlue(
     private val rewindAction = PlaybackControlsRow.RewindAction(context)
     private val actions = HashMap<Int, Action>()
     private val playerTweaksData = PlayerTweaksData.instance(getContext())
-    private val generalData = GeneralData.instance(getContext())
+    private val generalData = GeneralDataEntryPoint.from(getContext())
     private var previousAction = KeyEvent.ACTION_UP
 
     // A load started for an earlier video doesn't replace the avatar of the next one

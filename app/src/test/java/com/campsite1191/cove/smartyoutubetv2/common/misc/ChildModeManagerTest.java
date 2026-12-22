@@ -1,5 +1,7 @@
 package com.campsite1191.cove.manager;
 
+import com.campsite1191.cove.di.GeneralDataEntryPoint;
+
 import android.content.Context;
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
@@ -61,7 +63,7 @@ public class ChildModeManagerTest {
         // per application, so a stale context would resolve another manager than the one injected here.
         GlobalPreferences.sInstance = null;
         GlobalPreferences.instance(mContext);
-        mGeneralData = GeneralData.instance(mContext);
+        mGeneralData = GeneralDataEntryPoint.from(mContext);
         mGeneralData.setChildModeEnabled(true);
         mSubscriptions.put(ACCOUNT, Collections.singletonList(SUBSCRIBED));
         mSubscriptions.put(OTHER_ACCOUNT, Collections.singletonList(NOT_SUBSCRIBED));

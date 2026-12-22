@@ -49,6 +49,7 @@ class SplashPresenter @Inject constructor(
     // Lazy: created when the background tasks run, as before
     private val mBlockedChannelResolver: Lazy<BlockedChannelResolver>,
     private val mYTSignInPresenter: YTSignInPresenter,
+    private val mGeneralData: GeneralData,
 ) : BasePresenter<SplashView>(context) {
     private var mRunPerInstance = false
 
@@ -379,7 +380,7 @@ class SplashPresenter @Inject constructor(
 
         // NOTE: doesn't work very well. E.g. there's problems with focus or conflicts with 'boot to' section option.
         mIntentChain.add { intent ->
-            if (!GeneralData.instance(context).isSelectChannelSectionEnabled()) {
+            if (!mGeneralData.isSelectChannelSectionEnabled()) {
                 return@add false
             }
 
@@ -474,7 +475,7 @@ class SplashPresenter @Inject constructor(
         val isExternalIntent = !isATVIntent && !isTopViewVisible
 
         viewManager.enablePlayerOnlyMode(
-            (isATVIntent && GeneralData.instance(context).isReturnToLauncherEnabled()) || isExternalIntent
+            (isATVIntent && mGeneralData.isReturnToLauncherEnabled()) || isExternalIntent
         )
     }
 

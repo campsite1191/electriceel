@@ -1,5 +1,7 @@
 package com.campsite1191.cove.model
 
+import com.campsite1191.cove.di.GeneralDataEntryPoint
+
 import android.content.Context
 import android.util.Log
 import androidx.annotation.Nullable
@@ -1059,7 +1061,7 @@ class VideoGroup {
         }
 
         // Child mode off: no channel is hidden, so the manager isn't needed (it isn't in the graph of every caller)
-        if (!GeneralData.instance(context).isChildModeEnabled) {
+        if (!GeneralDataEntryPoint.from(context).isChildModeEnabled) {
             return false
         }
 

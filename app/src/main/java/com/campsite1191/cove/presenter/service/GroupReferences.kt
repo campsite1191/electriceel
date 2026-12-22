@@ -31,6 +31,7 @@ class GroupReferences @Inject constructor(
     appPrefs: AppPrefs,
     private val sidebarService: SidebarService,
     private val channelGroupService: ChannelGroupServiceWrapper,
+    private val generalData: GeneralData,
 ) : ProfileChangeListener {
     private val updateAction = Runnable { update() }
 
@@ -68,7 +69,7 @@ class GroupReferences @Inject constructor(
 
         val sectionIds = sidebarService.normalizeGroupIds(channelGroupId, playlistId)
 
-        GeneralData.instance(context).normalizeGroupIds(
+        generalData.normalizeGroupIds(
             channelGroupId,
             playlistId,
             sectionIds

@@ -1,5 +1,7 @@
 package com.campsite1191.cove.config.presenters.settings
 
+import com.campsite1191.cove.di.GeneralDataEntryPoint
+
 import android.content.Context
 import android.os.Build
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
@@ -41,7 +43,7 @@ import com.campsite1191.cove.di.MainUIDataEntryPoint
 
 class MainUISettingsPresenter private constructor(context: Context) : BasePresenter<Void>(context) {
     private val mMainUIData: MainUIData = MainUIDataEntryPoint.from(context)
-    private val mGeneralData: GeneralData = GeneralData.instance(context)
+    private val mGeneralData: GeneralData = GeneralDataEntryPoint.from(context)
     private val mDeArrowData: DeArrowData = DeArrowData.instance(context)
     private val mSidebarService: SidebarService = getSidebarService()
     private val mChannelGroupService: ChannelGroupServiceWrapper = ChannelGroupServiceWrapperEntryPoint.from(context)

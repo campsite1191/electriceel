@@ -7,6 +7,7 @@ import com.campsite1191.cove.di.MediaServiceEntryPoint
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeMediaItemService
 import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.coroutines.OnError
+import dagger.Lazy
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -27,7 +28,11 @@ import java.util.concurrent.ConcurrentHashMap
  * At most once per [RESEND_PERIOD_MS] for each account and playlist, so reopening or refreshing a playlist costs nothing.
  */
 @Singleton
-class PlaylistOrderKeeper @Inject constructor(@ApplicationContext private val mContext: Context) {
+class PlaylistOrderKeeper @Inject constructor(
+    @ApplicationContext private val mContext: Context,
+    // Lazy: AppPrefs asks for MediaServiceManager while being built, and GeneralData reads AppPrefs
+    private val mGeneralData: Lazy<GeneralData>,
+) {
     fun interface Sender {
         fun send(playlistId: String, playlistOrder: Int): Flow<Unit>
     }
@@ -91,7 +96,7 @@ class PlaylistOrderKeeper @Inject constructor(@ApplicationContext private val mC
             return null
         }
 
-        val playlistOrder = GeneralData.instance(mContext).getPlaylistOrder(playlistId)
+        val playlistOrder = mGeneralData.get().getPlaylistOrder(playlistId)
         val account = mAccountSource.getAccount()
 
         if (playlistOrder == -1 || account == null) {

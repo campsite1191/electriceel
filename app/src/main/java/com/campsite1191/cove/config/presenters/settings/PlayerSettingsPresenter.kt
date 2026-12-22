@@ -1,5 +1,7 @@
 package com.campsite1191.cove.config.presenters.settings
 
+import com.campsite1191.cove.di.GeneralDataEntryPoint
+
 import com.campsite1191.cove.di.PlayerDataEntryPoint
 
 import android.annotation.SuppressLint
@@ -38,7 +40,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
     private val mPlayerData: PlayerData = PlayerDataEntryPoint.from(context)
     private val mPlayerTweaksData: PlayerTweaksData = PlayerTweaksData.instance(context)
     private val mSearchData: SearchData = SearchData.instance(context)
-    private val mGeneralData: GeneralData = GeneralData.instance(context)
+    private val mGeneralData: GeneralData = GeneralDataEntryPoint.from(context)
     private val mSidebarService: SidebarService = getSidebarService()
     private val mMediaServiceData: MediaServiceData = MediaServiceData.instance()
     private var mRestartApp = false

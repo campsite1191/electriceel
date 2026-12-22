@@ -1,5 +1,7 @@
 package com.campsite1191.cove.config.presenters.settings
 
+import com.campsite1191.cove.di.GeneralDataEntryPoint
+
 import android.content.Context
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.R
@@ -21,7 +23,7 @@ import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
  * The Hide content card of the Content Filtering settings (was a part of General)
  */
 class HideContentSettingsPresenter private constructor(context: Context) : BasePresenter<Void>(context) {
-    private val mGeneralData: GeneralData = GeneralData.instance(context)
+    private val mGeneralData: GeneralData = GeneralDataEntryPoint.from(context)
     private val mMediaServiceData: MediaServiceData = MediaServiceData.instance()
     private val mHideContentData: HideContentData = HideContentData.instance(context)
 

@@ -1,5 +1,7 @@
 package com.campsite1191.cove.manager;
 
+import com.campsite1191.cove.di.GeneralDataEntryPoint;
+
 import android.content.Context;
 
 import com.campsite1191.cove.util.prefs.GlobalPreferences;
@@ -31,7 +33,7 @@ public class RestrictedVideosTest {
     public void setUp() {
         Context context = RuntimeEnvironment.getApplication();
         GlobalPreferences.instance(context);
-        mGeneralData = GeneralData.instance(context);
+        mGeneralData = GeneralDataEntryPoint.from(context);
     }
 
     @After

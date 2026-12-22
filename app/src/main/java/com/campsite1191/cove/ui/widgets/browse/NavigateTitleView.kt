@@ -1,5 +1,7 @@
 package com.campsite1191.cove.ui.widgets.browse
 
+import com.campsite1191.cove.di.GeneralDataEntryPoint
+
 import android.app.Activity
 import android.content.Context
 import android.graphics.Color
@@ -281,7 +283,7 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
         // Another account would leave Child mode (it's kept per account)
         isAccountViewEnabled = !isChildMode && mainUIData.isTopButtonEnabled(MainUIData.TOP_BUTTON_BROWSE_ACCOUNTS)
         isQuickToggleViewEnabled = isQuickToggleShown
-        isGlobalClockEnabled = GeneralData.instance(context).isGlobalClockEnabled
+        isGlobalClockEnabled = GeneralDataEntryPoint.from(context).isGlobalClockEnabled
 
         searchOrbView.visibility = if (isSearchOrbEnabled) View.VISIBLE else View.GONE
         accountView.visibility = if (isAccountViewEnabled) View.VISIBLE else View.GONE
@@ -420,7 +422,7 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
      * Turning it on or off changes the top buttons too (see GeneralSettingsPresenter.enableChildMode), so the buttons are updated
      */
     private val isChildMode: Boolean
-        get() = GeneralData.instance(context).isChildModeEnabled
+        get() = GeneralDataEntryPoint.from(context).isChildModeEnabled
 
     /**
      * Same orb and icon in all the states, the three lines of the quick toggles: with a single filter it toggles it, its state in the

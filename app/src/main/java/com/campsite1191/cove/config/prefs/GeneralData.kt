@@ -5,10 +5,14 @@ import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
 import com.campsite1191.cove.config.prefs.common.PendingSave
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.LinkedHashMap
 import java.util.function.Function
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class GeneralData private constructor(context: Context) : ProfileChangeListener {
+@Singleton
+class GeneralData @Inject constructor(@ApplicationContext context: Context) : ProfileChangeListener {
     private val prefs: AppPrefs = AppPrefs.instance(context)
     private var backupZipName: String? = null
     private var mAppExitShortcut = 0
@@ -599,11 +603,5 @@ class GeneralData private constructor(context: Context) : ProfileChangeListener 
         const val ACTION_SPEED_TOGGLE = 5
         const val ACTION_FAST_FORWARD_REWIND = 6
         const val ACTION_SEARCH = 7
-
-        private var instance: GeneralData? = null
-
-        @JvmStatic
-        fun instance(context: Context?): GeneralData =
-            instance ?: GeneralData(checkNotNull(context)).also { instance = it }
     }
 }

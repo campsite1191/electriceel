@@ -1,5 +1,7 @@
 package com.campsite1191.cove.presenter.base
 
+import com.campsite1191.cove.di.GeneralDataEntryPoint
+
 import android.view.KeyEvent
 import androidx.leanback.widget.Presenter
 import com.campsite1191.cove.util.helpers.KeyHelpers
@@ -18,7 +20,7 @@ abstract class LongClickPresenter : Presenter() {
      */
     override fun onBindViewHolder(viewHolder: ViewHolder, item: Any?) {
         if (longPressDisabled == null) {
-            longPressDisabled = GeneralData.instance(viewHolder.view.context).isOkButtonLongPressDisabled()
+            longPressDisabled = GeneralDataEntryPoint.from(viewHolder.view.context).isOkButtonLongPressDisabled()
         }
 
         viewHolder.view.setOnLongClickListener {

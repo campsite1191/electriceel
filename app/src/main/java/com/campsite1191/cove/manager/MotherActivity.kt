@@ -1,5 +1,7 @@
 package com.campsite1191.cove.manager
 
+import com.campsite1191.cove.di.GeneralDataEntryPoint
+
 import com.campsite1191.cove.di.PlayerDataEntryPoint
 
 import android.annotation.SuppressLint
@@ -79,7 +81,7 @@ open class MotherActivity : FragmentActivity() {
         Log.d(TAG, String.format("Starting %s...", javaClass.simpleName))
 
         mIsOculusQuestFixEnabled = PlayerTweaksData.instance(this).isOculusQuestFixEnabled()
-        mIsFullscreenModeEnabled = GeneralData.instance(this).isFullscreenModeEnabled()
+        mIsFullscreenModeEnabled = GeneralDataEntryPoint.from(this).isFullscreenModeEnabled()
 
         sInstances.add(this)
 
@@ -507,7 +509,7 @@ open class MotherActivity : FragmentActivity() {
     //    super.setTheme(resid);
     //
     //    // No way to do this programmatically!
-    //    if (!GeneralData.instance(this).isFullscreenModeEnabled()) {
+    //    if (!GeneralDataEntryPoint.from(this).isFullscreenModeEnabled()) {
     //        super.setTheme(R.style.FitSystemWindows);
     //    }
     //}
@@ -517,7 +519,7 @@ open class MotherActivity : FragmentActivity() {
     }
 
     protected open fun getGeneralData(): GeneralData {
-        return GeneralData.instance(this)
+        return GeneralDataEntryPoint.from(this)
     }
 
     protected open fun getPlayerTweaksData(): PlayerTweaksData {

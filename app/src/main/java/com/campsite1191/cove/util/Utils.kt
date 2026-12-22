@@ -1,5 +1,7 @@
 package com.campsite1191.cove.util
 
+import com.campsite1191.cove.di.GeneralDataEntryPoint
+
 import com.campsite1191.cove.di.PlayerDataEntryPoint
 
 import android.annotation.SuppressLint
@@ -1179,7 +1181,7 @@ class Utils {
 
         @JvmStatic
         fun updateTooltip(context: Context, tooltip: String): String {
-            return if (GeneralData.instance(context).isFirstUseTooltipEnabled()) {
+            return if (GeneralDataEntryPoint.from(context).isFirstUseTooltipEnabled()) {
                 String.format("%s (%s)", tooltip, context.getString(R.string.long_press_for_options))
             } else {
                 tooltip
@@ -1483,7 +1485,7 @@ class Utils {
             PlayerDataEntryPoint.from(context).persistNow()
             PlayerTweaksData.instance(context).persistNow()
             MainUIDataEntryPoint.from(context).persistNow()
-            GeneralData.instance(context).persistNow()
+            GeneralDataEntryPoint.from(context).persistNow()
             val mediaServiceData = MediaServiceData.instance()
             mediaServiceData.persistNow()
             BlockedChannelData.instance(context).persistNow()

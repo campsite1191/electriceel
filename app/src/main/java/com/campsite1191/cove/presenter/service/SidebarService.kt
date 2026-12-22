@@ -18,6 +18,7 @@ import javax.inject.Singleton
 class SidebarService @Inject constructor(
     @ApplicationContext appContext: Context,
     private val prefs: AppPrefs,
+    private val generalData: GeneralData,
 ) : ProfileChangeListener {
     private val context: Context = appContext.applicationContext
     private var pinnedItems: MutableList<Video?> = mutableListOf()
@@ -367,7 +368,7 @@ class SidebarService @Inject constructor(
             return
         }
 
-        val oldPinnedItems = GeneralData.instance(context).getOldPinnedItems()
+        val oldPinnedItems = generalData.getOldPinnedItems()
 
         if (!oldPinnedItems.isNullOrEmpty()) {
             pinnedItems = ArrayList<Video?>(oldPinnedItems)

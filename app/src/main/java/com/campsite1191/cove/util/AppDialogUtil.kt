@@ -1,5 +1,7 @@
 package com.campsite1191.cove.util
 
+import com.campsite1191.cove.di.GeneralDataEntryPoint
+
 import com.campsite1191.cove.di.PlayerDataEntryPoint
 
 import android.annotation.TargetApi
@@ -983,8 +985,8 @@ class AppDialogUtil private constructor() {
                     if (itemService.isKeptOnDevice(playlistInfo)) context.getString(R.string.on_this_device) else null,
                     { item ->
                         addRemoveFromPlaylist(context, video, callback, playlistInfo, item.isSelected())
-                        GeneralData.instance(context).setLastPlaylistId(playlistInfo.playlistId)
-                        GeneralData.instance(context).setLastPlaylistTitle(playlistInfo.title)
+                        GeneralDataEntryPoint.from(context).setLastPlaylistId(playlistInfo.playlistId)
+                        GeneralDataEntryPoint.from(context).setLastPlaylistTitle(playlistInfo.title)
                     },
                     isSelected
                 )
@@ -1118,7 +1120,7 @@ class AppDialogUtil private constructor() {
         fun showPlaylistOrderDialog(context: Context, playlistId: String?, onClose: Runnable?) {
             val dialogPresenter = AppDialogEntryPoint.from(context)
 
-            val generalData = GeneralData.instance(context)
+            val generalData = GeneralDataEntryPoint.from(context)
 
             val options: MutableList<OptionItem> = ArrayList()
 

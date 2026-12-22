@@ -1,5 +1,7 @@
 package com.campsite1191.cove.presenter.dialogs;
 
+import com.campsite1191.cove.di.GeneralDataEntryPoint;
+
 import android.content.Context;
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
@@ -132,7 +134,7 @@ public class QuickTogglePresenterTest {
     @Test
     public void notificationsAloneDontEnableTheWatchedToggle() {
         MediaServiceData.instance().setWatchedQuickToggleEnabled(true);
-        GeneralData.instance(getContext()).setHideWatchedFromNotificationsEnabled(true);
+        GeneralDataEntryPoint.from(getContext()).setHideWatchedFromNotificationsEnabled(true);
 
         assertFalse(getPresenter().isToggleEnabled(QuickTogglePresenter.TOGGLE_WATCHED));
     }
@@ -267,7 +269,7 @@ public class QuickTogglePresenterTest {
         hideContentData.setWatchedQuickToggleEnabled(false);
         hideContentData.setWatchedQuickToggleHiding(false);
         disableWatchedOptions();
-        GeneralData.instance(context).setHideWatchedFromNotificationsEnabled(false);
+        GeneralDataEntryPoint.from(context).setHideWatchedFromNotificationsEnabled(false);
     }
 
     private static void disableWatchedOptions() {

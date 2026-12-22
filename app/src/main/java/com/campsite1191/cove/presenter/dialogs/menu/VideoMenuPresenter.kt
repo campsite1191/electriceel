@@ -71,6 +71,7 @@ class VideoMenuPresenter @Inject constructor(
     private val serviceManager: MediaServiceManager,
     private val aiSListReportPresenter: AiSListReportPresenter,
     private val collaboratorsPresenter: CollaboratorsPresenter,
+    private val generalData: GeneralData,
 ) : BaseMenuPresenter(context) {
     private var notInterestedAction: Job? = null
     private var subscribeAction: Job? = null
@@ -348,8 +349,8 @@ class VideoMenuPresenter @Inject constructor(
             return
         }
 
-        val playlistId = GeneralData.instance(context).getLastPlaylistId()
-        val playlistTitle = GeneralData.instance(context).getLastPlaylistTitle()
+        val playlistId = generalData.getLastPlaylistId()
+        val playlistTitle = generalData.getLastPlaylistTitle()
 
         if (playlistId == null || playlistTitle == null) {
             return

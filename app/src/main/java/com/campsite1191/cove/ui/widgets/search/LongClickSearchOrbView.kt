@@ -1,5 +1,7 @@
 package com.campsite1191.cove.ui.widgets.search
 
+import com.campsite1191.cove.di.GeneralDataEntryPoint
+
 import android.content.Context
 import android.util.AttributeSet
 import android.view.View
@@ -23,7 +25,7 @@ class LongClickSearchOrbView : SearchOrbView, View.OnLongClickListener {
 
     override fun onClick(view: View) {
         // MOD: Disable short click if corresponding option enabled
-        if (!GeneralData.instance(context).isOkButtonLongPressDisabled()) {
+        if (!GeneralDataEntryPoint.from(context).isOkButtonLongPressDisabled()) {
             super.onClick(view)
         } else {
             longClickListener?.onLongClick(view)

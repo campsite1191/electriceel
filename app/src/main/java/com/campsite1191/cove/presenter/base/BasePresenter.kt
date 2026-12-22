@@ -1,5 +1,7 @@
 package com.campsite1191.cove.presenter.base
 
+import com.campsite1191.cove.di.GeneralDataEntryPoint
+
 import android.app.Activity
 import android.content.Context
 import android.view.View
@@ -222,7 +224,7 @@ abstract class BasePresenter<T>(context: Context?) : Presenter<T> {
 
     protected fun getMainUIData(): MainUIData = MainUIDataEntryPoint.from(context)
 
-    protected fun getGeneralData(): GeneralData = GeneralData.instance(context)
+    protected fun getGeneralData(): GeneralData = GeneralDataEntryPoint.from(context)
 
     protected fun getSearchData(): SearchData = SearchData.instance(context)
 

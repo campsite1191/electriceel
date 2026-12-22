@@ -3,6 +3,7 @@ package com.campsite1191.cove.presenter.service;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.model.Video;
 import com.campsite1191.cove.config.prefs.AppPrefs;
+import com.campsite1191.cove.di.GeneralDataEntryPoint;
 import com.campsite1191.cove.util.Utils;
 
 import org.junit.After;
@@ -255,7 +256,11 @@ public class SidebarServiceTest {
 
     private static SidebarService getService() {
         if (mService == null) {
-            mService = new SidebarService(RuntimeEnvironment.getApplication(), AppPrefs.instance(RuntimeEnvironment.getApplication()));
+            mService = new SidebarService(
+                RuntimeEnvironment.getApplication(),
+                AppPrefs.instance(RuntimeEnvironment.getApplication()),
+                GeneralDataEntryPoint.from(RuntimeEnvironment.getApplication())
+            );
         }
         return mService;
     }

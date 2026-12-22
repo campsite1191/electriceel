@@ -35,6 +35,7 @@ import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 class ChildModeManager @Inject constructor(
     @ApplicationContext private val mContext: Context,
     private val mMediaServiceManager: MediaServiceManager,
+    private val mGeneralData: GeneralData,
 ) {
     private var mLoader: Loader = Loader {
         YouTubeServiceManager.instance().getContentService().getSubscribedChannelIdsObserve()
@@ -109,7 +110,7 @@ class ChildModeManager @Inject constructor(
 
     private fun isChecked(channelId: String?): Boolean =
         channelId != null && (channelId.startsWith(CHANNEL_ID_PREFIX) || channelId.startsWith(HANDLE_PREFIX))
-                && GeneralData.instance(mContext).isChildModeEnabled
+                && mGeneralData.isChildModeEnabled
 
     private fun contains(channelId: String?): Boolean {
         val snapshot = getSnapshot(mAccountSource.getAccount())

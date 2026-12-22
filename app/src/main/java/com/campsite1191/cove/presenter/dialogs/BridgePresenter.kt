@@ -1,5 +1,7 @@
 package com.campsite1191.cove.presenter.dialogs
 
+import com.campsite1191.cove.di.GeneralDataEntryPoint
+
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -23,7 +25,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 abstract class BridgePresenter(context: Context) : BasePresenter<Void>(context), MotherActivity.OnResult {
-    private val generalData = GeneralData.instance(context)
+    private val generalData = GeneralDataEntryPoint.from(context)
     private var removeOldApkFirst = false
     private var bridgePath: String? = null
     private var forceInstall = false

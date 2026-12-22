@@ -1,5 +1,7 @@
 package com.campsite1191.cove.playback.models.controllers
 
+import com.campsite1191.cove.di.GeneralDataEntryPoint
+
 import android.text.TextUtils
 import android.util.Log
 import android.util.Pair
@@ -816,7 +818,7 @@ open class SuggestionsController(
 
         var suggestRows = -1
 
-        if (GeneralData.instance(getContext()).isChildModeEnabled || getPlayerTweaksData().isSuggestionsDisabled()) {
+        if (GeneralDataEntryPoint.from(getContext()).isChildModeEnabled || getPlayerTweaksData().isSuggestionsDisabled()) {
             suggestRows = if (video.hasPlaylist()) 1 else 0
         }
 
