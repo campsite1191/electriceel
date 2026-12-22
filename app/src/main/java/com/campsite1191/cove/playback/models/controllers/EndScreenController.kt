@@ -10,6 +10,7 @@ import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.BasePlayerController
 import com.campsite1191.cove.view.PlaybackView
 import com.campsite1191.cove.config.prefs.EndScreenData
+import com.campsite1191.cove.di.EndScreenDataEntryPoint
 import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
 import com.campsite1191.cove.util.Utils
 import kotlinx.coroutines.Job
@@ -38,7 +39,7 @@ class EndScreenController : BasePlayerController(), OnDataChange {
     private var mFetchAction: Job? = null
 
     override fun onInit() {
-        mData = EndScreenData.instance(getContext())
+        mData = EndScreenDataEntryPoint.from(getContext())
         mData?.setOnChange(this)
     }
 

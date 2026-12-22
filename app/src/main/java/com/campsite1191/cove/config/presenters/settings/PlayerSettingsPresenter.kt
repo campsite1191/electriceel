@@ -30,6 +30,7 @@ import com.campsite1191.cove.config.prefs.MusicAutoplayData
 import com.campsite1191.cove.config.prefs.PlayerButtons
 import com.campsite1191.cove.config.prefs.PlayerClockData
 import com.campsite1191.cove.config.prefs.PlayerData
+import com.campsite1191.cove.di.EndScreenDataEntryPoint
 import com.campsite1191.cove.di.MusicAutoplayDataEntryPoint
 import com.campsite1191.cove.di.InfoCardDataEntryPoint
 import com.campsite1191.cove.di.PlayerClockDataEntryPoint
@@ -279,7 +280,7 @@ class PlayerSettingsPresenter private constructor(context: Context) : BasePresen
             )
         )
 
-        val endScreenData: EndScreenData = EndScreenData.instance(context)
+        val endScreenData: EndScreenData = EndScreenDataEntryPoint.from(context)
         options.add(
             UiOptionItem.from(
                 context!!.getString(R.string.player_end_screen),
