@@ -5,6 +5,7 @@ import com.campsite1191.cove.R
 import com.campsite1191.cove.model.SettingsItem
 import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
+import com.campsite1191.cove.di.AutoFrameRateSettingsPresenterEntryPoint
 import com.campsite1191.cove.di.SettingsCardsEntryPoint
 import com.campsite1191.cove.di.PlayerSettingsPresenterEntryPoint
 import com.campsite1191.cove.di.SubtitleSettingsPresenterEntryPoint
@@ -27,6 +28,7 @@ class PlayerSectionSettingsPresenter private constructor(context: Context) :
         val items = mutableListOf<SettingsItem>()
         val playerSettingsPresenter = PlayerSettingsPresenterEntryPoint.from(context)
         val subtitleSettingsPresenter = SubtitleSettingsPresenterEntryPoint.from(context)
+        val autoFrameRateSettingsPresenter = AutoFrameRateSettingsPresenterEntryPoint.from(context)
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_general),
@@ -53,9 +55,9 @@ class PlayerSectionSettingsPresenter private constructor(context: Context) :
         items.add(
             SettingsItem(
                 context.getString(R.string.auto_frame_rate),
-                Runnable { AutoFrameRateSettingsPresenter.instance(context!!).show() },
+                Runnable { autoFrameRateSettingsPresenter.show() },
                 R.drawable.settings_afr
-            ).setPanel(settingsPanel { rows -> AutoFrameRateSettingsPresenter.instance(context!!).appendRows(rows) })
+            ).setPanel(settingsPanel { rows -> autoFrameRateSettingsPresenter.appendRows(rows) })
                 .setDescription(context.getString(R.string.card_desc_auto_frame_rate)).setRebuildable()
         )
         items.add(

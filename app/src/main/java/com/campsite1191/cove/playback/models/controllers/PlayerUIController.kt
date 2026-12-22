@@ -37,7 +37,7 @@ import com.campsite1191.cove.presenter.dialogs.CollaboratorsPresenter
 import com.campsite1191.cove.di.CollaboratorsPresenterEntryPoint
 import com.campsite1191.cove.di.VideoMenuPresenterEntryPoint
 import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter.VideoMenuCallback
-import com.campsite1191.cove.config.presenters.settings.AutoFrameRateSettingsPresenter
+import com.campsite1191.cove.di.AutoFrameRateSettingsPresenterEntryPoint
 import com.campsite1191.cove.playback.exoplayer.other.StyledCaptions
 import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
 import com.campsite1191.cove.playback.exoplayer.selector.track.SubtitleTrack
@@ -1090,7 +1090,7 @@ open class PlayerUIController : BasePlayerController() {
         } else if (buttonId == R.id.action_sound_off) {
             showSoundOffDialog()
         } else if (buttonId == R.id.action_afr) {
-            AutoFrameRateSettingsPresenter.instance(getContext()!!).show {
+            AutoFrameRateSettingsPresenterEntryPoint.from(getContext()).show {
                 applyAfr(if (getPlayerData().isAfrEnabled) PlayerUI.BUTTON_OFF else PlayerUI.BUTTON_ON)
             }
         } else if (buttonId == R.id.action_repeat) {

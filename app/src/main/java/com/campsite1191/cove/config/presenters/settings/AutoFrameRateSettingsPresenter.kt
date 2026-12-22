@@ -1,19 +1,23 @@
 package com.campsite1191.cove.config.presenters.settings
 
-import com.campsite1191.cove.di.PlayerDataEntryPoint
-
 import android.content.Context
 import com.campsite1191.cove.R
+import com.campsite1191.cove.config.prefs.PlayerData
+import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
 import com.campsite1191.cove.playback.models.controllers.AutoFrameRateController
 import com.campsite1191.cove.playback.models.ui.OptionCategory
-import com.campsite1191.cove.di.AppDialogEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
-import com.campsite1191.cove.config.prefs.PlayerData
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class AutoFrameRateSettingsPresenter(context: Context) : BasePresenter<Void>(context) {
-    private val mPlayerData: PlayerData = PlayerDataEntryPoint.from(context!!)
+@Singleton
+class AutoFrameRateSettingsPresenter @Inject constructor(
+    @ApplicationContext context: Context,
+    private val mPlayerData: PlayerData,
+) : BasePresenter<Void>(context) {
 
     fun show() {
         show {}
@@ -56,10 +60,5 @@ class AutoFrameRateSettingsPresenter(context: Context) : BasePresenter<Void>(con
     private fun appendAutoFrameRateModesCategory(settingsPresenter: SettingsRows) {
         val category: OptionCategory = AutoFrameRateController.createAutoFrameRateModesCategory(context!!)
         settingsPresenter.appendCategory(category)
-    }
-
-    companion object {
-        @JvmStatic
-        fun instance(context: Context): AutoFrameRateSettingsPresenter = AutoFrameRateSettingsPresenter(context)
     }
 }
