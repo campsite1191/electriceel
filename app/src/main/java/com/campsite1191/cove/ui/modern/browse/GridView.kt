@@ -471,7 +471,10 @@ private fun GridContent(section: GridView) {
             }
 
             // Stable keys for the items: an index would hand one video's state to another when the grid changes
-            val keys = remember(state.videos) { videoKeys(state.videos) }
+            // One snapshot for the keys and the items: the state can change while the grid composes, and
+            // a key lambda left from another frame would index past its keys (IndexOutOfBoundsException)
+            val videos = state.videos
+            val keys = remember(videos) { videoKeys(videos) }
             LazyVerticalGrid(
                 columns = GridCells.Fixed(columns),
                 state = gridState,
@@ -481,10 +484,10 @@ private fun GridContent(section: GridView) {
                 modifier = Modifier.fillMaxSize(),
             ) {
                 items(
-                    count = state.videos.size,
+                    count = videos.size,
                     key = { index -> keys[index] },
                 ) { index ->
-                    val video = state.videos[index]
+                    val video = videos[index]
                     val requester = remember(index) { FocusRequester() }
                     val isTarget = focusRequest?.index == index
 

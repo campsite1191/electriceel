@@ -419,7 +419,9 @@ private fun ChannelsContent(section: ChannelsView) {
     val itemRadius = dimenDp(R.dimen.rail_item_radius)
 
     // Stable keys: an index would hand one channel's state to another when the list changes
-    val keys = remember(state.channels) { videoKeys(state.channels) }
+    // One snapshot for the keys and the items (see GridView)
+    val channels = state.channels
+    val keys = remember(channels) { videoKeys(channels) }
 
     LaunchedEffect(scrollRequest) {
         val request = scrollRequest ?: return@LaunchedEffect
@@ -433,7 +435,7 @@ private fun ChannelsContent(section: ChannelsView) {
         modifier = Modifier.fillMaxSize(),
     ) {
         itemsIndexed(
-            items = state.channels,
+            items = channels,
             key = { index, _ -> keys[index] },
         ) { index, channel ->
             val requester = remember(index) { FocusRequester() }

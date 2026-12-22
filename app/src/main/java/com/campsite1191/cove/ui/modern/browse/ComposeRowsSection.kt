@@ -361,7 +361,9 @@ private fun ShelfRow(
     fun dimenDp(id: Int): Dp = with(density) { resources.getDimension(id).toDp() }
     val listState = rememberLazyListState()
     // Stable keys for the items: an index would hand one video's state to another when the shelf changes
-    val keys = remember(shelf.videos) { videoKeys(shelf.videos) }
+    // One snapshot for the keys and the items (see GridView)
+    val shelfVideos = shelf.videos
+    val keys = remember(shelfVideos) { videoKeys(shelfVideos) }
     var focusedItemIndex by remember { mutableStateOf(-1) }
 
     val contentLeft = with(density) { section.contentLeft.toDp() }
@@ -421,7 +423,7 @@ private fun ShelfRow(
                 .padding(start = viewportStart),
         ) {
             itemsIndexed(
-                items = shelf.videos,
+                items = shelfVideos,
                 key = { index, _ -> keys[index] },
             ) { itemIndex, video ->
                 val kindOfVideo = LegacyCard.kindOf(video)
