@@ -1,7 +1,5 @@
 package com.campsite1191.cove.config.presenters.settings
 
-import com.campsite1191.cove.di.GeneralDataEntryPoint
-
 import android.content.Context
 import android.os.Build
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
@@ -21,12 +19,10 @@ import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.di.BrowseEntryPoint
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.presenter.dialogs.menu.providers.ContextMenuManager
-import com.campsite1191.cove.di.ChannelGroupServiceWrapperEntryPoint
 import com.campsite1191.cove.presenter.dialogs.menu.providers.channelgroup.ChannelGroupServiceWrapper
 import com.campsite1191.cove.presenter.service.SidebarService
 import com.campsite1191.cove.manager.MotherActivity
 import com.campsite1191.cove.config.prefs.DeArrowData
-import com.campsite1191.cove.di.DeArrowDataEntryPoint
 import com.campsite1191.cove.di.ExploreTopicsDataEntryPoint
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.HomeRowsData
@@ -40,16 +36,20 @@ import com.campsite1191.cove.util.ClickbaitRemover
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import java.util.HashMap
 import java.util.HashSet
-import com.campsite1191.cove.di.MainUIDataEntryPoint
-import com.campsite1191.cove.di.HomeRowsDataEntryPoint
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class MainUISettingsPresenter private constructor(context: Context) : BasePresenter<Void>(context) {
-    private val mMainUIData: MainUIData = MainUIDataEntryPoint.from(context)
-    private val mHomeRowsData: HomeRowsData = HomeRowsDataEntryPoint.from(context)
-    private val mGeneralData: GeneralData = GeneralDataEntryPoint.from(context)
-    private val mDeArrowData: DeArrowData = DeArrowDataEntryPoint.from(context)
-    private val mSidebarService: SidebarService = getSidebarService()
-    private val mChannelGroupService: ChannelGroupServiceWrapper = ChannelGroupServiceWrapperEntryPoint.from(context)
+@Singleton
+class MainUISettingsPresenter @Inject constructor(
+    @ApplicationContext context: Context,
+    private val mMainUIData: MainUIData,
+    private val mHomeRowsData: HomeRowsData,
+    private val mGeneralData: GeneralData,
+    private val mDeArrowData: DeArrowData,
+    private val mSidebarService: SidebarService,
+    private val mChannelGroupService: ChannelGroupServiceWrapper,
+) : BasePresenter<Void>(context) {
     private var mRestartApp = false
     private val mOnFinish = Runnable {
         if (mRestartApp) {
@@ -1243,9 +1243,6 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
     }
 
     companion object {
-        @JvmStatic
-        fun instance(context: Context): MainUISettingsPresenter = MainUISettingsPresenter(context)
-
         private fun getHomeRowKindTitle(kind: Int): Int = when (kind) {
             MediaGroup.ROW_KIND_RECOMMENDED -> R.string.recommended
             MediaGroup.ROW_KIND_RECENTLY_UPLOADED -> R.string.recently_uploaded

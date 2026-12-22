@@ -5,6 +5,7 @@ import com.campsite1191.cove.R
 import com.campsite1191.cove.model.SettingsItem
 import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
+import com.campsite1191.cove.di.MainUISettingsPresenterEntryPoint
 import com.campsite1191.cove.di.SettingsCardsEntryPoint
 import com.campsite1191.cove.presenter.SettingsCardsPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
@@ -24,6 +25,7 @@ class MainUISectionSettingsPresenter private constructor(context: Context) :
 
     override fun getItems(context: Context): List<SettingsItem> {
         val items = mutableListOf<SettingsItem>()
+        val mainUISettingsPresenter = MainUISettingsPresenterEntryPoint.from(context)
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_general),
@@ -35,9 +37,9 @@ class MainUISectionSettingsPresenter private constructor(context: Context) :
         items.add(
             SettingsItem(
                 context.getString(R.string.color_scheme),
-                Runnable { MainUISettingsPresenter.instance(context!!).showColors() },
+                Runnable { mainUISettingsPresenter.showColors() },
                 R.drawable.settings_color_scheme
-            ).setPanel(settingsPanel { rows -> MainUISettingsPresenter.instance(context!!).appendColorsRows(rows) }).setRebuildable()
+            ).setPanel(settingsPanel { rows -> mainUISettingsPresenter.appendColorsRows(rows) }).setRebuildable()
         )
         items.add(
             SettingsItem(
@@ -50,16 +52,16 @@ class MainUISectionSettingsPresenter private constructor(context: Context) :
         items.add(
             SettingsItem(
                 context.getString(R.string.header_home),
-                Runnable { MainUISettingsPresenter.instance(context!!).showHome() },
+                Runnable { mainUISettingsPresenter.showHome() },
                 R.drawable.settings_home_rows
-            ).setPanel(settingsPanel { rows -> MainUISettingsPresenter.instance(context!!).appendHomeRows(rows) }).setRebuildable()
+            ).setPanel(settingsPanel { rows -> mainUISettingsPresenter.appendHomeRows(rows) }).setRebuildable()
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.sidebar),
-                Runnable { MainUISettingsPresenter.instance(context!!).showSidebar() },
+                Runnable { mainUISettingsPresenter.showSidebar() },
                 R.drawable.settings_sections
-            ).setPanel(settingsPanel { rows -> MainUISettingsPresenter.instance(context!!).appendSidebarRows(rows) }).setRebuildable()
+            ).setPanel(settingsPanel { rows -> mainUISettingsPresenter.appendSidebarRows(rows) }).setRebuildable()
         )
 
         return items

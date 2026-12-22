@@ -5,6 +5,7 @@ import com.campsite1191.cove.R
 import com.campsite1191.cove.model.SettingsItem
 import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.model.SettingsRows
+import com.campsite1191.cove.di.MainUISettingsPresenterEntryPoint
 import com.campsite1191.cove.di.SettingsCardsEntryPoint
 import com.campsite1191.cove.presenter.SettingsCardsPresenter
 import com.campsite1191.cove.presenter.base.BasePresenter
@@ -24,61 +25,62 @@ class MainUIGeneralSettingsPresenter private constructor(context: Context) :
 
     override fun getItems(context: Context): List<SettingsItem> {
         val items = mutableListOf<SettingsItem>()
+        val mainUISettingsPresenter = MainUISettingsPresenterEntryPoint.from(context)
         items.add(
             SettingsItem(
                 context.getString(R.string.context_menu),
-                Runnable { MainUISettingsPresenter.instance(context!!).showContextMenuItems() },
+                Runnable { mainUISettingsPresenter.showContextMenuItems() },
                 R.drawable.settings_context_menu
-            ).setPanel(settingsPanel { rows -> MainUISettingsPresenter.instance(context!!).appendContextMenuItemsRows(rows) })
+            ).setPanel(settingsPanel { rows -> mainUISettingsPresenter.appendContextMenuItemsRows(rows) })
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_buttons_options),
-                Runnable { MainUISettingsPresenter.instance(context!!).showButtons() },
+                Runnable { mainUISettingsPresenter.showButtons() },
                 R.drawable.settings_top_buttons
-            ).setPanel(settingsPanel { rows -> MainUISettingsPresenter.instance(context!!).appendButtonsRows(rows) })
+            ).setPanel(settingsPanel { rows -> mainUISettingsPresenter.appendButtonsRows(rows) })
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_cards_options),
-                Runnable { MainUISettingsPresenter.instance(context!!).showCards() },
+                Runnable { mainUISettingsPresenter.showCards() },
                 R.drawable.settings_cards
-            ).setPanel(settingsPanel { rows -> MainUISettingsPresenter.instance(context!!).appendCardsRows(rows) })
+            ).setPanel(settingsPanel { rows -> mainUISettingsPresenter.appendCardsRows(rows) })
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_time_options),
-                Runnable { MainUISettingsPresenter.instance(context!!).showTime() },
+                Runnable { mainUISettingsPresenter.showTime() },
                 R.drawable.settings_time
-            ).setPanel(settingsPanel { rows -> MainUISettingsPresenter.instance(context!!).appendTimeRows(rows) })
+            ).setPanel(settingsPanel { rows -> mainUISettingsPresenter.appendTimeRows(rows) })
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_channels_options),
-                Runnable { MainUISettingsPresenter.instance(context!!).showChannels() },
+                Runnable { mainUISettingsPresenter.showChannels() },
                 R.drawable.settings_channels
-            ).setPanel(settingsPanel { rows -> MainUISettingsPresenter.instance(context!!).appendChannelsRows(rows) })
+            ).setPanel(settingsPanel { rows -> mainUISettingsPresenter.appendChannelsRows(rows) })
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_sort_options),
-                Runnable { MainUISettingsPresenter.instance(context!!).showSorting() },
+                Runnable { mainUISettingsPresenter.showSorting() },
                 R.drawable.settings_sort
-            ).setPanel(settingsPanel { rows -> MainUISettingsPresenter.instance(context!!).appendSortingRows(rows) })
+            ).setPanel(settingsPanel { rows -> mainUISettingsPresenter.appendSortingRows(rows) })
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_misc_options),
-                Runnable { MainUISettingsPresenter.instance(context!!).showMisc() },
+                Runnable { mainUISettingsPresenter.showMisc() },
                 R.drawable.settings_misc
-            ).setPanel(settingsPanel { rows -> MainUISettingsPresenter.instance(context!!).appendMiscRows(rows) })
+            ).setPanel(settingsPanel { rows -> mainUISettingsPresenter.appendMiscRows(rows) })
         )
         items.add(
             SettingsItem(
                 context.getString(R.string.settings_scale_options),
-                Runnable { MainUISettingsPresenter.instance(context!!).showScale() },
+                Runnable { mainUISettingsPresenter.showScale() },
                 R.drawable.settings_ui_scale
-            ).setPanel(settingsPanel { rows -> MainUISettingsPresenter.instance(context!!).appendScaleRows(rows) })
+            ).setPanel(settingsPanel { rows -> mainUISettingsPresenter.appendScaleRows(rows) })
         )
 
         // Each card only builds its panel: shown again unseen when settings change under it (see SettingsItem.setRebuildable)
