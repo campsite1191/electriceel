@@ -23,6 +23,7 @@ class ChannelGroupServiceWrapper @Inject constructor(
     @ApplicationContext context: Context,
     private val prefs: AppPrefs,
     private val service: ChannelGroupService,
+    private val homeRowsData: HomeRowsData,
 ) : ProfileChangeListener {
     private val context: Context = context
 
@@ -87,7 +88,7 @@ class ChannelGroupServiceWrapper @Inject constructor(
         onGroupsChanged()
 
         if (group != null) {
-            HomeRowsData.instance(context).removeChannelGroup(group.id)
+            homeRowsData.removeChannelGroup(group.id)
         }
     }
 

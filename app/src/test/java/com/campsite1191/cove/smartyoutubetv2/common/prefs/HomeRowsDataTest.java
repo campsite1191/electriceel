@@ -1,9 +1,11 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.di.HomeRowsDataEntryPoint;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.util.helpers.Helpers;
 import com.campsite1191.cove.config.prefs.HomeRowsData.Row;
 import com.campsite1191.cove.util.Utils;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
 
 import org.junit.After;
 import org.junit.Before;
@@ -34,12 +36,16 @@ public class HomeRowsDataTest {
 
     @Before
     public void setUp() {
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
+        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
         getPrefs().onAccountChanged(null); // the anonymous account
         TestAccounts.clearSaved(getPrefs(), HomeRowsData.HOME_ROWS_DATA);
         // YouTube's rows only, as the tests of the order and the added rows expect. The fresh install defaults are in their test.
         getPrefs().setProfileData(HomeRowsData.HOME_ROWS_DATA,
                 Helpers.mergeData(Helpers.mergeList(Collections.singletonList(Row.youTube()))));
-        HomeRowsData.resetInstanceForTesting();
+        getData().onProfileChanged();
     }
 
     @After
@@ -47,7 +53,7 @@ public class HomeRowsDataTest {
         Utils.sHandler.removeCallbacksAndMessages(null);
         getPrefs().onAccountChanged(null);
         TestAccounts.clearSaved(getPrefs(), HomeRowsData.HOME_ROWS_DATA);
-        HomeRowsData.resetInstanceForTesting();
+        getData().onProfileChanged();
     }
 
     @Test
@@ -68,7 +74,7 @@ public class HomeRowsDataTest {
     @Test
     public void freshInstallHasSubscriptionsAboveYouTubeAndTopChannelsHidden() {
         TestAccounts.clearSaved(getPrefs(), HomeRowsData.HOME_ROWS_DATA);
-        HomeRowsData.resetInstanceForTesting();
+        getData().onProfileChanged();
 
         HomeRowsData data = getData();
 
@@ -238,7 +244,7 @@ public class HomeRowsDataTest {
 
         assertEquals(Arrays.asList(Row.youTube(), Row.subscriptions(), Row.channel("UCfirst", null)), data.getRows());
 
-        HomeRowsData.resetInstanceForTesting();
+        getData().onProfileChanged();
 
         assertEquals(Arrays.asList(Row.youTube(), Row.subscriptions(), Row.channel("UCfirst", null)), getData().getRows());
     }
@@ -291,7 +297,7 @@ public class HomeRowsDataTest {
         // Not as YouTube shows it anymore
         assertFalse(data.isDefault());
 
-        HomeRowsData.resetInstanceForTesting();
+        getData().onProfileChanged();
 
         assertEquals(new java.util.HashSet<>(Arrays.asList(MediaGroup.ROW_KIND_SHORTS, MediaGroup.ROW_KIND_NONE)), getData().getHiddenKinds());
 
@@ -312,7 +318,7 @@ public class HomeRowsDataTest {
         data.moveRow(Row.youTube(), 0);
         List<Row> rows = data.getRows();
 
-        HomeRowsData.resetInstanceForTesting();
+        getData().onProfileChanged();
 
         assertEquals(rows, getData().getRows());
         assertEquals("First | of all", getData().getRows().get(1).title);
@@ -349,7 +355,7 @@ public class HomeRowsDataTest {
                 Row.subscriptions().toString(), Helpers.mergeObj(9, 0, null, null), Helpers.mergeObj(3, 0, null, "No id"),
                 Helpers.mergeObj(4, 0, null, "No group id", null), Helpers.mergeObj(4, 0, null, "Saved before groups"), "broken",
                 Row.subscriptions().toString()))));
-        HomeRowsData.resetInstanceForTesting();
+        getData().onProfileChanged();
 
         assertEquals(Arrays.asList(Row.subscriptions(), Row.youTube()), getData().getRows());
     }
@@ -361,7 +367,7 @@ public class HomeRowsDataTest {
     public void rowsSavedBeforeChannelGroupsAreRead() {
         getPrefs().setProfileData(HomeRowsData.HOME_ROWS_DATA, Helpers.mergeData(Helpers.mergeList(Arrays.asList(
                 Helpers.mergeObj(3, 0, "UCfirst", "First"), Helpers.mergeObj(2, 0, null, null), Helpers.mergeObj(0, 0, null, null)))));
-        HomeRowsData.resetInstanceForTesting();
+        getData().onProfileChanged();
 
         assertEquals(Arrays.asList(Row.channel("UCfirst", null), Row.subscriptions(), Row.youTube()), getData().getRows());
         assertEquals("First", getData().getRows().get(0).title);
@@ -390,7 +396,7 @@ public class HomeRowsDataTest {
         assertEquals(expected, data.getRows());
         assertEquals("Music", data.getRows().get(0).title);
 
-        HomeRowsData.resetInstanceForTesting();
+        getData().onProfileChanged();
 
         assertEquals(expected, getData().getRows());
     }
@@ -400,6 +406,6 @@ public class HomeRowsDataTest {
     }
 
     private static HomeRowsData getData() {
-        return HomeRowsData.instance(RuntimeEnvironment.application);
+        return HomeRowsDataEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 }

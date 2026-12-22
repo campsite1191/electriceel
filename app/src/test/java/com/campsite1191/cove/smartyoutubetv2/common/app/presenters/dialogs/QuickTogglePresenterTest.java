@@ -17,7 +17,10 @@ import com.campsite1191.cove.config.prefs.OpenedVideosData;
 import com.campsite1191.cove.config.prefs.SectionFilterData;
 import com.campsite1191.cove.config.prefs.StreamedData;
 import com.campsite1191.cove.config.prefs.WatchLaterData;
+import com.campsite1191.cove.di.HomeRowsDataEntryPoint;
+import com.campsite1191.cove.di.QuickTogglePresenterEntryPoint;
 import com.campsite1191.cove.util.Utils;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData;
 
 import org.junit.After;
@@ -40,6 +43,10 @@ import static org.junit.Assert.assertTrue;
 public class QuickTogglePresenterTest {
     @Before
     public void setUp() {
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
+        GlobalPreferences.instance(getContext());
         disableAll();
     }
 
@@ -205,7 +212,7 @@ public class QuickTogglePresenterTest {
     @Test
     public void homeFollowsTheSectionsOfItsRows() {
         CollaborationsData data = CollaborationsData.instance(getContext());
-        HomeRowsData homeRows = HomeRowsData.instance(getContext());
+        HomeRowsData homeRows = HomeRowsDataEntryPoint.from(getContext());
         BrowseSection home = new BrowseSection(MediaGroup.TYPE_HOME, "Home", BrowseSection.TYPE_ROW, 0);
         BrowseSection subscriptions = new BrowseSection(MediaGroup.TYPE_SUBSCRIPTIONS, "Subscriptions", BrowseSection.TYPE_GRID, 0);
         data.setMode(SectionFilterData.MODE_SHOW);
@@ -281,7 +288,7 @@ public class QuickTogglePresenterTest {
     }
 
     private static QuickTogglePresenter getPresenter() {
-        return new QuickTogglePresenter(getContext());
+        return QuickTogglePresenterEntryPoint.from(getContext());
     }
 
     private static Context getContext() {

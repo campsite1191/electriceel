@@ -30,6 +30,7 @@ class GroupReferences @Inject constructor(
     private val channelGroupService: ChannelGroupServiceWrapper,
     private val generalData: GeneralData,
     private val hiddenVideosData: HiddenVideosData,
+    private val homeRowsData: HomeRowsData,
 ) : ProfileChangeListener {
     private val updateAction = Runnable { update() }
 
@@ -38,9 +39,8 @@ class GroupReferences @Inject constructor(
     }
 
     /**
-     * Only the data already read: a new HomeRowsData would read its data now, and write its defaults over the data an account's
-     * sign-in copies (see AppPrefs). The sidebar is injected: Browse reads it when it starts, then calls this (see
-     * BrowsePresenter). On the main thread.
+     * The Home rows and the sidebar are injected: Browse reads them when it starts, then calls this (see BrowsePresenter).
+     * On the main thread.
      */
     fun update() {
         try {
@@ -59,11 +59,7 @@ class GroupReferences @Inject constructor(
         }
         val playlistId = Function<String, String> { id -> ServiceProfileData.playlistGroupId(id) }
 
-        val homeRows = HomeRowsData.peekInstance()
-
-        if (homeRows != null) {
-            homeRows.normalizeChannelGroupIds(channelGroupId)
-        }
+        homeRowsData.normalizeChannelGroupIds(channelGroupId)
 
         val sectionIds = sidebarService.normalizeGroupIds(channelGroupId, playlistId)
 

@@ -109,6 +109,7 @@ class BrowsePresenter @Inject constructor(
     browseProcessorManager: BrowseProcessorManager,
     private val mGroupReferences: GroupReferences,
     private val hiddenVideosData: HiddenVideosData,
+    private val homeRowsData: HomeRowsData,
     private val mChannelGroupService: ChannelGroupServiceWrapper,
     private val mSidebarService: SidebarService,
     // A new filter for each section load: the rows of one load share it, other loads don't
@@ -376,7 +377,6 @@ class BrowsePresenter @Inject constructor(
      */
     private fun createHomeObserve(): Flow<List<MediaGroup>> {
         val youTubeRows = getContentService().getHomeObserve()
-        val homeRowsData = HomeRowsData.instance(context)
 
         return flow {
             if (homeRowsData.isDefault) {

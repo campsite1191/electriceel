@@ -26,7 +26,6 @@ import com.campsite1191.cove.presenter.dialogs.menu.VideoMenuPresenter.VideoMenu
 import com.campsite1191.cove.manager.MediaServiceManager
 import com.campsite1191.cove.manager.WatchLaterManager
 import com.campsite1191.cove.config.prefs.GeneralData
-import com.campsite1191.cove.config.prefs.HomeRowsData
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.util.AppDialogUtil
 import com.campsite1191.cove.util.ErrorMessages
@@ -35,6 +34,7 @@ import com.campsite1191.cove.media.youtubeapi.playlist.LocalPlaylistException
 import com.campsite1191.cove.media.youtubeapi.playlist.PlaylistMergeResult
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeMediaItemService
 import com.campsite1191.cove.di.MainUIDataEntryPoint
+import com.campsite1191.cove.di.HomeRowsDataEntryPoint
 
 abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context) {
     private val serviceManager: MediaServiceManager = getServiceManager()
@@ -164,7 +164,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
             return
         }
 
-        val data = HomeRowsData.instance(context)
+        val data = HomeRowsDataEntryPoint.from(context)
         // A card of the row of its channel in Home
         val rowChannelId =
             if (!original.hasChannel()) BrowseEntryPoint.from(context).findAddedHomeRowChannelId(original) else null
@@ -212,7 +212,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
 
         val section = getSection() ?: return
         val channel = getVideo()
-        val data = HomeRowsData.instance(context)
+        val data = HomeRowsDataEntryPoint.from(context)
         val isAdded: Boolean
 
         if (section.id == MediaGroup.TYPE_SUBSCRIPTIONS && channel == null) {
@@ -242,7 +242,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
             return
         }
 
-        val data = HomeRowsData.instance(context)
+        val data = HomeRowsDataEntryPoint.from(context)
 
         if (add) {
             data.addChannel(channelId, title)

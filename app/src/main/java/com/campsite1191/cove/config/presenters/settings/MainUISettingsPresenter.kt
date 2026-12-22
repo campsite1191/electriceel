@@ -40,9 +40,11 @@ import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import java.util.HashMap
 import java.util.HashSet
 import com.campsite1191.cove.di.MainUIDataEntryPoint
+import com.campsite1191.cove.di.HomeRowsDataEntryPoint
 
 class MainUISettingsPresenter private constructor(context: Context) : BasePresenter<Void>(context) {
     private val mMainUIData: MainUIData = MainUIDataEntryPoint.from(context)
+    private val mHomeRowsData: HomeRowsData = HomeRowsDataEntryPoint.from(context)
     private val mGeneralData: GeneralData = GeneralDataEntryPoint.from(context)
     private val mDeArrowData: DeArrowData = DeArrowData.instance(context)
     private val mSidebarService: SidebarService = getSidebarService()
@@ -380,7 +382,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
      * The rows of the panel showHome shows (see SettingsPanel)
      */
     fun appendHomeRows(settingsPresenter: SettingsRows) {
-        val data: HomeRowsData = HomeRowsData.instance(context!!)
+        val data: HomeRowsData = mHomeRowsData
 
         val homeRows: OptionItem = UiOptionItem.from(context!!.getString(R.string.home_rows)) { showHomeRows() }
         // Opens a list: its rows are found by the settings search (see setPanel)
@@ -436,7 +438,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
     }
 
     private fun appendHomeRowsMenuRows(dialog: SettingsRows, subscribedChannels: MediaGroup?) {
-        val data: HomeRowsData = HomeRowsData.instance(context!!)
+        val data: HomeRowsData = mHomeRowsData
         val rowOptions = mutableListOf<OptionItem>()
         val groupOptions = mutableListOf<OptionItem>()
         val channelOptions = mutableListOf<OptionItem>()
@@ -606,7 +608,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
     }
 
     private fun appendHomeRowsOrderRows(dialog: SettingsRows) {
-        val data: HomeRowsData = HomeRowsData.instance(context!!)
+        val data: HomeRowsData = mHomeRowsData
         val options = mutableListOf<OptionItem>()
 
         // The rest come after them (see HomeRowsData.setRows)

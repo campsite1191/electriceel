@@ -38,7 +38,10 @@ import javax.inject.Singleton
  * With one enabled, the button toggles it. With more, it opens a panel with a switch for each.
  */
 @Singleton
-class QuickTogglePresenter @Inject constructor(@ApplicationContext context: Context) : BasePresenter<Void>(context) {
+class QuickTogglePresenter @Inject constructor(
+    @ApplicationContext context: Context,
+    private val homeRowsData: HomeRowsData,
+) : BasePresenter<Void>(context) {
     /**
      * The quick toggle of the filter is enabled. The hiding of Hide or mark content and AiSList also has to be set to hide, and
      * a watched option has to be on: the toggle would change nothing otherwise.
@@ -242,7 +245,7 @@ class QuickTogglePresenter @Inject constructor(@ApplicationContext context: Cont
             return false
         }
 
-        for (row in HomeRowsData.instance(context).getRows()) {
+        for (row in homeRowsData.getRows()) {
             if (row.type == Row.TYPE_SUBSCRIPTIONS && appliesTo(
                     toggle, MediaGroup.TYPE_SUBSCRIPTIONS, MediaGroup.TYPE_SUBSCRIPTIONS,
                     AiSListFilterData.SECTION_SUBSCRIPTIONS

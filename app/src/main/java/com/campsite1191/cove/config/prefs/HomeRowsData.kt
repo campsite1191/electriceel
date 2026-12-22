@@ -1,6 +1,5 @@
 package com.campsite1191.cove.config.prefs
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.text.TextUtils
 import androidx.annotation.NonNull
@@ -8,7 +7,10 @@ import androidx.annotation.Nullable
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.function.Function
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * The order of the rows of Home and the rows added to it: the Subscriptions feed, subscription groups (each a row of the uploads
@@ -17,7 +19,8 @@ import java.util.function.Function
  * (see [.orderYouTubeRows]). The rest of them stay in YouTube's order, where that entry is.<br></br>
  * Each account has its own, as it has its own sidebar.
  */
-class HomeRowsData private constructor(context: Context) : ProfileChangeListener {
+@Singleton
+class HomeRowsData @Inject constructor(@ApplicationContext context: Context) : ProfileChangeListener {
     private val prefs: AppPrefs = AppPrefs.instance(context)
     private val rows: MutableList<Row> = ArrayList()
 
@@ -451,32 +454,10 @@ class HomeRowsData private constructor(context: Context) : ProfileChangeListener
             MediaGroup.ROW_KIND_SEARCH_TOPICS, MediaGroup.ROW_KIND_SHORTS
         )
 
-        @SuppressLint("StaticFieldLeak")
-        private var instance: HomeRowsData? = null
-
         /**
          * YouTube's rows that are on every load, by their kind, in the order they get (see orderYouTubeRows)
          */
         @JvmStatic
         fun getYouTubeKinds(): List<Int> = ArrayList(DEFAULT_KINDS.toList())
-
-        @JvmStatic
-        fun instance(context: Context?): HomeRowsData =
-            instance ?: HomeRowsData(checkNotNull(context).applicationContext).also { instance = it }
-
-        /**
-         * The one made, without making it: null while nothing has read the rows
-         */
-        @Nullable
-        @JvmStatic
-        fun peekInstance(): HomeRowsData? = instance
-
-        /**
-         * The next instance reads the saved values again
-         */
-        @JvmStatic
-        fun resetInstanceForTesting() {
-            instance = null
-        }
     }
 }
