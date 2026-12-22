@@ -11,7 +11,7 @@ import com.campsite1191.cove.config.prefs.CollaborationsData
 import com.campsite1191.cove.config.prefs.FilterExclusionData
 import com.campsite1191.cove.config.prefs.SectionFilterData
 import com.campsite1191.cove.config.prefs.StreamedData
-import com.campsite1191.cove.config.prefs.WatchLaterData
+import com.campsite1191.cove.di.WatchLaterDataEntryPoint
 
 /**
  * The Hide or mark content filters set to hide that a channel is excluded from, picked in the video context menu.
@@ -84,7 +84,7 @@ class FilterExclusionSettingsPresenter private constructor(context: Context) : B
 
         private fun getFilterData(context: Context, filter: Int): SectionFilterData = when (filter) {
             FilterExclusionData.FILTER_COLLABORATIONS -> CollaborationsData.instance(context)
-            FilterExclusionData.FILTER_WATCH_LATER -> WatchLaterData.instance(context)
+            FilterExclusionData.FILTER_WATCH_LATER -> WatchLaterDataEntryPoint.from(context)
             else -> StreamedData.instance(context)
         }
 

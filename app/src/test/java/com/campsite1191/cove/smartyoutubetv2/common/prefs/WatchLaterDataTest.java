@@ -1,7 +1,9 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.di.WatchLaterDataEntryPoint;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.util.Utils;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
 
 import org.junit.After;
 import org.junit.Before;
@@ -24,6 +26,10 @@ import static org.junit.Assert.assertTrue;
 public class WatchLaterDataTest {
     @Before
     public void setUp() {
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
+        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
         getPrefs().onAccountChanged(null); // the anonymous account
         clearSaved();
     }
@@ -74,7 +80,7 @@ public class WatchLaterDataTest {
         data.setMode(MediaGroup.TYPE_GAMING, WatchLaterData.MODE_HIDE);
         data.persistNow();
         ShadowLooper.shadowMainLooper().idle();
-        WatchLaterData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the saved values again: what the next start does
 
         WatchLaterData restored = getData();
 
@@ -90,7 +96,6 @@ public class WatchLaterDataTest {
     private static void clearSaved() {
         TestAccounts.clearSaved(getPrefs(), WatchLaterData.class.getSimpleName());
         TestAccounts.clearSaved(getPrefs(), CollaborationsData.class.getSimpleName());
-        WatchLaterData.resetInstanceForTesting();
         CollaborationsData.resetInstanceForTesting();
     }
 
@@ -99,6 +104,6 @@ public class WatchLaterDataTest {
     }
 
     private static WatchLaterData getData() {
-        return WatchLaterData.instance(RuntimeEnvironment.getApplication());
+        return WatchLaterDataEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 }

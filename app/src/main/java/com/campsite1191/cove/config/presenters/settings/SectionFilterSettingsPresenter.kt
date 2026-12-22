@@ -21,7 +21,7 @@ import com.campsite1191.cove.config.prefs.SectionFilterData
 import com.campsite1191.cove.config.prefs.ShowsData
 import com.campsite1191.cove.config.prefs.StreamedData
 import com.campsite1191.cove.config.prefs.TopChannelsData
-import com.campsite1191.cove.config.prefs.WatchLaterData
+import com.campsite1191.cove.di.WatchLaterDataEntryPoint
 
 /**
  * A card of the Content Filtering settings that shows, marks or hides a filter's videos, each section as picked for it, the color of
@@ -262,7 +262,7 @@ class SectionFilterSettingsPresenter private constructor(
         @JvmStatic
         fun watchLater(context: Context): SectionFilterSettingsPresenter =
             SectionFilterSettingsPresenter(
-                context, WatchLaterData.instance(context), R.string.watch_later,
+                context, WatchLaterDataEntryPoint.from(context), R.string.watch_later,
                 R.string.watch_later_show, R.string.watch_later_mark, R.string.watch_later_mark_desc, R.string.watch_later_hide,
                 true, true, FilterExclusionData.FILTER_WATCH_LATER, true
             )

@@ -24,6 +24,7 @@ import com.campsite1191.cove.di.ShortsDateManagerEntryPoint;
 import com.campsite1191.cove.di.SubscriptionsEntryPoint;
 import com.campsite1191.cove.di.StreamedManagerEntryPoint;
 import com.campsite1191.cove.di.WatchLaterEntryPoint;
+import com.campsite1191.cove.di.WatchLaterDataEntryPoint;
 import com.campsite1191.cove.util.Utils;
 
 import org.junit.After;
@@ -117,7 +118,7 @@ public class HiddenVideoResolverTest {
         setMode(mCollaborationsData, CollaborationsData.MODE_SHOW);
         mCollaborationManager.resetForTesting(this::search);
 
-        mWatchLaterData = WatchLaterData.instance(mContext);
+        mWatchLaterData = WatchLaterDataEntryPoint.from(mContext);
         setMode(mWatchLaterData, WatchLaterData.MODE_SHOW);
         WatchLaterEntryPoint.from(mContext).resetForTesting(this::loadWatchLater, () -> "one@example.com");
 

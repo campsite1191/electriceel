@@ -15,6 +15,7 @@ import com.campsite1191.cove.config.prefs.CollaborationsData;
 import com.campsite1191.cove.config.prefs.MainUIData;
 import com.campsite1191.cove.config.prefs.StreamedData;
 import com.campsite1191.cove.config.prefs.WatchLaterData;
+import com.campsite1191.cove.di.WatchLaterDataEntryPoint;
 import com.campsite1191.cove.di.ChannelGroupFilterDataEntryPoint;
 import com.campsite1191.cove.di.CollaborationManagerEntryPoint;
 import com.campsite1191.cove.di.ShortsDateManagerEntryPoint;
@@ -85,7 +86,7 @@ public class StreamedManagerTest {
         // The defaults
         mData.setMode(StreamedData.MODE_MARK);
         CollaborationsData.instance(mContext).setMode(mCollaborationsMode);
-        WatchLaterData.instance(mContext).setMode(mWatchLaterMode);
+        WatchLaterDataEntryPoint.from(mContext).setMode(mWatchLaterMode);
         MainUIDataEntryPoint.from(mContext).setShortsDateEnabled(mShortsDateEnabled);
         deleteVideosFile();
         Utils.sHandler.removeCallbacksAndMessages(null);
@@ -260,7 +261,7 @@ public class StreamedManagerTest {
         CollaborationsData collaborationsData = CollaborationsData.instance(mContext);
         mCollaborationsMode = collaborationsData.getMode();
         collaborationsData.setMode(CollaborationsData.MODE_SHOW);
-        WatchLaterData watchLaterData = WatchLaterData.instance(mContext);
+        WatchLaterData watchLaterData = WatchLaterDataEntryPoint.from(mContext);
         mWatchLaterMode = watchLaterData.getMode();
         watchLaterData.setMode(WatchLaterData.MODE_SHOW);
         MainUIData mainUIData = MainUIDataEntryPoint.from(mContext);

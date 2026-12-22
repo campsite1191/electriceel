@@ -25,6 +25,7 @@ import com.campsite1191.cove.manager.MembershipManager;
 import com.campsite1191.cove.manager.PlaylistSearch;
 import com.campsite1191.cove.config.prefs.AiSListFilterData;
 import com.campsite1191.cove.config.prefs.WatchLaterData;
+import com.campsite1191.cove.di.WatchLaterDataEntryPoint;
 import com.campsite1191.cove.util.Utils;
 import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaGroup;
 
@@ -71,10 +72,13 @@ public class SuggestionsControllerTest {
     @Before
     public void setUp() {
         Playlist.instance().clear();
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
         GlobalPreferences.instance(RuntimeEnvironment.getApplication()); // the context of VideoGroup's filters
         ShadowToast.reset();
         // On by default: a page of the Shorts section would wait for the account's Watch later, loaded for real (see HiddenVideoResolver)
-        WatchLaterData watchLater = WatchLaterData.instance(RuntimeEnvironment.getApplication());
+        WatchLaterData watchLater = WatchLaterDataEntryPoint.from(RuntimeEnvironment.getApplication());
         mShortsWatchLaterMode = watchLater.getMode(MediaGroup.TYPE_SHORTS);
         watchLater.setMode(MediaGroup.TYPE_SHORTS, WatchLaterData.MODE_SHOW);
         // On in every section by default too: the page would wait for AiSList's first load, which never ends here (see HiddenVideoResolver)
@@ -106,7 +110,7 @@ public class SuggestionsControllerTest {
         }
 
         Playlist.instance().clear();
-        WatchLaterData.instance(RuntimeEnvironment.getApplication()).setMode(MediaGroup.TYPE_SHORTS, mShortsWatchLaterMode);
+        WatchLaterDataEntryPoint.from(RuntimeEnvironment.getApplication()).setMode(MediaGroup.TYPE_SHORTS, mShortsWatchLaterMode);
         // A load of the metadata asked again (see SuggestionsController#METADATA_RETRY_MS)
         Utils.sHandler.removeCallbacksAndMessages(null);
     }

@@ -44,7 +44,7 @@ import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.config.prefs.OldVideosData
 import com.campsite1191.cove.config.prefs.OpenedVideosData
 import com.campsite1191.cove.config.prefs.StreamedData
-import com.campsite1191.cove.config.prefs.WatchLaterData
+import com.campsite1191.cove.di.WatchLaterDataEntryPoint
 import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.playback.ui.playerglue.tooltips.TooltipCompatHandler
@@ -199,7 +199,7 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
 
         OldVideosData.instance(context).setOnChange(onQuickToggleChange)
         HideContentData.instance(context).setOnChange(onQuickToggleChange)
-        WatchLaterData.instance(context).setOnChange(onQuickToggleChange)
+        WatchLaterDataEntryPoint.from(context).setOnChange(onQuickToggleChange)
         AiSListFilterData.instance(context).setOnChange(onQuickToggleChange)
         StreamedData.instance(context).setOnChange(onQuickToggleChange)
         CollaborationsData.instance(context).setOnChange(onQuickToggleChange)

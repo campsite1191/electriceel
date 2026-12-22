@@ -34,7 +34,7 @@ import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.config.prefs.MainUIData.ColorScheme
 import com.campsite1191.cove.config.prefs.ShowsData
 import com.campsite1191.cove.config.prefs.TopChannelsData
-import com.campsite1191.cove.config.prefs.WatchLaterData
+import com.campsite1191.cove.di.WatchLaterDataEntryPoint
 import com.campsite1191.cove.util.ClickbaitRemover
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import java.util.HashMap
@@ -532,7 +532,7 @@ class MainUISettingsPresenter private constructor(context: Context) : BasePresen
         MediaGroup.ROW_KIND_SHOWS -> ShowsData.instance(context!!).isHidingEnabled(MediaGroup.TYPE_HOME)
         MediaGroup.ROW_KIND_TOP_CHANNELS -> TopChannelsData.instance(context!!).isHidingEnabled(MediaGroup.TYPE_HOME)
         MediaGroup.ROW_KIND_SEARCH_TOPICS -> ExploreTopicsData.instance(context!!).isHidingEnabled(MediaGroup.TYPE_HOME)
-        MediaGroup.ROW_KIND_WATCH_LATER -> WatchLaterData.instance(context!!).isHidingEnabled(MediaGroup.TYPE_HOME)
+        MediaGroup.ROW_KIND_WATCH_LATER -> WatchLaterDataEntryPoint.from(context!!).isHidingEnabled(MediaGroup.TYPE_HOME)
         else -> false
     }
 

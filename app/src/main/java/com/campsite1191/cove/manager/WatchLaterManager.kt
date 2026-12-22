@@ -50,7 +50,10 @@ import kotlinx.coroutines.flow.flow
  * The cards already shown follow each change, in every row and on every screen that has the video (see [OnChanged]).
  */
 @Singleton
-class WatchLaterManager @Inject constructor(@ApplicationContext private val mContext: Context) {
+class WatchLaterManager @Inject constructor(
+    @ApplicationContext private val mContext: Context,
+    private val watchLaterData: WatchLaterData,
+) {
     private val mIdsFile: File
     private var mLoader: Loader
     private var mAccountSource: AccountSource
@@ -112,18 +115,11 @@ class WatchLaterManager @Inject constructor(@ApplicationContext private val mCon
      * Watch later videos are looked for in the section (MediaGroup.TYPE_*)
      */
     fun isEnabled(sectionId: Int): Boolean {
-        return getData().isEnabled(sectionId)
+        return watchLaterData.isEnabled(sectionId)
     }
 
     fun isHidden(sectionId: Int): Boolean {
-        return getData().isHidingEnabled(sectionId)
-    }
-
-    /**
-     * Not kept, like in OldVideoFilter: after WatchLaterData.resetInstanceForTesting a kept one would be stale
-     */
-    private fun getData(): WatchLaterData {
-        return WatchLaterData.instance(mContext)
+        return watchLaterData.isHidingEnabled(sectionId)
     }
 
     /**
@@ -150,7 +146,7 @@ class WatchLaterManager @Inject constructor(@ApplicationContext private val mCon
     fun isListKnown(): Boolean {
         val snapshot = mSnapshot
 
-        return getData().getMode() != SectionFilterData.MODE_SHOW && snapshot != null &&
+        return watchLaterData.getMode() != SectionFilterData.MODE_SHOW && snapshot != null &&
                 snapshot.account == mAccountSource.getAccount()
     }
 
@@ -260,7 +256,7 @@ class WatchLaterManager @Inject constructor(@ApplicationContext private val mCon
         val account = mAccountSource.getAccount() ?: return
 
         // Nothing needs it while the setting shows them: it's read again at its next use (see resolveNow)
-        if (getData().getMode() == SectionFilterData.MODE_SHOW) {
+        if (watchLaterData.getMode() == SectionFilterData.MODE_SHOW) {
             val snapshot = mSnapshot
 
             if (snapshot != null) {

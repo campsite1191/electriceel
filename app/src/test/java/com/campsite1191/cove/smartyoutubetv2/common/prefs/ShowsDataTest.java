@@ -1,7 +1,9 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.di.WatchLaterDataEntryPoint;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.util.Utils;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
 
 import org.junit.After;
 import org.junit.Before;
@@ -23,6 +25,10 @@ import static org.junit.Assert.assertTrue;
 public class ShowsDataTest {
     @Before
     public void setUp() {
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
+        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
         getPrefs().onAccountChanged(null); // the anonymous account
         clearSaved();
     }
@@ -54,13 +60,13 @@ public class ShowsDataTest {
     public void otherFiltersStillMarkByDefault() {
         getData();
 
-        assertEquals(WatchLaterData.MODE_MARK, WatchLaterData.instance(RuntimeEnvironment.getApplication()).getMode());
+        assertEquals(WatchLaterData.MODE_MARK, WatchLaterDataEntryPoint.from(RuntimeEnvironment.getApplication()).getMode());
     }
 
     @Test
     public void savedApartFromWatchLater() {
         ShowsData shows = getData();
-        WatchLaterData watchLater = WatchLaterData.instance(RuntimeEnvironment.getApplication());
+        WatchLaterData watchLater = WatchLaterDataEntryPoint.from(RuntimeEnvironment.getApplication());
 
         shows.setMode(ShowsData.MODE_HIDE);
         shows.setMode(MediaGroup.TYPE_GAMING, ShowsData.MODE_SHOW);
@@ -81,7 +87,6 @@ public class ShowsDataTest {
         TestAccounts.clearSaved(getPrefs(), ShowsData.class.getSimpleName());
         TestAccounts.clearSaved(getPrefs(), WatchLaterData.class.getSimpleName());
         ShowsData.resetInstanceForTesting();
-        WatchLaterData.resetInstanceForTesting();
     }
 
     private static AppPrefs getPrefs() {

@@ -37,7 +37,7 @@ import com.campsite1191.cove.config.prefs.MembersData
 import com.campsite1191.cove.config.prefs.ShowsData
 import com.campsite1191.cove.config.prefs.StreamedData
 import com.campsite1191.cove.config.prefs.TopChannelsData
-import com.campsite1191.cove.config.prefs.WatchLaterData
+import com.campsite1191.cove.di.WatchLaterDataEntryPoint
 import com.campsite1191.cove.util.CardImageUrls
 import com.campsite1191.cove.util.ClickbaitRemover
 import com.campsite1191.cove.util.CompactInfo
@@ -487,7 +487,7 @@ open class VideoCardPresenter : LongClickPresenter() {
             }
 
             if (video.isInWatchLater) {
-                text = addMark(context, text, com.campsite1191.cove.R.string.watch_later_label, WatchLaterData.instance(context).getMarkColor(), selected)
+                text = addMark(context, text, com.campsite1191.cove.R.string.watch_later_label, WatchLaterDataEntryPoint.from(context).getMarkColor(), selected)
             }
 
             if (video.isCollaboration) {

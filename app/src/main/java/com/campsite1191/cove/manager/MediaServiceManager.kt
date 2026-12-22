@@ -54,7 +54,8 @@ import com.campsite1191.cove.di.MainUIDataEntryPoint
 @Singleton
 class MediaServiceManager @Inject constructor(
     @ApplicationContext context: Context,
-    private val mWatchLaterManager: WatchLaterManager,
+    // Lazy: AppPrefs asks for this manager while being built, and WatchLaterData reads AppPrefs
+    private val mWatchLaterManager: dagger.Lazy<WatchLaterManager>,
     private val mHiddenVideoResolver: HiddenVideoResolver,
     private val mPlaylistOrderKeeper: PlaylistOrderKeeper,
     private val mGroupFiller: GroupFiller,
@@ -498,11 +499,11 @@ class MediaServiceManager @Inject constructor(
             mItemService.removeWatchedFromWatchLaterObserve(),
             onError = { error ->
                 // YouTube might have removed them all the same, e.g. from a long list after the request timed out
-                mWatchLaterManager.reload()
+                mWatchLaterManager.get().reload()
                 onError.onError(error)
             },
             onFinish = {
-                mWatchLaterManager.reload()
+                mWatchLaterManager.get().reload()
                 onSuccess.run()
             }
         )
@@ -547,7 +548,7 @@ class MediaServiceManager @Inject constructor(
                             onError.onError(error)
                         },
                         onFinish = {
-                            mWatchLaterManager.onPlaylistEdited(watchLater.playlistId, video, isAdd)
+                            mWatchLaterManager.get().onPlaylistEdited(watchLater.playlistId, video, isAdd)
                             mPlaylistOrderKeeper.onPlaylistEdited(watchLater.playlistId, isAdd)
                         }
                     )

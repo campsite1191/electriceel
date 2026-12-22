@@ -11,6 +11,7 @@ import com.campsite1191.cove.config.prefs.FilterExclusionData;
 import com.campsite1191.cove.config.prefs.WatchLaterData;
 import com.campsite1191.cove.config.prefs.SectionFilterData;
 import com.campsite1191.cove.di.WatchLaterEntryPoint;
+import com.campsite1191.cove.di.WatchLaterDataEntryPoint;
 import com.campsite1191.cove.util.Utils;
 
 import org.junit.After;
@@ -58,7 +59,7 @@ public class WatchLaterManagerTest {
         // per application, so a stale context would resolve another manager than the one injected here.
         GlobalPreferences.sInstance = null;
         GlobalPreferences.instance(context);
-        mData = WatchLaterData.instance(context);
+        mData = WatchLaterDataEntryPoint.from(context);
         setMode(mData, WatchLaterData.MODE_SHOW);
         mWatchLater.put(ACCOUNT, Arrays.asList("later1", "later2"));
         mWatchLater.put(OTHER_ACCOUNT, Collections.singletonList("other1"));

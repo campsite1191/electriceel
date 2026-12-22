@@ -18,6 +18,7 @@ import com.campsite1191.cove.config.prefs.StreamedData;
 import com.campsite1191.cove.config.prefs.WatchLaterData;
 import com.campsite1191.cove.di.ChannelGroupFilterDataEntryPoint;
 import com.campsite1191.cove.di.HomeRowsDataEntryPoint;
+import com.campsite1191.cove.di.WatchLaterDataEntryPoint;
 import com.campsite1191.cove.di.QuickTogglePresenterEntryPoint;
 import com.campsite1191.cove.util.Utils;
 import com.campsite1191.cove.util.prefs.GlobalPreferences;
@@ -69,7 +70,7 @@ public class QuickTogglePresenterTest {
      */
     @Test
     public void filterOfHideOrMarkContentNeedsHide() {
-        WatchLaterData data = WatchLaterData.instance(getContext());
+        WatchLaterData data = WatchLaterDataEntryPoint.from(getContext());
         data.setQuickToggleEnabled(true);
 
         assertFalse(getPresenter().isToggleEnabled(QuickTogglePresenter.TOGGLE_WATCH_LATER));
@@ -251,7 +252,7 @@ public class QuickTogglePresenterTest {
     private static void disableAll() {
         Context context = getContext();
 
-        for (SectionFilterData data : new SectionFilterData[] {WatchLaterData.instance(context), StreamedData.instance(context),
+        for (SectionFilterData data : new SectionFilterData[] {WatchLaterDataEntryPoint.from(context), StreamedData.instance(context),
                 CollaborationsData.instance(context)}) {
             data.setMode(SectionFilterData.MODE_MARK);
             data.setQuickToggleEnabled(false);
