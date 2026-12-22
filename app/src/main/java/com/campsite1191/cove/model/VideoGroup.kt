@@ -19,6 +19,7 @@ import com.campsite1191.cove.di.ChannelGroupFilterEntryPoint
 import com.campsite1191.cove.di.ChildModeEntryPoint
 import com.campsite1191.cove.di.CollaborationManagerEntryPoint
 import com.campsite1191.cove.di.HiddenVideoResolverEntryPoint
+import com.campsite1191.cove.di.HiddenVideosEntryPoint
 import com.campsite1191.cove.di.StreamedManagerEntryPoint
 import com.campsite1191.cove.di.VideoCategoryEntryPoint
 import com.campsite1191.cove.di.WatchLaterEntryPoint
@@ -754,7 +755,7 @@ class VideoGroup {
             return false
         }
 
-        val data = HiddenVideosData.instance(context)
+        val data = HiddenVideosEntryPoint.from(context)
 
         return !data.isEmpty && data.isHidden(getHiddenVideosSection(video), video.videoId)
     }

@@ -48,6 +48,7 @@ import com.campsite1191.cove.di.WatchLaterEntryPoint
 import com.campsite1191.cove.config.prefs.BlockedChannelData
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.config.prefs.HiddenVideosData
+import com.campsite1191.cove.di.HiddenVideosEntryPoint
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.util.AppDialogUtil
 import com.campsite1191.cove.util.ErrorMessages
@@ -72,6 +73,7 @@ class VideoMenuPresenter @Inject constructor(
     private val aiSListReportPresenter: AiSListReportPresenter,
     private val collaboratorsPresenter: CollaboratorsPresenter,
     private val generalData: GeneralData,
+    private val hiddenVideosData: HiddenVideosData,
 ) : BaseMenuPresenter(context) {
     private var notInterestedAction: Job? = null
     private var subscribeAction: Job? = null
@@ -976,7 +978,7 @@ class VideoMenuPresenter @Inject constructor(
             return
         }
 
-        val data = HiddenVideosData.instance(context)
+        val data = hiddenVideosData
 
         if (video.belongsToHiddenVideos()) {
             dialogPresenter.appendSingleButton(
@@ -1625,7 +1627,7 @@ class VideoMenuPresenter @Inject constructor(
             }
 
             // No title: the groups are one row of Unhide (see getHiddenVideosSectionTitle)
-            HiddenVideosData.instance(context).hide(group.getHiddenVideosSection(), null, checkNotNull(video))
+            HiddenVideosEntryPoint.from(context).hide(group.getHiddenVideosSection(), null, checkNotNull(video))
 
             return true
         }

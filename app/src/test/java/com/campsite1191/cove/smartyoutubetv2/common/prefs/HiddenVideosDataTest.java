@@ -1,5 +1,6 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.di.HiddenVideosEntryPoint;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem;
 import com.campsite1191.cove.util.helpers.Helpers;
@@ -171,7 +172,7 @@ public class HiddenVideosDataTest {
                 createVideo("video1").toString());
         getPrefs().setProfileData(HiddenVideosData.HIDDEN_VIDEOS_DATA, Helpers.mergeData(Helpers.mergeList(sectionIds),
                 Helpers.mergeList(titles), Helpers.mergeList(cards)));
-        HiddenVideosData.resetInstanceForTesting();
+        getData().onProfileChanged();
 
         HiddenVideosData data = getData();
         List<Section> sections = data.getSections();
@@ -230,7 +231,7 @@ public class HiddenVideosDataTest {
         video.reloadPageKey = "continuation";
         video.percentWatched = 50;
         getData().hide(MediaGroup.TYPE_HOME, null, video);
-        HiddenVideosData.resetInstanceForTesting();
+        getData().onProfileChanged();
 
         HiddenVideosData restored = getData();
 
@@ -255,7 +256,7 @@ public class HiddenVideosDataTest {
     public void titleOfThePinnedSectionSurvivesRestart() {
         getData().hide(PINNED_CHANNEL, "Climbing channel", createVideo("video1"));
         getData().hide(MediaGroup.TYPE_HOME, null, createVideo("video2"));
-        HiddenVideosData.resetInstanceForTesting();
+        getData().onProfileChanged();
 
         List<Section> sections = getData().getSections();
 
@@ -279,7 +280,7 @@ public class HiddenVideosDataTest {
         assertTrue(data.isHidden(MediaGroup.TYPE_HOME, "video2"));
         assertTrue(data.isHidden(MediaGroup.TYPE_SEARCH, "newest"));
 
-        HiddenVideosData.resetInstanceForTesting();
+        getData().onProfileChanged();
         HiddenVideosData restored = getData();
 
         assertEquals(HiddenVideosData.MAX_VIDEOS, restored.getSections().get(0).videos.size() + restored.getSections().get(1).videos.size());
@@ -326,7 +327,7 @@ public class HiddenVideosDataTest {
         data.hide(MediaGroup.TYPE_HOME, null, createVideo("second"));
 
         prefs.copyProfileData(TestAccounts.FIRST);
-        HiddenVideosData.resetInstanceForTesting();
+        getData().onProfileChanged();
 
         assertTrue(getData().isHidden(MediaGroup.TYPE_HOME, "second"));
         assertFalse(getData().isHidden(MediaGroup.TYPE_HOME, "first"));
@@ -393,7 +394,7 @@ public class HiddenVideosDataTest {
     }
 
     private static HiddenVideosData getDataReadAgain() {
-        HiddenVideosData.resetInstanceForTesting();
+        getData().onProfileChanged();
         return getData();
     }
 
@@ -417,7 +418,7 @@ public class HiddenVideosDataTest {
 
     private static void clearSaved() {
         TestAccounts.clearSaved(getPrefs(), HiddenVideosData.HIDDEN_VIDEOS_DATA);
-        HiddenVideosData.resetInstanceForTesting();
+        getData().onProfileChanged();
     }
 
     private static AppPrefs getPrefs() {
@@ -425,6 +426,6 @@ public class HiddenVideosDataTest {
     }
 
     private static HiddenVideosData getData() {
-        return HiddenVideosData.instance(RuntimeEnvironment.getApplication());
+        return HiddenVideosEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 }

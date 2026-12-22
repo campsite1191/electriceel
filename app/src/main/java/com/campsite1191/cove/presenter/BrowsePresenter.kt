@@ -108,6 +108,7 @@ class BrowsePresenter @Inject constructor(
     private val mHomeRowOrderer: HomeRowOrderer,
     browseProcessorManager: BrowseProcessorManager,
     private val mGroupReferences: GroupReferences,
+    private val hiddenVideosData: HiddenVideosData,
     private val mChannelGroupService: ChannelGroupServiceWrapper,
     private val mSidebarService: SidebarService,
     // A new filter for each section load: the rows of one load share it, other loads don't
@@ -1464,7 +1465,7 @@ class BrowsePresenter @Inject constructor(
         view!!.updateSection(clear)
 
         val hiddenSections = HiddenVideosData.sortForRows(
-            HiddenVideosData.instance(context).getSections(),
+            hiddenVideosData.getSections(),
             mSidebarService.getDefaultSections().values
         )
 

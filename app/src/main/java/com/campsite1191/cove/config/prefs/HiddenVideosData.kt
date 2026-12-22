@@ -1,14 +1,16 @@
 package com.campsite1191.cove.config.prefs
 
-import android.annotation.SuppressLint
 import android.content.Context
 import androidx.annotation.Nullable
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Collections
 import java.util.LinkedHashMap
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * The videos hidden with the Hide (local) of the context menu: kept on the device, not on the account of YouTube. Hidden from every
@@ -19,7 +21,8 @@ import java.util.LinkedHashMap
  * row of the channel pages (MediaGroup.TYPE_CHANNEL) has only the ones hidden from a channel page before it kept them (#178).<br></br>
  * Each account has its own. Not settings: copying the settings of another account leaves them alone (see AppPrefs.copyProfileData).
  */
-class HiddenVideosData private constructor(context: Context) : ProfileChangeListener {
+@Singleton
+class HiddenVideosData @Inject constructor(@ApplicationContext context: Context) : ProfileChangeListener {
     private val prefs: AppPrefs = AppPrefs.instance(context)
 
     // Read for each video of the rows, off the main thread too. Replaced, never changed.
@@ -237,17 +240,6 @@ class HiddenVideosData private constructor(context: Context) : ProfileChangeList
         // Past it, the ones hidden first are shown again: the feeds have long moved on from them
         const val MAX_VIDEOS = 500
 
-        @SuppressLint("StaticFieldLeak")
-        private var instance: HiddenVideosData? = null
-
-        /**
-         * Synchronized: first asked for by the rows being built in the background as well as by the menu
-         */
-        @JvmStatic
-        @Synchronized
-        fun instance(context: Context?): HiddenVideosData =
-            instance ?: HiddenVideosData(checkNotNull(context).applicationContext).also { instance = it }
-
         @JvmStatic
         fun isSupportedSection(sectionId: Int): Boolean = when (sectionId) {
             MediaGroup.TYPE_UNDEFINED,
@@ -304,14 +296,6 @@ class HiddenVideosData private constructor(context: Context) : ProfileChangeList
                     entries.removeAt(i)
                 }
             }
-        }
-
-        /**
-         * The next instance reads the saved values again
-         */
-        @JvmStatic
-        fun resetInstanceForTesting() {
-            instance = null
         }
     }
 }

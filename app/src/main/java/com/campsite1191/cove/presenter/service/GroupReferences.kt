@@ -1,6 +1,5 @@
 package com.campsite1191.cove.presenter.service
 
-import android.content.Context
 import android.util.Log
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
 import com.campsite1191.cove.presenter.dialogs.menu.providers.channelgroup.ChannelGroupServiceWrapper
@@ -11,7 +10,6 @@ import com.campsite1191.cove.config.prefs.HiddenVideosData
 import com.campsite1191.cove.config.prefs.HomeRowsData
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.youtubeapi.service.ServiceProfileData
-import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.function.Function
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -27,11 +25,11 @@ import javax.inject.Singleton
  */
 @Singleton
 class GroupReferences @Inject constructor(
-    @ApplicationContext private val context: Context,
     appPrefs: AppPrefs,
     private val sidebarService: SidebarService,
     private val channelGroupService: ChannelGroupServiceWrapper,
     private val generalData: GeneralData,
+    private val hiddenVideosData: HiddenVideosData,
 ) : ProfileChangeListener {
     private val updateAction = Runnable { update() }
 
@@ -76,7 +74,7 @@ class GroupReferences @Inject constructor(
         )
 
         if (sectionIds.isNotEmpty()) {
-            HiddenVideosData.instance(context).moveSections(sectionIds)
+            hiddenVideosData.moveSections(sectionIds)
         }
     }
 
