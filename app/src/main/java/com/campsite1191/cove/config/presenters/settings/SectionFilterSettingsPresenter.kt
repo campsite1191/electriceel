@@ -18,7 +18,7 @@ import com.campsite1191.cove.config.prefs.ExploreTopicsData
 import com.campsite1191.cove.config.prefs.FilterExclusionData
 import com.campsite1191.cove.config.prefs.SectionFilterData
 import com.campsite1191.cove.config.prefs.ShowsData
-import com.campsite1191.cove.config.prefs.StreamedData
+import com.campsite1191.cove.di.StreamedDataEntryPoint
 import com.campsite1191.cove.config.prefs.TopChannelsData
 import com.campsite1191.cove.di.MembersDataEntryPoint
 import com.campsite1191.cove.di.WatchLaterDataEntryPoint
@@ -289,7 +289,7 @@ class SectionFilterSettingsPresenter private constructor(
         @JvmStatic
         fun streamed(context: Context): SectionFilterSettingsPresenter =
             SectionFilterSettingsPresenter(
-                context, StreamedData.instance(context), R.string.streamed,
+                context, StreamedDataEntryPoint.from(context), R.string.streamed,
                 R.string.streamed_show, R.string.streamed_mark, R.string.streamed_mark_desc, R.string.streamed_hide,
                 true, true, FilterExclusionData.FILTER_STREAMED, true
             )

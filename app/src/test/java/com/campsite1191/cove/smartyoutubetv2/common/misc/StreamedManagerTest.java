@@ -21,6 +21,7 @@ import com.campsite1191.cove.di.WatchLaterDataEntryPoint;
 import com.campsite1191.cove.di.ChannelGroupFilterDataEntryPoint;
 import com.campsite1191.cove.di.CollaborationManagerEntryPoint;
 import com.campsite1191.cove.di.ShortsDateManagerEntryPoint;
+import com.campsite1191.cove.di.StreamedDataEntryPoint;
 import com.campsite1191.cove.di.StreamedManagerEntryPoint;
 import com.campsite1191.cove.util.Utils;
 
@@ -73,7 +74,7 @@ public class StreamedManagerTest {
         // per application, so a stale context would resolve another manager than the one injected here.
         GlobalPreferences.sInstance = null;
         GlobalPreferences.instance(mContext);
-        mData = StreamedData.instance(mContext);
+        mData = StreamedDataEntryPoint.from(mContext);
         mData.setMode(StreamedData.MODE_MARK);
         disableOtherLookups();
         mManager = StreamedManagerEntryPoint.from(mContext);

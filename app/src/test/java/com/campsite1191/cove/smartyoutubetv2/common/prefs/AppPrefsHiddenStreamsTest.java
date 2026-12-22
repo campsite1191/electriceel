@@ -1,8 +1,10 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.di.StreamedDataEntryPoint;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.util.helpers.Helpers;
 import com.campsite1191.cove.util.Utils;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData;
 
 import org.junit.After;
@@ -31,6 +33,10 @@ public class AppPrefsHiddenStreamsTest {
 
     @Before
     public void setUp() {
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
+        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
         getPrefs().onAccountChanged(null); // the anonymous account
         clearSaved();
         // As at the start: they read the account's settings again when it changes
@@ -151,7 +157,7 @@ public class AppPrefsHiddenStreamsTest {
         TestAccounts.clearSaved(getPrefs(), HideContentData.HIDE_CONTENT_DATA);
         TestAccounts.clearSaved(getPrefs(), STREAMED_KEY);
         HideContentData.resetInstanceForTesting();
-        StreamedData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the cleared values again
         getMedia().setHiddenContentInSettings(MediaServiceData.CONTENT_HIDDEN_DEFAULT);
     }
 
@@ -160,7 +166,7 @@ public class AppPrefsHiddenStreamsTest {
     }
 
     private static StreamedData getStreamed() {
-        return StreamedData.instance(RuntimeEnvironment.getApplication());
+        return StreamedDataEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 
     private static MediaServiceData getMedia() {

@@ -10,7 +10,7 @@ import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.di.CollaborationsDataEntryPoint
 import com.campsite1191.cove.config.prefs.FilterExclusionData
 import com.campsite1191.cove.config.prefs.SectionFilterData
-import com.campsite1191.cove.config.prefs.StreamedData
+import com.campsite1191.cove.di.StreamedDataEntryPoint
 import com.campsite1191.cove.di.WatchLaterDataEntryPoint
 
 /**
@@ -85,7 +85,7 @@ class FilterExclusionSettingsPresenter private constructor(context: Context) : B
         private fun getFilterData(context: Context, filter: Int): SectionFilterData = when (filter) {
             FilterExclusionData.FILTER_COLLABORATIONS -> CollaborationsDataEntryPoint.from(context)
             FilterExclusionData.FILTER_WATCH_LATER -> WatchLaterDataEntryPoint.from(context)
-            else -> StreamedData.instance(context)
+            else -> StreamedDataEntryPoint.from(context)
         }
 
         private fun getTitleResId(filter: Int): Int = when (filter) {

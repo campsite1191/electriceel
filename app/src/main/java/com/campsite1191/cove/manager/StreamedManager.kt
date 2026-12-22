@@ -9,6 +9,7 @@ import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.config.prefs.StreamedData
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
+import dagger.Lazy
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -30,8 +31,12 @@ import java.io.File
  * It never changes once the stream ended, so it's kept on disk by the video id and looked up once.
  */
 @Singleton
-class StreamedManager @Inject constructor(@ApplicationContext context: Context) {
-    private val mContext: Context = context
+class StreamedManager @Inject constructor(
+    @ApplicationContext context: Context,
+    // Lazy: the app preferences reach the media service manager, which needs this manager (through HiddenVideoResolver), and the
+    // streamed data reads the app preferences. A direct dependency would cycle back and hang.
+    private val streamedData: Lazy<StreamedData>,
+) {
     private val mVideosFile: File
     private var mLookup: Lookup
     // Video id -> it's a live stream that ended. Access order, so the least recently seen video is dropped first.
@@ -64,7 +69,7 @@ class StreamedManager @Inject constructor(@ApplicationContext context: Context) 
      * Not kept: the setting is the account's.
      */
     fun isLookedUp(sectionId: Int): Boolean {
-        return sectionId == MediaGroup.TYPE_HISTORY && StreamedData.instance(mContext).isEnabled(sectionId)
+        return sectionId == MediaGroup.TYPE_HISTORY && streamedData.get().isEnabled(sectionId)
     }
 
     /**

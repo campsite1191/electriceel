@@ -34,7 +34,7 @@ import com.campsite1191.cove.di.CollaborationsDataEntryPoint
 import com.campsite1191.cove.config.prefs.ExploreTopicsData
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.config.prefs.ShowsData
-import com.campsite1191.cove.config.prefs.StreamedData
+import com.campsite1191.cove.di.StreamedDataEntryPoint
 import com.campsite1191.cove.config.prefs.TopChannelsData
 import com.campsite1191.cove.di.MembersDataEntryPoint
 import com.campsite1191.cove.di.WatchLaterDataEntryPoint
@@ -459,11 +459,11 @@ open class VideoCardPresenter : LongClickPresenter() {
             var text = text
 
             if (video.isStreamedMarked) {
-                text = addMark(context, text, com.campsite1191.cove.R.string.streamed_label, StreamedData.instance(context).getMarkColor(), selected)
+                text = addMark(context, text, com.campsite1191.cove.R.string.streamed_label, StreamedDataEntryPoint.from(context).getMarkColor(), selected)
             }
 
             if (video.isLiveMarked) {
-                text = addMark(context, text, com.campsite1191.cove.R.string.live_label, StreamedData.instance(context).getMarkColor(), selected)
+                text = addMark(context, text, com.campsite1191.cove.R.string.live_label, StreamedDataEntryPoint.from(context).getMarkColor(), selected)
             }
 
             if (video.categoryMarks != 0) {

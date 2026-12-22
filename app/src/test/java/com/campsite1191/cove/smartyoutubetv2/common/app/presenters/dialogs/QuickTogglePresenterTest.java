@@ -14,8 +14,8 @@ import com.campsite1191.cove.config.prefs.HomeRowsData;
 import com.campsite1191.cove.config.prefs.OldVideosData;
 import com.campsite1191.cove.config.prefs.OpenedVideosData;
 import com.campsite1191.cove.config.prefs.SectionFilterData;
-import com.campsite1191.cove.config.prefs.StreamedData;
 import com.campsite1191.cove.config.prefs.WatchLaterData;
+import com.campsite1191.cove.di.StreamedDataEntryPoint;
 import com.campsite1191.cove.di.ChannelGroupFilterDataEntryPoint;
 import com.campsite1191.cove.di.CollaborationsDataEntryPoint;
 import com.campsite1191.cove.di.HomeRowsDataEntryPoint;
@@ -173,7 +173,7 @@ public class QuickTogglePresenterTest {
 
     @Test
     public void severalQuickTogglesOpenThePanel() {
-        enableHiding(StreamedData.instance(getContext()));
+        enableHiding(StreamedDataEntryPoint.from(getContext()));
         enableHiding(CollaborationsDataEntryPoint.from(getContext()));
         OldVideosDataEntryPoint.from(getContext()).setQuickToggleEnabled(true);
 
@@ -254,7 +254,7 @@ public class QuickTogglePresenterTest {
     private static void disableAll() {
         Context context = getContext();
 
-        for (SectionFilterData data : new SectionFilterData[] {WatchLaterDataEntryPoint.from(context), StreamedData.instance(context),
+        for (SectionFilterData data : new SectionFilterData[] {WatchLaterDataEntryPoint.from(context), StreamedDataEntryPoint.from(context),
                 CollaborationsDataEntryPoint.from(context)}) {
             data.setMode(SectionFilterData.MODE_MARK);
             data.setQuickToggleEnabled(false);

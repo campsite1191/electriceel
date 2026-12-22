@@ -1,7 +1,9 @@
 package com.campsite1191.cove.config.prefs;
 
+import com.campsite1191.cove.di.StreamedDataEntryPoint;
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup;
 import com.campsite1191.cove.util.Utils;
+import com.campsite1191.cove.util.prefs.GlobalPreferences;
 
 import org.junit.After;
 import org.junit.Before;
@@ -24,6 +26,10 @@ import static org.junit.Assert.assertTrue;
 public class StreamedDataTest {
     @Before
     public void setUp() {
+        // Robolectric makes a new application for each test, but the preferences keep the first one: the Hilt graph is
+        // per application, so a stale context would resolve another instance than the one injected here.
+        GlobalPreferences.sInstance = null;
+        GlobalPreferences.instance(RuntimeEnvironment.getApplication());
         getPrefs().onAccountChanged(null); // the anonymous account
         clearSaved();
     }
@@ -90,7 +96,7 @@ public class StreamedDataTest {
         data.setMarkColor(AiSListFilterData.MARK_COLOR_BLUE);
         data.persistNow();
         ShadowLooper.shadowMainLooper().idle();
-        StreamedData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the saved values again: what the next start does
 
         assertEquals(AiSListFilterData.MARK_COLOR_BLUE, getData().getMarkColor());
     }
@@ -101,8 +107,8 @@ public class StreamedDataTest {
     private static void clearSaved() {
         TestAccounts.clearSaved(getPrefs(), StreamedData.class.getSimpleName());
         TestAccounts.clearSaved(getPrefs(), ShowsData.class.getSimpleName());
-        StreamedData.resetInstanceForTesting();
         ShowsData.resetInstanceForTesting();
+        getPrefs().onAccountChanged(null); // reads the cleared values again
     }
 
     private static AppPrefs getPrefs() {
@@ -110,6 +116,6 @@ public class StreamedDataTest {
     }
 
     private static StreamedData getData() {
-        return StreamedData.instance(RuntimeEnvironment.getApplication());
+        return StreamedDataEntryPoint.from(RuntimeEnvironment.getApplication());
     }
 }

@@ -45,7 +45,7 @@ import com.campsite1191.cove.di.MembersDataEntryPoint
 import com.campsite1191.cove.config.prefs.OpenedVideosData
 import com.campsite1191.cove.config.prefs.SectionFilterData
 import com.campsite1191.cove.config.prefs.ShowsData
-import com.campsite1191.cove.config.prefs.StreamedData
+import com.campsite1191.cove.di.StreamedDataEntryPoint
 import com.campsite1191.cove.config.prefs.TopChannelsData
 import com.campsite1191.cove.util.CompactInfo
 import com.campsite1191.cove.media.youtubeapi.service.internal.ContentFilter
@@ -1215,7 +1215,7 @@ class VideoGroup {
             return false
         }
 
-        val data = StreamedData.instance(GlobalPreferences.context())
+        val data = StreamedDataEntryPoint.from(GlobalPreferences.context())
 
         if (!data.isEnabled(sectionId) || (!video.isLive && !isStreamed(video))) {
             return false
