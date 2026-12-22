@@ -5,19 +5,87 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.text.TextUtils
-import androidx.leanback.widget.BaseGridView
-import androidx.leanback.widget.ItemBridgeAdapter
-import androidx.leanback.widget.OnChildViewHolderSelectedListener
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
+import androidx.tv.material3.MaterialTheme
+import androidx.tv.material3.Text
 import androidx.leanback.widget.PresenterSelector
-import androidx.leanback.widget.VerticalGridView
-import androidx.recyclerview.widget.RecyclerView
+import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.request.transformations
+import coil3.transform.CircleCropTransformation
+import com.campsite1191.cove.R
+import com.campsite1191.cove.browse.adapter.HeaderVideoGroupObjectAdapter
+import com.campsite1191.cove.config.prefs.AiSListFilterData
+import com.campsite1191.cove.di.AiSListFilterDataEntryPoint
+import com.campsite1191.cove.di.MainUIDataEntryPoint
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.presenter.interfaces.VideoGroupPresenter
-import com.campsite1191.cove.config.prefs.MainUIData
-import com.campsite1191.cove.browse.adapter.HeaderVideoGroupObjectAdapter
+import com.campsite1191.cove.ui.modern.compose.CoveTheme
+import com.campsite1191.cove.ui.modern.compose.Palette
+import com.campsite1191.cove.ui.modern.compose.rememberPalette
+import com.campsite1191.cove.ui.modern.compose.videoKeys
 import com.campsite1191.cove.util.ViewUtil
-import com.campsite1191.cove.di.MainUIDataEntryPoint
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+
+data class ChannelsState(
+    val channels: List<Video> = emptyList(),
+    val revision: Long = 0,
+)
+
+internal data class ChannelFocusRequest(val index: Int, val generation: Long)
+internal data class ChannelScrollRequest(val index: Int, val generation: Long)
 
 /**
  * Channels: subscribed channels on the start side, uploads of the selected channel on the end side.
@@ -34,14 +102,24 @@ class ChannelsView(
     private val presenter: VideoGroupPresenter,
     cardPresenter: PresenterSelector,
 ) : SideListView(context, title, presenter, cardPresenter) {
-    private val list = VerticalGridView(context)
-    private val channels = HeaderVideoGroupObjectAdapter(ChannelItemPresenter())
+    // The presenter is only the adapter's: the channels are drawn in Compose (see ChannelRow)
+    private val channels = HeaderVideoGroupObjectAdapter(cardPresenter)
     private val handler = Handler(Looper.getMainLooper())
+    private var scope = createScope()
+    private val _state = MutableStateFlow(ChannelsState())
+    internal val state: StateFlow<ChannelsState> = _state.asStateFlow()
+    internal val focusRequests = MutableStateFlow<ChannelFocusRequest?>(null)
+    internal val scrollRequests = MutableStateFlow<ChannelScrollRequest?>(null)
+    private var focusGeneration = 0L
+    private var scrollGeneration = 0L
     private var selectedChannel: Video? = null
-    private var shownChannel: Video? = null
+    private var shownChannel by mutableStateOf<Video?>(null)
     private var pendingPosition = -1
     private var pendingItem: Video? = null
     private val loadSelectedTask = Runnable { loadSelected() }
+
+    internal var selectedIndex by mutableStateOf(0)
+    private var listFocused = false
 
     /**
      * The text the channels are filtered by, null or empty while they're all shown. Only the channels whose name has the text
@@ -52,9 +130,14 @@ class ChannelsView(
         set(text) {
             field = text
             channels.filter(text)
+            publish()
 
             if (channels.size() > 0) {
-                list.selectedPosition = 0
+                selectedIndex = 0
+                requestScroll(0)
+                if (listFocused) {
+                    focusRequests.value = ChannelFocusRequest(0, ++focusGeneration)
+                }
                 selectedChannel = channelAt(0)
                 handler.removeCallbacks(loadSelectedTask)
                 handler.postDelayed(loadSelectedTask, SELECT_DELAY_MS)
@@ -62,36 +145,10 @@ class ChannelsView(
         }
 
     init {
-        list.setNumColumns(1)
-        list.isVerticalScrollBarEnabled = false
-        list.windowAlignment = BaseGridView.WINDOW_ALIGN_BOTH_EDGE
-        list.focusScrollStrategy = BaseGridView.FOCUS_SCROLL_ALIGNED
-
-        val bridge = ItemBridgeAdapter(channels)
-        bridge.setAdapterListener(object : ItemBridgeAdapter.AdapterListener() {
-            override fun onBind(viewHolder: ItemBridgeAdapter.ViewHolder) {
-                val channel = viewHolder.item as Video
-                val view = viewHolder.itemView
-                view.isActivated = isSame(channel, shownChannel)
-                view.setOnClickListener { onChannelClicked(channel) }
-                view.setOnLongClickListener {
-                    presenter.onVideoItemLongClicked(channel)
-                    true
-                }
-            }
-        })
-        list.adapter = bridge
-        list.setOnChildViewHolderSelectedListener(object : OnChildViewHolderSelectedListener() {
-            override fun onChildViewHolderSelected(
-                parent: RecyclerView?,
-                child: RecyclerView.ViewHolder?,
-                position: Int,
-                subposition: Int,
-            ) {
-                onChannelSelected(position)
-            }
-        })
-        setColumn(list)
+        channels.setOnFiltered { publish() }
+        val composeView = ComposeView(context)
+        composeView.setContent { CoveTheme { ChannelsContent(this) } }
+        setColumn(composeView)
     }
 
     override fun update(group: VideoGroup?) {
@@ -111,14 +168,17 @@ class ChannelsView(
                 // The uploads depend on the channels
                 channels.clear()
                 mGrid.clear()
-                shownChannel = null
+                updateShownChannel(null)
+                publish()
             }
             VideoGroup.ACTION_REMOVE -> {
                 channels.remove(group)
+                publish()
                 return
             }
             VideoGroup.ACTION_SYNC -> {
                 channels.sync(group)
+                publish()
                 return
             }
         }
@@ -131,11 +191,12 @@ class ChannelsView(
         channels.add(group)
 
         restorePosition()
+        publish()
 
         if (first) {
             showColumn()
             // The uploads of the first channel, like the classic look
-            selectedChannel = channelAt(maxOf(list.selectedPosition, 0))
+            selectedChannel = channelAt(maxOf(selectedIndex, 0))
             handler.post(loadSelectedTask)
         }
     }
@@ -143,13 +204,18 @@ class ChannelsView(
     override fun clear() {
         handler.removeCallbacks(loadSelectedTask)
         channels.clear()
-        shownChannel = null
+        updateShownChannel(null)
+        selectedIndex = 0
+        pendingPosition = -1
+        pendingItem = null
+        focusRequests.value = null
         super.clear()
+        publish()
     }
 
     override fun isEmpty(): Boolean = channels.all.isEmpty()
 
-    override fun getPosition(): Int = list.selectedPosition
+    override fun getPosition(): Int = selectedIndex
 
     override fun setPosition(index: Int) {
         pendingPosition = index
@@ -163,11 +229,35 @@ class ChannelsView(
         restorePosition()
     }
 
-    override fun focusContent(): Boolean = if (isEmpty()) mGrid.focusContent() else list.requestFocus()
+    override fun focusContent(): Boolean {
+        if (isEmpty()) {
+            return mGrid.focusContent()
+        }
+
+        return requestListFocus()
+    }
+
+    override fun focusColumn(): Boolean = !isEmpty() && requestListFocus()
+
+    private fun requestListFocus(): Boolean {
+        val index = selectedIndex.coerceIn(0, channels.size() - 1)
+        selectedIndex = index
+        focusRequests.value = ChannelFocusRequest(index, ++focusGeneration)
+        return true
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        if (!scope.isActive) {
+            scope = createScope()
+            publish()
+        }
+    }
 
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
         handler.removeCallbacks(loadSelectedTask)
+        scope.cancel()
     }
 
     private fun restorePosition() {
@@ -176,41 +266,75 @@ class ChannelsView(
         if (item != null) {
             val index = channels.indexOfAlt(item)
             if (index != -1) {
-                list.selectedPosition = index
+                selectedIndex = index
                 pendingItem = null
+                requestScroll(index)
+                if (listFocused) {
+                    focusRequests.value = ChannelFocusRequest(index, ++focusGeneration)
+                }
             }
         } else if (pendingPosition in 0 until channels.size()) {
-            list.selectedPosition = pendingPosition
+            selectedIndex = pendingPosition
             pendingPosition = -1
+            requestScroll(selectedIndex)
+            if (listFocused) {
+                focusRequests.value = ChannelFocusRequest(selectedIndex, ++focusGeneration)
+            }
         }
     }
 
-    private fun onChannelSelected(position: Int) {
-        if (position < 0 || position >= channels.size() || !list.hasFocus()) {
+    private fun requestScroll(index: Int) {
+        scrollRequests.value = ChannelScrollRequest(index, ++scrollGeneration)
+    }
+
+    internal fun onFocusRequestHandled(index: Int) {
+        val request = focusRequests.value
+        if (request != null && request.index == index) {
+            focusRequests.value = null
+        }
+    }
+
+    /**
+     * A channel item gained or lost the focus: the selected channel follows it, and its uploads load after a short delay.
+     */
+    internal fun onChannelFocusChanged(index: Int, focused: Boolean) {
+        if (!focused) {
+            if (selectedIndex == index) {
+                listFocused = false
+            }
             return
         }
 
-        val channel = channelAt(position) ?: return
+        listFocused = true
+        selectedIndex = index
+
+        val channel = channelAt(index) ?: return
 
         selectedChannel = channel
         handler.removeCallbacks(loadSelectedTask)
         handler.postDelayed(loadSelectedTask, SELECT_DELAY_MS)
 
-        if (position > channels.size() - ViewUtil.GRID_SCROLL_CONTINUE_NUM && TextUtils.isEmpty(filter)) {
+        if (index > channels.size() - ViewUtil.GRID_SCROLL_CONTINUE_NUM && TextUtils.isEmpty(filter)) {
             presenter.onScrollEnd(channelAt(channels.size() - 1) ?: return)
         }
     }
 
-    private fun onChannelClicked(channel: Video) {
+    internal fun onChannelClicked(channel: Video) {
         handler.removeCallbacks(loadSelectedTask)
 
         // Opens the channel with auto load, loads its uploads without
         if (!isAutoLoad()) {
-            setShownChannel(channel)
+            updateShownChannel(channel)
         }
 
         presenter.onVideoItemClicked(channel)
     }
+
+    internal fun onChannelLongClicked(channel: Video) {
+        presenter.onVideoItemLongClicked(channel)
+    }
+
+    internal fun isShownChannel(channel: Video): Boolean = isSame(channel, shownChannel)
 
     private fun loadSelected() {
         val channel = selectedChannel
@@ -220,7 +344,7 @@ class ChannelsView(
         }
 
         // Loads the uploads with auto load, clears them without
-        setShownChannel(if (isAutoLoad()) channel else null)
+        updateShownChannel(if (isAutoLoad()) channel else null)
         presenter.onVideoItemSelected(channel)
     }
 
@@ -236,24 +360,31 @@ class ChannelsView(
 
     private fun isAutoLoad(): Boolean = MainUIDataEntryPoint.from(context).isUploadsAutoLoadEnabled
 
-    override fun focusColumn(): Boolean = !isEmpty() && list.requestFocus()
-
     private fun channelAt(position: Int): Video? {
         val item = if (position in 0 until channels.size()) channels[position] else null
         return item as? Video
     }
 
-    private fun setShownChannel(channel: Video?) {
+    private fun updateShownChannel(channel: Video?) {
         shownChannel = channel
+    }
 
-        for (i in 0 until list.childCount) {
-            val child = list.getChildAt(i)
-            val holder = list.getChildViewHolder(child)
-            if (holder is ItemBridgeAdapter.ViewHolder && holder.item is Video) {
-                child.isActivated = isSame(holder.item as Video, channel)
+    private fun publish() {
+        if (!scope.isActive) {
+            return
+        }
+
+        scope.launch {
+            val items = channels.all.toList()
+            _state.update { previous -> previous.copy(channels = items, revision = previous.revision + 1) }
+
+            if (selectedIndex >= items.size && items.isNotEmpty()) {
+                selectedIndex = items.lastIndex
             }
         }
     }
+
+    private fun createScope() = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private companion object {
         private const val COLUMN_CHANNELS = 0
@@ -267,4 +398,165 @@ class ChannelsView(
         private fun isSame(first: Video?, second: Video?): Boolean =
             first != null && second != null && first == second
     }
+}
+
+@Composable
+private fun ChannelsContent(section: ChannelsView) {
+    val state by section.state.collectAsState()
+    val focusRequest by section.focusRequests.collectAsState()
+    val scrollRequest by section.scrollRequests.collectAsState()
+    val listState = rememberLazyListState()
+    val context = LocalContext.current
+    val density = LocalDensity.current
+    val resources = context.resources
+    val palette = rememberPalette()
+
+    fun dimenDp(id: Int): Dp = with(density) { resources.getDimension(id).toDp() }
+
+    val itemHeight = dimenDp(R.dimen.subs_item_height)
+    val itemPadding = dimenDp(R.dimen.search_suggestion_icon_start)
+    val avatarSize = dimenDp(R.dimen.subs_avatar)
+    val itemRadius = dimenDp(R.dimen.rail_item_radius)
+
+    // Stable keys: an index would hand one channel's state to another when the list changes
+    val keys = remember(state.channels) { videoKeys(state.channels) }
+
+    LaunchedEffect(scrollRequest) {
+        val request = scrollRequest ?: return@LaunchedEffect
+        if (request.index in state.channels.indices) {
+            listState.scrollToItem(request.index)
+        }
+    }
+
+    LazyColumn(
+        state = listState,
+        modifier = Modifier.fillMaxSize(),
+    ) {
+        itemsIndexed(
+            items = state.channels,
+            key = { index, _ -> keys[index] },
+        ) { index, channel ->
+            val requester = remember(index) { FocusRequester() }
+            val isTarget = focusRequest?.index == index
+
+            LaunchedEffect(isTarget, index, focusRequest?.generation) {
+                if (!isTarget) {
+                    return@LaunchedEffect
+                }
+
+                repeat(15) {
+                    try {
+                        requester.requestFocus()
+                        section.onFocusRequestHandled(index)
+                        return@LaunchedEffect
+                    } catch (e: IllegalStateException) {
+                        withFrameNanos { }
+                    }
+                }
+            }
+
+            ChannelRow(
+                channel = channel,
+                revision = state.revision,
+                shown = section.isShownChannel(channel),
+                height = itemHeight,
+                padding = itemPadding,
+                avatarSize = avatarSize,
+                radius = itemRadius,
+                palette = palette,
+                onClick = { section.onChannelClicked(channel) },
+                onLongClick = { section.onChannelLongClicked(channel) },
+                onFocusChanged = { focused -> section.onChannelFocusChanged(index, focused) },
+                focusRequester = requester,
+            )
+        }
+    }
+}
+
+/**
+ * One channel of the side list: round avatar and name, the focused pill or the shown channel's background.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun ChannelRow(
+    channel: Video,
+    revision: Long,
+    shown: Boolean,
+    height: Dp,
+    padding: Dp,
+    avatarSize: Dp,
+    radius: Dp,
+    palette: Palette,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    onFocusChanged: (Boolean) -> Unit,
+    focusRequester: FocusRequester,
+) {
+    val context = LocalContext.current
+    var focused by remember { mutableStateOf(false) }
+    val name = remember(channel.title, channel.aiMarkList, revision) { channelName(context, channel) }
+    val background = when {
+        focused -> palette.focusedPill
+        shown -> palette.surface10
+        else -> Color.Transparent
+    }
+    val contentColor = if (focused) palette.onFocusedPill else palette.primary
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(height)
+            .clip(RoundedCornerShape(radius))
+            .background(background)
+            .focusRequester(focusRequester)
+            .onFocusChanged {
+                focused = it.isFocused
+                onFocusChanged(it.isFocused)
+            }
+            .combinedClickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onClick,
+                onLongClick = onLongClick,
+            )
+            .padding(horizontal = padding),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        AsyncImage(
+            model = ImageRequest.Builder(context)
+                .data(channel.getCardImageUrl())
+                .transformations(CircleCropTransformation())
+                .build(),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .size(avatarSize)
+                .clip(CircleShape),
+        )
+        Spacer(Modifier.width(padding))
+        Text(
+            text = name,
+            style = MaterialTheme.typography.labelLarge,
+            color = contentColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+private fun channelName(context: Context, channel: Video): AnnotatedString = buildAnnotatedString {
+    if (channel.aiMarkList != -1) {
+        val markColor = AiSListFilterData.getMarkShade(
+            AiSListFilterDataEntryPoint.from(context).getMarkColor(channel.aiMarkList),
+            false,
+        )
+        withStyle(SpanStyle(color = Color(markColor), fontWeight = FontWeight.Bold)) {
+            append(context.getString(R.string.aislist_mark))
+        }
+        append(" ")
+        append(Video.TERTIARY_TEXT_DELIM)
+        append(" ")
+    }
+
+    append(channel.title ?: "")
 }
