@@ -51,12 +51,6 @@ data class ProxyConfig(
 
 @Singleton
 class NetworkData @Inject constructor(@ApplicationContext context: Context) : DataSaverBase(context, true) {
-    fun isConscryptEnabled(): Boolean = getBoolean(KEY_CONSCRYPT_ENABLED, false)
-
-    fun setConscryptEnabled(enable: Boolean) {
-        setBoolean(KEY_CONSCRYPT_ENABLED, enable)
-    }
-
     /**
      * The proxy settings as saved (see [ProxyConfig]).
      */
@@ -89,7 +83,7 @@ class NetworkData @Inject constructor(@ApplicationContext context: Context) : Da
 
     companion object {
         // The values are saved in order, by index: a key is never reused for another setting
-        private const val KEY_CONSCRYPT_ENABLED = 0
+        // 0: the Conscrypt setting, removed
         private const val KEY_PROXY_ENABLED = 1
         private const val KEY_PROXY_TYPE = 2
         private const val KEY_PROXY_HOST = 3

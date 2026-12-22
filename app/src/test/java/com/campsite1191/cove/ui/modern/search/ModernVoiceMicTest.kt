@@ -25,7 +25,6 @@ import java.time.Duration
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31], application = Application::class)
-// The app's Conscrypt has no native library here, and no TLS is used
 @ConscryptMode(ConscryptMode.Mode.OFF)
 class ModernVoiceMicTest {
     private lateinit var context: Context

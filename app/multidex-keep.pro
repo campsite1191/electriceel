@@ -11,7 +11,6 @@
 -keep class kotlin.ranges.RangesKt___RangesKt
 -keep class kotlin.collections.builders.MapBuilder
 -keep class kotlin.collections.builders.MapBuilder$Companion
--keep class org.conscrypt.Conscrypt$Version
 -keep class kotlinx.coroutines.ExecutorCoroutineDispatcher
 -keepclassmembers class com.campsite1191.cove.ui.browse.BrowseActivity {
     <init>(...);

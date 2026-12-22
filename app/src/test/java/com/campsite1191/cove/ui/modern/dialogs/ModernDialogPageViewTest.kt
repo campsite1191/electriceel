@@ -33,7 +33,6 @@ import org.robolectric.annotation.ConscryptMode
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31], application = MainApplication::class, qualifiers = "w960dp-h540dp-mdpi")
-// The app's Conscrypt has no native library here, and no TLS is used
 @ConscryptMode(ConscryptMode.Mode.OFF)
 class ModernDialogPageViewTest {
     private lateinit var page: ModernDialogPageView

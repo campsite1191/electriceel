@@ -90,7 +90,7 @@ class GeneralSettingsPresenter private constructor(context: Context) : BasePrese
      * The rows of the panel showNetwork shows (see SettingsPanel)
      */
     fun appendNetworkRows(settingsPresenter: SettingsRows) {
-        appendInternetCensorship(settingsPresenter)
+        appendProxy(settingsPresenter)
     }
 
     /**
@@ -433,33 +433,6 @@ class GeneralSettingsPresenter private constructor(context: Context) : BasePrese
         )
     }
 
-    private fun appendInternetCensorship(settingsPresenter: SettingsRows) {
-        val options = mutableListOf<OptionItem>()
-
-        appendConscrypt(settingsPresenter, options)
-
-        settingsPresenter.appendToggleCategory(context!!.getString(R.string.network_settings), options)
-
-        appendProxy(settingsPresenter)
-    }
-
-    private fun appendConscrypt(settingsPresenter: SettingsRows, options: MutableList<OptionItem>) {
-        options.add(
-            UiOptionItem.from(
-                context!!.getString(R.string.enable_conscrypt),
-                context!!.getString(R.string.enable_conscrypt_desc),
-                { option ->
-                    mNetworkData.setConscryptEnabled(option.isSelected())
-                    mRestartApp = true
-                },
-                mNetworkData.isConscryptEnabled()
-            )
-        )
-    }
-
-    /**
-     * The proxy: what it is (none, HTTP or SOCKS5) and where it is. Its login rows are menus, each opening an edit dialog.
-     */
     private fun appendProxy(settingsPresenter: SettingsRows) {
         val proxyConfig = mNetworkData.getProxyConfig()
 

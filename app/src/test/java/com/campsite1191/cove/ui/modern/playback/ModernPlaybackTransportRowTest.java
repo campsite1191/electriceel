@@ -23,7 +23,6 @@ import static org.junit.Assert.assertNotNull;
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 31, application = Application.class, qualifiers = "w960dp-h540dp-mdpi")
-// The app's Conscrypt has no native library here, and no TLS is used
 @ConscryptMode(ConscryptMode.Mode.OFF)
 public class ModernPlaybackTransportRowTest {
     @Test

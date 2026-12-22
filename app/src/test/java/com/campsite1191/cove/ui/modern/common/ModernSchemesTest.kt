@@ -33,7 +33,6 @@ import com.campsite1191.cove.di.MainUIDataEntryPoint
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = MainApplication::class)
-// The app's Conscrypt has no native library here, and no TLS is used
 @ConscryptMode(ConscryptMode.Mode.OFF)
 // The checkboxes are drawn to read their colors
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

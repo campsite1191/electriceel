@@ -155,6 +155,5 @@ project.ext {
     florianingerlRegexVersion = '1.1.11'
     webkitVersion = '1.18.0'
     nanojsonVersion = '1.7'
-    conscryptVersion = '2.10.0'
     desugarJdkLibsVersion = '2.1.5'
 }

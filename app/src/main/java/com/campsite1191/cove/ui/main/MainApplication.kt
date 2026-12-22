@@ -30,7 +30,6 @@ import com.campsite1191.cove.view.ViewManager
 import com.campsite1191.cove.view.WebBrowserView
 import com.campsite1191.cove.playback.exoplayer.PlayerMediaSourceFactory
 import com.campsite1191.cove.di.ShownVideoFilterEntryPoint
-import com.campsite1191.cove.config.prefs.NetworkData
 import com.campsite1191.cove.playback.models.manager.PlayerConstants
 import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.config.prefs.PlayerTweaksData
@@ -48,44 +47,11 @@ import com.campsite1191.cove.ui.modern.search.ModernSearchActivity
 import com.campsite1191.cove.ui.modern.settings.ModernSettingsCardsActivity
 import com.campsite1191.cove.ui.modern.signin.ModernSignInActivity
 import com.campsite1191.cove.ui.webbrowser.WebBrowserActivity
-import org.conscrypt.Conscrypt
-import java.security.Provider
-import java.security.Security
-import javax.inject.Inject
 
 @HiltAndroidApp
 class MainApplication : Application(), SingletonImageLoader.Factory {
-    // Lazy: the settings (and AppPrefs under them) must not be read before the Conscrypt provider is set up (see onCreate)
-    @Inject
-    lateinit var networkData: dagger.Lazy<NetworkData>
-
     override fun onCreate() {
         super.onCreate()
-
-        // ByeByeDPI fix
-        // https://android-review.googlesource.com/c/platform/external/conscrypt/+/89408/
-        // NOTE: Android 10+ (API 29+) uses system Conscrypt TLS; custom Security providers are unnecessary
-        // NOTE: May cause 'Unexpected playback error null'
-        //if (Build.VERSION.SDK_INT < 29 && Conscrypt.isAvailable()) {
-        //    Security.insertProviderAt(Conscrypt.newProvider(), 1);
-        //}
-
-        // Important: Initialize the native Conscrypt provider BEFORE reading any configs/SharedPreferences.
-        // Otherwise, early disk I/O shifts the ClassLoader on some Android TV devices, causing silent JNI linking errors.
-        var conscryptProvider: Provider? = null
-        try {
-            conscryptProvider = Conscrypt.newProvider()
-        } catch (e: Throwable) {
-            // UnsatisfiedLinkError
-        }
-
-        if (conscryptProvider != null && networkData.get().isConscryptEnabled()) {
-            try {
-                Security.insertProviderAt(conscryptProvider, 1)
-            } catch (e: Throwable) {
-                // UnsatisfiedLinkError
-            }
-        }
 
         // The proxy the settings have, for the OkHttp stack, the WebViews and the player: applied now, and at each change
         ProxySettings.init(this)

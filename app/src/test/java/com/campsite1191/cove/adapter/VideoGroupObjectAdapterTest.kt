@@ -20,7 +20,6 @@ import java.util.ArrayList
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [31], application = Application::class)
-// The app's Conscrypt has no native library here, and no TLS is used
 @ConscryptMode(ConscryptMode.Mode.OFF)
 class VideoGroupObjectAdapterTest {
     /**

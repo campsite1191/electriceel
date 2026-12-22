@@ -16,7 +16,6 @@ import org.robolectric.annotation.ConscryptMode
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = Application::class)
-// The app's Conscrypt has no native library here, and no TLS is used
 @ConscryptMode(ConscryptMode.Mode.OFF)
 class RadioListPreferenceTest {
     /**

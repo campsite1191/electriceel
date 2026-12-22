@@ -251,10 +251,6 @@ internal class OkHttpCommons private constructor() {
 
         @JvmStatic
         fun setupBuilder(okBuilder: OkHttpClient.Builder): OkHttpClient.Builder {
-            //if (VERSION.SDK_INT <= 19) { // add TLS 1.2 on old devices
-            //    Security.insertProviderAt(Conscrypt.newProvider(), 1);
-            //}
-
             setupConnectionFix(okBuilder)
             setupConnectionParams(okBuilder)
             setupProxy(okBuilder)
