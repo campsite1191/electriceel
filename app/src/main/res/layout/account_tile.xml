@@ -8,7 +8,7 @@
     android:gravity="center_horizontal"
     android:orientation="vertical">
 
-    <com.campsite1191.cove.ui.modern.widgets.ModernRingFrame
+    <com.campsite1191.cove.ui.modern.widgets.RingFrame
         android:id="@+id/modern_account_avatar_frame"
         android:layout_width="@dimen/picker_avatar"
         android:layout_height="@dimen/picker_avatar"
@@ -32,7 +32,7 @@
             android:src="@drawable/ic_add"
             app:tint="?attr/Foreground"
             android:visibility="gone" />
-    </com.campsite1191.cove.ui.modern.widgets.ModernRingFrame>
+    </com.campsite1191.cove.ui.modern.widgets.RingFrame>
 
     <TextView
         android:id="@+id/modern_account_name"

@@ -16,9 +16,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.campsite1191.cove.R
-import com.campsite1191.cove.ui.modern.browse.ModernBrowseFragment
+import com.campsite1191.cove.ui.modern.browse.BrowseFragment
 
-/** The tag of the browse fragment, shared with [com.campsite1191.cove.ui.modern.browse.ModernBrowseActivity]'s back handling. */
+/** The tag of the browse fragment, shared with [com.campsite1191.cove.ui.modern.browse.BrowseActivity]'s back handling. */
 const val BROWSE_FRAGMENT_TAG = "modern_browse"
 
 /**
@@ -41,7 +41,7 @@ fun CoveNavHost(
                 fragmentManager = fragmentManager,
                 containerId = R.id.browse_container,
                 tag = BROWSE_FRAGMENT_TAG,
-            ) { ModernBrowseFragment() }
+            ) { BrowseFragment() }
         }
     }
 }

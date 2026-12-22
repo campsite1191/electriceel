@@ -1,0 +1,98 @@
+package com.campsite1191.cove.ui.modern.playback
+
+import com.campsite1191.cove.R as CommonR
+
+import com.campsite1191.cove.playback.models.manager.PlayerConstants
+import com.campsite1191.cove.config.prefs.PlayerButtons
+import com.campsite1191.cove.R
+
+/**
+ * Placement and icons of the player actions in the modern controls row.
+ */
+object ActionStyle {
+    const val GROUP_LEFT = 0
+    const val GROUP_SOCIAL = 1
+    const val GROUP_OTHER = 2
+    const val GROUP_TRANSPORT = 3
+    const val SHAPE_ICON = 0
+    const val SHAPE_AVATAR = 1
+
+    private val icons = hashMapOf<Int, IntArray>()
+    private val groups = hashMapOf<Int, Int>()
+    private val playbackModeIcons = hashMapOf<Int, Int>()
+
+    init {
+        val rows = PlayerButtons.getRows(PlayerButtons.PLAYER_MODERN)
+        group(GROUP_LEFT, rows[PlayerButtons.MODERN_LEFT])
+        group(GROUP_SOCIAL, rows[PlayerButtons.MODERN_SOCIAL])
+
+        icon(CommonR.id.action_info, R.drawable.ic_info, R.drawable.ic_info_filled)
+        icon(CommonR.id.action_subscribe, R.drawable.ic_notifications, R.drawable.ic_notifications_filled)
+        icon(CommonR.id.action_thumbs_up, R.drawable.ic_thumb_up, R.drawable.ic_thumb_up_filled)
+        icon(CommonR.id.action_thumbs_down, R.drawable.ic_thumb_down, R.drawable.ic_thumb_down_filled)
+        icon(CommonR.id.action_chat, R.drawable.ic_chat, R.drawable.ic_chat_filled)
+        icon(CommonR.id.action_playlist_add, R.drawable.ic_playlist_add, R.drawable.ic_playlist_add_check)
+        icon(CommonR.id.action_playback_queue, R.drawable.ic_queue_music, R.drawable.ic_queue_music_filled)
+        // HD and CC keep their outline in both states: the solid badge variants read as a fake focus state.
+        icon(androidx.leanback.R.id.lb_control_closed_captioning, R.drawable.ic_closed_caption)
+        icon(androidx.leanback.R.id.lb_control_high_quality, R.drawable.ic_high_quality)
+        icon(CommonR.id.action_video_speed, R.drawable.ic_speed, R.drawable.ic_speed_filled)
+        icon(CommonR.id.action_search, R.drawable.ic_search, R.drawable.ic_search_filled)
+        icon(CommonR.id.action_seek_interval, R.drawable.ic_timer, R.drawable.ic_timer_filled)
+        icon(CommonR.id.action_sound_off, R.drawable.ic_volume_off, R.drawable.ic_volume_off_filled)
+        icon(CommonR.id.action_audio_only, R.drawable.ic_headphones, R.drawable.ic_headphones_filled)
+        icon(CommonR.id.action_afr, R.drawable.ic_hd, R.drawable.ic_hd_filled)
+        icon(CommonR.id.action_next_frame, R.drawable.ic_next_frame, R.drawable.ic_next_frame_filled)
+        icon(CommonR.id.action_timestamps, R.drawable.ic_timestamps, R.drawable.ic_timestamps_filled)
+        icon(CommonR.id.action_video_links, R.drawable.ic_video_links, R.drawable.ic_video_links_filled)
+        icon(CommonR.id.action_clocks, R.drawable.ic_schedule, R.drawable.ic_schedule_filled)
+
+        playbackModeIcons[PlayerConstants.PLAYBACK_MODE_CLOSE] = R.drawable.ic_repeat_off
+        playbackModeIcons[PlayerConstants.PLAYBACK_MODE_ONE] = R.drawable.ic_repeat_one
+        playbackModeIcons[PlayerConstants.PLAYBACK_MODE_ALL] = R.drawable.ic_repeat
+        playbackModeIcons[PlayerConstants.PLAYBACK_MODE_PAUSE] = R.drawable.ic_repeat_pause
+        playbackModeIcons[PlayerConstants.PLAYBACK_MODE_LIST] = R.drawable.ic_repeat_list
+        playbackModeIcons[PlayerConstants.PLAYBACK_MODE_SHUFFLE] = R.drawable.ic_shuffle
+        playbackModeIcons[PlayerConstants.PLAYBACK_MODE_REVERSE_LIST] = R.drawable.ic_replay
+    }
+
+    @JvmStatic
+    fun groupOf(actionId: Int, isTransport: Boolean): Int {
+        if (isTransport) {
+            return GROUP_TRANSPORT
+        }
+
+        return groups[actionId] ?: GROUP_OTHER
+    }
+
+    @JvmStatic
+    fun shapeOf(actionId: Int): Int {
+        return if (actionId == CommonR.id.action_channel) SHAPE_AVATAR else SHAPE_ICON
+    }
+
+    /**
+     * @return icon for the action state or 0 to keep the action's own icon
+     */
+    @JvmStatic
+    fun iconOf(actionId: Int, active: Boolean): Int {
+        val icons = icons[actionId] ?: return 0
+        return if (active) icons[1] else icons[0]
+    }
+
+    @JvmStatic
+    fun playbackModeIconOf(mode: Int): Int = playbackModeIcons[mode] ?: R.drawable.ic_repeat
+
+    private fun group(group: Int, row: PlayerButtons.Row) {
+        for (button in row.buttons) {
+            groups[PlayerButtons.getActionId(button)] = group
+        }
+    }
+
+    private fun icon(actionId: Int, normal: Int, active: Int) {
+        icons[actionId] = intArrayOf(normal, active)
+    }
+
+    private fun icon(actionId: Int, drawable: Int) {
+        icon(actionId, drawable, drawable)
+    }
+}

@@ -2,7 +2,7 @@ package com.campsite1191.cove.ui.modern.playback
 
 import android.view.KeyEvent
 import com.campsite1191.cove.R
-import com.campsite1191.cove.ui.modern.common.ModernColorScheme
+import com.campsite1191.cove.ui.modern.common.ColorScheme
 import com.campsite1191.cove.playback.ui.PlaybackActivity
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -30,6 +30,6 @@ class ModernPlaybackActivity : PlaybackActivity() {
 
     override fun initTheme() {
         setTheme(R.style.Theme_Modern_Player)
-        ModernColorScheme.applyKeepingWindow(this)
+        ColorScheme.applyKeepingWindow(this)
     }
 }

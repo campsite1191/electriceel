@@ -192,7 +192,7 @@ private fun openCard(context: Context, entry: SettingEntry): Boolean {
     // (see SettingsGridFragment)
     dialog.titlePrefix = if (sections.isEmpty()) null else sections[sections.size - 1].getTitle(context)
     dialog.enableNestedTitles(true)
-    // Where it is, for a page (see ModernDialogPageView): "Settings - <Sections> - <Card>"
+    // Where it is, for a page (see DialogPageView): "Settings - <Sections> - <Card>"
     dialog.titlePath = SettingsCardsPresenter.getPath(context, sections, openedCard.title)
     // As its card opens it: built again unseen when settings change under it (see SettingsItem.setRebuildable)
     dialog.setRebuild(if (openedCard.isRebuildable()) openedCard.onClick else null)

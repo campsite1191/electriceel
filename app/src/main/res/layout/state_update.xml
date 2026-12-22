@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The pinned Update section (ModernStatePage, UpdateFoundData): Install update at the top, where a grid's first tile is, the version
+<!-- The pinned Update section (StatePage, UpdateFoundData): Install update at the top, where a grid's first tile is, the version
      and its changes under it, left-justified. The changes scroll with Up and Down (see UpdateChangelog). Their width keeps them on the
      screen while the rail is open, which moves the page by modern_rail_content_shift_expanded. On a right-to-left page the changes stay
      left-justified, in the changelog's direction (textStart), as wide as their widest line at the column's right edge. -->

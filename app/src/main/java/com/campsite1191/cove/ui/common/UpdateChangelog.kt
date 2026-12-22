@@ -13,7 +13,7 @@ import com.campsite1191.cove.model.errors.UpdateFoundData
 import kotlin.math.ceil
 
 /**
- * The changelog of the pinned Update section, the same in every skin (ModernStatePage, ErrorDialogFragment): Install update at the
+ * The changelog of the pinned Update section, the same in every skin (StatePage, ErrorDialogFragment): Install update at the
  * top, the version and its changes under it, left-justified (also on a right-to-left page, along the column's right edge there), the
  * changes scrolled with Up and Down.
  */

@@ -1,7 +1,7 @@
 package com.campsite1191.cove.media.mediaserviceinterfaces.oauth
 
 /**
- * Properties rather than getters: the app's picker (ModernAccountPickerView) reads them as such, and Java callers still call
+ * Properties rather than getters: the app's picker (AccountPickerView) reads them as such, and Java callers still call
  * getId()/getName()/... (a Kotlin property is a getter on the JVM).
  */
 interface Account {

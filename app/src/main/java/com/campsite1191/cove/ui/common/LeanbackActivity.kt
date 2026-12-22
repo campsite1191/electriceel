@@ -12,7 +12,6 @@ import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.ui.common.keyhandler.DoubleBackManager2
 import com.campsite1191.cove.playback.ui.PlaybackActivity
-import com.campsite1191.cove.browse.ui.search.tags.SearchTagsActivity
 
 /**
  * This parent class contains common methods that run in every activity such as search.
@@ -135,9 +134,7 @@ abstract class LeanbackActivity : MotherActivity() {
     /**
      * Search screens share the search exit shortcut.
      */
-    protected open fun isSearchScreen(): Boolean {
-        return this is SearchTagsActivity
-    }
+    protected open fun isSearchScreen(): Boolean = false
 
     override fun finishReally() {
         // Mandatory line. Fix un-proper view order (especially for playback view).

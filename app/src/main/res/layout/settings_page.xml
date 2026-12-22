@@ -32,7 +32,7 @@
     </ScrollView>
 
     <!-- Where the pages' divider is (see modern_dialog_page), beside the search bar from its top (set in code, see
-         ModernSearchColumns.endColumnTop): the columns of every settings screen on the same pixels -->
+         SearchColumns.endColumnTop): the columns of every settings screen on the same pixels -->
     <View
         android:id="@+id/modern_settings_divider"
         android:layout_width="@dimen/rail_divider"
@@ -45,7 +45,7 @@
     <include layout="@layout/settings_preview" />
 
     <!-- The search bar of the settings screens, under the title, where its text starts (see SettingsSearchBar), as wide as the
-         list (see ModernSearchColumns): the list starts under it (modern_settings_list_top_under_search). Last, the settings found
+         list (see SearchColumns): the list starts under it (modern_settings_list_top_under_search). Last, the settings found
          drawn over the list and the preview. -->
     <include
         layout="@layout/settings_search_bar"

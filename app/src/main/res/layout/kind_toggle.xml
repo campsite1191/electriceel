@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The Videos/Shorts toggle (Electric Eel): the kind of the grid shown, its videos or its shorts, by its icon alone; OK shows the
      other. After the search box of the main screen's top bar (modern_top_bar) and of a playlist's screen (see
-     ModernChannelUploadsFragment), on the same pixels. A round button as the mic and the quick toggle, of one size whichever kind it
+     ChannelUploadsFragment), on the same pixels. A round button as the mic and the quick toggle, of one size whichever kind it
      shows. A horizontal LinearLayout of the height of the box takes it. -->
 <androidx.appcompat.widget.AppCompatImageView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"

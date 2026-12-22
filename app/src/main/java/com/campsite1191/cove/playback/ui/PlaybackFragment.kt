@@ -1410,7 +1410,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
 
     /**
      * A metadata glyph of the line (see metaIcon): the icon resource and the ink of its glyph in the
-     * box. A Compose renderer of the same line (see ModernPlayerTopBar) draws it as the span does.
+     * box. A Compose renderer of the same line (see PlayerTopBar) draws it as the span does.
      */
     interface MetaIcon {
         val iconResId: Int

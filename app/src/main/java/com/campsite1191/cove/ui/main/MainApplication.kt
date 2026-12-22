@@ -39,15 +39,15 @@ import com.campsite1191.cove.util.ImageRefresh
 import com.campsite1191.cove.util.SimpleEditDialog
 import com.campsite1191.cove.util.proxy.ProxySettings
 import com.campsite1191.cove.browse.ui.keywords.KeywordWordsActivity
-import com.campsite1191.cove.ui.modern.browse.ModernBrowseActivity
-import com.campsite1191.cove.ui.modern.channel.ModernChannelActivity
-import com.campsite1191.cove.ui.modern.channel.ModernChannelUploadsActivity
-import com.campsite1191.cove.ui.modern.dialogs.ModernDialogActivity
+import com.campsite1191.cove.ui.modern.browse.BrowseActivity
+import com.campsite1191.cove.ui.modern.channel.ChannelActivity
+import com.campsite1191.cove.ui.modern.channel.ChannelUploadsActivity
+import com.campsite1191.cove.ui.modern.dialogs.DialogActivity
 import com.campsite1191.cove.ui.modern.dialogs.ModernDialogLook
 import com.campsite1191.cove.ui.modern.playback.ModernPlaybackActivity
-import com.campsite1191.cove.ui.modern.search.ModernSearchActivity
-import com.campsite1191.cove.ui.modern.settings.ModernSettingsCardsActivity
-import com.campsite1191.cove.ui.modern.signin.ModernSignInActivity
+import com.campsite1191.cove.ui.modern.search.SearchActivity
+import com.campsite1191.cove.ui.modern.settings.SettingsCardsActivity
+import com.campsite1191.cove.ui.modern.signin.SignInActivity
 import com.campsite1191.cove.ui.webbrowser.WebBrowserActivity
 
 @HiltAndroidApp
@@ -102,19 +102,19 @@ class MainApplication : Application(), SingletonImageLoader.Factory {
     private fun setupViewManager() {
         val viewManager = ViewManager.instance(this)
         viewManager.unregisterAll()
-        viewManager.setRoot(ModernBrowseActivity::class.java)
+        viewManager.setRoot(BrowseActivity::class.java)
 
         viewManager.register(SplashView::class.java, SplashActivity::class.java, null) // no parent, because it's root activity
-        viewManager.register(BrowseView::class.java, ModernBrowseActivity::class.java, null) // no parent, because it's root activity
-        viewManager.register(PlaybackView::class.java, ModernPlaybackActivity::class.java, ModernBrowseActivity::class.java)
-        viewManager.register(AppDialogView::class.java, ModernDialogActivity::class.java, ModernBrowseActivity::class.java)
-        viewManager.register(SearchView::class.java, ModernSearchActivity::class.java, ModernBrowseActivity::class.java)
-        viewManager.register(SignInView::class.java, ModernSignInActivity::class.java, ModernBrowseActivity::class.java)
-        viewManager.register(ChannelView::class.java, ModernChannelActivity::class.java, ModernBrowseActivity::class.java)
-        viewManager.register(ChannelUploadsView::class.java, ModernChannelUploadsActivity::class.java, ModernBrowseActivity::class.java)
-        viewManager.register(WebBrowserView::class.java, WebBrowserActivity::class.java, ModernBrowseActivity::class.java)
-        viewManager.register(KeywordWordsView::class.java, KeywordWordsActivity::class.java, ModernBrowseActivity::class.java)
-        viewManager.register(SettingsCardsView::class.java, ModernSettingsCardsActivity::class.java, ModernBrowseActivity::class.java)
+        viewManager.register(BrowseView::class.java, BrowseActivity::class.java, null) // no parent, because it's root activity
+        viewManager.register(PlaybackView::class.java, ModernPlaybackActivity::class.java, BrowseActivity::class.java)
+        viewManager.register(AppDialogView::class.java, DialogActivity::class.java, BrowseActivity::class.java)
+        viewManager.register(SearchView::class.java, SearchActivity::class.java, BrowseActivity::class.java)
+        viewManager.register(SignInView::class.java, SignInActivity::class.java, BrowseActivity::class.java)
+        viewManager.register(ChannelView::class.java, ChannelActivity::class.java, BrowseActivity::class.java)
+        viewManager.register(ChannelUploadsView::class.java, ChannelUploadsActivity::class.java, BrowseActivity::class.java)
+        viewManager.register(WebBrowserView::class.java, WebBrowserActivity::class.java, BrowseActivity::class.java)
+        viewManager.register(KeywordWordsView::class.java, KeywordWordsActivity::class.java, BrowseActivity::class.java)
+        viewManager.register(SettingsCardsView::class.java, SettingsCardsActivity::class.java, BrowseActivity::class.java)
     }
 
     private fun setupGlobalExceptionHandler() {

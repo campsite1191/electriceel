@@ -99,7 +99,7 @@ class SettingsSearchBar private constructor(
         }
 
     /**
-     * Removed by detach: the same field may get a bar again (see ModernSettingsView.onAttachedToWindow)
+     * Removed by detach: the same field may get a bar again (see SettingsView.onAttachedToWindow)
      */
     private val mOnTextChange: TextWatcher = object : TextWatcher {
         override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {

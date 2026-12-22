@@ -14,7 +14,7 @@ import com.campsite1191.cove.playback.models.ui.ChatReceiver
 import com.campsite1191.cove.config.prefs.PlayerTweaksData
 import com.campsite1191.cove.ui.modern.chat.ChatListState
 import com.campsite1191.cove.ui.modern.chat.ChatMessageList
-import com.campsite1191.cove.ui.modern.compose.ModernMaterialTheme
+import com.campsite1191.cove.ui.modern.compose.CoveTheme
 
 /**
  * The live chat beside the player: the newest messages first, the newest few kept.
@@ -31,7 +31,7 @@ class LiveChatView @JvmOverloads constructor(
     init {
         isFocusable = false
         composeView.setContent {
-            ModernMaterialTheme {
+            CoveTheme {
                 ChatMessageList(chatState, modifier = Modifier.fillMaxSize())
             }
         }

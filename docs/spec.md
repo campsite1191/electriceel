@@ -14,7 +14,8 @@ The spec changes only with explicit review and approval. Code never updates it s
 
 - Product name: Cove. Application id and namespace: `com.campsite1191.cove`.
 - An Android TV YouTube client for one user, installed and updated by sideloading.
-- One opinionated configuration: settings are prebaked, not a control panel.
+- One opinionated configuration: one small settings screen for what is genuinely
+  per-user; everything else is prebaked.
 - Features are kept or deleted. A dropped feature is removed, never migrated or hidden.
 - No telemetry. Nothing leaves the device that the user did not ask for.
 
@@ -34,7 +35,7 @@ One line per feature: name, status, why. No dormant toggles.
   start and resolved per card, cached in memory for the session.
 - Clickbait remover: kept (thumbnail pattern).
 - Diagnostics: kept as logs (see Diagnostics).
-- Settings UI: deleted, configuration is prebaked.
+- Settings: kept, one small screen; everything it doesn't show is prebaked.
 - Backup/restore and import/export: deleted.
 - In-app updates: deleted, sideload only.
 - Background playback: deleted.
@@ -42,14 +43,16 @@ One line per feature: name, status, why. No dormant toggles.
 - Owner-dropped features (remote control/cast/pairing, PiP, sleep timer, theme editor,
   key remap, touch modules, share/QR, stream reminders, storage sync, dimming/screensaver,
   About links, language switch): stay deleted, never migrated or hidden.
+- Skin selection: deleted. One skin is the whole UI; the classic and hybrid screens
+  are removed, not kept behind a setting.
 
 ## Libraries
 
 - One module: everything ships as one app module. A module survives only for a hard
   tooling boundary (protobuf codegen, pure-JVM tests), never for package taste.
   SharedModules and MediaServiceCore are folded in; :common, :media and :sharedutils merge.
-- One UI stack: Compose with Material 3 for TV (androidx.tv:tv-material). Leanback is
-  legacy: no new screens, removed when the last one migrates.
+- One UI: Compose with Material 3 for TV (androidx.tv:tv-material), one skin. Leanback
+  classes are legacy: no new screens, removed with the last screen on them.
 - One player stack: Media3 with SABR. One HTTP stack: Cronet wherever supported (see
   Networking).
 - One image loader: Coil 3. Glide removed.
@@ -85,6 +88,8 @@ One line per feature: name, status, why. No dormant toggles.
 - One app module, package by feature under `com.campsite1191.cove` (browse, playback,
   config, diagnostics, media). Package boundaries carry what module boundaries did,
   without the build cost. No upstream package names survive.
+- Reachability: the navigation graph is the list of screens. An activity, fragment or
+  path no registered entry point reaches is deleted, not migrated or hidden.
 - Unidirectional data flow: view -> presenter/view model -> service/repository. State
   flows down as immutable values; events flow up.
 - The media layer is a boundary: no Android UI or app types in SABR/playback plumbing,
@@ -120,6 +125,9 @@ One line per feature: name, status, why. No dormant toggles.
   Hungarian) and no invented abbreviations. Booleans read as predicates (isDue,
   hasPending), collections are plural, constants are SCREAMING_SNAKE. A name a reader
   cannot decode without opening the declaration is wrong.
+- No skin names: with one UI there is no "modern", "classic" or "hybrid" prefix in
+  classes, packages or resources. Names say what a thing is (BrowseScreen, ColorScheme),
+  never which skin it belonged to.
 - One responsibility per file, function and class. A function that needs section
   comments is split.
 - Small details matter: consistent ordering, no dead parameters, no duplicated logic,
@@ -130,7 +138,7 @@ One line per feature: name, status, why. No dormant toggles.
 
 ## UI
 
-- Modern, TV-first design: Material 3 for TV, 10-foot layout, focus always visible.
+- TV-first design: Material 3 for TV, 10-foot layout, focus always visible.
 - 4K output: layouts, icons and images are crisp at 4K (vector icons, no upscaled bitmaps).
 - High-resolution thumbnails on TV: the largest available source (maxres), never a
   low-res image scaled up. DeArrow's alternative always wins when present.
@@ -171,7 +179,8 @@ One line per feature: name, status, why. No dormant toggles.
 - Nothing carries over between videos: each starts from the default format policy.
 - Player concerns stay in the player: buffering, retries, host rotation, network changes.
   The UI observes, it does not retry.
-- No background playback: leaving the app stops playback.
+- No background playback: leaving the app stops playback. The background playback
+  service and the paths that return to a background player go with it.
 
 ## Error Handling & Recovery
 
@@ -206,8 +215,9 @@ One line per feature: name, status, why. No dormant toggles.
 - No telemetry, analytics or crash-reporting integration. Nothing leaves the device that
   the user didn't ask for; identifiers are hashed where the API allows a hash, and APIs
   that only accept a plain video id (RYD, DeArrow) send it.
-- Settings are prebaked: one opinionated configuration, not user-facing options. There is
-  one user and one preference set. Backup/restore is dropped: there is nothing to move.
+- Settings are minimal: one user and one preference set, changed on one screen. What that
+  screen doesn't show is prebaked. Backup/restore, import/export and storage sync are
+  dropped: there is nothing to move.
 - Credentials and tokens live only in the account store: never logged, never in
   BuildConfig, never in a prefs dump.
 - Logs serve the user's diagnostics: no tokens, cookies or secret-bearing URLs.
@@ -240,10 +250,14 @@ One line per feature: name, status, why. No dormant toggles.
 
 ## Screens
 
-- One shell: a sidebar and content rows, in Compose on TV. No nested activity stacks.
-- The screens are Home, Subscriptions, Search, Channel, Library, History, Playback and
-  Sign-in. Each has one state holder and one immutable state.
-- There is no Settings screen: configuration is compile-time (see Data & Privacy).
+- One shell: a sidebar and content rows, in Compose on TV. No nested activity stacks:
+  one activity hosts every destination.
+- The screens are Home, Subscriptions, Search, Channel, Library, History, Settings,
+  Playback and Sign-in. Each has one state holder and one immutable state.
+- Settings is one destination of the shell: a small screen for what is genuinely
+  per-user. Everything else is compile-time configuration (see Data & Privacy).
+- One skin: the screens are the ones the navigation graph registers. A classic or
+  hybrid screen nothing reaches is deleted with its presenter, adapter and layout.
 - Navigation is declarative (Navigation Compose, type-safe routes) and back is
   predictable: back goes up one level, and from the root it exits fully (see Performance).
 - Playback is a screen like any other: the controls are an overlay state, not a separate

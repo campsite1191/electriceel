@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Modern controls row. Keeps every id bound by the transport row presenter. -->
-<com.campsite1191.cove.ui.modern.playback.ModernTransportRowLayout
+<com.campsite1191.cove.ui.modern.playback.TransportRowLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -205,4 +205,4 @@
                 android:clipChildren="false" />
         </FrameLayout>
     </com.campsite1191.cove.playback.ui.playerglue.tweaks.PlaybackTransportRowView>
-</com.campsite1191.cove.ui.modern.playback.ModernTransportRowLayout>
+</com.campsite1191.cove.ui.modern.playback.TransportRowLayout>

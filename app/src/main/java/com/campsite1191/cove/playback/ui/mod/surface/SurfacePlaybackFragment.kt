@@ -77,7 +77,7 @@ open class SurfacePlaybackFragment : PlaybackSupportFragment() {
     }
 
     /**
-     * Whether the surface is a Compose PlayerSurface (see ModernVideoSurface), hosted by the skin:
+     * Whether the surface is a Compose PlayerSurface (see VideoSurface), hosted by the skin:
      * the fragment no longer creates or swaps the SurfaceView/TextureView itself then.
      */
     protected open fun isComposeSurface(): Boolean {

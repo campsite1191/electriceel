@@ -297,7 +297,7 @@ open class MotherActivity : FragmentActivity() {
         val oldBackground: Drawable? = window.decorView.background
         initTheme()
 
-        // The modern screens set the window's background themselves (see ModernColorScheme.apply): kept. The others: the one
+        // The modern screens set the window's background themselves (see ColorScheme.apply): kept. The others: the one
         // of the new theme.
         if (window.decorView.background === oldBackground) {
             val windowAttributes = obtainStyledAttributes(intArrayOf(android.R.attr.windowBackground))

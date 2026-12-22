@@ -946,7 +946,7 @@ class MainUISettingsPresenter @Inject constructor(
                 },
                 colorScheme == mMainUIData.colorScheme
             )
-            // The modern settings page shows the schemes as tiles of their colors (see ModernDialogPageView)
+            // The modern settings page shows the schemes as tiles of their colors (see DialogPageView)
             schemeOption.setSwatchId(colorScheme.id)
             styleOptions.add(schemeOption)
         }

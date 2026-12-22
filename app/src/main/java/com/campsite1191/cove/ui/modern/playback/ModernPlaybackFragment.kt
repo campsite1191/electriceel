@@ -39,10 +39,10 @@ import com.campsite1191.cove.R
 import com.campsite1191.cove.presenter.CardHold
 import com.campsite1191.cove.presenter.base.LongClickPresenter
 import com.campsite1191.cove.ui.mod.leanback.misc.SeekBar
-import com.campsite1191.cove.ui.modern.common.ModernColorScheme
-import com.campsite1191.cove.ui.modern.common.ModernSpinner
-import com.campsite1191.cove.ui.modern.common.ModernTheme
-import com.campsite1191.cove.ui.modern.widgets.ModernCardPresenter
+import com.campsite1191.cove.ui.modern.common.ColorScheme
+import com.campsite1191.cove.ui.modern.common.Spinner
+import com.campsite1191.cove.ui.modern.common.Theme
+import com.campsite1191.cove.ui.modern.widgets.CardPresenter
 import com.campsite1191.cove.playback.ui.PlaybackFragment
 import com.campsite1191.cove.playback.ui.other.Media3PlayerAdapter
 import com.campsite1191.cove.playback.ui.other.VideoPlayerGlue
@@ -73,14 +73,14 @@ class ModernPlaybackFragment : PlaybackFragment() {
     }
     private var rowsGrid: VerticalGridView? = null
     private var glue: ModernVideoPlayerGlue? = null
-    private var shorts: ModernShortsOverlay? = null
+    private var shorts: ShortsOverlay? = null
     private var topBar: ComposeView? = null
-    private var topBarState: ModernPlayerTopBarState? = null
+    private var topBarState: PlayerTopBarState? = null
     private var surfaceCompose: ComposeView? = null
-    private var surfaceState: ModernVideoSurfaceState? = null
+    private var surfaceState: VideoSurfaceState? = null
     private var transportCompose: ComposeView? = null
-    private var transportState: ModernTransportState? = null
-    private val transportCallbacks: ModernTransportCallbacks = TransportCallbacks()
+    private var transportState: TransportState? = null
+    private val transportCallbacks: TransportCallbacks = TransportCallbacksImpl()
     private var video: Video? = null
     private var isShortsMode = false
     /**
@@ -111,8 +111,8 @@ class ModernPlaybackFragment : PlaybackFragment() {
     }
 
     override fun onComposeSurfaceCreated(surfaceRoot: ViewGroup) {
-        surfaceState = ModernVideoSurfaceState()
-        surfaceCompose = createModernVideoSurface(requireContext(), surfaceState!!)
+        surfaceState = VideoSurfaceState()
+        surfaceCompose = createVideoSurface(requireContext(), surfaceState!!)
         surfaceRoot.addView(surfaceCompose, 0)
         syncSurfaceType()
     }
@@ -166,7 +166,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
     }
 
     override fun onCreateCardPresenter(imageHold: CardHold): LongClickPresenter {
-        val presenter = ModernCardPresenter(R.dimen.player_tile_width, R.dimen.player_tile_thumb_height)
+        val presenter = CardPresenter(R.dimen.player_tile_width, R.dimen.player_tile_thumb_height)
         presenter.enableImageHold(imageHold)
         return presenter
     }
@@ -179,7 +179,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
      * Chapters are many and short: smaller tiles, more of them on screen.
      */
     override fun onCreateChaptersPresenter(imageHold: CardHold): LongClickPresenter? {
-        val presenter = ModernCardPresenter(R.dimen.player_chapter_width, R.dimen.player_chapter_thumb_height)
+        val presenter = CardPresenter(R.dimen.player_chapter_width, R.dimen.player_chapter_thumb_height)
         presenter.enableImageHold(imageHold)
         return presenter
     }
@@ -340,11 +340,11 @@ class ModernPlaybackFragment : PlaybackFragment() {
     }
 
     override fun getControlsBackgroundResId(): Int {
-        return ModernColorScheme.drawable(requireContext(), R.attr.PlayerScrimControls, R.drawable.player_scrim_controls)
+        return ColorScheme.drawable(requireContext(), R.attr.PlayerScrimControls, R.drawable.player_scrim_controls)
     }
 
     override fun getSuggestionsBackgroundResId(): Int {
-        return ModernColorScheme.drawable(requireContext(), R.attr.PlayerScrimSuggestions, R.drawable.player_scrim_suggestions)
+        return ColorScheme.drawable(requireContext(), R.attr.PlayerScrimSuggestions, R.drawable.player_scrim_suggestions)
     }
 
     override fun onViewCreated(@NonNull view: View, @Nullable savedInstanceState: Bundle?) {
@@ -360,7 +360,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
         if (view is ViewGroup) {
             for (i in 0 until view.childCount) {
                 if (view.getChildAt(i) is ProgressBar) {
-                    ModernSpinner.apply(view.getChildAt(i) as ProgressBar)
+                    Spinner.apply(view.getChildAt(i) as ProgressBar)
                 }
             }
         }
@@ -376,14 +376,14 @@ class ModernPlaybackFragment : PlaybackFragment() {
             return
         }
 
-        val state = ModernPlayerTopBarState()
+        val state = PlayerTopBarState()
         topBarState = state
         val bar = ComposeView(requireContext())
         topBar = bar
         bar.id = R.id.player_top_bar
         bar.isFocusable = false
         bar.isFocusableInTouchMode = false
-        bar.setModernPlayerTopBarContent(state)
+        bar.setPlayerTopBarContent(state)
 
         val params = FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP
@@ -637,9 +637,9 @@ class ModernPlaybackFragment : PlaybackFragment() {
     }
 
     private fun createShortsOverlay(root: ViewGroup) {
-        val overlay = ModernShortsOverlay.inflate(root)
+        val overlay = ShortsOverlay.inflate(root)
         shorts = overlay
-        overlay.setListener(object : ModernShortsOverlay.Listener {
+        overlay.setListener(object : ShortsOverlay.Listener {
             override fun onShortsAction(actionId: Int) {
                 glue?.performAction(actionId)
             }
@@ -715,9 +715,9 @@ class ModernPlaybackFragment : PlaybackFragment() {
 
             if (view is ComposeView) {
                 transportCompose = view
-                val state = ModernTransportState()
+                val state = TransportState()
                 transportState = state
-                view.setModernTransportContent(state, transportCallbacks)
+                view.setTransportContent(state, transportCallbacks)
 
                 val glue = glue
                 if (glue != null) {
@@ -744,7 +744,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
     /**
      * What the Compose transport row asks: the same actions the leanback transport took.
      */
-    private inner class TransportCallbacks : ModernTransportCallbacks {
+    private inner class TransportCallbacksImpl : TransportCallbacks {
         override fun onPlayPauseClicked() {
             glue?.togglePlayback()
         }
@@ -777,7 +777,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
 
     /**
      * Left/right left the transport: the nearest focusable pill button on that side takes the focus
-     * (the pills are laid out by ModernControlBar, not in a known order).
+     * (the pills are laid out by ControlBar, not in a known order).
      */
     private fun moveFocusToPill(forward: Boolean) {
         val root = view
@@ -870,14 +870,14 @@ class ModernPlaybackFragment : PlaybackFragment() {
             if (view != null && view.alpha != alpha && alpha != view.getTag(R.id.action_group)) {
                 view.setTag(R.id.action_group, alpha)
                 view.animate().cancel()
-                view.animate().alpha(alpha).setDuration(ModernTheme.ANIM_FAST_MS.toLong())
+                view.animate().alpha(alpha).setDuration(Theme.ANIM_FAST_MS.toLong())
                     .withEndAction { view.setTag(R.id.action_group, null) }
             }
         }
 
         updateTopBar(
             if (isControlsOverlayVisible && !isShortsMode && selectedPosition <= 0) 1f else 0f,
-            ModernTheme.ANIM_FAST_MS
+            Theme.ANIM_FAST_MS
         )
     }
 
@@ -909,7 +909,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
         }
 
         // Title and metadata line (author, views, date and the SmartTube extras: likes, dislikes, comments, subscribers) on one
-        // line each, as wide as the row leaves them (ModernTransportRowLayout), the end cut with an ellipsis
+        // line each, as wide as the row leaves them (TransportRowLayout), the end cut with an ellipsis
         singleLine(title)
         singleLine(subtitle)
     }
@@ -931,7 +931,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
         view.setTrackColor( ContextCompat.getColor(requireContext(), R.color.white_30))
         // The played part in the color of the scheme (as the classic player), focused or not: the focus shows as the taller
         // bar and its knob
-        val accent = ModernColorScheme.accent(requireContext())
+        val accent = ColorScheme.accent(requireContext())
         view.setProgressColor( accent)
         // The knob stays white (the SeekBar default): accent on the accent segment would vanish
     }

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     Color schemes of the modern skin, one for each scheme of User interface > Color scheme (MainUIData),
-    looked up by the scheme's id (ModernColorScheme.getOverlayResId).
+    looked up by the scheme's id (ColorScheme.getOverlayResId).
     Same colors as the classic schemes (styles.xml): background, brand (expanded rail, like the classic headers),
     accent (watch progress, seek bar, live badge, voice search) and logo. Focus stays white in every scheme.
     Dark Grey is the default look, defined in Theme.Modern, Theme.Modern.Player and Theme.Modern.Preferences.

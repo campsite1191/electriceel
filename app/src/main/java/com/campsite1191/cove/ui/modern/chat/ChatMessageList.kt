@@ -58,8 +58,8 @@ import androidx.compose.ui.unit.em
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
-import com.campsite1191.cove.ui.modern.compose.ModernMaterialTheme
-import com.campsite1191.cove.ui.modern.compose.rememberModernPalette
+import com.campsite1191.cove.ui.modern.compose.CoveTheme
+import com.campsite1191.cove.ui.modern.compose.rememberPalette
 import com.campsite1191.cove.ui.widgets.chat.ChatIconSpan
 import com.campsite1191.cove.ui.widgets.chat.ChatItemMessage
 
@@ -112,7 +112,7 @@ fun ComposeView.setChatListContent(
     onLoadMore: () -> Unit,
 ) {
     setContent {
-        ModernMaterialTheme {
+        CoveTheme {
             ChatMessageList(
                 chatState = chatState,
                 listState = listState,
@@ -186,7 +186,7 @@ fun ChatMessageList(
                 Text(
                     text = loading,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = rememberModernPalette().secondary,
+                    color = rememberPalette().secondary,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 16.dp),
                 )
             }
@@ -202,7 +202,7 @@ private fun ChatMessageRow(
     onLongClicked: () -> Unit,
     onFocusChanged: (Boolean) -> Unit,
 ) {
-    val palette = rememberModernPalette()
+    val palette = rememberPalette()
 
     Row(
         modifier = Modifier

@@ -14,7 +14,7 @@
         android:textSize="@dimen/settings_title_size"
         android:textStyle="bold" />
 
-    <!-- A page of menus only (see ModernDialogPageView.isMenus): in the start column, under the search bar, as the cards of a
+    <!-- A page of menus only (see DialogPageView.isMenus): in the start column, under the search bar, as the cards of a
          section's screen (modern_settings_page) -->
     <androidx.leanback.widget.VerticalGridView
         android:id="@+id/modern_dialog_page_menus"

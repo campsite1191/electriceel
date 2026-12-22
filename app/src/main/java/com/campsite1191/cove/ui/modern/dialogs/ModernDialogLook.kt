@@ -26,7 +26,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.widget.TextViewCompat
 import com.campsite1191.cove.util.DialogLook
 import com.campsite1191.cove.R
-import com.campsite1191.cove.ui.modern.common.ModernColorScheme
+import com.campsite1191.cove.ui.modern.common.ColorScheme
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -57,7 +57,7 @@ open class ModernDialogLook protected constructor(
         surface10 = ContextCompat.getColor(context, R.color.white_10)
         pill = ContextCompat.getColor(context, R.color.rail_selected_pill)
         onPill = ContextCompat.getColor(context, R.color.on_light)
-        border = ModernColorScheme.borderSubtle()
+        border = ColorScheme.borderSubtle()
         corner = res.getDimension(R.dimen.edit_dialog_corner)
         line = res.displayMetrics.density.roundToInt()
         ring = 2 * line
@@ -217,11 +217,11 @@ open class ModernDialogLook protected constructor(
 
         @JvmStatic
         fun ofScheme(context: Context): ModernDialogLook {
-            val scheme = ModernColorScheme.schemeThemed(context)
+            val scheme = ColorScheme.schemeThemed(context)
             return ModernDialogLook(
                 context,
-                ModernColorScheme.accent(scheme),
-                ModernColorScheme.shelfBackground(scheme),
+                ColorScheme.accent(scheme),
+                ColorScheme.shelfBackground(scheme),
                 R.dimen.edit_dialog_width,
             )
         }

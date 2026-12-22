@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.campsite1191.cove.ui.modern.widgets.ModernOptionRow xmlns:android="http://schemas.android.com/apk/res/android"
+<com.campsite1191.cove.ui.modern.widgets.OptionRow xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/dialog_page_row_bg"
@@ -54,7 +54,7 @@
     <!-- The mark of the row: the switch or the checkbox of the panels (Modern.Pref.Switch, modernPrefCheckBoxStyle: on in the
          accent of the scheme, dark on the white pill of the focused row), or an icon. All three are measured in every row and
          only one shows (invisible, never gone): the slot is as wide as the switch everywhere, so the titles wrap at the same
-         width and the marks share one center. The row tells accessibility its state (ModernOptionRow).
+         width and the marks share one center. The row tells accessibility its state (OptionRow).
          The spinner of a button while its work runs (e.g. Check for updates, see OptionItem#setBusyState) shows in the icon's
          place, as large: nothing in the row moves when it shows. -->
     <FrameLayout
@@ -110,4 +110,4 @@
             android:indeterminate="true"
             android:visibility="invisible" />
     </FrameLayout>
-</com.campsite1191.cove.ui.modern.widgets.ModernOptionRow>
+</com.campsite1191.cove.ui.modern.widgets.OptionRow>

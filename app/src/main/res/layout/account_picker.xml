@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Panel over the browse content: it paints its own background (the scheme's color) and takes the touches meant for the
      content below (its account tiles are the focusable items) -->
-<com.campsite1191.cove.ui.modern.browse.ModernAccountPickerView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.campsite1191.cove.ui.modern.browse.AccountPickerView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -23,7 +23,7 @@
         android:textSize="@dimen/picker_title_size" />
 
     <!-- The accounts in a row that scrolls with the focus when they don't fit, centered when they do (fillViewport). The
-         focus rings are drawn by the picker (see ModernAccountPickerView#dispatchDraw) -->
+         focus rings are drawn by the picker (see AccountPickerView#dispatchDraw) -->
     <com.campsite1191.cove.ui.modern.widgets.ModernScrollRow
         android:id="@+id/modern_picker_scroll"
         android:layout_width="match_parent"
@@ -61,4 +61,4 @@
         android:text="@string/watch_as_guest"
         android:textColor="@color/pill_text"
         android:textSize="@dimen/player_pill_text" />
-</com.campsite1191.cove.ui.modern.browse.ModernAccountPickerView>
+</com.campsite1191.cove.ui.modern.browse.AccountPickerView>

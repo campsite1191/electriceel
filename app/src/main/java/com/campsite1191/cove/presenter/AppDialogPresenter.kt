@@ -206,7 +206,7 @@ class AppDialogPresenter @Inject constructor(
 
     /**
      * Where the next dialog is opened from, e.g. "Settings - Player - General" for the Misc options card: a page shows it before
-     * its own title (see ModernDialogPageView). Null for none.
+     * its own title (see DialogPageView). Null for none.
      */
     var titlePath: CharSequence?
         get() = mBackupTitlePath
@@ -319,9 +319,9 @@ class AppDialogPresenter @Inject constructor(
         get() = mBackupIsReplace
 
     /**
-     * The next dialog opens as a page in a skin that has them (see ModernDialogPageView), not as its side panel: e.g. a page
+     * The next dialog opens as a page in a skin that has them (see DialogPageView), not as its side panel: e.g. a page
      * opened again as it was, after another screen was over it (a dialog doesn't stay under one, see
-     * AppDialogActivity.onUserLeaveHint). The settings' own cards ask the page themselves (see ModernDialogActivity.requestPage).
+     * AppDialogActivity.onUserLeaveHint). The settings' own cards ask the page themselves (see DialogActivity.requestPage).
      * Of a dialog that opens a screen: one shown in the dialog that's there is shown as that one is.
      */
     fun enablePage(enable: Boolean) {
@@ -334,7 +334,7 @@ class AppDialogPresenter @Inject constructor(
     fun isPageEnabled(): Boolean = mBackupIsPage
 
     /**
-     * The dialog shown is a page (see ModernDialogPageView), not a side panel
+     * The dialog shown is a page (see DialogPageView), not a side panel
      */
     fun isPage(): Boolean {
         val view = view
@@ -378,7 +378,7 @@ class AppDialogPresenter @Inject constructor(
 
     /**
      * A side panel is a fragment: ViewManager tells by its lifecycle. A page is a view, which ViewManager doesn't know (see
-     * ModernDialogPageView): it says so itself. Not counted, a page was shown only while its screen was pending, and what
+     * DialogPageView): it says so itself. Not counted, a page was shown only while its screen was pending, and what
      * opens over it once it's loaded (e.g. the releases of Release notes) was dropped without a word.
      */
     private fun isVisible(view: AppDialogView): Boolean =

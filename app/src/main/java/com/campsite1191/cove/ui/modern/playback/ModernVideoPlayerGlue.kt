@@ -12,7 +12,7 @@ import com.campsite1191.cove.config.prefs.PlayerButtons
 import com.campsite1191.cove.R
 import com.campsite1191.cove.playback.ui.playerglue.tooltips.ControlButtonPresenterSelector
 import com.campsite1191.cove.playback.ui.playerglue.tweaks.PlaybackTransportRowPresenter
-import com.campsite1191.cove.ui.modern.common.ModernColorScheme
+import com.campsite1191.cove.ui.modern.common.ColorScheme
 import com.campsite1191.cove.playback.ui.other.VideoPlayerGlue
 import com.campsite1191.cove.playback.ui.other.VideoPlayerGlue.OnActionClickedListener
 
@@ -28,7 +28,7 @@ class ModernVideoPlayerGlue(
      * The Compose transport row over this glue's row (see ModernPlaybackFragment): it gets what
      * the row shows beyond the player itself.
      */
-    var transportState: ModernTransportState? = null
+    var transportState: TransportState? = null
         set(value) {
             field = value
             value?.quality = qualityInfo.orEmpty()
@@ -39,7 +39,7 @@ class ModernVideoPlayerGlue(
     private var seekSegments: List<SeekBarSegment> = emptyList()
 
     override fun onCreateControlButtonPresenterSelector(): ControlButtonPresenterSelector {
-        return ModernControlButtonPresenterSelector(false)
+        return ControlButtonPresenterSelector(false)
     }
 
     override fun onCreateRowPresenter(): PlaybackRowPresenter {
@@ -53,7 +53,7 @@ class ModernVideoPlayerGlue(
             def.setItemAlignmentOffsetPercent(0f)
             facet.setAlignmentDefs(arrayOf(def))
             presenter.setFacet(ItemAlignmentFacet::class.java, facet)
-            presenter.setProgressColor(ModernColorScheme.accent(context))
+            presenter.setProgressColor(ColorScheme.accent(context))
             presenter.setSecondaryProgressColor(ContextCompat.getColor(context, R.color.white_30))
             presenter.setMaxSecondaryControls(Int.MAX_VALUE)
         }
@@ -73,7 +73,7 @@ class ModernVideoPlayerGlue(
 
     fun isActionActive(actionId: Int): Boolean {
         val action = findAction(actionId)
-        return action != null && ModernControlButtonPresenterSelector.isActive(action)
+        return action != null && PlayerControlButtonPresenterSelector.isActive(action)
     }
 
     private fun findAction(actionId: Int): Action? {
@@ -98,7 +98,7 @@ class ModernVideoPlayerGlue(
 
         for (i in adapter.size() - 1 downTo 0) {
             val action = adapter.get(i) as Action
-            if (!ModernControlButtonPresenterSelector.isTransport(action)) {
+            if (!PlayerControlButtonPresenterSelector.isTransport(action)) {
                 adapter.removeItems(i, 1)
             }
         }

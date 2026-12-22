@@ -8,12 +8,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import com.campsite1191.cove.R
-import com.campsite1191.cove.ui.modern.common.ModernColorScheme
+import com.campsite1191.cove.ui.modern.common.ColorScheme
 
 /**
  * Modern skin colors resolved from the activity theme, as Compose [Color]s.
  */
-data class ModernPalette(
+data class Palette(
     val primary: Color,
     val secondary: Color,
     val headerUnfocused: Color,
@@ -33,24 +33,24 @@ data class ModernPalette(
 )
 
 @Composable
-fun rememberModernPalette(): ModernPalette {
+fun rememberPalette(): Palette {
     val context = LocalContext.current
 
     return remember(context) {
-        ModernPalette(
-            primary = Color(ModernColorScheme.textPrimary(context)),
-            secondary = Color(ModernColorScheme.textSecondary(context)),
-            headerUnfocused = Color(ModernColorScheme.textHeaderUnfocused(context)),
-            inactive = Color(ModernColorScheme.iconInactive(context)),
-            focusedPill = Color(ModernColorScheme.focusedPill(context)),
-            onFocusedPill = Color(ModernColorScheme.onFocusedPill(context)),
-            surface10 = Color(ModernColorScheme.surface10(context)),
-            surface20 = Color(ModernColorScheme.surface20(context)),
-            surface30 = Color(ModernColorScheme.surface30(context)),
-            accent = Color(ModernColorScheme.accent(context)),
-            focusRing = Color(ModernColorScheme.focusRing(context)),
-            brand = Color(ModernColorScheme.brand(context)),
-            background = Color(ModernColorScheme.background(context)),
+        Palette(
+            primary = Color(ColorScheme.textPrimary(context)),
+            secondary = Color(ColorScheme.textSecondary(context)),
+            headerUnfocused = Color(ColorScheme.textHeaderUnfocused(context)),
+            inactive = Color(ColorScheme.iconInactive(context)),
+            focusedPill = Color(ColorScheme.focusedPill(context)),
+            onFocusedPill = Color(ColorScheme.onFocusedPill(context)),
+            surface10 = Color(ColorScheme.surface10(context)),
+            surface20 = Color(ColorScheme.surface20(context)),
+            surface30 = Color(ColorScheme.surface30(context)),
+            accent = Color(ColorScheme.accent(context)),
+            focusRing = Color(ColorScheme.focusRing(context)),
+            brand = Color(ColorScheme.brand(context)),
+            background = Color(ColorScheme.background(context)),
             liveBadge = Color(ContextCompat.getColor(context, CommonR.color.dark_red)),
             durationBadge = Color(ContextCompat.getColor(context, R.color.duration_bg)),
             thumbPlaceholder = Color(ContextCompat.getColor(context, R.color.surface_thumb_placeholder)),

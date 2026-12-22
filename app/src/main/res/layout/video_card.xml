@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.campsite1191.cove.ui.modern.widgets.ModernVideoCard xmlns:android="http://schemas.android.com/apk/res/android"
+<com.campsite1191.cove.ui.modern.widgets.VideoCardView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:clipChildren="false"
@@ -24,7 +24,7 @@
             android:importantForAccessibility="no"
             android:scaleType="centerCrop" />
 
-        <!-- A tab of a channel's page (ModernVideoCard.KIND_TAB): its icon at the top and its name at the bottom of the tile, as
+        <!-- A tab of a channel's page (VideoCardView.KIND_TAB): its icon at the top and its name at the bottom of the tile, as
              YouTube draws them. In the reading direction, unlike the badges. -->
         <LinearLayout
             android:id="@+id/modern_card_tab"
@@ -162,4 +162,4 @@
             android:textColor="?attr/TextSecondary"
             android:textSize="@dimen/tile_meta_size" />
     </LinearLayout>
-</com.campsite1191.cove.ui.modern.widgets.ModernVideoCard>
+</com.campsite1191.cove.ui.modern.widgets.VideoCardView>

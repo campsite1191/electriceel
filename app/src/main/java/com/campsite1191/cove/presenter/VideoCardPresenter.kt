@@ -47,7 +47,7 @@ import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.R
 import com.campsite1191.cove.presenter.base.LongClickPresenter
 import com.campsite1191.cove.browse.ui.video.GridFragmentHelper
-import com.campsite1191.cove.ui.modern.common.ModernColorScheme
+import com.campsite1191.cove.ui.modern.common.ColorScheme
 import com.campsite1191.cove.ui.widgets.complexcardview.ComplexImageCardView
 import com.campsite1191.cove.util.ViewUtil
 import java.util.Locale
@@ -90,7 +90,7 @@ open class VideoCardPresenter : LongClickPresenter() {
     override fun onCreateViewHolder(parent: ViewGroup): ViewHolder {
         val context = parent.context
 
-        defaultBackgroundColor = ModernColorScheme.cardBackground(context, false)
+        defaultBackgroundColor = ColorScheme.cardBackground(context, false)
         defaultTextColor = ContextCompat.getColor(context, R.color.card_default_text)
         selectedBackgroundColor = ContextCompat.getColor(context, Helpers.getThemeAttr(context, R.attr.cardSelectedBackground))
         selectedTextColor = ContextCompat.getColor(context, R.color.card_selected_text_grey)
@@ -142,7 +142,7 @@ open class VideoCardPresenter : LongClickPresenter() {
 
     /**
      * The focus rests on the card (it's selected) for VideoLoaderController#FOCUS_PREFETCH_DWELL_MS: the formats of its video are fetched
-     * ahead, so it opens without waiting for them, as the modern skin's cards do (see ModernVideoCard). Not with the card previews on: a
+     * ahead, so it opens without waiting for them, as the modern skin's cards do (see VideoCardView). Not with the card previews on: a
      * preview loads the video itself.
      */
     private fun onFocusPrefetch(cardView: View, prefetch: Runnable, selected: Boolean) {

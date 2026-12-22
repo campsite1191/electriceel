@@ -3,7 +3,7 @@ package com.campsite1191.cove.browse.ui.keywords
 import android.os.Bundle
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.common.LeanbackActivity
-import com.campsite1191.cove.ui.modern.common.ModernColorScheme
+import com.campsite1191.cove.ui.modern.common.ColorScheme
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -15,7 +15,7 @@ class KeywordWordsActivity : LeanbackActivity() {
      */
     override fun initTheme() {
         super.initTheme()
-        ModernColorScheme.applyToClassicScreen(this)
+        ColorScheme.applyToClassicScreen(this)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

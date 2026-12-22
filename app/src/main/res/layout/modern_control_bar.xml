@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.campsite1191.cove.ui.modern.playback.ModernControlBar
+<com.campsite1191.cove.ui.modern.playback.ControlBar
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/control_bar"
     android:layout_width="match_parent"

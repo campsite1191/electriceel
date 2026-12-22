@@ -1,0 +1,111 @@
+package com.campsite1191.cove.ui.modern.playback
+
+import com.campsite1191.cove.config.prefs.PlayerButtons
+import com.campsite1191.cove.R
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ActionStyleTest {
+    @Test
+    fun groups_followReferenceLayout() {
+        assertEquals(ActionStyle.GROUP_LEFT, ActionStyle.groupOf(com.campsite1191.cove.R.id.action_channel, false))
+        assertEquals(ActionStyle.GROUP_LEFT, ActionStyle.groupOf(com.campsite1191.cove.R.id.action_info, false))
+        assertEquals(ActionStyle.GROUP_SOCIAL, ActionStyle.groupOf(com.campsite1191.cove.R.id.action_thumbs_up, false))
+        assertEquals(ActionStyle.GROUP_SOCIAL, ActionStyle.groupOf(com.campsite1191.cove.R.id.action_chat, false))
+        assertEquals(ActionStyle.GROUP_OTHER, ActionStyle.groupOf(androidx.leanback.R.id.lb_control_high_quality, false))
+        assertEquals(ActionStyle.GROUP_OTHER, ActionStyle.groupOf(com.campsite1191.cove.R.id.action_video_speed, false))
+        assertEquals(ActionStyle.GROUP_TRANSPORT, ActionStyle.groupOf(com.campsite1191.cove.R.id.action_video_speed, true))
+    }
+
+    @Test
+    fun shapes() {
+        assertEquals(ActionStyle.SHAPE_AVATAR, ActionStyle.shapeOf(com.campsite1191.cove.R.id.action_channel))
+        // The video description is the "i" icon (final layout of the player)
+        assertEquals(ActionStyle.SHAPE_ICON, ActionStyle.shapeOf(com.campsite1191.cove.R.id.action_info))
+        assertEquals(R.drawable.ic_info, ActionStyle.iconOf(com.campsite1191.cove.R.id.action_info, false))
+        assertEquals(ActionStyle.SHAPE_ICON, ActionStyle.shapeOf(com.campsite1191.cove.R.id.action_subscribe))
+        assertEquals(ActionStyle.SHAPE_ICON, ActionStyle.shapeOf(com.campsite1191.cove.R.id.action_thumbs_up))
+    }
+
+    @Test
+    fun icons_dependOnState() {
+        assertEquals(R.drawable.ic_thumb_up, ActionStyle.iconOf(com.campsite1191.cove.R.id.action_thumbs_up, false))
+        assertEquals(R.drawable.ic_thumb_up_filled, ActionStyle.iconOf(com.campsite1191.cove.R.id.action_thumbs_up, true))
+        assertEquals(R.drawable.ic_high_quality, ActionStyle.iconOf(androidx.leanback.R.id.lb_control_high_quality, false))
+        assertEquals(R.drawable.ic_high_quality, ActionStyle.iconOf(androidx.leanback.R.id.lb_control_high_quality, true))
+        assertEquals(R.drawable.ic_closed_caption, ActionStyle.iconOf(androidx.leanback.R.id.lb_control_closed_captioning, false))
+        assertEquals(R.drawable.ic_closed_caption, ActionStyle.iconOf(androidx.leanback.R.id.lb_control_closed_captioning, true))
+        assertEquals(0, ActionStyle.iconOf(com.campsite1191.cove.R.id.action_channel, false))
+        assertEquals(R.drawable.ic_notifications, ActionStyle.iconOf(com.campsite1191.cove.R.id.action_subscribe, false))
+        assertEquals(R.drawable.ic_notifications_filled, ActionStyle.iconOf(com.campsite1191.cove.R.id.action_subscribe, true))
+    }
+
+    @Test
+    fun startGroup_avatarDescriptionSubscription() {
+        val avatar = startOrder(com.campsite1191.cove.R.id.action_channel)
+        val description = startOrder(com.campsite1191.cove.R.id.action_info)
+        val subscription = startOrder(com.campsite1191.cove.R.id.action_subscribe)
+        assertTrue(avatar < description && description < subscription)
+    }
+
+    /**
+     * The time codes of the description: next to the description, a table of contents icon
+     */
+    @Test
+    fun timestamps_nextToTheDescription() {
+        assertEquals(ActionStyle.GROUP_LEFT, ActionStyle.groupOf(com.campsite1191.cove.R.id.action_timestamps, false))
+        assertEquals(R.drawable.ic_timestamps, ActionStyle.iconOf(com.campsite1191.cove.R.id.action_timestamps, false))
+        assertEquals(R.drawable.ic_timestamps_filled, ActionStyle.iconOf(com.campsite1191.cove.R.id.action_timestamps, true))
+        assertEquals(startOrder(com.campsite1191.cove.R.id.action_info) + 1, startOrder(com.campsite1191.cove.R.id.action_timestamps))
+        assertEquals(startOrder(com.campsite1191.cove.R.id.action_timestamps) + 1, startOrder(com.campsite1191.cove.R.id.action_video_links))
+    }
+
+    /**
+     * The links of the description to other videos: after the timestamps, before the subscription, a stack of videos icon
+     */
+    @Test
+    fun videoLinks_afterTheTimestamps() {
+        assertEquals(ActionStyle.GROUP_LEFT, ActionStyle.groupOf(com.campsite1191.cove.R.id.action_video_links, false))
+        assertEquals(R.drawable.ic_video_links, ActionStyle.iconOf(com.campsite1191.cove.R.id.action_video_links, false))
+        assertEquals(R.drawable.ic_video_links_filled, ActionStyle.iconOf(com.campsite1191.cove.R.id.action_video_links, true))
+        assertEquals(startOrder(com.campsite1191.cove.R.id.action_timestamps) + 1, startOrder(com.campsite1191.cove.R.id.action_video_links))
+        assertEquals(startOrder(com.campsite1191.cove.R.id.action_video_links) + 1, startOrder(com.campsite1191.cove.R.id.action_subscribe))
+    }
+
+    /**
+     * The button of the top right corner clocks: on the right, in the end pill, a clock filled while it hides them
+     */
+    @Test
+    fun clocks_onTheRight() {
+        assertEquals(ActionStyle.GROUP_OTHER, ActionStyle.groupOf(com.campsite1191.cove.R.id.action_clocks, false))
+        assertEquals(R.drawable.ic_schedule, ActionStyle.iconOf(com.campsite1191.cove.R.id.action_clocks, false))
+        assertEquals(R.drawable.ic_schedule_filled, ActionStyle.iconOf(com.campsite1191.cove.R.id.action_clocks, true))
+    }
+
+    /**
+     * Audio only: on the right, in the end pill, headphones filled while the video is off
+     */
+    @Test
+    fun audioOnly_onTheRight() {
+        assertEquals(ActionStyle.GROUP_OTHER, ActionStyle.groupOf(com.campsite1191.cove.R.id.action_audio_only, false))
+        assertEquals(R.drawable.ic_headphones, ActionStyle.iconOf(com.campsite1191.cove.R.id.action_audio_only, false))
+        assertEquals(R.drawable.ic_headphones_filled, ActionStyle.iconOf(com.campsite1191.cove.R.id.action_audio_only, true))
+    }
+
+    /**
+     * The place of an action in the start pill by default: its place in the modern player's left row, the order the settings
+     * start from (PlayerButtons, #164)
+     */
+    private fun startOrder(actionId: Int): Int {
+        val buttons = PlayerButtons.getRows(PlayerButtons.PLAYER_MODERN)[PlayerButtons.MODERN_LEFT].buttons
+
+        for (i in buttons.indices) {
+            if (PlayerButtons.getActionId(buttons[i]) == actionId) {
+                return i
+            }
+        }
+
+        return buttons.size
+    }
+}

@@ -34,7 +34,7 @@ object PlayerButtons {
     const val MODERN_LEFT = 0
 
     /**
-     * The modern player's social buttons: in the pill of the side that keeps the two pills closest in width (see ModernControlBar)
+     * The modern player's social buttons: in the pill of the side that keeps the two pills closest in width (see ControlBar)
      */
     const val MODERN_SOCIAL = 1
 

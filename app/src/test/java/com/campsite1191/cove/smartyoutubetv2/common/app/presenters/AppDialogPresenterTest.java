@@ -37,7 +37,7 @@ public class AppDialogPresenterTest {
     public static class HostActivity extends Activity {}
 
     /**
-     * A dialog's view that isn't a fragment, as the page of the modern skins (see ModernDialogPageView)
+     * A dialog's view that isn't a fragment, as the page of the modern skins (see DialogPageView)
      */
     private static class DialogView extends View implements AppDialogView {
         private final boolean mIsPage;
