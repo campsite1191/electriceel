@@ -9,8 +9,8 @@ import com.campsite1191.cove.media.youtubeapi.app.PoTokenGate
 import com.campsite1191.cove.media.youtubeapi.formatbuilders.utils.MediaFormatUtils
 import com.campsite1191.cove.media.youtubeapi.service.internal.FormatInfoWrapper
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
-import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.DashInfoApi
-import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.FetchStages
+import com.campsite1191.cove.media.youtubeapi.videoinfo.DashInfoApi
+import com.campsite1191.cove.media.youtubeapi.videoinfo.FetchStages
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.DashInfo
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.DashInfoContent
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.DashInfoHeaders

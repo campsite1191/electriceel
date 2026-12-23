@@ -2,8 +2,8 @@ package com.campsite1191.cove.media.youtubeapi.panel
 
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.FeedbackEndpoint
-import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.getFeedbackToken
-import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getMenuItems
+import com.campsite1191.cove.media.youtubeapi.browse.gen.getFeedbackToken
+import com.campsite1191.cove.media.youtubeapi.next.gen.getMenuItems
 
 internal object PanelService {
     private val mPanelApi = RetrofitHelper.create(PanelApi::class.java)

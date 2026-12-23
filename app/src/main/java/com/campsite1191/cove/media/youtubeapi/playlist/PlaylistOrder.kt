@@ -1,7 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.playlist
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
-import com.campsite1191.cove.media.youtubeapi.browse.v2.BrowseApiHelper
+import com.campsite1191.cove.media.youtubeapi.browse.BrowseApiHelper
 import java.text.Collator
 
 /**
@@ -31,7 +31,7 @@ internal object PlaylistOrder {
 
     /**
      * The playlists of the Playlists section: YouTube's opened as a channel ("VL" + the playlist id). One kept on this device has its
-     * own id (see BrowseService2Wrapper), a playlist of its own also when it's titled Watch later.
+     * own id (see BrowseServiceWrapper), a playlist of its own also when it's titled Watch later.
      */
         fun sort(playlists: List<MediaItem>): List<MediaItem> {
         return sort(playlists, { it.title }, ::isWatchLater, ::isLiked)
@@ -43,7 +43,7 @@ internal object PlaylistOrder {
      *
      * @param lastAdded each playlist's latest add in the app by its id (see RecentPlaylistEdits.getLastAdded)
      * @param keptOnDevice the ids of the playlists kept on this device: the section gives them as the channel id, not "VL" + the
-     * playlist id (see BrowseService2Wrapper)
+     * playlist id (see BrowseServiceWrapper)
      */
         fun sortByEdit(playlists: List<MediaItem>, lastAdded: Map<String, Long>, keptOnDevice: Set<String>): List<MediaItem> {
         return sortByEdit(playlists, { it.channelId?.let { id -> if (id in keptOnDevice) id else id.removePrefix(PLAYLIST_BROWSE_PREFIX) } },

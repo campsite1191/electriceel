@@ -35,7 +35,7 @@ import com.campsite1191.cove.media.sabr.parser.parts.PoTokenStatusSabrPart.PoTok
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeSignInService
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
-import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.ClientAttempts
+import com.campsite1191.cove.media.youtubeapi.videoinfo.ClientAttempts
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.exoplayer.CrawlCutDataSource
 import com.campsite1191.cove.playback.exoplayer.errors.DecoderErrorFallback

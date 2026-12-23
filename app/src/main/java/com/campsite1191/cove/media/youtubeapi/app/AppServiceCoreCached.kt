@@ -12,7 +12,7 @@ import com.campsite1191.cove.media.youtubeapi.app.playerdata.TclPlayerDataExtrac
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppConstants
 import com.campsite1191.cove.media.youtubeapi.service.internal.FormatInfoWrapper
-import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.FetchStages
+import com.campsite1191.cove.media.youtubeapi.videoinfo.FetchStages
 import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.helpers.Helpers
 import java.util.Locale

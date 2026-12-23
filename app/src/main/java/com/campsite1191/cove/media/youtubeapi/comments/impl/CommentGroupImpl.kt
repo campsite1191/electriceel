@@ -3,7 +3,7 @@ package com.campsite1191.cove.media.youtubeapi.comments.impl
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.CommentGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.CommentItem
 import com.campsite1191.cove.media.youtubeapi.comments.gen.CommentsResult
-import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getContinuationToken
+import com.campsite1191.cove.media.youtubeapi.next.gen.getContinuationToken
 
 internal data class CommentGroupImpl(val commentsResult: CommentsResult) : CommentGroup {
     private val itemSectionContinuation by lazy {

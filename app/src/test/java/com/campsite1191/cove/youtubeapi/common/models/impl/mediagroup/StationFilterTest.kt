@@ -2,9 +2,9 @@ package com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup
 
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.BrowseResultTV
-import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.Shelf
-import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.getShelves
+import com.campsite1191.cove.media.youtubeapi.browse.gen.BrowseResultTV
+import com.campsite1191.cove.media.youtubeapi.browse.gen.Shelf
+import com.campsite1191.cove.media.youtubeapi.browse.gen.getShelves
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.ItemWrapper
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.isLive
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.isStation

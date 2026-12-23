@@ -2,9 +2,9 @@ package com.campsite1191.cove.media.youtubeapi.notifications
 
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.media.youtubeapi.browse.v2.BrowseService2
-import com.campsite1191.cove.media.youtubeapi.browse.v2.BrowseService2Wrapper
-import com.campsite1191.cove.media.youtubeapi.browse.v2.ofChannels
+import com.campsite1191.cove.media.youtubeapi.browse.BrowseService
+import com.campsite1191.cove.media.youtubeapi.browse.BrowseServiceWrapper
+import com.campsite1191.cove.media.youtubeapi.browse.ofChannels
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.ItemWrapper
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.getVideoId
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.ItemsMediaGroup
@@ -20,7 +20,7 @@ import kotlinx.serialization.encodeToString
 
 /**
  * The videos of the channels with the bell on All, kept between visits so that only the newer ones are read
- * (see BrowseService2.getSubscriptions). All of them are read again when a channel is added, and in the background once
+ * (see BrowseService.getSubscriptions). All of them are read again when a channel is added, and in the background once
  * they're old, as their texts (e.g. "1 day ago") and view counts get old.
  */
 internal object NotificationFeed : MediaServicePrefs.ProfileChangeListener {
@@ -32,7 +32,7 @@ internal object NotificationFeed : MediaServicePrefs.ProfileChangeListener {
      */
     private val mRefreshExecutor: ExecutorService by lazy { Executors.newSingleThreadExecutor() }
     private var mRefresh: Future<*>? = null
-    private var mBrowseService: BrowseService2 = BrowseService2Wrapper
+    private var mBrowseService: BrowseService = BrowseServiceWrapper
 
     /**
      * The one of the account, once restored
@@ -147,7 +147,7 @@ internal object NotificationFeed : MediaServicePrefs.ProfileChangeListener {
         mFeed = null
     }
 
-    fun setBrowseService(browseService: BrowseService2) {
+    fun setBrowseService(browseService: BrowseService) {
         mBrowseService = browseService
     }
 

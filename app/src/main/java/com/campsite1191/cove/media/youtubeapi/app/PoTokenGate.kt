@@ -11,7 +11,7 @@ import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.selectFactory
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.service.internal.FormatInfoWrapper
 import com.campsite1191.cove.media.youtubeapi.service.internal.KeptTokens
-import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.FetchStages
+import com.campsite1191.cove.media.youtubeapi.videoinfo.FetchStages
 import java.util.concurrent.atomic.AtomicReference
 
 /**

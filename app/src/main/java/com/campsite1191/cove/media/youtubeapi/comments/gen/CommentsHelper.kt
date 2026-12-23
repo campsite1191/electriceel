@@ -4,7 +4,7 @@ import com.campsite1191.cove.media.youtubeapi.common.models.gen.getAccessibility
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.getContinuations
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.getDefaultParams
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.getToggleParams
-import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getContinuationToken
+import com.campsite1191.cove.media.youtubeapi.next.gen.getContinuationToken
 
 internal fun CommentsResult.getComments(): List<CommentItemWrapper?>? = continuationContents?.itemSectionContinuation?.contents
 internal fun CommentsResult.getContinuationKey(): String? = continuationContents?.itemSectionContinuation?.continuations

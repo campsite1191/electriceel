@@ -4,7 +4,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.Shelf
+import com.campsite1191.cove.media.youtubeapi.browse.gen.Shelf
 import com.campsite1191.cove.util.TestHelpers
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import kotlinx.serialization.json.JsonArray
@@ -21,7 +21,7 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * The Playlists section by title, so that they don't move around (the default), or as YouTube gives it, the latest edited first
- * (Sort options, issue #121). Its next pages keep the order (see BrowseService2.continueGroupTV).
+ * (Sort options, issue #121). Its next pages keep the order (see BrowseService.continueGroupTV).
  */
 @RunWith(RobolectricTestRunner::class)
 class PlaylistsSectionOrderTest {

@@ -5,7 +5,7 @@ import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CacheService
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.CachedData
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.loadScript
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.common.withLock
-import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.FetchStages
+import com.campsite1191.cove.media.youtubeapi.videoinfo.FetchStages
 import com.eclipsesource.v8.V8
 import com.eclipsesource.v8.V8Value
 import java.util.Locale

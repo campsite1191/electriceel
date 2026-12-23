@@ -2,7 +2,7 @@ package com.campsite1191.cove.media.youtubeapi.chat.gen
 
 import kotlinx.serialization.Serializable
 
-import com.campsite1191.cove.media.youtubeapi.next.v2.gen.ContinuationItem
+import com.campsite1191.cove.media.youtubeapi.next.gen.ContinuationItem
 
 @Serializable
 internal data class LiveChatResult(

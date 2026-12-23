@@ -19,7 +19,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.PlaylistInfo
 import com.campsite1191.cove.media.sabr.ValidatedNetwork
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
-import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.ClientAttempts
+import com.campsite1191.cove.media.youtubeapi.videoinfo.ClientAttempts
 import com.campsite1191.cove.model.Playlist
 import com.campsite1191.cove.model.SimpleMediaItem
 import com.campsite1191.cove.model.Video

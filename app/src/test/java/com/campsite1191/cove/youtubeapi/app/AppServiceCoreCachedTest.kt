@@ -6,7 +6,7 @@ import com.campsite1191.cove.media.youtubeapi.app.playerdata.PlayerDownload
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppConstants
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
-import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.FetchStages
+import com.campsite1191.cove.media.youtubeapi.videoinfo.FetchStages
 import java.util.Collections
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap

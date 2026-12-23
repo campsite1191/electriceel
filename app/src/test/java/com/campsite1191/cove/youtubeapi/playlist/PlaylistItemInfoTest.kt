@@ -3,7 +3,7 @@ package com.campsite1191.cove.media.youtubeapi.playlist
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.media.youtubeapi.browse.v2.BrowseService2Wrapper
+import com.campsite1191.cove.media.youtubeapi.browse.BrowseServiceWrapper
 import com.campsite1191.cove.media.youtubeapi.channelgroups.models.ItemGroupImpl
 import com.campsite1191.cove.media.youtubeapi.channelgroups.models.ItemImpl
 import com.campsite1191.cove.media.youtubeapi.playlistgroups.PlaylistGroupServiceImpl
@@ -107,7 +107,7 @@ class PlaylistItemInfoTest {
                 author = "Cook")))
         found["video1"] = VideoCardDetails("Chef", 1_234_567, nowMs - 10 * DAY_MS)
 
-        val row = BrowseService2Wrapper.getCachedGroup(climbing, MediaGroup.TYPE_CHANNEL_UPLOADS)
+        val row = BrowseServiceWrapper.getCachedGroup(climbing, MediaGroup.TYPE_CHANNEL_UPLOADS)
 
         assertEquals(listOf("Chef • 1.2M views • 1 week ago", "Baker • 9 views • 1 minute ago", "Cook • 5 days ago"),
             row?.mediaItems?.map { it!!.secondTitle.toString() })
@@ -134,7 +134,7 @@ class PlaylistItemInfoTest {
                 author = "Cook")))
         found["video1"] = VideoCardDetails("Chef", 1_234_567, nowMs - 10 * DAY_MS)
 
-        val row = BrowseService2Wrapper.getCachedGroup(climbing, MediaGroup.TYPE_CHANNEL_UPLOADS)
+        val row = BrowseServiceWrapper.getCachedGroup(climbing, MediaGroup.TYPE_CHANNEL_UPLOADS)
 
         assertEquals(listOf("Chef", null, "Cook"), row?.mediaItems?.map { it!!.author })
     }
@@ -150,7 +150,7 @@ class PlaylistItemInfoTest {
                 author = "Cook")))
         found["video1"] = VideoCardDetails("Chef", 1_234_567, nowMs - 10 * DAY_MS)
 
-        val videos = BrowseService2Wrapper.getPlaylistVideos(climbing)
+        val videos = BrowseServiceWrapper.getPlaylistVideos(climbing)
 
         assertEquals(listOf("Pasta", "Soup"), videos?.mediaItems?.map { it!!.title })
         assertEquals(listOf(null, "Cook"), videos?.mediaItems?.map { it!!.author })
@@ -165,7 +165,7 @@ class PlaylistItemInfoTest {
     fun searchOfAnEmptyPlaylistHasNoVideos() {
         restore(group(climbing, "Climbing"))
 
-        assertEquals(emptyList<Any>(), BrowseService2Wrapper.getPlaylistVideos(climbing)?.mediaItems)
+        assertEquals(emptyList<Any>(), BrowseServiceWrapper.getPlaylistVideos(climbing)?.mediaItems)
     }
 
     @Test

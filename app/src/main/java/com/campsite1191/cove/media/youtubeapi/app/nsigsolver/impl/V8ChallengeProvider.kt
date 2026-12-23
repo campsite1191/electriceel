@@ -14,7 +14,7 @@ import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.runtime.ScriptType
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.runtime.ScriptVariant
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.runtime.SolverOutput
 import com.campsite1191.cove.media.youtubeapi.app.playerdata.PlayerDownload
-import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.FetchStages
+import com.campsite1191.cove.media.youtubeapi.videoinfo.FetchStages
 import com.campsite1191.cove.util.coroutines.Coroutines
 import com.eclipsesource.v8.V8
 import com.eclipsesource.v8.V8ScriptExecutionException

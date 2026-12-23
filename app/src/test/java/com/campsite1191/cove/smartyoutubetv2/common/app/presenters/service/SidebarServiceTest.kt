@@ -145,7 +145,7 @@ class SidebarServiceTest {
 
     /**
      * A pinned playlist kept on the device by its old random id takes the playlist's id now, as its playlist id and its channel id
-     * (see BrowseService2Wrapper.getCachedPlaylists); a YouTube playlist keeps its own
+     * (see BrowseServiceWrapper.getCachedPlaylists); a YouTube playlist keeps its own
      */
     @Test
     fun pinnedPlaylistTakesThePlaylistsIdNow() {

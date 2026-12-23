@@ -17,7 +17,7 @@ import com.campsite1191.cove.manager.VideoClientPicks
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
-import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.VideoInfoService
+import com.campsite1191.cove.media.youtubeapi.videoinfo.VideoInfoService
 import com.campsite1191.cove.model.SimpleMediaItem
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.models.listener.PlayerEventListener

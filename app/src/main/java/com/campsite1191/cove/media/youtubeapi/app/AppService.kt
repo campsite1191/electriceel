@@ -6,7 +6,6 @@ import com.campsite1191.cove.media.youtubeapi.app.models.AppInfo
 import com.campsite1191.cove.media.youtubeapi.app.models.TvConfig
 import com.campsite1191.cove.media.youtubeapi.app.models.cached.AppInfoCached
 import com.campsite1191.cove.media.youtubeapi.app.playerdata.PlayerDataExtractor
-import com.campsite1191.cove.media.youtubeapi.auth.V1.AuthApi
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.prefs.GlobalPreferences
@@ -159,14 +158,14 @@ class AppService private constructor() {
     }
 
     /**
-     * Constant used in [AuthApi]
+     * Used by the auth requests
      */
     fun getClientId(): String? {
         return mAppServiceCore.getClientId()
     }
 
     /**
-     * Constant used in [AuthApi]
+     * Used by the auth requests
      */
     fun getClientSecret(): String? {
         return mAppServiceCore.getClientSecret()

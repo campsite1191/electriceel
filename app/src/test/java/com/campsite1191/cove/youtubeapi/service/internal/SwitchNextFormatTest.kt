@@ -3,7 +3,7 @@ package com.campsite1191.cove.media.youtubeapi.service.internal
 import com.campsite1191.cove.media.youtubeapi.app.PoTokenGate
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
-import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.VideoInfoService
+import com.campsite1191.cove.media.youtubeapi.videoinfo.VideoInfoService
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

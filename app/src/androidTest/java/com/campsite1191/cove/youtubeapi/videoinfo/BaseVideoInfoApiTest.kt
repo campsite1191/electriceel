@@ -9,8 +9,8 @@ import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.formatbuilders.utils.MediaFormatUtils
 import com.campsite1191.cove.media.youtubeapi.innertube.initialresponse.InitialResponseService
-import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.VideoInfoApi
-import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.VideoInfoApiHelper
+import com.campsite1191.cove.media.youtubeapi.videoinfo.VideoInfoApi
+import com.campsite1191.cove.media.youtubeapi.videoinfo.VideoInfoApiHelper
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoInfo
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoInfoReel
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoUrlHolder

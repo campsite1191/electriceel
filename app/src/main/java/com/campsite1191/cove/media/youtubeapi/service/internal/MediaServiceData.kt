@@ -8,7 +8,7 @@ import com.campsite1191.cove.media.youtubeapi.app.models.cached.AppInfoCached
 import com.campsite1191.cove.media.youtubeapi.app.models.cached.ClientDataCached
 import com.campsite1191.cove.media.youtubeapi.app.playerdata.PlayerExtractorCache
 import com.campsite1191.cove.media.youtubeapi.app.potokencloud.PoTokenResponse
-import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.VideoInfoService
+import com.campsite1191.cove.media.youtubeapi.videoinfo.VideoInfoService
 import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.helpers.AppInfoHelpers
 import com.campsite1191.cove.util.helpers.Helpers

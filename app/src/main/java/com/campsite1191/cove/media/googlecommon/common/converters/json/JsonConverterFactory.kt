@@ -1,6 +1,6 @@
 package com.campsite1191.cove.media.googlecommon.common.converters.json
 
-import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.FetchStages
+import com.campsite1191.cove.media.youtubeapi.videoinfo.FetchStages
 import java.lang.reflect.Type
 import kotlin.math.roundToLong
 import okhttp3.RequestBody

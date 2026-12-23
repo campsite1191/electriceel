@@ -1,7 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.notifications
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
-import com.campsite1191.cove.media.youtubeapi.browse.v2.BrowseService2Wrapper
+import com.campsite1191.cove.media.youtubeapi.browse.BrowseServiceWrapper
 import com.campsite1191.cove.media.youtubeapi.channelgroups.ChannelGroupServiceImpl
 import com.campsite1191.cove.media.youtubeapi.channelgroups.models.ItemImpl
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeSignInService
@@ -132,7 +132,7 @@ internal object NotificationStorage : MediaServicePrefs.ProfileChangeListener {
         val profileVersion = mProfileVersion
 
         val channelIds = try {
-            BrowseService2Wrapper.getSubscribedChannelIds()
+            BrowseServiceWrapper.getSubscribedChannelIds()
         } catch (e: IllegalStateException) {
             // No network
             null
@@ -140,7 +140,7 @@ internal object NotificationStorage : MediaServicePrefs.ProfileChangeListener {
 
         val states = readStates(channelIds)
 
-        // Offline, the subscriptions not read (an empty list of the ones kept on the device instead, see BrowseService2Wrapper),
+        // Offline, the subscriptions not read (an empty list of the ones kept on the device instead, see BrowseServiceWrapper),
         // or the account changed meanwhile: tried again next time
         if (states.isEmpty() || profileVersion != mProfileVersion) {
             return
@@ -166,7 +166,7 @@ internal object NotificationStorage : MediaServicePrefs.ProfileChangeListener {
      */
     private fun readState(channelId: String): Int? {
         return try {
-            BrowseService2Wrapper.getNotificationStateIndex(channelId) ?: STATE_UNKNOWN
+            BrowseServiceWrapper.getNotificationStateIndex(channelId) ?: STATE_UNKNOWN
         } catch (e: Exception) {
             // No network, or a page that can't be read: the other channels are still synced
             e.printStackTrace()

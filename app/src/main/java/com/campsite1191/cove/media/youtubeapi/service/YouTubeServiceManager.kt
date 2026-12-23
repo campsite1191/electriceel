@@ -17,7 +17,7 @@ import com.campsite1191.cove.media.youtubeapi.channelgroups.ChannelGroupServiceI
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.service.internal.FormatInfoWrapper
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
-import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.VideoInfoService
+import com.campsite1191.cove.media.youtubeapi.videoinfo.VideoInfoService
 import com.campsite1191.cove.util.coroutines.Coroutines
 import kotlinx.coroutines.Job
 

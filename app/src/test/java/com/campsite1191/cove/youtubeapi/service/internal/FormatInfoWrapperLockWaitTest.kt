@@ -1,6 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.service.internal
 
-import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.FetchStages
+import com.campsite1191.cove.media.youtubeapi.videoinfo.FetchStages
 import com.campsite1191.cove.util.okhttp.RequestScope
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors

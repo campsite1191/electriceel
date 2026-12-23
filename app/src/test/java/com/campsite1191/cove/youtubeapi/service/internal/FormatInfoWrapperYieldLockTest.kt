@@ -2,7 +2,7 @@ package com.campsite1191.cove.media.youtubeapi.service.internal
 
 import android.os.Looper
 import android.os.SystemClock
-import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.FetchStages
+import com.campsite1191.cove.media.youtubeapi.videoinfo.FetchStages
 import com.campsite1191.cove.util.okhttp.RequestScope
 import java.time.Duration
 import java.util.concurrent.CountDownLatch

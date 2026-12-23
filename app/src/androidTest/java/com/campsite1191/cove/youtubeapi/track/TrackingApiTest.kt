@@ -8,7 +8,7 @@ import com.campsite1191.cove.media.googlecommon.common.helpers.tests.TestHelpers
 import com.campsite1191.cove.media.youtubeapi.app.AppService
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeServiceManager
 import com.campsite1191.cove.media.youtubeapi.track.models.WatchTimeEmptyResult
-import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.VideoInfoService
+import com.campsite1191.cove.media.youtubeapi.videoinfo.VideoInfoService
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoInfo
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

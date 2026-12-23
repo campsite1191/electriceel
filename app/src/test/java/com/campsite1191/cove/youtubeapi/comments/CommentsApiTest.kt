@@ -5,10 +5,10 @@ import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHel
 import com.campsite1191.cove.media.googlecommon.common.helpers.tests.TestHelpers
 import com.campsite1191.cove.media.youtubeapi.comments.gen.*
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
-import com.campsite1191.cove.media.youtubeapi.next.v2.WatchNextApi
-import com.campsite1191.cove.media.youtubeapi.next.v2.WatchNextApiHelper
-import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getCommentPanel
-import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getTopCommentsToken
+import com.campsite1191.cove.media.youtubeapi.next.WatchNextApi
+import com.campsite1191.cove.media.youtubeapi.next.WatchNextApiHelper
+import com.campsite1191.cove.media.youtubeapi.next.gen.getCommentPanel
+import com.campsite1191.cove.media.youtubeapi.next.gen.getTopCommentsToken
 import org.junit.Assert.assertNotNull
 import org.junit.Before
 import org.junit.Test

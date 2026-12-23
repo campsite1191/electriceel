@@ -3,7 +3,7 @@ package com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
-import com.campsite1191.cove.media.youtubeapi.browse.v2.ShortsProbe
+import com.campsite1191.cove.media.youtubeapi.browse.ShortsProbe
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.*
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediaitem.WrapperMediaItem
 import com.campsite1191.cove.media.youtubeapi.playlist.PlaylistOrder
@@ -27,7 +27,7 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions) :
     // The items were given (see setMediaItems): the ones made here aren't the row's any more
     private var isMediaItemListSet = false
 
-    // The rows of a channel's page: the art of the channel and whether the account is subscribed to it (see BrowseService2.getBrowseRowsTV)
+    // The rows of a channel's page: the art of the channel and whether the account is subscribed to it (see BrowseService.getBrowseRowsTV)
     private var _channelBannerUrl: String? = null
     private var _channelSubscribed: Boolean? = null
 
@@ -67,7 +67,7 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions) :
             all.add(item)
         }
 
-        // Watch later and Liked videos on top, then by title. Or as YouTube gives them (see BrowseService2.getMyPlaylistsByLastEdited).
+        // Watch later and Liked videos on top, then by title. Or as YouTube gives them (see BrowseService.getMyPlaylistsByLastEdited).
         val isSorted = options.groupType == MediaGroup.TYPE_USER_PLAYLISTS && options.playlistsByTitle
 
         if (all.size != shown.size) {
@@ -187,13 +187,13 @@ internal abstract class BaseMediaGroup(private val options: MediaGroupOptions) :
     }
 
     /**
-     * The row of a feed split by kind the group is, kept by its next pages (see BrowseService2.continueGroupTV)
+     * The row of a feed split by kind the group is, kept by its next pages (see BrowseService.continueGroupTV)
      */
     internal val part: FeedPart
         get() = options.part
 
     /**
-     * The Playlists section by title, or as YouTube gives it, kept by its next pages (see BrowseService2.continueGroupTV)
+     * The Playlists section by title, or as YouTube gives it, kept by its next pages (see BrowseService.continueGroupTV)
      */
     internal val playlistsByTitle: Boolean
         get() = options.playlistsByTitle

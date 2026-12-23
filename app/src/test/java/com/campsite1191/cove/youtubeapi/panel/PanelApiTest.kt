@@ -3,8 +3,8 @@ package com.campsite1191.cove.media.youtubeapi.panel
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.tests.TestHelpers
-import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.getFeedbackToken
-import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getMenuItems
+import com.campsite1191.cove.media.youtubeapi.browse.gen.getFeedbackToken
+import com.campsite1191.cove.media.youtubeapi.next.gen.getMenuItems
 import com.campsite1191.cove.media.youtubeapi.panel.gen.PanelResult
 import org.junit.Assert
 import org.junit.Before

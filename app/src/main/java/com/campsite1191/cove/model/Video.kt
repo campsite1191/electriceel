@@ -302,7 +302,7 @@ class Video {
             val newId: String? = playlistId(currentPlaylistId)
 
             if (newId != null && newId != currentPlaylistId) {
-                // A playlist kept on the device has its id as the channel id too (see BrowseService2Wrapper.getCachedPlaylists)
+                // A playlist kept on the device has its id as the channel id too (see BrowseServiceWrapper.getCachedPlaylists)
                 if (currentPlaylistId == channelId) {
                     channelId = newId
                 }

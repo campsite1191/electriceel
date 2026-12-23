@@ -8,12 +8,12 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.PlaylistInfo
-import com.campsite1191.cove.media.youtubeapi.browse.v2.BrowseApiHelper
-import com.campsite1191.cove.media.youtubeapi.browse.v2.BrowseService2Wrapper
+import com.campsite1191.cove.media.youtubeapi.browse.BrowseApiHelper
+import com.campsite1191.cove.media.youtubeapi.browse.BrowseServiceWrapper
 import com.campsite1191.cove.media.youtubeapi.channelgroups.models.ItemGroupImpl
 import com.campsite1191.cove.media.youtubeapi.channelgroups.models.ItemImpl
-import com.campsite1191.cove.media.youtubeapi.next.v2.WatchNextService
-import com.campsite1191.cove.media.youtubeapi.next.v2.WatchNextServiceWrapper
+import com.campsite1191.cove.media.youtubeapi.next.WatchNextService
+import com.campsite1191.cove.media.youtubeapi.next.WatchNextServiceWrapper
 import com.campsite1191.cove.media.youtubeapi.playlist.impl.YouTubePlaylistInfo
 import com.campsite1191.cove.media.youtubeapi.playlistgroups.PlaylistFile
 import com.campsite1191.cove.media.youtubeapi.playlistgroups.PlaylistGroupServiceImpl
@@ -126,7 +126,7 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
         }
 
         // Opened as a channel, all of it (see getPlaylistItems)
-        val youTubeVideos = BrowseService2Wrapper.getPlaylistItems("VL$youTubePlaylistId")
+        val youTubeVideos = BrowseServiceWrapper.getPlaylistItems("VL$youTubePlaylistId")
 
         if (youTubeVideos == null) {
             throw IllegalStateException("Can't read the playlist on YouTube: $youTubePlaylistId")
@@ -192,7 +192,7 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
             }
 
             // The saved playlists of other channels are in the Playlists section only
-            val myPlaylists = BrowseService2Wrapper.getMyPlaylists()
+            val myPlaylists = BrowseServiceWrapper.getMyPlaylists()
 
             if (myPlaylists != null && myPlaylists.mediaItems != null) {
                 for (playlist in myPlaylists.mediaItems!!) {
@@ -340,7 +340,7 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
         PlaylistGroupServiceImpl.removePlaylistGroup(playlistId)
 
         // NOTE: getPlaylistInfo doesn't contain foreign (imported) playlists. Use browse instead.
-        val myPlaylists = BrowseService2Wrapper.getMyPlaylists()
+        val myPlaylists = BrowseServiceWrapper.getMyPlaylists()
         if (myPlaylists != null &&
             myPlaylists.mediaItems?.any { group -> Helpers.equals(group?.playlistId, playlistId) } == true
         ) {
@@ -494,7 +494,7 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
 
         /**
          * An entry of the Playlists section that is a playlist kept on this device, its videos read from here: the section gives it its
-         * id as the channel id (see BrowseService2Wrapper). Else one on YouTube, opened as a channel ("VL" + the playlist id).
+         * id as the channel id (see BrowseServiceWrapper). Else one on YouTube, opened as a channel ("VL" + the playlist id).
          */
                 fun isKeptOnDevice(playlist: MediaItem): Boolean {
             return PlaylistGroupServiceImpl.findPlaylistGroup(playlist.channelId) != null
@@ -508,7 +508,7 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
         }
 
         /**
-         * The videos of a playlist kept on this device, read from here: a row of the Playlists section (see BrowseService2Wrapper)
+         * The videos of a playlist kept on this device, read from here: a row of the Playlists section (see BrowseServiceWrapper)
          */
                 fun isKeptOnDevice(playlist: MediaGroup): Boolean {
             return playlist is YouTubeMediaGroup && playlist.isKeptOnDevice
@@ -524,7 +524,7 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
 
             // On YouTube, opened as a channel ("VL" + the playlist id), all of it
             val channelId = playlist.channelId
-            val videos = if (channelId != null && channelId.startsWith("VL")) BrowseService2Wrapper.getPlaylistItems(channelId) else null
+            val videos = if (channelId != null && channelId.startsWith("VL")) BrowseServiceWrapper.getPlaylistItems(channelId) else null
 
             if (videos == null) {
                 throw IllegalStateException("Can't read the playlist: " + playlist.title)

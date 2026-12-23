@@ -4,7 +4,7 @@ import android.content.Context
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.di.GeneralDataEntryPoint
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.VideoInfoService
+import com.campsite1191.cove.media.youtubeapi.videoinfo.VideoInfoService
 import com.campsite1191.cove.util.Utils
 import org.junit.After
 import org.junit.Assert.assertFalse

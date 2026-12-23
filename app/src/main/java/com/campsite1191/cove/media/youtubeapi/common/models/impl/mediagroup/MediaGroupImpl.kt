@@ -2,7 +2,7 @@ package com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
-import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.*
+import com.campsite1191.cove.media.youtubeapi.browse.gen.*
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.ItemWrapper
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.getBrowseId
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.getParams
@@ -12,17 +12,17 @@ import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediaitem.HomeF
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediaitem.NotificationMediaItem
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediaitem.TabMediaItem
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediaitem.WrapperMediaItem
-import com.campsite1191.cove.media.youtubeapi.next.v2.gen.WatchNextResultContinuation
-import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getContinuationToken
-import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getItems
-import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getRowKind
-import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getShelves
-import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getTopic
-import com.campsite1191.cove.media.youtubeapi.next.v2.gen.isChannelRow
-import com.campsite1191.cove.media.youtubeapi.next.v2.gen.isSearchTopicRow
+import com.campsite1191.cove.media.youtubeapi.next.gen.WatchNextResultContinuation
+import com.campsite1191.cove.media.youtubeapi.next.gen.getContinuationToken
+import com.campsite1191.cove.media.youtubeapi.next.gen.getItems
+import com.campsite1191.cove.media.youtubeapi.next.gen.getRowKind
+import com.campsite1191.cove.media.youtubeapi.next.gen.getShelves
+import com.campsite1191.cove.media.youtubeapi.next.gen.getTopic
+import com.campsite1191.cove.media.youtubeapi.next.gen.isChannelRow
+import com.campsite1191.cove.media.youtubeapi.next.gen.isSearchTopicRow
 import com.campsite1191.cove.media.youtubeapi.notifications.gen.NotificationsResult
 import com.campsite1191.cove.media.youtubeapi.notifications.gen.getItems
-import com.campsite1191.cove.media.youtubeapi.search.v2.gen.SearchSection
+import com.campsite1191.cove.media.youtubeapi.search.gen.SearchSection
 
 /**
  *  Always renders first tab

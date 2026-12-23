@@ -2,15 +2,15 @@ package com.campsite1191.cove.media.youtubeapi.notifications
 
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.media.youtubeapi.browse.v2.BrowseService2
-import com.campsite1191.cove.media.youtubeapi.browse.v2.InstantSubscriptionsApiMock
-import com.campsite1191.cove.media.youtubeapi.browse.v2.TimeWalkingSubscriptionsApi
-import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.getItems
+import com.campsite1191.cove.media.youtubeapi.browse.BrowseService
+import com.campsite1191.cove.media.youtubeapi.browse.InstantSubscriptionsApiMock
+import com.campsite1191.cove.media.youtubeapi.browse.TimeWalkingSubscriptionsApi
+import com.campsite1191.cove.media.youtubeapi.browse.gen.getItems
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.common.helpers.innertubeRequest
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.getChannelId
-import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getItems
-import com.campsite1191.cove.media.youtubeapi.next.v2.mock.MockUtils
+import com.campsite1191.cove.media.youtubeapi.next.gen.getItems
+import com.campsite1191.cove.media.youtubeapi.next.mock.MockUtils
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServicePrefs
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import org.junit.After
@@ -34,7 +34,7 @@ class NotificationFeedTest {
     fun setUp() {
         GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
         mApi = TimeWalkingSubscriptionsApi(FIRST_TIME, DAY_S / 2)
-        NotificationFeed.setBrowseService(BrowseService2().apply { setBrowseApi(mApi) })
+        NotificationFeed.setBrowseService(BrowseService().apply { setBrowseApi(mApi) })
         forgetFeed()
     }
 

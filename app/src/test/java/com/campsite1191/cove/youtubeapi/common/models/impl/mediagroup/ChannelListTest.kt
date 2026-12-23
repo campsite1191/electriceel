@@ -3,7 +3,7 @@ package com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup
 import android.util.Base64
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.TabRenderer
+import com.campsite1191.cove.media.youtubeapi.browse.gen.TabRenderer
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith

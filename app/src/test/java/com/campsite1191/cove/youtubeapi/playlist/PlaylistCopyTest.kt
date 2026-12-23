@@ -6,10 +6,10 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.PlaylistInfo
-import com.campsite1191.cove.media.youtubeapi.browse.v2.BrowseService2Wrapper
+import com.campsite1191.cove.media.youtubeapi.browse.BrowseServiceWrapper
 import com.campsite1191.cove.media.youtubeapi.channelgroups.models.ItemGroupImpl
 import com.campsite1191.cove.media.youtubeapi.channelgroups.models.ItemImpl
-import com.campsite1191.cove.media.youtubeapi.next.v2.WatchNextServiceWrapper
+import com.campsite1191.cove.media.youtubeapi.next.WatchNextServiceWrapper
 import com.campsite1191.cove.media.youtubeapi.playlistgroups.PlaylistGroupServiceImpl
 import com.campsite1191.cove.media.youtubeapi.playlistgroups.PlaylistItemInfo
 import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaGroup
@@ -168,7 +168,7 @@ class PlaylistCopyTest {
             setMediaItems(listOf(playlistItem("VLWL", "Watch later"), playlistItem("VL$BIG", "Big"), playlistItem("VL$MUSIC", "Music")))
         }
 
-        val result = BrowseService2Wrapper.getCachedPlaylists(youTubes)?.mediaItems.orEmpty()
+        val result = BrowseServiceWrapper.getCachedPlaylists(youTubes)?.mediaItems.orEmpty()
 
         assertEquals(listOf("Watch later", "Big", "Big", "Music", "Music", "Watch later"), result.map { it!!.title })
         assertEquals(listOf("VLWL", "VL$BIG", ItemGroupImpl.playlistCopyId(BIG), "VL$MUSIC", music, ItemGroupImpl.playlistCopyId(WATCH_LATER)),
@@ -186,7 +186,7 @@ class PlaylistCopyTest {
             setMediaItems(listOf(playlistItem("VL$MUSIC", "Music"), playlistItem("VLWL", "Watch later"), playlistItem("VL$BIG", "Big")))
         }
 
-        val result = BrowseService2Wrapper.getCachedPlaylists(youTubes, byTitle = false)?.mediaItems.orEmpty()
+        val result = BrowseServiceWrapper.getCachedPlaylists(youTubes, byTitle = false)?.mediaItems.orEmpty()
 
         assertEquals(listOf("VLWL", "VL$MUSIC", "VL$BIG", music, climbing), result.map { it!!.channelId })
     }
@@ -199,17 +199,17 @@ class PlaylistCopyTest {
     fun playlistKeptHereOpensFromHere() {
         restore(group(climbing, "Climbing", "video1"), group(BIG, "Big", "video2"))
 
-        val row = BrowseService2Wrapper.getCachedGroup(climbing, MediaGroup.TYPE_CHANNEL_UPLOADS)
+        val row = BrowseServiceWrapper.getCachedGroup(climbing, MediaGroup.TYPE_CHANNEL_UPLOADS)
 
         assertEquals(listOf("video1"), row?.mediaItems?.map { it!!.videoId })
         assertEquals(true, row?.let { PlaylistServiceWrapper.isKeptOnDevice(it) })
         assertFalse(PlaylistServiceWrapper.isKeptOnDevice(YouTubeMediaGroup(MediaGroup.TYPE_CHANNEL_UPLOADS)))
 
-        val copy = BrowseService2Wrapper.getCachedGroup(BIG, MediaGroup.TYPE_CHANNEL_UPLOADS)
+        val copy = BrowseServiceWrapper.getCachedGroup(BIG, MediaGroup.TYPE_CHANNEL_UPLOADS)
 
         assertEquals(listOf("video2"), copy?.mediaItems?.map { it!!.videoId })
         assertEquals(listOf(ItemGroupImpl.playlistCopyId(BIG)), copy?.mediaItems?.map { it!!.playlistId })
-        assertNull(BrowseService2Wrapper.getCachedGroup(MUSIC, MediaGroup.TYPE_CHANNEL_UPLOADS))
+        assertNull(BrowseServiceWrapper.getCachedGroup(MUSIC, MediaGroup.TYPE_CHANNEL_UPLOADS))
     }
 
     /**

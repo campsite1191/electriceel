@@ -1,6 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.comments.gen
 
-import com.campsite1191.cove.media.youtubeapi.next.v2.gen.ContinuationItem
+import com.campsite1191.cove.media.youtubeapi.next.gen.ContinuationItem
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 

@@ -52,7 +52,7 @@ class YouTubeMediaGroup(type: Int) : MediaGroup {
     override val reloadPageKey: String? get() = mReloadPageKey
 
     /**
-     * The videos of a playlist kept on this device, read from here (see BrowseService2Wrapper)
+     * The videos of a playlist kept on this device, read from here (see BrowseServiceWrapper)
      */
     var isKeptOnDevice: Boolean = false
 

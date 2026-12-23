@@ -16,9 +16,9 @@ import com.campsite1191.cove.media.youtubeapi.innertube.utils.URLS
 import com.campsite1191.cove.media.youtubeapi.innertube.utils.getRandomUserAgent
 import com.campsite1191.cove.media.youtubeapi.innertube.utils.getStringBetweenStrings
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
+import com.campsite1191.cove.media.youtubeapi.videoinfo.DashInfoApi
 import com.campsite1191.cove.media.youtubeapi.videoinfo.FormatUrlRefusedException
 import com.campsite1191.cove.media.youtubeapi.videoinfo.SabrLiveHead
-import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.DashInfoApi
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.DashInfo
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.DashInfoContent
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.DashInfoHeaders

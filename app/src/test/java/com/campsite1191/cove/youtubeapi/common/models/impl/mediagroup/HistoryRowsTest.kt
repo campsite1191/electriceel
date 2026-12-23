@@ -4,7 +4,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
-import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.Shelf
+import com.campsite1191.cove.media.youtubeapi.browse.gen.Shelf
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import com.campsite1191.cove.util.TestHelpers
 import com.campsite1191.cove.util.prefs.GlobalPreferences
@@ -74,7 +74,7 @@ class HistoryRowsTest {
     }
 
     /**
-     * Its next pages are read with the options of the row (see BrowseService2.continueGroupTV)
+     * Its next pages are read with the options of the row (see BrowseService.continueGroupTV)
      */
     @Test
     fun rowKeepsItsPart() {

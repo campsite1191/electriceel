@@ -14,11 +14,11 @@ import com.campsite1191.cove.media.youtubeapi.innertube.InnertubeService
 import com.campsite1191.cove.media.youtubeapi.innertube.impl.MediaItemFormatInfoImpl
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeSignInService
 import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaItemFormatInfo
-import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.ClientAttempts
-import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.ClientAttempts.Attempt
-import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.FetchStages
-import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.VideoInfoService
-import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.WarmUps
+import com.campsite1191.cove.media.youtubeapi.videoinfo.ClientAttempts
+import com.campsite1191.cove.media.youtubeapi.videoinfo.ClientAttempts.Attempt
+import com.campsite1191.cove.media.youtubeapi.videoinfo.FetchStages
+import com.campsite1191.cove.media.youtubeapi.videoinfo.VideoInfoService
+import com.campsite1191.cove.media.youtubeapi.videoinfo.WarmUps
 import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.cronet.CronetHostWarmUp
 import com.campsite1191.cove.util.okhttp.OkHttpManager

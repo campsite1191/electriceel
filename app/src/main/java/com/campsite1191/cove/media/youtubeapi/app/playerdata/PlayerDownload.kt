@@ -1,7 +1,7 @@
 package com.campsite1191.cove.media.youtubeapi.app.playerdata
 
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.provider.InfoExtractorError
-import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.FetchStages
+import com.campsite1191.cove.media.youtubeapi.videoinfo.FetchStages
 
 /**
  * The player's JS source got from YouTube, a stage of the fetch that waits for it (see FetchStages): its size, or that it failed

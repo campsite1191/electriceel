@@ -3,9 +3,9 @@ package com.campsite1191.cove.media.youtubeapi.common.models.impl.mediaitem
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.FeedbackEndpoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
-import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.*
+import com.campsite1191.cove.media.youtubeapi.browse.gen.*
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.*
-import com.campsite1191.cove.media.youtubeapi.next.v2.gen.*
+import com.campsite1191.cove.media.youtubeapi.next.gen.*
 import com.campsite1191.cove.media.youtubeapi.notifications.gen.*
 import com.campsite1191.cove.media.youtubeapi.panel.PanelService
 import com.campsite1191.cove.util.helpers.Helpers

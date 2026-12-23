@@ -4,8 +4,8 @@ import android.util.Log
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
-import com.campsite1191.cove.media.youtubeapi.browse.v2.BrowseService2
-import com.campsite1191.cove.media.youtubeapi.browse.v2.BrowseService2Wrapper
+import com.campsite1191.cove.media.youtubeapi.browse.BrowseService
+import com.campsite1191.cove.media.youtubeapi.browse.BrowseServiceWrapper
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.ItemWrapper
 import com.campsite1191.cove.media.youtubeapi.common.models.gen.isStation
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup.MediaGroupOptions
@@ -22,8 +22,8 @@ import kotlinx.coroutines.sync.withPermit
 
 /**
  * The newest videos and live streams of some channels in one grid, newest first: the ones of a channel group, or the subscriptions
- * kept on the device when signed out (see BrowseService2Wrapper.getSubscriptions). A channel's are the first page of its playlists of
- * videos and of live streams (see BrowseService2.getChannelVideos), so there are no shorts.<br/>
+ * kept on the device when signed out (see BrowseServiceWrapper.getSubscriptions). A channel's are the first page of its playlists of
+ * videos and of live streams (see BrowseService.getChannelVideos), so there are no shorts.<br/>
  * The cards only tell the age (e.g. "2 days ago"), which doesn't put the videos of several channels in order: the publish dates of
  * the newer ones are looked up once and kept (see PublishedDates).
  */
@@ -35,7 +35,7 @@ internal object ChannelFeedService {
     private const val MAX_DATE_LOOKUPS = 200
     private const val DAY_MS = 24 * 60 * 60 * 1_000L
     private const val EXACT_DATE_MAX_AGE_MS = 30 * DAY_MS // the older ones are put in order by their age (e.g. "2 months ago")
-    private var mBrowseService: BrowseService2 = BrowseService2Wrapper
+    private var mBrowseService: BrowseService = BrowseServiceWrapper
 
     /**
      * A channel's videos and live streams, each newest first: from its playlists
@@ -244,7 +244,7 @@ internal object ChannelFeedService {
         return result
     }
 
-    fun setBrowseService(browseService: BrowseService2) {
+    fun setBrowseService(browseService: BrowseService) {
         mBrowseService = browseService
     }
 }

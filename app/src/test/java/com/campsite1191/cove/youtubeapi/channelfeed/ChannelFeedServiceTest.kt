@@ -4,16 +4,16 @@ import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.media.googlecommon.common.converters.json.APP_JSON
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
-import com.campsite1191.cove.media.youtubeapi.browse.v2.BrowseApi
-import com.campsite1191.cove.media.youtubeapi.browse.v2.BrowseService2
-import com.campsite1191.cove.media.youtubeapi.browse.v2.BrowseService2Wrapper
-import com.campsite1191.cove.media.youtubeapi.browse.v2.FixedCall
-import com.campsite1191.cove.media.youtubeapi.browse.v2.InstantSubscriptionsApiMock
-import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.BrowseResult
-import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.BrowseResultTV
-import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.getItems
+import com.campsite1191.cove.media.youtubeapi.browse.BrowseApi
+import com.campsite1191.cove.media.youtubeapi.browse.BrowseService
+import com.campsite1191.cove.media.youtubeapi.browse.BrowseServiceWrapper
+import com.campsite1191.cove.media.youtubeapi.browse.FixedCall
+import com.campsite1191.cove.media.youtubeapi.browse.InstantSubscriptionsApiMock
+import com.campsite1191.cove.media.youtubeapi.browse.gen.BrowseResult
+import com.campsite1191.cove.media.youtubeapi.browse.gen.BrowseResultTV
+import com.campsite1191.cove.media.youtubeapi.browse.gen.getItems
 import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
-import com.campsite1191.cove.media.youtubeapi.next.v2.mock.MockUtils
+import com.campsite1191.cove.media.youtubeapi.next.mock.MockUtils
 import com.campsite1191.cove.media.youtubeapi.videocategory.PublishedDates
 import com.campsite1191.cove.media.youtubeapi.videocategory.VideoCategoryService
 import com.campsite1191.cove.util.TestHelpers
@@ -54,14 +54,14 @@ class ChannelFeedServiceTest {
     fun setUp() {
         GlobalPreferencesEntryPoint.from(RuntimeEnvironment.getApplication())
         mApi = PlaylistsApi()
-        ChannelFeedService.setBrowseService(BrowseService2().apply { setBrowseApi(mApi) })
+        ChannelFeedService.setBrowseService(BrowseService().apply { setBrowseApi(mApi) })
         PublishedDates.clearForTesting()
         PublishedDates.resetForTesting(::lookUp)
     }
 
     @After
     fun tearDown() {
-        ChannelFeedService.setBrowseService(BrowseService2Wrapper)
+        ChannelFeedService.setBrowseService(BrowseServiceWrapper)
         PublishedDates.clearForTesting()
         PublishedDates.resetForTesting(VideoCategoryService::getPublishedDates)
     }
@@ -258,7 +258,7 @@ class ChannelFeedServiceTest {
             return FixedCall(APP_JSON.decodeFromString<BrowseResultTV>(TestHelpers.readResource(file)))
         }
 
-        // The channel's page in the WEB client (see BrowseService2.getChannelAsGrid)
+        // The channel's page in the WEB client (see BrowseService.getChannelAsGrid)
         override fun getBrowseResult(browseQuery: InnertubeRequest): Call<BrowseResult?> {
             return if (isOffline) FailedCall() else NotFoundCall()
         }

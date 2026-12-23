@@ -9,7 +9,7 @@ import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.provider.JsChalleng
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.provider.JsChallengeRequest
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.provider.JsChallengeResponse
 import com.campsite1191.cove.media.youtubeapi.app.nsigsolver.provider.JsChallengeType
-import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.FetchStages
+import com.campsite1191.cove.media.youtubeapi.videoinfo.FetchStages
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

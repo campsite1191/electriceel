@@ -2,15 +2,15 @@ package com.campsite1191.cove.media.youtubeapi.common.models.gen
 
 import kotlinx.serialization.Serializable
 
-import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.ChipItemWrapper
-import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.ContinuationCommand
-import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.ContinuationItemRenderer
-import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.ReelWatchEndpoint
-import com.campsite1191.cove.media.youtubeapi.next.v2.gen.ContinuationItem
-import com.campsite1191.cove.media.youtubeapi.next.v2.gen.EngagementPanel
-import com.campsite1191.cove.media.youtubeapi.next.v2.gen.LikeButtonRenderer
-import com.campsite1191.cove.media.youtubeapi.next.v2.gen.Menu
-import com.campsite1191.cove.media.youtubeapi.next.v2.gen.VideoOwnerItem
+import com.campsite1191.cove.media.youtubeapi.browse.gen.ChipItemWrapper
+import com.campsite1191.cove.media.youtubeapi.browse.gen.ContinuationCommand
+import com.campsite1191.cove.media.youtubeapi.browse.gen.ContinuationItemRenderer
+import com.campsite1191.cove.media.youtubeapi.browse.gen.ReelWatchEndpoint
+import com.campsite1191.cove.media.youtubeapi.next.gen.ContinuationItem
+import com.campsite1191.cove.media.youtubeapi.next.gen.EngagementPanel
+import com.campsite1191.cove.media.youtubeapi.next.gen.LikeButtonRenderer
+import com.campsite1191.cove.media.youtubeapi.next.gen.Menu
+import com.campsite1191.cove.media.youtubeapi.next.gen.VideoOwnerItem
 
 @Serializable
 internal data class NavigationEndpointItem(

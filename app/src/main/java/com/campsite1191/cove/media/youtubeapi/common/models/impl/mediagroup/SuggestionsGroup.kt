@@ -3,7 +3,7 @@ package com.campsite1191.cove.media.youtubeapi.common.models.impl.mediagroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediaitem.WrapperMediaItem
-import com.campsite1191.cove.media.youtubeapi.next.v2.gen.*
+import com.campsite1191.cove.media.youtubeapi.next.gen.*
 import java.util.*
 
 internal data class SuggestionsGroup(val shelf: ShelfRenderer) : MediaGroup {

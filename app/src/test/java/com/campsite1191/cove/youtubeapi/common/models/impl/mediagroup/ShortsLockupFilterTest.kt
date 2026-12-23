@@ -8,11 +8,11 @@ import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.youtubeapi.aislist.SearchLockupsApiMock
-import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.Shelf
+import com.campsite1191.cove.media.youtubeapi.browse.gen.Shelf
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.common.helpers.innertubeRequest
-import com.campsite1191.cove.media.youtubeapi.next.v2.mock.MockUtils
-import com.campsite1191.cove.media.youtubeapi.search.v2.gen.getSections
+import com.campsite1191.cove.media.youtubeapi.next.mock.MockUtils
+import com.campsite1191.cove.media.youtubeapi.search.gen.getSections
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import com.campsite1191.cove.util.TestHelpers
 import com.campsite1191.cove.util.prefs.GlobalPreferences

@@ -5,7 +5,7 @@ import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.RetrofitOkHttpHelper
 import com.campsite1191.cove.media.googlecommon.common.helpers.tests.TestHelpers
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
-import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.DashInfoApi
+import com.campsite1191.cove.media.youtubeapi.videoinfo.DashInfoApi
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.DashInfoContent
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.DashInfoUrl
 import org.junit.Assert.assertTrue

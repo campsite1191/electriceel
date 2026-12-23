@@ -18,13 +18,13 @@ internal class MediaGroupOptions private constructor(val removeShorts: Boolean =
 
     companion object {
         /**
-         * @param part the row of a feed split by kind the group is (see BrowseService2.getHistoryRows)
+         * @param part the row of a feed split by kind the group is (see BrowseService.getHistoryRows)
          * @param playlistsByTitle the Playlists section by title, or as YouTube gives it, the latest edited first
-         * (see BrowseService2.getMyPlaylistsByLastEdited)
+         * (see BrowseService.getMyPlaylistsByLastEdited)
          */
         fun create(groupType: Int, part: FeedPart = FeedPart.ALL, playlistsByTitle: Boolean = true): MediaGroupOptions {
             val data = MediaServiceData.instance()
-            // Not History: its shorts are a row of their own (see BrowseService2.getHistoryRows)
+            // Not History: its shorts are a row of their own (see BrowseService.getHistoryRows)
             val removeShorts = (MediaGroup.TYPE_SUBSCRIPTIONS == groupType && data.isContentHidden(MediaServiceData.CONTENT_SHORTS_SUBSCRIPTIONS))
                     || (MediaGroup.TYPE_HOME == groupType && data.isContentHidden(MediaServiceData.CONTENT_SHORTS_HOME))
                     || (MediaGroup.TYPE_CHANNEL == groupType && data.isContentHidden(MediaServiceData.CONTENT_SHORTS_CHANNEL))

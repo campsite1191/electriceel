@@ -10,7 +10,7 @@ import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.BotGuardReques
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.PoTokenException
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.PoTokenResult
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
-import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.FetchStages
+import com.campsite1191.cove.media.youtubeapi.videoinfo.FetchStages
 import java.io.IOException
 import java.net.UnknownHostException
 import java.time.Duration

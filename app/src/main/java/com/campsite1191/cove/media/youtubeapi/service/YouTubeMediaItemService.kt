@@ -27,14 +27,14 @@ import com.campsite1191.cove.media.youtubeapi.actions.ActionsService
 import com.campsite1191.cove.media.youtubeapi.actions.ActionsServiceWrapper
 import com.campsite1191.cove.media.youtubeapi.aislist.AiSListService
 import com.campsite1191.cove.media.youtubeapi.block.SponsorBlockService
-import com.campsite1191.cove.media.youtubeapi.browse.v2.BrowseApiHelper
-import com.campsite1191.cove.media.youtubeapi.browse.v2.HistoryShortsCache
+import com.campsite1191.cove.media.youtubeapi.browse.BrowseApiHelper
+import com.campsite1191.cove.media.youtubeapi.browse.HistoryShortsCache
 import com.campsite1191.cove.media.youtubeapi.common.models.impl.mediaitem.BaseMediaItem
 import com.campsite1191.cove.media.youtubeapi.dearrow.DeArrowService
 import com.campsite1191.cove.media.youtubeapi.feedback.FeedbackService
+import com.campsite1191.cove.media.youtubeapi.next.WatchNextService
+import com.campsite1191.cove.media.youtubeapi.next.WatchNextServiceWrapper
 import com.campsite1191.cove.media.youtubeapi.next.infocards.InfoCardsService
-import com.campsite1191.cove.media.youtubeapi.next.v2.WatchNextService
-import com.campsite1191.cove.media.youtubeapi.next.v2.WatchNextServiceWrapper
 import com.campsite1191.cove.media.youtubeapi.panel.PanelService
 import com.campsite1191.cove.media.youtubeapi.playlist.PlaylistMergeResult
 import com.campsite1191.cove.media.youtubeapi.playlist.PlaylistService
@@ -48,7 +48,7 @@ import com.campsite1191.cove.media.youtubeapi.service.internal.FormatInfoWrapper
 import com.campsite1191.cove.media.youtubeapi.track.TrackingService
 import com.campsite1191.cove.media.youtubeapi.utils.UtilsService
 import com.campsite1191.cove.media.youtubeapi.videocategory.VideoCategoryService
-import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.VideoInfoService
+import com.campsite1191.cove.media.youtubeapi.videoinfo.VideoInfoService
 import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 import com.campsite1191.cove.util.helpers.Helpers

@@ -1,6 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.playlist
 
-import com.campsite1191.cove.media.youtubeapi.browse.v2.BrowseApiHelper
+import com.campsite1191.cove.media.youtubeapi.browse.BrowseApiHelper
 import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaItem
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -61,7 +61,7 @@ class PlaylistOrderTest {
     }
 
     /**
-     * By the start of the id, as in BrowseService2Wrapper: it can go on after VLLL
+     * By the start of the id, as in BrowseServiceWrapper: it can go on after VLLL
      */
     @Test
     fun longerLikedIdFirstInPlaylistsSection() {

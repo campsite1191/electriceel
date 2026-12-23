@@ -6,9 +6,9 @@ import com.campsite1191.cove.media.youtubeapi.chat.gen.LiveChatResult
 import com.campsite1191.cove.media.youtubeapi.chat.gen.getActions
 import com.campsite1191.cove.media.youtubeapi.chat.gen.getContinuation
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
-import com.campsite1191.cove.media.youtubeapi.next.v2.WatchNextApi
-import com.campsite1191.cove.media.youtubeapi.next.v2.WatchNextApiHelper
-import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getLiveChatToken
+import com.campsite1191.cove.media.youtubeapi.next.WatchNextApi
+import com.campsite1191.cove.media.youtubeapi.next.WatchNextApiHelper
+import com.campsite1191.cove.media.youtubeapi.next.gen.getLiveChatToken
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
