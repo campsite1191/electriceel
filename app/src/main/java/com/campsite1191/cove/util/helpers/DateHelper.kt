@@ -1,11 +1,15 @@
 package com.campsite1191.cove.util.helpers
 
-import android.os.Build
-import java.text.ParseException
-import java.text.SimpleDateFormat
-import java.util.Date
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.OffsetDateTime
+import java.time.ZoneId
+import java.time.ZoneOffset
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeParseException
 import java.util.Locale
-import java.util.TimeZone
 
 /**
  * Format variants:<br></br>
@@ -17,106 +21,81 @@ import java.util.TimeZone
 open class DateHelper {
     companion object {
         /**
-         * Input example: "2022-09-11T23:39:38+00:00"<br></br>
-         * https://stackoverflow.com/questions/2597083/illegal-pattern-character-t-when-parsing-a-date-string-to-java-util-date<br></br>
-         * https://stackoverflow.com/questions/7681782/simpledateformat-unparseable-date-exception
+         * Input example: "2022-09-11T23:39:38+00:00"
          */
-                fun toUnixTimeMs(timestamp: String?): Long {
-            if (timestamp == null || timestamp.isEmpty()) {
-                return 0L
-            }
-
-            // Unknown pattern character 'X'
-            val supportXPattern = Build.VERSION.SDK_INT > 23
-            val longPattern = "yyyy-MM-dd'T'HH:mm:ss" + (if (timestamp.contains("+") && supportXPattern) "X" else "")
-            val shortPattern = "yyyy-MM-dd"
-            val format = SimpleDateFormat(if (timestamp.contains("T")) longPattern else shortPattern, Locale.US)
-            format.timeZone = TimeZone.getTimeZone("UTC")
-            var date: Date? = null
-            try {
-                date = format.parse(timestamp)
-            } catch (e: ParseException) {
-                e.printStackTrace()
-            }
-            return date?.time ?: 0L
+        fun toUnixTimeMs(timestamp: String?): Long {
+            return toInstant(timestamp)?.toEpochMilli() ?: 0L
         }
 
-        /**
-         * Input example: "2022-09-11T23:39:38+00:00"<br></br>
-         * https://stackoverflow.com/questions/2597083/illegal-pattern-character-t-when-parsing-a-date-string-to-java-util-date<br></br>
-         * https://stackoverflow.com/questions/7681782/simpledateformat-unparseable-date-exception
-         */
-                private fun toDate(timestamp: String?): Date? {
-            if (timestamp == null || timestamp.isEmpty()) {
+        private fun toInstant(timestamp: String?): Instant? {
+            if (timestamp.isNullOrEmpty()) {
                 return null
             }
 
-            // Unknown pattern character 'X'
-            val supportXPattern = Build.VERSION.SDK_INT > 23
-            val longPattern = "yyyy-MM-dd'T'HH:mm:ss" + (if (timestamp.contains("+") && supportXPattern) "X" else "")
-            val shortPattern = "yyyy-MM-dd"
-            val format = SimpleDateFormat(if (timestamp.contains("T")) longPattern else shortPattern, Locale.US)
-            format.timeZone = TimeZone.getTimeZone("UTC")
-            var date: Date? = null
-            try {
-                date = format.parse(timestamp)
-            } catch (e: ParseException) {
-                e.printStackTrace()
+            return try {
+                when {
+                    timestamp.contains('T') -> {
+                        try {
+                            OffsetDateTime.parse(timestamp).toInstant()
+                        } catch (e: DateTimeParseException) {
+                            LocalDateTime.parse(timestamp).toInstant(ZoneOffset.UTC)
+                        }
+                    }
+                    else -> LocalDate.parse(timestamp).atStartOfDay(ZoneOffset.UTC).toInstant()
+                }
+            } catch (e: DateTimeParseException) {
+                null
             }
-            return date
         }
 
-                fun getCurrentDateTimeShort(): String {
+        fun getCurrentDateTimeShort(): String {
             return toShortDate(System.currentTimeMillis(), true, false, true)
         }
 
-                fun getCurrentTimeShort(): String {
+        fun getCurrentTimeShort(): String {
             return toShortDate(System.currentTimeMillis(), false, false, true)
         }
 
-                fun getCurrentDateShort(): String {
+        fun getCurrentDateShort(): String {
             return toShortDate(System.currentTimeMillis(), true, false, false)
         }
 
-                fun toShortTime(timeMs: Long): String {
+        fun toShortTime(timeMs: Long): String {
             return toShortDate(timeMs, false, false, true)
         }
 
-                fun toShortDate(timeMs: Long, showDate: Boolean, showYear: Boolean, showHours: Boolean): String {
-            return toShortDate(Date(timeMs), showDate, showYear, showHours)
+        fun toShortDate(timeMs: Long, showDate: Boolean, showYear: Boolean, showHours: Boolean): String {
+            return toShortDate(Instant.ofEpochMilli(timeMs), showDate, showYear, showHours)
         }
 
         /**
-         * Input example: "2022-09-11T23:39:38+00:00"<br></br>
-         * https://stackoverflow.com/questions/2597083/illegal-pattern-character-t-when-parsing-a-date-string-to-java-util-date<br></br>
-         * https://stackoverflow.com/questions/7681782/simpledateformat-unparseable-date-exception
+         * Input example: "2022-09-11T23:39:38+00:00"
          */
-                fun toShortDate(timestamp: String?, showDate: Boolean, showYear: Boolean, showHours: Boolean): String {
-            return toShortDate(toDate(timestamp), showDate, showYear, showHours)
+        fun toShortDate(timestamp: String?, showDate: Boolean, showYear: Boolean, showHours: Boolean): String {
+            return toShortDate(toInstant(timestamp), showDate, showYear, showHours)
         }
 
-                private fun toShortDate(date: Date?, showDate: Boolean, showYear: Boolean, showHours: Boolean): String {
+        private fun toShortDate(date: Instant?, showDate: Boolean, showYear: Boolean, showHours: Boolean): String {
+            if (date == null) {
+                return ""
+            }
+
             val locale = Locale.getDefault()
             // 24-hour only: one format for every locale
-            var datePattern = "EEE d MMM"
-            var yearPattern = "y"
-            var hoursPattern = "HH:mm"
+            val pattern = listOf(
+                if (showDate) "EEE d MMM" else "",
+                if (showYear) "y" else "",
+                if (showHours) "HH:mm" else ""
+            ).filter { it.isNotEmpty() }.joinToString(" ")
 
-            datePattern = if (showDate) datePattern else ""
-            yearPattern = if (showYear) yearPattern else ""
-            hoursPattern = if (showHours) hoursPattern else ""
-
-            // details: https://docs.oracle.com/javase/7/docs/api/java/text/SimpleDateFormat.html
-            val sdf = SimpleDateFormat(Helpers.combineItems(" ", datePattern, yearPattern, hoursPattern), locale)
-
-            return sdf.format(date)
+            return DateTimeFormatter.ofPattern(pattern, locale).format(ZonedDateTime.ofInstant(date, ZoneId.systemDefault()))
         }
 
         /**
          * Example output: 20260428-015416
          */
-                fun createTimestamp(): String {
-            return SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
+        fun createTimestamp(): String {
+            return DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss", Locale.US).format(LocalDateTime.now())
         }
     }
 }

@@ -14,8 +14,6 @@ import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.BadWebViewExce
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.PoTokenException
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.PoTokenGenerator
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.buildExceptionForJsError
-import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.evaluateJavascriptLegacy
-import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.hasThermalServiceBug
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.hasUsbServiceBug
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.parseDescrambledChallengeData
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.parseIntegrityTokenData
@@ -142,7 +140,7 @@ internal class PoTokenWebView2 private constructor(
         val parsedChallengeData = parseDescrambledChallengeData(responseBody)
 
         runOnMainThread {
-            webView.evaluateJavascriptLegacy(
+            webView.evaluateJavascript(
                 """try {
                     runBotGuard($parsedChallengeData).then(function (result) {
                         webPoSignalOutput = result.webPoSignalOutput
@@ -192,7 +190,7 @@ internal class PoTokenWebView2 private constructor(
         expirationMs = System.currentTimeMillis() + ((expirationTimeInSeconds - 600) * 1_000)
 
         runOnMainThread {
-            webView.evaluateJavascriptLegacy(
+            webView.evaluateJavascript(
                 """try {
                         getMinter = webPoSignalOutput[0]
                         mintCallback = getMinter($integrityToken)
@@ -228,7 +226,7 @@ internal class PoTokenWebView2 private constructor(
         val u8Identifier = stringToU8(identifier)
 
         runOnMainThread {
-            webView.evaluateJavascriptLegacy(
+            webView.evaluateJavascript(
                 """try {
                         poTokenU8 = obtainPoToken($u8Identifier)
                         poTokenU8String = ""
@@ -406,10 +404,6 @@ internal class PoTokenWebView2 private constructor(
         private const val BASE_URL = "https://jnn-pa.googleapis.com"
 
         override fun newPoTokenGenerator(context: Context): PoTokenGenerator {
-            if (hasThermalServiceBug(context)) {
-                throw BadWebViewException("ThermalService isn't available")
-            }
-
             if (hasUsbServiceBug(context)) {
                 throw BadWebViewException("Usb service isn't available")
             }

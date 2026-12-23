@@ -19,7 +19,7 @@ internal open class WrapperMediaItem(internal val itemWrapper: ItemWrapper) : Ba
     override val titleItem by lazy { itemWrapper.getTitle() }
     override val secondTitleItem by lazy {
         val videoInfo = arrayOf(userName, viewCountText, publishedTime, upcomingEventText)
-        val hasVideoInfo = !Helpers.allNulls(*videoInfo)
+        val hasVideoInfo = !listOf(*videoInfo).all { it == null }
         if (hasVideoInfo) {
             YouTubeHelper.createInfo(*videoInfo)
         } else {

@@ -11,9 +11,6 @@ import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaItem
 import com.campsite1191.cove.media.youtubeapi.service.internal.ContentFilter
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.prefs.GlobalPreferences
-import com.campsite1191.cove.util.querystringparser.UrlQueryStringFactory
-import java.util.Collections
-import java.util.Comparator
 import java.util.Locale
 
 object YouTubeHelper {
@@ -104,7 +101,7 @@ object YouTubeHelper {
 
         if (mediaGroup.type == MediaGroup.TYPE_SUBSCRIPTIONS) {
             // LIVE & UPCOMING videos always on top
-            Collections.sort(mediaItems, Comparator { o1, o2 ->
+            mediaItems.sortWith(Comparator { o1, o2 ->
                 val item1 = o1!!
                 val item2 = o2!!
                 if (item1.isLive == item2.isLive && item1.isUpcoming == item2.isUpcoming) 0
@@ -133,10 +130,9 @@ object YouTubeHelper {
                 val all: MutableList<MediaItem?>? = if (mediaGroup is YouTubeMediaGroup) ArrayList(mediaItems) else null
 
                 // Remove Shorts and/or Upcoming
-                // NOTE: Predicate replacement function for devices with Android 6.0 and below.
-                Helpers.removeIf(mediaItems, Helpers.Filter { mediaItem ->
+                mediaItems.removeAll { mediaItem ->
                     mediaItem != null && (mediaItem.contentFlags and hiddenFlags) != 0
-                })
+                }
 
                 // Kept, so a change of the filters can show them without a reload (see MediaGroup.getAllMediaItems)
                 if (all != null && all.size != mediaItems.size) {
@@ -247,9 +243,9 @@ object YouTubeHelper {
             return true
         }
 
-        return Helpers.allNulls(
+        return listOf(
             item.videoId, item.playlistId, item.reloadPageKey, item.params, item.channelId, item.searchQuery
-        )
+        ).all { it == null }
     }
 
         fun hashCodeAny(item: MediaItem?): Int {
@@ -272,14 +268,12 @@ object YouTubeHelper {
 
         // https://youtube.com/channel/BLABLA/video
         // Don't Uri directly or you might get UnsupportedOperationException on some urls.
-        val parser = UrlQueryStringFactory.parse(url)
-
         // https://youtube.com/channel/UCIy_mMwdwbC6GkRSm6gqo6Q
-        var channelId = parser.get(CHANNEL_KEY)
+        var channelId = url.getQueryParameter(CHANNEL_KEY)
 
         if (channelId == null) {
             // https://www.youtube.com/c/IngaMezerya
-            channelId = parser.get(CHANNEL_ALT_KEY)
+            channelId = url.getQueryParameter(CHANNEL_ALT_KEY)
 
             if (channelId != null) {
                 channelId = "@$channelId" // add the prefix to quickly distinguish later
@@ -340,7 +334,7 @@ object YouTubeHelper {
     /**
      * New YT implementation of CPN
      */
-        fun generateCPNParameter2(): String = RandomStringFromAlphabetGenerator.generate2(16)
+        fun generateCPNParameter2(): String = RandomStringFromAlphabetGenerator.generate(16, secure = true)
 
     /**
      * Converts a SABR track description to the app's internal format

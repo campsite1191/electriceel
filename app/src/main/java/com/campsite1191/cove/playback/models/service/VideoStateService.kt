@@ -8,9 +8,6 @@ import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.util.helpers.Helpers
 import java.nio.charset.StandardCharsets.UTF_8
-import java.util.ArrayList
-import java.util.Collections
-import java.util.HashSet
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -69,7 +66,7 @@ class VideoStateService @Inject constructor(private val mPrefs: AppPrefs) : Prof
     }
 
     fun removeByVideoId(videoId: String?) {
-        Helpers.removeIf(mStates) { state -> Helpers.equals(state.video?.videoId, videoId) }
+        mStates.removeAll { state -> Helpers.equals(state.video?.videoId, videoId) }
         persistState()
     }
 

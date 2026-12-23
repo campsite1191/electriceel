@@ -3,13 +3,15 @@ package com.campsite1191.cove.util
 import android.text.SpannableStringBuilder
 import android.text.TextUtils
 import com.campsite1191.cove.model.Video
-import java.text.ParsePosition
-import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Date
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeParseException
+import java.time.format.ResolverStyle
 import java.util.Locale
-import java.util.regex.Matcher
-import java.util.regex.Pattern
 
 /**
  * Shortens the info line of a short as it's shown (its card, the player): the views and the dates, and the channel handle goes.
@@ -24,25 +26,25 @@ class CompactInfo {
         private val DELIM = " " + Video.TERTIARY_TEXT_DELIM + " "
 
         // The marks that wrap mixed RTL and LTR text (see ServiceHelper.createInfo)
-        private val BIDI_MARKS: Pattern = Pattern.compile("[\\u200E\\u200F\\u202A-\\u202E\\u2066-\\u2069]")
-        private val LEADING_MARKS: Pattern = Pattern.compile("^" + BIDI_MARKS.pattern() + "+")
-        private val TRAILING_MARKS: Pattern = Pattern.compile(BIDI_MARKS.pattern() + "+$")
+        private val BIDI_MARKS = Regex("[\\u200E\\u200F\\u202A-\\u202E\\u2066-\\u2069]")
+        private val LEADING_MARKS = Regex("^" + BIDI_MARKS.pattern + "+")
+        private val TRAILING_MARKS = Regex(BIDI_MARKS.pattern + "+$")
 
         // What YouTube puts before a date, e.g. "Streamed live on". Other words before it make it a name (e.g. a channel).
         private const val PREFIXES = "published(?: on)?|uploaded(?: on)?|premiered|premieres|streamed(?: live)?(?: on)?|started streaming(?: on)?|scheduled for"
 
         // "1.2M views", "231,491 views", "1 view", "No views". YouTube might put a no-break space between the words.
-        private val VIEWS: Pattern = Pattern.compile("(?i)(no|\\d{1,3}(?:,\\d{3})+|\\d+(?:\\.\\d+)?)[\\s\\u00A0]*([kmb])?[\\s\\u00A0]+views?")
+        private val VIEWS = Regex("(?i)(no|\\d{1,3}(?:,\\d{3})+|\\d+(?:\\.\\d+)?)[\\s\\u00A0]*([kmb])?[\\s\\u00A0]+views?")
 
         // "9 hours ago", "Streamed 2 days ago"
-        private val AGO: Pattern = Pattern.compile("(?i)(?:($PREFIXES)[\\s\\u00A0]+)?(\\d{1,4})[\\s\\u00A0]+(second|minute|hour|day|week|month|year)s?[\\s\\u00A0]+ago")
-        private val DATE_PREFIX: Pattern = Pattern.compile("(?i)$PREFIXES")
+        private val AGO = Regex("(?i)(?:($PREFIXES)[\\s\\u00A0]+)?(\\d{1,4})[\\s\\u00A0]+(second|minute|hour|day|week|month|year)s?[\\s\\u00A0]+ago")
+        private val DATE_PREFIX = Regex("(?i)$PREFIXES")
 
         // The prefix of the date of a live stream that ended ("Streamed 2 days ago", "Streamed live on Oct 6, 2026"), with the space after it
-        private val STREAMED_PREFIX: Pattern = Pattern.compile("(?i)^streamed(?:[\\s\\u00A0]+live)?(?:[\\s\\u00A0]+on)?[\\s\\u00A0]+")
+        private val STREAMED_PREFIX = Regex("(?i)^streamed(?:[\\s\\u00A0]+live)?(?:[\\s\\u00A0]+on)?[\\s\\u00A0]+")
 
         // Every date has its year: a part without one isn't parsed (most aren't dates, e.g. the channel)
-        private val YEAR: Pattern = Pattern.compile("\\d{4}")
+        private val YEAR = Regex("\\d{4}")
 
         // The dates of YouTube ("Published on Oct 7, 2026", "Scheduled for Sep 24, 2020, 9:00 PM")
         private val YOUTUBE_DATES = arrayOf("MMM d, y, h:mm a", "MMM d, y")
@@ -92,7 +94,7 @@ class CompactInfo {
                 return info
             }
 
-            val value = BIDI_MARKS.matcher(info.toString()).replaceAll("").trim()
+            val value = BIDI_MARKS.replace(info.toString(), "").trim()
             val date = parseDatePart(value) ?: return info
 
             return withPrefix(date.prefix, getFullAge(date.timeMs, nowMs))
@@ -176,13 +178,9 @@ class CompactInfo {
 
             // The marks before it stay: a mark that starts the RTL text has its end in another part
             val start = part[0] + getMarks(text.substring(part[0], part[1]), true).length
-            val prefix = STREAMED_PREFIX.matcher(text.substring(start, part[1]))
+            val prefix = STREAMED_PREFIX.find(text.substring(start, part[1])) ?: return info
 
-            if (!prefix.find()) {
-                return info
-            }
-
-            return SpannableStringBuilder(info).delete(start, start + prefix.end())
+            return SpannableStringBuilder(info).delete(start, start + prefix.range.last + 1)
         }
 
         /**
@@ -198,7 +196,7 @@ class CompactInfo {
             for (part in getParts(text)) {
                 val value = getValue(text, part)
 
-                if (STREAMED_PREFIX.matcher(value).find() && isAge(value)) {
+                if (STREAMED_PREFIX.containsMatchIn(value) && isAge(value)) {
                     return part
                 }
             }
@@ -210,14 +208,14 @@ class CompactInfo {
          * The part without the marks around it
          */
         private fun getValue(text: String, part: IntArray): String {
-            return BIDI_MARKS.matcher(text.substring(part[0], part[1])).replaceAll("").trim()
+            return BIDI_MARKS.replace(text.substring(part[0], part[1]), "").trim()
         }
 
         /**
          * An age or a date (e.g. "9 hours ago", "Published on Oct 7, 2026")
          */
         private fun isAge(value: String): Boolean {
-            return AGO.matcher(value).matches() || compactDate(value, System.currentTimeMillis()) != null
+            return AGO.matches(value) || compactDate(value, System.currentTimeMillis()) != null
         }
 
         /**
@@ -237,7 +235,7 @@ class CompactInfo {
                 val start = parts[i][0]
                 val end = parts[i][1]
                 val original = text.substring(start, end)
-                val value = BIDI_MARKS.matcher(original).replaceAll("").trim()
+                val value = BIDI_MARKS.replace(original, "").trim()
                 val part = if (isHandle(value)) "" else compactPart(value, nowMs)
 
                 if (part == null) {
@@ -265,7 +263,7 @@ class CompactInfo {
             val compacted = result ?: return info
 
             // Marks alone (e.g. the line was a handle) show nothing: no bullet goes after a marker (see CardText)
-            if (BIDI_MARKS.matcher(compacted).replaceAll("").trim().isEmpty()) {
+            if (BIDI_MARKS.replace(compacted, "").trim().isEmpty()) {
                 return ""
             }
 
@@ -276,9 +274,9 @@ class CompactInfo {
          * @return the marks that start (or end) the text
          */
         private fun getMarks(text: String, isStart: Boolean): String {
-            val matcher: Matcher = (if (isStart) LEADING_MARKS else TRAILING_MARKS).matcher(text)
+            val match = (if (isStart) LEADING_MARKS else TRAILING_MARKS).find(text)
 
-            return if (matcher.find()) matcher.group() else ""
+            return match?.value ?: ""
         }
 
         /**
@@ -312,16 +310,16 @@ class CompactInfo {
          * @return the short part or null when it's neither the views nor a date (or can't be read)
          */
         private fun compactPart(part: String, nowMs: Long): String? {
-            val views = VIEWS.matcher(part)
+            val views = VIEWS.matchEntire(part)
 
-            if (views.matches()) {
-                return compactViews(views.group(1), views.group(2))
+            if (views != null) {
+                return compactViews(views.groupValues[1], views.groups[2]?.value)
             }
 
-            val ago = AGO.matcher(part)
+            val ago = AGO.matchEntire(part)
 
-            if (ago.matches()) {
-                return withPrefix(ago.group(1), ago.group(2) + getUnit(ago.group(3)))
+            if (ago != null) {
+                return withPrefix(ago.groups[1]?.value, ago.groupValues[2] + getUnit(ago.groupValues[3]))
             }
 
             return compactDate(part, nowMs)
@@ -404,7 +402,7 @@ class CompactInfo {
          * The date in the part: after a known prefix or none (e.g. "Published on"), or after any (e.g. "Premieres") when it's the app's
          */
         private fun parseDatePart(part: String): DatePart? {
-            if (!YEAR.matcher(part).find()) {
+            if (!YEAR.containsMatchIn(part)) {
                 return null
             }
 
@@ -413,7 +411,7 @@ class CompactInfo {
             while (wordStart != -1) {
                 val date = part.substring(wordStart)
                 val prefix = part.substring(0, wordStart).trim()
-                var timeMs: Long? = if (prefix.isEmpty() || DATE_PREFIX.matcher(prefix).matches()) parseDate(date, YOUTUBE_DATES, Locale.US) else null
+                var timeMs: Long? = if (prefix.isEmpty() || DATE_PREFIX.matches(prefix)) parseDate(date, YOUTUBE_DATES, Locale.US) else null
 
                 if (timeMs == null) {
                     // The day of the week makes it the app's
@@ -436,13 +434,18 @@ class CompactInfo {
          */
         private fun parseDate(text: String, patterns: Array<String>, locale: Locale): Long? {
             for (pattern in patterns) {
-                val format = SimpleDateFormat(pattern, locale)
-                format.isLenient = false
-                val position = ParsePosition(0)
-                val date: Date? = format.parse(text, position)
+                val formatter = DateTimeFormatter.ofPattern(pattern.replace("y", "uuuu"), locale)
+                    .withResolverStyle(ResolverStyle.STRICT)
+                val timeMs = runCatching {
+                    try {
+                        LocalDateTime.parse(text, formatter).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+                    } catch (e: DateTimeParseException) {
+                        LocalDate.parse(text, formatter).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+                    }
+                }.getOrNull()
 
-                if (date != null && position.index == text.length) {
-                    return date.time
+                if (timeMs != null) {
+                    return timeMs
                 }
             }
 
@@ -502,14 +505,9 @@ class CompactInfo {
         }
 
         private fun getDayStartMs(timeMs: Long): Long {
-            val calendar = Calendar.getInstance()
-            calendar.timeInMillis = timeMs
-            calendar.set(Calendar.HOUR_OF_DAY, 0)
-            calendar.set(Calendar.MINUTE, 0)
-            calendar.set(Calendar.SECOND, 0)
-            calendar.set(Calendar.MILLISECOND, 0)
+            val date = Instant.ofEpochMilli(timeMs).atZone(ZoneId.systemDefault()).toLocalDate()
             // The offset of the day: the clock change days are 23 or 25 hours long
-            return calendar.timeInMillis + calendar.get(Calendar.ZONE_OFFSET) + calendar.get(Calendar.DST_OFFSET)
+            return date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
         }
 
         /**

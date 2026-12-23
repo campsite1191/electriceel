@@ -86,7 +86,6 @@ import com.campsite1191.cove.util.helpers.AppInfoHelpers
 import com.campsite1191.cove.util.helpers.DeviceHelpers
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.misc.WeakHashSet
 import com.campsite1191.cove.util.okhttp.OkHttpManager
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.view.PlaybackView
@@ -108,7 +107,6 @@ class Utils {
     }
 
     companion object {
-        @JvmField
         val KNOWN_PACKAGES = arrayOf(
             "com.campsite1191.cove.smarttubetv.beta",
             "com.teamsmart.videomanager.tv",
@@ -117,14 +115,12 @@ class Utils {
             "app.smarttube.fdroid"
         )
 
-        @JvmField
         val BACKUP_PREFS = arrayOf(
             "yt_service_prefs.xml",
             "com.campsite1191.cove.util.prefs.GlobalPreferences.xml",
             "_preferences.xml" // before _ should be the app package name
         )
 
-        @JvmField
         val BACKUP_DIRS = arrayOf(
             "app_prefs",
             "yt_service_prefs",
@@ -136,19 +132,15 @@ class Utils {
         private const val GLOBAL_VOLUME_TYPE = AudioManager.STREAM_MUSIC
         private const val GLOBAL_VOLUME_SERVICE = Context.AUDIO_SERVICE
 
-        @JvmField
         val sHandler = Handler(Looper.getMainLooper())
 
-        @JvmField
         val SPEED_LIST_LONG = floatArrayOf(
             0.25f, 0.5f, 0.75f, 0.80f, 0.85f, 0.90f, 0.95f, 1.0f, 1.05f, 1.1f, 1.15f, 1.2f, 1.25f, 1.3f, 1.35f, 1.4f, 1.45f, 1.5f,
             1.6f, 1.75f, 1.8f, 2.0f, 2.25f, 2.5f, 2.75f, 3.0f, 3.25f, 3.5f, 3.75f, 4.0f
         )
 
-        @JvmField
         val SPEED_LIST_EXTRA_LONG = Helpers.range(0.05f, 4f, 0.05f)
 
-        @JvmField
         val SPEED_LIST_SHORT = floatArrayOf(
             0.25f, 0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 1.75f, 2.0f, 2.25f, 2.5f, 2.75f, 3.0f, 3.25f, 3.5f, 3.75f, 4.0f
         )
@@ -506,20 +498,11 @@ class Utils {
                 fun turnScreenOn(context: Context) {
             if (context is Activity) {
                 val activity = context
-                if (Build.VERSION.SDK_INT >= 27) {
-                    activity.setShowWhenLocked(true)
-                    activity.setTurnScreenOn(true)
-                    val keyguardManager = context.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
-                    if (keyguardManager != null) {
-                        keyguardManager.requestDismissKeyguard(activity, null)
-                    }
-                } else {
-                    val window = activity.window
-                    window.addFlags(
-                        WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
-                            WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON or
-                            WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD
-                    )
+                activity.setShowWhenLocked(true)
+                activity.setTurnScreenOn(true)
+                val keyguardManager = context.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
+                if (keyguardManager != null) {
+                    keyguardManager.requestDismissKeyguard(activity, null)
                 }
             }
         }
@@ -598,10 +581,6 @@ class Utils {
          * NOTE: Android 5.1: Italic cause crashes with Arabic fonts
          */
                 fun italic(string: CharSequence): CharSequence {
-            if (Build.VERSION.SDK_INT <= 22) {
-                return string
-            }
-
             val spannable = SpannableString(string)
             spannable.setSpan(StyleSpan(Typeface.ITALIC), 0, spannable.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
             return spannable
@@ -689,27 +668,20 @@ class Utils {
                 builder.setContentText(content)
             }
 
-            var flags = PendingIntent.FLAG_UPDATE_CURRENT
-
-            if (Build.VERSION.SDK_INT >= 23) {
-                // IllegalArgumentException fix: Targeting S+ (version 31 and above) requires that one of FLAG_IMMUTABLE...
-                flags = flags or PendingIntent.FLAG_IMMUTABLE
-            }
+            val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
 
             val targetIntent = Intent(context, activityCls)
             val contentIntent = PendingIntent.getActivity(context, 0, targetIntent, flags)
             builder.setContentIntent(contentIntent)
 
-            if (Build.VERSION.SDK_INT >= 26) {
-                val channelId = context.packageName
-                val channel = NotificationChannel(
-                    channelId,
-                    title,
-                    NotificationManager.IMPORTANCE_HIGH
-                )
-                notificationManager.createNotificationChannel(channel)
-                builder.setChannelId(channelId)
-            }
+            val channelId = context.packageName
+            val channel = NotificationChannel(
+                channelId,
+                title,
+                NotificationManager.IMPORTANCE_HIGH
+            )
+            notificationManager.createNotificationChannel(channel)
+            builder.setChannelId(channelId)
 
             return builder.build()
         }
@@ -725,13 +697,7 @@ class Utils {
             }
 
             val serviceIntent = Intent(context, serviceCls)
-
-            // https://stackoverflow.com/questions/46445265/android-8-0-java-lang-illegalstateexception-not-allowed-to-start-service-inten
-            if (Build.VERSION.SDK_INT >= 26) {
-                context.startForegroundService(serviceIntent)
-            } else {
-                context.startService(serviceIntent)
-            }
+            context.startForegroundService(serviceIntent)
         }
 
                 fun stopService(context: Context, serviceCls: Class<out Service>) {
@@ -985,11 +951,7 @@ class Utils {
 
             val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
 
-            return if (Build.VERSION.SDK_INT < 20) {
-                !pm.isScreenOn
-            } else {
-                !pm.isInteractive
-            }
+            return !pm.isInteractive
         }
 
         /**
@@ -1101,11 +1063,7 @@ class Utils {
         private fun triggerRebirth2(context: Context, rootActivity: Class<*>) {
             val mStartActivity = Intent(context, rootActivity)
             val mPendingIntentId = 123456
-            var flags = PendingIntent.FLAG_CANCEL_CURRENT
-            if (Build.VERSION.SDK_INT >= 23) {
-                // IllegalArgumentException fix: Targeting S+ (version 31 and above) requires that one of FLAG_IMMUTABLE...
-                flags = flags or PendingIntent.FLAG_IMMUTABLE
-            }
+            val flags = PendingIntent.FLAG_CANCEL_CURRENT or PendingIntent.FLAG_IMMUTABLE
             val mPendingIntent = PendingIntent.getActivity(context, mPendingIntentId, mStartActivity, flags)
             val mgr = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
             mgr.set(AlarmManager.RTC, System.currentTimeMillis() + 100, mPendingIntent)
@@ -1301,16 +1259,6 @@ class Utils {
             }
         }
 
-                fun addMyCallback(myCallbacks: WeakHashSet<Runnable>?, callback: Runnable?) {
-            if (myCallbacks == null || callback == null) {
-                return
-            }
-
-            if (!myCallbacks.contains(callback)) {
-                myCallbacks.add(callback)
-            }
-        }
-
                 fun runMyCallbacks(myCallbacks: MutableCollection<Runnable>?) {
             if (myCallbacks == null || myCallbacks.isEmpty()) {
                 return
@@ -1318,22 +1266,6 @@ class Utils {
 
             // Copy-then-Clear approach to fix possible stackoverflow
             val callbacks = ArrayList(myCallbacks)
-            myCallbacks.clear()
-
-            for (callback in callbacks) {
-                if (callback != null) {
-                    callback.run()
-                }
-            }
-        }
-
-                fun runMyCallbacks(myCallbacks: WeakHashSet<Runnable>?) {
-            if (myCallbacks == null || myCallbacks.isEmpty()) {
-                return
-            }
-
-            // Copy-then-Clear approach to fix possible stackoverflow
-            val callbacks = myCallbacks.asList()
             myCallbacks.clear()
 
             for (callback in callbacks) {

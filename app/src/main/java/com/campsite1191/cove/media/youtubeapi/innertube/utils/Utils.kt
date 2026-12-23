@@ -1,7 +1,5 @@
 package com.campsite1191.cove.media.youtubeapi.innertube.utils
 
-import com.campsite1191.cove.util.helpers.Helpers
-import java.util.regex.Pattern
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -17,13 +15,9 @@ import kotlinx.serialization.json.JsonObject
  */
 internal fun getStringBetweenStrings(data: String, startString: String, endString: String): String? {
     val regex = escapeStringRegexp(startString) + "(.*?)" + escapeStringRegexp(endString)
-    val pattern = Pattern.compile(regex, Pattern.DOTALL)
-    val matcher = pattern.matcher(data)
-    if (matcher.find()) {
-        return matcher.group(1)
-    } else {
-        return null
-    }
+    val pattern = Regex(regex, RegexOption.DOT_MATCHES_ALL)
+    val match = pattern.find(data)
+    return match?.groups?.get(1)?.value
 }
 
 /**
@@ -64,21 +58,6 @@ private val json = Json {
 }
 
 internal inline fun <reified T> toJsonString(obj: T): String = json.encodeToString(obj)
-
-/**
- * Generates a random string with the given length.
- *
- */
-internal fun generateRandomString(length: Int): String {
-    val alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
-    val result = StringBuilder(length)
-
-    repeat(length) {
-        result.append(alphabet[Helpers.getRandom().nextInt(alphabet.length)])
-    }
-
-    return result.toString()
-}
 
 /**
  * Extracts props from complex json e.g.

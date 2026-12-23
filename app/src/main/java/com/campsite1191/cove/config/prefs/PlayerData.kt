@@ -19,7 +19,6 @@ import com.campsite1191.cove.playback.models.manager.PlayerConstants
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.util.helpers.Helpers
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.util.Collections
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -675,14 +674,14 @@ class PlayerData @Inject constructor(
         prefs.setProfileData(AFR_KEEP_MODE_DATA, Helpers.mergeData(mIsAfrKeepModeEnabled, mAfrKeepModeMinRate))
     }
 
-    val afrSkipFrameRates: List<Int> get() = Collections.unmodifiableList(mAfrSkipFrameRates)
+    val afrSkipFrameRates: List<Int> get() = mAfrSkipFrameRates.toList()
 
     fun setAfrSkipFrameRate(rateMilli: Int, skip: Boolean) {
         setListed(mAfrSkipFrameRates, rateMilli, skip)
         persistSkipRates()
     }
 
-    val afrSkipRefreshRates: List<Int> get() = Collections.unmodifiableList(mAfrSkipRefreshRates)
+    val afrSkipRefreshRates: List<Int> get() = mAfrSkipRefreshRates.toList()
 
     fun setAfrSkipRefreshRate(rateMilli: Int, skip: Boolean) {
         setListed(mAfrSkipRefreshRates, rateMilli, skip)
@@ -747,9 +746,7 @@ class PlayerData @Inject constructor(
             SubtitleStyle(R.string.subtitle_yellow_black, R.color.yellow, R.color.black, CaptionStyleCompat.EDGE_TYPE_OUTLINE)
         )
 
-        if (VERSION.SDK_INT >= 19) {
-            mSubtitleStyles.add(SubtitleStyle(R.string.subtitle_system))
-        }
+        mSubtitleStyles.add(SubtitleStyle(R.string.subtitle_system))
     }
 
     private fun restoreState() {
@@ -771,7 +768,7 @@ class PlayerData @Inject constructor(
         val savedAudioFormat = ExoFormatItem.from(Helpers.parseStr(split, 10))
         val isLegacySoundOff = savedAudioFormat != null && savedAudioFormat.isDefault
         mAudioFormat = FormatItem.NO_AUDIO
-        mSubtitleFormat = Helpers.firstNonNull(ExoFormatItem.from(Helpers.parseStr(split, 11)), getDefaultSubtitleFormat())
+        mSubtitleFormat = ExoFormatItem.from(Helpers.parseStr(split, 11)) ?: getDefaultSubtitleFormat()
         mVideoBufferType = Helpers.parseInt(split, 12, PlayerConstants.BUFFER_MEDIUM)
         mSubtitleStyleIndex = Helpers.parseInt(split, 13, 0)
         mResizeMode = Helpers.parseInt(split, 14, PlayerConstants.RESIZE_MODE_DEFAULT)
@@ -936,7 +933,6 @@ class PlayerData @Inject constructor(
         const val MIN_VIDEO_HEIGHT_DEFAULT = 360
         private const val MIN_VIDEO_HEIGHT_SAVED_BEFORE = 720
 
-        @JvmField
         val MIN_VIDEO_HEIGHTS = intArrayOf(360, 480, 720, 1080, 1440, 2160)
         const val SEEK_PREVIEW_NONE = 0
         const val SEEK_PREVIEW_SINGLE = 1

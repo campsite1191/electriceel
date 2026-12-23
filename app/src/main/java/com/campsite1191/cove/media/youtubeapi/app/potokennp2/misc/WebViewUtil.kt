@@ -6,13 +6,10 @@ import android.hardware.usb.UsbManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import android.os.PowerManager
 import android.util.Log
 import android.webkit.RenderProcessGoneDetail
-import android.webkit.ValueCallback
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import androidx.annotation.Keep
 import androidx.annotation.MainThread
 import androidx.annotation.RequiresApi
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.PoTokenException
@@ -42,51 +39,6 @@ internal fun checkNotInBackground() {
 
     if (info.importance >= ActivityManager.RunningAppProcessInfo.IMPORTANCE_SERVICE) {
         throw PoTokenException("The app is in the background (importance ${info.importance}): no WebView made")
-    }
-}
-
-internal fun hasThermalServiceBug(context: Context): Boolean {
-    // Only Android 10 has the issue
-    if (Build.VERSION.SDK_INT != 29)
-        return false
-
-    val powerService = context.getSystemService(Context.POWER_SERVICE) as? PowerManager ?: return false
-
-    return !ThermalServiceApi29.isAvailable(powerService)
-}
-
-/**
- * Isolates every access to [PowerManager.OnThermalStatusChangedListener] (API 29+).
- *
- * Why this class exists: Kotlin compiles the listener lambda into its own synthetic
- * class that implements [PowerManager.OnThermalStatusChangedListener]. When that
- * lambda sits directly inside WebViewUtil.kt, ART resolves the synthetic class while
- * executing hasThermalServiceBug() - before the SDK_INT guard can return - and throws
- * NoClassDefFoundError on every device below API 29 (observed on Fire OS 6 / Android
- * 7.1). NoClassDefFoundError is an Error, not an Exception, so none of the callers
- * catch it and the whole poToken generation aborts. Without a poToken the player
- * request returns null for every client, which surfaces as an endless
- * "Can't get video info" retry loop.
- *
- * Keeping the API usage in a separate class means it is only loaded when the code is
- * actually called, i.e. on Android 10 only.
- */
-@Keep
-@RequiresApi(29)
-private object ThermalServiceApi29 {
-    fun isAvailable(powerService: PowerManager): Boolean {
-        val listener = PowerManager.OnThermalStatusChangedListener {
-            // NOP
-        }
-
-        return try {
-            powerService.addThermalStatusListener(listener)
-            powerService.removeThermalStatusListener(listener)
-            true
-        } catch (e: Exception) {
-            Log.e(TAG, "Thermal service check failed", e)
-            false
-        }
     }
 }
 
@@ -128,20 +80,6 @@ internal fun hasUsbServiceBug(context: Context): Boolean {
 }
 
 /**
- * API 19+: executes JS and returns result via callback.
- *
- * API < 19: executes JS without result (callback ignored).
- */
-internal fun WebView.evaluateJavascriptLegacy(script: String, resultCallback: ValueCallback<String>?) {
-    if (Build.VERSION.SDK_INT >= 19) {
-        evaluateJavascript(script, resultCallback)
-    } else {
-        // NOTE: callbacks not supported. Use jsInterface instead
-        loadUrl("javascript:(function() { $script })();")
-    }
-}
-
-/**
  * Tells [onGone] when this WebView's renderer dies, crashed or killed (e.g. for memory), and keeps the app alive. Unhandled, Chromium
  * takes the app down with it ("Render process's crash wasn't handled by all associated webviews, triggering application crash"): a
  * native crash, which no crash handler sees. On a Fire TV Stick 4K, a crash of the BotGuard WebView's renderer closed upstream's app
@@ -149,9 +87,7 @@ internal fun WebView.evaluateJavascriptLegacy(script: String, resultCallback: Va
  * destroyed after it (see destroyBotGuard). Android 7 has no such callback.
  */
 internal fun WebView.onRendererGone(onGone: (didCrash: Boolean) -> Unit) {
-    if (Build.VERSION.SDK_INT >= 26) {
-        webViewClient = RendererGoneClient(onGone)
-    }
+    webViewClient = RendererGoneClient(onGone)
 }
 
 @RequiresApi(26)

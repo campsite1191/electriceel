@@ -10,8 +10,9 @@ import com.campsite1191.cove.media.youtubeapi.playlistgroups.PlaylistGroupServic
 import com.campsite1191.cove.media.youtubeapi.search.SearchTagStorage
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeSignInService
 import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.misc.WeakHashSet
 import com.campsite1191.cove.util.prefs.SharedPreferencesBase
+import java.util.Collections
+import java.util.WeakHashMap
 
 internal const val PREF_NAME = "yt_service_prefs"
 
@@ -31,7 +32,7 @@ internal object MediaServicePrefs : SharedPreferencesBase(AppService.instance().
         ChannelGroupServiceImpl.CHANNEL_GROUP_DATA, NotificationStorage.NOTIFICATION_DATA,
         PlaylistGroupServiceImpl.PLAYLIST_GROUP_DATA, SearchTagStorage.SEARCH_TAG_DATA
     )
-    private val mListeners = WeakHashSet<ProfileChangeListener>()
+    private val mListeners: MutableSet<ProfileChangeListener> = Collections.newSetFromMap(WeakHashMap())
     private lateinit var mProfileName: String
 
     interface ProfileChangeListener {
@@ -76,7 +77,8 @@ internal object MediaServicePrefs : SharedPreferencesBase(AppService.instance().
     }
 
     private fun notifyListeners() {
-        mListeners.forEach { it.onProfileChanged() }
+        val listeners = synchronized(mListeners) { mListeners.toList() }
+        listeners.forEach { it.onProfileChanged() }
     }
 
     private fun setProfileName(account: Account?) {
@@ -84,7 +86,7 @@ internal object MediaServicePrefs : SharedPreferencesBase(AppService.instance().
     }
 
     fun addListener(listener: ProfileChangeListener) {
-        mListeners.add(listener)
+        synchronized(mListeners) { mListeners.add(listener) }
     }
 
     // fun getData(key: String): String? {

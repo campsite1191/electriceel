@@ -41,7 +41,7 @@ class AccountSelectionPresenter @Inject constructor(
 
         IconFetcher.fetchDrawables(
             requireContext(),
-            Helpers.map(signInService.getAccounts()) { account -> account.avatarImageUrl },
+            signInService.getAccounts()?.map { account -> account.avatarImageUrl },
             { icons -> createAndShowDialog(signInService.getAccounts(), icons, force) }
         )
     }

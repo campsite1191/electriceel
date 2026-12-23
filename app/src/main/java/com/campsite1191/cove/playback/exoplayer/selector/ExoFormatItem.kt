@@ -284,15 +284,15 @@ class ExoFormatItem : FormatItem {
 
             // Upgrade older specs one field at a time
             if (split.size == 9) {
-                split = Helpers.appendArray(split, arrayOf("-1")) // bitrate
+                split = split + arrayOf("-1") // bitrate
             }
 
             if (split.size == 10) {
-                split = Helpers.appendArray(split, arrayOf("false")) // isDrc
+                split = split + arrayOf("false") // isDrc
             }
 
             if (split.size == 11) {
-                split = Helpers.appendArray(split, arrayOf("false")) // isVb
+                split = split + arrayOf("false") // isVb
             }
 
             if (split.size != 12) {

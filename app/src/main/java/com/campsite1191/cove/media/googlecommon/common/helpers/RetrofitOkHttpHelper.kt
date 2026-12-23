@@ -41,7 +41,7 @@ internal object RetrofitOkHttpHelper {
     private var cronet: Interceptor? = null
     private val cronetLock = Any()
 
-        var disableCompression: Boolean = false
+    var disableCompression: Boolean = false
 
     /**
      * Makes the authorization header again when a request with it got 401: the token was revoked or expired early (e.g. the password
@@ -89,11 +89,6 @@ internal object RetrofitOkHttpHelper {
      */
         fun getRequestAuthHeaders(): Map<String, String> = threadAuthHeaders.get() ?: authHeaders
 
-    private val commonHeaders = mapOf(
-        // Enable compression in production
-        "Accept-Encoding" to DefaultHeaders.ACCEPT_ENCODING,
-    )
-
     private val apiHeaders = mapOf(
         "User-Agent" to DefaultHeaders.APP_USER_AGENT,
         "Referer" to DefaultHeaders.REFERER
@@ -139,7 +134,9 @@ internal object RetrofitOkHttpHelper {
             val headers = request.headers
             val requestBuilder = request.newBuilder()
 
-            applyHeaders(this.commonHeaders, headers, requestBuilder)
+            if (disableCompression) {
+                requestBuilder.header("Accept-Encoding", "identity")
+            }
 
             val url = request.url.toString()
 
@@ -201,10 +198,6 @@ internal object RetrofitOkHttpHelper {
 
     private fun applyHeaders(newHeaders: Map<String, String?>, oldHeaders: Headers, builder: Request.Builder) {
         for (header in newHeaders) {
-            if (disableCompression && header.key == "Accept-Encoding") {
-                continue
-            }
-
             // Don't override existing headers
             oldHeaders[header.key] ?: header.value?.let { builder.header(header.key, it) } // NOTE: don't remove null check
         }

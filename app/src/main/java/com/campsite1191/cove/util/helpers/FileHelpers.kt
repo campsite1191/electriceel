@@ -1,37 +1,19 @@
 package com.campsite1191.cove.util.helpers
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.net.Uri
-import android.os.Build.VERSION
 import android.os.Environment
 import android.system.Os
 import android.system.OsConstants
-import android.text.TextUtils
 import android.util.Log
 import androidx.core.content.FileProvider
-import java.io.ByteArrayInputStream
-import java.io.ByteArrayOutputStream
-import java.io.Closeable
 import java.io.File
 import java.io.FileDescriptor
-import java.io.FileInputStream
-import java.io.FileNotFoundException
 import java.io.FileOutputStream
 import java.io.IOException
-import java.io.InputStream
-import java.io.InputStreamReader
-import java.io.SequenceInputStream
-import java.nio.charset.Charset
-import java.util.Arrays
-import org.apache.commons.io.IOUtils
 
 open class FileHelpers {
-    private class FilesDir(val mApp: Context, val mDir: File)
-
-    fun interface CopyFiler {
-        fun filter(fileName: File): Boolean
-    }
+    private class FilesDir(val app: Context, val dir: File)
 
     companion object {
         private val TAG = FileHelpers::class.java.simpleName
@@ -42,31 +24,24 @@ open class FileHelpers {
         @Volatile
         private var sFilesDir: FilesDir? = null
 
-                fun getDownloadDir(context: Context?): File? {
-            return Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-        }
+        fun getCacheDir(context: Context?): File? = context?.cacheDir
 
-                fun getCacheDir(context: Context?): File? {
+        fun getExternalCacheDir(context: Context?): File? {
             if (context == null) {
                 return null
             }
 
-            return context.getCacheDir()
+            return context.externalCacheDir?.takeIf { it.canWrite() } ?: getExternalStorageDirectory("cache")
         }
 
-                fun getExternalCacheDir(context: Context?): File? {
-            if (context == null) {
+        private fun getExternalStorageDirectory(subdir: String): File? {
+            val rootDir = Environment.getExternalStorageDirectory()
+
+            if (rootDir == null || !rootDir.canWrite()) {
                 return null
             }
 
-            var cacheDir: File? = context.getExternalCacheDir()
-
-            if (cacheDir == null || !cacheDir.canWrite()) {
-                // No storage, try to use internal one
-                cacheDir = getExternalStorageDirectory("cache")
-            }
-
-            return cacheDir
+            return File(rootDir, subdir).also { it.mkdirs() }
         }
 
         /**
@@ -75,21 +50,21 @@ open class FileHelpers {
          * whose storage service was slow, the main thread reading the settings for the Home rows waited 10 s for the local backup's worker
          * to have the media dir (an ANR).
          */
-                fun getFilesDir(context: Context?): File? {
+        fun getFilesDir(context: Context?): File? {
             if (context == null) {
                 return null
             }
 
             // A field of the context: no lock taken
-            val app = context.getApplicationContext()
+            val app = context.applicationContext
             val filesDir = sFilesDir
 
             // Of another app's context, e.g. a test's, or gone (deleted with the data): asked again, the context makes it again
-            if (filesDir != null && filesDir.mApp === app && filesDir.mDir.isDirectory) {
-                return filesDir.mDir
+            if (filesDir != null && filesDir.app === app && filesDir.dir.isDirectory) {
+                return filesDir.dir
             }
 
-            val dir = context.getFilesDir()
+            val dir = context.filesDir
 
             if (app != null && dir != null) {
                 sFilesDir = FilesDir(app, dir)
@@ -98,356 +73,69 @@ open class FileHelpers {
             return dir
         }
 
-                fun getExternalFilesDir(context: Context?): File? {
-            if (context == null) {
-                return null
-            }
+        fun delete(filePath: String?): Boolean = filePath != null && delete(File(filePath))
 
-            var filesDir: File? = context.getExternalFilesDir(null)
-
-            if (filesDir == null || !filesDir.canWrite()) {
-                // No storage, try to use internal one
-                filesDir = getExternalStorageDirectory("files")
-            }
-
-            return filesDir
-        }
-
-                fun getExternalMediaDirectory(context: Context?): File {
-            var result: File? = null
-
-            if (VERSION.SDK_INT >= 21) {
-                val dirs = context!!.getExternalMediaDirs()
-                if (dirs != null && dirs.isNotEmpty()) {
-                    result = dirs[0]
-                }
-            }
-
-            val mediaDir = result ?: File(
-                Environment.getExternalStorageDirectory(),
-                "Android/media/" + context!!.getPackageName()
-            )
-
-            if (!mediaDir.exists()) {
-                mediaDir.mkdirs()
-            }
-
-            return mediaDir
-        }
-
-                private fun getExternalStorageDirectory(subdir: String?): File? {
-            if (TextUtils.isEmpty(subdir)) {
-                return null
-            }
-
-            val sub = subdir ?: return null
-            val rootDir = Environment.getExternalStorageDirectory()
-
-            if (rootDir == null || !rootDir.canWrite()) {
-                return null
-            }
-
-            val storagePath = File(rootDir, sub)
-
-            if (!storagePath.exists()) {
-                storagePath.mkdirs()
-            }
-
-            return storagePath
-        }
-
-        /**
-         * Note: we cannot use an application context here
-         * @param context only Activity context is supported
-         */
-                fun checkCachePermissions(context: Context?) {
-            var cacheDir: File? = null
-
-            try {
-                // Android 6.0 fix (providers not supported)
-                cacheDir = context!!.getExternalCacheDir()
-            } catch (e: ArrayIndexOutOfBoundsException) { // Fix for Hisilicon (HiDPTAndroid Hi3751V553, Android 7)
-                e.printStackTrace()
-            }
-
-            if (cacheDir == null || !cacheDir.canWrite()) { // no storage, try to use internal one
-                cacheDir = Environment.getExternalStorageDirectory()
-
-                if (cacheDir == null || !cacheDir.canWrite()) {
-                    if (VERSION.SDK_INT <= 23) {
-                        // On Android 6.0 we can't use file providers so we need to ask a permissions
-                        PermissionHelpers.verifyStoragePermissions(context) // should be an Activity context
-                    }
-                }
-            }
-        }
-
-                fun getBackupDir(context: Context?): File {
-            return File(Environment.getExternalStorageDirectory(), String.format("data/%s", context!!.getPackageName()))
-        }
-
-        /**
-         * NOTE: App should have permission to access device storage
-         */
-                fun isEmpty(dir: File?): Boolean {
-            return dir == null || listFileTree(dir).isEmpty()
-        }
-
-        /**
-         * NOTE: App should have permission to access device storage
-         */
-                @JvmSuppressWildcards
-        fun listFileTree(dir: File?): Collection<File> {
-            val fileTree = HashSet<File>()
-
-            if (dir == null) {
-                return fileTree
-            }
-
-            val files = dir.listFiles()
-
-            if (files == null) {
-                return fileTree
-            }
-
-            for (entry in files) {
-                if (entry.isFile) {
-                    fileTree.add(entry)
-                } else {
-                    fileTree.addAll(listFileTree(entry))
-                }
-            }
-
-            return fileTree
-        }
-
-        /**
-         * Deletes cache of the app
-         */
-                fun deleteCache(context: Context?) {
-            deleteContent(getCacheDir(context))
-            deleteContent(getExternalCacheDir(context))
-        }
-
-                fun delete(filePath: String?): Boolean {
-            return filePath != null && delete(File(filePath))
-        }
-
-                fun delete(sourceLocation: File?): Boolean {
-            return deleteRecursive(sourceLocation, true)
-        }
-
-                fun deleteContent(sourceLocation: File?): Boolean {
-            return deleteRecursive(sourceLocation, false)
-        }
-
-                private fun deleteRecursive(sourceLocation: File?, deleteRoot: Boolean): Boolean {
-            return deleteRecursive(sourceLocation, deleteRoot, 0)
-        }
-
-        /**
-         * Use level to prevent StackOverflowError
-         */
-                private fun deleteRecursive(sourceLocation: File?, deleteRoot: Boolean, level: Int): Boolean {
-            if (sourceLocation != null && sourceLocation.isDirectory) {
-                val children = sourceLocation.list()
-                if (children != null && level < 10) { // Android 4.4 fix, prevent stack overflow
-                    for (child in children) {
-                        val success = deleteRecursive(File(sourceLocation, child), true, level + 1)
-                        if (!success) {
-                            return false
-                        }
-                    }
-                }
-                return !deleteRoot || deleteSafe(sourceLocation)
-            } else if (sourceLocation != null && sourceLocation.isFile) {
-                return deleteSafe(sourceLocation)
-            } else {
+        fun delete(sourceLocation: File?): Boolean {
+            if (sourceLocation == null || !sourceLocation.exists()) {
                 return false
             }
-        }
 
-                private fun deleteSafe(file: File): Boolean {
             return try {
-                file.delete()
+                sourceLocation.deleteRecursively()
             } catch (ex: Exception) {
-                true
-            }
-        }
-
-                fun deleteByPrefix(directory: File?, prefix: String?) {
-            if (directory == null) {
-                return
-            }
-
-            val files = directory.listFiles()
-
-            if (files == null) {
-                return
-            }
-
-            for (file in files) {
-                if (file != null && file.isDirectory) {
-                    deleteByPrefix(file, prefix)
-                } else if (file != null && file.isFile && file.getName().startsWith(prefix!!)) {
-                    file.delete()
-                }
-            }
-        }
-
-                fun copy(sourceLocation: File, targetLocation: File) {
-            copy(sourceLocation, targetLocation, null, null)
-        }
-
-                fun copy(sourceLocation: File, targetLocation: File, fileFiler: CopyFiler?, dirFiler: CopyFiler?) {
-            copyRecursive(sourceLocation, targetLocation, fileFiler, dirFiler, sourceLocation)
-        }
-
-                private fun copyRecursive(
-            sourceLocation: File,
-            targetLocation: File,
-            fileFiler: CopyFiler?,
-            dirFiler: CopyFiler?,
-            rootLocation: File
-        ) {
-            var isRoot = false
-
-            if (rootLocation.isDirectory) {
-                isRoot = Helpers.equals(
-                    if (sourceLocation.isDirectory) sourceLocation else sourceLocation.parentFile,
-                    rootLocation
-                )
-            }
-
-            if (sourceLocation.isDirectory) {
-                if (isRoot || (dirFiler?.filter(sourceLocation) ?: true)) {
-                    copyDirectory(sourceLocation, targetLocation, fileFiler, dirFiler, rootLocation)
-                }
-            } else {
-                try {
-                    if ((dirFiler == null || !isRoot) && (fileFiler?.filter(sourceLocation) ?: true)) {
-                        copyFile(sourceLocation, targetLocation)
-                    }
-                } catch (e: IOException) {
-                    Log.e(TAG, "Unable to copy: " + e.message)
-                    e.printStackTrace()
-                }
-            }
-        }
-
-                fun copy(source: InputStream?, destination: File) {
-            val parent = destination.parentFile
-            if (parent != null && !parent.exists()) {
-                parent.mkdirs()
-            }
-
-            try {
-                IOUtils.copy(source, FileOutputStream(destination))
-            } catch (e: IOException) {
-                e.printStackTrace()
-            }
-        }
-
-                private fun copyDirectory(
-            source: File,
-            target: File,
-            fileFiler: CopyFiler?,
-            dirFiler: CopyFiler?,
-            rootLocation: File
-        ) {
-            if (!target.exists()) {
-                target.mkdirs()
-            }
-
-            val list = source.list()
-
-            if (list == null) {
-                Log.w(TAG, "Seems that read permissions not granted for file: " + source.absolutePath)
-                return
-            }
-
-            for (f in list) {
-                copyRecursive(File(source, f), File(target, f), fileFiler, dirFiler, rootLocation)
-            }
-        }
-
-                @Throws(IOException::class)
-        private fun copyFile(source: File, target: File) {
-            FileInputStream(source).use { input ->
-                FileOutputStream(target).use { output ->
-                    val buf = ByteArray(1024)
-                    var length = input.read(buf)
-                    while (length > 0) {
-                        output.write(buf, 0, length)
-                        length = input.read(buf)
-                    }
-                }
-            }
-        }
-
-                fun streamToFile(`is`: InputStream?, destination: File?) {
-            if (`is` == null || destination == null) {
-                return
-            }
-
-            var fos: FileOutputStream? = null
-
-            try {
-                val parent = destination.parentFile
-                if (parent != null) {
-                    parent.mkdirs() // create dirs tree
-                }
-                destination.createNewFile() // create empty file
-
-                val output = FileOutputStream(destination)
-                fos = output
-
-                val buffer = ByteArray(1024)
-                var len1 = `is`.read(buffer)
-                while (len1 != -1) {
-                    output.write(buffer, 0, len1)
-                    len1 = `is`.read(buffer)
-                }
-            } catch (ex: FileNotFoundException) {
-                Log.e(TAG, String.format("Open file failed: Seemed EACCES (Permission denied): %s", ex.message))
-            } catch (ex: IOException) {
-                ex.printStackTrace()
                 Log.e(TAG, ex.message ?: ex.toString())
-            } finally {
-                closeStream(fos)
-                closeStream(`is`)
+                false
             }
         }
 
-                fun stringToFile(`is`: String?, destination: File?) {
-            streamToFile(toStream(`is`), destination)
+        /**
+         * Deletes the directory's children, keeping the directory itself.
+         */
+        fun deleteContent(sourceLocation: File?): Boolean {
+            val children = sourceLocation?.listFiles() ?: return false
+
+            var deleted = true
+            for (child in children) {
+                deleted = delete(child) && deleted
+            }
+            return deleted
+        }
+
+        fun stringToFile(content: String?, destination: File?) {
+            if (content == null || destination == null) {
+                return
+            }
+
+            try {
+                destination.parentFile?.mkdirs()
+                destination.writeText(content, Charsets.UTF_8)
+            } catch (ex: IOException) {
+                Log.e(TAG, ex.message ?: ex.toString())
+            }
         }
 
         /**
          * Written beside the destination, then renamed over it: a write cut short (the app killed mid-write, or the power cut) leaves
          * the old contents, not a part of the new ones
          */
-                fun stringToFileAtomic(content: String?, destination: File?) {
+        fun stringToFileAtomic(content: String?, destination: File?) {
             if (content == null || destination == null) {
                 return
             }
 
-            val temp = File(destination.getPath() + ".tmp")
+            val temp = File(destination.path + ".tmp")
 
             try {
-                val parent = destination.parentFile
-                if (parent != null) {
-                    parent.mkdirs() // create dirs tree
-                }
+                destination.parentFile?.mkdirs()
 
                 FileOutputStream(temp).use { out ->
-                    out.write(content.toByteArray(Charset.forName("UTF8")))
+                    out.write(content.toByteArray(Charsets.UTF_8))
                     // On the disk before the rename: else a power cut can keep the rename and lose the contents, e.g. of the accounts
                     out.fd.sync()
                 }
 
                 if (!temp.renameTo(destination)) {
-                    Log.e(TAG, String.format("Can't rename %s to %s", temp.absolutePath, destination.absolutePath))
+                    Log.e(TAG, "Can't rename ${temp.absolutePath} to ${destination.absolutePath}")
                     return
                 }
 
@@ -460,7 +148,7 @@ open class FileHelpers {
             }
         }
 
-                private fun syncDir(dir: File?) {
+        private fun syncDir(dir: File?) {
             if (dir == null) {
                 return
             }
@@ -468,280 +156,67 @@ open class FileHelpers {
             var fd: FileDescriptor? = null
 
             try {
-                val opened = Os.open(dir.getPath(), OsConstants.O_RDONLY, 0)
+                val opened = Os.open(dir.path, OsConstants.O_RDONLY, 0)
                 fd = opened
                 Os.fsync(opened)
             } catch (e: Exception) { // ErrnoException, or none in a unit test
-                Log.e(TAG, String.format("Can't sync %s: %s", dir.getPath(), e.message))
+                Log.e(TAG, "Can't sync ${dir.path}: ${e.message}")
             } finally {
                 val currentFd = fd
                 if (currentFd != null) {
                     try {
                         Os.close(currentFd)
                     } catch (e: Exception) {
-                        Log.e(TAG, String.format("Can't close %s: %s", dir.getPath(), e.message))
+                        Log.e(TAG, "Can't close ${dir.path}: ${e.message}")
                     }
                 }
             }
         }
 
-                fun toString(`in`: InputStream): String? {
-            try {
-                val bufsize = 8196
-                val cbuf = CharArray(bufsize)
-                val buf = StringBuilder(bufsize)
-                val reader = InputStreamReader(`in`, "UTF-8")
+        fun getFileContents(source: File?): String? {
+            if (source == null || !source.exists()) {
+                return null
+            }
 
-                var readBytes = reader.read(cbuf, 0, bufsize)
-                while (readBytes != -1) {
-                    buf.append(cbuf, 0, readBytes)
-                    readBytes = reader.read(cbuf, 0, bufsize)
-                }
-
-                return buf.toString()
+            return try {
+                source.readText(Charsets.UTF_8)
             } catch (e: IOException) {
-                e.printStackTrace()
                 Log.e(TAG, e.message ?: e.toString())
+                null
             }
-
-            return null
         }
 
-                fun toStream(content: String?): InputStream? {
-            if (content == null) {
+        fun getFileBytes(source: File?): ByteArray? {
+            if (source == null || !source.exists()) {
                 return null
             }
 
-            return ByteArrayInputStream(content.toByteArray(Charset.forName("UTF8")))
-        }
-
-                fun closeStream(fos: Closeable?) {
-            try {
-                if (fos != null) {
-                    fos.close()
-                }
+            return try {
+                source.readBytes()
             } catch (e: IOException) {
-                e.printStackTrace()
-            }
-        }
-
-        // NOTE: Android 7.0 fix
-                fun getFileUri(context: Context?, filePath: String?): Uri? {
-            // If your targetSdkVersion is 24 (Android 7.0) or higher, we have to use FileProvider class
-            // https://stackoverflow.com/questions/38200282/android-os-fileuriexposedexception-file-storage-emulated-0-test-txt-exposed
-            if (VERSION.SDK_INT >= 24) {
-                try {
-                    return FileProvider.getUriForFile(
-                        context!!,
-                        context.getApplicationContext().getPackageName() + ".update_provider",
-                        File(filePath!!)
-                    )
-                } catch (e: IllegalArgumentException) {
-                    // Failed to find configured root that contains /storage/emulated/0/Android/data/com.campsite1191.cove.smarttubetv.beta/cache/update.apk
-                    return null
-                }
-            } else {
-                return Uri.fromFile(setReadable(File(filePath!!)))
-            }
-        }
-
-                @SuppressLint("SetWorldReadable")
-        private fun setReadable(file: File): File {
-            // Fix for Android 4 if install from the internal storage
-            // E.g. file:///data/data/<your.app>/cache/update.apk
-            file.setReadable(true, false)
-            return file
-        }
-
-                fun getFileUri(context: Context?, filePath: File?): Uri? {
-            if (filePath == null) {
-                return null
-            }
-
-            return getFileUri(context, filePath.getAbsolutePath())
-        }
-
-                fun appendStream(first: InputStream?, second: InputStream?): InputStream? {
-            if (first == null && second == null) {
-                return null
-            }
-
-            if (first == null) {
-                return second
-            }
-
-            if (second == null) {
-                return first
-            }
-
-            return SequenceInputStream(first, second)
-        }
-
-        /**
-         * Can read and write the media
-         */
-                fun isExternalStorageWritable(): Boolean {
-            val state = Environment.getExternalStorageState()
-            return Environment.MEDIA_MOUNTED == state
-        }
-
-        /**
-         * Can at least read the media
-         */
-                fun isExternalStorageReadable(): Boolean {
-            val state = Environment.getExternalStorageState()
-            return isExternalStorageWritable() || Environment.MEDIA_MOUNTED_READ_ONLY == state
-        }
-
-                fun isFileExists(path: String?): Boolean {
-            if (path == null) {
-                return false
-            }
-
-            return File(path).exists()
-        }
-
-                fun isFileExists(path: File?): Boolean {
-            if (path == null) {
-                return false
-            }
-
-            return path.exists()
-        }
-
-                fun ensureFileExists(file: File?) {
-            if (file == null) {
-                return
-            }
-
-            try {
-                if (!file.exists()) {
-                    if (file.isDirectory) {
-                        file.mkdirs()
-                    } else {
-                        file.parentFile!!.mkdirs()
-                    }
-
-                    file.createNewFile()
-                }
-            } catch (e: IOException) {
-                Log.d(TAG, "ensureFileExists: " + e.message)
-                e.printStackTrace()
-            }
-        }
-
-        /**
-         * Test that file is created within specified time period
-         */
-                fun isFreshFile(path: String?, freshTimeMS: Int): Boolean {
-            if (path == null) {
-                return false
-            }
-
-            val file = File(path)
-
-            if (!file.exists()) {
-                return false
-            }
-
-            val fileSizeKB = (file.length() / 1024).toString().toInt()
-
-            if (fileSizeKB < 1_000) { // 1MB
-                return false
-            }
-
-            return System.currentTimeMillis() - file.lastModified() < freshTimeMS.toLong()
-        }
-
-                fun getFileContents(source: File?): String? {
-            // Read whole and decoded once, rather than char by char through a small buffer: big files are read at startup
-            val bytes = getFileBytes(source)
-
-            return bytes?.let { String(it, Charset.forName("UTF-8")) }
-        }
-
-        /**
-         * The file whole, not decoded
-         */
-                fun getFileBytes(source: File?): ByteArray? {
-            if (source == null) {
-                return null
-            }
-
-            val file = source
-            if (!file.exists()) {
-                return null
-            }
-
-            try {
-                FileInputStream(file).use { input ->
-                    // Straight into an array of the file's size, no copies: big files are read at startup
-                    val bytes = ByteArray(Math.min(file.length(), (Int.MAX_VALUE - 8).toLong()).toInt())
-                    var length = 0
-
-                    while (length < bytes.size) {
-                        val read = input.read(bytes, length, bytes.size - length)
-                        if (read == -1) {
-                            break
-                        }
-                        length += read
-                    }
-
-                    if (length < bytes.size) {
-                        return Arrays.copyOf(bytes, length) // shorter than it was
-                    }
-
-                    val buffer = ByteArray(64 * 1024)
-                    var read = input.read(buffer)
-
-                    if (read == -1) {
-                        return bytes
-                    }
-
-                    // Longer than it was
-                    val out = ByteArrayOutputStream(length + read)
-                    out.write(bytes, 0, length)
-
-                    do {
-                        out.write(buffer, 0, read)
-                        read = input.read(buffer)
-                    } while (read != -1)
-
-                    return out.toByteArray()
-                }
-            } catch (e: FileNotFoundException) {
-                Log.e(TAG, String.format("File not found: %s", file.absolutePath))
-            } catch (e: IOException) {
-                e.printStackTrace()
                 Log.e(TAG, e.message ?: e.toString())
+                null
             }
-
-            return null
         }
 
-        /**
-         * Gets size in bytes!
-         */
-                fun getDirSize(dir: File?): Long {
-            if (dir == null) {
-                return 0L
+        fun getFileUri(context: Context?, filePath: String?): Uri? {
+            if (context == null || filePath == null) {
+                return null
             }
 
-            val files = dir.listFiles()
-
-            if (files == null) {
-                return 0L
+            return try {
+                FileProvider.getUriForFile(
+                    context,
+                    context.applicationContext.packageName + ".update_provider",
+                    File(filePath)
+                )
+            } catch (e: IllegalArgumentException) {
+                null
             }
+        }
 
-            var size = 0L
-            for (file in files) {
-                if (file != null && file.isDirectory) {
-                    size += getDirSize(file)
-                } else if (file != null && file.isFile) {
-                    size += file.length()
-                }
-            }
-            return size
+        fun getFileUri(context: Context?, filePath: File?): Uri? {
+            return filePath?.let { getFileUri(context, it.absolutePath) }
         }
     }
 }

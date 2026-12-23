@@ -225,8 +225,7 @@ abstract class VideoInfoServiceBase protected constructor() {
             }
         }
 
-                @JvmStatic
-        protected fun getData(): MediaServiceData {
+        internal fun getData(): MediaServiceData {
             return MediaServiceData.instance()
         }
     }
@@ -414,14 +413,14 @@ abstract class VideoInfoServiceBase protected constructor() {
     }
 
     private fun getSmallestAudio(videoInfo: VideoInfo): AdaptiveVideoFormat? {
-        return Helpers.findFirst(videoInfo.getAdaptiveFormats()) { item -> MediaFormatUtils.isAudio(item.getMimeType()) } // smallest format
+        return videoInfo.getAdaptiveFormats()?.firstOrNull { item -> MediaFormatUtils.isAudio(item.getMimeType()) } // smallest format
     }
 
     private fun getSmallestVideo(videoInfo: VideoInfo): AdaptiveVideoFormat? {
-        return Helpers.findLast(videoInfo.getAdaptiveFormats()) { item -> MediaFormatUtils.isVideo(item.getMimeType()) } // smallest format
+        return videoInfo.getAdaptiveFormats()?.lastOrNull { item -> MediaFormatUtils.isVideo(item.getMimeType()) } // smallest format
     }
 
     private fun getLargestVideo(videoInfo: VideoInfo): AdaptiveVideoFormat? {
-        return Helpers.findFirst(videoInfo.getAdaptiveFormats()) { item -> MediaFormatUtils.isVideo(item.getMimeType()) } // first is largest
+        return videoInfo.getAdaptiveFormats()?.firstOrNull { item -> MediaFormatUtils.isVideo(item.getMimeType()) } // first is largest
     }
 }

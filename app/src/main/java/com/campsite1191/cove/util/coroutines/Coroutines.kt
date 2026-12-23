@@ -35,8 +35,6 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.isActive
@@ -348,13 +346,6 @@ object Coroutines {
         return execute(this, onResultCallback, onErrorCallback, Runnable(onComplete))
     }
 
-        fun startInterval(callback: Runnable, periodSec: Int): Job {
-        return interval(periodSec.toLong(), TimeUnit.SECONDS)
-            .onEach { callback.run() }
-            .catch { error -> Log.e(TAG, String.format("startInterval error: %s", error.message)) }
-            .launchIn(appScope)
-    }
-
         fun runAsync(callback: Runnable): Job {
         return appScope.launch(io) {
             try {
@@ -460,10 +451,6 @@ object Coroutines {
      */
         fun <T> fromCallableNow(callback: suspend () -> T?): Flow<T> {
         return cancellable(nullableSource(callback)).flowOn(now)
-    }
-
-        fun <T> fromIterable(source: Iterable<T>): Flow<T> {
-        return flow { source.forEach { emit(it) } }.flowOn(io)
     }
 
         fun fromRunnable(callback: Runnable): Flow<Unit> {

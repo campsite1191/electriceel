@@ -1274,7 +1274,7 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
 
         // 5.1 audio cannot be boosted (format isn't supported error)
         // also, other 2.0 tracks in 5.1 group is already too loud. so cancel them too.
-        if (volume > 1f && !contains51Audio() && Build.VERSION.SDK_INT >= 19) {
+        if (volume > 1f && !contains51Audio()) {
             val newBooster = VolumeBooster(true, volume, null)
             volumeBooster = newBooster
             player.addListener(newBooster)

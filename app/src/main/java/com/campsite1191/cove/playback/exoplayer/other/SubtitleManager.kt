@@ -3,7 +3,6 @@ package com.campsite1191.cove.playback.exoplayer.other
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
-import android.os.Build
 import android.util.TypedValue
 import android.view.View
 import android.view.accessibility.CaptioningManager
@@ -39,7 +38,7 @@ class SubtitleManager(view: SubtitleView) : TextOutput, OnDataChange {
         configureSubtitleView()
     }
 
-    class SubtitleStyle @JvmOverloads constructor(
+    class SubtitleStyle constructor(
         val nameResId: Int,
         val subsColorResId: Int = -1,
         val backgroundColorResId: Int = -1,
@@ -193,9 +192,7 @@ class SubtitleManager(view: SubtitleView) : TextOutput, OnDataChange {
         val subtitleStyle = getSubtitleStyle()
 
         if (subtitleStyle.isSystem()) {
-            if (Build.VERSION.SDK_INT >= 19) {
-                applySystemStyle()
-            }
+            applySystemStyle()
         } else {
             applyStyle(subtitleStyle)
         }
@@ -232,7 +229,7 @@ class SubtitleManager(view: SubtitleView) : TextOutput, OnDataChange {
             val style = CaptionStyleCompat(
                 userStyle.foregroundColor,
                 userStyle.backgroundColor,
-                if (Build.VERSION.SDK_INT >= 21) userStyle.windowColor else Color.TRANSPARENT,
+                userStyle.windowColor,
                 userStyle.edgeType,
                 userStyle.edgeColor,
                 userStyle.getTypeface()

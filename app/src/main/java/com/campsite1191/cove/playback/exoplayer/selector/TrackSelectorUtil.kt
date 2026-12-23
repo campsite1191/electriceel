@@ -925,7 +925,7 @@ object TrackSelectorUtil {
      * Display#getHdrCapabilities). Unknown (no context, no display, older than Android 8) keeps the format: true.
      */
         fun isDolbyVisionDisplaySupported(context: Context?): Boolean {
-        if (context == null || Build.VERSION.SDK_INT < 26) {
+        if (context == null) {
             return true
         }
 

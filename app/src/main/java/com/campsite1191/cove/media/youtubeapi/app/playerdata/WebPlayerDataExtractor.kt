@@ -56,7 +56,7 @@ internal class WebPlayerDataExtractor(override val playerUrl: String) : PlayerDa
     }
 
     override fun bulkSigExtract(nParams: List<String?>?, sParams: List<String?>?): Pair<List<String?>?, List<String?>?> {
-        if (Helpers.allNulls(nParams, sParams)) {
+        if (listOf(nParams, sParams).all { it == null }) {
             return Pair(null, null)
         }
 
@@ -100,7 +100,7 @@ internal class WebPlayerDataExtractor(override val playerUrl: String) : PlayerDa
     }
 
     private fun bulkSigExtractReal(nParams: List<String?>?, sParams: List<String?>?): Pair<List<String?>?, List<String?>?> {
-        if (Helpers.allNulls(nParams, sParams)) {
+        if (listOf(nParams, sParams).all { it == null }) {
             return Pair(null, null)
         }
 

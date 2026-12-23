@@ -5,10 +5,6 @@ import android.net.Uri
 import androidx.annotation.Nullable
 import com.campsite1191.cove.util.helpers.GlobalConstants
 import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.querystringparser.UrlQueryString
-import com.campsite1191.cove.util.querystringparser.UrlQueryStringFactory
-import java.util.regex.Matcher
-import java.util.regex.Pattern
 
 class IntentExtractor private constructor() {
     companion object {
@@ -39,8 +35,8 @@ class IntentExtractor private constructor() {
         private const val PLAYLIST_KEY = "list"
         private const val VND_SCHEME = "vnd.youtube" // vnd.youtube://8kKDjRmHp0g or vnd.youtube:8kKDjRmHp0g (see extractUri)
         private const val ACTIVATE_PATH_SEGMENT = "activate"
-        private val timePattern: Pattern = Pattern.compile("(\\d+)([A-Za-z]{0,2})")
-        private val voiceQueryPattern: Pattern = Pattern.compile(":\\{\"query\":\"([^\"]*)\"")
+        private val timePattern = Regex("(\\d+)([A-Za-z]{0,2})")
+        private val voiceQueryPattern = Regex(":\\{\"query\":\"([^\"]*)\"")
 
                 fun extractVideoId(intent: Intent?): String? {
             if (isEmptyIntent(intent)) {
@@ -56,11 +52,11 @@ class IntentExtractor private constructor() {
             // Don't Uri directly or you might get UnsupportedOperationException on some urls.
             val parser = parseQuery(uri) ?: return null
 
-            var videoId = parser.get(VIDEO_ID_KEY)
+            var videoId = getQueryParameter(parser, VIDEO_ID_KEY)
 
             if (videoId == null) {
                 // https://youtube.com/watch_videos?video_ids=xdq_sYfmN6c,xdq_sYfmN6c
-                val idList = parser.get(VIDEO_ID_LIST_KEY)
+                val idList = getQueryParameter(parser, VIDEO_ID_LIST_KEY)
 
                 videoId = if (idList != null) {
                     // temp solution: use one video from the list
@@ -96,16 +92,10 @@ class IntentExtractor private constructor() {
             }
 
             // Don't Uri directly or you might get UnsupportedOperationException on some urls.
-            val parser = try {
-                UrlQueryStringFactory.parse(extractUri(intent))
-            } catch (e: IllegalArgumentException) {
-                // URLDecoder: Illegal hex characters in escape (%) pattern : % T
-                e.printStackTrace()
-                return null
-            }
+            val parser = parseQuery(extractUri(intent)) ?: return null
 
             for (searchKey in SEARCH_KEYS) {
-                val searchText = parser.get(searchKey)
+                val searchText = getQueryParameter(parser, searchKey)
 
                 if (searchText != null) {
                     return searchText
@@ -129,15 +119,15 @@ class IntentExtractor private constructor() {
             val parser = parseQuery(url) ?: return null
 
             // https://youtube.com/channel/UCIy_mMwdwbC6GkRSm6gqo6Q
-            var channelId = parser.get(CHANNEL_KEY)
+            var channelId = getQueryParameter(parser, CHANNEL_KEY)
 
             if (channelId == null) {
                 // https://www.youtube.com/c/IngaMezerya
-                channelId = parser.get(CHANNEL_ALT_KEY)
+                channelId = getQueryParameter(parser, CHANNEL_ALT_KEY)
 
                 if (channelId == null) {
                     // https://youtube.com/user/RVLucius
-                    channelId = parser.get(USER_KEY)
+                    channelId = getQueryParameter(parser, USER_KEY)
                 }
 
                 if (channelId != null) {
@@ -153,7 +143,7 @@ class IntentExtractor private constructor() {
 
                 if (Helpers.startsWith(lastPathSegment, "@")) {
                     channelId = lastPathSegment
-                } else if (!isValid(lastPathSegment) && parser.get(VIDEO_ID_KEY) == null) {
+                } else if (!isValid(lastPathSegment) && getQueryParameter(parser, VIDEO_ID_KEY) == null) {
                     // A tab of the channel: https://www.youtube.com/@LofiGirl/live, .../videos, .../streams. Not a video of it
                     // (https://www.youtube.com/@LofiGirl/shorts/<video id>), which the video's processor opens.
                     channelId = findHandleSegment(url)
@@ -190,20 +180,30 @@ class IntentExtractor private constructor() {
 
             val parser = parseQuery(extractUri(intent))
 
-            return parser?.get(PLAYLIST_KEY)
+            return getQueryParameter(parser, PLAYLIST_KEY)
         }
 
         /**
-         * FIX: the link's parameters, null when they can't be decoded. Text that is no link is decoded as a query, and a % in it that
-         * isn't an escape (shared text like "100% true") threw IllegalArgumentException (URLDecoder: Illegal hex characters in escape
-         * (%) pattern). Only the search's and the channel's processors stood it (see SplashPresenter): the playlist's one, next,
-         * crashed the app as it started.
+         * The query of a URL, or the whole text when it's no link: shared text may be a query itself.
          */
         @Nullable
-        private fun parseQuery(@Nullable uri: Uri?): UrlQueryString? {
+        private fun parseQuery(@Nullable uri: Uri?): Uri? {
+            if (uri == null) {
+                return null
+            }
+
+            return if (uri.encodedQuery == null && uri.scheme == null) Uri.parse("?$uri") else uri
+        }
+
+        @Nullable
+        private fun getQueryParameter(uri: Uri?, key: String): String? {
+            if (uri == null) {
+                return null
+            }
+
             return try {
-                UrlQueryStringFactory.parse(uri)
-            } catch (e: IllegalArgumentException) {
+                uri.getQueryParameter(key)
+            } catch (e: IllegalArgumentException) { // e.g. an invalid escape in shared text
                 null
             }
         }
@@ -307,7 +307,7 @@ class IntentExtractor private constructor() {
 
             val parser = parseQuery(extractUri(intent)) ?: return -1
 
-            val time = parser.get(VIDEO_TIME_KEY)
+            val time = getQueryParameter(parser, VIDEO_TIME_KEY)
 
             val matches = Helpers.findAll(time, timePattern) ?: return -1
 
@@ -369,14 +369,10 @@ class IntentExtractor private constructor() {
                 return -1
             }
 
-            val matcher: Matcher = timePattern.matcher(time)
+            val match = timePattern.matchEntire(time) ?: return -1
 
-            if (!matcher.matches()) {
-                return -1
-            }
-
-            val strValue = matcher.group(1)
-            val unit = matcher.group(2)
+            val strValue = match.groupValues[1]
+            val unit = match.groups[2]?.value
 
             val multiplier: Long = when {
                 unit != null && unit.isNotEmpty() -> when (unit.lowercase()) {

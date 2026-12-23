@@ -31,7 +31,6 @@ import java.util.concurrent.Callable
 import java.util.concurrent.FutureTask
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
-import java.util.regex.Pattern
 import okhttp3.MediaType
 import okhttp3.ResponseBody
 import retrofit2.Call
@@ -802,7 +801,7 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
 
         val languages = webInfo?.getTranslationLanguages()
 
-        if (Helpers.isNullOrEmpty(languages)) {
+        if (languages.isNullOrEmpty()) {
             return false
         }
 
@@ -1075,7 +1074,7 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
      */
     private fun applyLiveStartFix(result: VideoInfo, videoId: String, clickTrackingParams: String?) {
         if (!isLiveStartFixNeeded(result.isLive(), result.isUnplayable(), result.getStartTimeMs(), result.getHlsManifestUrl() != null,
-                result.getDashManifestUrl() != null, !Helpers.isNullOrEmpty(result.getAdaptiveFormats()))) {
+                result.getDashManifestUrl() != null, !result.getAdaptiveFormats().isNullOrEmpty())) {
             return
         }
 
@@ -1111,7 +1110,7 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
             }
         }
 
-        return !Helpers.isNullOrEmpty(mCachedTranslationLanguages)
+        return !mCachedTranslationLanguages.isNullOrEmpty()
     }
 
     private fun resetInfoTypeToDefault() {
@@ -1220,7 +1219,6 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
         /**
          * Asked for the subtitles of a video whose client's answer had none (see getCaptionTracks)
          */
-        @JvmField
         val SUBTITLES_CLIENT = AppClient.VISIONOS
         private val TV_CLIENT = AppClient.TV_DOWNGRADED
         private val WEB_CLIENT = AppClient.WEB_EMBED
@@ -1326,9 +1324,9 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
          * Of an error answer's text, at most: Google's "Sorry... automated queries" page says what it is in its first 200 characters
          */
         private const val MAX_ERROR_TEXT_CHARS = 200
-        private val HTML_SCRIPTS = Pattern.compile("(?is)<(script|style)\\b.*?</\\1\\s*>")
-        private val HTML_TAGS = Pattern.compile("(?s)<[^>]*>")
-        private val SPACES = Pattern.compile("\\s+")
+        private val HTML_SCRIPTS = Regex("(?is)<(script|style)\\b.*?</\\1\\s*>")
+        private val HTML_TAGS = Regex("(?s)<[^>]*>")
+        private val SPACES = Regex("\\s+")
 
         private fun isMembersOnlyAnswer(info: VideoInfo?): Boolean {
             return info != null && info.isUnplayable() && info.isMembersOnly() && info.isAuth()
@@ -1522,7 +1520,7 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
         }
 
         private fun toText(body: String): String? {
-            val text = SPACES.matcher(HTML_TAGS.matcher(HTML_SCRIPTS.matcher(body).replaceAll(" ")).replaceAll(" ")).replaceAll(" ").trim()
+            val text = SPACES.replace(HTML_TAGS.replace(HTML_SCRIPTS.replace(body, " "), " "), " ").trim()
 
             if (text.isEmpty()) {
                 return null

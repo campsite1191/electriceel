@@ -204,8 +204,7 @@ internal class Player private constructor(
         val ustreamerConfig = formatInfo.videoPlaybackUstreamerConfig ?: return null
         val clientInfo = formatInfo.clientInfo ?: return null
 
-        val video = Helpers.findLast(formatInfo.adaptiveFormats,
-            Helpers.Filter { item -> MediaFormatUtils.isVideo(item!!.mimeType) }) // smallest format
+        val video = formatInfo.adaptiveFormats?.lastOrNull { item -> MediaFormatUtils.isVideo(item!!.mimeType) } // smallest format
 
         // A first try that times out is made again at once, with longer (see VideoInfoServiceBase#getDashInfoSabr)
         for (timeoutMs in SABR_HEAD_TRY_TIMEOUTS_MS) {
@@ -242,9 +241,7 @@ internal class Player private constructor(
     }
 
     private fun getSmallestAudio(formatInfo: MediaItemFormatInfoImpl): MediaFormatImpl? {
-        val format = Helpers.findFirst(
-            formatInfo.adaptiveFormats,
-            Helpers.Filter { item -> MediaFormatUtils.isAudio(item!!.mimeType) }) // smallest format
+        val format = formatInfo.adaptiveFormats?.firstOrNull { item -> MediaFormatUtils.isAudio(item!!.mimeType) } // smallest format
         return format
     }
 

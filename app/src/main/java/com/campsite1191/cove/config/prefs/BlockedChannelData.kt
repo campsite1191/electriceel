@@ -6,7 +6,6 @@ import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
 import com.campsite1191.cove.config.prefs.common.PendingSave
 import com.campsite1191.cove.util.helpers.Helpers
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.util.Comparator
 import java.util.TreeSet
 import java.util.concurrent.CopyOnWriteArrayList
 import javax.inject.Inject
@@ -71,7 +70,7 @@ class BlockedChannelData @Inject constructor(
      * Add a channel to the block list. Its entry of before goes (e.g. under the name the channel had then).
      */
     fun addChannel(channelId: String?, channelName: String?) {
-        if (Helpers.allNulls(channelId, channelName)) {
+        if (listOf(channelId, channelName).all { it == null }) {
             return
         }
 
@@ -88,7 +87,7 @@ class BlockedChannelData @Inject constructor(
      * Remove a channel from the list: every entry that blocks it (see containsChannel)
      */
     fun removeChannel(channelId: String?, channelName: String?) {
-        if (Helpers.allNulls(channelId, channelName) || isEmpty) {
+        if (listOf(channelId, channelName).all { it == null } || isEmpty) {
             return
         }
 
@@ -135,7 +134,7 @@ class BlockedChannelData @Inject constructor(
      */
     @Synchronized
     fun containsChannel(channelId: String?, channelName: String?): Boolean {
-        if (Helpers.allNulls(channelId, channelName) || channels.isEmpty()) {
+        if (listOf(channelId, channelName).all { it == null } || channels.isEmpty()) {
             return false
         }
 

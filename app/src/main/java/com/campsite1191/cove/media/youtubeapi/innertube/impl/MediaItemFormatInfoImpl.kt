@@ -38,14 +38,12 @@ import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoInfo
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoUrlHolder
 import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.querystringparser.UrlQueryString
-import com.campsite1191.cove.util.querystringparser.UrlQueryStringFactory
 import java.io.InputStream
-import java.util.regex.Pattern
 import kotlin.math.pow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 private const val PARAM_EVENT_ID = "ei"
 private const val PARAM_VM = "vm"
@@ -62,8 +60,8 @@ private const val STATUS_CONTENT_CHECK_REQUIRED = "CONTENT_CHECK_REQUIRED"
 
 internal data class MediaItemFormatInfoImpl(private val playerResult: PlayerResult) : MediaItemFormatInfo {
     private val TAG = MediaItemFormatInfoImpl::class.simpleName
-    private val durationPattern1 = Pattern.compile("dur=([^&]*)")
-    private val durationPattern2 = Pattern.compile("/dur/([^/]*)")
+    private val durationPattern1 = Regex("dur=([^&]*)")
+    private val durationPattern2 = Regex("/dur/([^/]*)")
     val sabrUrlHolder by lazy { VideoUrlHolder(playerResult.getServerAbrStreamingUrl()) }
 
     /**
@@ -375,7 +373,7 @@ internal data class MediaItemFormatInfoImpl(private val playerResult: PlayerResu
     override fun sync(formatInfo: MediaItemFormatInfo?) {
         _isSynced = true
 
-        if (formatInfo == null || Helpers.anyNull(formatInfo.eventId, formatInfo.visitorMonitoringData, formatInfo.ofParam)) {
+        if (formatInfo == null || listOf(formatInfo.eventId, formatInfo.visitorMonitoringData, formatInfo.ofParam).any { it == null }) {
             return
         }
 
@@ -485,11 +483,11 @@ internal data class MediaItemFormatInfoImpl(private val playerResult: PlayerResu
         val parseDone = _eventId != null || _visitorMonitoringData != null
 
         if (!parseDone && _watchTimeUrl != null) {
-            val queryString: UrlQueryString = UrlQueryStringFactory.parse(_watchTimeUrl)
+            val queryString = _watchTimeUrl!!.toHttpUrlOrNull()
 
-            _eventId = queryString.get(PARAM_EVENT_ID)
-            _visitorMonitoringData = queryString.get(PARAM_VM)
-            _ofParam = queryString.get(PARAM_OF)
+            _eventId = queryString?.queryParameter(PARAM_EVENT_ID)
+            _visitorMonitoringData = queryString?.queryParameter(PARAM_VM)
+            _ofParam = queryString?.queryParameter(PARAM_OF)
         }
     }
 }

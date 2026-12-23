@@ -35,8 +35,6 @@ import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.util.HashMap
-import java.util.HashSet
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -110,9 +108,7 @@ class MainUISettingsPresenter @Inject constructor(
      */
     fun appendScaleRows(settingsPresenter: SettingsRows) {
         appendScaleUI(settingsPresenter)
-        if (Build.VERSION.SDK_INT > 19) {
-            appendVideoGridScale(settingsPresenter)
-        }
+        appendVideoGridScale(settingsPresenter)
     }
 
     /**
@@ -130,9 +126,7 @@ class MainUISettingsPresenter @Inject constructor(
      * The rows of the panel showCards shows (see SettingsPanel)
      */
     fun appendCardsRows(settingsPresenter: SettingsRows) {
-        if (Build.VERSION.SDK_INT > 19) {
-            appendCardTextScrollSpeed(settingsPresenter)
-        }
+        appendCardTextScrollSpeed(settingsPresenter)
         appendCardPreviews(settingsPresenter)
         appendCardStyle(settingsPresenter)
         appendThumbSource(settingsPresenter)
@@ -355,7 +349,7 @@ class MainUISettingsPresenter @Inject constructor(
         }
 
         if (item.sectionId == -1) {
-            return item.getTitle()
+            return item.displayTitle()
         }
 
         for (section in mSidebarService.getDefaultSections().entries) {
@@ -830,7 +824,7 @@ class MainUISettingsPresenter @Inject constructor(
             }
 
             // As the section's id (see BrowsePresenter.createPinnedSection)
-            val sectionId = if (item!!.sectionId != -1) item.sectionId else item.getId()
+            val sectionId = if (item!!.sectionId != -1) item.sectionId else item.ensureId()
             isBootSectionShown = isBootSectionShown or (sectionId == bootSectionId)
 
             options.add(
@@ -1013,9 +1007,7 @@ class MainUISettingsPresenter @Inject constructor(
         )
 
         options.add(multilineTitle)
-        if (Build.VERSION.SDK_INT > 19) {
-            options.add(autoScrolledTitle)
-        }
+        options.add(autoScrolledTitle)
         options.add(unlocalizedTitle)
         options.add(shortsDate)
         options.add(roundedCardCorners)

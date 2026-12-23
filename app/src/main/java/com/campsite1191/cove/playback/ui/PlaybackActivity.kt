@@ -1,7 +1,6 @@
 package com.campsite1191.cove.playback.ui
 
 import android.app.Activity
-import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.InputDevice
@@ -190,38 +189,14 @@ open class PlaybackActivity : LeanbackActivity() {
     }
 
     override fun onPause() {
-        val hasDialogBug = appDialogPresenter.isDialogShown() && Build.VERSION.SDK_INT <= 23
         val isScreenOff = getPlayerData().getBackgroundMode() != PlayerConstants.BACKGROUND_MODE_DEFAULT && Utils.isHardScreenOff(this)
 
-        if (hasDialogBug || isScreenOff) {
+        if (isScreenOff) {
             playbackFragment!!.blockEngine(true)
         }
 
         // Run the code before the contained fragment
         super.onPause()
-    }
-
-    @Suppress("DEPRECATION")
-    private fun enterBackgroundPlayMode() {
-        if (Build.VERSION.SDK_INT >= 21 && Build.VERSION.SDK_INT < 26) {
-            if (Build.VERSION.SDK_INT == 21) {
-                // Playback pause fix?
-                playbackFragment!!.showOverlay(true)
-            }
-
-            if (playbackFragment!!.isPlaying()) {
-                // Argument equals true to notify the system that the activity
-                // wishes to be visible behind other translucent activities
-                if (!requestVisibleBehind(true)) {
-                    // App-specific method to stop playback and release resources
-                    // because call to requestVisibleBehind(true) failed
-                    playbackFragment!!.onDestroy()
-                }
-            } else {
-                // Argument equals false because the activity is not playing
-                requestVisibleBehind(false)
-            }
-        }
     }
 
     @Suppress("DEPRECATION")
@@ -243,7 +218,6 @@ open class PlaybackActivity : LeanbackActivity() {
 
         when (getPlayerData().getBackgroundMode()) {
             PlayerConstants.BACKGROUND_MODE_PLAY_BEHIND -> {
-                enterBackgroundPlayMode()
                 // Do we need to do something additional when running Play Behind?
             }
             PlayerConstants.BACKGROUND_MODE_SOUND -> {

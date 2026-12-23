@@ -18,8 +18,6 @@ import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.RendererGoneEx
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.buildExceptionForJsError
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.BotGuardIdentity
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.destroyBotGuard
-import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.evaluateJavascriptLegacy
-import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.hasThermalServiceBug
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.hasUsbServiceBug
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.onRendererGone
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.parseDescrambledChallengeData
@@ -33,7 +31,6 @@ import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.util.okhttp.OkHttpManager
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
-import java.util.regex.Pattern
 
 /**
  * V2 version of https://github.com/Brainicism/bgutil-ytdlp-pot-provider generator with my changes that fix request hanging.
@@ -165,7 +162,7 @@ internal class PoTokenWebView4 private constructor(
         val (parsedChallengeData, ytcfg) = getChallengeFromHomepage() ?: getLegacyChallengeData() ?: return
 
         runOnMainThread {
-            webView.evaluateJavascriptLegacy(
+            webView.evaluateJavascript(
                 """try {
                     if ($ytcfg)
                         yt = { config_: $ytcfg }
@@ -207,13 +204,13 @@ internal class PoTokenWebView4 private constructor(
             )
         ) ?: return null
 
-        val ytcfgPattern = Pattern.compile("""ytcfg\.set\((\{.+?\})\);""", Pattern.DOTALL)
-        val ytcfgMatcher = ytcfgPattern.matcher(pageHtml)
+        val ytcfgPattern = Regex("""ytcfg\.set\((\{.+?\})\);""", RegexOption.DOT_MATCHES_ALL)
+        val ytcfgMatcher = ytcfgPattern.find(pageHtml)
         val ytcfg: String?
 
-        if (ytcfgMatcher.find()) {
+        if (ytcfgMatcher != null) {
             // NOTE: with ytcfg pot becomes smaller: 120 chars instead of regular 124
-            ytcfg = ytcfgMatcher.group(1)!!
+            ytcfg = ytcfgMatcher.groups[1]!!.value
 
             // Usage example in node.js:
             // const ytObj = { config_: JSON.parse(ytcfgMatch[1] as string) };
@@ -225,15 +222,13 @@ internal class PoTokenWebView4 private constructor(
             Log.w(TAG, "homepage-challenge: no ytcfg found (EVENT_ID missing)")
         }
 
-        val attPattern = Pattern.compile("""window\.ytAtN\(\s*(\{[\s\S]*?\})\s*\)""")
-        val attMatcher = attPattern.matcher(pageHtml)
-
-        if (!attMatcher.find()) {
+        val attPattern = Regex("""window\.ytAtN\(\s*(\{[\s\S]*?\})\s*\)""")
+        val attMatcher = attPattern.find(pageHtml) ?: run {
             Log.w(TAG, "homepage-challenge: no ytAtN challenge in page")
             return null // In Kotlin, use null instead of undefined
         }
 
-        val attData = parseLooseJSON(attMatcher.group(1)!!)
+        val attData = parseLooseJSON(attMatcher.groups[1]!!.value)
 
         val rawChallengeData = attData["R"]
 
@@ -324,7 +319,7 @@ internal class PoTokenWebView4 private constructor(
         expirationMs = System.currentTimeMillis() + ((expirationTimeInSeconds - 600) * 1_000)
 
         runOnMainThread {
-            webView.evaluateJavascriptLegacy(
+            webView.evaluateJavascript(
                 """try {
                         getMinter = webPoSignalOutput[0]
                         mintCallback = getMinter($integrityToken)
@@ -367,7 +362,7 @@ internal class PoTokenWebView4 private constructor(
         val u8Identifier = stringToU8(identifier)
 
         runOnMainThread {
-            webView.evaluateJavascriptLegacy(
+            webView.evaluateJavascript(
                 """try {
                         poTokenU8 = obtainPoToken($u8Identifier)
                         poTokenU8String = ""
@@ -566,10 +561,6 @@ internal class PoTokenWebView4 private constructor(
         private const val BASE_URL = "https://jnn-pa.googleapis.com"
 
         override fun newPoTokenGenerator(context: Context): PoTokenGenerator {
-            if (hasThermalServiceBug(context)) {
-                throw BadWebViewException("ThermalService isn't available")
-            }
-
             if (hasUsbServiceBug(context)) {
                 throw BadWebViewException("Usb service isn't available")
             }

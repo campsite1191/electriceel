@@ -543,7 +543,7 @@ class YouTubeMediaItem : MediaItem {
 
             // 'mMediaItemType' backward compatibility
             if (split.size == 7) {
-                split = Helpers.appendArray(split, arrayOf("-1"))
+                split = split + arrayOf("-1")
             }
 
             if (split.size != 8) {

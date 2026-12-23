@@ -23,10 +23,16 @@ import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import com.campsite1191.cove.media.youtubeapi.videocategory.VideoCategoryResult.PlayerMicroformatRenderer
 import java.io.InterruptedIOException
 import java.net.SocketTimeoutException
-import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Locale
-import java.util.TimeZone
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.OffsetDateTime
+import java.time.ZoneId
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeFormatterBuilder
+import java.time.format.DateTimeParseException
+import java.time.temporal.ChronoUnit
 import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -60,8 +66,11 @@ internal object VideoCategoryService {
     private const val NO_DATE = 0L // the video has no date (e.g. private)
     private val EMPTY_MICROFORMAT = PlayerMicroformatRenderer(null, null, null)
 
-    // The offset that ends a date, e.g. "-07:00" ("Z" is UTC)
-    private val DATE_OFFSET = Regex("([+-])(\\d{2}):?(\\d{2})$")
+    // The fallback formats the offset without a colon, e.g. "+0530"
+    private val NO_COLON_OFFSET_DATE_TIME: DateTimeFormatter = DateTimeFormatterBuilder()
+        .append(DateTimeFormatter.ISO_LOCAL_DATE_TIME)
+        .appendOffset("+HHmm", "Z")
+        .toFormatter()
 
     // The Data API gives the category id, the player its name (in English)
     private val CATEGORY_NAMES = mapOf(
@@ -365,13 +374,8 @@ internal object VideoCategoryService {
     }
 
     private fun getQuotaResetMs(): Long {
-        val calendar = Calendar.getInstance(TimeZone.getTimeZone(QUOTA_TIME_ZONE))
-        calendar.add(Calendar.DAY_OF_YEAR, 1)
-        calendar.set(Calendar.HOUR_OF_DAY, 0)
-        calendar.set(Calendar.MINUTE, 0)
-        calendar.set(Calendar.SECOND, 0)
-        calendar.set(Calendar.MILLISECOND, 0)
-        return calendar.timeInMillis
+        val zone = ZoneId.of(QUOTA_TIME_ZONE)
+        return LocalDate.now(zone).plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
     }
 
     private fun requestTopics(videoIds: List<String>, key: String, purpose: String = DataApiCalls.PURPOSE_TOPICS): DataApiResult {
@@ -600,21 +604,22 @@ internal object VideoCategoryService {
      * @return the time (ms) or null when it can't be read
      */
         internal fun parseDateMs(date: String?): Long? {
-        if (date == null) {
+        if (date.isNullOrEmpty()) {
             return null
         }
 
-        val hasTime = date.contains('T')
-        // The "X" pattern of the offset isn't there before Android 7
-        val format = SimpleDateFormat(if (hasTime) "yyyy-MM-dd'T'HH:mm:ss" else "yyyy-MM-dd", Locale.US)
-        format.timeZone = TimeZone.getTimeZone("UTC")
-
-        val timeMs = runCatching { format.parse(date)?.time }.getOrNull() ?: return null
-        val offset = (if (hasTime) DATE_OFFSET.find(date.substringAfter('T')) else null) ?: return timeMs
-        val (sign, hours, minutes) = offset.destructured
-        val offsetMs = (hours.toLong() * 60 + minutes.toLong()) * 60 * 1_000
-
-        return if (sign == "+") timeMs - offsetMs else timeMs + offsetMs
+        return runCatching {
+            if (date.contains('T')) {
+                val parsed = try {
+                    OffsetDateTime.parse(date, DateTimeFormatter.ISO_OFFSET_DATE_TIME)
+                } catch (e: DateTimeParseException) {
+                    OffsetDateTime.parse(date, NO_COLON_OFFSET_DATE_TIME)
+                }
+                parsed.toInstant().truncatedTo(ChronoUnit.SECONDS).toEpochMilli()
+            } else {
+                LocalDate.parse(date).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+            }
+        }.getOrNull()
     }
 
     private fun requestCategory(videoId: String): VideoCategoryResult? {

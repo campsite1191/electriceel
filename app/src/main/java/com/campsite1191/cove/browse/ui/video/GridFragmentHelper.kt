@@ -3,7 +3,6 @@ package com.campsite1191.cove.browse.ui.video
 import android.content.Context
 import android.content.res.Resources
 import android.graphics.Rect
-import android.os.Build.VERSION
 import android.util.DisplayMetrics
 import android.util.Pair
 import android.view.KeyEvent
@@ -18,7 +17,6 @@ import com.campsite1191.cove.di.MainUIDataEntryPoint
 import com.campsite1191.cove.di.ViewManagerEntryPoint
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.util.helpers.Helpers
-import java.util.HashMap
 import java.util.WeakHashMap
 
 object GridFragmentHelper {
@@ -69,7 +67,7 @@ object GridFragmentHelper {
         val displayWidthPx: Int
 
         // Take into the account screen orientation (e.g. when running on phone)
-        if (VERSION.SDK_INT >= 30 && Helpers.isCutoutMode(context)) {
+        if (Helpers.isCutoutMode(context)) {
             // Take into the account screen cutout/notch area
             val bounds: Rect = context.getSystemService(WindowManager::class.java)
                 .getCurrentWindowMetrics().getBounds()
@@ -147,7 +145,7 @@ object GridFragmentHelper {
             return null
         }
 
-        val mediaGroupId = group.getId()
+        val mediaGroupId = group.id
 
         var existingAdapter = mediaGroupAdapters[mediaGroupId]
 
@@ -159,14 +157,14 @@ object GridFragmentHelper {
             for (adapter in mediaGroupAdapters.values) {
                 if (canMergeWithGroup(adapter, group)) {
                     // Remain other rows of the same type untitled (usually the such rows share the same titles)
-                    group.setTitle(null)
+                    group.title = null
 
                     if (adapter.size() < minAdapterSize && group.getSize() < minAdapterSize) {
                         val missingCount = minAdapterSize - adapter.size()
                         if (group.getSize() > missingCount) {
                             // Split the group to match 'minAdapterSize'
                             val missingGroup = VideoGroup.from(group.videos.subList(0, missingCount))
-                            missingGroup.setId(missingGroup.hashCode())
+                            missingGroup.id = missingGroup.hashCode()
                             group.removeAllBefore(missingCount)
                             freezer.freeze(true)
                             adapter.add(missingGroup)
@@ -196,7 +194,7 @@ object GridFragmentHelper {
             group.getMediaGroup()?.nextPageKey == null &&
             lastGroup.getType() == group.getType() &&
             lastGroup.isShorts() == group.isShorts() &&
-            (Helpers.equals(lastGroup.getTitle(), group.getTitle()) || lastGroup.getTitle() == null) // we could set title to null in the previous iteration
+            (Helpers.equals(lastGroup.title, group.title) || lastGroup.title == null) // we could set title to null in the previous iteration
     }
 
     /**

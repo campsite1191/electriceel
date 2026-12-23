@@ -8,8 +8,8 @@ import com.campsite1191.cove.media.youtubeapi.innertube.models.PlayerResult
 import com.campsite1191.cove.media.youtubeapi.innertube.models.StreamingFormat
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.CaptionTrack.CaptionFormat
 import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.querystringparser.UrlQueryString
-import com.campsite1191.cove.util.querystringparser.UrlQueryStringFactory
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 internal fun PlayerResult.getVideoPlaybackUstreamerConfig() = playerConfig?.mediaCommonConfig?.mediaUstreamerRequestConfig?.videoPlaybackUstreamerConfig
 internal fun PlayerResult.getServerAbrStreamingUrl() = streamingData?.serverAbrStreamingUrl
@@ -145,7 +145,7 @@ internal fun PlayerResult.getDubTranscripts(): List<CaptionTrack> = getCaptionTr
 
 private const val FORMAT_STREAM_TYPE_OTF = "FORMAT_STREAM_TYPE_OTF"
 
-internal fun StreamingFormat.isBroken() = Helpers.allNulls(url, cipher, signatureCipher)
+internal fun StreamingFormat.isBroken() = listOf(url, cipher, signatureCipher).all { it == null }
 internal fun StreamingFormat.hasRange() = indexRange != null || initRange != null
 internal fun StreamingFormat.getIndexRange() = indexRange?.toRangeString()
 internal fun StreamingFormat.getInitRange() = initRange?.toRangeString()
@@ -167,11 +167,10 @@ internal fun CaptionTrack.getCodecs() = selectedCaptionFormat.codecs
 internal fun CaptionTrack.getBaseUrl(): String? {
     val baseUrlQuery = getBaseUrlQuery() ?: return null
 
-    baseUrlQuery.set("fmt", selectedCaptionFormat.formatName)
-
-    return baseUrlQuery.toString()
+    return baseUrlQuery.newBuilder().setQueryParameter("fmt", selectedCaptionFormat.formatName).build().toString()
 }
-private fun CaptionTrack.getBaseUrlQuery(): UrlQueryString? {
+
+private fun CaptionTrack.getBaseUrlQuery(): HttpUrl? {
     if (baseUrl == null) {
         return null
     }
@@ -182,5 +181,5 @@ private fun CaptionTrack.getBaseUrlQuery(): UrlQueryString? {
         newBaseUrl = "https://www.youtube.com$baseUrl"
     }
 
-    return UrlQueryStringFactory.parse(newBaseUrl ?: baseUrl)
+    return (newBaseUrl ?: baseUrl).toHttpUrlOrNull()
 }

@@ -7,13 +7,13 @@ import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.formats.AdaptiveVideoFormat
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.formats.RegularVideoFormat
 import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.querystringparser.UrlQueryStringFactory
 import java.util.Locale
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 @Serializable(with = VideoInfo.JsonSerializer2::class)
 class VideoInfo {
@@ -377,8 +377,8 @@ class VideoInfo {
      * A live stream with nothing the player plays it from: no HLS or DASH manifest and no formats, whatever its playability says
      */
     fun hasNoLiveMedia(): Boolean {
-        return isLive() && getHlsManifestUrl() == null && getDashManifestUrl() == null && Helpers.isNullOrEmpty(getRegularFormats())
-                && Helpers.isNullOrEmpty(getAdaptiveFormats())
+        return isLive() && getHlsManifestUrl() == null && getDashManifestUrl() == null && getRegularFormats().isNullOrEmpty()
+                && getAdaptiveFormats().isNullOrEmpty()
     }
 
     fun hasSubtitles(): Boolean {
@@ -508,11 +508,11 @@ class VideoInfo {
         val parseDone = mEventId != null || mVisitorMonitoringData != null
 
         if (!parseDone && mWatchTimeUrl != null) {
-            val queryString = UrlQueryStringFactory.parse(mWatchTimeUrl)
+            val queryString = mWatchTimeUrl!!.toHttpUrlOrNull()
 
-            mEventId = queryString.get(PARAM_EVENT_ID)
-            mVisitorMonitoringData = queryString.get(PARAM_VM)
-            mOfParam = queryString.get(PARAM_OF)
+            mEventId = queryString?.queryParameter(PARAM_EVENT_ID)
+            mVisitorMonitoringData = queryString?.queryParameter(PARAM_VM)
+            mOfParam = queryString?.queryParameter(PARAM_OF)
         }
     }
 
@@ -522,7 +522,7 @@ class VideoInfo {
             // Of the video's own tracks: before the translations are added to them
             markOriginalTrack(mCaptionTracks)
 
-            if (!Helpers.isNullOrEmpty(mTranslationLanguages) && !Helpers.isNullOrEmpty(mCaptionTracks)) {
+            if (!mTranslationLanguages.isNullOrEmpty() && !mCaptionTracks.isNullOrEmpty()) {
                 val originTrack = findOriginTrack(mCaptionTracks!!)
                 val ownLanguages = getOwnAutoLanguages(mCaptionTracks!!, originTrack)
                 for (language in mTranslationLanguages!!) {
@@ -604,7 +604,7 @@ class VideoInfo {
      * None marked when the language isn't known.
      */
     private fun markOriginalTrack(captionTracks: List<CaptionTrack>?) {
-        if (Helpers.isNullOrEmpty(captionTracks)) {
+        if (captionTracks.isNullOrEmpty()) {
             return
         }
 

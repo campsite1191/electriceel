@@ -160,7 +160,7 @@ class MediaServiceManager @Inject constructor(
             observable = mItemService.getMetadataObserve(video.mediaItem)
         } else {
             // Simply load
-            observable = mItemService.getMetadataObserve(video.videoId, video.getPlaylistId(), video.playlistIndex, video.playlistParams)
+            observable = mItemService.getMetadataObserve(video.videoId, video.resolvedPlaylistId(), video.playlistIndex, video.playlistParams)
         }
 
         mMetadataAction = observable
@@ -308,7 +308,7 @@ class MediaServiceManager @Inject constructor(
         }
 
         // For the languages that subtitles translate to: a live stream may have none
-        val video = Helpers.findFirst(group.videos) { item -> item.videoId != null && !item.isLive && !item.isUpcoming }
+        val video = group.videos?.firstOrNull { item -> item.videoId != null && !item.isLive && !item.isUpcoming }
 
         if (video == null) {
             return
@@ -521,7 +521,7 @@ class MediaServiceManager @Inject constructor(
             .subscribe(
                 { videoPlaylistInfos ->
                     // The playlists are by title, so Watch later isn't the first one
-                    val watchLater = Helpers.findFirst(videoPlaylistInfos) { info ->
+                    val watchLater = videoPlaylistInfos?.firstOrNull { info ->
                         WatchLaterManager.WATCH_LATER_PLAYLIST_ID == info.playlistId
                     }
 

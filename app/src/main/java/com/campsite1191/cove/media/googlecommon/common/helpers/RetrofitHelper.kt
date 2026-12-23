@@ -16,7 +16,6 @@ import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.helpers.Helpers
 import java.io.IOException
 import java.net.ConnectException
-import java.util.ArrayList
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.decodeFromString
 import okhttp3.Headers
@@ -323,7 +322,7 @@ object RetrofitHelper {
             result.add(cookie.split(";")[0])
         }
 
-        return if (result.isEmpty()) null else Helpers.join("; ", *result.toTypedArray())
+        return if (result.isEmpty()) null else result.filter { it.isNotEmpty() }.joinToString("; ")
     }
 
         fun <T> create(clazz: Class<T>): T {

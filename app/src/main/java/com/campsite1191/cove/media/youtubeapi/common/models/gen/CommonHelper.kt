@@ -1,5 +1,9 @@
 package com.campsite1191.cove.media.youtubeapi.common.models.gen
 
+import android.net.Uri
+import android.util.Base64
+import com.squareup.wire.ProtoReader
+import okio.Buffer
 import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.util.helpers.DateHelper
@@ -10,7 +14,6 @@ import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.getFeedbackToken
 import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.getFeedbackTokens
 import com.campsite1191.cove.media.youtubeapi.browse.v2.gen.getItems
-import com.campsite1191.cove.media.youtubeapi.common.helpers.ProtoReader
 import com.campsite1191.cove.media.youtubeapi.common.models.V2.MetadataBadge
 import com.campsite1191.cove.media.youtubeapi.next.v2.gen.getContinuationToken
 
@@ -363,8 +366,50 @@ internal fun TileItem.isStation() = BADGE_STYLE_LIVE == getBadgeStyle()
  * Where YouTube took the tile from: the same for each tile of a row of Home TV that's on every load (e.g. 198 for "Recently uploaded"),
  * in every language. Field 19, then 3 of the protobuf of its click tracking params.
  */
-internal fun TileItem.getSourceId(): Int? = onSelectCommand?.clickTrackingParams?.let { ProtoReader.fromBase64(it) }
-    ?.let { if (it.enterMessage(TRACKING_FIELD_SOURCE)) it.readNumber(TRACKING_FIELD_SOURCE_ID)?.toInt() else null }
+internal fun TileItem.getSourceId(): Int? = onSelectCommand?.clickTrackingParams?.let { readTrackingSourceId(it) }
+
+private fun readTrackingSourceId(params: String): Int? {
+    val base64 = Uri.decode(params).replace('-', '+').replace('_', '/')
+    val bytes = try {
+        Base64.decode(base64, Base64.DEFAULT)
+    } catch (e: IllegalArgumentException) {
+        return null
+    }
+
+    val reader = ProtoReader(Buffer().write(bytes))
+
+    return try {
+        val outer = reader.beginMessage()
+        var result: Int? = null
+
+        while (true) {
+            val tag = reader.nextTag()
+            if (tag == -1) break
+
+            if (tag == TRACKING_FIELD_SOURCE) {
+                val inner = reader.beginMessage()
+
+                while (true) {
+                    val innerTag = reader.nextTag()
+                    if (innerTag == -1) break
+
+                    if (innerTag == TRACKING_FIELD_SOURCE_ID) {
+                        result = reader.readVarint32()
+                    } else {
+                        reader.skip()
+                    }
+                }
+                reader.endMessage(inner)
+            } else {
+                reader.skip()
+            }
+        }
+        reader.endMessage(outer)
+        result
+    } catch (e: Exception) {
+        null
+    }
+}
 internal fun TileItem.getQuery() = onSelectCommand?.getQuery()
 private fun TileItem.Header.getBadgeStyle() = tileHeaderRenderer?.thumbnailOverlays?.firstNotNullOfOrNull { it?.thumbnailOverlayTimeStatusRenderer?.style }
 private fun TileItem.getBadgeIconType() = header?.tileHeaderRenderer?.thumbnailOverlays

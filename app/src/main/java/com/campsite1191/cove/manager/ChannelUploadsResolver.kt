@@ -14,9 +14,6 @@ import com.campsite1191.cove.util.LoadingManager
 import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 import com.campsite1191.cove.util.helpers.Helpers
-import java.util.ArrayList
-import java.util.HashSet
-import java.util.LinkedHashMap
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -225,7 +222,7 @@ class ChannelUploadsResolver private constructor() {
         }
 
         private fun isCardOf(card: Video, channel: Video): Boolean {
-            return if (card.channelId != null) card.channelId == channel.channelId else CollaborationManager.isSameName(getName(card), channel.getAuthor())
+            return if (card.channelId != null) card.channelId == channel.channelId else CollaborationManager.isSameName(getName(card), channel.displayAuthor())
         }
 
         /**
@@ -277,7 +274,7 @@ class ChannelUploadsResolver private constructor() {
             }
 
             for (collaborator in collaborators) {
-                if (CollaborationManager.isSameName(collaborator.getAuthor(), name)) {
+                if (CollaborationManager.isSameName(collaborator.displayAuthor(), name)) {
                     return Result.of(collaborator.channelId)
                 }
             }
@@ -360,7 +357,7 @@ class ChannelUploadsResolver private constructor() {
 
             for (collaborators in found) {
                 for (channel in collaborators) {
-                    if (CollaborationManager.isSameName(channel.getAuthor(), name) && !channels.containsKey(channel.channelId)) {
+                    if (CollaborationManager.isSameName(channel.displayAuthor(), name) && !channels.containsKey(channel.channelId)) {
                         val first = LinkedHashMap<String?, Video>()
                         first[channel.channelId] = channel
                         first.putAll(channels)
@@ -383,7 +380,7 @@ class ChannelUploadsResolver private constructor() {
         }
 
         private fun getName(card: Video): String? {
-            return Helpers.firstNonNull(card.getAuthor(), card.getTitle())
+            return card.displayAuthor() ?: card.displayTitle()
         }
     }
 }

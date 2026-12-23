@@ -15,7 +15,7 @@ class TrackingService private constructor() {
         videoId: String?, positionSec: Float, lengthSeconds: Float,
         eventId: String?, visitorMonitoringData: String?, ofParam: String?
     ) {
-        if (Helpers.anyNull(videoId, eventId, visitorMonitoringData, ofParam)) {
+        if (listOf(videoId, eventId, visitorMonitoringData, ofParam).any { it == null }) {
             return
         }
 

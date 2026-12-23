@@ -1,7 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.actions
 
 import com.campsite1191.cove.util.helpers.Helpers
-import java.util.HashMap
 
 /**
  * The videos rated in the app: liked, disliked, or the rating taken away. YouTube tells about a rating only a while after it's
@@ -54,7 +53,7 @@ internal class RecentRatings internal constructor(private val mClock: Clock) {
         val nowMs = mClock.nowMs()
 
         // The ones YouTube tells about by now
-        Helpers.removeIf(mRatings.values) { rating -> isExpired(rating, nowMs) }
+        mRatings.values.removeAll { rating -> isExpired(rating, nowMs) }
 
         val rating = Rating(likeStatus, nowMs, mRatings[videoId])
         mRatings[videoId] = rating

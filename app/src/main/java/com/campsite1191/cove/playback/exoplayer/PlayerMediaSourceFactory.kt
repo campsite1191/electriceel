@@ -346,7 +346,7 @@ class PlayerMediaSourceFactory(appContext: Context) {
         val parser = StaticDashManifestParser()
 
         return try {
-            parser.parse(uri, checkNotNull(FileHelpers.toStream(mpdContent)))
+            parser.parse(uri, checkNotNull(mpdContent?.byteInputStream()))
         } catch (e: IOException) {
             throw IllegalStateException("Malformed mpd file:\n$mpdContent", e)
         }

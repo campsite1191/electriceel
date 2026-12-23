@@ -367,7 +367,7 @@ open class VideoFormat {
     }
 
     fun isBroken(): Boolean {
-        return Helpers.allNulls(mUrl, mCipher, mSignatureCipher)
+        return listOf(mUrl, mCipher, mSignatureCipher).all { it == null }
     }
 
     @Serializable

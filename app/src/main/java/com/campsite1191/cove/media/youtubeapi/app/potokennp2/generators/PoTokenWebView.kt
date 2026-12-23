@@ -18,8 +18,6 @@ import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.RendererGoneEx
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.buildExceptionForJsError
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.checkNotInBackground
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.destroyBotGuard
-import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.evaluateJavascriptLegacy
-import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.hasThermalServiceBug
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.hasUsbServiceBug
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.onRendererGone
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.parseChallengeData
@@ -154,7 +152,7 @@ internal class PoTokenWebView private constructor(
         val parsedChallengeData = parseChallengeData(responseBody)
 
         runOnMainThread {
-            webView.evaluateJavascriptLegacy(
+            webView.evaluateJavascript(
                 """try {
                     data = $parsedChallengeData
                     runBotGuard(data).then(function (result) {
@@ -214,7 +212,7 @@ internal class PoTokenWebView private constructor(
         expirationMs = System.currentTimeMillis() + ((expirationTimeInSeconds - 600) * 1_000)
 
         runOnMainThread {
-            webView.evaluateJavascriptLegacy(
+            webView.evaluateJavascript(
                 """this.integrityToken = $integrityToken
                    ${JS_INTERFACE}.onJsInitializationDone($expirationTimeInSeconds)""",
                 null
@@ -248,7 +246,7 @@ internal class PoTokenWebView private constructor(
         val u8Identifier = stringToU8(identifier)
 
         runOnMainThread {
-            webView.evaluateJavascriptLegacy(
+            webView.evaluateJavascript(
                 """try {
                         identifier = "$identifier"
                         u8Identifier = $u8Identifier
@@ -443,10 +441,6 @@ internal class PoTokenWebView private constructor(
         override fun newPoTokenGenerator(context: Context): PoTokenGenerator {
             // Not a broken WebView: made again with the app in front
             checkNotInBackground()
-
-            if (hasThermalServiceBug(context)) {
-                throw BadWebViewException("ThermalService isn't available")
-            }
 
             if (hasUsbServiceBug(context)) {
                 throw BadWebViewException("Usb service isn't available")

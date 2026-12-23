@@ -5,7 +5,6 @@ import android.util.Pair
 import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
 import com.campsite1191.cove.util.helpers.Helpers
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.util.Collections
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -46,7 +45,7 @@ class FilterExclusionData @Inject constructor(
         var channelId = channelIdParam
         var channelName = channelNameParam
 
-        if (Helpers.allNulls(channelId, channelName)) {
+        if (listOf(channelId, channelName).all { it == null }) {
             return
         }
 
@@ -107,9 +106,7 @@ class FilterExclusionData @Inject constructor(
         val split = Helpers.splitData(appPrefs.getProfileData(FILTER_EXCLUSION_DATA))
 
         @Suppress("UNCHECKED_CAST")
-        channels = Collections.unmodifiableList(
-            Helpers.parseList(split, 0) { spec -> Channel.fromString(spec) } as MutableList<Channel>
-        )
+        channels = Helpers.parseList(split, 0) { spec -> Channel.fromString(spec) } as List<Channel>
     }
 
     /**
@@ -134,7 +131,7 @@ class FilterExclusionData @Inject constructor(
         val channelName: String?,
         val filters: Int
     ) {
-        fun isEmpty(): Boolean = filters == 0 || Helpers.allNulls(channelId, channelName)
+        fun isEmpty(): Boolean = filters == 0 || listOf(channelId, channelName).all { it == null }
 
         /**
          * The same id when both have one, the same name otherwise
@@ -165,7 +162,6 @@ class FilterExclusionData @Inject constructor(
     }
 
     companion object {
-        @JvmField
         val FILTER_EXCLUSION_DATA = "filter_exclusion_data"
 
         // A bit per filter. Saved: don't change them.
@@ -177,13 +173,12 @@ class FilterExclusionData @Inject constructor(
          * The filters a channel can be excluded from, in the order of the Hide or mark content settings.
          * Not Shows: a show card has the show, not its channel. Not Top channels and Explore topics: they hide whole rows.
          */
-        @JvmField
         val FILTERS = intArrayOf(FILTER_COLLABORATIONS, FILTER_WATCH_LATER, FILTER_STREAMED)
 
         private fun getTitle(channel: Channel): String? = channel.channelName ?: channel.channelId
 
         private fun findChannel(channels: List<Channel>, channelId: String?, channelName: String?): Channel? {
-            if (Helpers.allNulls(channelId, channelName)) {
+            if (listOf(channelId, channelName).all { it == null }) {
                 return null
             }
 

@@ -25,9 +25,10 @@ import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.helpers.FileHelpers
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.misc.WeakHashSet
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.util.Collections
 import java.util.Stack
+import java.util.WeakHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -44,7 +45,7 @@ class ViewManager @Inject constructor(@ApplicationContext appContext: Context) {
     private var isPlayerOnlyModeEnabled = false
     private var pendingActivityMs = 0L
     private var pendingActivityClass: Class<*>? = null
-    private var onFinish: WeakHashSet<Runnable>? = null
+    private var onFinish: MutableSet<Runnable>? = null
 
     /**
      * After the app is finished, unless it's started again before: the cached display metrics are reset too. On the main thread,
@@ -81,7 +82,6 @@ class ViewManager @Inject constructor(@ApplicationContext appContext: Context) {
         startView(viewClass, false)
     }
 
-    @JvmOverloads
     fun register(
         viewClass: Class<*>,
         activityClass: Class<out Activity>,
@@ -515,17 +515,21 @@ class ViewManager @Inject constructor(@ApplicationContext appContext: Context) {
     fun cancelOnFinish() {
         Utils.removeCallbacks(resetPresenters)
 
-        onFinish?.clear()
+        synchronized(this) { onFinish?.clear() }
     }
 
     fun addOnFinish(onFinish: Runnable) {
-        val current = this.onFinish ?: WeakHashSet<Runnable>().also { this.onFinish = it }
+        synchronized(this) {
+            val current = this.onFinish ?: Collections.newSetFromMap(WeakHashMap<Runnable, Boolean>()).also { this.onFinish = it }
 
-        current.add(onFinish)
+            current.add(onFinish)
+        }
     }
 
     private fun runOnFinish() {
-        onFinish?.forEach { it.run() }
+        val callbacks = synchronized(this) { onFinish?.toList() } ?: return
+
+        callbacks.forEach { it.run() }
     }
 
     companion object {

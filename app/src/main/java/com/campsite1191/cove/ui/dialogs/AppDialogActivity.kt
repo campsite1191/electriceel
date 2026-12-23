@@ -1,7 +1,6 @@
 package com.campsite1191.cove.ui.dialogs
 
 import android.content.pm.ActivityInfo
-import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.KeyEvent
@@ -53,9 +52,7 @@ open class AppDialogActivity : MotherActivity() {
         // Error happen only on Android O (api 26) when you set "portrait" orientation in manifest
         // So, to fix the problem, set orientation here instead of manifest
         // More info: https://stackoverflow.com/questions/48072438/java-lang-illegalstateexception-only-fullscreen-opaque-activities-can-request-o
-        if (Build.VERSION.SDK_INT != 26) {
-            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-        }
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {

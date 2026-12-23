@@ -2,8 +2,9 @@ package com.campsite1191.cove.media.youtubeapi.app.models
 
 import com.campsite1191.cove.media.googlecommon.common.converters.regexp.RegExp
 import com.campsite1191.cove.media.googlecommon.common.helpers.ServiceHelper
-import com.grack.nanojson.JsonParser
-import com.grack.nanojson.JsonParserException
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
 
 /**
  * Parser for https://www.youtube.com/tv_config?action_get_config=true&client=lb4&theme=cl<br></br>
@@ -43,11 +44,10 @@ class TvConfig {
     fun getChallenge(): String? {
         val challengeRaw = mChallengeRaw ?: return null
 
-        try {
-            return JsonParser.`object`().from("{\"challenge\":\"" + challengeRaw + "\"}").getString("challenge")
-        } catch (e: JsonParserException) {
-            return null
-        }
+        return runCatching {
+            val root = Json.parseToJsonElement("{\"challenge\":\"" + challengeRaw + "\"}").jsonObject
+            (root["challenge"] as? JsonPrimitive)?.content
+        }.getOrNull()
     }
 
     companion object {

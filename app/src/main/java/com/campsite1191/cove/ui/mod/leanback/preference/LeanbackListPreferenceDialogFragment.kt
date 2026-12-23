@@ -21,7 +21,6 @@ import android.app.Fragment
 import android.content.Context
 import android.graphics.Rect
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.text.TextUtils
 import android.view.LayoutInflater
@@ -47,7 +46,6 @@ import com.campsite1191.cove.ui.mod.clickable.LineMovementMethod
 import com.campsite1191.cove.ui.mod.clickable.LinkifyCompat
 import com.campsite1191.cove.ui.mod.clickable.LinkifyCompat.LinkifyClickHandler
 import com.campsite1191.cove.util.Utils
-import java.util.HashSet
 
 open class LeanbackListPreferenceDialogFragment : Fragment() {
 
@@ -73,9 +71,7 @@ open class LeanbackListPreferenceDialogFragment : Fragment() {
     private var mFocusedValue: String? = null
 
     init {
-        if (Build.VERSION.SDK_INT >= 21) {
-            LeanbackPreferenceFragmentTransitionHelperApi21.addTransitions(this)
-        }
+        LeanbackPreferenceFragmentTransitionHelperApi21.addTransitions(this)
     }
 
     // MOD: Fix Android 9 error by allowing null fragments

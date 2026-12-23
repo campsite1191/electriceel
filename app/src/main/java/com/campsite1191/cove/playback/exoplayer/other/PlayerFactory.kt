@@ -193,7 +193,7 @@ class PlayerFactory(context: Context) {
         } else {
             playerData.playerVolume
         }
-        if (volume > 1f && Build.VERSION.SDK_INT >= 19) {
+        if (volume > 1f) {
             val booster = VolumeBooster(true, volume, player)
             volumeBooster = booster
             player.addListener(booster)

@@ -6,7 +6,6 @@ import android.media.MediaCodecInfo
 import android.media.MediaCodecInfo.CodecCapabilities
 import android.media.MediaCodecList
 import android.os.Build
-import android.os.Build.VERSION
 import android.provider.Settings
 import android.util.TypedValue
 import android.view.KeyEvent
@@ -51,57 +50,10 @@ class DeviceHelpers private constructor() {
         // region: devices not supporting media tunneling / media tunneling blacklist
 
         /**
-         * <p>Formuler Z8 Pro, Z8, CC, Z Alpha, Z+ Neo.</p>
-         * <p>Blacklist reason: black screen</p>
-         * <p>Board: HiSilicon Hi3798MV200</p>
-         */
-        private val HI3798MV200 = Build.VERSION.SDK_INT == 24
-                && Build.DEVICE.equals("Hi3798MV200")
-
-        /**
-         * <p>Zephir TS43UHD-2.</p>
-         * <p>Blacklist reason: black screen</p>
-         */
-        private val CVT_MT5886_EU_1G = Build.VERSION.SDK_INT == 24
-                && Build.DEVICE.equals("cvt_mt5886_eu_1g")
-
-        /**
-         * Hilife TV.
-         * <p>Blacklist reason: black screen</p>
-         */
-        private val REALTEKATV = Build.VERSION.SDK_INT == 25
-                && Build.DEVICE.equals("RealtekATV")
-
-        /**
          * <p>Phillips 4K (O)LED TV.</p>
          * Supports custom ROMs with different API levels
          */
-        private val PH7M_EU_5596 = Build.VERSION.SDK_INT >= 26
-                && Build.DEVICE.equals("PH7M_EU_5596")
-
-        /**
-         * <p>Philips QM16XE.</p>
-         * <p>Blacklist reason: black screen</p>
-         */
-        private val QM16XE_U = Build.VERSION.SDK_INT == 23
-                && Build.DEVICE.equals("QM16XE_U")
-
-        /**
-         * <p>Sony Bravia VH1.</p>
-         * <p>Processor: MT5895</p>
-         * <p>Blacklist reason: fullscreen crash / stuttering</p>
-         */
-        private val BRAVIA_VH1 = Build.VERSION.SDK_INT == 29
-                && Build.DEVICE.equals("BRAVIA_VH1")
-
-        /**
-         * <p>Sony Bravia VH2.</p>
-         * <p>Blacklist reason: fullscreen crash; this includes model A90J as reported in
-         * <a href="https://github.com/TeamNewPipe/NewPipe/issues/9023#issuecomment-1387106242">
-         * #9023</a></p>
-         */
-        private val BRAVIA_VH2 = Build.VERSION.SDK_INT == 29
-                && Build.DEVICE.equals("BRAVIA_VH2")
+        private val PH7M_EU_5596 = Build.DEVICE.equals("PH7M_EU_5596")
 
         /**
          * <p>Sony Bravia Android TV platform 2.</p>
@@ -193,13 +145,7 @@ class DeviceHelpers private constructor() {
          */
                 fun shouldSupportMediaTunneling(): Boolean {
             // Maintainers note: update MEDIA_TUNNELING_DEVICES_UPDATE_APP_VERSION_CODE
-            return !HI3798MV200
-                    && !CVT_MT5886_EU_1G
-                    && !REALTEKATV
-                    && !QM16XE_U
-                    && !BRAVIA_VH1
-                    && !BRAVIA_VH2
-                    && !BRAVIA_ATV2
+            return !BRAVIA_ATV2
                     && !BRAVIA_ATV3_4K
                     && !PH7M_EU_5596
                     && !TX_50JXW834
@@ -213,38 +159,16 @@ class DeviceHelpers private constructor() {
                 fun isWebViewSupported(): Boolean {
             try {
                 CookieManager.getInstance()
-                return !isWebViewBroken()
+                return true
             } catch (ignored: Throwable) {
                 return false
             }
         }
 
-                private fun isWebViewBroken(): Boolean {
-            return Build.VERSION.SDK_INT == 19 && isTCL() // "TCL TV - Harman"
-        }
-
-                private fun isTCL(): Boolean {
-            return Build.MANUFACTURER.lowercase(Locale.getDefault()).contains("tcl") ||
-                Build.BRAND.lowercase(Locale.getDefault()).contains("tcl")
-        }
-
         @Suppress("DEPRECATION")
                 fun getPrimaryAbi(): String? {
-            var primaryAbi: String?
-
-            if (Build.VERSION.SDK_INT >= 21) {
-                // For modern devices, use the preferred SUPPORTED_ABIS
-                val abis = Build.SUPPORTED_ABIS
-                if (abis != null && abis.size > 0) {
-                    primaryAbi = abis[0]
-                } else {
-                    primaryAbi = Build.CPU_ABI
-                }
-            } else {
-                primaryAbi = Build.CPU_ABI
-            }
-
-            return primaryAbi
+            val abis = Build.SUPPORTED_ABIS
+            return if (abis.isNotEmpty()) abis[0] else Build.CPU_ABI
         }
 
                 fun getArchType(): ArchType {
@@ -370,10 +294,6 @@ class DeviceHelpers private constructor() {
          * <a href="https://developer.android.com/reference/android/media/MediaCodec">More info</a>
          */
                 private fun getCodecMaxHeight(mimeType: String): Int {
-            if (VERSION.SDK_INT < 21) {
-                return -1
-            }
-
             try {
                 val codecInfos = MediaCodecList(MediaCodecList.ALL_CODECS).codecInfos
 

@@ -177,7 +177,6 @@ dependencies {
     kspTest 'com.google.dagger:hilt-compiler:' + hiltVersion
     kspTest 'org.jetbrains.kotlin:kotlin-metadata-jvm:' + kotlinVersion
     implementation 'com.squareup.wire:wire-runtime:' + wireVersion
-    implementation 'commons-io:commons-io:' + commonsIoVersion
     implementation 'androidx.preference:preference:' + preferenceXVersion
     implementation 'com.squareup.okhttp3:logging-interceptor:' + okhttpVersion
     implementation 'com.squareup.okhttp3:okhttp-brotli:' + okhttpBrotliVersion
@@ -185,8 +184,6 @@ dependencies {
         exclude group: 'com.squareup.okhttp3', module: 'okhttp'
     }
     implementation 'org.chromium.net:cronet-bundled:' + cronetApiVersion
-    implementation 'com.jakewharton:disklrucache:' + diskLruCacheVersion
-    implementation 'info.guardianproject.netcipher:netcipher:' + netcipherVersion
     testImplementation 'co.infinum:retromock:' + retromockVersion
     androidTestImplementation 'androidx.test:runner:' + testXSupportVersion
     androidTestImplementation 'androidx.test:rules:' + testXSupportVersion
@@ -196,8 +193,6 @@ dependencies {
     implementation 'org.chromium.net:cronet:' + cronetApiVersion
     implementation 'com.eclipsesource.j2v8:j2v8:' + j2v8Version + '@aar'
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:' + kotlinxVersion
-    implementation 'com.github.florianingerl.util:regex:' + florianingerlRegexVersion
-    implementation 'com.grack:nanojson:' + nanojsonVersion
     compileOnly 'org.checkerframework:checker-qual:' + checkerframeworkVersion
     implementation 'androidx.appcompat:appcompat:' + appCompatXVersion
     implementation('org.apache.commons:commons-text:' + commonsTextVersion) {
@@ -218,10 +213,8 @@ dependencies {
 
     implementation 'androidx.leanback:leanback:' + leanbackXVersion
     implementation 'androidx.leanback:leanback-preference:' + leanbackXVersion
-    implementation 'androidx.recommendation:recommendation:' + leanbackXVersion
     implementation 'androidx.annotation:annotation:' + annotationXVersion
     implementation 'androidx.recyclerview:recyclerview:' + recyclerviewXVersion // exoplayer 2.12.1 fix
-    implementation 'androidx.media:media:' + mediaXVersion // exoplayer fix
 
     //////// BEGIN EXOPLAYER /////////
 

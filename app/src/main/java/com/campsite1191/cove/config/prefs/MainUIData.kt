@@ -12,8 +12,6 @@ import com.campsite1191.cove.presenter.dialogs.menu.providers.ContextMenuProvide
 import com.campsite1191.cove.util.ClickbaitRemover
 import com.campsite1191.cove.util.helpers.Helpers
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.util.Collections
-import java.util.HashSet
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -99,10 +97,7 @@ class MainUIData @Inject constructor(
     }
 
     val videoGridScale: Float
-        get() {
-            // Fixing the bug with chaotic cards positioning on Android 4.4 devices.
-            return if (Build.VERSION.SDK_INT <= 19) 1.2f else mVideoGridScale
-        }
+        get() = mVideoGridScale
 
     fun setVideoGridScale(scale: Float) {
         mVideoGridScale = scale
@@ -270,7 +265,7 @@ class MainUIData @Inject constructor(
     /**
      * All the items of the menu, the ones off too
      */
-    fun getMenuItemsOrdered(menu: Int): List<Long> = Collections.unmodifiableList(menuItemsOrderedByMenu[menu])
+    fun getMenuItemsOrdered(menu: Int): List<Long> = menuItemsOrderedByMenu[menu].toList()
 
     fun getMenuItemIndex(menu: Int, menuItem: Long): Int = menuItemsOrderedByMenu[menu].indexOf(menuItem)
 

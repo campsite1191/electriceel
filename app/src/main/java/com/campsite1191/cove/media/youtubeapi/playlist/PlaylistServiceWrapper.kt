@@ -22,7 +22,6 @@ import com.campsite1191.cove.media.youtubeapi.service.YouTubeSignInService
 import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaGroup
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServicePrefs
 import com.campsite1191.cove.util.helpers.Helpers
-import java.util.Collections
 
 class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaServicePrefs.ProfileChangeListener {
     private val mRecentEdits: RecentPlaylistEdits = RecentPlaylistEdits()
@@ -343,7 +342,7 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
         // NOTE: getPlaylistInfo doesn't contain foreign (imported) playlists. Use browse instead.
         val myPlaylists = BrowseService2Wrapper.getMyPlaylists()
         if (myPlaylists != null &&
-            Helpers.containsIf(myPlaylists.mediaItems) { group -> Helpers.equals(group?.playlistId, playlistId) }
+            myPlaylists.mediaItems?.any { group -> Helpers.equals(group?.playlistId, playlistId) } == true
         ) {
             super.removePlaylist(playlistId)
         }
@@ -399,12 +398,12 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
             val cachedVideo = PlaylistGroupServiceImpl.cachedItem
 
             if (videoId == null) {
-                val playlist = PlaylistGroupServiceImpl.createPlaylistGroup(playlistName ?: "", null, Collections.emptyList())
+                val playlist = PlaylistGroupServiceImpl.createPlaylistGroup(playlistName ?: "", null, emptyList())
                 PlaylistGroupServiceImpl.addPlaylistGroup(playlist)
             } else if (cachedVideo != null && Helpers.equals(cachedVideo.videoId, videoId)) {
                 val playlist = PlaylistGroupServiceImpl.createPlaylistGroup(
                     playlistName ?: "", cachedVideo.cardImageUrl,
-                    Collections.singletonList(PlaylistItemInfo.withPublishDate(ItemImpl.fromMediaItem(cachedVideo)))
+                    listOf(PlaylistItemInfo.withPublishDate(ItemImpl.fromMediaItem(cachedVideo)))
                 )
                 PlaylistGroupServiceImpl.addPlaylistGroup(playlist)
             } else {
@@ -416,11 +415,9 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
                 val author = ytMetadata?.author
                 val playlist = PlaylistGroupServiceImpl.createPlaylistGroup(
                     playlistName ?: "", null,
-                    Collections.singletonList(
-                        PlaylistItemInfo.withPublishDate(
+                    listOf(PlaylistItemInfo.withPublishDate(
                             ItemImpl(channelId, title, null, videoId, subtitle, badgeText, -1, -1, author)
-                        )
-                    )
+                        ))
                 )
                 PlaylistGroupServiceImpl.addPlaylistGroup(playlist)
             }
@@ -478,7 +475,7 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
          */
                 fun getMergeOrder(videoIds: List<String>): List<String> {
             val result: MutableList<String> = ArrayList(videoIds)
-            Collections.reverse(result)
+            result.reverse()
             return result
         }
 

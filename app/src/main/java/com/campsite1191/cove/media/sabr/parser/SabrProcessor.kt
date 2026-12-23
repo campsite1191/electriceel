@@ -352,9 +352,9 @@ class SabrProcessor(
         segment.initializedFormat.currentSegment = segment
 
         // Try to find a consumed range for this segment in sequence
-        val consumedRange: ConsumedRange? = Helpers.findFirst(
-            segment.initializedFormat.consumedRanges
-        ) { cr -> cr.endSequenceNumber == segment.sequenceNumber - 1 }
+        val consumedRange: ConsumedRange? = segment.initializedFormat.consumedRanges.firstOrNull { cr ->
+            cr.endSequenceNumber == segment.sequenceNumber - 1
+        }
 
         if (consumedRange == null) {
             // Create a new consumed range starting from this segment

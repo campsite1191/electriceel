@@ -9,8 +9,6 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.util.helpers.Helpers
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.util.Collections
-import java.util.function.Function
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -32,14 +30,14 @@ class SidebarService @Inject constructor(
         restoreState()
     }
 
-    fun getPinnedItems(): Collection<Video?> = Collections.unmodifiableList(pinnedItems)
+    fun getPinnedItems(): Collection<Video?> = pinnedItems.toList()
 
     fun addPinnedItem(item: Video): Int {
         if (pinnedItems.contains(item)) {
             return -1
         }
 
-        val idx = Helpers.indexOfFirst(pinnedItems) { obj -> obj != null && obj.getId() > RESERVED_ID }
+        val idx = pinnedItems.indexOfFirst { obj -> obj != null && obj.ensureId() > RESERVED_ID }
 
         if (idx != -1) {
             pinnedItems.add(idx, item)
@@ -63,7 +61,7 @@ class SidebarService @Inject constructor(
                 isSettingsSectionEnabled = true // prevent Settings lock
             }
 
-            val section = Helpers.findFirst(pinnedItems) { item -> item != null && item.sectionId == sectionId }
+            val section = pinnedItems.firstOrNull { item -> item != null && item.sectionId == sectionId }
 
             if (section != null) { // don't reorder if item already exists
                 return
@@ -74,7 +72,7 @@ class SidebarService @Inject constructor(
 
             pinnedItems.add(getInsertIndex(sectionId), item)
         } else {
-            Helpers.removeIf(pinnedItems) { item -> item == null || item.sectionId == sectionId }
+            pinnedItems.removeAll { item -> item == null || item.sectionId == sectionId }
         }
 
         persistState()
@@ -95,7 +93,7 @@ class SidebarService @Inject constructor(
                 break
             }
 
-            val found = Helpers.indexOfFirst(pinnedItems) { item -> item != null && item.sectionId == defaultId }
+            val found = pinnedItems.indexOfFirst { item -> item != null && item.sectionId == defaultId }
 
             if (found != -1) {
                 index = found + 1
@@ -127,7 +125,7 @@ class SidebarService @Inject constructor(
      * Contains sections and pinned items!
      */
     fun isSectionPinned(sectionId: Int): Boolean {
-        val section = Helpers.findFirst(pinnedItems) { item -> getSectionId(item) == sectionId }
+        val section = pinnedItems.firstOrNull { item -> getSectionId(item) == sectionId }
         return section != null // by default enable all pinned items
     }
 
@@ -253,7 +251,7 @@ class SidebarService @Inject constructor(
             return -1
         }
 
-        return if (item.sectionId == -1) item.getId() else item.sectionId
+        return if (item.sectionId == -1) item.ensureId() else item.sectionId
     }
 
     private fun initSections() {
@@ -293,9 +291,11 @@ class SidebarService @Inject constructor(
     }
 
     private fun cleanupPinnedItems() {
-        Helpers.removeDuplicates(pinnedItems)
+        val distinct = pinnedItems.distinct()
+        pinnedItems.clear()
+        pinnedItems.addAll(distinct)
 
-        Helpers.removeIf(pinnedItems) { item ->
+        pinnedItems.removeAll { item ->
             if (item == null) {
                 true
             } else {
@@ -303,7 +303,7 @@ class SidebarService @Inject constructor(
 
                 when {
                     // Fix id collision between pinned and default sections
-                    item.getId() < RESERVED_ID && item.getId() >= -1 && item.sectionId == -1 -> true
+                    item.ensureId() < RESERVED_ID && item.ensureId() >= -1 && item.sectionId == -1 -> true
                     // A section that isn't there anymore (e.g. Trending)
                     item.sectionId != -1 && !defaultSections.containsValue(item.sectionId) -> true
                     else -> !item.hasPlaylist() && item.channelId == null && item.sectionId == -1 &&
@@ -399,8 +399,8 @@ class SidebarService @Inject constructor(
      * @return the sections whose id changed: the old id to the new one
      */
     fun normalizeGroupIds(
-        channelGroupId: Function<String, String>,
-        playlistId: Function<String, String>
+        channelGroupId: (String) -> String?,
+        playlistId: (String) -> String?
     ): Map<Int, Int> {
         val sectionIds = HashMap<Int, Int>()
         var isChanged = false
@@ -457,7 +457,6 @@ class SidebarService @Inject constructor(
          * Boot to the section at the top of the sidebar, whichever it is. Below RESERVED_ID, so no pinned item has it (see
          * cleanupPinnedItems), and past the ids of the sections (MediaGroup.TYPE_...).
          */
-        @JvmField
         val BOOT_SECTION_FIRST = RESERVED_ID - 1
     }
 }

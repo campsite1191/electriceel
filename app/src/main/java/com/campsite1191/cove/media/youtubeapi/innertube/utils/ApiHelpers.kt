@@ -1,5 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.innertube.utils
 
+import com.campsite1191.cove.media.googlecommon.common.helpers.RandomStringFromAlphabetGenerator
 import com.campsite1191.cove.media.youtubeapi.innertube.models.InnertubeContext
 import com.campsite1191.cove.media.youtubeapi.innertube.models.SessionArgs
 import com.campsite1191.cove.media.youtubeapi.innertube.models.SessionDataResult
@@ -11,7 +12,7 @@ internal data class InnertubeJsonConfig(val context: InnertubeContext)
 internal object ApiHelpers {
     fun createSessionDataHeaders(options: SessionArgs): Map<String, String> {
         val lang = options.lang ?: "en-US"
-        val visitorId = generateRandomString(11)
+        val visitorId = RandomStringFromAlphabetGenerator.generate(11)
         // "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36 OPR/121.0.0.0"
 
         // The other headers: com.campsite1191.cove.media.youtubeapi.innertube.core.SessionApi

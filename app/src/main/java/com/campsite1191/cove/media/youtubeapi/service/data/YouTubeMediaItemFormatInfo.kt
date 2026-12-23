@@ -16,20 +16,19 @@ import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoInfo
 import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.helpers.Helpers
 import java.io.InputStream
-import java.util.regex.Pattern
 import kotlinx.coroutines.flow.Flow
 
 class YouTubeMediaItemFormatInfo private constructor() : MediaItemFormatInfo {
     companion object {
         private val TAG = YouTubeMediaItemFormatInfo::class.java.simpleName
-        private val durationPattern1 = Pattern.compile("dur=([^&]*)")
-        private val durationPattern2 = Pattern.compile("/dur/([^/]*)")
+        private val durationPattern1 = Regex("dur=([^&]*)")
+        private val durationPattern2 = Regex("/dur/([^/]*)")
 
         /**
          * Of a stream URL, as a parameter (a format's, SABR's) or in its path (a manifest's): when it stops working, and when it was made
          */
-        private val EXPIRE_PATTERN = Pattern.compile("[?&/]expire[=/](\\d+)")
-        private val MADE_PATTERN = Pattern.compile("[?&/]met[=/](\\d+)")
+        private val EXPIRE_PATTERN = Regex("[?&/]expire[=/](\\d+)")
+        private val MADE_PATTERN = Regex("[?&/]met[=/](\\d+)")
 
         /**
          * See [isLiveCacheStale]
@@ -130,15 +129,15 @@ class YouTubeMediaItemFormatInfo private constructor() : MediaItemFormatInfo {
                 return -1
             }
 
-            val expire = EXPIRE_PATTERN.matcher(url)
-            val made = MADE_PATTERN.matcher(url)
+            val expire = EXPIRE_PATTERN.find(url)
+            val made = MADE_PATTERN.find(url)
 
-            if (!expire.find() || !made.find()) {
+            if (expire == null || made == null) {
                 return -1
             }
 
             return try {
-                val lifetimeS = expire.group(1)!!.toLong() - made.group(1)!!.toLong()
+                val lifetimeS = expire.groups[1]!!.value.toLong() - made.groups[1]!!.value.toLong()
 
                 if (lifetimeS > 0) lifetimeS * 1_000 else -1
             } catch (e: NumberFormatException) {
@@ -442,7 +441,7 @@ class YouTubeMediaItemFormatInfo private constructor() : MediaItemFormatInfo {
         mIsSynced = true
 
         if (formatInfo == null ||
-            Helpers.anyNull(formatInfo.eventId, formatInfo.visitorMonitoringData, formatInfo.ofParam)
+            listOf(formatInfo.eventId, formatInfo.visitorMonitoringData, formatInfo.ofParam).any { it == null }
         ) {
             return
         }

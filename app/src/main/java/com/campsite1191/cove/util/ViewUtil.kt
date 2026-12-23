@@ -7,7 +7,6 @@ import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
-import android.os.Build.VERSION
 import android.text.TextUtils.TruncateAt
 import android.view.Gravity
 import android.view.View
@@ -79,10 +78,6 @@ object ViewUtil {
     }
 
         fun disableMarquee(vararg textViews: TextView) {
-        if (VERSION.SDK_INT <= 19) { // Android 4: Broken grid layout fix
-            return
-        }
-
         for (textView in textViews) {
             textView.ellipsize = TruncateAt.END
             // Line below cause broken grid layout on Android 4 and older
@@ -96,10 +91,6 @@ object ViewUtil {
      * [More info](https://stackoverflow.com/questions/3332924/textview-marquee-not-working)
      */
         fun enableMarquee(vararg textViews: TextView) {
-        if (VERSION.SDK_INT <= 19) { // Android 4: Broken grid layout fix
-            return
-        }
-
         for (textView in textViews) {
             if (isTruncated(textView)) { // multiline scroll fix
                 textView.ellipsize = TruncateAt.MARQUEE
@@ -139,10 +130,6 @@ object ViewUtil {
     }
 
         fun setTextScrollSpeed(textView: TextView, speed: Float) {
-        if (VERSION.SDK_INT <= 19) { // Android 4: Broken grid layout fix
-            return
-        }
-
         if (textView is MarqueeTextViewCompat) {
             textView.setMarqueeSpeedFactor(speed)
         } else if (textView is MarqueeTextView) {
@@ -240,7 +227,7 @@ object ViewUtil {
     }
 
         fun enableTransparentDialog(context: Context?, rootView: View?) {
-        if (context == null || rootView == null || VERSION.SDK_INT <= 19) {
+        if (context == null || rootView == null) {
             return
         }
 
@@ -253,8 +240,7 @@ object ViewUtil {
         val semiTransparent = ContextCompat.getColor(context, com.campsite1191.cove.R.color.semi_grey)
 
         // Disable shadow outline on parent fragment
-        if (mainContainer is FrameLayout && VERSION.SDK_INT >= 21) {
-            // ViewOutlineProvider: NoClassDefFoundError on API 19
+        if (mainContainer is FrameLayout) {
             mainContainer.outlineProvider = ViewOutlineProvider.BACKGROUND
         }
         if (mainFrame is LinearLayout) {
@@ -274,7 +260,7 @@ object ViewUtil {
     }
 
         fun enableLeftDialog(context: Context?, rootView: View?) {
-        if (context == null || rootView == null || VERSION.SDK_INT <= 19) {
+        if (context == null || rootView == null) {
             return
         }
 
@@ -329,10 +315,8 @@ object ViewUtil {
      * Fix SDK 28+ GridLayoutManager broken navigation when using Japanese fonts
      */
         fun fixApi28BrokenGridNavigation(textView: TextView) {
-        if (VERSION.SDK_INT >= 28) {
-            // 1. Disable dynamic line spacing for special characters (prevents expansion for CJK glyphs)
-            textView.setFallbackLineSpacing(false)
-        }
+        // 1. Disable dynamic line spacing for special characters (prevents expansion for CJK glyphs)
+        textView.setFallbackLineSpacing(false)
 
         // 2. Remove system font padding to ensure consistent baseline and height
         textView.includeFontPadding = false

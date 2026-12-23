@@ -145,6 +145,6 @@ internal data class MediaFormatImpl(private val streamingFormat: StreamingFormat
     }
 
     fun isBroken(): Boolean {
-        return Helpers.allNulls(streamingFormat.url, streamingFormat.cipher, streamingFormat.signatureCipher)
+        return listOf(streamingFormat.url, streamingFormat.cipher, streamingFormat.signatureCipher).all { it == null }
     }
 }

@@ -1,10 +1,10 @@
 package com.campsite1191.cove.playback.models.controllers
 
+import android.net.Uri
 import androidx.media3.common.util.Util
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaSubtitle
 import com.campsite1191.cove.playback.models.controllers.SecondSubtitlesController.Language
 import com.campsite1191.cove.playback.models.controllers.SecondSubtitlesController.Source
-import com.campsite1191.cove.util.querystringparser.UrlQueryStringFactory
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -52,10 +52,10 @@ class SecondSubtitlesControllerTest {
         val source = SecondSubtitlesController.findSource(SUBTITLES, firstLanguageOf(ENGLISH_AUTO), "de")
 
         assertNotNull(source)
-        val query = UrlQueryStringFactory.parse(source!!.url)
-        assertEquals("de", query.get("tlang"))
-        assertEquals("en", query.get("lang"))
-        assertEquals("asr", query.get("kind"))
+        val query = Uri.parse(source!!.url)
+        assertEquals("de", query.getQueryParameter("tlang"))
+        assertEquals("en", query.getQueryParameter("lang"))
+        assertEquals("asr", query.getQueryParameter("kind"))
         assertEquals(VTT, source.mimeType)
     }
 
@@ -129,9 +129,9 @@ class SecondSubtitlesControllerTest {
         val source = SecondSubtitlesController.findSource(SUBTITLES, firstLanguageOf(GERMAN), "en")
 
         assertNotNull(source)
-        val query = UrlQueryStringFactory.parse(source!!.url)
-        assertNull(query.get("tlang"))
-        assertEquals("en", query.get("lang"))
+        val query = Uri.parse(source!!.url)
+        assertNull(query.getQueryParameter("tlang"))
+        assertEquals("en", query.getQueryParameter("lang"))
     }
 
     @Test
@@ -139,9 +139,9 @@ class SecondSubtitlesControllerTest {
         val source = SecondSubtitlesController.findSource(SUBTITLES, firstLanguageOf(GERMAN), "fr")
 
         assertNotNull(source)
-        val query = UrlQueryStringFactory.parse(source!!.url)
-        assertEquals("fr", query.get("tlang"))
-        assertEquals("en", query.get("lang"))
+        val query = Uri.parse(source!!.url)
+        assertEquals("fr", query.getQueryParameter("tlang"))
+        assertEquals("en", query.getQueryParameter("lang"))
     }
 
     @Test
@@ -149,9 +149,9 @@ class SecondSubtitlesControllerTest {
         val source = SecondSubtitlesController.findSource(SUBTITLES, firstLanguageOf(SPANISH), "de")
 
         assertNotNull(source)
-        val query = UrlQueryStringFactory.parse(source!!.url)
-        assertEquals("de", query.get("tlang"))
-        assertEquals("es", query.get("lang"))
+        val query = Uri.parse(source!!.url)
+        assertEquals("de", query.getQueryParameter("tlang"))
+        assertEquals("es", query.getQueryParameter("lang"))
     }
 
     @Test

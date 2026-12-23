@@ -30,17 +30,13 @@ import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import java.lang.ref.WeakReference
-import java.util.ArrayList
-import java.util.function.Function
 
 /**
  * Video is an object that holds the various metadata associated with a single video.
  */
 class Video {
-    @JvmField
     var id = 0
 
-    @JvmField
     var title: String? = null
 
         var deArrowTitle: String? = null
@@ -50,7 +46,6 @@ class Video {
      */
         var unlocalizedTitle: String? = null
 
-    @JvmField
     var secondTitle: CharSequence? = null
 
     private var mMetadataTitle: String? = null
@@ -90,7 +85,6 @@ class Video {
 
         var videoId: String? = null
 
-    @JvmField
     var playlistId: String? = null
 
         var remotePlaylistId: String? = null
@@ -99,17 +93,14 @@ class Video {
 
         var playlistParams: String? = null
 
-    @JvmField
     var reloadPageKey: String? = null
 
         var bgImageUrl: String? = null
 
-    @JvmField
     var cardImageUrl: String? = null
 
         var altCardImageUrl: String? = null
 
-    @JvmField
     var author: String? = null
 
         var badge: String? = null
@@ -278,7 +269,7 @@ class Video {
         return if (hash != -1) hash else super.hashCode()
     }
 
-    fun getId(): Int {
+    fun ensureId(): Int {
         if (id == 0 || id == -1) {
             id = hashCode()
         }
@@ -293,12 +284,12 @@ class Video {
      * @param playlistId the same for a playlist
      * @return changed: its id, a hash, is made again
      */
-    fun normalizeGroupIds(channelGroupId: Function<String, String>, playlistId: Function<String, String>): Boolean {
+    fun normalizeGroupIds(channelGroupId: (String) -> String?, playlistId: (String) -> String?): Boolean {
         var isChanged = false
 
         val currentChannelGroupId = this.channelGroupId
         if (currentChannelGroupId != null) {
-            val newId: String? = channelGroupId.apply(currentChannelGroupId)
+            val newId: String? = channelGroupId(currentChannelGroupId)
 
             if (newId != null && newId != currentChannelGroupId) {
                 this.channelGroupId = newId
@@ -308,7 +299,7 @@ class Video {
 
         val currentPlaylistId = this.playlistId
         if (currentPlaylistId != null) {
-            val newId: String? = playlistId.apply(currentPlaylistId)
+            val newId: String? = playlistId(currentPlaylistId)
 
             if (newId != null && newId != currentPlaylistId) {
                 // A playlist kept on the device has its id as the channel id too (see BrowseService2Wrapper.getCachedPlaylists)
@@ -328,21 +319,19 @@ class Video {
         return isChanged
     }
 
-    fun getTitle(): String? = deArrowTitle ?: unlocalizedTitle ?: title
+    fun displayTitle(): String? = deArrowTitle ?: unlocalizedTitle ?: title
 
     fun getTitleFull(): String? = deArrowTitle ?: unlocalizedTitle ?: mMetadataTitle ?: title
-
-    fun getSecondTitle(): CharSequence? = secondTitle
 
     fun getSecondTitleFull(): CharSequence? =
         // Don't sync future translation because of not precise info
         if (mMetadataSecondTitle != null && !isUpcoming) mMetadataSecondTitle else secondTitle
 
-    fun getPlaylistId(): String? = if (isRemote && remotePlaylistId != null) remotePlaylistId else playlistId
+    fun resolvedPlaylistId(): String? = if (isRemote && remotePlaylistId != null) remotePlaylistId else playlistId
 
-    fun getCardImageUrl(): String? = altCardImageUrl ?: cardImageUrl
+    fun preferredImageUrl(): String? = altCardImageUrl ?: cardImageUrl
 
-    fun getAuthor(): String? {
+    fun displayAuthor(): String? {
         val authorName = author
         if (authorName != null && !Helpers.startsWith(authorName, "@")) { // not a channel handle (alias)
             return extractAuthor(authorName)
@@ -396,7 +385,7 @@ class Video {
 
     override fun toString(): String = Helpers.mergeObj(
         id, category, title, videoId, null, playlistId, channelId, bgImageUrl, cardImageUrl,
-        null, playlistParams, sectionId, getReloadPageKey(), itemType, secondTitle, previewUrl, percentWatched,
+        null, playlistParams, sectionId, resolvedReloadPageKey(), itemType, secondTitle, previewUrl, percentWatched,
         mMetadataTitle, mMetadataSecondTitle, badge, isLive, channelGroupId, searchQuery, isVerified
     )
 
@@ -417,7 +406,7 @@ class Video {
      * Also of a playlist opened as a channel, e.g. a card of the Playlists section
      */
     fun findPlaylistId(): String? {
-        val playlistId = getPlaylistId()
+        val playlistId = resolvedPlaylistId()
 
         if (playlistId != null) {
             return playlistId
@@ -428,14 +417,14 @@ class Video {
     }
 
     fun hasNextPlaylist(): Boolean {
-        val playlistId = getPlaylistId()
+        val playlistId = resolvedPlaylistId()
         return hasNextItem() && playlistId != null && playlistId == nextMediaItem?.playlistId
     }
 
     /**
      * Persist on Channels and User playlists sections
      */
-    fun hasReloadPageKey(): Boolean = getReloadPageKey() != null
+    fun hasReloadPageKey(): Boolean = resolvedReloadPageKey() != null
 
     fun hasNextPageKey(): Boolean = getNextPageKey() != null
 
@@ -475,7 +464,7 @@ class Video {
         }
 
         // NOTE: Movies labeled as "Free with Ads" not supported yet
-        return Helpers.allNulls(videoId, playlistId, reloadPageKey, playlistParams, channelId, searchQuery) || isMovie || isMembersOnly()
+        return listOf(videoId, playlistId, reloadPageKey, playlistParams, channelId, searchQuery).all { it == null } || isMovie || isMembersOnly()
     }
 
     /**
@@ -483,12 +472,12 @@ class Video {
      */
     private fun isMembersOnly(): Boolean = videoId == null && mDurationMs > 0
 
-    fun getGroupTitle(): String? = getGroup()?.getTitle()
+    fun getGroupTitle(): String? = getGroup()?.title
 
     /**
      * Persist on Channels and User playlists sections
      */
-    fun getReloadPageKey(): String? {
+    fun resolvedReloadPageKey(): String? {
         val group = getGroup() // read once: a weak reference, and the history is written off the main thread
         return reloadPageKey ?: group?.getReloadPageKey()
     }
@@ -506,8 +495,8 @@ class Video {
         val first = group.get(0)!!
         val last = group.get(group.getSize() - 1)!!
 
-        val author1 = extractAuthor(first.getSecondTitle())
-        val author2 = extractAuthor(last.getSecondTitle())
+        val author1 = extractAuthor(first.secondTitle)
+        val author2 = extractAuthor(last.secondTitle)
 
         return author1 != null && author2 != null && Helpers.equals(author1, author2)
     }
@@ -519,7 +508,7 @@ class Video {
         }
 
         // Some items may not have a playlistId (e.g. movies)
-        val filtered = Helpers.filter(group.videos, { item -> item.getPlaylistId() != null || item.playlistParams != null }, 2)
+        val filtered = group.videos.take(2).filter { item -> item.resolvedPlaylistId() != null || item.playlistParams != null }
 
         if (filtered == null || filtered.size < 2) {
             return false
@@ -528,8 +517,8 @@ class Video {
         val first = filtered[0]
         val second = filtered[1]
 
-        val playlist1 = first.getPlaylistId() ?: first.playlistParams
-        val playlist2 = second.getPlaylistId() ?: second.playlistParams
+        val playlist1 = first.resolvedPlaylistId() ?: first.playlistParams
+        val playlist2 = second.resolvedPlaylistId() ?: second.playlistParams
 
         return playlist1 != null && playlist2 != null && Helpers.equals(playlist1, playlist2)
     }
@@ -611,7 +600,7 @@ class Video {
 
         // Fallback: use author name if no ID available (less reliable but better than
         // nothing)
-        val authorName = getAuthor()
+        val authorName = displayAuthor()
         return if (authorName != null && authorName.isNotEmpty()) authorName else null
     }
 
@@ -786,7 +775,7 @@ class Video {
                 val mediaItems = suggestions[1]?.mediaItems
                 val blockedChannelData = BlockedChannelDataEntryPoint.from(GlobalPreferencesEntryPoint.context())
                 val aiSListManager = AiSListEntryPoint.from(GlobalPreferencesEntryPoint.context())
-                nextVideo = Helpers.findFirst(mediaItems) { item ->
+                nextVideo = mediaItems?.firstOrNull { item ->
                     // TV cards carry only the channel name: its handle was looked up with the suggestions (see HiddenVideoResolver)
                     val handle = item?.channelHandle ?: aiSListManager.getCachedHandle(
                         AiSListManager.getLookupKey(Video.from(item)!!),
@@ -794,11 +783,11 @@ class Video {
                     )
 
                     if (aiSListManager.isHidden(handle, AiSListFilterData.SECTION_SUGGESTIONS)) {
-                        return@findFirst false
+                        return@firstOrNull false
                     }
 
                     if (blockedChannelData.isEmpty) {
-                        return@findFirst item?.videoId != null
+                        return@firstOrNull item?.videoId != null
                     }
 
                     val video = item?.let { Video.from(it) }
@@ -894,8 +883,8 @@ class Video {
         // Trying to properly format channel playlists, mixes etc
         val isChannelPlaylistItem = getGroupTitle() != null && belongsToSameAuthorGroup() && belongsToSamePlaylistGroup()
         val isUserPlaylistItem = getGroupTitle() != null && belongsToSamePlaylistGroup()
-        val title = if (isChannelPlaylistItem) getAuthor() else if (isUserPlaylistItem) null else getTitle()
-        val subtitle = if (isChannelPlaylistItem || isUserPlaylistItem || belongsToUserPlaylists()) getGroupTitle() else getAuthor()
+        val title = if (isChannelPlaylistItem) displayAuthor() else if (isUserPlaylistItem) null else displayTitle()
+        val subtitle = if (isChannelPlaylistItem || isUserPlaylistItem || belongsToUserPlaylists()) getGroupTitle() else displayAuthor()
         return if (title != null && subtitle != null) String.format("%s - %s", title, subtitle) else String.format("%s", title ?: subtitle)
     }
 
@@ -907,16 +896,14 @@ class Video {
         // Trying to properly format channel playlists, mixes etc
         val hasChannel = hasChannel() && !isChannel()
         val isUserPlaylistItem = getGroupTitle() != null && belongsToSamePlaylistGroup()
-        val title = if (hasChannel) getAuthor() else if (isUserPlaylistItem) null else getTitle()
-        val subtitle = if (isUserPlaylistItem) getGroupTitle() else if (hasChannel || isChannel()) null else getAuthor()
+        val title = if (hasChannel) displayAuthor() else if (isUserPlaylistItem) null else displayTitle()
+        val subtitle = if (isUserPlaylistItem) getGroupTitle() else if (hasChannel || isChannel()) null else displayAuthor()
         return if (title != null && subtitle != null) String.format("%s - %s", title, subtitle) else String.format("%s", title ?: subtitle)
     }
 
     companion object {
-        @JvmField
         val PLAYLIST_LIKED_MUSIC = "LM"
 
-        @JvmField
         val TERTIARY_TEXT_DELIM = "•"
 
         const val MAX_LIVE_DURATION_MS = 24 * 60 * 60 * 1_000L
@@ -1002,7 +989,7 @@ class Video {
             video.playlistId = item.playlistId
             video.playlistIndex = item.playlistIndex
             video.playlistParams = item.playlistParams
-            video.reloadPageKey = item.getReloadPageKey()
+            video.reloadPageKey = item.resolvedReloadPageKey()
             video.isLive = item.isLive
             video.isUpcoming = item.isUpcoming
             video.isShow = item.isShow
@@ -1087,7 +1074,7 @@ class Video {
 
             if (group != null) {
                 for (video in group.videos) {
-                    if (Helpers.equals(video.getAuthor(), author)) {
+                    if (Helpers.equals(video.displayAuthor(), author)) {
                         result.add(video)
                     }
                 }

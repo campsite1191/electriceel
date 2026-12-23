@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.res.TypedArray
 import android.graphics.Canvas
 import android.graphics.Typeface
-import android.os.Build
 import android.text.Layout
 import android.text.TextUtils.TruncateAt
 import android.util.AttributeSet
@@ -94,12 +93,6 @@ open class MarqueeTextViewCompat : TextView {
     }
 
     private fun init(attrs: AttributeSet?) {
-        if (Build.VERSION.SDK_INT <= 19) {
-            // super.setHorizontallyScrolling(true); // Android 4: Broken grid layout fix
-            super.setEllipsize(TruncateAt.END)
-            return
-        }
-
         if (attrs != null) {
             val typedArray: TypedArray = context.obtainStyledAttributes(attrs, R.styleable.MarqueeTextViewCompat)
             space = typedArray.getDimensionPixelSize(
@@ -310,9 +303,6 @@ open class MarqueeTextViewCompat : TextView {
     private fun updateTextFullyVisible() {
         textFullyVisible = true
 
-        // Android 4: Broken grid layout fix
-        if (Build.VERSION.SDK_INT <= 19) return
-
         val layout = layout ?: return
 
         val lines = layout.lineCount
@@ -378,24 +368,12 @@ open class MarqueeTextViewCompat : TextView {
     }
 
     override fun setEllipsize(where: TruncateAt?) {
-        if (Build.VERSION.SDK_INT <= 19) {
-            return
-        }
-
         isMarqueeEnabled = where == TruncateAt.MARQUEE
 
         updateMarquee()
     }
 
     override fun setMarqueeRepeatLimit(marqueeLimit: Int) {
-        // NOP
-    }
-
-    override fun setHorizontallyScrolling(whether: Boolean) {
-        // Android 4: Broken grid layout fix
-        if (Build.VERSION.SDK_INT <= 19) {
-            super.setHorizontallyScrolling(whether)
-        }
         // NOP
     }
 

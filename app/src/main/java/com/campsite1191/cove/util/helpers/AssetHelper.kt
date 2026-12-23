@@ -4,37 +4,41 @@ import android.content.Context
 import java.io.ByteArrayInputStream
 import java.io.IOException
 import java.io.InputStream
-import java.util.ArrayList
+import java.io.SequenceInputStream
 import java.util.Collections
 
 open class AssetHelper {
     companion object {
-                private fun appendNewLine(textStream: InputStream?): InputStream? {
-            val newLineStream = ByteArrayInputStream("\n".toByteArray())
-            return Helpers.appendStream(textStream, newLineStream)
-        }
-
         /**
          * Merge string assets. Silently add new line after each asset.
          */
-                fun getAssetMerged(ctx: Context, paths: List<String>?): InputStream? {
+        fun getAssetMerged(ctx: Context, paths: List<String>?): InputStream? {
             return getAssetMerged(ctx, paths, true)
         }
 
-                private fun getAssetMerged(ctx: Context, paths: List<String>?, newLine: Boolean): InputStream? {
+        private fun getAssetMerged(ctx: Context, paths: List<String>?, newLine: Boolean): InputStream? {
             if (paths == null) {
                 return null
             }
 
-            var input: InputStream? = null
+            val streams = ArrayList<InputStream>()
 
             for (path in paths) {
-                var asset: InputStream? = getAsset(ctx, path)
-                if (newLine)
-                    asset = appendNewLine(asset)
-                input = Helpers.appendStream(input, asset)
+                var asset = getAsset(ctx, path)
+                if (newLine) {
+                    val newLineStream = ByteArrayInputStream("\n".toByteArray())
+                    asset = if (asset == null) newLineStream else SequenceInputStream(asset, newLineStream)
+                }
+                if (asset != null) {
+                    streams.add(asset)
+                }
             }
-            return input
+
+            return when {
+                streams.isEmpty() -> null
+                streams.size == 1 -> streams[0]
+                else -> SequenceInputStream(Collections.enumeration(streams))
+            }
         }
 
                 fun getAsset(ctx: Context, fileName: String): InputStream? {
@@ -93,7 +97,7 @@ open class AssetHelper {
                     }
                 }
             } catch (e: IOException) {
-                return Collections.emptyList()
+                return emptyList()
             }
 
             return result
@@ -114,7 +118,7 @@ open class AssetHelper {
                     }
                 }
             } catch (e: IOException) {
-                return Collections.emptyList()
+                return emptyList()
             }
 
             return result

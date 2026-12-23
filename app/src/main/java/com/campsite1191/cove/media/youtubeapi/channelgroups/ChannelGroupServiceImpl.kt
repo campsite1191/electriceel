@@ -199,7 +199,7 @@ internal object ChannelGroupServiceImpl : MediaServicePrefs.ProfileChangeListene
 
         groups.forEach {
             // val idx = mChannelGroups?.indexOf(it) ?: -1
-            val contains = Helpers.containsIf(mChannelGroups) { item -> item.title == it.title }
+            val contains = mChannelGroups.any { item -> item.title == it.title }
             if (contains) { // already exists
                 // mChannelGroups?.add(ChannelGroupImpl(title = "${it.title} 2", iconUrl = it.iconUrl, channels = it.channels))
                 return@forEach

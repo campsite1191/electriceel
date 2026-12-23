@@ -41,11 +41,10 @@ import com.campsite1191.cove.media.sabr.protos.videostreaming.StreamProtectionSt
 import com.campsite1191.cove.media.sabr.protos.videostreaming.StreamerContext
 import com.campsite1191.cove.media.sabr.protos.videostreaming.StreamerContext.ClientInfo
 import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.querystringparser.UrlQueryStringFactory
 import java.io.IOException
 import java.io.InterruptedIOException
 import java.net.SocketTimeoutException
-import java.util.HashSet
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 class SabrStream(
     serverAbrStreamingUrl: String,
@@ -729,18 +728,18 @@ class SabrStream(
             return true
         }
 
-        return url != null && Helpers.equals(UrlQueryStringFactory.parse(url).get("id"), UrlQueryStringFactory.parse(this.url).get("id"))
+        return url != null && url.toHttpUrlOrNull()?.queryParameter("id") == this.url.toHttpUrlOrNull()?.queryParameter("id")
     }
 
     private fun setUrl(url: String) {
         Log.d(TAG, String.format("New URL: %s", url))
-        val newQueryString = UrlQueryStringFactory.parse(url)
+        val newQueryString = url.toHttpUrlOrNull()
         if (!acceptsUrl(url)) {
-            val bc = UrlQueryStringFactory.parse(this.url).get("id")
-            throw SabrStreamError(String.format("Broadcast ID changed from %s to %s. The download will need to be restarted.", bc, newQueryString.get("id")))
+            val bc = this.url.toHttpUrlOrNull()?.queryParameter("id")
+            throw SabrStreamError(String.format("Broadcast ID changed from %s to %s. The download will need to be restarted.", bc, newQueryString?.queryParameter("id")))
         }
         this.url = url
-        if (Helpers.equals(newQueryString.get("source"), "yt_live_broadcast")) {
+        if (newQueryString?.queryParameter("source") == "yt_live_broadcast") {
             processor.setLive(true)
         }
     }

@@ -174,7 +174,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
             UiOptionItem.from(
                 requireContext().getString(if (isAdded) R.string.remove_channel_from_home else R.string.add_channel_to_home)
             ) {
-                val title = if (original.isChannel()) original.title else original.getAuthor()
+                val title = if (original.isChannel()) original.title else original.displayAuthor()
 
                 if (rowChannelId != null) {
                     setHomeRow(rowChannelId, title, !isAdded)
@@ -194,7 +194,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
                     { metadata ->
                         val video = Video.from(original)
                         video.sync(metadata)
-                        setHomeRow(video.channelId, video.getAuthor(), !isAdded)
+                        setHomeRow(video.channelId, video.displayAuthor(), !isAdded)
                     }
                 )
             }
@@ -345,7 +345,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
                             } else {
                                 // Empty playlist fix. Get 'add to playlist' infos
                                 serviceManager.getPlaylistInfos { playlistInfos ->
-                                    val infos = Helpers.filter(playlistInfos) { value ->
+                                    val infos = playlistInfos?.filter { value ->
                                         Helpers.equals(value.title, original.title)
                                     }
 
@@ -376,7 +376,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
 
         // Need correct playlist title to further comparison (decide whether save or remove)
         if (original.getGroup() != null && original.belongsToSamePlaylistGroup()) {
-            video.title = original.getGroup()?.getTitle()
+            video.title = original.getGroup()?.title
         }
 
         if (!original.hasPlaylist() && playlistId != null) {
@@ -962,7 +962,7 @@ abstract class BaseMenuPresenter(context: Context) : BasePresenter<Void>(context
             }
 
             val section = createPinnedChannel(video) ?: return null
-            val author = video.getAuthor()
+            val author = video.displayAuthor()
 
             if (author != null) {
                 section.title = author

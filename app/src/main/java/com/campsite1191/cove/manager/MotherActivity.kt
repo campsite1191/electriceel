@@ -6,7 +6,6 @@ import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.graphics.drawable.Drawable
-import android.os.Build
 import android.os.Bundle
 import android.util.DisplayMetrics
 import android.util.Log
@@ -35,7 +34,6 @@ import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.KeyHelpers
 import com.campsite1191.cove.view.ViewManager
-import java.util.ArrayList
 import java.util.Collections
 import java.util.WeakHashMap
 
@@ -104,7 +102,7 @@ open class MotherActivity : FragmentActivity() {
             // }
         }
 
-        if (mIsOculusQuestFixEnabled && Build.VERSION.SDK_INT != 26) {
+        if (mIsOculusQuestFixEnabled) {
             setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE)
         }
 

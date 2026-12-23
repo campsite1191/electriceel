@@ -2,13 +2,14 @@ package com.campsite1191.cove.manager
 
 import android.util.Log
 import com.campsite1191.cove.util.Utils
-import com.campsite1191.cove.util.misc.WeakHashSet
+import java.util.Collections
+import java.util.WeakHashMap
 
 class TickleManager private constructor() {
     private val mUpdateHandler: Runnable = Runnable { updateTickle() }
 
     // Usually listener is a view. So use weak refs to not hold it forever.
-    private val mListeners: WeakHashSet<TickleListener> = WeakHashSet()
+    private val mListeners: MutableSet<TickleListener> = Collections.newSetFromMap(WeakHashMap())
 
     var isEnabled: Boolean = true
         set(value) {
@@ -21,8 +22,8 @@ class TickleManager private constructor() {
     }
 
     fun addListener(listener: TickleListener) {
-        if (mListeners.add(listener)) {
-            if (mListeners.size() == 1) { // periodic callback not started yet
+        if (synchronized(mListeners) { mListeners.add(listener) }) {
+            if (synchronized(mListeners) { mListeners.size } == 1) { // periodic callback not started yet
                 updateTickle()
             } else if (isEnabled) {
                 listener.onTickle() // first run
@@ -31,11 +32,11 @@ class TickleManager private constructor() {
     }
 
     fun removeListener(listener: TickleListener) {
-        mListeners.remove(listener)
+        synchronized(mListeners) { mListeners.remove(listener) }
     }
 
     fun clear() {
-        mListeners.clear()
+        synchronized(mListeners) { mListeners.clear() }
         updateTickle()
     }
 
@@ -47,8 +48,10 @@ class TickleManager private constructor() {
     private fun updateTickle() {
         Utils.removeCallbacks(mUpdateHandler)
 
-        if (isEnabled && !mListeners.isEmpty()) {
-            mListeners.forEach { listener -> listener.onTickle() }
+        val listeners = synchronized(mListeners) { mListeners.toList() }
+
+        if (isEnabled && listeners.isNotEmpty()) {
+            listeners.forEach { listener -> listener.onTickle() }
 
             // Align tickle by clock minutes
             val timeMillis = System.currentTimeMillis()

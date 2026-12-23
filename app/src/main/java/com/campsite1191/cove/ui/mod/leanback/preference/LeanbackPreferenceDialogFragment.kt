@@ -16,7 +16,6 @@
 package com.campsite1191.cove.ui.mod.leanback.preference
 
 import android.app.Fragment
-import android.os.Build
 import androidx.preference.DialogPreference
 import androidx.preference.Preference
 
@@ -24,9 +23,7 @@ open class LeanbackPreferenceDialogFragment : Fragment() {
     private var pref: Preference? = null
 
     init {
-        if (Build.VERSION.SDK_INT >= 21) {
-            LeanbackPreferenceFragmentTransitionHelperApi21.addTransitions(this)
-        }
+        LeanbackPreferenceFragmentTransitionHelperApi21.addTransitions(this)
     }
 
     // MOD: Fix Android 9 error by allowing null fragments

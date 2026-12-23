@@ -42,7 +42,7 @@ internal data class ItemGroupImpl(
 
     override fun findItem(channelOrVideoId: String): Item? {
         return synchronized(itemList) {
-            Helpers.findFirst(itemList) { mediaItem -> mediaItem.channelId == channelOrVideoId || mediaItem.videoId == channelOrVideoId }
+            itemList.firstOrNull { mediaItem -> mediaItem.channelId == channelOrVideoId || mediaItem.videoId == channelOrVideoId }
         }
     }
 
@@ -90,10 +90,10 @@ internal data class ItemGroupImpl(
 
     override fun remove(channelOrVideoId: String) {
         val removed = synchronized(itemList) {
-            Helpers.removeIf(itemList) { mediaItem -> mediaItem.channelId == channelOrVideoId || mediaItem.videoId == channelOrVideoId }
+            itemList.removeAll { mediaItem -> mediaItem.channelId == channelOrVideoId || mediaItem.videoId == channelOrVideoId }
         }
 
-        if (!removed.isNullOrEmpty()) {
+        if (removed) {
             onChange.invoke(this)
         }
     }
@@ -107,7 +107,7 @@ internal data class ItemGroupImpl(
         }
 
         return synchronized(itemList) {
-            Helpers.containsIf(itemList) { mediaItem -> mediaItem.channelId == channelOrVideoId || mediaItem.videoId == channelOrVideoId }
+            itemList.any { mediaItem -> mediaItem.channelId == channelOrVideoId || mediaItem.videoId == channelOrVideoId }
         }
     }
 

@@ -30,9 +30,6 @@ import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.util.TvQuickActions
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.util.helpers.Helpers
-import java.util.ArrayList
-import java.util.Arrays
-import java.util.Collections
 
 open class AutoFrameRateController : BasePlayerController(), AutoFrameRateListener {
     private var mAutoFrameRateHelper: AutoFrameRateHelper? = null
@@ -915,7 +912,7 @@ open class AutoFrameRateController : BasePlayerController(), AutoFrameRateListen
     private fun updateFrameRateHint(@Nullable hint: VideoFrameRateHint?) {
         // FIX: not a card's preview (see BasePlayerController#isEmbedPlayer): it's told none (see skipAfr), and its clear stood for the
         // player's, whose surface, kept with its activity, told the frame rate of before on
-        if (getPlayer() == null || Build.VERSION.SDK_INT < 31 || isEmbedPlayer()) {
+        if (getPlayer() == null || isEmbedPlayer()) {
             return
         }
 
@@ -950,7 +947,7 @@ open class AutoFrameRateController : BasePlayerController(), AutoFrameRateListen
      * A video plays with its frames (see skipAfr). FIX: not in PIP (see onPlayerHidden): the PIP window's surface switched the display
      * seamlessly under the Home screen.
      */
-    private fun isFrameRateTold(): Boolean = Build.VERSION.SDK_INT >= 31 && isAppAfrActive()
+    private fun isFrameRateTold(): Boolean = isAppAfrActive()
 
     /**
      * A frame rate hint other than none was given to the player (see updateFrameRateHint)
@@ -1726,7 +1723,7 @@ open class AutoFrameRateController : BasePlayerController(), AutoFrameRateListen
             }
         }
 
-        Collections.sort(result)
+        result.sort()
 
         return result
     }
@@ -1737,7 +1734,7 @@ open class AutoFrameRateController : BasePlayerController(), AutoFrameRateListen
         val uhdHelper = UhdHelper(context)
 
         val supportedModes = uhdHelper.supportedModes
-        Arrays.sort(supportedModes)
+        supportedModes.sort()
 
         val result = StringBuilder()
 
@@ -1792,7 +1789,6 @@ open class AutoFrameRateController : BasePlayerController(), AutoFrameRateListen
          */
         private const val UNCONFIRMED_MODE_SWITCH_TIMEOUT_MS = 2_000L
 
-        @JvmField
         @VisibleForTesting
         val UNCONFIRMED_SWITCHES = 2
 
@@ -1800,7 +1796,6 @@ open class AutoFrameRateController : BasePlayerController(), AutoFrameRateListen
          * With the AFR pause "Automatic" (see PlayerData#AFR_PAUSE_AUTO): the wait after the display reports the switch, for the TV to
          * show the picture. Android reports the box's switch only: the TV takes a moment more to lock on to the new signal.
          */
-        @JvmField
         @VisibleForTesting
         val AUTO_PAUSE_MARGIN_MS = 1_000L
         private const val PREFS = "afr_mode_switches"

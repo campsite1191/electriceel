@@ -10,8 +10,6 @@ import com.campsite1191.cove.media.youtubeapi.auth.V1.AuthApi
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.prefs.GlobalPreferences
-import java.util.ArrayList
-import java.util.Collections
 
 class AppService private constructor() {
     private val mAppServiceCore: AppServiceCore = AppServiceCoreCached()
@@ -72,7 +70,7 @@ class AppService private constructor() {
         nParams: List<String?>?,
         sParams: List<String?>?,
     ): Pair<List<String?>?, List<String?>?>? {
-        if (Helpers.allNulls(nParams, sParams)) {
+        if (listOf(nParams, sParams).all { it == null }) {
             return null
         }
 
@@ -82,7 +80,7 @@ class AppService private constructor() {
     }
 
     fun extractNSig(nParams: List<String?>?): List<String?>? {
-        if (Helpers.allNulls(nParams)) {
+        if (listOf(nParams).all { it == null }) {
             return null
         }
 

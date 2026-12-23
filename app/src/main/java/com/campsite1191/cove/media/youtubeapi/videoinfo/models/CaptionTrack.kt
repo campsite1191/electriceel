@@ -2,13 +2,13 @@ package com.campsite1191.cove.media.youtubeapi.videoinfo.models
 
 import com.campsite1191.cove.media.googlecommon.common.models.V2.TextItem
 import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.querystringparser.UrlQueryString
-import com.campsite1191.cove.util.querystringparser.UrlQueryStringFactory
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /**
  * YouTube subs not supported by ExoPlayer?<br></br>
@@ -26,7 +26,6 @@ open class CaptionTrack {
         private const val TYPE_ASR = "asr"
         private const val PARAM_VARIANT_DUB = "variant=timing-optimized"
 
-        @JvmField
         var sFormat: CaptionFormat = CaptionFormat.VTT
 
         /**
@@ -64,7 +63,7 @@ open class CaptionTrack {
      */
     private var mType: String? = null
 
-    private var mBaseUrlQuery: UrlQueryString? = null
+    private var mBaseUrlQuery: HttpUrl? = null
 
     /**
      * In the language the video was made in (see VideoInfo#markOriginalTrack)
@@ -98,8 +97,7 @@ open class CaptionTrack {
 
         val baseUrlQuery = getBaseUrlQuery() ?: return null
 
-        baseUrlQuery.set("fmt", format.formatName)
-        val url = baseUrlQuery.toString()
+        val url = baseUrlQuery.newBuilder().setQueryParameter("fmt", format.formatName).build().toString()
         mBuiltUrl = BuiltUrl(format, url)
 
         return url
@@ -168,7 +166,7 @@ open class CaptionTrack {
         return mBaseUrl?.contains(PARAM_VARIANT_DUB) == true
     }
 
-    private fun getBaseUrlQuery(): UrlQueryString? {
+    private fun getBaseUrlQuery(): HttpUrl? {
         if (mBaseUrl == null) {
             return null
         }
@@ -178,7 +176,7 @@ open class CaptionTrack {
         }
 
         if (mBaseUrlQuery == null) {
-            mBaseUrlQuery = UrlQueryStringFactory.parse(mBaseUrl)
+            mBaseUrlQuery = mBaseUrl!!.toHttpUrlOrNull()
         }
 
         return mBaseUrlQuery

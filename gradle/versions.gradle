@@ -47,7 +47,6 @@ project.ext {
     annotationXVersion = '1.11.0' // webkit and tvprovider require 1.8.1+, cronet-okhttp 1.9.1, okhttp 5.4+ 1.10.0
     recyclerviewXVersion = '1.4.0' // 1.4.0 requires compileSdk 35+
     preferenceXVersion = '1.1.0' // Note: 1.2.0 Requires multiple androidx.lifecycle libs
-    mediaXVersion = '1.8.0' // exoplayer fix
     media3Version = '1.11.1'
     constraintLayoutXVersion = '1.1.2'
     supportVersion = '28.0.0'
@@ -72,7 +71,6 @@ project.ext {
     tvMaterialVersion = '1.1.0' // androidx.tv:tv-material (Compose Material3 for TV)
     lifecycleXVersion = '2.11.1'
     fragmentVersion = '1.9.1'
-    commonsIoVersion = '2.8.0' // lifecycle-runtime-compose's collectAsStateWithLifecycle, viewmodel-compose
     coilVersion = '3.6.3' // Compose image loading (coil-compose, coil-network-okhttp)
     serializationVersion = '1.13.0' // kotlinx-serialization-json
     flexboxVersion = '3.0.0'
@@ -107,8 +105,6 @@ project.ext {
     
     multiDexVersion = '2.0.1' // crashlytics fix on Android 4.4
     stethoVersion = '1.5.0' // Chrome Dev Tools
-    diskLruCacheVersion = '2.0.2'
-    diskLruCacheDevVersion = '3e016356cfc7e5f9644a7a732fe0223e9742e024' // com.github.JakeWharton:DiskLruCache:
     dnsjavaVersion = '3.7.1' // uses java.time and java.nio.file (API 26+): the app module enables core library desugaring (nio)
     // dnsjavaVersion = '2.1.9' // the latest with api 17 support
     xwalkSharedVersion = '23.53.589.4'
@@ -132,13 +128,11 @@ project.ext {
     j2v8Version = '6.2.1'
     //j2v8Version = '6.2.0' // latest for Android 4
     
-    // My commons-io deps (Android 4.3 fix)
     commonsLangVersion = '3.11'
     jimfsVersion = '1.2'
     jupiterVersion = '5.7.0'
     junitPioneerVersion = '1.3.0'
     mockitoVersion = '3.7.7'
-    // End My commons-io deps (Android 4.3 fix)
 
     commonsTextVersion = '1.15.0' // Settings search: the typo distance (DamerauLevenshteinDistance)
     
@@ -148,11 +142,8 @@ project.ext {
 
     gotevSpeechVersion = '1.6.2' // The previous one: '1.1.7' (the latest with minSdk 17)
 
-    netcipherVersion = '2.1.0'
     
-    florianingerlRegexVersion = '1.1.11'
     webkitVersion = '1.18.0'
-    nanojsonVersion = '1.7'
     desugarJdkLibsVersion = '2.1.5'
     ktlintGradleVersion = '15.0.1'
     wireVersion = '7.2.2'

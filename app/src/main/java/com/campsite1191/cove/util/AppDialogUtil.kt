@@ -2,7 +2,6 @@ package com.campsite1191.cove.util
 
 import android.annotation.TargetApi
 import android.content.Context
-import android.os.Build
 import android.text.TextUtils
 import android.util.Log
 import androidx.annotation.Nullable
@@ -49,8 +48,6 @@ import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
-import java.util.Collections
-import java.util.LinkedHashMap
 import java.util.Locale
 import kotlinx.coroutines.flow.Flow
 
@@ -136,34 +133,6 @@ class AppDialogUtil private constructor() {
                         generalData.getBackgroundPlaybackShortcut() == GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_BACK
                 )
             )
-
-            if (Helpers.isAndroidTV(context) && Build.VERSION.SDK_INT < 26) { // useful only for pre-Oreo UI
-                val behind = context.getString(R.string.option_background_playback_behind)
-                options.add(
-                    UiOptionItem.from(
-                        String.format("%s (%s - %s)", behind, "Android TV 5,6,7", context.getString(R.string.pressing_home)),
-                        { _ ->
-                            playerData.setBackgroundMode(PlayerConstants.BACKGROUND_MODE_PLAY_BEHIND)
-                            generalData.setBackgroundPlaybackShortcut(GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_HOME)
-                            onSetCallback.run()
-                        },
-                        playerData.getBackgroundMode() == PlayerConstants.BACKGROUND_MODE_PLAY_BEHIND &&
-                            generalData.getBackgroundPlaybackShortcut() == GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_HOME
-                    )
-                )
-                options.add(
-                    UiOptionItem.from(
-                        String.format("%s (%s - %s)", behind, "Android TV 5,6,7", context.getString(R.string.pressing_home_back)),
-                        { _ ->
-                            playerData.setBackgroundMode(PlayerConstants.BACKGROUND_MODE_PLAY_BEHIND)
-                            generalData.setBackgroundPlaybackShortcut(GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_HOME_BACK)
-                            onSetCallback.run()
-                        },
-                        playerData.getBackgroundMode() == PlayerConstants.BACKGROUND_MODE_PLAY_BEHIND &&
-                            generalData.getBackgroundPlaybackShortcut() == GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_HOME_BACK
-                    )
-                )
-            }
 
             return OptionCategory.from(BACKGROUND_PLAYBACK_ID, OptionCategory.TYPE_RADIO_LIST, categoryTitle, options)
         }
@@ -259,7 +228,7 @@ class AppDialogUtil private constructor() {
 
             // NOTE: Comparator.comparing API >= 24
             // Alphabetical order
-            Collections.sort(options) { o1, o2 -> (o1.getTitle() as String).compareTo(o2.getTitle() as String) }
+            options.sortWith { o1, o2 -> (o1.getTitle() as String).compareTo(o2.getTitle() as String) }
 
             var idx = 0
 
@@ -1125,8 +1094,8 @@ class AppDialogUtil private constructor() {
             val playlist = Playlist.instance()
 
             for (video in playlist.getAll()) {
-                val title = video.getTitle()
-                val author = video.getAuthor()
+                val title = video.displayTitle()
+                val author = video.displayAuthor()
                 // options.add(0, UiOptionItem.from( // Add to start (recent videos on top)
                 options.add(
                     UiOptionItem.from( // Add to end (like on mobile client)

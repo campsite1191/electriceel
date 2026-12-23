@@ -1,6 +1,5 @@
 package com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc
 
-import android.os.Build
 import android.util.Log
 import android.webkit.WebSettings
 import android.webkit.WebView
@@ -46,11 +45,11 @@ internal object BotGuardIdentity {
      * checkNotInBackground keeps WebViews from). The package is only looked up.
      */
     val userAgent: String by lazy {
-        val packageVersion = if (Build.VERSION.SDK_INT >= 26) try {
+        val packageVersion = try {
             WebView.getCurrentWebViewPackage()?.versionName
         } catch (e: RuntimeException) {
             null
-        } else null
+        }
 
         String.format(TEMPLATE, chromeVersionOf(packageVersion) ?: FALLBACK_CHROME_VERSION)
     }

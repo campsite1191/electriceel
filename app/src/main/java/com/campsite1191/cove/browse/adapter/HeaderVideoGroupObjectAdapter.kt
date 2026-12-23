@@ -4,8 +4,6 @@ import android.text.TextUtils
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.util.helpers.Helpers
-import java.util.ArrayList
-import java.util.Comparator
 
 class HeaderVideoGroupObjectAdapter : VideoGroupObjectAdapter() {
     private var header: Any? = null
@@ -76,19 +74,19 @@ class HeaderVideoGroupObjectAdapter : VideoGroupObjectAdapter() {
             return
         }
 
-        val result = Helpers.filter(allItems) { video ->
+        val result = allItems?.filter { video ->
             if (text!!.length > 1 || Helpers.isNumeric(text)) {
-                Helpers.contains(video.getTitle(), text)
+                Helpers.contains(video.displayTitle(), text)
             } else {
-                Helpers.startsWith(video.getTitle(), text)
+                Helpers.startsWith(video.displayTitle(), text)
             }
-        }
+        }?.toMutableList()
 
         // Move 'started with text' channels to the top
         if (result != null && (text!!.length > 1 || Helpers.isNumeric(text))) {
             result.sortWith(Comparator { o1, o2 ->
-                val title1 = o1.getTitle()
-                val title2 = o2.getTitle()
+                val title1 = o1.displayTitle()
+                val title2 = o2.displayTitle()
                 val starts1 = Helpers.startsWith(title1, text)
                 val starts2 = Helpers.startsWith(title2, text)
 

@@ -23,7 +23,7 @@ class VolumeBooster(
     private var tickleCount = 0
 
     override fun onAudioSessionIdChanged(audioSessionId: Int) {
-        if (Build.VERSION.SDK_INT < 19 || volume <= 1) {
+        if (volume <= 1) {
             return
         }
 

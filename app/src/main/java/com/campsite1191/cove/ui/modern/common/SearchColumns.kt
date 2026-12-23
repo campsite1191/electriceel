@@ -1,6 +1,5 @@
 package com.campsite1191.cove.ui.modern.common
 
-import android.os.Build
 import android.text.StaticLayout
 import android.text.TextPaint
 import android.util.TypedValue
@@ -62,8 +61,7 @@ class SearchColumns(root: View, private val endColumn: List<View>) {
 
     private fun follow() {
         val insets = ViewCompat.getRootWindowInsets(field)
-        val isKeyboardShown = Build.VERSION.SDK_INT < 30 ||
-            (insets != null && insets.isVisible(WindowInsetsCompat.Type.ime()))
+        val isKeyboardShown = insets != null && insets.isVisible(WindowInsetsCompat.Type.ime())
         val isListShown = results.visibility == View.VISIBLE || empty.visibility == View.VISIBLE
         setWide((field.hasFocus() && isKeyboardShown) || isListShown)
     }

@@ -616,7 +616,7 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
 
             writeEpilogue()
 
-            return FileHelpers.toStream(mWriter.toString())
+            return mWriter.toString().byteInputStream()
         }
 
         return null

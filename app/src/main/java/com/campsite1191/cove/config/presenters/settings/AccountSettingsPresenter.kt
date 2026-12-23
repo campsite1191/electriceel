@@ -43,7 +43,7 @@ class AccountSettingsPresenter @Inject constructor(
     private fun fetchImagesAndShowDialog(accounts: List<Account>?) {
         IconFetcher.fetchDrawables(
             context!!,
-            Helpers.map(accounts) { account -> account.avatarImageUrl },
+            accounts?.map { account -> account.avatarImageUrl },
             { icons -> createAndShowDialog(accounts, icons) }
         )
     }

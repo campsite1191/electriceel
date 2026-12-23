@@ -1,6 +1,7 @@
 package com.campsite1191.cove.playback.models.ui
 
-import com.campsite1191.cove.util.misc.WeakHashSet
+import java.util.Collections
+import java.util.WeakHashMap
 
 /**
  * Whether the work a button starts is running (e.g. Check for updates, the waits of its retries included): the rows of the
@@ -8,7 +9,7 @@ import com.campsite1191.cove.util.misc.WeakHashSet
  * thread.
  */
 class BusyState {
-    private val mListeners = WeakHashSet<Runnable>()
+    private val mListeners: MutableSet<Runnable> = Collections.newSetFromMap(WeakHashMap())
     private var mIsBusy = false
 
     fun isBusy(): Boolean = mIsBusy
@@ -19,7 +20,8 @@ class BusyState {
         }
 
         mIsBusy = isBusy
-        mListeners.forEach { it.run() }
+        val listeners = synchronized(mListeners) { mListeners.toList() }
+        listeners.forEach { it.run() }
     }
 
     /**
@@ -27,6 +29,6 @@ class BusyState {
      * and nothing here keeps the row.
      */
     fun addListener(onChange: Runnable) {
-        mListeners.add(onChange)
+        synchronized(mListeners) { mListeners.add(onChange) }
     }
 }

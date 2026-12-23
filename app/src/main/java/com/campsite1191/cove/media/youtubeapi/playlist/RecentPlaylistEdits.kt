@@ -88,7 +88,7 @@ internal class RecentPlaylistEdits {
      */
     fun forgetAdded(playlistId: String?) {
         val prefix = getKey(playlistId, "")
-        Helpers.removeIf(mEdits.entries) { entry -> entry.key.startsWith(prefix) && entry.value.isAdded }
+        mEdits.entries.removeAll { entry -> entry.key.startsWith(prefix) && entry.value.isAdded }
     }
 
     fun clear() {

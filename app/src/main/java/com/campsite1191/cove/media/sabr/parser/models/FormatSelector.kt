@@ -3,7 +3,6 @@ package com.campsite1191.cove.media.sabr.parser.models
 import androidx.media3.common.Format
 import com.campsite1191.cove.media.sabr.protos.misc.FormatId
 import com.campsite1191.cove.util.helpers.Helpers
-import java.util.ArrayList
 
 open class FormatSelector {
         val displayName: String
@@ -47,7 +46,7 @@ open class FormatSelector {
     open fun match(formatId: FormatId, mimeType: String?): Boolean {
         return formatIds.contains(formatId)
                 || (formatIds.isEmpty() && getMimePrefix() != null && mimeType != null && mimeType.lowercase(java.util.Locale.getDefault()).startsWith(getMimePrefix()!!))
-                || Helpers.findFirst(formatIds) { fmt -> fmt.itag != null && formatId.itag != null && fmt.itag == formatId.itag } != null
+                || formatIds.firstOrNull { fmt -> fmt.itag != null && formatId.itag != null && fmt.itag == formatId.itag } != null
     }
 
     open fun isDiscardMedia(): Boolean {

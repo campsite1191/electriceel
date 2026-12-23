@@ -1,10 +1,10 @@
 package com.campsite1191.cove.media.googlecommon.common.helpers
 
 import android.content.Context
+import android.os.Environment
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.media.googlecommon.common.converters.FieldNullable
 import com.campsite1191.cove.util.helpers.AppInfoHelpers
-import com.campsite1191.cove.util.helpers.FileHelpers
 import com.campsite1191.cove.util.helpers.PermissionHelpers
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import java.io.File
@@ -59,7 +59,7 @@ object ReflectionHelper {
     }
 
         fun dumpDebugInfo(type: Class<*>, content: String?) {
-        dumpDebugInfo(type, FileHelpers.toStream(content))
+        dumpDebugInfo(type, content?.byteInputStream())
     }
 
         fun dumpDebugInfo(type: Class<*>, content: InputStream?) {
@@ -71,17 +71,19 @@ object ReflectionHelper {
         val context = GlobalPreferencesEntryPoint.context() ?: return
         val fileName = String.format("%s_%s", type.simpleName, AppInfoHelpers.getAppVersionName(context))
 
-        val filesDir: File?
-
-        if (PermissionHelpers.hasStoragePermissions(context)) {
-            filesDir = FileHelpers.getBackupDir(context)
+        val filesDir = if (PermissionHelpers.hasStoragePermissions(context)) {
+            File(Environment.getExternalStorageDirectory(), "data/${context.packageName}")
         } else {
-            filesDir = FileHelpers.getExternalFilesDir(context)
-        }
+            context.getExternalFilesDir(null)?.takeIf { it.canWrite() }
+                ?: Environment.getExternalStorageDirectory().takeIf { it.canWrite() }?.let { File(it, "files").also { dir -> dir.mkdirs() } }
+        } ?: return
 
-        FileHelpers.deleteByPrefix(filesDir, type.simpleName)
+        filesDir.walkTopDown()
+            .filter { it.isFile && it.name.startsWith(type.simpleName) }
+            .forEach { it.delete() }
         val destination = File(filesDir, fileName)
-        FileHelpers.streamToFile(content, destination)
+        destination.parentFile?.mkdirs()
+        destination.outputStream().use { output -> content.copyTo(output) }
 
         // NOTE: Send file from crashlytics is useless. All strings are truncated!
         // FirebaseCrashlytics crashlytics = FirebaseCrashlytics.getInstance();

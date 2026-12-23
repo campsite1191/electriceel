@@ -17,10 +17,10 @@ import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.okhttp.OkHttpManager
-import com.campsite1191.cove.util.querystringparser.UrlQueryStringFactory
 import com.campsite1191.cove.view.PlaybackView
 import java.io.IOException
 import kotlinx.coroutines.Job
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /**
  * Mutes the words YouTube's automatic captions censor, if enabled (see CensoredWordsData).<br/>
@@ -136,9 +136,12 @@ class CensoredWordsController : BasePlayerController(), OnDataChange {
             val url = subtitle.baseUrl
 
             if (TYPE_ASR == subtitle.type && url != null && !url.contains(PARAM_TRANSLATED) && !url.contains(PARAM_VARIANT_DUB)) {
-                val query = UrlQueryStringFactory.parse(url)
-                query.set("fmt", CensoredWords.CAPTION_FORMAT)
-                return query.toString()
+                return url.toHttpUrlOrNull()
+                    ?.newBuilder()
+                    ?.setQueryParameter("fmt", CensoredWords.CAPTION_FORMAT)
+                    ?.build()
+                    ?.toString()
+                    ?: url
             }
         }
 

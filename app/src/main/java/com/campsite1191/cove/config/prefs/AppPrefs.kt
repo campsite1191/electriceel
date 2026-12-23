@@ -12,13 +12,12 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
 import com.campsite1191.cove.presenter.service.SidebarService
 import com.campsite1191.cove.util.helpers.FileHelpers
 import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.misc.WeakHashSet
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import com.campsite1191.cove.util.prefs.SharedPreferencesBase
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
-import java.util.LinkedHashMap
-import java.util.LinkedHashSet
+import java.util.Collections
+import java.util.WeakHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -31,7 +30,7 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
      * The selected profile had no settings of its own when it was selected (see isNewProfile)
      */
     private var isNewProfile = false
-    private val listeners: WeakHashSet<ProfileChangeListener> = WeakHashSet()
+    private val listeners: MutableSet<ProfileChangeListener> = Collections.newSetFromMap(WeakHashMap())
     private val mediaServiceManager: MediaServiceManager = MediaServiceEntryPoint.from(context)
 
     interface ProfileChangeListener {
@@ -541,7 +540,7 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
         // The other account's settings: the ones it never saved are the defaults of an existing account, e.g. its skin
         isNewProfile = false
         migrateHiddenStreams()
-        listeners.forEach { it.onProfileDataCopied() }
+        listenerSnapshot().forEach { it.onProfileDataCopied() }
     }
 
     private fun getProfileName(): String? = getString(LAST_PROFILE_NAME, null)
@@ -580,23 +579,31 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
     }
 
     private fun onProfileChanged() {
-        listeners.forEach { it.onProfileChanged() }
+        listenerSnapshot().forEach { it.onProfileChanged() }
     }
 
-    fun addListener(listener: ProfileChangeListener) {
-        if (!listeners.contains(listener)) {
-            if (listener is GeneralData) {
-                listeners.add(0, listener) // data classes should be called before regular listeners
-            } else if (listener is SidebarService) {
-                listeners.add(if (listeners.isEmpty()) 0 else 1, listener) // data classes should be called before regular listeners
-            } else {
-                listeners.add(listener)
+    private fun listenerSnapshot(): List<ProfileChangeListener> {
+        return synchronized(listeners) {
+            listeners.sortedBy { listener ->
+                when (listener) {
+                    is GeneralData -> 0
+                    is SidebarService -> 1
+                    else -> 2
+                }
             }
         }
     }
 
+    fun addListener(listener: ProfileChangeListener) {
+        synchronized(listeners) {
+            listeners.add(listener)
+        }
+    }
+
     fun removeListener(listener: ProfileChangeListener) {
-        listeners.remove(listener)
+        synchronized(listeners) {
+            listeners.remove(listener)
+        }
     }
 
     /**
@@ -605,9 +612,9 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
      */
     @VisibleForTesting
     fun removeListenersOfType(type: Class<*>) {
-        for (listener in listeners.asList()) {
+        for (listener in listenerSnapshot()) {
             if (type.isInstance(listener)) {
-                listeners.remove(listener)
+                synchronized(listeners) { listeners.remove(listener) }
             }
         }
     }
@@ -617,7 +624,7 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
      * the sync neither misses them nor overwrites them. On the main thread.
      */
     fun persistPendingData() {
-        listeners.forEach { it.persistPendingData() }
+        listenerSnapshot().forEach { it.persistPendingData() }
     }
 
     /**
@@ -634,7 +641,7 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
         }
 
         val synced = changed
-        listeners.forEach { it.onProfileDataSynced(synced) }
+        listenerSnapshot().forEach { it.onProfileDataSynced(synced) }
     }
 
     /**

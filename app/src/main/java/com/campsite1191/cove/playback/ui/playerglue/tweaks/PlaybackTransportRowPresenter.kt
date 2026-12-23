@@ -19,7 +19,6 @@ import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
-import android.os.Build
 import android.os.SystemClock
 import android.text.SpannableString
 import android.text.Spanned
@@ -50,7 +49,6 @@ import com.campsite1191.cove.playback.models.ui.SeekBarSegment
 import com.campsite1191.cove.ui.mod.leanback.misc.SeekBar
 import com.campsite1191.cove.util.helpers.DateHelper
 import java.lang.ref.WeakReference
-import java.util.Arrays
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -287,13 +285,7 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
                             if (keyEvent.action == KeyEvent.ACTION_UP) {
                                 // SeekBar does not support cancel in accessibility mode, so always
                                 // "confirm" if accessibility is on.
-                                stopSeek(
-                                    if (Build.VERSION.SDK_INT >= 21) {
-                                        !mProgressBar.isAccessibilityFocused
-                                    } else {
-                                        true
-                                    }
-                                )
+                                stopSeek(!mProgressBar.isAccessibilityFocused)
                             }
                             return true
                         }
@@ -330,7 +322,7 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
             val pos = mCurrentTimeInMs
             if (mPositionsLength > 0) {
                 val positions = mPositions!!
-                val index = Arrays.binarySearch(positions, 0, mPositionsLength, pos)
+                val index = positions.binarySearch(pos, 0, mPositionsLength)
                 if (forward) {
                     if (index >= 0) {
                         // found it, seek to neighbour key position at higher side
@@ -460,7 +452,7 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
             mPositions = mSeekDataProvider?.seekPositions
             val positions = mPositions
             if (positions != null) {
-                val pos = Arrays.binarySearch(positions, mTotalTimeInMs)
+                val pos = positions.binarySearch(mTotalTimeInMs)
                 mPositionsLength = if (pos >= 0) pos + 1 else -1 - pos
             } else {
                 mPositionsLength = 0
@@ -939,13 +931,7 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
         val vh = rowViewHolder as ViewHolder
         if (vh.view.hasFocus()) {
             // Reset position in mode 'Seek with confirmation (play while seeking)'
-            vh.stopSeek(
-                if (Build.VERSION.SDK_INT >= 21) {
-                    !vh.mProgressBar.isAccessibilityFocused
-                } else {
-                    true
-                }
-            )
+            vh.stopSeek(!vh.mProgressBar.isAccessibilityFocused)
 
             // player controls hidden
             vh.setControlsMode(CONTROLS_MODE_FULL)

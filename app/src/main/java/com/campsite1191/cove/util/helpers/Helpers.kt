@@ -54,43 +54,20 @@ import java.net.URI
 import java.net.URISyntaxException
 import java.net.URLDecoder
 import java.net.URLEncoder
-import java.text.DateFormat
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
-import java.text.SimpleDateFormat
-import java.util.ArrayList
-import java.util.Arrays
-import java.util.Calendar
-import java.util.Date
-import java.util.HashMap
-import java.util.LinkedHashMap
-import java.util.LinkedHashSet
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.util.Locale
-import java.util.Random
 import java.util.Scanner
 import java.util.StringTokenizer
 import java.util.concurrent.Callable
 import java.util.concurrent.CopyOnWriteArrayList
-import java.util.regex.Matcher
-import java.util.regex.Pattern
+import kotlin.random.Random
 
 class Helpers {
-    fun interface Parser<T> {
-        fun parse(spec: String?): T?
-    }
-
-    fun interface Filter<T> {
-        fun test(item: T): Boolean
-    }
-
-    fun interface Transform<T> {
-        fun run(input: T): T?
-    }
-
-    fun interface Mapper<F, T> {
-        fun map(from: F): T?
-    }
-
     companion object {
         private val TAG = Helpers::class.java.simpleName
         const val REMOVE_PACKAGE_CODE = 521
@@ -100,11 +77,11 @@ class Helpers {
         private const val LEGACY_ARRAY_DELIM = "|"
         private const val LEGACY_DATA_DELIM = ","
         private const val OBJ_DELIM = "&vi;"
-        private val URL_PREFIX = Pattern.compile("^[a-z.]+://.+$")
+        private val URL_PREFIX = Regex("^[a-z.]+://.+$")
 
         // Compiled once: String.matches compiles its regex on every call
-        private val HAS_WORDS = Pattern.compile("^.*[^\\d\\W]+.*$")
-        private val HAS_DIGITS = Pattern.compile("^.*[-+]?\\d*\\.?\\d+.*$")
+        private val HAS_WORDS = Regex("^.*[^\\d\\W]+.*$")
+        private val HAS_DIGITS = Regex("^.*[-+]?\\d*\\.?\\d+.*$")
         private var sRandom: Random? = null
         private var sIsAndroidTVLauncher: Boolean? = null
         private var sIsAmazonFireTVDevice: Boolean? = null
@@ -140,16 +117,6 @@ class Helpers {
                 host!!.lowercase(Locale.getDefault()),
                 mask!!.lowercase(Locale.getDefault())
             )
-        }
-
-                fun appendStream(first: InputStream?, second: InputStream?): InputStream? {
-            return FileHelpers.appendStream(first, second)
-        }
-
-                fun <T> appendArray(first: Array<T>, second: Array<T>): Array<T> {
-            val result = Arrays.copyOf(first, first.size + second.size)
-            System.arraycopy(second, 0, result, first.size, second.size)
-            return result
         }
 
                 fun encodeURI(data: ByteArray?): String? {
@@ -257,8 +224,8 @@ class Helpers {
             return dpi
         }
 
-                fun getCurrentTime(): String {
-            return SimpleDateFormat("yyyy.MM.dd HH:mm:ss", Locale.US).format(Date())
+        fun getCurrentTime(): String {
+            return DateTimeFormatter.ofPattern("yyyy.MM.dd HH:mm:ss", Locale.US).format(java.time.LocalDateTime.now())
         }
 
                 fun isGenymotion(): Boolean {
@@ -295,7 +262,16 @@ class Helpers {
         }
 
                 fun toString(content: InputStream?): String? {
-            return FileHelpers.toString(content!!)
+            if (content == null) {
+                return null
+            }
+
+            return try {
+                content.readBytes().decodeToString()
+            } catch (e: IOException) {
+                e.printStackTrace()
+                null
+            }
         }
 
                 fun toString(intent: Intent?): String? {
@@ -327,7 +303,7 @@ class Helpers {
         }
 
                 fun toStream(content: String?): InputStream? {
-            return FileHelpers.toStream(content)
+            return content?.byteInputStream()
         }
 
                 fun postOnUiThread(runnable: Runnable) {
@@ -336,13 +312,15 @@ class Helpers {
 
                 fun unixToLocalDate(ctx: Context?, timestamp: String?): String {
             val current = ctx!!.resources.configuration.locale
-            val dateFormat = DateFormat.getDateInstance(DateFormat.LONG, current)
-            val date: Date = if (timestamp == null) {
-                Date()
+            val date = if (timestamp == null) {
+                Instant.now()
             } else {
-                Date(Integer.parseInt(timestamp).toLong() * 1000)
+                Instant.ofEpochSecond(Integer.parseInt(timestamp).toLong())
             }
-            return dateFormat.format(date)
+            return DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)
+                .withLocale(current)
+                .withZone(ZoneId.systemDefault())
+                .format(date)
         }
 
                 fun runMultiMatcher(input: String?, vararg patterns: String?): String? {
@@ -352,11 +330,10 @@ class Helpers {
 
             var result: String? = null
             for (pattern in patterns) {
-                val regex = Pattern.compile(pattern)
-                val matcher = regex.matcher(input)
+                val match = Regex(pattern!!).find(input)
 
-                if (matcher.find()) {
-                    result = matcher.group(matcher.groupCount()) // get last group
+                if (match != null) {
+                    result = match.groups[match.groupValues.size - 1]?.value // get last group
                     break
                 }
             }
@@ -364,17 +341,17 @@ class Helpers {
             return result
         }
 
-                fun runMultiMatcher(input: String?, vararg patterns: Pattern): String? {
+                fun runMultiMatcher(input: String?, vararg patterns: Regex): String? {
             if (input == null) {
                 return null
             }
 
             var result: String? = null
             for (pattern in patterns) {
-                val matcher = pattern.matcher(input)
+                val match = pattern.find(input)
 
-                if (matcher.find()) {
-                    result = matcher.group(matcher.groupCount()) // get last group
+                if (match != null) {
+                    result = match.groups[match.groupValues.size - 1]?.value // get last group
                     break
                 }
             }
@@ -509,11 +486,11 @@ class Helpers {
         }
 
                 fun hasWords(s: String?): Boolean {
-            return s != null && HAS_WORDS.matcher(s).matches()
+            return s != null && HAS_WORDS.matches(s)
         }
 
                 fun hasDigits(s: String?): Boolean {
-            return s != null && HAS_DIGITS.matcher(s).matches()
+            return s != null && HAS_DIGITS.matches(s)
         }
 
         /**
@@ -553,12 +530,6 @@ class Helpers {
             return false
         }
 
-                fun isMicAvailable(context: Context?): Boolean {
-            val pm = context!!.packageManager
-            val isMicAvail = pm.hasSystemFeature(PackageManager.FEATURE_MICROPHONE)
-            return isMicAvail || Build.VERSION.SDK_INT >= 21
-        }
-
                 fun isAndroidTVLauncher(context: Context?): Boolean {
             sIsAndroidTVLauncher?.let { return it }
 
@@ -578,21 +549,8 @@ class Helpers {
             return isPackageExists(context, pkgName)
         }
 
-                fun isATVChannelsSupported(context: Context?): Boolean {
-            return Build.VERSION.SDK_INT >= 26 && isAndroidTVLauncher(context)
-        }
-
-                fun isATVRecommendationsSupported(context: Context?): Boolean {
-            val isApiSupported = Build.VERSION.SDK_INT >= 21 && Build.VERSION.SDK_INT < 26
-            return isApiSupported && (isAndroidTVLauncher(context) || isAmazonFireTVDevice())
-        }
-
                 fun isAndroidTV(context: Context?): Boolean {
             val pm = context!!.packageManager
-
-            if (Build.VERSION.SDK_INT <= 21) {
-                return false
-            }
 
             return pm.hasSystemFeature(PackageManager.FEATURE_TELEVISION) ||
                 pm.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
@@ -606,25 +564,19 @@ class Helpers {
             return result
         }
 
-                fun findFirst(input: String?, pattern: Pattern?): String? {
-            var regExpVal: String? = null
+                fun findFirst(input: String?, pattern: Regex?): String? {
+            val match = pattern!!.find(input!!) ?: return null
 
-            val matcher = pattern!!.matcher(input!!)
-            if (matcher.find()) {
-                regExpVal = if (matcher.groupCount() >= 1) {
-                    matcher.group(1)
-                } else {
-                    matcher.group(0) // all match
-                }
+            return if (match.groupValues.size > 1) {
+                match.groups[1]?.value
+            } else {
+                match.value // all match
             }
-
-            return regExpVal
         }
 
-                fun matchAll(input: String?, vararg patterns: Pattern): Boolean {
+                fun matchAll(input: String?, vararg patterns: Regex): Boolean {
             for (pattern in patterns) {
-                val matcher = pattern.matcher(input!!)
-                if (!matcher.find()) {
+                if (!pattern.containsMatchIn(input!!)) {
                     return false
                 }
             }
@@ -634,9 +586,7 @@ class Helpers {
 
                 fun matchAll(input: String?, vararg regex: String?): Boolean {
             for (reg in regex) {
-                val pattern = Pattern.compile(reg)
-                val matcher = pattern.matcher(input!!)
-                if (!matcher.find()) {
+                if (!Regex(reg!!).containsMatchIn(input!!)) {
                     return false
                 }
             }
@@ -649,16 +599,11 @@ class Helpers {
             a.window.setFlags(LayoutParams.FLAG_FULLSCREEN, LayoutParams.FLAG_FULLSCREEN)
 
             val decorView = a.window.decorView
-
-            if (Build.VERSION.SDK_INT >= 19) {
-                // https://developer.android.com/codelabs/gesture-navigation
-                // Keep navigation bar in gesture mode to support gestures
-                val hideNavigation = if (isEdgeToEdgeEnabled(a) != 2) View.SYSTEM_UI_FLAG_HIDE_NAVIGATION else 0
-                decorView.systemUiVisibility =
-                    hideNavigation or View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-            } else {
-                decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_FULLSCREEN
-            }
+            // https://developer.android.com/codelabs/gesture-navigation
+            // Keep navigation bar in gesture mode to support gestures
+            val hideNavigation = if (isEdgeToEdgeEnabled(a) != 2) View.SYSTEM_UI_FLAG_HIDE_NAVIGATION else 0
+            decorView.systemUiVisibility =
+                hideNavigation or View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
         }
 
         /**
@@ -666,25 +611,16 @@ class Helpers {
          */
                 fun makeActivityFullscreen2(activity: Activity?) {
             val a = activity!!
-            if (Build.VERSION.SDK_INT >= 30) {
-                a.window.setDecorFitsSystemWindows(false)
-                val controller = a.window.insetsController
-                if (controller != null) {
-                    controller.hide(WindowInsets.Type.systemBars())
-                    controller.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-                }
-            } else {
-                val hideNavigation = View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                val sticky = if (Build.VERSION.SDK_INT >= 19) View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY else 0
-                a.window.decorView.systemUiVisibility = hideNavigation or sticky or View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
-                    View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_FULLSCREEN
+            a.window.setDecorFitsSystemWindows(false)
+            val controller = a.window.insetsController
+            if (controller != null) {
+                controller.hide(WindowInsets.Type.systemBars())
+                controller.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             }
 
-            if (Build.VERSION.SDK_INT >= 19) {
-                // Make status and nav bars transparent
-                a.window.setFlags(LayoutParams.FLAG_TRANSLUCENT_STATUS, LayoutParams.FLAG_TRANSLUCENT_STATUS)
-                a.window.setFlags(LayoutParams.FLAG_TRANSLUCENT_NAVIGATION, LayoutParams.FLAG_TRANSLUCENT_NAVIGATION)
-            }
+            // Make status and nav bars transparent
+            a.window.setFlags(LayoutParams.FLAG_TRANSLUCENT_STATUS, LayoutParams.FLAG_TRANSLUCENT_STATUS)
+            a.window.setFlags(LayoutParams.FLAG_TRANSLUCENT_NAVIGATION, LayoutParams.FLAG_TRANSLUCENT_NAVIGATION)
 
             if (hasNotch(a)) {
                 // Use space of phone's display cutout/notch area
@@ -693,10 +629,6 @@ class Helpers {
         }
 
         private fun hasNotch(context: Context?): Boolean {
-            if (Build.VERSION.SDK_INT < 30) {
-                return false
-            }
-
             return try {
                 // A context with no display of its own (a background one) has no notch to fit
                 context!!.display != null && context.display!!.cutout != null
@@ -711,7 +643,7 @@ class Helpers {
          * So, we change cutout detection from 28 to 30
          */
                 fun isCutoutMode(context: Context?): Boolean {
-            return Build.VERSION.SDK_INT >= 30 && context is Activity &&
+            return context is Activity &&
                 context.window.attributes.layoutInDisplayCutoutMode == LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
         }
 
@@ -1131,8 +1063,7 @@ class Helpers {
                 return false
             }
 
-            val m = URL_PREFIX.matcher(url)
-            return m.matches()
+            return URL_PREFIX.matches(url)
         }
 
         /**
@@ -1189,12 +1120,12 @@ class Helpers {
             }
         }
 
-                fun replace(content: String?, oldVal: Pattern?, newVal: String?): String? {
+                fun replace(content: String?, oldVal: Regex?, newVal: String?): String? {
             if (content == null) {
                 return null
             }
 
-            return oldVal!!.matcher(content).replaceFirst(newVal!!)
+            return oldVal!!.replaceFirst(content, newVal!!)
         }
 
                 fun setField(these: Any?, fieldName: String?, value: Int) {
@@ -1394,30 +1325,30 @@ class Helpers {
 
                 @NonNull
         fun parseIntList(arr: Array<String>?, index: Int): MutableList<Int> {
-            return parseList(arr, index, Parser<Int> { parseInt(it) })
+            return parseList(arr, index) { parseInt(it) }
         }
 
                 @NonNull
         fun parseLongList(arr: Array<String>?, index: Int): MutableList<Long> {
-            return parseList(arr, index, Parser<Long> { parseLong(it) })
+            return parseList(arr, index) { parseLong(it) }
         }
 
                 @NonNull
         fun parseStrList(arr: Array<String>?, index: Int): MutableList<String> {
-            return parseList(arr, index, Parser<String> { parseStr(it) })
+            return parseList(arr, index) { parseStr(it) }
         }
 
-                fun <T> parseList(arr: Array<String>?, index: Int, delim: String?, itemParser: Parser<T>): MutableList<T> {
+                fun <T> parseList(arr: Array<String>?, index: Int, delim: String?, itemParser: (String?) -> T?): MutableList<T> {
             return parseList(delim, parseStr(arr, index), itemParser)
         }
 
-                fun <T> parseList(delim: String?, data: String?, itemParser: Parser<T>): MutableList<T> {
+                fun <T> parseList(delim: String?, data: String?, itemParser: (String?) -> T?): MutableList<T> {
             val result = ArrayList<T>()
 
             if (data != null) {
                 val listArr = split(data, delim)
                 for (item in listArr!!) {
-                    val parsed = itemParser.parse(item)
+                    val parsed = itemParser(item)
                     if (parsed != null) {
                         result.add(parsed)
                     }
@@ -1428,17 +1359,17 @@ class Helpers {
         }
 
                 @NonNull
-        fun <T> parseList(arr: Array<String>?, index: Int, itemParser: Parser<T>): MutableList<T> {
+        fun <T> parseList(arr: Array<String>?, index: Int, itemParser: (String?) -> T?): MutableList<T> {
             return parseList(ARRAY_DELIM, parseStr(arr, index), itemParser)
         }
 
                 @NonNull
-        fun <T, K> parseMap(arr: Array<String>?, index: Int, keyParser: Parser<T>, valueParser: Parser<K>): MutableMap<T, K> {
+        fun <T, K> parseMap(arr: Array<String>?, index: Int, keyParser: (String?) -> T?, valueParser: (String?) -> K?): MutableMap<T, K> {
             return parseMap(parseStr(arr, index), keyParser, valueParser)
         }
 
                 @NonNull
-        fun <T, K> parseMap(spec: String?, keyParser: Parser<T>, valueParser: Parser<K>): MutableMap<T, K> {
+        fun <T, K> parseMap(spec: String?, keyParser: (String?) -> T?, valueParser: (String?) -> K?): MutableMap<T, K> {
             val result = HashMap<Any?, Any?>()
 
             if (spec != null) {
@@ -1450,7 +1381,7 @@ class Helpers {
                         continue
                     }
 
-                    result[keyParser.parse(keyValPair[0])] = valueParser.parse(keyValPair[1])
+                    result[keyParser(keyValPair[0])] = valueParser(keyValPair[1])
                 }
             }
 
@@ -1458,16 +1389,16 @@ class Helpers {
             return result as MutableMap<T, K>
         }
 
-                fun <T> parseItem(arr: Array<String>?, index: Int, parser: Parser<T>): T? {
+                fun <T> parseItem(arr: Array<String>?, index: Int, parser: (String?) -> T?): T? {
             return parseItem(arr, index, parser, null)
         }
 
-                fun <T> parseItem(arr: Array<String>?, index: Int, parser: Parser<T>, defaultValue: T?): T? {
+                fun <T> parseItem(arr: Array<String>?, index: Int, parser: (String?) -> T?, defaultValue: T?): T? {
             if (arr == null || arr.size <= index || index < 0) {
                 return defaultValue
             }
 
-            val result = parser.parse(arr[index])
+            val result = parser(arr[index])
             return result ?: defaultValue
         }
 
@@ -1528,7 +1459,11 @@ class Helpers {
             }
 
             if (delim == null || delim.isEmpty()) {
-                return Pattern.compile(Pattern.quote(delim!!)).split(data)
+                val pattern = Regex(Regex.escape(delim!!))
+                if (!pattern.containsMatchIn(data)) {
+                    return arrayOf(data)
+                }
+                return pattern.split(data).dropLastWhile { it.isEmpty() }.toTypedArray()
             }
 
             return splitLiteral(data, delim)
@@ -1584,30 +1519,6 @@ class Helpers {
             return sb.toString()
         }
 
-                fun combineItems(divider: String?, vararg items: Any?): String? {
-            val result = StringBuilder()
-
-            for (item in items) {
-                if (item == null) {
-                    continue
-                }
-
-                val strItem = item.toString()
-
-                if (strItem.isEmpty()) {
-                    continue
-                }
-
-                if (divider == null || result.isEmpty()) {
-                    result.append(strItem)
-                } else {
-                    result.append(divider).append(strItem)
-                }
-            }
-
-            return if (result.isNotEmpty()) result.toString() else null
-        }
-
                 fun openLink(context: Context?, url: String?) {
             val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
             // Fix: Calling startActivity() from outside of an Activity context requires the FLAG_ACTIVITY_NEW_TASK flag
@@ -1635,16 +1546,6 @@ class Helpers {
             val outValue = TypedValue()
             context!!.theme.resolveAttribute(attrName, outValue, true)
             return outValue.resourceId
-        }
-
-                fun <T> firstNonNull(vararg objects: T?): T? {
-            for (obj in objects) {
-                if (obj != null) {
-                    return obj
-                }
-            }
-
-            return null
         }
 
                 fun range(start: Int, end: Int, step: Int): IntArray {
@@ -1738,54 +1639,6 @@ class Helpers {
             return if (hash != -1) Math.abs(hash) else -1
         }
 
-                fun <T> allNulls(items: List<T>?): Boolean {
-            if (items == null || items.isEmpty()) {
-                return true
-            }
-
-            for (item in items) {
-                if (item != null) {
-                    return false
-                }
-            }
-
-            return true
-        }
-
-                fun <T> allNulls(vararg items: T?): Boolean {
-            for (item in items) {
-                if (item != null) {
-                    return false
-                }
-            }
-
-            return true
-        }
-
-                fun <T> anyNull(items: List<T>?): Boolean {
-            if (items == null || items.isEmpty()) {
-                return false
-            }
-
-            for (item in items) {
-                if (item == null) {
-                    return true
-                }
-            }
-
-            return false
-        }
-
-                fun <T> anyNull(vararg items: T?): Boolean {
-            for (item in items) {
-                if (item == null) {
-                    return true
-                }
-            }
-
-            return false
-        }
-
                 fun decode(urlDecoded: String?): String? {
             var result = urlDecoded
             try {
@@ -1828,192 +1681,6 @@ class Helpers {
          * @return removed items (if any) or null (if nothing removed)
          */
                 @Nullable
-        fun <T> removeIf(collection: Collection<T>?, filter: Filter<T>?): MutableList<T>? {
-            if (collection == null || filter == null) {
-                return null
-            }
-
-            var removed: MutableList<T>? = null
-            try {
-                for (next in collection) {
-                    if (filter.test(next)) {
-                        if (removed == null) {
-                            removed = ArrayList()
-                        }
-                        removed.add(next)
-                    }
-                }
-                if (removed != null) {
-                    @Suppress("UNCHECKED_CAST")
-                    (collection as MutableCollection<T>).removeAll(removed)
-                }
-            } catch (e: UnsupportedOperationException) { // read only collection
-                removed = null
-                e.printStackTrace()
-            }
-
-            return removed
-        }
-
-                fun <T> containsIf(collection: Collection<T>?, filter: Filter<T>?): Boolean {
-            if (collection == null || filter == null) {
-                return false
-            }
-
-            for (next in collection) {
-                if (filter.test(next)) {
-                    return true
-                }
-            }
-
-            return false
-        }
-
-                fun <T> filter(collection: Collection<T>?, filter: Filter<T>?): MutableList<T>? {
-            return filter(collection, filter, -1)
-        }
-
-                fun <T> filter(collection: Collection<T>?, filter: Filter<T>?, limit: Int): MutableList<T>? {
-            if (collection == null || filter == null) {
-                return null
-            }
-
-            var result: MutableList<T>? = null
-            var remaining = limit
-            for (next in collection) {
-                if (filter.test(next)) {
-                    if (result == null) {
-                        result = ArrayList()
-                    }
-                    result.add(next)
-                }
-                remaining--
-                if (remaining == 0) {
-                    break
-                }
-            }
-
-            return result
-        }
-
-                @Nullable
-        fun <T> findFirst(collection: Collection<T>?, filter: Filter<T>?): T? {
-            if (collection == null || filter == null) {
-                return null
-            }
-
-            for (next in collection) {
-                if (filter.test(next)) {
-                    return next
-                }
-            }
-
-            return null
-        }
-
-                @Nullable
-        fun <T> findLast(collection: Collection<T>?, filter: Filter<T>?): T? {
-            if (collection == null || filter == null) {
-                return null
-            }
-
-            var result: T? = null
-
-            for (next in collection) {
-                if (filter.test(next)) {
-                    result = next
-                }
-            }
-
-            return result
-        }
-
-                fun <T> indexOfFirst(collection: Collection<T>?, filter: Filter<T>?): Int {
-            if (collection == null || filter == null) {
-                return -1
-            }
-
-            var idx = -1
-
-            for (next in collection) {
-                idx++
-                if (filter.test(next)) {
-                    return idx
-                }
-            }
-
-            return -1
-        }
-
-                fun <T> indexOfLast(collection: Collection<T>?, filter: Filter<T>?): Int {
-            if (collection == null || filter == null) {
-                return -1
-            }
-
-            var idx = -1
-            var lastIdx = -1
-
-            for (next in collection) {
-                idx++
-                if (filter.test(next)) {
-                    lastIdx = idx
-                }
-            }
-
-            return lastIdx
-        }
-
-        /**
-         * Fix duplicated items inside ATV channels etc.
-         */
-                fun <T> removeDuplicates(list: Collection<T>?) {
-            try {
-                val set: Set<T> = LinkedHashSet(list)
-
-                @Suppress("UNCHECKED_CAST")
-                val mutableList = list as MutableCollection<T>
-                mutableList.clear()
-                mutableList.addAll(set)
-            } catch (e: UnsupportedOperationException) { // read only collection
-                e.printStackTrace()
-            }
-        }
-
-                fun <T> get(collection: Collection<T>?, index: Int): T? {
-            if (collection == null) {
-                return null
-            }
-
-            var result: T? = null
-            var idx = 0
-
-            for (item in collection) {
-                if (idx == index) {
-                    result = item
-                    break
-                }
-
-                idx++
-            }
-
-            return result
-        }
-
-                fun <T> get(callable: Callable<T>?): T? {
-            var result: T? = null
-
-            try {
-                result = callable!!.call()
-            } catch (e: Exception) {
-                Log.e(TAG, e.message ?: e.toString())
-            }
-
-            return result
-        }
-
-        /**
-         * Binary values check utility
-         */
                 fun check(origin: Int, vararg values: Int): Boolean {
             var combined = 0
 
@@ -2063,33 +1730,9 @@ class Helpers {
             return items[getRandomNumber(0, items.size - 1)]
         }
 
-                fun <T : Comparable<T>> sortNatural(stringArray: Array<T>): Array<T> {
-            Arrays.sort(stringArray) { a, b -> a.compareTo(b) }
-            return stringArray
-        }
-
-        /**
-         * Implementing Fisher–Yates shuffle
-         */
-                fun <T> shuffleArray(arr: Array<T>?): Array<T>? {
-            if (arr == null || arr.isEmpty()) {
-                return arr
-            }
-
-            for (i in arr.size - 1 downTo 1) {
-                val index = getRandom().nextInt(i + 1)
-                // Simple swap
-                val item = arr[index]
-                arr[index] = arr[i]
-                arr[i] = item
-            }
-
-            return arr
-        }
-
                 fun getRandom(): Random {
             if (sRandom == null) {
-                sRandom = Random()
+                sRandom = Random.Default
             }
 
             return sRandom!!
@@ -2103,69 +1746,23 @@ class Helpers {
             )
         }
 
-                fun join(delim: CharSequence?, vararg elements: CharSequence?): String? {
-            if (delim == null) {
-                return null
-            }
-
-            val builder = StringBuilder()
-
-            for (element in elements) {
-                if (element == null || element.isEmpty()) {
-                    continue
-                }
-
-                if (builder.isNotEmpty()) {
-                    builder.append(delim)
-                }
-
-                builder.append(element)
-            }
-
-            return builder.toString()
-        }
-
-                fun <T> join(delim: CharSequence?, elements: List<T>?, transform: Transform<T>?): String? {
-            if (delim == null || elements == null) {
-                return null
-            }
-
-            val builder = StringBuilder()
-
-            for (element in elements) {
-                if (element == null) {
-                    continue
-                }
-
-                if (builder.isNotEmpty()) {
-                    builder.append(delim)
-                }
-
-                builder.append(transform!!.run(element))
-            }
-
-            return builder.toString()
-        }
-
         /**
          * https://developer.amazon.com/docs/fire-tv/implement-voiceview-accessibility-features-fire-os.html
          */
                 fun describedBy(view: View?, vararg ids: Int?) {
-            if (Build.VERSION.SDK_INT >= 19) {
-                // You can set extras on a button which is described by some
-                // static text elsewhere on the screen as follows.
-                view!!.setAccessibilityDelegate(object : View.AccessibilityDelegate() {
-                    override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
-                        super.onInitializeAccessibilityNodeInfo(host, info)
-                        val args = arrayOfNulls<Any?>(ids.size)
-                        for (i in ids.indices) {
-                            args[i] = ids[i]
-                        }
-                        info.extras.putString("com.amazon.accessibility.describedBy", merge(" ", *args))
-                        info.isEnabled = host.isEnabled
+            // You can set extras on a button which is described by some
+            // static text elsewhere on the screen as follows.
+            view!!.setAccessibilityDelegate(object : View.AccessibilityDelegate() {
+                override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
+                    super.onInitializeAccessibilityNodeInfo(host, info)
+                    val args = arrayOfNulls<Any?>(ids.size)
+                    for (i in ids.indices) {
+                        args[i] = ids[i]
                     }
-                })
-            }
+                    info.extras.putString("com.amazon.accessibility.describedBy", merge(" ", *args))
+                    info.isEnabled = host.isEnabled
+                }
+            })
         }
 
         /**
@@ -2331,28 +1928,23 @@ class Helpers {
             return appProcessInfo.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
         }
 
-                fun findAll(data: String?, pattern: Pattern?): MutableList<String>? {
+                fun findAll(data: String?, pattern: Regex?): MutableList<String>? {
             if (data == null) {
                 return null
             }
 
-            var result: MutableList<String>? = null
-            val matcher = pattern!!.matcher(data)
+            val result = ArrayList<String>()
 
-            while (matcher.find()) {
-                if (result == null) {
-                    result = ArrayList()
-                }
-
-                result.add(matcher.group())
+            for (match in pattern!!.findAll(data)) {
+                result.add(match.value)
             }
 
-            return result
+            return if (result.isEmpty()) null else result
         }
 
                 fun <T> concat(first: T, vararg rest: T): Array<T> {
             @Suppress("UNCHECKED_CAST")
-            var result = Arrays.copyOf(rest, rest.size + 1) as Array<T>
+            var result = rest.copyOf(rest.size + 1) as Array<T>
             System.arraycopy(result, 0, result, 1, rest.size)
             result[0] = first
             return result
@@ -2366,20 +1958,6 @@ class Helpers {
             }
 
             return null
-        }
-
-                fun <F, T> map(input: List<F>?, mapper: Mapper<F, T>?): MutableList<T>? {
-            if (input == null) {
-                return null
-            }
-
-            val result = ArrayList<T?>()
-            for (item in input) {
-                result.add(mapper!!.map(item))
-            }
-
-            @Suppress("UNCHECKED_CAST")
-            return result as MutableList<T>
         }
 
                 fun <T> move(array: Array<T>?, from: Int, to: Int) {
@@ -2413,10 +1991,6 @@ class Helpers {
                 return 1
             }
             return name1.compareTo(name2, ignoreCase = true)
-        }
-
-                fun isNullOrEmpty(collection: Collection<*>?): Boolean {
-            return collection == null || collection.isEmpty()
         }
 
                 fun containsIgnoreCase(@NonNull collection: Collection<String>?, value: String?): Boolean {

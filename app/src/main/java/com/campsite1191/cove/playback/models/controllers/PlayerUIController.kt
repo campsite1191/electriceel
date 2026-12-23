@@ -55,9 +55,7 @@ import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.KeyHelpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
-import java.util.Collections
 import java.util.Locale
-import java.util.regex.Pattern
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 
@@ -383,7 +381,7 @@ open class PlayerUIController : BasePlayerController() {
      */
     private fun createSubtitleOptions(isAuto: Boolean): MutableList<OptionItem>? {
         val allFormats = getPlayer()!!.getSubtitleFormats()
-        val formats = Helpers.filter(allFormats) { value -> value.isDefault || SubtitleTrack.isAuto(value.language) == isAuto }
+        val formats = allFormats?.filter { value -> value.isDefault || SubtitleTrack.isAuto(value.language) == isAuto }?.toMutableList()
         reorderSubtitles(formats)
         val onPicked = OptionCallback { option ->
             val format = UiOptionItem.toFormat(option)!!
@@ -424,7 +422,7 @@ open class PlayerUIController : BasePlayerController() {
                 continue
             }
 
-            val language = AUTO_NAME_SUFFIX.matcher(formatTitle).replaceFirst("")
+            val language = AUTO_NAME_SUFFIX.replaceFirst(formatTitle, "")
             val title = getContext()!!.getString(R.string.subtitle_auto_dub, if (language.isEmpty()) formatTitle else language)
             options[i] = UiOptionItem.from(format, title, format.isSelected, onPicked)
         }
@@ -586,7 +584,7 @@ open class PlayerUIController : BasePlayerController() {
             }
         }
 
-        Collections.sort(titles)
+        titles.sort()
 
         return titles
     }
@@ -750,9 +748,9 @@ open class PlayerUIController : BasePlayerController() {
             if (action == VideoMenuCallback.ACTION_REMOVE_FROM_PLAYLIST
                 || action == VideoMenuCallback.ACTION_REMOVE || action == VideoMenuCallback.ACTION_HIDE
             ) {
-                val id = itemGroup.getId()
+                val id = itemGroup.id
                 val group = VideoGroup.from(videoItem)
-                group.setId(id)
+                group.id = id
                 player.removeSuggestions(group)
             } else if (action == VideoMenuCallback.ACTION_ADD_TO_QUEUE
                 || action == VideoMenuCallback.ACTION_REMOVE_FROM_QUEUE
@@ -762,12 +760,12 @@ open class PlayerUIController : BasePlayerController() {
                 val id = title.hashCode()
                 val newItem = videoItem.copy()
                 val group = VideoGroup.from(newItem, 0)
-                group.setTitle(title)
-                group.setId(id)
+                group.title = title
+                group.id = id
                 group.setType(MediaGroup.TYPE_PLAYBACK_QUEUE)
                 newItem.setGroup(group)
                 if (action == VideoMenuCallback.ACTION_PLAY_NEXT) {
-                    group.setAction(VideoGroup.ACTION_PREPEND)
+                    group.action = VideoGroup.ACTION_PREPEND
                 }
                 if (action == VideoMenuCallback.ACTION_REMOVE_FROM_QUEUE) {
                     player.removeSuggestions(group)
@@ -921,7 +919,7 @@ open class PlayerUIController : BasePlayerController() {
 
         val dialogPresenter = getAppDialogPresenter()
 
-        val title = String.format("%s - %s", video.getTitleFull(), video.getAuthor())
+        val title = String.format("%s - %s", video.getTitleFull(), video.displayAuthor())
 
         dialogPresenter.appendLongTextCategory(title, UiOptionItem.from(description))
 
@@ -976,7 +974,7 @@ open class PlayerUIController : BasePlayerController() {
 
         dialogPresenter.appendRadioCategory(getContext()!!.getString(R.string.action_timestamps), options)
 
-        dialogPresenter.showDialog(video.getTitle())
+        dialogPresenter.showDialog(video.displayTitle())
     }
 
     /**
@@ -1016,7 +1014,7 @@ open class PlayerUIController : BasePlayerController() {
 
         dialogPresenter.appendStringsCategory(getContext()!!.getString(R.string.action_video_links), options)
 
-        dialogPresenter.showDialog(video.getTitle())
+        dialogPresenter.showDialog(video.displayTitle())
     }
 
     private fun onSearchClicked() {
@@ -1458,7 +1456,7 @@ open class PlayerUIController : BasePlayerController() {
         }
 
         video.isSubscribed = buttonState == PlayerUI.BUTTON_OFF
-        SubscriptionsEntryPoint.from(getContext()).onSubscriptionChanged(video.channelId, video.getAuthor(), video.isSubscribed)
+        SubscriptionsEntryPoint.from(getContext()).onSubscriptionChanged(video.channelId, video.displayAuthor(), video.isSubscribed)
         syncCollaboratorSubscription(video)
         getPlayer()?.setButtonState(R.id.action_subscribe, if (buttonState == PlayerUI.BUTTON_OFF) PlayerUI.BUTTON_ON else PlayerUI.BUTTON_OFF)
     }
@@ -1760,9 +1758,8 @@ open class PlayerUIController : BasePlayerController() {
         /**
          * Of "English (auto-generated)", YouTube's last parenthesis (half or full width, e.g. "英语（自动生成）"): the language's name left
          */
-        private val AUTO_NAME_SUFFIX = Pattern.compile("\\s*[(（][^()（）]*[)）]\\s*$")
+        private val AUTO_NAME_SUFFIX = Regex("\\s*[(（][^()（）]*[)）]\\s*$")
 
-        @JvmStatic
         @VisibleForTesting
         fun markTentative(@Nullable options: List<OptionItem>?, lookup: BusyState?) {
             if (options == null) {

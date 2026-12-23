@@ -91,7 +91,7 @@ class YouTubeMediaItemService private constructor() : MediaItemService {
          * take the id
          */
         private fun canonicalChannelId(channelId: String?): String? {
-            return Helpers.firstNonNull(UtilsService.canonicalChannelId(channelId), channelId)
+            return UtilsService.canonicalChannelId(channelId) ?: channelId
         }
 
         private fun syncItem(item: MediaItem?, metadata: MediaItemMetadata?) {

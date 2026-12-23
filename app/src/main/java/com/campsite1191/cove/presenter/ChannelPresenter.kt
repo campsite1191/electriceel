@@ -28,7 +28,6 @@ import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.view.ChannelView
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.util.ArrayList
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Job
@@ -135,7 +134,7 @@ class ChannelPresenter @Inject constructor(
             return
         }
 
-        Log.d(TAG, "onScrollEnd: Group title: " + group.getTitle())
+        Log.d(TAG, "onScrollEnd: Group title: " + group.title)
 
         continueGroup(group)
     }
@@ -178,7 +177,7 @@ class ChannelPresenter @Inject constructor(
 
         val subscribe = !isSubscribed
         setSubscribed(subscribe)
-        SubscriptionsEntryPoint.from(context).onSubscriptionChanged(channelId, mChannel?.getAuthor(), subscribe)
+        SubscriptionsEntryPoint.from(context).onSubscriptionChanged(channelId, mChannel?.displayAuthor(), subscribe)
 
         Coroutines.disposeActions(mSubscribeAction)
         mSubscribeAction = Coroutines.execute(
@@ -278,7 +277,7 @@ class ChannelPresenter @Inject constructor(
             return
         }
 
-        Log.d(TAG, "continueGroup: start continue group: " + group.getTitle())
+        Log.d(TAG, "continueGroup: start continue group: " + group.title)
 
         if (showLoading) {
             view!!.showProgressBar(true)
@@ -331,9 +330,10 @@ class ChannelPresenter @Inject constructor(
 
         val rowName = context!!.getString(rowNameResId)
 
-        val group = Helpers.removeIf(mediaGroups) { value -> rowName == value.title }
+        val group = mediaGroups.filter { value -> rowName == value.title }
+        mediaGroups.removeAll(group)
 
-        if (group != null) {
+        if (group.isNotEmpty()) {
             mediaGroups.addAll(0, group)
         }
     }
@@ -401,9 +401,9 @@ class ChannelPresenter @Inject constructor(
                                 }
 
                                 val replace = VideoGroup.from(mediaGroup)
-                                replace.setId(144)
-                                replace.setPosition(0)
-                                replace.setAction(VideoGroup.ACTION_REPLACE)
+                                replace.id = 144
+                                replace.position = 0
+                                replace.action = VideoGroup.ACTION_REPLACE
                                 view!!.update(replace)
                                 // getView().setPosition(1);
                                 mSortIdx = tempIdx
@@ -434,9 +434,9 @@ class ChannelPresenter @Inject constructor(
                     return@subscribe
                 }
 
-                update.setId(112)
-                update.setPosition(0)
-                update.setAction(VideoGroup.ACTION_REPLACE)
+                update.id = 112
+                update.position = 0
+                update.action = VideoGroup.ACTION_REPLACE
                 view!!.update(update)
                 view!!.setPosition(1)
             },

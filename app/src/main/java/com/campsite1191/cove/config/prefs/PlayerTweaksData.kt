@@ -9,7 +9,6 @@ import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.util.helpers.Helpers
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.util.Collections
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -228,7 +227,7 @@ class PlayerTweaksData @Inject constructor(
      */
     fun getPlayerButtonsOrder(player: Int): List<Long> {
         val order = playerButtonsOrder[player]
-        return Collections.unmodifiableList(if (order.isEmpty()) PlayerButtons.getButtons(player) else order)
+        return if (order.isEmpty()) PlayerButtons.getButtons(player) else order.toList()
     }
 
     /**
@@ -646,7 +645,7 @@ class PlayerTweaksData @Inject constructor(
         isProfileLevelCheckSkipped = Helpers.parseBoolean(split, 3, false)
         isSWDecoderForced = Helpers.parseBoolean(split, 4, false)
         // TextureView could fix ExoPlayer crashes on older Android
-        mIsTextureViewEnabled = Helpers.parseBoolean(split, 5, VERSION.SDK_INT <= 19)
+        mIsTextureViewEnabled = Helpers.parseBoolean(split, 5, false)
         // Need to be enabled (?) on older version of ExoPlayer (e.g. 2.10.6).
         // It's because there's no tweaks for modern devices.
         isSetOutputSurfaceWorkaroundEnabled = Helpers.parseBoolean(split, 7, true)
@@ -823,90 +822,65 @@ class PlayerTweaksData @Inject constructor(
         const val PLAYER_DATA_SOURCE_OKHTTP = 1
         const val PLAYER_DATA_SOURCE_CRONET = 2
 
-        @JvmField
         val PLAYER_BUTTON_SEARCH = 1 shl 1
 
         // public static final int PLAYER_BUTTON_SCREEN_OFF = 1 << 3;
-        @JvmField
         val PLAYER_BUTTON_PLAYBACK_QUEUE = 1 shl 4
 
-        @JvmField
         val PLAYER_BUTTON_VIDEO_SPEED = 1 shl 5
 
-        @JvmField
         val PLAYER_BUTTON_OPEN_CHANNEL = 1 shl 7
 
-        @JvmField
         val PLAYER_BUTTON_SUBTITLES = 1 shl 8
 
-        @JvmField
         val PLAYER_BUTTON_SUBSCRIBE = 1 shl 9
 
-        @JvmField
         val PLAYER_BUTTON_LIKE = 1 shl 10
 
-        @JvmField
         val PLAYER_BUTTON_DISLIKE = 1 shl 11
 
-        @JvmField
         val PLAYER_BUTTON_ADD_TO_PLAYLIST = 1 shl 12
 
-        @JvmField
         val PLAYER_BUTTON_PLAY_PAUSE = 1 shl 13
 
-        @JvmField
         val PLAYER_BUTTON_REPEAT_MODE = 1 shl 14
 
-        @JvmField
         val PLAYER_BUTTON_NEXT = 1 shl 15
 
-        @JvmField
         val PLAYER_BUTTON_PREVIOUS = 1 shl 16
 
-        @JvmField
         val PLAYER_BUTTON_HIGH_QUALITY = 1 shl 17
 
-        @JvmField
         val PLAYER_BUTTON_VIDEO_INFO = 1 shl 18
 
-        @JvmField
         val PLAYER_BUTTON_SEEK_INTERVAL = 1 shl 20
 
-        @JvmField
         val PLAYER_BUTTON_CHAT = 1 shl 22
 
-        @JvmField
         val PLAYER_BUTTON_SOUND_OFF = 1 shl 25
 
-        @JvmField
         val PLAYER_BUTTON_AFR = 1 shl 26
 
-        @JvmField
         val PLAYER_BUTTON_NEXT_FRAME = 1 shl 28
 
-        @JvmField
         val PLAYER_BUTTON_TIMESTAMPS = 1 shl 29
 
         // NOTE: 1 << 30 marks the old format (see updateDefaultValues). 1 << 3 may still be on in the old values. 1 << 31 is the sign. So
         // the buttons after 1 << 29 are in the second field, from 1L << 32 (see PLAYER_BUTTONS2_DATA).
-        @JvmField
         val PLAYER_BUTTON_VIDEO_LINKS = 1L shl 32
 
         /**
          * Turns the auto-hide of the top right corner clocks on or off for the video playing (see PlayerUIController). Turned on and
          * off in Time options too, not on by default. Shown only while one of the corner clocks is.
          */
-        @JvmField
         val PLAYER_BUTTON_CLOCKS = 1L shl 33
 
         /**
          * Turns the video track off and on (see PlayerUIController#applyAudioOnly): its formats aren't downloaded while it's off. Not on by
          * default.
          */
-        @JvmField
         val PLAYER_BUTTON_AUDIO_ONLY = 1L shl 34
 
-        @JvmField
         val PLAYER_BUTTON_DEFAULT: Long = (
             PLAYER_BUTTON_SEARCH or PLAYER_BUTTON_VIDEO_SPEED
                 or PLAYER_BUTTON_OPEN_CHANNEL or PLAYER_BUTTON_SUBTITLES or PLAYER_BUTTON_PLAY_PAUSE or PLAYER_BUTTON_HIGH_QUALITY

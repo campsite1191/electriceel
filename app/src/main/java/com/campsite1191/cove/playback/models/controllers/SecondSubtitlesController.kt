@@ -23,16 +23,12 @@ import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
-import com.campsite1191.cove.util.querystringparser.UrlQueryStringFactory
 import com.campsite1191.cove.view.PlaybackView
 import java.io.IOException
 import java.text.Collator
-import java.util.ArrayList
-import java.util.Collections
-import java.util.LinkedHashMap
 import java.util.Locale
-import java.util.regex.Pattern
 import kotlinx.coroutines.Job
+import okhttp3.HttpUrl.Companion.toHttpUrl
 
 /**
  * Second subtitles, in another language, shown under the subtitles the player shows (see SecondSubtitles, SecondSubtitlesData):
@@ -252,7 +248,7 @@ class SecondSubtitlesController : BasePlayerController(), OnDataChange {
         private const val PARAM_LANGUAGE = "lang"
 
         // E.g. " (auto-generated)" after the language of automatic captions
-        private val AUTO_PATTERN = Pattern.compile(" \\(.*\\)$")
+        private val AUTO_PATTERN = Regex(" \\(.*\\)$")
 
         // After the name of automatic captions and translations (see TranslatedCaptionTrack#TRANSLATE_MARKER)
         private const val MARKER = "*"
@@ -380,7 +376,7 @@ class SecondSubtitlesController : BasePlayerController(), OnDataChange {
 
             val result = ArrayList(languages.values)
             val collator = Collator.getInstance()
-            Collections.sort(result) { language1, language2 -> collator.compare(language1.name, language2.name) }
+            result.sortWith { language1, language2 -> collator.compare(language1.name, language2.name) }
 
             return result
         }
@@ -440,15 +436,15 @@ class SecondSubtitlesController : BasePlayerController(), OnDataChange {
          * TranslatedCaptionTrack#getBaseUrl), it's the file itself.
          */
         private fun translate(url: String, language: String): String {
-            val query = UrlQueryStringFactory.parse(url)
-            val ownLanguage = query.get(PARAM_LANGUAGE)
-            query.remove(PARAM_TRANSLATED)
+            val query = url.toHttpUrl()
+            val ownLanguage = query.queryParameter(PARAM_LANGUAGE)
+            val builder = query.newBuilder().removeAllQueryParameters(PARAM_TRANSLATED)
 
             if (!isSameLanguage(ownLanguage, language)) {
-                query.set(PARAM_TRANSLATED, language)
+                builder.setQueryParameter(PARAM_TRANSLATED, language)
             }
 
-            return query.toString()
+            return builder.build().toString()
         }
 
         /**
@@ -477,7 +473,7 @@ class SecondSubtitlesController : BasePlayerController(), OnDataChange {
             }
 
             if (TYPE_ASR == subtitle.type && !isTranslation(subtitle)) {
-                name = AUTO_PATTERN.matcher(name).replaceFirst("")
+                name = AUTO_PATTERN.replaceFirst(name, "")
             }
 
             return name.trim()

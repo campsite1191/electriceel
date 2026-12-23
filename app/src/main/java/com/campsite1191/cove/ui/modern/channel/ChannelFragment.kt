@@ -470,11 +470,11 @@ class ChannelFragment : Fragment(), ChannelView {
             return
         }
 
-        name.setText(Helpers.firstNonNull(channel.getAuthor(), channel.getTitle()))
+        name.setText(channel.displayAuthor() ?: channel.displayTitle())
         info.text = channel.subscriberCount
         info.visibility = if (TextUtils.isEmpty(channel.subscriberCount)) View.GONE else View.VISIBLE
 
-        loadAvatar(channel.getCardImageUrl())
+        loadAvatar(channel.preferredImageUrl())
     }
 
     /**

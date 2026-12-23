@@ -11,8 +11,9 @@ import com.campsite1191.cove.media.youtubeapi.auth.V2.AuthService
 import com.campsite1191.cove.media.youtubeapi.service.YouTubeSignInService
 import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.misc.WeakHashSet
 import com.campsite1191.cove.util.prefs.GlobalPreferences
+import java.util.Collections
+import java.util.WeakHashMap
 import kotlinx.coroutines.flow.Flow
 
 class YouTubeAccountManager private constructor(signInService: YouTubeSignInService) {
@@ -105,7 +106,7 @@ class YouTubeAccountManager private constructor(signInService: YouTubeSignInServ
 
     private val mSignInService: YouTubeSignInService = signInService
 
-    private val mListeners: WeakHashSet<OnAccountChange> = WeakHashSet()
+    private val mListeners: MutableSet<OnAccountChange> = Collections.newSetFromMap(WeakHashMap())
 
     /**
      * In the same order on every device and every start (see AccountList)
@@ -298,12 +299,8 @@ class YouTubeAccountManager private constructor(signInService: YouTubeSignInServ
     }
 
     fun addOnAccountChange(listener: OnAccountChange?) {
-        if (!mListeners.contains(listener)) {
-            if (listener is MediaServicePrefs) {
-                mListeners.add(0, listener)
-            } else {
-                mListeners.add(listener)
-            }
+        if (listener != null) {
+            synchronized(mListeners) { mListeners.add(listener) }
         }
     }
 
@@ -386,7 +383,11 @@ class YouTubeAccountManager private constructor(signInService: YouTubeSignInServ
         val account = getSelectedAccount()
 
         // Fix sign in bug
-        mListeners.forEach { listener ->
+        val listeners = synchronized(mListeners) {
+            mListeners.sortedBy { if (it is MediaServicePrefs) 0 else 1 }
+        }
+
+        listeners.forEach { listener ->
             if (listener is MediaServicePrefs) {
                 listener.onAccountChanged(account)
             } else {

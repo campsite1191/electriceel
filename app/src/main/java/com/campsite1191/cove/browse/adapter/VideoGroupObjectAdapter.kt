@@ -4,9 +4,9 @@ import androidx.annotation.Nullable
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.util.helpers.Helpers
-import com.campsite1191.cove.util.misc.WeakHashSet
 import java.util.Collections
 import java.util.IdentityHashMap
+import java.util.WeakHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**
@@ -40,7 +40,7 @@ open class VideoGroupObjectAdapter(videoGroup: VideoGroup? = null) {
     private var onFiltered: Runnable? = null
 
     init {
-        adapterRegistry.add(this)
+        synchronized(adapterRegistry) { adapterRegistry.add(this) }
 
         if (videoGroup != null) {
             add(videoGroup)
@@ -102,7 +102,7 @@ open class VideoGroupObjectAdapter(videoGroup: VideoGroup? = null) {
             return
         }
 
-        if (group.getAction() == VideoGroup.ACTION_PREPEND) {
+        if (group.action == VideoGroup.ACTION_PREPEND) {
             prepend(group) // add at the begin of the existing group
         } else {
             append(group) // add at the end of the the existing group
@@ -384,9 +384,9 @@ open class VideoGroupObjectAdapter(videoGroup: VideoGroup? = null) {
     }
 
     fun removeAuthor(group: VideoGroup) {
-        val author = group.videos[0].getAuthor() // assume same author
-        val result = Helpers.filter(videoItems) { video -> Helpers.equals(author, video.author) }
-        if (result != null) {
+        val author = group.videos[0].displayAuthor() // assume same author
+        val result = videoItems.filter { video -> Helpers.equals(author, video.author) }
+        if (result.isNotEmpty()) {
             remove(VideoGroup.from(result))
         }
     }
@@ -415,33 +415,44 @@ open class VideoGroupObjectAdapter(videoGroup: VideoGroup? = null) {
     }
 
     private fun notifyOtherAdapters(group: VideoGroup, type: Int) {
-        adapterRegistry.forEach { adapter ->
-            if (adapter === this || adapter.isEmpty()) {
-                return@forEach
-            }
+        if (isNotifyingOtherAdapters) {
+            return
+        }
 
-            val groups = adapter.allGroups
+        isNotifyingOtherAdapters = true
+        try {
+            val adapters = synchronized(adapterRegistry) { adapterRegistry.toList() }
 
-            if (groups.isEmpty()) {
-                return@forEach
-            }
-
-            val lastGroup = groups[groups.size - 1]
-            val adapterFound = lastGroup.getId() == group.getId()
-
-            if (adapterFound) {
-                when (type) {
-                    TYPE_ADD -> adapter.add(group)
-                    TYPE_REMOVE -> adapter.remove(group)
-                    TYPE_SYNC -> adapter.sync(group)
+            for (adapter in adapters) {
+                if (adapter === this || adapter.isEmpty()) {
+                    continue
                 }
-                adapterRegistry.stopForEach()
+
+                val groups = adapter.allGroups
+
+                if (groups.isEmpty()) {
+                    continue
+                }
+
+                val lastGroup = groups[groups.size - 1]
+
+                if (lastGroup.id == group.id) {
+                    when (type) {
+                        TYPE_ADD -> adapter.add(group)
+                        TYPE_REMOVE -> adapter.remove(group)
+                        TYPE_SYNC -> adapter.sync(group)
+                    }
+                    break
+                }
             }
+        } finally {
+            isNotifyingOtherAdapters = false
         }
     }
 
     companion object {
-        private val adapterRegistry = WeakHashSet<VideoGroupObjectAdapter>()
+        private val adapterRegistry: MutableSet<VideoGroupObjectAdapter> = Collections.newSetFromMap(WeakHashMap())
+        private var isNotifyingOtherAdapters = false
         private const val TYPE_ADD = 0
         private const val TYPE_REMOVE = 1
         private const val TYPE_SYNC = 2
@@ -454,7 +465,7 @@ open class VideoGroupObjectAdapter(videoGroup: VideoGroup? = null) {
          * @return the groups of the cards
          */
                 fun refilterAll(@Nullable kept: Video?): List<VideoGroup> {
-            val adapters = adapterRegistry.asList()
+            val adapters = synchronized(adapterRegistry) { adapterRegistry.toList() }
             // A group may be in two adapters at once (see notifyOtherAdapters): applied once, for both. Null: no filter looks at it.
             val marksChanged: MutableMap<VideoGroup, Set<Video>?> = IdentityHashMap()
 

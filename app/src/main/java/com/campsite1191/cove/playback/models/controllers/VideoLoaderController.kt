@@ -35,10 +35,7 @@ import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 import com.campsite1191.cove.util.helpers.DateHelper
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
-import java.util.Collections
-import java.util.HashMap
-import java.util.HashSet
-import java.util.Random
+import kotlin.random.Random
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -359,7 +356,7 @@ open class VideoLoaderController : BasePlayerController() {
             return
         }
 
-        loadVideo(Helpers.firstNonNull(mPendingVideo, getVideo()))
+        loadVideo(mPendingVideo ?: getVideo())
         updateRepeatButton()
         mPendingVideo = null
     }
@@ -1766,10 +1763,7 @@ open class VideoLoaderController : BasePlayerController() {
                 // The first video of its list or channel: stops after it
             }
             PlayerConstants.PLAYBACK_MODE_ONE -> {
-                if (Build.VERSION.SDK_INT <= 19) {
-                    // Fix frozen image on Android 4
-                    restartEngine(REASON_REPEAT)
-                } else if (!getPlayer()!!.containsMedia()) {
+                if (!getPlayer()!!.containsMedia()) {
                     // An error ended it (see ErrorFixerController): a seek doesn't play an idle player. Reloaded from its start.
                     getStateService().save(State(video, 0L, getPlayer()!!.getDurationMs(), getPlayer()!!.getSpeed()))
                     reloadVideo(REASON_REPEAT)
@@ -1856,7 +1850,7 @@ open class VideoLoaderController : BasePlayerController() {
 
         Coroutines.disposeActions(mMusicAutoplayAction)
         mMusicAutoplayAction = Coroutines.execute(
-            VideoCategoryEntryPoint.from(getContext()).resolveVideos(Collections.singletonList(next?.videoId)),
+            VideoCategoryEntryPoint.from(getContext()).resolveVideos(listOf(next?.videoId)),
             null,
             { onNextVideoResolved(video, isEnded, playbackMode) },
             { onNextVideoResolved(video, isEnded, playbackMode) }
@@ -2030,7 +2024,7 @@ open class VideoLoaderController : BasePlayerController() {
 
         // Not disposed with the video: the categories are kept for later
         Coroutines.execute(
-            VideoCategoryEntryPoint.from(getContext()).resolveVideos(Collections.singletonList(item.videoId)),
+            VideoCategoryEntryPoint.from(getContext()).resolveVideos(listOf(item.videoId)),
             {
                 if (current != getVideo()) {
                     return@execute
@@ -2357,7 +2351,7 @@ open class VideoLoaderController : BasePlayerController() {
     private fun getShufflePlaylistId(video: Video): String? {
         val playlistId = video.playlistInfo?.playlistId
 
-        return playlistId ?: video.getPlaylistId()
+        return playlistId ?: video.resolvedPlaylistId()
     }
 
     /**
@@ -2538,7 +2532,7 @@ open class VideoLoaderController : BasePlayerController() {
     }
 
         private val TAG = VideoLoaderController::class.java.simpleName
-        private val sRandom = Random()
+        private val sRandom = Random.Default
 
         /**
          * A live stream a client answered OK for with nothing to play it from: the clients tried for it, one after another, before it's

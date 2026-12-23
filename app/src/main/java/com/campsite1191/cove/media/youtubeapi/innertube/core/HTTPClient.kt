@@ -11,10 +11,10 @@ import com.campsite1191.cove.media.youtubeapi.innertube.utils.CLIENTS
 import com.campsite1191.cove.media.youtubeapi.innertube.utils.CLIENT_NAME_IDS
 import com.campsite1191.cove.media.youtubeapi.innertube.utils.SUPPORTED_CLIENTS
 import com.campsite1191.cove.media.youtubeapi.innertube.utils.URLS
-import com.campsite1191.cove.util.querystringparser.UrlEncodedQueryString
 import kotlin.collections.get
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import retrofit2.Call
 import retrofit2.http.Body
 import retrofit2.http.HeaderMap
@@ -38,10 +38,10 @@ internal class HTTPClient(val session: Session) {
 
         val requestHeaders = init.headers
 
-        val requestUrl = UrlEncodedQueryString.parse(url)
-
-        requestUrl.set("prettyPrint", "false")
-        requestUrl.set("alt", "json")
+        val requestUrl = url.toHttpUrl().newBuilder()
+            .setQueryParameter("prettyPrint", "false")
+            .setQueryParameter("alt", "json")
+            .build()
 
         setupCommonHeaders(requestHeaders, session, url.toUri())
 

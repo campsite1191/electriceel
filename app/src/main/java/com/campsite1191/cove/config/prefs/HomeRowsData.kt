@@ -8,7 +8,6 @@ import com.campsite1191.cove.config.prefs.AppPrefs.ProfileChangeListener
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.util.helpers.Helpers
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.util.function.Function
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -203,7 +202,7 @@ class HomeRowsData @Inject constructor(
             return
         }
 
-        Helpers.removeIf(rows) { row -> row.type == Row.TYPE_KIND }
+        rows.removeAll { row -> row.type == Row.TYPE_KIND }
 
         persistState()
     }
@@ -318,7 +317,7 @@ class HomeRowsData @Inject constructor(
      * @param canonicalId the group's id now, from any id it had; null when no group has it
      */
     @Synchronized
-    fun normalizeChannelGroupIds(canonicalId: Function<String, String>) {
+    fun normalizeChannelGroupIds(canonicalId: (String) -> String?) {
         var isChanged = false
         val result = ArrayList<Row>()
 
@@ -329,7 +328,7 @@ class HomeRowsData @Inject constructor(
                 val groupId = row.channelGroupId
 
                 if (groupId != null) {
-                    val id: String? = canonicalId.apply(groupId)
+                    val id: String? = canonicalId(groupId)
 
                     if (id != null && id != groupId) {
                         normalized = Row.channelGroup(id, row.title)

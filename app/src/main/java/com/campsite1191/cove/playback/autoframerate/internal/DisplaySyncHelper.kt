@@ -10,7 +10,6 @@ import androidx.annotation.VisibleForTesting
 import com.campsite1191.cove.di.AppPrefsEntryPoint
 import com.campsite1191.cove.playback.autoframerate.internal.DisplayHolder.Mode
 import java.util.TreeSet
-import java.util.function.Predicate
 import kotlin.math.abs
 import kotlin.math.max
 
@@ -182,7 +181,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
      * @param isSeamless whether the display switches to a mode seamlessly, null if not known
      */
     @VisibleForTesting
-    fun findCloserMode(modes: List<Mode>, videoFramerate: Float, isSeamless: Predicate<Mode>?): Mode? {
+    fun findCloserMode(modes: List<Mode>, videoFramerate: Float, isSeamless: ((Mode) -> Boolean)?): Mode? {
         val relatedRates = getRateMapping()
 
         val myRate = toRateKey(relatedRates, videoFramerate)
@@ -212,7 +211,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
 
         val first = found[firstIndex]
 
-        if (isSeamless == null || isSeamless.test(first)) {
+        if (isSeamless == null || isSeamless(first)) {
             return first
         }
 
@@ -220,7 +219,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
 
         for (mode in found.subList(firstIndex + 1, found.size)) {
             if (getCadenceError(mode.refreshRate, videoRate) <= firstError + CADENCE_ERROR_TOLERANCE &&
-                getRepeats(mode.refreshRate, videoRate) >= firstRepeats && isSeamless.test(mode)
+                getRepeats(mode.refreshRate, videoRate) >= firstRepeats && isSeamless(mode)
             ) {
                 Log.i(TAG, "Seamless mode $mode instead of $first")
                 return mode
@@ -581,14 +580,14 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
         // FIX: not with it off: 30 fps on 60 Hz stayed at 60 Hz, as the single rate mapping has 60 Hz for 30 fps too. With it off the
         // video's own rate goes first, as before, unless another is seamless (e.g. HDMI QMS). FIX: the mode the display is in isn't
         // one then: Android 12+ says it's seamless (nothing to switch, see UhdHelper#isSeamlessSwitch), and it went first all the same.
-        var isSeamless: Predicate<Mode>? = null
+        var isSeamless: ((Mode) -> Boolean)? = null
 
         if (uhdHelper != null) {
             val seamless = uhdHelper.seamlessSwitchTest
             isSeamless = if (isDoubleRefreshRateEnabled) {
-                Predicate { mode -> UhdHelper.isSameMode(mode, currentMode) || seamless.test(mode) }
+                { mode -> UhdHelper.isSameMode(mode, currentMode) || seamless(mode) }
             } else {
-                Predicate { mode -> !UhdHelper.isSameMode(mode, currentMode) && seamless.test(mode) }
+                { mode -> !UhdHelper.isSameMode(mode, currentMode) && seamless(mode) }
             }
         }
 
@@ -991,21 +990,18 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
          * evenly: 23.976 fps on 24 Hz (0.001, a frame repeated every 42 s) is over it, 23.976 fps on 47.952 Hz (rounding only) under. The
          * debug overlay's too (see AfrStatus).
          */
-        @JvmField
         val MATCH_TOLERANCE = 0.0002f
 
         /**
          * Switches to a mode the display lists but didn't make (still in another mode when the switch timed out) before a video's
          * switch skips it (see getCandidateModes)
          */
-        @JvmField
         val FAILED_SWITCHES_TO_SKIP = 2
 
         /**
          * How long after the player left, or the switch back to the original was asked, the display is taken to be still going back (see
          * saveOriginalState): as long as a switch is waited for
          */
-        @JvmField
         val RESTORE_GUARD_MS = UhdHelper.SET_MODE_TIMEOUT_DELAY_MS.toLong()
 
         /**
@@ -1097,28 +1093,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
          * Check whether device supports mode change. Also shows toast if no
          * @return mode change supported
          */
-                fun supportsDisplayModeChange(): Boolean {
-            var supportedDevice = true
-
-            // We fail for following conditions
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
-                supportedDevice = false
-            } else {
-                when (Build.VERSION.SDK_INT) {
-                    Build.VERSION_CODES.LOLLIPOP, Build.VERSION_CODES.LOLLIPOP_MR1 -> {
-                        if (!isAmazonFireTVDevice()) {
-                            supportedDevice = false
-                        }
-                    }
-                }
-            }
-
-            if (!supportedDevice) {
-                Log.i(TAG, "Device doesn't support display mode change")
-            }
-
-            return supportedDevice
-        }
+                fun supportsDisplayModeChange(): Boolean = true
 
         /**
          * The refresh rates of the modes, e.g. "23.976, 60.000 Hz"

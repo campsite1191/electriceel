@@ -1,7 +1,5 @@
 package com.campsite1191.cove.media.googlecommon.common.locale
 
-import android.os.Build.VERSION
-import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
@@ -38,21 +36,16 @@ class LocaleManager private constructor() {
     private fun initLang() {
         val locale = getLocale()
 
-        if (VERSION.SDK_INT >= 21) {
-            // Use BCP-47 code for language code to get content with correct language.
-            // For example, BCP-47 has zn-CN for simplified Chinese and zh-TW for traditional Chinese.
-            mLang = locale.toLanguageTag()
-        } else {
-            mLang = locale.language
-        }
+        // Use BCP-47 code for language code to get content with correct language.
+        // For example, BCP-47 has zn-CN for simplified Chinese and zh-TW for traditional Chinese.
+        mLang = locale.toLanguageTag()
 
         mCountry = locale.country
     }
 
     private fun initUtcOffset() {
         val tz = TimeZone.getDefault()
-        val now = Date()
-        mOffsetFromUtcMinutes = tz.getOffset(now.time) / 1_000 / 60
+        mOffsetFromUtcMinutes = tz.getOffset(System.currentTimeMillis()) / 1_000 / 60
     }
 
     private fun getLocale(): Locale = Locale.getDefault()

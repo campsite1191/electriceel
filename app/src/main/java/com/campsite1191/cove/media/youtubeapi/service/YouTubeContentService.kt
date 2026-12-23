@@ -29,7 +29,6 @@ import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import com.campsite1191.cove.media.youtubeapi.utils.UtilsService
 import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.helpers.Helpers
-import java.util.Collections
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
@@ -402,7 +401,7 @@ internal class YouTubeContentService private constructor() : ContentService {
             checkSigned()
 
             val firstRow = getBrowseService2().getLikedMusic()
-            emitGroupsPartial(emitter, Collections.singletonList(firstRow))
+            emitGroupsPartial(emitter, listOf(firstRow))
 
             emitGroups(emitter, getBrowseService2().getMusic())
         }
@@ -445,7 +444,7 @@ internal class YouTubeContentService private constructor() : ContentService {
 
                 if (gridChannel is BaseMediaGroup && !gridChannel.isEmpty()) {
                     gridChannel.setTitle(title)
-                    emitGroups(emitter, Collections.singletonList(gridChannel))
+                    emitGroups(emitter, listOf(gridChannel))
                 } else {
                     val channel = getBrowseService2().getChannel(canonicalId, params)
                     emitGroups(emitter, channel)
@@ -586,7 +585,7 @@ internal class YouTubeContentService private constructor() : ContentService {
             }
 
             // A list of rows may have none in a place (see below): the type is a row's that is there, and a page of none ends it
-            val firstGroup = Helpers.findFirst(groups) { group -> group != null }
+            val firstGroup = groups.firstOrNull { group -> group != null }
 
             if (firstGroup == null) {
                 break

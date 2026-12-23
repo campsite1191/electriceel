@@ -22,7 +22,6 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.RectF
-import android.os.Build
 import android.os.Bundle
 import android.util.AttributeSet
 import android.view.MotionEvent
@@ -416,10 +415,6 @@ class SeekBar(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     }
 
     private fun setHotspot(x: Float, y: Float) {
-        if (Build.VERSION.SDK_INT < 21) {
-            return
-        }
-
         val bg = background
         if (bg != null) {
             bg.setHotspot(x, y)

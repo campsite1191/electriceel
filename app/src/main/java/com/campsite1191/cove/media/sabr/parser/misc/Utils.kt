@@ -3,6 +3,7 @@ package com.campsite1191.cove.media.sabr.parser.misc
 import androidx.media3.extractor.ExtractorInput
 import com.campsite1191.cove.util.helpers.Helpers
 import java.io.IOException
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 object Utils {
         fun ticksToMs(timeTicks: Long, timescale: Long): Long {
@@ -26,8 +27,7 @@ object Utils {
 
         fun updateQuery(baseUrl: String?, key: String?, value: Any?): String? {
         if (baseUrl == null || key == null || value == null) return baseUrl
-        val separator = if (baseUrl.contains("?")) "&" else "?"
-        return baseUrl + separator + key + "=" + value
+        return baseUrl.toHttpUrlOrNull()?.newBuilder()?.setQueryParameter(key, value.toString())?.build()?.toString() ?: baseUrl
     }
 
         fun parseHeight(displayName: String?): Int {

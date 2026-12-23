@@ -20,7 +20,6 @@ import com.campsite1191.cove.playback.autoframerate.internal.DisplayHolder.Mode
 import java.lang.ref.WeakReference
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
-import java.util.function.Predicate
 import kotlin.math.abs
 
 // Source: https://developer.amazon.com/docs/fire-tv/4k-apis-for-hdmi-mode-switch.html#amazonextension
@@ -452,26 +451,24 @@ open class UhdHelper(appContext: Context) {
      */
     fun isSeamlessSwitch(target: Mode?): Boolean {
         val test = seamlessSwitchTest
-        return target != null && test.test(target)
+        return target != null && test(target)
     }
 
     /**
      * isSeamlessSwitch for many modes: the display's mode is read once
      */
-    open val seamlessSwitchTest: Predicate<Mode>
+    open val seamlessSwitchTest: (Mode) -> Boolean
         get() {
-            if (Build.VERSION.SDK_INT < 31) {
-                return Predicate { false }
-            }
-
-            val display = currentDisplay ?: return Predicate { false }
+            val display = currentDisplay ?: return { false }
 
             return try {
                 val current = display.mode
-                Predicate { target -> target != null && isSeamlessSwitch(current, target) }
+                val test: (Mode) -> Boolean = { target -> isSeamlessSwitch(current, target) }
+                test
             } catch (e: RuntimeException) { // e.g. IllegalStateException: Unable to locate mode
                 Log.e(TAG, "isSeamlessSwitch: error", e)
-                Predicate { false }
+                val test: (Mode) -> Boolean = { false }
+                test
             }
         }
 
@@ -479,10 +476,6 @@ open class UhdHelper(appContext: Context) {
      * A mode of the display has refresh rates Android says it switches to seamlessly (Android 12+), e.g. with HDMI QMS
      */
     fun hasSeamlessRates(): Boolean {
-        if (Build.VERSION.SDK_INT < 31) {
-            return false
-        }
-
         val display = currentDisplay ?: return false
 
         try {
@@ -567,67 +560,51 @@ open class UhdHelper(appContext: Context) {
     }
 
     companion object {
-        @JvmField
         val version = "v1.1"
 
-        @JvmField
         val MODESWITCH_OVERLAY_ENABLE = "com.amazon.tv.notification.modeswitch_overlay.action.ENABLE"
 
-        @JvmField
         val MODESWITCH_OVERLAY_DISABLE = "com.amazon.tv.notification.modeswitch_overlay.action.DISABLE"
 
-        @JvmField
         val MODESWITCH_OVERLAY_EXTRA_STATE = "com.amazon.tv.notification.modeswitch_overlay.extra.STATE"
 
-        @JvmField
         val MODESWITCH_OVERLAY_STATE_CHANGED = "com.amazon.tv.notification.modeswitch_overlay.action.STATE_CHANGED"
 
-        @JvmField
         val OVERLAY_STATE_DISMISSED = 0
 
         /**
          * Physical height of UHD in pixels
          */
-        @JvmField
         val HEIGHT_UHD = 2160
 
         /**
          * ms to wait for broadcast before declaring timeout.
          */
-        @JvmField
         val SET_MODE_TIMEOUT_DELAY_MS = 15 * 1000
 
         /**
          * ms to wait for Interstitial broadcast before declaring timeout.
          */
-        @JvmField
         val SHOW_INTERSTITIAL_TIMEOUT_DELAY_MS = 2 * 1000
 
         /**
          * Refresh rates closer than this, in Hz, are the same (see [isSameRate])
          */
-        @JvmField
         val RATE_TOLERANCE = 0.01f
 
         /**
          * The NTSC rates, 1000/1001 of the whole ones, as displays report them: calculated, e.g. 47.952 Hz for 48000/1001
          */
-        @JvmField
         val NTSC_24 = 24_000f / 1_001f
 
-        @JvmField
         val NTSC_25 = 25_000f / 1_001f
 
-        @JvmField
         val NTSC_30 = 30_000f / 1_001f
 
-        @JvmField
         val NTSC_48 = 48_000f / 1_001f
 
-        @JvmField
         val NTSC_50 = 50_000f / 1_001f
 
-        @JvmField
         val NTSC_60 = 60_000f / 1_001f
 
         private const val TAG = "UhdHelper"
@@ -751,7 +728,7 @@ open class UhdHelper(appContext: Context) {
          * @return true if the window was given other params: they're taken with its next layout
          */
                 fun setWindowMode(window: Window?, modeId: Int): Boolean {
-            if (window == null || Build.VERSION.SDK_INT < 23) {
+            if (window == null) {
                 return false
             }
 
@@ -772,7 +749,7 @@ open class UhdHelper(appContext: Context) {
          * (e.g. the HDMI link made again). The same id first. 0 if the display doesn't list it.
          */
                 fun findListedModeId(context: Context?, mode: Mode?): Int {
-            if (context == null || mode == null || Build.VERSION.SDK_INT < 23) {
+            if (context == null || mode == null) {
                 return 0
             }
 
@@ -975,25 +952,10 @@ open class UhdHelper(appContext: Context) {
         }
 
                 fun getCurrentMode(context: Context): Mode? {
-            if (Build.VERSION.SDK_INT < 23) {
-                // the results will be higher than using the activity context object or the getWindowManager() shortcut
-                val wm = context.applicationContext.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-                val display = wm.defaultDisplay
+            val display = getCurrentDisplay(context) ?: return null
+            val mode = display.mode
 
-                if (display == null) {
-                    return null
-                }
-
-                val size = Point()
-                display.getSize(size)
-
-                return Mode(0, size.x, size.y, display.refreshRate)
-            } else {
-                val display = getCurrentDisplay(context) ?: return null
-                val mode = display.mode
-
-                return Mode(mode.modeId, mode.physicalWidth, mode.physicalHeight, mode.refreshRate)
-            }
+            return Mode(mode.modeId, mode.physicalWidth, mode.physicalHeight, mode.refreshRate)
         }
 
         private fun getCurrentDisplay(context: Context): Display? {

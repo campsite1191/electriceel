@@ -2,14 +2,13 @@ package com.campsite1191.cove.ui.widgets.marqueetextview
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.os.Build
 import android.util.AttributeSet
 import android.view.View
 import android.widget.TextView
 import com.campsite1191.cove.util.helpers.Helpers
 
 @SuppressLint("AppCompatCustomView")
-class MarqueeTextView @JvmOverloads constructor(
+class MarqueeTextView constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
@@ -41,11 +40,7 @@ class MarqueeTextView @JvmOverloads constructor(
     }
 
     private val speedFieldName: String
-        get() = when {
-            Build.VERSION.SDK_INT > 27 -> "mPixelsPerMs"
-            Build.VERSION.SDK_INT > 21 -> "mPixelsPerSecond"
-            else -> "mScrollUnit"
-        }
+        get() = "mPixelsPerMs"
 
     override fun onLayoutChange(
         v: View, left: Int, top: Int, right: Int, bottom: Int,

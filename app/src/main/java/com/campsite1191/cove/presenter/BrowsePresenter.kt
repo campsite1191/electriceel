@@ -69,10 +69,7 @@ import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.view.BrowseView
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.util.ArrayList
 import java.util.Collections
-import java.util.HashMap
-import java.util.HashSet
 import java.util.IdentityHashMap
 import java.util.Locale
 import java.util.concurrent.Callable
@@ -444,7 +441,7 @@ class BrowsePresenter @Inject constructor(
      * To the top of the sidebar, when it's shown
      */
     private fun moveSection(sectionId: Int) {
-        val section = Helpers.findFirst(mSections) { item -> item.id == sectionId }
+        val section = mSections.firstOrNull { item -> item.id == sectionId }
 
         if (section != null) {
             mSections.remove(section)
@@ -933,7 +930,7 @@ class BrowsePresenter @Inject constructor(
     }
 
     fun renameSection(section: Video) {
-        mSidebarService.renameSection(section.getId(), section.getTitle()!!)
+        mSidebarService.renameSection(section.ensureId(), section.displayTitle()!!)
         updateSections()
     }
 
@@ -1005,7 +1002,7 @@ class BrowsePresenter @Inject constructor(
         }
 
         val newSection = BrowseSection(title.hashCode(), title, BrowseSection.TYPE_ERROR, resId, false, data)
-        Helpers.removeIf(mErrorSections) { section -> section.id == newSection.id }
+        mErrorSections.removeAll { section -> section.id == newSection.id }
         mErrorSections.add(newSection)
         view!!.addSection(0, newSection)
 
@@ -1014,24 +1011,24 @@ class BrowsePresenter @Inject constructor(
 
     private fun appendToSections(title: String, resId: Int, data: ErrorFragmentData) {
         val id = title.hashCode()
-        Helpers.removeIf(mSections) { section -> section.id == id }
+        mSections.removeAll { section -> section.id == id }
         mSections.add(BrowseSection(id, title, BrowseSection.TYPE_ERROR, resId, false, data))
     }
 
     fun unpinItem(item: Video) {
         mSidebarService.removePinnedItem(item)
-        getGeneralData().removeSelectedItem(item.getId())
+        getGeneralData().removeSelectedItem(item.ensureId())
 
         var section: BrowseSection? = null
 
         for (cat in mSections) {
-            if (cat.id == item.getId()) {
+            if (cat.id == item.ensureId()) {
                 section = cat
                 break
             }
         }
 
-        mGridMapping.remove(item.getId())
+        mGridMapping.remove(item.ensureId())
 
         if (view != null) {
             view!!.removeSection(section!!)
@@ -1296,7 +1293,7 @@ class BrowsePresenter @Inject constructor(
             view!!.showProgressBar(false)
 
             val clear = VideoGroup.from(results.section)
-            clear.setAction(VideoGroup.ACTION_REPLACE)
+            clear.action = VideoGroup.ACTION_REPLACE
             view!!.updateSection(clear)
         }
 
@@ -1445,15 +1442,15 @@ class BrowsePresenter @Inject constructor(
     }
 
     private fun updateSettingsGrid(section: BrowseSection, items: Callable<List<SettingsItem>>?) {
-        view!!.updateSection(SettingsGroup.from(Helpers.get(items), section))
+        view!!.updateSection(SettingsGroup.from(runCatching { items?.call() }.getOrNull(), section))
         view!!.showProgressBar(false)
     }
 
     private fun updateLocalGrid(section: BrowseSection, items: Callable<List<Video>>?) {
-        val videoGroup = VideoGroup.from(Helpers.get(items)!!, section)
-        videoGroup.setAction(VideoGroup.ACTION_REPLACE)
-        videoGroup.setId(videoGroup.hashCode())
-        videoGroup.setTitle(section.getTitle())
+        val videoGroup = VideoGroup.from(runCatching { items?.call() }.getOrNull()!!, section)
+        videoGroup.action = VideoGroup.ACTION_REPLACE
+        videoGroup.id = videoGroup.hashCode()
+        videoGroup.title = section.getTitle()
         view!!.updateSection(videoGroup)
         view!!.showProgressBar(false)
     }
@@ -1464,7 +1461,7 @@ class BrowsePresenter @Inject constructor(
      */
     private fun updateHiddenVideoRows(section: BrowseSection) {
         val clear = VideoGroup.from(section)
-        clear.setAction(VideoGroup.ACTION_REPLACE)
+        clear.action = VideoGroup.ACTION_REPLACE
         view!!.updateSection(clear)
 
         val hiddenSections = HiddenVideosData.sortForRows(
@@ -1475,8 +1472,8 @@ class BrowsePresenter @Inject constructor(
         for (hidden in hiddenSections) {
             // A list of its own: the row's cards are removed from it (see VideoGroup.remove)
             val row = VideoGroup.from(ArrayList(hidden.videos), section, -1)
-            row.setId(row.hashCode())
-            row.setTitle(getHiddenVideosRowTitle(hidden))
+            row.id = row.hashCode()
+            row.title = getHiddenVideosRowTitle(hidden)
             view!!.updateSection(row)
         }
 
@@ -1535,7 +1532,7 @@ class BrowsePresenter @Inject constructor(
         view!!.showProgressBar(true)
 
         val firstGroup = VideoGroup.from(section)
-        firstGroup.setAction(VideoGroup.ACTION_REPLACE)
+        firstGroup.action = VideoGroup.ACTION_REPLACE
         view!!.updateSection(firstGroup)
 
         if (groups == null) {
@@ -1638,12 +1635,11 @@ class BrowsePresenter @Inject constructor(
 
             if (section.id == MediaGroup.TYPE_USER_PLAYLISTS && YouTubeMediaItemService.instance().isKeptOnDevice(mediaGroup)) {
                 // Apart from one on YouTube of the same title: they're separate playlists
-                videoGroup.setTitle(
+                videoGroup.title =
                     String.format(
-                        "%s %s %s", videoGroup.getTitle(), Video.TERTIARY_TEXT_DELIM,
+                        "%s %s %s", videoGroup.title, Video.TERTIARY_TEXT_DELIM,
                         context!!.getString(R.string.on_this_device)
                     )
-                )
             }
 
             // Named after the channel, the subscription group, or Subscriptions
@@ -1651,7 +1647,7 @@ class BrowsePresenter @Inject constructor(
                 val title = getAddedHomeRowTitle(addedRow)
 
                 if (title != null) {
-                    videoGroup.setTitle(title)
+                    videoGroup.title = title
                 }
 
                 if (addedRow.type == Row.TYPE_CHANNEL) {
@@ -1659,8 +1655,8 @@ class BrowsePresenter @Inject constructor(
                 }
             }
 
-            if (TextUtils.isEmpty(videoGroup.getTitle())) {
-                videoGroup.setTitle(context!!.getString(R.string.suggestions))
+            if (TextUtils.isEmpty(videoGroup.title)) {
+                videoGroup.title = context!!.getString(R.string.suggestions)
             }
 
             result.add(videoGroup)
@@ -1752,7 +1748,7 @@ class BrowsePresenter @Inject constructor(
 
         // Stay on the same group in case of multiple subscribe calls
         val baseGroup = VideoGroup.from(section, column)
-        baseGroup.setAction(VideoGroup.ACTION_REPLACE)
+        baseGroup.action = VideoGroup.ACTION_REPLACE
         view!!.updateSection(baseGroup)
 
         if (group == null) {
@@ -1845,7 +1841,7 @@ class BrowsePresenter @Inject constructor(
             return
         }
 
-        Log.d(TAG, "continueGroup: start continue group: " + group.getTitle())
+        Log.d(TAG, "continueGroup: start continue group: " + group.title)
 
         // Small amount of items == small load time. Loading bar are useless?
         if (showLoading) {
@@ -2012,7 +2008,7 @@ class BrowsePresenter @Inject constructor(
 
         val grid = mGridMapping[sectionId]
 
-        return grid?.map { Collections.singletonList(it) }
+        return grid?.map { listOf(it) }
     }
 
     private fun findSectionById(sectionId: Int): BrowseSection? {
@@ -2116,7 +2112,7 @@ class BrowsePresenter @Inject constructor(
         }
 
         // Not a row added to Home, e.g. a channel with News in its name
-        Helpers.removeIf(mediaGroups) { value ->
+        (mediaGroups as MutableList<MediaGroup>).removeAll { value ->
             !mAddedHomeRows.containsKey(value) && (Helpers.containsAny(
                 value.title,
                 "Primetime", // Free movies and shows row
@@ -2246,16 +2242,16 @@ class BrowsePresenter @Inject constructor(
 
     private fun createPinnedMapping(item: Video) {
         if (enableRows(item)) {
-            mRowMapping[item.getId()] = createPinnedRowAction(item)
+            mRowMapping[item.ensureId()] = createPinnedRowAction(item)
         } else {
-            mGridMapping[item.getId()] = createPinnedGridAction(item)
+            mGridMapping[item.ensureId()] = createPinnedGridAction(item)
         }
     }
 
     private fun createPinnedSection(item: Video): BrowseSection =
         BrowseSection(
-            item.getId(), item.getTitle(), if (enableRows(item)) BrowseSection.TYPE_ROW else BrowseSection.TYPE_GRID,
-            R.drawable.icon_pin, item.getCardImageUrl(), false, item
+            item.ensureId(), item.displayTitle(), if (enableRows(item)) BrowseSection.TYPE_ROW else BrowseSection.TYPE_GRID,
+            R.drawable.icon_pin, item.preferredImageUrl(), false, item
         )
 
     private fun enableRows(item: Video): Boolean =
@@ -2316,7 +2312,7 @@ class BrowsePresenter @Inject constructor(
         view!!.showProgressBar(false)
 
         val grid = VideoGroup.from(currentSection, -1)
-        grid.setAction(VideoGroup.ACTION_REPLACE)
+        grid.action = VideoGroup.ACTION_REPLACE
         appendLocalHistory(grid, isShortsShown(MediaGroup.TYPE_HISTORY), true)
 
         if (grid.isEmpty()) {

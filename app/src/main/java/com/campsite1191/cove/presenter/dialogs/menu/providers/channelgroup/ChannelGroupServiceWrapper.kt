@@ -100,7 +100,7 @@ class ChannelGroupServiceWrapper @Inject constructor(
      */
     @Synchronized
     fun containsChannel(channelId: String?, channelName: String?, subscriptionsManager: SubscriptionsManager): Boolean {
-        if (Helpers.allNulls(channelId, channelName)) {
+        if (listOf(channelId, channelName).all { it == null }) {
             return false
         }
 

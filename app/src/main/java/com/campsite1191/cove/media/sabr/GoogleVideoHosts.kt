@@ -1,11 +1,7 @@
 package com.campsite1191.cove.media.sabr
 
 import androidx.annotation.VisibleForTesting
-import java.io.UnsupportedEncodingException
-import java.net.URI
-import java.net.URLDecoder
-import java.net.URLEncoder
-import java.util.HashMap
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /**
  * The other hosts a signed googlevideo URL can be asked on, as the YouTube app builds them (21.44), and the media networks that
@@ -16,7 +12,6 @@ object GoogleVideoHosts {
     private const val A1_SUFFIX = ".a1" + GOOGLEVIDEO_SUFFIX
 
     @VisibleForTesting
-    @JvmField
     val REDIRECTOR_HOST = "redirector" + GOOGLEVIDEO_SUFFIX
 
     private const val VIDEOPLAYBACK_PATH = "/videoplayback"
@@ -62,15 +57,15 @@ object GoogleVideoHosts {
      * `fallback_count=1`. Null when the URL doesn't name one (no fvip or a single network) or is already on it.
      */
         fun toFallbackUrl(url: String?): String? {
-        val uri = parse(url)
-        val host = uri?.host
+        val uri = url?.toHttpUrlOrNull() ?: return null
+        val host = uri.host
 
-        if (host == null || !host.endsWith(GOOGLEVIDEO_SUFFIX)) {
+        if (!host.endsWith(GOOGLEVIDEO_SUFFIX)) {
             return null
         }
 
-        val fvip = getQueryParameter(uri.rawQuery, "fvip")
-        val networks = getQueryParameter(uri.rawQuery, "mn")
+        val fvip = uri.queryParameter("fvip")
+        val networks = uri.queryParameter("mn")
 
         if (!isHostLabel(fvip) || networks == null) {
             return null
@@ -88,9 +83,11 @@ object GoogleVideoHosts {
             return null
         }
 
-        val result = replaceHost(url!!, uri, fallbackHost)
-
-        return if (result != null) appendQueryParameter(result, "fallback_count", "1") else null
+        return uri.newBuilder()
+            .host(fallbackHost)
+            .addQueryParameter("fallback_count", "1")
+            .build()
+            .toString()
     }
 
     /**
@@ -99,22 +96,26 @@ object GoogleVideoHosts {
      * query (e.g. a manifest, or a live segment's path-style URL), or is on the redirector already.
      */
         fun toRedirectorUrl(url: String?): String? {
-        val uri = parse(url)
-        val host = uri?.host
+        val uri = url?.toHttpUrlOrNull() ?: return null
+        val host = uri.host
 
-        if (extractNetwork(host) == null || uri?.rawPath != VIDEOPLAYBACK_PATH) {
+        if (uri.username.isNotEmpty() || uri.password.isNotEmpty()) {
             return null
         }
 
-        var result = replaceHost(url!!, uri, REDIRECTOR_HOST)
-
-        if (result == null) {
+        if (extractNetwork(host) == null || uri.encodedPath != VIDEOPLAYBACK_PATH) {
             return null
         }
 
-        result = appendQueryParameter(result, "cmo", "pf=1")
+        var builder = uri.newBuilder()
+            .host(REDIRECTOR_HOST)
+            .addQueryParameter("cmo", "pf=1")
 
-        return if (host!!.endsWith(A1_SUFFIX)) appendQueryParameter(result, "cmo", "td=a1.googlevideo.com") else result
+        if (host.endsWith(A1_SUFFIX)) {
+            builder = builder.addQueryParameter("cmo", "td=a1.googlevideo.com")
+        }
+
+        return builder.build().toString()
     }
 
     /**
@@ -122,24 +123,18 @@ object GoogleVideoHosts {
      * parameters (e.g. the request number or the segment) don't count.
      */
         fun isSameMedia(url: String?, other: String?): Boolean {
-        val uri = parse(url)
-        val otherUri = parse(other)
+        val uri = url?.toHttpUrlOrNull() ?: return false
+        val otherUri = other?.toHttpUrlOrNull() ?: return false
 
-        if (uri == null || otherUri == null) {
-            return false
-        }
-
-        return equalsIgnoreCase(uri.host, otherUri.host) &&
-                equals(uri.rawPath, otherUri.rawPath) &&
-                equals(getQueryParameter(uri.rawQuery, "signature"), getQueryParameter(otherUri.rawQuery, "signature")) &&
-                equals(getQueryParameter(uri.rawQuery, "sig"), getQueryParameter(otherUri.rawQuery, "sig")) &&
-                equals(getQueryParameter(uri.rawQuery, "lsig"), getQueryParameter(otherUri.rawQuery, "lsig"))
+        return uri.host.equals(otherUri.host, ignoreCase = true) &&
+                uri.encodedPath == otherUri.encodedPath &&
+                uri.queryParameter("signature") == otherUri.queryParameter("signature") &&
+                uri.queryParameter("sig") == otherUri.queryParameter("sig") &&
+                uri.queryParameter("lsig") == otherUri.queryParameter("lsig")
     }
 
         fun getHost(url: String?): String? {
-        val uri = parse(url)
-
-        return uri?.host
+        return url?.toHttpUrlOrNull()?.host
     }
 
     /**
@@ -279,88 +274,5 @@ object GoogleVideoHosts {
 
     private fun isHostLabel(value: String?): Boolean {
         return value != null && value.matches(Regex("[A-Za-z0-9-]+"))
-    }
-
-    private fun parse(url: String?): URI? {
-        if (url == null) {
-            return null
-        }
-
-        try {
-            return URI.create(url)
-        } catch (e: IllegalArgumentException) {
-            return null
-        }
-    }
-
-    private fun getQueryParameter(rawQuery: String?, key: String): String? {
-        if (rawQuery == null) {
-            return null
-        }
-
-        for (pair in rawQuery.split("&").toTypedArray()) {
-            val separator = pair.indexOf('=')
-            val rawKey = if (separator >= 0) pair.substring(0, separator) else pair
-
-            if (key == decode(rawKey)) {
-                return decode(if (separator >= 0) pair.substring(separator + 1) else "")
-            }
-        }
-
-        return null
-    }
-
-    private fun appendQueryParameter(url: String, key: String, value: String): String {
-        val fragmentStart = url.indexOf('#')
-        val base = if (fragmentStart >= 0) url.substring(0, fragmentStart) else url
-        val fragment = if (fragmentStart >= 0) url.substring(fragmentStart) else ""
-        val separator = if (base.indexOf('?') < 0) "?" else if (base.endsWith("?") || base.endsWith("&")) "" else "&"
-
-        return base + separator + encode(key) + "=" + encode(value) + fragment
-    }
-
-    private fun decode(value: String): String {
-        try {
-            return URLDecoder.decode(value, "UTF-8")
-        } catch (e: UnsupportedEncodingException) {
-            return value
-        } catch (e: IllegalArgumentException) {
-            return value
-        }
-    }
-
-    private fun encode(value: String): String {
-        try {
-            return URLEncoder.encode(value, "UTF-8")
-        } catch (e: UnsupportedEncodingException) {
-            throw IllegalStateException(e)
-        }
-    }
-
-    private fun replaceHost(url: String, uri: URI, host: String): String? {
-        val oldAuthority = uri.rawAuthority
-
-        if (oldAuthority == null || uri.rawUserInfo != null) {
-            return null
-        }
-
-        val newAuthority = if (uri.port >= 0) "$host:${uri.port}" else host
-        var authorityStart = url.indexOf("//$oldAuthority")
-
-        if (authorityStart < 0) {
-            return null
-        }
-
-        authorityStart += 2
-
-        return url.substring(0, authorityStart) + newAuthority + url.substring(authorityStart + oldAuthority.length)
-    }
-
-    private fun equals(a: String?, b: String?): Boolean {
-        return if (a == null) b == null else a == b
-    }
-
-    private fun equalsIgnoreCase(a: String?, b: String?): Boolean {
-        return if (a == null) b == null else a.equals(b, ignoreCase = true)
     }
 }

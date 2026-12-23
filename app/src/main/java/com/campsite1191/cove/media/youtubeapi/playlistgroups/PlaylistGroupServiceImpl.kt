@@ -20,7 +20,6 @@ internal object PlaylistGroupServiceImpl : MediaServicePrefs.ProfileChangeListen
      */
     private val mWriteLock = Any()
 
-    @JvmField
     var cachedItem: MediaItem? = null
 
     /**
@@ -71,8 +70,8 @@ internal object PlaylistGroupServiceImpl : MediaServicePrefs.ProfileChangeListen
         if (id == null)
             return
 
-        val result = synchronized(PlaylistGroupServiceImpl) { Helpers.removeIf(mPlaylists) { ItemGroupImpl.hasId(it, id) } }
-        if (!result.isNullOrEmpty()) {
+        val result = synchronized(PlaylistGroupServiceImpl) { mPlaylists.removeAll { ItemGroupImpl.hasId(it, id) } }
+        if (result) {
             persistData()
         }
     }

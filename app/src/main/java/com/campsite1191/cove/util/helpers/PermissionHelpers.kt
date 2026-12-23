@@ -7,8 +7,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Build
-import android.os.Build.VERSION
 import android.provider.Settings
 import androidx.annotation.Nullable
 import androidx.core.app.ActivityCompat
@@ -52,7 +50,7 @@ open class PermissionHelpers {
         }
 
                 fun verifyOverlayPermissions(context: Context?) {
-            if (Build.VERSION.SDK_INT >= 29 && !Settings.canDrawOverlays(context) && context is Activity) {
+            if (!Settings.canDrawOverlays(context) && context is Activity) {
                 // requestPermissions(context, PERMISSIONS_OVERLAY, REQUEST_OVERLAY);
                 val intent = Intent(
                     Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
@@ -78,22 +76,18 @@ open class PermissionHelpers {
         }
 
                 fun hasOverlayPermissions(context: Context?): Boolean {
-            return Build.VERSION.SDK_INT < 29 || Settings.canDrawOverlays(context) || !hasOverlayActivity(context)
+            return Settings.canDrawOverlays(context) || !hasOverlayActivity(context)
         }
 
                 private fun hasOverlayActivity(context: Context?): Boolean {
-            if (Build.VERSION.SDK_INT >= 29) {
-                val intent = Intent(
-                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                    Uri.parse("package:" + context!!.applicationContext.packageName)
-                )
+            val intent = Intent(
+                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                Uri.parse("package:" + context!!.applicationContext.packageName)
+            )
 
-                val packageManager = context.packageManager
+            val packageManager = context.packageManager
 
-                return intent.resolveActivity(packageManager) != null
-            }
-
-            return false
+            return intent.resolveActivity(packageManager) != null
         }
 
         // Utils
@@ -125,12 +119,10 @@ open class PermissionHelpers {
                 return false
             }
 
-            if (VERSION.SDK_INT >= 23) {
-                for (permission in permissions) {
-                    val result = ActivityCompat.checkSelfPermission(context, permission)
-                    if (result != PackageManager.PERMISSION_GRANTED) {
-                        return false
-                    }
+            for (permission in permissions) {
+                val result = ActivityCompat.checkSelfPermission(context, permission)
+                if (result != PackageManager.PERMISSION_GRANTED) {
+                    return false
                 }
             }
 

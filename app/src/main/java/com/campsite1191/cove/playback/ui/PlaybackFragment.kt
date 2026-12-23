@@ -7,7 +7,6 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.drawable.Drawable
-import android.os.Build.VERSION
 import android.os.Bundle
 import android.os.SystemClock
 import android.text.SpannableString
@@ -114,10 +113,7 @@ import com.google.common.util.concurrent.ListenableFuture
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.InputStream
 import java.util.Collections
-import java.util.HashMap
-import java.util.HashSet
 import java.util.WeakHashMap
-import java.util.regex.Pattern
 import javax.inject.Inject
 
 /**
@@ -132,7 +128,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         private const val SUGGESTIONS_START_INDEX = 1
 
         // The views segment of the line ("23M views", "No views")
-        private val VIEWS_PART = Pattern.compile("(?i)^(no|[0-9][0-9.,]*[kmb]?)[\\s\\u00A0]+views?$")
+        private val VIEWS_PART = Regex("(?i)^(no|[0-9][0-9.,]*[kmb]?)[\\s\\u00A0]+views?$")
 
         // Roboto's cap height: the height of the digits the metadata icons sit next to
         private const val META_CAP_HEIGHT_RATIO = 0.72f
@@ -155,7 +151,6 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
          * symbols fill 62-93% of their grid, each differently, so one box size made thumbs and chat a third
          * taller than the digits.
          */
-        @JvmStatic
         private fun measureMetaIconInk(resId: Int, drawable: Drawable): FloatArray {
             var ink = META_ICON_INK[resId]
 
@@ -380,9 +375,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         // Should be called on earlier stage.
         hideControlsOverlay(true)
 
-        if (Util.SDK_INT > 23) {
-            initializePlayer()
-        }
+        initializePlayer()
     }
 
     /**
@@ -391,15 +384,13 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
     override fun onStop() {
         super.onStop()
 
-        if (Util.SDK_INT > 23) {
-            maybeReleasePlayer()
-        }
+        maybeReleasePlayer()
     }
 
     override fun onResume() {
         super.onResume()
 
-        if (Util.SDK_INT <= 23 || player == null) {
+        if (player == null) {
             initializePlayer()
         }
 
@@ -416,10 +407,6 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
 
         // NOTE: don't move this into another place! Multiple components rely on it.
         playbackPresenter.onViewPaused()
-
-        if (Util.SDK_INT <= 23) {
-            maybeReleasePlayer()
-        }
 
         showHideWidgets(false) // PIP mode fix
         // PlayerFactory.enableAudioFocus(mPlayer, false); // Disable focus in PIP
@@ -451,9 +438,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
     }
 
     fun onFinish() {
-        if (Util.SDK_INT > 23) {
-            maybeReleasePlayer()
-        }
+        maybeReleasePlayer()
 
         playbackPresenter.onFinish()
     }
@@ -951,8 +936,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
     }
 
     private fun createMediaSession() {
-        if (VERSION.SDK_INT <= 19 || getContext() == null) {
-            // Fix Android 4.4 bug: java.lang.IllegalArgumentException: MediaButtonReceiver component may not be null
+        if (getContext() == null) {
             return
         }
 
@@ -1042,11 +1026,11 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         val builder = MediaMetadata.Builder()
             .setTitle(video.getTitleFull())
             .setDisplayTitle(video.getTitleFull())
-            .setArtist(video.getAuthor())
+            .setArtist(video.displayAuthor())
             .setAlbumTitle(video.getSecondTitleFull())
 
-        if (video.getCardImageUrl() != null) {
-            builder.setArtworkUri(android.net.Uri.parse(video.getCardImageUrl()))
+        if (video.preferredImageUrl() != null) {
+            builder.setArtworkUri(android.net.Uri.parse(video.preferredImageUrl()))
         }
 
         player!!.setPlaylistMetadata(builder.build())
@@ -1390,7 +1374,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
 
         for (part in parts) {
             val bare = CompactInfo.withoutDatePrefix(part)
-            if (VIEWS_PART.matcher(bare).matches()) {
+            if (VIEWS_PART.matches(bare)) {
                 segments.add(TextUtils.concat(metaIcon(R.drawable.ic_play_arrow), " ", bare.replace(Regex("(?i)[\\s\\u00A0]+views?$"), "")))
             } else if (CompactInfo.hasAge(bare)) {
                 // The date alone, as the full age: the channel and the other segments are left as they are
@@ -1419,7 +1403,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
      * The channel of the line: its author as the line shows it (the channel comes first, see YouTubeHelper.createInfo).
      */
     private fun isChannelSegment(part: String, video: Video): Boolean {
-        val author = video.getAuthor()
+        val author = video.displayAuthor()
 
         return author != null && Helpers.equals(part, author)
     }
@@ -1499,14 +1483,14 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
      * The card's line when it tells the age: the player's has the day alone (e.g. "Published on Oct 7, 2026")
      */
     private fun getShortInfo(video: Video): CharSequence? {
-        return if (CompactInfo.hasAge(video.getSecondTitle())) video.getSecondTitle() else video.getSecondTitleFull()
+        return if (CompactInfo.hasAge(video.secondTitle)) video.secondTitle else video.getSecondTitleFull()
     }
 
     private fun createNextTitle(video: Video?): CharSequence? {
         var result: CharSequence? = null
 
         if (video != null) {
-            result = YouTubeHelper.createInfo(video.getTitle(), video.getAuthor())
+            result = YouTubeHelper.createInfo(video.displayTitle(), video.displayAuthor())
         }
 
         return result
@@ -1998,14 +1982,14 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
             return
         }
 
-        if (group.getAction() == VideoGroup.ACTION_SYNC) {
-            val adapter = videoGroupAdapters[group.getId()]
+        if (group.action == VideoGroup.ACTION_SYNC) {
+            val adapter = videoGroupAdapters[group.id]
             if (adapter != null) {
                 adapter.sync(group)
             }
             return
-        } else if (group.getAction() == VideoGroup.ACTION_REPLACE) {
-            val adapter = videoGroupAdapters[group.getId()]
+        } else if (group.action == VideoGroup.ACTION_REPLACE) {
+            val adapter = videoGroupAdapters[group.id]
             if (adapter != null) {
                 adapter.clear()
                 adapter.add(group)
@@ -2016,8 +2000,8 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         val existingAdapter = GridFragmentHelper.findRelatedAdapter(videoGroupAdapters, group) { frozen -> freeze(frozen) }
 
         if (existingAdapter == null) {
-            val rowHeader = HeaderItem(group.getTitle())
-            val videoGroupId = group.getId() // Create unique int from category.
+            val rowHeader = HeaderItem(group.title)
+            val videoGroupId = group.id // Create unique int from category.
 
             val presenter: Presenter =
                 if (group.isShorts()) shortsPresenter
@@ -2043,14 +2027,14 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
 
             val row = ListRow(rowHeader, LeanbackVideoGroupAdapter(videoGroupAdapter, presenter))
 
-            val newPosition = group.getPosition() + SUGGESTIONS_START_INDEX
-            if (group.getPosition() == -1 || newPosition > rowsAdapter.size()) {
+            val newPosition = group.position + SUGGESTIONS_START_INDEX
+            if (group.position == -1 || newPosition > rowsAdapter.size()) {
                 rowsAdapter.add(row)
             } else {
                 rowsAdapter.add(newPosition, row)
             }
         } else {
-            Log.d(TAG, String.format("Continue row %s %s", group.getTitle(), System.currentTimeMillis()))
+            Log.d(TAG, String.format("Continue row %s %s", group.title, System.currentTimeMillis()))
 
             freeze(true)
 
@@ -2061,7 +2045,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
     }
 
     override fun removeSuggestions(group: VideoGroup) {
-        val adapter = videoGroupAdapters[group.getId()]
+        val adapter = videoGroupAdapters[group.id]
 
         if (adapter != null) {
             adapter.remove(group)
@@ -2069,7 +2053,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
             if (adapter.isEmpty()) {
                 val position = getSuggestionsIndex(group)
                 if (position != -1) {
-                    videoGroupAdapters.remove(group.getId())
+                    videoGroupAdapters.remove(group.id)
                     rowsAdapter!!.removeItems(position + SUGGESTIONS_START_INDEX, 1)
                 }
             }
@@ -2083,7 +2067,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
             return -1
         }
 
-        val existingAdapter = videoGroupAdapters[group.getId()]
+        val existingAdapter = videoGroupAdapters[group.id]
 
         val index = getRowAdapterIndex(existingAdapter)
 
@@ -2163,7 +2147,7 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
 
         val group = pendingFocus.getGroup() ?: return
 
-        val existingAdapter = videoGroupAdapters[group.getId()]
+        val existingAdapter = videoGroupAdapters[group.id]
 
         if (existingAdapter == null) {
             this.pendingFocus = null // probably a leftover from the previous player instance

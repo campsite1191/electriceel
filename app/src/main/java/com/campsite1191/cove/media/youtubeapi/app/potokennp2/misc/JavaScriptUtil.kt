@@ -3,54 +3,70 @@ package com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.FAILURE_NO_INTEGRITY_TOKEN
 import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.PoTokenException
 import com.campsite1191.cove.util.okhttp.OkHttpManager
-import com.grack.nanojson.JsonObject
-import com.grack.nanojson.JsonParser
-import com.grack.nanojson.JsonWriter
-import java.util.regex.Pattern
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObjectBuilder
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
 import okio.ByteString.Companion.decodeBase64
 import okio.ByteString.Companion.toByteString
+
+private fun JsonObjectBuilder.putString(key: String, value: String?) {
+    put(key, if (value == null) JsonNull else JsonPrimitive(value))
+}
+
+private fun JsonElement?.stringOrNull(): String? {
+    return (this as? JsonPrimitive)?.takeIf { it.isString }?.content
+}
+
+private fun JsonElement?.stringArrayValue(): List<String?>? {
+    return (this as? JsonArray)?.map { it.stringOrNull() }
+}
 
 /**
  * Parses the raw challenge data obtained from the Create endpoint and returns an object that can be
  * embedded in a JavaScript snippet.
  */
 internal fun parseChallengeData(rawChallengeData: String): String {
-    val scrambled = JsonParser.array().from(rawChallengeData)
+    val scrambled = Json.parseToJsonElement(rawChallengeData).jsonArray
 
-    val challengeData = if (scrambled.size > 1 && scrambled.isString(1)) {
-        val descrambled = descramble(scrambled.getString(1))
-        JsonParser.array().from(descrambled)
+    val challengeData = if (scrambled.size > 1 && scrambled[1].stringOrNull() != null) {
+        val descrambled = descramble(scrambled[1].jsonPrimitive.content)
+        Json.parseToJsonElement(descrambled).jsonArray
     } else {
         // Fixes a regression, where if the challenge data array size was one, the second element
         // would be accessed, leading to a crash.
         // This was introduced when porting the challenge parsing from JS to
         // Kotlin.
-        // scrambled.getArray(1)
-        scrambled.getArray(0)
+        scrambled[0].jsonArray
     }
 
-    val messageId = challengeData.getString(0)
-    val interpreterHash = challengeData.getString(3)
-    val program = challengeData.getString(4)
-    val globalName = challengeData.getString(5)
-    val clientExperimentsStateBlob = challengeData.getString(7)
+    val messageId = challengeData[0].jsonPrimitive.content
+    val interpreterHash = challengeData[3].jsonPrimitive.content
+    val program = challengeData[4].jsonPrimitive.content
+    val globalName = challengeData[5].jsonPrimitive.content
+    val clientExperimentsStateBlob = challengeData[7].jsonPrimitive.content
 
-    val privateDoNotAccessOrElseSafeScriptWrappedValue = challengeData.getArray(1, null)?.find { it is String }
-    val privateDoNotAccessOrElseTrustedResourceUrlWrappedValue = challengeData.getArray(2, null)?.find { it is String }
+    val privateDoNotAccessOrElseSafeScriptWrappedValue = challengeData.getOrNull(1)?.stringArrayValue()?.firstOrNull { it != null }
+    val privateDoNotAccessOrElseTrustedResourceUrlWrappedValue = challengeData.getOrNull(2)?.stringArrayValue()?.firstOrNull { it != null }
 
-    return JsonWriter.string(
-        JsonObject.builder()
-            .value("messageId", messageId)
-            .`object`("interpreterJavascript")
-            .value("privateDoNotAccessOrElseSafeScriptWrappedValue", privateDoNotAccessOrElseSafeScriptWrappedValue)
-            .value("privateDoNotAccessOrElseTrustedResourceUrlWrappedValue", privateDoNotAccessOrElseTrustedResourceUrlWrappedValue)
-            .end()
-            .value("interpreterHash", interpreterHash)
-            .value("program", program)
-            .value("globalName", globalName)
-            .value("clientExperimentsStateBlob", clientExperimentsStateBlob)
-            .done()
-    )
+    return Json.encodeToString(JsonElement.serializer(), buildJsonObject {
+        putString("messageId", messageId)
+        put("interpreterJavascript", buildJsonObject {
+            putString("privateDoNotAccessOrElseSafeScriptWrappedValue", privateDoNotAccessOrElseSafeScriptWrappedValue)
+            putString("privateDoNotAccessOrElseTrustedResourceUrlWrappedValue", privateDoNotAccessOrElseTrustedResourceUrlWrappedValue)
+        })
+        putString("interpreterHash", interpreterHash)
+        putString("program", program)
+        putString("globalName", globalName)
+        putString("clientExperimentsStateBlob", clientExperimentsStateBlob)
+    })
 }
 
 /**
@@ -61,32 +77,33 @@ internal fun parseChallengeData(rawChallengeData: String): String {
  * fails (see TvPoTokenWebView4#botGuardRequest)
  */
 internal fun parseDescrambledChallengeData(rawChallengeData: String, download: (String) -> String? = ::downloadInterpreter): String {
-    val root = JsonParser.`object`().from(rawChallengeData)
-    val bgChallenge = root.getObject("bgChallenge")
+    val root = Json.parseToJsonElement(rawChallengeData).jsonObject
+    val bgChallenge = root.getValue("bgChallenge").jsonObject
 
-    val interpreterHash = bgChallenge.getString("interpreterHash")
-    val program = bgChallenge.getString("program")
-    val globalName = bgChallenge.getString("globalName")
-    val clientExperimentsStateBlob = bgChallenge.getString("clientExperimentsStateBlob")
+    val interpreterHash = bgChallenge.getValue("interpreterHash").jsonPrimitive.content
+    val program = bgChallenge.getValue("program").jsonPrimitive.content
+    val globalName = bgChallenge.getValue("globalName").jsonPrimitive.content
+    val clientExperimentsStateBlob = bgChallenge.getValue("clientExperimentsStateBlob").jsonPrimitive.content
 
     val privateDoNotAccessOrElseTrustedResourceUrlWrappedValue = bgChallenge
-        .getObject("interpreterUrl")
-        .getString("privateDoNotAccessOrElseTrustedResourceUrlWrappedValue")
+        .getValue("interpreterUrl")
+        .jsonObject
+        .getValue("privateDoNotAccessOrElseTrustedResourceUrlWrappedValue")
+        .jsonPrimitive
+        .content
     val privateDoNotAccessOrElseSafeScriptWrappedValue =
         download("https:$privateDoNotAccessOrElseTrustedResourceUrlWrappedValue") ?: throw PoTokenException("Empty response body")
 
-    return JsonWriter.string(
-        JsonObject.builder()
-            .`object`("interpreterJavascript")
-            .value("privateDoNotAccessOrElseSafeScriptWrappedValue", privateDoNotAccessOrElseSafeScriptWrappedValue)
-            .value("privateDoNotAccessOrElseTrustedResourceUrlWrappedValue", privateDoNotAccessOrElseTrustedResourceUrlWrappedValue)
-            .end()
-            .value("interpreterHash", interpreterHash)
-            .value("program", program)
-            .value("globalName", globalName)
-            .value("clientExperimentsStateBlob", clientExperimentsStateBlob)
-            .done()
-    )
+    return Json.encodeToString(JsonElement.serializer(), buildJsonObject {
+        put("interpreterJavascript", buildJsonObject {
+            putString("privateDoNotAccessOrElseSafeScriptWrappedValue", privateDoNotAccessOrElseSafeScriptWrappedValue)
+            putString("privateDoNotAccessOrElseTrustedResourceUrlWrappedValue", privateDoNotAccessOrElseTrustedResourceUrlWrappedValue)
+        })
+        putString("interpreterHash", interpreterHash)
+        putString("program", program)
+        putString("globalName", globalName)
+        putString("clientExperimentsStateBlob", clientExperimentsStateBlob)
+    })
 }
 
 /**
@@ -102,55 +119,52 @@ internal fun downloadInterpreter(url: String): String? = OkHttpManager.instance(
  * ```
  */
 internal fun parseLooseJSON(looseJson: String): Map<String, String> {
-    val hexPattern = Pattern.compile("""\\x([0-9A-Fa-f]{2})""")
-    val hexMatcher = hexPattern.matcher(looseJson)
+    val hexPattern = Regex("""\\x([0-9A-Fa-f]{2})""")
 
     val sanitizedString = buildString {
         var lastEnd = 0
 
-        while (hexMatcher.find()) {
-            append(looseJson, lastEnd, hexMatcher.start())
-            append(hexMatcher.group(1)!!.toInt(16).toChar())
-            lastEnd = hexMatcher.end()
+        for (match in hexPattern.findAll(looseJson)) {
+            append(looseJson, lastEnd, match.range.first)
+            append(match.groups[1]!!.value.toInt(16).toChar())
+            lastEnd = match.range.last + 1
         }
 
         append(looseJson, lastEnd, looseJson.length)
     }
 
-    val trailingCommaPattern = Pattern.compile(""",\s*([\]}])""")
-    val trailingCommaMatcher = trailingCommaPattern.matcher(sanitizedString)
-    var jsonStr = trailingCommaMatcher.replaceAll("$1")
+    val trailingCommaPattern = Regex(""",\s*([\]}])""")
+    var jsonStr = trailingCommaPattern.replace(sanitizedString, "$1")
 
-    val singleQuotePattern = Pattern.compile("""'((?:[^'\\]|\\[\s\S])*)'""")
-    val singleQuoteMatcher = singleQuotePattern.matcher(jsonStr)
+    val singleQuotePattern = Regex("""'((?:[^'\\]|\\[\s\S])*)'""")
 
     jsonStr = buildString {
         var lastEnd = 0
 
-        while (singleQuoteMatcher.find()) {
-            append(jsonStr, lastEnd, singleQuoteMatcher.start())
+        for (match in singleQuotePattern.findAll(jsonStr)) {
+            append(jsonStr, lastEnd, match.range.first)
 
-            val innerStr = singleQuoteMatcher.group(1)!!
+            val innerStr = match.groups[1]!!.value
                 .replace("""\'""", "'")
 
             append(quoteJson(innerStr))
 
-            lastEnd = singleQuoteMatcher.end()
+            lastEnd = match.range.last + 1
         }
 
         append(jsonStr, lastEnd, jsonStr.length)
     }
 
-    val unquotedKeyPattern = Pattern.compile("""([{,]\s*)([a-zA-Z0-9_$]+)\s*:""")
-    val unquotedKeyMatcher = unquotedKeyPattern.matcher(jsonStr)
-    jsonStr = unquotedKeyMatcher.replaceAll("""$1"$2":""")
+    val unquotedKeyPattern = Regex("""([{,]\s*)([a-zA-Z0-9_$]+)\s*:""")
+    jsonStr = unquotedKeyPattern.replace(jsonStr, """$1"$2":""")
 
-    val parsedData = JsonParser.`object`().from(jsonStr)
+    val parsedData = Json.parseToJsonElement(jsonStr).jsonObject
     val result = LinkedHashMap<String, String>()
 
     for ((key, value) in parsedData) {
         result[key] = when (value) {
-            null -> "null"
+            is JsonNull -> "null"
+            is JsonPrimitive -> value.content
             else -> value.toString()
         }
     }
@@ -193,15 +207,18 @@ private fun quoteJson(value: String): String =
  * duration of this token in seconds.
  */
 internal fun parseIntegrityTokenData(rawIntegrityTokenData: String): Pair<String, Long> {
-    val integrityTokenData = JsonParser.array().from(rawIntegrityTokenData)
+    val integrityTokenData = Json.parseToJsonElement(rawIntegrityTokenData).jsonArray
 
     // [token, ttl, threshold] (e.g. [token, 43200, 100]). BotGuard's run not trusted, the token isn't there: [null, ttl, threshold,
     // pot], which threw a NullPointerException here, told as a broken WebView (see PoTokenWebView#keepInitError). The WebView isn't.
-    if (integrityTokenData.size < 2 || !integrityTokenData.isString(0) || !integrityTokenData.isNumber(1)) {
+    val token = integrityTokenData.getOrNull(0).stringOrNull()
+    val ttl = (integrityTokenData.getOrNull(1) as? JsonPrimitive)?.takeIf { !it.isString }?.content?.toLongOrNull()
+
+    if (integrityTokenData.size < 2 || token == null || ttl == null) {
         throw PoTokenException("GenerateIT: $FAILURE_NO_INTEGRITY_TOKEN (${integrityTokenData.size} elements)")
     }
 
-    return base64ToU8(integrityTokenData.getString(0)) to integrityTokenData.getLong(1)
+    return base64ToU8(token) to ttl
 }
 
 /**
