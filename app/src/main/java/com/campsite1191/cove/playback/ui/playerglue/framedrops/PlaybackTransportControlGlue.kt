@@ -58,9 +58,9 @@ import java.lang.ref.WeakReference
  * It's also subclass's responsibility to implement the "repeat mode" in
  * [onPlayCompleted].
  *
- * Apps calls [setSeekProvider] to provide seek data. If the
- * [PlaybackGlueHost] is instance of [PlaybackSeekUi], the provider will be passed to
- * PlaybackGlueHost to render thumb bitmaps.
+ * If the [PlaybackGlueHost] is a [PlaybackSeekUi], the seek client below is passed to it:
+ * that is the bridge PlaybackSupportFragment forces. The storyboard preview is not part of
+ * it (the Compose transport draws it, see TransportRow).
  *
  * @param T Type of [PlayerAdapter] passed in constructor.
  */
@@ -69,7 +69,6 @@ open class PlaybackTransportControlGlue<T : PlayerAdapter>(
     impl: T
 ) : PlaybackBaseControlGlue<T>(context, impl) {
 
-    private var mSeekProvider: PlaybackSeekDataProvider? = null
     private var mSeekEnabled = false
 
     private val mGlueWeakReference: WeakReference<PlaybackBaseControlGlue<*>> =
@@ -293,16 +292,15 @@ open class PlaybackTransportControlGlue<T : PlayerAdapter>(
     inner class SeekUiClient : PlaybackSeekUi.Client() {
         private var mPausedBeforeSeek = false
         private var mPositionBeforeSeek = 0L
-        private var mLastUserPosition = 0L
         internal var mIsSeek = false
         private val mPlayerData: PlayerData = PlayerDataEntryPoint.from(context)
 
-        override fun getPlaybackSeekDataProvider(): PlaybackSeekDataProvider? {
-            return mSeekProvider
-        }
+        // The bridge PlaybackSupportFragment forces: the interface asks for a provider, the
+        // storyboard preview is the Compose transport's now, so there is none.
+        override fun getPlaybackSeekDataProvider(): PlaybackSeekDataProvider? = null
 
         override fun isSeekEnabled(): Boolean {
-            return mSeekProvider != null || mSeekEnabled
+            return mSeekEnabled
         }
 
         override fun onSeekStarted() {
@@ -314,23 +312,16 @@ open class PlaybackTransportControlGlue<T : PlayerAdapter>(
             }
             mPausedBeforeSeek = !isPlaying()
             mPlayerAdapter.setProgressUpdatingEnabled(true)
-            // if we seek thumbnails, we don't need save original position because current
-            // position is not changed during seeking.
-            // otherwise we will call seekTo() and may need to restore the original position.
+            // The seek itself moves the player: the original position is kept to restore it on cancel.
             // MOD: the glue's position (a stepped frame may be ahead of the player's)
-            mPositionBeforeSeek = if (mSeekProvider == null) getCurrentPosition() else -1
-            mLastUserPosition = -1
+            mPositionBeforeSeek = getCurrentPosition()
             if (!mPlayerData.isSeekConfirmPlayEnabled) {
                 pause()
             }
         }
 
         override fun onSeekPositionChanged(pos: Long) {
-            if (mSeekProvider == null) {
-                seekTo(pos)
-            } else {
-                mLastUserPosition = pos
-            }
+            seekTo(pos)
             mControlsRow?.setCurrentPosition(pos)
         }
 
@@ -340,14 +331,8 @@ open class PlaybackTransportControlGlue<T : PlayerAdapter>(
             if (playerAdapter is Media3PlayerAdapter) {
                 playerAdapter.setScrubbingEnabled(false)
             }
-            if (!cancelled) {
-                if (mLastUserPosition >= 0) {
-                    seekTo(mLastUserPosition)
-                }
-            } else {
-                if (mPositionBeforeSeek >= 0) {
-                    seekTo(mPositionBeforeSeek)
-                }
+            if (cancelled && mPositionBeforeSeek >= 0) {
+                seekTo(mPositionBeforeSeek)
             }
             mIsSeek = false
             if (!mPausedBeforeSeek) {
@@ -361,24 +346,7 @@ open class PlaybackTransportControlGlue<T : PlayerAdapter>(
     }
 
     /**
-     * Set seek data provider used during user seeking.
-     * @param seekProvider Seek data provider used during user seeking.
-     */
-    fun setSeekProvider(seekProvider: PlaybackSeekDataProvider?) {
-        mSeekProvider = seekProvider
-    }
-
-    /**
-     * Get seek data provider used during user seeking.
-     * @return Seek data provider used during user seeking.
-     */
-    fun getSeekProvider(): PlaybackSeekDataProvider? {
-        return mSeekProvider
-    }
-
-    /**
-     * Enable or disable seek when [getSeekProvider] is null. When true,
-     * [PlayerAdapter.seekTo] will be called during user seeking.
+     * Enable or disable seek. When true, [PlayerAdapter.seekTo] will be called during user seeking.
      *
      * @param seekEnabled True to enable seek, false otherwise
      */
@@ -387,7 +355,7 @@ open class PlaybackTransportControlGlue<T : PlayerAdapter>(
     }
 
     /**
-     * @return True if seek is enabled without [PlaybackSeekDataProvider], false otherwise.
+     * @return True if seek is enabled, false otherwise.
      */
     fun isSeekEnabled(): Boolean {
         return mSeekEnabled

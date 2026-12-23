@@ -58,9 +58,9 @@ import kotlin.math.min
  * Player with the modern controls overlay. Playback logic is inherited unchanged.
  *
  * The suggestions are Compose rows over the video (see PlaybackSuggestions), not Leanback rows. The
- * controls are Compose too (times, seek bar, play/pause and the action pills, see TransportRow): the
- * Leanback host keeps only the transport row's non-control views (seek mode, storyboard previews,
- * time labels and description), which the player glue is wired through.
+ * controls are Compose too (times, seek bar with the storyboard preview, play/pause and the action
+ * pills, see TransportRow): the Leanback host keeps only the transport row's non-control views
+ * (seek mode, time labels and description), which the player glue is wired through.
  */
 @AndroidEntryPoint
 class ModernPlaybackFragment : PlaybackFragment() {
@@ -85,6 +85,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
     private var surfaceState: VideoSurfaceState? = null
     private var transportCompose: ComposeView? = null
     private var transportState: TransportState? = null
+    private var seekPreview: SeekPreviewState? = null
     private val transportCallbacks: TransportCallbacks = TransportCallbacksImpl()
     private var video: Video? = null
     private var isShortsMode = false
@@ -770,6 +771,14 @@ class ModernPlaybackFragment : PlaybackFragment() {
         updateTopBarContent()
     }
 
+    /**
+     * The metadata of the video is in: the Compose seek preview gets the video and its duration
+     * (the duration may still be 0 here, the seek bar inits it once it knows it).
+     */
+    override fun loadStoryboard() {
+        seekPreview?.init(getVideo(), getDurationMs())
+    }
+
     override fun setTitle(title: String?) {
         super.setTitle(title)
         updateTopBarContent()
@@ -845,10 +854,8 @@ class ModernPlaybackFragment : PlaybackFragment() {
         }
 
         val focus = view?.findFocus()
-        val thumbs = view?.findViewById<View>(R.id.thumbs_row_wrapper)
-        val inSeek = thumbs != null && thumbs.visibility == View.VISIBLE
 
-        if (event.keyCode == KeyEvent.KEYCODE_DPAD_DOWN && focus != null && focus.id == R.id.playback_progress && !inSeek) {
+        if (event.keyCode == KeyEvent.KEYCODE_DPAD_DOWN && focus != null && focus.id == R.id.playback_progress) {
             notifyKey(event)
             focusPlayPause()
             return true
@@ -1034,6 +1041,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
         surfaceState = null
         transportCompose = null
         transportState = null
+        seekPreview = null
         suggestionsCompose = null
         super.onDestroyView()
     }
@@ -1061,6 +1069,11 @@ class ModernPlaybackFragment : PlaybackFragment() {
                 transportCompose = view
                 val state = TransportState()
                 transportState = state
+                // The storyboard preview the seek bar shows while scrubbing (the Leanback row's thumbs are gone)
+                val preview = SeekPreviewState(requireContext())
+                seekPreview = preview
+                state.seekPreview = preview
+                preview.init(video, getDurationMs())
                 view.setTransportContent(state, transportCallbacks)
 
                 val glue = glue

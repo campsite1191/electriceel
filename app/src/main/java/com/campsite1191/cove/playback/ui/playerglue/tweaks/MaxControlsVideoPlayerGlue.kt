@@ -192,9 +192,7 @@ abstract class MaxControlsVideoPlayerGlue<T : PlayerAdapter>(
     }
 
     fun setSeekPreviewTitle(title: String?) {
-        // the chapter title when show seeking ui
-        transportViewHolder?.get()?.setSeekPreviewTitle(title)
-        // the chapter title when show full ui
+        // the chapter title when show full ui (the seek preview is the Compose transport's now)
         val descriptionHolder = descriptionViewHolder?.get()
         if (descriptionHolder != null) {
             descriptionHolder.body.text = title

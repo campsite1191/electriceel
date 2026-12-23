@@ -36,31 +36,6 @@
             android:clipToPadding="false" />
     </LinearLayout>
 
-    <!-- Storyboard thumbnails while seeking -->
-    <LinearLayout
-        android:id="@+id/thumbs_row_wrapper"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
-        android:layout_marginBottom="@dimen/player_thumbs_bottom"
-        android:orientation="vertical"
-        android:visibility="invisible">
-
-        <com.campsite1191.cove.playback.ui.playerglue.seekpreview.ThumbsBar
-            android:id="@+id/thumbs_row"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal" />
-
-        <TextView
-            android:id="@+id/thumbs_row_title"
-            style="@style/Modern.Player.Time"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:visibility="gone" />
-    </LinearLayout>
-
     <!-- The transport in Compose (times, seek bar, play/pause). Before the row below so its pills draw over it. -->
     <androidx.compose.ui.platform.ComposeView
         android:id="@+id/modern_transport_compose"

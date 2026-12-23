@@ -1,5 +1,6 @@
 package com.campsite1191.cove.ui.modern.playback
 
+import android.graphics.Bitmap
 import android.os.SystemClock
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -13,9 +14,11 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -30,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -39,6 +43,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -46,6 +51,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
@@ -81,6 +87,9 @@ class TransportState {
     var player by mutableStateOf<Player?>(null)
     var quality by mutableStateOf("")
     var segments by mutableStateOf<List<SeekBarSegment>>(emptyList())
+
+    /** The storyboard preview above the seek bar while scrubbing, null when there is none. */
+    var seekPreview by mutableStateOf<SeekPreviewState?>(null)
     var focusRequest by mutableStateOf(TransportFocus.NONE)
 
     /** The action pills, in the player's action order (see [ModernVideoPlayerGlue]). */
@@ -279,83 +288,140 @@ private fun TransportSeekBar(
     val context = LocalContext.current
     val seekIntervalMs = remember(context) { PlayerDataEntryPoint.from(context).seekIncrementMs.toLong() }
     val durationMs = progress.durationMs
-    val progressFraction = fraction(progress.currentPositionMs, durationMs)
+    val positionMs = progress.currentPositionMs
+    val progressFraction = fraction(positionMs, durationMs)
     val bufferedFraction = fraction(progress.bufferedPositionMs, durationMs)
     val barHeight = dimensionResource(R.dimen.player_bar_height)
     val activeBarHeight = dimensionResource(R.dimen.player_bar_active_height)
     val knobRadius = dimensionResource(R.dimen.player_knob_radius)
+    val seekHeight = dimensionResource(R.dimen.player_seek_height)
+    val preview = state.seekPreview
 
-    Canvas(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(dimensionResource(R.dimen.player_seek_height))
-            .focusRequester(state.seekRequester)
-            .focusable()
-            .focusProperties { down = state.playPauseRequester }
-            .onFocusChanged { focused = it.isFocused }
-            .onKeyEvent { event: KeyEvent ->
-                when (event.key) {
-                    Key.DirectionLeft, Key.Minus, Key.MediaRewind -> onSeekKey(event, accelerator, seekIntervalMs, false, callbacks)
-                    Key.DirectionRight, Key.Plus, Key.MediaFastForward -> onSeekKey(event, accelerator, seekIntervalMs, true, callbacks)
-                    Key.DirectionUp -> {
-                        if (event.type == KeyEventType.KeyDown) callbacks.onTopEdgeFocused()
-                        true
+    // The duration may arrive after the video: the storyboard is made for it then
+    LaunchedEffect(preview, durationMs) {
+        if (durationMs > 0) preview?.updateDuration(durationMs)
+    }
+
+    // Scrubbing is the focused seek bar: its frame follows the position, and leaves with the focus
+    LaunchedEffect(preview, focused, positionMs) {
+        if (focused) preview?.preview(positionMs) else preview?.clear()
+    }
+
+    Box(Modifier.fillMaxWidth().height(seekHeight)) {
+        Canvas(
+            modifier = Modifier
+                .fillMaxSize()
+                .focusRequester(state.seekRequester)
+                .focusable()
+                .focusProperties { down = state.playPauseRequester }
+                .onFocusChanged { focused = it.isFocused }
+                .onKeyEvent { event: KeyEvent ->
+                    when (event.key) {
+                        Key.DirectionLeft, Key.Minus, Key.MediaRewind -> onSeekKey(event, accelerator, seekIntervalMs, false, callbacks)
+                        Key.DirectionRight, Key.Plus, Key.MediaFastForward -> onSeekKey(event, accelerator, seekIntervalMs, true, callbacks)
+                        Key.DirectionUp -> {
+                            if (event.type == KeyEventType.KeyDown) callbacks.onTopEdgeFocused()
+                            true
+                        }
+                        Key.DirectionCenter, Key.Enter -> {
+                            // As the old progress bar's click: the press is the row's, the release toggles
+                            if (event.type == KeyEventType.KeyUp) callbacks.onPlayPauseClicked()
+                            true
+                        }
+                        else -> false
                     }
-                    Key.DirectionCenter, Key.Enter -> {
-                        // As the old progress bar's click: the press is the row's, the release toggles
-                        if (event.type == KeyEventType.KeyUp) callbacks.onPlayPauseClicked()
-                        true
-                    }
-                    else -> false
-                }
-            },
-    ) {
-        val height = (if (focused) activeBarHeight else barHeight).toPx()
-        val radius = knobRadius.toPx()
-        val centerY = size.height / 2f
-        val trackInset = height / 2f
-        val trackWidth = size.width - trackInset * 2
-        val progressWidth = size.width - radius * 2
-        val corner = CornerRadius(height / 2f)
+                },
+        ) {
+            val height = (if (focused) activeBarHeight else barHeight).toPx()
+            val radius = knobRadius.toPx()
+            val centerY = size.height / 2f
+            val trackInset = height / 2f
+            val trackWidth = size.width - trackInset * 2
+            val progressWidth = size.width - radius * 2
+            val corner = CornerRadius(height / 2f)
 
-        drawRoundRect(
-            color = palette.surface30,
-            topLeft = Offset(trackInset, centerY - height / 2f),
-            size = Size(trackWidth, height),
-            cornerRadius = corner,
-        )
-        drawRoundRect(
-            color = palette.surface30,
-            topLeft = Offset(trackInset, centerY - height / 2f),
-            size = Size(trackWidth * bufferedFraction, height),
-            cornerRadius = corner,
-        )
-        drawRoundRect(
-            color = palette.accent,
-            topLeft = Offset(trackInset, centerY - height / 2f),
-            size = Size(trackWidth * progressFraction, height),
-            cornerRadius = corner,
-        )
-
-        for (segment in state.segments) {
-            val start = segment.startProgress.coerceIn(0f, 1f)
-            val end = segment.endProgress.coerceIn(start, 1f)
-            var right = end * size.width
-            val left = start * size.width
-            // Bookmark segment (1px width) fix
-            if (right - left < height / 2f) right = left + height / 2f
             drawRoundRect(
-                color = Color(segment.color),
-                topLeft = Offset(left, centerY - height / 2f),
-                size = Size(right - left, height),
+                color = palette.surface30,
+                topLeft = Offset(trackInset, centerY - height / 2f),
+                size = Size(trackWidth, height),
                 cornerRadius = corner,
+            )
+            drawRoundRect(
+                color = palette.surface30,
+                topLeft = Offset(trackInset, centerY - height / 2f),
+                size = Size(trackWidth * bufferedFraction, height),
+                cornerRadius = corner,
+            )
+            drawRoundRect(
+                color = palette.accent,
+                topLeft = Offset(trackInset, centerY - height / 2f),
+                size = Size(trackWidth * progressFraction, height),
+                cornerRadius = corner,
+            )
+
+            for (segment in state.segments) {
+                val start = segment.startProgress.coerceIn(0f, 1f)
+                val end = segment.endProgress.coerceIn(start, 1f)
+                var right = end * size.width
+                val left = start * size.width
+                // Bookmark segment (1px width) fix
+                if (right - left < height / 2f) right = left + height / 2f
+                drawRoundRect(
+                    color = Color(segment.color),
+                    topLeft = Offset(left, centerY - height / 2f),
+                    size = Size(right - left, height),
+                    cornerRadius = corner,
+                )
+            }
+
+            drawCircle(
+                color = palette.focusedPill,
+                radius = radius,
+                center = Offset(radius + progressWidth * progressFraction, centerY),
             )
         }
 
-        drawCircle(
-            color = palette.focusedPill,
-            radius = radius,
-            center = Offset(radius + progressWidth * progressFraction, centerY),
+        val frame = preview?.bitmap
+        if (focused && frame != null) {
+            SeekPreview(
+                bitmap = frame,
+                time = formatTime(preview.timeMs),
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .offset(y = -seekHeight),
+            )
+        }
+    }
+}
+
+/**
+ * The storyboard frame and its time, above the seek bar: a 16:9 thumbnail over a rounded dark
+ * pill with the time.
+ */
+@Composable
+private fun SeekPreview(bitmap: Bitmap, time: String, modifier: Modifier = Modifier) {
+    val corner = RoundedCornerShape(dimensionResource(R.dimen.player_seek_preview_corner))
+    val gap = dimensionResource(R.dimen.player_seek_preview_gap)
+
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Image(
+            bitmap = bitmap.asImageBitmap(),
+            contentDescription = null,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .width(dimensionResource(R.dimen.player_seek_preview_width))
+                .aspectRatio(16f / 9f)
+                .clip(corner)
+                .background(Color.Black),
+        )
+        Spacer(Modifier.height(gap))
+        Text(
+            text = time,
+            style = MaterialTheme.typography.labelSmall,
+            color = Color.White,
+            modifier = Modifier
+                .background(Color.Black.copy(alpha = PREVIEW_PILL_ALPHA), corner)
+                .padding(horizontal = gap, vertical = gap),
         )
     }
 }
@@ -688,6 +754,9 @@ private fun Pill(
 
 /** The channel avatar of an unfocused pill: dimmed with it, still recognizable. */
 private const val AVATAR_UNFOCUSED_ALPHA = 0.65f
+
+/** The seek preview's time pill, dark enough to read over any frame. */
+private const val PREVIEW_PILL_ALPHA = 0.7f
 
 /** The progress of [positionMs] in [durationMs], clamped to 0..1 (0 when the duration is unknown). */
 private fun fraction(positionMs: Long, durationMs: Long): Float =

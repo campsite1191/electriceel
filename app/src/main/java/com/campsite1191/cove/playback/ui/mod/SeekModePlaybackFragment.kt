@@ -28,7 +28,9 @@ open class SeekModePlaybackFragment : EventsOverridePlaybackFragment() {
     }
 
     /**
-     * Interface to be implemented by UI widget to support PlaybackSeekUi.
+     * The bridge [PlaybackSupportFragment] forces: its glue host is a [PlaybackSeekUi], so the
+     * player glue hands its seek client here (seek mode, position steps, resume on release). The
+     * storyboard preview is not part of it: the Compose transport draws it (see TransportRow).
      */
     override fun setPlaybackSeekUiClient(client: PlaybackSeekUi.Client?) {
         seekUiClient = client

@@ -87,7 +87,6 @@ import com.campsite1191.cove.playback.ui.other.Media3PlayerAdapter
 import com.campsite1191.cove.playback.ui.other.VideoPlayerGlue
 import com.campsite1191.cove.playback.ui.other.VideoPlayerGlue.OnActionClickedListener
 import com.campsite1191.cove.playback.ui.playerglue.tweaks.PlaybackTransportRowPresenter
-import com.campsite1191.cove.playback.ui.previewtimebar.StoryboardSeekDataProvider
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.CardHold
 import com.campsite1191.cove.presenter.CustomListRowPresenter
@@ -804,7 +803,6 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         playerGlue!!.setHost(SurfacePlaybackFragmentGlueHost(this))
         playerGlue!!.setSeekEnabled(true)
         playerGlue!!.setControlsOverlayAutoHideEnabled(false) // don't show controls on some player events like play/pause/end
-        StoryboardSeekDataProvider.setSeekProvider(playerGlue!!)
         hideControlsOverlay(true) // fix player ui not synced correctly
 
         isUIAnimationsEnabled = getPlayerTweaksData().isUIAnimationsEnabled()
@@ -1514,11 +1512,12 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
         return result
     }
 
+    /**
+     * The video's metadata is in. The seek preview is the Compose transport's now: the modern
+     * player inits it here (see ModernPlaybackFragment), and no Leanback seek provider is wired.
+     */
     override fun loadStoryboard() {
-        val seekProvider = playerGlue?.getSeekProvider()
-        if (seekProvider is StoryboardSeekDataProvider) {
-            (seekProvider as StoryboardSeekDataProvider).init(getVideo(), exoPlayerController.getDurationMs())
-        }
+        // NOP
     }
 
     override fun setTitle(title: String?) {

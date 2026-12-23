@@ -16,7 +16,6 @@
 package com.campsite1191.cove.playback.ui.playerglue.tweaks
 
 import android.content.Context
-import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
@@ -48,7 +47,6 @@ import com.campsite1191.cove.R as CommonR
 import com.campsite1191.cove.config.prefs.PlayerData
 import com.campsite1191.cove.di.PlayerDataEntryPoint
 import com.campsite1191.cove.playback.models.ui.SeekBarSegment
-import com.campsite1191.cove.playback.ui.playerglue.seekpreview.ThumbsBar
 import com.campsite1191.cove.ui.mod.leanback.misc.SeekBar
 import com.campsite1191.cove.util.helpers.DateHelper
 import java.lang.ref.WeakReference
@@ -68,9 +66,10 @@ import kotlin.math.roundToInt
  *
  * The controls bar is not part of this row: the transport (play/pause) and the action pills are
  * drawn in Compose (see TransportRow), and the app-owned actions are clicked there directly.
- * This presenter stays as the host of the row's seek bar, time labels, live indicator,
- * storyboard previews and description, which the player glue's seek mode and progress updates
- * are wired through (see PlaybackTransportControlGlue).
+ * This presenter stays as the host of the row's seek bar, time labels, live indicator and
+ * description, which the player glue's seek mode and progress updates are wired through (see
+ * PlaybackTransportControlGlue). The storyboard preview is the Compose transport's (see
+ * TransportRow).
  */
 open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
     interface TopEdgeFocusListener {
@@ -121,9 +120,6 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
         val mShowsQualityInfo: Boolean
         val mTopEdge: ViewGroup
         val mProgressBar: SeekBar
-        val mThumbsBar: ThumbsBar
-        val mThumbsBarTitle: TextView
-        val mThumbsBarWrapper: ViewGroup
         val mRemainingTimeFormat: String
         val mEndingTimeFormat: String
         val mLiveText: String
@@ -144,7 +140,6 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
         var mSecondaryProgressInMs = 0L
         val mTempBuilder = StringBuilder()
         var mPlayPauseAction: PlaybackControlsRow.PlayPauseAction? = null
-        var mThumbHeroIndex = -1
 
         var mSeekClient: PlaybackSeekUi.Client? = null
         var mInSeek = false
@@ -183,21 +178,6 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
 
                 override fun onBufferedPositionChanged(row: PlaybackControlsRow, ms: Long) {
                     setBufferedPosition(ms)
-                }
-            }
-
-        val mThumbResult: PlaybackSeekDataProvider.ResultCallback =
-            object : PlaybackSeekDataProvider.ResultCallback() {
-                override fun onThumbnailLoaded(bitmap: Bitmap?, index: Int) {
-                    val childIndex = if (mThumbsBar.childCount == 1) { // single frame carousel check
-                        0
-                    } else {
-                        index - (mThumbHeroIndex - mThumbsBar.childCount / 2)
-                    }
-                    if (childIndex < 0 || childIndex >= mThumbsBar.childCount) {
-                        return
-                    }
-                    mThumbsBar.setThumbBitmap(childIndex, bitmap)
                 }
             }
 
@@ -343,9 +323,6 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
             if (mDescriptionViewHolder != null) {
                 mDescriptionDock.addView(mDescriptionViewHolder.view)
             }
-            mThumbsBar = rootView.findViewById(R.id.thumbs_row)
-            mThumbsBarTitle = rootView.findViewById(AppR.id.thumbs_row_title)
-            mThumbsBarWrapper = rootView.findViewById(AppR.id.thumbs_row_wrapper)
         }
 
         fun updateProgressInSeek(forward: Boolean, isKeyRepeat: Boolean) {
@@ -354,38 +331,19 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
             if (mPositionsLength > 0) {
                 val positions = mPositions!!
                 val index = Arrays.binarySearch(positions, 0, mPositionsLength, pos)
-                var thumbHeroIndex = 0
                 if (forward) {
                     if (index >= 0) {
                         // found it, seek to neighbour key position at higher side
-                        if (index < mPositionsLength - 1) {
-                            newPos = positions[index + 1]
-                            thumbHeroIndex = index + 1
-                        } else {
-                            newPos = mTotalTimeInMs
-                            thumbHeroIndex = index
-                        }
+                        newPos = if (index < mPositionsLength - 1) positions[index + 1] else mTotalTimeInMs
                     } else {
                         // not found, seek to neighbour key position at higher side.
                         val insertIndex = -1 - index
-                        if (insertIndex <= mPositionsLength - 1) {
-                            newPos = positions[insertIndex]
-                            thumbHeroIndex = insertIndex
-                        } else {
-                            newPos = mTotalTimeInMs
-                            thumbHeroIndex = if (insertIndex > 0) insertIndex - 1 else 0
-                        }
+                        newPos = if (insertIndex <= mPositionsLength - 1) positions[insertIndex] else mTotalTimeInMs
                     }
                 } else {
                     if (index >= 0) {
                         // found it, seek to neighbour key position at lower side.
-                        if (index > 0) {
-                            newPos = positions[index - 1]
-                            thumbHeroIndex = index - 1
-                        } else {
-                            newPos = 0
-                            thumbHeroIndex = 0
-                        }
+                        newPos = if (index > 0) positions[index - 1] else 0
                     } else {
                         // not found, seek to neighbour key position at lower side.
                         var insertIndex = -1 - index
@@ -398,16 +356,9 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
                             }
                         }
 
-                        if (insertIndex > 0) {
-                            newPos = positions[insertIndex - 1]
-                            thumbHeroIndex = insertIndex - 1
-                        } else {
-                            newPos = 0
-                            thumbHeroIndex = 0
-                        }
+                        newPos = if (insertIndex > 0) positions[insertIndex - 1] else 0
                     }
                 }
-                updateThumbsInSeek(thumbHeroIndex, forward)
             } else {
                 val interval = calculateSeekIncrement(isKeyRepeat)
                 newPos = pos + if (forward) interval else -interval
@@ -437,37 +388,6 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
                 newPos = 0
             }
 
-            if (mPositionsLength > 0) {
-                val positions = mPositions!!
-                var thumbHeroIndex = 0
-                val newPosIndex = Arrays.binarySearch(positions, 0, mPositionsLength, newPos)
-
-                if (forward) {
-                    if (newPosIndex >= 0) {
-                        // found it, seek to neighbour key position at higher side
-                        thumbHeroIndex = newPosIndex
-                    } else {
-                        // not found, seek to neighbour key position at higher side.
-                        val insertIndex = -newPosIndex
-                        thumbHeroIndex = if (insertIndex <= mPositionsLength - 1) {
-                            insertIndex
-                        } else {
-                            if (insertIndex > 0) insertIndex - 1 else 0
-                        }
-                    }
-                } else {
-                    if (newPosIndex >= 0) {
-                        // found it, seek to neighbour key position at lower side.
-                        thumbHeroIndex = if (newPosIndex > 0) newPosIndex else 0
-                    } else {
-                        // not found, seek to neighbour key position at lower side.
-                        val insertIndex = -newPosIndex
-                        thumbHeroIndex = if (insertIndex > 0) insertIndex - 1 else 0
-                    }
-                }
-                updateThumbsInSeek(if (forward) thumbHeroIndex - 1 else thumbHeroIndex, forward)
-            }
-
             val ratio = newPos.toDouble() / mTotalTimeInMs // Range: [0, 1]
             mProgressBar.setProgress((ratio * Integer.MAX_VALUE).toInt()) // Could safely cast to int
             mSeekClient!!.onSeekPositionChanged(newPos)
@@ -483,73 +403,6 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
          */
         fun calculateSeekIncrement(isKeyRepeat: Boolean): Long {
             return mSeekAccelerator.nextStepMs(mPlayerData.seekIncrementMs.toLong(), isKeyRepeat)
-        }
-
-        fun updateThumbsInSeek(thumbHeroIndex: Int, forward: Boolean) {
-            if (mThumbHeroIndex == thumbHeroIndex) {
-                return
-            }
-
-            val totalNum = mThumbsBar.childCount
-            if (totalNum < 0 || (totalNum and 1) == 0) {
-                throw RuntimeException()
-            }
-            val heroChildIndex = totalNum / 2
-            val start = maxOf(thumbHeroIndex - (totalNum / 2), 0)
-            val end = minOf(thumbHeroIndex + (totalNum / 2), mPositionsLength - 1)
-            val newRequestStart: Int
-            val newRequestEnd: Int
-            var isForward = forward
-
-            if (mThumbHeroIndex < 0) {
-                // first time
-                newRequestStart = start
-                newRequestEnd = end
-            } else {
-                isForward = thumbHeroIndex > mThumbHeroIndex
-                val oldStart = maxOf(mThumbHeroIndex - (totalNum / 2), 0)
-                val oldEnd = minOf(mThumbHeroIndex + (totalNum / 2), mPositionsLength - 1)
-                if (isForward) {
-                    newRequestStart = maxOf(oldEnd + 1, start)
-                    newRequestEnd = end
-                    // overlapping area directly assign bitmap from previous result
-                    for (i in start..newRequestStart - 1) {
-                        mThumbsBar.setThumbBitmap(
-                            heroChildIndex + (i - thumbHeroIndex),
-                            mThumbsBar.getThumbBitmap(heroChildIndex + (i - mThumbHeroIndex))
-                        )
-                    }
-                } else {
-                    newRequestEnd = minOf(oldStart - 1, end)
-                    newRequestStart = start
-                    // overlapping area directly assign bitmap from previous result in backward
-                    for (i in end downTo newRequestEnd + 1) {
-                        mThumbsBar.setThumbBitmap(
-                            heroChildIndex + (i - thumbHeroIndex),
-                            mThumbsBar.getThumbBitmap(heroChildIndex + (i - mThumbHeroIndex))
-                        )
-                    }
-                }
-            }
-            // processing new requests with mThumbHeroIndex updated
-            mThumbHeroIndex = thumbHeroIndex
-            val seekDataProvider = mSeekDataProvider!!
-            if (isForward) {
-                for (i in newRequestStart..newRequestEnd) {
-                    seekDataProvider.getThumbnail(i, mThumbResult)
-                }
-            } else {
-                for (i in newRequestEnd downTo newRequestStart) {
-                    seekDataProvider.getThumbnail(i, mThumbResult)
-                }
-            }
-            // set thumb bitmaps outside (start , end) to null
-            for (childIndex in 0 until heroChildIndex - mThumbHeroIndex + start) {
-                mThumbsBar.setThumbBitmap(childIndex, null)
-            }
-            for (childIndex in heroChildIndex + end - mThumbHeroIndex + 1 until totalNum) {
-                mThumbsBar.setThumbBitmap(childIndex, null)
-            }
         }
 
         /**
@@ -575,22 +428,8 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
             }
 
             when (mPlayerData.seekPreviewMode) {
-                PlayerData.SEEK_PREVIEW_CAROUSEL_SLOW -> {
-                    // Calculate thumbs size based on width
-                    mThumbsBar.setNumberOfThumbs(-1)
-                    updateProgressInSeek(forward, isKeyRepeat)
-                }
-
-                PlayerData.SEEK_PREVIEW_CAROUSEL_FAST -> {
-                    // Calculate thumbs size based on width
-                    mThumbsBar.setNumberOfThumbs(-1)
-                    updateProgressInSeekMod(forward, isKeyRepeat)
-                }
-
-                else -> {
-                    mThumbsBar.setNumberOfThumbs(1)
-                    updateProgressInSeekMod(forward, isKeyRepeat)
-                }
+                PlayerData.SEEK_PREVIEW_CAROUSEL_SLOW -> updateProgressInSeek(forward, isKeyRepeat)
+                else -> updateProgressInSeekMod(forward, isKeyRepeat)
             }
 
             return true
@@ -625,9 +464,6 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
                 mPositionsLength = if (pos >= 0) pos + 1 else -1 - pos
             } else {
                 mPositionsLength = 0
-
-                // MOD: Clear thumb bar if there's no seek previews
-                mThumbsBar.clearThumbBitmaps()
             }
 
             return true
@@ -640,9 +476,6 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
             mInSeek = false
             mSeekClient!!.onSeekFinished(cancelled)
             mSeekDataProvider?.reset()
-            mThumbHeroIndex = -1
-            // MOD: always show storyboard
-            // mThumbsBar.clearThumbBitmaps();
             mSeekDataProvider = null
             mPositions = null
             mPositionsLength = 0
@@ -675,17 +508,10 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
             when (mode) {
                 CONTROLS_MODE_FULL -> {
                     mDescriptionViewHolder!!.view.visibility = View.VISIBLE
-                    // mTimeInfo.setVisibility(View.VISIBLE);
-                    // Don't set to GONE or carousel will crash (can't properly calculate length)
-                    mThumbsBarWrapper.visibility = View.INVISIBLE
-                    // MOD: fix old preview image on seek start
-                    mThumbsBar.clearThumbBitmaps()
                 }
 
                 CONTROLS_MODE_COMPACT -> {
                     mDescriptionViewHolder!!.view.visibility = View.GONE
-                    // mTimeInfo.setVisibility(View.GONE);
-                    mThumbsBarWrapper.visibility = View.VISIBLE
                 }
             }
 
@@ -775,7 +601,6 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
                         (totalTime.textSize * LIVE_DOT_GAP_EM).roundToInt()
                 }
             }
-
 
             if (wasLive != (liveState != LIVE_NONE)) {
                 setLiveButton(liveState != LIVE_NONE)
@@ -993,15 +818,6 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
             return text
         }
 
-        fun setSeekPreviewTitle(title: String?) {
-            if (title != null) {
-                mThumbsBarTitle.text = title
-                mThumbsBarTitle.visibility = View.VISIBLE
-            } else {
-                mThumbsBarTitle.visibility = View.GONE
-            }
-        }
-
         fun setSeekBarSegments(segments: List<SeekBarSegment>?) {
             mProgressBar.setSegments(segments)
         }
@@ -1135,7 +951,6 @@ open class PlaybackTransportRowPresenter : PlaybackRowPresenter() {
             vh.setControlsMode(CONTROLS_MODE_FULL)
             vh.mProgressBar.requestFocus()
         }
-
     }
 
     override fun createRowViewHolder(parent: ViewGroup): RowPresenter.ViewHolder {
