@@ -154,4 +154,7 @@ project.ext {
     webkitVersion = '1.18.0'
     nanojsonVersion = '1.7'
     desugarJdkLibsVersion = '2.1.5'
+    detektVersion = '1.23.8'
+    ktlintGradleVersion = '15.0.1'
+    ktlintVersion = '1.8.0'
 }

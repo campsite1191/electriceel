@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android Lint: dead resources fail the build (the ones there were are in the baseline, app/lint-baseline.xml) -->
+<lint>
+    <issue id="UnusedResources" severity="error" />
+    <issue id="UnusedIds" severity="error" />
+    <issue id="UnusedNamespace" severity="error" />
+</lint>

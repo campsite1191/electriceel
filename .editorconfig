@@ -1,0 +1,9 @@
+root = true
+
+# ktlint: the Kotlin formatting the build checks (see app/build.gradle). The Android Studio style,
+# the one the code was written in; its defaults otherwise.
+[*.{kt,kts}]
+ktlint_code_style = android_studio
+indent_size = 4
+# The code's comments explain in long lines
+max_line_length = off
