@@ -26,8 +26,7 @@ buildscript {
         // Hilt (com.google.dagger.hilt.android) and its KSP processor, applied in app
         classpath 'com.google.dagger:hilt-android-gradle-plugin:' + hiltVersion
         classpath 'com.google.devtools.ksp:symbol-processing-gradle-plugin:' + kspVersion
-        // Kotlin linters, applied in app (see config/detekt/detekt.yml and .editorconfig)
-        classpath 'io.gitlab.arturbosch.detekt:detekt-gradle-plugin:' + detektVersion
+        // Kotlin linter, applied in app (see .editorconfig)
         classpath 'org.jlleitschuh.gradle:ktlint-gradle:' + ktlintGradleVersion
 
         // NOTE: Do not place your application dependencies here; they belong

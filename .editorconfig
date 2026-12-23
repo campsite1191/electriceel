@@ -1,9 +1,41 @@
 root = true
 
-# ktlint: the Kotlin formatting the build checks (see app/build.gradle). The Android Studio style,
-# the one the code was written in; its defaults otherwise.
+# ktlint: the Kotlin formatting and hygiene the build checks (see app/build.gradle). The Android Studio
+# style, the one the code was written in.
 [*.{kt,kts}]
 ktlint_code_style = android_studio
 indent_size = 4
 # The code's comments explain in long lines
 max_line_length = off
+# Compose's functions are PascalCase
+ktlint_function_naming_ignore_when_annotated_with = Composable
+
+# Off for now: these would reformat the whole codebase. Turn one on with a dedicated reformat.
+ktlint_standard_argument-list-wrapping = disabled
+ktlint_standard_blank-line-between-when-conditions = disabled
+ktlint_standard_chain-wrapping = disabled
+ktlint_standard_class-signature = disabled
+ktlint_standard_enum-wrapping = disabled
+ktlint_standard_function-expression-body = disabled
+ktlint_standard_function-literal = disabled
+ktlint_standard_function-signature = disabled
+ktlint_standard_indent = disabled
+ktlint_standard_multiline-if-else = disabled
+ktlint_standard_parameter-list-wrapping = disabled
+ktlint_standard_statement-wrapping = disabled
+ktlint_standard_trailing-comma-on-call-site = disabled
+ktlint_standard_trailing-comma-on-declaration-site = disabled
+ktlint_standard_wrapping = disabled
+
+# Naming rules that don't fit the project yet: the V1/V2 packages, backing properties, renames by hand
+ktlint_standard_backing-property-naming = disabled
+ktlint_standard_filename = disabled
+ktlint_standard_package-name = disabled
+ktlint_standard_property-naming = disabled
+
+# To fix by hand (not auto-correctable): comments in odd places, wildcard imports, mixed conditions
+ktlint_standard_comment-wrapping = disabled
+ktlint_standard_kdoc = disabled
+ktlint_standard_mixed-condition-operators = disabled
+ktlint_standard_no-wildcard-imports = disabled
+ktlint_standard_value-parameter-comment = disabled

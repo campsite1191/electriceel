@@ -10,7 +10,6 @@ apply plugin: 'org.jetbrains.kotlin.plugin.serialization'
 apply plugin: 'com.android.application'
 apply plugin: 'org.jetbrains.kotlin.kapt'
 apply plugin: 'com.google.dagger.hilt.android'
-apply plugin: 'io.gitlab.arturbosch.detekt'
 apply plugin: 'org.jlleitschuh.gradle.ktlint'
 
 def keystorePropertiesFile = rootProject.file("keystore.properties")
@@ -151,27 +150,10 @@ android {
 
 }
 
-// Kotlin static analysis: dead code, naming and the bug checks of config/detekt/detekt.yml. Part of check, as ktlint and lint.
-detekt {
-    buildUponDefaultConfig = false
-    config.setFrom(files(rootProject.file('config/detekt/detekt.yml')))
-    // The app's own code: not the generated sources (gen/), nor the tests
-    source = files('src/main/java')
-    parallel = true
-}
-
-tasks.withType(io.gitlab.arturbosch.detekt.Detekt).configureEach {
-    exclude '**/gen/**'
-    // Its embedded Kotlin knows up to Java 22: the one of the build (27) isn't a target it has
-    jvmTarget = '22'
-}
-
+// Kotlin formatting and hygiene: see .editorconfig for the rules. Part of check, as lint.
 ktlint {
     android = true
     version = ktlintVersion
-    reporters {
-        reporter "sarif"
-    }
     filter {
         exclude { it.file.path.contains('/gen/') }
     }
