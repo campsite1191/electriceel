@@ -1,7 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.app.models
 
-import com.campsite1191.cove.media.googlecommon.common.converters.FieldNullable
-import com.campsite1191.cove.media.googlecommon.common.converters.regexp.RegExp
+import com.campsite1191.cove.media.googlecommon.common.converters.regexp.RegExpText
 import com.campsite1191.cove.util.helpers.Helpers
 import java.util.regex.Pattern
 
@@ -18,11 +17,6 @@ open class PlayerData {
      * Note: [\S\s]* - match any char (including new lines) after getRandomValues<br></br>
      * Player url example: <b>https://www.youtube.com/s/player/e49bfb00/tv-player-ias.vflset/tv-player-ias.js</b>
      */
-    @FieldNullable
-    @RegExp(
-        ";function [$\\w]+\\([\\w]?\\)\\{if\\(window\\.crypto&&window\\.crypto\\.getRandomValues[\\S\\s]*?" +
-            "function [$\\w]+\\(\\)\\{for\\(var .*[\\w]\\.push\\(\".*\"\\.charAt\\(.*\\)\\);return [\\w]\\.join\\(\"\"\\)\\}"
-    )
     private var mClientPlaybackNonceFunctionV1: String? = null
 
     /**
@@ -32,10 +26,6 @@ open class PlayerData {
      * Note: [\S\s]* - match any char (including new lines) after getRandomValues<br></br>
      * Player url example: <b>https://www.youtube.com/s/player/e49bfb00/tv-player-ias.vflset/tv-player-ias.js</b>
      */
-    @RegExp(
-        "function [$\\w]+\\([\\w]?\\)\\{if\\(window\\.crypto&&window\\.crypto\\.getRandomValues[\\S\\s]*?" +
-            "function [$\\w]+\\([\\w]?\\)\\{.*for\\(\\w+ .*[\\w]\\.push\\(\".*\"\\.charAt\\(.*\\)\\);return [\\w]\\.join\\(\"\"\\)\\}"
-    )
     private var mClientPlaybackNonceFunctionV2: String? = null
 
     open fun getClientPlaybackNonceFunction(): String? {
@@ -74,19 +64,10 @@ open class PlayerData {
      * Used when deciphering music items.<br></br>
      * Player url example: <b>https://www.youtube.com/s/player/e49bfb00/tv-player-ias.vflset/tv-player-ias.js</b>
      */
-    @RegExp(
-        ";\\w+ [$\\w]+=\\{[\\S\\s]{10,200}?[\\w]\\.reverse\\(\\)[\\S\\s]*?function [$\\w]+\\([\\w]\\)\\{.*[\\w]\\.split\\(\"\"\\).*;return [\\w]\\.join\\(\"\"\\)\\}",
-    )
     private var mDecipherFunction: String? = null
 
-    @RegExp(
-        ";\\w+ [$\\w]+=\\{[\\S\\s]{10,200}?[\\w]\\.reverse\\(\\)[\\S\\s]*?function [$\\w]+\\([\\w]\\)\\{.*[\\w]\\.split\\(.+\\).*;return [\\w]\\.join\\([$\\w]+\\[\\d+\\]\\)\\}",
-    )
     private var mDecipherFunctionPart1: String? = null
 
-    @RegExp(
-        "'use strict';(var [$\\w]+=[.\\S\\s]+?\\.split\\(.+?\\);)",
-    )
     private var mDecipherFunctionPart2: String? = null
 
     open fun getDecipherFunction(): String? {
@@ -109,7 +90,6 @@ open class PlayerData {
 
     // Begin SignatureTimestamp
 
-    @RegExp("signatureTimestamp:(\\d+)")
     private var mSignatureTimestamp: String? = null
 
     open fun getSignatureTimestamp(): String? {
@@ -117,6 +97,31 @@ open class PlayerData {
     }
 
     // End SignatureTimestamp
+
+    internal fun applyRegExp(content: String): Boolean {
+        val values = RegExpText(content)
+        mClientPlaybackNonceFunctionV1 = values.firstOf(
+            ";function [$\\w]+\\([\\w]?\\)\\{if\\(window\\.crypto&&window\\.crypto\\.getRandomValues[\\S\\s]*?" +
+                "function [$\\w]+\\(\\)\\{for\\(var .*[\\w]\\.push\\(\".*\"\\.charAt\\(.*\\)\\);return [\\w]\\.join\\(\"\"\\)\\}"
+        )
+        mClientPlaybackNonceFunctionV2 = values.firstOf(
+            "function [$\\w]+\\([\\w]?\\)\\{if\\(window\\.crypto&&window\\.crypto\\.getRandomValues[\\S\\s]*?" +
+                "function [$\\w]+\\([\\w]?\\)\\{.*for\\(\\w+ .*[\\w]\\.push\\(\".*\"\\.charAt\\(.*\\)\\);return [\\w]\\.join\\(\"\"\\)\\}"
+        )
+        mDecipherFunction = values.firstOf(
+            ";\\w+ [$\\w]+=\\{[\\S\\s]{10,200}?[\\w]\\.reverse\\(\\)[\\S\\s]*?function [$\\w]+\\([\\w]\\)\\{.*[\\w]\\.split\\(\"\"\\).*;return [\\w]\\.join\\(\"\"\\)\\}",
+        )
+        mDecipherFunctionPart1 = values.firstOf(
+            ";\\w+ [$\\w]+=\\{[\\S\\s]{10,200}?[\\w]\\.reverse\\(\\)[\\S\\s]*?function [$\\w]+\\([\\w]\\)\\{.*[\\w]\\.split\\(.+\\).*;return [\\w]\\.join\\([$\\w]+\\[\\d+\\]\\)\\}",
+        )
+        mDecipherFunctionPart2 = values.firstOf(
+            "'use strict';(var [$\\w]+=[.\\S\\s]+?\\.split\\(.+?\\);)",
+        )
+        mSignatureTimestamp = values.firstOf("signatureTimestamp:(\\d+)")
+
+        // The first field was optional, so the old reflective parser always produced an instance.
+        return true
+    }
 
     companion object {
         private const val FUNCTION_RANDOM_BYTES =

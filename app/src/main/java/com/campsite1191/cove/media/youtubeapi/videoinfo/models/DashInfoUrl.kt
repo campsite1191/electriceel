@@ -1,6 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo.models
 
-import com.campsite1191.cove.media.googlecommon.common.converters.regexp.RegExp
+import com.campsite1191.cove.media.googlecommon.common.converters.regexp.RegExpText
 import com.campsite1191.cove.util.helpers.DateHelper
 import com.campsite1191.cove.util.helpers.Helpers
 
@@ -12,49 +12,41 @@ class DashInfoUrl : DashInfo {
     /**
      * yt:earliestMediaSequence="1769487"
      */
-    @RegExp("yt\\:earliestMediaSequence=\"(.*?)\"")
     private var mEarliestMediaSequence: String? = null
 
     /**
      * startNumber="122185"
      */
-    @RegExp("startNumber=\"(.*?)\"")
     private var mStartNumber: String? = null // usually the same as above but may be different on non-seekable streams
 
     /**
      * Period start="PT14185.270S"
      */
-    //@RegExp("Period start=\"PT(.*?)S\"")
     private var mPeriodStartSec: String? = null // start segment in seconds
 
     /**
      * minimumUpdatePeriod="PT5.000S"
      */
-    @RegExp("minimumUpdatePeriod=\"PT(.*?)S\"")
     private var mMinimumUpdatePeriodSec: String? = null
 
     /**
      * yt:mpdRequestTime="2022-09-16T23:04:59.728"
      */
-    @RegExp("yt\\:mpdRequestTime=\"(.*?)\"")
     private var mMpdRequestTime: String? = null // use System.currentTime instead?
 
     /**
      * timeShiftBufferDepth="PT14400.000S"
      */
-    @RegExp("timeShiftBufferDepth=\"PT(.*?)S\"")
     private var mTimeShiftBufferDepthSec: String? = null // not useful. always 4hrs
 
     /**
      * availabilityStartTime="2022-09-15T07:31:41"
      */
-    @RegExp("availabilityStartTime=\"(.*?)\"")
     private var mAvailabilityStartTime: String? = null // not useful. truncated to 4hrs.
 
     /**
      * yt:segmentIngestTime="2022-09-25T11:40:58.028"
      */
-    //@RegExp("yt:segmentIngestTime=\"(.*?)\"")
     private var mSegmentIngestTime: String? = null // start of period???
 
     private var mStartTimeMs = -1L
@@ -67,6 +59,25 @@ class DashInfoUrl : DashInfo {
     private var mSegmentIngestTimeMs = -1L
     private var mMinimumUpdatePeriodMs = -1
     private var mTimeShiftBufferDepthMs = -1
+
+    internal fun applyRegExp(content: String): Boolean {
+        val values = RegExpText(content)
+        mEarliestMediaSequence = values.firstOf("yt\\:earliestMediaSequence=\"(.*?)\"")
+        mStartNumber = values.firstOf("startNumber=\"(.*?)\"")
+        mMinimumUpdatePeriodSec = values.firstOf("minimumUpdatePeriod=\"PT(.*?)S\"")
+        mMpdRequestTime = values.firstOf("yt\\:mpdRequestTime=\"(.*?)\"")
+        mTimeShiftBufferDepthSec = values.firstOf("timeShiftBufferDepth=\"PT(.*?)S\"")
+        mAvailabilityStartTime = values.firstOf("availabilityStartTime=\"(.*?)\"")
+
+        return listOf(
+            mEarliestMediaSequence,
+            mStartNumber,
+            mMinimumUpdatePeriodSec,
+            mMpdRequestTime,
+            mTimeShiftBufferDepthSec,
+            mAvailabilityStartTime
+        ).any { it != null }
+    }
 
     override fun getSegmentDurationUs(): Int {
         return getMinimumUpdatePeriodMs() * 1_000

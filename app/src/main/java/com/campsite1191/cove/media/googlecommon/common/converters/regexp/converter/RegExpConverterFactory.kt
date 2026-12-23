@@ -1,6 +1,5 @@
 package com.campsite1191.cove.media.googlecommon.common.converters.regexp.converter
 
-import com.campsite1191.cove.media.googlecommon.common.converters.regexp.typeadapter.RegExpTypeAdapter
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Converter
@@ -12,8 +11,11 @@ class RegExpConverterFactory private constructor() : Converter.Factory() {
         type: Type,
         annotations: Array<out Annotation>?,
         retrofit: Retrofit?
-    ): Converter<ResponseBody, *> {
-        return RegExpResponseBodyConverter(RegExpTypeAdapter<Any>(type))
+    ): Converter<ResponseBody, *>? {
+        val responseClass = type as? Class<*> ?: return null
+        val parser = RegExpResponseParsers.parser(responseClass) ?: return null
+
+        return RegExpResponseBodyConverter(parser)
     }
 
     override fun requestBodyConverter(
@@ -21,8 +23,9 @@ class RegExpConverterFactory private constructor() : Converter.Factory() {
         parameterAnnotations: Array<out Annotation>?,
         methodAnnotations: Array<out Annotation>?,
         retrofit: Retrofit?
-    ): Converter<*, RequestBody> {
-        return RegExpRequestBodyConverter(RegExpTypeAdapter<Any>(type))
+    ): Converter<*, RequestBody>? {
+        // Regexp endpoints only fetch text; they never send a request body.
+        return null
     }
 
     companion object {
