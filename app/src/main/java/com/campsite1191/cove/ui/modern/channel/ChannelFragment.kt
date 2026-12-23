@@ -33,13 +33,11 @@ import com.campsite1191.cove.manager.CrashRestorer
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.util.SimpleEditDialog
 import com.campsite1191.cove.R
-import com.campsite1191.cove.presenter.CardHold
 import com.campsite1191.cove.ui.modern.browse.RowsView
 import com.campsite1191.cove.ui.modern.common.Spinner
 import com.campsite1191.cove.ui.modern.common.Theme
 import com.campsite1191.cove.ui.modern.search.VoiceMic
 import com.campsite1191.cove.ui.modern.search.VoiceSearch
-import com.campsite1191.cove.ui.modern.widgets.CardPresenter
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlin.math.ceil
@@ -74,7 +72,6 @@ class ChannelFragment : Fragment(), ChannelView {
     private lateinit var subscribe: View
     private lateinit var subscribeText: TextView
     private var firstVideo: Video? = null
-    private lateinit var cardHold: CardHold
     private var artUrl: String? = null
     private var avatarUrl: String? = null
     // What the page waits for, so it shows complete at once (see showPageIfLoaded): its rows, its art, its avatar, the images of its
@@ -116,16 +113,7 @@ class ChannelFragment : Fragment(), ChannelView {
         progress = root.findViewById(R.id.modern_channel_progress)
         Spinner.apply(progress as ProgressBar)
 
-        val cardPresenter = CardPresenter()
-        // As the classic screens: the cards bound together show together, with their images (see CardHold). The page with its first ones.
-        cardHold = CardHold()
-        cardPresenter.enableImageHold(cardHold)
-        cardPresenter.setOnItemViewLongPressedListener { _, item ->
-            if (item is Video) {
-                presenter.onVideoItemLongClicked(item)
-            }
-        }
-        rows = RowsView(requireContext(), presenter, cardPresenter)
+        rows = RowsView(requireContext(), presenter)
         rows.setContentLeft(resources.getDimensionPixelSize(R.dimen.channel_left))
         rows.setEnlargeFocusedShelf(false)
         (root.findViewById<FrameLayout>(R.id.modern_channel_rows)).addView(rows)
@@ -300,7 +288,7 @@ class ChannelFragment : Fragment(), ChannelView {
     // Internal
 
     /**
-     * The page shows once all of it is in, at once: nothing pops in after it. No time limit, as for the cards (see CardHold): an image
+     * The page shows once all of it is in, at once: nothing pops in after it. No time limit: an image
      * that failed for good (Coil's timeouts) is left out.
      */
     private fun showPageIfLoaded() {
@@ -312,7 +300,7 @@ class ChannelFragment : Fragment(), ChannelView {
     }
 
     /**
-     * Hidden while it loads, as a held card (see CardHold): transparent, so it keeps its place and its focus. The spinner meanwhile.
+     * Hidden while it loads: transparent, so it keeps its place and its focus. The spinner meanwhile.
      */
     private fun showPage(show: Boolean) {
         if (!this::page.isInitialized) {
@@ -333,7 +321,7 @@ class ChannelFragment : Fragment(), ChannelView {
     }
 
     /**
-     * The cards of the first rows, bound in the layout after the rows came: held till their images are in (see CardHold)
+     * The cards of the first rows, bound in the layout after the rows came: waits for them, then the shelves in place
      */
     private fun waitForCards() {
         if (cardsWait != null) {
@@ -349,14 +337,12 @@ class ChannelFragment : Fragment(), ChannelView {
                     cardsWait = null
                 }
 
-                // The images of the cards, then the shelves in place: the ones just inserted fade in
-                cardHold.runWhenShown {
-                    rows.runWhenSettled {
-                        // Not the cards of a channel opened before (see clear)
-                        if (waitPageId == this@ChannelFragment.pageId && isCardsLoading) {
-                            isCardsLoading = false
-                            showPageIfLoaded()
-                        }
+                // The shelves in place: the ones just inserted fade in
+                rows.runWhenSettled {
+                    // Not the cards of a channel opened before (see clear)
+                    if (waitPageId == this@ChannelFragment.pageId && isCardsLoading) {
+                        isCardsLoading = false
+                        showPageIfLoaded()
                     }
                 }
 

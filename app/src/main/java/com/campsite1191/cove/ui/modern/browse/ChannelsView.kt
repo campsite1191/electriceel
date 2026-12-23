@@ -66,7 +66,6 @@ import com.campsite1191.cove.ui.modern.compose.CoveTheme
 import com.campsite1191.cove.ui.modern.compose.Palette
 import com.campsite1191.cove.ui.modern.compose.rememberPalette
 import com.campsite1191.cove.ui.modern.compose.videoKeys
-import com.campsite1191.cove.ui.modern.widgets.CardPresenter
 import com.campsite1191.cove.util.ViewUtil
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -100,8 +99,7 @@ class ChannelsView(
     context: Context,
     title: String,
     private val presenter: VideoGroupPresenter,
-    cardPresenter: CardPresenter,
-) : SideListView(context, title, presenter, cardPresenter) {
+) : SideListView(context, title, presenter) {
     // The presenter is only the adapter's: the channels are drawn in Compose (see ChannelRow)
     private val channels = HeaderVideoGroupObjectAdapter()
     private val handler = Handler(Looper.getMainLooper())

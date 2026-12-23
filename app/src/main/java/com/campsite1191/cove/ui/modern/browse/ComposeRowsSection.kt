@@ -44,7 +44,6 @@ import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
 import com.campsite1191.cove.ui.modern.common.Tiles
 import com.campsite1191.cove.ui.modern.compose.VideoCard
 import com.campsite1191.cove.ui.modern.compose.CoveTheme
-import com.campsite1191.cove.ui.modern.widgets.CardPresenter
 import com.campsite1191.cove.ui.modern.widgets.VideoCardView as LegacyCard
 import com.campsite1191.cove.util.RowContinuation
 import kotlinx.coroutines.CoroutineScope
@@ -86,11 +85,10 @@ internal data class FocusRequest(val key: String, val generation: Long)
 class ComposeRowsSection(
     context: Context,
     private val presenter: VideoGroupPresenter,
-    cardPresenter: CardPresenter,
 ) : FrameLayout(context), Section {
     private var scope = createScope()
     private var applyingModel = false
-    private val model = ShelfListModel(cardPresenter, object : ShelfListModel.Listener {
+    private val model = ShelfListModel(object : ShelfListModel.Listener {
         override fun onShelfInserted(position: Int) = publishFromModel()
         override fun onShelfRemoved(position: Int) = publishFromModel()
         override fun onShelvesCleared() = publishFromModel()
@@ -109,9 +107,6 @@ class ComposeRowsSection(
     private val lastFocusedItemByShelf = mutableMapOf<Int, Int>()
     private val shelfIds = IdentityHashMap<Any, Int>()
     private var nextShelfId = 0
-
-    constructor(context: Context, presenter: VideoGroupPresenter) :
-        this(context, presenter, CardPresenter())
 
     init {
         val composeView = ComposeView(context)

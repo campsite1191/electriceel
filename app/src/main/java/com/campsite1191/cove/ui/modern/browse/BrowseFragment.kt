@@ -54,7 +54,6 @@ import com.campsite1191.cove.config.prefs.common.DataChangeBase.OnDataChange
 import com.campsite1191.cove.util.SimpleEditDialog
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.R
-import com.campsite1191.cove.presenter.CardHold
 import com.campsite1191.cove.ui.modern.common.ColorScheme
 import com.campsite1191.cove.ui.modern.common.Rtl
 import com.campsite1191.cove.ui.modern.common.Spinner
@@ -66,7 +65,6 @@ import com.campsite1191.cove.ui.modern.compose.ShellState
 import com.campsite1191.cove.ui.modern.compose.ShellSection
 import com.campsite1191.cove.ui.modern.compose.setBrowseShellContent
 import com.campsite1191.cove.ui.modern.search.VoiceSearch
-import com.campsite1191.cove.ui.modern.widgets.CardPresenter
 import com.campsite1191.cove.ui.widgets.time.CornerClocksUpdater
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.ArrayList
@@ -116,7 +114,6 @@ class BrowseFragment : Fragment(), BrowseView, ShellHost, AccountChangeListener 
     private val updateAccount = Runnable { updateAccount() }
     // A field: the data classes hold their listeners weakly
     private val onQuickToggleChange = OnDataChange { updateQuickToggle() }
-    private lateinit var cardPresenter: CardPresenter
     private lateinit var crashRestorer: CrashRestorer
     private var sectionId = -1
     private var focusOnContent = false
@@ -132,15 +129,6 @@ class BrowseFragment : Fragment(), BrowseView, ShellHost, AccountChangeListener 
         crashRestorer = CrashRestorer(context, savedInstanceState)
         isFragmentCreated = true
         presenter.view = this
-        val cardPresenter = CardPresenter()
-        // As the classic screens: the cards bound together show together, with their images (see CardHold)
-        cardPresenter.enableImageHold(CardHold())
-        cardPresenter.setOnItemViewLongPressedListener { _, item ->
-            if (item is Video) {
-                presenter.onVideoItemLongClicked(item)
-            }
-        }
-        this.cardPresenter = cardPresenter
     }
 
     @Nullable
@@ -918,21 +906,21 @@ class BrowseFragment : Fragment(), BrowseView, ShellHost, AccountChangeListener 
         val context = requireContext()
 
         when (section.getType()) {
-            BrowseSection.TYPE_ROW -> return ComposeRowsSection(context, presenter, cardPresenter)
+            BrowseSection.TYPE_ROW -> return ComposeRowsSection(context, presenter)
             BrowseSection.TYPE_GRID -> {
-                val grid = GridView(context, presenter, cardPresenter)
+                val grid = GridView(context, presenter)
                 grid.setMessage(section.getMessage())
                 return grid
             }
             BrowseSection.TYPE_MULTI_GRID -> {
                 return if (section.id == MediaGroup.TYPE_CHANNEL_UPLOADS) {
-                    ChannelsView(context, section.getTitle() ?: "", presenter, cardPresenter)
+                    ChannelsView(context, section.getTitle() ?: "", presenter)
                 } else {
-                    GridView(context, presenter, cardPresenter)
+                    GridView(context, presenter)
                 }
             }
             BrowseSection.TYPE_SHORTS_GRID -> {
-                val shorts = GridView(context, presenter, cardPresenter)
+                val shorts = GridView(context, presenter)
                 shorts.setShorts(true)
                 return shorts
             }

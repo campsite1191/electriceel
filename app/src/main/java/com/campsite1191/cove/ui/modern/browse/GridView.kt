@@ -45,7 +45,6 @@ import com.campsite1191.cove.ui.modern.common.Theme
 import com.campsite1191.cove.ui.modern.common.Tiles
 import com.campsite1191.cove.ui.modern.compose.VideoCard
 import com.campsite1191.cove.ui.modern.compose.rememberPalette
-import com.campsite1191.cove.ui.modern.widgets.CardPresenter
 import com.campsite1191.cove.ui.modern.widgets.VideoCardView as LegacyCard
 import com.campsite1191.cove.util.ViewUtil
 import kotlinx.coroutines.CoroutineScope
@@ -74,7 +73,6 @@ internal data class GridScrollRequest(val index: Int, val generation: Long)
 class GridView(
     context: Context,
     private val presenter: VideoGroupPresenter,
-    cardPresenter: CardPresenter,
 ) : FrameLayout(context), Section {
     private var scope = createScope()
     private val adapter = VideoGroupObjectAdapter()
@@ -87,12 +85,6 @@ class GridView(
     private var tileWidthPx = 0
     private var tileHeightPx = 0
     private var columns = 1
-
-    /**
-     * The cards are Compose (see [VideoCard]): the presenter is only the adapter's, no card view is bound from it.
-     */
-    constructor(context: Context, presenter: VideoGroupPresenter) :
-        this(context, presenter, CardPresenter())
 
     private val _state = MutableStateFlow(GridState())
     val state: StateFlow<GridState> = _state.asStateFlow()

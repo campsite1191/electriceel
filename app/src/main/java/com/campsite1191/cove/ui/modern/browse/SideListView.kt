@@ -43,7 +43,6 @@ import com.campsite1191.cove.ui.modern.common.StatePage
 import com.campsite1191.cove.ui.modern.common.Theme
 import com.campsite1191.cove.ui.modern.common.sentenceCase
 import com.campsite1191.cove.ui.modern.compose.CoveTheme
-import com.campsite1191.cove.ui.modern.widgets.CardPresenter
 
 /**
  * Page with a title, a list on the start side and a videos grid on the end side (channels).<br></br>
@@ -56,7 +55,6 @@ abstract class SideListView(
     context: Context,
     private val title: String,
     presenter: VideoGroupPresenter,
-    cardPresenter: CardPresenter,
 ) : FrameLayout(context), Section, Section.LoadingHost {
     // Kept a field: the Java subclasses of this class read it
     @JvmField
@@ -86,7 +84,7 @@ abstract class SideListView(
 
         val gridLeft = res.getDimensionPixelSize(R.dimen.subs_grid_left)
 
-        mGrid = GridView(context, presenter, cardPresenter)
+        mGrid = GridView(context, presenter)
         mGrid.setContentLeft(gridLeft)
         mGrid.setSoftReplace(true)
         // While the grid has the focus the list slides out and the grid takes the content start: every column is fully visible

@@ -7,7 +7,6 @@ import android.widget.FrameLayout
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.presenter.interfaces.VideoGroupPresenter
-import com.campsite1191.cove.ui.modern.widgets.CardPresenter
 
 /**
  * Vertical list of shelves, the rows of a page: Compose content (see [ComposeRowsSection], which draws
@@ -21,12 +20,8 @@ import com.campsite1191.cove.ui.modern.widgets.CardPresenter
 class RowsView(
     context: Context,
     presenter: VideoGroupPresenter,
-    cardPresenter: CardPresenter,
 ) : FrameLayout(context), Section {
-    private val rows = ComposeRowsSection(context, presenter, cardPresenter)
-
-    constructor(context: Context, presenter: VideoGroupPresenter) :
-        this(context, presenter, CardPresenter())
+    private val rows = ComposeRowsSection(context, presenter)
 
     init {
         addView(rows, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))

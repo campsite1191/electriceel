@@ -31,13 +31,11 @@ import com.campsite1191.cove.manager.CrashRestorer
 import com.campsite1191.cove.config.prefs.SearchData
 import com.campsite1191.cove.util.TypingCorrection
 import com.campsite1191.cove.R
-import com.campsite1191.cove.presenter.CardHold
 import com.campsite1191.cove.ui.common.LeanbackActivity
 import com.campsite1191.cove.ui.modern.browse.ComposeRowsSection
 import com.campsite1191.cove.ui.modern.common.ColorScheme
 import com.campsite1191.cove.ui.modern.common.Spinner
 import com.campsite1191.cove.ui.modern.common.Theme
-import com.campsite1191.cove.ui.modern.widgets.CardPresenter
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.ArrayList
 import java.util.List
@@ -110,15 +108,7 @@ class SearchFragment : Fragment(), SearchView {
         progress = root.findViewById(R.id.modern_search_progress)
         Spinner.apply(progress as ProgressBar)
 
-        val cardPresenter = CardPresenter()
-        // As the classic screens: the cards bound together show together, with their images (see CardHold)
-        cardPresenter.enableImageHold(CardHold())
-        cardPresenter.setOnItemViewLongPressedListener { _, item ->
-            if (item is Video) {
-                presenter.onVideoItemLongClicked(item)
-            }
-        }
-        results = ComposeRowsSection(requireContext(), presenter, cardPresenter)
+        results = ComposeRowsSection(requireContext(), presenter)
         (root.findViewById<FrameLayout>(R.id.modern_search_results)).addView(results)
         updateResultsFocusability()
 
