@@ -23,6 +23,7 @@ import com.campsite1191.cove.media.sabr.parser.results.ProcessMediaHeaderResult
 import com.campsite1191.cove.media.sabr.parser.results.ProcessMediaResult
 import com.campsite1191.cove.media.sabr.parser.results.ProcessSabrSeekResult
 import com.campsite1191.cove.media.sabr.parser.results.ProcessStreamProtectionStatusResult
+import com.campsite1191.cove.media.sabr.protos.misc.FormatId
 import com.campsite1191.cove.media.sabr.protos.videostreaming.FormatInitializationMetadata
 import com.campsite1191.cove.media.sabr.protos.videostreaming.LiveMetadata
 import com.campsite1191.cove.media.sabr.protos.videostreaming.MediaHeader
@@ -37,9 +38,10 @@ import com.campsite1191.cove.media.sabr.protos.videostreaming.StreamerContext.Cl
 import com.campsite1191.cove.media.sabr.protos.videostreaming.StreamerContext.SabrContext
 import com.campsite1191.cove.media.sabr.protos.videostreaming.TimeRange
 import com.campsite1191.cove.util.helpers.Helpers
-import com.google.protobuf.ByteString
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
+import okio.ByteString
+import okio.ByteString.Companion.toByteString
 
 class SabrProcessor(
     videoPlaybackUstreamerConfig: String,
@@ -128,52 +130,51 @@ class SabrProcessor(
     }
 
     fun processMediaHeader(mediaHeader: MediaHeader): ProcessMediaHeaderResult {
-        if (mediaHeader.hasVideoId() && videoId != null && !Helpers.equals(mediaHeader.videoId, videoId)) {
+        val headerVideoId = mediaHeader.video_id
+        if (headerVideoId != null && videoId != null && !Helpers.equals(headerVideoId, videoId)) {
             throw SabrStreamError(
-                String.format("Received unexpected MediaHeader for video %s (expecting %s)", mediaHeader.videoId, videoId)
+                String.format("Received unexpected MediaHeader for video %s (expecting %s)", headerVideoId, videoId)
             )
         }
 
-        if (!mediaHeader.hasFormatId()) {
-            throw SabrStreamError(String.format("FormatId not found in MediaHeader (media_header=%s)", mediaHeader))
-        }
+        val formatId = mediaHeader.format_id
+            ?: throw SabrStreamError(String.format("FormatId not found in MediaHeader (media_header=%s)", mediaHeader))
 
-        val initializedFormat = selectedFormats[mediaHeader.formatId.toString()]
+        val initializedFormat = selectedFormats[formatId.toString()]
 
         if (initializedFormat == null) {
-            throw SabrStreamError(String.format("Initialized format not found for %s", mediaHeader.formatId))
+            throw SabrStreamError(String.format("Initialized format not found for %s", formatId))
         }
 
-        if (mediaHeader.hasCompressionAlgorithm()) {
+        if (mediaHeader.compression_algorithm != null) {
             // Unknown when this is used, but it is not supported currently
             throw SabrStreamError(String.format("Compression not supported in MediaHeader (media_header=%s)", mediaHeader))
         }
 
-        val sequenceNumber = if (mediaHeader.hasSequenceNumber()) mediaHeader.sequenceNumber else NO_VALUE
-        val isInitSegment = mediaHeader.isInitSeg
+        val sequenceNumber = mediaHeader.sequence_number ?: NO_VALUE
+        val isInitSegment = mediaHeader.is_init_seg == true
 
         if (sequenceNumber == NO_VALUE && !isInitSegment) {
             throw SabrStreamError(String.format("Sequence number not found in MediaHeader (media_header=%s)", mediaHeader))
         }
 
-        initializedFormat.sequenceLmt = if (mediaHeader.hasSequenceLmt()) mediaHeader.sequenceLmt else NO_VALUE.toLong()
+        initializedFormat.sequenceLmt = mediaHeader.sequence_lmt ?: NO_VALUE.toLong()
 
-        val timeRange: TimeRange? = if (mediaHeader.hasTimeRange()) mediaHeader.timeRange else null
-        val startMs = if (mediaHeader.hasStartMs()) {
-            mediaHeader.startMs
-        } else if (timeRange != null && timeRange.hasStartTicks() && timeRange.hasTimescale()) {
-            Utils.ticksToMs(timeRange.startTicks, timeRange.timescale.toLong())
+        val timeRange: TimeRange? = mediaHeader.time_range
+        val timeRangeStartTicks = timeRange?.start_ticks
+        val timeRangeTimescale = timeRange?.timescale
+        val startMs = mediaHeader.start_ms ?: if (timeRangeStartTicks != null && timeRangeTimescale != null) {
+            Utils.ticksToMs(timeRangeStartTicks, timeRangeTimescale.toLong())
         } else {
-            0
+            0L
         }
 
         // Calculate duration of this segment
         // For videos, either duration_ms or time_range should be present
         // For live streams, calculate segment duration based on live metadata target segment duration
-        val actualDurationMs = if (mediaHeader.hasDurationMs()) {
-            mediaHeader.durationMs
-        } else if (timeRange != null && timeRange.hasDurationTicks() && timeRange.hasTimescale()) {
-            Utils.ticksToMs(timeRange.durationTicks, timeRange.timescale.toLong())
+        val timeRangeDurationTicks = timeRange?.duration_ticks
+        val actualDurationMs = mediaHeader.duration_ms ?: if (timeRangeDurationTicks != null && timeRangeTimescale != null) {
+            Utils.ticksToMs(timeRangeDurationTicks, timeRangeTimescale.toLong())
         } else {
             NO_VALUE.toLong()
         }
@@ -197,38 +198,39 @@ class SabrProcessor(
         }
 
         // Known before its media: a live seek's prefetch goes on from it at once (initializedFormats has it only at its MEDIA_END)
-        val hasStart = mediaHeader.hasStartMs() ||
-            timeRange != null && timeRange.hasStartTicks() && timeRange.hasTimescale()
+        val hasStart = mediaHeader.start_ms != null || (timeRangeStartTicks != null && timeRangeTimescale != null)
 
+        val itag = mediaHeader.itag ?: 0
         if (isLive() && !isInitSegment && hasStart) {
-            newestLiveHeaders[mediaHeader.itag] = mediaHeader.toBuilder()
-                .setStartMs(startMs)
-                .setDurationMs(durationMs)
-                .build()
+            newestLiveHeaders[itag] = mediaHeader.copy(
+                start_ms = startMs,
+                duration_ms = durationMs
+            )
         }
 
         var estimatedContentLength = NO_VALUE.toLong()
-        if (isLive() && !mediaHeader.hasContentLength() && mediaHeader.hasBitrateBps()) {
-            estimatedContentLength = Math.ceil(mediaHeader.bitrateBps * (durationMs.toDouble() / 1_000)).toLong()
+        val bitrateBps = mediaHeader.bitrate_bps
+        if (isLive() && mediaHeader.content_length == null && bitrateBps != null) {
+            estimatedContentLength = Math.ceil(bitrateBps * (durationMs.toDouble() / 1_000)).toLong()
         }
 
         val segment = Segment(
             mediaHeader,
-            mediaHeader.formatId,
+            formatId,
             isInitSegment,
             durationMs,
-            if (mediaHeader.hasStartRange()) mediaHeader.startRange else NO_VALUE.toLong(),
+            mediaHeader.start_range ?: NO_VALUE.toLong(),
             sequenceNumber,
-            if (mediaHeader.hasContentLength()) mediaHeader.contentLength else estimatedContentLength,
+            mediaHeader.content_length ?: estimatedContentLength,
             estimatedContentLength != NO_VALUE.toLong(),
             startMs,
             initializedFormat,
             actualDurationMs == 0L || actualDurationMs == NO_VALUE.toLong(),
             initializedFormat.discard,
-            if (mediaHeader.hasSequenceLmt()) mediaHeader.sequenceLmt else NO_VALUE.toLong()
+            mediaHeader.sequence_lmt ?: NO_VALUE.toLong()
         )
 
-        partialSegments[Utils.toLong(mediaHeader.headerId)] = segment
+        partialSegments[Utils.toLong(mediaHeader.header_id ?: 0)] = segment
 
         val result = ProcessMediaHeaderResult()
 
@@ -249,7 +251,7 @@ class SabrProcessor(
             )
         }
 
-        Log.d(TAG, String.format("Initialized Media Header %s for sequence %s. Segment: %s", Utils.toLong(mediaHeader.headerId), sequenceNumber, segment))
+        Log.d(TAG, String.format("Initialized Media Header %s for sequence %s. Segment: %s", Utils.toLong(mediaHeader.header_id ?: 0), sequenceNumber, segment))
 
         return result
     }
@@ -281,7 +283,7 @@ class SabrProcessor(
                 segmentStartBytes
             )
         } else {
-            Log.d(TAG, String.format("processMedia: part discarded. contentLength: %s, itag: %s", contentLength, segment.formatId.itag))
+            Log.d(TAG, String.format("processMedia: part discarded. contentLength: %s, itag: %s", contentLength, segment.formatId.itag ?: 0))
             data.skipFully(contentLength)
         }
 
@@ -295,19 +297,20 @@ class SabrProcessor(
             throw SabrStreamError(String.format("Header ID %s not found in partial segments", headerId))
         }
 
-        if (!segment.mediaHeader.isInitSeg) {
+        if (segment.mediaHeader.is_init_seg != true) {
             var mediaHeader = segment.mediaHeader
 
             // A live segment's header has no duration: the estimate is kept (see processMediaHeader), or the next request asks for the
             // time this segment starts at (see getSegmentStartTimeMs)
-            if (isLive() && !mediaHeader.hasDurationMs() && segment.durationMs > 0) {
-                mediaHeader = mediaHeader.toBuilder().setDurationMs(segment.durationMs).build()
+            if (isLive() && mediaHeader.duration_ms == null && segment.durationMs > 0) {
+                mediaHeader = mediaHeader.copy(duration_ms = segment.durationMs)
             }
 
-            initializedFormats[mediaHeader.itag] = mediaHeader
+            val itag = mediaHeader.itag ?: 0
+            initializedFormats[itag] = mediaHeader
 
-            if (!responseFirstHeaders.containsKey(mediaHeader.itag)) {
-                responseFirstHeaders[mediaHeader.itag] = mediaHeader
+            if (!responseFirstHeaders.containsKey(itag)) {
+                responseFirstHeaders[itag] = mediaHeader
             }
         }
 
@@ -377,7 +380,7 @@ class SabrProcessor(
     }
 
     fun processStreamProtectionStatus(streamProtectionStatus: StreamProtectionStatus): ProcessStreamProtectionStatusResult {
-        this.streamProtectionStatus = if (streamProtectionStatus.hasStatus()) streamProtectionStatus.status else null
+        this.streamProtectionStatus = streamProtectionStatus.status
         val status = streamProtectionStatus.status
         val attestation = this.attestation
         var resultStatus: PoTokenStatus? = null
@@ -404,16 +407,18 @@ class SabrProcessor(
     fun processFormatInitializationMetadata(formatInitMetadata: FormatInitializationMetadata): ProcessFormatInitializationMetadataResult {
         val result = ProcessFormatInitializationMetadataResult()
 
-        if (formatInitMetadata.hasFormatId() && selectedFormats.containsKey(formatInitMetadata.formatId.toString())) {
-            Log.d(TAG, String.format("Format %s already initialized", formatInitMetadata.formatId))
+        val formatId = formatInitMetadata.format_id
+        if (formatId != null && selectedFormats.containsKey(formatId.toString())) {
+            Log.d(TAG, String.format("Format %s already initialized", formatId))
             return result
         }
 
-        if (formatInitMetadata.hasVideoId() && videoId != null && formatInitMetadata.videoId != videoId) {
+        val metadataVideoId = formatInitMetadata.video_id
+        if (metadataVideoId != null && videoId != null && metadataVideoId != videoId) {
             throw SabrStreamError(
                 String.format(
                     "Received unexpected Format Initialization Metadata for video" +
-                            "  %s (expecting %s)", formatInitMetadata.videoId, videoId
+                            "  %s (expecting %s)", metadataVideoId, videoId
                 )
             )
         }
@@ -423,7 +428,7 @@ class SabrProcessor(
         if (formatSelector == null) {
             // Should not happen. If we ignored the format the server may refuse to send us any more data
             throw SabrStreamError(
-                String.format("Received format %s but it does not match any format selector", formatInitMetadata.formatId)
+                String.format("Received format %s but it does not match any format selector", formatId)
             )
         }
 
@@ -440,23 +445,24 @@ class SabrProcessor(
         }
 
         val durationMs = Utils.ticksToMs(
-            if (formatInitMetadata.hasDurationUnits()) formatInitMetadata.durationUnits else -1,
-            if (formatInitMetadata.hasDurationTimescale()) formatInitMetadata.durationTimescale else -1
+            formatInitMetadata.duration_units ?: -1L,
+            formatInitMetadata.duration_timescale ?: -1L
         )
 
-        var totalSegments = if (formatInitMetadata.hasEndSegmentNumber()) formatInitMetadata.endSegmentNumber else -1
+        var totalSegments = formatInitMetadata.end_segment_number ?: -1L
         val liveMetadata = this.liveMetadata
 
-        if (totalSegments == -1L && liveMetadata != null && liveMetadata.hasHeadSequenceNumber()) {
-            totalSegments = liveMetadata.headSequenceNumber.toLong()
+        if (totalSegments == -1L && liveMetadata?.head_sequence_number != null) {
+            totalSegments = liveMetadata.head_sequence_number.toLong()
         }
 
+        val endTimeMs = formatInitMetadata.end_time_ms ?: -1L
         val initializedFormat = SelectedFormat(
-            if (formatInitMetadata.hasFormatId()) formatInitMetadata.formatId else null,
+            formatId,
             durationMs,
-            if (formatInitMetadata.hasEndTimeMs()) formatInitMetadata.endTimeMs else -1,
-            if (formatInitMetadata.hasMimeType()) formatInitMetadata.mimeType else null,
-            if (formatInitMetadata.hasVideoId()) formatInitMetadata.videoId else null,
+            endTimeMs,
+            formatInitMetadata.mime_type,
+            metadataVideoId,
             formatSelector,
             totalSegments,
             formatSelector.isDiscardMedia()
@@ -465,7 +471,7 @@ class SabrProcessor(
         totalDurationMs = Math.max(
             if (totalDurationMs != -1L) totalDurationMs else 0,
             Math.max(
-                if (formatInitMetadata.hasEndTimeMs()) formatInitMetadata.endTimeMs else 0,
+                if (endTimeMs != -1L) endTimeMs else 0,
                 if (durationMs != -1L) durationMs else 0
             )
         )
@@ -485,16 +491,16 @@ class SabrProcessor(
             )
         }
 
-        if (formatInitMetadata.hasFormatId()) {
-            selectedFormats[formatInitMetadata.formatId.toString()] = initializedFormat
+        if (formatId != null) {
+            selectedFormats[formatId.toString()] = initializedFormat
             Log.d(TAG, String.format("Initialized Format: %s", initializedFormat.formatId))
         }
 
         if (!initializedFormat.discard) {
             result.sabrPart = FormatInitializedSabrPart(
-                formatInitMetadata.formatId,
+                formatId ?: FormatId(),
                 formatSelector,
-                if (formatInitMetadata.hasEndTimeMs()) formatInitMetadata.endTimeMs else -1
+                endTimeMs
             )
         }
 
@@ -509,15 +515,15 @@ class SabrProcessor(
     fun processLiveMetadata(liveMetadata: LiveMetadata): ProcessLiveMetadataResult {
         this.liveMetadata = liveMetadata
 
-        if (liveMetadata.hasHeadSequenceTimeMs()) {
-            totalDurationMs = liveMetadata.headSequenceTimeMs
+        liveMetadata.head_sequence_time_ms?.let {
+            totalDurationMs = it
         }
 
         // If we have a head sequence number, we need to update the total sequences for each initialized format
         // For livestreams, it is not available in the format initialization metadata
-        if (liveMetadata.hasHeadSequenceNumber()) {
+        liveMetadata.head_sequence_number?.let { headSequenceNumber ->
             for (izf in selectedFormats.values) {
-                izf.totalSegments = liveMetadata.headSequenceNumber.toLong()
+                izf.totalSegments = headSequenceNumber.toLong()
             }
         }
 
@@ -526,9 +532,10 @@ class SabrProcessor(
         // If the current player time is less than the min dvr time, simulate a server seek to the min dvr time.
         // The server SHOULD send us a SABR_SEEK part in this case, but it does not always happen (e.g. ANDROID_VR)
         // The server SHOULD NOT send us segments before the min dvr time, so we should assume that the player time is correct.
+        val minSeekableTimescale = liveMetadata.min_seekable_timescale
         val minSeekableTimeMs = Utils.ticksToMs(
-            if (liveMetadata.hasMinSeekableTimeTicks()) liveMetadata.minSeekableTimeTicks else -1,
-            if (liveMetadata.hasMinSeekableTimescale()) liveMetadata.minSeekableTimescale.toLong() else -1
+            liveMetadata.min_seekable_time_ticks ?: -1L,
+            if (minSeekableTimescale != null) minSeekableTimescale.toLong() else -1L
         )
         if (minSeekableTimeMs != -1L && playerTimeMs > 0 && playerTimeMs < minSeekableTimeMs) {
             Log.d(TAG, String.format("Player time %s is less than min seekable time %s, simulating server seek", playerTimeMs, minSeekableTimeMs))
@@ -549,9 +556,10 @@ class SabrProcessor(
     }
 
     fun processSabrSeek(sabrSeek: SabrSeek): ProcessSabrSeekResult {
+        val seekTimescale = sabrSeek.seek_media_timescale
         val seekTo = Utils.ticksToMs(
-            if (sabrSeek.hasSeekMediaTime()) sabrSeek.seekMediaTime else -1,
-            if (sabrSeek.hasSeekMediaTimescale()) sabrSeek.seekMediaTimescale.toLong() else -1
+            sabrSeek.seek_media_time ?: -1L,
+            if (seekTimescale != null) seekTimescale.toLong() else -1L
         )
         if (seekTo == -1L) {
             throw SabrStreamError(String.format("Server sent a SabrSeek part that is missing required seek data: %s", sabrSeek))
@@ -577,13 +585,15 @@ class SabrProcessor(
     }
 
     fun processSabrContextUpdate(sabrCtxUpdate: SabrContextUpdate) {
-        if (!sabrCtxUpdate.hasType() || !sabrCtxUpdate.hasValue() || !sabrCtxUpdate.hasWritePolicy()) {
+        val type = sabrCtxUpdate.type
+        val writePolicy = sabrCtxUpdate.write_policy
+        if (type == null || sabrCtxUpdate.value_ == null || writePolicy == null) {
             Log.w(TAG, "Received an invalid SabrContextUpdate, ignoring")
             return
         }
 
-        if (sabrCtxUpdate.writePolicy == SabrContextUpdate.SabrContextWritePolicy.SABR_CONTEXT_WRITE_POLICY_KEEP_EXISTING &&
-            sabrContextUpdates.containsKey(sabrCtxUpdate.type)
+        if (writePolicy == SabrContextUpdate.SabrContextWritePolicy.SABR_CONTEXT_WRITE_POLICY_KEEP_EXISTING &&
+            sabrContextUpdates.containsKey(type)
         ) {
             Log.d(
                 TAG, "Received a SABR Context Update with write_policy=KEEP_EXISTING" +
@@ -597,29 +607,29 @@ class SabrProcessor(
                     "This may cause issues with playback."
         )
 
-        sabrContextUpdates[sabrCtxUpdate.type] = sabrCtxUpdate
-        if (sabrCtxUpdate.hasSendByDefault()) {
-            sabrContextsToSend.add(sabrCtxUpdate.type)
+        sabrContextUpdates[type] = sabrCtxUpdate
+        if (sabrCtxUpdate.send_by_default == true) {
+            sabrContextsToSend.add(type)
         }
         Log.d(TAG, String.format("Registered SabrContextUpdate %s", sabrCtxUpdate))
     }
 
     fun processSabrContextSendingPolicy(sabrCtxSendingPolicy: SabrContextSendingPolicy) {
-        for (startType in sabrCtxSendingPolicy.startPolicyList) {
+        for (startType in sabrCtxSendingPolicy.start_policy) {
             if (!sabrContextsToSend.contains(startType)) {
                 Log.d(TAG, String.format("Server requested to enable SABR Context Update for type %s", startType))
                 sabrContextsToSend.add(startType)
             }
         }
 
-        for (stopType in sabrCtxSendingPolicy.stopPolicyList) {
+        for (stopType in sabrCtxSendingPolicy.stop_policy) {
             if (!sabrContextsToSend.contains(stopType)) {
                 Log.d(TAG, String.format("Server requested to disable SABR Context Update for type %s", stopType))
                 sabrContextsToSend.remove(stopType)
             }
         }
 
-        for (discardType in sabrCtxSendingPolicy.discardPolicyList) {
+        for (discardType in sabrCtxSendingPolicy.discard_policy) {
             if (!sabrContextsToSend.contains(discardType)) {
                 Log.d(TAG, String.format("Server requested to discard SABR Context Update for type %s", discardType))
                 sabrContextUpdates.remove(discardType)
@@ -633,7 +643,7 @@ class SabrProcessor(
 
     fun getLiveHeadSequenceNumber(): Long {
         val metadata = liveMetadata
-        return if (metadata != null && metadata.hasHeadSequenceNumber()) metadata.headSequenceNumber.toLong() else -1
+        return metadata?.head_sequence_number?.toLong() ?: -1
     }
 
     fun setLive(live: Boolean) {
@@ -657,12 +667,13 @@ class SabrProcessor(
 
     fun getSegmentStartTimeMs(iTag: Int): Long {
         val mediaHeader = initializedFormats[iTag]
+        val startMs = mediaHeader?.start_ms
 
-        if (mediaHeader == null || mediaHeader.startMs == -1L) {
+        if (startMs == null || startMs == -1L) {
             return 0
         }
 
-        return mediaHeader.startMs + mediaHeader.durationMs
+        return startMs + (mediaHeader.duration_ms ?: 0L)
     }
 
     /**
@@ -671,48 +682,43 @@ class SabrProcessor(
     fun hasSegmentStartTime(iTag: Int): Boolean {
         val mediaHeader = initializedFormats[iTag]
 
-        return mediaHeader != null && mediaHeader.startMs != -1L
+        return mediaHeader?.start_ms != null && mediaHeader.start_ms != -1L
     }
 
     fun getSegmentDurationMs(iTag: Int): Long {
-        val mediaHeader = initializedFormats[iTag]
-
-        if (mediaHeader == null) {
-            return 0
-        }
-
-        return mediaHeader.durationMs
+        return initializedFormats[iTag]?.duration_ms ?: 0L
     }
 
     fun getBackoffTimeMs(): Int {
-        return nextRequestPolicy?.backoffTimeMs ?: 0
+        return nextRequestPolicy?.backoff_time_ms ?: 0
     }
 
     fun createStreamerContext(): StreamerContext {
-        val builder = StreamerContext.newBuilder()
-            .setPlaybackCookie(nextRequestPolicy?.playbackCookie?.toByteString() ?: ByteString.EMPTY)
-            .setClientInfo(clientInfo)
-            .addAllSabrContexts(createSabrContexts())
-            .addAllUnsentSabrContexts(createUnsentSabrContexts())
-
         val attestation = this.attestation
-        if (!attestation.isNullOrEmpty()) {
-            builder.setPoToken(ByteString.copyFrom(Base64.decode(attestation, Base64.URL_SAFE)))
-        }
-
-        return builder.build()
+        return StreamerContext(
+            playback_cookie = nextRequestPolicy?.playback_cookie?.encodeByteString() ?: ByteString.EMPTY,
+            client_info = clientInfo,
+            sabr_contexts = createSabrContexts(),
+            unsent_sabr_contexts = createUnsentSabrContexts(),
+            po_token = if (!attestation.isNullOrEmpty()) {
+                Base64.decode(attestation, Base64.URL_SAFE).toByteString()
+            } else {
+                null
+            }
+        )
     }
 
     private fun createSabrContexts(): MutableList<SabrContext> {
         val result = ArrayList<SabrContext>()
 
         for (context in sabrContextUpdates.values) {
-            if (sabrContextsToSend.contains(context.type)) {
+            val type = context.type ?: continue
+            if (sabrContextsToSend.contains(type)) {
                 result.add(
-                    SabrContext.newBuilder()
-                        .setType(context.type)
-                        .setValue(context.value)
-                        .build()
+                    SabrContext(
+                        type = type,
+                        value_ = context.value_ ?: ByteString.EMPTY
+                    )
                 )
             }
         }
@@ -739,7 +745,7 @@ class SabrProcessor(
             return null
         }
 
-        if (formatSelector.match(formatInitMetadata.formatId, formatInitMetadata.mimeType)) {
+        if (formatSelector.match(formatInitMetadata.format_id ?: FormatId(), formatInitMetadata.mime_type)) {
             return formatSelector
         }
 
@@ -788,11 +794,10 @@ class SabrProcessor(
         val mediaHeader = initializedFormats[iTag]
 
         if (mediaHeader != null) {
-            val newHeader = mediaHeader.toBuilder()
-                .setStartMs(-1)
-                .setSequenceNumber(0)
-                .build()
-            initializedFormats[iTag] = newHeader
+            initializedFormats[iTag] = mediaHeader.copy(
+                start_ms = -1L,
+                sequence_number = 0
+            )
         }
     }
 

@@ -197,12 +197,12 @@ class DefaultSabrChunkSourceTest {
         assertEquals(
             0,
             manifest.createVideoPlaybackAbrRequest(C.TRACK_TYPE_VIDEO, true)
-                .getPreferredSubtitleFormatIdsCount()
+                .preferred_subtitle_format_ids.size
         )
         assertEquals(
             1,
             manifest.createVideoPlaybackAbrRequest(C.TRACK_TYPE_VIDEO, true)
-                .getPreferredVideoFormatIdsCount()
+                .preferred_video_format_ids.size
         )
     }
 
@@ -322,7 +322,7 @@ class DefaultSabrChunkSourceTest {
             C.TIME_UNSET, durationMs, 1_500, false,
             C.TIME_UNSET, C.TIME_UNSET, C.TIME_UNSET, C.TIME_UNSET,
             listOf(period), SABR_URL, "", null, "test",
-            ClientInfo.getDefaultInstance(), visitorCookie
+            ClientInfo(), visitorCookie
         )
     }
 

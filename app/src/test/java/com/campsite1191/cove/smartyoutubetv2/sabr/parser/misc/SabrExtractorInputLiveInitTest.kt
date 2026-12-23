@@ -97,10 +97,10 @@ class SabrExtractorInputLiveInitTest {
      */
     private fun newStream(isLive: Boolean): SabrStream {
         val sabrStream = SabrStream(
-            "https://rr1---sn-primary.googlevideo.com/videoplayback", "", ClientInfo.getDefaultInstance(),
+            "https://rr1---sn-primary.googlevideo.com/videoplayback", "", ClientInfo(),
             if (isLive) 2 else -1, -1, -1, null, false, "test", if (isLive) C.TIME_UNSET else 60_000
         )
-        sabrStream.setFormatSelector(AudioSelector("audio", false, FormatId.newBuilder().setItag(ITAG).build()))
+        sabrStream.setFormatSelector(AudioSelector("audio", false, FormatId(itag = ITAG)))
         sabrStream.setLive(isLive)
         return sabrStream
     }
@@ -110,44 +110,44 @@ class SabrExtractorInputLiveInitTest {
      * whose headers have a start but no duration (see SabrStreamLiveTest), no init segment
      */
     private fun liveResponse(withPolicy: Boolean): ByteArray {
-        val formatId = FormatId.newBuilder().setItag(ITAG).build()
+        val formatId = FormatId(itag = ITAG)
         val out = ByteArrayOutputStream()
 
         if (withPolicy) {
             part(
                 out, UMPPartId.NEXT_REQUEST_POLICY,
-                NextRequestPolicy.newBuilder()
-                    .setTargetAudioReadaheadMs(15_000)
-                    .build().toByteArray()
+                NextRequestPolicy(target_audio_readahead_ms = 15_000).encode()
             )
         }
 
         part(
             out, UMPPartId.FORMAT_INITIALIZATION_METADATA,
-            FormatInitializationMetadata.newBuilder()
-                .setFormatId(formatId)
-                .setMimeType("audio/mp4; codecs=\"mp4a.40.2\"")
-                .build().toByteArray()
+            FormatInitializationMetadata(
+                format_id = formatId,
+                mime_type = "audio/mp4; codecs=\"mp4a.40.2\""
+            ).encode()
         )
         segment(
-            out, MediaHeader.newBuilder()
-                .setHeaderId(0)
-                .setItag(ITAG)
-                .setFormatId(formatId)
-                .setSequenceNumber(SEQUENCE)
-                .setStartMs(START_MS)
-                .setTimeRange(TimeRange.newBuilder().setStartTicks(START_MS * 44_100 / 1_000).setTimescale(44_100).build())
-                .build(), 0, MEDIA_DATA
+            out,
+            MediaHeader(
+                header_id = 0,
+                itag = ITAG,
+                format_id = formatId,
+                sequence_number = SEQUENCE,
+                start_ms = START_MS,
+                time_range = TimeRange(start_ticks = START_MS * 44_100 / 1_000, timescale = 44_100)
+            ), 0, MEDIA_DATA
         )
         segment(
-            out, MediaHeader.newBuilder()
-                .setHeaderId(1)
-                .setItag(ITAG)
-                .setFormatId(formatId)
-                .setSequenceNumber(SEQUENCE + 1)
-                .setStartMs(START_MS + 2_000)
-                .setTimeRange(TimeRange.newBuilder().setStartTicks((START_MS + 2_000) * 44_100 / 1_000).setTimescale(44_100).build())
-                .build(), 1, NEXT_MEDIA_DATA
+            out,
+            MediaHeader(
+                header_id = 1,
+                itag = ITAG,
+                format_id = formatId,
+                sequence_number = SEQUENCE + 1,
+                start_ms = START_MS + 2_000,
+                time_range = TimeRange(start_ticks = (START_MS + 2_000) * 44_100 / 1_000, timescale = 44_100)
+            ), 1, NEXT_MEDIA_DATA
         )
         return out.toByteArray()
     }
@@ -156,37 +156,49 @@ class SabrExtractorInputLiveInitTest {
      * A video's, with its policy and media segments of a duration (see SabrExtractorInputTest#formatResponse), no init segment
      */
     private fun videoResponse(): ByteArray {
-        val formatId = FormatId.newBuilder().setItag(ITAG).build()
+        val formatId = FormatId(itag = ITAG)
         val out = ByteArrayOutputStream()
         part(
             out, UMPPartId.NEXT_REQUEST_POLICY,
-            NextRequestPolicy.newBuilder()
-                .setTargetAudioReadaheadMs(15_000)
-                .build().toByteArray()
+            NextRequestPolicy(target_audio_readahead_ms = 15_000).encode()
         )
         part(
             out, UMPPartId.FORMAT_INITIALIZATION_METADATA,
-            FormatInitializationMetadata.newBuilder()
-                .setFormatId(formatId)
-                .setMimeType("audio/mp4; codecs=\"mp4a.40.2\"")
-                .setEndSegmentNumber(10)
-                .setDurationUnits(50_000)
-                .setDurationTimescale(1_000)
-                .build().toByteArray()
+            FormatInitializationMetadata(
+                format_id = formatId,
+                mime_type = "audio/mp4; codecs=\"mp4a.40.2\"",
+                end_segment_number = 10,
+                duration_units = 50_000,
+                duration_timescale = 1_000
+            ).encode()
         )
         segment(
-            out, MediaHeader.newBuilder().setHeaderId(0).setFormatId(formatId).setSequenceNumber(1).setStartMs(0)
-                .setDurationMs(5_000).setContentLength(MEDIA_DATA.size.toLong()).build(), 0, MEDIA_DATA
+            out,
+            MediaHeader(
+                header_id = 0,
+                format_id = formatId,
+                sequence_number = 1,
+                start_ms = 0,
+                duration_ms = 5_000,
+                content_length = MEDIA_DATA.size.toLong()
+            ), 0, MEDIA_DATA
         )
         segment(
-            out, MediaHeader.newBuilder().setHeaderId(1).setFormatId(formatId).setSequenceNumber(2).setStartMs(5_000)
-                .setDurationMs(5_000).setContentLength(NEXT_MEDIA_DATA.size.toLong()).build(), 1, NEXT_MEDIA_DATA
+            out,
+            MediaHeader(
+                header_id = 1,
+                format_id = formatId,
+                sequence_number = 2,
+                start_ms = 5_000,
+                duration_ms = 5_000,
+                content_length = NEXT_MEDIA_DATA.size.toLong()
+            ), 1, NEXT_MEDIA_DATA
         )
         return out.toByteArray()
     }
 
     private fun segment(out: ByteArrayOutputStream, header: MediaHeader, headerId: Int, data: ByteArray) {
-        part(out, UMPPartId.MEDIA_HEADER, header.toByteArray())
+        part(out, UMPPartId.MEDIA_HEADER, header.encode())
         val media = ByteArray(1 + data.size)
         media[0] = headerId.toByte()
         data.copyInto(media, 1)

@@ -138,11 +138,11 @@ class SabrLivePrefetcherTest {
         source.getNextChunk(LoadingInfo.Builder().setPlaybackPositionUs(0).build(), 0, listOf(previous), out)
 
         assertEquals(2, factory.sources.size) // SEQUENCE + 2 and + 3: + 4 is past the head
-        val first = VideoPlaybackAbrRequest.parseFrom(opened(factory.sources[0]).httpBody!!)
-        assertEquals(SEQUENCE + 1, first.getBufferedRanges(0).getStartSegmentIndex())
-        assertEquals(START_MS + 1_000, first.getBufferedRanges(0).getStartTimeMs())
-        val second = VideoPlaybackAbrRequest.parseFrom(opened(factory.sources[1]).httpBody!!)
-        assertEquals(SEQUENCE + 2, second.getBufferedRanges(0).getStartSegmentIndex())
+        val first = VideoPlaybackAbrRequest.ADAPTER.decode(opened(factory.sources[0]).httpBody!!)
+        assertEquals(SEQUENCE + 1, first.buffered_ranges[0].start_segment_index)
+        assertEquals(START_MS + 1_000, first.buffered_ranges[0].start_time_ms)
+        val second = VideoPlaybackAbrRequest.ADAPTER.decode(opened(factory.sources[1]).httpBody!!)
+        assertEquals(SEQUENCE + 2, second.buffered_ranges[0].start_segment_index)
     }
 
     /**
@@ -172,8 +172,8 @@ class SabrLivePrefetcherTest {
 
         assertEquals(6, factory.sources.size)
         for (i in 0 until 3) { // the newest received is SEQUENCE + 5: SEQUENCE + 9, + 12 and + 15, each as if after the one before it
-            val request = VideoPlaybackAbrRequest.parseFrom(opened(factory.sources[3 + i]).httpBody!!)
-            assertEquals(SEQUENCE + 8 + 3 * i, request.getBufferedRanges(0).getStartSegmentIndex())
+            val request = VideoPlaybackAbrRequest.ADAPTER.decode(opened(factory.sources[3 + i]).httpBody!!)
+            assertEquals(SEQUENCE + 8 + 3 * i, request.buffered_ranges[0].start_segment_index)
         }
     }
 
@@ -232,8 +232,8 @@ class SabrLivePrefetcherTest {
 
         assertEquals(3, factory.sources.size) // once
         for (i in 0 until 3) { // SEQUENCE + 1, + 2 and + 3, each as if after the one before it
-            val request = VideoPlaybackAbrRequest.parseFrom(opened(factory.sources[i]).httpBody!!)
-            assertEquals(SEQUENCE + i, request.getBufferedRanges(0).getStartSegmentIndex())
+            val request = VideoPlaybackAbrRequest.ADAPTER.decode(opened(factory.sources[i]).httpBody!!)
+            assertEquals(SEQUENCE + i, request.buffered_ranges[0].start_segment_index)
         }
 
         // The player's next request gets the one asked for ahead, and one more is asked for
@@ -280,21 +280,33 @@ class SabrLivePrefetcherTest {
      * The stream receives a live response of several segments, a second each
      */
     private fun receive(sabrStream: SabrStream, headSequenceNumber: Int, firstSequence: Int, segments: Int) {
-        val formatId = FormatId.newBuilder().setItag(ITAG).build()
+        val formatId = FormatId(itag = ITAG)
         val out = ByteArrayOutputStream()
         part(
-            out, UMPPartId.FORMAT_INITIALIZATION_METADATA, FormatInitializationMetadata.newBuilder()
-                .setFormatId(formatId).setMimeType("audio/mp4; codecs=\"mp4a.40.2\"").build().toByteArray()
+            out, UMPPartId.FORMAT_INITIALIZATION_METADATA,
+            FormatInitializationMetadata(
+                format_id = formatId,
+                mime_type = "audio/mp4; codecs=\"mp4a.40.2\""
+            ).encode()
         )
         part(
-            out, UMPPartId.LIVE_METADATA, LiveMetadata.newBuilder()
-                .setHeadSequenceNumber(headSequenceNumber).setHeadSequenceTimeMs(START_MS + 30_000).build().toByteArray()
+            out, UMPPartId.LIVE_METADATA,
+            LiveMetadata(
+                head_sequence_number = headSequenceNumber,
+                head_sequence_time_ms = START_MS + 30_000
+            ).encode()
         )
         for (i in 0 until segments) {
             val sequence = firstSequence + i
             part(
-                out, UMPPartId.MEDIA_HEADER, MediaHeader.newBuilder().setHeaderId(i).setItag(ITAG).setFormatId(formatId)
-                    .setSequenceNumber(sequence).setStartMs(START_MS + (sequence - SEQUENCE) * 1_000L).build().toByteArray()
+                out, UMPPartId.MEDIA_HEADER,
+                MediaHeader(
+                    header_id = i,
+                    itag = ITAG,
+                    format_id = formatId,
+                    sequence_number = sequence,
+                    start_ms = START_MS + (sequence - SEQUENCE) * 1_000L
+                ).encode()
             )
             part(out, UMPPartId.MEDIA, byteArrayOf(i.toByte(), 7, 7))
             part(out, UMPPartId.MEDIA_END, byteArrayOf(i.toByte()))
@@ -330,7 +342,7 @@ class SabrLivePrefetcherTest {
             C.TIME_UNSET, 48 * 60 * 60 * 1_000L, 1_500L, false,
             C.TIME_UNSET, C.TIME_UNSET, C.TIME_UNSET, C.TIME_UNSET,
             listOf(period), SABR_URL, "", null, "test",
-            ClientInfo.getDefaultInstance(), null, targetDurationSec
+            ClientInfo(), null, targetDurationSec
         )
     }
 

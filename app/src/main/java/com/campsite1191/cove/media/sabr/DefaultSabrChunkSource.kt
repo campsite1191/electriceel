@@ -442,7 +442,7 @@ open class DefaultSabrChunkSource(
                 pendingSeekTimeUs = seekTimeUs
             } else if (pendingSeekTimeUs != C.TIME_UNSET) {
                 val formatId = formatSelector.getSelectedFormatId()
-                if (stream.hasSegmentStartTime(if (formatId != null) formatId.itag else -1)) {
+                if (stream.hasSegmentStartTime(formatId?.itag ?: -1)) {
                     pendingSeekTimeUs = C.TIME_UNSET // the seek landed
                 } else {
                     // FIX: the seek chunk failed (e.g. retried on an alternate media network) before
@@ -832,12 +832,13 @@ open class DefaultSabrChunkSource(
 
         val last = sabrStream.getInitializedFormat(iTag)
 
-        if (last == null || !sabrStream.hasSegmentStartTime(iTag) || !last.hasSequenceNumber()) {
+        val lastSequenceNumber = last?.sequence_number
+        if (last == null || lastSequenceNumber == null || !sabrStream.hasSegmentStartTime(iTag)) {
             return dataSource
         }
 
-        updateLiveSegmentsPerResponse(last.sequenceNumber.toLong())
-        val chunkDataSource = prefetcher.dataSourceFor(iTag, last.sequenceNumber + 1L, dataSource)
+        updateLiveSegmentsPerResponse(lastSequenceNumber.toLong())
+        val chunkDataSource = prefetcher.dataSourceFor(iTag, lastSequenceNumber + 1L, dataSource)
         val targetDurationMs = manifest.liveSegmentTargetDurationSec * 1_000L
         val segmentsPerResponse = liveSegmentsPerResponse
         val maxPrefetchBytes = SabrLivePrefetcher.getMaxResponseBytes(
@@ -863,7 +864,7 @@ open class DefaultSabrChunkSource(
         // Its header, read before its media: the segment ended only at its MEDIA_END, about when the player asks for the next itself
         val first = stream.getNewestLiveHeader(iTag)
 
-        if (first == null || !first.hasSequenceNumber()) {
+        if (first == null || first.sequence_number == null) {
             return false
         }
 
@@ -885,27 +886,29 @@ open class DefaultSabrChunkSource(
     ) {
         val head = Assertions.checkNotNull(sabrStream).getLiveHeadSequenceNumber()
         val targetDurationMs = manifest.liveSegmentTargetDurationSec * 1_000L
+        val lastSequenceNumber = last.sequence_number ?: return
+        val lastStartMs = last.start_ms ?: 0L
 
         for (k in firstStep until firstStep + SabrLivePrefetcher.PREFETCH_COUNT) {
             // A response holds the segments after the one asked for too (3 behind the head of a 1 s stream): the ones asked for ahead
             // are as far apart. One by one, each segment came in 3 responses, and 2 of them weren't read: 3x the bytes for as long as
             // the player stayed behind the head (2026-11-15).
             val offset = k.toLong() * segmentsPerResponse
-            val sequenceNumber = last.sequenceNumber + 1L + offset
+            val sequenceNumber = lastSequenceNumber + 1L + offset
 
             if (head < 0 || sequenceNumber > head) {
                 break // a later one would be held until it exists
             }
 
             // As if the segment before it were the newest one received: its number, and its start about where it should be
-            val before = last.toBuilder()
-                .setSequenceNumber((sequenceNumber - 1).toInt())
-                .setStartMs(last.startMs + offset * targetDurationMs)
-                .build()
+            val before = last.copy(
+                sequence_number = (sequenceNumber - 1).toInt(),
+                start_ms = lastStartMs + offset * targetDurationMs
+            )
             val dataSpec = DataSpec.Builder()
                 .setUri(Uri.parse(manifest.getRequestUrl(trackType)))
                 .setHttpMethod(DataSpec.HTTP_METHOD_POST)
-                .setHttpBody(manifest.createLiveRequestAfter(trackType, before).toByteArray())
+                .setHttpBody(manifest.createLiveRequestAfter(trackType, before).encode())
                 .setHttpRequestHeaders(sabrHeaders)
                 .build()
             prefetcher.prefetch(iTag, sequenceNumber, dataSpec, maxPrefetchBytes)
@@ -928,7 +931,7 @@ open class DefaultSabrChunkSource(
     private fun getLastSequenceNumber(itag: Int): Long {
         val mediaHeader = sabrStream?.getInitializedFormat(itag)
 
-        return if (mediaHeader != null && mediaHeader.hasSequenceNumber()) mediaHeader.sequenceNumber.toLong() else -1
+        return mediaHeader?.sequence_number?.toLong() ?: -1
     }
 
     private fun resetSampleDeduplicator() {
@@ -1023,7 +1026,7 @@ open class DefaultSabrChunkSource(
         val dataSpec = DataSpec.Builder()
             .setUri(Uri.parse(manifest.getRequestUrl(trackType)))
             .setHttpMethod(DataSpec.HTTP_METHOD_POST)
-            .setHttpBody(manifest.createVideoPlaybackAbrRequest(trackType, true).toByteArray())
+            .setHttpBody(manifest.createVideoPlaybackAbrRequest(trackType, true).encode())
             .setKey(representationHolder.representation.getCacheKey())
             // An init request (e.g. for the app's data source that sends one again when its first try doesn't answer)
             .setFlags(SabrChunkSource.FLAG_INITIALIZATION)
@@ -1089,7 +1092,7 @@ open class DefaultSabrChunkSource(
         // completion would take it as its own, and leave the media network for a chunk that came empty
         sabrStream.pollResponseError()
         val formatId = formatSelector.getSelectedFormatId()
-        val iTag = if (formatId != null) formatId.itag else -1
+        val iTag = formatId?.itag ?: -1
 
         // FIX: seek backwards does infinite loading after 60 second but the buffer is full
         val isSeek = seekTimeUs != C.TIME_UNSET // same condition used for seekTimeUs
@@ -1171,7 +1174,7 @@ open class DefaultSabrChunkSource(
                 manifest.createVideoPlaybackAbrRequest(
                     trackType, false,
                     if (seekTimeUs != C.TIME_UNSET) seekTimeUs + presentationTimeOffsetUs else C.TIME_UNSET
-                ).toByteArray()
+                ).encode()
             )
             .setKey(representation.getCacheKey())
             // The first after a seek, which the playback waits for: sent again when it isn't answered soon, as an init request is

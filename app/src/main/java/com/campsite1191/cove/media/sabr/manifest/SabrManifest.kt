@@ -20,10 +20,10 @@ import com.campsite1191.cove.media.sabr.protos.videostreaming.MediaHeader
 import com.campsite1191.cove.media.sabr.protos.videostreaming.StreamerContext.ClientInfo
 import com.campsite1191.cove.media.sabr.protos.videostreaming.TimeRange
 import com.campsite1191.cove.media.sabr.protos.videostreaming.VideoPlaybackAbrRequest
-import com.google.protobuf.ByteString
 import java.util.ArrayList
 import java.util.HashMap
 import java.util.concurrent.ConcurrentHashMap
+import okio.ByteString.Companion.toByteString
 
 /**
  * Represents a SABR media presentation
@@ -379,7 +379,7 @@ open class SabrManifest(
     fun createLiveRequestAfter(trackType: Int, lastSegment: MediaHeader): VideoPlaybackAbrRequest {
         return createVideoPlaybackAbrRequest(
             trackType, false,
-            (lastSegment.startMs + lastSegment.durationMs) * 1_000L, lastSegment
+            ((lastSegment.start_ms ?: 0L) + (lastSegment.duration_ms ?: 0L)) * 1_000L, lastSegment
         )
     }
 
@@ -403,44 +403,38 @@ open class SabrManifest(
         val startTimeMs = if (isInit) 0L else if (seekTimeUs != C.TIME_UNSET)
             seekTimeUs / 1_000 else activeStream.getSegmentStartTimeMs(formatId?.itag ?: -1)
 
-        val clientAbrStateBuilder = ClientAbrState.newBuilder()
-            .setSabrForceMaxNetworkInterruptionDurationMs(0L)
-            .setPlaybackRate(1f)
-            .setPlayerTimeMs(startTimeMs)
-            .setClientViewportIsFlexible(false)
-            .setBandwidthEstimate(bandwidthEstimate.toLong())
-            .setDrcEnabled(false)
-            .setEnabledTrackTypesBitfield(if (height != -1) EnabledTrackTypes.VIDEO_ONLY else EnabledTrackTypes.AUDIO_ONLY)
-
-        if (height != -1) {
-            clientAbrStateBuilder
-                .setStickyResolution(height)
-                .setLastManualSelectedResolution(height)
-        }
-
         // Voice boost is opt-in. Tell the server when the user has picked it.
         val selectedAudioMetadata = if (selectedAudioFormat != null) SabrFormatMetadata.from(selectedAudioFormat) else null
 
-        if (selectedAudioMetadata != null && selectedAudioMetadata.isVb) {
-            clientAbrStateBuilder.setEnableVoiceBoost(true)
-        }
-
+        var audioTrackId: String? = null
         if (trackType == C.TRACK_TYPE_AUDIO &&
             selectedAudioFormat != null &&
             selectedAudioFormat.metadata != null
         ) {
             for (i in 0 until selectedAudioFormat.metadata!!.length()) {
                 if (selectedAudioFormat.metadata!!.get(i) is SabrFormatMetadata) {
-                    val audioTrackId = (selectedAudioFormat.metadata!!.get(i) as SabrFormatMetadata).audioTrackId
+                    val id = (selectedAudioFormat.metadata!!.get(i) as SabrFormatMetadata).audioTrackId
 
-                    if (audioTrackId != null && audioTrackId.isNotEmpty()) {
-                        clientAbrStateBuilder.setAudioTrackId(audioTrackId)
+                    if (!id.isNullOrEmpty()) {
+                        audioTrackId = id
                     }
                 }
             }
         }
 
-        val clientAbrState = clientAbrStateBuilder.build()
+        val clientAbrState = ClientAbrState(
+            sabr_force_max_network_interruption_duration_ms = 0L,
+            playback_rate = 1f,
+            player_time_ms = startTimeMs,
+            client_viewport_is_flexible = false,
+            bandwidth_estimate = bandwidthEstimate.toLong(),
+            drc_enabled = false,
+            enabled_track_types_bitfield = if (height != -1) EnabledTrackTypes.VIDEO_ONLY else EnabledTrackTypes.AUDIO_ONLY,
+            sticky_resolution = if (height != -1) height else null,
+            last_manual_selected_resolution = if (height != -1) height else null,
+            enable_voice_boost = if (selectedAudioMetadata?.isVb == true) true else null,
+            audio_track_id = audioTrackId
+        )
 
         val bufferRanges = addBufferingInfoToAbrRequest(trackType, lastSegment)
 
@@ -454,20 +448,16 @@ open class SabrManifest(
             selectedFormats.add(0, bufferRanges.second!!)
         }
 
-        val request = VideoPlaybackAbrRequest.newBuilder()
-            .setClientAbrState(clientAbrState)
-            .addAllPreferredVideoFormatIds(getFormatSelector(C.TRACK_TYPE_VIDEO).formatIds)
-            .addAllPreferredAudioFormatIds(getFormatSelector(C.TRACK_TYPE_AUDIO).formatIds)
-            .addAllPreferredSubtitleFormatIds(getFormatSelector(C.TRACK_TYPE_TEXT).formatIds)
-            .addAllSelectedFormatIds(selectedFormats)
-            .addAllBufferedRanges(bufferRanges.first)
-            .setVideoPlaybackUstreamerConfig(
-                ByteString.copyFrom(
-                    Base64.decode(videoPlaybackUstreamerConfig!!, Base64.URL_SAFE)
-                )
-            )
-            .setStreamerContext(createStreamerContext(trackType))
-            .build()
+        val request = VideoPlaybackAbrRequest(
+            client_abr_state = clientAbrState,
+            preferred_video_format_ids = getFormatSelector(C.TRACK_TYPE_VIDEO).formatIds,
+            preferred_audio_format_ids = getFormatSelector(C.TRACK_TYPE_AUDIO).formatIds,
+            preferred_subtitle_format_ids = getFormatSelector(C.TRACK_TYPE_TEXT).formatIds,
+            selected_format_ids = selectedFormats,
+            buffered_ranges = bufferRanges.first,
+            video_playback_ustreamer_config = Base64.decode(videoPlaybackUstreamerConfig!!, Base64.URL_SAFE).toByteString(),
+            streamer_context = createStreamerContext(trackType)
+        )
 
         lastRequests[trackType] = describeRequest(request, isInit, getSessionId(), getSessionOrigin())
 
@@ -518,7 +508,7 @@ open class SabrManifest(
                 continue
             }
 
-            val activeFormatKey = activeFormat.itag
+            val activeFormatKey = activeFormat.itag ?: -1
             val shouldDiscard = currentFormatKey != activeFormatKey
             val initializedFormat = if (!shouldDiscard && lastSegment != null) lastSegment else getInitializedFormat(activeFormatKey)
 
@@ -568,20 +558,18 @@ open class SabrManifest(
         // sent the other track's segment to each request, which threw it away and never got its own (see yt-dlp's consumed range of a
         // discarded format: sequence numbers 0 to max). A video's keeps [MAX, MAX]: with [0, MAX] its server sent the other
         // track's media headers with no format metadata before them, and the init chunk failed (Initialized format not found).
-        return BufferedRange.newBuilder()
-            .setFormatId(format)
-            .setDurationMs(Integer.MAX_VALUE.toLong())
-            .setStartTimeMs(0)
-            .setStartSegmentIndex(if (isLive()) 0 else Integer.MAX_VALUE)
-            .setEndSegmentIndex(Integer.MAX_VALUE)
-            .setTimeRange(
-                TimeRange.newBuilder()
-                    .setDurationTicks(Integer.MAX_VALUE.toLong())
-                    .setStartTicks(0)
-                    .setTimescale(1_000)
-                    .build()
+        return BufferedRange(
+            format_id = format,
+            duration_ms = Integer.MAX_VALUE.toLong(),
+            start_time_ms = 0L,
+            start_segment_index = if (isLive()) 0 else Integer.MAX_VALUE,
+            end_segment_index = Integer.MAX_VALUE,
+            time_range = TimeRange(
+                duration_ticks = Integer.MAX_VALUE.toLong(),
+                start_ticks = 0L,
+                timescale = 1_000
             )
-            .build()
+        )
     }
 
     /**
@@ -594,48 +582,43 @@ open class SabrManifest(
             return null
         }
 
-        val sequenceNumber = if (initializedFormat.hasSequenceNumber()) initializedFormat.sequenceNumber else 1
+        val sequenceNumber = initializedFormat.sequence_number ?: 1
 
         // A live stream's server goes by the times: the segment's own, in ms. With a start at 0 and the duration's ms as ticks of the
         // media's timescale (44100 for audio), the time asked for wasn't buffered, and each request was answered with a seek back to
         // the segment's start and no media (see yt-dlp's buffered ranges)
-        if (isLive() && initializedFormat.hasStartMs() && initializedFormat.startMs >= 0) {
-            val segmentStartMs = initializedFormat.startMs
-            val segmentDurationMs = if (initializedFormat.hasDurationMs()) initializedFormat.durationMs else 0
-            return BufferedRange.newBuilder()
-                .setFormatId(initializedFormat.formatId)
-                .setStartSegmentIndex(sequenceNumber)
-                .setEndSegmentIndex(sequenceNumber)
-                .setStartTimeMs(segmentStartMs)
-                .setDurationMs(segmentDurationMs)
-                .setTimeRange(
-                    TimeRange.newBuilder()
-                        .setTimescale(1_000)
-                        .setStartTicks(segmentStartMs)
-                        .setDurationTicks(segmentDurationMs)
-                        .build()
+        val segmentStartMs = initializedFormat.start_ms
+        if (isLive() && segmentStartMs != null && segmentStartMs >= 0) {
+            val segmentDurationMs = initializedFormat.duration_ms ?: 0L
+            return BufferedRange(
+                format_id = initializedFormat.format_id,
+                start_segment_index = sequenceNumber,
+                end_segment_index = sequenceNumber,
+                start_time_ms = segmentStartMs,
+                duration_ms = segmentDurationMs,
+                time_range = TimeRange(
+                    timescale = 1_000,
+                    start_ticks = segmentStartMs,
+                    duration_ticks = segmentDurationMs
                 )
-                .build()
+            )
         }
 
-        val timeRange = if (initializedFormat.hasTimeRange()) initializedFormat.timeRange else null
-        val timeScale = if (timeRange != null && timeRange.hasTimescale()) timeRange.timescale else 1_000
-        val startMs = if (initializedFormat.hasStartMs()) initializedFormat.startMs else 0
-        val durationMs = if (initializedFormat.hasDurationMs()) initializedFormat.durationMs else 0
-        return BufferedRange.newBuilder()
-            .setFormatId(initializedFormat.formatId)
-            .setStartSegmentIndex(sequenceNumber) // should be the real start position
-            .setEndSegmentIndex(sequenceNumber) // should be the real start position
-            .setStartTimeMs(0) // not used
-            .setDurationMs(durationMs)
-            .setTimeRange(
-                TimeRange.newBuilder()
-                    .setTimescale(timeScale)
-                    .setStartTicks(0) // not used
-                    .setDurationTicks(durationMs)
-                    .build()
+        val timeRange = initializedFormat.time_range
+        val timeScale = timeRange?.timescale ?: 1_000
+        val durationMs = initializedFormat.duration_ms ?: 0L
+        return BufferedRange(
+            format_id = initializedFormat.format_id,
+            start_segment_index = sequenceNumber, // should be the real start position
+            end_segment_index = sequenceNumber, // should be the real start position
+            start_time_ms = 0L, // not used
+            duration_ms = durationMs,
+            time_range = TimeRange(
+                timescale = timeScale,
+                start_ticks = 0L, // not used
+                duration_ticks = durationMs
             )
-            .build()
+        )
     }
 
     private fun createSelectedFormatIds(trackType: Int): MutableList<FormatId> {
@@ -713,9 +696,9 @@ open class SabrManifest(
          */
         internal fun describeRequest(request: VideoPlaybackAbrRequest, isInit: Boolean, sessionId: Int, sessionOrigin: String): String {
             return (if (isInit) "init" else "media") +
-                    ", video " + describeFormats(request.preferredVideoFormatIdsList) +
-                    ", audio " + describeFormats(request.preferredAudioFormatIdsList) +
-                    ", selected " + describeFormats(request.selectedFormatIdsList) +
+                    ", video " + describeFormats(request.preferred_video_format_ids) +
+                    ", audio " + describeFormats(request.preferred_audio_format_ids) +
+                    ", selected " + describeFormats(request.selected_format_ids) +
                     ", session " + sessionId + " (" + sessionOrigin + ")"
         }
 
@@ -731,10 +714,11 @@ open class SabrManifest(
                     result.append(' ')
                 }
 
-                result.append(format.itag)
+                format.itag?.let { result.append(it) }
 
-                if (format.hasXtags() && !format.xtags.isEmpty()) {
-                    result.append(':').append(format.xtags)
+                val xtags = format.xtags
+                if (!xtags.isNullOrEmpty()) {
+                    result.append(':').append(xtags)
                 }
             }
 

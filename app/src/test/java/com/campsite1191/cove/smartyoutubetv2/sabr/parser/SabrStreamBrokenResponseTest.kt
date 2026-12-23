@@ -102,7 +102,7 @@ class SabrStreamBrokenResponseTest {
         val error = readFailure(out.toByteArray())
 
         assertTrue(error is BrokenPartError)
-        assertTrue(error.message, error.message!!.contains("InvalidProtocolBufferException"))
+        assertTrue(error.message, error.message!!.contains("ProtocolException"))
         assertTrue(error.message, error.message!!.contains(", after parts " + UMPPartId.NEXT_REQUEST_POLICY + ":1"))
     }
 
@@ -154,18 +154,18 @@ class SabrStreamBrokenResponseTest {
     }
 
     private fun formatMetadata(): ByteArray {
-        return FormatInitializationMetadata.newBuilder()
-            .setFormatId(FormatId.newBuilder().setItag(ITAG).build())
-            .setMimeType("audio/mp4; codecs=\"mp4a.40.2\"")
-            .build().toByteArray()
+        return FormatInitializationMetadata(
+            format_id = FormatId(itag = ITAG),
+            mime_type = "audio/mp4; codecs=\"mp4a.40.2\""
+        ).encode()
     }
 
     private fun newStream(): SabrStream {
         val sabrStream = SabrStream(
-            "https://rr1---sn-primary.googlevideo.com/videoplayback", "", ClientInfo.getDefaultInstance(),
+            "https://rr1---sn-primary.googlevideo.com/videoplayback", "", ClientInfo(),
             1, -1, -1, null, false, "test", C.TIME_UNSET
         )
-        sabrStream.setFormatSelector(AudioSelector("audio", false, FormatId.newBuilder().setItag(ITAG).build()))
+        sabrStream.setFormatSelector(AudioSelector("audio", false, FormatId(itag = ITAG)))
 
         return sabrStream
     }

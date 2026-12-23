@@ -40,7 +40,7 @@ class SabrStreamLiveTest {
 
         assertEquals(1_900, sabrStream.getSegmentDurationMs(ITAG))
         assertEquals(START_MS + 1_900, sabrStream.getSegmentStartTimeMs(ITAG))
-        assertEquals(SEQUENCE, sabrStream.getInitializedFormat(ITAG)!!.getSequenceNumber())
+        assertEquals(SEQUENCE, sabrStream.getInitializedFormat(ITAG)!!.sequence_number)
     }
 
     /**
@@ -68,10 +68,10 @@ class SabrStreamLiveTest {
 
     private fun newStream(targetDurationSec: Int): SabrStream {
         val sabrStream = SabrStream(
-            "https://rr1---sn-primary.googlevideo.com/videoplayback", "", ClientInfo.getDefaultInstance(),
+            "https://rr1---sn-primary.googlevideo.com/videoplayback", "", ClientInfo(),
             targetDurationSec, -1, -1, null, false, "test", C.TIME_UNSET
         )
-        sabrStream.setFormatSelector(AudioSelector("audio", false, FormatId.newBuilder().setItag(ITAG).build()))
+        sabrStream.setFormatSelector(AudioSelector("audio", false, FormatId(itag = ITAG)))
         return sabrStream
     }
 
@@ -80,42 +80,45 @@ class SabrStreamLiveTest {
      * header has a start (in ms and in ticks) but no duration
      */
     private fun liveResponse(withLiveMetadata: Boolean): ByteArray {
-        val formatId = FormatId.newBuilder().setItag(ITAG).build()
+        val formatId = FormatId(itag = ITAG)
         val out = ByteArrayOutputStream()
         part(
             out, UMPPartId.FORMAT_INITIALIZATION_METADATA,
-            FormatInitializationMetadata.newBuilder()
-                .setFormatId(formatId)
-                .setMimeType("audio/mp4; codecs=\"mp4a.40.2\"")
-                .build().toByteArray()
+            FormatInitializationMetadata(
+                format_id = formatId,
+                mime_type = "audio/mp4; codecs=\"mp4a.40.2\""
+            ).encode()
         )
 
         if (withLiveMetadata) {
             part(
-                out, UMPPartId.LIVE_METADATA, LiveMetadata.newBuilder()
-                    .setHeadSequenceNumber(SEQUENCE + 2)
-                    .setHeadSequenceTimeMs(START_MS + 10_000)
-                    .setMaxSeekableTimeTicks(START_MS * 1_000)
-                    .setMaxSeekableTimescale(1_000_000)
-                    .build().toByteArray()
+                out, UMPPartId.LIVE_METADATA,
+                LiveMetadata(
+                    head_sequence_number = SEQUENCE + 2,
+                    head_sequence_time_ms = START_MS + 10_000,
+                    max_seekable_time_ticks = START_MS * 1_000,
+                    max_seekable_timescale = 1_000_000
+                ).encode()
             )
             part(
-                out, UMPPartId.SABR_SEEK, SabrSeek.newBuilder()
-                    .setSeekMediaTime(START_MS * 44_100 / 1_000)
-                    .setSeekMediaTimescale(44_100)
-                    .build().toByteArray()
+                out, UMPPartId.SABR_SEEK,
+                SabrSeek(
+                    seek_media_time = START_MS * 44_100 / 1_000,
+                    seek_media_timescale = 44_100
+                ).encode()
             )
         }
 
         part(
-            out, UMPPartId.MEDIA_HEADER, MediaHeader.newBuilder()
-                .setHeaderId(0)
-                .setItag(ITAG)
-                .setFormatId(formatId)
-                .setSequenceNumber(SEQUENCE)
-                .setStartMs(START_MS)
-                .setTimeRange(TimeRange.newBuilder().setStartTicks(START_MS * 44_100 / 1_000).setTimescale(44_100).build())
-                .build().toByteArray()
+            out, UMPPartId.MEDIA_HEADER,
+            MediaHeader(
+                header_id = 0,
+                itag = ITAG,
+                format_id = formatId,
+                sequence_number = SEQUENCE,
+                start_ms = START_MS,
+                time_range = TimeRange(start_ticks = START_MS * 44_100 / 1_000, timescale = 44_100)
+            ).encode()
         )
         val media = ByteArray(1 + MEDIA_DATA.size)
         MEDIA_DATA.copyInto(media, 1)

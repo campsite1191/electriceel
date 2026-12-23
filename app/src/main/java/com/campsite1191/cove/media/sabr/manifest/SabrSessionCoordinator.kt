@@ -252,8 +252,8 @@ internal class SabrSessionCoordinator(
      * @return why the streams can't go on with the session, null when they can
      */
     private fun getRejection(session: SabrSession): String? {
-        if (session.clientInfo.clientName != clientInfo.clientName) {
-            return String.format("of the client %s, not %s", session.clientInfo.clientName, clientInfo.clientName)
+        if (session.clientInfo.client_name != clientInfo.client_name) {
+            return String.format("of the client %s, not %s", session.clientInfo.client_name, clientInfo.client_name)
         }
 
         for (sabrStream in streams()) {

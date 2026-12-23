@@ -10,8 +10,9 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaSubtitle
 import com.campsite1191.cove.media.sabr.parser.SabrStream
 import com.campsite1191.cove.media.sabr.parser.models.SabrFormatMetadata
 import com.campsite1191.cove.media.sabr.protos.videostreaming.StreamerContext.ClientName
-import com.google.protobuf.ByteString
 import java.util.Locale
+import okio.ByteString
+import okio.ByteString.Companion.toByteString
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -77,7 +78,7 @@ class SabrManifestBuilderTest {
         try {
             Locale.setDefault(Locale.forLanguageTag("tr-TR"))
 
-            assertEquals(ClientName.IOS, SabrManifestBuilder.createClientInfo(clientInfo).getClientName())
+            assertEquals(ClientName.IOS, SabrManifestBuilder.createClientInfo(clientInfo).client_name)
         } finally {
             Locale.setDefault(defaultLocale)
         }
@@ -181,8 +182,8 @@ class SabrManifestBuilderTest {
         assertTrue(stream.getUrl().startsWith("https://rr2---sn-new.googlevideo.com/"))
         assertTrue(manifest.getRequestUrl(C.TRACK_TYPE_AUDIO).startsWith("https://rr2---sn-new.googlevideo.com/"))
         val request = manifest.createVideoPlaybackAbrRequest(C.TRACK_TYPE_AUDIO, false)
-        assertEquals(bytes("bmV3"), request.getVideoPlaybackUstreamerConfig())
-        assertEquals(bytes("cG90"), request.getStreamerContext().getPoToken())
+        assertEquals(bytes("bmV3"), request.video_playback_ustreamer_config)
+        assertEquals(bytes("cG90"), request.streamer_context?.po_token)
     }
 
     /**
@@ -222,7 +223,7 @@ class SabrManifestBuilderTest {
         assertFalse(SabrManifestBuilder.refresh(manifest, live))
 
         assertTrue(stream.getUrl().startsWith("https://rr1---sn-old.googlevideo.com/"))
-        assertEquals(bytes("b2xk"), manifest.createVideoPlaybackAbrRequest(C.TRACK_TYPE_AUDIO, false).getVideoPlaybackUstreamerConfig())
+        assertEquals(bytes("b2xk"), manifest.createVideoPlaybackAbrRequest(C.TRACK_TYPE_AUDIO, false).video_playback_ustreamer_config)
     }
 
     /**
@@ -307,7 +308,7 @@ class SabrManifestBuilderTest {
     }
 
     private fun bytes(base64: String): ByteString {
-        return ByteString.copyFrom(Base64.decode(base64, Base64.URL_SAFE))
+        return Base64.decode(base64, Base64.URL_SAFE).toByteString()
     }
 
     private fun videoFormatInfo(lengthSeconds: String, isLive: Boolean, vararg formats: MediaFormat): MediaItemFormatInfo {

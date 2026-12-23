@@ -47,7 +47,7 @@ open class FormatSelector {
     open fun match(formatId: FormatId, mimeType: String?): Boolean {
         return formatIds.contains(formatId)
                 || (formatIds.isEmpty() && getMimePrefix() != null && mimeType != null && mimeType.lowercase(java.util.Locale.getDefault()).startsWith(getMimePrefix()!!))
-                || Helpers.findFirst(formatIds) { fmt -> fmt.hasItag() && formatId.hasItag() && fmt.getItag() == formatId.getItag() } != null
+                || Helpers.findFirst(formatIds) { fmt -> fmt.itag != null && formatId.itag != null && fmt.itag == formatId.itag } != null
     }
 
     open fun isDiscardMedia(): Boolean {
@@ -64,23 +64,16 @@ open class FormatSelector {
 
     companion object {
         private fun createFormatId(format: Format): FormatId {
-            val builder = FormatId.newBuilder()
-                    .setItag(Helpers.parseInt(format.id))
-
             val sabrMetadata = SabrFormatMetadata.from(format)
 
             // ExoPlayer uses -1 for an unset last-modified value. Encoding that
             // sentinel produces an invalid SABR format tuple; protobuf's omitted/0
             // default is what GoogleVideo uses when YouTube does not provide LMT.
-            if (sabrMetadata != null && sabrMetadata.lastModified > 0) {
-                builder.setLastModified(sabrMetadata.lastModified)
-            }
-
-            if (sabrMetadata != null && sabrMetadata.xTags != null && !sabrMetadata.xTags.isEmpty()) {
-                builder.setXtags(sabrMetadata.xTags)
-            }
-
-            return builder.build()
+            return FormatId(
+                itag = Helpers.parseInt(format.id),
+                last_modified = if (sabrMetadata != null && sabrMetadata.lastModified > 0) sabrMetadata.lastModified else null,
+                xtags = sabrMetadata?.xTags?.takeIf { it.isNotEmpty() }
+            )
         }
     }
 }

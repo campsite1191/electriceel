@@ -31,22 +31,22 @@ import org.robolectric.annotation.Config
 class SabrLiveHeadProtocolTest {
     @Test
     fun theRequestAsksForTheAudioAndNamesTheVideo() {
-        val request = VideoPlaybackAbrRequest.parseFrom(
+        val request = VideoPlaybackAbrRequest.ADAPTER.decode(
             SabrLiveHeadProtocol.createRequestBody(
                 USTREAMER_CONFIG, PO_TOKEN, clientInfo(), SabrLiveHead.Format(140, -1, null, 144_000),
                 SabrLiveHead.Format(278, -1, null, 95_000)
             )
         )
 
-        assertEquals(EnabledTrackTypes.AUDIO_ONLY, request.getClientAbrState().getEnabledTrackTypesBitfield())
-        assertEquals(0, request.getClientAbrState().getPlayerTimeMs())
-        assertEquals(144_000, request.getClientAbrState().getBandwidthEstimate())
-        assertEquals(140, request.getPreferredAudioFormatIds(0).getItag())
-        assertEquals(278, request.getPreferredVideoFormatIds(0).getItag())
-        assertEquals(0, request.getSelectedFormatIdsCount())
-        assertArrayEquals(Base64.decode(PO_TOKEN, Base64.URL_SAFE), request.getStreamerContext().getPoToken().toByteArray())
-        assertArrayEquals(Base64.decode(USTREAMER_CONFIG, Base64.URL_SAFE), request.getVideoPlaybackUstreamerConfig().toByteArray())
-        assertEquals("WEB", request.getStreamerContext().getClientInfo().getClientName().name)
+        assertEquals(EnabledTrackTypes.AUDIO_ONLY, request.client_abr_state?.enabled_track_types_bitfield)
+        assertEquals(0L, request.client_abr_state?.player_time_ms)
+        assertEquals(144_000L, request.client_abr_state?.bandwidth_estimate)
+        assertEquals(140, request.preferred_audio_format_ids[0].itag)
+        assertEquals(278, request.preferred_video_format_ids[0].itag)
+        assertEquals(0, request.selected_format_ids.size)
+        assertArrayEquals(Base64.decode(PO_TOKEN, Base64.URL_SAFE), request.streamer_context?.po_token?.toByteArray())
+        assertArrayEquals(Base64.decode(USTREAMER_CONFIG, Base64.URL_SAFE), request.video_playback_ustreamer_config?.toByteArray())
+        assertEquals("WEB", request.streamer_context?.client_info?.client_name?.name)
     }
 
     /**
@@ -55,17 +55,17 @@ class SabrLiveHeadProtocolTest {
      */
     @Test
     fun anUnknownLastModifiedIsntSent() {
-        val request = VideoPlaybackAbrRequest.parseFrom(
+        val request = VideoPlaybackAbrRequest.ADAPTER.decode(
             SabrLiveHeadProtocol.createRequestBody(
                 USTREAMER_CONFIG, null, clientInfo(), SabrLiveHead.Format(140, -1, null, 144_000),
                 SabrLiveHead.Format(278, 1_766_955_883_819_090L, "CgcKAnZiEgEw", 95_000)
             )
         )
 
-        assertFalse(request.getPreferredAudioFormatIds(0).hasLastModified())
-        assertEquals(1_766_955_883_819_090L, request.getPreferredVideoFormatIds(0).getLastModified())
-        assertEquals("CgcKAnZiEgEw", request.getPreferredVideoFormatIds(0).getXtags())
-        assertFalse(request.getStreamerContext().hasPoToken())
+        assertNull(request.preferred_audio_format_ids[0].last_modified)
+        assertEquals(1_766_955_883_819_090L, request.preferred_video_format_ids[0].last_modified)
+        assertEquals("CgcKAnZiEgEw", request.preferred_video_format_ids[0].xtags)
+        assertNull(request.streamer_context?.po_token)
     }
 
     /**
@@ -87,11 +87,11 @@ class SabrLiveHeadProtocolTest {
         response.write(ByteArray(7))
         part(
             response, UMPPartId.LIVE_METADATA,
-            LiveMetadata.newBuilder()
-                .setHeadSequenceNumber(HEAD_SEQUENCE)
-                .setHeadSequenceTimeMs(HEAD_TIME_MS)
-                .setWallTimeMs(WALL_TIME_MS)
-                .build().toByteArray()
+            LiveMetadata(
+                head_sequence_number = HEAD_SEQUENCE,
+                head_sequence_time_ms = HEAD_TIME_MS,
+                wall_time_ms = WALL_TIME_MS
+            ).encode()
         )
         response.write(UMPPartId.MEDIA_HEADER) // cut short: never read
         val stream = ByteArrayInputStream(response.toByteArray())
@@ -110,8 +110,9 @@ class SabrLiveHeadProtocolTest {
         val response = ByteArrayOutputStream()
         part(
             response, UMPPartId.SABR_REDIRECT,
-            SabrRedirect.newBuilder()
-                .setRedirectUrl("https://rr2---sn-other.googlevideo.com/videoplayback").build().toByteArray()
+            SabrRedirect(
+                redirect_url = "https://rr2---sn-other.googlevideo.com/videoplayback"
+            ).encode()
         )
 
         val result = SabrLiveHeadProtocol.readResponse(ByteArrayInputStream(response.toByteArray()))
@@ -125,7 +126,7 @@ class SabrLiveHeadProtocolTest {
         for (partId in intArrayOf(UMPPartId.RELOAD_PLAYER_RESPONSE, UMPPartId.SABR_ERROR, UMPPartId.MEDIA_HEADER)) {
             val response = ByteArrayOutputStream()
             part(response, partId, ByteArray(4))
-            part(response, UMPPartId.LIVE_METADATA, LiveMetadata.newBuilder().setHeadSequenceNumber(1).build().toByteArray())
+            part(response, UMPPartId.LIVE_METADATA, LiveMetadata(head_sequence_number = 1).encode())
 
             val result = SabrLiveHeadProtocol.readResponse(ByteArrayInputStream(response.toByteArray()))
 

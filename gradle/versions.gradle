@@ -155,5 +155,6 @@ project.ext {
     nanojsonVersion = '1.7'
     desugarJdkLibsVersion = '2.1.5'
     ktlintGradleVersion = '15.0.1'
+    wireVersion = '7.2.2'
     ktlintVersion = '1.8.0'
 }

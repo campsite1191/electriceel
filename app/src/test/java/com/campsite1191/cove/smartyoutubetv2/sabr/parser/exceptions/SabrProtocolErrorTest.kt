@@ -13,11 +13,11 @@ class SabrProtocolErrorTest {
     @Test
     fun keepsWhatTheServerSaid() {
         val error = SabrProtocolError(
-            SabrError.newBuilder()
-                .setType("sabr.malformed_config")
-                .setAction(2)
-                .setError(Error.newBuilder().setStatusCode(400))
-                .build()
+            SabrError(
+                type = "sabr.malformed_config",
+                action = 2,
+                error = Error(status_code = 400)
+            )
         )
 
         assertEquals("sabr.malformed_config", error.type)
@@ -31,7 +31,7 @@ class SabrProtocolErrorTest {
      */
     @Test
     fun leavesOutWhatTheServerDidnt() {
-        val error = SabrProtocolError(SabrError.getDefaultInstance())
+        val error = SabrProtocolError(SabrError())
 
         assertNull(error.type)
         assertEquals(SabrProtocolError.UNSET, error.action)
@@ -45,11 +45,11 @@ class SabrProtocolErrorTest {
     @Test
     fun tellsTheActionWithoutAStatus() {
         val error = SabrProtocolError(
-            SabrError.newBuilder()
-                .setType("sabr.no_available_formats")
-                .setAction(2)
-                .setError(Error.getDefaultInstance())
-                .build()
+            SabrError(
+                type = "sabr.no_available_formats",
+                action = 2,
+                error = Error()
+            )
         )
 
         assertEquals(SabrProtocolError.UNSET, error.statusCode)

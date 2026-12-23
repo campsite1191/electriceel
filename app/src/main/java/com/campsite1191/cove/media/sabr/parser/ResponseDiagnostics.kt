@@ -82,10 +82,11 @@ internal class ResponseDiagnostics {
 
         parts.append('(').append(mediaHeader.itag).append('/')
 
-        if (mediaHeader.isInitSeg) {
+        val sequenceNumber = mediaHeader.sequence_number
+        if (mediaHeader.is_init_seg == true) {
             parts.append("init")
-        } else if (mediaHeader.hasSequenceNumber()) {
-            parts.append(mediaHeader.sequenceNumber)
+        } else if (sequenceNumber != null) {
+            parts.append(sequenceNumber)
         } else {
             parts.append('?')
         }

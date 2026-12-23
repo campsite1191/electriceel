@@ -42,7 +42,6 @@ import com.campsite1191.cove.media.sabr.protos.videostreaming.StreamerContext
 import com.campsite1191.cove.media.sabr.protos.videostreaming.StreamerContext.ClientInfo
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.querystringparser.UrlQueryStringFactory
-import com.google.protobuf.InvalidProtocolBufferException
 import java.io.IOException
 import java.io.InterruptedIOException
 import java.net.SocketTimeoutException
@@ -187,7 +186,7 @@ class SabrStream(
         }
 
         if (result is MediaSegmentDataSabrPart) {
-            segmentItag = result.formatId.itag
+            segmentItag = result.formatId.itag ?: 0
             segmentSequenceNumber = result.sequenceNumber
         }
 
@@ -423,7 +422,7 @@ class SabrStream(
         val mediaHeader: MediaHeader
 
         try {
-            mediaHeader = MediaHeader.parseFrom(part.toStream())
+            mediaHeader = MediaHeader.ADAPTER.decode(part.toStream())
         } catch (e: IOException) {
             throw partError(e)
         }
@@ -471,7 +470,7 @@ class SabrStream(
         val sps: StreamProtectionStatus
 
         try {
-            sps = StreamProtectionStatus.parseFrom(part.toStream())
+            sps = StreamProtectionStatus.ADAPTER.decode(part.toStream())
         } catch (e: IOException) {
             throw partError(e)
         }
@@ -521,20 +520,21 @@ class SabrStream(
         val sabrRedirect: SabrRedirect
 
         try {
-            sabrRedirect = SabrRedirect.parseFrom(part.toStream())
+            sabrRedirect = SabrRedirect.ADAPTER.decode(part.toStream())
         } catch (e: IOException) {
             throw partError(e)
         }
 
         Log.d(TAG, String.format("Process SabrRedirect: %s", sabrRedirect))
 
-        if (!sabrRedirect.hasRedirectUrl()) {
+        val redirectUrl = sabrRedirect.redirect_url
+        if (redirectUrl == null) {
             Log.d(TAG, "Server requested to redirect to an invalid URL")
             return
         }
 
         val fromUrl = url
-        setUrl(sabrRedirect.redirectUrl)
+        setUrl(redirectUrl)
         val listener = redirectListener
 
         if (listener != null) {
@@ -551,7 +551,7 @@ class SabrStream(
         val fmtInitMetadata: FormatInitializationMetadata
 
         try {
-            fmtInitMetadata = FormatInitializationMetadata.parseFrom(part.toStream())
+            fmtInitMetadata = FormatInitializationMetadata.ADAPTER.decode(part.toStream())
         } catch (e: IOException) {
             throw partError(e)
         }
@@ -566,7 +566,7 @@ class SabrStream(
         val nextRequestPolicy: NextRequestPolicy
 
         try {
-            nextRequestPolicy = NextRequestPolicy.parseFrom(part.toStream())
+            nextRequestPolicy = NextRequestPolicy.ADAPTER.decode(part.toStream())
         } catch (e: IOException) {
             throw partError(e)
         }
@@ -576,8 +576,9 @@ class SabrStream(
         nextRequestPolicyCount++
         val listener = backoffListener
 
-        if (listener != null && nextRequestPolicy.backoffTimeMs > 0) {
-            listener.onBackoff(nextRequestPolicy.backoffTimeMs)
+        val backoffTimeMs = nextRequestPolicy.backoff_time_ms ?: 0
+        if (listener != null && backoffTimeMs > 0) {
+            listener.onBackoff(backoffTimeMs)
         }
     }
 
@@ -585,7 +586,7 @@ class SabrStream(
         val sabrError: SabrError
 
         try {
-            sabrError = SabrError.parseFrom(part.toStream())
+            sabrError = SabrError.ADAPTER.decode(part.toStream())
         } catch (e: IOException) {
             throw partError(e)
         }
@@ -598,7 +599,7 @@ class SabrStream(
         val sabrCtxUpdate: SabrContextUpdate
 
         try {
-            sabrCtxUpdate = SabrContextUpdate.parseFrom(part.toStream())
+            sabrCtxUpdate = SabrContextUpdate.ADAPTER.decode(part.toStream())
         } catch (e: IOException) {
             throw partError(e)
         }
@@ -611,7 +612,7 @@ class SabrStream(
         val sabrCtxSendingPolicy: SabrContextSendingPolicy
 
         try {
-            sabrCtxSendingPolicy = SabrContextSendingPolicy.parseFrom(part.toStream())
+            sabrCtxSendingPolicy = SabrContextSendingPolicy.ADAPTER.decode(part.toStream())
         } catch (e: IOException) {
             throw partError(e)
         }
@@ -628,7 +629,7 @@ class SabrStream(
         val reloadPlayerResponse: ReloadPlayerResponse
 
         try {
-            reloadPlayerResponse = ReloadPlayerResponse.parseFrom(part.toStream())
+            reloadPlayerResponse = ReloadPlayerResponse.ADAPTER.decode(part.toStream())
         } catch (e: IOException) {
             throw partError(e)
         }
@@ -636,8 +637,7 @@ class SabrStream(
         Log.d(TAG, String.format("Process ReloadPlayerResponse: %s", reloadPlayerResponse))
         return RefreshPlayerResponseSabrPart(
             RefreshPlayerResponseSabrPart.Reason.SABR_RELOAD_PLAYER_RESPONSE,
-            if (reloadPlayerResponse.hasReloadPlaybackParams() && reloadPlayerResponse.reloadPlaybackParams.hasToken())
-                reloadPlayerResponse.reloadPlaybackParams.token else null
+            reloadPlayerResponse.reload_playback_params?.token
         )
     }
 
@@ -645,7 +645,7 @@ class SabrStream(
         val liveMetadata: LiveMetadata
 
         try {
-            liveMetadata = LiveMetadata.parseFrom(part.toStream())
+            liveMetadata = LiveMetadata.ADAPTER.decode(part.toStream())
         } catch (e: IOException) {
             throw partError(e)
         }
@@ -658,7 +658,7 @@ class SabrStream(
         val sabrSeek: SabrSeek
 
         try {
-            sabrSeek = SabrSeek.parseFrom(part.toStream())
+            sabrSeek = SabrSeek.ADAPTER.decode(part.toStream())
         } catch (e: IOException) {
             throw partError(e)
         }
@@ -831,14 +831,17 @@ class SabrStream(
                 return -1
             }
 
-            if (header.hasStartMs()) {
-                return header.startMs
+            val startMs = header.start_ms
+            if (startMs != null) {
+                return startMs
             }
 
-            val timeRange = if (header.hasTimeRange()) header.timeRange else null
+            val timeRange = header.time_range
+            val startTicks = timeRange?.start_ticks
+            val timescale = timeRange?.timescale
 
-            return if (timeRange != null && timeRange.hasStartTicks() && timeRange.hasTimescale())
-                Utils.ticksToMs(timeRange.startTicks, timeRange.timescale.toLong()) else -1
+            return if (startTicks != null && timescale != null)
+                Utils.ticksToMs(startTicks, timescale.toLong()) else -1
         }
 
         private fun contains(array: IntArray, value: Int): Boolean {
@@ -855,7 +858,7 @@ class SabrStream(
          * the read is the connection's, under the same wrapper as before.
          */
         private fun partError(e: IOException): IllegalStateException {
-            return if (e is InvalidProtocolBufferException) BrokenPartError(e.toString(), e) else IllegalStateException(e)
+            return BrokenPartError(e.toString(), e)
         }
 
         /**

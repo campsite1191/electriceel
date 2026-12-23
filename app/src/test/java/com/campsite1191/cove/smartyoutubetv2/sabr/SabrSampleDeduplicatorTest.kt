@@ -151,7 +151,7 @@ class SabrSampleDeduplicatorTest {
 
         private fun createStream(): SabrStream {
             return SabrStream(
-                "https://rr1---sn-primary.googlevideo.com/videoplayback", "", ClientInfo.getDefaultInstance(),
+                "https://rr1---sn-primary.googlevideo.com/videoplayback", "", ClientInfo(),
                 -1, -1, -1, null, false, "test", 60_000
             )
         }

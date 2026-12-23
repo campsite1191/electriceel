@@ -13,11 +13,11 @@ import com.campsite1191.cove.media.sabr.protos.videostreaming.SabrRedirect
 import com.campsite1191.cove.media.sabr.protos.videostreaming.StreamerContext
 import com.campsite1191.cove.media.sabr.protos.videostreaming.VideoPlaybackAbrRequest
 import com.campsite1191.cove.media.youtubeapi.videoinfo.SabrLiveHead
-import com.google.protobuf.ByteString
 import java.io.DataInputStream
 import java.io.EOFException
 import java.io.IOException
 import java.io.InputStream
+import okio.ByteString.Companion.toByteString
 
 /**
  * The SABR side of a live stream's head (see SabrLiveHead): the player's first request (its init chunk's, see
@@ -51,52 +51,40 @@ object SabrLiveHeadProtocol {
         audio: SabrLiveHead.Format,
         video: SabrLiveHead.Format?
     ): ByteArray {
-        val streamerContext = StreamerContext.newBuilder()
-            .setClientInfo(SabrManifestBuilder.createClientInfo(clientInfo))
+        var streamerContext = StreamerContext(client_info = SabrManifestBuilder.createClientInfo(clientInfo))
 
-        if (poToken != null && !poToken.isEmpty()) {
-            streamerContext.setPoToken(ByteString.copyFrom(Base64.decode(poToken, Base64.URL_SAFE)))
+        if (!poToken.isNullOrEmpty()) {
+            streamerContext = streamerContext.copy(
+                po_token = Base64.decode(poToken, Base64.URL_SAFE).toByteString()
+            )
         }
 
-        val request = VideoPlaybackAbrRequest.newBuilder()
-            .setClientAbrState(
-                ClientAbrState.newBuilder()
-                    .setSabrForceMaxNetworkInterruptionDurationMs(0L)
-                    .setPlaybackRate(1f)
-                    .setPlayerTimeMs(0L)
-                    .setClientViewportIsFlexible(false)
-                    .setBandwidthEstimate(audio.bitrate.toLong())
-                    .setDrcEnabled(false)
-                    .setEnabledTrackTypesBitfield(EnabledTrackTypes.AUDIO_ONLY)
-                    .build()
-            )
-            .addPreferredAudioFormatIds(toFormatId(audio))
-            .setVideoPlaybackUstreamerConfig(
-                ByteString.copyFrom(Base64.decode(videoPlaybackUstreamerConfig, Base64.URL_SAFE))
-            )
-            .setStreamerContext(streamerContext.build())
+        val request = VideoPlaybackAbrRequest(
+            client_abr_state = ClientAbrState(
+                sabr_force_max_network_interruption_duration_ms = 0L,
+                playback_rate = 1f,
+                player_time_ms = 0L,
+                client_viewport_is_flexible = false,
+                bandwidth_estimate = audio.bitrate.toLong(),
+                drc_enabled = false,
+                enabled_track_types_bitfield = EnabledTrackTypes.AUDIO_ONLY
+            ),
+            preferred_audio_format_ids = listOf(toFormatId(audio)),
+            video_playback_ustreamer_config = Base64.decode(videoPlaybackUstreamerConfig, Base64.URL_SAFE).toByteString(),
+            streamer_context = streamerContext,
+            preferred_video_format_ids = if (video != null) listOf(toFormatId(video)) else emptyList()
+        )
 
-        if (video != null) {
-            request.addPreferredVideoFormatIds(toFormatId(video))
-        }
-
-        return request.build().toByteArray()
+        return VideoPlaybackAbrRequest.ADAPTER.encode(request)
     }
 
     private fun toFormatId(format: SabrLiveHead.Format): FormatId {
-        val formatId = FormatId.newBuilder()
-            .setItag(format.itag)
-
-        // A live stream's formats have none: -1 named a format the server doesn't have, and it answered with a reload
-        if (format.lastModified > 0) {
-            formatId.setLastModified(format.lastModified)
-        }
-
-        if (format.xtags != null && !format.xtags!!.isEmpty()) {
-            formatId.setXtags(format.xtags)
-        }
-
-        return formatId.build()
+        return FormatId(
+            itag = format.itag,
+            // A live stream's formats have none: -1 named a format the server doesn't have, and it answered with a reload
+            last_modified = if (format.lastModified > 0) format.lastModified else null,
+            xtags = format.xtags?.takeIf { it.isNotEmpty() }
+        )
     }
 
     /**
@@ -122,17 +110,17 @@ object SabrLiveHeadProtocol {
 
             when (partId) {
                 UMPPartId.LIVE_METADATA -> {
-                    val metadata = LiveMetadata.parseFrom(readPart(input, size))
+                    val metadata = LiveMetadata.ADAPTER.decode(readPart(input, size))
                     return Result(
                         SabrLiveHead(
-                            metadata.headSequenceNumber, metadata.headSequenceTimeMs,
-                            metadata.wallTimeMs
+                            metadata.head_sequence_number ?: 0, metadata.head_sequence_time_ms ?: 0L,
+                            metadata.wall_time_ms ?: 0L
                         ), null
                     )
                 }
                 UMPPartId.SABR_REDIRECT -> {
-                    val redirect = SabrRedirect.parseFrom(readPart(input, size))
-                    return Result(null, if (redirect.hasRedirectUrl()) redirect.redirectUrl else null)
+                    val redirect = SabrRedirect.ADAPTER.decode(readPart(input, size))
+                    return Result(null, redirect.redirect_url)
                 }
                 UMPPartId.SABR_ERROR,
                 UMPPartId.RELOAD_PLAYER_RESPONSE,

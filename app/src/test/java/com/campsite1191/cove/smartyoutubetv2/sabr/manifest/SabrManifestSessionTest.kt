@@ -124,7 +124,7 @@ class SabrManifestSessionTest {
     fun theRequestSaysHowItsSessionCame() {
         assertEquals(
             "init, video none, audio none, selected none, session 2 (server-asked)",
-            SabrManifest.describeRequest(VideoPlaybackAbrRequest.newBuilder().build(), true, 2, SabrManifest.SESSION_ASKED)
+            SabrManifest.describeRequest(VideoPlaybackAbrRequest(), true, 2, SabrManifest.SESSION_ASKED)
         )
     }
 

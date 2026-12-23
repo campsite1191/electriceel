@@ -36,9 +36,9 @@ open class SabrProtocolError : SabrStreamError {
     private var sessionAgeMs: Long = UNSET.toLong()
 
     constructor(sabrError: SabrError) : this(
-        if (sabrError.hasType()) sabrError.getType() else null,
-        if (sabrError.hasAction()) sabrError.getAction() else UNSET,
-        if (sabrError.hasError() && sabrError.getError().hasStatusCode()) sabrError.getError().getStatusCode() else UNSET
+        sabrError.type,
+        sabrError.action ?: UNSET,
+        sabrError.error?.status_code ?: UNSET
     )
 
     constructor(type: String?, action: Int, statusCode: Int) : super(getMessage(type, action, statusCode)) {

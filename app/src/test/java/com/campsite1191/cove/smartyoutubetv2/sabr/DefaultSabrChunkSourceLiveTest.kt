@@ -55,8 +55,8 @@ class DefaultSabrChunkSourceLiveTest {
         )
 
         assertTrue(out.chunk is ContainerMediaChunk)
-        val request = VideoPlaybackAbrRequest.parseFrom(out.chunk!!.dataSpec.httpBody)
-        assertEquals((LIVE_POSITION_US + START_SEGMENT_TIME_US) / 1_000, request.getClientAbrState().getPlayerTimeMs())
+        val request = VideoPlaybackAbrRequest.ADAPTER.decode(out.chunk!!.dataSpec.httpBody!!)
+        assertEquals((LIVE_POSITION_US + START_SEGMENT_TIME_US) / 1_000, request.client_abr_state?.player_time_ms)
         // On the timeline, not the media's: the player's buffered duration is computed from it. Just before the position: one at it is
         // taken by ChunkSampleStream for a reset to a chunk boundary, and the samples before the position aren't decode-only
         // (SGR8A33E #4: a live start's video from its keyframe rendered late, 275 frames dropped)
@@ -89,7 +89,7 @@ class DefaultSabrChunkSourceLiveTest {
             LoadingInfo.Builder().setPlaybackPositionUs(30_000_000).build(), 30_000_000, emptyList(), out
         )
 
-        assertEquals(30_000L, VideoPlaybackAbrRequest.parseFrom(out.chunk!!.dataSpec.httpBody).getClientAbrState().getPlayerTimeMs())
+        assertEquals(30_000L, VideoPlaybackAbrRequest.ADAPTER.decode(out.chunk!!.dataSpec.httpBody!!).client_abr_state?.player_time_ms)
     }
 
     /**
@@ -202,8 +202,8 @@ class DefaultSabrChunkSourceLiveTest {
      */
     @Test
     fun theOtherTracksFormatIsBufferedFromTheFirstSegmentOfALiveStream() {
-        assertEquals(0, otherTracksRange(liveManifest(5, video(), audio())).getStartSegmentIndex())
-        assertEquals(Integer.MAX_VALUE, otherTracksRange(manifest(SabrManifest.NOT_LIVE, 0, video(), audio())).getStartSegmentIndex())
+        assertEquals(0, otherTracksRange(liveManifest(5, video(), audio())).start_segment_index)
+        assertEquals(Integer.MAX_VALUE, otherTracksRange(manifest(SabrManifest.NOT_LIVE, 0, video(), audio())).start_segment_index)
     }
 
     private fun otherTracksRange(manifest: SabrManifest): BufferedRange {
@@ -212,9 +212,9 @@ class DefaultSabrChunkSourceLiveTest {
 
         val request = manifest.createVideoPlaybackAbrRequest(C.TRACK_TYPE_VIDEO, false)
 
-        assertEquals(1, request.getBufferedRangesCount())
-        assertEquals(140, request.getBufferedRanges(0).getFormatId().getItag())
-        return request.getBufferedRanges(0)
+        assertEquals(1, request.buffered_ranges.size)
+        assertEquals(140, request.buffered_ranges[0].format_id?.itag)
+        return request.buffered_ranges[0]
     }
 
     /**
@@ -281,7 +281,7 @@ class DefaultSabrChunkSourceLiveTest {
             C.TIME_UNSET, if (isLive) WINDOW_MS else 60_000L, 1_500L, false,
             C.TIME_UNSET, C.TIME_UNSET, C.TIME_UNSET, C.TIME_UNSET,
             listOf(period), SABR_URL, "", null, "test",
-            ClientInfo.getDefaultInstance(), null, liveTargetDurationSec
+            ClientInfo(), null, liveTargetDurationSec
         )
     }
 

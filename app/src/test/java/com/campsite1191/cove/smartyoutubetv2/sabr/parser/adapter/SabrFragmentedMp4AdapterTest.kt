@@ -37,7 +37,7 @@ import org.robolectric.annotation.Config
 @Config(sdk = [31])
 class SabrFragmentedMp4AdapterTest {
     private val sabrStream = SabrStream(
-        "https://rr1---sn-primary.googlevideo.com/videoplayback", "", ClientInfo.getDefaultInstance(),
+        "https://rr1---sn-primary.googlevideo.com/videoplayback", "", ClientInfo(),
         -1, -1, -1, null, false, "test", 60_000
     )
     private val adapter = SabrFragmentedMp4Adapter(sabrStream)

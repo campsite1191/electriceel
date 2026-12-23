@@ -235,11 +235,11 @@ class SabrExtractorInputTest {
                 fun sabrErrorResponse(): ByteArray {
             val out = ByteArrayOutputStream()
             part(
-                out, UMPPartId.SABR_ERROR, SabrError.newBuilder()
-                    .setType("sabr.malformed_config")
-                    .setAction(2)
-                    .setError(com.campsite1191.cove.media.sabr.protos.videostreaming.Error.newBuilder().setStatusCode(400))
-                    .build().toByteArray()
+                out, UMPPartId.SABR_ERROR, SabrError(
+                    type = "sabr.malformed_config",
+                    action = 2,
+                    error = com.campsite1191.cove.media.sabr.protos.videostreaming.Error(status_code = 400)
+                ).encode()
             )
             return out.toByteArray()
         }
@@ -255,10 +255,10 @@ class SabrExtractorInputTest {
 
         private fun newStream(attestation: String?): SabrStream {
             val sabrStream = SabrStream(
-                "https://rr1---sn-primary.googlevideo.com/videoplayback", "", ClientInfo.getDefaultInstance(),
+                "https://rr1---sn-primary.googlevideo.com/videoplayback", "", ClientInfo(),
                 -1, -1, -1, attestation, false, "test", 60_000
             )
-            sabrStream.setFormatSelector(VideoSelector("video", false, FormatId.newBuilder().setItag(ITAG).build()))
+            sabrStream.setFormatSelector(VideoSelector("video", false, FormatId(itag = ITAG)))
             return sabrStream
         }
 
@@ -273,26 +273,39 @@ class SabrExtractorInputTest {
          * The format's metadata and its init segment (header 0), then with the media, its first media segment (header 1)
          */
         private fun formatResponse(withMedia: Boolean): ByteArray {
-            val formatId = FormatId.newBuilder().setItag(ITAG).build()
+            val formatId = FormatId(itag = ITAG)
             val out = ByteArrayOutputStream()
             part(
-                out, UMPPartId.FORMAT_INITIALIZATION_METADATA, FormatInitializationMetadata.newBuilder()
-                    .setFormatId(formatId)
-                    .setMimeType("video/webm; codecs=\"vp09.00.51.08\"")
-                    .setEndSegmentNumber(10)
-                    .setDurationUnits(50_000)
-                    .setDurationTimescale(1_000)
-                    .build().toByteArray()
+                out, UMPPartId.FORMAT_INITIALIZATION_METADATA,
+                FormatInitializationMetadata(
+                    format_id = formatId,
+                    mime_type = "video/webm; codecs=\"vp09.00.51.08\"",
+                    end_segment_number = 10,
+                    duration_units = 50_000,
+                    duration_timescale = 1_000
+                ).encode()
             )
             segment(
-                out, MediaHeader.newBuilder().setHeaderId(0).setFormatId(formatId).setIsInitSeg(true)
-                    .setContentLength(INIT_DATA.size.toLong()).build(), 0, INIT_DATA
+                out,
+                MediaHeader(
+                    header_id = 0,
+                    format_id = formatId,
+                    is_init_seg = true,
+                    content_length = INIT_DATA.size.toLong()
+                ), 0, INIT_DATA
             )
 
             if (withMedia) {
                 segment(
-                    out, MediaHeader.newBuilder().setHeaderId(1).setFormatId(formatId).setSequenceNumber(1).setStartMs(0)
-                        .setDurationMs(5_000L).setContentLength(MEDIA_DATA.size.toLong()).build(), 1, MEDIA_DATA
+                    out,
+                    MediaHeader(
+                        header_id = 1,
+                        format_id = formatId,
+                        sequence_number = 1,
+                        start_ms = 0,
+                        duration_ms = 5_000L,
+                        content_length = MEDIA_DATA.size.toLong()
+                    ), 1, MEDIA_DATA
                 )
             }
 
@@ -304,7 +317,7 @@ class SabrExtractorInputTest {
          */
         private fun statusResponse(status: Status): ByteArray {
             val out = ByteArrayOutputStream()
-            part(out, UMPPartId.STREAM_PROTECTION_STATUS, StreamProtectionStatus.newBuilder().setStatus(status).build().toByteArray())
+            part(out, UMPPartId.STREAM_PROTECTION_STATUS, StreamProtectionStatus(status = status).encode())
             return out.toByteArray()
         }
 
@@ -329,7 +342,7 @@ class SabrExtractorInputTest {
         }
 
         private fun segment(out: ByteArrayOutputStream, header: MediaHeader, headerId: Int, data: ByteArray) {
-            part(out, UMPPartId.MEDIA_HEADER, header.toByteArray())
+            part(out, UMPPartId.MEDIA_HEADER, header.encode())
             val media = ByteArray(1 + data.size)
             media[0] = headerId.toByte()
             System.arraycopy(data, 0, media, 1, data.size)
@@ -410,11 +423,11 @@ class SabrExtractorInputTest {
          */
         private fun read(attestation: String?, status: Status): Int {
             val sabrStream = SabrStream(
-                "https://rr1---sn-primary.googlevideo.com/videoplayback", "", ClientInfo.getDefaultInstance(),
+                "https://rr1---sn-primary.googlevideo.com/videoplayback", "", ClientInfo(),
                 -1, -1, -1, attestation, false, "test", 60_000
             )
             val input = SabrExtractorInput(sabrStream)
-            val payload = StreamProtectionStatus.newBuilder().setStatus(status).build().toByteArray()
+            val payload = StreamProtectionStatus(status = status).encode()
             // Both are below 128: a one-byte varint each
             val response = ByteArray(2 + payload.size)
             response[0] = UMPPartId.STREAM_PROTECTION_STATUS.toByte()

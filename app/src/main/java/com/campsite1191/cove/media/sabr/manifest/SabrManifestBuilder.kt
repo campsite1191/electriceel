@@ -925,12 +925,12 @@ open class SabrManifestBuilder {
          * Of the SABR requests (see StreamerContext)
          */
                 fun createClientInfo(clientInfo: MediaItemFormatInfo.ClientInfo): ClientInfo {
-            return ClientInfo.newBuilder()
-                .setClientName(ClientName.valueOf(clientInfo.clientName.uppercase(Locale.ROOT)))
-                .setClientVersion(clientInfo.clientVersion)
-                .setOsName(clientInfo.osName)
-                .setOsVersion(clientInfo.osVersion)
-                .build()
+            return ClientInfo(
+                client_name = ClientName.valueOf(clientInfo.clientName.uppercase(Locale.ROOT)),
+                client_version = clientInfo.clientVersion,
+                os_name = clientInfo.osName,
+                os_version = clientInfo.osVersion
+            )
         }
     }
 }

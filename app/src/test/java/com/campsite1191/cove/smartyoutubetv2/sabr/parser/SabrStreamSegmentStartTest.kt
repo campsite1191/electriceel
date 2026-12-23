@@ -31,7 +31,7 @@ class SabrStreamSegmentStartTest {
         read(sabrStream, response(longArrayOf(40_000, 42_500), 1))
 
         assertEquals(40_000, sabrStream.getFirstSegmentStartMs(ITAG))
-        assertEquals(42_500, sabrStream.getInitializedFormat(ITAG)!!.getStartMs())
+        assertEquals(42_500L, sabrStream.getInitializedFormat(ITAG)!!.start_ms)
     }
 
     @Test
@@ -66,10 +66,10 @@ class SabrStreamSegmentStartTest {
 
     private fun newStream(): SabrStream {
         val sabrStream = SabrStream(
-            "https://rr1---sn-primary.googlevideo.com/videoplayback", "", ClientInfo.getDefaultInstance(),
+            "https://rr1---sn-primary.googlevideo.com/videoplayback", "", ClientInfo(),
             5, -1, -1, null, false, "test", C.TIME_UNSET
         )
-        sabrStream.setFormatSelector(AudioSelector("audio", false, FormatId.newBuilder().setItag(ITAG).build()))
+        sabrStream.setFormatSelector(AudioSelector("audio", false, FormatId(itag = ITAG)))
         return sabrStream
     }
 
@@ -77,27 +77,28 @@ class SabrStreamSegmentStartTest {
      * The format's metadata, then a segment of 2.5 s for each start, numbered from the first sequence number
      */
     private fun response(startsMs: LongArray, firstSequence: Int): ByteArray {
-        val formatId = FormatId.newBuilder().setItag(ITAG).build()
+        val formatId = FormatId(itag = ITAG)
         val out = ByteArrayOutputStream()
         part(
             out, UMPPartId.FORMAT_INITIALIZATION_METADATA,
-            FormatInitializationMetadata.newBuilder()
-                .setFormatId(formatId)
-                .setMimeType("audio/mp4; codecs=\"mp4a.40.2\"")
-                .setEndSegmentNumber(100)
-                .build().toByteArray()
+            FormatInitializationMetadata(
+                format_id = formatId,
+                mime_type = "audio/mp4; codecs=\"mp4a.40.2\"",
+                end_segment_number = 100
+            ).encode()
         )
 
         for (i in startsMs.indices) {
             part(
-                out, UMPPartId.MEDIA_HEADER, MediaHeader.newBuilder()
-                    .setHeaderId(i)
-                    .setItag(ITAG)
-                    .setFormatId(formatId)
-                    .setSequenceNumber(firstSequence + i)
-                    .setStartMs(startsMs[i])
-                    .setDurationMs(2_500)
-                    .build().toByteArray()
+                out, UMPPartId.MEDIA_HEADER,
+                MediaHeader(
+                    header_id = i,
+                    itag = ITAG,
+                    format_id = formatId,
+                    sequence_number = firstSequence + i,
+                    start_ms = startsMs[i],
+                    duration_ms = 2_500
+                ).encode()
             )
             val media = ByteArray(1 + MEDIA_DATA.size)
             media[0] = i.toByte()
