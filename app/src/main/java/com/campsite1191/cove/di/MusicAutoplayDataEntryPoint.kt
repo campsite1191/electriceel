@@ -18,8 +18,7 @@ interface MusicAutoplayDataEntryPoint {
     fun musicAutoplayData(): MusicAutoplayData
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): MusicAutoplayData =
+                fun from(context: Context?): MusicAutoplayData =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, MusicAutoplayDataEntryPoint::class.java
             )

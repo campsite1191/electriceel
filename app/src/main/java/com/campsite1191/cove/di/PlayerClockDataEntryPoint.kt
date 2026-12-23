@@ -18,8 +18,7 @@ interface PlayerClockDataEntryPoint {
     fun playerClockData(): PlayerClockData
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): PlayerClockData =
+                fun from(context: Context?): PlayerClockData =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, PlayerClockDataEntryPoint::class.java
             )

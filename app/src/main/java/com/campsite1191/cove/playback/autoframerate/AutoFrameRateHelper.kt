@@ -364,8 +364,7 @@ class AutoFrameRateHelper @Inject constructor(@ApplicationContext context: Conte
          * The display's statics, which outlive the Hilt graph of a test's application: for tests, which share them otherwise
          */
         @VisibleForTesting
-        @JvmStatic
-        fun resetForTesting() {
+                fun resetForTesting() {
             // FIX: the default mode's size read with them (see UhdHelper#setDefaultModeSize): it was left to the next tests
             UhdHelper.resetDefaultModeSize()
         }
@@ -375,15 +374,13 @@ class AutoFrameRateHelper @Inject constructor(@ApplicationContext context: Conte
          * FIX: 59 fps got no mode, only 23 fps was taken as 23.976 (see DisplaySyncHelper#toRateKey): the AFR wasn't engaged, and the
          * debug overlay told 59 fps on 60 Hz as judder.
          */
-        @JvmStatic
-        fun toExactFrameRate(frameRate: Float): Float = CUT_RATE_MAPPING[frameRate] ?: frameRate
+                fun toExactFrameRate(frameRate: Float): Float = CUT_RATE_MAPPING[frameRate] ?: frameRate
 
         /**
          * The frame rate the AFR takes the video to play at: the format's (see toExactFrameRate), corrected if the user turned the fps
          * correction on (see PlayerData#isAfrFpsCorrectionEnabled), e.g. 30 to 29.97. Without an instance: for the debug overlay.
          */
-        @JvmStatic
-        fun getCorrectedFrameRate(frameRate: Float, isFpsCorrectionEnabled: Boolean): Float {
+                fun getCorrectedFrameRate(frameRate: Float, isFpsCorrectionEnabled: Boolean): Float {
             val exactRate = toExactFrameRate(frameRate)
 
             return if (isFpsCorrectionEnabled && FRAME_RATE_MAPPING.containsKey(exactRate)) {
@@ -400,8 +397,7 @@ class AutoFrameRateHelper @Inject constructor(@ApplicationContext context: Conte
          * FIX: YouTube tells 59.94 and 60 as 60 alike: the fps correction played a true 60 at 59.94 Hz, without it a 59.94 played at 60
          * Hz, and either repeated or skipped a frame every 16.7 s.
          */
-        @JvmStatic
-        fun getPlayFrameRate(frameRate: Float, measuredFrameRate: Float, isFpsCorrectionEnabled: Boolean): Float {
+                fun getPlayFrameRate(frameRate: Float, measuredFrameRate: Float, isFpsCorrectionEnabled: Boolean): Float {
             val exactRate = toExactFrameRate(frameRate)
 
             // Of another rate: of another format, not this one (e.g. 30 for 60)

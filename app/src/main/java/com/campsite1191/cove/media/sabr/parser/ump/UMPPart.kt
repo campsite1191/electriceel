@@ -4,9 +4,9 @@ import androidx.media3.extractor.ExtractorInput
 import com.campsite1191.cove.media.sabr.parser.exceptions.BrokenPartError
 
 open class UMPPart(
-    @JvmField val partId: Int,
-    @JvmField val size: Int,
-    @JvmField val data: ExtractorInput
+    val partId: Int,
+    val size: Int,
+    val data: ExtractorInput
 ) {
     fun toStream(): UMPInputStream {
         return UMPInputStream(this)

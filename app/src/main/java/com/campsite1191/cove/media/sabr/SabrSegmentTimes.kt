@@ -21,8 +21,7 @@ object SabrSegmentTimes {
     /**
      * @param startMs where its segment began in the player's time, ignored when negative
      */
-    @JvmStatic
-    @Synchronized
+        @Synchronized
     internal fun put(requestUrl: String?, startMs: Long) {
         if (requestUrl == null || startMs < 0) {
             return
@@ -41,16 +40,14 @@ object SabrSegmentTimes {
      * Where the request's segment began in the player's time, -1 for not known (not a SABR media request, or no segment came). Taken:
      * asked again, -1.
      */
-    @JvmStatic
-    @Synchronized
+        @Synchronized
     fun take(requestUrl: String?): Long {
         val startMs = if (requestUrl != null) sStartMs.remove(requestUrl) else null
 
         return startMs ?: -1
     }
 
-    @JvmStatic
-    @Synchronized
+        @Synchronized
     @VisibleForTesting
     fun clearForTesting() {
         sStartMs.clear()

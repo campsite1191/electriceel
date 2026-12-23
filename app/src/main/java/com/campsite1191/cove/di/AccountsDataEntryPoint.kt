@@ -18,8 +18,7 @@ interface AccountsDataEntryPoint {
     fun accountsData(): AccountsData
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): AccountsData =
+                fun from(context: Context?): AccountsData =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, AccountsDataEntryPoint::class.java
             )

@@ -295,8 +295,7 @@ class YouTubeMediaItem : MediaItem {
     }
 
     companion object {
-        @JvmStatic
-        fun from(item: ItemWrapper, position: Int): YouTubeMediaItem? {
+                fun from(item: ItemWrapper, position: Int): YouTubeMediaItem? {
             val mediaItem = from(item)
 
             // In case can't find a position of item inside browse playlist query. So using position inside group instead.
@@ -307,8 +306,7 @@ class YouTubeMediaItem : MediaItem {
             return mediaItem
         }
 
-        @JvmStatic
-        fun from(item: ItemWrapper): YouTubeMediaItem? {
+                fun from(item: ItemWrapper): YouTubeMediaItem? {
             if (item.getVideoItem() != null) {
                 return from(item.getVideoItem()!!)
             } else if (item.getMusicItem() != null) {
@@ -326,8 +324,7 @@ class YouTubeMediaItem : MediaItem {
             return null
         }
 
-        @JvmStatic
-        fun from(item: TileItem): YouTubeMediaItem {
+                fun from(item: TileItem): YouTubeMediaItem {
             val video = YouTubeMediaItem()
 
             when (item.getContentType() ?: "") {
@@ -375,8 +372,7 @@ class YouTubeMediaItem : MediaItem {
             return video
         }
 
-        @JvmStatic
-        fun from(item: VideoItem): YouTubeMediaItem {
+                fun from(item: VideoItem): YouTubeMediaItem {
             val video = YouTubeMediaItem()
 
             video.mMediaItemType = MediaItem.TYPE_VIDEO
@@ -415,8 +411,7 @@ class YouTubeMediaItem : MediaItem {
             return video
         }
 
-        @JvmStatic
-        fun from(item: MusicItem): YouTubeMediaItem {
+                fun from(item: MusicItem): YouTubeMediaItem {
             val video = YouTubeMediaItem()
 
             video.mMediaItemType = MediaItem.TYPE_MUSIC
@@ -444,8 +439,7 @@ class YouTubeMediaItem : MediaItem {
             return video
         }
 
-        @JvmStatic
-        fun from(item: ChannelItem): YouTubeMediaItem {
+                fun from(item: ChannelItem): YouTubeMediaItem {
             val video = YouTubeMediaItem()
 
             video.mMediaItemType = MediaItem.TYPE_CHANNEL
@@ -460,8 +454,7 @@ class YouTubeMediaItem : MediaItem {
             return video
         }
 
-        @JvmStatic
-        fun from(item: RadioItem): YouTubeMediaItem {
+                fun from(item: RadioItem): YouTubeMediaItem {
             val video = YouTubeMediaItem()
 
             video.mMediaItemType = MediaItem.TYPE_PLAYLIST
@@ -477,8 +470,7 @@ class YouTubeMediaItem : MediaItem {
             return video
         }
 
-        @JvmStatic
-        fun from(item: PlaylistItem): YouTubeMediaItem {
+                fun from(item: PlaylistItem): YouTubeMediaItem {
             val video = YouTubeMediaItem()
 
             video.mMediaItemType = MediaItem.TYPE_PLAYLIST
@@ -506,8 +498,7 @@ class YouTubeMediaItem : MediaItem {
             video.mRatingScore = 4.0
         }
 
-        @JvmStatic
-        fun from(item: NextVideo?): MediaItem? {
+                fun from(item: NextVideo?): MediaItem? {
             if (item == null) {
                 return null
             }
@@ -529,8 +520,7 @@ class YouTubeMediaItem : MediaItem {
         /**
          * Special item derived from tab (e.g. user Library sections)
          */
-        @JvmStatic
-        fun from(tab: GridTab, type: Int): YouTubeMediaItem {
+                fun from(tab: GridTab, type: Int): YouTubeMediaItem {
             val item = YouTubeMediaItem()
 
             item.mMediaItemType = type
@@ -544,8 +534,7 @@ class YouTubeMediaItem : MediaItem {
             return item
         }
 
-        @JvmStatic
-        fun fromString(spec: String?): MediaItem? {
+                fun fromString(spec: String?): MediaItem? {
             if (spec == null) {
                 return null
             }
@@ -575,8 +564,7 @@ class YouTubeMediaItem : MediaItem {
             return mediaItem
         }
 
-        @JvmStatic
-        fun serializeMediaItem(mediaItem: MediaItem?): String? {
+                fun serializeMediaItem(mediaItem: MediaItem?): String? {
             if (mediaItem == null) {
                 return null
             }
@@ -584,8 +572,7 @@ class YouTubeMediaItem : MediaItem {
             return mediaItem.toString()
         }
 
-        @JvmStatic
-        fun deserializeMediaItem(itemSpec: String?): MediaItem? {
+                fun deserializeMediaItem(itemSpec: String?): MediaItem? {
             if (itemSpec == null) {
                 return null
             }

@@ -44,8 +44,7 @@ internal object AiSListService {
      * Returns the cached lists, downloading fresh ones when the cache is older than [REFRESH_PERIOD_MS].<br/>
      * A failed download keeps the cached copy. Must be called off the main thread.
      */
-    @JvmStatic
-    fun getData(): AiSListData {
+        fun getData(): AiSListData {
         val blocklistFile = getFile(BLOCKLIST_FILE)
         val warnlistFile = getFile(WARNLIST_FILE)
 
@@ -70,8 +69,7 @@ internal object AiSListService {
      * Must be called off the main thread.
      * @return the answer, with the status 0 when the server wasn't reached
      */
-    @JvmStatic
-    fun report(channelHandle: String, videoUrl: String, username: String): AiSListReport {
+        fun report(channelHandle: String, videoUrl: String, username: String): AiSListReport {
         val call = mAiSListApi.reportChannel(createReportRequest(channelHandle, videoUrl, username))
 
         // Why it failed, and the server's host: what the user is told names it (e.g. "timed out (api.aisloplist.com)")
@@ -97,15 +95,13 @@ internal object AiSListService {
     /**
      * The fields the AiBlock extension sends
      */
-    @JvmStatic
-    fun createReportRequest(channelHandle: String, videoUrl: String, username: String): ReportRequest =
+        fun createReportRequest(channelHandle: String, videoUrl: String, username: String): ReportRequest =
         ReportRequest(channelHandle, videoUrl, username)
 
     /**
      * @return the "message" of the answer, null when there's none
      */
-    @JvmStatic
-    fun parseMessage(content: String?): String? {
+        fun parseMessage(content: String?): String? {
         if (content.isNullOrBlank()) {
             return null
         }
@@ -134,8 +130,7 @@ internal object AiSListService {
     /**
      * One handle per line. Lines starting with "!" are comments.
      */
-    @JvmStatic
-    fun parse(content: String?): Set<String> {
+        fun parse(content: String?): Set<String> {
         if (content.isNullOrEmpty()) {
             return emptySet()
         }

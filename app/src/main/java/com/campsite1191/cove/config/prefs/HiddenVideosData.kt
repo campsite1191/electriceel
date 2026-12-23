@@ -34,9 +34,8 @@ class HiddenVideosData @Inject constructor(
     /**
      * A section and its hidden videos, the newest hidden first
      */
-    class Section(@JvmField val sectionId: Int, @JvmField val title: String?, sectionVideos: List<Video>) {
-        @JvmField
-        val videos: List<Video> = Collections.unmodifiableList(sectionVideos)
+    class Section(val sectionId: Int, val title: String?, sectionVideos: List<Video>) {
+                val videos: List<Video> = Collections.unmodifiableList(sectionVideos)
     }
 
     private class Entry(val sectionId: Int, val title: String?, val video: Video)
@@ -242,8 +241,7 @@ class HiddenVideosData @Inject constructor(
         // Past it, the ones hidden first are shown again: the feeds have long moved on from them
         const val MAX_VIDEOS = 500
 
-        @JvmStatic
-        fun isSupportedSection(sectionId: Int): Boolean = when (sectionId) {
+                fun isSupportedSection(sectionId: Int): Boolean = when (sectionId) {
             MediaGroup.TYPE_UNDEFINED,
             MediaGroup.TYPE_USER_PLAYLISTS,
             MediaGroup.TYPE_WATCH_LATER,
@@ -261,8 +259,7 @@ class HiddenVideosData @Inject constructor(
          * the pinned sections (e.g. a channel), search, the channel pages (hidden there before #178) and the player's suggestions
          * @param sidebarOrder the ids of the sidebar's sections in their default order (see SidebarService.getDefaultSections)
          */
-        @JvmStatic
-        fun sortForRows(sections: List<Section>, sidebarOrder: Collection<Int>): List<Section> {
+                fun sortForRows(sections: List<Section>, sidebarOrder: Collection<Int>): List<Section> {
             val order = ArrayList(sidebarOrder)
             val result = ArrayList(sections)
 

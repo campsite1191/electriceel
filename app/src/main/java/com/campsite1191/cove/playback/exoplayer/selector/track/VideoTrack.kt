@@ -140,11 +140,9 @@ class VideoTrack(rendererIndex: Int) : MediaTrack(rendererIndex) {
         private const val COMPARE_TYPE_IN_BOUNDS_PRESET = 1
         private const val COMPARE_TYPE_NORMAL = 2
 
-        @JvmStatic
-        fun sizeEquals(size1: Int, size2: Int): Boolean = sizeEquals(size1, size2, SIZE_EQUITY_THRESHOLD_PERCENT)
+                fun sizeEquals(size1: Int, size2: Int): Boolean = sizeEquals(size1, size2, SIZE_EQUITY_THRESHOLD_PERCENT)
 
-        @JvmStatic
-        fun sizeEquals(size1: Int, size2: Int, diffPercents: Int): Boolean {
+                fun sizeEquals(size1: Int, size2: Int, diffPercents: Int): Boolean {
             if (size1 == -1 || size2 == -1) {
                 return false
             }
@@ -202,8 +200,7 @@ class VideoTrack(rendererIndex: Int) : MediaTrack(rendererIndex) {
          * codec group ([AV1/VP9] over HEVC over AVC), bitrate (strictly highest - this also decides AV1 vs VP9),
          * codec efficiency (exact-bitrate ties only). Callers keep the first-seen track on a full tie.
          */
-        @JvmStatic
-        fun compareByPolicy(track1: MediaTrack?, track2: MediaTrack?): Int {
+                fun compareByPolicy(track1: MediaTrack?, track2: MediaTrack?): Int {
             val format1 = track1?.format
             val format2 = track2?.format
 

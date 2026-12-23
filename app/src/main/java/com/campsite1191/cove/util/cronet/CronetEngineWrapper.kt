@@ -217,8 +217,7 @@ class CronetEngineWrapper {
             /**
              * Compares version strings of format "12.123.35.23".
              */
-            @JvmStatic
-            private fun compareVersionStrings(versionLeft: String?, versionRight: String?): Int {
+                        private fun compareVersionStrings(versionLeft: String?, versionRight: String?): Int {
                 if (versionLeft == null || versionRight == null) {
                     return 0
                 }

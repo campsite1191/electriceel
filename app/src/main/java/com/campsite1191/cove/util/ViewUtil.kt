@@ -63,8 +63,7 @@ object ViewUtil {
     /**
      * Checks whether text is truncated (e.g. has ... at the end)
      */
-    @JvmStatic
-    fun isTruncated(textView: TextView): Boolean {
+        fun isTruncated(textView: TextView): Boolean {
         val layout = textView.layout
         if (layout != null) {
             val lines = layout.lineCount
@@ -79,8 +78,7 @@ object ViewUtil {
         return false
     }
 
-    @JvmStatic
-    fun disableMarquee(vararg textViews: TextView) {
+        fun disableMarquee(vararg textViews: TextView) {
         if (VERSION.SDK_INT <= 19) { // Android 4: Broken grid layout fix
             return
         }
@@ -97,8 +95,7 @@ object ViewUtil {
     /**
      * [More info](https://stackoverflow.com/questions/3332924/textview-marquee-not-working)
      */
-    @JvmStatic
-    fun enableMarquee(vararg textViews: TextView) {
+        fun enableMarquee(vararg textViews: TextView) {
         if (VERSION.SDK_INT <= 19) { // Android 4: Broken grid layout fix
             return
         }
@@ -117,8 +114,7 @@ object ViewUtil {
         }
     }
 
-    @JvmStatic
-    fun applyMarqueeRtlParams(textView: TextView, scroll: Boolean) {
+        fun applyMarqueeRtlParams(textView: TextView, scroll: Boolean) {
         if (!Helpers.isTextRTL(textView.text)) {
             // TextView may be reused from rtl context. Do reset.
             // NOTE: don't enable commented options because Setting item's text won't be centered.
@@ -142,8 +138,7 @@ object ViewUtil {
         }
     }
 
-    @JvmStatic
-    fun setTextScrollSpeed(textView: TextView, speed: Float) {
+        fun setTextScrollSpeed(textView: TextView, speed: Float) {
         if (VERSION.SDK_INT <= 19) { // Android 4: Broken grid layout fix
             return
         }
@@ -157,15 +152,13 @@ object ViewUtil {
         }
     }
 
-    @JvmStatic
-    fun enableView(view: View?, enabled: Boolean) {
+        fun enableView(view: View?, enabled: Boolean) {
         if (view != null) {
             view.visibility = if (enabled) View.VISIBLE else View.GONE
         }
     }
 
-    @JvmStatic
-    fun setDimensions(view: View?, width: Int, height: Int) {
+        fun setDimensions(view: View?, width: Int, height: Int) {
         if (view != null) {
             val lp = view.layoutParams
 
@@ -181,8 +174,7 @@ object ViewUtil {
         }
     }
 
-    @JvmStatic
-    fun isListRowEmpty(obj: Any?): Boolean {
+        fun isListRowEmpty(obj: Any?): Boolean {
         if (obj is ListRow) {
             val adapter = obj.adapter as? LeanbackVideoGroupAdapter ?: return true
             return adapter.delegate.isEmpty()
@@ -196,8 +188,7 @@ object ViewUtil {
      * and their images loaded before it scrolls in. Leanback lays out only the visible items, with the item prefetch off (see GridLayoutManager).
      */
     @SuppressLint("RestrictedApi")
-    @JvmStatic
-    fun preloadNextItem(gridView: BaseGridView) {
+        fun preloadNextItem(gridView: BaseGridView) {
         val isHorizontal = gridView is HorizontalGridView
 
         gridView.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
@@ -221,8 +212,7 @@ object ViewUtil {
      * A copy of the image the view shows, or null when it shows none: to show till a new one is in (a load's placeholder). Not the
      * image itself: its bitmap goes back to Coil's pool when the new load starts.
      */
-    @JvmStatic
-    @Nullable
+        @Nullable
     fun copyOfImage(view: ImageView): Drawable? {
         var shown: Drawable? = view.drawable
 
@@ -249,8 +239,7 @@ object ViewUtil {
         return state?.newDrawable(view.resources)
     }
 
-    @JvmStatic
-    fun enableTransparentDialog(context: Context?, rootView: View?) {
+        fun enableTransparentDialog(context: Context?, rootView: View?) {
         if (context == null || rootView == null || VERSION.SDK_INT <= 19) {
             return
         }
@@ -284,8 +273,7 @@ object ViewUtil {
         }
     }
 
-    @JvmStatic
-    fun enableLeftDialog(context: Context?, rootView: View?) {
+        fun enableLeftDialog(context: Context?, rootView: View?) {
         if (context == null || rootView == null || VERSION.SDK_INT <= 19) {
             return
         }
@@ -298,16 +286,14 @@ object ViewUtil {
         }
     }
 
-    @JvmStatic
-    fun makeMonochrome(iconView: ImageView) {
+        fun makeMonochrome(iconView: ImageView) {
         val colorMatrix = ColorMatrix()
         colorMatrix.setSaturation(0f)
         val filter = ColorMatrixColorFilter(colorMatrix)
         iconView.colorFilter = filter
     }
 
-    @JvmStatic
-    fun setGravity(view: View?, gravity: Int) {
+        fun setGravity(view: View?, gravity: Int) {
         if (view == null) {
             return
         }
@@ -319,8 +305,7 @@ object ViewUtil {
         }
     }
 
-    @JvmStatic
-    fun setWidth(view: View?, width: Int) {
+        fun setWidth(view: View?, width: Int) {
         if (view == null) {
             return
         }
@@ -332,8 +317,7 @@ object ViewUtil {
         }
     }
 
-    @JvmStatic
-    fun setPadding(view: View?, padding: Int) {
+        fun setPadding(view: View?, padding: Int) {
         if (view == null) {
             return
         }
@@ -344,8 +328,7 @@ object ViewUtil {
     /**
      * Fix SDK 28+ GridLayoutManager broken navigation when using Japanese fonts
      */
-    @JvmStatic
-    fun fixApi28BrokenGridNavigation(textView: TextView) {
+        fun fixApi28BrokenGridNavigation(textView: TextView) {
         if (VERSION.SDK_INT >= 28) {
             // 1. Disable dynamic line spacing for special characters (prevents expansion for CJK glyphs)
             textView.setFallbackLineSpacing(false)

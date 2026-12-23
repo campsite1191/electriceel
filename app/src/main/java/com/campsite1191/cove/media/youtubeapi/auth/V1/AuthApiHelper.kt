@@ -11,23 +11,19 @@ object AuthApiHelper {
     private const val GRANT_TYPE_DEFAULT = "http://oauth.net/grant_type/device/1.0"
     private const val GRANT_TYPE_REFRESH = "refresh_token"
 
-    @JvmStatic
-    fun getAppScope(): String {
+        fun getAppScope(): String {
         return APP_SCOPE
     }
 
-    @JvmStatic
-    fun getAccessGrantType(): String {
+        fun getAccessGrantType(): String {
         return GRANT_TYPE_DEFAULT
     }
 
-    @JvmStatic
-    fun getRefreshGrantType(): String {
+        fun getRefreshGrantType(): String {
         return GRANT_TYPE_REFRESH
     }
 
-    @JvmStatic
-    fun getAccountsListQuery(): InnertubeRequest = innertubeRequest(AppClient.TV) {
+        fun getAccountsListQuery(): InnertubeRequest = innertubeRequest(AppClient.TV) {
         accountReadMask = InnertubeAccountReadMask(returnOwner = true)
     }
 }

@@ -343,8 +343,7 @@ class CommentsController : BasePlayerController {
         override fun isEmpty(): Boolean = mIsEmpty
 
         companion object {
-            @JvmStatic
-            fun from(commentItem: CommentItem): MyCommentItem = MyCommentItem(
+                        fun from(commentItem: CommentItem): MyCommentItem = MyCommentItem(
                 commentItem.id, commentItem.message, commentItem.authorName,
                 commentItem.authorPhoto, commentItem.publishedDate, commentItem.nestedCommentsKey,
                 commentItem.isLiked, commentItem.likeCount, commentItem.replyCount, commentItem.isEmpty()

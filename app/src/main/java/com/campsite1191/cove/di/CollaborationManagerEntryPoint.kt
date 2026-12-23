@@ -18,8 +18,7 @@ interface CollaborationManagerEntryPoint {
     fun collaborationManager(): CollaborationManager
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): CollaborationManager =
+                fun from(context: Context?): CollaborationManager =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, CollaborationManagerEntryPoint::class.java
             )

@@ -19,8 +19,7 @@ interface SponsorBlockDataEntryPoint {
     fun sponsorBlockData(): SponsorBlockData
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): SponsorBlockData =
+                fun from(context: Context?): SponsorBlockData =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, SponsorBlockDataEntryPoint::class.java
             )

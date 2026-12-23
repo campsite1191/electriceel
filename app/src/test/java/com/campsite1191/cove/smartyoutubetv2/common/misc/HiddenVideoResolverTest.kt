@@ -1150,8 +1150,7 @@ class HiddenVideoResolverTest {
         /**
          * A search row or a channel page: no sidebar section
          */
-        @JvmStatic
-        fun createGroup(type: Int, channelId: String?, vararg videos: Video): MediaGroup =
+                fun createGroup(type: Int, channelId: String?, vararg videos: Video): MediaGroup =
             TestMediaGroup(type, channelId, *videos)
 
         private const val COLLABORATION = "Sidemen and Jesser"

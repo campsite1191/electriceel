@@ -46,8 +46,7 @@ class LongClickSearchOrbView @JvmOverloads constructor(
         }
 
         companion object {
-            @JvmStatic
-            fun getBrightColor(color: Int): Int {
+                        fun getBrightColor(color: Int): Int {
                 val factor = 0.85f
                 val base = 38.25f
                 return Color.argb(

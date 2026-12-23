@@ -331,8 +331,7 @@ class BrowseService private constructor() {
         private val TAG = BrowseService::class.java.simpleName
         private var sInstance: BrowseService? = null
 
-        @JvmStatic
-        fun instance(): BrowseService {
+                fun instance(): BrowseService {
             if (sInstance == null) {
                 sInstance = BrowseService()
             }
@@ -340,8 +339,7 @@ class BrowseService private constructor() {
             return sInstance!!
         }
 
-        @JvmStatic
-        fun unhold() {
+                fun unhold() {
             sInstance = null
         }
     }

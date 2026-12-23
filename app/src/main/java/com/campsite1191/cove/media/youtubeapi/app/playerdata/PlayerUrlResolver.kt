@@ -7,8 +7,7 @@ class PlayerUrlResolver private constructor() {
         private const val TV_PLAYER_PATH = "/tv-player-"
         private const val MAIN_PLAYER_PATH = "/player_ias.vflset/en_US/base.js"
 
-        @JvmStatic
-        fun resolve(playerUrl: String?, client: AppClient?): String? {
+                fun resolve(playerUrl: String?, client: AppClient?): String? {
             if (playerUrl == null || client == null || client.isTVClient || !playerUrl.contains(TV_PLAYER_PATH)) {
                 return playerUrl
             }

@@ -321,8 +321,7 @@ class BlockedChannelData @Inject constructor(
         /**
          * A channel's id ("UC..."), not a playlist page's ("VL...")
          */
-        @JvmStatic
-        fun isChannelId(id: String?): Boolean = id != null && id.startsWith(CHANNEL_ID_PREFIX)
+                fun isChannelId(id: String?): Boolean = id != null && id.startsWith(CHANNEL_ID_PREFIX)
 
         /**
          * By the name, then by the id: the entries of two channels of the same name are both kept

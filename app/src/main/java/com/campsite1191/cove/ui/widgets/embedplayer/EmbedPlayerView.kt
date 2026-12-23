@@ -479,8 +479,7 @@ class EmbedPlayerView : PlayerView, PlaybackView {
     }
 
     companion object {
-        @JvmStatic
-        fun canOpen(context: Context): Boolean {
+                fun canOpen(context: Context): Boolean {
             val presenter = PlaybackEntryPoint.from(context)
             val view = presenter.view
             // Fix Android TV 12 playing on Home (top view check)

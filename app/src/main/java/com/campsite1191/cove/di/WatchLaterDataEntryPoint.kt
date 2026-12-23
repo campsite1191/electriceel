@@ -18,8 +18,7 @@ interface WatchLaterDataEntryPoint {
     fun watchLaterData(): WatchLaterData
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): WatchLaterData =
+                fun from(context: Context?): WatchLaterData =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, WatchLaterDataEntryPoint::class.java
             )

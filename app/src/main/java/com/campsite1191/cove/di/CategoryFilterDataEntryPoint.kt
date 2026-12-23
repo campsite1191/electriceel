@@ -18,8 +18,7 @@ interface CategoryFilterDataEntryPoint {
     fun categoryFilterData(): Array<CategoryFilterData>
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): Array<CategoryFilterData> =
+                fun from(context: Context?): Array<CategoryFilterData> =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, CategoryFilterDataEntryPoint::class.java
             )

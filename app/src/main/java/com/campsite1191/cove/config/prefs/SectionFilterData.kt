@@ -265,8 +265,7 @@ abstract class SectionFilterData protected constructor(context: Context, dataKey
          * The sections a filter can apply to: the ones old videos are hidden from, and History, where its videos are only marked
          * (see isHidingEnabled)
          */
-        @JvmStatic
-        fun isSupportedSection(sectionId: Int): Boolean =
+                fun isSupportedSection(sectionId: Int): Boolean =
             sectionId == MediaGroup.TYPE_HISTORY || OldVideoFilter.isSupportedSection(sectionId)
 
         /**
@@ -274,8 +273,7 @@ abstract class SectionFilterData protected constructor(context: Context, dataKey
          *
          * @return the new values or null when the mode was picked
          */
-        @JvmStatic
-        fun setToHideIn(data: String?, sectionId: Int): String? {
+                fun setToHideIn(data: String?, sectionId: Int): String? {
             val split = Helpers.splitData(data)
 
             if (isMode(Helpers.parseInt(split, MODE_INDEX, -1)) || Helpers.parseInt(split, HIDE_SECTIONS_INDEX, -1) != -1) {

@@ -6,11 +6,9 @@ import com.campsite1191.cove.media.youtubeapi.common.helpers.innertubeRequest
 
 class WatchNextApiHelper {
     companion object {
-        @JvmStatic
-        fun getWatchNextQuery(videoId: String): InnertubeRequest = getWatchNextQuery(videoId, null, 0)
+                fun getWatchNextQuery(videoId: String): InnertubeRequest = getWatchNextQuery(videoId, null, 0)
 
-        @JvmStatic
-        fun getWatchNextQuery(videoId: String?, playlistId: String?, playlistIndex: Int): InnertubeRequest =
+                fun getWatchNextQuery(videoId: String?, playlistId: String?, playlistIndex: Int): InnertubeRequest =
             getWatchNextQuery(videoId, playlistId, playlistIndex, null)
 
         /**
@@ -18,8 +16,7 @@ class WatchNextApiHelper {
          * Video query example: "videoId":"x7g_SWE90O8"<br/>
          * PlaylistParams is used inside browse channel queries
          */
-        @JvmStatic
-        fun getWatchNextQuery(videoId: String?, playlistId: String?, playlistIndex: Int, playlistParams: String?): InnertubeRequest =
+                fun getWatchNextQuery(videoId: String?, playlistId: String?, playlistIndex: Int, playlistParams: String?): InnertubeRequest =
             innertubeRequest(AppClient.TV) {
                 // always presents
                 this.videoId = videoId

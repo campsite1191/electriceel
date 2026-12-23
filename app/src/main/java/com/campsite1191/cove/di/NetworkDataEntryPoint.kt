@@ -18,8 +18,7 @@ interface NetworkDataEntryPoint {
     fun networkData(): NetworkData
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): NetworkData =
+                fun from(context: Context?): NetworkData =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, NetworkDataEntryPoint::class.java
             )

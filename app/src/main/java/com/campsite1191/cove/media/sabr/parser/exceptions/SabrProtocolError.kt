@@ -11,21 +11,18 @@ open class SabrProtocolError : SabrStreamError {
     /**
      * E.g. sabr.malformed_config, null when the server sent none
      */
-    @JvmField
-    val type: String?
+        val type: String?
 
     /**
      * The action the server asks for (2 in every report so far, of sabr.malformed_config and sabr.no_available_formats). No client
      * documents its values. UNSET when the server sent none.
      */
-    @JvmField
-    val action: Int
+        val action: Int
 
     /**
      * The HTTP status the server gives the error, UNSET when it gave none
      */
-    @JvmField
-    val statusCode: Int
+        val statusCode: Int
 
     /**
      * What the refused request asked for (see SabrManifest#describeRequest), null when not known

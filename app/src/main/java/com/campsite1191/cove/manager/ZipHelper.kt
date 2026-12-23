@@ -13,8 +13,7 @@ import java.util.zip.ZipOutputStream
 
 class ZipHelper {
     companion object {
-        @JvmStatic
-        fun zipFolder(sourceFolder: File, zipFile: File, backupPatterns: Array<String>): Boolean {
+                fun zipFolder(sourceFolder: File, zipFile: File, backupPatterns: Array<String>): Boolean {
             return try {
                 ZipOutputStream(BufferedOutputStream(FileOutputStream(zipFile))).use { zipOut ->
                     zipFolderRecursive(sourceFolder, sourceFolder, zipOut, backupPatterns)
@@ -56,8 +55,7 @@ class ZipHelper {
             }
         }
 
-        @JvmStatic
-        fun unzipToFolder(zipFile: File, outputFolder: File): Boolean {
+                fun unzipToFolder(zipFile: File, outputFolder: File): Boolean {
             if (!outputFolder.exists()) {
                 outputFolder.mkdirs()
             }
@@ -102,8 +100,7 @@ class ZipHelper {
             }
         }
 
-        @JvmStatic
-        fun hasDirectories(zipFile: File): Boolean {
+                fun hasDirectories(zipFile: File): Boolean {
             try {
                 ZipInputStream(BufferedInputStream(FileInputStream(zipFile))).use { zipIn ->
                     while (true) {

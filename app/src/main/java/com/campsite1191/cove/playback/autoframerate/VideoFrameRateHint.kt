@@ -11,8 +11,8 @@ package com.campsite1191.cove.playback.autoframerate
  * @property changeFrameRateStrategy [CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS] or [CHANGE_FRAME_RATE_ALWAYS].
  */
 class VideoFrameRateHint private constructor(
-    @JvmField val frameRate: Float,
-    @JvmField val changeFrameRateStrategy: Int,
+    val frameRate: Float,
+    val changeFrameRateStrategy: Int,
 ) {
 
     override fun equals(other: Any?): Boolean =
@@ -39,8 +39,7 @@ class VideoFrameRateHint private constructor(
          * A fixed rate, e.g. the refresh rate the app switched the display to itself, so the display
          * isn't taken elsewhere.
          */
-        @JvmStatic
-        fun ofRate(frameRate: Float, changeFrameRateStrategy: Int): VideoFrameRateHint {
+                fun ofRate(frameRate: Float, changeFrameRateStrategy: Int): VideoFrameRateHint {
             require(frameRate > 0 && !frameRate.isInfinite()) { "frameRate: $frameRate" }
             require(
                 changeFrameRateStrategy == CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS ||

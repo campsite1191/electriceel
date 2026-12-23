@@ -535,8 +535,7 @@ class ViewManager @Inject constructor(@ApplicationContext appContext: Context) {
         private const val EXTRA_THEME_CHANGED = "theme_changed"
         private const val TAG = "ViewManager"
 
-        @JvmStatic
-        fun getMotherActivity(view: Any?): MotherActivity? {
+                fun getMotherActivity(view: Any?): MotherActivity? {
             var motherActivity: MotherActivity? = null
 
             if (view is Fragment) {

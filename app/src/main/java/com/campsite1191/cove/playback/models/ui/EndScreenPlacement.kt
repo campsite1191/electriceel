@@ -10,8 +10,7 @@ object EndScreenPlacement {
     /**
      * @return left, top, right and bottom of the card, in the coordinates of the frame's
      */
-    @JvmStatic
-    fun place(item: EndScreenItem, frameLeft: Int, frameTop: Int, frameWidth: Int, frameHeight: Int): IntArray {
+        fun place(item: EndScreenItem, frameLeft: Int, frameTop: Int, frameWidth: Int, frameHeight: Int): IntArray {
         val left = frameLeft + Math.round(item.left * frameWidth)
         val top = frameTop + Math.round(item.top * frameHeight)
         val width = Math.round(item.width * frameWidth)

@@ -18,8 +18,7 @@ interface HomeRowsDataEntryPoint {
     fun homeRowsData(): HomeRowsData
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): HomeRowsData =
+                fun from(context: Context?): HomeRowsData =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, HomeRowsDataEntryPoint::class.java
             )

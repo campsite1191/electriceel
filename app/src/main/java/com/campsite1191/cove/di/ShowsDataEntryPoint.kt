@@ -18,8 +18,7 @@ interface ShowsDataEntryPoint {
     fun showsData(): ShowsData
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): ShowsData =
+                fun from(context: Context?): ShowsData =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, ShowsDataEntryPoint::class.java
             )

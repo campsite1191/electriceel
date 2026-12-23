@@ -148,8 +148,7 @@ class ExoFormatItem : FormatItem {
         const val FORMAT_MP4A = 2
         const val FPS_30 = 0
 
-        @JvmStatic
-        fun from(mediaTracks: Set<MediaTrack>?): List<FormatItem>? {
+                fun from(mediaTracks: Set<MediaTrack>?): List<FormatItem>? {
             if (mediaTracks == null) {
                 return null
             }
@@ -163,8 +162,7 @@ class ExoFormatItem : FormatItem {
             return formats
         }
 
-        @JvmStatic
-        fun from(track: MediaTrack?, isPreset: Boolean): ExoFormatItem? {
+                fun from(track: MediaTrack?, isPreset: Boolean): ExoFormatItem? {
             if (track == null) {
                 return null
             }
@@ -173,8 +171,7 @@ class ExoFormatItem : FormatItem {
             return from(track)
         }
 
-        @JvmStatic
-        fun from(track: MediaTrack?): ExoFormatItem? {
+                fun from(track: MediaTrack?): ExoFormatItem? {
             if (track == null) {
                 return null
             }
@@ -189,8 +186,7 @@ class ExoFormatItem : FormatItem {
             return videoFormatItem
         }
 
-        @JvmStatic
-        fun from(format: Format?): ExoFormatItem {
+                fun from(format: Format?): ExoFormatItem {
             val formatItem = ExoFormatItem()
 
             if (format != null) {
@@ -218,8 +214,7 @@ class ExoFormatItem : FormatItem {
             return formatItem
         }
 
-        @JvmStatic
-        fun from(
+                fun from(
             type: Int,
             rendererIndex: Int,
             id: String?,
@@ -280,8 +275,7 @@ class ExoFormatItem : FormatItem {
             return from(mediaTrack)
         }
 
-        @JvmStatic
-        fun from(spec: String?): ExoFormatItem? {
+                fun from(spec: String?): ExoFormatItem? {
             if (spec == null) {
                 return null
             }
@@ -326,8 +320,7 @@ class ExoFormatItem : FormatItem {
         /**
          * "2560,1440,30,vp9"
          */
-        @JvmStatic
-        fun fromVideoSpec(spec: String?, isPreset: Boolean): ExoFormatItem? {
+                fun fromVideoSpec(spec: String?, isPreset: Boolean): ExoFormatItem? {
             if (spec == null) {
                 return null
             }
@@ -349,8 +342,7 @@ class ExoFormatItem : FormatItem {
             )
         }
 
-        @JvmStatic
-        fun fromVideoParams(resolution: Int, format: Int, frameRate: Int): FormatItem {
+                fun fromVideoParams(resolution: Int, format: Int, frameRate: Int): FormatItem {
             val formatItem = ExoFormatItem()
             val mediaTrack = checkNotNull(MediaTrack.forRendererIndex(TrackSelectorManager.RENDERER_INDEX_VIDEO))
             formatItem.trackValue = mediaTrack
@@ -399,8 +391,7 @@ class ExoFormatItem : FormatItem {
             return formatItem
         }
 
-        @JvmStatic
-        fun fromAudioData(format: Int): ExoFormatItem {
+                fun fromAudioData(format: Int): ExoFormatItem {
             val formatItem = ExoFormatItem()
             val mediaTrack = checkNotNull(MediaTrack.forRendererIndex(TrackSelectorManager.RENDERER_INDEX_AUDIO))
             formatItem.trackValue = mediaTrack
@@ -425,8 +416,7 @@ class ExoFormatItem : FormatItem {
          * Codec and language (lower case) delimited by comma
          * @param spec codec, language
          */
-        @JvmStatic
-        fun fromAudioSpecs(spec: String?): ExoFormatItem? {
+                fun fromAudioSpecs(spec: String?): ExoFormatItem? {
             if (spec == null) {
                 return null
             }
@@ -446,8 +436,7 @@ class ExoFormatItem : FormatItem {
             )
         }
 
-        @JvmStatic
-        fun fromSubtitleParams(langCode: String?): FormatItem {
+                fun fromSubtitleParams(langCode: String?): FormatItem {
             val language = langCode?.split("_")?.get(0)
 
             val formatItem = ExoFormatItem()
@@ -468,8 +457,7 @@ class ExoFormatItem : FormatItem {
          *
          * @param original SubtitleTrack#ORIGINAL or SubtitleTrack#ORIGINAL_AUTO
          */
-        @JvmStatic
-        fun originalSubtitles(original: String): FormatItem {
+                fun originalSubtitles(original: String): FormatItem {
             val formatItem = ExoFormatItem()
             val mediaTrack = checkNotNull(MediaTrack.forRendererIndex(TrackSelectorManager.RENDERER_INDEX_SUBTITLE))
             formatItem.trackValue = mediaTrack

@@ -18,23 +18,19 @@ open class MessageHelpers {
         private val sHandler = Handler(Looper.getMainLooper())
         private var sTextSize = 0f
 
-        @JvmStatic
-        fun showMessage(ctx: Context?, TAG: String?, ex: Throwable?) {
+                fun showMessage(ctx: Context?, TAG: String?, ex: Throwable?) {
             showMessage(ctx, "$TAG: %s", Helpers.toString(ex))
         }
 
-        @JvmStatic
-        fun showMessage(ctx: Context?, template: String?, vararg params: Any?) {
+                fun showMessage(ctx: Context?, template: String?, vararg params: Any?) {
             showMessage(ctx, java.lang.String.format(template, *params))
         }
 
-        @JvmStatic
-        fun showMessage(ctx: Context?, msg: String?) {
+                fun showMessage(ctx: Context?, msg: String?) {
             showMessage(ctx, msg, false)
         }
 
-        @JvmStatic
-        fun showMessage(ctx: Context?, msg: String?, isLong: Boolean) {
+                fun showMessage(ctx: Context?, msg: String?, isLong: Boolean) {
             if (ctx == null || msg == null || msg.isEmpty()) {
                 return
             }
@@ -68,8 +64,7 @@ open class MessageHelpers {
          * @param ctx context
          * @param resId resource id
          */
-        @JvmStatic
-        fun showMessage(ctx: Context?, resId: Int) {
+                fun showMessage(ctx: Context?, resId: Int) {
             if (ctx != null) {
                 showMessage(ctx, ctx.resources.getString(resId))
             }
@@ -82,8 +77,7 @@ open class MessageHelpers {
          * @param resId resource id
          * @param formatArgs format arguments
          */
-        @JvmStatic
-        fun showMessage(ctx: Context?, resId: Int, vararg formatArgs: Any?) {
+                fun showMessage(ctx: Context?, resId: Int, vararg formatArgs: Any?) {
             if (ctx != null) {
                 showMessage(ctx, ctx.resources.getString(resId, *formatArgs))
             }
@@ -95,29 +89,25 @@ open class MessageHelpers {
          * @param ctx context
          * @param resId resource id
          */
-        @JvmStatic
-        fun showLongMessage(ctx: Context?, resId: Int) {
+                fun showLongMessage(ctx: Context?, resId: Int) {
             if (ctx != null) {
                 showLongMessage(ctx, ctx.resources.getString(resId))
             }
         }
 
-        @JvmStatic
-        fun showLongMessage(ctx: Context?, msg: String?) {
+                fun showLongMessage(ctx: Context?, msg: String?) {
             if (ctx != null) {
                 showMessage(ctx, msg, true)
             }
         }
 
-        @JvmStatic
-        fun showLongMessage(ctx: Context?, template: String?, vararg params: Any?) {
+                fun showLongMessage(ctx: Context?, template: String?, vararg params: Any?) {
             if (ctx != null) {
                 showMessage(ctx, java.lang.String.format(template, *params), true)
             }
         }
 
-        @JvmStatic
-        fun showLongMessageEndPause(context: Context?, resId: Int) {
+                fun showLongMessageEndPause(context: Context?, resId: Int) {
             showLongMessage(context, resId)
 
             try {
@@ -127,16 +117,14 @@ open class MessageHelpers {
             }
         }
 
-        @JvmStatic
-        fun cancelToasts() {
+                fun cancelToasts() {
             if (sLastToast != null) {
                 sLastToast?.cancel()
                 sLastToast = null
             }
         }
 
-        @JvmStatic
-        private fun fixTextSize(toast: Toast, context: Context) {
+                private fun fixTextSize(toast: Toast, context: Context) {
             if (sTextSize == 0f) {
                 // Maintain text size between app rebooting
                 sTextSize = context.resources.getDimension(R.dimen.dialog_text_size)
@@ -149,16 +137,14 @@ open class MessageHelpers {
             }
         }
 
-        @JvmStatic
-        private fun addAndCancelPrev(newToast: Toast) {
+                private fun addAndCancelPrev(newToast: Toast) {
             cancelToasts()
 
             sLastToast = newToast
         }
 
         @Suppress("DEPRECATION")
-        @JvmStatic
-        private fun extractMessageView(toast: Toast): TextView? {
+                private fun extractMessageView(toast: Toast): TextView? {
             val group = toast.view as ViewGroup?
 
             if (group == null) {
@@ -168,8 +154,7 @@ open class MessageHelpers {
             return group.getChildAt(0) as TextView?
         }
 
-        @JvmStatic
-        private fun setupCleanup() {
+                private fun setupCleanup() {
             sHandler.removeCallbacks(sCleanupContext)
             sHandler.postDelayed(sCleanupContext, CLEANUP_TIMEOUT_MS.toLong())
         }

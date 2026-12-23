@@ -1343,15 +1343,13 @@ class ExoPlayerController(appContext: Context, private val eventListener: Player
         /**
          * The player's pitch for the pitch effect: without time stretching the pitch follows the speed, the effect on top of it
          */
-        @JvmStatic
-        fun toPlayerPitch(speed: Float, pitchEffect: Float, isTimeStretching: Boolean): Float =
+                fun toPlayerPitch(speed: Float, pitchEffect: Float, isTimeStretching: Boolean): Float =
             if (isTimeStretching) pitchEffect else speed * pitchEffect
 
         /**
          * The pitch effect of the player's pitch (see #toPlayerPitch)
          */
-        @JvmStatic
-        fun toPitchEffect(speed: Float, playerPitch: Float, isTimeStretching: Boolean): Float =
+                fun toPitchEffect(speed: Float, playerPitch: Float, isTimeStretching: Boolean): Float =
             if (isTimeStretching || speed <= 0) playerPitch else playerPitch / speed
 
         /**

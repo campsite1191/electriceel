@@ -18,8 +18,7 @@ interface AmazonBridgePresenterEntryPoint {
     fun amazonBridgePresenter(): AmazonBridgePresenter
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): AmazonBridgePresenter =
+                fun from(context: Context?): AmazonBridgePresenter =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, AmazonBridgePresenterEntryPoint::class.java
             )

@@ -13,44 +13,44 @@ class ClientAttempts private constructor() {
      * One client tried for a video
      */
     class Attempt private constructor(
-        @JvmField val client: String,
+        val client: String,
         /**
          * ok, null_response, http_&lt;code&gt;, unplayable, no_regular_formats, no_live_manifest or exception
          */
-        @JvmField val result: String,
+        val result: String,
         /**
          * Of an unplayable one, e.g. LOGIN_REQUIRED
          */
-        @JvmField val status: String?,
+        val status: String?,
         /**
          * Of an unplayable one, as the user is shown it
          */
-        @JvmField val reason: String?,
+        val reason: String?,
         /**
          * Of an exception: its class and message
          */
-        @JvmField val error: String?,
+        val error: String?,
         /**
          * Of an unplayable one: only the channel's members watch it (see VideoInfo#isMembersOnly). Found by the offer, which isn't
          * translated, unlike the reason.
          */
-        @JvmField val members: Boolean,
+        val members: Boolean,
         /**
          * Of an unplayable one whose status doesn't say why (OK): the check that judged it so, e.g. post_live_sabr_only (see
          * VideoInfo#getUnplayableCause). Before, it read "unplayable OK" (AWHPECZK: a finished stream taken for a broken one).
          */
-        @JvmField val cause: String?,
+        val cause: String?,
         /**
          * Of an exception: the request failed on its connection, e.g. "timed out", "refused" (see ConnectionErrors). Null for one that
          * didn't, e.g. an answer that didn't parse. A client that couldn't connect says nothing of the client: every client failed so
          * when the network was down (FARAJV5R #47–#99).
          */
-        @JvmField val connectionError: String?,
+        val connectionError: String?,
         /**
          * Of an unplayable one: refused for the viewer's age (see VideoInfo#isAgeGated). Found by a field that isn't translated, unlike
          * the reason, and that a bot check with the same status (LOGIN_REQUIRED) doesn't have.
          */
-        @JvmField val ageGated: Boolean
+        val ageGated: Boolean
     ) {
         private constructor(client: String, result: String, status: String?, reason: String?, error: String?) :
             this(client, result, status, reason, error, false, null, null, false)
@@ -81,18 +81,15 @@ class ClientAttempts private constructor() {
         }
 
         companion object {
-            @JvmStatic
-            fun ok(client: String): Attempt {
+                        fun ok(client: String): Attempt {
                 return Attempt(client, ClientAttempts.RESULT_OK, null, null, null)
             }
 
-            @JvmStatic
-            fun nullResponse(client: String): Attempt {
+                        fun nullResponse(client: String): Attempt {
                 return Attempt(client, ClientAttempts.RESULT_NULL_RESPONSE, null, null, null)
             }
 
-            @JvmStatic
-            fun http(client: String, code: Int): Attempt {
+                        fun http(client: String, code: Int): Attempt {
                 return http(client, code, null)
             }
 
@@ -100,47 +97,40 @@ class ClientAttempts private constructor() {
              * @param answer how the server answered, in its error (see VideoInfoService#describeErrorAnswer), e.g. "server 9480 ms,
              *               text/html: Sorry... automated queries", null when not known
              */
-            @JvmStatic
-            fun http(client: String, code: Int, answer: String?): Attempt {
+                        fun http(client: String, code: Int, answer: String?): Attempt {
                 return Attempt(client, ClientAttempts.RESULT_HTTP_PREFIX + code, null, null, answer)
             }
 
-            @JvmStatic
-            fun unplayable(client: String, status: String?, reason: String?): Attempt {
+                        fun unplayable(client: String, status: String?, reason: String?): Attempt {
                 return unplayable(client, status, reason, false)
             }
 
             /**
              * @param members only the channel's members watch it (see #members)
              */
-            @JvmStatic
-            fun unplayable(client: String, status: String?, reason: String?, members: Boolean): Attempt {
+                        fun unplayable(client: String, status: String?, reason: String?, members: Boolean): Attempt {
                 return unplayable(client, status, reason, members, null)
             }
 
             /**
              * @param cause the check that judged it unplayable when its status doesn't say (see #cause)
              */
-            @JvmStatic
-            fun unplayable(client: String, status: String?, reason: String?, members: Boolean, cause: String?): Attempt {
+                        fun unplayable(client: String, status: String?, reason: String?, members: Boolean, cause: String?): Attempt {
                 return unplayable(client, status, reason, members, cause, false)
             }
 
             /**
              * @param ageGated refused for the viewer's age (see #ageGated)
              */
-            @JvmStatic
-            fun unplayable(client: String, status: String?, reason: String?, members: Boolean, cause: String?, ageGated: Boolean): Attempt {
+                        fun unplayable(client: String, status: String?, reason: String?, members: Boolean, cause: String?, ageGated: Boolean): Attempt {
                 return Attempt(client, ClientAttempts.RESULT_UNPLAYABLE, status, reason, null, members, cause, null, ageGated)
             }
 
-            @JvmStatic
-            fun noLiveManifest(client: String): Attempt {
+                        fun noLiveManifest(client: String): Attempt {
                 return Attempt(client, ClientAttempts.RESULT_NO_LIVE_MANIFEST, null, null, null)
             }
 
-            @JvmStatic
-            fun noRegularFormats(client: String): Attempt {
+                        fun noRegularFormats(client: String): Attempt {
                 return Attempt(client, ClientAttempts.RESULT_NO_REGULAR_FORMATS, null, null, null)
             }
 
@@ -148,8 +138,7 @@ class ClientAttempts private constructor() {
              * Also of a request that got no response because it couldn't connect (see RetrofitHelper#takeConnectException), which a null
              * answer read as a null_response
              */
-            @JvmStatic
-            fun exception(client: String, error: Throwable): Attempt {
+                        fun exception(client: String, error: Throwable): Attempt {
                 return Attempt(client, ClientAttempts.RESULT_EXCEPTION, null, null, error.javaClass.simpleName + ": " + error.message,
                     false, null, ConnectionErrors.describe(error), false)
             }
@@ -214,8 +203,7 @@ class ClientAttempts private constructor() {
         /**
          * The formats of the video are fetched again: the attempts of the previous fetch are dropped
          */
-        @JvmStatic
-        fun clear(videoId: String?) {
+                fun clear(videoId: String?) {
             if (videoId == null) {
                 return
             }
@@ -228,8 +216,7 @@ class ClientAttempts private constructor() {
         /**
          * Past [MAX_ATTEMPTS] for the video, it isn't kept
          */
-        @JvmStatic
-        fun record(videoId: String?, attempt: Attempt?) {
+                fun record(videoId: String?, attempt: Attempt?) {
             if (videoId == null || attempt == null) {
                 return
             }
@@ -246,8 +233,7 @@ class ClientAttempts private constructor() {
         /**
          * The client's attempt when it throws, and the exception is thrown on as it was
          */
-        @JvmStatic
-        fun <T> recordException(videoId: String?, client: String, fetch: Fetch<T>): T {
+                fun <T> recordException(videoId: String?, client: String, fetch: Fetch<T>): T {
             try {
                 return fetch.fetch()
             } catch (e: RuntimeException) {
@@ -260,8 +246,7 @@ class ClientAttempts private constructor() {
          * The reason's first part (the subreason follows it), without the marks that keep its direction, at most MAX_REASON_CHARS long.
          * Null for none.
          */
-        @JvmStatic
-        fun shortReason(reason: String?): String? {
+                fun shortReason(reason: String?): String? {
             if (reason == null) {
                 return null
             }
@@ -280,8 +265,7 @@ class ClientAttempts private constructor() {
             return if (text.isEmpty()) null else text
         }
 
-        @JvmStatic
-        fun resetForTesting() {
+                fun resetForTesting() {
             synchronized(ClientAttempts::class.java) {
                 sAttempts.clear()
             }
@@ -290,8 +274,7 @@ class ClientAttempts private constructor() {
         /**
          * In the order they were tried. Empty when the video wasn't fetched (or long ago).
          */
-        @JvmStatic
-        fun get(videoId: String?): List<Attempt> {
+                fun get(videoId: String?): List<Attempt> {
             synchronized(ClientAttempts::class.java) {
                 val attempts = if (videoId != null) sAttempts[videoId] else null
 

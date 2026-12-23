@@ -121,7 +121,7 @@ internal class SabrLivePrefetcher(
      * A response asked for ahead
      */
     @VisibleForTesting
-    class Fetch(@JvmField val sequenceNumber: Long) {
+    class Fetch(val sequenceNumber: Long) {
         private val done = CountDownLatch(1)
 
         @Volatile
@@ -372,8 +372,7 @@ internal class SabrLivePrefetcher(
          * @param bitrate the format's, in bits per second
          * @param segments how many a response holds (see MAX_SEGMENTS_PER_RESPONSE)
          */
-        @JvmStatic
-        fun getMaxResponseBytes(bitrate: Int, segmentDurationMs: Long, segments: Int): Int {
+                fun getMaxResponseBytes(bitrate: Int, segmentDurationMs: Long, segments: Int): Int {
             val segmentBytes = if (bitrate > 0) bitrate / 8L * segmentDurationMs / 1_000 else 0L
             val maxBytes = (segmentBytes * (segments - 1 + MAX_RESPONSE_SEGMENTS)).toLong()
 

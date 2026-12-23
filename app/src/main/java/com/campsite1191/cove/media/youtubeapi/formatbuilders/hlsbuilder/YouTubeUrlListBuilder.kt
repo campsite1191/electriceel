@@ -42,8 +42,7 @@ class YouTubeUrlListBuilder(formatInfo: MediaItemFormatInfo) : UrlListBuilder {
     }
 
     companion object {
-        @JvmStatic
-        fun from(formatInfo: MediaItemFormatInfo): UrlListBuilder {
+                fun from(formatInfo: MediaItemFormatInfo): UrlListBuilder {
             val builder: UrlListBuilder = YouTubeUrlListBuilder(formatInfo)
 
             if (formatInfo.containsUrlFormats()) {

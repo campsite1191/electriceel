@@ -10,11 +10,11 @@ import java.util.regex.Pattern
  */
 class DescriptionTimestamps private constructor() {
     class Timestamp(
-        @JvmField val positionMs: Long,
+        val positionMs: Long,
         /**
          * The line it's on, as written
          */
-        @JvmField val text: String
+        val text: String
     )
 
     companion object {
@@ -29,8 +29,7 @@ class DescriptionTimestamps private constructor() {
          *                   them.
          * @return the first time code of each line that has one, in the order of the description
          */
-        @JvmStatic
-        fun parse(description: String?, durationMs: Long): List<Timestamp> {
+                fun parse(description: String?, durationMs: Long): List<Timestamp> {
             if (description == null || description.isEmpty()) {
                 return emptyList()
             }
@@ -53,8 +52,7 @@ class DescriptionTimestamps private constructor() {
         /**
          * @return the one playing at the position: the latest that starts at it or before, or null before them all
          */
-        @JvmStatic
-        fun current(timestamps: List<Timestamp>, positionMs: Long): Timestamp? {
+                fun current(timestamps: List<Timestamp>, positionMs: Long): Timestamp? {
             var result: Timestamp? = null
 
             for (timestamp in timestamps) {

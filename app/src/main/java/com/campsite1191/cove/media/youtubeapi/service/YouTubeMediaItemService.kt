@@ -60,8 +60,7 @@ class YouTubeMediaItemService private constructor() : MediaItemService {
         private val TAG = YouTubeMediaItemService::class.java.simpleName
         private var sInstance: YouTubeMediaItemService? = null
 
-        @JvmStatic
-        fun instance(): YouTubeMediaItemService {
+                fun instance(): YouTubeMediaItemService {
             if (sInstance == null) {
                 sInstance = YouTubeMediaItemService()
             }

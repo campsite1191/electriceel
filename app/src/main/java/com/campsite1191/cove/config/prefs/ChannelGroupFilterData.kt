@@ -82,8 +82,7 @@ class ChannelGroupFilterData @Inject constructor(@ApplicationContext context: Co
          * Then the sections of the feeds. Not History, Watch later, Playlists or My videos: the lists the user keeps.
          * Not Channels: its cards are channels. Pinned items use hash ids, they're never filtered.
          */
-        @JvmStatic
-        fun isSupportedArea(area: Int): Boolean = when (area) {
+                fun isSupportedArea(area: Int): Boolean = when (area) {
             MediaGroup.TYPE_HOME,
             AREA_HOME_SUBSCRIPTIONS_ROW,
             MediaGroup.TYPE_SHORTS,
@@ -101,8 +100,7 @@ class ChannelGroupFilterData @Inject constructor(@ApplicationContext context: Co
          * The areas of the channels in the subscription groups (see isSupportedArea) but Subscriptions and the Subscriptions row added
          * to Home: they'd be left with nothing. In Home, the rows YouTube recommends alone (see VideoGroup).
          */
-        @JvmStatic
-        fun isSupportedSubscribedArea(area: Int): Boolean =
+                fun isSupportedSubscribedArea(area: Int): Boolean =
             isSupportedArea(area) && area != MediaGroup.TYPE_SUBSCRIPTIONS && area != AREA_HOME_SUBSCRIPTIONS_ROW
     }
 }

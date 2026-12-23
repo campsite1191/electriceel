@@ -15,8 +15,7 @@ interface SettingsPanel {
         /**
          * Its rows, without showing them
          */
-        @JvmStatic
-        fun collect(panel: SettingsPanel): List<OptionCategory> {
+                fun collect(panel: SettingsPanel): List<OptionCategory> {
             val categories = ArrayList<OptionCategory>()
             panel.appendRows { categories.add(it) }
             return categories

@@ -16,8 +16,8 @@ class FetchStages private constructor() {
     /**
      * A stage of a fetch: its times are [SystemClock.elapsedRealtime]
      */
-    class Stage(@JvmField val name: String, @JvmField val detail: String?, @JvmField val depth: Int, @JvmField val startMs: Long,
-                @JvmField val endMs: Long) {
+    class Stage(val name: String, val detail: String?, val depth: Int, val startMs: Long,
+                val endMs: Long) {
         companion object {
             const val OPEN = -1L
         }
@@ -142,9 +142,8 @@ class FetchStages private constructor() {
         fun now(): Long
     }
 
-    internal class Trace(@JvmField val videoId: String, @JvmField val mark: String?) {
-        @JvmField
-        var depth = 0
+    internal class Trace(val videoId: String, val mark: String?) {
+                var depth = 0
 
         fun withMark(detail: String?): String? {
             return if (mark == null) detail else if (detail == null) mark else "$detail, $mark"
@@ -219,8 +218,7 @@ class FetchStages private constructor() {
         /**
          * The fetch of the formats of the video starts on this thread: the stages timed on it are the video's, till [close]
          */
-        @JvmStatic
-        fun open(videoId: String?): Span {
+                fun open(videoId: String?): Span {
             if (videoId == null) {
                 return NO_SPAN
             }
@@ -235,8 +233,7 @@ class FetchStages private constructor() {
          * For the work the fetch open on this thread starts on another one (see [Fork.run]): its stages are the fetch's, nested where
          * it's forked
          */
-        @JvmStatic
-        fun fork(): Fork {
+                fun fork(): Fork {
             val trace = sTrace.get()
 
             return if (trace != null) Fork(trace.videoId, trace.depth) else Fork(null, 0)
@@ -246,8 +243,7 @@ class FetchStages private constructor() {
          * Runs the warm-up on this thread, its stages recorded apart: a fetch's stage that waits for it shows the ones it waited through
          * (see Span#end). Of its last run only. Just runs with a fetch open on this thread.
          */
-        @JvmStatic
-        fun runWarmUp(warmUp: Runnable) {
+                fun runWarmUp(warmUp: Runnable) {
             if (sTrace.get() != null) {
                 warmUp.run()
                 return
@@ -273,8 +269,7 @@ class FetchStages private constructor() {
          * the video that waits for it shows the ones it waited through (see Span#endAfterPrefetch). Of its last run only. Just runs with a
          * fetch open on this thread.
          */
-        @JvmStatic
-        fun <T> runPrefetch(videoId: String?, prefetch: Timed<T>): T {
+                fun <T> runPrefetch(videoId: String?, prefetch: Timed<T>): T {
             if (videoId == null || sTrace.get() != null) {
                 return prefetch.run()
             }
@@ -296,8 +291,7 @@ class FetchStages private constructor() {
             }
         }
 
-        @JvmStatic
-        fun close() {
+                fun close() {
             val trace = sTrace.get()
             sTrace.remove()
 
@@ -309,8 +303,7 @@ class FetchStages private constructor() {
         /**
          * A stage of the fetch open on this thread starts: it's nested in the ones not ended yet. Nothing is recorded with no fetch open.
          */
-        @JvmStatic
-        fun begin(name: String): Span {
+                fun begin(name: String): Span {
             val trace = sTrace.get() ?: return NO_SPAN
 
             val span = Span(trace, name, trace.depth, sClock.now())
@@ -323,8 +316,7 @@ class FetchStages private constructor() {
         /**
          * Ends with the class of the exception for its detail, if one is thrown
          */
-        @JvmStatic
-        fun <T> time(name: String, detail: String?, timed: Timed<T>): T {
+                fun <T> time(name: String, detail: String?, timed: Timed<T>): T {
             val span = begin(name)
             var endDetail: String? = null
 
@@ -343,16 +335,14 @@ class FetchStages private constructor() {
         /**
          * A moment of the fetch, e.g. its formats were cached
          */
-        @JvmStatic
-        fun mark(name: String, detail: String?) {
+                fun mark(name: String, detail: String?) {
             begin(name).end(detail)
         }
 
         /**
          * Of a stage that got that much, e.g. 2.6 MB, 640 KB
          */
-        @JvmStatic
-        fun formatBytes(bytes: Long): String {
+                fun formatBytes(bytes: Long): String {
             if (bytes >= 1_000_000) {
                 return String.format(Locale.US, "%.1f MB", bytes / 1_000_000f)
             }
@@ -498,8 +488,7 @@ class FetchStages private constructor() {
          * How many stages the warm-up's run has recorded so far (see [runWarmUp]): where a step of it begins (see
          * [describeWarmUp])
          */
-        @JvmStatic
-        fun countWarmUpStages(): Int {
+                fun countWarmUpStages(): Int {
             synchronized(FetchStages::class.java) {
                 val stages = sStages[WARM_UP_KEY]
 
@@ -513,8 +502,7 @@ class FetchStages private constructor() {
          * fetch waited for it too (YNM4W0VE: a run's player data took 17 s again, 11 min after the one before had preprocessed the player,
          * and nothing said whether it was preprocessed again). Null for none, e.g. the player was loaded already.
          */
-        @JvmStatic
-        fun describeWarmUp(fromCount: Int): String? {
+                fun describeWarmUp(fromCount: Int): String? {
             synchronized(FetchStages::class.java) {
                 val stages = sStages[WARM_UP_KEY]
 
@@ -554,8 +542,7 @@ class FetchStages private constructor() {
          * The stages of every fetch of the video recorded so far, in the order they started (an outer one before the ones it holds), and
          * forgotten. Empty when it wasn't fetched (or long ago).
          */
-        @JvmStatic
-        fun take(videoId: String?): List<Stage> {
+                fun take(videoId: String?): List<Stage> {
             synchronized(FetchStages::class.java) {
                 val stages = if (videoId != null) sStages.remove(videoId) else null
                 sWarmUpShown.remove(videoId)
@@ -575,8 +562,7 @@ class FetchStages private constructor() {
          * The stages of the video so far, the ones still going too (ending [Stage.OPEN]), in the order they started, without
          * forgetting them: what a fetch that hasn't ended is at
          */
-        @JvmStatic
-        fun peek(videoId: String?): List<Stage> {
+                fun peek(videoId: String?): List<Stage> {
             synchronized(FetchStages::class.java) {
                 val result = ArrayList<Stage>()
                 val stages = if (videoId != null) sStages[videoId] else null
@@ -617,8 +603,7 @@ class FetchStages private constructor() {
             }
         }
 
-        @JvmStatic
-        fun resetForTesting(clock: Clock?) {
+                fun resetForTesting(clock: Clock?) {
             synchronized(FetchStages::class.java) {
                 sOpenSpans.clear()
                 sStages.clear()

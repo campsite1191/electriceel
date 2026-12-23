@@ -680,8 +680,7 @@ open class LeanbackListPreferenceDialogFragment : Fragment() {
 
         const val ARG_KEY = "key"
 
-        @JvmStatic
-        fun newInstanceSingle(key: String): LeanbackListPreferenceDialogFragment {
+                fun newInstanceSingle(key: String): LeanbackListPreferenceDialogFragment {
             val args = Bundle(1)
             args.putString(ARG_KEY, key)
 
@@ -691,8 +690,7 @@ open class LeanbackListPreferenceDialogFragment : Fragment() {
             return fragment
         }
 
-        @JvmStatic
-        fun newInstanceMulti(key: String): LeanbackListPreferenceDialogFragment {
+                fun newInstanceMulti(key: String): LeanbackListPreferenceDialogFragment {
             val args = Bundle(1)
             args.putString(ARG_KEY, key)
 

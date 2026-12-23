@@ -579,8 +579,7 @@ class SettingsSearchBar private constructor(
          * room for the bar under it (see SettingsCardsLayout, modern_settings_list_top_under_search).
          * @param runWithPassword runs a setting opened from the search, as a card
          */
-        @JvmStatic
-        fun attach(root: View, titleView: TextView, runWithPassword: Consumer<Runnable>): SettingsSearchBar {
+                fun attach(root: View, titleView: TextView, runWithPassword: Consumer<Runnable>): SettingsSearchBar {
             val bar = SettingsSearchBar(root, titleView, runWithPassword)
             bar.setup()
             // Before the first search

@@ -26,8 +26,7 @@ object LineCaps {
      * @param keepMs how long it holds from now
      * @param network the transport it was measured on (see DeviceCapabilities#getNetworkTransport)
      */
-    @JvmStatic
-    @Synchronized
+        @Synchronized
     fun remember(context: Context?, limit: String?, keepMs: Long, network: String?) {
         if (context == null || limit == null || keepMs <= 0) {
             return
@@ -44,8 +43,7 @@ object LineCaps {
     /**
      * The one kept, while it holds, measured on the network given: null for none
      */
-    @JvmStatic
-    @Synchronized
+        @Synchronized
     fun get(context: Context?, network: String?): Cap? {
         if (context == null) {
             return null
@@ -64,8 +62,7 @@ object LineCaps {
         return Cap(limit, leftMs, keepMs)
     }
 
-    @JvmStatic
-    @Synchronized
+        @Synchronized
     fun forget(context: Context?) {
         if (context != null) {
             getPrefs(context).edit().clear().apply()
@@ -78,8 +75,7 @@ object LineCaps {
     private fun getPrefs(context: Context): SharedPreferences =
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    @JvmStatic
-    @VisibleForTesting
+        @VisibleForTesting
     @Synchronized
     fun resetForTesting(context: Context) {
         getPrefs(context).edit().clear().commit()

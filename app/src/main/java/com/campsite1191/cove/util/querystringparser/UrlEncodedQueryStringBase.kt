@@ -442,16 +442,14 @@ internal open class UrlEncodedQueryStringBase private constructor() {
         /**
          * Creates an empty UrlEncodedQueryString.
          */
-        @JvmStatic
-        fun create(): UrlEncodedQueryStringBase {
+                fun create(): UrlEncodedQueryStringBase {
             return UrlEncodedQueryStringBase()
         }
 
         /**
          * Creates a UrlEncodedQueryString from the given Map.
          */
-        @JvmStatic
-        fun create(parameterMap: MutableMap<String, MutableList<String?>>?): UrlEncodedQueryStringBase {
+                fun create(parameterMap: MutableMap<String, MutableList<String?>>?): UrlEncodedQueryStringBase {
             val queryString = UrlEncodedQueryStringBase()
 
             if (parameterMap == null) {
@@ -470,8 +468,7 @@ internal open class UrlEncodedQueryStringBase private constructor() {
         /**
          * Creates a UrlEncodedQueryString by parsing the given query string.
          */
-        @JvmStatic
-        fun parse(query: CharSequence?): UrlEncodedQueryStringBase {
+                fun parse(query: CharSequence?): UrlEncodedQueryStringBase {
             val queryString = UrlEncodedQueryStringBase()
 
             // Note: import to call appendOrSet with 'true', in
@@ -486,8 +483,7 @@ internal open class UrlEncodedQueryStringBase private constructor() {
          * Creates a UrlEncodedQueryString by extracting and parsing the query component from the given
          * URI.
          */
-        @JvmStatic
-        fun parse(uri: URI?): UrlEncodedQueryStringBase {
+                fun parse(uri: URI?): UrlEncodedQueryStringBase {
             // Note: use uri.getRawQuery, not uri.getQuery, in case the
             // query parameters contain encoded ampersands (%26)
 

@@ -153,8 +153,7 @@ open class DefaultSabrChunkSource(
      */
     private var chunkSessionId = 0
 
-    @JvmField
-    protected val representationHolders: Array<RepresentationHolder>
+        protected val representationHolders: Array<RepresentationHolder>
 
     /**
      * @param manifestLoaderErrorThrower Throws errors affecting loading of manifests.
@@ -722,8 +721,7 @@ open class DefaultSabrChunkSource(
 
         @Volatile private var liveHeadWaitListener: LiveHeadWaitListener? = null
 
-        @JvmStatic
-        fun setLiveHeadWaitListener(listener: LiveHeadWaitListener?) {
+                fun setLiveHeadWaitListener(listener: LiveHeadWaitListener?) {
             liveHeadWaitListener = listener
         }
         private fun isEndpointConnectionFailure(chunk: Chunk, error: Exception): Boolean {

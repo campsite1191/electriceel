@@ -136,13 +136,11 @@ open class OkHttpManager private constructor(enableProfiler: Boolean) {
         private const val TAG = "OkHttpManager"
         private var sInstance: OkHttpManager? = null
 
-        @JvmStatic
-        fun instance(): OkHttpManager {
+                fun instance(): OkHttpManager {
             return instance(true) // profiler is enabled by default
         }
 
-        @JvmStatic
-        fun instance(enableProfiler: Boolean): OkHttpManager {
+                fun instance(enableProfiler: Boolean): OkHttpManager {
             var result = sInstance
             if (result == null) {
                 result = OkHttpManager(enableProfiler)
@@ -152,23 +150,19 @@ open class OkHttpManager private constructor(enableProfiler: Boolean) {
             return result
         }
 
-        @JvmStatic
-        fun unhold() {
+                fun unhold() {
             sInstance = null
         }
 
-        @JvmStatic
-        fun getConnectTimeoutMs(): Long {
+                fun getConnectTimeoutMs(): Long {
             return OkHttpCommons.CONNECT_TIMEOUT_MS
         }
 
-        @JvmStatic
-        fun getReadTimeoutMs(): Long {
+                fun getReadTimeoutMs(): Long {
             return OkHttpCommons.READ_TIMEOUT_MS
         }
 
-        @JvmStatic
-        fun getWriteTimeoutMs(): Long {
+                fun getWriteTimeoutMs(): Long {
             return OkHttpCommons.WRITE_TIMEOUT_MS
         }
     }

@@ -168,8 +168,7 @@ class ReorderListPreferenceDialogFragment : LeanbackListPreferenceDialogFragment
         // Rebinds an entry in place: a new view would take the focus away from the one moved
         private val PAYLOAD_NUMBER = Any()
 
-        @JvmStatic
-        fun newInstance(key: String?): ReorderListPreferenceDialogFragment {
+                fun newInstance(key: String?): ReorderListPreferenceDialogFragment {
             val args = Bundle(1)
             args.putString(ARG_KEY, key)
 

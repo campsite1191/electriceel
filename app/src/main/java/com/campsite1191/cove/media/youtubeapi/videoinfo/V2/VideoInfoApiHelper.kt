@@ -8,8 +8,7 @@ import com.campsite1191.cove.media.youtubeapi.common.helpers.QueryBuilder
 
 class VideoInfoApiHelper {
     companion object {
-        @JvmStatic
-        fun getVideoInfoQuery(client: AppClient, videoId: String?, clickTrackingParams: String?): InnertubeRequest {
+                fun getVideoInfoQuery(client: AppClient, videoId: String?, clickTrackingParams: String?): InnertubeRequest {
             return createCheckedQuery(client, videoId, clickTrackingParams, client == AppClient.GEO)
         }
 

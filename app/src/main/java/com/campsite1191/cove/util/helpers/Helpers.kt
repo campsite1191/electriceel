@@ -122,8 +122,7 @@ class Helpers {
         /**
          * Simple wildcard matching routine. Implemented without regex. So you may expect huge performance boost.
          */
-        @JvmStatic
-        fun matchSubstr(host: String?, mask: String?): Boolean {
+                fun matchSubstr(host: String?, mask: String?): Boolean {
             val sections = mask!!.split("\\*".toRegex()).toTypedArray()
             var text = host!!
             for (section in sections) {
@@ -136,28 +135,24 @@ class Helpers {
             return true
         }
 
-        @JvmStatic
-        fun matchSubstrNoCase(host: String?, mask: String?): Boolean {
+                fun matchSubstrNoCase(host: String?, mask: String?): Boolean {
             return matchSubstr(
                 host!!.lowercase(Locale.getDefault()),
                 mask!!.lowercase(Locale.getDefault())
             )
         }
 
-        @JvmStatic
-        fun appendStream(first: InputStream?, second: InputStream?): InputStream? {
+                fun appendStream(first: InputStream?, second: InputStream?): InputStream? {
             return FileHelpers.appendStream(first, second)
         }
 
-        @JvmStatic
-        fun <T> appendArray(first: Array<T>, second: Array<T>): Array<T> {
+                fun <T> appendArray(first: Array<T>, second: Array<T>): Array<T> {
             val result = Arrays.copyOf(first, first.size + second.size)
             System.arraycopy(second, 0, result, first.size, second.size)
             return result
         }
 
-        @JvmStatic
-        fun encodeURI(data: ByteArray?): String? {
+                fun encodeURI(data: ByteArray?): String? {
             try {
                 // make behaviour of java uri-encode the same as javascript's one
                 return URLEncoder.encode(String(data!!, Charsets.UTF_8), "UTF-8").replace("+", "%20")
@@ -166,8 +161,7 @@ class Helpers {
             }
         }
 
-        @JvmStatic
-        fun getDeviceName(): String {
+                fun getDeviceName(): String {
             return String.format("%s (%s)", Build.MODEL, Build.PRODUCT)
         }
 
@@ -176,16 +170,14 @@ class Helpers {
          * E.g. Cvte/Smart, Google/Aosp TV On X86<br></br>
          * NOTE: the result format is reversed. E.g. Smart (Cvte), Aosp TV On X86 (Google), 4S806_Z51S1 (Panasonic)
          */
-        @JvmStatic
-        fun getCrashlyticsDeviceName(): String {
+                fun getCrashlyticsDeviceName(): String {
             return String.format("%s (%s)", Build.MODEL, Build.MANUFACTURER)
         }
 
         /**
          * Source: https://stackoverflow.com/questions/16704597/how-do-you-get-the-user-defined-device-name-in-android
          */
-        @JvmStatic
-        fun getUserDeviceName(context: Context?): String? {
+                fun getUserDeviceName(context: Context?): String? {
             // 1) No need special permissions
             var bluetoothName = getSystemString(context, "bluetooth_name")
 
@@ -213,8 +205,7 @@ class Helpers {
             return bluetoothName ?: Build.MODEL
         }
 
-        @JvmStatic
-        private fun getSystemString(context: Context?, keyName: String): String? {
+                private fun getSystemString(context: Context?, keyName: String): String? {
             var result: String? = null
 
             try {
@@ -225,8 +216,7 @@ class Helpers {
             return result
         }
 
-        @JvmStatic
-        private fun getSecureString(context: Context?, keyName: String): String? {
+                private fun getSecureString(context: Context?, keyName: String): String? {
             var result: String? = null
 
             try {
@@ -238,8 +228,7 @@ class Helpers {
         }
 
         @SuppressLint("MissingPermission")
-        @JvmStatic
-        private fun getBluetoothAdapterName(): String? {
+                private fun getBluetoothAdapterName(): String? {
             val myDevice = BluetoothAdapter.getDefaultAdapter() ?: return null
             var result: String? = null
 
@@ -251,15 +240,13 @@ class Helpers {
             return result
         }
 
-        @JvmStatic
-        fun getAndroidVersion(): String {
+                fun getAndroidVersion(): String {
             val release = Build.VERSION.RELEASE
             val sdkVersion = Build.VERSION.SDK_INT
             return "$release ($sdkVersion)"
         }
 
-        @JvmStatic
-        fun getDeviceDpi(context: Context?): Int {
+                fun getDeviceDpi(context: Context?): Int {
             var dpi = 0
 
             if (context != null && context.resources != null) {
@@ -270,19 +257,16 @@ class Helpers {
             return dpi
         }
 
-        @JvmStatic
-        fun getCurrentTime(): String {
+                fun getCurrentTime(): String {
             return SimpleDateFormat("yyyy.MM.dd HH:mm:ss", Locale.US).format(Date())
         }
 
-        @JvmStatic
-        fun isGenymotion(): Boolean {
+                fun isGenymotion(): Boolean {
             val deviceName = getDeviceName()
             return deviceName.contains("(vbox86p)")
         }
 
-        @JvmStatic
-        fun deviceMatch(devicesToProcess: Array<String>?): Boolean {
+                fun deviceMatch(devicesToProcess: Array<String>?): Boolean {
             val thisDeviceName = getDeviceName()
             for (deviceName in devicesToProcess!!) {
                 val match = matchSubstrNoCase(thisDeviceName, deviceName)
@@ -293,8 +277,7 @@ class Helpers {
             return false
         }
 
-        @JvmStatic
-        fun toString(ex: Throwable?): String {
+                fun toString(ex: Throwable?): String {
             var throwable = ex
             if (throwable is IllegalStateException && throwable.cause != null) {
                 throwable = throwable.cause
@@ -311,26 +294,22 @@ class Helpers {
             return String.format("%s: %s", throwable.javaClass.canonicalName, message)
         }
 
-        @JvmStatic
-        fun toString(content: InputStream?): String? {
+                fun toString(content: InputStream?): String? {
             return FileHelpers.toString(content!!)
         }
 
-        @JvmStatic
-        fun toString(intent: Intent?): String? {
+                fun toString(intent: Intent?): String? {
             return dumpIntent(intent)
         }
 
-        @JvmStatic
-        fun toString(obj: Any?): String? {
+                fun toString(obj: Any?): String? {
             if (obj == null) {
                 return null
             }
             return obj.toString()
         }
 
-        @JvmStatic
-        fun toString(num: Float): String {
+                fun toString(num: Float): String {
             return if (num % 1.0 != 0.0) {
                 num.toString()
             } else {
@@ -338,8 +317,7 @@ class Helpers {
             }
         }
 
-        @JvmStatic
-        fun toIntString(floatOrIntString: Any?): String? {
+                fun toIntString(floatOrIntString: Any?): String? {
             if (floatOrIntString == null) {
                 return null
             }
@@ -348,18 +326,15 @@ class Helpers {
             return `val`.toInt().toString()
         }
 
-        @JvmStatic
-        fun toStream(content: String?): InputStream? {
+                fun toStream(content: String?): InputStream? {
             return FileHelpers.toStream(content)
         }
 
-        @JvmStatic
-        fun postOnUiThread(runnable: Runnable) {
+                fun postOnUiThread(runnable: Runnable) {
             Handler(Looper.getMainLooper()).post(runnable)
         }
 
-        @JvmStatic
-        fun unixToLocalDate(ctx: Context?, timestamp: String?): String {
+                fun unixToLocalDate(ctx: Context?, timestamp: String?): String {
             val current = ctx!!.resources.configuration.locale
             val dateFormat = DateFormat.getDateInstance(DateFormat.LONG, current)
             val date: Date = if (timestamp == null) {
@@ -370,8 +345,7 @@ class Helpers {
             return dateFormat.format(date)
         }
 
-        @JvmStatic
-        fun runMultiMatcher(input: String?, vararg patterns: String?): String? {
+                fun runMultiMatcher(input: String?, vararg patterns: String?): String? {
             if (input == null) {
                 return null
             }
@@ -390,8 +364,7 @@ class Helpers {
             return result
         }
 
-        @JvmStatic
-        fun runMultiMatcher(input: String?, vararg patterns: Pattern): String? {
+                fun runMultiMatcher(input: String?, vararg patterns: Pattern): String? {
             if (input == null) {
                 return null
             }
@@ -409,8 +382,7 @@ class Helpers {
             return result
         }
 
-        @JvmStatic
-        fun isCallable(ctx: Context?, intent: Intent?): Boolean {
+                fun isCallable(ctx: Context?, intent: Intent?): Boolean {
             val list = ctx!!.packageManager.queryIntentActivities(
                 intent!!,
                 PackageManager.MATCH_DEFAULT_ONLY
@@ -421,8 +393,7 @@ class Helpers {
         /**
          * Format float and remove unneeded zeroes after dot
          */
-        @JvmStatic
-        fun formatFloat(d: Double): String {
+                fun formatFloat(d: Double): String {
             // This is to show symbol . instead of ,
             val otherSymbols = DecimalFormatSymbols(Locale.US)
             // Define the maximum number of decimals (number of symbols #)
@@ -433,8 +404,7 @@ class Helpers {
         /**
          * Limit digits after dot
          */
-        @JvmStatic
-        fun round(value: Double, places: Int): Double {
+                fun round(value: Double, places: Int): Double {
             if (places < 0) throw IllegalArgumentException()
 
             val factor = Math.pow(10.0, places.toDouble()).toLong()
@@ -446,8 +416,7 @@ class Helpers {
         /**
          * Get scale for use in [android.webkit.WebView] instantiation
          */
-        @JvmStatic
-        fun getScale(ctx: Context?, picWidth: Int): Int {
+                fun getScale(ctx: Context?, picWidth: Int): Int {
             val p = Point()
             val display = (ctx!!.getSystemService(Context.WINDOW_SERVICE) as WindowManager).defaultDisplay
             display.getSize(p)
@@ -475,8 +444,7 @@ class Helpers {
         /**
          * Any number, e.g. -1.0, 15
          */
-        @JvmStatic
-        fun isNumeric(s: String?): Boolean {
+                fun isNumeric(s: String?): Boolean {
             // ^[-+]?\d*\.?\d+$ without a regex, which is slow for the thousands of numbers in the saved data
             if (s == null) {
                 return false
@@ -504,8 +472,7 @@ class Helpers {
             return true
         }
 
-        @JvmStatic
-        fun isInteger(s: String?): Boolean {
+                fun isInteger(s: String?): Boolean {
             // ^[-+]?\d+$ without a regex
             if (s == null) {
                 return false
@@ -541,21 +508,18 @@ class Helpers {
             return Character.isDigit(c)
         }
 
-        @JvmStatic
-        fun hasWords(s: String?): Boolean {
+                fun hasWords(s: String?): Boolean {
             return s != null && HAS_WORDS.matcher(s).matches()
         }
 
-        @JvmStatic
-        fun hasDigits(s: String?): Boolean {
+                fun hasDigits(s: String?): Boolean {
             return s != null && HAS_DIGITS.matcher(s).matches()
         }
 
         /**
          * Force normal font size regardless of the system settings
          */
-        @JvmStatic
-        fun adjustFontScale(configuration: Configuration?, ctx: Activity?) {
+                fun adjustFontScale(configuration: Configuration?, ctx: Activity?) {
             val wm = ctx!!.getSystemService(Context.WINDOW_SERVICE) as WindowManager?
             if (wm == null) {
                 return
@@ -571,8 +535,7 @@ class Helpers {
         /**
          * Return true to first matched string from the array
          */
-        @JvmStatic
-        fun endsWithAny(fullStr: String?, vararg nameArr: String?): Boolean {
+                fun endsWithAny(fullStr: String?, vararg nameArr: String?): Boolean {
             if (fullStr == null) {
                 return false
             }
@@ -590,15 +553,13 @@ class Helpers {
             return false
         }
 
-        @JvmStatic
-        fun isMicAvailable(context: Context?): Boolean {
+                fun isMicAvailable(context: Context?): Boolean {
             val pm = context!!.packageManager
             val isMicAvail = pm.hasSystemFeature(PackageManager.FEATURE_MICROPHONE)
             return isMicAvail || Build.VERSION.SDK_INT >= 21
         }
 
-        @JvmStatic
-        fun isAndroidTVLauncher(context: Context?): Boolean {
+                fun isAndroidTVLauncher(context: Context?): Boolean {
             sIsAndroidTVLauncher?.let { return it }
 
             val result =
@@ -612,25 +573,21 @@ class Helpers {
             return result
         }
 
-        @JvmStatic
-        fun isGoogleTVLauncher(context: Context?): Boolean {
+                fun isGoogleTVLauncher(context: Context?): Boolean {
             val pkgName = "com.google.android.apps.tv.launcherx"
             return isPackageExists(context, pkgName)
         }
 
-        @JvmStatic
-        fun isATVChannelsSupported(context: Context?): Boolean {
+                fun isATVChannelsSupported(context: Context?): Boolean {
             return Build.VERSION.SDK_INT >= 26 && isAndroidTVLauncher(context)
         }
 
-        @JvmStatic
-        fun isATVRecommendationsSupported(context: Context?): Boolean {
+                fun isATVRecommendationsSupported(context: Context?): Boolean {
             val isApiSupported = Build.VERSION.SDK_INT >= 21 && Build.VERSION.SDK_INT < 26
             return isApiSupported && (isAndroidTVLauncher(context) || isAmazonFireTVDevice())
         }
 
-        @JvmStatic
-        fun isAndroidTV(context: Context?): Boolean {
+                fun isAndroidTV(context: Context?): Boolean {
             val pm = context!!.packageManager
 
             if (Build.VERSION.SDK_INT <= 21) {
@@ -641,8 +598,7 @@ class Helpers {
                 pm.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
         }
 
-        @JvmStatic
-        fun isAndroidAuto(): Boolean {
+                fun isAndroidAuto(): Boolean {
             sIsAndroidAuto?.let { return it }
 
             val result = equalsAny(getDeviceName(), "rkpx3 (rkpx3)")
@@ -650,8 +606,7 @@ class Helpers {
             return result
         }
 
-        @JvmStatic
-        fun findFirst(input: String?, pattern: Pattern?): String? {
+                fun findFirst(input: String?, pattern: Pattern?): String? {
             var regExpVal: String? = null
 
             val matcher = pattern!!.matcher(input!!)
@@ -666,8 +621,7 @@ class Helpers {
             return regExpVal
         }
 
-        @JvmStatic
-        fun matchAll(input: String?, vararg patterns: Pattern): Boolean {
+                fun matchAll(input: String?, vararg patterns: Pattern): Boolean {
             for (pattern in patterns) {
                 val matcher = pattern.matcher(input!!)
                 if (!matcher.find()) {
@@ -678,8 +632,7 @@ class Helpers {
             return true
         }
 
-        @JvmStatic
-        fun matchAll(input: String?, vararg regex: String?): Boolean {
+                fun matchAll(input: String?, vararg regex: String?): Boolean {
             for (reg in regex) {
                 val pattern = Pattern.compile(reg)
                 val matcher = pattern.matcher(input!!)
@@ -691,8 +644,7 @@ class Helpers {
             return true
         }
 
-        @JvmStatic
-        fun makeActivityFullscreen(activity: Activity?) {
+                fun makeActivityFullscreen(activity: Activity?) {
             val a = activity!!
             a.window.setFlags(LayoutParams.FLAG_FULLSCREEN, LayoutParams.FLAG_FULLSCREEN)
 
@@ -712,8 +664,7 @@ class Helpers {
         /**
          * More advance approach. Including automobile systems support.
          */
-        @JvmStatic
-        fun makeActivityFullscreen2(activity: Activity?) {
+                fun makeActivityFullscreen2(activity: Activity?) {
             val a = activity!!
             if (Build.VERSION.SDK_INT >= 30) {
                 a.window.setDecorFitsSystemWindows(false)
@@ -759,14 +710,12 @@ class Helpers {
          * NOTE: the notch available since api 28 but the detection of since 30 (see hasNotch)<br></br>
          * So, we change cutout detection from 28 to 30
          */
-        @JvmStatic
-        fun isCutoutMode(context: Context?): Boolean {
+                fun isCutoutMode(context: Context?): Boolean {
             return Build.VERSION.SDK_INT >= 30 && context is Activity &&
                 context.window.attributes.layoutInDisplayCutoutMode == LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
         }
 
-        @JvmStatic
-        fun addFullscreenListener(activity: Activity?) {
+                fun addFullscreenListener(activity: Activity?) {
             val a = activity!!
             a.window.decorView.setOnSystemUiVisibilityChangeListener { visibility ->
                 if ((visibility and View.SYSTEM_UI_FLAG_FULLSCREEN) == 0) {
@@ -789,13 +738,11 @@ class Helpers {
         }
 
         @SuppressLint("SourceLockedOrientationActivity")
-        @JvmStatic
-        fun makeActivityHorizontal(activity: Activity?) {
+                fun makeActivityHorizontal(activity: Activity?) {
             activity!!.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         }
 
-        @JvmStatic
-        fun equalsAny(orig: Int?, vararg arr: Int?): Boolean {
+                fun equalsAny(orig: Int?, vararg arr: Int?): Boolean {
             for (item in arr) {
                 if (equals(orig, item)) {
                     return true
@@ -804,8 +751,7 @@ class Helpers {
             return false
         }
 
-        @JvmStatic
-        fun equalsAny(orig: String?, vararg arr: String?): Boolean {
+                fun equalsAny(orig: String?, vararg arr: String?): Boolean {
             for (item in arr) {
                 if (equals(orig, item)) {
                     return true
@@ -814,8 +760,7 @@ class Helpers {
             return false
         }
 
-        @JvmStatic
-        fun equalsAny(orig: Any?, vararg arr: Any?): Boolean {
+                fun equalsAny(orig: Any?, vararg arr: Any?): Boolean {
             for (item in arr) {
                 if (equals(orig, item)) {
                     return true
@@ -824,8 +769,7 @@ class Helpers {
             return false
         }
 
-        @JvmStatic
-        fun equalsAny(orig: Int, vararg arr: Int): Boolean {
+                fun equalsAny(orig: Int, vararg arr: Int): Boolean {
             for (item in arr) {
                 if (orig == item) {
                     return true
@@ -834,8 +778,7 @@ class Helpers {
             return false
         }
 
-        @JvmStatic
-        fun equals(first: Any?, second: Any?): Boolean {
+                fun equals(first: Any?, second: Any?): Boolean {
             if (first == null && second == null) {
                 return true
             }
@@ -847,8 +790,7 @@ class Helpers {
             return first == second
         }
 
-        @JvmStatic
-        fun containsAny(first: String?, vararg second: String?): Boolean {
+                fun containsAny(first: String?, vararg second: String?): Boolean {
             for (item in second) {
                 if (contains(first, item)) {
                     return true
@@ -857,8 +799,7 @@ class Helpers {
             return false
         }
 
-        @JvmStatic
-        fun contains(first: String?, second: String?): Boolean {
+                fun contains(first: String?, second: String?): Boolean {
             if (first == null && second == null) {
                 return true
             }
@@ -872,8 +813,7 @@ class Helpers {
             return normalizedFirst.contains(normalizedSecond)
         }
 
-        @JvmStatic
-        fun startsWith(word: String?, prefix: String?): Boolean {
+                fun startsWith(word: String?, prefix: String?): Boolean {
             if (word == null && prefix == null) {
                 return true
             }
@@ -887,8 +827,7 @@ class Helpers {
             return normalizedWord.startsWith(normalizedPrefix)
         }
 
-        @JvmStatic
-        fun startsWithAny(word: String?, vararg prefixes: String?): Boolean {
+                fun startsWithAny(word: String?, vararg prefixes: String?): Boolean {
             if (word == null) {
                 return false
             }
@@ -901,8 +840,7 @@ class Helpers {
             return false
         }
 
-        @JvmStatic
-        fun isDash(id: String?): Boolean {
+                fun isDash(id: String?): Boolean {
             if (!isNumeric(id)) {
                 return false
             }
@@ -912,15 +850,13 @@ class Helpers {
             return itag > maxRegularITag
         }
 
-        @JvmStatic
-        @Throws(IOException::class)
+                @Throws(IOException::class)
         fun exec(vararg params: String?): BufferedReader {
             val process = Runtime.getRuntime().exec(params)
             return BufferedReader(InputStreamReader(process.inputStream))
         }
 
-        @JvmStatic
-        fun enableButtonSounds(context: Context?, enable: Boolean) {
+                fun enableButtonSounds(context: Context?, enable: Boolean) {
             val audioManager = context!!.getSystemService(Context.AUDIO_SERVICE) as AudioManager
             audioManager.setStreamMute(AudioManager.STREAM_SYSTEM, !enable)
         }
@@ -928,8 +864,7 @@ class Helpers {
         /**
          * Find all packages starting for specified name
          */
-        @JvmStatic
-        fun findPackagesByPrefix(context: Context?, pkgPrefix: String?): MutableList<String> {
+                fun findPackagesByPrefix(context: Context?, pkgPrefix: String?): MutableList<String> {
             val pkgNames = ArrayList<String>()
 
             for (info in getInstalledPackages(context)) {
@@ -965,23 +900,20 @@ class Helpers {
             return packageInfo
         }
 
-        @JvmStatic
-        fun removePackage(context: Context?, pkgName: String?) {
+                fun removePackage(context: Context?, pkgName: String?) {
             val intent = Intent(Intent.ACTION_UNINSTALL_PACKAGE)
             intent.data = Uri.parse("package:$pkgName")
             context!!.startActivity(intent)
         }
 
-        @JvmStatic
-        fun removePackageAndGetResult(context: Activity?, pkgName: String?) {
+                fun removePackageAndGetResult(context: Activity?, pkgName: String?) {
             val intent = Intent(Intent.ACTION_UNINSTALL_PACKAGE)
             intent.data = Uri.parse("package:$pkgName")
             context!!.startActivityForResult(intent, REMOVE_PACKAGE_CODE)
         }
 
         // NOTE: as of Oreo you must also add the REQUEST_INSTALL_PACKAGES permission to your manifest. Otherwise it just silently fails
-        @JvmStatic
-        fun installPackage(context: Context?, packagePath: String?) {
+                fun installPackage(context: Context?, packagePath: String?) {
             if (packagePath == null || context == null) {
                 return
             }
@@ -1005,15 +937,13 @@ class Helpers {
             }
         }
 
-        @JvmStatic
-        fun getInstalledPackages(context: Context?): List<ApplicationInfo> {
+                fun getInstalledPackages(context: Context?): List<ApplicationInfo> {
             val pm = context!!.packageManager
             // get a list of installed apps.
             return pm.getInstalledApplications(PackageManager.GET_META_DATA)
         }
 
-        @JvmStatic
-        fun getInstalledPackagesWithMainActivity(context: Context?): MutableList<String> {
+                fun getInstalledPackagesWithMainActivity(context: Context?): MutableList<String> {
             val mainIntent = Intent(Intent.ACTION_MAIN, null)
             mainIntent.addCategory(Intent.CATEGORY_LAUNCHER)
             val pkgAppsList = context!!.packageManager.queryIntentActivities(mainIntent, 0)
@@ -1025,8 +955,7 @@ class Helpers {
             return result
         }
 
-        @JvmStatic
-        fun isEmpty(intent: Intent?): Boolean {
+                fun isEmpty(intent: Intent?): Boolean {
             if (intent == null) {
                 return true
             }
@@ -1038,8 +967,7 @@ class Helpers {
             return intent.extras!!.isEmpty
         }
 
-        @JvmStatic
-        fun mergeIntents(mainIntent: Intent?, newIntent: Intent?) {
+                fun mergeIntents(mainIntent: Intent?, newIntent: Intent?) {
             val extras: Bundle? = mainIntent!!.extras
 
             if (extras != null) {
@@ -1048,8 +976,7 @@ class Helpers {
             }
         }
 
-        @JvmStatic
-        fun bringToBackOld(child: View?) {
+                fun bringToBackOld(child: View?) {
             val parent = child!!.parent as? ViewGroup
             if (parent != null && parent.indexOfChild(child) != 0) {
                 parent.removeView(child)
@@ -1060,8 +987,7 @@ class Helpers {
         /**
          * Not working!!!
          */
-        @JvmStatic
-        fun bringToBack(myCurrentView: View?) {
+                fun bringToBack(myCurrentView: View?) {
             val myViewGroup = myCurrentView!!.parent as ViewGroup
             val index = myViewGroup.indexOfChild(myCurrentView)
             for (i in 0 until index) {
@@ -1069,13 +995,11 @@ class Helpers {
             }
         }
 
-        @JvmStatic
-        fun newEvent(origin: KeyEvent, newKeyCode: Int): KeyEvent {
+                fun newEvent(origin: KeyEvent, newKeyCode: Int): KeyEvent {
             return KeyHelpers.newEvent(origin, newKeyCode)
         }
 
-        @JvmStatic
-        fun enableScreensaver(context: Activity?) {
+                fun enableScreensaver(context: Activity?) {
             if (context == null) {
                 return
             }
@@ -1083,8 +1007,7 @@ class Helpers {
             context.runOnUiThread { context.window.clearFlags(LayoutParams.FLAG_KEEP_SCREEN_ON) }
         }
 
-        @JvmStatic
-        fun disableScreensaver(context: Activity?) {
+                fun disableScreensaver(context: Activity?) {
             if (context == null) {
                 return
             }
@@ -1101,8 +1024,7 @@ class Helpers {
         /**
          * Don't work. Maybe need WRITE_SETTINGS permission?
          */
-        @JvmStatic
-        fun setBrightness(context: Activity?, level: Float) {
+                fun setBrightness(context: Activity?, level: Float) {
             if (context == null) {
                 return
             }
@@ -1117,8 +1039,7 @@ class Helpers {
         /**
          * Utility method to check if device is Amazon Fire TV device
          */
-        @JvmStatic
-        fun isAmazonFireTVDevice(): Boolean {
+                fun isAmazonFireTVDevice(): Boolean {
             sIsAmazonFireTVDevice?.let { return it }
 
             val deviceName = Build.MODEL
@@ -1128,8 +1049,7 @@ class Helpers {
             return result
         }
 
-        @JvmStatic
-        fun isActivityExists(intent: Intent?, context: Context?): Boolean {
+                fun isActivityExists(intent: Intent?, context: Context?): Boolean {
             if (intent == null || context == null) {
                 return false
             }
@@ -1140,8 +1060,7 @@ class Helpers {
         /**
          * Get a MemoryInfo object for the device's current memory status.
          */
-        @JvmStatic
-        fun getAvailableMemory(ctx: Context?): ActivityManager.MemoryInfo {
+                fun getAvailableMemory(ctx: Context?): ActivityManager.MemoryInfo {
             val activityManager = ctx!!.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
             val memoryInfo = ActivityManager.MemoryInfo()
             activityManager.getMemoryInfo(memoryInfo)
@@ -1151,8 +1070,7 @@ class Helpers {
         /**
          * Check that the app could be easily uninstalled without root.
          */
-        @JvmStatic
-        fun isUserApp(info: PackageInfo?): Boolean {
+                fun isUserApp(info: PackageInfo?): Boolean {
             if (info != null) {
                 val ai = info.applicationInfo ?: return false
                 val mask = ApplicationInfo.FLAG_SYSTEM or ApplicationInfo.FLAG_UPDATED_SYSTEM_APP
@@ -1162,20 +1080,17 @@ class Helpers {
             return false
         }
 
-        @JvmStatic
-        fun nearlyEqual(a: Float, b: Float, epsilon: Float): Boolean {
+                fun nearlyEqual(a: Float, b: Float, epsilon: Float): Boolean {
             val diff = Math.abs(a - b)
             return diff <= epsilon
         }
 
-        @JvmStatic
-        fun floatEquals(num1: Float, num2: Float): Boolean {
+                fun floatEquals(num1: Float, num2: Float): Boolean {
             val epsilon = 0.01f
             return Math.abs(num1 - num2) < epsilon
         }
 
-        @JvmStatic
-        fun getSimpleClassName(name: String?): String? {
+                fun getSimpleClassName(name: String?): String? {
             if (name == null) {
                 return null
             }
@@ -1183,8 +1098,7 @@ class Helpers {
             return name.substring(name.lastIndexOf('.') + 1)
         }
 
-        @JvmStatic
-        fun dumpIntent(intent: Intent?): String? {
+                fun dumpIntent(intent: Intent?): String? {
             if (intent != null) {
                 return intent.toUri(0)
             }
@@ -1192,8 +1106,7 @@ class Helpers {
             return null
         }
 
-        @JvmStatic
-        fun checkStackTrace(name: String?): Boolean {
+                fun checkStackTrace(name: String?): Boolean {
             if (name == null) {
                 return false
             }
@@ -1213,8 +1126,7 @@ class Helpers {
             return false
         }
 
-        @JvmStatic
-        fun isValidUrl(url: String?): Boolean {
+                fun isValidUrl(url: String?): Boolean {
             if (url == null || url.isEmpty()) {
                 return false
             }
@@ -1227,8 +1139,7 @@ class Helpers {
          * Works in most of the cases.<br></br>
          * https://stackoverflow.com/questions/5105354/how-to-show-soft-keyboard-when-edittext-is-focused
          */
-        @JvmStatic
-        fun showKeyboard(@Nullable context: Context?) {
+                fun showKeyboard(@Nullable context: Context?) {
             if (context == null) {
                 return
             }
@@ -1240,8 +1151,7 @@ class Helpers {
         /**
          * Sometimes doesn't work. IDK why.
          */
-        @JvmStatic
-        fun showKeyboardAlt(@Nullable context: Context?, view: View?) {
+                fun showKeyboardAlt(@Nullable context: Context?, view: View?) {
             if (context == null) {
                 return
             }
@@ -1250,8 +1160,7 @@ class Helpers {
             inputMethodManager.showSoftInput(view, 0)
         }
 
-        @JvmStatic
-        fun hideKeyboard(@Nullable context: Context?, view: View?) {
+                fun hideKeyboard(@Nullable context: Context?, view: View?) {
             if (context == null) {
                 return
             }
@@ -1263,8 +1172,7 @@ class Helpers {
         /**
          * https://stackoverflow.com/questions/4745988/how-do-i-detect-if-software-keyboard-is-visible-on-android-device-or-not
          */
-        @JvmStatic
-        fun isKeyboardShown(@Nullable context: Context?): Boolean {
+                fun isKeyboardShown(@Nullable context: Context?): Boolean {
             if (context == null) {
                 return false
             }
@@ -1281,8 +1189,7 @@ class Helpers {
             }
         }
 
-        @JvmStatic
-        fun replace(content: String?, oldVal: Pattern?, newVal: String?): String? {
+                fun replace(content: String?, oldVal: Pattern?, newVal: String?): String? {
             if (content == null) {
                 return null
             }
@@ -1290,8 +1197,7 @@ class Helpers {
             return oldVal!!.matcher(content).replaceFirst(newVal!!)
         }
 
-        @JvmStatic
-        fun setField(these: Any?, fieldName: String?, value: Int) {
+                fun setField(these: Any?, fieldName: String?, value: Int) {
             try {
                 val f1 = getDeclaredField(these!!.javaClass, fieldName)
                 if (f1 != null) {
@@ -1306,8 +1212,7 @@ class Helpers {
             }
         }
 
-        @JvmStatic
-        fun setField(these: Any?, fieldName: String?, value: Long) {
+                fun setField(these: Any?, fieldName: String?, value: Long) {
             try {
                 val f1 = getDeclaredField(these!!.javaClass, fieldName)
                 if (f1 != null) {
@@ -1322,8 +1227,7 @@ class Helpers {
             }
         }
 
-        @JvmStatic
-        fun setField(these: Any?, fieldName: String?, value: Any?) {
+                fun setField(these: Any?, fieldName: String?, value: Any?) {
             try {
                 val f1 = getDeclaredField(these!!.javaClass, fieldName)
                 if (f1 != null) {
@@ -1338,8 +1242,7 @@ class Helpers {
             }
         }
 
-        @JvmStatic
-        @Nullable
+                @Nullable
         fun getField(these: Any?, fieldName: String?): Any? {
             try {
                 val f1 = getDeclaredField(these!!.javaClass, fieldName)
@@ -1370,13 +1273,11 @@ class Helpers {
             return f1
         }
 
-        @JvmStatic
-        fun parseInt(numString: String?): Int {
+                fun parseInt(numString: String?): Int {
             return parseInt(numString, -1)
         }
 
-        @JvmStatic
-        fun parseInt(numString: String?, defaultValue: Int): Int {
+                fun parseInt(numString: String?, defaultValue: Int): Int {
             if (!isInteger(numString)) {
                 return defaultValue
             }
@@ -1388,13 +1289,11 @@ class Helpers {
             }
         }
 
-        @JvmStatic
-        fun parseLong(numString: String?): Long {
+                fun parseLong(numString: String?): Long {
             return parseLong(numString, -1L)
         }
 
-        @JvmStatic
-        fun parseLong(numString: String?, defaultValue: Long): Long {
+                fun parseLong(numString: String?, defaultValue: Long): Long {
             if (!isInteger(numString)) {
                 return defaultValue
             }
@@ -1407,13 +1306,11 @@ class Helpers {
             }
         }
 
-        @JvmStatic
-        fun parseFloat(numString: String?): Float {
+                fun parseFloat(numString: String?): Float {
             return parseFloat(numString, -1f)
         }
 
-        @JvmStatic
-        fun parseFloat(numString: String?, defaultValue: Float): Float {
+                fun parseFloat(numString: String?, defaultValue: Float): Float {
             if (!isNumeric(numString)) {
                 return defaultValue
             }
@@ -1421,13 +1318,11 @@ class Helpers {
             return java.lang.Float.parseFloat(numString!!)
         }
 
-        @JvmStatic
-        fun parseBoolean(boolString: String?): Boolean {
+                fun parseBoolean(boolString: String?): Boolean {
             return boolString?.toBoolean() ?: false
         }
 
-        @JvmStatic
-        fun parseStr(str: String?): String? {
+                fun parseStr(str: String?): String? {
             if (str == null || str == "null") {
                 return null
             }
@@ -1435,13 +1330,11 @@ class Helpers {
             return str
         }
 
-        @JvmStatic
-        fun parseInt(arr: Array<String>?, index: Int): Int {
+                fun parseInt(arr: Array<String>?, index: Int): Int {
             return parseInt(arr, index, 0)
         }
 
-        @JvmStatic
-        fun parseInt(arr: Array<String>?, index: Int, defaultValue: Int): Int {
+                fun parseInt(arr: Array<String>?, index: Int, defaultValue: Int): Int {
             if (arr == null || arr.size <= index || index < 0) {
                 return defaultValue
             }
@@ -1449,13 +1342,11 @@ class Helpers {
             return parseInt(arr[index], defaultValue)
         }
 
-        @JvmStatic
-        fun parseLong(arr: Array<String>?, index: Int): Long {
+                fun parseLong(arr: Array<String>?, index: Int): Long {
             return parseLong(arr, index, 0L)
         }
 
-        @JvmStatic
-        fun parseLong(arr: Array<String>?, index: Int, defaultValue: Long): Long {
+                fun parseLong(arr: Array<String>?, index: Int, defaultValue: Long): Long {
             if (arr == null || arr.size <= index || index < 0) {
                 return defaultValue
             }
@@ -1463,14 +1354,12 @@ class Helpers {
             return parseLong(arr[index], defaultValue)
         }
 
-        @JvmStatic
-        @Nullable
+                @Nullable
         fun parseStr(arr: Array<String>?, index: Int): String? {
             return parseStr(arr, index, null)
         }
 
-        @JvmStatic
-        fun parseStr(arr: Array<String>?, index: Int, defaultValue: String?): String? {
+                fun parseStr(arr: Array<String>?, index: Int, defaultValue: String?): String? {
             if (arr == null || arr.size <= index || index < 0) {
                 return defaultValue
             }
@@ -1479,13 +1368,11 @@ class Helpers {
             return result ?: defaultValue
         }
 
-        @JvmStatic
-        fun parseBoolean(arr: Array<String>?, index: Int): Boolean {
+                fun parseBoolean(arr: Array<String>?, index: Int): Boolean {
             return parseBoolean(arr, index, false)
         }
 
-        @JvmStatic
-        fun parseBoolean(arr: Array<String>?, index: Int, defaultValue: Boolean): Boolean {
+                fun parseBoolean(arr: Array<String>?, index: Int, defaultValue: Boolean): Boolean {
             if (arr == null || arr.size <= index || index < 0) {
                 return defaultValue
             }
@@ -1493,13 +1380,11 @@ class Helpers {
             return parseBoolean(arr[index])
         }
 
-        @JvmStatic
-        fun parseFloat(arr: Array<String>?, index: Int): Float {
+                fun parseFloat(arr: Array<String>?, index: Int): Float {
             return parseFloat(arr, index, 0f)
         }
 
-        @JvmStatic
-        fun parseFloat(arr: Array<String>?, index: Int, defaultValue: Float): Float {
+                fun parseFloat(arr: Array<String>?, index: Int, defaultValue: Float): Float {
             if (arr == null || arr.size <= index || index < 0) {
                 return defaultValue
             }
@@ -1507,31 +1392,26 @@ class Helpers {
             return parseFloat(arr[index], defaultValue)
         }
 
-        @JvmStatic
-        @NonNull
+                @NonNull
         fun parseIntList(arr: Array<String>?, index: Int): MutableList<Int> {
             return parseList(arr, index, Parser<Int> { parseInt(it) })
         }
 
-        @JvmStatic
-        @NonNull
+                @NonNull
         fun parseLongList(arr: Array<String>?, index: Int): MutableList<Long> {
             return parseList(arr, index, Parser<Long> { parseLong(it) })
         }
 
-        @JvmStatic
-        @NonNull
+                @NonNull
         fun parseStrList(arr: Array<String>?, index: Int): MutableList<String> {
             return parseList(arr, index, Parser<String> { parseStr(it) })
         }
 
-        @JvmStatic
-        fun <T> parseList(arr: Array<String>?, index: Int, delim: String?, itemParser: Parser<T>): MutableList<T> {
+                fun <T> parseList(arr: Array<String>?, index: Int, delim: String?, itemParser: Parser<T>): MutableList<T> {
             return parseList(delim, parseStr(arr, index), itemParser)
         }
 
-        @JvmStatic
-        fun <T> parseList(delim: String?, data: String?, itemParser: Parser<T>): MutableList<T> {
+                fun <T> parseList(delim: String?, data: String?, itemParser: Parser<T>): MutableList<T> {
             val result = ArrayList<T>()
 
             if (data != null) {
@@ -1547,20 +1427,17 @@ class Helpers {
             return result
         }
 
-        @JvmStatic
-        @NonNull
+                @NonNull
         fun <T> parseList(arr: Array<String>?, index: Int, itemParser: Parser<T>): MutableList<T> {
             return parseList(ARRAY_DELIM, parseStr(arr, index), itemParser)
         }
 
-        @JvmStatic
-        @NonNull
+                @NonNull
         fun <T, K> parseMap(arr: Array<String>?, index: Int, keyParser: Parser<T>, valueParser: Parser<K>): MutableMap<T, K> {
             return parseMap(parseStr(arr, index), keyParser, valueParser)
         }
 
-        @JvmStatic
-        @NonNull
+                @NonNull
         fun <T, K> parseMap(spec: String?, keyParser: Parser<T>, valueParser: Parser<K>): MutableMap<T, K> {
             val result = HashMap<Any?, Any?>()
 
@@ -1581,13 +1458,11 @@ class Helpers {
             return result as MutableMap<T, K>
         }
 
-        @JvmStatic
-        fun <T> parseItem(arr: Array<String>?, index: Int, parser: Parser<T>): T? {
+                fun <T> parseItem(arr: Array<String>?, index: Int, parser: Parser<T>): T? {
             return parseItem(arr, index, parser, null)
         }
 
-        @JvmStatic
-        fun <T> parseItem(arr: Array<String>?, index: Int, parser: Parser<T>, defaultValue: T?): T? {
+                fun <T> parseItem(arr: Array<String>?, index: Int, parser: Parser<T>, defaultValue: T?): T? {
             if (arr == null || arr.size <= index || index < 0) {
                 return defaultValue
             }
@@ -1596,33 +1471,27 @@ class Helpers {
             return result ?: defaultValue
         }
 
-        @JvmStatic
-        fun parseArray(arr: Array<String>?, index: Int): Array<String>? {
+                fun parseArray(arr: Array<String>?, index: Int): Array<String>? {
             return splitArray(parseStr(arr, index))
         }
 
-        @JvmStatic
-        fun splitArray(arr: String?): Array<String>? {
+                fun splitArray(arr: String?): Array<String>? {
             return split(arr, ARRAY_DELIM)
         }
 
-        @JvmStatic
-        fun mergeArray(vararg items: Any?): String {
+                fun mergeArray(vararg items: Any?): String {
             return merge(ARRAY_DELIM, *items)
         }
 
-        @JvmStatic
-        fun <T> mergeList(list: Collection<T>?): String {
+                fun <T> mergeList(list: Collection<T>?): String {
             return merge(ARRAY_DELIM, *list!!.toTypedArray<Any?>())
         }
 
-        @JvmStatic
-        fun <T> mergeList(delim: String?, list: Collection<T>?): String {
+                fun <T> mergeList(delim: String?, list: Collection<T>?): String {
             return merge(delim, *list!!.toTypedArray<Any?>())
         }
 
-        @JvmStatic
-        fun <T, K> mergeMap(map: Map<T, K>?): String {
+                fun <T, K> mergeMap(map: Map<T, K>?): String {
             val pairs = ArrayList<String>()
             for (pair in map!!.entries) {
                 // pairs.add(String.format("%s|%s", pair.getKey(), pair.getValue()));
@@ -1632,28 +1501,23 @@ class Helpers {
             return mergeList(pairs)
         }
 
-        @JvmStatic
-        fun splitData(data: String?): Array<String>? {
+                fun splitData(data: String?): Array<String>? {
             return split(data, DATA_DELIM)
         }
 
-        @JvmStatic
-        fun mergeData(vararg items: Any?): String {
+                fun mergeData(vararg items: Any?): String {
             return merge(DATA_DELIM, *items)
         }
 
-        @JvmStatic
-        fun splitObj(obj: String?): Array<String>? {
+                fun splitObj(obj: String?): Array<String>? {
             return split(obj, OBJ_DELIM)
         }
 
-        @JvmStatic
-        fun mergeObj(vararg items: Any?): String {
+                fun mergeObj(vararg items: Any?): String {
             return merge(OBJ_DELIM, *items)
         }
 
-        @JvmStatic
-        fun split(data: String?, delim: String?): Array<String>? {
+                fun split(data: String?, delim: String?): Array<String>? {
             if (data == null) {
                 return null
             }
@@ -1695,8 +1559,7 @@ class Helpers {
             return parts.subList(0, size).toTypedArray()
         }
 
-        @JvmStatic
-        fun merge(delim: String?, vararg params: Any?): String {
+                fun merge(delim: String?, vararg params: Any?): String {
             if (params.isEmpty()) {
                 return " " // NOTE: empty array/object represented by space
             }
@@ -1721,8 +1584,7 @@ class Helpers {
             return sb.toString()
         }
 
-        @JvmStatic
-        fun combineItems(divider: String?, vararg items: Any?): String? {
+                fun combineItems(divider: String?, vararg items: Any?): String? {
             val result = StringBuilder()
 
             for (item in items) {
@@ -1746,8 +1608,7 @@ class Helpers {
             return if (result.isNotEmpty()) result.toString() else null
         }
 
-        @JvmStatic
-        fun openLink(context: Context?, url: String?) {
+                fun openLink(context: Context?, url: String?) {
             val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
             // Fix: Calling startActivity() from outside of an Activity context requires the FLAG_ACTIVITY_NEW_TASK flag
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -1759,8 +1620,7 @@ class Helpers {
             }
         }
 
-        @JvmStatic
-        fun getResourceId(resourceName: String?, resourceType: String?, context: Context?): Int {
+                fun getResourceId(resourceName: String?, resourceType: String?, context: Context?): Int {
             if (resourceName == null) {
                 return -1
             }
@@ -1771,15 +1631,13 @@ class Helpers {
         /**
          * Info: https://stackoverflow.com/questions/7896615/android-how-to-get-value-of-an-attribute-in-code
          */
-        @JvmStatic
-        fun getThemeAttr(context: Context?, attrName: Int): Int {
+                fun getThemeAttr(context: Context?, attrName: Int): Int {
             val outValue = TypedValue()
             context!!.theme.resolveAttribute(attrName, outValue, true)
             return outValue.resourceId
         }
 
-        @JvmStatic
-        fun <T> firstNonNull(vararg objects: T?): T? {
+                fun <T> firstNonNull(vararg objects: T?): T? {
             for (obj in objects) {
                 if (obj != null) {
                     return obj
@@ -1789,8 +1647,7 @@ class Helpers {
             return null
         }
 
-        @JvmStatic
-        fun range(start: Int, end: Int, step: Int): IntArray {
+                fun range(start: Int, end: Int, step: Int): IntArray {
             val size = (end - start) / step + 1
             val result = IntArray(size)
             var value = start
@@ -1803,8 +1660,7 @@ class Helpers {
             return result
         }
 
-        @JvmStatic
-        fun range(origStart: Float, origEnd: Float, origStep: Float): FloatArray {
+                fun range(origStart: Float, origEnd: Float, origStep: Float): FloatArray {
             val multiplexer = 1000f
             val start = (origStart * multiplexer).toInt()
             val end = (origEnd * multiplexer).toInt()
@@ -1825,16 +1681,14 @@ class Helpers {
         /**
          * Creates map from string array resource. Uses '|' as delimiter.
          */
-        @JvmStatic
-        fun getMap(context: Context?, arrayResId: Int): MutableMap<String, String> {
+                fun getMap(context: Context?, arrayResId: Int): MutableMap<String, String> {
             return getMap(context!!.resources.getStringArray(arrayResId), "|", LinkedHashMap())
         }
 
         /**
          * Creates map from string array. Uses any string as delimiter.
          */
-        @JvmStatic
-        fun getMap(array: Array<String>?, delim: String?, defaultMap: MutableMap<String, String>): MutableMap<String, String> {
+                fun getMap(array: Array<String>?, delim: String?, defaultMap: MutableMap<String, String>): MutableMap<String, String> {
             for (item in array!!) {
                 val tokenizer = StringTokenizer(item, delim!!)
                 val key = tokenizer.nextToken()
@@ -1847,8 +1701,7 @@ class Helpers {
         /**
          * Positive hash code generator.
          */
-        @JvmStatic
-        fun hashCode(vararg items: Any?): Int {
+                fun hashCode(vararg items: Any?): Int {
             if (items.isEmpty()) {
                 return -1
             }
@@ -1867,8 +1720,7 @@ class Helpers {
         /**
          * Positive hash code generator.
          */
-        @JvmStatic
-        fun hashCodeAny(vararg items: Any?): Int {
+                fun hashCodeAny(vararg items: Any?): Int {
             if (items.isEmpty()) {
                 return -1
             }
@@ -1886,8 +1738,7 @@ class Helpers {
             return if (hash != -1) Math.abs(hash) else -1
         }
 
-        @JvmStatic
-        fun <T> allNulls(items: List<T>?): Boolean {
+                fun <T> allNulls(items: List<T>?): Boolean {
             if (items == null || items.isEmpty()) {
                 return true
             }
@@ -1901,8 +1752,7 @@ class Helpers {
             return true
         }
 
-        @JvmStatic
-        fun <T> allNulls(vararg items: T?): Boolean {
+                fun <T> allNulls(vararg items: T?): Boolean {
             for (item in items) {
                 if (item != null) {
                     return false
@@ -1912,8 +1762,7 @@ class Helpers {
             return true
         }
 
-        @JvmStatic
-        fun <T> anyNull(items: List<T>?): Boolean {
+                fun <T> anyNull(items: List<T>?): Boolean {
             if (items == null || items.isEmpty()) {
                 return false
             }
@@ -1927,8 +1776,7 @@ class Helpers {
             return false
         }
 
-        @JvmStatic
-        fun <T> anyNull(vararg items: T?): Boolean {
+                fun <T> anyNull(vararg items: T?): Boolean {
             for (item in items) {
                 if (item == null) {
                     return true
@@ -1938,8 +1786,7 @@ class Helpers {
             return false
         }
 
-        @JvmStatic
-        fun decode(urlDecoded: String?): String? {
+                fun decode(urlDecoded: String?): String? {
             var result = urlDecoded
             try {
                 result = URLDecoder.decode(result, "UTF-8")
@@ -1949,8 +1796,7 @@ class Helpers {
             return result
         }
 
-        @JvmStatic
-        fun encode(anyString: String?): String? {
+                fun encode(anyString: String?): String? {
             var result = anyString
             try {
                 result = URLEncoder.encode(result, "UTF-8")
@@ -1960,8 +1806,7 @@ class Helpers {
             return result
         }
 
-        @JvmStatic
-        fun getHost(url: String?): String? {
+                fun getHost(url: String?): String? {
             var result: String? = null
 
             try {
@@ -1974,8 +1819,7 @@ class Helpers {
             return result
         }
 
-        @JvmStatic
-        fun isUrl(link: String?): Boolean {
+                fun isUrl(link: String?): Boolean {
             return link != null && Patterns.WEB_URL.matcher(link).matches()
         }
 
@@ -1983,8 +1827,7 @@ class Helpers {
          * Predicate replacement function for devices with Android 6.0 and below.
          * @return removed items (if any) or null (if nothing removed)
          */
-        @JvmStatic
-        @Nullable
+                @Nullable
         fun <T> removeIf(collection: Collection<T>?, filter: Filter<T>?): MutableList<T>? {
             if (collection == null || filter == null) {
                 return null
@@ -2012,8 +1855,7 @@ class Helpers {
             return removed
         }
 
-        @JvmStatic
-        fun <T> containsIf(collection: Collection<T>?, filter: Filter<T>?): Boolean {
+                fun <T> containsIf(collection: Collection<T>?, filter: Filter<T>?): Boolean {
             if (collection == null || filter == null) {
                 return false
             }
@@ -2027,13 +1869,11 @@ class Helpers {
             return false
         }
 
-        @JvmStatic
-        fun <T> filter(collection: Collection<T>?, filter: Filter<T>?): MutableList<T>? {
+                fun <T> filter(collection: Collection<T>?, filter: Filter<T>?): MutableList<T>? {
             return filter(collection, filter, -1)
         }
 
-        @JvmStatic
-        fun <T> filter(collection: Collection<T>?, filter: Filter<T>?, limit: Int): MutableList<T>? {
+                fun <T> filter(collection: Collection<T>?, filter: Filter<T>?, limit: Int): MutableList<T>? {
             if (collection == null || filter == null) {
                 return null
             }
@@ -2056,8 +1896,7 @@ class Helpers {
             return result
         }
 
-        @JvmStatic
-        @Nullable
+                @Nullable
         fun <T> findFirst(collection: Collection<T>?, filter: Filter<T>?): T? {
             if (collection == null || filter == null) {
                 return null
@@ -2072,8 +1911,7 @@ class Helpers {
             return null
         }
 
-        @JvmStatic
-        @Nullable
+                @Nullable
         fun <T> findLast(collection: Collection<T>?, filter: Filter<T>?): T? {
             if (collection == null || filter == null) {
                 return null
@@ -2090,8 +1928,7 @@ class Helpers {
             return result
         }
 
-        @JvmStatic
-        fun <T> indexOfFirst(collection: Collection<T>?, filter: Filter<T>?): Int {
+                fun <T> indexOfFirst(collection: Collection<T>?, filter: Filter<T>?): Int {
             if (collection == null || filter == null) {
                 return -1
             }
@@ -2108,8 +1945,7 @@ class Helpers {
             return -1
         }
 
-        @JvmStatic
-        fun <T> indexOfLast(collection: Collection<T>?, filter: Filter<T>?): Int {
+                fun <T> indexOfLast(collection: Collection<T>?, filter: Filter<T>?): Int {
             if (collection == null || filter == null) {
                 return -1
             }
@@ -2130,8 +1966,7 @@ class Helpers {
         /**
          * Fix duplicated items inside ATV channels etc.
          */
-        @JvmStatic
-        fun <T> removeDuplicates(list: Collection<T>?) {
+                fun <T> removeDuplicates(list: Collection<T>?) {
             try {
                 val set: Set<T> = LinkedHashSet(list)
 
@@ -2144,8 +1979,7 @@ class Helpers {
             }
         }
 
-        @JvmStatic
-        fun <T> get(collection: Collection<T>?, index: Int): T? {
+                fun <T> get(collection: Collection<T>?, index: Int): T? {
             if (collection == null) {
                 return null
             }
@@ -2165,8 +1999,7 @@ class Helpers {
             return result
         }
 
-        @JvmStatic
-        fun <T> get(callable: Callable<T>?): T? {
+                fun <T> get(callable: Callable<T>?): T? {
             var result: T? = null
 
             try {
@@ -2181,8 +2014,7 @@ class Helpers {
         /**
          * Binary values check utility
          */
-        @JvmStatic
-        fun check(origin: Int, vararg values: Int): Boolean {
+                fun check(origin: Int, vararg values: Int): Boolean {
             var combined = 0
 
             for (value in values) {
@@ -2192,8 +2024,7 @@ class Helpers {
             return (origin and combined) == combined
         }
 
-        @JvmStatic
-        fun abbreviate(title: String?, maxLength: Int): String? {
+                fun abbreviate(title: String?, maxLength: Int): String? {
             if (title == null || maxLength <= 0 || title.length <= maxLength) {
                 return title
             }
@@ -2204,8 +2035,7 @@ class Helpers {
         /**
          * Trim with respect of &nbsp; charater
          */
-        @JvmStatic
-        fun trim(text: String?): String? {
+                fun trim(text: String?): String? {
             if (text == null) {
                 return null
             }
@@ -2213,8 +2043,7 @@ class Helpers {
             return text.replace("\u00a0", " ").trim() // &nbsp;
         }
 
-        @JvmStatic
-        fun getRandomIndex(size: Int): Int {
+                fun getRandomIndex(size: Int): Int {
             if (size <= 0) {
                 return size
             }
@@ -2222,23 +2051,19 @@ class Helpers {
             return getRandom().nextInt(size)
         }
 
-        @JvmStatic
-        fun getRandomNumber(min: Int, max: Int): Int {
+                fun getRandomNumber(min: Int, max: Int): Int {
             return getRandom().nextInt((max - min) + 1) + min
         }
 
-        @JvmStatic
-        fun getRandomNumber(max: Int): Int {
+                fun getRandomNumber(max: Int): Int {
             return getRandom().nextInt(max)
         }
 
-        @JvmStatic
-        fun <T> getRandomItem(items: Array<T>): T {
+                fun <T> getRandomItem(items: Array<T>): T {
             return items[getRandomNumber(0, items.size - 1)]
         }
 
-        @JvmStatic
-        fun <T : Comparable<T>> sortNatural(stringArray: Array<T>): Array<T> {
+                fun <T : Comparable<T>> sortNatural(stringArray: Array<T>): Array<T> {
             Arrays.sort(stringArray) { a, b -> a.compareTo(b) }
             return stringArray
         }
@@ -2246,8 +2071,7 @@ class Helpers {
         /**
          * Implementing Fisher–Yates shuffle
          */
-        @JvmStatic
-        fun <T> shuffleArray(arr: Array<T>?): Array<T>? {
+                fun <T> shuffleArray(arr: Array<T>?): Array<T>? {
             if (arr == null || arr.isEmpty()) {
                 return arr
             }
@@ -2263,8 +2087,7 @@ class Helpers {
             return arr
         }
 
-        @JvmStatic
-        fun getRandom(): Random {
+                fun getRandom(): Random {
             if (sRandom == null) {
                 sRandom = Random()
             }
@@ -2272,8 +2095,7 @@ class Helpers {
             return sRandom!!
         }
 
-        @JvmStatic
-        fun enableActivity(context: Context?, activityClassName: String?, enable: Boolean) {
+                fun enableActivity(context: Context?, activityClassName: String?, enable: Boolean) {
             context!!.packageManager.setComponentEnabledSetting(
                 ComponentName(context, activityClassName!!),
                 if (enable) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
@@ -2281,8 +2103,7 @@ class Helpers {
             )
         }
 
-        @JvmStatic
-        fun join(delim: CharSequence?, vararg elements: CharSequence?): String? {
+                fun join(delim: CharSequence?, vararg elements: CharSequence?): String? {
             if (delim == null) {
                 return null
             }
@@ -2304,8 +2125,7 @@ class Helpers {
             return builder.toString()
         }
 
-        @JvmStatic
-        fun <T> join(delim: CharSequence?, elements: List<T>?, transform: Transform<T>?): String? {
+                fun <T> join(delim: CharSequence?, elements: List<T>?, transform: Transform<T>?): String? {
             if (delim == null || elements == null) {
                 return null
             }
@@ -2330,8 +2150,7 @@ class Helpers {
         /**
          * https://developer.amazon.com/docs/fire-tv/implement-voiceview-accessibility-features-fire-os.html
          */
-        @JvmStatic
-        fun describedBy(view: View?, vararg ids: Int?) {
+                fun describedBy(view: View?, vararg ids: Int?) {
             if (Build.VERSION.SDK_INT >= 19) {
                 // You can set extras on a button which is described by some
                 // static text elsewhere on the screen as follows.
@@ -2352,8 +2171,7 @@ class Helpers {
         /**
          * Trying to split while keeping the words not divided.
          */
-        @JvmStatic
-        fun splitStringBySize(str: String?, size: Int): MutableList<String> {
+                fun splitStringBySize(str: String?, size: Int): MutableList<String> {
             val split = ArrayList<String>()
 
             val scanner = Scanner(str!!).useDelimiter(" ")
@@ -2384,8 +2202,7 @@ class Helpers {
             return split
         }
 
-        @JvmStatic
-        fun isJUnitTest(): Boolean {
+                fun isJUnitTest(): Boolean {
             for (element in Thread.currentThread().stackTrace) {
                 if (element.className.startsWith("org.junit.")) {
                     return true
@@ -2394,8 +2211,7 @@ class Helpers {
             return false
         }
 
-        @JvmStatic
-        fun <T> getNextValue(valueList: Array<T>?, currentValue: T?): T? {
+                fun <T> getNextValue(valueList: Array<T>?, currentValue: T?): T? {
             var nextState: T? = valueList!![0]
             var found = false
 
@@ -2416,8 +2232,7 @@ class Helpers {
          * NOTE: proper item order not guaranteed!!!<br></br>
          * Limit the maximum size of a Map by removing oldest entries when limit reached
          */
-        @JvmStatic
-        fun <K, V> createLRUMap(maxEntries: Int): MutableMap<K, V> {
+                fun <K, V> createLRUMap(maxEntries: Int): MutableMap<K, V> {
             return object : LinkedHashMap<K, V>(maxEntries + 1, 0.75f, true) {
                 override fun removeEldestEntry(eldest: MutableMap.MutableEntry<K, V>?): Boolean {
                     return size > maxEntries
@@ -2428,8 +2243,7 @@ class Helpers {
         /**
          * Trim playlist if one exceeds max size
          */
-        @JvmStatic
-        fun <T> createLRUList(maxEntries: Int): MutableList<T> {
+                fun <T> createLRUList(maxEntries: Int): MutableList<T> {
             return object : ArrayList<T>() {
                 override fun add(element: T): Boolean {
                     if (contains(element)) {
@@ -2448,8 +2262,7 @@ class Helpers {
         /**
          * Trim playlist if one exceeds max size
          */
-        @JvmStatic
-        fun <T> createSafeLRUList(maxEntries: Int): MutableList<T> {
+                fun <T> createSafeLRUList(maxEntries: Int): MutableList<T> {
             return object : CopyOnWriteArrayList<T>() {
                 override fun add(element: T): Boolean {
                     if (contains(element)) {
@@ -2473,14 +2286,12 @@ class Helpers {
             return word.lowercase(Locale.getDefault()).replace("ё", "е")
         }
 
-        @JvmStatic
-        fun ellipsize(str: String?, maxLen: Int): String? {
+                fun ellipsize(str: String?, maxLen: Int): String? {
             val text = str!!
             return if (text.length <= maxLen) text else text.substring(0, maxLen - 3) + "..."
         }
 
-        @JvmStatic
-        fun isTextRTL(text: CharSequence?): Boolean {
+                fun isTextRTL(text: CharSequence?): Boolean {
             if (text == null) {
                 return false
             }
@@ -2499,8 +2310,7 @@ class Helpers {
             return false
         }
 
-        @JvmStatic
-        fun invertColor(color: Int): Int {
+                fun invertColor(color: Int): Int {
             // Extract RGB components from the color
             val red = Color.red(color)
             val green = Color.green(color)
@@ -2515,15 +2325,13 @@ class Helpers {
             return Color.rgb(invertedRed, invertedGreen, invertedBlue)
         }
 
-        @JvmStatic
-        fun isAppInForeground(): Boolean {
+                fun isAppInForeground(): Boolean {
             val appProcessInfo = ActivityManager.RunningAppProcessInfo()
             ActivityManager.getMyMemoryState(appProcessInfo)
             return appProcessInfo.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
         }
 
-        @JvmStatic
-        fun findAll(data: String?, pattern: Pattern?): MutableList<String>? {
+                fun findAll(data: String?, pattern: Pattern?): MutableList<String>? {
             if (data == null) {
                 return null
             }
@@ -2542,8 +2350,7 @@ class Helpers {
             return result
         }
 
-        @JvmStatic
-        fun <T> concat(first: T, vararg rest: T): Array<T> {
+                fun <T> concat(first: T, vararg rest: T): Array<T> {
             @Suppress("UNCHECKED_CAST")
             var result = Arrays.copyOf(rest, rest.size + 1) as Array<T>
             System.arraycopy(result, 0, result, 1, rest.size)
@@ -2551,8 +2358,7 @@ class Helpers {
             return result
         }
 
-        @JvmStatic
-        fun <K, V> getKey(map: Map<K, V>?, value: V?): K? {
+                fun <K, V> getKey(map: Map<K, V>?, value: V?): K? {
             for (entry in map!!.entries) {
                 if (equals(entry.value, value)) {
                     return entry.key
@@ -2562,8 +2368,7 @@ class Helpers {
             return null
         }
 
-        @JvmStatic
-        fun <F, T> map(input: List<F>?, mapper: Mapper<F, T>?): MutableList<T>? {
+                fun <F, T> map(input: List<F>?, mapper: Mapper<F, T>?): MutableList<T>? {
             if (input == null) {
                 return null
             }
@@ -2577,8 +2382,7 @@ class Helpers {
             return result as MutableList<T>
         }
 
-        @JvmStatic
-        fun <T> move(array: Array<T>?, from: Int, to: Int) {
+                fun <T> move(array: Array<T>?, from: Int, to: Int) {
             if (from < 0 || to < 0) {
                 return
             }
@@ -2598,8 +2402,7 @@ class Helpers {
             array[to] = item
         }
 
-        @JvmStatic
-        fun compareToIgnoreCase(name1: String?, name2: String?): Int {
+                fun compareToIgnoreCase(name1: String?, name2: String?): Int {
             if (name1 == null && name2 == null) {
                 return 0
             }
@@ -2612,13 +2415,11 @@ class Helpers {
             return name1.compareTo(name2, ignoreCase = true)
         }
 
-        @JvmStatic
-        fun isNullOrEmpty(collection: Collection<*>?): Boolean {
+                fun isNullOrEmpty(collection: Collection<*>?): Boolean {
             return collection == null || collection.isEmpty()
         }
 
-        @JvmStatic
-        fun containsIgnoreCase(@NonNull collection: Collection<String>?, value: String?): Boolean {
+                fun containsIgnoreCase(@NonNull collection: Collection<String>?, value: String?): Boolean {
             if (value == null) {
                 return false
             }

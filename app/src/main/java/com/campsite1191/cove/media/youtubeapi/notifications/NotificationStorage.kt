@@ -174,8 +174,7 @@ internal object NotificationStorage : MediaServicePrefs.ProfileChangeListener {
         }
     }
 
-    @JvmStatic
-    fun setLike(up: Boolean) {
+        fun setLike(up: Boolean) {
         val channelId = ChannelGroupServiceImpl.cachedChannel?.channelId ?: return
         val notifications = ChannelGroupServiceImpl.getNotificationChannelGroup()
         val channel: ItemGroup.Item? = notifications.findItem(channelId)

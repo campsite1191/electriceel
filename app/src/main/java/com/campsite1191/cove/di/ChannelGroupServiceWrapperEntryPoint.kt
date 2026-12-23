@@ -18,8 +18,7 @@ interface ChannelGroupServiceWrapperEntryPoint {
     fun channelGroupService(): ChannelGroupServiceWrapper
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): ChannelGroupServiceWrapper =
+                fun from(context: Context?): ChannelGroupServiceWrapper =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, ChannelGroupServiceWrapperEntryPoint::class.java
             )

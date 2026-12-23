@@ -4,20 +4,19 @@ import com.campsite1191.cove.media.sabr.protos.misc.FormatId
 import com.campsite1191.cove.media.sabr.protos.videostreaming.MediaHeader
 
 open class Segment(
-    @JvmField val mediaHeader: MediaHeader,
-    @JvmField val formatId: FormatId,
-    @JvmField val isInitSegment: Boolean,
-    @JvmField val durationMs: Long,
-    @JvmField val startRange: Long,
-    @JvmField val sequenceNumber: Int,
-    @JvmField val contentLength: Long,
-    @JvmField val contentLengthEstimated: Boolean,
-    @JvmField val startMs: Long,
-    @JvmField val initializedFormat: SelectedFormat,
-    @JvmField val durationEstimated: Boolean,
-    @JvmField val discard: Boolean,
-    @JvmField val sequenceLmt: Long
+    val mediaHeader: MediaHeader,
+    val formatId: FormatId,
+    val isInitSegment: Boolean,
+    val durationMs: Long,
+    val startRange: Long,
+    val sequenceNumber: Int,
+    val contentLength: Long,
+    val contentLengthEstimated: Boolean,
+    val startMs: Long,
+    val initializedFormat: SelectedFormat,
+    val durationEstimated: Boolean,
+    val discard: Boolean,
+    val sequenceLmt: Long
 ) {
-    @JvmField
-    var receivedDataLength: Int = 0
+        var receivedDataLength: Int = 0
 }

@@ -18,8 +18,7 @@ interface HideContentDataEntryPoint {
     fun hideContentData(): HideContentData
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): HideContentData =
+                fun from(context: Context?): HideContentData =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, HideContentDataEntryPoint::class.java
             )

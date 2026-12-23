@@ -19,8 +19,7 @@ interface ChannelUploadsEntryPoint {
     fun channelUploadsPresenter(): ChannelUploadsPresenter
 
     companion object {
-        @JvmStatic
-        fun from(context: Context): ChannelUploadsPresenter =
+                fun from(context: Context): ChannelUploadsPresenter =
             EntryPointAccessors.fromApplication(context.applicationContext, ChannelUploadsEntryPoint::class.java)
                 .channelUploadsPresenter()
     }

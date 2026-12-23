@@ -18,8 +18,7 @@ interface ChannelGroupFilterDataEntryPoint {
     fun channelGroupFilterData(): ChannelGroupFilterData
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): ChannelGroupFilterData =
+                fun from(context: Context?): ChannelGroupFilterData =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, ChannelGroupFilterDataEntryPoint::class.java
             )

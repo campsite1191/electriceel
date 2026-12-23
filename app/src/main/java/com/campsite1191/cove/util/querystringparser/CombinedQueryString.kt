@@ -106,8 +106,7 @@ internal open class CombinedQueryString(url: String?) : UrlQueryString {
     }
 
     companion object {
-        @JvmStatic
-        fun parse(url: String?): UrlQueryString {
+                fun parse(url: String?): UrlQueryString {
             return CombinedQueryString(url)
         }
     }

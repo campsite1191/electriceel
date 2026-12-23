@@ -98,8 +98,7 @@ class RadioListPreferenceDialogFragment : LeanbackListPreferenceDialogFragment()
     }
 
     companion object {
-        @JvmStatic
-        fun newInstanceSingle(key: String?): RadioListPreferenceDialogFragment {
+                fun newInstanceSingle(key: String?): RadioListPreferenceDialogFragment {
             val args = Bundle(1)
             args.putString(ARG_KEY, key)
 

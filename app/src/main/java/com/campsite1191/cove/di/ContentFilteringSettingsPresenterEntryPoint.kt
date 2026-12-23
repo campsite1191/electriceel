@@ -18,8 +18,7 @@ interface ContentFilteringSettingsPresenterEntryPoint {
     fun contentFilteringSettingsPresenter(): ContentFilteringSettingsPresenter
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): ContentFilteringSettingsPresenter =
+                fun from(context: Context?): ContentFilteringSettingsPresenter =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext,
                 ContentFilteringSettingsPresenterEntryPoint::class.java

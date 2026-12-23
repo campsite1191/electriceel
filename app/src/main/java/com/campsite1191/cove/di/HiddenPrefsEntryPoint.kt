@@ -18,8 +18,7 @@ interface HiddenPrefsEntryPoint {
     fun hiddenPrefs(): HiddenPrefs
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): HiddenPrefs =
+                fun from(context: Context?): HiddenPrefs =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, HiddenPrefsEntryPoint::class.java
             )

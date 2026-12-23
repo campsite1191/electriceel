@@ -40,8 +40,7 @@ object TunnelingFallback {
     /**
      * @return whether it was on till now: a restart of the engine plays without it. Once off, a restart wouldn't change anything.
      */
-    @JvmStatic
-    fun turnOff(context: Context?): Boolean {
+        fun turnOff(context: Context?): Boolean {
         val wasOn = !isOff(context)
         off = true
 
@@ -52,14 +51,12 @@ object TunnelingFallback {
         return wasOn
     }
 
-    @JvmStatic
-    fun isOff(context: Context?): Boolean = off || isSuspended(context)
+        fun isOff(context: Context?): Boolean = off || isSuspended(context)
 
     /**
      * Off in every run, after it was turned off in RUNS_TO_SUSPEND of them: the setting still says on (see reset)
      */
-    @JvmStatic
-    fun isSuspended(context: Context?): Boolean =
+        fun isSuspended(context: Context?): Boolean =
         context != null && getPrefs(context).getBoolean(KEY_SUSPENDED, false)
 
     /**
@@ -68,8 +65,7 @@ object TunnelingFallback {
      * and the very next tunneled start froze (Y1D66CNW #1), the device's fourth freeze of the kind, with two more runs to go before it
      * was suspended again. When the user did it is kept (see #getSuspendedResetAt): only the decoder's name told it before.
      */
-    @JvmStatic
-    fun reset(context: Context) {
+        fun reset(context: Context) {
         off = false
         val prefs = getPrefs(context)
         // Set off and on, the second one finds it no longer suspended: the first one's time stays
@@ -87,8 +83,7 @@ object TunnelingFallback {
     /**
      * When the user last set the setting while it was suspended (see #reset), by the device's clock: -1 for never
      */
-    @JvmStatic
-    fun getSuspendedResetAt(context: Context?): Long =
+        fun getSuspendedResetAt(context: Context?): Long =
         if (context != null) getPrefs(context).getLong(KEY_RESET_AT, -1) else -1
 
     @Synchronized
@@ -117,8 +112,7 @@ object TunnelingFallback {
     /**
      * Another run, as the app's restart starts one
      */
-    @JvmStatic
-    @VisibleForTesting
+        @VisibleForTesting
     fun newRunForTesting() {
         off = false
         runId = Random().nextLong()
@@ -127,8 +121,7 @@ object TunnelingFallback {
     /**
      * As on a new install: never turned off, nor suspended and set again
      */
-    @JvmStatic
-    @VisibleForTesting
+        @VisibleForTesting
     fun clearForTesting(context: Context) {
         off = false
         getPrefs(context).edit().clear().apply()

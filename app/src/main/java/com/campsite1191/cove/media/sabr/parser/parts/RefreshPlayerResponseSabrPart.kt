@@ -1,8 +1,8 @@
 package com.campsite1191.cove.media.sabr.parser.parts
 
 open class RefreshPlayerResponseSabrPart(
-    @JvmField val reason: Reason,
-    @JvmField val reloadPlaybackToken: String?
+    val reason: Reason,
+    val reloadPlaybackToken: String?
 ) : SabrPart {
     enum class Reason {
         UNKNOWN,

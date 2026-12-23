@@ -74,8 +74,7 @@ internal class SettingsEnglishNames(english: Map<String, List<String>>) {
          */
         // Only reads strings in English, the default strings (values): in the app whatever its languages
         @SuppressLint("AppBundleLocaleChanges")
-        @JvmStatic
-        @Synchronized
+                @Synchronized
         fun create(context: Context): SettingsEnglishNames? {
             val resources = context.resources
             val locale = resources.configuration.locale

@@ -21,16 +21,14 @@ class MembersVideos private constructor() {
             }
         })
 
-        @JvmStatic
-        @Synchronized
+                @Synchronized
         fun add(videoId: String?) {
             if (videoId != null) {
                 sVideoIds.add(videoId)
             }
         }
 
-        @JvmStatic
-        @Synchronized
+                @Synchronized
         fun contains(videoId: String?): Boolean {
             return videoId != null && sVideoIds.contains(videoId)
         }
@@ -38,22 +36,19 @@ class MembersVideos private constructor() {
         /**
          * Only the channel's members watch it: its card or its metadata said so, or it's been found out
          */
-        @JvmStatic
-        fun isMembers(video: Video?): Boolean {
+                fun isMembers(video: Video?): Boolean {
             return video != null && (video.membersLabel != null || contains(video.videoId))
         }
 
         /**
          * Not to be played: the Members setting hides them (see MembersData.isHidingEverywhere)
          */
-        @JvmStatic
-        fun isHidden(context: Context?, video: Video?): Boolean {
+                fun isHidden(context: Context?, video: Video?): Boolean {
             return context != null && isMembers(video) && MembersDataEntryPoint.from(context).isHidingEverywhere()
         }
 
         @VisibleForTesting
-        @JvmStatic
-        @Synchronized
+                @Synchronized
         fun resetForTesting() {
             sVideoIds.clear()
         }

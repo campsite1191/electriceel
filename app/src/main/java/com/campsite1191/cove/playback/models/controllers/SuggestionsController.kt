@@ -1376,8 +1376,7 @@ open class SuggestionsController(
          * e.g. "HTTP 429 (www.youtube.com)" or "timed out (www.youtube.com)", not the IllegalStateException that carries it
          */
         @VisibleForTesting
-        @JvmStatic
-        fun describeMetadataError(error: Throwable): String {
+                fun describeMetadataError(error: Throwable): String {
             val description = ErrorMessages.describe(error)
 
             return description ?: error.javaClass.simpleName

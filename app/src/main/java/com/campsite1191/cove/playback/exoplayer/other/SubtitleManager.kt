@@ -40,10 +40,10 @@ class SubtitleManager(view: SubtitleView) : TextOutput, OnDataChange {
     }
 
     class SubtitleStyle @JvmOverloads constructor(
-        @JvmField val nameResId: Int,
-        @JvmField val subsColorResId: Int = -1,
-        @JvmField val backgroundColorResId: Int = -1,
-        @JvmField val captionStyle: Int = -1
+        val nameResId: Int,
+        val subsColorResId: Int = -1,
+        val backgroundColorResId: Int = -1,
+        val captionStyle: Int = -1
     ) {
         fun isSystem(): Boolean = subsColorResId == -1 && backgroundColorResId == -1 && captionStyle == -1
     }

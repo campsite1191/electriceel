@@ -16,8 +16,7 @@ import kotlin.math.sqrt
 object DeltaE {
     private val POW_25_7 = 25.0.pow(7)
 
-    @JvmStatic
-    fun between(color1: Int, color2: Int): Double = cie2000(lab(color1), lab(color2))
+        fun between(color1: Int, color2: Int): Double = cie2000(lab(color1), lab(color2))
 
     private fun lab(color: Int): DoubleArray {
         val lab = DoubleArray(3)
@@ -25,8 +24,7 @@ object DeltaE {
         return lab
     }
 
-    @JvmStatic
-    fun cie2000(lab1: DoubleArray, lab2: DoubleArray): Double {
+        fun cie2000(lab1: DoubleArray, lab2: DoubleArray): Double {
         val l1 = lab1[0]
         val a1 = lab1[1]
         val b1 = lab1[2]

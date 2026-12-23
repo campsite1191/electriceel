@@ -27,8 +27,7 @@ class OldVideoFilter {
          * @param sectionId the browse section the video is shown in (MediaGroup.TYPE_*)
          * @param info the second title of the card
          */
-        @JvmStatic
-        fun isHidden(context: Context, sectionId: Int, info: CharSequence?): Boolean {
+                fun isHidden(context: Context, sectionId: Int, info: CharSequence?): Boolean {
             val data = OldVideosDataEntryPoint.from(context)
 
             return data.isHidingEnabled(sectionId) && isOlderThan(info, data.getPeriodMonths())
@@ -38,8 +37,7 @@ class OldVideoFilter {
          * The section can be picked in the settings. History is left alone, and the local lists (e.g. the playback queue, the Unhide
          * section) are never filtered.
          */
-        @JvmStatic
-        fun isSupportedSection(sectionId: Int): Boolean {
+                fun isSupportedSection(sectionId: Int): Boolean {
             return when (sectionId) {
                 MediaGroup.TYPE_HISTORY,
                 MediaGroup.TYPE_SETTINGS,
@@ -54,8 +52,7 @@ class OldVideoFilter {
         /**
          * @return e.g. "3 months" or "1 year"
          */
-        @JvmStatic
-        fun getPeriodTitle(context: Context, months: Int): String {
+                fun getPeriodTitle(context: Context, months: Int): String {
             if (months % 12 == 0) {
                 return context.resources.getQuantityString(R.plurals.years, months / 12, (months / 12).toString())
             }
@@ -67,8 +64,7 @@ class OldVideoFilter {
          * YouTube rounds the age down (e.g. "1 year ago" lasts until the second year), so a video shown as the period old is hidden.
          * A month is 30 days: "4 weeks ago" stays with the 1 month period, "11 months ago" with the 1 year one.
          */
-        @JvmStatic
-        fun isOlderThan(info: CharSequence?, months: Int): Boolean {
+                fun isOlderThan(info: CharSequence?, months: Int): Boolean {
             val ageDays = getAgeDays(info)
 
             return ageDays != -1 && ageDays >= months * DAYS_IN_MONTH
@@ -77,8 +73,7 @@ class OldVideoFilter {
         /**
          * @return the age in days or -1 when the text has no relative date
          */
-        @JvmStatic
-        fun getAgeDays(info: CharSequence?): Int {
+                fun getAgeDays(info: CharSequence?): Int {
             if (info == null) {
                 return -1
             }

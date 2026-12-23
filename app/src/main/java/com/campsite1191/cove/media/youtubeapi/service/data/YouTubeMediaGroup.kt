@@ -23,8 +23,7 @@ class YouTubeMediaGroup(type: Int) : MediaGroup {
     // Every item, also the ones the Hide content filters left out, while some are (see getAllMediaItems)
     private var mAllMediaItems: List<MediaItem?>? = null
 
-    @JvmField
-    var mNextPageKey: String? = null
+        var mNextPageKey: String? = null
 
     private var mChannelUrl: String? = null
     private var mChannelId: String? = null
@@ -88,8 +87,7 @@ class YouTubeMediaGroup(type: Int) : MediaGroup {
     override val filteredVideoCount: Int get() = 0
 
     companion object {
-        @JvmStatic
-        fun from(browseResult: GridTab?, type: Int): MediaGroup? {
+                fun from(browseResult: GridTab?, type: Int): MediaGroup? {
             if (browseResult == null) {
                 return null
             }
@@ -97,8 +95,7 @@ class YouTubeMediaGroup(type: Int) : MediaGroup {
             return create(YouTubeMediaGroup(type), browseResult.getItemWrappers(), browseResult.getNextPageKey())
         }
 
-        @JvmStatic
-        fun from(continuation: GridTabContinuation?, reloadPageKey: String?, groupTitle: String?, groupType: Int): MediaGroup? {
+                fun from(continuation: GridTabContinuation?, reloadPageKey: String?, groupTitle: String?, groupType: Int): MediaGroup? {
             val baseGroup = YouTubeMediaGroup(groupType)
             baseGroup.mReloadPageKey = reloadPageKey
             val mediaGroup = from(continuation, baseGroup)
@@ -108,8 +105,7 @@ class YouTubeMediaGroup(type: Int) : MediaGroup {
             return mediaGroup
         }
 
-        @JvmStatic
-        fun from(continuation: GridTabContinuation?, baseGroup: MediaGroup?): MediaGroup? {
+                fun from(continuation: GridTabContinuation?, baseGroup: MediaGroup?): MediaGroup? {
             if (continuation == null || baseGroup == null) {
                 return null
             }
@@ -131,8 +127,7 @@ class YouTubeMediaGroup(type: Int) : MediaGroup {
             return create(newGroup, continuation.getItemWrappers(), continuation.getNextPageKey())
         }
 
-        @JvmStatic
-        fun from(continuation: WatchNextResultContinuation?, baseGroup: MediaGroup): MediaGroup? {
+                fun from(continuation: WatchNextResultContinuation?, baseGroup: MediaGroup): MediaGroup? {
             if (continuation == null) {
                 return null
             }
@@ -143,8 +138,7 @@ class YouTubeMediaGroup(type: Int) : MediaGroup {
             return create(newGroup, continuation.getItemWrappers(), continuation.getNextPageKey())
         }
 
-        @JvmStatic
-        fun from(section: Section?, type: Int): MediaGroup? {
+                fun from(section: Section?, type: Int): MediaGroup? {
             if (section == null) {
                 return null
             }
@@ -156,8 +150,7 @@ class YouTubeMediaGroup(type: Int) : MediaGroup {
             return create(youTubeMediaGroup, section.getItemWrappers(), section.getNextPageKey())
         }
 
-        @JvmStatic
-        fun from(chip: Chip?, type: Int): MediaGroup? {
+                fun from(chip: Chip?, type: Int): MediaGroup? {
             if (chip == null) {
                 return null
             }
@@ -169,8 +162,7 @@ class YouTubeMediaGroup(type: Int) : MediaGroup {
             return create(youTubeMediaGroup, null, chip.getReloadPageKey())
         }
 
-        @JvmStatic
-        fun from(continuation: SectionContinuation?, baseGroup: MediaGroup?): MediaGroup? {
+                fun from(continuation: SectionContinuation?, baseGroup: MediaGroup?): MediaGroup? {
             if (continuation == null || baseGroup == null) {
                 return null
             }
@@ -181,8 +173,7 @@ class YouTubeMediaGroup(type: Int) : MediaGroup {
             return create(newGroup, continuation.getItemWrappers(), continuation.getNextPageKey())
         }
 
-        @JvmStatic
-        fun from(searchResult: SearchResult?, type: Int): List<MediaGroup>? {
+                fun from(searchResult: SearchResult?, type: Int): List<MediaGroup>? {
             if (searchResult == null || searchResult.getSections() == null || searchResult.getSections()!!.isEmpty()) {
                 return null
             }
@@ -196,8 +187,7 @@ class YouTubeMediaGroup(type: Int) : MediaGroup {
             return result
         }
 
-        @JvmStatic
-        fun from(searchSection: SearchSection?, type: Int): MediaGroup? {
+                fun from(searchSection: SearchSection?, type: Int): MediaGroup? {
             if (searchSection == null) {
                 return null
             }
@@ -208,8 +198,7 @@ class YouTubeMediaGroup(type: Int) : MediaGroup {
             return create(baseGroup, searchSection.getItemWrappers(), searchSection.getNextPageKey())
         }
 
-        @JvmStatic
-        fun from(continuation: SearchResultContinuation?, baseGroup: MediaGroup?): MediaGroup? {
+                fun from(continuation: SearchResultContinuation?, baseGroup: MediaGroup?): MediaGroup? {
             if (continuation == null || baseGroup == null) {
                 return null
             }
@@ -220,8 +209,7 @@ class YouTubeMediaGroup(type: Int) : MediaGroup {
             return create(newGroup, continuation.getItemWrappers(), continuation.getNextPageKey())
         }
 
-        @JvmStatic
-        fun from(chip: Chip?): MediaGroup? {
+                fun from(chip: Chip?): MediaGroup? {
             if (chip == null) {
                 return null
             }
@@ -232,8 +220,7 @@ class YouTubeMediaGroup(type: Int) : MediaGroup {
             return create(youTubeMediaGroup, chip.getItemWrappers(), chip.getNextPageKey())
         }
 
-        @JvmStatic
-        fun from(section: SuggestedSection?): MediaGroup? {
+                fun from(section: SuggestedSection?): MediaGroup? {
             if (section == null) {
                 return null
             }
@@ -244,8 +231,7 @@ class YouTubeMediaGroup(type: Int) : MediaGroup {
             return create(youTubeMediaGroup, section.getItemWrappers(), section.getNextPageKey())
         }
 
-        @JvmStatic
-        fun from(sections: List<Section>?, type: Int): List<MediaGroup> {
+                fun from(sections: List<Section>?, type: Int): List<MediaGroup> {
             val result: MutableList<MediaGroup> = ArrayList()
 
             if (sections != null && sections.isNotEmpty()) {
@@ -264,8 +250,7 @@ class YouTubeMediaGroup(type: Int) : MediaGroup {
             return result
         }
 
-        @JvmStatic
-        fun fromTabs(tabs: List<GridTab>?, type: Int): MediaGroup {
+                fun fromTabs(tabs: List<GridTab>?, type: Int): MediaGroup {
             val youTubeMediaGroup = YouTubeMediaGroup(type)
 
             return create(youTubeMediaGroup, tabs)

@@ -14,8 +14,7 @@ internal data class PlayerExtractorCache(
     companion object {
         private const val FIELD_DELIM = "%FIELD%"
 
-        @JvmStatic
-        fun fromString(data: String): PlayerExtractorCache {
+                fun fromString(data: String): PlayerExtractorCache {
             val split = Helpers.split(data, FIELD_DELIM)
 
             val playerUrl = Helpers.parseStr(split, 0)

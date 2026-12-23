@@ -40,8 +40,7 @@ internal object KeptTokens {
     /**
      * The header made for the account, while it's fresh (see YouTubeSignInService#updateAuthHeaders)
      */
-    @JvmStatic
-    fun loadAuthHeader(refreshToken: String?): AuthHeader? {
+        fun loadAuthHeader(refreshToken: String?): AuthHeader? {
         refreshToken ?: return null
         val kept = load<KeptAuthHeader>(getData()?.keptAuthHeader) ?: return null
         val header = kept.header ?: return null
@@ -49,8 +48,7 @@ internal object KeptTokens {
         return if (kept.account == hash(refreshToken)) AuthHeader(header, kept.createdMs, kept.expiresMs).takeIf { it.isFresh() } else null
     }
 
-    @JvmStatic
-    fun storeAuthHeader(refreshToken: String?, authHeader: AuthHeader?) {
+        fun storeAuthHeader(refreshToken: String?, authHeader: AuthHeader?) {
         if (refreshToken == null || authHeader == null) {
             return
         }
@@ -61,8 +59,7 @@ internal object KeptTokens {
     /**
      * E.g. a request with it got 401: the next run doesn't take it. Only when it's the one kept.
      */
-    @JvmStatic
-    fun clearAuthHeader(header: String) {
+        fun clearAuthHeader(header: String) {
         val data = getData() ?: return
 
         if (load<KeptAuthHeader>(data.keptAuthHeader)?.header == header) {
@@ -100,8 +97,7 @@ internal object KeptTokens {
      * Of visitor data (url-encoded base64 of a protobuf): its first field, the visitor's id. The data of the same visitor changes with
      * each page (its other fields have the time), the id doesn't. Null when it's not visitor data.
      */
-    @JvmStatic
-    fun visitorIdOf(visitorData: String?): String? {
+        fun visitorIdOf(visitorData: String?): String? {
         visitorData ?: return null
 
         val base64 = visitorData.replace("%3D", "=").replace("%2B", "+").replace("%2F", "/").replace('-', '+').replace('_', '/')

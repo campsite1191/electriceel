@@ -13,8 +13,8 @@ import com.campsite1191.cove.media.sabr.parser.adapter.SabrMatroskaAdapter
 /** Holds information about a snapshot of a single {@link Representation}. */
 class RepresentationHolder internal constructor(
     internal val periodDurationUs: Long,
-    @JvmField val representation: Representation,
-    @JvmField internal val extractorWrapper: ChunkExtractorWrapper?
+    val representation: Representation,
+    internal val extractorWrapper: ChunkExtractorWrapper?
 ) {
 
     /* package */

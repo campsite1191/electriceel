@@ -80,8 +80,7 @@ internal object PlaylistItemInfo {
      * the user's own key, else the player). When the lookup fails, it's done again when the playlist is opened (see [refresh]).
      * On the caller's thread: it waits for the request.
      */
-    @JvmStatic
-    fun withPublishDate(item: Item): Item {
+        fun withPublishDate(item: Item): Item {
         val videoId = item.videoId ?: return item
         val details = lookUp(listOf(videoId), listOf(videoId))[videoId]
 

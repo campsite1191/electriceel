@@ -136,8 +136,7 @@ internal data class ItemGroupImpl(
     }
 
     companion object {
-        @JvmStatic
-        fun fromString(spec: String?): ItemGroup? {
+                fun fromString(spec: String?): ItemGroup? {
             if (spec == null)
                 return null
 
@@ -159,35 +158,30 @@ internal data class ItemGroupImpl(
          * renamed group has its old title's id, a new group of that title gets the title's next id, never replacing it.
          * @param groupOf the group that has an id now, if any
          */
-        @JvmStatic
-        fun subscriptionGroupId(title: String, groupOf: (String) -> ItemGroup?): String =
+                fun subscriptionGroupId(title: String, groupOf: (String) -> ItemGroup?): String =
             titleId(SUBSCRIPTION_GROUP_PREFIX, "subscription-group", title, groupOf)
 
         /**
          * A playlist group's id without a YouTube playlist, from its title (see subscriptionGroupId)
          */
-        @JvmStatic
-        fun playlistGroupId(title: String, groupOf: (String) -> ItemGroup?): String =
+                fun playlistGroupId(title: String, groupOf: (String) -> ItemGroup?): String =
             titleId(PLAYLIST_GROUP_PREFIX, "playlist-group", title, groupOf)
 
         /**
          * The id of a playlist of this device that was a copy of the YouTube playlist of the id (see PlaylistGroupServiceImpl):
          * the same on every device, so a copy synced from another is that one
          */
-        @JvmStatic
-        fun playlistCopyId(youTubePlaylistId: String): String = PLAYLIST_GROUP_PREFIX + hash("playlist-copy\n$youTubePlaylistId")
+                fun playlistCopyId(youTubePlaylistId: String): String = PLAYLIST_GROUP_PREFIX + hash("playlist-copy\n$youTubePlaylistId")
 
         /**
          * Made from a title (see subscriptionGroupId), not a random one: a random id has letters and digits only
          */
-        @JvmStatic
-        fun isTitleId(id: String?): Boolean = id != null && (id.startsWith(SUBSCRIPTION_GROUP_PREFIX) || id.startsWith(PLAYLIST_GROUP_PREFIX))
+                fun isTitleId(id: String?): Boolean = id != null && (id.startsWith(SUBSCRIPTION_GROUP_PREFIX) || id.startsWith(PLAYLIST_GROUP_PREFIX))
 
         /**
          * A playlist kept on this device made from its title (see playlistGroupId). YouTube's playlist ids never start so.
          */
-        @JvmStatic
-        fun isPlaylistTitleId(id: String?): Boolean = id != null && id.startsWith(PLAYLIST_GROUP_PREFIX)
+                fun isPlaylistTitleId(id: String?): Boolean = id != null && id.startsWith(PLAYLIST_GROUP_PREFIX)
 
         /**
          * Each group but the kept ones with the id its title makes, its former id kept as an alias; two of one title become one,
@@ -237,14 +231,12 @@ internal data class ItemGroupImpl(
         /**
          * The ids it had before its id came from its title
          */
-        @JvmStatic
-        fun aliasesOf(group: ItemGroup?): List<String> = (group as? ItemGroupImpl)?.aliases ?: emptyList()
+                fun aliasesOf(group: ItemGroup?): List<String> = (group as? ItemGroupImpl)?.aliases ?: emptyList()
 
         /**
          * It has the id, now or before its id came from its title
          */
-        @JvmStatic
-        fun hasId(group: ItemGroup, id: String?): Boolean = id != null && (group.id == id || aliasesOf(group).contains(id))
+                fun hasId(group: ItemGroup, id: String?): Boolean = id != null && (group.id == id || aliasesOf(group).contains(id))
 
         /**
          * The title's first id that no group of another title has
@@ -269,8 +261,7 @@ internal data class ItemGroupImpl(
             return digest.take(8).joinToString("") { "%02x".format(it) }
         }
 
-        @JvmStatic
-        fun fromMetadata(metadata: ItemMetadata): ItemGroup? {
+                fun fromMetadata(metadata: ItemMetadata): ItemGroup? {
             val playlistId = metadata.playlistId
             val title = metadata.title
             if (playlistId == null || title == null)

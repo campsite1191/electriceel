@@ -7,18 +7,17 @@ import com.campsite1191.cove.media.sabr.protos.videostreaming.StreamerContext.Cl
  * another one when they expire, about 6 h in (see SabrManifest#requestSessionRefresh).
  */
 class SabrSession(
-    @JvmField val serverAbrStreamingUrl: String,
-    @JvmField val videoPlaybackUstreamerConfig: String,
-    @JvmField val `poToken`: String?,
+    val serverAbrStreamingUrl: String,
+    val videoPlaybackUstreamerConfig: String,
+    val `poToken`: String?,
     /**
      * Of the client the player response was asked of: another client's session doesn't go with the stream's requests
      */
-    @JvmField val clientInfo: ClientInfo,
+    val clientInfo: ClientInfo,
     itags: Set<Int>
 ) {
     /**
      * Of the player response's formats: the stream's are to be among them
      */
-    @JvmField
-    val itags: Set<Int> = itags.toSet()
+        val itags: Set<Int> = itags.toSet()
 }

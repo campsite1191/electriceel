@@ -48,10 +48,10 @@ class AppPreferenceManager @JvmOverloads constructor(
     private val built = LinkedHashMap<OptionCategory, Preference>()
 
     class ListPreferenceData @JvmOverloads constructor(
-        @JvmField val entries: Array<CharSequence?>,
-        @JvmField val values: Array<CharSequence?>,
-        @JvmField val defaultValue: String?,
-        @JvmField val defaultValues: Set<String>? = null
+        val entries: Array<CharSequence?>,
+        val values: Array<CharSequence?>,
+        val defaultValue: String?,
+        val defaultValues: Set<String>? = null
     )
 
     init {

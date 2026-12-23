@@ -171,8 +171,7 @@ class TrackingService private constructor() {
         private const val HISTORY_RENEW_MS = 30 * 60_000L
         private var sInstance: TrackingService? = null
 
-        @JvmStatic
-        fun instance(): TrackingService {
+                fun instance(): TrackingService {
             if (sInstance == null) {
                 sInstance = TrackingService()
             }

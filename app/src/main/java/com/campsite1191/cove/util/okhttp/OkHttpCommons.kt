@@ -84,8 +84,7 @@ internal class OkHttpCommons private constructor() {
             CipherSuite.TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA
         )
 
-        @JvmStatic
-        private fun setupConnectionParams(okBuilder: OkHttpClient.Builder) {
+                private fun setupConnectionParams(okBuilder: OkHttpClient.Builder) {
             // Setup default timeout
             // https://stackoverflow.com/questions/39219094/sockettimeoutexception-in-retrofit
             okBuilder.connectTimeout(CONNECT_TIMEOUT_MS, TimeUnit.MILLISECONDS)
@@ -104,8 +103,7 @@ internal class OkHttpCommons private constructor() {
         /**
          * Fixing SSL handshake timed out (probably provider issues in some countries)
          */
-        @JvmStatic
-        private fun setupConnectionFix(okBuilder: OkHttpClient.Builder) {
+                private fun setupConnectionFix(okBuilder: OkHttpClient.Builder) {
             // Alter cipher list to create unique TLS fingerprint
             val cs = ConnectionSpec.Builder(ConnectionSpec.MODERN_TLS)
                 .cipherSuites(*APPROVED_CIPHER_SUITES)
@@ -116,8 +114,7 @@ internal class OkHttpCommons private constructor() {
         /**
          * Fixing SSL handshake timed out (probably provider issues in some countries)
          */
-        @JvmStatic
-        private fun setupConnectionFixOrigin(okBuilder: OkHttpClient.Builder) {
+                private fun setupConnectionFixOrigin(okBuilder: OkHttpClient.Builder) {
             // TLS 1.2 not supported on pre Lollipop (fallback to TLS 1.0)
             // Note, TLS 1.0 doesn't have SNI support. So, fix should work.
             if (Build.VERSION.SDK_INT <= 19) {
@@ -135,8 +132,7 @@ internal class OkHttpCommons private constructor() {
             okBuilder.connectionSpecs(listOf(cs))
         }
 
-        @JvmStatic
-        @Suppress("DEPRECATION", "DEPRECATION_ERROR")
+                @Suppress("DEPRECATION", "DEPRECATION_ERROR")
         private fun enableTls12OnPreLollipop(builder: OkHttpClient.Builder): OkHttpClient.Builder {
             // if (Build.VERSION.SDK_INT >= 16 && Build.VERSION.SDK_INT < 22) {
             //    return custom builder;
@@ -164,8 +160,7 @@ internal class OkHttpCommons private constructor() {
             return builder
         }
 
-        @JvmStatic
-        private fun enableTls12OnPreLollipop2(builder: OkHttpClient.Builder): OkHttpClient.Builder {
+                private fun enableTls12OnPreLollipop2(builder: OkHttpClient.Builder): OkHttpClient.Builder {
             // if (Build.VERSION.SDK_INT >= 16 && Build.VERSION.SDK_INT < 22) {
             //    return custom builder;
             // }
@@ -208,8 +203,7 @@ internal class OkHttpCommons private constructor() {
          * Setting testMode configuration. If set as testMode, the connection will skip certification check<br></br>
          * The error: CertPathValidatorException: Trust anchor for certification path not found
          */
-        @JvmStatic
-        private fun configureToIgnoreCertificate(builder: OkHttpClient.Builder) {
+                private fun configureToIgnoreCertificate(builder: OkHttpClient.Builder) {
             if (Build.VERSION.SDK_INT > 24) { // up to Android 7.0 (NOTE: 7.1 works fine)
                 return
             }
@@ -248,8 +242,7 @@ internal class OkHttpCommons private constructor() {
             }
         }
 
-        @JvmStatic
-        fun setupBuilder(okBuilder: OkHttpClient.Builder): OkHttpClient.Builder {
+                fun setupBuilder(okBuilder: OkHttpClient.Builder): OkHttpClient.Builder {
             setupConnectionFix(okBuilder)
             setupConnectionParams(okBuilder)
             setupProxy(okBuilder)
@@ -267,8 +260,7 @@ internal class OkHttpCommons private constructor() {
         /**
          * The proxy in the settings, when it's on and has a server. None is set otherwise: the system's proxy applies, as before.
          */
-        @JvmStatic
-        fun setupProxy(okBuilder: OkHttpClient.Builder) {
+                fun setupProxy(okBuilder: OkHttpClient.Builder) {
             val config = ProxySettings.config
 
             if (!config.isUsable) {
@@ -283,8 +275,7 @@ internal class OkHttpCommons private constructor() {
             okBuilder.proxyAuthenticator(ProxyAuthenticator())
         }
 
-        @JvmStatic
-        private fun disableCache(okBuilder: OkHttpClient.Builder) {
+                private fun disableCache(okBuilder: OkHttpClient.Builder) {
             // Disable cache (could help with dlfree error on Eltex)
             // Spoiler: no this won't help with dlfree error on Eltex
             okBuilder.cache(null)
@@ -293,28 +284,24 @@ internal class OkHttpCommons private constructor() {
         /**
          * Disposing an Coroutines task cancels its calls (see RequestScope)
          */
-        @JvmStatic
-        private fun enableRequestScope(builder: OkHttpClient.Builder) {
+                private fun enableRequestScope(builder: OkHttpClient.Builder) {
             builder.addInterceptor(RequestScopeInterceptor())
         }
 
         /**
          * Checks that response is compressed and do uncompress if needed.
          */
-        @JvmStatic
-        private fun enableDecompression(builder: OkHttpClient.Builder) {
+                private fun enableDecompression(builder: OkHttpClient.Builder) {
             // Add gzip/deflate/br support
             // builder.addInterceptor(BrotliInterceptor.INSTANCE);
             builder.addInterceptor(UnzippingInterceptor())
         }
 
-        @JvmStatic
-        private fun enableRateLimiter(builder: OkHttpClient.Builder) {
+                private fun enableRateLimiter(builder: OkHttpClient.Builder) {
             builder.addInterceptor(RateLimitInterceptor())
         }
 
-        @JvmStatic
-        private fun debugSetup(okBuilder: OkHttpClient.Builder) {
+                private fun debugSetup(okBuilder: OkHttpClient.Builder) {
             if (BuildConfig.DEBUG && enableLogging) {
                 // Profiler could cause OutOfMemoryError when testing.
                 // Also outputs to logcat tons of info.
@@ -326,13 +313,11 @@ internal class OkHttpCommons private constructor() {
             }
         }
 
-        @JvmStatic
-        private fun addProfiler(okBuilder: OkHttpClient.Builder) {
+                private fun addProfiler(okBuilder: OkHttpClient.Builder) {
             okBuilder.addInterceptor(OkHttpProfilerInterceptor())
         }
 
-        @JvmStatic
-        private fun addLogger(okBuilder: OkHttpClient.Builder) {
+                private fun addLogger(okBuilder: OkHttpClient.Builder) {
             val logging = HttpLoggingInterceptor()
             logging.level = HttpLoggingInterceptor.Level.BODY
             okBuilder.addInterceptor(logging)

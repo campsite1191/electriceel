@@ -18,8 +18,7 @@ interface SectionFilterSettingsPresenterEntryPoint {
     fun sectionFilterSettingsPresenter(): SectionFilterSettingsPresenter
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): SectionFilterSettingsPresenter =
+                fun from(context: Context?): SectionFilterSettingsPresenter =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext,
                 SectionFilterSettingsPresenterEntryPoint::class.java

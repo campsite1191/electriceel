@@ -281,8 +281,7 @@ class ShortsDateManager @Inject constructor(@ApplicationContext context: Context
          * The date goes after the channel or the views, before the handle that ends the line (e.g. "Channel • 3 days ago • @handle"),
          * so a narrow card still shows it
          */
-        @JvmStatic
-        fun addDate(secondTitle: CharSequence?, date: CharSequence): CharSequence {
+                fun addDate(secondTitle: CharSequence?, date: CharSequence): CharSequence {
             val title = secondTitle ?: return date
 
             if (TextUtils.isEmpty(title)) {
@@ -307,8 +306,7 @@ class ShortsDateManager @Inject constructor(@ApplicationContext context: Context
         /**
          * The age as YouTube shows it on the other cards (e.g. "3 days ago"): rounded down, a month is 30 days
          */
-        @JvmStatic
-        fun getDateText(context: Context, publishedMs: Long, nowMs: Long): String {
+                fun getDateText(context: Context, publishedMs: Long, nowMs: Long): String {
             val ageMs = Math.max(0L, nowMs - publishedMs)
             val days = ageMs / DAY_MS
 

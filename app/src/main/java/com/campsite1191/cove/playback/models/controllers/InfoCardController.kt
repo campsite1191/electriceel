@@ -304,8 +304,7 @@ class InfoCardController : BasePlayerController(), OnDataChange {
         /**
          * The cards that can be shown and opened: a known kind, with where they go and a teaser at a time
          */
-        @JvmStatic
-        fun filterCards(@Nullable items: List<InfoCardItem>?): List<InfoCardItem> {
+                fun filterCards(@Nullable items: List<InfoCardItem>?): List<InfoCardItem> {
             val result = ArrayList<InfoCardItem>()
 
             if (items == null) {
@@ -333,8 +332,7 @@ class InfoCardController : BasePlayerController(), OnDataChange {
          * The card as a suggestion would be: a video (in its playlist), a playlist page or a channel
          */
         @Nullable
-        @JvmStatic
-        fun toVideo(item: InfoCardItem): Video? {
+                fun toVideo(item: InfoCardItem): Video? {
             val video = Video()
             video.title = item.title
             video.cardImageUrl = item.imageUrl

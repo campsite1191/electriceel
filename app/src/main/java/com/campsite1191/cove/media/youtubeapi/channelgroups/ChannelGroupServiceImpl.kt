@@ -227,8 +227,7 @@ internal object ChannelGroupServiceImpl : MediaServicePrefs.ProfileChangeListene
         }
     }
 
-    @JvmStatic
-    fun subscribe(subscribe: Boolean, channelId: String, title: String?, iconUrl: String?) {
+        fun subscribe(subscribe: Boolean, channelId: String, title: String?, iconUrl: String?) {
         val group: ItemGroup = getSubscribedChannelGroup()
 
         if (subscribe) {

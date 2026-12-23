@@ -43,14 +43,12 @@ class Video {
     @JvmField
     var title: String? = null
 
-    @JvmField
-    var deArrowTitle: String? = null
+        var deArrowTitle: String? = null
 
     /**
      * The title as its channel wrote it, untranslated (see UnlocalizedTitleProcessor). DeArrow's title goes before it.
      */
-    @JvmField
-    var unlocalizedTitle: String? = null
+        var unlocalizedTitle: String? = null
 
     @JvmField
     var secondTitle: CharSequence? = null
@@ -58,261 +56,191 @@ class Video {
     private var mMetadataTitle: String? = null
     private var mMetadataSecondTitle: CharSequence? = null
 
-    @JvmField
-    var description: String? = null
+        var description: String? = null
 
-    @JvmField
-    var category: String? = null
+        var category: String? = null
 
-    @JvmField
-    var itemType = -1
+        var itemType = -1
 
-    @JvmField
-    var channelId: String? = null
+        var channelId: String? = null
 
-    @JvmField
-    var channelHandle: String? = null
+        var channelHandle: String? = null
 
-    @JvmField
-    var aiMarkList = -1 // AiSListFilterData.LIST_* the channel is marked for, or -1
+        var aiMarkList = -1 // AiSListFilterData.LIST_* the channel is marked for, or -1
 
-    @JvmField
-    var isCollaboration = false // marked as a collaboration (see CollaborationManager)
+        var isCollaboration = false // marked as a collaboration (see CollaborationManager)
 
-    @JvmField
-    var isInWatchLater = false // marked as in Watch later (see WatchLaterManager)
+        var isInWatchLater = false // marked as in Watch later (see WatchLaterManager)
 
-    @JvmField
-    var isShowMarked = false // marked as a show (see ShowsData)
+        var isShowMarked = false // marked as a show (see ShowsData)
 
-    @JvmField
-    var isMembersMarked = false // marked as a video only the channel's members watch (see MembersData)
+        var isMembersMarked = false // marked as a video only the channel's members watch (see MembersData)
 
-    @JvmField
-    var isStreamedMarked = false // marked as a live stream that ended (see StreamedData)
+        var isStreamedMarked = false // marked as a live stream that ended (see StreamedData)
 
-    @JvmField
-    var isLiveMarked = false // marked as a stream that's live now (see StreamedData)
+        var isLiveMarked = false // marked as a stream that's live now (see StreamedData)
 
-    @JvmField
-    var isTopChannelMarked = false // marked as a channel of a row of channels (see TopChannelsData)
+        var isTopChannelMarked = false // marked as a channel of a row of channels (see TopChannelsData)
 
-    @JvmField
-    var isExploreTopicMarked = false // marked as a topic of a row of topics (see ExploreTopicsData)
+        var isExploreTopicMarked = false // marked as a topic of a row of topics (see ExploreTopicsData)
 
-    @JvmField
-    var categoryMarks = 0 // the categories marked in Home, bits by the index of the filter (see CategoryFilterData)
+        var categoryMarks = 0 // the categories marked in Home, bits by the index of the filter (see CategoryFilterData)
 
-    @JvmField
-    var isDateAdded = false // the date of a short is in the second title (see ShortsDateManager)
+        var isDateAdded = false // the date of a short is in the second title (see ShortsDateManager)
 
-    @JvmField
-    var videoId: String? = null
+        var videoId: String? = null
 
     @JvmField
     var playlistId: String? = null
 
-    @JvmField
-    var remotePlaylistId: String? = null
+        var remotePlaylistId: String? = null
 
-    @JvmField
-    var playlistIndex = -1
+        var playlistIndex = -1
 
-    @JvmField
-    var playlistParams: String? = null
+        var playlistParams: String? = null
 
     @JvmField
     var reloadPageKey: String? = null
 
-    @JvmField
-    var bgImageUrl: String? = null
+        var bgImageUrl: String? = null
 
     @JvmField
     var cardImageUrl: String? = null
 
-    @JvmField
-    var altCardImageUrl: String? = null
+        var altCardImageUrl: String? = null
 
     @JvmField
     var author: String? = null
 
-    @JvmField
-    var badge: String? = null
+        var badge: String? = null
 
     /**
      * The channel has YouTube's verified badge (the check after its name), once the metadata is synced
      */
-    @JvmField
-    var isVerified = false
+        var isVerified = false
 
-    @JvmField
-    var previewUrl: String? = null
+        var previewUrl: String? = null
 
-    @JvmField
-    var percentWatched = -1f
+        var percentWatched = -1f
 
-    @JvmField
-    var startTimeSeconds = 0
+        var startTimeSeconds = 0
 
-    @JvmField
-    var mediaItem: MediaItem? = null
+        var mediaItem: MediaItem? = null
 
-    @JvmField
-    var nextMediaItem: MediaItem? = null
+        var nextMediaItem: MediaItem? = null
 
-    @JvmField
-    var shuffleMediaItem: MediaItem? = null
+        var shuffleMediaItem: MediaItem? = null
 
-    @JvmField
-    var playlistInfo: PlaylistInfo? = null
+        var playlistInfo: PlaylistInfo? = null
 
-    @JvmField
-    var hasNewContent = false
+        var hasNewContent = false
 
-    @JvmField
-    var isLive = false
+        var isLive = false
 
-    @JvmField
-    var isUpcoming = false
+        var isUpcoming = false
 
-    @JvmField
-    var isUnplayable = false
+        var isUnplayable = false
 
-    @JvmField
-    var isShorts = false
+        var isShorts = false
 
-    @JvmField
-    var isChapter = false
+        var isChapter = false
 
-    @JvmField
-    var isMovie = false
+        var isMovie = false
 
-    @JvmField
-    var isShow = false // a show (podcast) of episodes, see MediaItem.isShow()
+        var isShow = false // a show (podcast) of episodes, see MediaItem.isShow()
 
     /**
      * Only the channel's members watch it: the label of its badge ("Members only", "Members first", translated), empty without one, null
      * for any other video (see MediaItem.getMembersLabel)
      */
-    @JvmField
-    var membersLabel: String? = null
+        var membersLabel: String? = null
 
     /**
      * The tab of a channel's page it opens (e.g. "Videos" at the end of the page), one of MediaItem.CHANNEL_TAB_*
      * (see MediaItem.getChannelTab)
      */
-    @JvmField
-    var channelTab = 0
+        var channelTab = 0
 
-    @JvmField
-    var isSubscribed = false
+        var isSubscribed = false
 
-    @JvmField
-    var isRemote = false
+        var isRemote = false
 
-    @JvmField
-    var groupPosition = -1 // group position in multi-grid fragments
+        var groupPosition = -1 // group position in multi-grid fragments
 
-    @JvmField
-    var clickTrackingParams: String? = null
+        var clickTrackingParams: String? = null
 
-    @JvmField
-    var isSynced = false
+        var isSynced = false
 
-    @JvmField
-    val timestamp: Long = System.currentTimeMillis()
+        val timestamp: Long = System.currentTimeMillis()
 
-    @JvmField
-    var sectionId = -1
+        var sectionId = -1
 
-    @JvmField
-    var channelGroupId: String? = null
+        var channelGroupId: String? = null
 
-    @JvmField
-    var startTimeMs = 0L
+        var startTimeMs = 0L
 
-    @JvmField
-    var pendingPosMs = 0L
+        var pendingPosMs = 0L
 
-    @JvmField
-    var fromQueue = false
+        var fromQueue = false
 
     /**
      * Added to the playback queue (Add to queue, Play next, the phone's queue, a link's add_to_queue) and not played yet: Close and
      * Pause after each video go on with it. Not a video played before, which the queue keeps too (e.g. the next one after Previous):
      * fromQueue only says it's in the queue already.
      */
-    @JvmField
-    var isQueued = false
+        var isQueued = false
 
-    @JvmField
-    var fromCrashRestorer = false
+        var fromCrashRestorer = false
 
     /**
      * Opened again by a reload (e.g. ErrorFixerController's): it stays where it was, even near its end (see VideoStateController)
      */
-    @JvmField
-    var fromReload = false
+        var fromReload = false
 
-    @JvmField
-    var isPending = false
+        var isPending = false
 
-    @JvmField
-    var finishOnEnded = false
+        var finishOnEnded = false
 
-    @JvmField
-    var incognito = false
+        var incognito = false
 
-    @JvmField
-    var likeCount: String? = null
+        var likeCount: String? = null
 
-    @JvmField
-    var dislikeCount: String? = null
+        var dislikeCount: String? = null
 
     /**
      * As YouTube words it ("212", "1.1K"), null when it doesn't tell it (see MediaItemMetadata#getCommentCount)
      */
-    @JvmField
-    var commentCount: String? = null
+        var commentCount: String? = null
 
-    @JvmField
-    var subscriberCount: String? = null
+        var subscriberCount: String? = null
 
-    @JvmField
-    var volume = 1.0f
+        var volume = 1.0f
 
-    @JvmField
-    var deArrowProcessed = false
+        var deArrowProcessed = false
 
     /**
      * Its own, not DeArrow's flag: DeArrow goes first and marked every video, so with DeArrow on no title was looked up
      */
-    @JvmField
-    var unlocalizedTitleProcessed = false
+        var unlocalizedTitleProcessed = false
 
-    @JvmField
-    var isLiveEnd = false
+        var isLiveEnd = false
 
-    @JvmField
-    var isShuffled = false
+        var isShuffled = false
 
-    @JvmField
-    var searchQuery: String? = null
+        var searchQuery: String? = null
 
     private var mStartSegmentNum = 0
     private var mLiveDurationMs = -1L
     private var mDurationMs = -1L
     private var mGroup: WeakReference<VideoGroup>? = null // Memory leak fix. Used to get next page when scrolling.
 
-    @JvmField
-    var notificationStates: List<NotificationState>? = null
+        var notificationStates: List<NotificationState>? = null
 
     /**
      * The channels of a collaboration, the uploader's first, as channel items (see from(Collaborator)). Empty for one channel's video.
      * Once the metadata is synced.
      */
-    @JvmField
-    var collaborators: List<Video> = emptyList()
+        var collaborators: List<Video> = emptyList()
 
     /**
      * The video is a collaboration of channels (see collaborators)
@@ -997,8 +925,7 @@ class Video {
         private const val BLACK_PLACEHOLDER_URL = "https://via.placeholder.com/1280x720/000000/000000"
         private const val PLAYLIST_CHANNEL_ID_PREFIX = "VL" // a playlist page is opened as a channel "VL<playlist id>"
 
-        @JvmStatic
-        fun from(item: MediaItem?): Video? {
+                fun from(item: MediaItem?): Video? {
             if (item == null) {
                 return null
             }
@@ -1042,8 +969,7 @@ class Video {
             return video
         }
 
-        @JvmStatic
-        fun from(item: Video): Video {
+                fun from(item: Video): Video {
             val video = Video()
 
             video.id = item.id
@@ -1089,15 +1015,13 @@ class Video {
             return video
         }
 
-        @JvmStatic
-        fun from(videoId: String?): Video {
+                fun from(videoId: String?): Video {
             val video = Video()
             video.videoId = videoId
             return video
         }
 
-        @JvmStatic
-        fun from(chapter: ChapterItem): Video {
+                fun from(chapter: ChapterItem): Video {
             val video = Video()
             video.isChapter = true
             video.title = chapter.title
@@ -1107,8 +1031,7 @@ class Video {
             return video
         }
 
-        @JvmStatic
-        fun from(group: ItemGroup): Video {
+                fun from(group: ItemGroup): Video {
             val video = Video()
             video.title = group.title
             video.cardImageUrl = group.iconUrl
@@ -1116,8 +1039,7 @@ class Video {
             return video
         }
 
-        @JvmStatic
-        fun from(channel: ItemGroup.Item): Video {
+                fun from(channel: ItemGroup.Item): Video {
             val video = Video()
             video.title = channel.title
             video.cardImageUrl = channel.iconUrl
@@ -1128,8 +1050,7 @@ class Video {
         /**
          * A channel of a collaboration, as a channel item: blocked, subscribed to and opened as one (see CollaboratorsPresenter)
          */
-        @JvmStatic
-        fun from(collaborator: Collaborator): Video {
+                fun from(collaborator: Collaborator): Video {
             val video = Video()
             video.channelId = collaborator.channelId
             video.title = collaborator.title
@@ -1141,8 +1062,7 @@ class Video {
             return video
         }
 
-        @JvmStatic
-        fun printDebugInfo(context: Context?, item: Video) {
+                fun printDebugInfo(context: Context?, item: Video) {
             MessageHelpers.showLongMessage(
                 context,
                 String.format(
@@ -1152,8 +1072,7 @@ class Video {
             )
         }
 
-        @JvmStatic
-        fun equals(video1: Video?, video2: Video?): Boolean {
+                fun equals(video1: Video?, video2: Video?): Boolean {
             if (video1 == null) {
                 return false
             }
@@ -1161,11 +1080,9 @@ class Video {
             return video1 == video2
         }
 
-        @JvmStatic
-        fun isEmpty(video: Video?): Boolean = video == null || video.videoId == null
+                fun isEmpty(video: Video?): Boolean = video == null || video.videoId == null
 
-        @JvmStatic
-        fun findVideosByAuthor(group: VideoGroup?, author: String?): List<Video> {
+                fun findVideosByAuthor(group: VideoGroup?, author: String?): List<Video> {
             val result = ArrayList<Video>()
 
             if (group != null) {
@@ -1179,8 +1096,7 @@ class Video {
             return result
         }
 
-        @JvmStatic
-        fun fromString(spec: String?): Video? {
+                fun fromString(spec: String?): Video? {
             if (spec == null) {
                 return null
             }
@@ -1291,8 +1207,7 @@ class Video {
         /**
          * As channel items (see from(Collaborator)). Empty for one channel's video.
          */
-        @JvmStatic
-        fun fromCollaborators(collaborators: List<Collaborator>?): List<Video> {
+                fun fromCollaborators(collaborators: List<Collaborator>?): List<Video> {
             if (collaborators == null || collaborators.size < 2) {
                 return emptyList()
             }
@@ -1311,8 +1226,7 @@ class Video {
         /**
          * The type (MediaGroup.TYPE_*) of Home or of a section loaded by the same API
          */
-        @JvmStatic
-        fun isHomeLikeType(type: Int): Boolean =
+                fun isHomeLikeType(type: Int): Boolean =
             type == MediaGroup.TYPE_HOME || type == MediaGroup.TYPE_GAMING || type == MediaGroup.TYPE_MUSIC ||
                     type == MediaGroup.TYPE_NEWS || type == MediaGroup.TYPE_SPORTS || type == MediaGroup.TYPE_LIVE ||
                     type == MediaGroup.TYPE_MOVIES

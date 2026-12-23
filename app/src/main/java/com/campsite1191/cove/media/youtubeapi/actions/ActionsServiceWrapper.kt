@@ -8,8 +8,7 @@ import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServicePrefs
 
 class ActionsServiceWrapper private constructor() : ActionsService(), MediaServicePrefs.ProfileChangeListener {
     @VisibleForTesting
-    @JvmField
-    internal val mRecentRatings: RecentRatings = RecentRatings()
+        internal val mRecentRatings: RecentRatings = RecentRatings()
 
     init {
         MediaServicePrefs.addListener(this)
@@ -74,8 +73,7 @@ class ActionsServiceWrapper private constructor() : ActionsService(), MediaServi
     companion object {
         private var sInstance: ActionsServiceWrapper? = null
 
-        @JvmStatic
-        fun instance(): ActionsServiceWrapper {
+                fun instance(): ActionsServiceWrapper {
             if (sInstance == null) {
                 sInstance = ActionsServiceWrapper()
             }
@@ -88,8 +86,7 @@ class ActionsServiceWrapper private constructor() : ActionsService(), MediaServi
          *
          * @return the like status (see MediaItemMetadata) the video got in the app in the last minutes, null when it got none
          */
-        @JvmStatic
-        fun getRecentLikeStatus(videoId: String?): Int? {
+                fun getRecentLikeStatus(videoId: String?): Int? {
             val wrapper = sInstance
 
             // Nothing is rated before the first action

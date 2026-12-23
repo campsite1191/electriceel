@@ -25,8 +25,7 @@ class ClientDataCached private constructor(
     companion object {
         private const val DELIM = "%cdc%"
 
-        @JvmStatic
-        fun fromString(spec: String?): ClientDataCached? {
+                fun fromString(spec: String?): ClientDataCached? {
             if (spec == null) {
                 return null
             }
@@ -36,8 +35,7 @@ class ClientDataCached private constructor(
             return ClientDataCached(Helpers.parseStr(split, 0), Helpers.parseStr(split, 1), Helpers.parseStr(split, 2))
         }
 
-        @JvmStatic
-        fun from(clientUrl: String?, clientData: ClientData?): ClientDataCached? {
+                fun from(clientUrl: String?, clientData: ClientData?): ClientDataCached? {
             if (clientData == null) {
                 return null
             }

@@ -18,8 +18,7 @@ interface SettingsSearchHistoryEntryPoint {
     fun settingsSearchHistory(): SettingsSearchHistory
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): SettingsSearchHistory =
+                fun from(context: Context?): SettingsSearchHistory =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext,
                 SettingsSearchHistoryEntryPoint::class.java

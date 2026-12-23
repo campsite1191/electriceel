@@ -18,8 +18,7 @@ interface GoogleSignInEntryPoint {
     fun googleSignInPresenter(): GoogleSignInPresenter
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): GoogleSignInPresenter =
+                fun from(context: Context?): GoogleSignInPresenter =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, GoogleSignInEntryPoint::class.java
             )

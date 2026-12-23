@@ -18,8 +18,7 @@ interface SearchDataEntryPoint {
     fun searchData(): SearchData
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): SearchData =
+                fun from(context: Context?): SearchData =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, SearchDataEntryPoint::class.java
             )

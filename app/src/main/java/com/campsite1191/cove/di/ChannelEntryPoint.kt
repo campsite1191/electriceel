@@ -19,8 +19,7 @@ interface ChannelEntryPoint {
     fun channelPresenter(): ChannelPresenter
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): ChannelPresenter =
+                fun from(context: Context?): ChannelPresenter =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, ChannelEntryPoint::class.java
             )

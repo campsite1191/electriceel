@@ -18,8 +18,7 @@ interface DuplicatesDataEntryPoint {
     fun duplicatesData(): DuplicatesData
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): DuplicatesData =
+                fun from(context: Context?): DuplicatesData =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, DuplicatesDataEntryPoint::class.java
             )

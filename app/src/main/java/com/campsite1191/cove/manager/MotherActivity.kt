@@ -567,8 +567,7 @@ open class MotherActivity : FragmentActivity() {
          * as it comes back (onResume). Not recreated now: a relaunch under the panel shows a blank frame, and Android 11 shows
          * the panel again for a moment when going back from that screen.
          */
-        @JvmStatic
-        fun onThemePicked(context: Context) {
+                fun onThemePicked(context: Context) {
             for (activity in ArrayList(sInstances)) {
                 // Started, not resumed: visible behind the panel
                 if (activity.lifecycle.currentState == Lifecycle.State.STARTED && !activity.isFinishing
@@ -589,8 +588,7 @@ open class MotherActivity : FragmentActivity() {
         /**
          * An activity of this class is alive in an old skin or color scheme: it's recreated as it comes back
          */
-        @JvmStatic
-        fun hasStaleInstance(activityClass: Class<*>): Boolean {
+                fun hasStaleInstance(activityClass: Class<*>): Boolean {
             for (activity in ArrayList(sInstances)) {
                 if (activity.javaClass == activityClass && !activity.isFinishing && activity.isRecreatedOnThemeOrLocaleChange()
                     && activity.isThemeOrLocaleStale()
@@ -606,13 +604,11 @@ open class MotherActivity : FragmentActivity() {
          * Use this method only upon exiting from the app.<br/>
          * Big troubles with AFR resolution switch!
          */
-        @JvmStatic
-        fun invalidate() {
+                fun invalidate() {
             sCachedDisplayMetrics = null
         }
 
-        @JvmStatic
-        fun getCachedDisplayMetrics(): DisplayMetrics? {
+                fun getCachedDisplayMetrics(): DisplayMetrics? {
             return sCachedDisplayMetrics
         }
     }

@@ -19,8 +19,7 @@ interface ShownVideoFilterEntryPoint {
     fun shownVideoFilter(): ShownVideoFilter
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): ShownVideoFilter =
+                fun from(context: Context?): ShownVideoFilter =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, ShownVideoFilterEntryPoint::class.java
             )

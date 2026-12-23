@@ -8,12 +8,12 @@ open class AdaptationSet(
      * A non-negative identifier for the adaptation set that's unique in the scope of its containing
      * period, or {@link #ID_UNSET} if not specified.
      */
-    @JvmField val id: Int,
+    val id: Int,
     /**
      * The type of the adaptation set. One of the {@link androidx.media3.common.C}
      * {@code TRACK_TYPE_*} constants.
      */
-    @JvmField val type: Int,
+    val type: Int,
     /**
      * {@link Representation}s in the adaptation set.
      */
@@ -22,8 +22,7 @@ open class AdaptationSet(
     /**
      * {@link Representation}s in the adaptation set.
      */
-    @JvmField
-    val representations: List<Representation> = representations.toList()
+        val representations: List<Representation> = representations.toList()
 
     companion object {
         /**

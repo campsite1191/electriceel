@@ -57,17 +57,15 @@ class ChannelUploadsResolver private constructor() {
      */
     @VisibleForTesting
     class Result private constructor(
-        @JvmField val channelId: String?,
-        @JvmField val collaborators: List<Video>
+        val channelId: String?,
+        val collaborators: List<Video>
     ) {
         companion object {
-            @JvmStatic
-            fun of(channelId: String?): Result {
+                        fun of(channelId: String?): Result {
                 return Result(channelId, emptyList())
             }
 
-            @JvmStatic
-            fun pick(collaborators: List<Video>): Result {
+                        fun pick(collaborators: List<Video>): Result {
                 return Result(null, collaborators)
             }
         }
@@ -85,8 +83,7 @@ class ChannelUploadsResolver private constructor() {
          *
          * @param context the shown one: the loading is shown in its view (see LoadingManager)
          */
-        @JvmStatic
-        fun resolve(context: Context?, card: Video?, callback: Callback) {
+                fun resolve(context: Context?, card: Video?, callback: Callback) {
             if (card == null) {
                 return
             }
@@ -124,8 +121,7 @@ class ChannelUploadsResolver private constructor() {
          *
          * @param context the shown one: the loading is shown in its view (see LoadingManager)
          */
-        @JvmStatic
-        fun resolveChannels(context: Context?, card: Video?, callback: Callback) {
+                fun resolveChannels(context: Context?, card: Video?, callback: Callback) {
             if (card == null) {
                 return
             }
@@ -205,8 +201,7 @@ class ChannelUploadsResolver private constructor() {
         /**
          * The card of the channel among the cards of the Channels section the given one is in, null when it isn't one of them
          */
-        @JvmStatic
-        fun findCard(card: Video?, channel: Video?): Video? {
+                fun findCard(card: Video?, channel: Video?): Video? {
             if (card == null || channel == null) {
                 return null
             }
@@ -275,8 +270,7 @@ class ChannelUploadsResolver private constructor() {
          * The uploader of a video of one channel, else the channel of the name among a collaboration's, else its channels to pick from
          */
         @VisibleForTesting
-        @JvmStatic
-        fun toResult(collaborators: List<Video>, uploaderId: String?, name: String?): Result {
+                fun toResult(collaborators: List<Video>, uploaderId: String?, name: String?): Result {
             // One channel's, e.g. a "Dan and Phil" one
             if (collaborators.isEmpty()) {
                 return Result.of(uploaderId)
@@ -295,8 +289,7 @@ class ChannelUploadsResolver private constructor() {
          * The video whose metadata tells the channel: one of the channel alone, else a collaboration the channel is in, else the first
          */
         @VisibleForTesting
-        @JvmStatic
-        fun findVideo(videos: List<MediaItem?>?, name: String?): MediaItem? {
+                fun findVideo(videos: List<MediaItem?>?, name: String?): MediaItem? {
             if (videos == null) {
                 return null
             }
@@ -330,8 +323,7 @@ class ChannelUploadsResolver private constructor() {
          * [MAX_COLLABORATIONS] of them
          */
         @VisibleForTesting
-        @JvmStatic
-        fun findCollaborations(videos: List<MediaItem?>?, name: String?): List<MediaItem> {
+                fun findCollaborations(videos: List<MediaItem?>?, name: String?): List<MediaItem> {
             val collaborations = ArrayList<MediaItem>()
 
             if (videos == null || name == null) {
@@ -363,8 +355,7 @@ class ChannelUploadsResolver private constructor() {
          * The channels of the collaborations, each once: the channel of the name first, then the others as they were found
          */
         @VisibleForTesting
-        @JvmStatic
-        fun mergeChannels(found: List<List<Video>>, name: String?): List<Video> {
+                fun mergeChannels(found: List<List<Video>>, name: String?): List<Video> {
             var channels: LinkedHashMap<String?, Video> = LinkedHashMap()
 
             for (collaborators in found) {
@@ -387,8 +378,7 @@ class ChannelUploadsResolver private constructor() {
          * The one subscribed channel of the name: two of one name tell neither
          */
         @VisibleForTesting
-        @JvmStatic
-        fun findSubscribedId(channelIds: Collection<String>): String? {
+                fun findSubscribedId(channelIds: Collection<String>): String? {
             return if (channelIds.size == 1) channelIds.iterator().next() else null
         }
 

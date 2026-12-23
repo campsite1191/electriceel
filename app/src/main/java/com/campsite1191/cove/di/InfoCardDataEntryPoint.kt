@@ -18,8 +18,7 @@ interface InfoCardDataEntryPoint {
     fun infoCardData(): InfoCardData
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): InfoCardData =
+                fun from(context: Context?): InfoCardData =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, InfoCardDataEntryPoint::class.java
             )

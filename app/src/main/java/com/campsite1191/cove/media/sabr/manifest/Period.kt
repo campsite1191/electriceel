@@ -9,11 +9,11 @@ open class Period(
     /**
      * The period identifier, if one exists.
      */
-    @JvmField val id: String?,
+    val id: String?,
     /**
      * The start time of the period in milliseconds.
      */
-    @JvmField val startMs: Long,
+    val startMs: Long,
     /**
      * The adaptation sets belonging to the period.
      */
@@ -22,8 +22,7 @@ open class Period(
     /**
      * The adaptation sets belonging to the period.
      */
-    @JvmField
-    val adaptationSets: List<AdaptationSet> = adaptationSets.toList()
+        val adaptationSets: List<AdaptationSet> = adaptationSets.toList()
 
     /**
      * Returns the index of the first adaptation set of a given type, or {@link C#INDEX_UNSET} if no

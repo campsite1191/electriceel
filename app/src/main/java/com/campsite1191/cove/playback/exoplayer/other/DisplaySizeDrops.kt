@@ -32,8 +32,7 @@ object DisplaySizeDrops {
      * @param size the format's shorter side
      * @param displaySize the longest side of the display's biggest mode (see DeviceCapabilities#getLargestModeSize)
      */
-    @JvmStatic
-    @Synchronized
+        @Synchronized
     fun remember(context: Context?, codec: String?, size: Int, frameRate: Float, displaySize: Int) {
         if (context == null || codec == null || size <= 0 || displaySize <= 0) {
             return
@@ -53,8 +52,7 @@ object DisplaySizeDrops {
      *
      * @param displaySize as #remember's
      */
-    @JvmStatic
-    @Synchronized
+        @Synchronized
     fun get(context: Context?, displaySize: Int): Drop? {
         if (context == null || displaySize <= 0) {
             return null
@@ -77,8 +75,7 @@ object DisplaySizeDrops {
     private fun getPrefs(context: Context): SharedPreferences =
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    @JvmStatic
-    @VisibleForTesting
+        @VisibleForTesting
     @Synchronized
     fun resetForTesting(context: Context) {
         getPrefs(context).edit().clear().commit()

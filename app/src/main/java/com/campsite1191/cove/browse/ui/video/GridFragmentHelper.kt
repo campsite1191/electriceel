@@ -35,16 +35,14 @@ object GridFragmentHelper {
     /**
      * Max number of cards that could fit horizontally
      */
-    @JvmStatic
-    fun getMaxColsNum(context: Context, cardWidthResId: Int): Int {
+        fun getMaxColsNum(context: Context, cardWidthResId: Int): Int {
         return getMaxColsNum(context, cardWidthResId, 1.0f)
     }
 
     /**
      * Max number of cards that could fit horizontally
      */
-    @JvmStatic
-    fun getMaxColsNum(context: Context, cardWidthResId: Int, cardScale: Float): Int {
+        fun getMaxColsNum(context: Context, cardWidthResId: Int, cardScale: Float): Int {
         return getMaxColsNumFloat(context, cardWidthResId, cardScale).toInt()
     }
 
@@ -90,13 +88,11 @@ object GridFragmentHelper {
         return (displayWidthPx - displayWidthPx * 0.1f * uiScale) / (cardWidthPx + cardSpacingPx)
     }
 
-    @JvmStatic
-    fun getCardDimensPx(context: Context, cardWidthResId: Int, cardHeightResId: Int, cardScale: Float): Pair<Int, Int> {
+        fun getCardDimensPx(context: Context, cardWidthResId: Int, cardHeightResId: Int, cardScale: Float): Pair<Int, Int> {
         return getCardDimensPx(context, cardWidthResId, cardHeightResId, cardScale, false)
     }
 
-    @JvmStatic
-    fun getCardDimensPx(
+        fun getCardDimensPx(
         context: Context, cardWidthResId: Int, cardHeightResId: Int, cardScale: Float, isSingleColumn: Boolean
     ): Pair<Int, Int> {
         var cardDimensPx = cardDimensPx[cardWidthResId]
@@ -142,8 +138,7 @@ object GridFragmentHelper {
         fun freeze(freeze: Boolean)
     }
 
-    @JvmStatic
-    fun findRelatedAdapter(
+        fun findRelatedAdapter(
         mediaGroupAdapters: Map<Int, VideoGroupObjectAdapter>?,
         group: VideoGroup?,
         freezer: RowFreezer
@@ -222,16 +217,14 @@ object GridFragmentHelper {
      * Down on a card with no card below it goes to the last card of the next row, when that row is shorter
      * (e.g. from the 3rd to 5th card of a row of five onto a row of two). The grid ignores it otherwise.
      */
-    @JvmStatic
-    fun enableDownToShorterRow(grid: RecyclerView?, numColumns: Int) {
+        fun enableDownToShorterRow(grid: RecyclerView?, numColumns: Int) {
         enableDownToShorterRow(grid, numColumns, null)
     }
 
     /**
      * @param otherKeys the keys this doesn't take go to it (the grid has one listener), null for none
      */
-    @JvmStatic
-    fun enableDownToShorterRow(
+        fun enableDownToShorterRow(
         grid: RecyclerView?, numColumns: Int, @Nullable otherKeys: OnKeyInterceptListener?
     ) {
         if (grid == null) {

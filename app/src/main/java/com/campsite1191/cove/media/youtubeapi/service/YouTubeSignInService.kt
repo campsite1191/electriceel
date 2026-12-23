@@ -25,8 +25,7 @@ class YouTubeSignInService private constructor() : SignInService {
         private const val MAX_REJECTED_HEADERS = 8
         private var sInstance: YouTubeSignInService? = null
 
-        @JvmStatic
-        fun instance(): YouTubeSignInService {
+                fun instance(): YouTubeSignInService {
             if (sInstance == null) {
                 sInstance = YouTubeSignInService()
             }

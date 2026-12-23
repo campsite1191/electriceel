@@ -105,16 +105,14 @@ class SearchColumns(root: View, private val endColumn: List<View>) {
     }
 
     companion object {
-        @JvmStatic
-        fun attach(root: View, title: TextView, divider: View, preview: View): SearchColumns {
+                fun attach(root: View, title: TextView, divider: View, preview: View): SearchColumns {
             val params = divider.layoutParams as MarginLayoutParams
             params.topMargin = endColumnTop(title)
             divider.layoutParams = params
             return SearchColumns(root, listOf(divider, preview))
         }
 
-        @JvmStatic
-        fun lineHeight(title: TextView): Int {
+                fun lineHeight(title: TextView): Int {
             val paint = TextPaint(title.paint)
             paint.textSize = title.textSize
             val text = "A"
@@ -125,8 +123,7 @@ class SearchColumns(root: View, private val endColumn: List<View>) {
                 .height
         }
 
-        @JvmStatic
-        fun endColumnTop(title: TextView): Int {
+                fun endColumnTop(title: TextView): Int {
             return (title.layoutParams as MarginLayoutParams).topMargin + lineHeight(title) +
                 title.resources.getDimensionPixelSize(R.dimen.settings_search_title_gap)
         }

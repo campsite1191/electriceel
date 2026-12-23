@@ -30,8 +30,7 @@ class ChatItemMessage {
         private const val MAX_LENGTH = 700
         private const val LINE_LENGTH = 30
 
-        @JvmStatic
-        fun from(chatItem: ChatItem): ChatItemMessage {
+                fun from(chatItem: ChatItem): ChatItemMessage {
             val message = ChatItemMessage()
             message.id = chatItem.id
             val chatMessage = chatItem.message
@@ -46,8 +45,7 @@ class ChatItemMessage {
             return message
         }
 
-        @JvmStatic
-        fun from(context: Context, commentItem: CommentItem): ChatItemMessage {
+                fun from(context: Context, commentItem: CommentItem): ChatItemMessage {
             val message = ChatItemMessage()
             message.id = commentItem.id
             val comment = commentItem.message
@@ -99,8 +97,7 @@ class ChatItemMessage {
             return TextUtils.concat(authorName, badge)
         }
 
-        @JvmStatic
-        fun fromSplit(context: Context, commentItem: CommentItem): List<ChatItemMessage> {
+                fun fromSplit(context: Context, commentItem: CommentItem): List<ChatItemMessage> {
             val text = commentItem.message
 
             if (text != null && shouldSplit(commentItem)) {
@@ -142,8 +139,7 @@ class ChatItemMessage {
             return listOf(from(context, commentItem))
         }
 
-        @JvmStatic
-        fun shouldSplit(commentItem: CommentItem?): Boolean {
+                fun shouldSplit(commentItem: CommentItem?): Boolean {
             val text = commentItem?.message ?: return false
 
             return width(text) > getRealMaxLen(text)
@@ -185,8 +181,7 @@ class ChatItemMessage {
          * Display width: CJK (Chinese, Japanese, Korean) and other full-width characters take about twice the room of Latin ones. Counted
          * in characters, a Japanese comment that fit the limit didn't fit its card.
          */
-        @JvmStatic
-        fun width(text: CharSequence): Int = width(text, 0, text.length)
+                fun width(text: CharSequence): Int = width(text, 0, text.length)
 
         private fun width(text: CharSequence, start: Int, end: Int): Int {
             var result = 0
@@ -218,8 +213,7 @@ class ChatItemMessage {
          * inside the text, as CJK has no spaces (split at spaces only, a Japanese comment stayed in one piece), and an early space (e.g.
          * "Great video! " before the Japanese) made a piece of a few words. Never inside a character: an emoji cut in two showed as garbage.
          */
-        @JvmStatic
-        fun splitByWidth(text: String, maxWidth: Int): List<String> {
+                fun splitByWidth(text: String, maxWidth: Int): List<String> {
             val result = ArrayList<String>()
 
             if (maxWidth <= 0) {

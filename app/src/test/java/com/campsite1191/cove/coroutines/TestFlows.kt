@@ -38,14 +38,11 @@ object TestFlows {
         }
     }
 
-    @JvmStatic
-    fun <T> just(vararg values: T): Flow<T> = values.asFlow()
+        fun <T> just(vararg values: T): Flow<T> = values.asFlow()
 
-    @JvmStatic
-    fun <T> empty(): Flow<T> = emptyFlow()
+        fun <T> empty(): Flow<T> = emptyFlow()
 
-    @JvmStatic
-    fun <T> concat(first: Flow<T>, second: Flow<T>): Flow<T> = flow {
+        fun <T> concat(first: Flow<T>, second: Flow<T>): Flow<T> = flow {
         emitAll(first)
         emitAll(second)
     }
@@ -53,23 +50,17 @@ object TestFlows {
     /**
      * A source that runs and ends, as the old fromRunnable: nothing emitted.
      */
-    @JvmStatic
-    fun unit(action: Runnable): Flow<Unit> = flow { action.run() }
+        fun unit(action: Runnable): Flow<Unit> = flow { action.run() }
 
-    @JvmStatic
-    fun <T> fromCallable(callback: Callable<T>): Flow<T> = flow { emit(callback.call()) }
+        fun <T> fromCallable(callback: Callable<T>): Flow<T> = flow { emit(callback.call()) }
 
-    @JvmStatic
-    fun <T> error(error: Throwable): Flow<T> = flow { throw error }
+        fun <T> error(error: Throwable): Flow<T> = flow { throw error }
 
-    @JvmStatic
-    fun <T> never(): Flow<T> = flow { awaitCancellation() }
+        fun <T> never(): Flow<T> = flow { awaitCancellation() }
 
-    @JvmStatic
-    fun <T> collect(flow: Flow<T>): List<T> = await(flow)
+        fun <T> collect(flow: Flow<T>): List<T> = await(flow)
 
-    @JvmStatic
-    fun <T> first(flow: Flow<T>): T = await(flow).first()
+        fun <T> first(flow: Flow<T>): T = await(flow).first()
 
     /**
      * Waits for the flow to end, letting the main thread run what it has to (the scopes of the managers are on it): blocking it
@@ -106,14 +97,12 @@ object TestFlows {
     /**
      * A source that gives nothing fails, as the old fromCallable did.
      */
-    @JvmStatic
-    fun <T> fromNullable(callback: Callable<T?>): Flow<T> = com.campsite1191.cove.util.coroutines.Coroutines.fromCallable { callback.call() }
+        fun <T> fromNullable(callback: Callable<T?>): Flow<T> = com.campsite1191.cove.util.coroutines.Coroutines.fromCallable { callback.call() }
 
     /**
      * Waits for the flow to end and gives the error it failed with.
      */
-    @JvmStatic
-    fun <T> awaitError(flow: Flow<T>): Throwable {
+        fun <T> awaitError(flow: Flow<T>): Throwable {
         try {
             await(flow)
         } catch (e: Throwable) {
@@ -123,24 +112,20 @@ object TestFlows {
         throw AssertionError("The flow didn't fail")
     }
 
-    @JvmStatic
-    fun <T> single(flow: Flow<T>): T = await(flow).single()
+        fun <T> single(flow: Flow<T>): T = await(flow).single()
 
     /**
      * Collects as the old subscribe did: as the source emits, on the thread it emits from (see TestSubject).
      */
-    @JvmStatic
-    fun <T> subscribe(flow: Flow<T>): Job {
+        fun <T> subscribe(flow: Flow<T>): Job {
         return sScope.launch { flow.collect { } }
     }
 
-    @JvmStatic
-    fun <T> subscribe(flow: Flow<T>, onNext: Consumer<T>): Job {
+        fun <T> subscribe(flow: Flow<T>, onNext: Consumer<T>): Job {
         return sScope.launch { flow.collect { onNext.accept(it) } }
     }
 
-    @JvmStatic
-    fun <T> subscribe(flow: Flow<T>, onNext: Consumer<T>, onError: Consumer<Throwable>, onComplete: Runnable): Job {
+        fun <T> subscribe(flow: Flow<T>, onNext: Consumer<T>, onError: Consumer<Throwable>, onComplete: Runnable): Job {
         return sScope.launch {
             try {
                 flow.collect { onNext.accept(it) }
@@ -151,8 +136,7 @@ object TestFlows {
         }
     }
 
-    @JvmStatic
-    fun <T> subscribe(flow: Flow<T>, onNext: Consumer<T>, onError: Consumer<Throwable>): Job {
+        fun <T> subscribe(flow: Flow<T>, onNext: Consumer<T>, onError: Consumer<Throwable>): Job {
         return sScope.launch {
             try {
                 flow.collect { onNext.accept(it) }

@@ -35,8 +35,7 @@ internal class YouTubeLiveChatService private constructor() : LiveChatService {
     companion object {
         private var sInstance: YouTubeLiveChatService? = null
 
-        @JvmStatic
-        fun instance(): YouTubeLiveChatService {
+                fun instance(): YouTubeLiveChatService {
             if (sInstance == null) {
                 sInstance = YouTubeLiveChatService()
             }

@@ -18,8 +18,7 @@ interface VideoCategoryEntryPoint {
     fun videoCategoryManager(): VideoCategoryManager
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): VideoCategoryManager =
+                fun from(context: Context?): VideoCategoryManager =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, VideoCategoryEntryPoint::class.java
             )

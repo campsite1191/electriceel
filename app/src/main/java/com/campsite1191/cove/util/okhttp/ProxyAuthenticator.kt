@@ -52,8 +52,7 @@ class ProxyAuthenticator(
          * Makes the SOCKS5 proxy's login answerable: the JDK's socket asks the default java.net.Authenticator (see
          * [Socks5Authenticator]).
          */
-        @JvmStatic
-        fun installSocks5Authenticator() {
+                fun installSocks5Authenticator() {
             JavaAuthenticator.setDefault(Socks5Authenticator())
         }
     }

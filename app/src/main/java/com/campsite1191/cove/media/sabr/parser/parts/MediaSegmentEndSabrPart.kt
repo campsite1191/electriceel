@@ -4,11 +4,11 @@ import com.campsite1191.cove.media.sabr.parser.models.FormatSelector
 import com.campsite1191.cove.media.sabr.protos.misc.FormatId
 
 open class MediaSegmentEndSabrPart(
-    @JvmField val formatSelector: FormatSelector,
-    @JvmField val formatId: FormatId,
-    @JvmField val sequenceNumber: Long,
-    @JvmField val isInitSegment: Boolean,
-    @JvmField val totalSegments: Long,
-    @JvmField val startTimeMs: Long,
-    @JvmField val durationMs: Long
+    val formatSelector: FormatSelector,
+    val formatId: FormatId,
+    val sequenceNumber: Long,
+    val isInitSegment: Boolean,
+    val totalSegments: Long,
+    val startTimeMs: Long,
+    val durationMs: Long
 ) : SabrPart

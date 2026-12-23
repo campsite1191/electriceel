@@ -215,8 +215,7 @@ open class ModernDialogLook protected constructor(
         const val CHECK_SIZE_DP = 14f
         const val CHECK_GAP_DP = 6f
 
-        @JvmStatic
-        fun ofScheme(context: Context): ModernDialogLook {
+                fun ofScheme(context: Context): ModernDialogLook {
             val scheme = ColorScheme.schemeThemed(context)
             return ModernDialogLook(
                 context,
@@ -226,8 +225,7 @@ open class ModernDialogLook protected constructor(
             )
         }
 
-        @JvmStatic
-        fun centerWithStartIcon(view: TextView, icon: Int, minPadding: Int) {
+                fun centerWithStartIcon(view: TextView, icon: Int, minPadding: Int) {
             val width = view.width
             if (width == 0) {
                 return

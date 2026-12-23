@@ -688,12 +688,12 @@ open class SabrManifestBuilder {
     }
 
     protected class RepresentationInfo(
-        @JvmField val format: Format,
-        @JvmField val baseUrl: String,
-        @JvmField val segmentBase: SegmentBase,
-        @JvmField val drmSchemeType: String?,
-        @JvmField val drmSchemeDatas: ArrayList<SchemeData>,
-        @JvmField val revisionId: Long
+        val format: Format,
+        val baseUrl: String,
+        val segmentBase: SegmentBase,
+        val drmSchemeType: String?,
+        val drmSchemeDatas: ArrayList<SchemeData>,
+        val revisionId: Long
     )
 
     companion object {
@@ -707,8 +707,7 @@ open class SabrManifestBuilder {
          *
          * @return whether they were put in use
          */
-        @JvmStatic
-        fun refresh(manifest: SabrManifest, formatInfo: MediaItemFormatInfo): Boolean {
+                fun refresh(manifest: SabrManifest, formatInfo: MediaItemFormatInfo): Boolean {
             val url = formatInfo.serverAbrStreamingUrl
             val config = formatInfo.videoPlaybackUstreamerConfig
 
@@ -891,8 +890,7 @@ open class SabrManifestBuilder {
         /**
          * Of the formats fetched again for a new session (see SabrManifest#requestSessionRefresh): null when they have no SABR stream
          */
-        @JvmStatic
-        fun parseSession(formatInfo: MediaItemFormatInfo?): SabrSession? {
+                fun parseSession(formatInfo: MediaItemFormatInfo?): SabrSession? {
             if (formatInfo == null || formatInfo.serverAbrStreamingUrl == null || formatInfo.videoPlaybackUstreamerConfig == null ||
                 formatInfo.clientInfo == null || formatInfo.adaptiveFormats == null
             ) {
@@ -926,8 +924,7 @@ open class SabrManifestBuilder {
         /**
          * Of the SABR requests (see StreamerContext)
          */
-        @JvmStatic
-        fun createClientInfo(clientInfo: MediaItemFormatInfo.ClientInfo): ClientInfo {
+                fun createClientInfo(clientInfo: MediaItemFormatInfo.ClientInfo): ClientInfo {
             return ClientInfo.newBuilder()
                 .setClientName(ClientName.valueOf(clientInfo.clientName.uppercase(Locale.ROOT)))
                 .setClientVersion(clientInfo.clientVersion)

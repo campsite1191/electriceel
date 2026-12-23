@@ -50,8 +50,7 @@ class AudioTrack(rendererIndex: Int) : MediaTrack(rendererIndex) {
          * The audio selection policy within one language: positive when [track1] ranks above [track2].
          * Channel tier (Atmos/JOC over 8 over 6 over stereo), then strict highest bitrate, then codec tie-break.
          */
-        @JvmStatic
-        fun compareByPolicy(track1: MediaTrack?, track2: MediaTrack?): Int {
+                fun compareByPolicy(track1: MediaTrack?, track2: MediaTrack?): Int {
             val format1 = track1?.format
             val format2 = track2?.format
 

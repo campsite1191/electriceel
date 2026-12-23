@@ -19,8 +19,7 @@ interface AutoFrameRateSettingsPresenterEntryPoint {
     fun autoFrameRateSettingsPresenter(): AutoFrameRateSettingsPresenter
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): AutoFrameRateSettingsPresenter =
+                fun from(context: Context?): AutoFrameRateSettingsPresenter =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext,
                 AutoFrameRateSettingsPresenterEntryPoint::class.java

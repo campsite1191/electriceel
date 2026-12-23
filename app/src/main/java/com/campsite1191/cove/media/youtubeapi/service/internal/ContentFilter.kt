@@ -12,8 +12,7 @@ object ContentFilter {
     /**
      * The MediaItem.CONTENT_FLAG_* bits the filters on now hide in a row of the type
      */
-    @JvmStatic
-    fun getHiddenFlags(groupType: Int): Int {
+        fun getHiddenFlags(groupType: Int): Int {
         return getHiddenFlags(MediaGroupOptions.create(groupType))
     }
 
@@ -33,8 +32,7 @@ object ContentFilter {
     /**
      * Hidden by the filters on now in a row of the type (see getHiddenFlags)
      */
-    @JvmStatic
-    fun isHidden(item: MediaItem?, groupType: Int): Boolean {
+        fun isHidden(item: MediaItem?, groupType: Int): Boolean {
         val flags = item?.contentFlags ?: 0
 
         return flags != 0 && (flags and getHiddenFlags(groupType)) != 0

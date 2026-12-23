@@ -18,8 +18,7 @@ interface SecondSubtitlesDataEntryPoint {
     fun secondSubtitlesData(): SecondSubtitlesData
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): SecondSubtitlesData =
+                fun from(context: Context?): SecondSubtitlesData =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, SecondSubtitlesDataEntryPoint::class.java
             )

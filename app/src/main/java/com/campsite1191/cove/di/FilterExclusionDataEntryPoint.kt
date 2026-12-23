@@ -18,8 +18,7 @@ interface FilterExclusionDataEntryPoint {
     fun filterExclusionData(): FilterExclusionData
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): FilterExclusionData =
+                fun from(context: Context?): FilterExclusionData =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, FilterExclusionDataEntryPoint::class.java
             )

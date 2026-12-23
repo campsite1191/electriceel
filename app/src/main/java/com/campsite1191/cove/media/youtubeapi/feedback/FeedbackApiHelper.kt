@@ -6,8 +6,7 @@ import com.campsite1191.cove.media.youtubeapi.common.helpers.innertubeRequest
 
 class FeedbackApiHelper {
     companion object {
-        @JvmStatic
-        fun getNotInterestedQuery(feedbackToken: String?): InnertubeRequest = innertubeRequest(AppClient.TV) {
+                fun getNotInterestedQuery(feedbackToken: String?): InnertubeRequest = innertubeRequest(AppClient.TV) {
             feedbackTokens = listOfNotNull(feedbackToken)
         }
     }

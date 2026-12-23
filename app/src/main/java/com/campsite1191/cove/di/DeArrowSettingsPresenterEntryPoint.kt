@@ -18,8 +18,7 @@ interface DeArrowSettingsPresenterEntryPoint {
     fun deArrowSettingsPresenter(): DeArrowSettingsPresenter
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): DeArrowSettingsPresenter =
+                fun from(context: Context?): DeArrowSettingsPresenter =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext,
                 DeArrowSettingsPresenterEntryPoint::class.java

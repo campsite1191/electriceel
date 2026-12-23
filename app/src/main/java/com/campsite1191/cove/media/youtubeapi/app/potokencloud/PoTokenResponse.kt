@@ -18,8 +18,7 @@ internal data class PoTokenResponse(
     }
 
     companion object {
-        @JvmStatic
-        fun fromString(spec: String?): PoTokenResponse? {
+                fun fromString(spec: String?): PoTokenResponse? {
             if (spec == null)
                 return null
 

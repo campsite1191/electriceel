@@ -8,8 +8,7 @@ import com.campsite1191.cove.R as CommonR
  * The Videos/Shorts toggle (modern_kind_toggle): the kind a grid shows, its videos or its shorts, by its icon.
  */
 object KindToggle {
-    @JvmStatic
-    fun show(toggle: ImageView, isShorts: Boolean) {
+        fun show(toggle: ImageView, isShorts: Boolean) {
         toggle.setImageResource(if (isShorts) R.drawable.ic_shorts else R.drawable.ic_smart_display)
         toggle.contentDescription = toggle.context.getString(
             if (isShorts) CommonR.string.header_shorts else CommonR.string.context_menu_videos,

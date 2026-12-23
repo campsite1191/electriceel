@@ -128,8 +128,7 @@ internal object HistoryShortsCache {
     /**
      * The short removed from History (see YouTubeMediaItemService.markAsNotInterested)
      */
-    @JvmStatic
-    fun remove(feedbackToken: String?) {
+        fun remove(feedbackToken: String?) {
         synchronized(lock) {
             val current = get() ?: return
 
@@ -148,8 +147,7 @@ internal object HistoryShortsCache {
     /**
      * History is cleared, or the shorts are to be looked for again
      */
-    @JvmStatic
-    fun clear() {
+        fun clear() {
         synchronized(lock) {
             val current = getProfile() ?: return
 

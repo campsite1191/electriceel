@@ -6,37 +6,27 @@ import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
 import com.campsite1191.cove.media.youtubeapi.common.helpers.innertubeRequest
 
 object BrowseApiHelper {
-    @JvmStatic
-    fun getHomeQuery(): InnertubeRequest = innertubeRequest(AppClient.TV) { browseId = "default" }
+        fun getHomeQuery(): InnertubeRequest = innertubeRequest(AppClient.TV) { browseId = "default" }
 
-    @JvmStatic
-    fun getSubscriptionsQuery(): InnertubeRequest = innertubeRequest(AppClient.TV) { browseId = "FEsubscriptions" }
+        fun getSubscriptionsQuery(): InnertubeRequest = innertubeRequest(AppClient.TV) { browseId = "FEsubscriptions" }
 
-    @JvmStatic
-    fun getMyLibraryQuery(): InnertubeRequest = innertubeRequest(AppClient.TV) { browseId = "FEmy_youtube" }
+        fun getMyLibraryQuery(): InnertubeRequest = innertubeRequest(AppClient.TV) { browseId = "FEmy_youtube" }
 
-    @JvmStatic
-    fun getHistoryQuery(): InnertubeRequest = innertubeRequest(AppClient.TV) { browseId = "FEhistory" }
+        fun getHistoryQuery(): InnertubeRequest = innertubeRequest(AppClient.TV) { browseId = "FEhistory" }
 
-    @JvmStatic
-    fun getGamingQuery(): InnertubeRequest = innertubeRequest(AppClient.TV) { browseId = "FEtopics_gaming" }
+        fun getGamingQuery(): InnertubeRequest = innertubeRequest(AppClient.TV) { browseId = "FEtopics_gaming" }
 
-    @JvmStatic
-    fun getNewsQuery(): InnertubeRequest = innertubeRequest(AppClient.TV) { browseId = "FEtopics_news" }
+        fun getNewsQuery(): InnertubeRequest = innertubeRequest(AppClient.TV) { browseId = "FEtopics_news" }
 
-    @JvmStatic
-    fun getNewsQueryUA(): InnertubeRequest = innertubeRequest(AppClient.TV, language = "uk", country = "UA") {
+        fun getNewsQueryUA(): InnertubeRequest = innertubeRequest(AppClient.TV, language = "uk", country = "UA") {
         browseId = "FEtopics_news"
     }
 
-    @JvmStatic
-    fun getMusicQuery(): InnertubeRequest = innertubeRequest(AppClient.TV) { browseId = "FEtopics_music" }
+        fun getMusicQuery(): InnertubeRequest = innertubeRequest(AppClient.TV) { browseId = "FEtopics_music" }
 
-    @JvmStatic
-    fun getChannelQuery(channelId: String?): InnertubeRequest = getChannelQuery(channelId, null)
+        fun getChannelQuery(channelId: String?): InnertubeRequest = getChannelQuery(channelId, null)
 
-    @JvmStatic
-    fun getChannelQuery(channelId: String?, params: String?): InnertubeRequest = innertubeRequest(AppClient.TV) {
+        fun getChannelQuery(channelId: String?, params: String?): InnertubeRequest = innertubeRequest(AppClient.TV) {
         browseId = channelId
         this.params = params
     }
@@ -46,16 +36,13 @@ object BrowseApiHelper {
      * @param nextPageKey [GridTab.getNextPageKey]
      * @return data param
      */
-    @JvmStatic
-    fun getContinuationQuery(nextPageKey: String?): InnertubeRequest = innertubeRequest(AppClient.TV) {
+        fun getContinuationQuery(nextPageKey: String?): InnertubeRequest = innertubeRequest(AppClient.TV) {
         continuation = nextPageKey
     }
 
-    @JvmStatic
-    fun getGuideQuery(): InnertubeRequest = innertubeRequest(AppClient.TV) {}
+        fun getGuideQuery(): InnertubeRequest = innertubeRequest(AppClient.TV) {}
 
-    @JvmStatic
-    fun isGridChannel(channelId: String?): Boolean {
+        fun isGridChannel(channelId: String?): Boolean {
         // return Helpers.equalsAny(channelId, LIKED_MUSIC_BROWSE_ID, SUBSCRIBED_MUSIC_BROWSE_ID, PLAYED_MUSIC_BROWSE_ID)
         // NOTE: user channel starts with 'UC'
         return channelId != null && channelId.startsWith("FE")

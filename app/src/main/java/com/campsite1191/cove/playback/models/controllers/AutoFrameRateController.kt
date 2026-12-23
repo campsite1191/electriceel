@@ -1488,8 +1488,7 @@ open class AutoFrameRateController : BasePlayerController(), AutoFrameRateListen
      * for 23.976
      */
     @VisibleForTesting
-    @JvmStatic
-    fun isListedFrameRate(frameRate: Float, ratesMilli: List<Int>): Boolean {
+        fun isListedFrameRate(frameRate: Float, ratesMilli: List<Int>): Boolean {
         for (rateMilli in ratesMilli) {
             val rate = rateMilli / 1000f
 
@@ -1505,16 +1504,13 @@ open class AutoFrameRateController : BasePlayerController(), AutoFrameRateListen
      * The refresh rate is one listed (in thousandths of Hz), as the display's modes have them: 47.952 Hz and 48 Hz apart
      */
     @VisibleForTesting
-    @JvmStatic
-    fun isListedRefreshRate(refreshRate: Float, ratesMilli: List<Int>): Boolean =
+        fun isListedRefreshRate(refreshRate: Float, ratesMilli: List<Int>): Boolean =
         UhdHelper.isListedRate(refreshRate, ratesMilli)
 
-    @JvmStatic
-    fun createAutoFrameRateCategory(context: Context, playerData: PlayerData): OptionCategory =
+        fun createAutoFrameRateCategory(context: Context, playerData: PlayerData): OptionCategory =
         createAutoFrameRateCategory(context, playerData, {}, {}, {}, {}, {})
 
-    @JvmStatic
-    fun createAutoFrameRateCategory(
+        fun createAutoFrameRateCategory(
         context: Context, playerData: PlayerData,
         onAfrCallback: Runnable, onResolutionCallback: Runnable, onFpsCorrectionCallback: Runnable,
         onDoubleRefreshRateCallback: Runnable, onSkip24RateCallback: Runnable
@@ -1571,8 +1567,7 @@ open class AutoFrameRateController : BasePlayerController(), AutoFrameRateListen
         return OptionCategory.toggleList(AUTO_FRAME_RATE_ID, afrEnable, options)
     }
 
-    @JvmStatic
-    fun createAutoFrameRatePauseCategory(context: Context, playerData: PlayerData): OptionCategory {
+        fun createAutoFrameRatePauseCategory(context: Context, playerData: PlayerData): OptionCategory {
         val title = context.getString(R.string.auto_frame_rate_pause)
 
         val options = ArrayList<OptionItem>()
@@ -1606,8 +1601,7 @@ open class AutoFrameRateController : BasePlayerController(), AutoFrameRateListen
      * "Keep the refresh rate after leaving the player": off, or the lowest refresh rate kept (see PlayerData#getAfrKeepModeMinRate),
      * e.g. 50 Hz and above keeps the 50 Hz of a 25 fps video, and lets the display go back to its own after a 24 Hz one
      */
-    @JvmStatic
-    fun createAutoFrameRateKeepModeCategory(context: Context, playerData: PlayerData): OptionCategory {
+        fun createAutoFrameRateKeepModeCategory(context: Context, playerData: PlayerData): OptionCategory {
         val title = context.getString(R.string.auto_frame_rate_keep_mode)
         val options = ArrayList<OptionItem>()
         // FIX: with the AFR off nothing is kept: "Disabled" is the one chosen, not the keep mode left on (chosen, it turns the AFR on)
@@ -1654,8 +1648,7 @@ open class AutoFrameRateController : BasePlayerController(), AutoFrameRateListen
     /**
      * The video frame rates the AFR is skipped for (see PlayerData#getAfrSkipFrameRates): several may be chosen
      */
-    @JvmStatic
-    fun createAutoFrameRateSkipFrameRatesCategory(context: Context, playerData: PlayerData): OptionCategory {
+        fun createAutoFrameRateSkipFrameRatesCategory(context: Context, playerData: PlayerData): OptionCategory {
         val title = context.getString(R.string.auto_frame_rate_skip_frame_rates)
         val options = ArrayList<OptionItem>()
 
@@ -1682,8 +1675,7 @@ open class AutoFrameRateController : BasePlayerController(), AutoFrameRateListen
      * may be chosen. FIX: a mode kept after the player at a rate chosen is let go now: the app's screens stayed in it till a video
      * played.
      */
-    @JvmStatic
-    fun createAutoFrameRateSkipRefreshRatesCategory(context: Context, playerData: PlayerData): OptionCategory {
+        fun createAutoFrameRateSkipRefreshRatesCategory(context: Context, playerData: PlayerData): OptionCategory {
         val title = context.getString(R.string.auto_frame_rate_skip_refresh_rates)
         val rates = getModeRates(UhdHelper(context).supportedModes)
 
@@ -1719,8 +1711,7 @@ open class AutoFrameRateController : BasePlayerController(), AutoFrameRateListen
      * The refresh rates of the modes, each once, lowest first, in thousandths of Hz (e.g. 47952)
      */
     @VisibleForTesting
-    @JvmStatic
-    fun getModeRates(@Nullable modes: Array<Mode>?): List<Int> {
+        fun getModeRates(@Nullable modes: Array<Mode>?): List<Int> {
         val result = ArrayList<Int>()
 
         if (modes == null) {
@@ -1740,8 +1731,7 @@ open class AutoFrameRateController : BasePlayerController(), AutoFrameRateListen
         return result
     }
 
-    @JvmStatic
-    fun createAutoFrameRateModesCategory(context: Context): OptionCategory {
+        fun createAutoFrameRateModesCategory(context: Context): OptionCategory {
         val title = context.getString(R.string.auto_frame_rate_modes)
 
         val uhdHelper = UhdHelper(context)

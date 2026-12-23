@@ -167,11 +167,9 @@ class UiOptionItem : OptionItem {
     override fun getCommentsReceiver(): CommentsReceiver? = mCommentsReceiver
 
     companion object {
-        @JvmStatic
-        fun from(formats: List<FormatItem>?, callback: OptionCallback?): MutableList<OptionItem>? = from(formats, callback, null)
+                fun from(formats: List<FormatItem>?, callback: OptionCallback?): MutableList<OptionItem>? = from(formats, callback, null)
 
-        @JvmStatic
-        fun from(formats: List<FormatItem>?, callback: OptionCallback?, defaultTitle: String?): MutableList<OptionItem>? {
+                fun from(formats: List<FormatItem>?, callback: OptionCallback?, defaultTitle: String?): MutableList<OptionItem>? {
             if (formats == null) {
                 return null
             }
@@ -185,11 +183,9 @@ class UiOptionItem : OptionItem {
             return options
         }
 
-        @JvmStatic
-        fun from(format: FormatItem?, callback: OptionCallback?): OptionItem? = from(format, callback, null)
+                fun from(format: FormatItem?, callback: OptionCallback?): OptionItem? = from(format, callback, null)
 
-        @JvmStatic
-        fun from(format: FormatItem?, callback: OptionCallback?, defaultTitle: String?): OptionItem? {
+                fun from(format: FormatItem?, callback: OptionCallback?, defaultTitle: String?): OptionItem? {
             if (format == null) {
                 return null
             }
@@ -208,8 +204,7 @@ class UiOptionItem : OptionItem {
          * A row of a format that isn't one of the player's tracks, titled and checked as given: e.g. "Original language" (see
          * PlayerUIController#addOriginalOption). Its format is read back as a track's row's is (see #toFormat).
          */
-        @JvmStatic
-        fun from(format: FormatItem?, title: CharSequence?, isChecked: Boolean, callback: OptionCallback?): OptionItem {
+                fun from(format: FormatItem?, title: CharSequence?, isChecked: Boolean, callback: OptionCallback?): OptionItem {
             val uiOptionItem = UiOptionItem()
 
             uiOptionItem.mTitle = title
@@ -224,36 +219,28 @@ class UiOptionItem : OptionItem {
          * A row that opens a menu of its own (a list, a QR code, a text): shown with a chevron on the pages, as the rows of the lists
          * are (see OptionItem#setMenu)
          */
-        @JvmStatic
-        fun menu(item: OptionItem): OptionItem {
+                fun menu(item: OptionItem): OptionItem {
             item.setMenu(true)
             return item
         }
 
-        @JvmStatic
-        fun from(title: CharSequence?): OptionItem = from(title, null as OptionCallback?)
+                fun from(title: CharSequence?): OptionItem = from(title, null as OptionCallback?)
 
-        @JvmStatic
-        fun from(title: CharSequence?, callback: OptionCallback?): OptionItem = from(title, callback, false)
+                fun from(title: CharSequence?, callback: OptionCallback?): OptionItem = from(title, callback, false)
 
-        @JvmStatic
-        fun from(title: CharSequence?, description: CharSequence?, callback: OptionCallback?): OptionItem =
+                fun from(title: CharSequence?, description: CharSequence?, callback: OptionCallback?): OptionItem =
             from(title, description, callback, false)
 
-        @JvmStatic
-        fun from(title: CharSequence?, callback: OptionCallback?, isChecked: Boolean): OptionItem =
+                fun from(title: CharSequence?, callback: OptionCallback?, isChecked: Boolean): OptionItem =
             from(title, callback, isChecked, null)
 
-        @JvmStatic
-        fun from(title: CharSequence?, description: CharSequence?, callback: OptionCallback?, isChecked: Boolean): OptionItem =
+                fun from(title: CharSequence?, description: CharSequence?, callback: OptionCallback?, isChecked: Boolean): OptionItem =
             from(title, description, callback, isChecked, null)
 
-        @JvmStatic
-        fun from(title: CharSequence?, callback: OptionCallback?, isChecked: Boolean, data: Any?): OptionItem =
+                fun from(title: CharSequence?, callback: OptionCallback?, isChecked: Boolean, data: Any?): OptionItem =
             from(title, null, callback, isChecked, data)
 
-        @JvmStatic
-        fun from(
+                fun from(
             title: CharSequence?,
             description: CharSequence?,
             callback: OptionCallback?,
@@ -271,8 +258,7 @@ class UiOptionItem : OptionItem {
             return uiOptionItem
         }
 
-        @JvmStatic
-        fun from(title: CharSequence?, chatReceiver: ChatReceiver?): OptionItem {
+                fun from(title: CharSequence?, chatReceiver: ChatReceiver?): OptionItem {
             val uiOptionItem = UiOptionItem()
             uiOptionItem.mTitle = title
             uiOptionItem.mChatReceiver = chatReceiver
@@ -280,8 +266,7 @@ class UiOptionItem : OptionItem {
             return uiOptionItem
         }
 
-        @JvmStatic
-        fun from(title: CharSequence?, commentsReceiver: CommentsReceiver?): OptionItem {
+                fun from(title: CharSequence?, commentsReceiver: CommentsReceiver?): OptionItem {
             val uiOptionItem = UiOptionItem()
             uiOptionItem.mTitle = title
             uiOptionItem.mCommentsReceiver = commentsReceiver
@@ -289,8 +274,7 @@ class UiOptionItem : OptionItem {
             return uiOptionItem
         }
 
-        @JvmStatic
-        fun toFormat(option: OptionItem?): FormatItem? {
+                fun toFormat(option: OptionItem?): FormatItem? {
             if (option is UiOptionItem) {
                 return option.mFormat
             }

@@ -31,8 +31,7 @@ object SoundCodecs {
      *
      * @param mimeType of the format, e.g. "audio/opus"
      */
-    @JvmStatic
-    @Synchronized
+        @Synchronized
     fun onSound(context: Context?, mimeType: String?) {
         if (context == null || mimeType == null) {
             return
@@ -52,8 +51,7 @@ object SoundCodecs {
     /**
      * How long ago the codec's sound was last heard (see #onSound), -1 for not within KEEP_MS
      */
-    @JvmStatic
-    @Synchronized
+        @Synchronized
     fun getHeardAgoMs(context: Context?, mimeType: String?): Long {
         if (context == null || mimeType == null) {
             return -1

@@ -14,8 +14,7 @@ internal object PoTokenCloudService {
     private var contentPot: Pair<String, String>? = null
 
     @Synchronized
-    @JvmStatic
-    fun updatePoToken() = runBlocking {
+        fun updatePoToken() = runBlocking {
         val poToken = MediaServiceData.instance().poToken
 
         if (isTokenActual(poToken))
@@ -29,14 +28,12 @@ internal object PoTokenCloudService {
         }
     }
 
-    @JvmStatic
-    fun getPoToken(): String? {
+        fun getPoToken(): String? {
         val poToken = MediaServiceData.instance().poToken
         return poToken?.poToken
     }
 
-    @JvmStatic
-    fun getContentPoToken(videoId: String): String? = runBlocking {
+        fun getContentPoToken(videoId: String): String? = runBlocking {
         if (contentPot?.first != videoId) {
             contentPot = null
             getPoTokenResponse(videoId)?.poToken?.let {

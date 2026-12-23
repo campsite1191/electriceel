@@ -109,8 +109,7 @@ open class UrlEncodedQueryString private constructor(url: String?) : UrlQueryStr
     companion object {
         private val VALIDATION_PATTERN = Pattern.compile("[^\\/?&]+=[^\\/&]+")
 
-        @JvmStatic
-        fun parse(url: String?): UrlEncodedQueryString {
+                fun parse(url: String?): UrlEncodedQueryString {
             return UrlEncodedQueryString(url)
         }
     }

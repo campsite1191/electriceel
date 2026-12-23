@@ -80,8 +80,7 @@ class UrlTemplate private constructor(
          * @return The compiled instance.
          * @throws IllegalArgumentException If the template string is malformed.
          */
-        @JvmStatic
-        fun compile(template: String): UrlTemplate {
+                fun compile(template: String): UrlTemplate {
             // These arrays are sizes assuming each of the four possible identifiers will be present at
             // most once in the template, which seems like a reasonable assumption.
             val urlPieces = Array(5) { "" }

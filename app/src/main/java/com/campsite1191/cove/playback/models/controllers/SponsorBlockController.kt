@@ -33,18 +33,15 @@ class SponsorBlockController : BasePlayerController() {
     private var mVideoId: String? = null
 
     class SegmentAction {
-        @JvmField
-        var segmentCategory: String? = null
+                var segmentCategory: String? = null
 
-        @JvmField
-        var actionType: Int = 0
+                var actionType: Int = 0
 
         @NonNull
         override fun toString(): String = String.format("%s,%s", segmentCategory, actionType)
 
         companion object {
-            @JvmStatic
-            fun from(spec: String?): SegmentAction? {
+                        fun from(spec: String?): SegmentAction? {
                 if (spec == null) {
                     return null
                 }
@@ -61,8 +58,7 @@ class SponsorBlockController : BasePlayerController() {
                 return from(name, action)
             }
 
-            @JvmStatic
-            fun from(name: String?, action: Int): SegmentAction {
+                        fun from(name: String?, action: Int): SegmentAction {
                 val blockedSegment = SegmentAction()
                 blockedSegment.segmentCategory = name
                 blockedSegment.actionType = action

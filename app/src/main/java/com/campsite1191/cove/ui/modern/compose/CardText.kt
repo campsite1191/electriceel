@@ -32,8 +32,7 @@ object CardText {
     /**
      * The second title without the markers: shortened for a short, without the "Streamed" word its marker says instead
      */
-    @JvmStatic
-    fun getSecondTitle(video: Video): CharSequence? {
+        fun getSecondTitle(video: Video): CharSequence? {
         val secondTitle = if (video.isStreamedMarked) CompactInfo.removeStreamed(video.getSecondTitle()) else video.getSecondTitle()
         return if (video.isShorts) CompactInfo.compact(secondTitle) else secondTitle
     }
@@ -43,8 +42,7 @@ object CardText {
      *
      * @param selected the card has a light background: the markers take their darker shade
      */
-    @JvmStatic
-    @Nullable
+        @Nullable
     fun getMarks(context: Context, video: Video, selected: Boolean): CharSequence? {
         val marks = addMarks(context, video, null, selected)
         return if (TextUtils.isEmpty(marks)) null else marks
@@ -111,8 +109,7 @@ object CardText {
      * The badge on the image: new content, live, a short (not in the Shorts section, where every card is one), else the
      * video's own (its duration)
      */
-    @JvmStatic
-    fun getBadgeText(context: Context, video: Video): String? {
+        fun getBadgeText(context: Context, video: Video): String? {
         return if (video.hasNewContent) context.getString(R.string.badge_new_content)
         else if (video.isLive) context.getString(R.string.badge_live)
         else if (video.isShorts && !video.belongsToShorts()) context.getString(R.string.header_shorts).uppercase(Locale.getDefault())
@@ -122,8 +119,7 @@ object CardText {
     /**
      * The badge stands out (dark red in the classic look) for new content, a live or an upcoming video
      */
-    @JvmStatic
-    fun isBadgeHighlighted(video: Video): Boolean {
+        fun isBadgeHighlighted(video: Video): Boolean {
         return video.hasNewContent || video.isLive || video.isUpcoming
     }
 
@@ -148,16 +144,14 @@ object CardText {
     /**
      * @param markColor the saved ARGB color of the marker or [AiSListFilterData.MARK_COLOR_OFF] (the card text color)
      */
-    @JvmStatic
-    fun addMark(context: Context, secondTitle: CharSequence?, markResId: Int, markColor: Int, selected: Boolean): CharSequence? {
+        fun addMark(context: Context, secondTitle: CharSequence?, markResId: Int, markColor: Int, selected: Boolean): CharSequence? {
         return addMark(context, secondTitle, context.getString(markResId), markColor, selected)
     }
 
     /**
      * @param label e.g. YouTube's own, in the language asked for (see getMembersLabel)
      */
-    @JvmStatic
-    fun addMark(context: Context, secondTitle: CharSequence?, label: CharSequence?, markColor: Int, selected: Boolean): CharSequence? {
+        fun addMark(context: Context, secondTitle: CharSequence?, label: CharSequence?, markColor: Int, selected: Boolean): CharSequence? {
         val mark = SpannableString(label)
         mark.setSpan(StyleSpan(Typeface.BOLD), 0, mark.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
 

@@ -8,7 +8,7 @@ import java.io.IOException
  * X-Head-Time-Millis, X-Walltime-Ms) for a live stream whose formats have none, only the SABR URL (see
  * VideoInfoServiceBase#getDashInfo). The SABR protocol is the player's: it registers the [Source].
  */
-class SabrLiveHead(@JvmField val headSequenceNumber: Int, @JvmField val headTimeMs: Long, @JvmField val wallTimeMs: Long) {
+class SabrLiveHead(val headSequenceNumber: Int, val headTimeMs: Long, val wallTimeMs: Long) {
     interface Source {
         /**
          * On a background thread
@@ -27,19 +27,17 @@ class SabrLiveHead(@JvmField val headSequenceNumber: Int, @JvmField val headTime
     /**
      * Of a request (see FormatId)
      */
-    class Format(@JvmField val itag: Int, @JvmField val lastModified: Long, @JvmField val xtags: String?, @JvmField val bitrate: Int)
+    class Format(val itag: Int, val lastModified: Long, val xtags: String?, val bitrate: Int)
 
     companion object {
         @Volatile
         private var sSource: Source? = null
 
-        @JvmStatic
-        fun setSource(source: Source?) {
+                fun setSource(source: Source?) {
             sSource = source
         }
 
-        @JvmStatic
-        fun getSource(): Source? {
+                fun getSource(): Source? {
             return sSource
         }
     }

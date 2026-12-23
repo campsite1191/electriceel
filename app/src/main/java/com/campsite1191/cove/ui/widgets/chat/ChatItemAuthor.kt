@@ -12,15 +12,13 @@ class ChatItemAuthor {
         private set
 
     companion object {
-        @JvmStatic
-        fun from(chatItem: ChatItem): ChatItemAuthor = ChatItemAuthor().apply {
+                fun from(chatItem: ChatItem): ChatItemAuthor = ChatItemAuthor().apply {
             avatar = chatItem.authorPhoto
             name = chatItem.authorName
             id = chatItem.authorName
         }
 
-        @JvmStatic
-        fun from(commentItem: CommentItem): ChatItemAuthor = ChatItemAuthor().apply {
+                fun from(commentItem: CommentItem): ChatItemAuthor = ChatItemAuthor().apply {
             avatar = commentItem.authorPhoto
             name = commentItem.authorName
             id = commentItem.authorName

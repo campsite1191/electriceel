@@ -583,8 +583,7 @@ class VideoCardView @JvmOverloads constructor(
         private const val PREVIEW_START_DELAY_MS = 2_000L
         private const val PREVIEW_STOP_DELAY_MS = 500L
 
-        @JvmStatic
-        fun kindOf(video: Video): Int {
+                fun kindOf(video: Video): Int {
             // A channel too, which opens a tab of its page: no avatar of its own
             if (video.channelTab != MediaItem.CHANNEL_TAB_NONE) {
                 return KIND_TAB

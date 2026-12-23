@@ -36,8 +36,7 @@ class YouTubeMediaItemFormatInfo private constructor() : MediaItemFormatInfo {
          */
         const val LIVE_CACHE_MS = 3 * 60_000L
 
-        @JvmStatic
-        fun from(videoInfo: VideoInfo?): YouTubeMediaItemFormatInfo? {
+                fun from(videoInfo: VideoInfo?): YouTubeMediaItemFormatInfo? {
             if (videoInfo == null) {
                 return null
             }
@@ -126,8 +125,7 @@ class YouTubeMediaItemFormatInfo private constructor() : MediaItemFormatInfo {
          * How long the server gave a stream URL: its expire time less the time it was made (met), both the server's. -1 when it doesn't
          * say.
          */
-        @JvmStatic
-        fun getStreamsLifetimeMs(url: String?): Long {
+                fun getStreamsLifetimeMs(url: String?): Long {
             if (url == null) {
                 return -1
             }
@@ -153,8 +151,7 @@ class YouTubeMediaItemFormatInfo private constructor() : MediaItemFormatInfo {
          * opened again had its formats of 19m48s before reused, 12 of its requests got an empty "live head" answer over 17.5 s, and it took
          * 26.8 s to start (its first open, 3.7 s).
          */
-        @JvmStatic
-        fun isLiveCacheStale(isLive: Boolean, createdTimeMs: Long): Boolean {
+                fun isLiveCacheStale(isLive: Boolean, createdTimeMs: Long): Boolean {
             return isLive && System.currentTimeMillis() - createdTimeMs >= LIVE_CACHE_MS
         }
 
@@ -162,8 +159,7 @@ class YouTubeMediaItemFormatInfo private constructor() : MediaItemFormatInfo {
          * Played from now, streams that expire at this time (see #getStreamsExpireTimeMs) would expire before long (e.g. they were
          * fetched hours ago): the server would refuse them
          */
-        @JvmStatic
-        fun isStreamsExpiring(expireTimeMs: Long): Boolean {
+                fun isStreamsExpiring(expireTimeMs: Long): Boolean {
             return expireTimeMs > 0 && System.currentTimeMillis() >= expireTimeMs - MediaItemFormatInfo.STREAMS_EXPIRE_MARGIN_MS
         }
     }

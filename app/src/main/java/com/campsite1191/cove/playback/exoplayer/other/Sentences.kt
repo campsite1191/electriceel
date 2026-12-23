@@ -146,8 +146,7 @@ object Sentences {
         }
     }
 
-    @JvmStatic
-    fun isSentenceCue(cue: Cue): Boolean = sentenceCues.contains(cue)
+        fun isSentenceCue(cue: Cue): Boolean = sentenceCues.contains(cue)
 
     private fun sentenceCue(text: CharSequence): Cue {
         val cue = Cue.Builder().setText(text).build()
@@ -158,8 +157,7 @@ object Sentences {
     /**
      * @return null when the subtitle has no text
      */
-    @JvmStatic
-    fun build(subtitle: Subtitle): Timeline? {
+        fun build(subtitle: Subtitle): Timeline? {
         val pieces = toPieces(readShown(subtitle))
         return if (pieces.isEmpty()) null else Builder(pieces).build()
     }
@@ -315,8 +313,7 @@ object Sentences {
      * one, overlapping cues show the earlier one with the later), or past the part of it that was new. The text's length when
      * nothing in it is new (the earlier of overlapping cues has ended).
      */
-    @JvmStatic
-    fun newTextStart(text: String, previous: String, previousNew: String): Int {
+        fun newTextStart(text: String, previous: String, previousNew: String): Int {
         if (startsWithWords(text, previous)) {
             return min(text.length, previous.length + 1)
         }

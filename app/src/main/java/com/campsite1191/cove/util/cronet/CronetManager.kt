@@ -57,8 +57,7 @@ object CronetManager {
      * E.g. the app's diagnostics, which time the player's requests (see Connections in the app). The engine tells each request once
      * it's made with a listener of its own (see makeEngine), which goes to this one, so it can be set any time: null for none.
      */
-    @JvmStatic
-    fun setRequestFinishedListener(listener: RequestFinishedListener?) {
+        fun setRequestFinishedListener(listener: RequestFinishedListener?) {
         requestFinishedListener = listener
     }
 
@@ -67,8 +66,7 @@ object CronetManager {
      * thread while it opened (6EZTNXBF: 833 ms of a start's media source, 16-38 ms for the others). Once a run. A call for the engine
      * meanwhile waits for it, no longer than it took to make it itself.
      */
-    @JvmStatic
-    fun warmUp(context: Context) {
+        fun warmUp(context: Context) {
         synchronized(lock) {
             if (engine != null || isWarmUpStarted) {
                 return
@@ -92,8 +90,7 @@ object CronetManager {
         }
     }
 
-    @JvmStatic
-    fun getEngine(context: Context): CronetEngine? {
+        fun getEngine(context: Context): CronetEngine? {
         engine?.let { return it }
 
         return synchronized(lock) { makeEngine(context) }
@@ -102,8 +99,7 @@ object CronetManager {
     /**
      * The engine when it's made already, null when it isn't: not made for the asking, as getEngine does (see CronetHostWarmUp)
      */
-    @JvmStatic
-    fun peekEngine(): CronetEngine? = engine
+        fun peekEngine(): CronetEngine? = engine
 
     /**
      * Under the lock

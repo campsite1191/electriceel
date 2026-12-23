@@ -18,8 +18,7 @@ interface HiddenVideosEntryPoint {
     fun hiddenVideosData(): HiddenVideosData
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): HiddenVideosData =
+                fun from(context: Context?): HiddenVideosData =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, HiddenVideosEntryPoint::class.java
             )

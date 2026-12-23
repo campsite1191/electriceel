@@ -258,8 +258,7 @@ class AccountPickerView @JvmOverloads constructor(
     }
 
     companion object {
-        @JvmStatic
-        fun inflate(parent: ViewGroup): AccountPickerView {
+                fun inflate(parent: ViewGroup): AccountPickerView {
             return LayoutInflater.from(parent.context)
                 .inflate(R.layout.account_picker, parent, false) as AccountPickerView
         }

@@ -102,8 +102,7 @@ class V8Runtime private constructor() {
         private val TAG = V8Runtime::class.java.simpleName
         private var sInstance: V8Runtime? = null
 
-        @JvmStatic
-        fun instance(): V8Runtime {
+                fun instance(): V8Runtime {
             if (sInstance == null) {
                 sInstance = V8Runtime()
             }
@@ -111,8 +110,7 @@ class V8Runtime private constructor() {
             return sInstance!!
         }
 
-        @JvmStatic
-        fun unhold() {
+                fun unhold() {
             // NOTE: using 'release' produces 'Invalid V8 thread access: the locker has been released!'
             // if (sInstance != null) {
             //    sInstance.mRuntime.release();

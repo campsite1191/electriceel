@@ -40,8 +40,7 @@ object SecondSubtitles {
      * @throws IOException its request failed, naming the server, e.g. "HTTP 429 (www.youtube.com)"
      * @throws SubtitleDecoderException the file isn't one
      */
-    @JvmStatic
-    @Throws(IOException::class, SubtitleDecoderException::class)
+        @Throws(IOException::class, SubtitleDecoderException::class)
     fun load(url: String, mimeType: String, visitorCookie: String?): Subtitle {
         val builder = Request.Builder()
             .url(url)
@@ -87,8 +86,7 @@ object SecondSubtitles {
      * colors and italics it defines are applied as they were by ExoPlayer 2's parser (see StyledCaptions). Other files are
      * returned as they are.
      */
-    @JvmStatic
-    fun normalizeWebVttStyleBlock(data: ByteArray): ByteArray {
+        fun normalizeWebVttStyleBlock(data: ByteArray): ByteArray {
         val text = String(data, StandardCharsets.UTF_8)
         val lines = text.split("\n")
 
@@ -121,8 +119,7 @@ object SecondSubtitles {
     /**
      * A whole subtitle file, as the player's text renderer decodes it (see SubtitleDecoderFactory#DEFAULT)
      */
-    @JvmStatic
-    @Throws(SubtitleDecoderException::class)
+        @Throws(SubtitleDecoderException::class)
     fun decode(data: ByteArray, mimeType: String): Subtitle {
         val format = Format.Builder().setSampleMimeType(mimeType).build()
         val decoder: SubtitleDecoder
@@ -184,8 +181,7 @@ object SecondSubtitles {
     /**
      * A copy of a second track's cue, registered to its original (see #split).
      */
-    @JvmStatic
-    fun secondCopy(cue: Cue): Cue {
+        fun secondCopy(cue: Cue): Cue {
         val copy = Cue.Builder().setText(castNullable(cue.text)).build()
         secondOriginals[copy] = cue
         return copy
@@ -194,8 +190,7 @@ object SecondSubtitles {
     /**
      * The cues of the first track, and those of the second each in a SecondCue: the second's as they were (see SecondCue#cue)
      */
-    @JvmStatic
-    fun split(cues: List<Cue>, first: MutableList<Cue>, second: MutableList<Cue>) {
+        fun split(cues: List<Cue>, first: MutableList<Cue>, second: MutableList<Cue>) {
         for (cue in cues) {
             val original = secondOriginals[cue]
 

@@ -493,8 +493,7 @@ open class MarqueeTextViewCompat : TextView {
          *
          * @param lastFrameTimeNanos of the previous step, 0 for none
          */
-        @JvmStatic
-        fun getFrames(lastFrameTimeNanos: Long, frameTimeNanos: Long): Float {
+                fun getFrames(lastFrameTimeNanos: Long, frameTimeNanos: Long): Float {
             if (lastFrameTimeNanos == 0L) {
                 return 1f
             }

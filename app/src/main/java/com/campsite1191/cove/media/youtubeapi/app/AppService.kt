@@ -275,8 +275,7 @@ class AppService private constructor() {
     companion object {
         private var sInstance: AppService? = null
 
-        @JvmStatic
-        fun instance(): AppService {
+                fun instance(): AppService {
             if (sInstance == null) {
                 sInstance = AppService()
             }

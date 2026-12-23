@@ -231,8 +231,7 @@ class EndScreenController : BasePlayerController(), OnDataChange {
         /**
          * The cards on the screen at the position: started and not over. One that lasts to the end of the video isn't over after it.
          */
-        @JvmStatic
-        fun findShown(items: List<EndScreenItem>, positionMs: Long, durationMs: Long): List<EndScreenItem> {
+                fun findShown(items: List<EndScreenItem>, positionMs: Long, durationMs: Long): List<EndScreenItem> {
             val result = ArrayList<EndScreenItem>()
 
             for (item in items) {
@@ -251,8 +250,7 @@ class EndScreenController : BasePlayerController(), OnDataChange {
         /**
          * The cards that can be shown and opened: a known kind, with where they go, a place on the frame and a time
          */
-        @JvmStatic
-        fun filterCards(@Nullable items: List<EndScreenItem>?): List<EndScreenItem> {
+                fun filterCards(@Nullable items: List<EndScreenItem>?): List<EndScreenItem> {
             val result = ArrayList<EndScreenItem>()
 
             if (items == null) {
@@ -282,8 +280,7 @@ class EndScreenController : BasePlayerController(), OnDataChange {
          * The card as a suggestion would be: a video (in its playlist), a playlist page or a channel
          */
         @Nullable
-        @JvmStatic
-        fun toVideo(item: EndScreenItem): Video? {
+                fun toVideo(item: EndScreenItem): Video? {
             val video = Video()
             video.title = item.title
             video.cardImageUrl = item.imageUrl

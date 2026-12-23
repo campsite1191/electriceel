@@ -47,8 +47,7 @@ class SettingsCatalog private constructor(entriesList: List<SettingEntry>) {
          * language of the app changes (the names are in it). A setting that isn't there anymore is reported as it's opened (see
          * [open]). On the main thread.
          */
-        @JvmStatic
-        fun get(context: Context): SettingsCatalog {
+                fun get(context: Context): SettingsCatalog {
             val locale = context.resources.configuration.locale.toString()
             val cached = sCached
 
@@ -67,16 +66,14 @@ class SettingsCatalog private constructor(entriesList: List<SettingEntry>) {
         /**
          * As the settings show: what the search reads once per language (the English names of the settings), in the background
          */
-        @JvmStatic
-        fun prefetch(context: Context) {
+                fun prefetch(context: Context) {
             SettingsEnglishNames.prefetch(context)
         }
 
         /**
          * Built again on the next search
          */
-        @JvmStatic
-        fun clearCache() {
+                fun clearCache() {
             sCached = null
             sCachedLocale = null
         }
@@ -85,8 +82,7 @@ class SettingsCatalog private constructor(entriesList: List<SettingEntry>) {
          * On the main thread: the rows of the panels are made there. With their English names when the app is in another
          * language.
          */
-        @JvmStatic
-        fun build(context: Context): SettingsCatalog {
+                fun build(context: Context): SettingsCatalog {
             val builder = Builder(context, SettingsEnglishNames.create(context))
             val cards = AppDataSourceManager.instance().getSettingItems(context)
 
@@ -107,8 +103,7 @@ class SettingsCatalog private constructor(entriesList: List<SettingEntry>) {
          * @return false when it isn't there anymore (e.g. the settings changed since they were listed), or the menu it's in is
          * greyed out: nothing opened
          */
-        @JvmStatic
-        fun open(context: Context, entry: SettingEntry): Boolean = try {
+                fun open(context: Context, entry: SettingEntry): Boolean = try {
             openCard(context, entry)
         } catch (e: RuntimeException) {
             Log.e(TAG, "Can't open $entry: $e")

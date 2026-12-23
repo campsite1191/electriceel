@@ -53,8 +53,7 @@ class LineMovementMethod : LinkMovementMethod() {
     companion object {
         private var instance: LineMovementMethod? = null
 
-        @JvmStatic
-        fun getInstance(): LineMovementMethod {
+                fun getInstance(): LineMovementMethod {
             if (instance == null) {
                 instance = LineMovementMethod()
             }

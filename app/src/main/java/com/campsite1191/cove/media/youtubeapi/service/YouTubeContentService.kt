@@ -51,8 +51,7 @@ internal class YouTubeContentService private constructor() : ContentService {
 
         private var sInstance: YouTubeContentService? = null
 
-        @JvmStatic
-        fun instance(): ContentService {
+                fun instance(): ContentService {
             if (sInstance == null) {
                 sInstance = YouTubeContentService()
             }

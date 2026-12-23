@@ -61,8 +61,7 @@ class VoiceMic(private val mic: ImageView) {
         /**
          * Out and back once a throb, easing at both ends.
          */
-        @JvmStatic
-        fun scaleAt(phase: Float): Float {
+                fun scaleAt(phase: Float): Float {
             return 1f + (SCALE_MAX - 1f) * (1f - cos(2 * PI * phase).toFloat()) / 2f
         }
     }

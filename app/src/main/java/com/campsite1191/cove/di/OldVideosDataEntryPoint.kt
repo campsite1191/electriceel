@@ -18,8 +18,7 @@ interface OldVideosDataEntryPoint {
     fun oldVideosData(): OldVideosData
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): OldVideosData =
+                fun from(context: Context?): OldVideosData =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, OldVideosDataEntryPoint::class.java
             )

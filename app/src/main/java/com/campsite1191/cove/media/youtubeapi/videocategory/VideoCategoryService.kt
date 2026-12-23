@@ -86,8 +86,7 @@ internal object VideoCategoryService {
     /**
      * @return video id -> category. Failed videos are left out.
      */
-    @JvmStatic
-    fun getCategories(videoIds: List<String>): Map<String, VideoCategory> {
+        fun getCategories(videoIds: List<String>): Map<String, VideoCategory> {
         val ids = videoIds.distinct()
 
         if (ids.isEmpty()) {
@@ -111,8 +110,7 @@ internal object VideoCategoryService {
      * The Data API only, no player fallback (e.g. for videos whose category is known already)
      * @return video id -> category with topics, empty without a usable key. Failed videos are left out.
      */
-    @JvmStatic
-    fun getTopics(videoIds: List<String>): Map<String, VideoCategory> {
+        fun getTopics(videoIds: List<String>): Map<String, VideoCategory> {
         val ids = videoIds.distinct()
         val key = getDataApiKey()
 
@@ -131,8 +129,7 @@ internal object VideoCategoryService {
      * The Data API with the user's own key, the player for the videos it didn't give
      * @return video id -> publish time (ms), [NO_DATE] when the video has none. Failed videos are left out.
      */
-    @JvmStatic
-    fun getPublishedDates(videoIds: List<String>): Map<String, Long> {
+        fun getPublishedDates(videoIds: List<String>): Map<String, Long> {
         val ids = videoIds.distinct()
 
         if (ids.isEmpty()) {
@@ -158,8 +155,7 @@ internal object VideoCategoryService {
      * [playerVideoIds] it didn't give: one request per video.
      * @return video id -> details. Failed videos are left out. One the player told nothing of (e.g. deleted) has its details null.
      */
-    @JvmStatic
-    fun getVideoCardDetails(videoIds: List<String>, playerVideoIds: Collection<String>): Map<String, VideoCardDetails> {
+        fun getVideoCardDetails(videoIds: List<String>, playerVideoIds: Collection<String>): Map<String, VideoCardDetails> {
         val ids = videoIds.distinct()
 
         if (ids.isEmpty()) {
@@ -185,8 +181,7 @@ internal object VideoCategoryService {
      * @return video id -> the channel that uploaded it, empty without a usable key.
      * The videos whose channel has no handle, or whose lookup failed, are left out.
      */
-    @JvmStatic
-    fun getVideoChannels(videoIds: List<String>): Map<String, VideoChannel> {
+        fun getVideoChannels(videoIds: List<String>): Map<String, VideoChannel> {
         val ids = videoIds.distinct()
         val key = getDataApiKey()
 
@@ -224,8 +219,7 @@ internal object VideoCategoryService {
      * @param channelTitles channel id -> its name
      * @return video id -> its channel, the ones with a handle
      */
-    @JvmStatic
-    internal fun combineChannels(channelIds: Map<String, String>, channelUrls: Map<String, String?>,
+        internal fun combineChannels(channelIds: Map<String, String>, channelUrls: Map<String, String?>,
                                  channelTitles: Map<String, String?>): Map<String, VideoChannel> {
         val result = mutableMapOf<String, VideoChannel>()
 
@@ -241,8 +235,7 @@ internal object VideoCategoryService {
      * The player only: the Data API gives a premiere the same live details as a stream
      * @return video id -> the video is a live stream that ended. The live and upcoming ones are left out, like the failed ones.
      */
-    @JvmStatic
-    fun getStreamed(videoIds: List<String>): Map<String, Boolean> {
+        fun getStreamed(videoIds: List<String>): Map<String, Boolean> {
         val ids = videoIds.distinct()
 
         if (ids.isEmpty()) {
@@ -260,8 +253,7 @@ internal object VideoCategoryService {
      * One Data API request (1 quota unit)
      * @return why the key doesn't work, empty when it works
      */
-    @JvmStatic
-    fun checkKey(key: String): String {
+        fun checkKey(key: String): String {
         val result = requestTopics(listOf(CHECK_VIDEO_ID), key, DataApiCalls.PURPOSE_KEY_CHECK)
 
         val error = result.error ?: run {
@@ -564,8 +556,7 @@ internal object VideoCategoryService {
      * A live stream that ended. A premiere isn't one, it has the live details too.
      * @return null while it's live or upcoming, or when the response doesn't tell (e.g. a bot check, a removed video): it isn't known yet
      */
-    @JvmStatic
-    internal fun isStreamed(result: VideoCategoryResult): Boolean? {
+        internal fun isStreamed(result: VideoCategoryResult): Boolean? {
         val details = result.videoDetails ?: return null
         val isLiveContent = details.isLiveContent ?: return null
         val isLiveNow = result.microformat?.playerMicroformatRenderer?.liveBroadcastDetails?.isLiveNow
@@ -608,8 +599,7 @@ internal object VideoCategoryService {
      * @param date e.g. "2026-09-27T09:00:14-07:00" (the player), "2026-09-27T16:00:14Z" (the Data API) or "2026-09-27"
      * @return the time (ms) or null when it can't be read
      */
-    @JvmStatic
-    internal fun parseDateMs(date: String?): Long? {
+        internal fun parseDateMs(date: String?): Long? {
         if (date == null) {
             return null
         }

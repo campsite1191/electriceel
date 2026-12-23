@@ -883,8 +883,7 @@ class AiSListManager @Inject constructor(
         /**
          * The key of the handle cache: the channel name or, when a card has no name, the channel id
          */
-        @JvmStatic
-        fun getLookupKey(video: Video): String? {
+                fun getLookupKey(video: Video): String? {
             val author = video.getAuthor()
 
             if (author != null) {
@@ -899,8 +898,7 @@ class AiSListManager @Inject constructor(
          * The saved form: "@handle:channelId", the channel id being optional, one per channel joined by ",".
          * A handle can't have either sign, nor can a channel id.
          */
-        @JvmStatic
-        fun formatHandles(handles: Map<String, String?>): String {
+                fun formatHandles(handles: Map<String, String?>): String {
             val result = StringBuilder()
 
             for ((handle, channelId) in handles) {
@@ -921,8 +919,7 @@ class AiSListManager @Inject constructor(
         /**
          * @return the handles of the saved form (see [formatHandles]), the older "@handle" too, or null when it isn't one
          */
-        @JvmStatic
-        fun parseHandles(value: String): Map<String, String>? {
+                fun parseHandles(value: String): Map<String, String>? {
             val result = LinkedHashMap<String, String?>()
 
             // As Java's split: the trailing empty parts are dropped
@@ -948,8 +945,7 @@ class AiSListManager @Inject constructor(
         /**
          * Like [getSection] but also tells playlists (Watch later included) from channel pages
          */
-        @JvmStatic
-        fun getSection(groupType: Int, hasBrowseSection: Boolean, groupChannelId: String?): Int {
+                fun getSection(groupType: Int, hasBrowseSection: Boolean, groupChannelId: String?): Int {
             val section = getSection(groupType, hasBrowseSection)
 
             // Only a playlist page or a Playlists row. E.g. the Home row "From your Watch later playlist" stays Home.
@@ -975,8 +971,7 @@ class AiSListManager @Inject constructor(
          * @param hasBrowseSection the group is a row of a sidebar section (as opposed to a channel page)
          * @return one of AiSListFilterData.SECTION_*, [SECTION_CHANNEL_PAGE] or -1 when the group is never filtered
          */
-        @JvmStatic
-        fun getSection(groupType: Int, hasBrowseSection: Boolean): Int {
+                fun getSection(groupType: Int, hasBrowseSection: Boolean): Int {
             return when (groupType) {
                 MediaGroup.TYPE_HOME,
                 MediaGroup.TYPE_RECOMMENDED,

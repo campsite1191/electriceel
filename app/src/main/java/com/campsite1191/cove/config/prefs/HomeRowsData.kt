@@ -33,14 +33,14 @@ class HomeRowsData @Inject constructor(
      * A row of Home, or YouTube's rows that aren't in the list on their own
      */
     class Row private constructor(
-        @JvmField val type: Int,
-        @JvmField val kind: Int,
-        @JvmField val channelId: String?,
+        val type: Int,
+        val kind: Int,
+        val channelId: String?,
         /**
          * The title when it was added. A subscription group has its own, it can be renamed.
          */
-        @JvmField val title: String?,
-        @JvmField val channelGroupId: String?
+        val title: String?,
+        val channelGroupId: String?
     ) {
         /**
          * Added to Home: not one of YouTube's rows
@@ -91,21 +91,16 @@ class HomeRowsData @Inject constructor(
              */
             const val TYPE_CHANNEL_GROUP = 4
 
-            @JvmStatic
-            fun youTube(): Row = Row(TYPE_YOUTUBE, MediaGroup.ROW_KIND_NONE, null, null, null)
+                        fun youTube(): Row = Row(TYPE_YOUTUBE, MediaGroup.ROW_KIND_NONE, null, null, null)
 
-            @JvmStatic
-            fun kind(kind: Int): Row = Row(TYPE_KIND, kind, null, null, null)
+                        fun kind(kind: Int): Row = Row(TYPE_KIND, kind, null, null, null)
 
-            @JvmStatic
-            fun subscriptions(): Row = Row(TYPE_SUBSCRIPTIONS, MediaGroup.ROW_KIND_NONE, null, null, null)
+                        fun subscriptions(): Row = Row(TYPE_SUBSCRIPTIONS, MediaGroup.ROW_KIND_NONE, null, null, null)
 
-            @JvmStatic
-            fun channel(channelId: String, @Nullable title: String?): Row =
+                        fun channel(channelId: String, @Nullable title: String?): Row =
                 Row(TYPE_CHANNEL, MediaGroup.ROW_KIND_NONE, channelId, title, null)
 
-            @JvmStatic
-            fun channelGroup(channelGroupId: String, @Nullable title: String?): Row =
+                        fun channelGroup(channelGroupId: String, @Nullable title: String?): Row =
                 Row(TYPE_CHANNEL_GROUP, MediaGroup.ROW_KIND_NONE, null, title, channelGroupId)
 
             @Nullable
@@ -459,7 +454,6 @@ class HomeRowsData @Inject constructor(
         /**
          * YouTube's rows that are on every load, by their kind, in the order they get (see orderYouTubeRows)
          */
-        @JvmStatic
-        fun getYouTubeKinds(): List<Int> = ArrayList(DEFAULT_KINDS.toList())
+                fun getYouTubeKinds(): List<Int> = ArrayList(DEFAULT_KINDS.toList())
     }
 }

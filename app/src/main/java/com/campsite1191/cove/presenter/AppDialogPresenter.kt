@@ -489,8 +489,7 @@ class AppDialogPresenter @Inject constructor(
         /**
          * @return the first item it matches, null for none
          */
-        @JvmStatic
-        fun findItem(categories: List<OptionCategory>, matcher: ItemMatcher): OptionItem? {
+                fun findItem(categories: List<OptionCategory>, matcher: ItemMatcher): OptionItem? {
             for (category in categories) {
                 val options = category.options ?: continue
 
@@ -517,8 +516,7 @@ class AppDialogPresenter @Inject constructor(
          * Each shown item takes the state of the new one in the same place: the same category title and item title (both lists are
          * built by the same code, so in the same order). Returns true when a state changed.
          */
-        @JvmStatic
-        @VisibleForTesting
+                @VisibleForTesting
         fun copyStates(from: List<OptionCategory>, to: List<OptionCategory>): Boolean {
             var isChanged = false
 

@@ -53,8 +53,7 @@ object CronetHostWarmUp {
      *
      * @param host e.g. rr3---sn-4g5e6nzl.googlevideo.com, null for none
      */
-    @JvmStatic
-    fun warmUp(host: String?) {
+        fun warmUp(host: String?) {
         val engine = CronetManager.peekEngine()
 
         if (engine == null || host == null || host.isEmpty()) {
@@ -84,8 +83,7 @@ object CronetHostWarmUp {
     /**
      * The name wasn't warmed up within AGAIN_MS: noted as warmed up now. Under sWarmedUp's lock.
      */
-    @JvmStatic
-    @VisibleForTesting
+        @VisibleForTesting
     fun isDue(host: String?, nowMs: Long): Boolean {
         val lastMs = sWarmedUp[host]
 
@@ -103,8 +101,7 @@ object CronetHostWarmUp {
         return true
     }
 
-    @JvmStatic
-    @VisibleForTesting
+        @VisibleForTesting
     fun resetForTesting() {
         synchronized(sWarmedUp) {
             sWarmedUp.clear()

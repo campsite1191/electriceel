@@ -43,8 +43,7 @@ internal open class NullQueryString private constructor(
     }
 
     companion object {
-        @JvmStatic
-        fun parse(url: String?): UrlQueryString {
+                fun parse(url: String?): UrlQueryString {
             return NullQueryString(url)
         }
 

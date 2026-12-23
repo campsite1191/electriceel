@@ -790,24 +790,21 @@ class SabrStream(
         @Volatile
         private var backoffListener: BackoffListener? = null
 
-        @JvmStatic
-        fun setBackoffListener(listener: BackoffListener?) {
+                fun setBackoffListener(listener: BackoffListener?) {
             backoffListener = listener
         }
 
         @Volatile
         private var protectionStatusListener: ProtectionStatusListener? = null
 
-        @JvmStatic
-        fun setProtectionStatusListener(listener: ProtectionStatusListener?) {
+                fun setProtectionStatusListener(listener: ProtectionStatusListener?) {
             protectionStatusListener = listener
         }
 
         @Volatile
         private var redirectListener: RedirectListener? = null
 
-        @JvmStatic
-        fun setRedirectListener(listener: RedirectListener?) {
+                fun setRedirectListener(listener: RedirectListener?) {
             redirectListener = listener
         }
 
@@ -815,8 +812,7 @@ class SabrStream(
          * The data source failed on the connection: an I/O error under it. An answer of the server (a response code, a content type)
          * has none, and an interrupted read is a canceled load. SABR wraps it in an IllegalStateException (see UMPDecoder).
          */
-        @JvmStatic
-        fun getConnectionError(error: Throwable?): IOException? {
+                fun getConnectionError(error: Throwable?): IOException? {
             var cause = error
             while (cause != null) {
                 if (cause is HttpDataSourceException) {

@@ -18,8 +18,7 @@ interface QuickTogglePresenterEntryPoint {
     fun quickTogglePresenter(): QuickTogglePresenter
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): QuickTogglePresenter =
+                fun from(context: Context?): QuickTogglePresenter =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, QuickTogglePresenterEntryPoint::class.java
             )

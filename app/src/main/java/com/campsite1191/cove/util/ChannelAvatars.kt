@@ -35,8 +35,7 @@ object ChannelAvatars {
      * @param urls the channels' avatars, the first two are used
      * @param sizePx the group's width and height
      */
-    @JvmStatic
-    fun loadGroup(context: Context, urls: List<String>, sizePx: Int, callback: Callback) {
+        fun loadGroup(context: Context, urls: List<String>, sizePx: Int, callback: Callback) {
         val avatarSize = Math.round(sizePx * AVATAR_FRACTION)
         val avatars = arrayOfNulls<Bitmap>(2)
         val pending = intArrayOf(2)

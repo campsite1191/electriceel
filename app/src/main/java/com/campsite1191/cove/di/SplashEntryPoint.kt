@@ -18,8 +18,7 @@ interface SplashEntryPoint {
     fun splashPresenter(): SplashPresenter
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): SplashPresenter =
+                fun from(context: Context?): SplashPresenter =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, SplashEntryPoint::class.java
             )

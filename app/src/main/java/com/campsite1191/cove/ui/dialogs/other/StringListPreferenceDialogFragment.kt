@@ -52,8 +52,7 @@ class StringListPreferenceDialogFragment : LeanbackListPreferenceDialogFragment(
     }
 
     companion object {
-        @JvmStatic
-        fun newInstanceStringList(key: String?): StringListPreferenceDialogFragment {
+                fun newInstanceStringList(key: String?): StringListPreferenceDialogFragment {
             val args = Bundle(1)
             args.putString(ARG_KEY, key)
 

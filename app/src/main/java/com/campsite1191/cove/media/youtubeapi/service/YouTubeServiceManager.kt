@@ -26,8 +26,7 @@ class YouTubeServiceManager private constructor() : ServiceManager {
         private val TAG = YouTubeServiceManager::class.java.simpleName
         private var sInstance: YouTubeServiceManager? = null
 
-        @JvmStatic
-        fun instance(): ServiceManager {
+                fun instance(): ServiceManager {
             if (sInstance == null) {
                 sInstance = YouTubeServiceManager()
             }
@@ -38,8 +37,7 @@ class YouTubeServiceManager private constructor() : ServiceManager {
         /**
          * The YouTube client the formats are fetched with, e.g. TV or INNERTUBE (see FormatInfoWrapper#getClientName)
          */
-        @JvmStatic
-        fun getCurrentClientName(): String {
+                fun getCurrentClientName(): String {
             return FormatInfoWrapper.getClientName()
         }
 
@@ -50,8 +48,7 @@ class YouTubeServiceManager private constructor() : ServiceManager {
          * The diagnostics' (see the app's RunClient): a start fetched with the run's client says since when and how it is that one.
          * 5YFMM1P1: two starts on VISIONOS as "the run's client", the settings saying TV, and nothing told what had switched it.
          */
-        @JvmStatic
-        fun setRunClientListener(listener: RunClientListener?) {
+                fun setRunClientListener(listener: RunClientListener?) {
             sRunClientListener = listener
         }
 

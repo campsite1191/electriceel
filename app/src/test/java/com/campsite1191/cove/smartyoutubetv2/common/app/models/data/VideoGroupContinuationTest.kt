@@ -66,8 +66,7 @@ class VideoGroupContinuationTest {
         /**
          * A channel id and a title, no image
          */
-        @JvmStatic
-        fun createContinuation(): Video {
+                fun createContinuation(): Video {
             val continuation = Video()
             continuation.itemType = MediaItem.TYPE_CHANNEL
             continuation.channelId = "FEwhat_to_watch"

@@ -75,8 +75,7 @@ class GoogleSignInService private constructor() : SignInService {
     companion object {
         private var sInstance: GoogleSignInService? = null
 
-        @JvmStatic
-        fun instance(): GoogleSignInService {
+                fun instance(): GoogleSignInService {
             if (sInstance == null) {
                 sInstance = GoogleSignInService()
             }

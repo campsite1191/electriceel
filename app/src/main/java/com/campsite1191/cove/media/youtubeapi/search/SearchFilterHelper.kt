@@ -34,8 +34,7 @@ internal class SearchFilterHelper private constructor() {
         /**
          * @return null for no filters (-1 or 0)
          */
-        @JvmStatic
-        fun toParams(options: Int): String? {
+                fun toParams(options: Int): String? {
             if (options == -1 || options == 0) {
                 return null
             }

@@ -20,8 +20,7 @@ interface AppDialogEntryPoint {
     fun appDialogPresenter(): AppDialogPresenter
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): AppDialogPresenter =
+                fun from(context: Context?): AppDialogPresenter =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, AppDialogEntryPoint::class.java
             )

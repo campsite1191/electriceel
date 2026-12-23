@@ -604,13 +604,11 @@ class PlayerMediaSourceFactory(appContext: Context) {
          * At the process start, before any video's formats are fetched: a live stream whose formats have no URLs is asked its head over
          * SABR (see SabrLiveHead)
          */
-        @JvmStatic
-        fun installSabrLiveHead() {
+                fun installSabrLiveHead() {
             SabrLiveHeadFetcher.install()
         }
 
-        @JvmStatic
-        private fun getEndedStreamPrefetchChunkSourceFactory(prefetcher: LiveSegmentPrefetcher): DashChunkSource.Factory =
+                private fun getEndedStreamPrefetchChunkSourceFactory(prefetcher: LiveSegmentPrefetcher): DashChunkSource.Factory =
             DefaultDashChunkSource.Factory(prefetcher, MAX_SEGMENTS_PER_LOAD)
 
         private fun addCommonHeaders(dataSourceFactory: HttpDataSource.Factory) {

@@ -2388,8 +2388,7 @@ class BrowsePresenter @Inject constructor(
          * later or Search My videos. In the search box of the modern skins before a query, on the keyboard of the search in both skins,
          * and on the item of its cards' menu (see VideoMenuPresenter).
          */
-        @JvmStatic
-        fun getSectionSearchName(sectionId: Int): Int = when (sectionId) {
+                fun getSectionSearchName(sectionId: Int): Int = when (sectionId) {
             MediaGroup.TYPE_SUBSCRIPTIONS -> R.string.search_box_subscriptions
             MediaGroup.TYPE_WATCH_LATER -> R.string.search_box_watch_later
             MediaGroup.TYPE_MY_VIDEOS -> R.string.search_box_my_videos

@@ -8,13 +8,13 @@ import java.util.Objects
 
 /** Carries YouTube's SABR format discriminator through ExoPlayer track selection. */
 class SabrFormatMetadata(
-    @JvmField val xTags: String?,
-    @JvmField val audioTrackId: String?,
-    @JvmField val lastModified: Long,
-    @JvmField val isDrc: Boolean,
-    @JvmField val isVb: Boolean,
+    val xTags: String?,
+    val audioTrackId: String?,
+    val lastModified: Long,
+    val isDrc: Boolean,
+    val isVb: Boolean,
     /** AI-upscaled video (super resolution): the server's upscale of a lower resolution, marked 'sr=1' in the xTags. */
-    @JvmField val isSr: Boolean = false
+    val isSr: Boolean = false
 ) : Metadata.Entry {
     constructor(xTags: String?, audioTrackId: String?) : this(xTags, audioTrackId, Format.NO_VALUE.toLong(), false, false)
 
@@ -60,8 +60,7 @@ class SabrFormatMetadata(
 
     companion object {
         /** The SABR metadata of a format, or null when it carries none. */
-        @JvmStatic
-        fun from(format: Format): SabrFormatMetadata? {
+                fun from(format: Format): SabrFormatMetadata? {
             if (format.metadata == null) {
                 return null
             }

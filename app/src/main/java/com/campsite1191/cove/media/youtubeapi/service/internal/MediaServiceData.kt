@@ -91,8 +91,7 @@ class MediaServiceData private constructor() {
         const val CONTENT_HIDDEN_DEFAULT = CONTENT_MIXES or CONTENT_STATIONS
         private var sInstance: MediaServiceData? = null
 
-        @JvmStatic
-        fun instance(): MediaServiceData {
+                fun instance(): MediaServiceData {
             if (sInstance == null) {
                 if (!GlobalPreferencesEntryPoint.isInitialized() && !Helpers.isJUnitTest()) {
                     throw IllegalStateException("Can't init MediaServiceData. GlobalPreferences isn't initialized yet.")
@@ -107,8 +106,7 @@ class MediaServiceData private constructor() {
          * @param isShortsShown the Shorts quick toggle is enabled and off
          * @param isWatchedShown the watched quick toggle is enabled and off
          */
-        @JvmStatic
-        fun getHiddenContent(hiddenContent: Int, isShortsShown: Boolean, isWatchedShown: Boolean): Int {
+                fun getHiddenContent(hiddenContent: Int, isShortsShown: Boolean, isWatchedShown: Boolean): Int {
             var result = hiddenContent
 
             if (isShortsShown) {
@@ -125,8 +123,7 @@ class MediaServiceData private constructor() {
         /**
          * Shorts hidden everywhere stay hidden everywhere, in the sections that got their own option too
          */
-        @JvmStatic
-        fun migrateShortsSections(hiddenContent: Int): Int {
+                fun migrateShortsSections(hiddenContent: Int): Int {
             return if ((hiddenContent and CONTENT_SHORTS_ALL_OLD) == CONTENT_SHORTS_ALL_OLD) {
                 hiddenContent or CONTENT_SHORTS_ALL
             } else {
@@ -137,8 +134,7 @@ class MediaServiceData private constructor() {
         /**
          * The ordered ones that are clients, once, then the other clients in their default order
          */
-        @JvmStatic
-        fun orderClients(ordered: List<String>?, defaultOrder: List<String>): List<String> {
+                fun orderClients(ordered: List<String>?, defaultOrder: List<String>): List<String> {
             val result: MutableList<String> = ArrayList()
 
             if (ordered != null) {

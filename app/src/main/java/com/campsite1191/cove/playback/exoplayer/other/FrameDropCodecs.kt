@@ -75,8 +75,7 @@ object FrameDropCodecs {
      * @param frameRate the video's
      * @param speed the playback's, 1 for the normal speed: the decoder decodes frameRate times it a second
      */
-    @JvmStatic
-    fun kindOf(codec: String, size: Int, frameRate: Float, speed: Float): String =
+        fun kindOf(codec: String, size: Int, frameRate: Float, speed: Float): String =
         String.format(Locale.US, "%s %dp%d", codec, size, Math.round(frameRate * (if (speed > 0) speed else 1f)))
 
     /**
@@ -85,8 +84,7 @@ object FrameDropCodecs {
      * @return how many videos have, this one included, at its rate or a lower one (see #count). 0 with no context (e.g. the player's
      * controllers torn down).
      */
-    @JvmStatic
-    @Synchronized
+        @Synchronized
     fun add(context: Context?, kind: String, videoId: String): Int {
         if (context == null) {
             return 0
@@ -128,24 +126,21 @@ object FrameDropCodecs {
     /**
      * Some video dropped frames on the kind, within KEEP_MS
      */
-    @JvmStatic
-    @Synchronized
+        @Synchronized
     fun hasDropped(context: Context?, kind: String?): Boolean = count(context, kind) > 0
 
     /**
      * How many videos dropped frames on the kind, within KEEP_MS (up to MAX_VIDEOS of each kind): at its rate, or a lower one of the same
      * codec and size (a decoder that drops at 62 frames a second drops at 65), or at a rate no higher at a smaller size of the codec
      */
-    @JvmStatic
-    @Synchronized
+        @Synchronized
     fun count(context: Context?, kind: String?): Int =
         if (context != null && kind != null) collect(getPrefs(context), kind, clock.now()).size else 0
 
     /**
      * The video itself dropped frames on the kind, within KEEP_MS, as #count counts it: what it dropped at is no one video's quirk for it
      */
-    @JvmStatic
-    @Synchronized
+        @Synchronized
     fun hasVideo(context: Context?, kind: String?, videoId: String?): Boolean =
         context != null && kind != null && videoId != null &&
             collect(getPrefs(context), kind, clock.now()).contains(videoId)
@@ -253,8 +248,7 @@ object FrameDropCodecs {
         return value.toString()
     }
 
-    @JvmStatic
-    @VisibleForTesting
+        @VisibleForTesting
     @Synchronized
     fun resetForTesting() {
         isOldCleared = false

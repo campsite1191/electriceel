@@ -4,56 +4,39 @@ import android.os.Parcel
 import android.os.Parcelable
 
 class User : Parcelable {
-    @JvmField
-    var username: String? = null
+        var username: String? = null
 
-    @JvmField
-    var following: Int = 0
+        var following: Int = 0
 
-    @JvmField
-    var followerCount: Int = 0
+        var followerCount: Int = 0
 
-    @JvmField
-    var verified: Int = 0
+        var verified: Int = 0
 
-    @JvmField
-    var description: String? = null
+        var description: String? = null
 
-    @JvmField
-    var avatarUrl: String? = null
+        var avatarUrl: String? = null
 
-    @JvmField
-    var twitterId: Int = 0
+        var twitterId: Int = 0
 
-    @JvmField
-    var userId: String? = null
+        var userId: String? = null
 
-    @JvmField
-    var twitterConnected: Int = 0
+        var twitterConnected: Int = 0
 
-    @JvmField
-    var likeCount: Int = 0
+        var likeCount: Int = 0
 
-    @JvmField
-    var facebookConnected: Int = 0
+        var facebookConnected: Int = 0
 
-    @JvmField
-    var postCount: Int = 0
+        var postCount: Int = 0
 
-    @JvmField
-    var phoneNumber: String? = null
+        var phoneNumber: String? = null
 
-    @JvmField
-    var location: String? = null
+        var location: String? = null
 
-    @JvmField
-    var followingCount: Int = 0
+        var followingCount: Int = 0
 
-    @JvmField
-    var email: String? = null
+        var email: String? = null
 
-    @JvmField
-    var error: String? = null
+        var error: String? = null
 
     constructor()
 

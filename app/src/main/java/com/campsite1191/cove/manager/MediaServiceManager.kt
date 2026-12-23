@@ -628,8 +628,7 @@ class MediaServiceManager @Inject constructor(
          * The formats of a video to play. In Child mode they're fetched without the account, so a video only a signed in adult may watch
          * (18+) isn't played (see ServiceManager#allowRestrictedVideos).
          */
-        @JvmStatic
-        fun getFormatInfoObserve(videoId: String?): Flow<MediaItemFormatInfo> {
+                fun getFormatInfoObserve(videoId: String?): Flow<MediaItemFormatInfo> {
             val service = YouTubeServiceManager.instance()
             val context = GlobalPreferencesEntryPoint.context()
 
@@ -642,8 +641,7 @@ class MediaServiceManager @Inject constructor(
          * As [getFormatInfoObserve], for the video the player opens: fetched on a thread of its own, not after the tasks queued in
          * the pool (see Coroutines#fromCallableNow). Disposed, the fetch gives up once it gets the lock, not fetching (see FormatInfoWrapper).
          */
-        @JvmStatic
-        fun getFormatInfoObserveNow(videoId: String?): Flow<MediaItemFormatInfo> {
+                fun getFormatInfoObserveNow(videoId: String?): Flow<MediaItemFormatInfo> {
             val service = YouTubeServiceManager.instance()
             val context = GlobalPreferencesEntryPoint.context()
 
@@ -657,8 +655,7 @@ class MediaServiceManager @Inject constructor(
          * Selecting right presenter for the channel.<br></br>
          * Channels could be of two types: regular (usr channel) and playlist channel (contains single row, try search: 'Mon mix')
          */
-        @JvmStatic
-        fun chooseChannelPresenter(context: Context?, item: Video) {
+                fun chooseChannelPresenter(context: Context?, item: Video) {
             if (item.hasVideo() || item.hasReloadPageKey()) { // a channel item from Channels section
                 ChannelEntryPoint.from(context).openChannel(item)
                 return

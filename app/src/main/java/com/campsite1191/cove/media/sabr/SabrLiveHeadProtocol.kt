@@ -44,8 +44,7 @@ object SabrLiveHeadProtocol {
      * As the player's first request for its audio track (see SabrManifest#createVideoPlaybackAbrRequest): both tracks' formats named,
      * audio enabled
      */
-    @JvmStatic
-    fun createRequestBody(
+        fun createRequestBody(
         videoPlaybackUstreamerConfig: String,
         `poToken`: String?,
         clientInfo: MediaItemFormatInfo.ClientInfo,
@@ -103,8 +102,7 @@ object SabrLiveHeadProtocol {
     /**
      * Reads the response up to its live metadata (the rest is left unread, to be closed)
      */
-    @JvmStatic
-    @Throws(IOException::class)
+        @Throws(IOException::class)
     fun readResponse(stream: InputStream): Result {
         val input = DataInputStream(stream)
         var read = 0L

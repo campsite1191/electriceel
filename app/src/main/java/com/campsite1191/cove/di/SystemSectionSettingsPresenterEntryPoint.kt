@@ -18,8 +18,7 @@ interface SystemSectionSettingsPresenterEntryPoint {
     fun systemSectionSettingsPresenter(): SystemSectionSettingsPresenter
 
     companion object {
-        @JvmStatic
-        fun from(context: Context): SystemSectionSettingsPresenter =
+                fun from(context: Context): SystemSectionSettingsPresenter =
             EntryPointAccessors.fromApplication(
                 context.applicationContext, SystemSectionSettingsPresenterEntryPoint::class.java
             )

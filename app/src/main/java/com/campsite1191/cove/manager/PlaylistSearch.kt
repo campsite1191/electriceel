@@ -108,8 +108,7 @@ class PlaylistSearch private constructor() {
         /**
          * @return the playlist that can be searched, or null: none, a mix or Liked music
          */
-        @JvmStatic
-        fun getSearchablePlaylistId(item: Video?): String? {
+                fun getSearchablePlaylistId(item: Video?): String? {
             val playlistId = item?.findPlaylistId()
 
             if (playlistId.isNullOrEmpty() || playlistId.startsWith(MIX_PREFIX) || LIKED_MUSIC == playlistId) {
@@ -122,8 +121,7 @@ class PlaylistSearch private constructor() {
         /**
          * @return the words of the query as they're matched, once each. Empty without words.
          */
-        @JvmStatic
-        fun getQueryWords(query: CharSequence?): List<String> {
+                fun getQueryWords(query: CharSequence?): List<String> {
             val words = linkedSetOf<String>()
 
             for (word in KeywordFilter.getWords(query)) {
@@ -140,8 +138,7 @@ class PlaylistSearch private constructor() {
         /**
          * @return what the query words are matched in: the title and the channel's name of the video, as the words of the query are
          */
-        @JvmStatic
-        fun getSearchText(video: Video?): String {
+                fun getSearchText(video: Video?): String {
             if (video == null) {
                 return ""
             }
@@ -162,8 +159,7 @@ class PlaylistSearch private constructor() {
          * @param queryWords see [getQueryWords]
          * @return every word of the query is in the text. Never without words.
          */
-        @JvmStatic
-        fun matches(searchText: String?, queryWords: List<String>?): Boolean {
+                fun matches(searchText: String?, queryWords: List<String>?): Boolean {
             if (searchText == null || queryWords == null || queryWords.isEmpty()) {
                 return false
             }
@@ -183,8 +179,7 @@ class PlaylistSearch private constructor() {
          * results only, not the thousands of videos of the playlist
          * @param type the group's, as the cards' (e.g. MediaGroup.TYPE_WATCH_LATER in its section): the filters are of its section
          */
-        @JvmStatic
-        fun toMediaGroup(videos: List<Video>, type: Int): MediaGroup {
+                fun toMediaGroup(videos: List<Video>, type: Int): MediaGroup {
             val group = YouTubeMediaGroup(type)
             val items = mutableListOf<MediaItem>()
 

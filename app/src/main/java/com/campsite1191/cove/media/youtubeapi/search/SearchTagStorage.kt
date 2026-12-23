@@ -7,8 +7,7 @@ internal object SearchTagStorage : MediaServicePrefs.ProfileChangeListener {
     const val SEARCH_TAG_DATA = "search_tag_data"
     private val _tags: MutableList<String> = Helpers.createSafeLRUList(50)
 
-    @JvmStatic
-    val tags: List<String>
+        val tags: List<String>
         get() = _tags.reversed()
 
     init {
@@ -16,8 +15,7 @@ internal object SearchTagStorage : MediaServicePrefs.ProfileChangeListener {
         restoreData()
     }
 
-    @JvmStatic
-    fun saveTag(tag: String?) {
+        fun saveTag(tag: String?) {
         if (tag == null)
             return
 
@@ -26,8 +24,7 @@ internal object SearchTagStorage : MediaServicePrefs.ProfileChangeListener {
         persistData()
     }
 
-    @JvmStatic
-    fun removeTag(tag: String?) {
+        fun removeTag(tag: String?) {
         if (tag == null)
             return
 
@@ -36,8 +33,7 @@ internal object SearchTagStorage : MediaServicePrefs.ProfileChangeListener {
         persistData()
     }
 
-    @JvmStatic
-    fun clear() {
+        fun clear() {
         _tags.clear()
 
         persistData()

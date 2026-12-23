@@ -18,8 +18,7 @@ interface GeneralDataEntryPoint {
     fun generalData(): GeneralData
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): GeneralData =
+                fun from(context: Context?): GeneralData =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, GeneralDataEntryPoint::class.java
             )

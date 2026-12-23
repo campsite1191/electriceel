@@ -11,8 +11,7 @@ internal object PoTokenCloudService {
     private val api = RetrofitHelper.create(PoTokenCloudApi::class.java)
     private var contentPot: Pair<String, String>? = null // TODO: replace with the cached token list or even make it persistent
 
-    @JvmStatic
-    fun getContentPoToken(videoId: String): String? = runBlocking {
+        fun getContentPoToken(videoId: String): String? = runBlocking {
         if (contentPot?.first != videoId) {
             contentPot = null
             getPoTokenResponse(videoId)?.poToken?.let {

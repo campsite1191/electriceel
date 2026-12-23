@@ -104,8 +104,7 @@ object DataApiCalls {
     /**
      * Null for none
      */
-    @JvmStatic
-    fun setListener(listener: Listener?) {
+        fun setListener(listener: Listener?) {
         this.listener = listener
     }
 

@@ -27,8 +27,7 @@ internal object RetrofitOkHttpHelper {
     // and every request after that failed in the interceptor (ArrayIndexOutOfBoundsException in ArrayList.remove).
     private val authSkipList: MutableSet<Request> = Collections.newSetFromMap(ConcurrentHashMap<Request, Boolean>())
 
-    @JvmStatic
-    val authHeaders = mutableMapOf<String, String>()
+        val authHeaders = mutableMapOf<String, String>()
 
     /**
      * The auth headers of the requests made on this thread, when it has its own: another account's than the selected one
@@ -36,15 +35,13 @@ internal object RetrofitOkHttpHelper {
      */
     private val threadAuthHeaders = ThreadLocal<Map<String, String>>()
 
-    @JvmStatic
-    val client: OkHttpClient by lazy { createClient() }
+        val client: OkHttpClient by lazy { createClient() }
 
     @Volatile
     private var cronet: Interceptor? = null
     private val cronetLock = Any()
 
-    @JvmStatic
-    var disableCompression: Boolean = false
+        var disableCompression: Boolean = false
 
     /**
      * Makes the authorization header again when a request with it got 401: the token was revoked or expired early (e.g. the password
@@ -59,18 +56,15 @@ internal object RetrofitOkHttpHelper {
 
     private val unauthorizedHandlers = CopyOnWriteArrayList<UnauthorizedHandler>()
 
-    @JvmStatic
-    fun addUnauthorizedHandler(handler: UnauthorizedHandler) {
+        fun addUnauthorizedHandler(handler: UnauthorizedHandler) {
         unauthorizedHandlers.addIfAbsent(handler)
     }
 
-    @JvmStatic
-    fun removeUnauthorizedHandler(handler: UnauthorizedHandler) {
+        fun removeUnauthorizedHandler(handler: UnauthorizedHandler) {
         unauthorizedHandlers.remove(handler)
     }
 
-    @JvmStatic
-    fun addAuthSkip(request: Request) {
+        fun addAuthSkip(request: Request) {
         authSkipList.add(request)
     }
 
@@ -78,8 +72,7 @@ internal object RetrofitOkHttpHelper {
      * The requests the callable makes on this thread have these auth headers, whatever the selected account's are.
      * Empty: none, signed out.
      */
-    @JvmStatic
-    @Throws(Exception::class)
+        @Throws(Exception::class)
     fun <T> callWithAuthHeaders(headers: Map<String, String>, callable: Callable<T>): T {
         val previous = threadAuthHeaders.get()
         threadAuthHeaders.set(headers)
@@ -94,8 +87,7 @@ internal object RetrofitOkHttpHelper {
     /**
      * The ones of the requests made on this thread: its own (see callWithAuthHeaders), else the selected account's
      */
-    @JvmStatic
-    fun getRequestAuthHeaders(): Map<String, String> = threadAuthHeaders.get() ?: authHeaders
+        fun getRequestAuthHeaders(): Map<String, String> = threadAuthHeaders.get() ?: authHeaders
 
     private val commonHeaders = mapOf(
         // Enable compression in production

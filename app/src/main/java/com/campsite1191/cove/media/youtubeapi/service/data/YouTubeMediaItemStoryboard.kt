@@ -36,8 +36,7 @@ class YouTubeMediaItemStoryboard(storyboard: Storyboard) : MediaItemStoryboard {
     }
 
     companion object {
-        @JvmStatic
-        fun from(storyboard: Storyboard?): MediaItemStoryboard? {
+                fun from(storyboard: Storyboard?): MediaItemStoryboard? {
             if (storyboard == null) {
                 return null
             }

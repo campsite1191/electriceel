@@ -37,8 +37,7 @@ class KeywordFilter {
         /**
          * @return the lower case words of the text, in order and with repeats. Empty for null.
          */
-        @JvmStatic
-        fun getWords(text: CharSequence?): List<String> {
+                fun getWords(text: CharSequence?): List<String> {
             if (text == null) {
                 return emptyList()
             }
@@ -57,8 +56,7 @@ class KeywordFilter {
         /**
          * @return the keyword as it's kept: lower case words split by a space, e.g. "Tier-List!" is "tier list". Null without words.
          */
-        @JvmStatic
-        fun normalize(keyword: CharSequence?): String? {
+                fun normalize(keyword: CharSequence?): String? {
             val words = getWords(keyword)
 
             return if (words.isEmpty()) null else TextUtils.join(" ", words)
@@ -68,8 +66,7 @@ class KeywordFilter {
          * @return the keywords of a list, as they're kept (see [normalize]) and once each in the list order:
          * "Funny cats, ASMR; asmr" is "funny cats" and "asmr". Empty without words.
          */
-        @JvmStatic
-        fun splitKeywords(text: CharSequence?): List<String> {
+                fun splitKeywords(text: CharSequence?): List<String> {
             if (text == null) {
                 return emptyList()
             }
@@ -90,16 +87,14 @@ class KeywordFilter {
         /**
          * The words of a title to pick from, once each in the title order
          */
-        @JvmStatic
-        fun getTitleWords(title: CharSequence?): List<String> {
+                fun getTitleWords(title: CharSequence?): List<String> {
             return ArrayList(LinkedHashSet(getWords(title)))
         }
 
         /**
          * Every word of the titles once, in the alphabetical order. The case doesn't matter.
          */
-        @JvmStatic
-        fun getUniqueWords(titles: Iterable<CharSequence?>): List<String> {
+                fun getUniqueWords(titles: Iterable<CharSequence?>): List<String> {
             val words: MutableSet<String> = TreeSet()
 
             for (title in titles) {
@@ -113,8 +108,7 @@ class KeywordFilter {
          * The words by their first letter, e.g. for tabs. The letters are in the alphabetical order after [DIGITS_LETTER].
          * The words keep their order.
          */
-        @JvmStatic
-        fun groupByLetter(words: List<String?>): Map<String, List<String>> {
+                fun groupByLetter(words: List<String?>): Map<String, List<String>> {
             val groups = TreeMap<String, MutableList<String>>(Comparator<String> { letter1, letter2 ->
                 when {
                     letter1 == letter2 -> 0
@@ -141,8 +135,7 @@ class KeywordFilter {
         /**
          * @return the upper case first letter without its accent ("église" is "E"), or [DIGITS_LETTER]
          */
-        @JvmStatic
-        fun getLetter(word: String): String {
+                fun getLetter(word: String): String {
             val first = Character.codePointAt(word, 0)
 
             if (Character.isDigit(first)) {
@@ -162,8 +155,7 @@ class KeywordFilter {
          *
          * @param section the section of the group (see VideoGroup.getAiSListSection)
          */
-        @JvmStatic
-        fun isSupportedSection(section: Int): Boolean {
+                fun isSupportedSection(section: Int): Boolean {
             return when (section) {
                 AiSListFilterData.SECTION_HOME,
                 AiSListFilterData.SECTION_SEARCH,

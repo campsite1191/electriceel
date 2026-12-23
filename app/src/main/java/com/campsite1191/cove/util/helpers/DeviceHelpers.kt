@@ -135,8 +135,7 @@ class DeviceHelpers private constructor() {
         private val HMB9213NW = Build.DEVICE.equals("HMB9213NW")
         // endregion
 
-        @JvmStatic
-        fun isConfirmKey(keyCode: Int): Boolean {
+                fun isConfirmKey(keyCode: Int): Boolean {
             return when (keyCode) {
                 KeyEvent.KEYCODE_DPAD_CENTER,
                 KeyEvent.KEYCODE_ENTER,
@@ -146,8 +145,7 @@ class DeviceHelpers private constructor() {
             }
         }
 
-        @JvmStatic
-        fun dpToPx(
+                fun dpToPx(
             @Dimension(unit = Dimension.DP) dp: Int,
             @NonNull context: Context
         ): Int {
@@ -158,8 +156,7 @@ class DeviceHelpers private constructor() {
             ).toInt()
         }
 
-        @JvmStatic
-        fun spToPx(
+                fun spToPx(
             @Dimension(unit = Dimension.SP) sp: Int,
             @NonNull context: Context
         ): Int {
@@ -170,14 +167,12 @@ class DeviceHelpers private constructor() {
             ).toInt()
         }
 
-        @JvmStatic
-        fun isLandscape(context: Context): Boolean {
+                fun isLandscape(context: Context): Boolean {
             return context.resources.displayMetrics.heightPixels < context.resources
                 .displayMetrics.widthPixels
         }
 
-        @JvmStatic
-        fun hasAnimationsAnimatorDurationEnabled(context: Context): Boolean {
+                fun hasAnimationsAnimatorDurationEnabled(context: Context): Boolean {
             return Settings.System.getFloat(
                 context.contentResolver,
                 Settings.Global.ANIMATOR_DURATION_SCALE,
@@ -196,8 +191,7 @@ class DeviceHelpers private constructor() {
          * when adding a new device to the method.
          * @return {@code false} if affected device; {@code true} otherwise
          */
-        @JvmStatic
-        fun shouldSupportMediaTunneling(): Boolean {
+                fun shouldSupportMediaTunneling(): Boolean {
             // Maintainers note: update MEDIA_TUNNELING_DEVICES_UPDATE_APP_VERSION_CODE
             return !HI3798MV200
                     && !CVT_MT5886_EU_1G
@@ -216,8 +210,7 @@ class DeviceHelpers private constructor() {
          * @return whether the device has support for WebView, see
          * <a href="https://stackoverflow.com/a/69626735">https://stackoverflow.com/a/69626735</a>
          */
-        @JvmStatic
-        fun isWebViewSupported(): Boolean {
+                fun isWebViewSupported(): Boolean {
             try {
                 CookieManager.getInstance()
                 return !isWebViewBroken()
@@ -226,20 +219,17 @@ class DeviceHelpers private constructor() {
             }
         }
 
-        @JvmStatic
-        private fun isWebViewBroken(): Boolean {
+                private fun isWebViewBroken(): Boolean {
             return Build.VERSION.SDK_INT == 19 && isTCL() // "TCL TV - Harman"
         }
 
-        @JvmStatic
-        private fun isTCL(): Boolean {
+                private fun isTCL(): Boolean {
             return Build.MANUFACTURER.lowercase(Locale.getDefault()).contains("tcl") ||
                 Build.BRAND.lowercase(Locale.getDefault()).contains("tcl")
         }
 
         @Suppress("DEPRECATION")
-        @JvmStatic
-        fun getPrimaryAbi(): String? {
+                fun getPrimaryAbi(): String? {
             var primaryAbi: String?
 
             if (Build.VERSION.SDK_INT >= 21) {
@@ -257,8 +247,7 @@ class DeviceHelpers private constructor() {
             return primaryAbi
         }
 
-        @JvmStatic
-        fun getArchType(): ArchType {
+                fun getArchType(): ArchType {
             val abi = getPrimaryAbi()
 
             if (abi == null) {
@@ -282,8 +271,7 @@ class DeviceHelpers private constructor() {
             }
         }
 
-        @JvmStatic
-        fun getMaxHeapMemoryMB(): Int {
+                fun getMaxHeapMemoryMB(): Int {
             if (sMaxHeapMemoryMB == -1) {
                 val maxMemory = Runtime.getRuntime().maxMemory()
                 sMaxHeapMemoryMB = (maxMemory / (1024 * 1024)).toInt() // Growth Limit
@@ -292,27 +280,23 @@ class DeviceHelpers private constructor() {
             return sMaxHeapMemoryMB
         }
 
-        @JvmStatic
-        fun getAllocatedHeapMemoryMB(): Int {
+                fun getAllocatedHeapMemoryMB(): Int {
             val allocatedMemory = Runtime.getRuntime().totalMemory()
             return (allocatedMemory / (1024 * 1024)).toInt()
         }
 
-        @JvmStatic
-        fun isMemoryCritical(): Boolean {
+                fun isMemoryCritical(): Boolean {
             return getAllocatedHeapMemoryMB().toDouble() > getMaxHeapMemoryMB() * 0.5
         }
 
-        @JvmStatic
-        fun isVP9Supported(): Boolean {
+                fun isVP9Supported(): Boolean {
             if (sIsVP9Supported == null) {
                 sIsVP9Supported = getCodecMaxHeight(MIME_VP9) != -1
             }
             return sIsVP9Supported == true
         }
 
-        @JvmStatic
-        fun isAV1Supported(): Boolean {
+                fun isAV1Supported(): Boolean {
             if (sIsAV1Supported == null) {
                 // Not tested yet!!!
                 sIsAV1Supported = getCodecMaxHeight(MIME_AV1) != -1
@@ -320,8 +304,7 @@ class DeviceHelpers private constructor() {
             return sIsAV1Supported == true
         }
 
-        @JvmStatic
-        fun isVP9ResolutionSupported(height: Int): Boolean {
+                fun isVP9ResolutionSupported(height: Int): Boolean {
             if (height <= 0) {
                 return false
             }
@@ -347,8 +330,7 @@ class DeviceHelpers private constructor() {
             return height <= maxHeight
         }
 
-        @JvmStatic
-        fun isAV1ResolutionSupported(height: Int): Boolean {
+                fun isAV1ResolutionSupported(height: Int): Boolean {
             if (height <= 0) {
                 return false
             }
@@ -377,8 +359,7 @@ class DeviceHelpers private constructor() {
          * the main thread (its default formats, see the app's PlayerData), and building the device's codec list there, which Android does
          * once a process, froze the player as it opened.
          */
-        @JvmStatic
-        fun prefetchCodecCapabilities() {
+                fun prefetchCodecCapabilities() {
             isVP9Supported()
             isVP9ResolutionSupported(1)
             isAV1Supported()
@@ -388,8 +369,7 @@ class DeviceHelpers private constructor() {
         /**
          * <a href="https://developer.android.com/reference/android/media/MediaCodec">More info</a>
          */
-        @JvmStatic
-        private fun getCodecMaxHeight(mimeType: String): Int {
+                private fun getCodecMaxHeight(mimeType: String): Int {
             if (VERSION.SDK_INT < 21) {
                 return -1
             }
@@ -424,8 +404,7 @@ class DeviceHelpers private constructor() {
          * @param videoCodecName name from CodecInfo
          * @return is accelerated
          */
-        @JvmStatic
-        fun isHardwareAccelerated(videoCodecName: String?): Boolean {
+                fun isHardwareAccelerated(videoCodecName: String?): Boolean {
             if (videoCodecName == null) {
                 return false
             }
@@ -439,8 +418,7 @@ class DeviceHelpers private constructor() {
             return true
         }
 
-        @JvmStatic
-        fun getDeviceRam(context: Context?): Long {
+                fun getDeviceRam(context: Context?): Long {
             if (sCachedRamSize != -1L) {
                 return sCachedRamSize
             }

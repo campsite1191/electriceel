@@ -9,20 +9,20 @@ import com.campsite1191.cove.util.helpers.Helpers
 
 /**
  * A candidate track of a renderer: its format and where it sits in the renderer's track groups.
- * The fields are public for the Java side (see @JvmField), which sets and reads them.
+ * The fields are public for the Java side (see ), which sets and reads them.
  */
-abstract class MediaTrack(@JvmField var rendererIndex: Int) {
-    @JvmField var format: Format? = null
+abstract class MediaTrack(var rendererIndex: Int) {
+    var format: Format? = null
 
-    @JvmField var groupIndex: Int = -1
+    var groupIndex: Int = -1
 
-    @JvmField var trackIndex: Int = -1
+    var trackIndex: Int = -1
 
-    @JvmField var isSelected: Boolean = false
+    var isSelected: Boolean = false
 
-    @JvmField var isSaved: Boolean = false
+    var isSaved: Boolean = false
 
-    @JvmField var isPreset: Boolean = false
+    var isPreset: Boolean = false
 
     abstract fun compare(track2: MediaTrack?): Int
     abstract fun inBounds(track2: MediaTrack?): Int
@@ -45,8 +45,7 @@ abstract class MediaTrack(@JvmField var rendererIndex: Int) {
         private const val AVC_WEIGHT = 28
         private const val AV1_WEIGHT = 14
 
-        @JvmStatic
-        fun from(rendererIndex: Int, groups: TrackGroupArray?, definition: ExoTrackSelection.Definition?): MediaTrack? {
+                fun from(rendererIndex: Int, groups: TrackGroupArray?, definition: ExoTrackSelection.Definition?): MediaTrack? {
             val mediaTrack = forRendererIndex(rendererIndex) ?: return null
             val tracks = definition?.tracks ?: return null
 
@@ -60,15 +59,14 @@ abstract class MediaTrack(@JvmField var rendererIndex: Int) {
             return mediaTrack
         }
 
-        @JvmStatic
-        fun forRendererIndex(rendererIndex: Int): MediaTrack? = when (rendererIndex) {
+                fun forRendererIndex(rendererIndex: Int): MediaTrack? = when (rendererIndex) {
             TrackSelectorManager.RENDERER_INDEX_VIDEO -> VideoTrack(rendererIndex)
             TrackSelectorManager.RENDERER_INDEX_AUDIO -> AudioTrack(rendererIndex)
             TrackSelectorManager.RENDERER_INDEX_SUBTITLE -> SubtitleTrack(rendererIndex)
             else -> null
         }
 
-        @JvmStatic
+                @JvmStatic
         protected fun bitrateLessOrEquals(bitrate1: Int, bitrate2: Int): Boolean {
             if (bitrate1 == -1 || bitrate2 == -1) {
                 return true
@@ -120,8 +118,7 @@ abstract class MediaTrack(@JvmField var rendererIndex: Int) {
             return format1.bitrate > format2.bitrate
         }
 
-        @JvmStatic
-        fun codecEquals(track1: MediaTrack?, track2: MediaTrack?): Boolean {
+                fun codecEquals(track1: MediaTrack?, track2: MediaTrack?): Boolean {
             if (track1 == null || track2 == null) {
                 return false
             }
@@ -129,8 +126,7 @@ abstract class MediaTrack(@JvmField var rendererIndex: Int) {
             return codecEquals(track1.format, track2.format)
         }
 
-        @JvmStatic
-        fun bitrateEquals(track1: MediaTrack?, track2: MediaTrack?): Boolean {
+                fun bitrateEquals(track1: MediaTrack?, track2: MediaTrack?): Boolean {
             if (track1 == null || track2 == null) {
                 return false
             }
@@ -138,8 +134,7 @@ abstract class MediaTrack(@JvmField var rendererIndex: Int) {
             return bitrateEquals(track1.format, track2.format)
         }
 
-        @JvmStatic
-        fun preferByBitrate(track1: MediaTrack?, track2: MediaTrack?): Boolean {
+                fun preferByBitrate(track1: MediaTrack?, track2: MediaTrack?): Boolean {
             if (track1 == null || track2 == null) {
                 return false
             }
@@ -147,8 +142,7 @@ abstract class MediaTrack(@JvmField var rendererIndex: Int) {
             return preferByBitrate(track1.format, track2.format)
         }
 
-        @JvmStatic
-        fun getCodecWeight(track: MediaTrack?): Int {
+                fun getCodecWeight(track: MediaTrack?): Int {
             if (track == null || track.format == null) {
                 return 0
             }
@@ -156,19 +150,16 @@ abstract class MediaTrack(@JvmField var rendererIndex: Int) {
             return getCodecWeight(track.format!!.codecs)
         }
 
-        @JvmStatic
-        fun getCodecWeight(codec: String?): Int =
+                fun getCodecWeight(codec: String?): Int =
             if (isVP9Codec(codec)) VP9_WEIGHT else if (isAVCCodec(codec)) AVC_WEIGHT else if (isAV1Codec(codec)) AV1_WEIGHT else 0
 
-        @JvmStatic
-        fun preferByCodec(prevTrack: MediaTrack, nextTrack: MediaTrack): Boolean =
+                fun preferByCodec(prevTrack: MediaTrack, nextTrack: MediaTrack): Boolean =
             getCodecWeight(prevTrack) - getCodecWeight(nextTrack) > 0
 
         /**
          * Audio variants: original, DRC, voice boost
          */
-        @JvmStatic
-        fun preferByVariant(origin: MediaTrack, prevTrack: MediaTrack, nextTrack: MediaTrack): Boolean {
+                fun preferByVariant(origin: MediaTrack, prevTrack: MediaTrack, nextTrack: MediaTrack): Boolean {
             if (origin !is AudioTrack) {
                 return true
             }

@@ -19,8 +19,7 @@ interface YTSignInEntryPoint {
     fun ytSignInPresenter(): YTSignInPresenter
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): YTSignInPresenter =
+                fun from(context: Context?): YTSignInPresenter =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, YTSignInEntryPoint::class.java
             )

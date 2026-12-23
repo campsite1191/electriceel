@@ -126,8 +126,7 @@ class YouTubeAccount : Account {
          */
         const val ANONYMOUS_PROFILE_NAME = "anonymous"
 
-        @JvmStatic
-        fun from(accountInt: AccountInt): YouTubeAccount {
+                fun from(accountInt: AccountInt): YouTubeAccount {
             val account = YouTubeAccount()
 
             account.mName = accountInt.getName()
@@ -141,8 +140,7 @@ class YouTubeAccount : Account {
             return account
         }
 
-        @JvmStatic
-        fun from(spec: String?): YouTubeAccount? {
+                fun from(spec: String?): YouTubeAccount? {
             if (spec == null) {
                 return null
             }
@@ -172,8 +170,7 @@ class YouTubeAccount : Account {
             return account
         }
 
-        @JvmStatic
-        fun fromToken(token: String?): YouTubeAccount {
+                fun fromToken(token: String?): YouTubeAccount {
             val account = YouTubeAccount()
 
             account.mRefreshToken = token

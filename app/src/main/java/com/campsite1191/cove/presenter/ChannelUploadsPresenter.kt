@@ -95,12 +95,10 @@ class ChannelUploadsPresenter @Inject constructor(
     var openHandler: ((String?, String?) -> Boolean)? = null
 
     // Reads a playlist whole (see ContentService.getPlaylistVideosObserve). Replaced in tests.
-    @JvmField
-    var mPlaylistReader: PlaylistReader = PlaylistReader { playlistId -> getContentService().getPlaylistVideosObserve(playlistId) }
+        var mPlaylistReader: PlaylistReader = PlaylistReader { playlistId -> getContentService().getPlaylistVideosObserve(playlistId) }
 
     // Holds the found videos until what hides some of them after a lookup is known (see HiddenVideoResolver). Replaced in tests.
-    @JvmField
-    var mHiddenResolver: HiddenResolver =
+        var mHiddenResolver: HiddenResolver =
         HiddenResolver { _, found -> mHiddenVideoResolver.resolveGroup(found, null) }
 
     fun interface PlaylistReader {

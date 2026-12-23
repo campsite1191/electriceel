@@ -20,8 +20,7 @@ class YouTubeStoryParser private constructor(spec: String?) {
         private const val IMG_NUM_VAR = "\$M"
         private const val SIGNATURE_PARAM = "sigh"
 
-        @JvmStatic
-        fun from(storyboardSpec: String?): YouTubeStoryParser {
+                fun from(storyboardSpec: String?): YouTubeStoryParser {
             return YouTubeStoryParser(storyboardSpec)
         }
     }

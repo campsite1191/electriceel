@@ -18,8 +18,7 @@ interface NotInterestedManagerEntryPoint {
     fun notInterestedManager(): NotInterestedManager
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): NotInterestedManager =
+                fun from(context: Context?): NotInterestedManager =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, NotInterestedManagerEntryPoint::class.java
             )

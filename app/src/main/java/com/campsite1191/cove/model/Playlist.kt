@@ -296,8 +296,7 @@ class Playlist internal constructor(private val maxSize: Int) {
 
         private val singleton by lazy { Playlist(maxSizeFor(Runtime.getRuntime().maxMemory())) }
 
-        @JvmStatic
-        fun instance(): Playlist {
+                fun instance(): Playlist {
             return singleton
         }
     }

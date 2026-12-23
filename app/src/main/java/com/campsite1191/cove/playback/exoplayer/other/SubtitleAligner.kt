@@ -79,8 +79,7 @@ object SubtitleAligner {
      * @param translation their translation's file
      * @param firstRolls the first are automatic captions in WebVTT: each cue repeats the line before (see SubtitleManager.Lane)
      */
-    @JvmStatic
-    fun align(first: Subtitle, translation: Subtitle, firstRolls: Boolean): Subtitle? {
+        fun align(first: Subtitle, translation: Subtitle, firstRolls: Boolean): Subtitle? {
         val a = segments(first, firstRolls)
         val b = segments(translation, false)
 
@@ -140,8 +139,7 @@ object SubtitleAligner {
      * @param second the video's own captions in another language
      * @param firstRolls the first are automatic captions in WebVTT (see #align)
      */
-    @JvmStatic
-    fun shift(first: Subtitle, second: Subtitle, firstRolls: Boolean): Subtitle? {
+        fun shift(first: Subtitle, second: Subtitle, firstRolls: Boolean): Subtitle? {
         val a = starts(segments(first, firstRolls))
         val b = starts(segments(second, false))
 
@@ -286,8 +284,7 @@ object SubtitleAligner {
      * is the line before (its lines are joined, see WebvttCueParser) then the new one, and a moment of the line before alone
      * comes between them.
      */
-    @JvmStatic
-    @VisibleForTesting
+        @VisibleForTesting
     fun segments(subtitle: Subtitle, rolls: Boolean): List<Segment> {
         val result = ArrayList<Segment>()
         var previousNew: String? = null
@@ -355,8 +352,7 @@ object SubtitleAligner {
     /**
      * The units' character ranges: the lines between music notes, or the sentences
      */
-    @JvmStatic
-    @VisibleForTesting
+        @VisibleForTesting
     fun units(text: String, byNotes: Boolean): List<IntArray> {
         val result = ArrayList<IntArray>()
 
@@ -417,8 +413,7 @@ object SubtitleAligner {
      * for near the diagonal only, and with three rows of costs, so a long video's thousands of sentences take little time and
      * memory. Null when the alignment leaves the band (counts too far apart).
      */
-    @JvmStatic
-    @VisibleForTesting
+        @VisibleForTesting
     fun pair(a: IntArray, b: IntArray): List<Array<IntArray>>? {
         val n = a.size
         val m = b.size

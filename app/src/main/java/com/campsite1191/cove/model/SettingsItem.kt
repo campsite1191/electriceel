@@ -3,9 +3,9 @@ package com.campsite1191.cove.model
 import com.campsite1191.cove.presenter.SettingsCardsPresenter
 
 class SettingsItem @JvmOverloads constructor(
-    @JvmField val title: String,
-    @JvmField val onClick: Runnable,
-    @JvmField var imageResId: Int = -1
+    val title: String,
+    val onClick: Runnable,
+    var imageResId: Int = -1
 ) {
     private var mDescription: String? = null
     private var mPanel: SettingsPanel? = null

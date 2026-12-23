@@ -39,8 +39,7 @@ class DuplicatesData @Inject constructor(@ApplicationContext context: Context) :
          * The sections of rows from the feeds. Not Playlists or My videos: the lists the user made may share their videos.
          * Pinned items use hash ids, they're never filtered.
          */
-        @JvmStatic
-        fun isSupportedSection(sectionId: Int): Boolean = when (sectionId) {
+                fun isSupportedSection(sectionId: Int): Boolean = when (sectionId) {
             MediaGroup.TYPE_HOME,
             MediaGroup.TYPE_KIDS_HOME,
             MediaGroup.TYPE_SPORTS,

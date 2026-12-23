@@ -18,8 +18,7 @@ interface BlockedChannelDataEntryPoint {
     fun blockedChannelData(): BlockedChannelData
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): BlockedChannelData =
+                fun from(context: Context?): BlockedChannelData =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, BlockedChannelDataEntryPoint::class.java
             )

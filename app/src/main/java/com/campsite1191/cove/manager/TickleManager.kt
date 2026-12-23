@@ -62,8 +62,7 @@ class TickleManager private constructor() {
         private val TAG: String = TickleManager::class.java.simpleName
         private var sInstance: TickleManager? = null
 
-        @JvmStatic
-        fun instance(): TickleManager {
+                fun instance(): TickleManager {
             return sInstance ?: TickleManager().also { sInstance = it }
         }
     }

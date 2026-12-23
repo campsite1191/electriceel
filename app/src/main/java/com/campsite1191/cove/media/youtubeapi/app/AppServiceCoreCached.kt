@@ -678,8 +678,7 @@ internal open class AppServiceCoreCached : AppServiceCore() {
         private const val DATA = 1
         private const val APP_CONST = 2
 
-        @JvmStatic
-        @VisibleForTesting
+                @VisibleForTesting
         fun getPlayerAgeDays(signatureTimestamp: String?, nowMs: Long): Int {
             if (signatureTimestamp == null || signatureTimestamp.length < 5) {
                 return -1

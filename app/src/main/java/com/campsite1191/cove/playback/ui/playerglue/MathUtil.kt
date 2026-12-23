@@ -27,8 +27,7 @@ object MathUtil {
      * @return int version of input.
      * @throws ArithmeticException If input overflows int.
      */
-    @JvmStatic
-    fun safeLongToInt(numLong: Long): Int {
+        fun safeLongToInt(numLong: Long): Int {
         if (numLong.toInt().toLong() != numLong) {
             throw ArithmeticException("Input overflows int.\n")
         }

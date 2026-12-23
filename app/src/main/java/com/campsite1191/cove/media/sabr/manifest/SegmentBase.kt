@@ -23,9 +23,9 @@ import com.campsite1191.cove.media.sabr.SabrSegmentIndex
  * An approximate representation of a SegmentBase manifest element.
  */
 open class SegmentBase(
-    @JvmField internal val initialization: RangedUri?,
-    @JvmField internal val timescale: Long,
-    @JvmField internal val presentationTimeOffset: Long
+    internal val initialization: RangedUri?,
+    internal val timescale: Long,
+    internal val presentationTimeOffset: Long
 ) {
     /**
      * Returns the [RangedUri] defining the location of initialization data for a given
@@ -52,8 +52,8 @@ open class SegmentBase(
         initialization: RangedUri?,
         timescale: Long,
         presentationTimeOffset: Long,
-        @JvmField internal val indexStart: Long,
-        @JvmField internal val indexLength: Long
+        internal val indexStart: Long,
+        internal val indexLength: Long
     ) : SegmentBase(initialization, timescale, presentationTimeOffset) {
         constructor() : this(null, 1, 0, 0, 0)
 
@@ -69,9 +69,9 @@ open class SegmentBase(
         initialization: RangedUri?,
         timescale: Long,
         presentationTimeOffset: Long,
-        @JvmField internal val startNumber: Long,
-        @JvmField internal val duration: Long,
-        @JvmField internal val segmentTimeline: List<SegmentTimelineElement>?
+        internal val startNumber: Long,
+        internal val duration: Long,
+        internal val segmentTimeline: List<SegmentTimelineElement>?
     ) : SegmentBase(initialization, timescale, presentationTimeOffset) {
         /** @see SabrSegmentIndex.getSegmentNum */
         open fun getSegmentNum(timeUs: Long, periodDurationUs: Long): Long {
@@ -180,7 +180,7 @@ open class SegmentBase(
         startNumber: Long,
         duration: Long,
         segmentTimeline: List<SegmentTimelineElement>?,
-        @JvmField internal val mediaSegments: List<RangedUri>
+        internal val mediaSegments: List<RangedUri>
     ) : MultiSegmentBase(
         initialization, timescale, presentationTimeOffset, startNumber, duration, segmentTimeline
     ) {
@@ -205,11 +205,11 @@ open class SegmentBase(
         timescale: Long,
         presentationTimeOffset: Long,
         startNumber: Long,
-        @JvmField internal val endNumber: Long,
+        internal val endNumber: Long,
         duration: Long,
         segmentTimeline: List<SegmentTimelineElement>?,
-        @JvmField internal val initializationTemplate: UrlTemplate?,
-        @JvmField internal val mediaTemplate: UrlTemplate
+        internal val initializationTemplate: UrlTemplate?,
+        internal val mediaTemplate: UrlTemplate
     ) : MultiSegmentBase(
         initialization,
         timescale,
@@ -268,11 +268,11 @@ open class SegmentBase(
          * The start time of the element. The value in seconds is the division of this
          * value and the `timescale` of the enclosing element.
          */
-        @JvmField internal val startTime: Long,
+        internal val startTime: Long,
         /**
          * The duration of the element. The value in seconds is the division of this
          * value and the `timescale` of the enclosing element.
          */
-        @JvmField internal val duration: Long
+        internal val duration: Long
     )
 }

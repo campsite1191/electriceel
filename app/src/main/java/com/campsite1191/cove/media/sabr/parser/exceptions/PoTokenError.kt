@@ -11,7 +11,7 @@ open class PoTokenError(
     /**
      * INVALID when a poToken was sent, MISSING when none was. PENDING and PENDING_MISSING likewise, its attestation pending.
      */
-    @JvmField val status: PoTokenStatus
+    val status: PoTokenStatus
 ) : SabrStreamError(getMessage(status)) {
     companion object {
         private fun getMessage(status: PoTokenStatus): String {

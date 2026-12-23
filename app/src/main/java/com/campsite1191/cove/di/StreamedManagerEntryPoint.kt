@@ -18,8 +18,7 @@ interface StreamedManagerEntryPoint {
     fun streamedManager(): StreamedManager
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): StreamedManager =
+                fun from(context: Context?): StreamedManager =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, StreamedManagerEntryPoint::class.java
             )

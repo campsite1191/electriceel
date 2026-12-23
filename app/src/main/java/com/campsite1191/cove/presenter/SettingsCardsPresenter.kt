@@ -208,15 +208,13 @@ class SettingsCardsPresenter @Inject constructor(
         /**
          * @param card a card of the last section, e.g. About on the Settings screen: "Settings - About"
          */
-        @JvmStatic
-        fun getPath(context: Context, sections: List<Cards>, card: CharSequence?): String =
+                fun getPath(context: Context, sections: List<Cards>, card: CharSequence?): String =
             if (card != null) getPath(context, sections) + " - " + card else getPath(context, sections)
 
         /**
          * @param sections from the top one, e.g. Player then General: "Settings - Player - General". None: "Settings".
          */
-        @JvmStatic
-        fun getPath(context: Context, sections: List<Cards>): String {
+                fun getPath(context: Context, sections: List<Cards>): String {
             val titles: MutableList<String> = ArrayList()
             titles.add(context.getString(R.string.header_settings))
 

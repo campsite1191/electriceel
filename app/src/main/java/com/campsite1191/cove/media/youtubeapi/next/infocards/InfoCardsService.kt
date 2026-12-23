@@ -43,8 +43,7 @@ class InfoCardsService private constructor() {
         private val CLIENT: AppClient = AppClient.WEB_DUMMY
         private var sInstance: InfoCardsService? = null
 
-        @JvmStatic
-        fun instance(): InfoCardsService {
+                fun instance(): InfoCardsService {
             if (sInstance == null) {
                 sInstance = InfoCardsService()
             }

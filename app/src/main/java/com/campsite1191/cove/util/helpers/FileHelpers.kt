@@ -42,13 +42,11 @@ open class FileHelpers {
         @Volatile
         private var sFilesDir: FilesDir? = null
 
-        @JvmStatic
-        fun getDownloadDir(context: Context?): File? {
+                fun getDownloadDir(context: Context?): File? {
             return Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
         }
 
-        @JvmStatic
-        fun getCacheDir(context: Context?): File? {
+                fun getCacheDir(context: Context?): File? {
             if (context == null) {
                 return null
             }
@@ -56,8 +54,7 @@ open class FileHelpers {
             return context.getCacheDir()
         }
 
-        @JvmStatic
-        fun getExternalCacheDir(context: Context?): File? {
+                fun getExternalCacheDir(context: Context?): File? {
             if (context == null) {
                 return null
             }
@@ -78,8 +75,7 @@ open class FileHelpers {
          * whose storage service was slow, the main thread reading the settings for the Home rows waited 10 s for the local backup's worker
          * to have the media dir (an ANR).
          */
-        @JvmStatic
-        fun getFilesDir(context: Context?): File? {
+                fun getFilesDir(context: Context?): File? {
             if (context == null) {
                 return null
             }
@@ -102,8 +98,7 @@ open class FileHelpers {
             return dir
         }
 
-        @JvmStatic
-        fun getExternalFilesDir(context: Context?): File? {
+                fun getExternalFilesDir(context: Context?): File? {
             if (context == null) {
                 return null
             }
@@ -118,8 +113,7 @@ open class FileHelpers {
             return filesDir
         }
 
-        @JvmStatic
-        fun getExternalMediaDirectory(context: Context?): File {
+                fun getExternalMediaDirectory(context: Context?): File {
             var result: File? = null
 
             if (VERSION.SDK_INT >= 21) {
@@ -141,8 +135,7 @@ open class FileHelpers {
             return mediaDir
         }
 
-        @JvmStatic
-        private fun getExternalStorageDirectory(subdir: String?): File? {
+                private fun getExternalStorageDirectory(subdir: String?): File? {
             if (TextUtils.isEmpty(subdir)) {
                 return null
             }
@@ -167,8 +160,7 @@ open class FileHelpers {
          * Note: we cannot use an application context here
          * @param context only Activity context is supported
          */
-        @JvmStatic
-        fun checkCachePermissions(context: Context?) {
+                fun checkCachePermissions(context: Context?) {
             var cacheDir: File? = null
 
             try {
@@ -190,24 +182,21 @@ open class FileHelpers {
             }
         }
 
-        @JvmStatic
-        fun getBackupDir(context: Context?): File {
+                fun getBackupDir(context: Context?): File {
             return File(Environment.getExternalStorageDirectory(), String.format("data/%s", context!!.getPackageName()))
         }
 
         /**
          * NOTE: App should have permission to access device storage
          */
-        @JvmStatic
-        fun isEmpty(dir: File?): Boolean {
+                fun isEmpty(dir: File?): Boolean {
             return dir == null || listFileTree(dir).isEmpty()
         }
 
         /**
          * NOTE: App should have permission to access device storage
          */
-        @JvmStatic
-        @JvmSuppressWildcards
+                @JvmSuppressWildcards
         fun listFileTree(dir: File?): Collection<File> {
             val fileTree = HashSet<File>()
 
@@ -235,37 +224,31 @@ open class FileHelpers {
         /**
          * Deletes cache of the app
          */
-        @JvmStatic
-        fun deleteCache(context: Context?) {
+                fun deleteCache(context: Context?) {
             deleteContent(getCacheDir(context))
             deleteContent(getExternalCacheDir(context))
         }
 
-        @JvmStatic
-        fun delete(filePath: String?): Boolean {
+                fun delete(filePath: String?): Boolean {
             return filePath != null && delete(File(filePath))
         }
 
-        @JvmStatic
-        fun delete(sourceLocation: File?): Boolean {
+                fun delete(sourceLocation: File?): Boolean {
             return deleteRecursive(sourceLocation, true)
         }
 
-        @JvmStatic
-        fun deleteContent(sourceLocation: File?): Boolean {
+                fun deleteContent(sourceLocation: File?): Boolean {
             return deleteRecursive(sourceLocation, false)
         }
 
-        @JvmStatic
-        private fun deleteRecursive(sourceLocation: File?, deleteRoot: Boolean): Boolean {
+                private fun deleteRecursive(sourceLocation: File?, deleteRoot: Boolean): Boolean {
             return deleteRecursive(sourceLocation, deleteRoot, 0)
         }
 
         /**
          * Use level to prevent StackOverflowError
          */
-        @JvmStatic
-        private fun deleteRecursive(sourceLocation: File?, deleteRoot: Boolean, level: Int): Boolean {
+                private fun deleteRecursive(sourceLocation: File?, deleteRoot: Boolean, level: Int): Boolean {
             if (sourceLocation != null && sourceLocation.isDirectory) {
                 val children = sourceLocation.list()
                 if (children != null && level < 10) { // Android 4.4 fix, prevent stack overflow
@@ -284,8 +267,7 @@ open class FileHelpers {
             }
         }
 
-        @JvmStatic
-        private fun deleteSafe(file: File): Boolean {
+                private fun deleteSafe(file: File): Boolean {
             return try {
                 file.delete()
             } catch (ex: Exception) {
@@ -293,8 +275,7 @@ open class FileHelpers {
             }
         }
 
-        @JvmStatic
-        fun deleteByPrefix(directory: File?, prefix: String?) {
+                fun deleteByPrefix(directory: File?, prefix: String?) {
             if (directory == null) {
                 return
             }
@@ -314,18 +295,15 @@ open class FileHelpers {
             }
         }
 
-        @JvmStatic
-        fun copy(sourceLocation: File, targetLocation: File) {
+                fun copy(sourceLocation: File, targetLocation: File) {
             copy(sourceLocation, targetLocation, null, null)
         }
 
-        @JvmStatic
-        fun copy(sourceLocation: File, targetLocation: File, fileFiler: CopyFiler?, dirFiler: CopyFiler?) {
+                fun copy(sourceLocation: File, targetLocation: File, fileFiler: CopyFiler?, dirFiler: CopyFiler?) {
             copyRecursive(sourceLocation, targetLocation, fileFiler, dirFiler, sourceLocation)
         }
 
-        @JvmStatic
-        private fun copyRecursive(
+                private fun copyRecursive(
             sourceLocation: File,
             targetLocation: File,
             fileFiler: CopyFiler?,
@@ -357,8 +335,7 @@ open class FileHelpers {
             }
         }
 
-        @JvmStatic
-        fun copy(source: InputStream?, destination: File) {
+                fun copy(source: InputStream?, destination: File) {
             val parent = destination.parentFile
             if (parent != null && !parent.exists()) {
                 parent.mkdirs()
@@ -371,8 +348,7 @@ open class FileHelpers {
             }
         }
 
-        @JvmStatic
-        private fun copyDirectory(
+                private fun copyDirectory(
             source: File,
             target: File,
             fileFiler: CopyFiler?,
@@ -395,8 +371,7 @@ open class FileHelpers {
             }
         }
 
-        @JvmStatic
-        @Throws(IOException::class)
+                @Throws(IOException::class)
         private fun copyFile(source: File, target: File) {
             FileInputStream(source).use { input ->
                 FileOutputStream(target).use { output ->
@@ -410,8 +385,7 @@ open class FileHelpers {
             }
         }
 
-        @JvmStatic
-        fun streamToFile(`is`: InputStream?, destination: File?) {
+                fun streamToFile(`is`: InputStream?, destination: File?) {
             if (`is` == null || destination == null) {
                 return
             }
@@ -445,8 +419,7 @@ open class FileHelpers {
             }
         }
 
-        @JvmStatic
-        fun stringToFile(`is`: String?, destination: File?) {
+                fun stringToFile(`is`: String?, destination: File?) {
             streamToFile(toStream(`is`), destination)
         }
 
@@ -454,8 +427,7 @@ open class FileHelpers {
          * Written beside the destination, then renamed over it: a write cut short (the app killed mid-write, or the power cut) leaves
          * the old contents, not a part of the new ones
          */
-        @JvmStatic
-        fun stringToFileAtomic(content: String?, destination: File?) {
+                fun stringToFileAtomic(content: String?, destination: File?) {
             if (content == null || destination == null) {
                 return
             }
@@ -488,8 +460,7 @@ open class FileHelpers {
             }
         }
 
-        @JvmStatic
-        private fun syncDir(dir: File?) {
+                private fun syncDir(dir: File?) {
             if (dir == null) {
                 return
             }
@@ -514,8 +485,7 @@ open class FileHelpers {
             }
         }
 
-        @JvmStatic
-        fun toString(`in`: InputStream): String? {
+                fun toString(`in`: InputStream): String? {
             try {
                 val bufsize = 8196
                 val cbuf = CharArray(bufsize)
@@ -537,8 +507,7 @@ open class FileHelpers {
             return null
         }
 
-        @JvmStatic
-        fun toStream(content: String?): InputStream? {
+                fun toStream(content: String?): InputStream? {
             if (content == null) {
                 return null
             }
@@ -546,8 +515,7 @@ open class FileHelpers {
             return ByteArrayInputStream(content.toByteArray(Charset.forName("UTF8")))
         }
 
-        @JvmStatic
-        fun closeStream(fos: Closeable?) {
+                fun closeStream(fos: Closeable?) {
             try {
                 if (fos != null) {
                     fos.close()
@@ -558,8 +526,7 @@ open class FileHelpers {
         }
 
         // NOTE: Android 7.0 fix
-        @JvmStatic
-        fun getFileUri(context: Context?, filePath: String?): Uri? {
+                fun getFileUri(context: Context?, filePath: String?): Uri? {
             // If your targetSdkVersion is 24 (Android 7.0) or higher, we have to use FileProvider class
             // https://stackoverflow.com/questions/38200282/android-os-fileuriexposedexception-file-storage-emulated-0-test-txt-exposed
             if (VERSION.SDK_INT >= 24) {
@@ -578,8 +545,7 @@ open class FileHelpers {
             }
         }
 
-        @JvmStatic
-        @SuppressLint("SetWorldReadable")
+                @SuppressLint("SetWorldReadable")
         private fun setReadable(file: File): File {
             // Fix for Android 4 if install from the internal storage
             // E.g. file:///data/data/<your.app>/cache/update.apk
@@ -587,8 +553,7 @@ open class FileHelpers {
             return file
         }
 
-        @JvmStatic
-        fun getFileUri(context: Context?, filePath: File?): Uri? {
+                fun getFileUri(context: Context?, filePath: File?): Uri? {
             if (filePath == null) {
                 return null
             }
@@ -596,8 +561,7 @@ open class FileHelpers {
             return getFileUri(context, filePath.getAbsolutePath())
         }
 
-        @JvmStatic
-        fun appendStream(first: InputStream?, second: InputStream?): InputStream? {
+                fun appendStream(first: InputStream?, second: InputStream?): InputStream? {
             if (first == null && second == null) {
                 return null
             }
@@ -616,8 +580,7 @@ open class FileHelpers {
         /**
          * Can read and write the media
          */
-        @JvmStatic
-        fun isExternalStorageWritable(): Boolean {
+                fun isExternalStorageWritable(): Boolean {
             val state = Environment.getExternalStorageState()
             return Environment.MEDIA_MOUNTED == state
         }
@@ -625,14 +588,12 @@ open class FileHelpers {
         /**
          * Can at least read the media
          */
-        @JvmStatic
-        fun isExternalStorageReadable(): Boolean {
+                fun isExternalStorageReadable(): Boolean {
             val state = Environment.getExternalStorageState()
             return isExternalStorageWritable() || Environment.MEDIA_MOUNTED_READ_ONLY == state
         }
 
-        @JvmStatic
-        fun isFileExists(path: String?): Boolean {
+                fun isFileExists(path: String?): Boolean {
             if (path == null) {
                 return false
             }
@@ -640,8 +601,7 @@ open class FileHelpers {
             return File(path).exists()
         }
 
-        @JvmStatic
-        fun isFileExists(path: File?): Boolean {
+                fun isFileExists(path: File?): Boolean {
             if (path == null) {
                 return false
             }
@@ -649,8 +609,7 @@ open class FileHelpers {
             return path.exists()
         }
 
-        @JvmStatic
-        fun ensureFileExists(file: File?) {
+                fun ensureFileExists(file: File?) {
             if (file == null) {
                 return
             }
@@ -674,8 +633,7 @@ open class FileHelpers {
         /**
          * Test that file is created within specified time period
          */
-        @JvmStatic
-        fun isFreshFile(path: String?, freshTimeMS: Int): Boolean {
+                fun isFreshFile(path: String?, freshTimeMS: Int): Boolean {
             if (path == null) {
                 return false
             }
@@ -695,8 +653,7 @@ open class FileHelpers {
             return System.currentTimeMillis() - file.lastModified() < freshTimeMS.toLong()
         }
 
-        @JvmStatic
-        fun getFileContents(source: File?): String? {
+                fun getFileContents(source: File?): String? {
             // Read whole and decoded once, rather than char by char through a small buffer: big files are read at startup
             val bytes = getFileBytes(source)
 
@@ -706,8 +663,7 @@ open class FileHelpers {
         /**
          * The file whole, not decoded
          */
-        @JvmStatic
-        fun getFileBytes(source: File?): ByteArray? {
+                fun getFileBytes(source: File?): ByteArray? {
             if (source == null) {
                 return null
             }
@@ -766,8 +722,7 @@ open class FileHelpers {
         /**
          * Gets size in bytes!
          */
-        @JvmStatic
-        fun getDirSize(dir: File?): Long {
+                fun getDirSize(dir: File?): Long {
             if (dir == null) {
                 return 0L
             }

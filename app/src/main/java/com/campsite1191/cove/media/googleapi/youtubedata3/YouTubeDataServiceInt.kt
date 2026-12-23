@@ -10,18 +10,15 @@ internal object YouTubeDataServiceInt {
     private val mYouTubeDataApi = RetrofitHelper.create(YouTubeDataApi::class.java)
     private const val MAX_SIZE = 50
 
-    @JvmStatic
-    fun getVideoMetadata(vararg videoIds: String): List<ItemMetadata>? {
+        fun getVideoMetadata(vararg videoIds: String): List<ItemMetadata>? {
         return mergeResult(videoIds) { getMetadata(it) { mYouTubeDataApi.getVideoMetadata(it) } }
     }
 
-    @JvmStatic
-    fun getChannelMetadata(vararg channelIds: String): List<ItemMetadata>? {
+        fun getChannelMetadata(vararg channelIds: String): List<ItemMetadata>? {
         return mergeResult(channelIds) { getMetadata(it) { mYouTubeDataApi.getChannelMetadata(it) } }
     }
 
-    @JvmStatic
-    fun getPlaylistMetadata(vararg playlistIds: String): List<ItemMetadata>? {
+        fun getPlaylistMetadata(vararg playlistIds: String): List<ItemMetadata>? {
         return mergeResult(playlistIds) { getMetadata(it) { mYouTubeDataApi.getPlaylistMetadata(it) } }
     }
 

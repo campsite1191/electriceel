@@ -330,8 +330,7 @@ class BlockedChannelManager @Inject constructor(
         /**
          * A video card without its channel's id. Not a playlist (its video id is the first video's), a show, a channel or a chapter.
          */
-        @JvmStatic
-        fun isCandidate(video: Video?): Boolean {
+                fun isCandidate(video: Video?): Boolean {
             if (video == null) {
                 return false
             }
@@ -343,8 +342,7 @@ class BlockedChannelManager @Inject constructor(
          * A video card that might be a collaboration's ("X and Y"), with its uploader's id or without (search has it, Home doesn't):
          * its other channels are found by its video too
          */
-        @JvmStatic
-        fun isCollaborationCandidate(video: Video?): Boolean {
+                fun isCollaborationCandidate(video: Video?): Boolean {
             if (video == null) {
                 return false
             }

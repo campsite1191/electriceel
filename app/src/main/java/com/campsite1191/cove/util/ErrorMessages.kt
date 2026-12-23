@@ -26,8 +26,7 @@ class ErrorMessages private constructor() {
          * Null for none. An error of the app's own (not a request's) is its message, as before.
          */
         @Nullable
-        @JvmStatic
-        fun describe(@Nullable error: Throwable?): String? {
+                fun describe(@Nullable error: Throwable?): String? {
             if (error == null) {
                 return null
             }
@@ -80,8 +79,7 @@ class ErrorMessages private constructor() {
          * A source gave nothing (see Coroutines#NULL_RESULT), and no request of it failed: e.g. a section with nothing in it. One whose
          * request failed (an HTTP error, a refused connection) says why, and isn't empty.
          */
-        @JvmStatic
-        fun isEmptyResult(@Nullable error: Throwable?): Boolean {
+                fun isEmptyResult(@Nullable error: Throwable?): Boolean {
             val message = error?.message
 
             return Coroutines.NULL_RESULT == message || MULTI_NULL_RESULT == message
@@ -90,8 +88,7 @@ class ErrorMessages private constructor() {
         /**
          * A source gave nothing (see Coroutines#NULL_RESULT), with or without why
          */
-        @JvmStatic
-        fun isNullResult(@Nullable error: Throwable?): Boolean {
+                fun isNullResult(@Nullable error: Throwable?): Boolean {
             val message = error?.message
 
             return message != null && (message.startsWith(Coroutines.NULL_RESULT) || message.startsWith(MULTI_NULL_RESULT))
@@ -103,8 +100,7 @@ class ErrorMessages private constructor() {
          *
          * @param httpCode the server's answer, -1 or 0 when none came
          */
-        @JvmStatic
-        fun describe(@Nullable error: Throwable?, @Nullable url: String?, httpCode: Int): String {
+                fun describe(@Nullable error: Throwable?, @Nullable url: String?, httpCode: Int): String {
             val host = hostOf(url)
             val connection = ConnectionErrors.describe(error)
 
@@ -125,8 +121,7 @@ class ErrorMessages private constructor() {
          * A request's network failure with its URL, as OkHttpManager's (see ConnectionErrors#hostOf): what the user is told names the host,
          * e.g. "timed out (electriceel-data.cygnusx-1.org)". Not its query (keys, ids).
          */
-        @JvmStatic
-        fun withRequest(error: IOException, url: HttpUrl): IOException {
+                fun withRequest(error: IOException, url: HttpUrl): IOException {
             return IOException("$error, request to " + url.newBuilder().query(null).fragment(null).build(), error)
         }
 
@@ -134,8 +129,7 @@ class ErrorMessages private constructor() {
          * E.g. "www.youtube.com", null for none
          */
         @Nullable
-        @JvmStatic
-        fun hostOf(@Nullable url: String?): String? {
+                fun hostOf(@Nullable url: String?): String? {
             if (url == null) {
                 return null
             }

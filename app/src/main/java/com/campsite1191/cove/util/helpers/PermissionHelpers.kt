@@ -43,18 +43,15 @@ open class PermissionHelpers {
          *
          * @param context to apply permissions to
          */
-        @JvmStatic
-        fun verifyStoragePermissions(context: Context?) {
+                fun verifyStoragePermissions(context: Context?) {
             requestPermissions(context, PERMISSIONS_STORAGE, REQUEST_EXTERNAL_STORAGE)
         }
 
-        @JvmStatic
-        fun verifyMicPermissions(context: Context?) {
+                fun verifyMicPermissions(context: Context?) {
             requestPermissions(context, PERMISSIONS_MIC, REQUEST_MIC)
         }
 
-        @JvmStatic
-        fun verifyOverlayPermissions(context: Context?) {
+                fun verifyOverlayPermissions(context: Context?) {
             if (Build.VERSION.SDK_INT >= 29 && !Settings.canDrawOverlays(context) && context is Activity) {
                 // requestPermissions(context, PERMISSIONS_OVERLAY, REQUEST_OVERLAY);
                 val intent = Intent(
@@ -70,25 +67,21 @@ open class PermissionHelpers {
          * @param context to apply permissions to
          * @return whether permission already granted
          */
-        @JvmStatic
-        fun hasStoragePermissions(context: Context?): Boolean {
+                fun hasStoragePermissions(context: Context?): Boolean {
             // Check if we have write permission
             return hasPermissions(context, *PERMISSIONS_STORAGE)
         }
 
-        @JvmStatic
-        fun hasMicPermissions(context: Context?): Boolean {
+                fun hasMicPermissions(context: Context?): Boolean {
             // Check if we have mic permission
             return hasPermissions(context, *PERMISSIONS_MIC)
         }
 
-        @JvmStatic
-        fun hasOverlayPermissions(context: Context?): Boolean {
+                fun hasOverlayPermissions(context: Context?): Boolean {
             return Build.VERSION.SDK_INT < 29 || Settings.canDrawOverlays(context) || !hasOverlayActivity(context)
         }
 
-        @JvmStatic
-        private fun hasOverlayActivity(context: Context?): Boolean {
+                private fun hasOverlayActivity(context: Context?): Boolean {
             if (Build.VERSION.SDK_INT >= 29) {
                 val intent = Intent(
                     Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
@@ -109,8 +102,7 @@ open class PermissionHelpers {
          * Shows permissions dialog<br></br>
          * NOTE: runs async
          */
-        @JvmStatic
-        private fun requestPermissions(activity: Context?, permissions: Array<String>, requestId: Int) {
+                private fun requestPermissions(activity: Context?, permissions: Array<String>, requestId: Int) {
             if (!hasPermissions(activity, *permissions) && !Helpers.isGenymotion()) {
                 if (activity is Activity) {
                     // We don't have permission so prompt the user
@@ -128,8 +120,7 @@ open class PermissionHelpers {
          * @param context to apply permissions to
          * @return whether permission already granted
          */
-        @JvmStatic
-        private fun hasPermissions(@Nullable context: Context?, vararg permissions: String): Boolean {
+                private fun hasPermissions(@Nullable context: Context?, vararg permissions: String): Boolean {
             if (context == null) {
                 return false
             }
@@ -146,8 +137,7 @@ open class PermissionHelpers {
             return true
         }
 
-        @JvmStatic
-        fun hasPermission(@Nullable context: Context?, permission: String): Boolean {
+                fun hasPermission(@Nullable context: Context?, permission: String): Boolean {
             if (context == null) {
                 return false
             }

@@ -17,24 +17,21 @@ class NetworkEngineFallback private constructor() {
         /**
          * From now on, till another video starts (see #onNewVideo)
          */
-        @JvmStatic
-        fun useOkHttpFor(@Nullable videoId: String?) {
+                fun useOkHttpFor(@Nullable videoId: String?) {
             sVideoId = videoId
         }
 
         /**
          * Whether the video that is playing (or being loaded) reads with OkHttp
          */
-        @JvmStatic
-        fun isOkHttp(): Boolean {
+                fun isOkHttp(): Boolean {
             return sVideoId != null
         }
 
         /**
          * Another video than the one it was asked for is started: the chosen engine again. The same video loaded again keeps it.
          */
-        @JvmStatic
-        fun onNewVideo(@Nullable videoId: String?) {
+                fun onNewVideo(@Nullable videoId: String?) {
             val current = sVideoId
 
             if (current != null && !Helpers.equals(current, videoId)) {
@@ -45,8 +42,7 @@ class NetworkEngineFallback private constructor() {
         /**
          * The state of a test, or of a run before it
          */
-        @JvmStatic
-        fun resetForTesting() {
+                fun resetForTesting() {
             sVideoId = null
         }
     }

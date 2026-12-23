@@ -53,8 +53,7 @@ class SearchServiceWrapper : SearchService() {
     companion object {
         private var sInstance: SearchServiceWrapper? = null
 
-        @JvmStatic
-        fun instance(): SearchServiceWrapper {
+                fun instance(): SearchServiceWrapper {
             if (sInstance == null) {
                 sInstance = SearchServiceWrapper()
             }

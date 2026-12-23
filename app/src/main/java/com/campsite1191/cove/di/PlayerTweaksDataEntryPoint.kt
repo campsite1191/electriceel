@@ -18,8 +18,7 @@ interface PlayerTweaksDataEntryPoint {
     fun playerTweaksData(): PlayerTweaksData
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): PlayerTweaksData =
+                fun from(context: Context?): PlayerTweaksData =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, PlayerTweaksDataEntryPoint::class.java
             )

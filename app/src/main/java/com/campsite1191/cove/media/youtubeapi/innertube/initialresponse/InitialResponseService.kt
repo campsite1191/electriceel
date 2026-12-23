@@ -14,8 +14,7 @@ import kotlinx.serialization.decodeFromString
 internal object InitialResponseService {
     private val YT_INITIAL_PLAYER_RESPONSE_RE: Pattern = Pattern.compile("""ytInitialPlayerResponse\s*=""")
 
-    @JvmStatic
-    fun getVideoInfo(videoId: String, auth: Boolean = false): VideoInfo? {
+        fun getVideoInfo(videoId: String, auth: Boolean = false): VideoInfo? {
         val response = getPlayerResponse(videoId, auth) ?: return null
         return try {
             APP_JSON.decodeFromString<VideoInfo>(response)

@@ -77,23 +77,18 @@ object RetrofitHelper {
     //    return response != null ? response.body() : null;
     // }
 
-    @JvmStatic
-    fun <T> get(wrapper: Call<T>?): T? = get(wrapper, true)
+        fun <T> get(wrapper: Call<T>?): T? = get(wrapper, true)
 
-    @JvmStatic
-    fun <T> get(wrapper: Call<T>?, auth: Boolean): T? = get(wrapper, auth, false)
+        fun <T> get(wrapper: Call<T>?, auth: Boolean): T? = get(wrapper, auth, false)
 
-    @JvmStatic
-    fun <T> getWithErrors(wrapper: Call<T>?): T? = getWithErrors(wrapper, true)
+        fun <T> getWithErrors(wrapper: Call<T>?): T? = getWithErrors(wrapper, true)
 
-    @JvmStatic
-    fun <T> getWithErrors(wrapper: Call<T>?, auth: Boolean): T? = get(wrapper, auth, true)
+        fun <T> getWithErrors(wrapper: Call<T>?, auth: Boolean): T? = get(wrapper, auth, true)
 
     /**
      * For an edit whose answer isn't read: throws unless the server took it, so that a lost edit isn't taken for a saved one
      */
-    @JvmStatic
-    fun <T> getWithErrorsStrict(wrapper: Call<T>?): T? {
+        fun <T> getWithErrorsStrict(wrapper: Call<T>?): T? {
         val response = getResponse(wrapper)
 
         handleResponseErrors(response)
@@ -122,8 +117,7 @@ object RetrofitHelper {
     /**
      * The response as [get] gets it, to read its code before the body. Null when the server is down.
      */
-    @JvmStatic
-    fun <T> getAuthResponse(wrapper: Call<T>?, auth: Boolean): Response<T>? {
+        fun <T> getAuthResponse(wrapper: Call<T>?, auth: Boolean): Response<T>? {
         if (!auth) {
             RetrofitOkHttpHelper.addAuthSkip(wrapper!!.request())
         }
@@ -131,15 +125,13 @@ object RetrofitHelper {
         return getResponse(wrapper)
     }
 
-    @JvmStatic
-    fun <T> getHeaders(wrapper: Call<T>?): Headers? {
+        fun <T> getHeaders(wrapper: Call<T>?): Headers? {
         val response = getResponse(wrapper)
 
         return response?.headers()
     }
 
-    @JvmStatic
-    fun <T> getResponse(wrapper: Call<T>?): Response<T>? {
+        fun <T> getResponse(wrapper: Call<T>?): Response<T>? {
         sConnectException.remove()
         sErrorCode.remove()
         sHost.remove()
@@ -210,8 +202,7 @@ object RetrofitHelper {
      * otherwise (that one is thrown). Without it, a refused connection looked like a server that answered with nothing (a client's
      * null_response, see VideoInfoService#toAttempt). Taken once.
      */
-    @JvmStatic
-    fun takeConnectException(): ConnectException? {
+        fun takeConnectException(): ConnectException? {
         val result = sConnectException.get()
         sConnectException.remove()
 
@@ -226,8 +217,7 @@ object RetrofitHelper {
      * thrown (e.g. a timeout) isn't one of these. Taken once, with takeConnectException's. A proxy refusing YouTube's /next read
      * "fromNullable result is null", which no one was told of, and the end of the video waited for it for good (electriceel#157).
      */
-    @JvmStatic
-    fun takeNoAnswerReason(): String {
+        fun takeNoAnswerReason(): String {
         val reason = takeFailureReason()
 
         return reason ?: withHost("empty answer", takeHost())
@@ -238,8 +228,7 @@ object RetrofitHelper {
      * connect ("refused (www.youtube.com)"). Null for one that answered (a body empty or not understood may be a page with nothing in
      * it), or none made. Taken once. A source of these that gives nothing says it (see Coroutines#NULL_RESULT).
      */
-    @JvmStatic
-    fun takeFailureReason(): String? {
+        fun takeFailureReason(): String? {
         val connectException = takeConnectException()
         val code = sErrorCode.get()
         sErrorCode.remove()
@@ -268,8 +257,7 @@ object RetrofitHelper {
      * takeFailureReason), with the host: e.g. "HTTP 403 automated queries (www.youtube.com)", Google's refusal page rather than YouTube's
      * own error. Kept till taken, or till the next request on the thread.
      */
-    @JvmStatic
-    fun setFailureReason(reason: String?) {
+        fun setFailureReason(reason: String?) {
         sToldReason.set(reason)
     }
 
@@ -286,11 +274,9 @@ object RetrofitHelper {
     /**
      * E.g. "HTTP 429 (www.youtube.com)": a reason shown to the user, with the host of the server it came from when it's known
      */
-    @JvmStatic
-    fun withHost(reason: String, host: String?): String = if (host != null) "$reason ($host)" else reason
+        fun withHost(reason: String, host: String?): String = if (host != null) "$reason ($host)" else reason
 
-    @JvmStatic
-    fun buildRetrofit(factory: Converter.Factory): Retrofit = createBuilder()
+        fun buildRetrofit(factory: Converter.Factory): Retrofit = createBuilder()
         .addConverterFactory(factory)
         .build()
 
@@ -305,8 +291,7 @@ object RetrofitHelper {
     /**
      * Get cookie pair as a string: cookieName=cookieValue
      */
-    @JvmStatic
-    fun <T> getCookie(response: Response<T>?, cookieName: String): String? {
+        fun <T> getCookie(response: Response<T>?, cookieName: String): String? {
         if (response == null) {
             return null
         }
@@ -325,8 +310,7 @@ object RetrofitHelper {
     /**
      * Get cookie pairs as a colon delimited string: cookieName=cookieValue; cookieName=cookieValue
      */
-    @JvmStatic
-    fun <T> getCookies(response: Response<T>?): String? {
+        fun <T> getCookies(response: Response<T>?): String? {
         if (response == null) {
             return null
         }
@@ -342,8 +326,7 @@ object RetrofitHelper {
         return if (result.isEmpty()) null else Helpers.join("; ", *result.toTypedArray())
     }
 
-    @JvmStatic
-    fun <T> create(clazz: Class<T>): T {
+        fun <T> create(clazz: Class<T>): T {
         val annotations = clazz.annotations
 
         for (annotation in annotations) {

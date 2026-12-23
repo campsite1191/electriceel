@@ -649,8 +649,7 @@ open class UhdHelper(appContext: Context) {
         /**
          * The window is shown full screen: Android switches the display for it. Not after its activity stopped, nor in PIP.
          */
-        @JvmStatic
-        fun isWindowShown(window: Window?): Boolean {
+                fun isWindowShown(window: Window?): Boolean {
             if (window == null) {
                 return false
             }
@@ -660,14 +659,12 @@ open class UhdHelper(appContext: Context) {
             return decorView != null && decorView.isShown
         }
 
-        @JvmStatic
-        fun isSameRate(rate: Float, other: Float): Boolean = abs(rate - other) < RATE_TOLERANCE
+                fun isSameRate(rate: Float, other: Float): Boolean = abs(rate - other) < RATE_TOLERANCE
 
         /**
          * The refresh rate is one listed (in thousandths of Hz), as the display's modes have them: 47.952 Hz and 48 Hz apart
          */
-        @JvmStatic
-        fun isListedRate(refreshRate: Float, ratesMilli: List<Int>?): Boolean {
+                fun isListedRate(refreshRate: Float, ratesMilli: List<Int>?): Boolean {
             if (ratesMilli == null) {
                 return false
             }
@@ -685,8 +682,7 @@ open class UhdHelper(appContext: Context) {
          * The window asks for the mode instead of another it was asking for. Doesn't make the window ask for a mode it wasn't asking
          * for one (0): the display stays the system's to choose.
          */
-        @JvmStatic
-        fun updatePreferredDisplayModeId(window: Window?, modeId: Int) {
+                fun updatePreferredDisplayModeId(window: Window?, modeId: Int) {
             if (window == null || modeId == 0) {
                 return
             }
@@ -707,8 +703,7 @@ open class UhdHelper(appContext: Context) {
          * The window asks for the mode the display is in, whether or not it was asking for one: for a mode the video plays in that the
          * system made for it (see DisplaySyncHelper#syncDisplayMode), as for one asked for
          */
-        @JvmStatic
-        fun pinPreferredDisplayModeId(window: Window?, modeId: Int) {
+                fun pinPreferredDisplayModeId(window: Window?, modeId: Int) {
             if (window == null || modeId == 0) {
                 return
             }
@@ -731,8 +726,7 @@ open class UhdHelper(appContext: Context) {
          *
          * @return true if the window asked for one
          */
-        @JvmStatic
-        fun clearPreferredDisplayModeId(window: Window?): Boolean {
+                fun clearPreferredDisplayModeId(window: Window?): Boolean {
             if (window == null) {
                 return false
             }
@@ -756,8 +750,7 @@ open class UhdHelper(appContext: Context) {
          *
          * @return true if the window was given other params: they're taken with its next layout
          */
-        @JvmStatic
-        fun setWindowMode(window: Window?, modeId: Int): Boolean {
+                fun setWindowMode(window: Window?, modeId: Int): Boolean {
             if (window == null || Build.VERSION.SDK_INT < 23) {
                 return false
             }
@@ -778,8 +771,7 @@ open class UhdHelper(appContext: Context) {
          * The id the display lists the mode under now, by its size and rate: ids may be given again when the display's modes change
          * (e.g. the HDMI link made again). The same id first. 0 if the display doesn't list it.
          */
-        @JvmStatic
-        fun findListedModeId(context: Context?, mode: Mode?): Int {
+                fun findListedModeId(context: Context?, mode: Mode?): Int {
             if (context == null || mode == null || Build.VERSION.SDK_INT < 23) {
                 return 0
             }
@@ -824,8 +816,7 @@ open class UhdHelper(appContext: Context) {
          *
          * Before Android 14, nothing: the window's refresh rate is left as it was.
          */
-        @JvmStatic
-        fun syncPreferredRefreshRate(window: Window?) {
+                fun syncPreferredRefreshRate(window: Window?) {
             if (window == null || Build.VERSION.SDK_INT < 34) {
                 return
             }
@@ -842,8 +833,7 @@ open class UhdHelper(appContext: Context) {
          * size Android gives a refresh rate asked for on its own (see syncPreferredRefreshRate). The UI may be drawn at another size, e.g.
          * 1080p on a display in 4K.
          */
-        @JvmStatic
-        fun setDefaultModeSize(mode: Mode?) {
+                fun setDefaultModeSize(mode: Mode?) {
             if (mode != null) {
                 defaultModeWidth = mode.physicalWidth
                 defaultModeHeight = mode.physicalHeight
@@ -855,8 +845,7 @@ open class UhdHelper(appContext: Context) {
          * AutoFrameRateHelper#resetInstance)
          */
         @VisibleForTesting
-        @JvmStatic
-        fun resetDefaultModeSize() {
+                fun resetDefaultModeSize() {
             defaultModeWidth = 0
             defaultModeHeight = 0
         }
@@ -942,16 +931,14 @@ open class UhdHelper(appContext: Context) {
         /**
          * The same size and refresh rate, whatever the id the display gives it
          */
-        @JvmStatic
-        fun isSameMode(mode: Mode?, other: Mode?): Boolean =
+                fun isSameMode(mode: Mode?, other: Mode?): Boolean =
             mode != null && other != null && mode.physicalWidth == other.physicalWidth &&
                 mode.physicalHeight == other.physicalHeight && isSameRate(mode.refreshRate, other.refreshRate)
 
         /**
          * For the debug overlay, short: e.g. "3840x2160@59.94", "1920x1080@24"
          */
-        @JvmStatic
-        fun toShortResolution(mode: Mode?): String? {
+                fun toShortResolution(mode: Mode?): String? {
             if (mode == null) {
                 return null
             }
@@ -962,8 +949,7 @@ open class UhdHelper(appContext: Context) {
         /**
          * A rate without trailing zeros, to the thousandth: e.g. "24", "59.94", "23.976"
          */
-        @JvmStatic
-        fun formatRate(rate: Float): String {
+                fun formatRate(rate: Float): String {
             val result = String.format(Locale.US, "%.3f", rate)
             val point = result.indexOf('.')
 
@@ -980,8 +966,7 @@ open class UhdHelper(appContext: Context) {
             return result.substring(0, if (end == point + 1) point else end)
         }
 
-        @JvmStatic
-        fun toResolution(mode: Mode?): String? {
+                fun toResolution(mode: Mode?): String? {
             if (mode == null) {
                 return null
             }
@@ -989,8 +974,7 @@ open class UhdHelper(appContext: Context) {
             return String.format("%sx%s@%s", mode.physicalWidth, mode.physicalHeight, mode.refreshRate)
         }
 
-        @JvmStatic
-        fun getCurrentMode(context: Context): Mode? {
+                fun getCurrentMode(context: Context): Mode? {
             if (Build.VERSION.SDK_INT < 23) {
                 // the results will be higher than using the activity context object or the getWindowManager() shortcut
                 val wm = context.applicationContext.getSystemService(Context.WINDOW_SERVICE) as WindowManager

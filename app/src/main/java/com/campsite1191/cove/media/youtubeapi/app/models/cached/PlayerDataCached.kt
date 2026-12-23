@@ -34,8 +34,7 @@ class PlayerDataCached(
     companion object {
         private const val DELIM = "%pdc%"
 
-        @JvmStatic
-        fun fromString(spec: String?): PlayerDataCached? {
+                fun fromString(spec: String?): PlayerDataCached? {
             if (spec == null) {
                 return null
             }
@@ -51,8 +50,7 @@ class PlayerDataCached(
             )
         }
 
-        @JvmStatic
-        fun from(playerUrl: String?, playerData: PlayerData?): PlayerDataCached? {
+                fun from(playerUrl: String?, playerData: PlayerData?): PlayerDataCached? {
             if (playerData == null) {
                 return null
             }

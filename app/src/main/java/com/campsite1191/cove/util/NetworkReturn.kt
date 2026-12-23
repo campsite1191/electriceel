@@ -56,8 +56,7 @@ class NetworkReturn private constructor() {
         /**
          * Told on every return till removed
          */
-        @JvmStatic
-        fun addListener(context: Context, listener: Listener) {
+                fun addListener(context: Context, listener: Listener) {
             if (sListeners.contains(listener)) {
                 return
             }
@@ -69,8 +68,7 @@ class NetworkReturn private constructor() {
             }
         }
 
-        @JvmStatic
-        fun removeListener(listener: Listener) {
+                fun removeListener(listener: Listener) {
             sListeners.remove(listener)
 
             if (sListeners.isEmpty()) {

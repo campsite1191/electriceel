@@ -79,13 +79,11 @@ open class UnzippingInterceptor : Interceptor {
     }
 
     companion object {
-        @JvmStatic
-        private fun toString(mediaType: MediaType?): String? {
+                private fun toString(mediaType: MediaType?): String? {
             return mediaType?.toString()
         }
 
-        @JvmStatic
-        private fun stripHeaders(headers: Headers): Headers {
+                private fun stripHeaders(headers: Headers): Headers {
             return headers.newBuilder()
                 .removeAll("Content-Encoding")
                 .removeAll("Content-Length")

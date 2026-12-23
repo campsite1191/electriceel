@@ -18,8 +18,7 @@ interface SubtitleSettingsPresenterEntryPoint {
     fun subtitleSettingsPresenter(): SubtitleSettingsPresenter
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): SubtitleSettingsPresenter =
+                fun from(context: Context?): SubtitleSettingsPresenter =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, SubtitleSettingsPresenterEntryPoint::class.java
             )

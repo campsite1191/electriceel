@@ -9,17 +9,13 @@ import androidx.media3.exoplayer.mediacodec.MediaCodecUtil.DecoderQueryException
 object ExoUtils {
     private var videoDecoder: String? = null
 
-    @JvmStatic
-    fun isPlaying(player: ExoPlayer?): Boolean = player?.isPlaying ?: false
+        fun isPlaying(player: ExoPlayer?): Boolean = player?.isPlaying ?: false
 
-    @JvmStatic
-    fun isLoading(player: ExoPlayer?): Boolean = player?.isLoading() ?: false
+        fun isLoading(player: ExoPlayer?): Boolean = player?.isLoading() ?: false
 
-    @JvmStatic
-    fun isBuffering(player: ExoPlayer?): Boolean = player?.playbackState == Player.STATE_BUFFERING
+        fun isBuffering(player: ExoPlayer?): Boolean = player?.playbackState == Player.STATE_BUFFERING
 
-    @JvmStatic
-    fun getCapsDecoderInfo(mimeType: String?): MediaCodecInfo? {
+        fun getCapsDecoderInfo(mimeType: String?): MediaCodecInfo? {
         if (mimeType == null) {
             return null
         }
@@ -32,8 +28,7 @@ object ExoUtils {
         }
     }
 
-    @JvmStatic
-    fun updateVideoDecoderInfo(codecInfo: MediaCodecInfo?) {
+        fun updateVideoDecoderInfo(codecInfo: MediaCodecInfo?) {
         if (codecInfo == null) {
             return
         }
@@ -41,6 +36,5 @@ object ExoUtils {
         videoDecoder = codecInfo.name
     }
 
-    @JvmStatic
-    fun getVideoDecoderName(): String? = videoDecoder
+        fun getVideoDecoderName(): String? = videoDecoder
 }

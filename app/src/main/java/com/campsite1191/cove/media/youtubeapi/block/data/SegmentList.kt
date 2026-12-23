@@ -16,8 +16,7 @@ class SegmentList {
     fun getSegments(): List<Segment>? = mSegments
 
     companion object {
-        @JvmStatic
-        fun from(segments: List<Segment>?): SegmentList {
+                fun from(segments: List<Segment>?): SegmentList {
             val list = SegmentList()
             list.mSegments = segments
             return list

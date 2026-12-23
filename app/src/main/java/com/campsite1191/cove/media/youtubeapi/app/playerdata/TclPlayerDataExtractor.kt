@@ -207,8 +207,7 @@ internal class TclPlayerDataExtractor(override val playerUrl: String) : PlayerDa
          * The n-function of the player of the url made ready ahead of the player's load, with no extractor of it yet: its preprocess,
          * for the solver to load (see TclChallengeProvider#preprocessAhead, AppServiceCoreCached#preparePlayerDataRefresh)
          */
-        @JvmStatic
-        fun preprocessAhead(playerUrl: String) {
+                fun preprocessAhead(playerUrl: String) {
             val url = toTclPlayerUrl(playerUrl)
             TclChallengeProvider.preprocessAhead(url) { YouTubeInfoExtractor.loadPlayerSilent(url) }
         }
@@ -217,13 +216,11 @@ internal class TclPlayerDataExtractor(override val playerUrl: String) : PlayerDa
          * The n-function of the player of the url is there to load without a preprocess: loaded, cached or preprocessed ahead (see
          * AppServiceCoreCached#getStandIn)
          */
-        @JvmStatic
-        fun isPreprocessed(playerUrl: String): Boolean = TclChallengeProvider.isReady(toTclPlayerUrl(playerUrl))
+                fun isPreprocessed(playerUrl: String): Boolean = TclChallengeProvider.isReady(toTclPlayerUrl(playerUrl))
 
         /**
          * Of the last player loaded that worked, whose timestamp and nonce are kept (see persistAllData). Null for none.
          */
-        @JvmStatic
-        fun getLastWorkingPlayerUrl(): String? = MediaServiceData.instance().tclPlayerExtractorCache?.playerUrl
+                fun getLastWorkingPlayerUrl(): String? = MediaServiceData.instance().tclPlayerExtractorCache?.playerUrl
     }
 }

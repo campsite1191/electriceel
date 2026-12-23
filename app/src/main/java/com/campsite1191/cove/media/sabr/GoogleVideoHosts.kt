@@ -61,8 +61,7 @@ object GoogleVideoHosts {
      * The URL on the fallback host the YouTube app switches to: `r{fvip}---{mn[1]}.googlevideo.com`, with
      * `fallback_count=1`. Null when the URL doesn't name one (no fvip or a single network) or is already on it.
      */
-    @JvmStatic
-    fun toFallbackUrl(url: String?): String? {
+        fun toFallbackUrl(url: String?): String? {
         val uri = parse(url)
         val host = uri?.host
 
@@ -99,8 +98,7 @@ object GoogleVideoHosts {
      * OkHttp follows a 302 to a POST with a GET, without its body. Null when the URL isn't a media one with its parameters in the
      * query (e.g. a manifest, or a live segment's path-style URL), or is on the redirector already.
      */
-    @JvmStatic
-    fun toRedirectorUrl(url: String?): String? {
+        fun toRedirectorUrl(url: String?): String? {
         val uri = parse(url)
         val host = uri?.host
 
@@ -123,8 +121,7 @@ object GoogleVideoHosts {
      * Whether two URLs ask for the same media on the same host: host, path and signatures as the YouTube app compares them. Other
      * parameters (e.g. the request number or the segment) don't count.
      */
-    @JvmStatic
-    fun isSameMedia(url: String?, other: String?): Boolean {
+        fun isSameMedia(url: String?, other: String?): Boolean {
         val uri = parse(url)
         val otherUri = parse(other)
 
@@ -139,8 +136,7 @@ object GoogleVideoHosts {
                 equals(getQueryParameter(uri.rawQuery, "lsig"), getQueryParameter(otherUri.rawQuery, "lsig"))
     }
 
-    @JvmStatic
-    fun getHost(url: String?): String? {
+        fun getHost(url: String?): String? {
         val uri = parse(url)
 
         return uri?.host
@@ -149,8 +145,7 @@ object GoogleVideoHosts {
     /**
      * Skips the media network of this URL's host for a while (see FAILED_NETWORK_TTL_MS)
      */
-    @JvmStatic
-    fun markNetworkFailed(url: String?) {
+        fun markNetworkFailed(url: String?) {
         val network = extractNetwork(getHost(url))
 
         if (network == null) {
@@ -174,8 +169,7 @@ object GoogleVideoHosts {
      * Keeps the networks marked failed across runs, and gives back the ones still within FAILED_NETWORK_TTL_MS at the first mark or
      * check. Null for none.
      */
-    @JvmStatic
-    fun setStore(store: Store?) {
+        fun setStore(store: Store?) {
         synchronized(sFailedNetworks) {
             sStore = store
             sIsRestored = false
@@ -208,13 +202,11 @@ object GoogleVideoHosts {
     /**
      * The media network of the host, e.g. sn-4gxb5u-qo3l of rr1---sn-4gxb5u-qo3l.googlevideo.com; null for another host
      */
-    @JvmStatic
-    fun getNetwork(host: String?): String? {
+        fun getNetwork(host: String?): String? {
         return extractNetwork(host)
     }
 
-    @JvmStatic
-    fun isNetworkFailed(url: String?): Boolean {
+        fun isNetworkFailed(url: String?): Boolean {
         val network = extractNetwork(getHost(url))
 
         if (network == null) {
@@ -241,8 +233,7 @@ object GoogleVideoHosts {
     /**
      * Not skipped anymore: e.g. every host of a URL failed, and the first is tried again (see SabrCdnSelector)
      */
-    @JvmStatic
-    fun clearNetworkFailed(url: String?) {
+        fun clearNetworkFailed(url: String?) {
         val network = extractNetwork(getHost(url))
 
         if (network == null) {
@@ -256,8 +247,7 @@ object GoogleVideoHosts {
     }
 
     @VisibleForTesting
-    @JvmStatic
-    fun clearFailedNetworks() {
+        fun clearFailedNetworks() {
         synchronized(sFailedNetworks) {
             sFailedNetworks.clear()
             sStore = null

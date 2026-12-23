@@ -18,8 +18,7 @@ interface TopChannelsDataEntryPoint {
     fun topChannelsData(): TopChannelsData
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): TopChannelsData =
+                fun from(context: Context?): TopChannelsData =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, TopChannelsDataEntryPoint::class.java
             )

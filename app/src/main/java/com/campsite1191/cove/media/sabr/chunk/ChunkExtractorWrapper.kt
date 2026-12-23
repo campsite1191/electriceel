@@ -26,7 +26,7 @@ import java.io.IOException
  * Adapted from ExoPlayer 2.10's wrapper, on Media3 APIs.
  */
 class ChunkExtractorWrapper(
-    @JvmField val extractor: Extractor,
+    val extractor: Extractor,
     private val primaryTrackType: Int,
     private val primaryTrackManifestFormat: Format?
 ) : ChunkExtractor, ExtractorOutput {

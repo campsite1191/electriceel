@@ -19,8 +19,7 @@ interface SubscriptionsEntryPoint {
     fun subscriptionsManager(): SubscriptionsManager
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): SubscriptionsManager =
+                fun from(context: Context?): SubscriptionsManager =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, SubscriptionsEntryPoint::class.java
             )

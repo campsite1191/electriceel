@@ -208,8 +208,7 @@ class TooltipCompatHandler private constructor(
          * @param view        view to set the tooltip on
          * @param tooltipText the tooltip text
          */
-        @JvmStatic
-        fun setTooltipText(view: View?, tooltipText: CharSequence?) {
+                fun setTooltipText(view: View?, tooltipText: CharSequence?) {
             // The code below is not attempting to update the tooltip text
             // for a pending or currently active tooltip, because it may lead
             // to updating the wrong tooltip in in some rare cases (e.g. when

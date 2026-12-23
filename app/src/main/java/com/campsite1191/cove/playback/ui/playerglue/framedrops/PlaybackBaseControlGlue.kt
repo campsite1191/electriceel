@@ -65,71 +65,51 @@ abstract class PlaybackBaseControlGlue<T : PlayerAdapter>(
 ) : PlaybackGlue(context), OnActionClickedListener, View.OnKeyListener {
 
     // The m-prefixed fields are read directly by Java subclasses (e.g. PlaybackTransportControlGlue),
-    // so they stay @JvmField with their original names.
+    // so they stay with their original names.
 
-    @JvmField
-    val mPlayerAdapter: T = impl
+        val mPlayerAdapter: T = impl
 
     /**
      * Kotlin-friendly alias of [mPlayerAdapter]: a field (not a getter) so the
      * [getPlayerAdapter] method stays callable from Kotlin subclasses too.
      */
-    @JvmField
-    val playerAdapter: T = mPlayerAdapter
+        val playerAdapter: T = mPlayerAdapter
 
-    @JvmField
-    var mControlsRow: PlaybackControlsRow? = null
+        var mControlsRow: PlaybackControlsRow? = null
 
-    @JvmField
-    var mControlsRowPresenter: PlaybackRowPresenter? = null
+        var mControlsRowPresenter: PlaybackRowPresenter? = null
 
-    @JvmField
-    var mPlayPauseAction: PlaybackControlsRow.PlayPauseAction? = null
+        var mPlayPauseAction: PlaybackControlsRow.PlayPauseAction? = null
 
-    @JvmField
-    var mIsPlaying: Boolean = false
+        var mIsPlaying: Boolean = false
 
-    @JvmField
-    var mFadeWhenPlaying: Boolean = true
+        var mFadeWhenPlaying: Boolean = true
 
-    @JvmField
-    var mBody: CharSequence? = null
+        var mBody: CharSequence? = null
 
-    @JvmField
-    var mSubtitle: CharSequence? = null
+        var mSubtitle: CharSequence? = null
 
-    @JvmField
-    var mTitle: CharSequence? = null
+        var mTitle: CharSequence? = null
 
-    @JvmField
-    var mCover: Drawable? = null
+        var mCover: Drawable? = null
 
-    @JvmField
-    var mPlayerCallback: PlaybackGlueHost.PlayerCallback? = null
+        var mPlayerCallback: PlaybackGlueHost.PlayerCallback? = null
 
-    @JvmField
-    var mBuffering: Boolean = false
+        var mBuffering: Boolean = false
 
-    @JvmField
-    var mVideoWidth: Int = 0
+        var mVideoWidth: Int = 0
 
-    @JvmField
-    var mVideoHeight: Int = 0
+        var mVideoHeight: Int = 0
 
-    @JvmField
-    var mErrorSet: Boolean = false
+        var mErrorSet: Boolean = false
 
-    @JvmField
-    var mErrorCode: Int = 0
+        var mErrorCode: Int = 0
 
-    @JvmField
-    var mErrorMessage: String? = null
+        var mErrorMessage: String? = null
 
-    @JvmField
-    var mIsControlsVisible: Boolean = false
+        var mIsControlsVisible: Boolean = false
 
-    @JvmField
-    val mAdapterCallback: PlayerAdapter.Callback = object : PlayerAdapter.Callback() {
+        val mAdapterCallback: PlayerAdapter.Callback = object : PlayerAdapter.Callback() {
 
         override fun onPlayStateChanged(wrapper: PlayerAdapter) {
             if (DEBUG) Log.v(TAG, "onPlayStateChanged")
@@ -661,8 +641,7 @@ abstract class PlaybackBaseControlGlue<T : PlayerAdapter>(
         val PlaybackBaseControlGlue<*>.controlsRow: PlaybackControlsRow
             get() = getControlsRow()
 
-        @JvmStatic
-        protected fun notifyItemChanged(adapter: ArrayObjectAdapter, obj: Any?) {
+                protected fun notifyItemChanged(adapter: ArrayObjectAdapter, obj: Any?) {
             val index = adapter.indexOf(obj)
             if (index >= 0) {
                 adapter.notifyArrayItemRangeChanged(index, 1)

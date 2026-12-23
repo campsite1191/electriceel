@@ -18,8 +18,7 @@ interface SidebarServiceEntryPoint {
     fun sidebarService(): SidebarService
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): SidebarService =
+                fun from(context: Context?): SidebarService =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, SidebarServiceEntryPoint::class.java
             )

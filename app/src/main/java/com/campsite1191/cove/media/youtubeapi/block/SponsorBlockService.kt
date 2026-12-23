@@ -65,8 +65,7 @@ class SponsorBlockService private constructor() {
     companion object {
         private var sInstance: SponsorBlockService? = null
 
-        @JvmStatic
-        fun instance(): SponsorBlockService {
+                fun instance(): SponsorBlockService {
             if (sInstance == null) {
                 sInstance = SponsorBlockService()
             }

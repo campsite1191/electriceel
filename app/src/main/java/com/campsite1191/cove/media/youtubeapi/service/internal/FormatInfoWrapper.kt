@@ -201,8 +201,7 @@ internal object FormatInfoWrapper {
      */
     private const val START_HOLD_MAX_MS = 60_000L
 
-    @JvmStatic
-    fun getFormatInfo(videoId: String?, clickTrackingParams: String?): MediaItemFormatInfo? {
+        fun getFormatInfo(videoId: String?, clickTrackingParams: String?): MediaItemFormatInfo? {
         if (videoId == null)
             return null
 
@@ -263,8 +262,7 @@ internal object FormatInfoWrapper {
      * What a fetch leaves for its video (see FetchState) is the one of the video playing again after it: this one's is put in use when
      * the video takes them.
      */
-    @JvmStatic
-    @JvmOverloads
+        @JvmOverloads
     fun prefetchFormatInfo(videoId: String?, isFocused: Boolean = false) {
         if (videoId == null)
             return
@@ -290,8 +288,7 @@ internal object FormatInfoWrapper {
      * where a name looked up minutes before took 0-30 ms; the formats had been fetched 19 s before each (electriceel 0HCC641V). Not
      * under the fetches' lock: a lookup may take a second. A lookup that fails is the start's to make again.
      */
-    @JvmStatic
-    fun resolvePrefetchedHost(videoId: String?) {
+        fun resolvePrefetchedHost(videoId: String?) {
         val formatInfo = mCache.peekPrefetched(videoId) ?: return
 
         lookUpHost(getStreamUrl(formatInfo) ?: return)
@@ -305,8 +302,7 @@ internal object FormatInfoWrapper {
      *
      * @param url one of the formats' (see getStreamUrl), null for none: nothing to look up
      */
-    @JvmStatic
-    fun resolveHostAhead(url: String?) {
+        fun resolveHostAhead(url: String?) {
         if (url == null) {
             return
         }
@@ -490,8 +486,7 @@ internal object FormatInfoWrapper {
      * @param videoId of a video that likely has subtitles (e.g. the first one shown), for the languages. Null for none: they're left
      * for a later call (or the first fetch) to check.
      */
-    @JvmStatic
-    fun warmUp(videoId: String?) {
+        fun warmUp(videoId: String?) {
         if (!mIsWarmingUp.compareAndSet(false, true)) {
             warmUpAgain(videoId)
             return
@@ -525,8 +520,7 @@ internal object FormatInfoWrapper {
      * Of a fetch's stage of the step (see WARM_UP_ constants), when it starts: "warm-up" added while the warm-up runs the step, which is
      * then what the stage waits for
      */
-    @JvmStatic
-    fun warmUpDetail(step: String, detail: String?): String? =
+        fun warmUpDetail(step: String, detail: String?): String? =
         if (mWarmUpStep != step) detail else if (detail != null) "$detail, ${FetchStages.WARM_UP}" else FetchStages.WARM_UP
 
     /**
@@ -534,8 +528,7 @@ internal object FormatInfoWrapper {
      * ones still done (e.g. the player loaded), and the video's languages are checked now, by themselves (see
      * VideoInfoService#checkTranslationLanguages)
      */
-    @JvmStatic
-    fun warmUpAgain(videoId: String?) {
+        fun warmUpAgain(videoId: String?) {
         mIsWarmUpAgain.set(true)
         getVideoInfoService().checkTranslationLanguages(videoId, null)
     }
@@ -543,8 +536,7 @@ internal object FormatInfoWrapper {
     /**
      * The next fetch would wait for its client's poToken being made
      */
-    @JvmStatic
-    fun isPoTokenToMake(): Boolean = PoTokenGate.isPoTokenToWaitFor(getVideoInfoService().getNextClient())
+        fun isPoTokenToMake(): Boolean = PoTokenGate.isPoTokenToWaitFor(getVideoInfoService().getNextClient())
 
     /**
      * The player data before the poToken: on a slow device its load is the longest step (a new player's preprocess ran 10 s on a Realtek
@@ -638,8 +630,7 @@ internal object FormatInfoWrapper {
      * after the process had been up 41 h, the click waited 1.6 s of a 3.2 s start for "TV, expired, made". One that expired already is the
      * warm-up's to make (see isPoTokenToMake).
      */
-    @JvmStatic
-    fun refreshPoTokenIfDue() {
+        fun refreshPoTokenIfDue() {
         // Checked on a thread of its own: it's called on the main one, and the check asks whether the WebView is supported, which loads it
         // the first time (see PoTokenGate#isPoTokenToRefresh)
         Coroutines.runAsync {
@@ -667,8 +658,7 @@ internal object FormatInfoWrapper {
      * it fired 4.2 s into a 10 s start, its 1.86 s on the main thread came with 166 of 226 frames dropped, and the fix of those drops
      * was a 3.7 s reload (Q9Z128AF #1). Called on any thread (the main one, mostly): only the refresh's thread runs it.
      */
-    @JvmStatic
-    fun setStartInProgress(inProgress: Boolean) {
+        fun setStartInProgress(inProgress: Boolean) {
         val isRefreshDue = synchronized(mStartLock) {
             mStartBeganMs = if (inProgress) SystemClock.elapsedRealtime() else -1
             val isDue = !inProgress && mIsPoTokenRefreshPostponed
@@ -749,8 +739,7 @@ internal object FormatInfoWrapper {
      * load it (see AppService#refreshPlayerData). Later, like the poToken's: the player's load is heavy, and the video starting needs
      * the device. Also called once a new TV player stood in for is preprocessed, for its swap (see AppServiceCoreCached#getStandIn).
      */
-    @JvmStatic
-    fun refreshPlayerDataLater() {
+        fun refreshPlayerDataLater() {
         // Called in the fetch's finally: nothing thrown here may replace its result
         try {
             if (!AppService.instance().isPlayerDataToRefresh() || !mPlayerDataRefresh.compareAndSet(false, true)) {
@@ -814,8 +803,7 @@ internal object FormatInfoWrapper {
      * poToken made again was 2.2 s of its 5.3 s). Two switches with no fetch between them name the same next client: the second reads as
      * staying.
      */
-    @JvmStatic
-    fun switchNextFormat(force: Boolean): String? {
+        fun switchNextFormat(force: Boolean): String? {
         val before = getClientName()
 
         if (mTryInnertubeFirst && !mInnertubeResult.isUnplayable && !getVideoInfoService().hasPickedClient()) {
@@ -837,26 +825,22 @@ internal object FormatInfoWrapper {
     /**
      * Innertube when it's tried first, else the legacy client in use (see VideoInfoService#getClientName)
      */
-    @JvmStatic
-    fun getClientName(): String {
+        fun getClientName(): String {
         return if (mTryInnertubeFirst) INNERTUBE_CLIENT else getVideoInfoService().getClientName()
     }
 
     /**
      * The account changed: its poToken too (see PoTokenGate#getTvPotMakeReason)
      */
-    @JvmStatic
-    fun resetFormatForAccount() {
+        fun resetFormatForAccount() {
         getVideoInfoService().resetInfoType(PoTokenGate.MADE_ACCOUNT_SWITCH)
     }
 
-    @JvmStatic
-    fun resetFormat() {
+        fun resetFormat() {
         getVideoInfoService().resetInfoType(PoTokenGate.MADE_RESET)
     }
 
-    @JvmStatic
-    fun resetClient() {
+        fun resetClient() {
         getVideoInfoService().resetClient()
     }
 
@@ -864,29 +848,25 @@ internal object FormatInfoWrapper {
      * The video's formats are fetched again, asked of the client first (see VideoInfoService#pickClient). Not a client of the order
      * (see MediaServiceData#getClientOrder): nothing changes.
      */
-    @JvmStatic
-    fun pickClient(videoId: String, clientName: String) {
+        fun pickClient(videoId: String, clientName: String) {
         val client = AppClient.values().firstOrNull { it.name == clientName } ?: return
 
         getVideoInfoService().pickClient(videoId, client)
         invalidateCache()
     }
 
-    @JvmStatic
-    fun clearPickedClient() {
+        fun clearPickedClient() {
         getVideoInfoService().clearPickedClient()
     }
 
-    @JvmStatic
-    fun invalidateCache() {
+        fun invalidateCache() {
         mCache.clear()
     }
 
     /**
      * Changed: the format info kept (e.g. the next video's, fetched ahead) was fetched the other way, it isn't reused
      */
-    @JvmStatic
-    fun allowRestrictedVideos(allow: Boolean) {
+        fun allowRestrictedVideos(allow: Boolean) {
         if (getVideoInfoService().isRestrictedVideosAllowed() == allow) {
             return
         }
@@ -895,8 +875,7 @@ internal object FormatInfoWrapper {
         getVideoInfoService().setRestrictedVideosAllowed(allow)
     }
 
-    @JvmStatic
-    fun syncWithAuthInfoIfNeeded(formatInfo: MediaItemFormatInfo?) {
+        fun syncWithAuthInfoIfNeeded(formatInfo: MediaItemFormatInfo?) {
         if (formatInfo == null) {
             return
         }

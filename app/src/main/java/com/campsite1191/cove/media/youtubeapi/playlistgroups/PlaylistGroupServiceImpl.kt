@@ -45,8 +45,7 @@ internal object PlaylistGroupServiceImpl : MediaServicePrefs.ProfileChangeListen
      * the list changed under a reader that went through it (see ChannelGroupServiceImpl.getChannelGroups). A block on the object, not
      * the Synchronized annotation: a JvmStatic function of an object is a static method, and the annotation would lock the class.
      */
-    @JvmStatic
-    fun addPlaylistGroup(group: ItemGroup?) {
+        fun addPlaylistGroup(group: ItemGroup?) {
         if (group == null)
             return
 
@@ -60,8 +59,7 @@ internal object PlaylistGroupServiceImpl : MediaServicePrefs.ProfileChangeListen
         persistData()
     }
 
-    @JvmStatic
-    fun removePlaylistGroup(group: ItemGroup) {
+        fun removePlaylistGroup(group: ItemGroup) {
         synchronized(PlaylistGroupServiceImpl) {
             mPlaylists.remove(group)
         }
@@ -69,8 +67,7 @@ internal object PlaylistGroupServiceImpl : MediaServicePrefs.ProfileChangeListen
         persistData()
     }
 
-    @JvmStatic
-    fun removePlaylistGroup(id: String?) {
+        fun removePlaylistGroup(id: String?) {
         if (id == null)
             return
 
@@ -83,13 +80,11 @@ internal object PlaylistGroupServiceImpl : MediaServicePrefs.ProfileChangeListen
     /**
      * The id stays: what refers to the playlist keeps finding it
      */
-    @JvmStatic
-    fun renamePlaylistGroup(itemGroup: ItemGroup, title: String) {
+        fun renamePlaylistGroup(itemGroup: ItemGroup, title: String) {
         addPlaylistGroup(ItemGroupImpl(itemGroup.id, title, itemGroup.iconUrl, itemGroup.items.toMutableList(), aliases = ItemGroupImpl.aliasesOf(itemGroup)))
     }
 
-    @JvmStatic
-    fun createPlaylistGroup(title: String, iconUrl: String?, items: List<Item>): ItemGroup {
+        fun createPlaylistGroup(title: String, iconUrl: String?, items: List<Item>): ItemGroup {
         // From the title, not random: the same group made on two devices of one account has one id
         return ItemGroupImpl(id = ItemGroupImpl.playlistGroupId(title, ::findPlaylistGroup), title = title, iconUrl = iconUrl,
             itemList = items.toMutableList())
@@ -98,13 +93,11 @@ internal object PlaylistGroupServiceImpl : MediaServicePrefs.ProfileChangeListen
     /**
      * A copy (see addPlaylistGroup)
      */
-    @JvmStatic
-    fun getPlaylistGroups(): List<ItemGroup> {
+        fun getPlaylistGroups(): List<ItemGroup> {
         return synchronized(PlaylistGroupServiceImpl) { ArrayList(mPlaylists) }
     }
 
-    @JvmStatic
-    fun findPlaylistGroup(id: String?): ItemGroup? {
+        fun findPlaylistGroup(id: String?): ItemGroup? {
         if (id == null)
             return null
 

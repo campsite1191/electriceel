@@ -29,8 +29,7 @@ internal object YtCfgService {
      * For the X-Goog-Visitor-Id of an embedded client's request (see cachedEmbedVisitorData). Null before the flags are got, or when
      * their page named none.
      */
-    @JvmStatic
-    fun getCachedEmbedVisitorData(): String? {
+        fun getCachedEmbedVisitorData(): String? {
         return cachedEmbedVisitorData
     }
 

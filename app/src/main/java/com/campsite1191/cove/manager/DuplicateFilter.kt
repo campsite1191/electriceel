@@ -30,8 +30,7 @@ class DuplicateFilter @Inject constructor() {
          * A mix or a playlist by its playlist, so it isn't taken for its first video (see Video.equals), a video by its id
          * (also a video of a playlist row). None for the cards without a video (e.g. a channel or "More music") or a chapter.
          */
-        @JvmStatic
-        fun getKey(video: Video): String? {
+                fun getKey(video: Video): String? {
             if (video.isChapter || video.videoId == null) {
                 return null
             }

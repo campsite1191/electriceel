@@ -19,8 +19,7 @@ interface ChildModeEntryPoint {
     fun childModeManager(): ChildModeManager
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): ChildModeManager =
+                fun from(context: Context?): ChildModeManager =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, ChildModeEntryPoint::class.java
             )

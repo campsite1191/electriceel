@@ -48,8 +48,7 @@ class CancelableCalls(private val delegate: Call.Factory) : Call.Factory {
          * Before any player's calls: the loads canceled from then on abort their call. Kept for the callers that install it: the
          * watcher above needs no installation, a call is watched from when it's made on a load's thread.
          */
-        @JvmStatic
-        fun install() {
+                fun install() {
             // Nothing to install: see the class javadoc
         }
 
@@ -88,15 +87,13 @@ class CancelableCalls(private val delegate: Call.Factory) : Call.Factory {
          * affected. One the load makes after the cancel isn't canceled: it runs its course, as every call did before.
          */
         @VisibleForTesting
-        @JvmStatic
-        fun onLoadCanceled(loadThread: Thread) {
+                fun onLoadCanceled(loadThread: Thread) {
             val call = calls.remove(loadThread)
 
             call?.cancel()
         }
 
         @VisibleForTesting
-        @JvmStatic
-        fun getCall(thread: Thread): Call? = calls[thread]
+                fun getCall(thread: Thread): Call? = calls[thread]
     }
 }

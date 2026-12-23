@@ -109,10 +109,8 @@ class PlaybackIssue private constructor(
         const val PROTOCOL_HLS = "hls"
         const val PROTOCOL_URL_LIST = "url_list"
 
-        @JvmStatic
-        fun create(context: Context, kind: String): PlaybackIssue = PlaybackIssue(kind)
+                fun create(context: Context, kind: String): PlaybackIssue = PlaybackIssue(kind)
 
-        @JvmStatic
-        fun createOfApp(context: Context, kind: String): PlaybackIssue = PlaybackIssue(kind)
+                fun createOfApp(context: Context, kind: String): PlaybackIssue = PlaybackIssue(kind)
     }
 }

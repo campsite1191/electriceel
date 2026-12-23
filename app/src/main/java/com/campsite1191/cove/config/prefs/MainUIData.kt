@@ -686,21 +686,18 @@ class MainUIData @Inject constructor(
     }
 
     class ColorScheme(
-        @JvmField val id: Int,
-        @JvmField val nameResId: Int,
+        val id: Int,
+        val nameResId: Int,
         playerTheme: String?,
         browseTheme: String?,
         settingsTheme: String?,
         context: Context
     ) {
-        @JvmField
-        val playerThemeResId: Int = Helpers.getResourceId(playerTheme, "style", context)
+                val playerThemeResId: Int = Helpers.getResourceId(playerTheme, "style", context)
 
-        @JvmField
-        val browseThemeResId: Int = Helpers.getResourceId(browseTheme, "style", context)
+                val browseThemeResId: Int = Helpers.getResourceId(browseTheme, "style", context)
 
-        @JvmField
-        val settingsThemeResId: Int = Helpers.getResourceId(settingsTheme, "style", context)
+                val settingsThemeResId: Int = Helpers.getResourceId(settingsTheme, "style", context)
     }
 
     private fun updateDefaultValues() {

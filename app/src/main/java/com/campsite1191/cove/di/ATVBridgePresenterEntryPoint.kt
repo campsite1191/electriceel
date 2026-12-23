@@ -18,8 +18,7 @@ interface ATVBridgePresenterEntryPoint {
     fun atvBridgePresenter(): ATVBridgePresenter
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): ATVBridgePresenter =
+                fun from(context: Context?): ATVBridgePresenter =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, ATVBridgePresenterEntryPoint::class.java
             )

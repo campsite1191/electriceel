@@ -26,7 +26,6 @@ class RegExpConverterFactory private constructor() : Converter.Factory() {
     }
 
     companion object {
-        @JvmStatic
-        fun create(): RegExpConverterFactory = RegExpConverterFactory()
+                fun create(): RegExpConverterFactory = RegExpConverterFactory()
     }
 }

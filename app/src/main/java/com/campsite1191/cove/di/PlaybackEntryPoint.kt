@@ -20,8 +20,7 @@ interface PlaybackEntryPoint {
     fun playbackPresenter(): PlaybackPresenter
 
     companion object {
-        @JvmStatic
-        fun from(context: Context): PlaybackPresenter =
+                fun from(context: Context): PlaybackPresenter =
             EntryPointAccessors.fromApplication(context.applicationContext, PlaybackEntryPoint::class.java)
                 .playbackPresenter()
     }

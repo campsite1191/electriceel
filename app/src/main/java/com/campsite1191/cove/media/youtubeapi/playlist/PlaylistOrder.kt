@@ -9,8 +9,7 @@ import java.text.Collator
  * (see sort), or as YouTube gives them, the latest edited first (see sortByEdit).
  */
 internal object PlaylistOrder {
-    @JvmStatic
-    fun <T> sort(playlists: List<T>, getTitle: (T) -> String?, isWatchLater: (T) -> Boolean, isLiked: (T) -> Boolean): List<T> {
+        fun <T> sort(playlists: List<T>, getTitle: (T) -> String?, isWatchLater: (T) -> Boolean, isLiked: (T) -> Boolean): List<T> {
         val collator = Collator.getInstance()
 
         return playlists.sortedWith(compareBy<T>({ !isWatchLater(it) }, { !isLiked(it) })
@@ -23,8 +22,7 @@ internal object PlaylistOrder {
      *
      * @param lastAdded each playlist's latest add in the app by its id, a later one greater (see RecentPlaylistEdits.getLastAdded)
      */
-    @JvmStatic
-    fun <T> sortByEdit(playlists: List<T>, getId: (T) -> String?, lastAdded: Map<String, Long>, isWatchLater: (T) -> Boolean,
+        fun <T> sortByEdit(playlists: List<T>, getId: (T) -> String?, lastAdded: Map<String, Long>, isWatchLater: (T) -> Boolean,
                        isLiked: (T) -> Boolean): List<T> {
         // Stable: the rest keep the order given
         return playlists.sortedWith(compareBy<T>({ !isWatchLater(it) }, { !isLiked(it) },
@@ -35,8 +33,7 @@ internal object PlaylistOrder {
      * The playlists of the Playlists section: YouTube's opened as a channel ("VL" + the playlist id). One kept on this device has its
      * own id (see BrowseService2Wrapper), a playlist of its own also when it's titled Watch later.
      */
-    @JvmStatic
-    fun sort(playlists: List<MediaItem>): List<MediaItem> {
+        fun sort(playlists: List<MediaItem>): List<MediaItem> {
         return sort(playlists, { it.title }, ::isWatchLater, ::isLiked)
     }
 
@@ -48,8 +45,7 @@ internal object PlaylistOrder {
      * @param keptOnDevice the ids of the playlists kept on this device: the section gives them as the channel id, not "VL" + the
      * playlist id (see BrowseService2Wrapper)
      */
-    @JvmStatic
-    fun sortByEdit(playlists: List<MediaItem>, lastAdded: Map<String, Long>, keptOnDevice: Set<String>): List<MediaItem> {
+        fun sortByEdit(playlists: List<MediaItem>, lastAdded: Map<String, Long>, keptOnDevice: Set<String>): List<MediaItem> {
         return sortByEdit(playlists, { it.channelId?.let { id -> if (id in keptOnDevice) id else id.removePrefix(PLAYLIST_BROWSE_PREFIX) } },
             lastAdded, ::isWatchLater, ::isLiked)
     }

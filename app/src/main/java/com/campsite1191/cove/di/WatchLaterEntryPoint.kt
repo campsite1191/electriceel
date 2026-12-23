@@ -19,8 +19,7 @@ interface WatchLaterEntryPoint {
     fun watchLaterManager(): WatchLaterManager
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): WatchLaterManager =
+                fun from(context: Context?): WatchLaterManager =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, WatchLaterEntryPoint::class.java
             )

@@ -107,8 +107,7 @@ class AuthService private constructor() {
         private const val REFRESH_TOKEN_ATTEMPTS = 200
         private const val REFRESH_TOKEN_ATTEMPT_INTERVAL_MS = 3_000L
 
-        @JvmStatic
-        fun instance(): AuthService {
+                fun instance(): AuthService {
             if (sInstance == null) {
                 sInstance = AuthService()
             }

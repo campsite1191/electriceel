@@ -270,8 +270,7 @@ class OAuth2AccountManager private constructor() : OAuth2AccountManagerBase() {
         private val TAG = OAuth2AccountManager::class.java.simpleName
         private var sInstance: OAuth2AccountManager? = null
 
-        @JvmStatic
-        fun instance(): OAuth2AccountManager {
+                fun instance(): OAuth2AccountManager {
             if (sInstance == null) {
                 sInstance = OAuth2AccountManager()
             }

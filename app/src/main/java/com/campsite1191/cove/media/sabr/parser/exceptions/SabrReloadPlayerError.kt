@@ -5,5 +5,5 @@ package com.campsite1191.cove.media.sabr.parser.exceptions
  * with the token (playbackContext.reloadPlaybackContext.reloadPlaybackParams.token).
  */
 open class SabrReloadPlayerError(
-    @JvmField val reloadPlaybackToken: String?
+    val reloadPlaybackToken: String?
 ) : SabrStreamError("SABR server requested a player response reload")

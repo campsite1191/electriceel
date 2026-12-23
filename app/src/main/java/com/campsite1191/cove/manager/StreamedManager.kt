@@ -235,8 +235,7 @@ class StreamedManager @Inject constructor(
         /**
          * A video card the setting reads: the live and upcoming ones are left alone (see VideoGroup), shorts are never streams
          */
-        @JvmStatic
-        fun isCandidate(video: Video?): Boolean {
+                fun isCandidate(video: Video?): Boolean {
             return video != null && video.videoId != null && !video.isChapter && !video.isLive && !video.isUpcoming && !video.isShorts
         }
     }

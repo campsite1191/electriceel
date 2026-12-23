@@ -94,8 +94,7 @@ class GoogleVideoFallbackDataSource private constructor(private val upstream: Da
     companion object {
         private const val TAG = "GoogleVideoFallbackDataSource"
 
-        @JvmStatic
-        fun wrap(factory: DataSource.Factory): DataSource.Factory =
+                fun wrap(factory: DataSource.Factory): DataSource.Factory =
             DataSource.Factory { GoogleVideoFallbackDataSource(factory.createDataSource()) }
 
         /**
@@ -104,8 +103,7 @@ class GoogleVideoFallbackDataSource private constructor(private val upstream: Da
          * same URL), nor a load cancelled (the loader interrupts its thread).
          */
         @VisibleForTesting
-        @JvmStatic
-        fun isHostFailure(error: IOException, isOpen: Boolean): Boolean {
+                fun isHostFailure(error: IOException, isOpen: Boolean): Boolean {
             if (isServerError(error)) {
                 return true
             }

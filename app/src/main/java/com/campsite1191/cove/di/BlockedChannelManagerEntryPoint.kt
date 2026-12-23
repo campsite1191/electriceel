@@ -19,8 +19,7 @@ interface BlockedChannelManagerEntryPoint {
     fun blockedChannelManager(): BlockedChannelManager
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): BlockedChannelManager =
+                fun from(context: Context?): BlockedChannelManager =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, BlockedChannelManagerEntryPoint::class.java
             )

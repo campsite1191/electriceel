@@ -16,8 +16,7 @@ import javax.net.ssl.SSLSocketFactory
  * @see SSLSocketFactory
  */
 open class Tls12SocketFactory(base: SSLSocketFactory) : SSLSocketFactory() {
-    @JvmField
-    internal val delegate: SSLSocketFactory = base
+        internal val delegate: SSLSocketFactory = base
 
     override fun getDefaultCipherSuites(): Array<String> {
         return delegate.getDefaultCipherSuites()

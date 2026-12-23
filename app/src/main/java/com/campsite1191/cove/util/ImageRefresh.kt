@@ -88,8 +88,7 @@ class ImageRefresh private constructor() {
          * The versions start loading, on a thread of their own (SharedPreferences'): the first card doesn't wait for them on the main
          * one. The image disk cache is the one of the app: none, so no checks (see MainApplication#newImageLoader).
          */
-        @JvmStatic
-        fun init(context: Context) {
+                fun init(context: Context) {
             sDiskCache = context.imageLoader.diskCache
             getVersions(context)
         }
@@ -98,24 +97,21 @@ class ImageRefresh private constructor() {
          * The version of the url's image: 0 till it changed, a new one each time it did. Every load of an image that's checked has it
          * in its memory cache key ([VERSION_KEY]), and tells it when it's shown ([onShown]).
          */
-        @JvmStatic
-        fun getVersion(context: Context, @Nullable url: String?): Long {
+                fun getVersion(context: Context, @Nullable url: String?): Long {
             return if (url != null) getVersions(context).getLong(url, 0) else 0
         }
 
         /**
          * The memory cache key extra of a version: a changed image is a new entry
          */
-        @JvmStatic
-        fun getVersionKey(version: Long): String {
+                fun getVersionKey(version: Long): String {
             return version.toString()
         }
 
         /**
          * The disk cache key of a version of an image: the plain one for the first
          */
-        @JvmStatic
-        fun getDiskCacheKey(url: String, version: Long): String {
+                fun getDiskCacheKey(url: String, version: Long): String {
             return "image_refresh_image:$version:$url"
         }
 
@@ -124,8 +120,7 @@ class ImageRefresh private constructor() {
          * checked when its time is over, and onChanged run when it changed and its new one is in: the load is to be done again, it has
          * the new version. Main thread.
          */
-        @JvmStatic
-        fun onShown(context: Context, @Nullable model: Any?, version: Long, dataSource: DataSource, onChanged: Runnable) {
+                fun onShown(context: Context, @Nullable model: Any?, version: Long, dataSource: DataSource, onChanged: Runnable) {
             // In memory: nothing to check, the image is the one that was loaded
             if (model !is String || !model.startsWith("http") || dataSource == DataSource.MEMORY_CACHE || dataSource == DataSource.MEMORY) {
                 return

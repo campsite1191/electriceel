@@ -455,8 +455,7 @@ class WatchLaterManager @Inject constructor(
         /**
          * The cards show the Watch later playlist itself, where every video is in it (e.g. its row in Playlists or in Home)
          */
-        @JvmStatic
-        fun isWatchLaterPlaylist(group: VideoGroup?, video: Video): Boolean {
+                fun isWatchLaterPlaylist(group: VideoGroup?, video: Video): Boolean {
             val mediaGroup = group?.getMediaGroup()
 
             // A playlist is opened as the channel "VL" + its id. Its cards play in it.
@@ -467,8 +466,7 @@ class WatchLaterManager @Inject constructor(
         /**
          * The key the list is kept by: the email or, when there's none, the name
          */
-        @JvmStatic
-        fun getAccountKey(account: Account?): String? {
+                fun getAccountKey(account: Account?): String? {
             if (account == null) {
                 return null
             }

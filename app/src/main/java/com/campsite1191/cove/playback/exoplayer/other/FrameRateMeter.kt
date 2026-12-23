@@ -194,8 +194,7 @@ class FrameRateMeter {
         /**
          * Times each video stream's frames with the AFR on (see PlayerData#isAfrEnabled), read as a stream is made: with it off, nothing
          */
-        @JvmStatic
-        fun install(context: Context) {
+                fun install(context: Context) {
             // Media3 has no sample-queue listener hook to time frames from: the AFR falls back
             // to the format's own frame rate (see AutoFrameRateHelper#getPlayFrameRate).
         }
@@ -203,16 +202,14 @@ class FrameRateMeter {
         /**
          * Told on the main thread when a format's rate is known or changes (see AutoFrameRateController): it may be another player's
          */
-        @JvmStatic
-        fun setOnMeasured(onMeasured: Runnable?) {
+                fun setOnMeasured(onMeasured: Runnable?) {
             onMeasuredCallback = onMeasured
         }
 
         /**
          * The meter of the stream the renderer plays, null if none (e.g. the AFR off when it was made, or not a stream of chunks)
          */
-        @JvmStatic
-        fun of(renderer: Renderer?): FrameRateMeter? {
+                fun of(renderer: Renderer?): FrameRateMeter? {
             // No sample-queue hook on Media3 to hang a meter on (see install).
             return null
         }
@@ -248,8 +245,7 @@ class FrameRateMeter {
         /**
          * @return the common rate near this one, 0 if none
          */
-        @JvmStatic
-        @VisibleForTesting
+                @VisibleForTesting
         fun snap(rate: Float): Float {
             for (common in RATES) {
                 if (abs(rate - common) <= common * MAX_ERROR) {

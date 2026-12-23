@@ -219,8 +219,7 @@ object NextExchanges {
     /**
      * Null for none
      */
-    @JvmStatic
-    fun setListener(listener: Listener?) {
+        fun setListener(listener: Listener?) {
         this.listener = listener
     }
 
@@ -229,8 +228,7 @@ object NextExchanges {
      *
      * @param videoId the video they're of, null for a continuation's
      */
-    @JvmStatic
-    @Throws(Exception::class)
+        @Throws(Exception::class)
     fun <T> withPurpose(purpose: String, videoId: String?, callable: Callable<T>): T {
         val previous = told.get()
         told.set(arrayOf(purpose, videoId))
@@ -264,8 +262,7 @@ object NextExchanges {
      *
      * @return the exchange of the request it's made inside, null for none
      */
-    @JvmStatic
-    fun begin(): Any? {
+        fun begin(): Any? {
         val outer = current.get()
         current.remove()
 
@@ -279,8 +276,7 @@ object NextExchanges {
      * @param outer as begin gave it
      * @param error why no answer came, null for none
      */
-    @JvmStatic
-    fun end(outer: Any?, response: retrofit2.Response<*>?, error: Throwable?) {
+        fun end(outer: Any?, response: retrofit2.Response<*>?, error: Throwable?) {
         val exchange = current.get()
 
         if (outer is Exchange) current.set(outer) else current.remove()

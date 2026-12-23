@@ -19,8 +19,7 @@ interface AiSListFilterDataEntryPoint {
     fun aiSListFilterData(): AiSListFilterData
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): AiSListFilterData =
+                fun from(context: Context?): AiSListFilterData =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, AiSListFilterDataEntryPoint::class.java
             )

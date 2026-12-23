@@ -18,8 +18,7 @@ interface MainUIDataEntryPoint {
     fun mainUIData(): MainUIData
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): MainUIData =
+                fun from(context: Context?): MainUIData =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, MainUIDataEntryPoint::class.java
             )

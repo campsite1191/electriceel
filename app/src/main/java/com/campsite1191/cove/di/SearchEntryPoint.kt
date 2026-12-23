@@ -19,8 +19,7 @@ interface SearchEntryPoint {
     fun searchPresenter(): SearchPresenter
 
     companion object {
-        @JvmStatic
-        fun from(context: Context): SearchPresenter =
+                fun from(context: Context): SearchPresenter =
             EntryPointAccessors.fromApplication(context.applicationContext, SearchEntryPoint::class.java)
                 .searchPresenter()
     }

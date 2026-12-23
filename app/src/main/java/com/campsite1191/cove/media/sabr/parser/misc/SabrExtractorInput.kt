@@ -433,8 +433,7 @@ class SabrExtractorInput : ExtractorInput {
         /**
          * @param policy null: cut at the init segment always
          */
-        @JvmStatic
-        fun setInitReadPolicy(policy: InitReadPolicy?) {
+                fun setInitReadPolicy(policy: InitReadPolicy?) {
             sInitReadPolicy = policy
         }
 

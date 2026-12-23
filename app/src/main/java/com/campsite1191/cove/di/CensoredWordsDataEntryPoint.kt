@@ -18,8 +18,7 @@ interface CensoredWordsDataEntryPoint {
     fun censoredWordsData(): CensoredWordsData
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): CensoredWordsData =
+                fun from(context: Context?): CensoredWordsData =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, CensoredWordsDataEntryPoint::class.java
             )

@@ -6,14 +6,11 @@ import androidx.annotation.NonNull
 import java.util.ArrayList
 
 class Tag : Comparable<Tag>, Parcelable {
-    @JvmField
-    var tagId: Long = 0
+        var tagId: Long = 0
 
-    @JvmField
-    var tag: String? = null
+        var tag: String? = null
 
-    @JvmField
-    var postCount: Long = 0
+        var postCount: Long = 0
 
     constructor()
 
@@ -63,8 +60,7 @@ class Tag : Comparable<Tag>, Parcelable {
             override fun newArray(size: Int): Array<Tag?> = arrayOfNulls(size)
         }
 
-        @JvmStatic
-        fun from(tags: List<String>?): List<Tag>? {
+                fun from(tags: List<String>?): List<Tag>? {
             if (tags.isNullOrEmpty()) {
                 return null
             }

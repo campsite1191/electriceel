@@ -1291,8 +1291,7 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
          *
          * @return false when it hadn't ended by then
          */
-        @JvmStatic
-        private fun awaitCheck(check: FutureTask<Void>?, timeoutMs: Long): Boolean {
+                private fun awaitCheck(check: FutureTask<Void>?, timeoutMs: Long): Boolean {
             if (check == null) {
                 return true
             }
@@ -1335,8 +1334,7 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
             return info != null && info.isUnplayable() && info.isMembersOnly() && info.isAuth()
         }
 
-        @JvmStatic
-        fun isGoneOnTvClients(types: Array<AppClient>, answers: Map<AppClient, VideoInfo?>): Boolean {
+                fun isGoneOnTvClients(types: Array<AppClient>, answers: Map<AppClient, VideoInfo?>): Boolean {
             var gone = 0
 
             for (type in types) {
@@ -1356,8 +1354,7 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
             return gone > 0
         }
 
-        @JvmStatic
-        fun isAgeGatedOnTvClients(types: Array<AppClient>, answers: Map<AppClient, VideoInfo?>): Boolean {
+                fun isAgeGatedOnTvClients(types: Array<AppClient>, answers: Map<AppClient, VideoInfo?>): Boolean {
             var isAsked = false
 
             for (type in types) {
@@ -1397,22 +1394,19 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
         }
 
         @VisibleForTesting
-        @JvmStatic
-        fun keepPlaybackNonce(answer: VideoInfo?) {
+                fun keepPlaybackNonce(answer: VideoInfo?) {
             if (answer != null) {
                 answer.setPlaybackNonce(AppService.instance().peekClientPlaybackNonce())
             }
         }
 
         @VisibleForTesting
-        @JvmStatic
-        fun usePlaybackNonceOf(answer: VideoInfo) {
+                fun usePlaybackNonceOf(answer: VideoInfo) {
             AppService.instance().setClientPlaybackNonce(answer.getPlaybackNonce())
         }
 
         @VisibleForTesting
-        @JvmStatic
-        fun isOwnConnectionFailure(error: RuntimeException, answers: Map<AppClient, VideoInfo?>): Boolean {
+                fun isOwnConnectionFailure(error: RuntimeException, answers: Map<AppClient, VideoInfo?>): Boolean {
             if (!ConnectionErrors.isConnectionError(error)) {
                 return false
             }
@@ -1431,8 +1425,7 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
         }
 
         @VisibleForTesting
-        @JvmStatic
-        fun readWalls(value: String?): MutableMap<AppClient, Long> {
+                fun readWalls(value: String?): MutableMap<AppClient, Long> {
             val result = HashMap<AppClient, Long>()
 
             if (value == null || value.isEmpty()) {
@@ -1461,8 +1454,7 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
         }
 
         @VisibleForTesting
-        @JvmStatic
-        fun writeWalls(walls: Map<AppClient, Long>): String {
+                fun writeWalls(walls: Map<AppClient, Long>): String {
             val result = StringBuilder()
             val now = System.currentTimeMillis()
 
@@ -1482,13 +1474,11 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
         }
 
         @VisibleForTesting
-        @JvmStatic
-        fun isRefusal(answer: VideoInfo?): Boolean {
+                fun isRefusal(answer: VideoInfo?): Boolean {
             return answer != null && (answer.isLoginRequired() || answer.isVisibilityRestricted())
         }
 
-        @JvmStatic
-        fun getDefaultClientOrder(): List<String> {
+                fun getDefaultClientOrder(): List<String> {
             val result = ArrayList<String>()
 
             for (client in VIDEO_INFO_TYPE_LIST) {
@@ -1541,14 +1531,12 @@ class VideoInfoService private constructor() : VideoInfoServiceBase() {
             return if (text.length > MAX_ERROR_TEXT_CHARS) text.substring(0, MAX_ERROR_TEXT_CHARS) + "…" else text
         }
 
-        @JvmStatic
-        fun isLiveStartFixNeeded(isLive: Boolean, isUnplayable: Boolean, startTimeMs: Long, hasHls: Boolean, hasDash: Boolean,
+                fun isLiveStartFixNeeded(isLive: Boolean, isUnplayable: Boolean, startTimeMs: Long, hasHls: Boolean, hasDash: Boolean,
                                          hasAdaptiveFormats: Boolean): Boolean {
             return isLive && !isUnplayable && startTimeMs <= 0 && !hasHls && !hasDash && hasAdaptiveFormats
         }
 
-        @JvmStatic
-        fun instance(): VideoInfoService {
+                fun instance(): VideoInfoService {
             if (sInstance == null) {
                 sInstance = VideoInfoService()
             }

@@ -39,8 +39,7 @@ class VideoClientPicks private constructor() {
          * @param client e.g. TV_SAMSUNG, one of the order's (see MediaServiceData#getClientOrder)
          */
         @Synchronized
-        @JvmStatic
-        fun remember(context: Context?, videoId: String?, client: String?) {
+                fun remember(context: Context?, videoId: String?, client: String?) {
             if (context == null || videoId == null || client == null) {
                 return
             }
@@ -75,8 +74,7 @@ class VideoClientPicks private constructor() {
          * It failed the video (see VideoLoaderController): the order's clients again
          */
         @Synchronized
-        @JvmStatic
-        fun forget(context: Context?, videoId: String?) {
+                fun forget(context: Context?, videoId: String?) {
             if (context == null || videoId == null) {
                 return
             }
@@ -88,8 +86,7 @@ class VideoClientPicks private constructor() {
          * The client the video was moved to, null for none or one a week old
          */
         @Synchronized
-        @JvmStatic
-        fun get(context: Context?, videoId: String?): String? {
+                fun get(context: Context?, videoId: String?): String? {
             if (context == null || videoId == null) {
                 return null
             }
@@ -130,8 +127,7 @@ class VideoClientPicks private constructor() {
 
         @VisibleForTesting
         @Synchronized
-        @JvmStatic
-        fun resetForTesting(context: Context, clock: Clock?) {
+                fun resetForTesting(context: Context, clock: Clock?) {
             getPrefs(context).edit().clear().commit()
             sClock = clock ?: Clock { System.currentTimeMillis() }
         }

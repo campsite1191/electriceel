@@ -127,8 +127,7 @@ class HideContentData @Inject constructor(
          *
          * @return the new values or null when they weren't hidden
          */
-        @JvmStatic
-        fun removeHiddenStreams(data: String?): String? {
+                fun removeHiddenStreams(data: String?): String? {
             val split = Helpers.splitData(data) ?: return null
             val hiddenContent = Helpers.parseInt(split, 0, MediaServiceData.CONTENT_HIDDEN_DEFAULT)
 

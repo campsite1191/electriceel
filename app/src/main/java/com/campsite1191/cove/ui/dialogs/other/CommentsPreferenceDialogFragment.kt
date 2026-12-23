@@ -214,8 +214,7 @@ class CommentsPreferenceDialogFragment : LeanbackPreferenceDialogFragment() {
     }
 
     companion object {
-        @JvmStatic
-        fun newInstance(commentsReceiver: CommentsReceiver?, key: String): CommentsPreferenceDialogFragment {
+                fun newInstance(commentsReceiver: CommentsReceiver?, key: String): CommentsPreferenceDialogFragment {
             val args = Bundle(1)
             args.putString(ARG_KEY, key)
 

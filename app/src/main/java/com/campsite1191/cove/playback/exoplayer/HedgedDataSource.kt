@@ -239,13 +239,11 @@ class HedgedDataSource private constructor(
     companion object {
         private const val TAG = "HedgedDataSource"
 
-        @JvmStatic
-        fun wrap(factory: DataSource.Factory): DataSource.Factory =
+                fun wrap(factory: DataSource.Factory): DataSource.Factory =
             DataSource.Factory { HedgedDataSource(factory, HEDGE_AFTER_MS) }
 
         @VisibleForTesting
-        @JvmStatic
-        fun create(factory: DataSource.Factory, hedgeAfterMs: Long): DataSource =
+                fun create(factory: DataSource.Factory, hedgeAfterMs: Long): DataSource =
             HedgedDataSource(factory, hedgeAfterMs)
 
         @SuppressLint("WrongConstant") // Our own flag (see SabrChunkSource)

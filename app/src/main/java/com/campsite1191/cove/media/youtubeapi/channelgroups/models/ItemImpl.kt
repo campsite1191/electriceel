@@ -54,8 +54,7 @@ internal data class ItemImpl @JvmOverloads constructor(
     }
 
     companion object {
-        @JvmStatic
-        fun fromString(spec: String?): Item? {
+                fun fromString(spec: String?): Item? {
             if (spec == null)
                 return null
 
@@ -79,16 +78,14 @@ internal data class ItemImpl @JvmOverloads constructor(
             return ItemImpl(channelId, title, groupIconUrl, videoId, subtitle, badge, likeCount, publishedMs, author)
         }
 
-        @JvmStatic
-        fun fromMetadata(metadata: ItemMetadata): Item {
+                fun fromMetadata(metadata: ItemMetadata): Item {
             val secondTitle = ServiceHelper.createInfo(metadata.channelTitle, DateHelper.toShortDate(metadata.publishedAt, true, true, false))
             val badge = ServiceHelper.convertIsoDurationToHHMMSS(metadata.durationIso)
             return ItemImpl(metadata.channelId, metadata.title, metadata.cardImageUrl, metadata.videoId, secondTitle, badge,
                 publishedMs = metadata.publishedAt?.let { VideoCategoryService.parseDateMs(it) } ?: -1, author = metadata.channelTitle)
         }
 
-        @JvmStatic
-        fun fromMediaItem(mediaItem: MediaItem): Item {
+                fun fromMediaItem(mediaItem: MediaItem): Item {
             return ItemImpl(mediaItem.channelId, mediaItem.title, mediaItem.cardImageUrl, mediaItem.videoId, mediaItem.secondTitle, mediaItem.badgeText,
                 author = mediaItem.author)
         }

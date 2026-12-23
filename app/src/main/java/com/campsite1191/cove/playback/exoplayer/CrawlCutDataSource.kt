@@ -372,12 +372,10 @@ class CrawlCutDataSource private constructor(private val upstream: DataSource) :
         @Volatile
         var playbackSpeed = 1f
 
-        @JvmStatic
-        fun wrap(factory: DataSource.Factory): DataSource.Factory =
+                fun wrap(factory: DataSource.Factory): DataSource.Factory =
             DataSource.Factory { CrawlCutDataSource(factory.createDataSource()) }
 
-        @JvmStatic
-        @VisibleForTesting
+                @VisibleForTesting
         fun create(upstream: DataSource): DataSource = CrawlCutDataSource(upstream)
 
         /**

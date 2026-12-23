@@ -32,46 +32,46 @@ open class SabrManifest(
     /**
      * The `availabilityStartTime` value in milliseconds since epoch, or [C.TIME_UNSET] if not present.
      */
-    @JvmField val availabilityStartTimeMs: Long,
+    val availabilityStartTimeMs: Long,
     /**
      * The duration of the presentation in milliseconds, or [C.TIME_UNSET] if not applicable.
      */
-    @JvmField val durationMs: Long,
+    val durationMs: Long,
     /**
      * The `minBufferTime` value in milliseconds, or [C.TIME_UNSET] if not present.
      */
-    @JvmField val minBufferTimeMs: Long,
+    val minBufferTimeMs: Long,
     /**
      * Whether the manifest has value "dynamic" for the `type` attribute.
      */
-    @JvmField val dynamic: Boolean,
+    val dynamic: Boolean,
     /**
      * The `minimumUpdatePeriod` value in milliseconds, or [C.TIME_UNSET] if not applicable.
      */
-    @JvmField val minUpdatePeriodMs: Long,
+    val minUpdatePeriodMs: Long,
     /**
      * The `timeShiftBufferDepth` value in milliseconds, or [C.TIME_UNSET] if not present.
      */
-    @JvmField val timeShiftBufferDepthMs: Long,
+    val timeShiftBufferDepthMs: Long,
     /**
      * The `suggestedPresentationDelay` value in milliseconds, or [C.TIME_UNSET] if not present.
      */
-    @JvmField val suggestedPresentationDelayMs: Long,
+    val suggestedPresentationDelayMs: Long,
     /**
      * The `publishTime` value in milliseconds since epoch, or [C.TIME_UNSET] if not present.
      */
-    @JvmField val publishTimeMs: Long,
-    @JvmField val periods: List<Period>,
+    val publishTimeMs: Long,
+    val periods: List<Period>,
     serverAbrStreamingUrl: String,
     videoPlaybackUstreamerConfig: String?,
     `poToken`: String?,
     @JvmField val videoId: String,
     @JvmField val clientInfo: ClientInfo,
-    @JvmField val visitorCookie: String?,
+    val visitorCookie: String?,
     /**
      * A live stream's segment length (see SabrManifestBuilder), [NOT_LIVE] for a video or a finished stream
      */
-    @JvmField val liveSegmentTargetDurationSec: Int,
+    val liveSegmentTargetDurationSec: Int,
     /**
      * Of a live stream: its DVR is turned off (see isPinnedToLiveEdge)
      */

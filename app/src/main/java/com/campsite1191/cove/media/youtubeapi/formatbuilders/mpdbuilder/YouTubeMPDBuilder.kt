@@ -26,8 +26,7 @@ class YouTubeMPDBuilder private constructor(info: MediaItemFormatInfo) : MPDBuil
         private val TAG = YouTubeMPDBuilder::class.java.simpleName
         private const val MAX_DURATION_SEC = 48 * 60 * 60
 
-        @JvmStatic
-        fun from(formatInfo: MediaItemFormatInfo): MPDBuilder {
+                fun from(formatInfo: MediaItemFormatInfo): MPDBuilder {
             val builder: MPDBuilder = YouTubeMPDBuilder(formatInfo)
 
             if (formatInfo.containsDashFormats()) {

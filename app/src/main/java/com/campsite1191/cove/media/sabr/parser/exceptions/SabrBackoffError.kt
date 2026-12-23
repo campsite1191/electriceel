@@ -5,5 +5,5 @@ package com.campsite1191.cove.media.sabr.parser.exceptions
  * immediately - otherwise we burn exactly the waiting period the server asked for.
  */
 open class SabrBackoffError(
-    @JvmField val backoffMs: Int
+    val backoffMs: Int
 ) : SabrStreamError(String.format("Server asked to back off for %s ms", backoffMs))

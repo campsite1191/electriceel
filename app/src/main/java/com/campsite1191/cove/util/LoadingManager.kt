@@ -16,8 +16,7 @@ import com.campsite1191.cove.view.SearchView
 
 class LoadingManager private constructor() {
     companion object {
-        @JvmStatic
-        fun showLoading(context: Context?, show: Boolean, view: Class<*>?) {
+                fun showLoading(context: Context?, show: Boolean, view: Class<*>?) {
             val topView: Class<*>? = ViewManagerEntryPoint.from(context!!).topView
 
             if (topView == view) {
@@ -25,8 +24,7 @@ class LoadingManager private constructor() {
             }
         }
 
-        @JvmStatic
-        fun showLoading(context: Context?, show: Boolean) {
+                fun showLoading(context: Context?, show: Boolean) {
             if (context !is Activity) {
                 return
             }

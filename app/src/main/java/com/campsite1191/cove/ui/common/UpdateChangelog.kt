@@ -22,8 +22,7 @@ object UpdateChangelog {
      * The changes by version, the newest first: each version's name on a line of its own, its changes under it, an empty line before
      * the next version. A change is a paragraph after a dash: one too long for one line goes on under its own text, not under the dash.
      */
-    @JvmStatic
-    fun setChanges(view: TextView, changesByVersion: Map<String, List<String>>) {
+        fun setChanges(view: TextView, changesByVersion: Map<String, List<String>>) {
         val indent = ceil(view.paint.measureText(UpdateFoundData.CHANGE_PREFIX).toDouble()).toInt()
         val text = SpannableStringBuilder()
 
@@ -56,8 +55,7 @@ object UpdateChangelog {
      * Up from their top goes back to the button, not past it (the classic skin sends Up from anywhere to its title), and the end key
      * stays (the classic skin sends it to the button).
      */
-    @JvmStatic
-    fun setupScroll(scroll: ScrollView, @Nullable button: View?) {
+        fun setupScroll(scroll: ScrollView, @Nullable button: View?) {
         scroll.addOnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
             view.isFocusable = view.canScrollVertically(1) || view.canScrollVertically(-1)
         }

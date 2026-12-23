@@ -1032,8 +1032,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
          * The refresh rate in Hz of a getRateMapping one: the NTSC ones are 1000/1001 of the whole one, e.g. 2397 is 24000/1001
          */
         @VisibleForTesting
-        @JvmStatic
-        fun toRefreshRate(rate: Int): Float = when (rate) {
+                fun toRefreshRate(rate: Int): Float = when (rate) {
             2397 -> UhdHelper.NTSC_24
             2497 -> UhdHelper.NTSC_25
             2997 -> UhdHelper.NTSC_30
@@ -1069,8 +1068,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
          * How unevenly a refresh rate shows the frames of a frame rate: 0 when it's a multiple of it (e.g. 48 Hz for 24 fps), 0.001 for
          * 24 Hz and 23.976 fps (a frame dropped each 42 s), 0.17 for 60 Hz and 24 fps (3:2 pulldown)
          */
-        @JvmStatic
-        fun getCadenceError(refreshRate: Float, frameRate: Float): Float {
+                fun getCadenceError(refreshRate: Float, frameRate: Float): Float {
             if (frameRate <= 0) {
                 return Float.MAX_VALUE
             }
@@ -1089,8 +1087,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
          * Utility method to check if device is Amazon Fire TV device
          * @return `true` true if device is Amazon Fire TV device.
          */
-        @JvmStatic
-        fun isAmazonFireTVDevice(): Boolean {
+                fun isAmazonFireTVDevice(): Boolean {
             val deviceName = Build.MODEL
             val manufacturerName = Build.MANUFACTURER
             return deviceName.startsWith("AFT") && "Amazon".equals(manufacturerName, ignoreCase = true)
@@ -1100,8 +1097,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
          * Check whether device supports mode change. Also shows toast if no
          * @return mode change supported
          */
-        @JvmStatic
-        fun supportsDisplayModeChange(): Boolean {
+                fun supportsDisplayModeChange(): Boolean {
             var supportedDevice = true
 
             // We fail for following conditions
@@ -1128,8 +1124,7 @@ open class DisplaySyncHelper(givenContext: Context?) : UhdHelperListener {
          * The refresh rates of the modes, e.g. "23.976, 60.000 Hz"
          */
         @VisibleForTesting
-        @JvmStatic
-        fun describeRates(modes: List<Mode>): String {
+                fun describeRates(modes: List<Mode>): String {
             val rates = TreeSet<Float>()
 
             for (mode in modes) {

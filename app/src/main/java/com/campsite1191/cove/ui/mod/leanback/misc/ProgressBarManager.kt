@@ -122,8 +122,7 @@ class ProgressBarManager {
         private const val SHOW_DELAY_MS = 500L
         private const val HIDE_DELAY_MS = 50L
 
-        @JvmStatic
-        fun setup(manager: androidx.leanback.app.ProgressBarManager, rootView: ViewGroup?) {
+                fun setup(manager: androidx.leanback.app.ProgressBarManager, rootView: ViewGroup?) {
             if (rootView != null) {
                 manager.setProgressBarView(createProgressBar(rootView, Gravity.CENTER))
             }

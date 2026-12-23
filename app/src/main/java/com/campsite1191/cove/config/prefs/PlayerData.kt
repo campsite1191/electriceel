@@ -97,7 +97,7 @@ class PlayerData @Inject constructor(
     private var mIsLegacyCodecsForced = false
     private var mIsAudioDelayEnabled = false
 
-    private class SpeedItem(@JvmField var channelId: String?, @JvmField var speed: Float) {
+    private class SpeedItem(var channelId: String?, var speed: Float) {
         @NonNull
         override fun toString(): String = Helpers.mergeObj(channelId, speed)
 

@@ -185,8 +185,7 @@ class ShelfListModel(
         /**
          * Some sources (search) don't flag their shorts: vertical thumbnails tell them apart.
          */
-        @JvmStatic
-        fun isShorts(group: VideoGroup): Boolean {
+                fun isShorts(group: VideoGroup): Boolean {
             if (group.isShorts()) {
                 return true
             }

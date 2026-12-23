@@ -18,8 +18,7 @@ data class PlaybackState(
     val speed: Float = 1f,
 ) {
     companion object {
-        @JvmStatic
-        fun of(player: Player): PlaybackState {
+                fun of(player: Player): PlaybackState {
             val playbackState = player.playbackState
 
             return PlaybackState(

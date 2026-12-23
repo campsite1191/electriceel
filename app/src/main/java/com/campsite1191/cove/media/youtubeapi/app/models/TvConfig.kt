@@ -55,8 +55,7 @@ class TvConfig {
          * Whether the player url is the TCL one (different n-function code shape
          * than the regular web/TV player).
          */
-        @JvmStatic
-        fun isTclPlayerUrl(playerUrl: String?): Boolean {
+                fun isTclPlayerUrl(playerUrl: String?): Boolean {
             return playerUrl != null && playerUrl.contains("-tcl.js")
         }
     }

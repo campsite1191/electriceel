@@ -519,8 +519,7 @@ class ChannelPresenter @Inject constructor(
     companion object {
         private const val TAG = "ChannelPresenter"
 
-        @JvmStatic
-        fun canOpenChannel(item: Video?): Boolean {
+                fun canOpenChannel(item: Video?): Boolean {
             if (item == null) {
                 return false
             }

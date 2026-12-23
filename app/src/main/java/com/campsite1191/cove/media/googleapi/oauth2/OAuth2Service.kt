@@ -94,8 +94,7 @@ class OAuth2Service private constructor() {
         private const val REFRESH_TOKEN_ATTEMPTS = 200
         private const val REFRESH_TOKEN_ATTEMPT_INTERVAL_MS = 5_000L
 
-        @JvmStatic
-        fun instance(): OAuth2Service {
+                fun instance(): OAuth2Service {
             if (sInstance == null) {
                 sInstance = OAuth2Service()
             }

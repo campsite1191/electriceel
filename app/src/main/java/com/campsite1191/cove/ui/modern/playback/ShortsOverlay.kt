@@ -416,8 +416,7 @@ class ShortsOverlay(context: Context, @Nullable attrs: AttributeSet?) : FrameLay
             return false
         }
 
-        @JvmStatic
-        fun inflate(parent: ViewGroup): ShortsOverlay {
+                fun inflate(parent: ViewGroup): ShortsOverlay {
             return LayoutInflater.from(parent.context).inflate(R.layout.shorts_overlay, parent, false) as ShortsOverlay
         }
     }

@@ -71,14 +71,12 @@ class SecondSubtitlesController : BasePlayerController(), OnDataChange {
         /**
          * YouTube's code, e.g. "de"
          */
-        @JvmField
-        @NonNull
+                @NonNull
         val code: String,
         /**
          * As YouTube names it, e.g. "German"
          */
-        @JvmField
-        @NonNull
+                @NonNull
         val name: String
     )
 
@@ -87,22 +85,22 @@ class SecondSubtitlesController : BasePlayerController(), OnDataChange {
      */
     @VisibleForTesting
     class Source private constructor(
-        @JvmField val url: String,
-        @JvmField val mimeType: String,
+        val url: String,
+        val mimeType: String,
         /**
          * The first's file too, to put these in step with it: a translation of it (see SubtitleAligner#align), or the video's own
          * captions under a caption track (see SubtitleAligner#shift). Null otherwise.
          */
-        @JvmField @Nullable val firstUrl: String?,
-        @JvmField @Nullable val firstMimeType: String?,
+        @Nullable val firstUrl: String?,
+        @Nullable val firstMimeType: String?,
         /**
          * The first are automatic captions, whose WebVTT cues roll (see SubtitleAligner#align)
          */
-        @JvmField val isFirstRolling: Boolean,
+        val isFirstRolling: Boolean,
         /**
          * The video's own captions: shifted into step with the first when they're off by one time, not paired by sentences
          */
-        @JvmField val isOwn: Boolean
+        val isOwn: Boolean
     ) {
         constructor(url: String, mimeType: String) : this(url, mimeType, null)
 
@@ -301,8 +299,7 @@ class SecondSubtitlesController : BasePlayerController(), OnDataChange {
          */
         @VisibleForTesting
         @Nullable
-        @JvmStatic
-        fun findSource(
+                fun findSource(
             @Nullable subtitles: List<MediaSubtitle>?,
             @Nullable firstLanguage: String?,
             @Nullable language: String?
@@ -357,8 +354,7 @@ class SecondSubtitlesController : BasePlayerController(), OnDataChange {
          * translation's de, both "German").
          */
         @VisibleForTesting
-        @JvmStatic
-        fun listLanguages(@Nullable subtitles: List<MediaSubtitle>?): List<Language> {
+                fun listLanguages(@Nullable subtitles: List<MediaSubtitle>?): List<Language> {
             if (subtitles == null) {
                 return emptyList()
             }
@@ -491,8 +487,7 @@ class SecondSubtitlesController : BasePlayerController(), OnDataChange {
          * E.g. "en" and "en-GB" are, "zh-Hans" and "zh-Hant" aren't
          */
         @VisibleForTesting
-        @JvmStatic
-        fun isSameLanguage(@Nullable language1: String?, @Nullable language2: String?): Boolean {
+                fun isSameLanguage(@Nullable language1: String?, @Nullable language2: String?): Boolean {
             if (language1 == null || language2 == null) {
                 return false
             }

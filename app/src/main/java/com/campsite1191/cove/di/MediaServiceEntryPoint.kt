@@ -20,8 +20,7 @@ interface MediaServiceEntryPoint {
     fun mediaServiceManager(): MediaServiceManager
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): MediaServiceManager =
+                fun from(context: Context?): MediaServiceManager =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, MediaServiceEntryPoint::class.java
             )

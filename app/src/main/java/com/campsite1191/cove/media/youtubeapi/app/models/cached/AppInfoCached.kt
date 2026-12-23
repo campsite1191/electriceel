@@ -28,8 +28,7 @@ class AppInfoCached private constructor(
     companion object {
         private const val DELIM = "%aic%"
 
-        @JvmStatic
-        fun fromString(spec: String?): AppInfoCached? {
+                fun fromString(spec: String?): AppInfoCached? {
             if (spec == null) {
                 return null
             }
@@ -44,8 +43,7 @@ class AppInfoCached private constructor(
             return AppInfoCached(playerUrl, clientUrl, visitorData, livingRoomPoTokenId)
         }
 
-        @JvmStatic
-        fun from(appInfo: AppInfo?): AppInfoCached? {
+                fun from(appInfo: AppInfo?): AppInfoCached? {
             if (appInfo == null) {
                 return null
             }

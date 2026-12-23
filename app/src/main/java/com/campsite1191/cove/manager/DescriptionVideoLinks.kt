@@ -13,7 +13,7 @@ class DescriptionVideoLinks private constructor() {
      * the scheme. Not a part of another address (e.g. notyoutube.com or example.com/youtu.be/...). The id is 11 characters, then the
      * rest of the address (e.g. its time).
      */
-    class VideoLink(@JvmField val videoId: String, @JvmField val positionMs: Long, @JvmField val text: String)
+    class VideoLink(val videoId: String, val positionMs: Long, val text: String)
 
     companion object {
         private val LINK = Pattern.compile(
@@ -32,8 +32,7 @@ class DescriptionVideoLinks private constructor() {
          * @param exceptVideoId the video of the description: its own links aren't another video's. Null: none left out.
          * @return each video link, in the order of the description: the same video at the same time once
          */
-        @JvmStatic
-        fun parse(description: String?, exceptVideoId: String?): List<VideoLink> {
+                fun parse(description: String?, exceptVideoId: String?): List<VideoLink> {
             if (description.isNullOrEmpty()) {
                 return emptyList()
             }

@@ -14,11 +14,11 @@ class SabrRefusedRequest private constructor(
     /**
      * What it asked for (see SabrManifest#describeRequest), null when not known
      */
-    @JvmField val request: String?,
+    val request: String?,
     /**
      * How long before the session in use had been swapped in (see SabrManifest#getSessionAgeMs), -1 for the stream's first one
      */
-    @JvmField val sessionAgeMs: Long
+    val sessionAgeMs: Long
 ) {
     companion object {
         /**
@@ -32,8 +32,7 @@ class SabrRefusedRequest private constructor(
          * A load of the track failed: kept when its server refused it
          */
         @JvmName("onLoadError")
-        @JvmStatic
-        internal fun onLoadError(error: Throwable?, request: String?, sessionAgeMs: Long) {
+                internal fun onLoadError(error: Throwable?, request: String?, sessionAgeMs: Long) {
             val refusal = findRefusal(error)
 
             if (refusal != null) {
@@ -50,8 +49,7 @@ class SabrRefusedRequest private constructor(
         /**
          * Of the refusal the error is, or came from: null when it's none, or none of the last ones kept
          */
-        @JvmStatic
-        fun of(error: Throwable?): SabrRefusedRequest? {
+                fun of(error: Throwable?): SabrRefusedRequest? {
             val kept: List<SabrRefusedRequest>
 
             synchronized(sKept) {
@@ -97,8 +95,7 @@ class SabrRefusedRequest private constructor(
         /**
          * For the tests: none kept
          */
-        @JvmStatic
-        fun resetForTesting() {
+                fun resetForTesting() {
             synchronized(sKept) {
                 sKept.clear()
             }

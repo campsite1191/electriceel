@@ -14,8 +14,7 @@ import java.lang.reflect.ParameterizedType
 import java.lang.reflect.Type
 
 object ReflectionHelper {
-    @JvmStatic
-    fun getGenericParamType(field: Field): Class<*>? {
+        fun getGenericParamType(field: Field): Class<*>? {
         val params = getGenericParams(field)
 
         if (params != null && params.size == 1) {
@@ -25,8 +24,7 @@ object ReflectionHelper {
         return null
     }
 
-    @JvmStatic
-    fun getGenericParams(field: Field): Array<Type>? {
+        fun getGenericParams(field: Field): Array<Type>? {
         val genericFieldType = field.genericType
 
         if (genericFieldType is ParameterizedType) {
@@ -36,11 +34,9 @@ object ReflectionHelper {
         return null
     }
 
-    @JvmStatic
-    fun isAssignableFrom(field: Field, targetType: Class<*>): Boolean = field.type.isAssignableFrom(targetType)
+        fun isAssignableFrom(field: Field, targetType: Class<*>): Boolean = field.type.isAssignableFrom(targetType)
 
-    @JvmStatic
-    fun getAllFields(type: Class<*>): List<Field> {
+        fun getAllFields(type: Class<*>): List<Field> {
         var clazz = type
         val result = ArrayList(clazz.declaredFields.toList())
 
@@ -52,8 +48,7 @@ object ReflectionHelper {
         return result
     }
 
-    @JvmStatic
-    fun setField(field: Field, obj: Any?, `val`: Any?) {
+        fun setField(field: Field, obj: Any?, `val`: Any?) {
         try {
             field.set(obj, `val`)
         } catch (e: IllegalAccessException) {
@@ -63,13 +58,11 @@ object ReflectionHelper {
         }
     }
 
-    @JvmStatic
-    fun dumpDebugInfo(type: Class<*>, content: String?) {
+        fun dumpDebugInfo(type: Class<*>, content: String?) {
         dumpDebugInfo(type, FileHelpers.toStream(content))
     }
 
-    @JvmStatic
-    fun dumpDebugInfo(type: Class<*>, content: InputStream?) {
+        fun dumpDebugInfo(type: Class<*>, content: InputStream?) {
         // Thread probably has been interrupted. Do skip.
         if (content == null || !GlobalPreferencesEntryPoint.isInitialized()) {
             return
@@ -97,8 +90,7 @@ object ReflectionHelper {
         // crashlytics.sendUnsentReports();
     }
 
-    @JvmStatic
-    fun isNullable(field: Field): Boolean {
+        fun isNullable(field: Field): Boolean {
         for (annotation in field.annotations) {
             if (annotation is FieldNullable) {
                 return true

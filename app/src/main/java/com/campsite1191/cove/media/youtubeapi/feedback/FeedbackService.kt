@@ -30,8 +30,7 @@ class FeedbackService private constructor() {
     companion object {
         private var sInstance: FeedbackService? = null
 
-        @JvmStatic
-        fun instance(): FeedbackService {
+                fun instance(): FeedbackService {
             if (sInstance == null) {
                 sInstance = FeedbackService()
             }

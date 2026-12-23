@@ -22,8 +22,7 @@ internal object TranslationLanguagesCache {
     private const val KEY = "languages"
     private val json = Json { ignoreUnknownKeys = true }
 
-    @JvmStatic
-    fun load(): List<TranslationLanguage>? {
+        fun load(): List<TranslationLanguage>? {
         if (!GlobalPreferencesEntryPoint.isInitialized()) {
             return null
         }
@@ -44,8 +43,7 @@ internal object TranslationLanguagesCache {
         }
     }
 
-    @JvmStatic
-    fun store(languages: List<TranslationLanguage>) {
+        fun store(languages: List<TranslationLanguage>) {
         if (!GlobalPreferencesEntryPoint.isInitialized()) {
             return
         }

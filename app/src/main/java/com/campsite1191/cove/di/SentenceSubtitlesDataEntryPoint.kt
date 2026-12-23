@@ -18,8 +18,7 @@ interface SentenceSubtitlesDataEntryPoint {
     fun sentenceSubtitlesData(): SentenceSubtitlesData
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): SentenceSubtitlesData =
+                fun from(context: Context?): SentenceSubtitlesData =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, SentenceSubtitlesDataEntryPoint::class.java
             )

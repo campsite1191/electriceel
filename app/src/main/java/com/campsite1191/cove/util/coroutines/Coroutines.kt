@@ -77,8 +77,7 @@ object Coroutines {
      * A source that gives nothing says why after NULL_RESULT, e.g. "fromNullable result is null: HTTP 429 (www.youtube.com)": the
      * messages shown said nothing of the server that refused (electriceel#157)
      */
-    @JvmStatic
-    fun setNoResultReason(reason: NoResultReason?) {
+        fun setNoResultReason(reason: NoResultReason?) {
         sNoResultReason = reason
     }
 
@@ -197,8 +196,7 @@ object Coroutines {
      * What the threads of the tasks are busy with right now, e.g. "pool 4 of 4 busy, 6 queued, 1 now": a task given to the pool waits
      * for one of its threads (see #io), one the user waits on doesn't (see #fromCallableNow). Null before any task ran.
      */
-    @JvmStatic
-    fun describeLoad(): String? {
+        fun describeLoad(): String? {
         val pool = sCachedExecutor
         val now = sNowExecutor
 
@@ -220,8 +218,7 @@ object Coroutines {
         return result.toString()
     }
 
-    @JvmStatic
-    fun disposeActions(vararg actions: Job?) {
+        fun disposeActions(vararg actions: Job?) {
         for (action in actions) {
             if (isActionRunning(action)) {
                 action!!.cancel()
@@ -229,8 +226,7 @@ object Coroutines {
         }
     }
 
-    @JvmStatic
-    fun disposeActions(actions: MutableList<Job?>?) {
+        fun disposeActions(actions: MutableList<Job?>?) {
         if (actions != null) {
             for (action in actions) {
                 if (isActionRunning(action)) {
@@ -244,8 +240,7 @@ object Coroutines {
     /**
      * NOTE: Don't use it to check that action in completed inside other action (scrollEnd bug).
      */
-    @JvmStatic
-    fun isAnyActionRunning(vararg actions: Job?): Boolean {
+        fun isAnyActionRunning(vararg actions: Job?): Boolean {
         for (action in actions) {
             if (isActionRunning(action)) {
                 return true
@@ -258,8 +253,7 @@ object Coroutines {
     /**
      * NOTE: Don't use it to check that action in completed inside other action (scrollEnd bug).
      */
-    @JvmStatic
-    fun isAnyActionRunning(actions: MutableList<Job?>?): Boolean {
+        fun isAnyActionRunning(actions: MutableList<Job?>?): Boolean {
         if (actions != null) {
             for (action in actions) {
                 if (isActionRunning(action)) {
@@ -275,8 +269,7 @@ object Coroutines {
         return action != null && action.isActive
     }
 
-    @JvmStatic
-    fun <T> execute(flow: Flow<T>, onResult: OnResult<T>?, onError: OnError?, onFinish: Runnable?): Job {
+        fun <T> execute(flow: Flow<T>, onResult: OnResult<T>?, onError: OnError?, onFinish: Runnable?): Job {
         val resultCallback: OnResult<T> = onResult ?: OnResult { }
         val errorCallback: OnError = onError ?: OnError { error ->
             Log.e(TAG, String.format("Execute error: %s", error?.message))
@@ -311,69 +304,58 @@ object Coroutines {
         return job
     }
 
-    @JvmStatic
-    fun <T> execute(flow: Flow<T>): Job {
+        fun <T> execute(flow: Flow<T>): Job {
         return execute(flow, null, null, null)
     }
 
-    @JvmStatic
-    fun <T> execute(flow: Flow<T>, onResult: OnResult<T>?, onError: OnError?): Job {
+        fun <T> execute(flow: Flow<T>, onResult: OnResult<T>?, onError: OnError?): Job {
         return execute(flow, onResult, onError, null)
     }
 
-    @JvmStatic
-    fun <T> execute(flow: Flow<T>, onError: OnError?): Job {
+        fun <T> execute(flow: Flow<T>, onError: OnError?): Job {
         return execute(flow, null, onError, null)
     }
 
-    @JvmStatic
-    fun <T> execute(flow: Flow<T>, onFinish: Runnable?): Job {
+        fun <T> execute(flow: Flow<T>, onFinish: Runnable?): Job {
         return execute(flow, null, null, onFinish)
     }
 
-    @JvmStatic
-    fun <T> execute(flow: Flow<T>, onError: OnError?, onFinish: Runnable?): Job {
+        fun <T> execute(flow: Flow<T>, onError: OnError?, onFinish: Runnable?): Job {
         return execute(flow, null, onError, onFinish)
     }
 
     /**
      * The coroutine form of Observable#subscribe: collects [this] on the main thread, as the old streams were observed there.
      */
-    @JvmStatic
-    fun <T> Flow<T>.subscribe(): Job {
+        fun <T> Flow<T>.subscribe(): Job {
         return execute(this)
     }
 
-    @JvmStatic
-    fun <T> Flow<T>.subscribe(onNext: (T) -> Unit): Job {
+        fun <T> Flow<T>.subscribe(onNext: (T) -> Unit): Job {
         val onResultCallback = OnResult<T> { result -> onNext(result!!) }
         return execute(this, onResultCallback, null)
     }
 
-    @JvmStatic
-    fun <T> Flow<T>.subscribe(onNext: (T) -> Unit, onError: (Throwable) -> Unit): Job {
+        fun <T> Flow<T>.subscribe(onNext: (T) -> Unit, onError: (Throwable) -> Unit): Job {
         val onResultCallback = OnResult<T> { result -> onNext(result!!) }
         val onErrorCallback = OnError { error -> onError(error!!) }
         return execute(this, onResultCallback, onErrorCallback)
     }
 
-    @JvmStatic
-    fun <T> Flow<T>.subscribe(onNext: (T) -> Unit, onError: (Throwable) -> Unit, onComplete: () -> Unit): Job {
+        fun <T> Flow<T>.subscribe(onNext: (T) -> Unit, onError: (Throwable) -> Unit, onComplete: () -> Unit): Job {
         val onResultCallback = OnResult<T> { result -> onNext(result!!) }
         val onErrorCallback = OnError { error -> onError(error!!) }
         return execute(this, onResultCallback, onErrorCallback, Runnable(onComplete))
     }
 
-    @JvmStatic
-    fun startInterval(callback: Runnable, periodSec: Int): Job {
+        fun startInterval(callback: Runnable, periodSec: Int): Job {
         return interval(periodSec.toLong(), TimeUnit.SECONDS)
             .onEach { callback.run() }
             .catch { error -> Log.e(TAG, String.format("startInterval error: %s", error.message)) }
             .launchIn(appScope)
     }
 
-    @JvmStatic
-    fun runAsync(callback: Runnable): Job {
+        fun runAsync(callback: Runnable): Job {
         return appScope.launch(io) {
             try {
                 callback.run()
@@ -385,8 +367,7 @@ object Coroutines {
         }
     }
 
-    @JvmStatic
-    fun runAsync(callback: Runnable, delayMs: Long): Job {
+        fun runAsync(callback: Runnable, delayMs: Long): Job {
         return appScope.launch {
             delay(delayMs)
             withContext(io) {
@@ -401,23 +382,19 @@ object Coroutines {
         }
     }
 
-    @JvmStatic
-    fun runAsyncUser(callback: Runnable): Job {
+        fun runAsyncUser(callback: Runnable): Job {
         return runAsyncUser(callback, null, null)
     }
 
-    @JvmStatic
-    fun runAsyncUser(callback: Runnable, onFinish: Runnable?): Job {
+        fun runAsyncUser(callback: Runnable, onFinish: Runnable?): Job {
         return runAsyncUser(callback, null, onFinish)
     }
 
-    @JvmStatic
-    fun runUser(callback: Runnable?): Job {
+        fun runUser(callback: Runnable?): Job {
         return runAsyncUser(Runnable { }, null, callback)
     }
 
-    @JvmStatic
-    fun runAsyncUser(callback: Runnable, onError: OnError?, onFinish: Runnable?): Job {
+        fun runAsyncUser(callback: Runnable, onError: OnError?, onFinish: Runnable?): Job {
         return appScope.launch {
             try {
                 withContext(io) { callback.run() }
@@ -434,16 +411,14 @@ object Coroutines {
      * A source of values read on [io], emitted to the main thread, and cancellable: cancelling it cancels the requests it makes (see
      * RequestScope).
      */
-    @JvmStatic
-    fun <T> create(source: suspend (FlowCollector<T>) -> Unit): Flow<T> {
+        fun <T> create(source: suspend (FlowCollector<T>) -> Unit): Flow<T> {
         return cancellable(source).flowOn(io)
     }
 
     /**
      * Long running sources: a thread of their own, never the pool's (e.g. SponsorBlock not responding).
      */
-    @JvmStatic
-    fun <T> createLong(source: suspend (FlowCollector<T>) -> Unit): Flow<T> {
+        fun <T> createLong(source: suspend (FlowCollector<T>) -> Unit): Flow<T> {
         return cancellable(source).flowOn(longTasks)
     }
 
@@ -474,8 +449,7 @@ object Coroutines {
         }
     }
 
-    @JvmStatic
-    fun <T> fromCallable(callback: suspend () -> T?): Flow<T> {
+        fun <T> fromCallable(callback: suspend () -> T?): Flow<T> {
         return fromNullable(callback)
     }
 
@@ -484,18 +458,15 @@ object Coroutines {
      * behind the pool's others. The pool takes 4 at a time on most devices and 16 more before it grows: a video opened as the app
      * started waited 7.4-13.4 s for one of its threads before its fetch began (CGHFJ3BZ).
      */
-    @JvmStatic
-    fun <T> fromCallableNow(callback: suspend () -> T?): Flow<T> {
+        fun <T> fromCallableNow(callback: suspend () -> T?): Flow<T> {
         return cancellable(nullableSource(callback)).flowOn(now)
     }
 
-    @JvmStatic
-    fun <T> fromIterable(source: Iterable<T>): Flow<T> {
+        fun <T> fromIterable(source: Iterable<T>): Flow<T> {
         return flow { source.forEach { emit(it) } }.flowOn(io)
     }
 
-    @JvmStatic
-    fun fromRunnable(callback: Runnable): Flow<Unit> {
+        fun fromRunnable(callback: Runnable): Flow<Unit> {
         return create { callback.run() }
     }
 
@@ -520,8 +491,7 @@ object Coroutines {
         }
     }
 
-    @JvmStatic
-    fun interval(period: Long, unit: TimeUnit): Flow<Long> {
+        fun interval(period: Long, unit: TimeUnit): Flow<Long> {
         return flow {
             var count = 0L
             while (true) {
@@ -534,8 +504,7 @@ object Coroutines {
     /**
      * The failure of a source: the old emitter's tryOnError.
      */
-    @JvmStatic
-    fun onError(msg: String): Nothing {
+        fun onError(msg: String): Nothing {
         throw IllegalStateException(msg)
     }
 

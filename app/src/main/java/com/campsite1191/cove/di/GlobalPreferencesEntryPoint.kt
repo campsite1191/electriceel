@@ -26,8 +26,7 @@ interface GlobalPreferencesEntryPoint {
         private var sContext: Context? = null
         private val sOnInit = CopyOnWriteArrayList<Runnable?>()
 
-        @JvmStatic
-        fun from(context: Context?): GlobalPreferences {
+                fun from(context: Context?): GlobalPreferences {
             val appContext = checkNotNull(context) { "No context" }.applicationContext
             val preferences = EntryPointAccessors.fromApplication(
                 appContext, GlobalPreferencesEntryPoint::class.java
@@ -53,18 +52,15 @@ interface GlobalPreferencesEntryPoint {
          * The app context once the graph is reached, null before. For the callers that only need a context to reach
          * another entry point and have none of their own.
          */
-        @JvmStatic
-        fun context(): Context? = sContext
+                fun context(): Context? = sContext
 
-        @JvmStatic
-        fun isInitialized(): Boolean = sContext != null
+                fun isInitialized(): Boolean = sContext != null
 
         /**
          * Simulates a start before the graph is reached, e.g. for the code that counts an unresolved host as a blocked one.
          */
         @androidx.annotation.VisibleForTesting
-        @JvmStatic
-        fun clearContextForTesting() {
+                fun clearContextForTesting() {
             synchronized(sOnInit) {
                 sContext = null
             }
@@ -73,8 +69,7 @@ interface GlobalPreferencesEntryPoint {
         /**
          * Runs the callback once the app context is available: the accounts it restores are needed before the app starts.
          */
-        @JvmStatic
-        fun setOnInit(callback: Runnable?) {
+                fun setOnInit(callback: Runnable?) {
             synchronized(sOnInit) {
                 if (sContext == null) {
                     sOnInit.add(callback)

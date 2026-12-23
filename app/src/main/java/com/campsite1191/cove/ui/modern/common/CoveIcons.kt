@@ -49,8 +49,7 @@ object CoveIcons {
         settingsIcons[CommonR.drawable.settings_about] = R.drawable.ic_info
     }
 
-    @JvmStatic
-    @DrawableRes
+        @DrawableRes
     fun forSection(mediaGroupType: Int, selected: Boolean): Int {
         val icons = sectionIcons[mediaGroupType]
             ?: return if (selected) R.drawable.ic_push_pin_filled else R.drawable.ic_push_pin
@@ -60,8 +59,7 @@ object CoveIcons {
     /**
      * The icon of a tab of a channel's page (one of MediaItem.CHANNEL_TAB_*), as YouTube draws it.
      */
-    @JvmStatic
-    @DrawableRes
+        @DrawableRes
     fun forChannelTab(channelTab: Int): Int {
         return when (channelTab) {
             MediaItem.CHANNEL_TAB_VIDEOS -> R.drawable.ic_smart_display
@@ -78,8 +76,7 @@ object CoveIcons {
     /**
      * Modern counterpart of a settings category icon, 0 when there is none.
      */
-    @JvmStatic
-    @DrawableRes
+        @DrawableRes
     fun forSettings(@DrawableRes legacyIcon: Int): Int = settingsIcons[legacyIcon] ?: 0
 
     private fun put(

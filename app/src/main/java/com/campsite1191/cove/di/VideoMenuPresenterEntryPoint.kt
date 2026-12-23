@@ -18,8 +18,7 @@ interface VideoMenuPresenterEntryPoint {
     fun videoMenuPresenter(): VideoMenuPresenter
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): VideoMenuPresenter =
+                fun from(context: Context?): VideoMenuPresenter =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, VideoMenuPresenterEntryPoint::class.java
             )

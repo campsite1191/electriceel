@@ -142,8 +142,7 @@ class ModeSyncManager private constructor() {
     companion object {
         private var instance: ModeSyncManager? = null
 
-        @JvmStatic
-        fun instance(): ModeSyncManager =
+                fun instance(): ModeSyncManager =
             instance ?: ModeSyncManager().also { instance = it }
 
         /**
@@ -152,8 +151,7 @@ class ModeSyncManager private constructor() {
          *
          * @param minRateHz 0 for any
          */
-        @JvmStatic
-        fun isKeptRate(refreshRate: Float, minRateHz: Int): Boolean =
+                fun isKeptRate(refreshRate: Float, minRateHz: Int): Boolean =
             minRateHz <= 0 || refreshRate >= minRateHz * 1000f / 1001f - UhdHelper.RATE_TOLERANCE
 
         /**
@@ -162,8 +160,7 @@ class ModeSyncManager private constructor() {
          *
          * @param skippedRatesMilli in thousandths of Hz
          */
-        @JvmStatic
-        fun isKeptRate(refreshRate: Float, minRateHz: Int, skippedRatesMilli: List<Int>?): Boolean =
+                fun isKeptRate(refreshRate: Float, minRateHz: Int, skippedRatesMilli: List<Int>?): Boolean =
             isKeptRate(refreshRate, minRateHz) && !UhdHelper.isListedRate(refreshRate, skippedRatesMilli)
     }
 }

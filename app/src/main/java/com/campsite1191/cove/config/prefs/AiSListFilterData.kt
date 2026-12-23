@@ -185,8 +185,7 @@ class AiSListFilterData @Inject constructor(@ApplicationContext context: Context
          * The shade of a saved marker color that reads well on the card
          * @param selected the card is selected (light background)
          */
-        @JvmStatic
-        fun getMarkShade(color: Int, selected: Boolean): Int {
+                fun getMarkShade(color: Int, selected: Boolean): Int {
             for (shades in MARK_SHADES) {
                 if (shades[0] == color) {
                     return if (selected) shades[2] else shades[1]
@@ -202,8 +201,7 @@ class AiSListFilterData @Inject constructor(@ApplicationContext context: Context
         /**
          * Listed videos in these sections are only marked (in the mark mode), never hidden
          */
-        @JvmStatic
-        fun isMarkOnly(section: Int): Boolean = section == SECTION_CHANNELS || section >= FIRST_SECTION_COUNT
+                fun isMarkOnly(section: Int): Boolean = section == SECTION_CHANNELS || section >= FIRST_SECTION_COUNT
 
         private fun getIndex(list: Int, section: Int): Int {
             if (section < FIRST_SECTION_COUNT) {

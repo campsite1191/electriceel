@@ -5523,8 +5523,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
          * A client tried got an answer: a response, playable or not (not one that failed on its connection or got none)
          */
         @VisibleForTesting
-        @JvmStatic
-        fun hasAnyAnswer(@Nullable attempts: List<ClientAttempts.Attempt>?): Boolean {
+                fun hasAnyAnswer(@Nullable attempts: List<ClientAttempts.Attempt>?): Boolean {
             if (attempts == null) {
                 return false
             }
@@ -5542,8 +5541,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
          * The server answered the stream's request with an HTTP 5xx code
          */
         @VisibleForTesting
-        @JvmStatic
-        fun isServerError(@Nullable error: Throwable?): Boolean {
+                fun isServerError(@Nullable error: Throwable?): Boolean {
             var cause: Throwable? = error
             while (cause != null) {
                 if (cause is InvalidResponseCodeException) {
@@ -5561,8 +5559,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
          */
         @VisibleForTesting
         @Nullable
-        @JvmStatic
-        fun getLastingCause(@Nullable attempts: List<ClientAttempts.Attempt>?, @Nullable playedClient: String?): String? {
+                fun getLastingCause(@Nullable attempts: List<ClientAttempts.Attempt>?, @Nullable playedClient: String?): String? {
             if (attempts == null) {
                 return null
             }
@@ -5632,8 +5629,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
          * error's causes. By their text: the exception's class isn't there on every Android version the app runs on.
          */
         @VisibleForTesting
-        @JvmStatic
-        fun isDecoderOutOfMemory(@Nullable error: Throwable?): Boolean {
+                fun isDecoderOutOfMemory(@Nullable error: Throwable?): Boolean {
             var depth = 0
 
             var cause = error
@@ -5655,8 +5651,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
          * error's causes, a hardware instance still held (7QXAA7J8 #36-#38)
          */
         @VisibleForTesting
-        @JvmStatic
-        fun isDecoderUnavailable(@Nullable error: Throwable?): Boolean {
+                fun isDecoderUnavailable(@Nullable error: Throwable?): Boolean {
             if (isDecoderOutOfMemory(error)) {
                 return true
             }
@@ -5682,8 +5677,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
          */
         @VisibleForTesting
         @Nullable
-        @JvmStatic
-        fun getUnplayable(@Nullable attempts: List<ClientAttempts.Attempt>?): ClientAttempts.Attempt? {
+                fun getUnplayable(@Nullable attempts: List<ClientAttempts.Attempt>?): ClientAttempts.Attempt? {
             if (attempts == null) {
                 return null
             }

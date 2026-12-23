@@ -7,8 +7,7 @@ import java.nio.channels.Channels
 import java.util.Scanner
 
 object TestHelpers {
-    @JvmStatic
-    @Throws(IOException::class)
+        @Throws(IOException::class)
     fun isEqual(i1: InputStream, i2: InputStream): Boolean {
         val ch1 = Channels.newChannel(i1)
         val ch2 = Channels.newChannel(i2)
@@ -39,19 +38,16 @@ object TestHelpers {
         }
     }
 
-    @JvmStatic
-    fun openResource(path: String): InputStream? {
+        fun openResource(path: String): InputStream? {
         return TestHelpers::class.java.classLoader?.getResourceAsStream(path)
     }
 
-    @JvmStatic
-    fun readResource(path: String): String {
+        fun readResource(path: String): String {
         // A missing resource fails the same way it did in Java: Scanner throws on the null stream.
         return readStream(openResource(path)!!)
     }
 
-    @JvmStatic
-    fun readStream(stream: InputStream): String {
+        fun readStream(stream: InputStream): String {
         val s = Scanner(stream).useDelimiter("\\A")
         return if (s.hasNext()) s.next() else ""
     }
@@ -63,8 +59,7 @@ object TestHelpers {
      * - `\X \XX \XXX`: octal character specification (0 - 377, 0x00 - 0xFF).
      * - `\\uXXXX`: hexadecimal based Unicode character.
      */
-    @JvmStatic
-    fun unescapeJavaString(st: String): String {
+        fun unescapeJavaString(st: String): String {
         val sb = StringBuilder(st.length)
         var i = 0
 

@@ -232,8 +232,7 @@ class SabrExtractorInputTest {
         /**
          * A response that has only a SabrError, as the server sends it
          */
-        @JvmStatic
-        fun sabrErrorResponse(): ByteArray {
+                fun sabrErrorResponse(): ByteArray {
             val out = ByteArrayOutputStream()
             part(
                 out, UMPPartId.SABR_ERROR, SabrError.newBuilder()

@@ -483,8 +483,7 @@ open class DebugInfoMediaCodecVideoRenderer : MediaCodecVideoRenderer {
          * bigger failed the player, "Buffer too small (3145728 < 3567728)": MZX5291X #67, #126 and E9VB38VG #1 (5.4 MB) were each lowered to
          * 1440p for one big frame of a 4K the box plays (see ErrorFixerController).
          */
-        @JvmStatic
-        fun setMinInputSize(mimeType: String?, width: Int, height: Int, bytes: Int) {
+                fun setMinInputSize(mimeType: String?, width: Int, height: Int, bytes: Int) {
             sMinInputSize = if (mimeType != null && width > 0 && height > 0 && bytes > 0)
                 MinInputSize(mimeType, width.toLong() * height, bytes) else null
         }

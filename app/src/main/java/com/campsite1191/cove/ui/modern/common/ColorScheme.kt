@@ -29,24 +29,21 @@ object ColorScheme {
     /**
      * Call right after {@code setTheme()} with one of the modern themes.
      */
-    @JvmStatic
-    fun apply(activity: Activity) {
+        fun apply(activity: Activity) {
         apply(activity, R.style.ThemeOverlay_Modern_Window)
     }
 
     /**
      * The screens over the others, the player and the side panels.
      */
-    @JvmStatic
-    fun applyKeepingWindow(activity: Activity) {
+        fun applyKeepingWindow(activity: Activity) {
         apply(activity, 0)
     }
 
     /**
      * Side panels and settings pages (Theme.Modern.Preferences).
      */
-    @JvmStatic
-    fun applyPreferences(activity: Activity) {
+        fun applyPreferences(activity: Activity) {
         applyKeepingWindow(activity)
     }
 
@@ -66,8 +63,7 @@ object ColorScheme {
     /**
      * A screen without a modern layout of its own: the background of the modern look, in the color scheme.
      */
-    @JvmStatic
-    fun applyToClassicScreen(activity: Activity) {
+        fun applyToClassicScreen(activity: Activity) {
         applySchemeOverlays(activity, activity.getTheme(), MainUIDataEntryPoint.from(activity).colorScheme.id)
 
         activity.getTheme().applyStyle(R.style.ThemeOverlay_Modern_ClassicScreen, true)
@@ -80,8 +76,7 @@ object ColorScheme {
     /**
      * The overlays of a color scheme on a theme: its own (see getOverlayResId).
      */
-    @JvmStatic
-    fun applySchemeOverlays(context: Context, theme: Resources.Theme, colorSchemeId: Int) {
+        fun applySchemeOverlays(context: Context, theme: Resources.Theme, colorSchemeId: Int) {
         val overlayResId = getOverlayResId(colorSchemeId)
 
         if (overlayResId > 0) {
@@ -92,8 +87,7 @@ object ColorScheme {
     /**
      * The overlay of a color scheme (MainUIData.ColorScheme.id), 0 for none (the default look).
      */
-    @JvmStatic
-    fun getOverlayResId(colorSchemeId: Int): Int {
+        fun getOverlayResId(colorSchemeId: Int): Int {
         return when (colorSchemeId) {
             0 -> R.style.ThemeOverlay_Modern_Scheme_Teal
             1 -> R.style.ThemeOverlay_Modern_Scheme_DarkGrey
@@ -108,27 +102,23 @@ object ColorScheme {
         }
     }
 
-    @JvmStatic
-    fun background(context: Context): Int = color(context, R.attr.Background, R.color.bg)
+        fun background(context: Context): Int = color(context, R.attr.Background, R.color.bg)
 
     /**
      * Behind the page of the settings: the background of the scheme previewed.
      */
-    @JvmStatic
-    fun schemeBackground(context: Context, colorSchemeId: Int): Int =
+        fun schemeBackground(context: Context, colorSchemeId: Int): Int =
         background(schemeThemed(context, colorSchemeId))
 
     /**
      * The edge of a panel over another.
      */
-    @JvmStatic
-    fun borderSubtle(): Int = BORDER_SUBTLE_DARK
+        fun borderSubtle(): Int = BORDER_SUBTLE_DARK
 
     /**
      * The tile of a scheme in the settings.
      */
-    @JvmStatic
-    fun swatch(context: Context, colorSchemeId: Int, cornerRadius: Float): Drawable {
+        fun swatch(context: Context, colorSchemeId: Int, cornerRadius: Float): Drawable {
         val drawable = GradientDrawable(
             GradientDrawable.Orientation.TL_BR,
             flatColors(context.resources, getOverlayResId(colorSchemeId)),
@@ -167,11 +157,9 @@ object ColorScheme {
     /**
      * The modern theme in the colors of the scheme applied, whatever the context's theme.
      */
-    @JvmStatic
-    fun schemeThemed(context: Context): Context = schemeThemed(context, MainUIDataEntryPoint.from(context).colorScheme.id)
+        fun schemeThemed(context: Context): Context = schemeThemed(context, MainUIDataEntryPoint.from(context).colorScheme.id)
 
-    @JvmStatic
-    fun schemeThemed(context: Context, colorSchemeId: Int): Context {
+        fun schemeThemed(context: Context, colorSchemeId: Int): Context {
         val themed = ContextThemeWrapper(context, R.style.Theme_Modern)
         applySchemeOverlays(context, themed.getTheme(), colorSchemeId)
         return themed
@@ -180,8 +168,7 @@ object ColorScheme {
     /**
      * The text area of a card: the info field of the classic cards in the scheme.
      */
-    @JvmStatic
-    fun cardBackground(context: Context, focused: Boolean): Int {
+        fun cardBackground(context: Context, focused: Boolean): Int {
         return if (focused) {
             color(context, R.attr.cardSelectedBackground, R.color.card_selected_background_white)
         } else {
@@ -192,26 +179,22 @@ object ColorScheme {
     /**
      * Behind the cards: the background of the skin.
      */
-    @JvmStatic
-    fun shelfBackground(context: Context): Int = background(context)
+        fun shelfBackground(context: Context): Int = background(context)
 
     /**
      * Expanded rail, like the headers of the classic interface.
      */
-    @JvmStatic
-    fun brand(context: Context): Int = color(context, R.attr.Brand, R.color.bg)
+        fun brand(context: Context): Int = color(context, R.attr.Brand, R.color.bg)
 
     /**
      * Watch progress, seek bar, live badge, voice search.
      */
-    @JvmStatic
-    fun accent(context: Context): Int = color(context, R.attr.Accent, R.color.progress)
+        fun accent(context: Context): Int = color(context, R.attr.Accent, R.color.progress)
 
     /**
      * Logo of the top bar, 0 when the scheme hides it (OLED).
      */
-    @JvmStatic
-    fun logo(context: Context): Int {
+        fun logo(context: Context): Int {
         val value = TypedValue()
 
         if (context.getTheme().resolveAttribute(R.attr.Logo, value, true)) {
@@ -221,8 +204,7 @@ object ColorScheme {
         return R.mipmap.app_logo_semi_red
     }
 
-    @JvmStatic
-    fun drawable(context: Context, attr: Int, defaultResId: Int): Int {
+        fun drawable(context: Context, attr: Int, defaultResId: Int): Int {
         val value = TypedValue()
 
         if (context.getTheme().resolveAttribute(attr, value, true) && value.resourceId != 0) {
@@ -235,8 +217,7 @@ object ColorScheme {
     /**
      * Live badge of the tiles (also upcoming and new content): dark red as the classic cards, in every color scheme.
      */
-    @JvmStatic
-    fun liveBackground(context: Context): Drawable {
+        fun liveBackground(context: Context): Drawable {
         val background = DrawableCompat.wrap(
             ContextCompat.getDrawable(context, R.drawable.live_bg)!!.mutate(),
         )
@@ -247,8 +228,7 @@ object ColorScheme {
     /**
      * Voice search button: the accent while listening, focused or not, the focused pill when focused.
      */
-    @JvmStatic
-    fun micBackground(context: Context): Drawable {
+        fun micBackground(context: Context): Drawable {
         val background = StateListDrawable()
         background.addState(intArrayOf(android.R.attr.state_activated), oval(accent(context)))
         background.addState(intArrayOf(android.R.attr.state_focused), oval(focusedPill(context)))
@@ -259,8 +239,7 @@ object ColorScheme {
     /**
      * Icon of the voice search button (see micBackground).
      */
-    @JvmStatic
-    fun micTint(context: Context): ColorStateList {
+        fun micTint(context: Context): ColorStateList {
         val onAccent = if (ColorUtils.calculateLuminance(accent(context)) > 0.45) 0xFF0F0F0F.toInt() else AndroidColor.WHITE
         return ColorStateList(
             arrayOf(
@@ -275,8 +254,7 @@ object ColorScheme {
     /**
      * Round button that is on or off, of the look of the voice search button.
      */
-    @JvmStatic
-    fun toggleBackground(context: Context): Drawable {
+        fun toggleBackground(context: Context): Drawable {
         val background = StateListDrawable()
         background.addState(intArrayOf(android.R.attr.state_focused), oval(focusedPill(context)))
         background.addState(intArrayOf(android.R.attr.state_activated), oval(accent(context)))
@@ -284,36 +262,26 @@ object ColorScheme {
         return background
     }
 
-    @JvmStatic
-    fun textPrimary(context: Context): Int = color(context, R.attr.TextPrimary, R.color.text_primary)
+        fun textPrimary(context: Context): Int = color(context, R.attr.TextPrimary, R.color.text_primary)
 
-    @JvmStatic
-    fun textSecondary(context: Context): Int = color(context, R.attr.TextSecondary, R.color.text_secondary)
+        fun textSecondary(context: Context): Int = color(context, R.attr.TextSecondary, R.color.text_secondary)
 
-    @JvmStatic
-    fun textHeaderUnfocused(context: Context): Int =
+        fun textHeaderUnfocused(context: Context): Int =
         color(context, R.attr.TextHeaderUnfocused, R.color.text_header_unfocused)
 
-    @JvmStatic
-    fun iconInactive(context: Context): Int = color(context, R.attr.IconInactive, R.color.icon_inactive)
+        fun iconInactive(context: Context): Int = color(context, R.attr.IconInactive, R.color.icon_inactive)
 
-    @JvmStatic
-    fun focusedPill(context: Context): Int = color(context, R.attr.FocusedPill, R.color.rail_selected_pill)
+        fun focusedPill(context: Context): Int = color(context, R.attr.FocusedPill, R.color.rail_selected_pill)
 
-    @JvmStatic
-    fun onFocusedPill(context: Context): Int = color(context, R.attr.OnFocusedPill, R.color.on_light)
+        fun onFocusedPill(context: Context): Int = color(context, R.attr.OnFocusedPill, R.color.on_light)
 
-    @JvmStatic
-    fun surface10(context: Context): Int = color(context, R.attr.Surface10, R.color.white_10)
+        fun surface10(context: Context): Int = color(context, R.attr.Surface10, R.color.white_10)
 
-    @JvmStatic
-    fun surface20(context: Context): Int = color(context, R.attr.Surface20, R.color.modern_white_20)
+        fun surface20(context: Context): Int = color(context, R.attr.Surface20, R.color.modern_white_20)
 
-    @JvmStatic
-    fun surface30(context: Context): Int = color(context, R.attr.Surface30, R.color.white_30)
+        fun surface30(context: Context): Int = color(context, R.attr.Surface30, R.color.white_30)
 
-    @JvmStatic
-    fun focusRing(context: Context): Int = color(context, R.attr.FocusRing, R.color.focus_ring)
+        fun focusRing(context: Context): Int = color(context, R.attr.FocusRing, R.color.focus_ring)
 
     private fun oval(color: Int): Drawable {
         val oval = GradientDrawable()

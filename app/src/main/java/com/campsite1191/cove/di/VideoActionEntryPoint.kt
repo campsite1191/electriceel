@@ -18,8 +18,7 @@ interface VideoActionEntryPoint {
     fun videoActionPresenter(): VideoActionPresenter
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): VideoActionPresenter =
+                fun from(context: Context?): VideoActionPresenter =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, VideoActionEntryPoint::class.java
             )

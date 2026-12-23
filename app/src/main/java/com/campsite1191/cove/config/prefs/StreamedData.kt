@@ -27,8 +27,7 @@ class StreamedData @Inject constructor(@ApplicationContext context: Context) : S
          *
          * @return the new values or null when the mode was picked
          */
-        @JvmStatic
-        fun hideInSubscriptions(data: String?): String? =
+                fun hideInSubscriptions(data: String?): String? =
             SectionFilterData.setToHideIn(data, MediaGroup.TYPE_SUBSCRIPTIONS)
     }
 }

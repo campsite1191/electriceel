@@ -25,8 +25,7 @@ object DecoderErrorFallback {
      *
      * @return null when there's no smaller AVC to go on with
      */
-    @JvmStatic
-    fun getVideoFormat(failed: Format?): FormatItem? {
+        fun getVideoFormat(failed: Format?): FormatItem? {
         if (failed == null) {
             return null
         }
@@ -51,8 +50,7 @@ object DecoderErrorFallback {
      * @param language language of the audio format in use, null for the default one
      * @return null when there's nothing else to go on with
      */
-    @JvmStatic
-    fun getAudioFormat(failed: Format?, language: String?): FormatItem? {
+        fun getAudioFormat(failed: Format?, language: String?): FormatItem? {
         if (failed == null || MimeTypes.AUDIO_AAC == failed.sampleMimeType) {
             return null
         }

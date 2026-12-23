@@ -90,8 +90,7 @@ internal open class PathQueryString(url: String?) : UrlQueryString {
         private val VALIDATION_PATTERN = Pattern.compile("\\/[^\\/]+\\/[^\\/]+\\/[^\\/]+")
         private val ENDING_PATTERN = Pattern.compile("\\?.*")
 
-        @JvmStatic
-        fun parse(url: String?): PathQueryString {
+                fun parse(url: String?): PathQueryString {
             return PathQueryString(url)
         }
 

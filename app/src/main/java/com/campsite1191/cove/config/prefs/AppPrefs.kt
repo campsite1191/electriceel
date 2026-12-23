@@ -733,8 +733,7 @@ class AppPrefs @Inject constructor(@ApplicationContext context: Context) :
         )
 
         @VisibleForTesting
-        @JvmStatic
-        fun getProfileKeys(): MutableSet<String> {
+                fun getProfileKeys(): MutableSet<String> {
             val result = LinkedHashSet<String>()
 
             result.add(STATE_UPDATER_DATA)

@@ -69,8 +69,7 @@ class SettingsSearch private constructor() {
         /**
          * @return at most max: none when no setting has the text
          */
-        @JvmStatic
-        fun find(entries: List<SettingEntry>, text: String, max: Int): List<SettingEntry> {
+                fun find(entries: List<SettingEntry>, text: String, max: Int): List<SettingEntry> {
             val query = normalize(text)
 
             if (query.isEmpty() || entries.isEmpty()) {
@@ -277,8 +276,7 @@ class SettingsSearch private constructor() {
             /**
              * @return null when there are none
              */
-            @JvmStatic
-            fun of(titles: List<String>, choices: List<String>, paths: List<String>): Texts? =
+                        fun of(titles: List<String>, choices: List<String>, paths: List<String>): Texts? =
                 if (titles.isEmpty() && choices.isEmpty() && paths.isEmpty()) {
                     null
                 } else {

@@ -18,8 +18,7 @@ interface PlaylistOrderKeeperEntryPoint {
     fun playlistOrderKeeper(): PlaylistOrderKeeper
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): PlaylistOrderKeeper =
+                fun from(context: Context?): PlaylistOrderKeeper =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, PlaylistOrderKeeperEntryPoint::class.java
             )

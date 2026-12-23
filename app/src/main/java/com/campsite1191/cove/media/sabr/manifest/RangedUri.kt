@@ -27,11 +27,11 @@ class RangedUri(
     /**
      * The (zero based) index of the first byte of the range.
      */
-    @JvmField val start: Long,
+    val start: Long,
     /**
      * The length of the range, or [C.LENGTH_UNSET] to indicate that the range is unbounded.
      */
-    @JvmField val length: Long
+    val length: Long
 ) {
     private val referenceUri: String = referenceUri ?: ""
     private var hashCodeValue: Int = 0

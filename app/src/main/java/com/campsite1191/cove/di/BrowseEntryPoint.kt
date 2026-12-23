@@ -19,8 +19,7 @@ interface BrowseEntryPoint {
     fun browsePresenter(): BrowsePresenter
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): BrowsePresenter =
+                fun from(context: Context?): BrowsePresenter =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, BrowseEntryPoint::class.java
             )

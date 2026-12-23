@@ -29,8 +29,7 @@ class MetadataBadge {
         /**
          * The label of the members' badge among them (see MediaItem#getMembersLabel): empty when it has none, null without the badge
          */
-        @JvmStatic
-        fun findMembersLabel(badges: List<MetadataBadge?>?): String? {
+                fun findMembersLabel(badges: List<MetadataBadge?>?): String? {
             if (badges == null) {
                 return null
             }

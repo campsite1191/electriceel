@@ -140,14 +140,12 @@ object PlayerButtons {
     /**
      * @param player [PLAYER_CLASSIC] or [PLAYER_MODERN]
      */
-    @JvmStatic
-    fun getRows(player: Int): List<Row> = ROWS[player]
+        fun getRows(player: Int): List<Row> = ROWS[player]
 
     /**
      * The buttons of all the rows of the player, in their default order
      */
-    @JvmStatic
-    fun getButtons(player: Int): List<Long> {
+        fun getButtons(player: Int): List<Long> {
         val result = ArrayList<Long>()
 
         for (row in getRows(player)) {
@@ -160,8 +158,7 @@ object PlayerButtons {
     /**
      * @return the id of the button's action in the player, 0 for previous, play/pause and next
      */
-    @JvmStatic
-    fun getActionId(button: Long): Int {
+        fun getActionId(button: Long): Int {
         val values = BUTTONS[button]
         return values?.get(0) ?: 0
     }
@@ -169,8 +166,7 @@ object PlayerButtons {
     /**
      * @return the button's name in the settings, 0 for one that isn't a player button
      */
-    @JvmStatic
-    fun getTitle(button: Long): Int {
+        fun getTitle(button: Long): Int {
         val values = BUTTONS[button]
         return values?.get(1) ?: 0
     }

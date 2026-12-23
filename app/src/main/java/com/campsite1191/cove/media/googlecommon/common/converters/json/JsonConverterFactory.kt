@@ -36,8 +36,7 @@ class JsonConverterFactory private constructor() : Converter.Factory() {
         /**
          * Create an instance using kotlinx.serialization for conversion.
          */
-        @JvmStatic
-        fun create(): JsonConverterFactory = JsonConverterFactory()
+                fun create(): JsonConverterFactory = JsonConverterFactory()
     }
 }
 

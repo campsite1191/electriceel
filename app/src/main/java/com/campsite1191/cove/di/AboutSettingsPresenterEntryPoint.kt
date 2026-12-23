@@ -18,8 +18,7 @@ interface AboutSettingsPresenterEntryPoint {
     fun aboutSettingsPresenter(): AboutSettingsPresenter
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): AboutSettingsPresenter =
+                fun from(context: Context?): AboutSettingsPresenter =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext,
                 AboutSettingsPresenterEntryPoint::class.java

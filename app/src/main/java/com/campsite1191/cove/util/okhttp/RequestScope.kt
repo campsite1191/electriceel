@@ -75,8 +75,7 @@ class RequestScope {
         /**
          * The scope of the task running on this thread or null
          */
-        @JvmStatic
-        fun current(): RequestScope? {
+                fun current(): RequestScope? {
             return sCurrent.get()
         }
     }

@@ -1586,8 +1586,7 @@ class VideoMenuPresenter @Inject constructor(
          * when the browse view is on top: it's where the items of the History and the Playlists sections show up.
          * A subscription group is a part of the Subscriptions, as Notifications are.
          */
-        @JvmStatic
-        fun getCardMenu(video: Video, isHistorySection: Boolean, isPlaylistsSection: Boolean): Int {
+                fun getCardMenu(video: Video, isHistorySection: Boolean, isPlaylistsSection: Boolean): Int {
             if (video.belongsToSubscriptions() || video.belongsToSubscriptionGroup() || video.belongsToNotifications()) {
                 return MainUIData.MENU_SUBSCRIPTIONS
             }
@@ -1608,8 +1607,7 @@ class VideoMenuPresenter @Inject constructor(
          * YouTube takes them out with the feedback of their Home context menu, which the service gives them, and keeps the videos of the
          * other sections of Kids (SmartTube #4459).
          */
-        @JvmStatic
-        fun hasNotInterested(video: Video, isSubscriptionsFeed: Boolean): Boolean {
+                fun hasNotInterested(video: Video, isSubscriptionsFeed: Boolean): Boolean {
             if (video.belongsToKids()) {
                 return video.mediaItem?.feedbackEndpoint != null
             }
@@ -1622,8 +1620,7 @@ class VideoMenuPresenter @Inject constructor(
          * groups (their sections and their rows of Home, as one) the way Hide does it (see HiddenVideosData). Shown again from Unhide.
          * @return the video is a card of a subscription group
          */
-        @JvmStatic
-        fun hideFromSubscriptionGroups(context: Context, video: Video?): Boolean {
+                fun hideFromSubscriptionGroups(context: Context, video: Video?): Boolean {
             val group = video?.getGroup() // read once: a weak reference
 
             if (group == null || !group.isChannelGroup()) {
@@ -1642,8 +1639,7 @@ class VideoMenuPresenter @Inject constructor(
          * badge, the row of Shorts it makes, see VideoGroup.isShorts). Without the card's group (see Video.copy), it goes on as any video
          * opened on its own, with YouTube's next video.
          */
-        @JvmStatic
-        fun asRegularVideo(video: Video): Video {
+                fun asRegularVideo(video: Video): Video {
             val result = video.copy()
             result.isShorts = false // copy() leaves it out, said all the same: it's what makes it regular
             return result

@@ -13,13 +13,11 @@ internal object ReloadPlaybackGate {
     @Volatile
     private var mEntry: Entry? = null
 
-    @JvmStatic
-    fun setToken(videoId: String?, token: String?) {
+        fun setToken(videoId: String?, token: String?) {
         mEntry = if (videoId != null && token != null) Entry(videoId, token) else null
     }
 
-    @JvmStatic
-    fun getToken(videoId: String?): String? {
+        fun getToken(videoId: String?): String? {
         val entry = mEntry
         return if (entry != null && entry.videoId == videoId) entry.token else null
     }
@@ -27,8 +25,7 @@ internal object ReloadPlaybackGate {
     /**
      * The token is single use. Don't touch the token of another video (e.g. preloading).
      */
-    @JvmStatic
-    fun reset(videoId: String?) {
+        fun reset(videoId: String?) {
         if (mEntry?.videoId == videoId) {
             mEntry = null
         }

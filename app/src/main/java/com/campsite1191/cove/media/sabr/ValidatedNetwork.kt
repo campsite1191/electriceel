@@ -11,16 +11,14 @@ object ValidatedNetwork {
     @Volatile
     private var sSupplier: BooleanSupplier? = null
 
-    @JvmStatic
-    fun setSupplier(supplier: BooleanSupplier?) {
+        fun setSupplier(supplier: BooleanSupplier?) {
         sSupplier = supplier
     }
 
     /**
      * True when the app didn't say (e.g. in tests): today's behaviour
      */
-    @JvmStatic
-    fun isAvailable(): Boolean {
+        fun isAvailable(): Boolean {
         val supplier = sSupplier
 
         return supplier == null || supplier.asBoolean

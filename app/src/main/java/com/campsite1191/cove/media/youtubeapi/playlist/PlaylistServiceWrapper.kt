@@ -387,8 +387,7 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
         private const val LOCAL_PLAYLIST_ID_MAX_LENGTH = 12 // ItemGroupImpl GROUP_ID_LENGTH
         private var sInstance: PlaylistServiceWrapper? = null
 
-        @JvmStatic
-        fun instance(): PlaylistServiceWrapper {
+                fun instance(): PlaylistServiceWrapper {
             if (sInstance == null) {
                 sInstance = PlaylistServiceWrapper()
             }
@@ -427,8 +426,7 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
             }
         }
 
-        @JvmStatic
-        fun isCachedPlaylist(playlistId: String?): Boolean {
+                fun isCachedPlaylist(playlistId: String?): Boolean {
             // Watch later and Liked videos are YouTube's, though their ids are short
             return playlistId != null && (playlistId.length <= LOCAL_PLAYLIST_ID_MAX_LENGTH || ItemGroupImpl.isPlaylistTitleId(playlistId)) &&
                     !Helpers.equalsAny(playlistId, BrowseApiHelper.LIKED_PLAYLIST, BrowseApiHelper.WATCH_LATER_PLAYLIST) &&
@@ -442,8 +440,7 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
          *
          * @param recentEdits by video id, added (true) or removed (false) in the app
          */
-        @JvmStatic
-        fun getVideosToMerge(
+                fun getVideosToMerge(
             items: List<ItemGroup.Item>, youTubeVideos: List<MediaItem?>,
             recentEdits: Map<String, Boolean>
         ): List<String> {
@@ -479,8 +476,7 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
          * YouTube dates each video with the time it's added: added in the playlist's order, its oldest had the latest date, and a
          * playlist that shows the newest first (e.g. Watch later) put the merged ones on top, the oldest of them first.
          */
-        @JvmStatic
-        fun getMergeOrder(videoIds: List<String>): List<String> {
+                fun getMergeOrder(videoIds: List<String>): List<String> {
             val result: MutableList<String> = ArrayList(videoIds)
             Collections.reverse(result)
             return result
@@ -503,24 +499,21 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
          * An entry of the Playlists section that is a playlist kept on this device, its videos read from here: the section gives it its
          * id as the channel id (see BrowseService2Wrapper). Else one on YouTube, opened as a channel ("VL" + the playlist id).
          */
-        @JvmStatic
-        fun isKeptOnDevice(playlist: MediaItem): Boolean {
+                fun isKeptOnDevice(playlist: MediaItem): Boolean {
             return PlaylistGroupServiceImpl.findPlaylistGroup(playlist.channelId) != null
         }
 
         /**
          * A playlist of the add dialog kept on this device, not one of YouTube's (see getCachedPlaylistInfo)
          */
-        @JvmStatic
-        fun isKeptOnDevice(playlist: PlaylistInfo): Boolean {
+                fun isKeptOnDevice(playlist: PlaylistInfo): Boolean {
             return playlist is YouTubePlaylistInfo && playlist.isKeptOnDevice()
         }
 
         /**
          * The videos of a playlist kept on this device, read from here: a row of the Playlists section (see BrowseService2Wrapper)
          */
-        @JvmStatic
-        fun isKeptOnDevice(playlist: MediaGroup): Boolean {
+                fun isKeptOnDevice(playlist: MediaGroup): Boolean {
             return playlist is YouTubeMediaGroup && playlist.isKeptOnDevice
         }
 
@@ -608,8 +601,7 @@ class PlaylistServiceWrapper private constructor() : PlaylistService(), MediaSer
          * The playlists of the add dialog (see getPlaylistsInfo) by title, so that they don't move around, Watch later and Liked videos
          * still on top
          */
-        @JvmStatic
-        fun sortByTitle(playlistInfos: List<PlaylistInfo>): List<PlaylistInfo> {
+                fun sortByTitle(playlistInfos: List<PlaylistInfo>): List<PlaylistInfo> {
             return PlaylistOrder.sort(playlistInfos, { it.title }, { isWatchLater(it) }, { isLiked(it) })
         }
 

@@ -57,8 +57,7 @@ abstract class SideListView(
     presenter: VideoGroupPresenter,
 ) : FrameLayout(context), Section, Section.LoadingHost {
     // Kept a field: the Java subclasses of this class read it
-    @JvmField
-    protected val mGrid: GridView
+        protected val mGrid: GridView
     private val column: FrameLayout
     private val spinner: ProgressBar
     private val gridShift: Int

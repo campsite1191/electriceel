@@ -10,59 +10,51 @@ import java.util.Collections
  * button). In the language of the app, as it's shown.
  */
 class SettingEntry internal constructor(
-    @JvmField val kind: Int,
-    @JvmField val title: String,
+    val kind: Int,
+    val title: String,
     pathParts: List<String>,
     choicesList: List<String>,
-    @JvmField val cards: IntArray,
-    @JvmField val isRow: Boolean,
-    @JvmField val categoryTitle: String?,
-    @JvmField val itemTitle: String?,
-    @JvmField val menuCategoryTitle: String?,
-    @JvmField val menuItemTitle: String?,
+    val cards: IntArray,
+    val isRow: Boolean,
+    val categoryTitle: String?,
+    val itemTitle: String?,
+    val menuCategoryTitle: String?,
+    val menuItemTitle: String?,
     englishNames: SettingsEnglishNames?
 ) {
-    @JvmField
-    val path: List<String> = Collections.unmodifiableList(pathParts)
+        val path: List<String> = Collections.unmodifiableList(pathParts)
 
-    @JvmField
-    val choices: List<String> = Collections.unmodifiableList(choicesList)
+        val choices: List<String> = Collections.unmodifiableList(choicesList)
 
     /**
      * The title and the choices as they're searched (see SettingsSearch.normalize): made once, not on each letter typed
      */
-    @JvmField
-    val searchTitle: String = SettingsSearch.normalize(title)
+        val searchTitle: String = SettingsSearch.normalize(title)
 
-    @JvmField
-    val searchChoices: List<String> = Collections.unmodifiableList(choices.map { SettingsSearch.normalize(it) })
+        val searchChoices: List<String> = Collections.unmodifiableList(choices.map { SettingsSearch.normalize(it) })
 
     /**
      * Its title, choices and place as they're searched, with their words
      */
-    @JvmField
-    val texts: SettingsSearch.Texts = SettingsSearch.Texts(
+        val texts: SettingsSearch.Texts = SettingsSearch.Texts(
         Collections.singletonList(searchTitle), searchChoices, path.map { SettingsSearch.normalize(it) }
     )
 
     /**
      * Their English names, when the app isn't in English and one of them has another English name: null otherwise
      */
-    @JvmField
-    val english: SettingsSearch.Texts? =
+        val english: SettingsSearch.Texts? =
         englishNames?.let { SettingsSearch.Texts.of(it.get(texts.titles), it.get(texts.choices), it.get(texts.paths)) }
 
     /**
      * Both: null without English names
      */
-    @JvmField
-    val withEnglish: SettingsSearch.Texts? = english?.let { texts.plus(it) }
+        val withEnglish: SettingsSearch.Texts? = english?.let { texts.plus(it) }
 
     /**
      * The same for the same setting listed twice (see SettingsSearch.getSameKey)
      */
-    @JvmField
-    val sameKey: String = SettingsSearch.getSameKey(searchTitle, path)
+        val sameKey: String = SettingsSearch.getSameKey(searchTitle, path)
 
     /**
      * The row of the panel that opens the menu it's in

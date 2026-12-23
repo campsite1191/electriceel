@@ -60,49 +60,41 @@ class SimpleEditDialog private constructor() {
 
         private var sLookProvider: LookProvider? = null
 
-        @JvmStatic
-        fun setLookProvider(provider: LookProvider?) {
+                fun setLookProvider(provider: LookProvider?) {
             sLookProvider = provider
         }
 
-        @JvmStatic
-        fun show(context: Context?, dialogTitle: String, defaultValue: String?, onChange: OnChange) {
+                fun show(context: Context?, dialogTitle: String, defaultValue: String?, onChange: OnChange) {
             show(context, dialogTitle, dialogTitle, defaultValue, onChange, null)
         }
 
-        @JvmStatic
-        fun show(context: Context?, dialogTitle: String, dialogHint: String?, defaultValue: String?, onChange: OnChange) {
+                fun show(context: Context?, dialogTitle: String, dialogHint: String?, defaultValue: String?, onChange: OnChange) {
             show(context, dialogTitle, dialogHint, defaultValue, onChange, null)
         }
 
-        @JvmStatic
-        fun show(context: Context?, dialogTitle: String, dialogHint: String?, defaultValue: String?, onChange: OnChange, onDismiss: Runnable?) {
+                fun show(context: Context?, dialogTitle: String, dialogHint: String?, defaultValue: String?, onChange: OnChange, onDismiss: Runnable?) {
             show(context, dialogTitle, dialogHint, defaultValue, onChange, onDismiss, InputType.TYPE_NULL)
         }
 
-        @JvmStatic
-        fun showPassword(context: Context?, dialogTitle: String, defaultValue: String?, onChange: OnChange) {
+                fun showPassword(context: Context?, dialogTitle: String, defaultValue: String?, onChange: OnChange) {
             showPassword(context, dialogTitle, defaultValue, onChange, null)
         }
 
-        @JvmStatic
-        fun showPassword(context: Context?, dialogTitle: String, defaultValue: String?, onChange: OnChange, onDismiss: Runnable?) {
+                fun showPassword(context: Context?, dialogTitle: String, defaultValue: String?, onChange: OnChange, onDismiss: Runnable?) {
             show(context, dialogTitle, dialogTitle, defaultValue, onChange, onDismiss, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
         }
 
         /**
          * A text that may be left empty, e.g. a login's name: an empty field is a value too ("").
          */
-        @JvmStatic
-        fun showOptional(context: Context?, dialogTitle: String, dialogHint: String?, defaultValue: String?, onChange: OnChange) {
+                fun showOptional(context: Context?, dialogTitle: String, dialogHint: String?, defaultValue: String?, onChange: OnChange) {
             show(context, dialogTitle, dialogHint, defaultValue, onChange, null, InputType.TYPE_NULL, null, null, true, false, null, LINE_SEPARATOR)
         }
 
         /**
          * As [showPassword], but it may be left empty: an empty field is a value too, e.g. a proxy with no password.
          */
-        @JvmStatic
-        fun showPasswordOptional(context: Context?, dialogTitle: String, dialogHint: String?, defaultValue: String?, onChange: OnChange) {
+                fun showPasswordOptional(context: Context?, dialogTitle: String, dialogHint: String?, defaultValue: String?, onChange: OnChange) {
             show(context, dialogTitle, dialogHint, defaultValue, onChange, null,
                 InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD, null, null, true, false, null, LINE_SEPARATOR)
         }
@@ -110,16 +102,14 @@ class SimpleEditDialog private constructor() {
         /**
          * A search, e.g. inside a channel: the keyboard's corrections as the search setting has them (off by default)
          */
-        @JvmStatic
-        fun showSearch(context: Context?, dialogTitle: String, defaultValue: String?, onChange: OnChange) {
+                fun showSearch(context: Context?, dialogTitle: String, defaultValue: String?, onChange: OnChange) {
             showSearch(context, dialogTitle, defaultValue, onChange, false)
         }
 
         /**
          * @param isEmptyAllowed an empty field is a value too (e.g. a filter cleared), given to onChange as ""
          */
-        @JvmStatic
-        fun showSearch(context: Context?, dialogTitle: String, defaultValue: String?, onChange: OnChange, isEmptyAllowed: Boolean) {
+                fun showSearch(context: Context?, dialogTitle: String, defaultValue: String?, onChange: OnChange, isEmptyAllowed: Boolean) {
             show(context, dialogTitle, dialogTitle, defaultValue, onChange, null, InputType.TYPE_NULL, null, null, isEmptyAllowed, true, null,
                 LINE_SEPARATOR)
         }
@@ -127,8 +117,7 @@ class SimpleEditDialog private constructor() {
         /**
          * A list, e.g. of keywords, its items split by a comma: a pasted text keeps its lines as items
          */
-        @JvmStatic
-        fun showList(context: Context?, dialogTitle: String, dialogHint: String?, defaultValue: String?, onChange: OnChange) {
+                fun showList(context: Context?, dialogTitle: String, dialogHint: String?, defaultValue: String?, onChange: OnChange) {
             show(context, dialogTitle, dialogHint, defaultValue, onChange, null, InputType.TYPE_NULL, null, null, false, false, null,
                 LIST_LINE_SEPARATOR)
         }
@@ -136,8 +125,7 @@ class SimpleEditDialog private constructor() {
         /**
          * A name, e.g. of a subscription group: the keyboard starts with a capital letter
          */
-        @JvmStatic
-        fun showName(context: Context?, dialogTitle: String, defaultValue: String?, onChange: OnChange) {
+                fun showName(context: Context?, dialogTitle: String, defaultValue: String?, onChange: OnChange) {
             show(context, dialogTitle, dialogTitle, defaultValue, onChange, null, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
         }
 
@@ -145,8 +133,7 @@ class SimpleEditDialog private constructor() {
          * An address, e.g. of a server: no autocorrection, no suggestions, no capital letter, no voice input. The layout's type
          * (textUri|textPersonName) adds up to a postal address, which keyboards autocorrect.
          */
-        @JvmStatic
-        fun showUrl(context: Context?, dialogTitle: String, dialogHint: String?, defaultValue: String?, onChange: OnChange) {
+                fun showUrl(context: Context?, dialogTitle: String, dialogHint: String?, defaultValue: String?, onChange: OnChange) {
             showUrl(context, dialogTitle, dialogHint, defaultValue, onChange, null, false)
         }
 
@@ -154,8 +141,7 @@ class SimpleEditDialog private constructor() {
          * As [showUrl], in the look of the screen it's shown on (e.g. the custom theme
          * editor's), not the skin's
          */
-        @JvmStatic
-        fun showUrl(context: Context?, dialogTitle: String, dialogHint: String?, defaultValue: String?, onChange: OnChange, look: DialogLook?) {
+                fun showUrl(context: Context?, dialogTitle: String, dialogHint: String?, defaultValue: String?, onChange: OnChange, look: DialogLook?) {
             show(context, dialogTitle, dialogHint, defaultValue, onChange, null,
                 InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, null, NO_MICROPHONE,
                 false, false, look, LINE_SEPARATOR)
@@ -165,8 +151,7 @@ class SimpleEditDialog private constructor() {
          * @param onDismiss once it's closed: by OK, Cancel or Back. Null for nothing.
          * @param isEmptyAllowed an empty field is a value too (e.g. an optional server cleared), given to onChange as ""
          */
-        @JvmStatic
-        fun showUrl(context: Context?, dialogTitle: String, dialogHint: String?, defaultValue: String?, onChange: OnChange, onDismiss: Runnable?, isEmptyAllowed: Boolean) {
+                fun showUrl(context: Context?, dialogTitle: String, dialogHint: String?, defaultValue: String?, onChange: OnChange, onDismiss: Runnable?, isEmptyAllowed: Boolean) {
             show(context, dialogTitle, dialogHint, defaultValue, onChange, onDismiss,
                 InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, null, NO_MICROPHONE,
                 isEmptyAllowed, false, null, LINE_SEPARATOR)
@@ -180,8 +165,7 @@ class SimpleEditDialog private constructor() {
          * @param onDismiss once it's closed: by OK, Cancel or Back. Null for nothing.
          * @param isEmptyAllowed an empty field is a value too (e.g. an optional server cleared), given to onChange as ""
          */
-        @JvmStatic
-        fun showIpv4Address(context: Context?, dialogTitle: String, dialogHint: String?, defaultValue: String?, onChange: OnChange, onDismiss: Runnable?, isEmptyAllowed: Boolean) {
+                fun showIpv4Address(context: Context?, dialogTitle: String, dialogHint: String?, defaultValue: String?, onChange: OnChange, onDismiss: Runnable?, isEmptyAllowed: Boolean) {
             show(context, dialogTitle, dialogHint, defaultValue, onChange, onDismiss,
                 IPV4_INPUT_TYPE, IPV4_CHARACTERS, NO_MICROPHONE, isEmptyAllowed, false, null, LINE_SEPARATOR)
         }
@@ -306,8 +290,7 @@ class SimpleEditDialog private constructor() {
          * set otherwise. The text the field opens with isn't filtered: a value saved before shows as it is.
          */
         @VisibleForTesting
-        @JvmStatic
-        fun setCharacters(editField: EditText, characters: String, inputType: Int) {
+                fun setCharacters(editField: EditText, characters: String, inputType: Int) {
             editField.setKeyListener(DigitsKeyListener.getInstance(characters))
             editField.setRawInputType(inputType)
         }
@@ -342,8 +325,7 @@ class SimpleEditDialog private constructor() {
          * @return empty for null
          */
         @VisibleForTesting
-        @JvmStatic
-        fun toOneLine(text: CharSequence?, lineSeparator: String): String {
+                fun toOneLine(text: CharSequence?, lineSeparator: String): String {
             return if (text != null) text.toString().trim().replace("\\s*[\\r\\n]+\\s*".toRegex(), lineSeparator) else ""
         }
     }

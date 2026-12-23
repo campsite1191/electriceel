@@ -21,8 +21,7 @@ class YouTubeMediaItemMetadata : MediaItemMetadata {
     companion object {
         private val TAG = YouTubeMediaItemMetadata::class.java.simpleName
 
-        @JvmStatic
-        fun from(watchNextResult: WatchNextResult?): YouTubeMediaItemMetadata? {
+                fun from(watchNextResult: WatchNextResult?): YouTubeMediaItemMetadata? {
             if (watchNextResult == null) {
                 return null
             }

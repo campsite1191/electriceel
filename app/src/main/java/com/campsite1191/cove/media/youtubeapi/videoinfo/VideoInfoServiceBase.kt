@@ -31,8 +31,7 @@ abstract class VideoInfoServiceBase protected constructor() {
     private val mDashInfoApi: DashInfoApi
     private val mFileApi: FileApi
 
-    @JvmField
-    protected val mAppService: AppService
+        protected val mAppService: AppService
 
     init {
         mAppService = AppService.instance()
@@ -226,7 +225,7 @@ abstract class VideoInfoServiceBase protected constructor() {
             }
         }
 
-        @JvmStatic
+                @JvmStatic
         protected fun getData(): MediaServiceData {
             return MediaServiceData.instance()
         }

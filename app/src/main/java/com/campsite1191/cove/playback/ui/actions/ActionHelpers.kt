@@ -14,8 +14,7 @@ import androidx.core.content.ContextCompat
 import com.campsite1191.cove.R
 
 object ActionHelpers {
-    @JvmStatic
-    fun getIconHighlightColor(context: Context): Int {
+        fun getIconHighlightColor(context: Context): Int {
         val outValue = TypedValue()
         if (context.theme.resolveAttribute(
                 androidx.leanback.R.attr.playbackControlsIconHighlightColor,
@@ -27,19 +26,16 @@ object ActionHelpers {
         return ContextCompat.getColor(context, androidx.leanback.R.color.lb_playback_icon_highlight_no_theme)
     }
 
-    @JvmStatic
-    fun getIconGrayedOutColor(context: Context): Int {
+        fun getIconGrayedOutColor(context: Context): Int {
         return ContextCompat.getColor(context, R.color.gray)
     }
 
-    @JvmStatic
-    fun createDrawable(context: Context, bitmapDrawable: BitmapDrawable?, bitmapColor: Int): BitmapDrawable? =
+        fun createDrawable(context: Context, bitmapDrawable: BitmapDrawable?, bitmapColor: Int): BitmapDrawable? =
         bitmapDrawable?.let {
             BitmapDrawable(context.resources, createBitmap(it.bitmap, bitmapColor))
         }
 
-    @JvmStatic
-    fun createBitmap(bitmap: Bitmap, color: Int): Bitmap {
+        fun createBitmap(bitmap: Bitmap, color: Int): Bitmap {
         val dst = bitmap.copy(bitmap.config!!, true)
         val canvas = Canvas(dst)
         val paint = Paint()
@@ -48,8 +44,7 @@ object ActionHelpers {
         return dst
     }
 
-    @JvmStatic
-    fun getStyledDrawable(context: Context, index: Int): Drawable? {
+        fun getStyledDrawable(context: Context, index: Int): Drawable? {
         val outValue = TypedValue()
         if (!context.theme.resolveAttribute(
                 androidx.leanback.R.attr.playbackControlsActionIcons, outValue, false

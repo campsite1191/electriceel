@@ -250,8 +250,7 @@ open class SharedPreferencesBase(
          * for one till the app was called not responding (electriceel W1PJ6SBR #23, the player's settings saved: an ANR). Till it's written,
          * the data is read as set (see getData). Before the files are read or written other than through these, see awaitWrites.
          */
-        @JvmStatic
-        fun writeInBackground(saves: Runnable?) {
+                fun writeInBackground(saves: Runnable?) {
             val wasWritingInBackground = sIsWritingInBackground.get()
             sIsWritingInBackground.set(true)
 
@@ -266,8 +265,7 @@ open class SharedPreferencesBase(
          * Waits till the data set inside writeInBackground is on the disk: before the files are read as files (e.g. by a sync, or copied),
          * or replaced (e.g. by a restore), which a write landing after would undo
          */
-        @JvmStatic
-        fun awaitWrites() {
+                fun awaitWrites() {
             BackgroundDataWrites.await(Long.MAX_VALUE)
         }
     }

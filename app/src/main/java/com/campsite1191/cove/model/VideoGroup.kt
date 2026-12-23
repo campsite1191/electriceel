@@ -69,8 +69,7 @@ class VideoGroup {
     @JvmField
     var action = ACTION_APPEND
 
-    @JvmField
-    var isQueue = false
+        var isQueue = false
 
     private var mVideos: MutableList<Video>? = null
 
@@ -1446,33 +1445,24 @@ class VideoGroup {
         private val TAG = VideoGroup::class.java.simpleName
         private const val WATCHED_PERCENT = 80f // as Hide watched videos from Subscriptions (see MediaGroupOptions of MediaServiceCore)
 
-        @JvmStatic
-        fun from(section: BrowseSection?): VideoGroup = from(null as MediaGroup?, section)
+                fun from(section: BrowseSection?): VideoGroup = from(null as MediaGroup?, section)
 
-        @JvmStatic
-        fun from(mediaGroup: MediaGroup?): VideoGroup = from(mediaGroup, null as BrowseSection?)
+                fun from(mediaGroup: MediaGroup?): VideoGroup = from(mediaGroup, null as BrowseSection?)
 
-        @JvmStatic
-        fun from(section: BrowseSection?, groupPosition: Int): VideoGroup = from(null as MediaGroup?, section, groupPosition)
+                fun from(section: BrowseSection?, groupPosition: Int): VideoGroup = from(null as MediaGroup?, section, groupPosition)
 
-        @JvmStatic
-        fun from(mediaGroup: MediaGroup?, section: BrowseSection?): VideoGroup = from(mediaGroup, section, -1)
+                fun from(mediaGroup: MediaGroup?, section: BrowseSection?): VideoGroup = from(mediaGroup, section, -1)
 
-        @JvmStatic
-        fun from(item: Video): VideoGroup = from(item, extractGroupPosition(item))
+                fun from(item: Video): VideoGroup = from(item, extractGroupPosition(item))
 
-        @JvmStatic
-        fun from(item: Video, groupPosition: Int): VideoGroup =
+                fun from(item: Video, groupPosition: Int): VideoGroup =
             from(ArrayList(Collections.singletonList(item)), null, groupPosition)
 
-        @JvmStatic
-        fun from(items: List<Video>): VideoGroup = from(items, null)
+                fun from(items: List<Video>): VideoGroup = from(items, null)
 
-        @JvmStatic
-        fun from(items: List<Video>, section: BrowseSection?): VideoGroup = from(items, section, extractGroupPosition(items))
+                fun from(items: List<Video>, section: BrowseSection?): VideoGroup = from(items, section, extractGroupPosition(items))
 
-        @JvmStatic
-        fun from(items: List<Video>, section: BrowseSection?, groupPosition: Int): VideoGroup {
+                fun from(items: List<Video>, section: BrowseSection?, groupPosition: Int): VideoGroup {
             val videoGroup = VideoGroup()
             // Getting topmost element. Could help when syncing multi rows fragments.
             val topItem = findTopmostItemWithGroup(items)
@@ -1495,15 +1485,13 @@ class VideoGroup {
             return videoGroup
         }
 
-        @JvmStatic
-        fun from(mediaGroup: MediaGroup?, section: BrowseSection?, groupPosition: Int): VideoGroup =
+                fun from(mediaGroup: MediaGroup?, section: BrowseSection?, groupPosition: Int): VideoGroup =
             from(mediaGroup, section, groupPosition, null)
 
         /**
          * @param duplicateFilter the videos of the rows above, left out of the row and of its next pages, or null to keep them
          */
-        @JvmStatic
-        fun from(
+                fun from(
             mediaGroup: MediaGroup?,
             section: BrowseSection?,
             groupPosition: Int,
@@ -1514,8 +1502,7 @@ class VideoGroup {
          * @param duplicateFilter the videos of the rows above, left out of the row and of its next pages, or null to keep them
          * @param addedHomeRow the row of Home it is when it's one added to Home (see HomeRowsData), or null
          */
-        @JvmStatic
-        fun from(
+                fun from(
             mediaGroup: MediaGroup?,
             section: BrowseSection?,
             groupPosition: Int,
@@ -1553,8 +1540,7 @@ class VideoGroup {
             return videoGroup
         }
 
-        @JvmStatic
-        fun from(baseGroup: VideoGroup, mediaGroup: MediaGroup?): VideoGroup {
+                fun from(baseGroup: VideoGroup, mediaGroup: MediaGroup?): VideoGroup {
             baseGroup.mMediaGroup = mediaGroup
 
             if (mediaGroup == null) {
@@ -1580,8 +1566,7 @@ class VideoGroup {
             return baseGroup
         }
 
-        @JvmStatic
-        fun from(baseGroup: VideoGroup, newGroup: VideoGroup): VideoGroup {
+                fun from(baseGroup: VideoGroup, newGroup: VideoGroup): VideoGroup {
             baseGroup.mMediaGroup = newGroup.mMediaGroup
 
             if (newGroup.mMediaGroup == null) {
@@ -1602,8 +1587,7 @@ class VideoGroup {
             return baseGroup
         }
 
-        @JvmStatic
-        fun fromChapters(chapters: List<ChapterItem>, title: String?): VideoGroup {
+                fun fromChapters(chapters: List<ChapterItem>, title: String?): VideoGroup {
             val videoGroup = VideoGroup()
             videoGroup.title = title
             videoGroup.mVideos = ArrayList()
@@ -1657,8 +1641,7 @@ class VideoGroup {
          * A card the Hide of the context menu hides: a video. Not a playlist (its video id is the first video's), a show, a channel
          * or a chapter.
          */
-        @JvmStatic
-        fun isHideableCard(video: Video?): Boolean =
+                fun isHideableCard(video: Video?): Boolean =
             video != null && video.videoId != null && !video.isChapter && !video.isShow && !video.isPlaylistAsChannel()
                     && video.itemType != MediaItem.TYPE_PLAYLIST && video.itemType != MediaItem.TYPE_CHANNEL
 
@@ -1667,8 +1650,7 @@ class VideoGroup {
          * the channel pages, History, Watch later, the playlists, My videos or the player's suggestions.
          * @param aiSListSection the section AiSListManager knows the group by (see getAiSListSection)
          */
-        @JvmStatic
-        fun isOpenedVideoSection(aiSListSection: Int, groupType: Int): Boolean = when (aiSListSection) {
+                fun isOpenedVideoSection(aiSListSection: Int, groupType: Int): Boolean = when (aiSListSection) {
             AiSListFilterData.SECTION_HOME, AiSListFilterData.SECTION_SUBSCRIPTIONS, AiSListFilterData.SECTION_CHANNEL_GROUPS -> true
             else -> groupType == MediaGroup.TYPE_NOTIFICATIONS
         }
@@ -1679,8 +1661,7 @@ class VideoGroup {
          * in its own section and as a row of Home, it's the subscription groups'. (A channel's row has the type of its uploads.)
          * @param section the sidebar section of the group or null (e.g. search, a channel)
          */
-        @JvmStatic
-        fun getAiSListSection(groupType: Int, section: BrowseSection?, groupChannelId: String?): Int {
+                fun getAiSListSection(groupType: Int, section: BrowseSection?, groupChannelId: String?): Int {
             if (section != null && section.isChannelGroup()) {
                 return AiSListFilterData.SECTION_CHANNEL_GROUPS
             }
@@ -1700,8 +1681,7 @@ class VideoGroup {
          * the Subscriptions row by Subscriptions, the row of a subscription group by the subscription groups.
          * @param aiSListSection the section AiSListManager finds for the group
          */
-        @JvmStatic
-        fun getFilterSectionId(section: BrowseSection?, aiSListSection: Int): Int {
+                fun getFilterSectionId(section: BrowseSection?, aiSListSection: Int): Int {
             if (section != null && !section.isChannelGroup() && section.id == MediaGroup.TYPE_HOME) {
                 if (aiSListSection == AiSListFilterData.SECTION_SUBSCRIPTIONS) {
                     return MediaGroup.TYPE_SUBSCRIPTIONS

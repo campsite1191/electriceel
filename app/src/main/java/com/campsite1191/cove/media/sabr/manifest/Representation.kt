@@ -32,22 +32,21 @@ abstract class Representation protected constructor(
      * uniquely identify the revision of the media. The timestamp at which the media was encoded is
      * often a suitable.
      */
-    @JvmField val revisionId: Long,
+    val revisionId: Long,
     /**
      * The format of the representation.
      */
-    @JvmField val format: Format,
+    val format: Format,
     /**
      * The base URL of the representation.
      */
-    @JvmField val baseUrl: String,
+    val baseUrl: String,
     segmentBase: SegmentBase
 ) {
     /**
      * The offset of the presentation timestamps in the media stream relative to media time.
      */
-    @JvmField
-    val presentationTimeOffsetUs: Long
+        val presentationTimeOffsetUs: Long
     private val initializationUri: RangedUri?
 
     init {
@@ -89,13 +88,12 @@ abstract class Representation protected constructor(
         /**
          * The content length, or [C.LENGTH_UNSET] if unknown.
          */
-        @JvmField val contentLength: Long
+        val contentLength: Long
     ) : Representation(revisionId, format, baseUrl, segmentBase) {
         /**
          * The uri of the single segment.
          */
-        @JvmField
-        val uri: Uri = Uri.parse(baseUrl)
+                val uri: Uri = Uri.parse(baseUrl)
         private val indexUri: RangedUri?
         private val segmentIndex: SingleSegmentIndex?
 
@@ -119,8 +117,7 @@ abstract class Representation protected constructor(
         }
 
         companion object {
-            @JvmStatic
-            fun newInstance(
+                        fun newInstance(
                 revisionId: Long,
                 format: Format,
                 uri: String,
@@ -175,8 +172,7 @@ abstract class Representation protected constructor(
          */
         const val REVISION_ID_DEFAULT = -1L
 
-        @JvmStatic
-        fun newInstance(
+                fun newInstance(
             format: Format,
             baseUrl: String,
             segmentBase: SegmentBase
@@ -184,8 +180,7 @@ abstract class Representation protected constructor(
             return newInstance(REVISION_ID_DEFAULT, format, baseUrl, segmentBase, null)
         }
 
-        @JvmStatic
-        fun newInstance(
+                fun newInstance(
             revisionId: Long,
             format: Format,
             baseUrl: String,
@@ -194,8 +189,7 @@ abstract class Representation protected constructor(
             return newInstance(revisionId, format, baseUrl, segmentBase, null)
         }
 
-        @JvmStatic
-        fun newInstance(
+                fun newInstance(
             revisionId: Long,
             format: Format,
             baseUrl: String,

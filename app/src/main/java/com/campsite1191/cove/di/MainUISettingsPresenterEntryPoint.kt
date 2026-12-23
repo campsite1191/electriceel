@@ -18,8 +18,7 @@ interface MainUISettingsPresenterEntryPoint {
     fun mainUISettingsPresenter(): MainUISettingsPresenter
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): MainUISettingsPresenter =
+                fun from(context: Context?): MainUISettingsPresenter =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext,
                 MainUISettingsPresenterEntryPoint::class.java

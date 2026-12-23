@@ -121,7 +121,7 @@ class AccountsData @Inject constructor(
         isPasswordAccepted = false
     }
 
-    private class PasswordItem(@JvmField var accountName: String?, @JvmField var password: String?) {
+    private class PasswordItem(var accountName: String?, var password: String?) {
         override fun toString(): String = Helpers.mergeObj(accountName, password)
 
         companion object {

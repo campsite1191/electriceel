@@ -18,8 +18,7 @@ interface PlayerSettingsPresenterEntryPoint {
     fun playerSettingsPresenter(): PlayerSettingsPresenter
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): PlayerSettingsPresenter =
+                fun from(context: Context?): PlayerSettingsPresenter =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, PlayerSettingsPresenterEntryPoint::class.java
             )

@@ -11,8 +11,7 @@ import java.util.function.BooleanSupplier
  * validated by Android's check. Asked when a request fails, so no callback is kept.
  */
 object ValidatedNetworkState {
-    @JvmStatic
-    fun install(context: Context) {
+        fun install(context: Context) {
         val manager =
             context.applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager?
 

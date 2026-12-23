@@ -453,8 +453,7 @@ open class VideoGroupObjectAdapter(videoGroup: VideoGroup? = null) {
          * @param kept a video left as it is (see VideoGroup.refilter)
          * @return the groups of the cards
          */
-        @JvmStatic
-        fun refilterAll(@Nullable kept: Video?): List<VideoGroup> {
+                fun refilterAll(@Nullable kept: Video?): List<VideoGroup> {
             val adapters = adapterRegistry.asList()
             // A group may be in two adapters at once (see notifyOtherAdapters): applied once, for both. Null: no filter looks at it.
             val marksChanged: MutableMap<VideoGroup, Set<Video>?> = IdentityHashMap()

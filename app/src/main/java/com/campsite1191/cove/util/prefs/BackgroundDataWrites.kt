@@ -50,8 +50,7 @@ internal class BackgroundDataWrites private constructor() {
         /**
          * Written on the writer's thread: the data given last before its turn
          */
-        @JvmStatic
-        fun writeLater(file: File?, data: String?) {
+                fun writeLater(file: File?, data: String?) {
             // As FileHelpers.stringToFileAtomic: nothing to write
             if (file == null || data == null) {
                 return
@@ -68,8 +67,7 @@ internal class BackgroundDataWrites private constructor() {
          * Written on the caller's thread, after a write of the file going on: the data given to write later before it isn't written
          * after it. Till it's on the disk, that data is still read (see getPending): not the older data of the file.
          */
-        @JvmStatic
-        fun writeNow(file: File?, data: String?) {
+                fun writeNow(file: File?, data: String?) {
             // As FileHelpers.stringToFileAtomic: nothing written, so the data given before is still to write
             if (file == null || data == null) {
                 return
@@ -96,8 +94,7 @@ internal class BackgroundDataWrites private constructor() {
         /**
          * The data given to write later that isn't on the disk yet, null when there's none
          */
-        @JvmStatic
-        @Nullable
+                @Nullable
         fun getPending(file: File?): String? {
             if (file == null) {
                 return null
@@ -115,8 +112,7 @@ internal class BackgroundDataWrites private constructor() {
          *
          * @return false when they aren't all done
          */
-        @JvmStatic
-        fun await(timeoutMs: Long): Boolean {
+                fun await(timeoutMs: Long): Boolean {
             // After every write given before: there's one thread
             val done: Future<*> = sWriter.submit(Runnable { })
 
@@ -134,8 +130,7 @@ internal class BackgroundDataWrites private constructor() {
             return false
         }
 
-        @JvmStatic
-        private fun writePending(file: File) {
+                private fun writePending(file: File) {
             val path = file.getPath()
 
             synchronized(getLock(file)) {
@@ -159,8 +154,7 @@ internal class BackgroundDataWrites private constructor() {
             }
         }
 
-        @JvmStatic
-        private fun getLock(file: File): Any {
+                private fun getLock(file: File): Any {
             return synchronized(sFileLocks) {
                 val path = file.getPath()
                 val lock = sFileLocks[path]

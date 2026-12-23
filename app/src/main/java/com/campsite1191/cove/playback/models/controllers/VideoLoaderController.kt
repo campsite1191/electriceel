@@ -2418,8 +2418,7 @@ open class VideoLoaderController : BasePlayerController() {
      * A premiere or a live stream that hasn't started (e.g. "Premieres in 88 minutes")
      */
     @VisibleForTesting
-    @JvmStatic
-    fun isUpcoming(formatInfo: MediaItemFormatInfo): Boolean =
+        fun isUpcoming(formatInfo: MediaItemFormatInfo): Boolean =
         STATUS_LIVE_STREAM_OFFLINE == formatInfo.playabilityStatus
 
     /**
@@ -2428,8 +2427,7 @@ open class VideoLoaderController : BasePlayerController() {
      * 30 s, ~176 times).
      */
     @VisibleForTesting
-    @JvmStatic
-    fun getEmptyFormatsReloadMs(formatInfo: MediaItemFormatInfo, nowMs: Long): Int {
+        fun getEmptyFormatsReloadMs(formatInfo: MediaItemFormatInfo, nowMs: Long): Int {
         val startMs = if (isUpcoming(formatInfo)) DateHelper.toUnixTimeMs(formatInfo.startTimestamp) else 0
 
         if (startMs <= nowMs) {
@@ -2446,8 +2444,7 @@ open class VideoLoaderController : BasePlayerController() {
      * (see isRefusedForVideo). The next one when every other one is.
      */
     @VisibleForTesting
-    @JvmStatic
-    fun getNextClient(order: List<String>, index: Int, botCheck: BotCheck): String {
+        fun getNextClient(order: List<String>, index: Int, botCheck: BotCheck): String {
         for (step in 1 until order.size) {
             val client = order[(index + step) % order.size]
 
@@ -2468,8 +2465,7 @@ open class VideoLoaderController : BasePlayerController() {
      */
     @VisibleForTesting
     @Nullable
-    @JvmStatic
-    fun findWholePlaylist(
+        fun findWholePlaylist(
         @Nullable groups: List<MediaGroup>?,
         @Nullable playlistId: String?,
         @Nullable videoId: String?,
@@ -2510,8 +2506,7 @@ open class VideoLoaderController : BasePlayerController() {
      */
     @VisibleForTesting
     @Nullable
-    @JvmStatic
-    fun pickRandomOther(items: List<MediaItem>, @Nullable videoId: String?, random: Random): MediaItem? {
+        fun pickRandomOther(items: List<MediaItem>, @Nullable videoId: String?, random: Random): MediaItem? {
         val others = ArrayList<MediaItem>()
 
         for (item in items) {
@@ -2528,8 +2523,7 @@ open class VideoLoaderController : BasePlayerController() {
      * current one isn't known.
      */
     @VisibleForTesting
-    @JvmStatic
-    fun pickRandomIndex(currentIndex: Int, playlistSize: Int, random: Random): Int {
+        fun pickRandomIndex(currentIndex: Int, playlistSize: Int, random: Random): Int {
         if (playlistSize <= 1) {
             return -1
         }
@@ -2665,8 +2659,7 @@ open class VideoLoaderController : BasePlayerController() {
          * live stream nor one yet to begin, not offline nor when a poToken would be made, and not while a video starts, whose fetch would
          * wait for this one.
          */
-        @JvmStatic
-        fun prefetchFocused(@Nullable video: Video?) {
+                fun prefetchFocused(@Nullable video: Video?) {
             val videoId = video?.videoId
             if (video == null || videoId == null || !video.hasVideo() || video.isLive || video.isUpcoming) {
                 return
@@ -2683,8 +2676,7 @@ open class VideoLoaderController : BasePlayerController() {
         /**
          * The focus left the video's card: not fetched after the fetch running (see #prefetchFocused)
          */
-        @JvmStatic
-        fun onFocusLeft(@Nullable video: Video?) {
+                fun onFocusLeft(@Nullable video: Video?) {
             if (video != null && video.videoId != null && video.videoId == sFocusPendingVideoId) {
                 sFocusPendingVideoId = null
             }

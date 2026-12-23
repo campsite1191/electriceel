@@ -31,8 +31,7 @@ object YouTubeHelper {
      * Find optimal thumbnail for tv screen<br/>
      * For Kotlin counterpart see: com.campsite1191.cove.media.youtubeapi.common.models.gen.CommonHelperKt#getOptimalResThumbnailUrl(ThumbnailItem)
      */
-    @JvmStatic
-    fun findOptimalResThumbnailUrl(thumbnails: List<Thumbnail>?): String? {
+        fun findOptimalResThumbnailUrl(thumbnails: List<Thumbnail>?): String? {
         if (thumbnails == null || thumbnails.isEmpty()) {
             return null
         }
@@ -44,8 +43,7 @@ object YouTubeHelper {
     /**
      * For Kotlin counterpart see: com.campsite1191.cove.media.youtubeapi.common.models.gen.CommonHelperKt#getHighResThumbnailUrl(ThumbnailItem)
      */
-    @JvmStatic
-    fun findHighResThumbnailUrl(thumbnails: List<Thumbnail>?): String? {
+        fun findHighResThumbnailUrl(thumbnails: List<Thumbnail>?): String? {
         if (thumbnails == null) {
             return null
         }
@@ -63,8 +61,7 @@ object YouTubeHelper {
      * Taller than wide, as the thumbnails of shorts are (e.g. 405x720): the first thumbnail with its size. False when none has it.<br/>
      * For Kotlin counterpart see: com.campsite1191.cove.media.youtubeapi.common.models.gen.CommonHelperKt#isPortrait(ThumbnailItem)
      */
-    @JvmStatic
-    fun isPortrait(thumbnails: List<Thumbnail>?): Boolean {
+        fun isPortrait(thumbnails: List<Thumbnail>?): Boolean {
         if (thumbnails == null) {
             return false
         }
@@ -81,11 +78,9 @@ object YouTubeHelper {
     /**
      * Additional video info such as user, published etc.
      */
-    @JvmStatic
-    fun createInfo(vararg items: Any?): CharSequence? = ServiceHelper.createInfo(*items)
+        fun createInfo(vararg items: Any?): CharSequence? = ServiceHelper.createInfo(*items)
 
-    @JvmStatic
-    fun extractNextKey(mediaGroup: MediaGroup?): String? {
+        fun extractNextKey(mediaGroup: MediaGroup?): String? {
         var result: String? = null
 
         if (mediaGroup is YouTubeMediaGroup) {
@@ -97,8 +92,7 @@ object YouTubeHelper {
         return result
     }
 
-    @JvmStatic
-    fun filterIfNeeded(mediaGroup: MediaGroup?) {
+        fun filterIfNeeded(mediaGroup: MediaGroup?) {
         if (mediaGroup == null) {
             return
         }
@@ -190,8 +184,7 @@ object YouTubeHelper {
      * YouTube's answer about it (see ShortsProbe). Otherwise by its length, thumbnail and title (see looksLikeShort).
      * @param isLegacyUI the item is a tile of the legacy UI, which marks no short (see MediaGroupOptions.enableLegacyUI)
      */
-    @JvmStatic
-    fun isShort(mediaItem: MediaItem?, isLegacyUI: Boolean): Boolean =
+        fun isShort(mediaItem: MediaItem?, isLegacyUI: Boolean): Boolean =
         mediaItem != null && (mediaItem.isShorts || looksLikeShort(mediaItem, isLegacyUI))
 
     /**
@@ -230,8 +223,7 @@ object YouTubeHelper {
         return lengthMs > 0L && lengthMs <= SHORTS_LEN_MAX_MS && lowerTitle.contains("#")
     }
 
-    @JvmStatic
-    fun isMix(mediaItem: MediaItem?): Boolean {
+        fun isMix(mediaItem: MediaItem?): Boolean {
         if (mediaItem == null || mediaItem.title == null) {
             return false
         }
@@ -243,16 +235,14 @@ object YouTubeHelper {
     /**
      * Avatar blocking fix
      */
-    @JvmStatic
-    fun avatarBlockFix(url: String?): String? {
+        fun avatarBlockFix(url: String?): String? {
         return url?.replaceFirst("^https://yt3.ggpht.com".toRegex(), "https://yt4.ggpht.com")
     }
 
     /**
      * Exclude an items like Refresh button etc
      */
-    @JvmStatic
-    fun isEmpty(item: MediaItem?): Boolean {
+        fun isEmpty(item: MediaItem?): Boolean {
         if (item == null) {
             return true
         }
@@ -262,8 +252,7 @@ object YouTubeHelper {
         )
     }
 
-    @JvmStatic
-    fun hashCodeAny(item: MediaItem?): Int {
+        fun hashCodeAny(item: MediaItem?): Int {
         if (item == null) {
             return -1
         }
@@ -276,8 +265,7 @@ object YouTubeHelper {
     /**
      * Data: https://www.youtube.com/channel/UCtDjOV5nk982w35AIdVDuNw
      */
-    @JvmStatic
-    fun extractChannelId(url: Uri?): String? {
+        fun extractChannelId(url: Uri?): String? {
         if (url == null) {
             return null
         }
@@ -318,8 +306,7 @@ object YouTubeHelper {
     /**
      * Fix truncated name after '-' sign (exo formats)
      */
-    @JvmStatic
-    fun exoNameFix(lang: String?): String? {
+        fun exoNameFix(lang: String?): String? {
         if (lang == null) {
             return null
         }
@@ -327,8 +314,7 @@ object YouTubeHelper {
         return lang.replace("-", HYPHEN_SIGN)
     }
 
-    @JvmStatic
-    fun isGridChannel(channelId: String?): Boolean {
+        fun isGridChannel(channelId: String?): Boolean {
         // return Helpers.equalsAny(channelId, LIKED_MUSIC_BROWSE_ID, SUBSCRIBED_MUSIC_BROWSE_ID, PLAYED_MUSIC_BROWSE_ID);
         // NOTE: user channel starts with 'UC'
         return channelId != null && channelId.startsWith("FE")
@@ -343,21 +329,18 @@ object YouTubeHelper {
      *
      * @return a 12 characters string to try to reproduce the `t` parameter
      */
-    @JvmStatic
-    fun generateTParameter(): String = RandomStringFromAlphabetGenerator.generate(12)
+        fun generateTParameter(): String = RandomStringFromAlphabetGenerator.generate(12)
 
     /**
      * NOTE: Unique per video info instance<br/>
      * A nonce is a unique value chosen by an entity in a protocol, and it is used to protect that entity against attacks which fall under the very large umbrella of "replay".
      */
-    @JvmStatic
-    fun generateCPNParameter(): String = RandomStringFromAlphabetGenerator.generate(16)
+        fun generateCPNParameter(): String = RandomStringFromAlphabetGenerator.generate(16)
 
     /**
      * New YT implementation of CPN
      */
-    @JvmStatic
-    fun generateCPNParameter2(): String = RandomStringFromAlphabetGenerator.generate2(16)
+        fun generateCPNParameter2(): String = RandomStringFromAlphabetGenerator.generate2(16)
 
     /**
      * Converts a SABR track description to the app's internal format
@@ -365,8 +348,7 @@ object YouTubeHelper {
      * @param isAutoDubbed ai dubbed
      * @param isDefaultAudio track language match app locale
      */
-    @JvmStatic
-    fun getSabrLanguage(audioTrackId: String?, isAutoDubbed: Boolean, isDefaultAudio: Boolean): String? {
+        fun getSabrLanguage(audioTrackId: String?, isAutoDubbed: Boolean, isDefaultAudio: Boolean): String? {
         if (audioTrackId == null) {
             return null
         }
@@ -393,15 +375,13 @@ object YouTubeHelper {
     /**
      * Returns the first element of [splitToLangAndId]
      */
-    @JvmStatic
-    fun extractLang(audioTrackId: String): String = splitToLangAndId(audioTrackId)[0]
+        fun extractLang(audioTrackId: String): String = splitToLangAndId(audioTrackId)[0]
 
     /**
      * The language of a video's original audio track, e.g. "ru" of "ru.4" (see [getSabrLanguage]). Null for a dub's, an audio
      * description's, or an id without its kind.
      */
-    @JvmStatic
-    fun getOriginalAudioLang(audioTrackId: String?): String? {
+        fun getOriginalAudioLang(audioTrackId: String?): String? {
         if (audioTrackId == null) {
             return null
         }
@@ -414,8 +394,7 @@ object YouTubeHelper {
     /**
      * Whether two language codes are of one language, whatever their regions or scripts: "en" and "en-GB", "pt-BR" and "pt"
      */
-    @JvmStatic
-    fun isSameLanguage(languageCode1: String?, languageCode2: String?): Boolean {
+        fun isSameLanguage(languageCode1: String?, languageCode2: String?): Boolean {
         if (languageCode1 == null || languageCode2 == null) {
             return false
         }

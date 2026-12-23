@@ -282,8 +282,7 @@ open class SubtitlesLookupController : BasePlayerController() {
          * the one asked: its answer is the one there would be.
          */
         @VisibleForTesting
-        @JvmStatic
-        fun isLookupNeeded(formatInfo: MediaItemFormatInfo, @Nullable client: String?): Boolean =
+                fun isLookupNeeded(formatInfo: MediaItemFormatInfo, @Nullable client: String?): Boolean =
             formatInfo.subtitles == null && !formatInfo.isUnplayable && !formatInfo.isLive &&
                     (formatInfo.containsSabrFormats() || formatInfo.containsDashFormats()) &&
                     SUBTITLES_CLIENT_NAME != client
@@ -292,7 +291,6 @@ open class SubtitlesLookupController : BasePlayerController() {
          * @param foundMs when they came, elapsed realtime
          */
         @VisibleForTesting
-        @JvmStatic
-        fun isFresh(foundMs: Long, nowMs: Long): Boolean = nowMs - foundMs < FOUND_MAX_AGE_MS
+                fun isFresh(foundMs: Long, nowMs: Long): Boolean = nowMs - foundMs < FOUND_MAX_AGE_MS
     }
 }

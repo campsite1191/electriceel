@@ -24,8 +24,7 @@ object StatePage {
     /**
      * @param retry loads the page again, null to hide "Try again"
      */
-    @JvmStatic
-    fun create(context: Context, parent: ViewGroup, data: ErrorFragmentData, retry: Runnable?): View {
+        fun create(context: Context, parent: ViewGroup, data: ErrorFragmentData, retry: Runnable?): View {
         if (data is UpdateFoundData) {
             return createUpdate(context, parent, data)
         }
@@ -109,8 +108,7 @@ object StatePage {
     /**
      * @return true if the page has an action and it took the focus
      */
-    @JvmStatic
-    fun focus(page: View): Boolean {
+        fun focus(page: View): Boolean {
         val actions = page.findViewById<ViewGroup>(R.id.modern_state_actions)
         return actions.childCount > 0 && actions.getChildAt(0).requestFocus()
     }

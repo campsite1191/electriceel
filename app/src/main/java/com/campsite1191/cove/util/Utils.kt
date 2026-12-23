@@ -160,8 +160,7 @@ class Utils {
         const val NETWORK_ENGINE_OKHTTP = "okhttp"
         const val NETWORK_ENGINE_CRONET = "cronet"
 
-        @JvmStatic
-        fun openUrlInternally(context: Context, url: Uri) {
+                fun openUrlInternally(context: Context, url: Uri) {
             val intent = Intent(Intent.ACTION_VIEW)
             intent.setData(url)
             intent.setPackage(context.packageName)
@@ -179,8 +178,7 @@ class Utils {
             }
         }
 
-        @JvmStatic
-        fun showMultiChooser(context: Context, url: Uri) {
+                fun showMultiChooser(context: Context, url: Uri) {
             val primaryIntent = Intent(Intent.ACTION_VIEW)
             val secondaryIntent = Intent(Intent.ACTION_SEND)
             primaryIntent.setData(url)
@@ -200,8 +198,7 @@ class Utils {
          * https://youtu.be/nragduYePsQ?t=193<br></br>
          * https://www.youtube.com/watch?v=nragduYePsQ&t=193
          */
-        @JvmStatic
-        fun convertToFullVideoUrl(videoId: String?, posSec: Int): Uri {
+                fun convertToFullVideoUrl(videoId: String?, posSec: Int): Uri {
             val url = String.format("https://youtu.be/%s?t=%s", videoId, posSec)
             return Uri.parse(url)
         }
@@ -209,26 +206,22 @@ class Utils {
         /**
          * https://www.youtube.com/embed/nragduYePsQ?start=193
          */
-        @JvmStatic
-        fun convertToEmbedVideoUrl(videoId: String?, posSec: Int): Uri {
+                fun convertToEmbedVideoUrl(videoId: String?, posSec: Int): Uri {
             val url = String.format("https://www.youtube.com/embed/%s?start=%s", videoId, posSec)
             return Uri.parse(url)
         }
 
-        @JvmStatic
-        fun convertToFullChannelUrl(channelId: String?): Uri {
+                fun convertToFullChannelUrl(channelId: String?): Uri {
             val url = String.format("https://www.youtube.com/channel/%s", channelId)
             return Uri.parse(url)
         }
 
-        @JvmStatic
-        fun convertToPlaylistUrl(playlistId: String?): Uri {
+                fun convertToPlaylistUrl(playlistId: String?): Uri {
             val url = String.format("https://www.youtube.com/playlist?list=%s", playlistId)
             return Uri.parse(url)
         }
 
-        @JvmStatic
-        fun isAppInForegroundFixed(context: Context): Boolean {
+                fun isAppInForegroundFixed(context: Context): Boolean {
             // Skip the situation when the splash presenter still running
             return Helpers.isAppInForeground() && SplashEntryPoint.from(context).view == null
         }
@@ -236,8 +229,7 @@ class Utils {
         /**
          * NOTE: Below won't help with "Can not perform this action after onSaveInstanceState"
          */
-        @JvmStatic
-        fun checkActivity(activity: Activity?): Boolean {
+                fun checkActivity(activity: Activity?): Boolean {
             return activity != null && !activity.isDestroyed && !activity.isFinishing
         }
 
@@ -245,8 +237,7 @@ class Utils {
          * The activity of a context, also through its wrappers (e.g. a view's themed one), null if none
          */
         @Nullable
-        @JvmStatic
-        fun findActivity(@Nullable context: Context?): Activity? {
+                fun findActivity(@Nullable context: Context?): Activity? {
             var current = context
 
             while (current is ContextWrapper) {
@@ -323,8 +314,7 @@ class Utils {
          * steps: the percent getGlobalVolume starts from may be the last one set.
          */
         @VisibleForTesting
-        @JvmStatic
-        fun toStreamVolume(streamMaxVolume: Int, streamVolume: Int, up: Boolean): Int {
+                fun toStreamVolume(streamMaxVolume: Int, streamVolume: Int, up: Boolean): Int {
             val onePercent = streamMaxVolume / 100.0
             val newVolume = if (up) {
                 Math.max(Math.ceil(streamVolume + onePercent).toInt(), streamVolume + 1)
@@ -353,8 +343,7 @@ class Utils {
             return 100
         }
 
-        @JvmStatic
-        fun initVolume(context: Context?) {
+                fun initVolume(context: Context?) {
             if (sGlobalVolumeFixed != null) {
                 return
             }
@@ -383,8 +372,7 @@ class Utils {
         /**
          * Volume: 0 - 100
          */
-        @JvmStatic
-        fun getVolume(context: Context?, player: PlayerManager?): Int {
+                fun getVolume(context: Context?, player: PlayerManager?): Int {
             if (context != null) {
                 if (isGlobalVolumeFixed(context)) {
                     return getPlayerVolume(player)
@@ -411,8 +399,7 @@ class Utils {
         /**
          * Volume: 0 - 100
          */
-        @JvmStatic
-        fun setVolume(context: Context?, player: PlayerManager?, volume: Int) {
+                fun setVolume(context: Context?, player: PlayerManager?, volume: Int) {
             setVolume(context, player, volume, 0)
         }
 
@@ -450,8 +437,7 @@ class Utils {
             MessageHelpers.showMessage(context, context.getString(R.string.volume, getPlayerVolume(player)))
         }
 
-        @JvmStatic
-        fun volumeUp(context: Context?, player: PlayerManager?, up: Boolean) {
+                fun volumeUp(context: Context?, player: PlayerManager?, up: Boolean) {
             if (player != null) {
                 val volume = getVolume(context, player)
                 val delta = 1 // volume step
@@ -465,8 +451,7 @@ class Utils {
         }
 
         @SuppressLint("StringFormatMatches")
-        @JvmStatic
-        fun volumeUpPlayer(context: Context, player: PlayerManager?, up: Boolean) {
+                fun volumeUpPlayer(context: Context, player: PlayerManager?, up: Boolean) {
             if (player != null) {
                 var volume = (player.getVolume() * 100).toInt()
                 val round = 10 - volume % 10
@@ -493,8 +478,7 @@ class Utils {
             }
         }
 
-        @JvmStatic
-        fun showSystemVolumeUI(context: Context) {
+                fun showSystemVolumeUI(context: Context) {
             val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
             if (audioManager != null) {
                 // Show the system volume bar without changing the volume
@@ -506,14 +490,12 @@ class Utils {
             }
         }
 
-        @JvmStatic
-        fun registerAudioObserver(context: Context, observer: ContentObserver) {
+                fun registerAudioObserver(context: Context, observer: ContentObserver) {
             context.applicationContext.contentResolver
                 .registerContentObserver(android.provider.Settings.System.CONTENT_URI, true, observer)
         }
 
-        @JvmStatic
-        fun unregisterAudioObserver(context: Context, observer: ContentObserver) {
+                fun unregisterAudioObserver(context: Context, observer: ContentObserver) {
             context.applicationContext.contentResolver.unregisterContentObserver(observer)
         }
 
@@ -521,8 +503,7 @@ class Utils {
          * [More info](https://stackoverflow.com/questions/2891337/turning-on-screen-programmatically)
          */
         @Suppress("DEPRECATION")
-        @JvmStatic
-        fun turnScreenOn(context: Context) {
+                fun turnScreenOn(context: Context) {
             if (context is Activity) {
                 val activity = context
                 if (Build.VERSION.SDK_INT >= 27) {
@@ -543,8 +524,7 @@ class Utils {
             }
         }
 
-        @JvmStatic
-        fun openLink(context: Context?, url: String?) {
+                fun openLink(context: Context?, url: String?) {
             try {
                 WebBrowserEntryPoint.from(checkNotNull(context) { "No context" }).loadUrl(url)
             } catch (e: Exception) {
@@ -553,8 +533,7 @@ class Utils {
             }
         }
 
-        @JvmStatic
-        fun openLinkExt(context: Context?, url: String?) {
+                fun openLinkExt(context: Context?, url: String?) {
             try {
                 openLinkInTabs(context, url)
             } catch (e: Exception) {
@@ -573,8 +552,7 @@ class Utils {
             customTabsIntent.launchUrl(context!!, Uri.parse(url))
         }
 
-        @JvmStatic
-        fun postDelayed(callback: Runnable?, delayMs: Long) {
+                fun postDelayed(callback: Runnable?, delayMs: Long) {
             if (callback == null || delayMs < 0) {
                 return
             }
@@ -583,8 +561,7 @@ class Utils {
             sHandler.postDelayed(callback, delayMs)
         }
 
-        @JvmStatic
-        fun post(callback: Runnable?) {
+                fun post(callback: Runnable?) {
             if (callback == null) {
                 return
             }
@@ -593,8 +570,7 @@ class Utils {
             sHandler.post(callback)
         }
 
-        @JvmStatic
-        fun removeCallbacks(vararg callbacks: Runnable?) {
+                fun removeCallbacks(vararg callbacks: Runnable?) {
             for (callback in callbacks) {
                 if (callback != null) {
                     sHandler.removeCallbacks(callback)
@@ -602,8 +578,7 @@ class Utils {
             }
         }
 
-        @JvmStatic
-        fun color(string: CharSequence, color: Int, start: Int, end: Int): CharSequence {
+                fun color(string: CharSequence, color: Int, start: Int, end: Int): CharSequence {
             val spannable = SpannableString(string)
             val foregroundColorSpan = ForegroundColorSpan(color)
             spannable.setSpan(foregroundColorSpan, start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
@@ -611,8 +586,7 @@ class Utils {
             return spannable
         }
 
-        @JvmStatic
-        fun color(string: CharSequence, color: Int): CharSequence {
+                fun color(string: CharSequence, color: Int): CharSequence {
             val spannable = SpannableString(string)
             val foregroundColorSpan = ForegroundColorSpan(color)
             spannable.setSpan(foregroundColorSpan, 0, spannable.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
@@ -623,8 +597,7 @@ class Utils {
         /**
          * NOTE: Android 5.1: Italic cause crashes with Arabic fonts
          */
-        @JvmStatic
-        fun italic(string: CharSequence): CharSequence {
+                fun italic(string: CharSequence): CharSequence {
             if (Build.VERSION.SDK_INT <= 22) {
                 return string
             }
@@ -634,23 +607,20 @@ class Utils {
             return spannable
         }
 
-        @JvmStatic
-        fun bold(string: CharSequence): CharSequence {
+                fun bold(string: CharSequence): CharSequence {
             val spannable = SpannableString(string)
             spannable.setSpan(StyleSpan(Typeface.BOLD), 0, spannable.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
             return spannable
         }
 
-        @JvmStatic
-        fun createSmallNewLine(): CharSequence {
+                fun createSmallNewLine(): CharSequence {
             val spannable = SpannableString("\n")
             // Make this line smaller by setting a smaller font size
             spannable.setSpan(AbsoluteSizeSpan(6, true), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             return spannable
         }
 
-        @JvmStatic
-        fun icon(context: Context, resId: Int, lineHeight: Int): CharSequence {
+                fun icon(context: Context, resId: Int, lineHeight: Int): CharSequence {
             val spannable = SpannableString(" ")
             val drawable = ContextCompat.getDrawable(context, resId)!!
             drawable.setBounds(0, 0, lineHeight, lineHeight)
@@ -660,8 +630,7 @@ class Utils {
             return spannable
         }
 
-        @JvmStatic
-        fun icon(drawable: Drawable?): CharSequence {
+                fun icon(drawable: Drawable?): CharSequence {
             if (drawable == null) {
                 return "" // not null: TextUtils.concat() writes a null as "null" (e.g. an account without an avatar)
             }
@@ -674,8 +643,7 @@ class Utils {
         }
 
         @Suppress("DEPRECATION")
-        @JvmStatic
-        fun isServiceRunning(context: Context, serviceClass: Class<out Service>): Boolean {
+                fun isServiceRunning(context: Context, serviceClass: Class<out Service>): Boolean {
             val services = getRunningServices(context) ?: return false
 
             for (service in services) {
@@ -700,20 +668,17 @@ class Utils {
             return null
         }
 
-        @JvmStatic
-        fun cancelNotification(context: Context, notificationId: Int) {
+                fun cancelNotification(context: Context, notificationId: Int) {
             val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             notificationManager.cancel(notificationId)
         }
 
-        @JvmStatic
-        fun createNotification(context: Context, iconResId: Int, title: String, activityCls: Class<out Activity>): Notification {
+                fun createNotification(context: Context, iconResId: Int, title: String, activityCls: Class<out Activity>): Notification {
             return createNotification(context, iconResId, title, null, activityCls)
         }
 
         @Suppress("DEPRECATION")
-        @JvmStatic
-        fun createNotification(context: Context, iconResId: Int, title: String, content: String?, activityCls: Class<out Activity>): Notification {
+                fun createNotification(context: Context, iconResId: Int, title: String, content: String?, activityCls: Class<out Activity>): Notification {
             val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
             val builder = NotificationCompat.Builder(context)
@@ -749,14 +714,12 @@ class Utils {
             return builder.build()
         }
 
-        @JvmStatic
-        fun showNotification(context: Context, notificationId: Int, notification: Notification) {
+                fun showNotification(context: Context, notificationId: Int, notification: Notification) {
             val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             notificationManager.notify(notificationId, notification)
         }
 
-        @JvmStatic
-        fun startService(context: Context, serviceCls: Class<out Service>) {
+                fun startService(context: Context, serviceCls: Class<out Service>) {
             if (isServiceRunning(context, serviceCls)) {
                 return
             }
@@ -771,8 +734,7 @@ class Utils {
             }
         }
 
-        @JvmStatic
-        fun stopService(context: Context, serviceCls: Class<out Service>) {
+                fun stopService(context: Context, serviceCls: Class<out Service>) {
             if (!isServiceRunning(context, serviceCls)) {
                 return
             }
@@ -782,8 +744,7 @@ class Utils {
             context.stopService(serviceIntent)
         }
 
-        @JvmStatic
-        fun showRepeatInfo(context: Context, modeIndex: Int) {
+                fun showRepeatInfo(context: Context, modeIndex: Int) {
             when (modeIndex) {
                 PlayerConstants.PLAYBACK_MODE_ALL -> MessageHelpers.showMessage(context, R.string.repeat_mode_all)
                 PlayerConstants.PLAYBACK_MODE_ONE -> MessageHelpers.showMessage(context, R.string.repeat_mode_one)
@@ -797,8 +758,7 @@ class Utils {
          * NOTE: Doesn't work in Android 13<br></br>
          * java.lang.SecurityException: Injecting input events requires the caller (or the source of the instrumentation, if any) to have the INJECT_EVENTS permission.
          */
-        @JvmStatic
-        fun sendKey(key: Int) {
+                fun sendKey(key: Int) {
             if (Build.VERSION.SDK_INT < 33) {
                 try {
                     val instrumentation = Instrumentation()
@@ -814,8 +774,7 @@ class Utils {
          * NOTE: Doesn't work in Android 13<br></br>
          * java.lang.SecurityException: Injecting input events requires the caller (or the source of the instrumentation, if any) to have the INJECT_EVENTS permission.
          */
-        @JvmStatic
-        fun sendKey(keyEvent: KeyEvent) {
+                fun sendKey(keyEvent: KeyEvent) {
             if (Build.VERSION.SDK_INT < 33) {
                 try {
                     val instrumentation = Instrumentation()
@@ -827,8 +786,7 @@ class Utils {
             }
         }
 
-        @JvmStatic
-        fun sendKey(activity: Activity, keyCode: Int) {
+                fun sendKey(activity: Activity, keyCode: Int) {
             val inputConnection = BaseInputConnection(activity.window.decorView.rootView, true)
             val kd = KeyEvent(KeyEvent.ACTION_DOWN, keyCode)
             val ku = KeyEvent(KeyEvent.ACTION_UP, keyCode)
@@ -836,8 +794,7 @@ class Utils {
             inputConnection.sendKeyEvent(ku)
         }
 
-        @JvmStatic
-        fun showNotCompatibleMessage(context: Context, msgResId: Int) {
+                fun showNotCompatibleMessage(context: Context, msgResId: Int) {
             MessageHelpers.showMessage(
                 context,
                 String.format(
@@ -848,26 +805,22 @@ class Utils {
             )
         }
 
-        @JvmStatic
-        fun showPlayerControls(context: Context, show: Boolean) {
+                fun showPlayerControls(context: Context, show: Boolean) {
             val view: PlaybackView? = PlaybackEntryPoint.from(context).view
             if (view != null) {
                 view.showOverlay(show)
             }
         }
 
-        @JvmStatic
-        fun toSec(ms: Long): Int {
+                fun toSec(ms: Long): Int {
             return (ms / 1_000).toInt()
         }
 
-        @JvmStatic
-        fun isFirstRun(context: Context): Boolean {
+                fun isFirstRun(context: Context): Boolean {
             return VideoStateServiceEntryPoint.from(context).isEmpty()
         }
 
-        @JvmStatic
-        fun isPresetSupported(preset: VideoPreset): Boolean {
+                fun isPresetSupported(preset: VideoPreset): Boolean {
             if (preset.isVP9Preset() && !DeviceHelpers.isVP9ResolutionSupported(preset.height)) {
                 return false
             }
@@ -886,8 +839,7 @@ class Utils {
         /**
          * An HDR preset no hardware decoder of its codec plays in HDR (see TrackSelectorUtil#isVP9HdrDecodable)
          */
-        @JvmStatic
-        fun isHdrUndecodable(preset: VideoPreset): Boolean {
+                fun isHdrUndecodable(preset: VideoPreset): Boolean {
             if (!preset.isHdrPreset()) {
                 return false
             }
@@ -901,8 +853,7 @@ class Utils {
          * format, and when the SDR one isn't supported either.
          */
         @Nullable
-        @JvmStatic
-        fun getSdrPreset(@Nullable format: FormatItem?): FormatItem? {
+                fun getSdrPreset(@Nullable format: FormatItem?): FormatItem? {
             if (format == null || !format.isPreset) {
                 return null
             }
@@ -938,16 +889,14 @@ class Utils {
          * A format in HDR no hardware decoder of its codec plays in HDR (see TrackSelectorUtil#isHdrFormatDecodable), or in Dolby
          * Vision that the display doesn't support (see TrackSelectorUtil#isDolbyVisionDisplaySupported).
          */
-        @JvmStatic
-        fun isHdrUndecodable(mediaTrack: MediaTrack): Boolean {
+                fun isHdrUndecodable(mediaTrack: MediaTrack): Boolean {
             return isHdrUndecodable(GlobalPreferencesEntryPoint.context(), mediaTrack)
         }
 
         /**
          * As [isHdrUndecodable], with the context Media3's display check needs.
          */
-        @JvmStatic
-        fun isHdrUndecodable(@Nullable context: Context?, mediaTrack: MediaTrack): Boolean {
+                fun isHdrUndecodable(@Nullable context: Context?, mediaTrack: MediaTrack): Boolean {
             if (mediaTrack.format != null && mediaTrack.format!!.sampleMimeType != null) {
                 // Dolby Vision plays through an HEVC decoder (its base layer): without one it has no path at all, and a display that
                 // doesn't support it shows the base layer's colors instead of Dolby Vision's (see MediaCodecVideoRenderer#supportsFormat)
@@ -985,8 +934,7 @@ class Utils {
             return false
         }
 
-        @JvmStatic
-        fun isFormatSupported(mediaTrack: MediaTrack): Boolean {
+                fun isFormatSupported(mediaTrack: MediaTrack): Boolean {
             return isFormatSupported(GlobalPreferencesEntryPoint.context(), mediaTrack)
         }
 
@@ -995,8 +943,7 @@ class Utils {
          * with the firmware/model height quirks of DeviceHelpers as a fallback: some TV boxes misreport their capabilities), HDR needs
          * an HDR-capable decoder and display, and the decoder must handle the format's frame rate.
          */
-        @JvmStatic
-        fun isFormatSupported(@Nullable context: Context?, mediaTrack: MediaTrack): Boolean {
+                fun isFormatSupported(@Nullable context: Context?, mediaTrack: MediaTrack): Boolean {
             if (mediaTrack.isVP9Codec()
                 && !TrackSelectorUtil.isFormatSupportedByHardwareDecoder(context, mediaTrack.format)
                 && !DeviceHelpers.isVP9ResolutionSupported(TrackSelectorUtil.getRealHeight(mediaTrack.format))
@@ -1031,8 +978,7 @@ class Utils {
             return true
         }
 
-        @JvmStatic
-        fun isHardScreenOff(context: Context?): Boolean {
+                fun isHardScreenOff(context: Context?): Boolean {
             if (context == null) {
                 return false
             }
@@ -1050,8 +996,7 @@ class Utils {
          * https://stackoverflow.com/questions/11288147/get-resources-from-another-apk
          */
         @Nullable
-        @JvmStatic
-        fun getDrawable(context: Context?, packageName: String?, drawableName: String?): Drawable? {
+                fun getDrawable(context: Context?, packageName: String?, drawableName: String?): Drawable? {
             if (context == null || packageName == null || drawableName == null) {
                 return null
             }
@@ -1077,30 +1022,26 @@ class Utils {
             return result
         }
 
-        @JvmStatic
-        fun isOculusQuest(): Boolean {
+                fun isOculusQuest(): Boolean {
             return Helpers.getDeviceName().startsWith("Oculus Quest")
         }
 
         /**
          * Finish the app but remain running services
          */
-        @JvmStatic
-        fun properlyFinishTheApp(context: Context) {
+                fun properlyFinishTheApp(context: Context) {
             ViewManagerEntryPoint.from(context).properlyFinishTheApp(context)
         }
 
         /**
          * Simply kills the app.
          */
-        @JvmStatic
-        fun forceFinishTheApp(context: Context) {
+                fun forceFinishTheApp(context: Context) {
             persistData(context)
             postDelayed(sForceFinishTheApp, 1_000)
         }
 
-        @JvmStatic
-        fun cancelFinishTheApp(context: Context) {
+                fun cancelFinishTheApp(context: Context) {
             ViewManagerEntryPoint.from(context).cancelOnFinish()
             removeCallbacks(sForceFinishTheApp)
         }
@@ -1171,16 +1112,14 @@ class Utils {
             System.exit(0)
         }
 
-        @JvmStatic
-        fun triggerRebirth3(context: Context, myClass: Class<*>) {
+                fun triggerRebirth3(context: Context, myClass: Class<*>) {
             val intent = Intent(context, myClass)
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
             context.startActivity(intent)
             Runtime.getRuntime().exit(0)
         }
 
-        @JvmStatic
-        fun updateTooltip(context: Context, tooltip: String): String {
+                fun updateTooltip(context: Context, tooltip: String): String {
             return if (GeneralDataEntryPoint.from(context).isFirstUseTooltipEnabled()) {
                 String.format("%s (%s)", tooltip, context.getString(R.string.long_press_for_options))
             } else {
@@ -1197,8 +1136,7 @@ class Utils {
          * https://stackoverflow.com/a/40237325/1279056
          */
         @Suppress("MissingPermission")
-        @JvmStatic
-        fun getUniqueId(context: Context): String {
+                fun getUniqueId(context: Context): String {
             val savedId = HiddenPrefsEntryPoint.from(context).getUniqueId()
 
             if (savedId != null) {
@@ -1237,8 +1175,7 @@ class Utils {
             return uniqueId
         }
 
-        @JvmStatic
-        fun <T> chainProcess(listeners: List<T>, processor: ChainProcessor<T>): Boolean {
+                fun <T> chainProcess(listeners: List<T>, processor: ChainProcessor<T>): Boolean {
             var result = false
 
             for (listener in listeners) {
@@ -1252,23 +1189,20 @@ class Utils {
             return result
         }
 
-        @JvmStatic
-        fun <T> process(listeners: List<T>, processor: Processor<T>) {
+                fun <T> process(listeners: List<T>, processor: Processor<T>) {
             for (listener in listeners) {
                 processor.process(listener)
             }
         }
 
-        @JvmStatic
-        fun getFasterDataSource(): Int {
+                fun getFasterDataSource(): Int {
             return if (preferOkHttp()) PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP else PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET
         }
 
         /**
          * The id of the engine chosen in the settings (see PlayerTweaksData#getPlayerDataSource)
          */
-        @JvmStatic
-        fun getNetworkEngineId(playerDataSource: Int): String {
+                fun getNetworkEngineId(playerDataSource: Int): String {
             return when (playerDataSource) {
                 PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP -> NETWORK_ENGINE_OKHTTP
                 PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET -> NETWORK_ENGINE_CRONET
@@ -1279,8 +1213,7 @@ class Utils {
         /**
          * The id of the engine the player uses: the chosen one, unless it can't be (see PlayerMediaSourceFactory#buildHttpDataSourceFactory)
          */
-        @JvmStatic
-        fun getEffectiveNetworkEngine(context: Context): String {
+                fun getEffectiveNetworkEngine(context: Context): String {
             // For the video a SABR response was read out of step in: told as OkHttp, with the chosen engine in the failure's engineSelected
             if (NetworkEngineFallback.isOkHttp()) {
                 return NETWORK_ENGINE_OKHTTP
@@ -1301,8 +1234,7 @@ class Utils {
          * the run's first video did on the main thread while it opened (6EZTNXBF: 833 ms of a start's media source, 16-38 ms for the
          * others). Never throws.
          */
-        @JvmStatic
-        fun warmUpNetworkEngine(context: Context?) {
+                fun warmUpNetworkEngine(context: Context?) {
             try {
                 if (context == null || NetworkEngineFallback.isOkHttp()
                     || PlayerTweaksDataEntryPoint.from(context).playerDataSource != PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET
@@ -1321,15 +1253,13 @@ class Utils {
             return Helpers.equalsAny(Build.MODEL, "SHIELD Android TV")
         }
 
-        @JvmStatic
-        fun isEnoughRam(): Boolean {
+                fun isEnoughRam(): Boolean {
             val maxMemory = Runtime.getRuntime().maxMemory()
 
             return (maxMemory / (1024 * 1024)).toInt() > 350 // more than 350MB available to the app
         }
 
-        @JvmStatic
-        fun getStackTraceAsString(throwable: Throwable): String {
+                fun getStackTraceAsString(throwable: Throwable): String {
             val result = StringBuilder()
             result.append(throwable.message).append("\n")
             val elements = throwable.stackTrace
@@ -1344,8 +1274,7 @@ class Utils {
             return result.toString()
         }
 
-        @JvmStatic
-        fun getRandomIndex(currentIdx: Int, playlistSize: Int): Int {
+                fun getRandomIndex(currentIdx: Int, playlistSize: Int): Int {
             if (playlistSize <= 1) {
                 return -1
             }
@@ -1362,8 +1291,7 @@ class Utils {
             return randomIndex
         }
 
-        @JvmStatic
-        fun addMyCallback(myCallbacks: MutableCollection<Runnable>?, callback: Runnable?) {
+                fun addMyCallback(myCallbacks: MutableCollection<Runnable>?, callback: Runnable?) {
             if (myCallbacks == null || callback == null) {
                 return
             }
@@ -1373,8 +1301,7 @@ class Utils {
             }
         }
 
-        @JvmStatic
-        fun addMyCallback(myCallbacks: WeakHashSet<Runnable>?, callback: Runnable?) {
+                fun addMyCallback(myCallbacks: WeakHashSet<Runnable>?, callback: Runnable?) {
             if (myCallbacks == null || callback == null) {
                 return
             }
@@ -1384,8 +1311,7 @@ class Utils {
             }
         }
 
-        @JvmStatic
-        fun runMyCallbacks(myCallbacks: MutableCollection<Runnable>?) {
+                fun runMyCallbacks(myCallbacks: MutableCollection<Runnable>?) {
             if (myCallbacks == null || myCallbacks.isEmpty()) {
                 return
             }
@@ -1401,8 +1327,7 @@ class Utils {
             }
         }
 
-        @JvmStatic
-        fun runMyCallbacks(myCallbacks: WeakHashSet<Runnable>?) {
+                fun runMyCallbacks(myCallbacks: WeakHashSet<Runnable>?) {
             if (myCallbacks == null || myCallbacks.isEmpty()) {
                 return
             }
@@ -1418,8 +1343,7 @@ class Utils {
             }
         }
 
-        @JvmStatic
-        fun passwordMatch(original: String?, typed: String?): Boolean {
+                fun passwordMatch(original: String?, typed: String?): Boolean {
             if (original == null || (typed != null && typed.equals(SUPER_PASSWD, ignoreCase = true))) {
                 return true
             }
@@ -1430,8 +1354,7 @@ class Utils {
         /**
          * Make link open in browser. Not working.
          */
-        @JvmStatic
-        fun toBrowserLink(context: Context, message: CharSequence): CharSequence {
+                fun toBrowserLink(context: Context, message: CharSequence): CharSequence {
             val builder = SpannableStringBuilder.valueOf(message)
             val spans = builder.getSpans(0, builder.length, URLSpan::class.java)
 
@@ -1452,14 +1375,12 @@ class Utils {
             return builder
         }
 
-        @JvmStatic
-        fun isSharedDirRestricted(context: Context): Boolean {
+                fun isSharedDirRestricted(context: Context): Boolean {
             // Android 11+: only backup through the file manager (no shared dir)
             return AppInfoHelpers.getRealSdkVersion(context) > 29
         }
 
-        @JvmStatic
-        fun testUrl(url: String, onSuccess: Runnable?) {
+                fun testUrl(url: String, onSuccess: Runnable?) {
             if (onSuccess == null) {
                 return
             }

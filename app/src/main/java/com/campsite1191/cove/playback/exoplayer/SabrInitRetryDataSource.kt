@@ -492,17 +492,14 @@ class SabrInitRetryDataSource private constructor(
         @Volatile
         private var cutsOffUntilMs = 0L
 
-        @JvmStatic
-        fun wrap(factory: DataSource.Factory): DataSource.Factory =
+                fun wrap(factory: DataSource.Factory): DataSource.Factory =
             DataSource.Factory { SabrInitRetryDataSource(factory, FIRST_TRY_MS) }
 
-        @JvmStatic
-        @VisibleForTesting
+                @VisibleForTesting
         fun create(factory: DataSource.Factory, firstTryMs: Long): DataSource =
             SabrInitRetryDataSource(factory, firstTryMs)
 
-        @JvmStatic
-        @VisibleForTesting
+                @VisibleForTesting
         fun resetCutsOff() {
             cutsOffUntilMs = 0
         }

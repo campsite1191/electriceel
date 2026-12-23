@@ -7,4 +7,4 @@ package com.campsite1191.cove.playback.exoplayer.other
  *
  * @property timeUs In the subtitle's own time, as its cues' times are.
  */
-class WordTimeSpan(@JvmField val timeUs: Long)
+class WordTimeSpan(val timeUs: Long)

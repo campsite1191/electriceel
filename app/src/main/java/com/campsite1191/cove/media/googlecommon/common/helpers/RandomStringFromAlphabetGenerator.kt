@@ -19,8 +19,7 @@ object RandomStringFromAlphabetGenerator {
      * @param random   [Random] (or better [SecureRandom]) used for generating the random string
      * @return a random string of the requested length made of only characters from the provided alphabet
      */
-    @JvmStatic
-    fun generate(alphabet: String, length: Int, random: Random): String {
+        fun generate(alphabet: String, length: Int, random: Random): String {
         val stringBuilder = StringBuilder(length)
         for (i in 0 until length) {
             stringBuilder.append(alphabet[random.nextInt(alphabet.length)])
@@ -49,12 +48,10 @@ object RandomStringFromAlphabetGenerator {
      * @param length the length of the returned string (greater than 0)
      * @return a random string of the requested length made of only characters from the provided alphabet
      */
-    @JvmStatic
-    fun generate(length: Int): String = generate(CONTENT_PLAYBACK_NONCE_ALPHABET, length, Helpers.getRandom())
+        fun generate(length: Int): String = generate(CONTENT_PLAYBACK_NONCE_ALPHABET, length, Helpers.getRandom())
 
     /**
      * New YT implementation of CPN
      */
-    @JvmStatic
-    fun generate2(length: Int): String = generate(CONTENT_PLAYBACK_NONCE_ALPHABET, length)
+        fun generate2(length: Int): String = generate(CONTENT_PLAYBACK_NONCE_ALPHABET, length)
 }

@@ -192,8 +192,7 @@ class YouTubeMediaFormat : MediaFormat {
     override val formatType: Int get() = mFormatType
 
     companion object {
-        @JvmStatic
-        fun from(format: AdaptiveVideoFormat): MediaFormat {
+                fun from(format: AdaptiveVideoFormat): MediaFormat {
             val mediaFormat = createBaseFormat(format)
 
             mediaFormat.mFormatType = if (format.isBroken()) MediaFormat.FORMAT_TYPE_SABR else MediaFormat.FORMAT_TYPE_DASH
@@ -211,8 +210,7 @@ class YouTubeMediaFormat : MediaFormat {
             return mediaFormat
         }
 
-        @JvmStatic
-        fun from(format: RegularVideoFormat): MediaFormat {
+                fun from(format: RegularVideoFormat): MediaFormat {
             val mediaFormat = createBaseFormat(format)
 
             mediaFormat.mFormatType = MediaFormat.FORMAT_TYPE_REGULAR

@@ -6,8 +6,7 @@ import java.io.InputStream
 
 open class UrlQueryStringFactory {
     companion object {
-        @JvmStatic
-        fun parse(url: Uri?): UrlQueryString {
+                fun parse(url: Uri?): UrlQueryString {
             if (url == null) {
                 return unsafeNull()
             }
@@ -15,8 +14,7 @@ open class UrlQueryStringFactory {
             return parse(url.toString())
         }
 
-        @JvmStatic
-        fun parse(urlContent: InputStream?): UrlQueryString {
+                fun parse(urlContent: InputStream?): UrlQueryString {
             return parse(Helpers.toString(urlContent))
         }
 
@@ -36,8 +34,7 @@ open class UrlQueryStringFactory {
         //    return NullQueryString.parse(url);
         // }
 
-        @JvmStatic
-        fun parse(url: String?): UrlQueryString {
+                fun parse(url: String?): UrlQueryString {
             return CombinedQueryString.parse(url)
         }
 

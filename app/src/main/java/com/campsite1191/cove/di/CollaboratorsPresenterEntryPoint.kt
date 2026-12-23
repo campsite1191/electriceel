@@ -18,8 +18,7 @@ interface CollaboratorsPresenterEntryPoint {
     fun collaboratorsPresenter(): CollaboratorsPresenter
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): CollaboratorsPresenter =
+                fun from(context: Context?): CollaboratorsPresenter =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, CollaboratorsPresenterEntryPoint::class.java
             )

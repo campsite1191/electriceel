@@ -63,8 +63,7 @@ class CompactInfo {
          * A part of the line with its date prefix gone ("Published on Oct 7, 2026" becomes "Oct 7, 2026"):
          * the player's line shows the day alone
          */
-        @JvmStatic
-        fun withoutDatePrefix(part: String): String {
+                fun withoutDatePrefix(part: String): String {
             val lower = part.lowercase(Locale.ROOT)
 
             for (prefix in arrayOf("published on ", "uploaded on ")) {
@@ -76,8 +75,7 @@ class CompactInfo {
             return part
         }
 
-        @JvmStatic
-        fun compact(info: CharSequence?): CharSequence? {
+                fun compact(info: CharSequence?): CharSequence? {
             return compact(info, System.currentTimeMillis())
         }
 
@@ -85,13 +83,11 @@ class CompactInfo {
          * The part as its full age ("12 years ago", "Premieres in 3 days"), where [compact] gives the short one
          * ("12y"): the same dates and prefixes. A part that isn't a date is left as it is.
          */
-        @JvmStatic
-        fun fullAge(info: CharSequence?): CharSequence? {
+                fun fullAge(info: CharSequence?): CharSequence? {
             return fullAge(info, System.currentTimeMillis())
         }
 
-        @JvmStatic
-        fun fullAge(info: CharSequence?, nowMs: Long): CharSequence? {
+                fun fullAge(info: CharSequence?, nowMs: Long): CharSequence? {
             if (TextUtils.isEmpty(info)) {
                 return info
             }
@@ -146,8 +142,7 @@ class CompactInfo {
         /**
          * A part of the line is an age or a date (e.g. "9 hours ago", "Published on Oct 7, 2026")
          */
-        @JvmStatic
-        fun hasAge(info: CharSequence?): Boolean {
+                fun hasAge(info: CharSequence?): Boolean {
             if (TextUtils.isEmpty(info)) {
                 return false
             }
@@ -167,8 +162,7 @@ class CompactInfo {
          * A part of the line is the date of a live stream that ended (e.g. "Streamed 2 days ago", "Streamed live on Oct 6, 2026").
          * A name that starts with the word isn't one (e.g. a channel).
          */
-        @JvmStatic
-        fun isStreamed(info: CharSequence?): Boolean {
+                fun isStreamed(info: CharSequence?): Boolean {
             return getStreamedPart(info) != null
         }
 
@@ -176,8 +170,7 @@ class CompactInfo {
          * The line without the words that make the date a stream's ("Streamed 2 days ago" becomes "2 days ago"), for the "Streamed" marker
          * that says it instead (see CardText). The other parts keep their styles.
          */
-        @JvmStatic
-        fun removeStreamed(info: CharSequence?): CharSequence? {
+                fun removeStreamed(info: CharSequence?): CharSequence? {
             val part = getStreamedPart(info) ?: return info
             val text = info?.toString() ?: return info
 
@@ -230,8 +223,7 @@ class CompactInfo {
         /**
          * Each part of the line between the bullets is shortened by itself. The other parts keep their styles (e.g. a red LIVE).
          */
-        @JvmStatic
-        fun compact(info: CharSequence?, nowMs: Long): CharSequence? {
+                fun compact(info: CharSequence?, nowMs: Long): CharSequence? {
             if (TextUtils.isEmpty(info)) {
                 return info
             }
@@ -465,8 +457,7 @@ class CompactInfo {
          * @param hasTime a date alone counts in whole days. Today's counts from midnight (e.g. "9h" at 9 AM): its hour isn't known.
          * @return e.g. "9h" or "in 3d" for a date to come
          */
-        @JvmStatic
-        fun getAge(timeMs: Long, nowMs: Long, hasTime: Boolean): String {
+                fun getAge(timeMs: Long, nowMs: Long, hasTime: Boolean): String {
             val isFuture = timeMs > nowMs
             val ageMs = Math.abs(nowMs - timeMs)
             val days = if (hasTime) -1L else getDayDistance(timeMs, nowMs)

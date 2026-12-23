@@ -74,13 +74,11 @@ class PlaybackMediaSessionService : MediaSessionService() {
         private var pendingCallback: MediaSession.Callback? = null
         private var pendingPlayer: Player? = null
 
-        @JvmStatic
-        fun getSessionInstance(): MediaSession? {
+                fun getSessionInstance(): MediaSession? {
             return synchronized(LOCK) { instance?.session }
         }
 
-        @JvmStatic
-        fun setCallback(callback: MediaSession.Callback?) {
+                fun setCallback(callback: MediaSession.Callback?) {
             synchronized(LOCK) {
                 val service = instance
 
@@ -92,8 +90,7 @@ class PlaybackMediaSessionService : MediaSessionService() {
             }
         }
 
-        @JvmStatic
-        fun clearCallback(callback: MediaSession.Callback?) {
+                fun clearCallback(callback: MediaSession.Callback?) {
             synchronized(LOCK) {
                 if (pendingCallback === callback) {
                     pendingCallback = null
@@ -107,8 +104,7 @@ class PlaybackMediaSessionService : MediaSessionService() {
             }
         }
 
-        @JvmStatic
-        fun setPlayer(player: Player) {
+                fun setPlayer(player: Player) {
             synchronized(LOCK) {
                 val service = instance
 
@@ -125,8 +121,7 @@ class PlaybackMediaSessionService : MediaSessionService() {
          * process keeps the statics otherwise).
          */
         @VisibleForTesting
-        @JvmStatic
-        internal fun resetForTests() {
+                internal fun resetForTests() {
             synchronized(LOCK) {
                 instance?.sessionHolder?.release()
                 instance = null

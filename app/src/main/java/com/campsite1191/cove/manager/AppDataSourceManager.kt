@@ -143,8 +143,7 @@ class AppDataSourceManager private constructor() {
     companion object {
         private var sInstance: AppDataSourceManager? = null
 
-        @JvmStatic
-        fun instance(): AppDataSourceManager {
+                fun instance(): AppDataSourceManager {
             var instance = sInstance
 
             if (instance == null) {

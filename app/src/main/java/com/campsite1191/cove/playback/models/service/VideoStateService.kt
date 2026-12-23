@@ -272,20 +272,15 @@ class VideoStateService @Inject constructor(private val mPrefs: AppPrefs) : Prof
     }
 
     class State {
-        @JvmField
-        val video: Video?
+                val video: Video?
 
-        @JvmField
-        val positionMs: Long
+                val positionMs: Long
 
-        @JvmField
-        val durationMs: Long
+                val durationMs: Long
 
-        @JvmField
-        val speed: Float
+                val speed: Float
 
-        @JvmField
-        val timestamp: Long = System.currentTimeMillis()
+                val timestamp: Long = System.currentTimeMillis()
 
         constructor(video: Video?, positionMs: Long) : this(video, positionMs, -1)
 
@@ -317,8 +312,7 @@ class VideoStateService @Inject constructor(private val mPrefs: AppPrefs) : Prof
         companion object {
             internal const val DELIM = "&sf;"
 
-            @JvmStatic
-            fun from(spec: String?): State? {
+                        fun from(spec: String?): State? {
                 if (spec == null) {
                     return null
                 }

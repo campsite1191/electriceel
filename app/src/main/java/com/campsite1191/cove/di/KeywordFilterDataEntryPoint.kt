@@ -18,8 +18,7 @@ interface KeywordFilterDataEntryPoint {
     fun keywordFilterData(): KeywordFilterData
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): KeywordFilterData =
+                fun from(context: Context?): KeywordFilterData =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, KeywordFilterDataEntryPoint::class.java
             )

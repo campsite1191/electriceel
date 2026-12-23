@@ -19,8 +19,7 @@ interface ViewManagerEntryPoint {
     fun viewManager(): ViewManager
 
     companion object {
-        @JvmStatic
-        fun from(context: Context): ViewManager =
+                fun from(context: Context): ViewManager =
             EntryPointAccessors.fromApplication(context.applicationContext, ViewManagerEntryPoint::class.java)
                 .viewManager()
     }

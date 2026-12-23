@@ -79,7 +79,7 @@ class CollaborationManager @Inject constructor(
     /**
      * What a channel search told about a name, and when
      */
-    class Answer(@JvmField val isChannel: Boolean, @JvmField val checkedMs: Long) {
+    class Answer(val isChannel: Boolean, val checkedMs: Long) {
         /**
          * A "not a channel" to search again. A channel stays one. The time is in the future when the clock was wrong then or now:
          * searched again too, rather than kept until then.
@@ -107,8 +107,8 @@ class CollaborationManager @Inject constructor(
      * What the names known so far tell about a card
      */
     class Verdict private constructor(
-        @JvmField val isCollaboration: Boolean?, // null while undecided
-        @JvmField val neededName: String? // the name to look up next while undecided
+        val isCollaboration: Boolean?, // null while undecided
+        val neededName: String? // the name to look up next while undecided
     ) {
         companion object {
             @JvmField
@@ -117,8 +117,7 @@ class CollaborationManager @Inject constructor(
             @JvmField
             val YES: Verdict = Verdict(true, null)
 
-            @JvmStatic
-            fun need(name: String): Verdict {
+                        fun need(name: String): Verdict {
                 return Verdict(null, name)
             }
         }
@@ -355,8 +354,7 @@ class CollaborationManager @Inject constructor(
         /**
          * The channel name on the card might be a collaboration's. Others are never looked up.
          */
-        @JvmStatic
-        fun isCandidate(author: String?): Boolean {
+                fun isCandidate(author: String?): Boolean {
             return author != null && author.contains(SEPARATOR)
         }
 
@@ -364,8 +362,7 @@ class CollaborationManager @Inject constructor(
          * The sides of each "and" of the channel name on the card, the names its channels might have
          * (e.g. "A", "B and C", "A and B" and "C" for "A and B and C")
          */
-        @JvmStatic
-        fun getChannelNames(author: String?): List<String> {
+                fun getChannelNames(author: String?): List<String> {
             val names = ArrayList<String>()
 
             if (author == null || !isCandidate(author)) {
@@ -395,8 +392,7 @@ class CollaborationManager @Inject constructor(
         /**
          * The same channel name, without case (see [.getKey])
          */
-        @JvmStatic
-        fun isSameName(name: String?, other: String?): Boolean {
+                fun isSameName(name: String?, other: String?): Boolean {
             return name != null && other != null && getKey(name) == getKey(other)
         }
 
@@ -404,8 +400,7 @@ class CollaborationManager @Inject constructor(
          * The other side of the "and" that has the channel on one side, e.g. "Jesser" for "Sidemen and Jesser" and "Sidemen"
          * @return null when no side is that channel
          */
-        @JvmStatic
-        fun getOtherChannelName(author: String?, channelName: String?): String? {
+                fun getOtherChannelName(author: String?, channelName: String?): String? {
             if (author == null || channelName == null || !isCandidate(author)) {
                 return null
             }
@@ -437,8 +432,7 @@ class CollaborationManager @Inject constructor(
          * itself and both sides of one of its "and"s are
          * @return the answer or, while undecided, the name to look up next
          */
-        @JvmStatic
-        fun judge(author: String?, check: NameCheck): Verdict {
+                fun judge(author: String?, check: NameCheck): Verdict {
             if (author == null || !isCandidate(author)) {
                 return Verdict.NO
             }
@@ -490,8 +484,7 @@ class CollaborationManager @Inject constructor(
         /**
          * A found channel is called exactly that, without case. The rest are only like it (e.g. "Jesser Gaming" for "Jesser").
          */
-        @JvmStatic
-        fun containsName(names: List<String>, name: String?): Boolean {
+                fun containsName(names: List<String>, name: String?): Boolean {
             val key = getKey(name)
 
             for (found in names) {
@@ -506,8 +499,7 @@ class CollaborationManager @Inject constructor(
         /**
          * Without case, and the spaces around. YouTube might put a no-break space inside.
          */
-        @JvmStatic
-        fun getKey(name: String?): String? {
+                fun getKey(name: String?): String? {
             return if (name != null) name.replace('\u00A0', ' ').trim().lowercase(Locale.ROOT) else null
         }
 
@@ -516,8 +508,7 @@ class CollaborationManager @Inject constructor(
          * before the answers had one: as old as can be, so its "not a channel" is searched again.<br></br>
          * A search done while the file was read is newer: an answer already there is kept.
          */
-        @JvmStatic
-        fun readNames(content: String, answers: MutableMap<String, Answer>) {
+                fun readNames(content: String, answers: MutableMap<String, Answer>) {
             for (line in content.split("\n")) {
                 val fields = line.split("\t")
 
@@ -533,8 +524,7 @@ class CollaborationManager @Inject constructor(
         /**
          * In the order of the map, so the least recently used stay first. The caller holds its lock.
          */
-        @JvmStatic
-        fun writeNames(answers: Map<String, Answer>): String {
+                fun writeNames(answers: Map<String, Answer>): String {
             val content = StringBuilder()
 
             for ((key, answer) in answers.entries) {

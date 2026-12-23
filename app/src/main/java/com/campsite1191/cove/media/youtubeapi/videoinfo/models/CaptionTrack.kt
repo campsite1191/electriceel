@@ -17,7 +17,7 @@ import kotlinx.serialization.encoding.Encoder
  */
 @Serializable(with = CaptionTrack.JsonSerializer2::class)
 open class CaptionTrack {
-    enum class CaptionFormat(@JvmField val formatName: String, @JvmField val codecs: String, @JvmField val mimeType: String) {
+    enum class CaptionFormat(val formatName: String, val codecs: String, val mimeType: String) {
         TTML("ttml", "stpp", "application/ttml+xml"),
         VTT("vtt", "wvtt", "text/vtt")
     }
@@ -32,8 +32,7 @@ open class CaptionTrack {
         /**
          * The name the player lists a caption track by: auto-generated ones end with the translate marker
          */
-        @JvmStatic
-        fun toName(name: String?, kind: String?): String? {
+                fun toName(name: String?, kind: String?): String? {
             return if (TYPE_ASR == kind && name != null) name + TranslatedCaptionTrack.TRANSLATE_MARKER else name
         }
     }

@@ -122,8 +122,7 @@ class EdgeFade(private val length: Int) : RecyclerView.ItemDecoration() {
         /**
          * Adds the fade to every list inside the view (once per list).
          */
-        @JvmStatic
-        fun attachAll(view: View, length: Int) {
+                fun attachAll(view: View, length: Int) {
             when (view) {
                 is RecyclerView -> {
                     if (view.getTag(R.id.edge_fade) == null) {

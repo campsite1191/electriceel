@@ -18,8 +18,7 @@ interface AccountSelectionEntryPoint {
     fun accountSelectionPresenter(): AccountSelectionPresenter
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): AccountSelectionPresenter =
+                fun from(context: Context?): AccountSelectionPresenter =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, AccountSelectionEntryPoint::class.java
             )

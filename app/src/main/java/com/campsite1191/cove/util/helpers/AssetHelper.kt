@@ -9,8 +9,7 @@ import java.util.Collections
 
 open class AssetHelper {
     companion object {
-        @JvmStatic
-        private fun appendNewLine(textStream: InputStream?): InputStream? {
+                private fun appendNewLine(textStream: InputStream?): InputStream? {
             val newLineStream = ByteArrayInputStream("\n".toByteArray())
             return Helpers.appendStream(textStream, newLineStream)
         }
@@ -18,13 +17,11 @@ open class AssetHelper {
         /**
          * Merge string assets. Silently add new line after each asset.
          */
-        @JvmStatic
-        fun getAssetMerged(ctx: Context, paths: List<String>?): InputStream? {
+                fun getAssetMerged(ctx: Context, paths: List<String>?): InputStream? {
             return getAssetMerged(ctx, paths, true)
         }
 
-        @JvmStatic
-        private fun getAssetMerged(ctx: Context, paths: List<String>?, newLine: Boolean): InputStream? {
+                private fun getAssetMerged(ctx: Context, paths: List<String>?, newLine: Boolean): InputStream? {
             if (paths == null) {
                 return null
             }
@@ -40,8 +37,7 @@ open class AssetHelper {
             return input
         }
 
-        @JvmStatic
-        fun getAsset(ctx: Context, fileName: String): InputStream? {
+                fun getAsset(ctx: Context, fileName: String): InputStream? {
             var input: InputStream? = null
             try {
                 input = ctx.assets.open(fileName)
@@ -51,39 +47,33 @@ open class AssetHelper {
             return input
         }
 
-        @JvmStatic
-        fun getAssetCSSFilesMerged(ctx: Context, dir: String): InputStream? {
+                fun getAssetCSSFilesMerged(ctx: Context, dir: String): InputStream? {
             val assetFiles = getAssetCSSFiles(ctx, dir)
             val assetMerged = getAssetMerged(ctx, assetFiles)
 
             return assetMerged
         }
 
-        @JvmStatic
-        fun getAssetJSFilesMerged(ctx: Context, dir: String): InputStream? {
+                fun getAssetJSFilesMerged(ctx: Context, dir: String): InputStream? {
             val assetFiles = getAssetJSFiles(ctx, dir)
             val assetMerged = getAssetMerged(ctx, assetFiles)
 
             return assetMerged
         }
 
-        @JvmStatic
-        private fun getAssetJSFiles(ctx: Context, dir: String): List<String> {
+                private fun getAssetJSFiles(ctx: Context, dir: String): List<String> {
             return getAssetFiles(ctx, dir, ".js")
         }
 
-        @JvmStatic
-        private fun getAssetCSSFiles(ctx: Context, dir: String): List<String> {
+                private fun getAssetCSSFiles(ctx: Context, dir: String): List<String> {
             return getAssetFiles(ctx, dir, ".css")
         }
 
-        @JvmStatic
-        fun getAssetFiles(ctx: Context, dir: String): List<String> {
+                fun getAssetFiles(ctx: Context, dir: String): List<String> {
             return getAssetFiles(ctx, dir, null)
         }
 
-        @JvmStatic
-        private fun getAssetFiles(ctx: Context, dir: String, endsWith: String?): List<String> {
+                private fun getAssetFiles(ctx: Context, dir: String, endsWith: String?): List<String> {
             var list: Array<String>? = null
             val result = ArrayList<String>()
             try {
@@ -109,8 +99,7 @@ open class AssetHelper {
             return result
         }
 
-        @JvmStatic
-        fun getAssetDirs(ctx: Context, root: String): List<String> {
+                fun getAssetDirs(ctx: Context, root: String): List<String> {
             var list: Array<String>? = null
             val result = ArrayList<String>()
             try {

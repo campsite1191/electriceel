@@ -19,8 +19,7 @@ interface VideoStateServiceEntryPoint {
     fun videoStateService(): VideoStateService
 
     companion object {
-        @JvmStatic
-        fun from(context: Context): VideoStateService =
+                fun from(context: Context): VideoStateService =
             EntryPointAccessors.fromApplication(context.applicationContext, VideoStateServiceEntryPoint::class.java)
                 .videoStateService()
     }

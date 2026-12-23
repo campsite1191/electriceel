@@ -12,8 +12,7 @@ class MediaFormatUtils {
         const val MIME_MP4_VIDEO = "video/mp4"
         private val CODECS_PATTERN = Pattern.compile(".*codecs=\\\"(.*)\\\"")
 
-        @JvmStatic
-        fun isDash(format: MediaFormat): Boolean {
+                fun isDash(format: MediaFormat): Boolean {
             val iTag: String? = format.iTag
 
             if (iTag == null) {
@@ -27,13 +26,11 @@ class MediaFormatUtils {
             return Helpers.isDash(iTag)
         }
 
-        @JvmStatic
-        fun checkMediaUrl(format: MediaFormat?): Boolean {
+                fun checkMediaUrl(format: MediaFormat?): Boolean {
             return format != null && format.url != null
         }
 
-        @JvmStatic
-        fun extractMimeType(format: MediaFormat): String? {
+                fun extractMimeType(format: MediaFormat): String? {
             if (format.globalSegmentList != null) {
                 return format.mimeType
             }
@@ -68,31 +65,26 @@ class MediaFormatUtils {
             return null
         }
 
-        @JvmStatic
-        fun extractCodecs(format: MediaFormat): String {
+                fun extractCodecs(format: MediaFormat): String {
             // input example: video/mp4;+codecs="avc1.640033"
             val matcher = CODECS_PATTERN.matcher(format.mimeType!!)
             matcher.find()
             return matcher.group(1)
         }
 
-        @JvmStatic
-        fun isLiveMedia(format: MediaFormat): Boolean {
+                fun isLiveMedia(format: MediaFormat): Boolean {
             return isLiveMedia(format.url!!)
         }
 
-        @JvmStatic
-        fun isLiveMedia(url: String): Boolean {
+                fun isLiveMedia(url: String): Boolean {
             return url.contains("live=1") || url.contains("yt_live_broadcast")
         }
 
-        @JvmStatic
-        fun isAudio(mimeType: String?): Boolean {
+                fun isAudio(mimeType: String?): Boolean {
             return Helpers.startsWith(mimeType, "audio")
         }
 
-        @JvmStatic
-        fun isVideo(mimeType: String?): Boolean {
+                fun isVideo(mimeType: String?): Boolean {
             return Helpers.startsWith(mimeType, "video")
         }
     }

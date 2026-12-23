@@ -7,15 +7,14 @@ import com.campsite1191.cove.model.Video
  * line 1 = author, line 2 = remaining info, label = leading quality/status mark.
  */
 class CardMetadata(
-    @JvmField val label: String?,
-    @JvmField val line1: String?,
-    @JvmField val line2: String?,
+    val label: String?,
+    val line1: String?,
+    val line2: String?,
 ) {
     companion object {
         private val DELIM = Video.TERTIARY_TEXT_DELIM
 
-        @JvmStatic
-        fun parse(secondTitle: CharSequence?): CardMetadata {
+                fun parse(secondTitle: CharSequence?): CardMetadata {
             if (secondTitle.isNullOrEmpty()) {
                 return CardMetadata(null, null, null)
             }

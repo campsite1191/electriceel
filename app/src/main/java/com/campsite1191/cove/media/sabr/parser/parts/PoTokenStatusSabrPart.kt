@@ -1,7 +1,7 @@
 package com.campsite1191.cove.media.sabr.parser.parts
 
 open class PoTokenStatusSabrPart(
-    @JvmField val status: PoTokenStatus
+    val status: PoTokenStatus
 ) : SabrPart {
     enum class PoTokenStatus {
         OK, // PO Token is provided and valid

@@ -10,8 +10,7 @@ import java.util.zip.ZipOutputStream
 
 class ZipHelper2 {
     companion object {
-        @JvmStatic
-        fun zipDirectory(sourceDir: File, zipFile: File) {
+                fun zipDirectory(sourceDir: File, zipFile: File) {
             try {
                 val zos = ZipOutputStream(FileOutputStream(zipFile))
                 zipFileRecursive(zos, sourceDir, sourceDir.name + "/")
@@ -44,8 +43,7 @@ class ZipHelper2 {
             }
         }
 
-        @JvmStatic
-        fun unzip(zipFile: File, targetRoot: File) {
+                fun unzip(zipFile: File, targetRoot: File) {
             try {
                 val zis = ZipInputStream(FileInputStream(zipFile))
                 val canonicalRoot = targetRoot.canonicalPath + File.separator
@@ -82,8 +80,7 @@ class ZipHelper2 {
             }
         }
 
-        @JvmStatic
-        fun hasRootDir(zipFile: File, rootDir: String): Boolean {
+                fun hasRootDir(zipFile: File, rootDir: String): Boolean {
             var result = false
 
             try {

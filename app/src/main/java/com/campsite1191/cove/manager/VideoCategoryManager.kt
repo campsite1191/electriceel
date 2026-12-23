@@ -572,8 +572,7 @@ class VideoCategoryManager @Inject constructor(@ApplicationContext context: Cont
          * The user has entered their own Data API key: the Home categories are hidden only then.
          * The hide options keep their state without one.
          */
-        @JvmStatic
-        fun isAvailable(): Boolean {
+                fun isAvailable(): Boolean {
             return MediaServiceData.instance().dataApiKey != null
         }
 
@@ -582,8 +581,7 @@ class VideoCategoryManager @Inject constructor(@ApplicationContext context: Cont
          * (e.g. a Minecraft video in People & Blogs has Action-adventure_game).
          * Without topics (found by the player, see [needsTopics]) the video stays.
          */
-        @JvmStatic
-        fun isNonGaming(category: String?, topics: List<String>?): Boolean {
+                fun isNonGaming(category: String?, topics: List<String>?): Boolean {
             if (GAMING_CATEGORY == category || topics == null) {
                 return false
             }
@@ -597,8 +595,7 @@ class VideoCategoryManager @Inject constructor(@ApplicationContext context: Cont
             return true
         }
 
-        @JvmStatic
-        fun isMusic(category: String?, topics: List<String>?): Boolean {
+                fun isMusic(category: String?, topics: List<String>?): Boolean {
             return MUSIC_CATEGORY == category || (topics != null && topics.contains(MUSIC_TOPIC))
         }
 

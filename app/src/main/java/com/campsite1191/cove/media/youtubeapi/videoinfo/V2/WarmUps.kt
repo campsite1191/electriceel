@@ -16,8 +16,8 @@ class WarmUps private constructor() {
     /**
      * A step of a run, e.g. the player data. Its times are [SystemClock.elapsedRealtime].
      */
-    class Step @JvmOverloads constructor(@JvmField val name: String, @JvmField val startMs: Long, @JvmField val endMs: Long,
-                                        @JvmField val result: String?, @JvmField val detail: String? = null) {
+    class Step @JvmOverloads constructor(val name: String, val startMs: Long, val endMs: Long,
+                                        val result: String?, val detail: String? = null) {
         val isOpen: Boolean
             get() = endMs == WarmUps.OPEN
     }
@@ -25,23 +25,20 @@ class WarmUps private constructor() {
     /**
      * A warm-up as it was when looked at
      */
-    class Run(@JvmField val startMs: Long, @JvmField val endMs: Long, steps: List<Step>) {
+    class Run(val startMs: Long, val endMs: Long, steps: List<Step>) {
         /**
          * In the order they ran
          */
-        @JvmField
-        val steps: List<Step> = Collections.unmodifiableList(steps)
+                val steps: List<Step> = Collections.unmodifiableList(steps)
 
         val isOpen: Boolean
             get() = endMs == WarmUps.OPEN
     }
 
-    internal class MutableRun(@JvmField val startMs: Long) {
-        @JvmField
-        var endMs: Long = WarmUps.OPEN
+    internal class MutableRun(val startMs: Long) {
+                var endMs: Long = WarmUps.OPEN
 
-        @JvmField
-        val steps: MutableList<Step> = ArrayList()
+                val steps: MutableList<Step> = ArrayList()
     }
 
     /**
@@ -107,8 +104,7 @@ class WarmUps private constructor() {
         /**
          * A warm-up starts: the oldest kept is forgotten past [MAX_RUNS]
          */
-        @JvmStatic
-        fun begin(): Recorder {
+                fun begin(): Recorder {
             synchronized(WarmUps::class.java) {
                 val run = MutableRun(WarmUps.sClock.now())
                 sRuns.add(run)
@@ -124,8 +120,7 @@ class WarmUps private constructor() {
         /**
          * The warm-ups of this run kept, the oldest first, the one going on too
          */
-        @JvmStatic
-        fun snapshot(): List<Run> {
+                fun snapshot(): List<Run> {
             synchronized(WarmUps::class.java) {
                 val result = ArrayList<Run>()
 
@@ -137,8 +132,7 @@ class WarmUps private constructor() {
             }
         }
 
-        @JvmStatic
-        @VisibleForTesting
+                @VisibleForTesting
         fun resetForTesting() {
             synchronized(WarmUps::class.java) {
                 sRuns.clear()

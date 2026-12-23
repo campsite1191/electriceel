@@ -18,8 +18,7 @@ interface PlayerDataEntryPoint {
     fun playerData(): PlayerData
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): PlayerData =
+                fun from(context: Context?): PlayerData =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, PlayerDataEntryPoint::class.java
             )

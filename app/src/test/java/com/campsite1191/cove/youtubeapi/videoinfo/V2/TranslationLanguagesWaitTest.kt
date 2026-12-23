@@ -42,10 +42,13 @@ class TranslationLanguagesWaitTest {
     }
 
     private fun awaitCheck(check: FutureTask<Void>?, timeoutMs: Long): Boolean {
-        val method = VideoInfoService::class.java.getDeclaredMethod("awaitCheck", FutureTask::class.java, Long::class.javaPrimitiveType)
+        val companionField = VideoInfoService::class.java.getDeclaredField("Companion")
+        companionField.isAccessible = true
+        val companion = companionField.get(null)
+        val method = companion.javaClass.getDeclaredMethod("awaitCheck", FutureTask::class.java, Long::class.javaPrimitiveType)
         method.isAccessible = true
 
-        return method.invoke(null, check, timeoutMs) as Boolean
+        return method.invoke(companion, check, timeoutMs) as Boolean
     }
 
     private fun getStaticLong(name: String): Long {

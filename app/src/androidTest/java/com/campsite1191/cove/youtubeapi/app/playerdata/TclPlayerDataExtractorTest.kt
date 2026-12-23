@@ -23,8 +23,7 @@ import org.junit.Test
 private const val TCL_TIMESTAMP_LENGTH = 8
 
 class TclPlayerDataExtractorTest : BaseVideoInfoApiTest() {
-    @JvmField
-    @Rule
+        @Rule
     val internetPermissionRule: GrantPermissionRule = GrantPermissionRule.grant(Manifest.permission.INTERNET)
 
     @Before

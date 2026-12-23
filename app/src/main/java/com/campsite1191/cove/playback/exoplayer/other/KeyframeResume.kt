@@ -90,8 +90,7 @@ object KeyframeResume {
      * @param decodedFrames the frames decoded to get to the position
      * @param decodingMs from the first of them to the position's
      */
-    @JvmStatic
-    fun onReached(height: Int, decodedFrames: Int, decodingMs: Long) {
+        fun onReached(height: Int, decodedFrames: Int, decodingMs: Long) {
         if (decodedFrames < MIN_PACED_FRAMES || decodingMs < MIN_PACED_MS) {
             return
         }
@@ -139,8 +138,7 @@ object KeyframeResume {
         }
     }
 
-    @JvmStatic
-    fun resetForTesting() {
+        fun resetForTesting() {
         frameMs = 0f
         largeFrameMs = 0f
         frameAtMs = 0
@@ -154,8 +152,7 @@ object KeyframeResume {
      * @param decodedFrames the frames decoded so far to get to the position (see DebugInfoMediaCodecVideoRenderer#getSkippedToPosition)
      * @param decodingMs since the first of them was decoded
      */
-    @JvmStatic
-    fun isWorthIt(gapMs: Long, frameRate: Float, height: Int, decodedFrames: Int, decodingMs: Long): Boolean =
+        fun isWorthIt(gapMs: Long, frameRate: Float, height: Int, decodedFrames: Int, decodingMs: Long): Boolean =
         getRemainingMs(gapMs, frameRate, height, decodedFrames, decodingMs) >= MIN_SAVED_MS
 
     /**
@@ -163,15 +160,13 @@ object KeyframeResume {
      *
      * @param remainingMs as getRemainingMs told it
      */
-    @JvmStatic
-    fun getRecheckDelayMs(remainingMs: Long): Long = maxOf(0L, remainingMs) + RECHECK_MARGIN_MS
+        fun getRecheckDelayMs(remainingMs: Long): Long = maxOf(0L, remainingMs) + RECHECK_MARGIN_MS
 
     /**
      * How long the decoder still takes to get to the position, as far as can be told: at its own pace once it has shown one, at the
      * usual one before (see #getUsualFrameMs)
      */
-    @JvmStatic
-    fun getRemainingMs(gapMs: Long, frameRate: Float, height: Int, decodedFrames: Int, decodingMs: Long): Long {
+        fun getRemainingMs(gapMs: Long, frameRate: Float, height: Int, decodedFrames: Int, decodingMs: Long): Long {
         val remainingFrames = maxOf(
             0f,
             gapMs * (if (frameRate > 0) frameRate else DEFAULT_FRAME_RATE) / 1_000 - decodedFrames

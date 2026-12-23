@@ -19,8 +19,7 @@ interface AppPrefsEntryPoint {
     fun appPrefs(): AppPrefs
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): AppPrefs =
+                fun from(context: Context?): AppPrefs =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, AppPrefsEntryPoint::class.java
             )

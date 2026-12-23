@@ -4,9 +4,9 @@ package com.campsite1191.cove.media.googlecommon.common.models.auth
  * An authorization header and when the access token in it expires: it lasts as long as the token's response says (expires_in)
  */
 class AuthHeader(
-    @JvmField val header: String?,
-    @JvmField val createdMs: Long,
-    @JvmField val expiresMs: Long,
+    val header: String?,
+    val createdMs: Long,
+    val expiresMs: Long,
 ) {
     companion object {
         /**
@@ -29,8 +29,7 @@ class AuthHeader(
          * @param createdMs when the token was asked for: its lifetime counts from then
          * @return null with no token
          */
-        @JvmStatic
-        fun from(token: AccessToken?, createdMs: Long): AuthHeader? {
+                fun from(token: AccessToken?, createdMs: Long): AuthHeader? {
             if (token == null || token.getAccessToken() == null) {
                 return null
             }
@@ -41,8 +40,7 @@ class AuthHeader(
         /**
          * @param expiresInSec the token's lifetime, 0 or less when it's not known
          */
-        @JvmStatic
-        fun of(header: String?, createdMs: Long, expiresInSec: Long): AuthHeader {
+                fun of(header: String?, createdMs: Long, expiresInSec: Long): AuthHeader {
             val lifetimeMs = if (expiresInSec > 0) expiresInSec * 1_000 else DEFAULT_LIFETIME_MS
 
             return AuthHeader(header, createdMs, createdMs + lifetimeMs)

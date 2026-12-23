@@ -18,8 +18,7 @@ interface StreamedDataEntryPoint {
     fun streamedData(): StreamedData
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): StreamedData =
+                fun from(context: Context?): StreamedData =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, StreamedDataEntryPoint::class.java
             )

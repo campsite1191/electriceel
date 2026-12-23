@@ -18,8 +18,7 @@ interface BrowseProcessorManagerEntryPoint {
     fun browseProcessorManager(): BrowseProcessorManager
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): BrowseProcessorManager =
+                fun from(context: Context?): BrowseProcessorManager =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, BrowseProcessorManagerEntryPoint::class.java
             )

@@ -18,8 +18,7 @@ interface DeArrowDataEntryPoint {
     fun deArrowData(): DeArrowData
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): DeArrowData =
+                fun from(context: Context?): DeArrowData =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, DeArrowDataEntryPoint::class.java
             )

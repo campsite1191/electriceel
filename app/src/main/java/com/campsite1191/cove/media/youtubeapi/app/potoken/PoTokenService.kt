@@ -22,16 +22,14 @@ internal object PoTokenService {
     @Serializable
     data class BotGuardResult(val integrityTokenData: Data?, val postProcessFunction: String?)
 
-    @JvmStatic
-    fun getChallenge(): Challenge.Result? {
+        fun getChallenge(): Challenge.Result? {
         val challenge = Challenge()
 
         val result = challenge.create(getConfig())
         return result
     }
 
-    @JvmStatic
-    fun generateIntegrityToken(requestKey: String, botguardResponse: String): BotGuardResult? {
+        fun generateIntegrityToken(requestKey: String, botguardResponse: String): BotGuardResult? {
         val wrapper = getConfig().api.generateIntegrityToken(listOf(requestKey, botguardResponse))
 
         val response = RetrofitHelper.get(wrapper) ?: return null
@@ -52,8 +50,7 @@ internal object PoTokenService {
 
     private fun asString(strElem: JsonElement?) = (strElem as? JsonPrimitive)?.contentOrNull
 
-    @JvmStatic
-    fun generateColdStartToken(identifier: String, clientState: Int? = null): String {
+        fun generateColdStartToken(identifier: String, clientState: Int? = null): String {
         val encodedIdentifier = identifier.toByteArray(Charset.forName("UTF-8"))
 
         if (encodedIdentifier.size > 118) {

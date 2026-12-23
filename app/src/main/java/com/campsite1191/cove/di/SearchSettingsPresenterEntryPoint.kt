@@ -18,8 +18,7 @@ interface SearchSettingsPresenterEntryPoint {
     fun searchSettingsPresenter(): SearchSettingsPresenter
 
     companion object {
-        @JvmStatic
-        fun from(context: Context?): SearchSettingsPresenter =
+                fun from(context: Context?): SearchSettingsPresenter =
             EntryPointAccessors.fromApplication(
                 checkNotNull(context) { "No context" }.applicationContext, SearchSettingsPresenterEntryPoint::class.java
             )
