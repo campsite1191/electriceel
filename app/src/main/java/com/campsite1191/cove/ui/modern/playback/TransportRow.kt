@@ -445,7 +445,7 @@ private fun onSeekKey(
 }
 
 /** The step of a seek made with the keys: the seek interval, growing only while a key is held. */
-private class SeekAccelerator {
+internal class SeekAccelerator(private val clock: () -> Long = { SystemClock.uptimeMillis() }) {
     private var stepMs = -1L
     private var lastIncreaseMs = 0L
 
@@ -454,7 +454,7 @@ private class SeekAccelerator {
     }
 
     fun nextStepMs(intervalMs: Long, isKeyRepeat: Boolean): Long {
-        val nowMs = SystemClock.uptimeMillis()
+        val nowMs = clock()
 
         if (!isKeyRepeat || stepMs == -1L) {
             stepMs = intervalMs
