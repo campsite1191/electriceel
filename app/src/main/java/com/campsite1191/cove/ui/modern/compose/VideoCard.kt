@@ -72,7 +72,6 @@ import com.campsite1191.cove.config.prefs.AiSListFilterData
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.util.ClickbaitRemover
 import com.campsite1191.cove.R
-import com.campsite1191.cove.presenter.VideoCardPresenter
 import com.campsite1191.cove.ui.modern.common.Theme
 import com.campsite1191.cove.ui.modern.widgets.CardMetadata
 import com.campsite1191.cove.ui.modern.widgets.VideoCardView as LegacyCard
@@ -149,7 +148,7 @@ fun VideoCard(
 
     val titleText = remember(context, video.title, video.aiMarkList, kind, revision) {
         if (isChannel && video.aiMarkList != -1) {
-            VideoCardPresenter.addMark(
+            CardText.addMark(
                 context,
                 video.title,
                 CommonR.string.aislist_mark,
@@ -160,16 +159,16 @@ fun VideoCard(
             AnnotatedString(video.title ?: "")
         }
     }
-    val meta = remember(video, revision) { CardMetadata.parse(VideoCardPresenter.getSecondTitle(video)) }
+    val meta = remember(video, revision) { CardMetadata.parse(CardText.getSecondTitle(video)) }
     val line1Text = remember(context, video, meta, revision) {
-        val marks = VideoCardPresenter.getMarks(context, video, false)
+        val marks = CardText.getMarks(context, video, false)
         withMarks(marks, meta.line1).toAnnotatedString()
     }
     val badge = remember(context, video, revision) {
         if (video.isShorts && !video.hasNewContent && !video.isLive) video.badge
-        else VideoCardPresenter.getBadgeText(context, video)
+        else CardText.getBadgeText(context, video)
     }
-    val badgeHighlighted = remember(video, revision) { VideoCardPresenter.isBadgeHighlighted(video) }
+    val badgeHighlighted = remember(video, revision) { CardText.isBadgeHighlighted(video) }
     val progress = remember(video.percentWatched, revision) {
         if (video.percentWatched <= 0f) 0f else (maxOf(video.percentWatched, 1f) / 100f).coerceAtMost(1f)
     }

@@ -30,8 +30,8 @@ import com.campsite1191.cove.di.AiSListFilterDataEntryPoint
 import com.campsite1191.cove.config.prefs.MainUIData
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.R
-import com.campsite1191.cove.presenter.VideoCardPresenter
 import com.campsite1191.cove.ui.modern.common.ColorScheme
+import com.campsite1191.cove.ui.modern.compose.CardText
 import com.campsite1191.cove.ui.modern.common.CoveIcons
 import com.campsite1191.cove.ui.modern.common.Theme
 import com.campsite1191.cove.ui.modern.common.Tiles
@@ -197,7 +197,7 @@ class VideoCardView @JvmOverloads constructor(
         cardKind = kindOf(video)
         // As the classic channel cards: the "AI" marker before the name of a listed channel
         titleView.text = if (cardKind == KIND_CHANNEL && video.aiMarkList != -1) {
-            VideoCardPresenter.addMark(
+            CardText.addMark(
                 context, video.getTitle(), com.campsite1191.cove.R.string.aislist_mark,
                 AiSListFilterDataEntryPoint.from(context).getMarkColor(video.aiMarkList), false
             )
@@ -206,7 +206,7 @@ class VideoCardView @JvmOverloads constructor(
         }
 
         // As the classic cards: the second title shortened for a short, the markers of Hide or mark content before it
-        val meta = CardMetadata.parse(VideoCardPresenter.getSecondTitle(video))
+        val meta = CardMetadata.parse(CardText.getSecondTitle(video))
         this.meta = meta
         setTextOrHide(label, meta.label)
         setTextOrHide(line2, meta.line2)
@@ -217,9 +217,9 @@ class VideoCardView @JvmOverloads constructor(
 
         // The badges of the classic cards: new content, live, else the duration. No "SHORTS" one: a short is known by its shape
         duration.text = if (video.isShorts && !video.hasNewContent && !video.isLive) video.badge
-        else VideoCardPresenter.getBadgeText(context, video)
+        else CardText.getBadgeText(context, video)
 
-        if (VideoCardPresenter.isBadgeHighlighted(video)) {
+        if (CardText.isBadgeHighlighted(video)) {
             durationBox.background = ColorScheme.liveBackground(context)
         } else {
             durationBox.setBackgroundResource(R.drawable.duration_bg)
@@ -484,7 +484,7 @@ class VideoCardView @JvmOverloads constructor(
         val video = videoItem
         val meta = meta
         if (video != null && meta != null && bound) {
-            val marks = VideoCardPresenter.getMarks(context, video, false)
+            val marks = CardText.getMarks(context, video, false)
             setTextOrHide(line1, withMarks(marks, meta.line1))
         }
     }

@@ -52,7 +52,7 @@ class CardPresenter @JvmOverloads constructor(
     }
 
     /**
-     * As the classic cards (see VideoCardPresenter): a new card shows when its image is in, together with the others bound with it
+     * As the classic cards (see VideoCardView): a new card shows when its image is in, together with the others bound with it
      */
     fun enableImageHold(hold: CardHold) {
         this.hold = hold

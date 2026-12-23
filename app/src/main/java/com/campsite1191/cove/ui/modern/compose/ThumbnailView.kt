@@ -15,7 +15,6 @@ import coil3.toBitmap
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.util.ImageRefresh
 import com.campsite1191.cove.util.Utils
-import com.campsite1191.cove.presenter.VideoCardPresenter
 import com.campsite1191.cove.ui.modern.common.Theme
 import com.campsite1191.cove.ui.modern.widgets.VideoCardView
 
@@ -96,7 +95,7 @@ class ThumbnailView @JvmOverloads constructor(
             return
         }
 
-        val urls = VideoCardPresenter.getImageUrls().get(key.imageUrl, key.fallbackUrl, key.videoId)
+        val urls = CardImages.getImageUrls().get(key.imageUrl, key.fallbackUrl, key.videoId)
         pendingKey = key
         loadKey = null
         val shown = if (keepShown) drawable else null
@@ -131,8 +130,8 @@ class ThumbnailView @JvmOverloads constructor(
             listener(
                 onError = { request, result ->
                     val model = request.data
-                    if (model is String && VideoCardPresenter.isNotFound(result.throwable)) {
-                        VideoCardPresenter.getImageUrls().setMissing(model)
+                    if (model is String && CardImages.isNotFound(result.throwable)) {
+                        CardImages.getImageUrls().setMissing(model)
                     }
                     if (isLast) {
                         pendingKey = null

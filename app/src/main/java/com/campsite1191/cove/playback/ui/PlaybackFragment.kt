@@ -69,6 +69,7 @@ import com.campsite1191.cove.playback.models.ui.SeekBarSegment
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.PlaybackPresenter
 import com.campsite1191.cove.view.PlaybackView
+import com.campsite1191.cove.ui.modern.widgets.CardPresenter
 import com.campsite1191.cove.playback.autoframerate.VideoFrameRateHint
 import com.campsite1191.cove.playback.exoplayer.controller.ExoPlayerController
 import com.campsite1191.cove.playback.exoplayer.other.CensoredWords.Range
@@ -89,8 +90,6 @@ import com.campsite1191.cove.browse.adapter.LeanbackVideoGroupAdapter
 import com.campsite1191.cove.browse.adapter.VideoGroupObjectAdapter
 import com.campsite1191.cove.presenter.CardHold
 import com.campsite1191.cove.presenter.CustomListRowPresenter
-import com.campsite1191.cove.presenter.ShortsCardPresenter
-import com.campsite1191.cove.presenter.VideoCardPresenter
 import com.campsite1191.cove.presenter.base.LongClickable
 import com.campsite1191.cove.presenter.base.OnItemLongPressedListener
 import com.campsite1191.cove.media.service.PlaybackMediaSessionService
@@ -1185,14 +1184,14 @@ open class PlaybackFragment : SeekModePlaybackFragment(), PlaybackView {
     /**
      * @param imageHold shared by the rows and their cards, so all bound together shows together (see CardHold)
      */
-    protected open fun onCreateCardPresenter(imageHold: CardHold): Presenter {
-        val presenter = VideoCardPresenter()
+    protected open fun onCreateCardPresenter(imageHold: CardHold): CardPresenter {
+        val presenter = CardPresenter(R.dimen.card_width, R.dimen.card_height)
         presenter.enableImageHold(imageHold)
         return presenter
     }
 
-    protected open fun onCreateShortsPresenter(imageHold: CardHold): Presenter {
-        val presenter = ShortsCardPresenter()
+    protected open fun onCreateShortsPresenter(imageHold: CardHold): CardPresenter {
+        val presenter = CardPresenter(R.dimen.shorts_card_width, R.dimen.shorts_card_height)
         presenter.enableImageHold(imageHold)
         return presenter
     }

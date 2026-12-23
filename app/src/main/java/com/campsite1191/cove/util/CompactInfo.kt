@@ -174,7 +174,7 @@ class CompactInfo {
 
         /**
          * The line without the words that make the date a stream's ("Streamed 2 days ago" becomes "2 days ago"), for the "Streamed" marker
-         * that says it instead (see VideoCardPresenter). The other parts keep their styles.
+         * that says it instead (see CardText). The other parts keep their styles.
          */
         @JvmStatic
         fun removeStreamed(info: CharSequence?): CharSequence? {
@@ -272,7 +272,7 @@ class CompactInfo {
 
             val compacted = result ?: return info
 
-            // Marks alone (e.g. the line was a handle) show nothing: no bullet goes after a marker (see VideoCardPresenter)
+            // Marks alone (e.g. the line was a handle) show nothing: no bullet goes after a marker (see CardText)
             if (BIDI_MARKS.matcher(compacted).replaceAll("").trim().isEmpty()) {
                 return ""
             }

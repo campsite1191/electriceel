@@ -45,8 +45,8 @@ import coil3.load
 import coil3.size.Scale
 
 /**
- * Before/after demo (debug only): the Leanback video card (VideoCardPresenter + ComplexImageCardView,
- * ~1000 lines) as one Compose card. Same content: 16:9 thumbnail, duration badge, title, subtitle, focus ring.
+ * Before/after demo (debug only): the classic video card (ComplexImageCardView, ~1000 lines) as
+ * one Compose card. Same content: 16:9 thumbnail, duration badge, title, subtitle, focus ring.
  */
 class VideoCardComposeDemoActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
