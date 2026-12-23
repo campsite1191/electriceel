@@ -10,7 +10,7 @@ import com.campsite1191.cove.di.SearchEntryPoint
 import com.campsite1191.cove.manager.MotherActivity
 import com.campsite1191.cove.playback.autoframerate.ModeSyncManager
 import com.campsite1191.cove.playback.ui.PlaybackActivity
-import com.campsite1191.cove.ui.common.keyhandler.DoubleBackManager2
+import com.campsite1191.cove.ui.common.keyhandler.DoubleBackManager
 import com.campsite1191.cove.util.Utils
 
 /**
@@ -19,7 +19,7 @@ import com.campsite1191.cove.util.Utils
 abstract class LeanbackActivity : MotherActivity() {
     private lateinit var backgroundManager: UriBackgroundManager
     private lateinit var modeSyncManager: ModeSyncManager
-    private lateinit var doubleBackManager: DoubleBackManager2
+    private lateinit var doubleBackManager: DoubleBackManager
     private val onFinish = Runnable { Utils.forceFinishTheApp(this) }
     private val restoreWindowFocus = Runnable { restoreWindowFocusIfLost() }
     private val makeWindowFocusable = Runnable {
@@ -37,7 +37,7 @@ abstract class LeanbackActivity : MotherActivity() {
             // Asks for the video's mode kept after the player, if any. Not the player: its mode is the AFR's.
             modeSyncManager.register(this)
         }
-        doubleBackManager = DoubleBackManager2(this)
+        doubleBackManager = DoubleBackManager(this)
     }
 
     override fun onSearchRequested(): Boolean {

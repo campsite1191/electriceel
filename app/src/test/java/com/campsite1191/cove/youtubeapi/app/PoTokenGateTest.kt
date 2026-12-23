@@ -1,14 +1,14 @@
 package com.campsite1191.cove.media.youtubeapi.app
 
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
-import com.campsite1191.cove.media.youtubeapi.app.potokennp2.TvPoTokenProvider
-import com.campsite1191.cove.media.youtubeapi.app.potokennp2.TvPoTokenProvider.Source
-import com.campsite1191.cove.media.youtubeapi.app.potokennp2.TvPoTokenProvider.Taken
-import com.campsite1191.cove.media.youtubeapi.app.potokennp2.WebPoTokenProvider
-import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.BadWebViewException
-import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.BotGuardRequestException
-import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.PoTokenException
-import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.PoTokenResult
+import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.TvPoTokenProvider
+import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.TvPoTokenProvider.Source
+import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.TvPoTokenProvider.Taken
+import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.WebPoTokenProvider
+import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.core.BadWebViewException
+import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.core.BotGuardRequestException
+import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.core.PoTokenException
+import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.core.PoTokenResult
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.videoinfo.FetchStages
 import java.io.IOException

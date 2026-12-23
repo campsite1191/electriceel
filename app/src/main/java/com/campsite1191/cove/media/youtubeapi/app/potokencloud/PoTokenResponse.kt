@@ -34,9 +34,3 @@ internal data class PoTokenResponse(
         }
     }
 }
-
-@Serializable
-internal data class PoTokenPart1Response(
-    val requestKey: String? = null,
-    val botguardResponse: String? = null
-)

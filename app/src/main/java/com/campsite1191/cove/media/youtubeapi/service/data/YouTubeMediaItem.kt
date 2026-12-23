@@ -5,7 +5,7 @@ import com.campsite1191.cove.media.googlecommon.common.helpers.YouTubeHelper
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.FeedbackEndpoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemMetadata
-import com.campsite1191.cove.media.youtubeapi.common.models.V2.TileItem
+import com.campsite1191.cove.media.youtubeapi.common.models.TileItem
 import com.campsite1191.cove.media.youtubeapi.common.models.items.ChannelItem
 import com.campsite1191.cove.media.youtubeapi.common.models.items.ItemWrapper
 import com.campsite1191.cove.media.youtubeapi.common.models.items.MusicItem

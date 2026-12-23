@@ -2,7 +2,7 @@ package com.campsite1191.cove.media.youtubeapi.common.helpers
 
 import com.campsite1191.cove.media.googlecommon.common.helpers.DefaultHeaders
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
-import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.BotGuardIdentity
+import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.misc.BotGuardIdentity
 import com.campsite1191.cove.media.youtubeapi.innertube.utils.CLIENTS
 import com.campsite1191.cove.media.youtubeapi.innertube.utils.CLIENT_NAME_IDS
 import com.campsite1191.cove.util.helpers.Helpers

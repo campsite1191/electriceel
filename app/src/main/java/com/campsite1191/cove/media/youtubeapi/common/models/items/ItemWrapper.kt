@@ -1,6 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.common.models.items
 
-import com.campsite1191.cove.media.youtubeapi.common.models.V2.TileItem
+import com.campsite1191.cove.media.youtubeapi.common.models.TileItem
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.SerialDescriptor

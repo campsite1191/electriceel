@@ -14,7 +14,7 @@ import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.media.youtubeapi.browse.gen.getFeedbackToken
 import com.campsite1191.cove.media.youtubeapi.browse.gen.getFeedbackTokens
 import com.campsite1191.cove.media.youtubeapi.browse.gen.getItems
-import com.campsite1191.cove.media.youtubeapi.common.models.V2.MetadataBadge
+import com.campsite1191.cove.media.youtubeapi.common.models.MetadataBadge
 import com.campsite1191.cove.media.youtubeapi.next.gen.getContinuationToken
 
 // A badge before the image

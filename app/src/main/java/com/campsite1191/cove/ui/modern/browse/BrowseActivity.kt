@@ -8,7 +8,7 @@ import androidx.navigation.NavHostController
 import com.campsite1191.cove.R
 import com.campsite1191.cove.config.prefs.GeneralData
 import com.campsite1191.cove.ui.common.LeanbackActivity
-import com.campsite1191.cove.ui.common.keyhandler.DoubleBackManager2
+import com.campsite1191.cove.ui.common.keyhandler.DoubleBackManager
 import com.campsite1191.cove.ui.modern.channel.ChannelFragment
 import com.campsite1191.cove.ui.modern.channel.ChannelUploadsFragment
 import com.campsite1191.cove.ui.modern.common.ColorScheme
@@ -28,7 +28,7 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class BrowseActivity : LeanbackActivity() {
     private var navController: NavHostController? = null
-    private val searchDoubleBack by lazy { DoubleBackManager2(this) }
+    private val searchDoubleBack by lazy { DoubleBackManager(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

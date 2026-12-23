@@ -1,6 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.next.infocards
 
-import com.campsite1191.cove.media.googlecommon.common.models.V2.TextItem
+import com.campsite1191.cove.media.googlecommon.common.models.items.TextItem
 import com.campsite1191.cove.media.googlecommon.common.models.items.Thumbnail
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.InfoCardItem
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.EndScreenElement

@@ -2,12 +2,12 @@ package com.campsite1191.cove.media.youtubeapi.app
 
 import com.campsite1191.cove.media.googlecommon.common.helpers.ConnectionErrors
 import com.campsite1191.cove.media.youtubeapi.app.potoken.PoTokenService
-import com.campsite1191.cove.media.youtubeapi.app.potokennp2.TvPoTokenProvider
-import com.campsite1191.cove.media.youtubeapi.app.potokennp2.WebPoTokenProvider
-import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.PoTokenResult
-import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.describePoTokenFailure
-import com.campsite1191.cove.media.youtubeapi.app.potokennp2.core.isNetworkFailure
-import com.campsite1191.cove.media.youtubeapi.app.potokennp2.misc.selectFactory
+import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.TvPoTokenProvider
+import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.WebPoTokenProvider
+import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.core.PoTokenResult
+import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.core.describePoTokenFailure
+import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.core.isNetworkFailure
+import com.campsite1191.cove.media.youtubeapi.app.potokenwebview.misc.selectFactory
 import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.service.internal.FormatInfoWrapper
 import com.campsite1191.cove.media.youtubeapi.service.internal.KeptTokens
