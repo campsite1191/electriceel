@@ -15,11 +15,15 @@ import androidx.core.util.ObjectsCompat
  * Row of a settings page. Its switch, checkbox or radio state is drawn as an icon only,
  * so the row tells accessibility services (and UI tests) whether it's checked.
  */
-class OptionRow @JvmOverloads constructor(
+class OptionRow(
     context: Context,
-    attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0,
+    attrs: AttributeSet?,
+    defStyleAttr: Int
 ) : LinearLayout(context, attrs, defStyleAttr) {
+    constructor(context: Context, attrs: AttributeSet?) : this(context, attrs, 0)
+
+    constructor(context: Context) : this(context, null, 0)
+
     private var checked: Boolean? = null
     private var role = ROLE_NONE
 

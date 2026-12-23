@@ -8,8 +8,6 @@ import com.campsite1191.cove.playback.models.controllers.SponsorBlockController.
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.prefs.GlobalPreferences
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.util.Collections
-import java.util.LinkedHashSet
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -82,7 +80,7 @@ class SponsorBlockData @Inject constructor(
 
     fun getColorRes(segmentCategory: String?): Int = segmentColorMapping[segmentCategory]!!
 
-    fun getAllCategories(): Set<String> = Collections.unmodifiableSet(allCategories)
+    fun getAllCategories(): Set<String> = allCategories.toSet()
 
     val enabledCategories: Set<String>
         get() {
@@ -96,7 +94,7 @@ class SponsorBlockData @Inject constructor(
 
             enabledCategories.addAll(colorCategories)
 
-            return Collections.unmodifiableSet(enabledCategories)
+            return enabledCategories.toSet()
         }
 
     fun enableColorMarker(segmentCategory: String) {
@@ -113,7 +111,7 @@ class SponsorBlockData @Inject constructor(
 
     val isColorMarkersEnabled: Boolean get() = colorCategories.isNotEmpty()
 
-    fun getActions(): Set<SegmentAction> = Collections.unmodifiableSet(actions)
+    fun getActions(): Set<SegmentAction> = actions.toSet()
 
     fun getAction(segmentCategory: String?): Int {
         for (action in actions) {

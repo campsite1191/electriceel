@@ -3,7 +3,6 @@ package com.campsite1191.cove.media.youtubeapi.app.models
 import com.campsite1191.cove.media.googlecommon.common.converters.FieldNullable
 import com.campsite1191.cove.media.googlecommon.common.converters.regexp.RegExp
 import com.campsite1191.cove.util.helpers.Helpers
-import java.util.regex.Pattern
 
 /**
  * Parser for https://www.youtube.com/s/player/11aba956/tv-player-ias.vflset/tv-player-ias.js
@@ -122,10 +121,10 @@ open class PlayerData {
         private const val FUNCTION_RANDOM_BYTES =
             "var window={};window.crypto={getRandomValues:function(arr){for(var i=0;i<arr.length;i++){arr[i]=Math.floor(Math.random()*Math.floor(Math.pow(2,8*arr.BYTES_PER_ELEMENT)))}}};"
 
-        private val SIGNATURE_CLIENT_PLAYBACK_NONCE_V1: Pattern = Pattern.compile("function [$\\w]+\\(\\)")
-        private val SIGNATURE_CLIENT_PLAYBACK_NONCE_V2: Pattern =
-            Pattern.compile("(function [$\\w]+\\(([\\w])\\)[\\S\\s]*)(function [$\\w]+\\([\\w]\\))([\\S\\s]*)")
+        private val SIGNATURE_CLIENT_PLAYBACK_NONCE_V1 = Regex("function [$\\w]+\\(\\)")
+        private val SIGNATURE_CLIENT_PLAYBACK_NONCE_V2 =
+            Regex("(function [$\\w]+\\(([\\w])\\)[\\S\\s]*)(function [$\\w]+\\([\\w]\\))([\\S\\s]*)")
 
-        private val SIGNATURE_DECIPHER: Pattern = Pattern.compile("function [$\\w]+\\(([\\w])\\)")
+        private val SIGNATURE_DECIPHER = Regex("function [$\\w]+\\(([\\w])\\)")
     }
 }

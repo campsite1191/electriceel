@@ -1,7 +1,6 @@
 package com.campsite1191.cove.manager
 
 import java.util.concurrent.TimeUnit
-import java.util.regex.Pattern
 
 /**
  * The time codes of a video description, a line each (e.g. "0:00 Intro" of a tracklist or a list of highlights). YouTube makes
@@ -21,8 +20,8 @@ class DescriptionTimestamps private constructor() {
         /**
          * H:MM:SS or M:SS (MM:SS), not a part of a longer number or time code: not 16:9, 1:2:3:4, 3.5:00 or 12:30pm
          */
-        private val TIME_CODE = Pattern.compile("(?<![\\w:.])(?:(\\d{1,2}):)?(\\d{1,2}):(\\d{2})(?![\\w:])")
-        private val LINE_BREAK = Pattern.compile("\\r?\\n")
+        private val TIME_CODE = Regex("(?<![\\w:.])(?:(\\d{1,2}):)?(\\d{1,2}):(\\d{2})(?![\\w:])")
+        private val LINE_BREAK = Regex("\\r?\\n")
 
         /**
          * @param durationMs the video's length: the time codes past it aren't the video's (e.g. a time of day). Unknown (0 or less): all of
@@ -65,14 +64,12 @@ class DescriptionTimestamps private constructor() {
         }
 
         private fun firstPositionMs(line: String): Long {
-            val matcher = TIME_CODE.matcher(line)
-
-            while (matcher.find()) {
-                val hoursGroup = matcher.group(1)
+            for (match in TIME_CODE.findAll(line)) {
+                val hoursGroup = match.groups[1]?.value
                 val hasHours = hoursGroup != null
                 val hours = hoursGroup?.toInt() ?: 0
-                val minutes = matcher.group(2).toInt()
-                val seconds = matcher.group(3).toInt()
+                val minutes = match.groupValues[2].toInt()
+                val seconds = match.groupValues[3].toInt()
 
                 if (seconds > 59 || (hasHours && minutes > 59)) {
                     continue

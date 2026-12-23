@@ -1,7 +1,6 @@
 package com.campsite1191.cove.util
 
 import androidx.annotation.Nullable
-import java.util.HashSet
 
 /**
  * The urls a card's image is tried from, in order, and the ones that aren't there (404). Only touched on the main thread (see Coil's listeners).

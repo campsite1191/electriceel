@@ -29,7 +29,6 @@ import com.campsite1191.cove.media.youtubeapi.formatbuilders.mpdbuilder.MediaFor
 import com.campsite1191.cove.media.youtubeapi.formatbuilders.utils.ITagUtils
 import com.campsite1191.cove.media.youtubeapi.formatbuilders.utils.MediaFormatUtils
 import com.campsite1191.cove.util.helpers.Helpers
-import java.util.Collections
 import java.util.TreeSet
 import kotlin.math.ceil
 
@@ -143,7 +142,7 @@ open class YouTubeDashManifestFactory {
         }
 
         for (subtitle in subtitles) {
-            adaptationSets.add(parseAdaptationSet(Collections.singletonList(subtitle)))
+            adaptationSets.add(parseAdaptationSet(listOf(subtitle)))
         }
 
         // A live stream has no subtitles of its own, only these. Both at once would list the same captions twice.
@@ -223,9 +222,7 @@ open class YouTubeDashManifestFactory {
     private fun parseLiveCaptionAdaptationSet(caption: MediaFormat): AdaptationSet {
         val id = nextId++
         val representationInfo = parseLiveCaptionRepresentation(caption)
-        val representations = Collections.singletonList(
-            buildRepresentation(representationInfo, null, null, ArrayList())
-        )
+        val representations = listOf(buildRepresentation(representationInfo, null, null, ArrayList()))
 
         return AdaptationSet(id.toLong(), C.TRACK_TYPE_TEXT, representations, ArrayList(), ArrayList(), ArrayList())
     }
@@ -561,7 +558,7 @@ open class YouTubeDashManifestFactory {
             representationInfo.revisionId,
             format,
             // A subtitle's base URL can be null, as the Java code passed it: Media3 keeps it as it is.
-            Collections.singletonList(BaseUrl(castNullable(representationInfo.baseUrl))),
+            listOf(BaseUrl(castNullable(representationInfo.baseUrl))),
             representationInfo.segmentBase
         )
     }

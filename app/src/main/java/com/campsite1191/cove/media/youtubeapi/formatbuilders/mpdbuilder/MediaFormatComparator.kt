@@ -3,7 +3,7 @@ package com.campsite1191.cove.media.youtubeapi.formatbuilders.mpdbuilder
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaFormat
 import com.campsite1191.cove.util.helpers.Helpers
 
-class MediaFormatComparator @JvmOverloads constructor(
+class MediaFormatComparator constructor(
     private var mOrderType: Int = ORDER_DESCENDANT
 ) : Comparator<MediaFormat> {
     companion object {

@@ -10,7 +10,6 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.ItemGroup
 import com.campsite1191.cove.media.youtubeapi.service.ServiceProfileData
 import com.campsite1191.cove.presenter.dialogs.menu.providers.channelgroup.ChannelGroupServiceWrapper
 import com.campsite1191.cove.util.Utils
-import java.util.function.Function
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -53,11 +52,11 @@ class GroupReferences @Inject constructor(
     }
 
     private fun updateInt() {
-        val channelGroupId = Function<String, String> { id ->
+        val channelGroupId: (String) -> String? = { id ->
             val group: ItemGroup? = channelGroupService.findChannelGroupById(id)
             group?.id
         }
-        val playlistId = Function<String, String> { id -> ServiceProfileData.playlistGroupId(id) }
+        val playlistId: (String) -> String? = { id -> ServiceProfileData.playlistGroupId(id) }
 
         homeRowsData.normalizeChannelGroupIds(channelGroupId)
 

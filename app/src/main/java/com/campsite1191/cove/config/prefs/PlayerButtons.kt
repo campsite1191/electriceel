@@ -46,8 +46,7 @@ object PlayerButtons {
     /**
      * Buttons of a row of a player, in their default order
      */
-    class Row constructor(@JvmField val titleResId: Int, vararg buttons: Number) {
-        @JvmField
+    class Row constructor(val titleResId: Int, vararg buttons: Number) {
         val buttons: List<Long> = List(buttons.size) { i -> buttons[i].toLong() }
     }
 

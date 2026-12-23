@@ -15,7 +15,6 @@ import com.campsite1191.cove.util.coroutines.Coroutines.concatMapEager
 import com.campsite1191.cove.util.helpers.FileHelpers
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
-import java.util.Collections
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
@@ -213,7 +212,7 @@ class VideoCategoryManager @Inject constructor(@ApplicationContext context: Cont
             return null
         }
 
-        return group.flatMapConcat { mediaGroup -> resolve(Collections.singletonList(mediaGroup)).map { mediaGroup } }
+        return group.flatMapConcat { mediaGroup -> resolve(listOf(mediaGroup)).map { mediaGroup } }
     }
 
     /**
@@ -506,7 +505,7 @@ class VideoCategoryManager @Inject constructor(@ApplicationContext context: Cont
     fun getUnknownVideoIdsForTesting(mediaGroup: MediaGroup): List<String> {
         val result = ArrayList<String>()
         val topicResult = ArrayList<String>()
-        getUnknownVideoIds(Collections.singletonList(mediaGroup), result, topicResult)
+        getUnknownVideoIds(listOf(mediaGroup), result, topicResult)
         result.addAll(topicResult)
         return result
     }
@@ -647,6 +646,6 @@ class VideoCategoryManager @Inject constructor(@ApplicationContext context: Cont
 
     private class CachedCategory(override val category: String, cachedTopics: List<String>?) : VideoCategory {
         override val topics: List<String>? =
-            if (cachedTopics != null) Collections.unmodifiableList(ArrayList(cachedTopics)) else null
+            if (cachedTopics != null) ArrayList(cachedTopics).toList() else null
     }
 }

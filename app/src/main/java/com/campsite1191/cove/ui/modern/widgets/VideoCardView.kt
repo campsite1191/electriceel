@@ -47,11 +47,15 @@ import kotlin.math.roundToInt
  * A tab is YouTube's tile: its icon and its name in it, nothing below.
  * The focus ring and the playlist stack are drawn outside of the thumbnail bounds.
  */
-class VideoCardView @JvmOverloads constructor(
+class VideoCardView(
     context: Context,
-    attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0
+    attrs: AttributeSet?,
+    defStyleAttr: Int
 ) : LinearLayout(context, attrs, defStyleAttr) {
+    constructor(context: Context, attrs: AttributeSet?) : this(context, attrs, 0)
+
+    constructor(context: Context) : this(context, null, 0)
+
     private val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG)
 
     /** A dark edge under the light ring: on a bright thumbnail the ring alone would vanish. */
@@ -198,11 +202,11 @@ class VideoCardView @JvmOverloads constructor(
         // As the classic channel cards: the "AI" marker before the name of a listed channel
         titleView.text = if (cardKind == KIND_CHANNEL && video.aiMarkList != -1) {
             CardText.addMark(
-                context, video.getTitle(), com.campsite1191.cove.R.string.aislist_mark,
+                context, video.displayTitle(), com.campsite1191.cove.R.string.aislist_mark,
                 AiSListFilterDataEntryPoint.from(context).getMarkColor(video.aiMarkList), false
             )
         } else {
-            video.getTitle()
+            video.displayTitle()
         }
 
         // As the classic cards: the second title shortened for a short, the markers of Hide or mark content before it
@@ -264,7 +268,7 @@ class VideoCardView @JvmOverloads constructor(
         line1.visibility = View.GONE
         line2Container.visibility = View.GONE
         tabIcon.setImageResource(CoveIcons.forChannelTab(video.channelTab))
-        tabTitle.text = video.getTitle()
+        tabTitle.text = video.displayTitle()
     }
 
     /**

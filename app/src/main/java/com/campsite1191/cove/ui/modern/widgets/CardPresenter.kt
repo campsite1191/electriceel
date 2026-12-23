@@ -39,7 +39,7 @@ import java.util.WeakHashMap
  * Binds [Video] items to the Compose [VideoCard].<br></br>
  * Clicks are handled by the host, long press by [LongClickHelper].
  */
-class CardPresenter @JvmOverloads constructor(
+class CardPresenter constructor(
     private val widthResId: Int = 0,
     private val thumbHeightResId: Int = 0
 ) : Presenter(), LongClickable {

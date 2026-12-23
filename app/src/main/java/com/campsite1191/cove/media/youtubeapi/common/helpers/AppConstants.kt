@@ -1,7 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.common.helpers
 
 internal object AppConstants {
-    @JvmField
     val playerUrls = listOf(
         // NOTE: TV player should be in the top (ias ones may not validate correctly)
         // The first one is the built-in fallback of both players (see AppServiceCoreCached#getPlayerDataExtractorSync): in this form,

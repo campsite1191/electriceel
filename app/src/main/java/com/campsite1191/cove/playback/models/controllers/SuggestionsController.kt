@@ -240,7 +240,7 @@ open class SuggestionsController(
             return
         }
 
-        Log.d(TAG, "continueGroup: start continue group: " + group.getTitle())
+        Log.d(TAG, "continueGroup: start continue group: " + group.title)
 
         if (showLoading) {
             player.showProgressBar(true)
@@ -377,7 +377,7 @@ open class SuggestionsController(
 
         // NOTE: Load suggestions from mediaItem isn't robust. Because playlistId may be initialized from RemoteControlManager.
         // Video might be loaded from Channels section (has playlistParams)
-        val observable = mMediaItemService.getMetadataObserve(video.videoId, video.getPlaylistId(), video.playlistIndex, video.playlistParams)
+        val observable = mMediaItemService.getMetadataObserve(video.videoId, video.resolvedPlaylistId(), video.playlistIndex, video.playlistParams)
 
         if (trigger != null) {
             onMetadataAsked(video, trigger)
@@ -544,7 +544,7 @@ open class SuggestionsController(
         } else if (shortsGroup != null) {
             result = getNextFromGroup(current, shortsGroup)
         } else if (!current.isShuffled &&
-            Helpers.startsWith(current.getPlaylistId(), "RD") &&
+            Helpers.startsWith(current.resolvedPlaylistId(), "RD") &&
             current.hasNextPlaylist() && hasNextItem
         ) {
             result = current.nextMediaItem?.let { Video.from(it) }
@@ -656,7 +656,7 @@ open class SuggestionsController(
         Coroutines.disposeActions(mShortsContinueAction)
         mShortsContinueGroup = group
 
-        Log.d(TAG, String.format("continueShortsGroup: %s", group.getTitle()))
+        Log.d(TAG, String.format("continueShortsGroup: %s", group.title))
 
         mShortsContinueAction = hiddenVideoResolver.resolveGroup(
             mContentService.continueGroupObserve(group.getMediaGroup()), group.getSection()
@@ -810,7 +810,7 @@ open class SuggestionsController(
         val suggestions = mediaItemMetadata.suggestions
 
         if (suggestions == null) {
-            val msg = "loadSuggestions: Can't obtain suggestions for video: " + video.getTitle()
+            val msg = "loadSuggestions: Can't obtain suggestions for video: " + video.displayTitle()
             Log.e(TAG, msg)
             return
         }
@@ -853,10 +853,10 @@ open class SuggestionsController(
             if (group != null && !group.isEmpty()) {
                 val videoGroup = VideoGroup.from(group)
 
-                if (TextUtils.isEmpty(videoGroup.getTitle())) {
-                    videoGroup.setTitle(getContext()?.getString(R.string.suggestions))
+                if (TextUtils.isEmpty(videoGroup.title)) {
+                    videoGroup.title = getContext()?.getString(R.string.suggestions)
                     if (getPlayerTweaksData().isSuggestionsHorizontallyScrolled()) {
-                        videoGroup.setId(videoGroup.getTitle()!!.hashCode()) // merge by the id
+                        videoGroup.id = videoGroup.title!!.hashCode() // merge by the id
                     }
                 }
 
@@ -928,8 +928,8 @@ open class SuggestionsController(
             val queue = playlist.getAllAfterCurrent()
 
             val videoGroup = VideoGroup.from(queue)
-            videoGroup.setTitle(getContext()?.getString(R.string.action_playback_queue))
-            videoGroup.setId(videoGroup.getTitle()!!.hashCode())
+            videoGroup.title = getContext()?.getString(R.string.action_playback_queue)
+            videoGroup.id = videoGroup.title!!.hashCode()
             videoGroup.setType(MediaGroup.TYPE_PLAYBACK_QUEUE)
 
             player.updateSuggestions(videoGroup)
@@ -950,12 +950,12 @@ open class SuggestionsController(
             playlist.setCurrent(video)
         }
 
-        remoteGroup.setTitle(getContext()?.getString(R.string.action_playback_queue))
-        remoteGroup.setId(remoteGroup.getTitle()!!.hashCode())
+        remoteGroup.title = getContext()?.getString(R.string.action_playback_queue)
+        remoteGroup.id = remoteGroup.title!!.hashCode()
         remoteGroup.setType(MediaGroup.TYPE_PLAYBACK_QUEUE)
         remoteGroup.isQueue = true
 
-        remoteGroup.setAction(VideoGroup.ACTION_REPLACE)
+        remoteGroup.action = VideoGroup.ACTION_REPLACE
         player.updateSuggestions(remoteGroup)
 
         if (!remoteGroup.contains(video) && remoteGroup.getSize() < 100) {
@@ -1029,7 +1029,7 @@ open class SuggestionsController(
 
         if (group != null) {
             // Make the index consistent with the other sections.
-            group.setPosition(-1)
+            group.position = -1
             player.updateSuggestions(group)
 
             if (getShortsGroup(video) != null) {
@@ -1362,7 +1362,6 @@ open class SuggestionsController(
          * another: its one load failing on a proxy left the end of the video waiting for it for good, the last frame up and Next doing
          * nothing (YFYMBQ6A, electriceel#157). The next video waited for asks a round of its own (see requestMetadata).
          */
-        @JvmField
         val METADATA_RETRY_MS = longArrayOf(2_000, 5_000, 15_000)
 
         const val METADATA_END = "end"

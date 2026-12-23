@@ -4,7 +4,6 @@ import com.campsite1191.cove.di.AppPrefsEntryPoint
 import com.campsite1191.cove.di.GeneralDataEntryPoint
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.util.Utils
-import java.util.function.Function
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -102,12 +101,7 @@ class GeneralDataGroupIdsTest {
     private fun getData(): GeneralData =
         GeneralDataEntryPoint.from(RuntimeEnvironment.getApplication())
 
-    /**
-     * A null id means unchanged, but Kotlin sees the Java interface's types as non-null
-     */
-    @Suppress("UNCHECKED_CAST")
-    private fun <T, R> nullableResult(block: (T) -> R?): Function<T, R> =
-        Function<T, R?> { block(it) } as Function<T, R>
+    private fun <T, R> nullableResult(block: (T) -> R?): (T) -> R? = block
 
     private companion object {
         const val OLD_ID = "Ab12Cd34Ef56"

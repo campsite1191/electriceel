@@ -11,8 +11,6 @@ import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.util.Collections
-import java.util.HashSet
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Job
@@ -133,7 +131,7 @@ class ChildModeManager @Inject constructor(
             .map { channelIds ->
                 // Another account was picked while it loaded
                 if (Helpers.equals(account, mAccountSource.getAccount())) {
-                    mSnapshot = Snapshot(account, Collections.unmodifiableSet(HashSet(channelIds)), System.currentTimeMillis())
+                    mSnapshot = Snapshot(account, HashSet(channelIds).toSet(), System.currentTimeMillis())
                 }
 
                 true

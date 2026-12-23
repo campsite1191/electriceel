@@ -6,7 +6,6 @@ import com.campsite1191.cove.di.GeneralDataEntryPoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.util.Utils
-import java.util.function.Function
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -122,23 +121,23 @@ class SidebarServiceTest {
         getService().addPinnedItem(group("Ab12Cd34Ef56", "Music"))
         getService().addPinnedItem(group("Gh78Ij90Kl12", "Music"))
         getService().addPinnedItem(group("t-1111111111111111", "Climbing"))
-        getService().setBootSectionId(group("Ab12Cd34Ef56", "Music").getId())
+        getService().setBootSectionId(group("Ab12Cd34Ef56", "Music").ensureId())
 
-        val oldSectionId = group("Ab12Cd34Ef56", "Music").getId()
+        val oldSectionId = group("Ab12Cd34Ef56", "Music").ensureId()
         val ids = HashMap<String, String>()
         ids["Ab12Cd34Ef56"] = "t-2222222222222222"
         ids["Gh78Ij90Kl12"] = "t-2222222222222222"
         val sectionIds = getService().normalizeGroupIds(
-            Function { channelGroupId -> platform(ids[channelGroupId]) },
-            Function { platform<String>(null) }
+            { channelGroupId: String -> ids[channelGroupId] },
+            { _: String -> null }
         )
 
-        assertEquals(group("t-2222222222222222", "Music").getId(), sectionIds.getValue(oldSectionId))
+        assertEquals(group("t-2222222222222222", "Music").ensureId(), sectionIds.getValue(oldSectionId))
 
         for (i in 0 until 2) {
             assertEquals(listOf("t-1111111111111111", "t-2222222222222222"), getGroupIds())
             assertFalse(getService().isPinned(group("Ab12Cd34Ef56", "Music")))
-            assertEquals(group("t-2222222222222222", "Music").getId(), getService().getBootSectionId())
+            assertEquals(group("t-2222222222222222", "Music").ensureId(), getService().getBootSectionId())
 
             getService().onProfileChanged() // read again
         }
@@ -152,17 +151,17 @@ class SidebarServiceTest {
     fun pinnedPlaylistTakesThePlaylistsIdNow() {
         getService().addPinnedItem(playlist("Ab12Cd34Ef56", "Climbing"))
         getService().addPinnedItem(playlist("PLyoutubeplaylist", "Music"))
-        val oldSectionId = playlist("Ab12Cd34Ef56", "Climbing").getId()
+        val oldSectionId = playlist("Ab12Cd34Ef56", "Climbing").ensureId()
 
         val ids = HashMap<String, String>()
         ids["Ab12Cd34Ef56"] = "p-3333333333333333"
         ids["PLyoutubeplaylist"] = "PLyoutubeplaylist"
         val sectionIds = getService().normalizeGroupIds(
-            Function { platform<String>(null) },
-            Function { playlistId -> platform(ids[playlistId]) }
+            { _: String -> null },
+            { playlistId: String -> ids[playlistId] }
         )
 
-        assertEquals(mapOf(oldSectionId to playlist("p-3333333333333333", "Climbing").getId()), sectionIds)
+        assertEquals(mapOf(oldSectionId to playlist("p-3333333333333333", "Climbing").ensureId()), sectionIds)
         assertTrue(getService().isPinned(playlist("p-3333333333333333", "Climbing")))
         assertTrue(getService().isPinned(playlist("PLyoutubeplaylist", "Music")))
         assertFalse(getService().isPinned(playlist("Ab12Cd34Ef56", "Climbing")))
@@ -201,12 +200,6 @@ class SidebarServiceTest {
 
     companion object {
         private var mService: SidebarService? = null
-
-        /**
-         * Java's Function may return null here: Kotlin's type says it can't, the value is passed through as it is
-         */
-        @Suppress("UNCHECKED_CAST")
-        private fun <T> platform(value: T?): T = value as T
 
         private fun section(sectionId: Int): Video {
             val item = Video()

@@ -14,7 +14,6 @@ import androidx.media3.extractor.TrackOutput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.campsite1191.cove.media.sabr.parser.SabrStream
 import com.campsite1191.cove.media.sabr.protos.videostreaming.StreamerContext.ClientInfo
-import java.util.ArrayList
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

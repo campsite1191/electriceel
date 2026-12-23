@@ -7,7 +7,6 @@ import com.campsite1191.cove.manager.KeywordFilter
 import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.view.KeywordWordsView
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.util.Collections
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -21,7 +20,7 @@ class KeywordWordsPresenter @Inject constructor(
     private val data: KeywordFilterData,
 ) : BasePresenter<KeywordWordsView>(context) {
     private var title: String? = null
-    private var words: List<String> = Collections.emptyList()
+    private var words: List<String> = emptyList()
     private var onClose: Runnable? = null
 
     /**

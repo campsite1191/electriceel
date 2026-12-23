@@ -32,7 +32,6 @@ import com.campsite1191.cove.model.SimpleMediaItem
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.util.Utils
-import java.util.Collections
 import kotlinx.coroutines.flow.Flow
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -62,7 +61,7 @@ class HiddenVideoResolverTest {
     private lateinit var mWatchLaterData: WatchLaterData
     private lateinit var mAiSListData: AiSListFilterData
     private var mIsNetworkDown = false
-    private var mMemberships: List<String> = Collections.singletonList("UCmember")
+    private var mMemberships: List<String> = listOf("UCmember")
     private var mPendingMemberships: TestSubject<List<String>>? = null // the next reads end when the test says
     private var mMembershipReads = 0
     private var mPendingSubscriptions: TestSubject<Map<String, String>>? = null // the next reads end when the test says
@@ -143,7 +142,7 @@ class HiddenVideoResolverTest {
 
         assertTrue(shown.isEmpty())
 
-        subscriptions.onNext(Collections.singletonMap("UCfexl", "Fexl"))
+        subscriptions.onNext(mapOf("UCfexl" to "Fexl"))
         subscriptions.onComplete()
 
         assertEquals(1, shown.size)
@@ -228,7 +227,7 @@ class HiddenVideoResolverTest {
 
     @Test
     fun membersVideoStaysHiddenForNotAMember() {
-        mMemberships = Collections.emptyList()
+        mMemberships = emptyList()
         val home = createSection(MediaGroup.TYPE_HOME)
         val shown = ArrayList<MediaGroup>()
 
@@ -356,7 +355,7 @@ class HiddenVideoResolverTest {
         // Held while Watch later is read
         assertTrue(shown.isEmpty())
 
-        load.onNext(Collections.singletonList("later"))
+        load.onNext(listOf("later"))
         load.onComplete()
 
         assertEquals(1, shown.size)
@@ -422,7 +421,7 @@ class HiddenVideoResolverTest {
         val shown = ArrayList<List<MediaGroup>>()
 
         // The player's rows have no sidebar section (see SuggestionsController)
-        TestFlows.subscribe(mHiddenVideoResolver.resolveGroups(TestFlows.just(Collections.singletonList(suggestions)), null)) { shown.add(it) }
+        TestFlows.subscribe(mHiddenVideoResolver.resolveGroups(TestFlows.just(listOf(suggestions)), null)) { shown.add(it) }
 
         assertTrue(shown.isEmpty())
 
@@ -714,7 +713,7 @@ class HiddenVideoResolverTest {
         setMode(mWatchLaterData, SectionFilterData.MODE_HIDE)
         suggestions.refilter(null)
 
-        assertEquals(Collections.singletonList(playing), suggestions.videos)
+        assertEquals(listOf(playing), suggestions.videos)
     }
 
     /**
@@ -857,7 +856,7 @@ class HiddenVideoResolverTest {
             assertEquals(1, group.getSize())
             assertEquals("UCai", group.get(0)!!.channelId)
             assertEquals(AiSListFilterData.LIST_BLOCKLIST, group.get(0)!!.aiMarkList)
-            assertEquals(Collections.singletonList("ai"), mHandleLookups)
+            assertEquals(listOf("ai"), mHandleLookups)
         } finally {
             mAiSListData.setMarkMode(AiSListFilterData.LIST_BLOCKLIST, AiSListFilterData.MARK_MODE_OFF)
         }
@@ -1003,13 +1002,13 @@ class HiddenVideoResolverTest {
 
         val names = query?.let { SEARCH_RESULTS[it] }
 
-        return TestFlows.just(names ?: Collections.emptyList())
+        return TestFlows.just(names ?: emptyList())
     }
 
     private fun readSubscriptions(): Flow<Map<String, String?>> {
         mSubscriptionReads++
 
-        return mPendingSubscriptions ?: TestFlows.just(Collections.singletonMap("UCfexl", "Fexl"))
+        return mPendingSubscriptions ?: TestFlows.just(mapOf("UCfexl" to "Fexl"))
     }
 
     private fun readMemberships(): Flow<List<String>> {
@@ -1025,7 +1024,7 @@ class HiddenVideoResolverTest {
             return TestFlows.error(IllegalStateException("No network"))
         }
 
-        return TestFlows.just(Collections.singletonList("later"))
+        return TestFlows.just(listOf("later"))
     }
 
     private fun lookupHandle(videoId: String?): Flow<Map<String, String>> {

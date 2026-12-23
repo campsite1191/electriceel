@@ -10,7 +10,6 @@ import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.util.Utils
-import java.util.Collections
 import kotlinx.coroutines.flow.Flow
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -52,7 +51,7 @@ class BlockedChannelManagerTest {
     fun homeCardIsBlockedWithItsChannelId() {
         getManager().block(createVideo("news", "News"))
 
-        assertEquals(Collections.singletonList(android.util.Pair(NEWS_ID, "News")), getData().getChannelIdsWithNames())
+        assertEquals(listOf(android.util.Pair(NEWS_ID, "News")), getData().getChannelIdsWithNames())
         assertFalse(getManager().isBlocked(createVideo("fake", "News", FAKE_NEWS_ID)))
     }
 
@@ -97,10 +96,10 @@ class BlockedChannelManagerTest {
     @Test
     fun renamedChannelIsBlockedWhenItsVideoIsNotFound() {
         getData().addChannel(NEWS_ID, "News")
-        TestFlows.subscribe(AiSListEntryPoint.from(mContext).resolveHandles(Collections.singletonMap("News Daily", "renamed")))
+        TestFlows.subscribe(AiSListEntryPoint.from(mContext).resolveHandles(mapOf("News Daily" to "renamed")))
         val unknown = createVideo("unknown", "News Daily")
 
-        TestFlows.subscribe(getManager().resolve(Collections.singletonList(unknown)))
+        TestFlows.subscribe(getManager().resolve(listOf(unknown)))
 
         assertTrue(getManager().isBlocked(unknown))
     }
@@ -185,10 +184,10 @@ class BlockedChannelManagerTest {
     @Test
     fun collaborationIsBlockedWhenItsVideoIsNotFound() {
         getData().addChannel(FREQUENSI_ID, "Frequensi")
-        TestFlows.subscribe(AiSListEntryPoint.from(mContext).resolveHandles(Collections.singletonMap(COLLABORATION, "collab")))
+        TestFlows.subscribe(AiSListEntryPoint.from(mContext).resolveHandles(mapOf(COLLABORATION to "collab")))
         val unknown = createVideo("unknown", COLLABORATION)
 
-        TestFlows.subscribe(getManager().resolve(Collections.singletonList(unknown)))
+        TestFlows.subscribe(getManager().resolve(listOf(unknown)))
 
         assertTrue(getManager().isBlocked(unknown))
     }
@@ -229,7 +228,7 @@ class BlockedChannelManagerTest {
 
         getManager().block(channel)
 
-        assertEquals(Collections.singletonList(android.util.Pair(FREQUENSI_ID, "Frequensi")), getData().getChannelIdsWithNames())
+        assertEquals(listOf(android.util.Pair(FREQUENSI_ID, "Frequensi")), getData().getChannelIdsWithNames())
         assertTrue(getManager().isBlocked(channel))
     }
 

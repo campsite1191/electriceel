@@ -22,9 +22,6 @@ import com.campsite1191.cove.media.youtubeapi.formatbuilders.mpdbuilder.MediaFor
 import com.campsite1191.cove.media.youtubeapi.formatbuilders.utils.ITagUtils
 import com.campsite1191.cove.media.youtubeapi.formatbuilders.utils.MediaFormatUtils
 import com.campsite1191.cove.util.helpers.Helpers
-import java.util.ArrayList
-import java.util.HashMap
-import java.util.HashSet
 import java.util.Locale
 import java.util.TreeSet
 
@@ -712,8 +709,8 @@ open class SabrManifestBuilder {
             val config = formatInfo.videoPlaybackUstreamerConfig
 
             if (url == null || config == null || formatInfo.isLive || manifest.isLive() || formatInfo.clientInfo == null ||
-                !Helpers.equals(manifest.getVideoId(), formatInfo.videoId) ||
-                createClientInfo(formatInfo) != manifest.getClientInfo() ||
+                !Helpers.equals(manifest.videoId, formatInfo.videoId) ||
+                createClientInfo(formatInfo) != manifest.clientInfo ||
                 !hasFormats(manifest, formatInfo.adaptiveFormats)
             ) {
                 return false

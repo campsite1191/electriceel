@@ -10,7 +10,6 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.playback.models.service.VideoStateService
 import com.campsite1191.cove.playback.models.service.VideoStateService.State
 import com.campsite1191.cove.util.Utils
-import java.util.ArrayList
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before

@@ -4,7 +4,6 @@ import android.os.Parcel
 import android.os.Parcelable
 import androidx.media3.common.Format
 import androidx.media3.common.Metadata
-import java.util.Objects
 
 /** Carries YouTube's SABR format discriminator through ExoPlayer track selection. */
 class SabrFormatMetadata(
@@ -46,8 +45,8 @@ class SabrFormatMetadata(
 
     override fun equals(obj: Any?): Boolean {
         return this === obj || obj is SabrFormatMetadata
-                && Objects.equals(xTags, obj.xTags)
-                && Objects.equals(audioTrackId, obj.audioTrackId)
+                && xTags == obj.xTags
+                && audioTrackId == obj.audioTrackId
                 && lastModified == obj.lastModified
                 && isDrc == obj.isDrc
                 && isVb == obj.isVb
@@ -55,7 +54,7 @@ class SabrFormatMetadata(
     }
 
     override fun hashCode(): Int {
-        return Objects.hash(xTags, audioTrackId, lastModified, isDrc, isVb, isSr)
+        return listOf(xTags, audioTrackId, lastModified, isDrc, isVb, isSr).hashCode()
     }
 
     companion object {

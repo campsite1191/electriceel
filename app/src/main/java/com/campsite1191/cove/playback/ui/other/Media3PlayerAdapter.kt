@@ -22,7 +22,7 @@ import kotlinx.coroutines.launch
  * progress updates are enabled. Replaces Media3's LeanbackPlayerAdapter, which polls every
  * UPDATE_DELAY_MS for the whole playback.
  */
-class Media3PlayerAdapter @JvmOverloads constructor(
+class Media3PlayerAdapter constructor(
     val player: Player,
     private val tickMs: Long = 100,
 ) : PlayerAdapter() {

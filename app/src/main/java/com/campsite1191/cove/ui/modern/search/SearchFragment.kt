@@ -37,8 +37,6 @@ import com.campsite1191.cove.util.TypingCorrection
 import com.campsite1191.cove.util.helpers.KeyHelpers
 import com.campsite1191.cove.view.SearchView
 import dagger.hilt.android.AndroidEntryPoint
-import java.util.ArrayList
-import java.util.List
 import javax.inject.Inject
 import kotlin.math.max
 import kotlin.math.min

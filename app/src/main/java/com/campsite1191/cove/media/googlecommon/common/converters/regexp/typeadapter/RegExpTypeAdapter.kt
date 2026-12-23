@@ -7,7 +7,6 @@ import com.campsite1191.cove.util.helpers.Helpers
 import java.io.InputStream
 import java.lang.reflect.Field
 import java.lang.reflect.Type
-import java.util.regex.Pattern
 
 class RegExpTypeAdapter<T> {
     private val mType: Class<*>
@@ -52,11 +51,10 @@ class RegExpTypeAdapter<T> {
                 var regExpVal: String? = null
 
                 for (path in regExp) {
-                    val pattern = Pattern.compile(path)
-                    val matcher = pattern.matcher(regExpContent)
+                    val match = Regex(path).find(regExpContent)
 
-                    if (matcher.find()) {
-                        regExpVal = if (matcher.groupCount() >= 1) matcher.group(1) else matcher.group(0) // all match
+                    if (match != null) {
+                        regExpVal = if (match.groupValues.size > 1) match.groups[1]?.value else match.value // all match
                     }
 
                     // Match found

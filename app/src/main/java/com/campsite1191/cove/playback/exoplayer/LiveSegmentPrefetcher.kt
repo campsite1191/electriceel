@@ -13,13 +13,11 @@ import com.campsite1191.cove.media.youtubeapi.formatbuilders.utils.MediaFormatUt
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InterruptedIOException
-import java.util.Collections
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executor
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
-import java.util.regex.Pattern
 import kotlin.math.max
 import kotlin.math.min
 
@@ -218,7 +216,7 @@ class LiveSegmentPrefetcher : DataSource.Factory {
         val kind: String?
     ) {
         fun withNum(num: Long): SegmentId {
-            val url = SEGMENT_NUM.matcher(uri.toString()).replaceFirst("\$1sq=$num")
+            val url = SEGMENT_NUM.replaceFirst(uri.toString(), "\$1sq=$num")
             return SegmentId(base, num, Uri.parse(url), flags, kind)
         }
 
@@ -237,20 +235,18 @@ class LiveSegmentPrefetcher : DataSource.Factory {
                 }
 
                 val url = dataSpec.uri.toString()
-                val matcher = SEGMENT_NUM.matcher(url)
-                if (!matcher.find()) {
-                    return null
-                }
+                val matches = SEGMENT_NUM.findAll(url).iterator()
+                val match = if (matches.hasNext()) matches.next() else return null
 
                 val num = try {
-                    matcher.group(2).toLong()
+                    match.groupValues[2].toLong()
                 } catch (e: NumberFormatException) {
                     return null
                 }
 
-                val base = url.substring(0, matcher.start()) + url.substring(matcher.end())
+                val base = url.substring(0, match.range.first) + url.substring(match.range.last + 1)
 
-                if (matcher.find()) { // two segment numbers: not the URL of a template
+                if (matches.hasNext()) { // two segment numbers: not the URL of a template
                     return null
                 }
 
@@ -366,9 +362,9 @@ class LiveSegmentPrefetcher : DataSource.Factory {
         override fun getResponseHeaders(): Map<String, List<String>> {
             val served = served
             if (served != null) {
-                return served.headers ?: Collections.emptyMap()
+                return served.headers ?: emptyMap()
             }
-            return opened?.getResponseHeaders() ?: Collections.emptyMap()
+            return opened?.getResponseHeaders() ?: emptyMap()
         }
 
         override fun close() {
@@ -412,9 +408,8 @@ class LiveSegmentPrefetcher : DataSource.Factory {
 
         private const val READ_BUFFER_BYTES = 32 * 1024
         private const val HEAD_SEQ_NUM = "X-Head-Seqnum"
-        private val SEGMENT_NUM: Pattern = Pattern.compile("([?&])sq=(\\d+)")
+        private val SEGMENT_NUM = Regex("([?&])sq=(\\d+)")
 
-        @JvmField
         @VisibleForTesting
         var clock: Clock = Clock { SystemClock.elapsedRealtime() }
 

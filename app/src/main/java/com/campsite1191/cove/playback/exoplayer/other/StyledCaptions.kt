@@ -10,7 +10,6 @@ import android.text.style.StyleSpan
 import android.text.style.UnderlineSpan
 import androidx.media3.common.text.Cue
 import androidx.media3.extractor.text.Subtitle
-import java.util.regex.Pattern
 
 /**
  * Captions in the colors, italics and places their author gave them (see CaptionStylesData, issue #95). YouTube's WebVTT has them:
@@ -21,7 +20,7 @@ import java.util.regex.Pattern
  * puts them.
  */
 object StyledCaptions {
-    private val LINE_BREAK: Pattern = Pattern.compile("\\s*\n\\s*")
+    private val LINE_BREAK = Regex("\\s*\n\\s*")
 
     // The decoded file of the text track shown, or the last one: written on the decoder's thread (see SentenceSubtitles)
     @Volatile
@@ -228,7 +227,7 @@ object StyledCaptions {
 
             if (isStyled(cue) && cueText != null && TextUtils.indexOf(cueText, '\n') >= 0) {
                 val lines = result ?: ArrayList(cues).also { result = it }
-                lines[i] = Cue.Builder().setText(LINE_BREAK.matcher(cueText).replaceAll(" ")).build()
+                lines[i] = Cue.Builder().setText(LINE_BREAK.replace(cueText, " ")).build()
             }
         }
 
@@ -243,7 +242,7 @@ object StyledCaptions {
         val cueText = checkNotNull(cue.text)
 
         return if (!isStyled(cue) && TextUtils.indexOf(cueText, '\n') >= 0) {
-            LINE_BREAK.matcher(cueText).replaceAll(" ")
+            LINE_BREAK.replace(cueText, " ")
         } else {
             cueText
         }

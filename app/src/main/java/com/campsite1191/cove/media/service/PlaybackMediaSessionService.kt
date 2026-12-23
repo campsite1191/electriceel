@@ -62,10 +62,8 @@ class PlaybackMediaSessionService : MediaSessionService() {
         const val ACTION_NEXT = "com.campsite1191.cove.ACTION_NEXT"
         const val ACTION_PREVIOUS = "com.campsite1191.cove.ACTION_PREVIOUS"
 
-        @JvmField
         val COMMAND_NEXT = SessionCommand(ACTION_NEXT, Bundle.EMPTY)
 
-        @JvmField
         val COMMAND_PREVIOUS = SessionCommand(ACTION_PREVIOUS, Bundle.EMPTY)
 
         private val LOCK = Any()

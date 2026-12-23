@@ -17,7 +17,6 @@ import com.campsite1191.cove.playback.models.service.VideoStateService.State
 import com.campsite1191.cove.util.AppDialogUtil
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.util.helpers.Helpers
-import java.util.HashSet
 
 open class VideoStateController : BasePlayerController() {
     private var mIsPlayEnabled = false

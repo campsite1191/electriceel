@@ -9,7 +9,6 @@ import androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException
 import androidx.media3.exoplayer.source.MediaLoadData
 import com.campsite1191.cove.playback.exoplayer.selector.TrackSelectorManager
 import com.campsite1191.cove.playback.exoplayer.selector.track.MediaTrack
-import java.util.Collections
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -224,7 +223,7 @@ class TrackErrorFixerTrackTest {
 
     private fun httpError(code: Int): InvalidResponseCodeException {
         return InvalidResponseCodeException(
-            code, null, null, Collections.emptyMap(),
+            code, null, null, emptyMap(),
             DataSpec(Uri.parse("https://rr3---sn-abc.googlevideo.com/videoplayback?mime=video%2Fwebm")), ByteArray(0)
         )
     }

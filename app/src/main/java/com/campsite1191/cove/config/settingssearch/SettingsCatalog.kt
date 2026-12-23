@@ -13,9 +13,6 @@ import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.presenter.SettingsCardsPresenter
 import com.campsite1191.cove.util.Utils
-import java.util.Arrays
-import java.util.Collections
-import java.util.HashSet
 
 private val TAG = SettingsCatalog::class.java.simpleName
 
@@ -35,7 +32,7 @@ class SettingsCatalog private constructor(entriesList: List<SettingEntry>) {
     /**
      * Each card and row once, in the order of the cards (as made, not as sorted on the screen) and of the rows of their panels
      */
-    val entries: List<SettingEntry> = Collections.unmodifiableList(entriesList)
+    val entries: List<SettingEntry> = entriesList.toList()
 
     companion object {
         private var sCached: SettingsCatalog? = null
@@ -297,7 +294,7 @@ private class Builder(private val mContext: Context, private val mEnglish: Setti
         val section = card.getCards()
         add(
             if (section != null) SettingEntry.KIND_SECTION else SettingEntry.KIND_CARD, title, path,
-            Collections.emptyList(), cards, false, null, null
+            emptyList(), cards, false, null, null
         )
         val inside = plus(path, title)
 
@@ -355,7 +352,7 @@ private class Builder(private val mContext: Context, private val mEnglish: Setti
                         // A button that opens a list (e.g. Order of the sidebar, Set-up sections), unless it's greyed out
                         val opened = if (!isSwitch) collectMenu(item) else null
                         // To put in order: its items, as its choices
-                        val items = if (opened != null) getOrderItems(opened) else Collections.emptyList()
+                        val items = if (opened != null) getOrderItems(opened) else emptyList()
                         add(
                             if (isSwitch) SettingEntry.KIND_TOGGLE else SettingEntry.KIND_BUTTON, title, path, items, cards,
                             true, categoryTitle, title
@@ -437,7 +434,7 @@ private class Builder(private val mContext: Context, private val mEnglish: Setti
             val itemPath = if (label != null) plus(inside, label) else inside
             add(
                 if (isMenu) SettingEntry.KIND_BUTTON else SettingEntry.KIND_TOGGLE, title, itemPath,
-                Collections.emptyList(), cards, true, categoryTitle, title
+                emptyList(), cards, true, categoryTitle, title
             )
 
             // Not what a greyed out one opens (e.g. Categories, without a key of the Data API): it can't be opened
@@ -572,7 +569,7 @@ private class Builder(private val mContext: Context, private val mEnglish: Setti
     }
 
     private fun plus(array: IntArray, item: Int): IntArray {
-        val result = Arrays.copyOf(array, array.size + 1)
+        val result = array.copyOf(array.size + 1)
         result[array.size] = item
         return result
     }

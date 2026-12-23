@@ -20,11 +20,9 @@ object DisplaySizeDrops {
     private const val KEY_DISPLAY_SIZE = "display_size"
     private const val KEY_TIME = "time"
 
-    @JvmField
     @VisibleForTesting
     val KEEP_MS = 30L * 24 * 60 * 60 * 1_000
 
-    @JvmField
     @VisibleForTesting
     var clock: Clock = Clock { System.currentTimeMillis() }
 
@@ -85,12 +83,12 @@ object DisplaySizeDrops {
      * Of a format that dropped frames on a display smaller than it
      */
     class Drop(
-        @JvmField val codec: String,
+        val codec: String,
         /**
          * The format's shorter side, as 1080 of 1920x1080
          */
-        @JvmField val size: Int,
-        @JvmField val frameRate: Float
+        val size: Int,
+        val frameRate: Float
     )
 
     fun interface Clock {

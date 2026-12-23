@@ -101,7 +101,7 @@ class CollaboratorsPresenter @Inject constructor(
     }
 
     private fun createRow(channel: Video, onSelect: OptionCallback): OptionItem {
-        val item = UiOptionItem.from(channel.getAuthor(), getSummary(channel), onSelect)
+        val item = UiOptionItem.from(channel.displayAuthor(), getSummary(channel), onSelect)
         item.setIconUrl(channel.cardImageUrl)
         return item
     }
@@ -134,7 +134,7 @@ class CollaboratorsPresenter @Inject constructor(
             }
         )
 
-        dialogPresenter.showDialog(channel.getAuthor())
+        dialogPresenter.showDialog(channel.displayAuthor())
     }
 
     /**
@@ -166,7 +166,7 @@ class CollaboratorsPresenter @Inject constructor(
 
         channel.isSubscribed = !channel.isSubscribed
         subscriptionsManager.onSubscriptionChanged(
-            channel.channelId, channel.getAuthor(), channel.isSubscribed
+            channel.channelId, channel.displayAuthor(), channel.isSubscribed
         )
 
         MessageHelpers.showMessage(

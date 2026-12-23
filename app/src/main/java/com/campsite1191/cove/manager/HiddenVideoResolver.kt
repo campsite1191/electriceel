@@ -180,7 +180,7 @@ class HiddenVideoResolver @Inject constructor(
                     }
                 }
 
-                val author = if (isCollaborationEnabled) video.getAuthor() else null
+                val author = if (isCollaborationEnabled) video.displayAuthor() else null
 
                 if (author != null && CollaborationManager.isCandidate(author)) {
                     authors.add(author)

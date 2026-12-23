@@ -6,7 +6,6 @@ import com.campsite1191.cove.util.helpers.AssetHelper
 import java.io.IOException
 import java.io.InputStream
 import java.util.Properties
-import java.util.regex.Pattern
 
 open class AssetPropertyParser2(
     private val mContext: Context?,
@@ -80,7 +79,11 @@ open class AssetPropertyParser2(
             return null
         }
 
-        return Pattern.compile(ARRAY_DELIM_REGEX).split(arrProp)
+        val pattern = Regex(ARRAY_DELIM_REGEX)
+        if (!pattern.containsMatchIn(arrProp)) {
+            return arrayOf(arrProp)
+        }
+        return pattern.split(arrProp).dropLastWhile { it.isEmpty() }.toTypedArray()
     }
 
     companion object {

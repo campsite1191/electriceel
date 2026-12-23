@@ -119,7 +119,6 @@ class HideContentData @Inject constructor(
     }
 
     companion object {
-        @JvmField
         val HIDE_CONTENT_DATA = "hide_content_data"
 
         /**

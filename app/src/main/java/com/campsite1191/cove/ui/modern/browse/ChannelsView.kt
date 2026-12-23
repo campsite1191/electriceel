@@ -524,7 +524,7 @@ private fun ChannelRow(
     ) {
         AsyncImage(
             model = ImageRequest.Builder(context)
-                .data(channel.getCardImageUrl())
+                .data(channel.preferredImageUrl())
                 .transformations(CircleCropTransformation())
                 .build(),
             contentDescription = null,

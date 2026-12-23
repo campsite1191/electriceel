@@ -39,7 +39,6 @@ import com.campsite1191.cove.view.PlaybackView
 import com.campsite1191.cove.view.SearchView
 import com.campsite1191.cove.view.ViewManager
 import java.lang.ref.WeakReference
-import java.util.Collections
 
 abstract class BasePresenter<T>(context: Context?) : Presenter<T> {
     private var viewRef = WeakReference<T>(null)
@@ -148,17 +147,16 @@ abstract class BasePresenter<T>(context: Context?) : Presenter<T> {
      * screen adds to its cards
      * @param groups the groups of the cards
      */
-    @JvmSuppressWildcards
     open fun onFiltersApplied(groups: List<VideoGroup>) {
         // NOP
     }
 
     fun removeItem(item: Video) {
-        removeItem(Collections.singletonList(item), VideoGroup.ACTION_REMOVE)
+        removeItem(listOf(item), VideoGroup.ACTION_REMOVE)
     }
 
     protected fun removeItemAuthor(item: Video) {
-        removeItem(Collections.singletonList(item), VideoGroup.ACTION_REMOVE_AUTHOR)
+        removeItem(listOf(item), VideoGroup.ACTION_REMOVE_AUTHOR)
     }
 
     private fun removeItem(items: List<Video>, action: Int) {
@@ -167,12 +165,12 @@ abstract class BasePresenter<T>(context: Context?) : Presenter<T> {
         }
 
         val removedGroup = VideoGroup.from(items)
-        removedGroup.setAction(action)
+        removedGroup.action = action
 
         updateView(removedGroup, view)
     }
 
-    fun syncItem(item: Video): Boolean = syncItem(Collections.singletonList(item))
+    fun syncItem(item: Video): Boolean = syncItem(listOf(item))
 
     fun syncItem(items: List<Video>): Boolean {
         if (items.isEmpty()) {
@@ -180,7 +178,7 @@ abstract class BasePresenter<T>(context: Context?) : Presenter<T> {
         }
 
         val syncGroup = VideoGroup.from(items)
-        syncGroup.setAction(VideoGroup.ACTION_SYNC)
+        syncGroup.action = VideoGroup.ACTION_SYNC
 
         return updateView(syncGroup, view)
     }

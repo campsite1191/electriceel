@@ -123,7 +123,7 @@ class ChannelGroupMenuProvider(
     private fun createChannel(item: Video, channelId: String): ItemGroup.Item {
         val name = getChannelName(item)
 
-        return service.createChannel(name ?: item.getAuthor(), item.cardImageUrl, channelId)
+        return service.createChannel(name ?: item.displayAuthor(), item.cardImageUrl, channelId)
     }
 
     /**
@@ -145,7 +145,7 @@ class ChannelGroupMenuProvider(
             return subscribedName
         }
 
-        val author = item.getAuthor()
+        val author = item.displayAuthor()
 
         if (CollaborationManager.isCandidate(author) &&
             CollaborationManagerEntryPoint.from(context).getCachedResult(author) != false

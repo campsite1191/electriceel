@@ -3,7 +3,6 @@ package com.campsite1191.cove.config.settingssearch
 import android.text.TextUtils
 import com.campsite1191.cove.playback.models.ui.OptionCategory
 import com.campsite1191.cove.playback.models.ui.OptionItem
-import java.util.Collections
 
 /**
  * A setting the settings search finds: a card, or a row of a settings panel (a switch, a list of choices, a checkbox of a list, a
@@ -22,22 +21,22 @@ class SettingEntry internal constructor(
     val menuItemTitle: String?,
     englishNames: SettingsEnglishNames?
 ) {
-        val path: List<String> = Collections.unmodifiableList(pathParts)
+        val path: List<String> = pathParts.toList()
 
-        val choices: List<String> = Collections.unmodifiableList(choicesList)
+        val choices: List<String> = choicesList.toList()
 
     /**
      * The title and the choices as they're searched (see SettingsSearch.normalize): made once, not on each letter typed
      */
         val searchTitle: String = SettingsSearch.normalize(title)
 
-        val searchChoices: List<String> = Collections.unmodifiableList(choices.map { SettingsSearch.normalize(it) })
+        val searchChoices: List<String> = choices.map { SettingsSearch.normalize(it) }.toList()
 
     /**
      * Its title, choices and place as they're searched, with their words
      */
         val texts: SettingsSearch.Texts = SettingsSearch.Texts(
-        Collections.singletonList(searchTitle), searchChoices, path.map { SettingsSearch.normalize(it) }
+        listOf(searchTitle), searchChoices, path.map { SettingsSearch.normalize(it) }
     )
 
     /**

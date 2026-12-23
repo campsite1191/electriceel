@@ -1,6 +1,5 @@
 package com.campsite1191.cove.config.settingssearch
 
-import java.util.HashMap
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull

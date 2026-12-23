@@ -2,7 +2,7 @@ package com.campsite1191.cove.model
 
 import com.campsite1191.cove.presenter.SettingsCardsPresenter
 
-class SettingsItem @JvmOverloads constructor(
+class SettingsItem constructor(
     val title: String,
     val onClick: Runnable,
     var imageResId: Int = -1

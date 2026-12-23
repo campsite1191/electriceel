@@ -19,13 +19,10 @@ abstract class ContextMenuProvider(context: Context, idx: Int) {
     abstract fun getMenuType(): Int
 
     companion object {
-        @JvmField
         var MENU_TYPE_ANY = 0
 
-        @JvmField
         var MENU_TYPE_VIDEO = 1
 
-        @JvmField
         var MENU_TYPE_SECTION = 2
 
         private const val START_ID = 1L shl 50

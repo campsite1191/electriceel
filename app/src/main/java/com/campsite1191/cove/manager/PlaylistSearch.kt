@@ -7,7 +7,6 @@ import com.campsite1191.cove.media.youtubeapi.service.data.YouTubeMediaGroup
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import java.text.Normalizer
-import java.util.regex.Pattern
 
 /**
  * Search inside a playlist (see ChannelUploadsPresenter). YouTube has none: the playlist is read whole and its videos are matched
@@ -45,7 +44,7 @@ class PlaylistSearch private constructor() {
 
             // A list of its own: a video taken out of the group (e.g. by its card, see VideoGroupObjectAdapter) stays here until remove
             mGroup = VideoGroup.from(ArrayList(mVideos))
-            mGroup.setTitle(title)
+            mGroup.title = title
             // As the playlist opened as a channel (see ChannelUploadsPresenter)
             mGroup.setType(MediaGroup.TYPE_CHANNEL_UPLOADS)
         }
@@ -97,7 +96,7 @@ class PlaylistSearch private constructor() {
     }
 
     companion object {
-        private val MARKS = Pattern.compile("\\p{Mn}+")
+        private val MARKS = Regex("\\p{Mn}+")
 
         // Mixes are endless: YouTube makes up their videos as they play (e.g. "RDMM", "RD" + a video id). The player tells them the same way.
         private const val MIX_PREFIX = "RD"
@@ -145,7 +144,7 @@ class PlaylistSearch private constructor() {
 
             val words = mutableListOf<String>()
 
-            for (text in arrayOf(video.getTitle(), video.getAuthor())) {
+            for (text in arrayOf(video.displayTitle(), video.displayAuthor())) {
                 for (word in KeywordFilter.getWords(text)) {
                     words.add(fold(word))
                 }
@@ -205,7 +204,7 @@ class PlaylistSearch private constructor() {
                 return ""
             }
 
-            val withoutMarks = MARKS.matcher(Normalizer.normalize(word, Normalizer.Form.NFD)).replaceAll("")
+            val withoutMarks = MARKS.replace(Normalizer.normalize(word, Normalizer.Form.NFD), "")
 
             return Normalizer.normalize(withoutMarks, Normalizer.Form.NFC)
         }

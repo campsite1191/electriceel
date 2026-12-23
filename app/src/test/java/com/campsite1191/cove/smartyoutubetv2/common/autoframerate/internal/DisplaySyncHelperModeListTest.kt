@@ -5,7 +5,6 @@ import android.content.Context
 import android.view.Window
 import android.view.WindowManager
 import com.campsite1191.cove.playback.autoframerate.internal.DisplayHolder.Mode
-import java.util.function.Predicate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -787,10 +786,10 @@ class DisplaySyncHelperModeListTest {
         /**
          * As Android 12+ without seamless rates (no HDMI QMS): the mode the display is in only (nothing to switch)
          */
-        override val seamlessSwitchTest: Predicate<Mode>
+        override val seamlessSwitchTest: (Mode) -> Boolean
             get() {
                 val current = current
-                return Predicate { target ->
+                return { target ->
                     target != null && (allSeamless || current != null && target.modeId == current.modeId)
                 }
             }

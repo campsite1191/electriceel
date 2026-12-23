@@ -11,7 +11,7 @@ import com.campsite1191.cove.util.helpers.Helpers
 private const val ITEM_DELIM = "&ci;"
 private const val VIDEO_THUMBNAIL_URL = "https://i.ytimg.com/vi/%s/hqdefault.jpg"
 
-internal data class ItemImpl @JvmOverloads constructor(
+internal data class ItemImpl constructor(
     override val channelId: String? = null,
     override val title: String? = null,
     private val iconUrlValue: String? = null,

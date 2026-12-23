@@ -2,7 +2,6 @@ package com.campsite1191.cove.media.youtubeapi.videoinfo.V2
 
 import android.os.SystemClock
 import androidx.annotation.VisibleForTesting
-import java.util.Collections
 
 /**
  * The playback warm-ups of this run (see FormatInfoWrapper#warmUp), the last [MAX_RUNS]: when each ran and how each of its steps
@@ -16,7 +15,7 @@ class WarmUps private constructor() {
     /**
      * A step of a run, e.g. the player data. Its times are [SystemClock.elapsedRealtime].
      */
-    class Step @JvmOverloads constructor(val name: String, val startMs: Long, val endMs: Long,
+    class Step constructor(val name: String, val startMs: Long, val endMs: Long,
                                         val result: String?, val detail: String? = null) {
         val isOpen: Boolean
             get() = endMs == WarmUps.OPEN
@@ -29,7 +28,7 @@ class WarmUps private constructor() {
         /**
          * In the order they ran
          */
-                val steps: List<Step> = Collections.unmodifiableList(steps)
+                val steps: List<Step> = steps.toList()
 
         val isOpen: Boolean
             get() = endMs == WarmUps.OPEN
@@ -96,7 +95,6 @@ class WarmUps private constructor() {
         const val OPEN = -1L
 
         @VisibleForTesting
-        @JvmField
         var sClock: Clock = Clock { SystemClock.elapsedRealtime() }
 
         private val sRuns = ArrayList<MutableRun>()
@@ -128,7 +126,7 @@ class WarmUps private constructor() {
                     result.add(Run(run.startMs, run.endMs, ArrayList(run.steps)))
                 }
 
-                return Collections.unmodifiableList(result)
+                return result.toList()
             }
         }
 

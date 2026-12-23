@@ -319,7 +319,7 @@ class ChannelUploadsPresenterSearchTest {
         override fun update(videoGroup: VideoGroup) {
             // As it's shown: the group's action is set again after (see ChannelUploadsPresenter.closeSearch)
             val copy = VideoGroup.from(ArrayList(videoGroup.videos))
-            copy.setAction(videoGroup.action)
+            copy.action = videoGroup.action
             mUpdates.add(copy)
         }
 

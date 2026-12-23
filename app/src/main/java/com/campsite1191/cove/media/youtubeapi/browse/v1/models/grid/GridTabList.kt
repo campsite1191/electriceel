@@ -1,6 +1,5 @@
 package com.campsite1191.cove.media.youtubeapi.browse.v1.models.grid
 
-import java.util.Collections
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.SerialDescriptor
@@ -22,7 +21,7 @@ class GridTabList {
         }
 
         val historyTab = mHistoryTab ?: return null
-        return Collections.singletonList(historyTab)
+        return listOf(historyTab)
     }
 
     fun getVisitorData(): String? = mVisitorData

@@ -22,7 +22,7 @@ import com.campsite1191.cove.util.Utils
  * Thumbnail of a Compose modern card. Loads through Coil with the same fallbacks, size buckets, image
  * refresh and playlist stack coloring as VideoCardView's card presenter.
  */
-class ThumbnailView @JvmOverloads constructor(
+class ThumbnailView constructor(
     context: Context,
     attrs: AttributeSet? = null,
 ) : ImageView(context, attrs) {

@@ -33,7 +33,7 @@ object CardText {
      * The second title without the markers: shortened for a short, without the "Streamed" word its marker says instead
      */
         fun getSecondTitle(video: Video): CharSequence? {
-        val secondTitle = if (video.isStreamedMarked) CompactInfo.removeStreamed(video.getSecondTitle()) else video.getSecondTitle()
+        val secondTitle = if (video.isStreamedMarked) CompactInfo.removeStreamed(video.secondTitle) else video.secondTitle
         return if (video.isShorts) CompactInfo.compact(secondTitle) else secondTitle
     }
 

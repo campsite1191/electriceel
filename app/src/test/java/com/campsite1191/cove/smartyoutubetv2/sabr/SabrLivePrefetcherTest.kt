@@ -33,9 +33,7 @@ import com.campsite1191.cove.media.sabr.protos.videostreaming.StreamerContext.Cl
 import com.campsite1191.cove.media.sabr.protos.videostreaming.VideoPlaybackAbrRequest
 import java.io.ByteArrayOutputStream
 import java.io.IOException
-import java.util.ArrayList
 import java.util.Collections
-import java.util.List
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

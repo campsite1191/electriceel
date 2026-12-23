@@ -2,13 +2,12 @@ package com.campsite1191.cove.media.youtubeapi.app.playerdata
 
 import android.util.Log
 import com.campsite1191.cove.media.googlecommon.common.js.JSInterpret
-import java.util.regex.Pattern
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 internal object CommonExtractor {
     private val TAG = CommonExtractor::class.java.simpleName
-    private val mGlobalVarPattern: Pattern = Pattern.compile("""(?x)
+    private val mGlobalVarPattern = Regex("""(?x)
             (["'])use\s+strict\1;\s*
             (
                 var\s+([a-zA-Z0-9_$]+)\s*=\s*
@@ -18,20 +17,20 @@ internal object CommonExtractor {
                     |\[\s*(?:(["'])(?:(?!\7).|\\.)*\7\s*,?\s*)+\]
                 )
             )[;,]
-        """, Pattern.COMMENTS)
+        """, RegexOption.COMMENTS)
 
     /**
      * Used in get_video_info
      */
-    private val mSignatureTimestamp: Pattern = Pattern.compile("signatureTimestamp:(\\d+)")
+    private val mSignatureTimestamp = Regex("signatureTimestamp:(\\d+)")
 
     fun extractPlayerJsGlobalVar(jsCode: String): Triple<String?, String?, String?> {
-        val matcher = mGlobalVarPattern.matcher(jsCode)
+        val match = mGlobalVarPattern.find(jsCode)
 
-        return if (matcher.find()) {
-            val varCode = matcher.group(2) // full expression. E.g. var tmp = "hello";
-            val varName = matcher.group(3) // assigned var name. E.g. tmp
-            val varValue = matcher.group(4) // right side of assignment. E.g. "hello"
+        return if (match != null) {
+            val varCode = match.groups[2]?.value // full expression. E.g. var tmp = "hello";
+            val varName = match.groups[3]?.value // assigned var name. E.g. tmp
+            val varValue = match.groups[4]?.value // right side of assignment. E.g. "hello"
             Triple(varCode, varName, varValue)
         } else {
             Log.d(TAG, "No global array variable found in player JS")
@@ -55,12 +54,6 @@ internal object CommonExtractor {
     }
 
     fun extractSignatureTimestamp(jsCode: String): String? {
-        val matcher = mSignatureTimestamp.matcher(jsCode)
-
-        return if (matcher.find()) {
-            matcher.group(1)
-        } else {
-            null
-        }
+        return mSignatureTimestamp.find(jsCode)?.groups?.get(1)?.value
     }
 }

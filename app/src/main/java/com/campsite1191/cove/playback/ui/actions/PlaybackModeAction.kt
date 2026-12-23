@@ -9,7 +9,7 @@ import com.campsite1191.cove.playback.models.manager.PlayerConstants
 /**
  * An action for displaying two repeat states: none and all.
  */
-class PlaybackModeAction @JvmOverloads constructor(
+class PlaybackModeAction constructor(
     context: Context,
     selectionColor: Int = ActionHelpers.getIconHighlightColor(context)
 ) : PlaybackAction(com.campsite1191.cove.R.id.action_repeat) {

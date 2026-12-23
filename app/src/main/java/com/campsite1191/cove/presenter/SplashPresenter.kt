@@ -38,7 +38,6 @@ import com.campsite1191.cove.view.SplashView
 import com.campsite1191.cove.view.ViewManager
 import dagger.Lazy
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.util.ArrayList
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -462,7 +461,7 @@ class SplashPresenter @Inject constructor(
             { metadata ->
                 video.title = metadata!!.title
                 video.author = metadata!!.author
-                MessageHelpers.showMessage(context, String.format("%s: %s", video.getTitle(), added))
+                MessageHelpers.showMessage(context, String.format("%s: %s", video.title, added))
             },
             { _ -> MessageHelpers.showMessage(context, added) }
         )

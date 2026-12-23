@@ -10,7 +10,6 @@ import androidx.media3.exoplayer.source.chunk.ChunkExtractor.TrackOutputProvider
 import androidx.media3.extractor.TrackOutput
 import com.campsite1191.cove.media.sabr.parser.SabrStream
 import java.io.IOException
-import java.util.HashMap
 
 /**
  * Keeps the samples of a segment that the server sends again from being queued twice.

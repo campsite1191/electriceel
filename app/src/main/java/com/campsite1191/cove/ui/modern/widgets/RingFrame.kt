@@ -15,10 +15,12 @@ import com.campsite1191.cove.ui.modern.common.ColorScheme
 /**
  * Circular frame that draws the focus ring outside of its bounds (parent must not clip children).
  */
-class RingFrame @JvmOverloads constructor(
+class RingFrame(
     context: Context,
-    attrs: AttributeSet? = null,
+    attrs: AttributeSet?,
 ) : FrameLayout(context, attrs) {
+    constructor(context: Context) : this(context, null)
+
     private val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val ringInset: Float = resources.getDimension(R.dimen.focus_ring_inset)
     private var extraFocusListener: OnFocusChangeListener? = null

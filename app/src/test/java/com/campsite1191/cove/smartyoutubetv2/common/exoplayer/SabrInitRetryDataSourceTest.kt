@@ -144,7 +144,7 @@ class SabrInitRetryDataSourceTest {
 
         source.open(INIT)
 
-        assertEquals(Collections.singletonList(INIT.uri.toString()), moves)
+        assertEquals(listOf(INIT.uri.toString()), moves)
         val sent = answering.mOpenedSpec!!
         assertEquals(Uri.parse(NEXT_URL), sent.uri)
         assertEquals(DataSpec.HTTP_METHOD_POST, sent.httpMethod)
@@ -174,7 +174,7 @@ class SabrInitRetryDataSourceTest {
 
         source.open(INIT)
 
-        assertEquals(Collections.singletonList(INIT.uri.toString()), moves)
+        assertEquals(listOf(INIT.uri.toString()), moves)
         assertEquals(Uri.parse(NEXT_URL), nextHost.mOpenedSpec!!.uri)
         source.close()
         held.release()
@@ -282,7 +282,7 @@ class SabrInitRetryDataSourceTest {
             override val failedAgoMs: Map<String, Long>
                 get() {
                     cleared.countDown()
-                    return Collections.emptyMap()
+                    return emptyMap()
                 }
         })
         val load = Load(source, INIT)
@@ -381,7 +381,7 @@ class SabrInitRetryDataSourceTest {
             assertTrue(load.end() is InterruptedIOException)
             assertTrue(unanswered.mInterrupted.await(WAIT_S, TimeUnit.SECONDS))
             assertTrue("Closed as abandoned", unanswered.mClosed.await(WAIT_S, TimeUnit.SECONDS))
-            assertEquals(Collections.emptyList<Throwable>(), uncaught)
+            assertEquals(emptyList<Throwable>(), uncaught)
         } finally {
             Thread.setDefaultUncaughtExceptionHandler(before)
         }
@@ -473,7 +473,7 @@ class SabrInitRetryDataSourceTest {
 
         override fun getUri(): Uri? = INIT.uri
 
-        override fun getResponseHeaders(): Map<String, List<String>> = Collections.emptyMap()
+        override fun getResponseHeaders(): Map<String, List<String>> = emptyMap()
 
         override fun close() {
         }
@@ -550,7 +550,7 @@ class SabrInitRetryDataSourceTest {
 
         override fun getUri(): Uri? = mOpenedSpec?.uri
 
-        override fun getResponseHeaders(): Map<String, List<String>> = Collections.emptyMap()
+        override fun getResponseHeaders(): Map<String, List<String>> = emptyMap()
 
         override fun close() {
             mCloses.incrementAndGet()

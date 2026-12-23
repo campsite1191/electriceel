@@ -26,7 +26,6 @@ import com.campsite1191.cove.config.settingssearch.SettingsSearchHistory
 import com.campsite1191.cove.di.SettingsSearchHistoryEntryPoint
 import com.campsite1191.cove.util.TypingCorrection
 import com.campsite1191.cove.util.helpers.MessageHelpers
-import java.util.ArrayList
 
 /**
  * The search bar of the settings screens, under their title: the settings whose name has the text are listed

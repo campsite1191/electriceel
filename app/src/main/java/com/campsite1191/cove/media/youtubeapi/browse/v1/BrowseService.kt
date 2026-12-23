@@ -15,8 +15,6 @@ import com.campsite1191.cove.media.youtubeapi.browse.v1.models.sections.SectionT
 import com.campsite1191.cove.media.youtubeapi.browse.v1.models.sections.SectionTabContinuation
 import com.campsite1191.cove.media.youtubeapi.browse.v1.models.sections.SectionTabList
 import com.campsite1191.cove.media.youtubeapi.common.helpers.InnertubeRequest
-import java.util.Collections
-import java.util.HashMap
 import retrofit2.Call
 
 /**
@@ -56,11 +54,9 @@ class BrowseService private constructor() {
     fun getSubscribedChannelsUpdate(): List<GridTab>? {
         val subscribedChannelsByName = getSubscribedChannelsByName() ?: return null
 
-        Collections.sort(subscribedChannelsByName) { o1, o2 ->
+        return subscribedChannelsByName.sortedWith { o1, o2 ->
             if (o1.hasNewContent() && !o2.hasNewContent()) -1 else if (!o1.hasNewContent() && o2.hasNewContent()) 1 else 0
         }
-
-        return subscribedChannelsByName
     }
 
     private fun getSubscribedChannelsSection(): List<GridTab>? {

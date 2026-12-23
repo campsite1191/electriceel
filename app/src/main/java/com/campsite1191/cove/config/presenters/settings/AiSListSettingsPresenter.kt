@@ -265,7 +265,6 @@ class AiSListSettingsPresenter @Inject constructor(
         )
 
         // Also the colors of the Collaborations and Watch later labels (see SectionFilterSettingsPresenter)
-        @JvmField
         val MARK_COLORS = arrayOf(
             intArrayOf(R.string.aislist_mark_color_off, AiSListFilterData.MARK_COLOR_OFF),
             intArrayOf(R.string.aislist_color_red, AiSListFilterData.MARK_COLOR_RED),

@@ -8,11 +8,15 @@ import android.widget.ImageView
 import android.widget.ProgressBar
 import com.campsite1191.cove.R
 
-class PreviewCardView @JvmOverloads constructor(
+class PreviewCardView(
     context: Context,
-    attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0
+    attrs: AttributeSet?,
+    defStyleAttr: Int
 ) : FrameLayout(context, attrs, defStyleAttr) {
+    constructor(context: Context, attrs: AttributeSet?) : this(context, attrs, 0)
+
+    constructor(context: Context) : this(context, null, 0)
+
     private lateinit var mainContainer: FrameLayout
     private lateinit var videoView: LoopingVideoView
     private lateinit var imageView: ImageView

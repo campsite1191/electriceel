@@ -1,7 +1,6 @@
 package com.campsite1191.cove.media.sabr.parser.models
 
 import com.campsite1191.cove.media.sabr.protos.misc.FormatId
-import java.util.ArrayList
 
 open class SelectedFormat(
     val formatId: FormatId?,

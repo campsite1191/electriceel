@@ -1,7 +1,6 @@
 package com.campsite1191.cove.util.helpers
 
-import java.util.Random
-import java.util.regex.Pattern
+import kotlin.random.Random
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -32,7 +31,7 @@ class HelpersTest {
             "a&vi;b&vi;null&vi;", "&vi;&vi;&vi;b")
 
         for (data in cases) {
-            assertArrayEquals(data, Pattern.compile(Pattern.quote("&vi;")).split(data), Helpers.split(data, "&vi;"))
+            assertArrayEquals(data, splitLikePattern(data, "&vi;"), Helpers.split(data, "&vi;"))
         }
 
         assertArrayEquals(arrayOf<String>(), Helpers.split(" ", "&vi;"))
@@ -53,7 +52,7 @@ class HelpersTest {
             }
 
             val value = data.toString()
-            assertArrayEquals(value, Pattern.compile(Pattern.quote("&vi;")).split(value), Helpers.split(value, "&vi;"))
+            assertArrayEquals(value, splitLikePattern(value, "&vi;"), Helpers.split(value, "&vi;"))
         }
     }
 
@@ -94,9 +93,17 @@ class HelpersTest {
      * The numbers as Android's regex sees them: its \d takes any decimal digit, while the JVM's takes 0-9 only
      */
     private fun assertMatchesLikeRegex(value: String) {
-        assertEquals(value, Pattern.compile("^[-+]?\\d*\\.?\\d+$", Pattern.UNICODE_CHARACTER_CLASS).matcher(value).matches(), Helpers.isNumeric(value))
-        assertEquals(value, Pattern.compile("^[-+]?\\d+$", Pattern.UNICODE_CHARACTER_CLASS).matcher(value).matches(), Helpers.isInteger(value))
+        assertEquals(value, Regex("(?U)^[-+]?\\d*\\.?\\d+$").matches(value), Helpers.isNumeric(value))
+        assertEquals(value, Regex("(?U)^[-+]?\\d+$").matches(value), Helpers.isInteger(value))
         assertEquals(value, "^.*[^\\d\\W]+.*$".toRegex().matches(value), Helpers.hasWords(value))
         assertEquals(value, "^.*[-+]?\\d*\\.?\\d+.*$".toRegex().matches(value), Helpers.hasDigits(value))
+    }
+
+    private fun splitLikePattern(data: String, delimiter: String): Array<String> {
+        val pattern = Regex(Regex.escape(delimiter))
+        if (!pattern.containsMatchIn(data)) {
+            return arrayOf(data)
+        }
+        return pattern.split(data).dropLastWhile { it.isEmpty() }.toTypedArray()
     }
 }

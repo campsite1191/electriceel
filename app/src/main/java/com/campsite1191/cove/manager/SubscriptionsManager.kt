@@ -13,9 +13,6 @@ import com.campsite1191.cove.util.helpers.FileHelpers
 import com.campsite1191.cove.util.helpers.Helpers
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
-import java.util.Collections
-import java.util.HashMap
-import java.util.HashSet
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -89,7 +86,7 @@ class SubscriptionsManager @Inject constructor(@ApplicationContext context: Cont
      */
     private class Snapshot(account: String, namesById: Map<String, String?>, val loadedTimeMs: Long) {
         val account: String = account
-        val namesById: Map<String, String?> = Collections.unmodifiableMap(namesById)
+        val namesById: Map<String, String?> = namesById.toMap()
         val idsByName: Map<String, Set<String>> // two channels may have one name
 
         init {

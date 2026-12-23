@@ -1,7 +1,5 @@
 package com.campsite1191.cove.media.sabr
 
-import java.util.function.BooleanSupplier
-
 /**
  * Whether the device has a network that reaches the internet, as the app knows it (the library has no Context). With none, a
  * request that can't connect says nothing about its host: no other host is tried and none is marked failed, or one Wi-Fi drop
@@ -9,9 +7,9 @@ import java.util.function.BooleanSupplier
  */
 object ValidatedNetwork {
     @Volatile
-    private var sSupplier: BooleanSupplier? = null
+    private var sSupplier: (() -> Boolean)? = null
 
-        fun setSupplier(supplier: BooleanSupplier?) {
+        fun setSupplier(supplier: (() -> Boolean)?) {
         sSupplier = supplier
     }
 
@@ -21,6 +19,6 @@ object ValidatedNetwork {
         fun isAvailable(): Boolean {
         val supplier = sSupplier
 
-        return supplier == null || supplier.asBoolean
+        return supplier == null || supplier()
     }
 }

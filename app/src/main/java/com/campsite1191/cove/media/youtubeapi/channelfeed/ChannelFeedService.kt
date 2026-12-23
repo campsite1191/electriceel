@@ -46,7 +46,6 @@ internal object ChannelFeedService {
     /**
      * @return null when none of the channels can be read (e.g. offline), or the thread was interrupted
      */
-        @JvmOverloads
     fun getFeed(channelIds: List<String>, type: Int = MediaGroup.TYPE_UNDEFINED): MediaGroup? {
         val ids = channelIds.distinct().take(MAX_CHANNELS)
 

@@ -139,7 +139,7 @@ class VideoTest {
         video.sync(formatInfo(false, null))
         video.sync(metadata("Titre traduit du lecteur"))
 
-        assertEquals("Original title", video.getTitle())
+        assertEquals("Original title", video.displayTitle())
         assertEquals("Original title", video.getTitleFull())
     }
 
@@ -152,11 +152,11 @@ class VideoTest {
         video.title = "Titre traduit"
         video.unlocalizedTitle = "Original title"
 
-        assertEquals("Original title", video.getTitle())
+        assertEquals("Original title", video.displayTitle())
 
         video.deArrowTitle = "Community title"
 
-        assertEquals("Community title", video.getTitle())
+        assertEquals("Community title", video.displayTitle())
         assertEquals("Community title", video.getTitleFull())
     }
 
@@ -171,10 +171,10 @@ class VideoTest {
         video.sync(metadata("Title of the video", "Channel · 1K views"))
         val kept = Video.fromString(video.toString())!!
 
-        assertEquals("Title of the video", video.getTitle())
-        assertEquals("Channel · 1K views", video.getSecondTitle().toString())
-        assertEquals("Title of the video", kept.getTitle())
-        assertEquals("Channel · 1K views", kept.getSecondTitle().toString())
+        assertEquals("Title of the video", video.displayTitle())
+        assertEquals("Channel · 1K views", video.secondTitle.toString())
+        assertEquals("Title of the video", kept.displayTitle())
+        assertEquals("Channel · 1K views", kept.secondTitle.toString())
     }
 
     /**
@@ -188,8 +188,8 @@ class VideoTest {
 
         video.sync(metadata("Title of the video", "Channel · 1K views"))
 
-        assertEquals("Video", video.getTitle())
-        assertEquals("Channel", video.getSecondTitle().toString())
+        assertEquals("Video", video.displayTitle())
+        assertEquals("Channel", video.secondTitle.toString())
         assertEquals("Title of the video", video.getTitleFull())
     }
 

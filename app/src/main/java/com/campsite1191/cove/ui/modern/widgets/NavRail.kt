@@ -35,8 +35,6 @@ import com.campsite1191.cove.ui.modern.common.sentenceCase
 import com.campsite1191.cove.util.ImageRefresh
 import com.campsite1191.cove.util.NetworkReturn
 import com.campsite1191.cove.util.ViewUtil
-import java.util.ArrayList
-import java.util.List
 
 /**
  * Navigation rail at the start of the screen (the right in a right-to-left language). Collapsed it shows icons only, focused

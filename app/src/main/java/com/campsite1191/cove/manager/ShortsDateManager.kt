@@ -15,7 +15,6 @@ import com.campsite1191.cove.util.helpers.FileHelpers
 import com.campsite1191.cove.util.helpers.Helpers
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
-import java.util.regex.Pattern
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
@@ -267,7 +266,7 @@ class ShortsDateManager @Inject constructor(@ApplicationContext context: Context
         private val DELIM = " " + Video.TERTIARY_TEXT_DELIM + " "
 
         // The marks that wrap mixed RTL and LTR text (see ServiceHelper.createInfo)
-        private val BIDI_MARKS = Pattern.compile("[\\u200E\\u200F\\u202A-\\u202E\\u2066-\\u2069]")
+        private val BIDI_MARKS = Regex("[\\u200E\\u200F\\u202A-\\u202E\\u2066-\\u2069]")
         private const val MINUTE_MS = 60 * 1_000L
         private const val HOUR_MS = 60 * MINUTE_MS
         private const val DAY_MS = 24 * HOUR_MS
@@ -338,7 +337,7 @@ class ShortsDateManager @Inject constructor(@ApplicationContext context: Context
         }
 
         private fun isHandle(text: String): Boolean {
-            return BIDI_MARKS.matcher(text).replaceAll("").trim().startsWith("@")
+            return BIDI_MARKS.replace(text, "").trim().startsWith("@")
         }
 
         private fun getQuantityText(context: Context, resId: Int, count: Long): String {

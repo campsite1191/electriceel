@@ -3,7 +3,6 @@ package com.campsite1191.cove.browse.adapter
 import android.app.Application
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
-import java.util.ArrayList
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -86,7 +85,7 @@ class VideoGroupObjectAdapterTest {
         val next = video("z")
         next.setGroup(group)
         videos.add(0, next)
-        group.setAction(VideoGroup.ACTION_PREPEND)
+        group.action = VideoGroup.ACTION_PREPEND
         adapter.add(group)
 
         assertEquals(listOf("z", "a", "b"), ids(adapter))
@@ -129,7 +128,7 @@ class VideoGroupObjectAdapterTest {
 
     private fun group(videos: List<Video>): VideoGroup {
         val group = VideoGroup.from(videos)
-        group.setId(GROUP_ID)
+        group.id = GROUP_ID
         return group
     }
 
@@ -143,7 +142,7 @@ class VideoGroupObjectAdapterTest {
         }
 
         val group = VideoGroup.from(listOf(video))
-        group.setId(OTHER_GROUP_ID)
+        group.id = OTHER_GROUP_ID
         return group
     }
 

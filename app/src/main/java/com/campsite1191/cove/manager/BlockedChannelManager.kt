@@ -12,9 +12,6 @@ import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.coroutines.Coroutines.cacheIn
 import dagger.Lazy
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.util.ArrayList
-import java.util.LinkedHashMap
-import java.util.LinkedHashSet
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -119,7 +116,7 @@ class BlockedChannelManager @Inject constructor(
 
         val channelId = getChannelId(video)
 
-        if (data.containsChannel(channelId, video.getAuthor())) {
+        if (data.containsChannel(channelId, video.displayAuthor())) {
             return true
         }
 
@@ -142,7 +139,7 @@ class BlockedChannelManager @Inject constructor(
      * of a playlist or a show does.
      */
     fun block(video: Video) {
-        val channelName = video.getAuthor()
+        val channelName = video.displayAuthor()
         val channelId = getChannelId(video)
 
         // Before the list changes, which starts the resolver
@@ -181,7 +178,7 @@ class BlockedChannelManager @Inject constructor(
     fun unblock(video: Video) {
         val channelId = getChannelId(video)
 
-        getData().removeChannel(channelId, video.getAuthor())
+        getData().removeChannel(channelId, video.displayAuthor())
 
         if (!BlockedChannelData.isChannelId(channelId) && isCandidate(video)) {
             getData().removeChannel(getNameChannelId(video), null)
@@ -247,11 +244,11 @@ class BlockedChannelManager @Inject constructor(
      * or a collaboration's by the id found for any of its channels. Its video tells.
      */
     private fun mayBeBlocked(data: BlockedChannelData, video: Video): Boolean {
-        if (data.mayContainChannel(getNameChannelId(video), video.getAuthor())) {
+        if (data.mayContainChannel(getNameChannelId(video), video.displayAuthor())) {
             return true
         }
 
-        if (!CollaborationManager.isCandidate(video.getAuthor())) {
+        if (!CollaborationManager.isCandidate(video.displayAuthor())) {
             return false
         }
 
@@ -335,7 +332,7 @@ class BlockedChannelManager @Inject constructor(
                 return false
             }
 
-            return VideoGroup.isHideableCard(video) && video.getAuthor() != null && !BlockedChannelData.isChannelId(video.channelId)
+            return VideoGroup.isHideableCard(video) && video.displayAuthor() != null && !BlockedChannelData.isChannelId(video.channelId)
         }
 
         /**
@@ -347,7 +344,7 @@ class BlockedChannelManager @Inject constructor(
                 return false
             }
 
-            return VideoGroup.isHideableCard(video) && CollaborationManager.isCandidate(video.getAuthor())
+            return VideoGroup.isHideableCard(video) && CollaborationManager.isCandidate(video.displayAuthor())
         }
     }
 }

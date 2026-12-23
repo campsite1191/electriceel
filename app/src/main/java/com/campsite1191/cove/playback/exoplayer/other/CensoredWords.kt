@@ -1,6 +1,5 @@
 package com.campsite1191.cove.playback.exoplayer.other
 
-import java.util.regex.Pattern
 import kotlin.math.max
 import org.json.JSONArray
 import org.json.JSONException
@@ -13,22 +12,19 @@ import org.json.JSONObject
  */
 object CensoredWords {
     const val CAPTION_FORMAT = "json3"
-    private val MARKER: Pattern = Pattern.compile("\\[[\\s\\u00A0]*__[\\s\\u00A0]*]")
+    private val MARKER = Regex("\\[[\\s\\u00A0]*__[\\s\\u00A0]*]")
 
     // The times are where the speech recognition put the words, which is a little off at times
-    @JvmField
     val LEAD_MS = 150L
 
-    @JvmField
     val TRAIL_MS = 100L
 
     // A word ends where the next one starts. Before a pause that's seconds later.
-    @JvmField
     val MAX_WORD_MS = 1_000L
 
     class Range(
-        @JvmField val startMs: Long,
-        @JvmField val endMs: Long
+        val startMs: Long,
+        val endMs: Long
     ) {
         fun contains(positionMs: Long): Boolean = positionMs >= startMs && positionMs < endMs
 
@@ -53,7 +49,7 @@ object CensoredWords {
             for (j in 0 until segs.length()) {
                 val seg = segs.optJSONObject(j)
 
-                if (seg == null || !MARKER.matcher(seg.optString("utf8")).find()) {
+                if (seg == null || !MARKER.containsMatchIn(seg.optString("utf8"))) {
                     continue
                 }
 

@@ -30,7 +30,6 @@ import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.util.helpers.FileHelpers
 import java.io.File
 import java.lang.reflect.Proxy
-import java.util.Collections
 import kotlinx.coroutines.flow.Flow
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -190,8 +189,8 @@ class ShortsDateManagerTest {
         val row = createRow(createShort("short"), createShort("private"))
         val group = VideoGroup.from(row, createSection(MediaGroup.TYPE_HOME))
 
-        assertEquals("Some Channel • 3 days ago • @somechannel", group.get(0)!!.getSecondTitle()!!.toString())
-        assertEquals(SHELF_INFO, group.get(1)!!.getSecondTitle()!!.toString())
+        assertEquals("Some Channel • 3 days ago • @somechannel", group.get(0)!!.secondTitle!!.toString())
+        assertEquals(SHELF_INFO, group.get(1)!!.secondTitle!!.toString())
     }
 
     @Test
@@ -239,8 +238,8 @@ class ShortsDateManagerTest {
         val copied = VideoGroup.from(home)
         copied.add(Video.from(merged.get(0)!!))
 
-        assertEquals("Some Channel • 3 days ago • @somechannel", merged.get(0)!!.getSecondTitle()!!.toString())
-        assertEquals("Some Channel • 3 days ago • @somechannel", copied.get(0)!!.getSecondTitle()!!.toString())
+        assertEquals("Some Channel • 3 days ago • @somechannel", merged.get(0)!!.secondTitle!!.toString())
+        assertEquals("Some Channel • 3 days ago • @somechannel", copied.get(0)!!.secondTitle!!.toString())
     }
 
     @Test
@@ -312,7 +311,7 @@ class ShortsDateManagerTest {
     }
 
     private fun getInfo(row: MediaGroup, sectionType: Int): String =
-        VideoGroup.from(row, createSection(sectionType)).get(0)!!.getSecondTitle()!!.toString()
+        VideoGroup.from(row, createSection(sectionType)).get(0)!!.secondTitle!!.toString()
 
     private fun getDateText(ageMs: Long): String {
         val now = System.currentTimeMillis()

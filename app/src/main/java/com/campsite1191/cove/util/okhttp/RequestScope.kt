@@ -1,6 +1,5 @@
 package com.campsite1191.cove.util.okhttp
 
-import java.util.ArrayList
 import okhttp3.Call
 
 /**

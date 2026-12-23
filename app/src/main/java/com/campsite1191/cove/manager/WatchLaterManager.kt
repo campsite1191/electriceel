@@ -17,7 +17,6 @@ import com.campsite1191.cove.util.helpers.FileHelpers
 import com.campsite1191.cove.util.helpers.Helpers
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
-import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -290,7 +289,7 @@ class WatchLaterManager @Inject constructor(
 
         mPendingEdits.clear()
         val previous = mSnapshot
-        mSnapshot = Snapshot(account, Collections.unmodifiableSet(result), System.currentTimeMillis())
+        mSnapshot = Snapshot(account, result.toSet(), System.currentTimeMillis())
         mFailedAccount = null
         Utils.postDelayed(mSaveIds, SAVE_DELAY_MS)
         // The cards shown meanwhile were marked by the list before
@@ -317,7 +316,7 @@ class WatchLaterManager @Inject constructor(
             videoIds.remove(videoId)
         }
 
-        mSnapshot = Snapshot(snapshot.account, Collections.unmodifiableSet(videoIds), snapshot.loadedTimeMs)
+        mSnapshot = Snapshot(snapshot.account, videoIds.toSet(), snapshot.loadedTimeMs)
         Utils.postDelayed(mSaveIds, SAVE_DELAY_MS)
     }
 
@@ -385,7 +384,7 @@ class WatchLaterManager @Inject constructor(
         }
 
         // An unreadable time makes it old: it's read again at the first use
-        return Snapshot(lines[0], Collections.unmodifiableSet(videoIds), Helpers.parseLong(lines[1], 0L))
+        return Snapshot(lines[0], videoIds.toSet(), Helpers.parseLong(lines[1], 0L))
     }
 
     private fun saveIds() {
@@ -429,7 +428,7 @@ class WatchLaterManager @Inject constructor(
 
         onWatchLaterEdited(videoId, isAdded)
         // Also when the list had it already: a card shown before the list was read again doesn't
-        notifyChanged(Collections.singletonMap(videoId, isAdded))
+        notifyChanged(mapOf(videoId to isAdded))
     }
 
     private fun notifyChanged(changes: Map<String, Boolean>) {

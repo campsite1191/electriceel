@@ -6,7 +6,6 @@ import com.campsite1191.cove.coroutines.TestSubject
 import com.campsite1191.cove.di.GlobalPreferencesEntryPoint
 import com.campsite1191.cove.di.SubscriptionsEntryPoint
 import com.campsite1191.cove.util.Utils
-import java.util.Collections
 import kotlinx.coroutines.flow.Flow
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -46,7 +45,7 @@ class SubscriptionsManagerTest {
         channels["UCfw"] = "Forgotten Weapons"
         channels["UCnoname"] = null
         mSubscriptions[ACCOUNT] = channels
-        mSubscriptions[OTHER_ACCOUNT] = Collections.singletonMap("UCother", "Other")
+        mSubscriptions[OTHER_ACCOUNT] = mapOf("UCother" to "Other")
         mManager = SubscriptionsEntryPoint.from(mContext)
         mManager.resetForTesting({ read() }, { mAccount })
     }
@@ -115,7 +114,7 @@ class SubscriptionsManagerTest {
     @Test
     fun oldListIsReadAgainInTheBackground() {
         resolve()
-        mSubscriptions[ACCOUNT] = Collections.singletonMap("UCnew", "New")
+        mSubscriptions[ACCOUNT] = mapOf("UCnew" to "New")
         val read = TestSubject<Map<String, String?>>()
         mPendingRead = read
         mManager.setLoadedTimeForTesting(31 * MINUTE_MS)

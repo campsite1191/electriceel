@@ -13,7 +13,6 @@ import androidx.recyclerview.widget.RecyclerView
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.mod.leanback.preference.LeanbackListPreferenceDialogFragment
 import com.campsite1191.cove.util.ViewUtil
-import java.util.ArrayList
 
 /**
  * A list put in order with the remote: OK picks an entry up (its handle turns into arrows), up and down move it, OK puts it down.

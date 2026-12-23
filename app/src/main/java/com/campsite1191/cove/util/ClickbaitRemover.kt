@@ -2,7 +2,6 @@ package com.campsite1191.cove.util
 
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.util.helpers.Helpers
-import java.util.regex.Pattern
 
 class ClickbaitRemover private constructor() {
     companion object {
@@ -12,7 +11,7 @@ class ClickbaitRemover private constructor() {
         const val THUMB_QUALITY_END = 3
 
         // Also the variant of a thumbnail test (e.g. "sddefault_custom_2.jpg"): the frames are there with its query too
-        private val THUMB_QUALITY_PATTERN: Pattern = Pattern.compile("/(hq1|hq2|hq3|hqdefault|mqdefault|sddefault|hq720|maxresdefault)(_custom_\\d+)?\\.")
+        private val THUMB_QUALITY_PATTERN = Regex("/(hq1|hq2|hq3|hqdefault|mqdefault|sddefault|hq720|maxresdefault)(_custom_\\d+)?\\.")
 
                 fun updateThumbnail(thumbUrl: String?, thumbQuality: Int): String? {
             if (thumbUrl == null || thumbQuality == THUMB_QUALITY_DEFAULT) {
@@ -35,10 +34,10 @@ class ClickbaitRemover private constructor() {
             }
 
             if (video.isLive || video.isUpcoming || video.altCardImageUrl != null) { // priority to DeArrow
-                return video.getCardImageUrl()
+                return video.preferredImageUrl()
             }
 
-            return updateThumbnail(video.getCardImageUrl(), thumbQuality)
+            return updateThumbnail(video.preferredImageUrl(), thumbQuality)
         }
     }
 }

@@ -4,9 +4,6 @@ import android.content.Context
 import android.util.Log
 import androidx.annotation.IntDef
 import java.lang.reflect.Field
-import java.util.ArrayList
-import java.util.Collections
-import java.util.regex.Pattern
 import org.chromium.net.CronetEngine
 import org.chromium.net.CronetProvider
 
@@ -77,7 +74,7 @@ class CronetEngineWrapper {
         }
         // Sort remaining providers by type and version.
         val providerComparator = CronetProviderComparator(preferGMSCoreCronet)
-        Collections.sort(cronetProviders, providerComparator)
+        cronetProviders.sortWith(providerComparator)
         var i = 0
         while (i < cronetProviders.size && cronetEngine == null) {
             val providerName = cronetProviders[i].getName()
@@ -221,8 +218,8 @@ class CronetEngineWrapper {
                 if (versionLeft == null || versionRight == null) {
                     return 0
                 }
-                val versionStringsLeft = Pattern.compile("\\.").split(versionLeft, -1)
-                val versionStringsRight = Pattern.compile("\\.").split(versionRight, -1)
+                val versionStringsLeft = Regex("\\.").split(versionLeft).toTypedArray()
+                val versionStringsRight = Regex("\\.").split(versionRight).toTypedArray()
                 val minLength = minOf(versionStringsLeft.size, versionStringsRight.size)
                 for (i in 0 until minLength) {
                     if (versionStringsLeft[i] != versionStringsRight[i]) {

@@ -3,7 +3,6 @@ package com.campsite1191.cove.model.search.vineyard
 import android.os.Parcel
 import android.os.Parcelable
 import androidx.annotation.NonNull
-import java.util.ArrayList
 
 class Tag : Comparable<Tag>, Parcelable {
         var tagId: Long = 0

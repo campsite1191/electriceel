@@ -33,7 +33,7 @@ import com.campsite1191.cove.playback.ui.actions.PaddingAction
  *
  * Binds to items of type [Action].
  */
-open class ControlButtonPresenterSelector @JvmOverloads constructor(
+open class ControlButtonPresenterSelector constructor(
     tooltipsEnabled: Boolean,
     primaryLayoutId: Int = androidx.leanback.R.layout.lb_control_button_primary,
     secondaryLayoutId: Int = androidx.leanback.R.layout.lb_control_button_secondary

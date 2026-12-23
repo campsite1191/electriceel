@@ -66,8 +66,7 @@ abstract class MediaTrack(var rendererIndex: Int) {
             else -> null
         }
 
-                @JvmStatic
-        protected fun bitrateLessOrEquals(bitrate1: Int, bitrate2: Int): Boolean {
+        internal fun bitrateLessOrEquals(bitrate1: Int, bitrate2: Int): Boolean {
             if (bitrate1 == -1 || bitrate2 == -1) {
                 return true
             }

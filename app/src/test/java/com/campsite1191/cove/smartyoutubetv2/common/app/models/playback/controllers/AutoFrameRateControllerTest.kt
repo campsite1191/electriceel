@@ -21,7 +21,6 @@ import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.view.PlaybackView
 import java.lang.reflect.Proxy
-import java.util.ArrayList
 import java.util.concurrent.TimeUnit
 import org.junit.After
 import org.junit.Assert.assertEquals

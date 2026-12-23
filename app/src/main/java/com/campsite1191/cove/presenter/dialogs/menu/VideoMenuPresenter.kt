@@ -143,31 +143,22 @@ class VideoMenuPresenter @Inject constructor(
         fun onItemAction(videoItem: Video, action: Int)
 
         companion object {
-            @JvmField
             val ACTION_UNDEFINED = 0
 
-            @JvmField
             val ACTION_UNSUBSCRIBE = 1
 
-            @JvmField
             val ACTION_REMOVE = 2
 
-            @JvmField
             val ACTION_REMOVE_FROM_PLAYLIST = 3
 
-            @JvmField
             val ACTION_REMOVE_FROM_QUEUE = 4
 
-            @JvmField
             val ACTION_ADD_TO_QUEUE = 5
 
-            @JvmField
             val ACTION_PLAY_NEXT = 6
 
-            @JvmField
             val ACTION_REMOVE_AUTHOR = 7
 
-            @JvmField
             val ACTION_HIDE = 8 // hidden with Hide (see HiddenVideosData): it goes from where it's shown
         }
     }
@@ -745,7 +736,7 @@ class VideoMenuPresenter @Inject constructor(
             return
         }
 
-        if (video.getAuthor() == null) {
+        if (video.displayAuthor() == null) {
             return
         }
 
@@ -784,7 +775,7 @@ class VideoMenuPresenter @Inject constructor(
             return
         }
 
-        if (!video.hasVideo() || !(video.isCollaboration || CollaborationManager.isCandidate(video.getAuthor()))) {
+        if (!video.hasVideo() || !(video.isCollaboration || CollaborationManager.isCandidate(video.displayAuthor()))) {
             blockVideoChannel(video, callback)
             return
         }
@@ -899,7 +890,7 @@ class VideoMenuPresenter @Inject constructor(
         }
 
         val channelId = video.channelId ?: return
-        val channelName = video.getAuthor()
+        val channelName = video.displayAuthor()
 
         if (channelName == null || filterExclusionSettingsPresenter.getHidingFilters().isEmpty()) {
             return
@@ -1256,7 +1247,7 @@ class VideoMenuPresenter @Inject constructor(
                 MessageHelpers.showMessage(
                     context, String.format(
                         "%s: %s",
-                        video.getAuthor(),
+                        video.displayAuthor(),
                         requireContext().getString(R.string.added_to_playback_queue)
                     )
                 )
@@ -1292,7 +1283,7 @@ class VideoMenuPresenter @Inject constructor(
                 MessageHelpers.showMessage(
                     context, String.format(
                         "%s: %s",
-                        video.getAuthor(),
+                        video.displayAuthor(),
                         requireContext().getString(R.string.removed_from_playback_queue)
                     )
                 )
@@ -1328,7 +1319,7 @@ class VideoMenuPresenter @Inject constructor(
                 MessageHelpers.showMessage(
                     context, String.format(
                         "%s: %s",
-                        video.getAuthor(),
+                        video.displayAuthor(),
                         requireContext().getString(R.string.play_next)
                     )
                 )
@@ -1446,7 +1437,7 @@ class VideoMenuPresenter @Inject constructor(
         subscribeAction = Coroutines.execute(observable)
 
         video.isSubscribed = !video.isSubscribed
-        SubscriptionsEntryPoint.from(context).onSubscriptionChanged(video.channelId, video.getAuthor(), video.isSubscribed)
+        SubscriptionsEntryPoint.from(context).onSubscriptionChanged(video.channelId, video.displayAuthor(), video.isSubscribed)
 
         if (!video.isSubscribed && callback != null) {
             callback?.onItemAction(video, VideoMenuCallback.ACTION_UNSUBSCRIBE)
@@ -1578,7 +1569,6 @@ class VideoMenuPresenter @Inject constructor(
     companion object {
         private const val TAG = "VideoMenuPresenter"
 
-        @JvmField
         var videoHolder: WeakReference<Video> = WeakReference(null)
 
         /**

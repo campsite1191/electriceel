@@ -1,7 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.browse.v1.models.sections
 
 import com.campsite1191.cove.media.youtubeapi.browse.v1.models.sections.v2.TwoColumnSection
-import java.util.Collections
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.SerialDescriptor
@@ -34,7 +33,7 @@ class SectionList {
         }
 
         val twoColumnSection = mTwoColumnSection ?: return null
-        return Collections.singletonList(twoColumnSection)
+        return listOf(twoColumnSection)
     }
 
     fun getNextPageKey(): String? = mNextPageKey

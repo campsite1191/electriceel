@@ -1,7 +1,6 @@
 package com.campsite1191.cove.manager
 
 import java.util.concurrent.TimeUnit
-import java.util.regex.Pattern
 
 /**
  * The links of a video description to other YouTube videos (e.g. "Previous video: https://youtu.be/..." or the other parts of a
@@ -16,17 +15,17 @@ class DescriptionVideoLinks private constructor() {
     class VideoLink(val videoId: String, val positionMs: Long, val text: String)
 
     companion object {
-        private val LINK = Pattern.compile(
+        private val LINK = Regex(
             "(?<![\\w.@/-])(?:https?://)?(?:(?:www|m|music)\\.)?" +
                 "(?:youtube\\.com/(?:watch/?\\?(?:[^\\s#]*?&)?v=|(?:shorts|live|embed|v)/)|youtu\\.be/)([\\w-]{11})(?![\\w-])\\S*",
-            Pattern.CASE_INSENSITIVE
+            RegexOption.IGNORE_CASE
         )
 
         /**
          * The time of an address: t= (90, 90s, 1m30s, 1h2m3s) or start= (of an embed)
          */
-        private val TIME = Pattern.compile("[?&#](?:t|start)=(?:(\\d{1,9})h)?(?:(\\d{1,9})m)?(?:(\\d{1,9})s?)?(?!\\w)")
-        private val LINE_BREAK = Pattern.compile("\\r?\\n")
+        private val TIME = Regex("[?&#](?:t|start)=(?:(\\d{1,9})h)?(?:(\\d{1,9})m)?(?:(\\d{1,9})s?)?(?!\\w)")
+        private val LINE_BREAK = Regex("\\r?\\n")
 
         /**
          * @param exceptVideoId the video of the description: its own links aren't another video's. Null: none left out.
@@ -50,17 +49,16 @@ class DescriptionVideoLinks private constructor() {
                     continue
                 }
 
-                val matcher = LINK.matcher(line)
                 val videoIds = mutableListOf<String>()
                 val positions = mutableListOf<Long>()
                 val withoutLinks = StringBuilder()
                 var end = 0
 
-                while (matcher.find()) {
-                    videoIds.add(matcher.group(1))
-                    positions.add(positionMs(matcher.group()))
-                    withoutLinks.append(line, end, matcher.start())
-                    end = matcher.end()
+                for (match in LINK.findAll(line)) {
+                    videoIds.add(match.groupValues[1])
+                    positions.add(positionMs(match.value))
+                    withoutLinks.append(line, end, match.range.first)
+                    end = match.range.last + 1
                 }
 
                 if (videoIds.isEmpty()) {
@@ -89,15 +87,17 @@ class DescriptionVideoLinks private constructor() {
          * @return -1 when the address has no time
          */
         private fun positionMs(link: String): Long {
-            val matcher = TIME.matcher(link)
+            for (match in TIME.findAll(link)) {
+                val hours = match.groups[1]?.value
+                val minutes = match.groups[2]?.value
+                val seconds = match.groups[3]?.value
 
-            while (matcher.find()) {
-                if (matcher.group(1) == null && matcher.group(2) == null && matcher.group(3) == null) {
+                if (hours == null && minutes == null && seconds == null) {
                     continue
                 }
 
-                return TimeUnit.HOURS.toMillis(toLong(matcher.group(1))) + TimeUnit.MINUTES.toMillis(toLong(matcher.group(2))) +
-                    TimeUnit.SECONDS.toMillis(toLong(matcher.group(3)))
+                return TimeUnit.HOURS.toMillis(toLong(hours)) + TimeUnit.MINUTES.toMillis(toLong(minutes)) +
+                    TimeUnit.SECONDS.toMillis(toLong(seconds))
             }
 
             return -1L

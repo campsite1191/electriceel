@@ -11,8 +11,6 @@ import java.io.IOException
 import java.net.InetSocketAddress
 import java.net.Proxy
 import java.net.SocketTimeoutException
-import java.util.ArrayDeque
-import java.util.Collections
 import okhttp3.Call
 import okhttp3.EventListener
 import okhttp3.Protocol
@@ -35,7 +33,6 @@ object AdaptiveReadTimeout {
     /**
      * After the last slow answer or timeout, the requests get the long limit this long
      */
-    @JvmField
     val KEEP_MS = 5 * 60 * 1_000L
 
     /**
@@ -48,7 +45,6 @@ object AdaptiveReadTimeout {
     /**
      * A media request's connection this slow to connect, or slower, is a slow path's (see #onConnected): half the short limit
      */
-    @JvmField
     val SLOW_CONNECT_MS = 2_000L
 
     /**
@@ -61,7 +57,6 @@ object AdaptiveReadTimeout {
      */
     private var slowConnectAtMs = -1L
 
-    @JvmField
     @VisibleForTesting
     var clock: Clock = Clock { SystemClock.elapsedRealtime() }
 
@@ -82,7 +77,6 @@ object AdaptiveReadTimeout {
      * The OkHttp [EventListener] that keeps this timeout's connection state: when a call begins and connects, and when its
      * request is sent.
      */
-    @JvmField
     val LISTENER: EventListener.Factory = EventListener.Factory { _ ->
         object : EventListener() {
             private var connectStartMs = -1L
@@ -256,7 +250,7 @@ object AdaptiveReadTimeout {
         }
 
         val sorted = ArrayList(openMs)
-        Collections.sort(sorted)
+        sorted.sort()
         val medianMs = sorted[sorted.size / 2]
 
         return maxOf(shortestMs, minOf(MAX_INIT_RETRY_MS, medianMs * 2))
@@ -327,7 +321,7 @@ object AdaptiveReadTimeout {
         override fun getUri(): Uri? = opened?.getUri()
 
         override fun getResponseHeaders(): Map<String, List<String>> =
-            opened?.getResponseHeaders() ?: Collections.emptyMap()
+            opened?.getResponseHeaders() ?: emptyMap()
 
         override fun close() {
             val source = opened

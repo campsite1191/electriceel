@@ -13,8 +13,6 @@ import coil3.imageLoader
 import com.campsite1191.cove.util.okhttp.OkHttpCommons
 import java.io.IOException
 import java.nio.charset.Charset
-import java.util.Collections
-import java.util.HashMap
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -309,7 +307,7 @@ class ImageRefresh private constructor() {
 
             if (all.size >= MAX_VERSIONS) {
                 val oldest: MutableList<Map.Entry<String, *>> = ArrayList(all.entries)
-                Collections.sort(oldest) { a, b -> java.lang.Long.compare(toLong(a.value), toLong(b.value)) }
+                oldest.sortWith { a, b -> java.lang.Long.compare(toLong(a.value), toLong(b.value)) }
 
                 for (i in 0 until oldest.size - MAX_VERSIONS / 2) {
                     editor.remove(oldest[i].key)

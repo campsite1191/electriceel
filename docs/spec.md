@@ -48,6 +48,9 @@ One line per feature: name, status, why. No dormant toggles.
 
 ## Libraries
 
+- Follow Google's official Android guidance: prefer its recommended libraries and
+  patterns over third-party alternatives (e.g. Hilt for dependency injection, not
+  kotlin-inject). A deviation needs a written reason.
 - One module: everything ships as one app module. A module survives only for a hard
   tooling boundary (protobuf codegen, pure-JVM tests), never for package taste.
   SharedModules and MediaServiceCore are folded in; :common, :media and :sharedutils merge.

@@ -8,7 +8,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.playback.ui.previewtimebar.StoryboardManager
-import java.util.Arrays
 
 /**
  * The storyboard preview above the seek bar while scrubbing: the frame of the position scrubbed
@@ -113,7 +112,7 @@ class SeekPreviewState(context: Context) {
 
         /** The keyframe nearest to [positionMs], by binary search in the ascending [positions]. */
         private fun indexOf(positions: LongArray, positionMs: Long): Int {
-            val found = Arrays.binarySearch(positions, positionMs)
+            val found = positions.binarySearch(positionMs)
             if (found >= 0) {
                 return found
             }

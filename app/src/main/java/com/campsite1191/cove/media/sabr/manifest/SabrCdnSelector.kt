@@ -1,7 +1,6 @@
 package com.campsite1191.cove.media.sabr.manifest
 
 import com.campsite1191.cove.media.sabr.GoogleVideoHosts
-import java.util.ArrayList
 
 /**
  * Selects the host of a signed SABR URL: the one given, then the fallback host the YouTube app switches to

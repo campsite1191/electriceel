@@ -143,8 +143,8 @@ class SimpleMediaItem private constructor() : MediaItem {
             val mediaItem = SimpleMediaItem()
 
             mediaItem.mId = video.id
-            mediaItem.mTitle = video.getTitle()
-            mediaItem.mSecondTitle = video.getSecondTitle()
+            mediaItem.mTitle = video.displayTitle()
+            mediaItem.mSecondTitle = video.secondTitle
             mediaItem.mContentType = video.category
             mediaItem.mType = video.itemType
             mediaItem.mVideoId = video.videoId

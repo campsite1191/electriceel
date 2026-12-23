@@ -1,7 +1,6 @@
 package com.campsite1191.cove.playback.autoframerate.internal
 
 import com.campsite1191.cove.playback.autoframerate.internal.DisplayHolder.Mode
-import java.util.function.Predicate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -95,7 +94,7 @@ class DisplaySyncHelperTest {
     fun aSeamlessModeOfTheSameCadenceGoesFirst() {
         helper.setDoubleRefreshRateEnabled(false)
         val mode30 = mode(8, 30f)
-        val isSeamless = Predicate<Mode> { mode -> mode == MODE_60 }
+        val isSeamless: (Mode) -> Boolean = { mode -> mode == MODE_60 }
 
         assertSame(MODE_60, helper.findCloserMode(listOf(MODE_60, mode30), 30f, isSeamless))
     }
@@ -106,14 +105,14 @@ class DisplaySyncHelperTest {
      */
     @Test
     fun theDoubleRateIsntGivenUpForASeamlessModeShowingTheFramesFewerTimes() {
-        val isSeamless = Predicate<Mode> { mode -> mode == MODE_60 || mode == MODE_24 }
+        val isSeamless: (Mode) -> Boolean = { mode -> mode == MODE_60 || mode == MODE_24 }
 
         assertSame(MODE_48, helper.findCloserMode(listOf(MODE_60, MODE_48, MODE_24), 24f, isSeamless))
         assertSame(
             MODE_47_952,
             helper.findCloserMode(
                 listOf(MODE_60, MODE_47_952, MODE_23_976), 24_000f / 1_001f,
-                Predicate { mode -> mode == MODE_23_976 }
+                { mode -> mode == MODE_23_976 }
             )
         )
     }
@@ -124,7 +123,7 @@ class DisplaySyncHelperTest {
     @Test
     fun aSeamlessModeOfAWorseCadenceDoesntGoFirst() {
         helper.setDoubleRefreshRateEnabled(false)
-        val isSeamless = Predicate<Mode> { mode -> mode == MODE_60 || mode == MODE_24 }
+        val isSeamless: (Mode) -> Boolean = { mode -> mode == MODE_60 || mode == MODE_24 }
 
         assertSame(MODE_24, helper.findCloserMode(listOf(MODE_60, MODE_24), 24f, isSeamless))
         assertSame(
@@ -146,7 +145,7 @@ class DisplaySyncHelperTest {
 
         assertSame(MODE_23_976, helper.findCloserMode(modes, 24f, null))
         // Not for the 60 Hz the display is in, which shows the frames less evenly
-        assertSame(MODE_23_976, helper.findCloserMode(modes, 24f, Predicate { mode -> mode == MODE_60 }))
+        assertSame(MODE_23_976, helper.findCloserMode(modes, 24f, { mode -> mode == MODE_60 }))
         // An exact 24 Hz still goes first
         assertSame(MODE_24, helper.findCloserMode(listOf(MODE_60, MODE_23_976, MODE_24), 24f, null))
     }
@@ -161,7 +160,7 @@ class DisplaySyncHelperTest {
         val modes = listOf(MODE_60, MODE_48, MODE_24, MODE_23_976)
 
         assertSame(MODE_23_976, helper.findCloserMode(modes, ntscFilm, null))
-        assertSame(MODE_23_976, helper.findCloserMode(modes, ntscFilm, Predicate { mode -> mode == MODE_48 }))
+        assertSame(MODE_23_976, helper.findCloserMode(modes, ntscFilm, { mode -> mode == MODE_48 }))
         assertSame(MODE_47_952, helper.findCloserMode(listOf(MODE_48, MODE_47_952, MODE_23_976), ntscFilm, null))
         // 29.97 fps the same, with no 59.94 Hz mode
         val mode29 = mode(9, 30_000f / 1_001f)

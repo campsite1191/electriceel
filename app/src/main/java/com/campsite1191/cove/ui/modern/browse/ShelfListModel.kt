@@ -8,7 +8,6 @@ import com.campsite1191.cove.di.ShownVideoFilterEntryPoint
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.util.ViewUtil
 import com.campsite1191.cove.util.prefs.GlobalPreferences
-import java.util.regex.Pattern
 
 /**
  * Shelves (rows) of a section.
@@ -180,7 +179,7 @@ class ShelfListModel(
     }
 
     companion object {
-        private val VERTICAL_THUMB = Pattern.compile("/(oar\\d*|oardefault|sardefault)\\.")
+        private val VERTICAL_THUMB = Regex("/(oar\\d*|oardefault|sardefault)\\.")
 
         /**
          * Some sources (search) don't flag their shorts: vertical thumbnails tell them apart.
@@ -198,7 +197,7 @@ class ShelfListModel(
 
             return videos.take(8).all { video ->
                 val url = video.cardImageUrl
-                url != null && VERTICAL_THUMB.matcher(url).find()
+                url != null && VERTICAL_THUMB.containsMatchIn(url)
             }
         }
     }

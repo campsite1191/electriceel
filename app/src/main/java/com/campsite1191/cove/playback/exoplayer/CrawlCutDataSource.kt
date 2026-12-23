@@ -22,7 +22,6 @@ import com.campsite1191.cove.media.sabr.SabrSessionRenewal
 import com.campsite1191.cove.playback.exoplayer.other.CurrentLoad
 import com.campsite1191.cove.util.Utils
 import java.io.IOException
-import java.util.ArrayDeque
 import java.util.Locale
 import kotlin.math.max
 import kotlin.math.roundToLong
@@ -220,7 +219,7 @@ class CrawlCutDataSource private constructor(private val upstream: DataSource) :
      * Of the session given (-1: of the responses whose session isn't known), in the last CUTS_WINDOW_MS
      */
     private fun countCuts(now: Long, sessionId: Int): Int {
-        while (cutTimes.isNotEmpty() && now - cutTimes.peekFirst()[0] > CUTS_WINDOW_MS) {
+        while (cutTimes.isNotEmpty() && now - cutTimes.first()[0] > CUTS_WINDOW_MS) {
             cutTimes.removeFirst()
         }
 
@@ -315,25 +314,21 @@ class CrawlCutDataSource private constructor(private val upstream: DataSource) :
         /**
          * How long a response is measured over: a fast one brings several MB in it
          */
-        @JvmField
         val CRAWL_WINDOW_MS = 3_000L
 
         /**
          * Slower than the responses before by this much or more (see FormatAttempts#isFarTooSlow's)
          */
-        @JvmField
         val CRAWL_RATIO = 4
 
         /**
          * A source's responses before it, to tell how fast the line is
          */
-        @JvmField
         val MIN_PROVEN_RESPONSES = 3
 
         /**
          * Of a response told as one before it: a smaller one (e.g. an answer with no media) says little of the line
          */
-        @JvmField
         val MIN_PROVEN_BYTES = 64 * 1024L
 
         /**
@@ -345,13 +340,10 @@ class CrawlCutDataSource private constructor(private val upstream: DataSource) :
          * In the window, no two notes of its progress further apart than this: its bytes kept coming, slowly. A response that stood still for
          * a while under the read timeout and then went on isn't a crawl: cut as it went on, it would be cut as it recovered.
          */
-        @JvmField
         val MAX_WINDOW_GAP_MS = 1_000L
 
-        @JvmField
         val MAX_CUTS = 2
 
-        @JvmField
         val CUTS_WINDOW_MS = 10 * 60_000L
 
         /**
@@ -361,14 +353,12 @@ class CrawlCutDataSource private constructor(private val upstream: DataSource) :
         private const val SESSION_RENEWAL_ASKED = "asked"
         private const val SESSION_RENEWAL_MOVED = "moved"
 
-        @JvmField
         @VisibleForTesting
         var clock: Clock = Clock { SystemClock.elapsedRealtime() }
 
         /**
          * The player's speed, read on the loads' threads too: a video at 1.5x needs 1.5x the format's bitrate.
          */
-        @JvmField
         @Volatile
         var playbackSpeed = 1f
 

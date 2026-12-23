@@ -3,7 +3,7 @@ package com.campsite1191.cove.playback.exoplayer.other
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.annotation.VisibleForTesting
-import java.util.Random
+import kotlin.random.Random
 
 /**
  * Tunneled playback turned off for the rest of the app's run, its setting left as the user set it: the decoder it plays through froze
@@ -28,12 +28,11 @@ object TunnelingFallback {
     /**
      * Of this process: a run that turns it off counts once
      */
-    private var runId = Random().nextLong()
+    private var runId = Random.Default.nextLong()
 
     @Volatile
     private var off = false
 
-    @JvmField
     @VisibleForTesting
     var clock: Clock = Clock { System.currentTimeMillis() }
 
@@ -115,7 +114,7 @@ object TunnelingFallback {
         @VisibleForTesting
     fun newRunForTesting() {
         off = false
-        runId = Random().nextLong()
+        runId = Random.Default.nextLong()
     }
 
     /**

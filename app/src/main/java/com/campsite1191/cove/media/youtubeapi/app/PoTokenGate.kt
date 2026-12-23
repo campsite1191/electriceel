@@ -289,7 +289,6 @@ internal object PoTokenGate {
      * Timed as a stage of the fetch open on this thread (see FetchStages), its detail the client, why the TV one is made, and how it
      * was got (see the TAKEN_ constants). The one in use isn't timed.
      */
-        @JvmOverloads
     fun getPoToken(client: AppClient, videoId: String? = null): String? {
         releaseOtherProviders(client)
         return when {

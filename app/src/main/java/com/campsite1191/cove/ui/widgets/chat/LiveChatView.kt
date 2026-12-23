@@ -18,11 +18,15 @@ import com.campsite1191.cove.ui.modern.compose.CoveTheme
 /**
  * The live chat beside the player: the newest messages first, the newest few kept.
  */
-class LiveChatView @JvmOverloads constructor(
+class LiveChatView(
     context: Context,
-    attrs: AttributeSet? = null,
-    defStyle: Int = 0,
+    attrs: AttributeSet?,
+    defStyle: Int
 ) : FrameLayout(context, attrs, defStyle) {
+    constructor(context: Context, attrs: AttributeSet?) : this(context, attrs, 0)
+
+    constructor(context: Context) : this(context, null, 0)
+
     private val chatState = ChatListState()
     private val composeView = ComposeView(context)
     private var chatReceiver: ChatReceiver? = null

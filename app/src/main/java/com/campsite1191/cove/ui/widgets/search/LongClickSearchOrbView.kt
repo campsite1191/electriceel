@@ -25,16 +25,19 @@ import com.campsite1191.cove.di.GeneralDataEntryPoint
  * Leanback SearchOrbView API that the title bar uses (icon, colors, focus zoom, focus pulse), so
  * Leanback is no longer needed for it.
  */
-class LongClickSearchOrbView @JvmOverloads constructor(
+class LongClickSearchOrbView(
     context: Context,
-    attrs: AttributeSet? = null,
-    defStyle: Int = 0,
+    attrs: AttributeSet?,
+    defStyle: Int
 ) : FrameLayout(context, attrs, defStyle), View.OnClickListener, View.OnLongClickListener {
+    constructor(context: Context, attrs: AttributeSet?) : this(context, attrs, 0)
+
+    constructor(context: Context) : this(context, null, 0)
 
     /**
      * Same shape as SearchOrbView.Colors: a color, its brighter focus color and the icon tint.
      */
-    class Colors @JvmOverloads constructor(
+    class Colors constructor(
         var color: Int,
         var brightColor: Int = color,
         var iconColor: Int = 0,

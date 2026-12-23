@@ -8,7 +8,6 @@ import com.campsite1191.cove.presenter.base.BasePresenter
 import com.campsite1191.cove.view.SettingsCardsView
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.text.Collator
-import java.util.ArrayList
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton

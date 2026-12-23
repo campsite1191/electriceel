@@ -3,10 +3,7 @@ package com.campsite1191.cove.playback.exoplayer.other
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.annotation.VisibleForTesting
-import java.util.HashSet
-import java.util.LinkedHashMap
 import java.util.Locale
-import java.util.regex.Pattern
 
 /**
  * The kinds of video (a codec at a size and the frame rate it's decoded at, e.g. "av1 1080p75") that dropped frames on the device with a
@@ -41,32 +38,28 @@ object FrameDropCodecs {
     private val OLD_PREFS = arrayOf("frame_drop_codecs", "frame_drop_rates")
     private var isOldCleared = false
 
-    @JvmField
     @VisibleForTesting
     val KEEP_MS = 30L * 24 * 60 * 60 * 1_000
 
     /**
      * Of a kind, the latest videos kept: a few more than it takes to tell it (see ErrorFixerController#FRAME_DROP_VIDEOS)
      */
-    @JvmField
     @VisibleForTesting
     val MAX_VIDEOS = 4
 
     /**
      * The kinds kept, the one that dropped frames longest ago going first
      */
-    @JvmField
     @VisibleForTesting
     val MAX_KINDS = 16
 
-    @JvmField
     @VisibleForTesting
     var clock: Clock = Clock { System.currentTimeMillis() }
 
     /**
      * Of kindOf: the codec ("vp9"), the size (720), then the rate
      */
-    private val CODEC_SIZE_RATE: Pattern = Pattern.compile("^(.+) (\\d{1,4})p(\\d{1,4})$")
+    private val CODEC_SIZE_RATE = Regex("^(.+) (\\d{1,4})p(\\d{1,4})$")
 
     /**
      * E.g. "av1 1080p75" for a 1080p50 video at 1.5x
@@ -150,26 +143,22 @@ object FrameDropCodecs {
      */
     private fun collect(prefs: SharedPreferences, kind: String, now: Long): MutableSet<String> {
         val videos = HashSet(read(prefs.getString(kind, null), now).keys)
-        val matcher = CODEC_SIZE_RATE.matcher(kind)
+        val match = CODEC_SIZE_RATE.matchEntire(kind) ?: return videos
 
-        if (!matcher.matches()) {
-            return videos
-        }
-
-        val codec = matcher.group(1)
-        val size = matcher.group(2).toInt()
-        val rate = matcher.group(3).toInt()
+        val codec = match.groupValues[1]
+        val size = match.groupValues[2].toInt()
+        val rate = match.groupValues[3].toInt()
 
         for (entry in prefs.all.entries) {
-            val other = CODEC_SIZE_RATE.matcher(entry.key)
+            val other = CODEC_SIZE_RATE.matchEntire(entry.key)
             val value = entry.value
 
-            if (!other.matches() || codec != other.group(1) || value !is String) {
+            if (other == null || codec != other.groupValues[1] || value !is String) {
                 continue
             }
 
-            val otherSize = other.group(2).toInt()
-            val otherRate = other.group(3).toInt()
+            val otherSize = other.groupValues[2].toInt()
+            val otherRate = other.groupValues[3].toInt()
 
             if (otherSize == size && otherRate < rate || otherSize < size && otherRate <= rate) {
                 videos.addAll(read(value, now).keys)

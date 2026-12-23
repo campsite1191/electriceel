@@ -13,7 +13,6 @@ import androidx.media3.extractor.text.SubtitleDecoder
 import androidx.media3.extractor.text.SubtitleInputBuffer
 import androidx.media3.extractor.text.SubtitleOutputBuffer
 import com.campsite1191.cove.util.helpers.Helpers
-import java.util.Collections
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
@@ -168,7 +167,7 @@ class StyledCaptionsTest {
         assertEquals(0xFF56AAEE.toInt(), colors[0].foregroundColor)
         // One alone is left as it is, and none has nothing to show
         assertSame(centered[0], StyledCaptions.together(centered.subList(0, 2))[0])
-        assertTrue(StyledCaptions.together(Collections.singletonList(Cue.Builder().setText("").build())).isEmpty())
+        assertTrue(StyledCaptions.together(listOf(Cue.Builder().setText("").build())).isEmpty())
     }
 
     @Test

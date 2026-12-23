@@ -262,7 +262,6 @@ internal object FormatInfoWrapper {
      * What a fetch leaves for its video (see FetchState) is the one of the video playing again after it: this one's is put in use when
      * the video takes them.
      */
-        @JvmOverloads
     fun prefetchFormatInfo(videoId: String?, isFocused: Boolean = false) {
         if (videoId == null)
             return

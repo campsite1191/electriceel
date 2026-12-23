@@ -1,7 +1,5 @@
 package com.campsite1191.cove.browse.ui.video
 
-import java.util.ArrayList
-
 /**
  * The rows of a screen that show no video (see VideoGroupObjectAdapter.showsNoVideo), kept off the screen to show again in their place
  * when the filters change (see ShownVideoFilter): every row in its order, the hidden ones too. A row shown again goes before the first

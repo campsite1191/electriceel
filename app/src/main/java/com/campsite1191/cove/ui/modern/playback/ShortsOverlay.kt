@@ -104,8 +104,8 @@ class ShortsOverlay(context: Context, @Nullable attrs: AttributeSet?) : FrameLay
     }
 
     fun bind(video: Video) {
-        title.text = video.getTitle()
-        bindRow(channel, 0, video.getAuthor())
+        title.text = video.displayTitle()
+        bindRow(channel, 0, video.displayAuthor())
         val avatar = channel.findViewById<ImageView>(R.id.modern_shorts_row_icon)
         ImageViewCompat.setImageTintList(avatar, null)
         refreshActions()

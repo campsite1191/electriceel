@@ -19,7 +19,6 @@ class TypingCorrection private constructor() {
          * visible password: no keyboard corrects in one either, but they drop the mic in a password field.
          */
         @VisibleForTesting
-        @JvmField
         val OFF_INPUT_TYPE: Int = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_FILTER or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
 
         /**

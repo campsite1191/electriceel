@@ -20,7 +20,6 @@ import com.campsite1191.cove.playback.exoplayer.ExoUtils
 import com.campsite1191.cove.playback.exoplayer.other.KeyframeResume
 import java.nio.ByteBuffer
 import java.util.Collections
-import java.util.HashSet
 
 /**
  * The video renderer Media3 builds, with the state the diagnostics read: the frames skipped to a position, the keyframe a resume

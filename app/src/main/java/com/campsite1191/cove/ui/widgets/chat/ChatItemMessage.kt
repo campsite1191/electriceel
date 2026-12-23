@@ -12,7 +12,7 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.CommentItem
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.util.helpers.Helpers
-import java.util.Date
+import java.time.Instant
 
 class ChatItemMessage {
     var id: String? = null
@@ -21,7 +21,7 @@ class ChatItemMessage {
         private set
     var user: ChatItemAuthor? = null
         private set
-    var createdAt: Date? = null
+    var createdAt: Instant? = null
         private set
     var commentItem: CommentItem? = null
         private set
@@ -40,7 +40,7 @@ class ChatItemMessage {
             }
 
             message.user = ChatItemAuthor.from(chatItem)
-            message.createdAt = Date()
+            message.createdAt = Instant.now()
 
             return message
         }
@@ -63,7 +63,7 @@ class ChatItemMessage {
             }
 
             message.user = ChatItemAuthor.from(commentItem)
-            message.createdAt = Date()
+            message.createdAt = Instant.now()
             message.commentItem = commentItem
 
             return message

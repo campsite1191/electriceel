@@ -3,8 +3,6 @@ package com.campsite1191.cove.ui.dialogs.other
 import android.content.Context
 import androidx.preference.ListPreference
 import com.campsite1191.cove.playback.models.ui.BusyState
-import java.util.HashMap
-import java.util.HashSet
 
 /**
  * A radio list with entries that are greyed out and can't be chosen, notes, a line of text, and entries with a spinner while

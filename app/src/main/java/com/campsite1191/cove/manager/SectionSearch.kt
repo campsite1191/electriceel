@@ -2,7 +2,6 @@ package com.campsite1191.cove.manager
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.model.Video
-import java.util.ArrayList
 
 /**
  * Search inside a section of the account, History (#187), Subscriptions or My videos (#197): the section is read a page at a time, and its

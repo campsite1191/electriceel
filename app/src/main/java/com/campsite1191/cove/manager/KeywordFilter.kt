@@ -6,7 +6,6 @@ import java.text.Normalizer
 import java.util.Locale
 import java.util.TreeMap
 import java.util.TreeSet
-import java.util.regex.Pattern
 
 /**
  * Hides videos whose title has a keyword of the Hide content setting (see KeywordFilterData).<br></br>
@@ -15,11 +14,11 @@ import java.util.regex.Pattern
 class KeywordFilter {
     companion object {
         // Letters and digits, with an apostrophe inside ("don't"). The rest splits the words, e.g. "#shorts" is "shorts".
-        private val WORD = Pattern.compile("[\\p{L}\\p{M}\\p{N}]+(?:'[\\p{L}\\p{M}\\p{N}]+)*")
+        private val WORD = Regex("[\\p{L}\\p{M}\\p{N}]+(?:'[\\p{L}\\p{M}\\p{N}]+)*")
 
         // Split the keywords of a list: commas (the full-width, ideographic and Arabic ones too), semicolons and lines.
         // A keyword never has one: it's words only (see normalize).
-        private val KEYWORD_SEPARATOR = Pattern.compile("[,;\\r\\n\\uFF0C\\u3001\\uFF1B\\u060C\\u061B]")
+        private val KEYWORD_SEPARATOR = Regex("[,;\\r\\n\\uFF0C\\u3001\\uFF1B\\u060C\\u061B]")
 
         // The letter of the words that start with a digit
         const val DIGITS_LETTER = "#"
@@ -27,7 +26,6 @@ class KeywordFilter {
         /**
          * Often unwanted, picked in the settings instead of entered
          */
-        @JvmField
         val COMMON_KEYWORDS = arrayOf(
             "asmr", "challenge", "compilation", "drama", "exposed", "gone wrong", "highlights", "live", "meme", "memes",
             "mukbang", "podcast", "prank", "reaction", "reactions", "reacts", "shorts", "spoiler", "spoilers", "tier list",
@@ -44,10 +42,9 @@ class KeywordFilter {
 
             val words = mutableListOf<String>()
             // The typographic apostrophe is the same word: "don’t" is "don't"
-            val matcher = WORD.matcher(text.toString().replace('\u2019', '\''))
 
-            while (matcher.find()) {
-                words.add(matcher.group().lowercase(Locale.ROOT))
+            for (match in WORD.findAll(text.toString().replace('\u2019', '\''))) {
+                words.add(match.value.lowercase(Locale.ROOT))
             }
 
             return words

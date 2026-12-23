@@ -6,7 +6,7 @@ the modern skin is on Jetpack Compose.
 ## Build & test
 
 ```sh
-export JAVA_HOME=/opt/homebrew/opt/openjdk@25
+export JAVA_HOME=$(/usr/libexec/java_home -v 26)
 export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
 export ANDROID_SDK_ROOT=$ANDROID_HOME
 ```
@@ -58,5 +58,4 @@ Never store device brand/model/serial or the ADB address in files, commits or re
 
 ## Deeper specs
 
-`.swarm/spec.md` = the long migration spec (FR/SC). `.swarm/plan.json` predates the
-recent feature drops, so trust this file for current scope.
+`docs/spec.md` = the long migration spec (FR/SC). Trust this file for current scope.

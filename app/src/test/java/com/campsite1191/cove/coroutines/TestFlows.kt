@@ -5,7 +5,6 @@ import java.util.concurrent.Callable
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
-import java.util.function.Consumer
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -121,27 +120,27 @@ object TestFlows {
         return sScope.launch { flow.collect { } }
     }
 
-        fun <T> subscribe(flow: Flow<T>, onNext: Consumer<T>): Job {
-        return sScope.launch { flow.collect { onNext.accept(it) } }
+        fun <T> subscribe(flow: Flow<T>, onNext: (T) -> Unit): Job {
+        return sScope.launch { flow.collect { onNext(it) } }
     }
 
-        fun <T> subscribe(flow: Flow<T>, onNext: Consumer<T>, onError: Consumer<Throwable>, onComplete: Runnable): Job {
+        fun <T> subscribe(flow: Flow<T>, onNext: (T) -> Unit, onError: (Throwable) -> Unit, onComplete: () -> Unit): Job {
         return sScope.launch {
             try {
-                flow.collect { onNext.accept(it) }
-                onComplete.run()
+                flow.collect { onNext(it) }
+                onComplete()
             } catch (e: Throwable) {
-                onError.accept(e)
+                onError(e)
             }
         }
     }
 
-        fun <T> subscribe(flow: Flow<T>, onNext: Consumer<T>, onError: Consumer<Throwable>): Job {
+        fun <T> subscribe(flow: Flow<T>, onNext: (T) -> Unit, onError: (Throwable) -> Unit): Job {
         return sScope.launch {
             try {
-                flow.collect { onNext.accept(it) }
+                flow.collect { onNext(it) }
             } catch (e: Throwable) {
-                onError.accept(e)
+                onError(e)
             }
         }
     }

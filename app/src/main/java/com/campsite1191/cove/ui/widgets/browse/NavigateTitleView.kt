@@ -326,7 +326,7 @@ class NavigateTitleView : TitleView, OnDataChange, AccountChangeListener {
 
             if (newVisibility == View.VISIBLE) {
                 val video = PlaybackEntryPoint.from(context).getVideo()
-                pipTitle?.text = if (video != null) String.format("%s - %s", video.getTitle(), video.getAuthor()) else ""
+                pipTitle?.text = if (video != null) String.format("%s - %s", video.displayTitle(), video.displayAuthor()) else ""
             }
         }
     }

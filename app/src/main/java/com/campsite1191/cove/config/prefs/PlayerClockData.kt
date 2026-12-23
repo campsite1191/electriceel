@@ -22,7 +22,6 @@ class PlayerClockData @Inject constructor(@ApplicationContext context: Context) 
 
     companion object {
         // Storage layout. Don't change: the values are saved by index.
-        @JvmField
         val AUTO_HIDE_INDEX = 0
     }
 }

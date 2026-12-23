@@ -17,7 +17,6 @@ import com.campsite1191.cove.model.BrowseSection
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.util.Utils
-import java.util.Collections
 import kotlinx.coroutines.flow.Flow
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -150,9 +149,9 @@ class CollaborationManagerTest {
     @Test
     fun onlyTheExactNameIsAChannel() {
         assertTrue(CollaborationManager.containsName(listOf("Team Jesser", "JESSER "), "Jesser"))
-        assertTrue(CollaborationManager.containsName(Collections.singletonList("Live Aid"), "Live Aid"))
+        assertTrue(CollaborationManager.containsName(listOf("Live Aid"), "Live Aid"))
         assertFalse(CollaborationManager.containsName(listOf("Jesser Gaming", "Team Jesser"), "Jesser"))
-        assertFalse(CollaborationManager.containsName(Collections.emptyList(), "Jesser"))
+        assertFalse(CollaborationManager.containsName(emptyList(), "Jesser"))
     }
 
     @Test
@@ -185,7 +184,7 @@ class CollaborationManagerTest {
         mManager.resetForTesting { query -> if (COLLABORATION == query) wholeSearch else search(query) }
         val done = ArrayList<Boolean>()
 
-        TestFlows.subscribe(mManager.resolve(Collections.singletonList(COLLABORATION))) { done.add(it) }
+        TestFlows.subscribe(mManager.resolve(listOf(COLLABORATION))) { done.add(it) }
 
         // The sides don't wait for the whole name
         assertEquals(listOf("Sidemen", "Jesser"), mSearches)
@@ -194,7 +193,7 @@ class CollaborationManagerTest {
         wholeSearch.onNext(SEARCH_RESULTS[COLLABORATION]!!)
         wholeSearch.onComplete()
 
-        assertEquals(Collections.singletonList(true), done)
+        assertEquals(listOf(true), done)
         assertEquals(true, mManager.getCachedResult(COLLABORATION))
     }
 
@@ -241,8 +240,8 @@ class CollaborationManagerTest {
         }
 
         val done = ArrayList<Boolean>()
-        TestFlows.subscribe(mManager.resolve(Collections.singletonList(COLLABORATION))) { done.add(it) }
-        TestFlows.subscribe(mManager.resolve(Collections.singletonList(COLLABORATION))) { done.add(it) }
+        TestFlows.subscribe(mManager.resolve(listOf(COLLABORATION))) { done.add(it) }
+        TestFlows.subscribe(mManager.resolve(listOf(COLLABORATION))) { done.add(it) }
 
         assertTrue(done.isEmpty())
 
@@ -358,7 +357,7 @@ class CollaborationManagerTest {
 
     @Test
     fun staleAnswersAreSearchedAgainOneAtATimeAfterTheCardsAreShown() {
-        mResults["Jesser"] = Collections.singletonList("Jesser Gaming")
+        mResults["Jesser"] = listOf("Jesser Gaming")
         learn(COLLABORATION)
         mResults["Jesser"] = SEARCH_RESULTS["Jesser"]!!
         mNowMs += CollaborationManager.RECHECK_MS
@@ -368,7 +367,7 @@ class CollaborationManagerTest {
         assertTrue(resolve(COLLABORATION))
         assertTrue(resolve(COLLABORATION))
         assertEquals(false, mManager.getCachedResult(COLLABORATION))
-        assertEquals(Collections.singletonList(COLLABORATION), mSearches)
+        assertEquals(listOf(COLLABORATION), mSearches)
 
         wholeSearch.onNext(SEARCH_RESULTS[COLLABORATION]!!)
         wholeSearch.onComplete()
@@ -385,13 +384,13 @@ class CollaborationManagerTest {
         assertTrue(resolve(COLLABORATION))
 
         // Only the whole name, not a channel
-        assertEquals(Collections.singletonList(COLLABORATION), mSearches)
+        assertEquals(listOf(COLLABORATION), mSearches)
         assertEquals(true, mManager.getCachedResult(COLLABORATION))
     }
 
     @Test
     fun failedSearchKeepsTheStaleAnswer() {
-        mResults["Jesser"] = Collections.singletonList("Jesser Gaming")
+        mResults["Jesser"] = listOf("Jesser Gaming")
         learn(COLLABORATION)
         mNowMs += CollaborationManager.RECHECK_MS
         mIsSearchFailing = true
@@ -468,7 +467,7 @@ class CollaborationManagerTest {
 
         val names = query?.let { mResults[it] }
 
-        return TestFlows.just(names ?: Collections.emptyList())
+        return TestFlows.just(names ?: emptyList())
     }
 
     /**
@@ -477,7 +476,7 @@ class CollaborationManagerTest {
     private fun resolve(vararg authors: String): Boolean {
         val done = ArrayList<Boolean>()
         TestFlows.subscribe(mManager.resolve(authors.toList())) { done.add(it) }
-        return done == Collections.singletonList(true)
+        return done == listOf(true)
     }
 
     /**

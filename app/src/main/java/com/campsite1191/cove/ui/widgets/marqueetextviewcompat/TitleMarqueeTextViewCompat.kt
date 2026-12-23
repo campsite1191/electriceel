@@ -10,11 +10,14 @@ import com.campsite1191.cove.util.helpers.Helpers
 /**
  * MarqueeTextView used in browse pip title, dialog headers and more
  */
-class TitleMarqueeTextViewCompat @JvmOverloads constructor(
+class TitleMarqueeTextViewCompat(
     context: Context,
-    attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0
+    attrs: AttributeSet?,
+    defStyleAttr: Int
 ) : MarqueeTextViewCompat(context, attrs, defStyleAttr) {
+    constructor(context: Context, attrs: AttributeSet?) : this(context, attrs, 0)
+
+    constructor(context: Context) : this(context, null, 0)
     private val updateMarqueeRunnable = Runnable { super.updateMarquee() }
 
     init {

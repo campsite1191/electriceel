@@ -20,13 +20,8 @@ import com.campsite1191.cove.ui.dialogs.other.ReorderListPreference
 import com.campsite1191.cove.ui.dialogs.other.StringListPreference
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.util.helpers.MessageHelpers
-import java.util.ArrayList
-import java.util.Collections
-import java.util.HashMap
-import java.util.HashSet
-import java.util.LinkedHashMap
 
-class AppPreferenceManager @JvmOverloads constructor(
+class AppPreferenceManager constructor(
     private val context: Context,
     private val onChange: Runnable? = null
 ) {
@@ -47,7 +42,7 @@ class AppPreferenceManager @JvmOverloads constructor(
      */
     private val built = LinkedHashMap<OptionCategory, Preference>()
 
-    class ListPreferenceData @JvmOverloads constructor(
+    class ListPreferenceData constructor(
         val entries: Array<CharSequence?>,
         val values: Array<CharSequence?>,
         val defaultValue: String?,
@@ -300,7 +295,7 @@ class AppPreferenceManager @JvmOverloads constructor(
             preference.setOnPreferenceChangeListener { _, newValue ->
                 item.onSelect(newValue as Boolean)
 
-                updateDependents(Collections.singletonList(item), null, null)
+                updateDependents(listOf(item), null, null)
 
                 true
             }

@@ -66,7 +66,6 @@ import com.campsite1191.cove.view.BrowseView
 import com.campsite1191.cove.view.PlaybackView
 import com.campsite1191.cove.view.ViewManager
 import dagger.hilt.android.AndroidEntryPoint
-import java.util.ArrayList
 import javax.inject.Inject
 import kotlin.math.max
 import kotlin.math.min
@@ -996,7 +995,7 @@ class BrowseFragment : Fragment(), BrowseView, ShellHost, AccountChangeListener 
 
         val playback = PlaybackEntryPoint.from(context!!)
         val video = if (playback.isRunningInBackground()) playback.getVideo() else null
-        shellState.backgroundVideoTitle = video?.getTitle()
+        shellState.backgroundVideoTitle = video?.displayTitle()
     }
 
     private val isChildMode: Boolean

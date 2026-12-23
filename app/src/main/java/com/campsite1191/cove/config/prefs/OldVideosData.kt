@@ -83,7 +83,6 @@ class OldVideosData @Inject constructor(@ApplicationContext context: Context) :
     fun isHidingEnabled(sectionId: Int): Boolean = isEnabled() && isSectionEnabled(sectionId)
 
     companion object {
-        @JvmField
         val PERIODS_MONTHS = intArrayOf(1, 3, 6, 12, 24)
         private const val DEFAULT_PERIOD_MONTHS = 12
 

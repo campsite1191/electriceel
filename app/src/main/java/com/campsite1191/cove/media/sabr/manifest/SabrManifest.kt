@@ -20,8 +20,6 @@ import com.campsite1191.cove.media.sabr.protos.videostreaming.MediaHeader
 import com.campsite1191.cove.media.sabr.protos.videostreaming.StreamerContext.ClientInfo
 import com.campsite1191.cove.media.sabr.protos.videostreaming.TimeRange
 import com.campsite1191.cove.media.sabr.protos.videostreaming.VideoPlaybackAbrRequest
-import java.util.ArrayList
-import java.util.HashMap
 import java.util.concurrent.ConcurrentHashMap
 import okio.ByteString.Companion.toByteString
 
@@ -65,8 +63,8 @@ open class SabrManifest(
     serverAbrStreamingUrl: String,
     videoPlaybackUstreamerConfig: String?,
     `poToken`: String?,
-    @JvmField val videoId: String,
-    @JvmField val clientInfo: ClientInfo,
+    val videoId: String,
+    val clientInfo: ClientInfo,
     val visitorCookie: String?,
     /**
      * A live stream's segment length (see SabrManifestBuilder), [NOT_LIVE] for a video or a finished stream
@@ -219,10 +217,6 @@ open class SabrManifest(
         return isLive() && isLiveDvrDisabled
     }
 
-    fun getVideoId(): String {
-        return videoId
-    }
-
     @Synchronized
     fun getSabrStream(trackType: Int): SabrStream {
         var sabrStream = sabrStreams[trackType]
@@ -344,10 +338,6 @@ open class SabrManifest(
      */
     fun getSessionOrigin(): String {
         return sessionCoordinator.getSessionOrigin()
-    }
-
-    fun getClientInfo(): ClientInfo {
-        return clientInfo
     }
 
     fun getSabrRequestNumber(): Int {

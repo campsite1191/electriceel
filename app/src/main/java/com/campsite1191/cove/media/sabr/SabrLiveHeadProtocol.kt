@@ -36,8 +36,8 @@ object SabrLiveHeadProtocol {
      * What a response said: the head, or the URL the server sends the stream to, or neither (an error, the media came first)
      */
     class Result(
-        @JvmField val head: SabrLiveHead?,
-        @JvmField val redirectUrl: String?
+        val head: SabrLiveHead?,
+        val redirectUrl: String?
     )
 
     /**

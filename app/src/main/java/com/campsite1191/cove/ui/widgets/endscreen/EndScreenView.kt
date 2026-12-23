@@ -28,8 +28,6 @@ import coil3.size.Scale
 import com.campsite1191.cove.R
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.EndScreenItem
 import com.campsite1191.cove.playback.models.ui.EndScreenPlacement
-import java.util.ArrayList
-import java.util.HashMap
 
 /**
  * The end screen cards over the video (see EndScreenController), where the creator placed them on the video's frame.<br></br>

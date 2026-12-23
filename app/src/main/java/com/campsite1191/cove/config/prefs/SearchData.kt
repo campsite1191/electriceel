@@ -158,7 +158,6 @@ class SearchData @Inject constructor(
         const val SPEECH_RECOGNIZER_INTENT = 1
         const val SPEECH_RECOGNIZER_GOTEV = 2
 
-        @JvmField
         val SEARCH_DATA = "search_data"
     }
 }

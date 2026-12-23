@@ -6,13 +6,12 @@ import java.io.BufferedReader
 import java.io.IOException
 import java.io.Reader
 import java.util.concurrent.Callable
-import java.util.regex.Pattern
 
 class YouTubeOtfSegmentParser(cached: Boolean) {
     companion object {
         private val TAG = YouTubeOtfSegmentParser::class.java.simpleName
-        private val SEGMENT_PATTERN = Pattern.compile("Segment-Durations-Ms: (.*)")
-        private val DIGIT_PATTERN = Pattern.compile("\\d+")
+        private val SEGMENT_PATTERN = Regex("Segment-Durations-Ms: (.*)")
+        private val DIGIT_PATTERN = Regex("\\d+")
     }
 
     private val mCached: Boolean = cached
@@ -78,9 +77,9 @@ class YouTubeOtfSegmentParser(cached: Boolean) {
         try {
             var currentLine = bufferedReader.readLine()
             while (currentLine != null) {
-                val segmentPatternMatcher = SEGMENT_PATTERN.matcher(currentLine)
-                if (segmentPatternMatcher.matches()) {
-                    result = splitToSegments(segmentPatternMatcher.group(1))
+                val segmentMatch = SEGMENT_PATTERN.matchEntire(currentLine)
+                if (segmentMatch != null) {
+                    result = splitToSegments(segmentMatch.groups[1]?.value)
                     break
                 }
                 currentLine = bufferedReader.readLine()
@@ -105,22 +104,16 @@ class YouTubeOtfSegmentParser(cached: Boolean) {
             val split = rawString.split(",")
             // Sample to match: '5120(r=192)' or '5120'
             for (item in split) {
-                val segmentPatternMatcher = DIGIT_PATTERN.matcher(item)
-
-                var findNum = 0
+                val matches = DIGIT_PATTERN.findAll(item).take(2).toList()
                 val segment = OtfSegment()
 
                 // example pattern: 5120(r=192)
-                while (segmentPatternMatcher.find()) {
-                    findNum++
-                    if (findNum == 1) { // 5120
-                        segment.setDuration(segmentPatternMatcher.group(0))
-                        list.add(segment) // at least duration should be present
-                    } else if (findNum == 2) { // 192
-                        segment.setRepeatCount(segmentPatternMatcher.group(0))
-                    } else {
-                        break
-                    }
+                if (matches.isNotEmpty()) { // 5120
+                    segment.setDuration(matches[0].value)
+                    list.add(segment) // at least duration should be present
+                }
+                if (matches.size > 1) { // 192
+                    segment.setRepeatCount(matches[1].value)
                 }
             }
         }

@@ -16,7 +16,6 @@ class HiddenPrefs @Inject constructor(@ApplicationContext context: Context) :
     }
 
     companion object {
-        @JvmField
         val SHARED_PREFERENCES_NAME: String = HiddenPrefs::class.java.name
 
         private const val UNIQUE_ID = "unique_id"

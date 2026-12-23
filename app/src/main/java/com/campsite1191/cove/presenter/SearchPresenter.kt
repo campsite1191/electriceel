@@ -29,7 +29,6 @@ import com.campsite1191.cove.util.coroutines.Coroutines
 import com.campsite1191.cove.util.coroutines.Coroutines.subscribe
 import com.campsite1191.cove.view.SearchView
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.util.ArrayList
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Job
@@ -257,7 +256,7 @@ class SearchPresenter @Inject constructor(
             return
         }
 
-        Log.d(TAG, "continueGroup: start continue group: " + group.getTitle())
+        Log.d(TAG, "continueGroup: start continue group: " + group.title)
 
         if (showLoading) {
             view!!.showProgressBar(true)
@@ -300,7 +299,7 @@ class SearchPresenter @Inject constructor(
             return
         }
 
-        Log.d(TAG, "onScrollEnd: Group title: " + group.getTitle())
+        Log.d(TAG, "onScrollEnd: Group title: " + group.title)
 
         continueGroup(group)
     }

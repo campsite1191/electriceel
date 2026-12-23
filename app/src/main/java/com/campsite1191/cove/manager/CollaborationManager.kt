@@ -12,7 +12,6 @@ import dagger.Lazy
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.util.Collections
-import java.util.LinkedHashMap
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
@@ -111,10 +110,8 @@ class CollaborationManager @Inject constructor(
         val neededName: String? // the name to look up next while undecided
     ) {
         companion object {
-            @JvmField
             val NO: Verdict = Verdict(false, null)
 
-            @JvmField
             val YES: Verdict = Verdict(true, null)
 
                         fun need(name: String): Verdict {

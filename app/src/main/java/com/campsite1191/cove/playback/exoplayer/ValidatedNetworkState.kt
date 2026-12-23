@@ -4,7 +4,6 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import com.campsite1191.cove.media.sabr.ValidatedNetwork
-import java.util.function.BooleanSupplier
 
 /**
  * Tells the player's requests whether the device has a network that reaches the internet (see ValidatedNetwork): the active one,
@@ -16,7 +15,7 @@ object ValidatedNetworkState {
             context.applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager?
 
         if (manager != null) {
-            ValidatedNetwork.setSupplier(BooleanSupplier { isValidated(manager) })
+            ValidatedNetwork.setSupplier({ isValidated(manager) })
         }
     }
 

@@ -26,7 +26,7 @@ class SabrManifestSessionTest {
         manifest.setSessionRefresher(SabrManifest.SessionRefresher { _, callback ->
             callback.onSession(
                 SabrSession(
-                    "https://media.example/videoplayback?n=2", "Cg==", null, manifest.getClientInfo(), emptySet()
+                    "https://media.example/videoplayback?n=2", "Cg==", null, manifest.clientInfo, emptySet()
                 )
             )
         })
@@ -54,7 +54,7 @@ class SabrManifestSessionTest {
         manifest.setSessionRefresher(SabrManifest.SessionRefresher { _, callback ->
             callback.onSession(
                 SabrSession(
-                    "https://media.example/videoplayback?n=2", "Cg==", null, manifest.getClientInfo(), emptySet()
+                    "https://media.example/videoplayback?n=2", "Cg==", null, manifest.clientInfo, emptySet()
                 )
             )
         })
@@ -84,7 +84,7 @@ class SabrManifestSessionTest {
         manifest.setSessionRefresher(SabrManifest.SessionRefresher { _, callback ->
             callback.onSession(
                 SabrSession(
-                    "https://media.example/videoplayback?n=2", "Cg==", null, manifest.getClientInfo(), emptySet()
+                    "https://media.example/videoplayback?n=2", "Cg==", null, manifest.clientInfo, emptySet()
                 )
             )
         })
@@ -105,7 +105,7 @@ class SabrManifestSessionTest {
             callback.onSession(
                 if (token != null)
                     SabrSession(
-                        "https://media.example/videoplayback?n=2", "Cg==", null, manifest.getClientInfo(), emptySet()
+                        "https://media.example/videoplayback?n=2", "Cg==", null, manifest.clientInfo, emptySet()
                     )
                 else
                     null

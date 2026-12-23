@@ -5,7 +5,6 @@ import com.campsite1191.cove.di.ChannelGroupServiceWrapperEntryPoint
 import com.campsite1191.cove.presenter.dialogs.menu.providers.channelgroup.ChannelGroupMenuProvider
 import com.campsite1191.cove.presenter.dialogs.menu.providers.channelgroup.RemoveGroupMenuProvider
 import com.campsite1191.cove.presenter.dialogs.menu.providers.channelgroup.RenameGroupMenuProvider
-import java.util.Collections
 
 class ContextMenuManager(context: Context) {
     private val providers = ArrayList<ContextMenuProvider>()
@@ -20,5 +19,5 @@ class ContextMenuManager(context: Context) {
         providers.add(RenameGroupMenuProvider(context, 2, channelGroupService))
     }
 
-    fun getProviders(): List<ContextMenuProvider> = Collections.unmodifiableList(providers)
+    fun getProviders(): List<ContextMenuProvider> = providers.toList()
 }

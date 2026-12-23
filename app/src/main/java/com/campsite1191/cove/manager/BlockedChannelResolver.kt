@@ -180,7 +180,7 @@ class BlockedChannelResolver @Inject constructor(
             return
         }
 
-        val key = toKey(video.getAuthor()) ?: return
+        val key = toKey(video.displayAuthor()) ?: return
 
         mChecks.remove(key)
 

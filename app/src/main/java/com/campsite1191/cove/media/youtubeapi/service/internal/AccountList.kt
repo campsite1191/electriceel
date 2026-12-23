@@ -2,7 +2,6 @@ package com.campsite1191.cove.media.youtubeapi.service.internal
 
 import com.campsite1191.cove.media.googlecommon.service.oauth.YouTubeAccount
 import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
-import java.util.Comparator
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**
@@ -111,7 +110,6 @@ internal class AccountList : CopyOnWriteArrayList<Account>() {
         /**
          * By the name shown for the account (its name, else its email), ignoring the case, then by its email and its handle
          */
-        @JvmField
         val ORDER: Comparator<Account> = Comparator { first, second ->
             var result = compareText(getLabel(first), getLabel(second))
 

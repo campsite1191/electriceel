@@ -1,7 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.innertube.models
 
 import com.campsite1191.cove.media.youtubeapi.innertube.utils.CLIENTS
-import java.util.Date
 import java.util.TimeZone
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
@@ -44,7 +43,7 @@ internal class InnertubeContext(
         var deviceModel = deviceInfo.deviceModel
         var browserName = deviceInfo.browserName
         var browserVersion = deviceInfo.browserVersion
-        val utcOffsetMinutes = -(TimeZone.getDefault().getOffset(Date().time) / 60000) // -Math.floor((new Date()).getTimezoneOffset())
+        val utcOffsetMinutes = -(TimeZone.getDefault().getOffset(System.currentTimeMillis()) / 60000) // -Math.floor((new Date()).getTimezoneOffset())
         val memoryTotalKbytes = "8000000"
         val rolloutToken = deviceInfo.rolloutToken
         val deviceExperimentId = deviceInfo.deviceExperimentId

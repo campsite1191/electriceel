@@ -1,8 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo.V2
 
 import com.campsite1191.cove.media.googlecommon.common.helpers.ConnectionErrors
-import java.util.Collections
-import java.util.LinkedHashMap
 
 /**
  * Why each YouTube client failed to give the formats of a video, in the order they were tried: the app attaches them to the
@@ -278,7 +276,7 @@ class ClientAttempts private constructor() {
             synchronized(ClientAttempts::class.java) {
                 val attempts = if (videoId != null) sAttempts[videoId] else null
 
-                return if (attempts != null) Collections.unmodifiableList(ArrayList(attempts)) else Collections.emptyList()
+                return if (attempts != null) ArrayList(attempts).toList() else emptyList()
             }
         }
     }

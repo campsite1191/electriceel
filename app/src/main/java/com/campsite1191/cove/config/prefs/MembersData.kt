@@ -4,7 +4,6 @@ import android.content.Context
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.util.helpers.Helpers
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.util.LinkedHashSet
 import javax.inject.Inject
 import javax.inject.Singleton
 

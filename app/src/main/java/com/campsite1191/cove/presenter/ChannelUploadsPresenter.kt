@@ -34,8 +34,6 @@ import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.view.ChannelUploadsView
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.util.ArrayList
-import java.util.HashSet
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
@@ -176,7 +174,7 @@ class ChannelUploadsPresenter @Inject constructor(
             return
         }
 
-        Log.d(TAG, "onScrollEnd: Group title: " + group.getTitle())
+        Log.d(TAG, "onScrollEnd: Group title: " + group.title)
 
         val scrollInProgress = mScrollAction != null && !mScrollAction!!.isActive
 
@@ -230,7 +228,7 @@ class ChannelUploadsPresenter @Inject constructor(
         val uploads: Flow<MediaGroup> = if (item.hasNestedItems() || item.isChannel()) {
             getContentService().getGroupObserve(item.mediaItem ?: SimpleMediaItem.from(item))
         } else if (item.hasReloadPageKey()) {
-            getContentService().getGroupObserve(item.getReloadPageKey())
+            getContentService().getGroupObserve(item.resolvedReloadPageKey())
         } else {
             getMediaItemService().getMetadataObserve(item.videoId, item.playlistId, 0, item.playlistParams)
                 .flatMapConcat { mediaItemMetadata ->
@@ -297,7 +295,7 @@ class ChannelUploadsPresenter @Inject constructor(
             return
         }
 
-        Log.d(TAG, "continueGroup: start continue group: " + group.getTitle())
+        Log.d(TAG, "continueGroup: start continue group: " + group.title)
 
         view!!.showProgressBar(true)
 
@@ -374,8 +372,8 @@ class ChannelUploadsPresenter @Inject constructor(
         if (baseGroup.setKind(getKind())) {
             baseGroup.refilter(null)
         }
-        if (mChannel != null && TextUtils.isEmpty(baseGroup.getTitle())) {
-            baseGroup.setTitle(mChannel!!.getTitle())
+        if (mChannel != null && TextUtils.isEmpty(baseGroup.title)) {
+            baseGroup.title = mChannel!!.displayTitle()
         }
         update(baseGroup)
     }
@@ -544,9 +542,9 @@ class ChannelUploadsPresenter @Inject constructor(
             baseGroup.refilter(null)
         }
 
-        baseGroup.setAction(VideoGroup.ACTION_REPLACE)
+        baseGroup.action = VideoGroup.ACTION_REPLACE
         view!!.update(baseGroup)
-        baseGroup.setAction(VideoGroup.ACTION_APPEND)
+        baseGroup.action = VideoGroup.ACTION_APPEND
         view!!.setPosition(0)
         mBrowseProcessor.process(baseGroup)
         continueGroupIfShort(baseGroup)
@@ -698,9 +696,9 @@ class ChannelUploadsPresenter @Inject constructor(
         val baseGroup = mBaseGroup
         if (baseGroup != null && !baseGroup.isEmpty()) {
             // Its cards as they were, also the ones its next pages added: no reading again
-            baseGroup.setAction(VideoGroup.ACTION_REPLACE)
+            baseGroup.action = VideoGroup.ACTION_REPLACE
             view!!.update(baseGroup)
-            baseGroup.setAction(VideoGroup.ACTION_APPEND)
+            baseGroup.action = VideoGroup.ACTION_APPEND
             view!!.setPosition(position)
         } else {
             // Not shown yet when the results came
@@ -717,7 +715,7 @@ class ChannelUploadsPresenter @Inject constructor(
 
         val results = VideoGroup.from(null as MediaGroup?)
         results.setType(MediaGroup.TYPE_CHANNEL_UPLOADS)
-        results.setTitle(found.playlist.getGroup().getTitle())
+        results.title = found.playlist.getGroup().title
 
         for (video in found.videos) {
             // Left out when it's hidden, as on the playlist's cards (see VideoGroup.add)
@@ -741,7 +739,7 @@ class ChannelUploadsPresenter @Inject constructor(
         mSearchQuery = query
         // The playlist's loads: their cards would go after the results
         Coroutines.disposeActions(mUpdateAction, mScrollAction)
-        results.setAction(VideoGroup.ACTION_REPLACE)
+        results.action = VideoGroup.ACTION_REPLACE
         view!!.update(results)
         view!!.setSearchQuery(query)
         mBrowseProcessor.process(results)
@@ -753,10 +751,10 @@ class ChannelUploadsPresenter @Inject constructor(
     private fun getPlaylistVideos(playlistId: String): Flow<PlaylistSearch.Videos> {
         if (mPlaylistVideos == null || playlistId != mSearchPlaylistId) {
             // The title of its cards' group, as the playlist's (see update(MediaGroup))
-            val title = if (mBaseGroup != null && !TextUtils.isEmpty(mBaseGroup!!.getTitle())) {
-                mBaseGroup!!.getTitle()
+            val title = if (mBaseGroup != null && !TextUtils.isEmpty(mBaseGroup!!.title)) {
+                mBaseGroup!!.title
             } else {
-                mChannel?.getTitle()
+                mChannel?.displayTitle()
             }
             mSearchPlaylistId = playlistId
             mLoadedVideos = null

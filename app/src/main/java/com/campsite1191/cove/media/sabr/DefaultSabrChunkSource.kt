@@ -44,8 +44,6 @@ import com.campsite1191.cove.media.sabr.parser.models.FormatSelector
 import com.campsite1191.cove.media.sabr.protos.videostreaming.MediaHeader
 import java.io.IOException
 import java.net.SocketTimeoutException
-import java.util.ArrayList
-import java.util.HashMap
 
 open class DefaultSabrChunkSource(
     private val manifestLoaderErrorThrower: LoaderErrorThrower,

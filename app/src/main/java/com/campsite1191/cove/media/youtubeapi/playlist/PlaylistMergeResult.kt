@@ -1,12 +1,10 @@
 package com.campsite1191.cove.media.youtubeapi.playlist
 
-import java.util.Collections
-
 /**
  * What merging a playlist kept on this device into one on YouTube did (see PlaylistServiceWrapper.mergeCachedPlaylist)
  */
 class PlaylistMergeResult internal constructor(addedVideoIds: List<String>, existingCount: Int, failedCount: Int) {
-    private val mAddedVideoIds: List<String> = Collections.unmodifiableList(addedVideoIds)
+    private val mAddedVideoIds: List<String> = addedVideoIds.toList()
     private val mExistingCount: Int = existingCount
     private val mFailedCount: Int = failedCount
 

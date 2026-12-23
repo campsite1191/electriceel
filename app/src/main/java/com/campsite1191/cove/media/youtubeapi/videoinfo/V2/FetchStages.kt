@@ -1,8 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.videoinfo.V2
 
 import android.os.SystemClock
-import java.util.Collections
-import java.util.LinkedHashMap
 import java.util.Locale
 
 /**
@@ -511,7 +509,7 @@ class FetchStages private constructor() {
                 }
 
                 val ended = ArrayList(stages.subList(fromCount, stages.size))
-                Collections.sort(ended) { a, b -> if (a.startMs != b.startMs) java.lang.Long.compare(a.startMs, b.startMs) else Integer.compare(a.depth, b.depth) }
+                ended.sortWith { a, b -> if (a.startMs != b.startMs) java.lang.Long.compare(a.startMs, b.startMs) else Integer.compare(a.depth, b.depth) }
                 val result = StringBuilder()
 
                 for (i in ended.indices.take(MAX_DESCRIBED_STAGES)) {
@@ -548,13 +546,13 @@ class FetchStages private constructor() {
                 sWarmUpShown.remove(videoId)
 
                 if (stages == null) {
-                    return Collections.emptyList()
+                    return emptyList()
                 }
 
                 val result = ArrayList(stages)
-                Collections.sort(result) { a, b -> if (a.startMs != b.startMs) java.lang.Long.compare(a.startMs, b.startMs) else Integer.compare(a.depth, b.depth) }
+                result.sortWith { a, b -> if (a.startMs != b.startMs) java.lang.Long.compare(a.startMs, b.startMs) else Integer.compare(a.depth, b.depth) }
 
-                return Collections.unmodifiableList(result)
+                return result.toList()
             }
         }
 
@@ -597,9 +595,9 @@ class FetchStages private constructor() {
                 result.addAll(warmUpStages)
                 result.addAll(prefetchStages)
 
-                Collections.sort(result) { a, b -> if (a.startMs != b.startMs) java.lang.Long.compare(a.startMs, b.startMs) else Integer.compare(a.depth, b.depth) }
+                result.sortWith { a, b -> if (a.startMs != b.startMs) java.lang.Long.compare(a.startMs, b.startMs) else Integer.compare(a.depth, b.depth) }
 
-                return Collections.unmodifiableList(result)
+                return result.toList()
             }
         }
 

@@ -72,7 +72,7 @@ class NotInterestedManager @Inject constructor(@ApplicationContext private val m
             return
         }
 
-        val channelName = video.getAuthor()
+        val channelName = video.displayAuthor()
 
         if (video.channelId == null && channelName == null) {
             return
@@ -101,7 +101,7 @@ class NotInterestedManager @Inject constructor(@ApplicationContext private val m
             return true
         }
 
-        val channelName = video.getAuthor()
+        val channelName = video.displayAuthor()
 
         for (channel in mChannels) {
             if (channel.matches(video.channelId, channelName)) {

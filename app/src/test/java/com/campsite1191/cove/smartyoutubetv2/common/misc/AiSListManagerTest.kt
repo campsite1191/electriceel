@@ -15,7 +15,6 @@ import com.campsite1191.cove.model.BrowseSection
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
 import com.campsite1191.cove.util.Utils
-import java.util.Collections
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -580,7 +579,7 @@ class AiSListManagerTest {
         val video = createVideo("1", HUMAN_HANDLE)
         video.channelId = "UCreal"
 
-        assertEquals(Collections.singletonMap(HUMAN_HANDLE, "UCreal"), TestFlows.first(manager.getChannelHandles(video)))
+        assertEquals(mapOf(HUMAN_HANDLE to "UCreal"), TestFlows.first(manager.getChannelHandles(video)))
         assertTrue(lookedUp.isEmpty())
     }
 
@@ -602,7 +601,7 @@ class AiSListManagerTest {
         video.channelHandle = "@fexl"
 
         assertEquals(handles, TestFlows.first(manager.getChannelHandles(video)))
-        assertEquals(Collections.singletonList("collab"), lookedUp)
+        assertEquals(listOf("collab"), lookedUp)
     }
 
     @Test
@@ -680,10 +679,10 @@ class AiSListManagerTest {
             TestFlows.just(handleMap("@$videoId" to null))
         }
         manager.setBatchHandleLookupForTesting {
-            TestFlows.just(Collections.singletonMap("duo", createChannel("UCdanandphil", "@danandphil", "Dan and Phil")))
+            TestFlows.just(mapOf("duo" to createChannel("UCdanandphil", "@danandphil", "Dan and Phil")))
         }
 
-        TestFlows.first(manager.resolveHandles(Collections.singletonMap("Dan and Phil", "duo")))
+        TestFlows.first(manager.resolveHandles(mapOf("Dan and Phil" to "duo")))
 
         assertTrue(lookedUp.isEmpty())
         assertEquals("@danandphil", manager.getCachedHandle("Dan and Phil", -1))
@@ -706,8 +705,8 @@ class AiSListManagerTest {
         found["collab"] = createChannel("UCfexl", "@fexl", "Fexl")
         manager.setBatchHandleLookupForTesting { TestFlows.just(found) }
 
-        TestFlows.first(manager.resolveHandles(Collections.singletonMap("Frequensi", "solo")))
-        TestFlows.first(manager.resolveHandles(Collections.singletonMap("Fexl and Frequensi", "collab")))
+        TestFlows.first(manager.resolveHandles(mapOf("Frequensi" to "solo")))
+        TestFlows.first(manager.resolveHandles(mapOf("Fexl and Frequensi" to "collab")))
 
         val handles = handleMap("@fexl" to "UCfexl", "@Frequensyt" to "UCfrequensi") // the uploader first
         val video = createVideo("collab", null)
@@ -731,12 +730,12 @@ class AiSListManagerTest {
             TestFlows.just(collaborators)
         }
         manager.setBatchHandleLookupForTesting {
-            TestFlows.just(Collections.singletonMap("collab", createChannel("UCfexl", "@fexl", "Fexl")))
+            TestFlows.just(mapOf("collab" to createChannel("UCfexl", "@fexl", "Fexl")))
         }
 
-        TestFlows.first(manager.resolveHandles(Collections.singletonMap("Fexl and Frequensi", "collab")))
+        TestFlows.first(manager.resolveHandles(mapOf("Fexl and Frequensi" to "collab")))
 
-        assertEquals(Collections.singletonList("collab"), lookedUp)
+        assertEquals(listOf("collab"), lookedUp)
         val video = createVideo("collab", null)
         video.author = "Fexl and Frequensi"
         assertEquals(collaborators, TestFlows.first(manager.getChannelHandles(video)))
@@ -799,7 +798,7 @@ class AiSListManagerTest {
         }
         val resolved = ArrayList<Boolean>()
 
-        TestFlows.subscribe(manager.resolveHandles(Collections.singletonMap("Alpha", "a"))) { resolved.add(it) }
+        TestFlows.subscribe(manager.resolveHandles(mapOf("Alpha" to "a"))) { resolved.add(it) }
 
         val videoIdByKey = LinkedHashMap<String, String>()
         videoIdByKey["Alpha"] = "a"
@@ -810,7 +809,7 @@ class AiSListManagerTest {
         assertEquals(listOf(listOf("a"), listOf("b")), batches)
         assertTrue(resolved.isEmpty())
 
-        firstBatch.onNext(Collections.singletonMap("a", createChannel("UCalpha", "@Alpha", "Alpha")))
+        firstBatch.onNext(mapOf("a" to createChannel("UCalpha", "@Alpha", "Alpha")))
         firstBatch.onComplete()
 
         assertEquals(listOf(true, true), resolved)

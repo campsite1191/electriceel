@@ -24,7 +24,6 @@ import com.campsite1191.cove.ui.modern.common.sentenceCase
 import com.campsite1191.cove.ui.modern.dialogs.DialogActivity
 import com.campsite1191.cove.view.SettingsCardsView
 import dagger.hilt.android.AndroidEntryPoint
-import java.util.ArrayList
 import javax.inject.Inject
 
 /**

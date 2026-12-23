@@ -7,8 +7,6 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.util.helpers.Helpers
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.util.Collections
-import java.util.LinkedHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -35,7 +33,7 @@ class HiddenVideosData @Inject constructor(
      * A section and its hidden videos, the newest hidden first
      */
     class Section(val sectionId: Int, val title: String?, sectionVideos: List<Video>) {
-                val videos: List<Video> = Collections.unmodifiableList(sectionVideos)
+                val videos: List<Video> = sectionVideos.toList()
     }
 
     private class Entry(val sectionId: Int, val title: String?, val video: Video)
@@ -44,7 +42,7 @@ class HiddenVideosData @Inject constructor(
      * The entries, the oldest first, one a video, and the ids of their videos
      */
     private class Snapshot(entries: List<Entry>) {
-        val entries: List<Entry> = Collections.unmodifiableList(entries)
+        val entries: List<Entry> = entries.toList()
         val videoIds: MutableSet<String> = HashSet()
 
         init {
@@ -225,8 +223,8 @@ class HiddenVideosData @Inject constructor(
     private fun createCard(video: Video): Video {
         val card = Video()
         card.videoId = video.videoId
-        card.title = video.getTitle()
-        card.secondTitle = video.getSecondTitle()?.toString()
+        card.title = video.displayTitle()
+        card.secondTitle = video.secondTitle?.toString()
         card.channelId = video.channelId
         card.cardImageUrl = video.cardImageUrl
         card.badge = video.badge

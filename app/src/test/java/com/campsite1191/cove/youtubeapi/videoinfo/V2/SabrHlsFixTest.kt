@@ -5,7 +5,6 @@ import com.campsite1191.cove.media.youtubeapi.videoinfo.V2.FetchStages.Stage
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoDetails
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoInfo
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.formats.AdaptiveVideoFormat
-import java.util.Collections
 import org.junit.After
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
@@ -69,7 +68,7 @@ class SabrHlsFixTest {
         set(format, "mIndex", "221-7064")
         val info = VideoInfo()
         set(info, "mVideoDetails", VideoDetails())
-        set(info, "mAdaptiveFormats", Collections.singletonList(format))
+        set(info, "mAdaptiveFormats", listOf(format))
         set(info, "mStoryboardSpec",
             "https://i.ytimg.com/sb/$VIDEO_ID/storyboard3_L\$L/\$N.jpg|48#27#100#10#10#0#default#rs\$test")
 

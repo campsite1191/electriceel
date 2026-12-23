@@ -8,7 +8,6 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import com.campsite1191.cove.media.youtubeapi.service.internal.MediaServiceData
 import com.campsite1191.cove.util.Utils
 import com.campsite1191.cove.util.helpers.Helpers
-import java.util.Collections
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -103,7 +102,7 @@ class AppPrefsHiddenStreamsTest {
         assertEquals(SectionFilterData.MODE_MARK, getStreamed().getMode())
 
         saveHiddenContent(TestAccounts.FIRST.name!!, HIDDEN)
-        getPrefs().onProfileDataSynced(Collections.singleton(HideContentData.HIDE_CONTENT_DATA))
+        getPrefs().onProfileDataSynced(setOf(HideContentData.HIDE_CONTENT_DATA))
 
         assertTrue(getStreamed().isHidingEnabled(MediaGroup.TYPE_SUBSCRIPTIONS))
         assertFalse(getStreamed().isEnabled(MediaGroup.TYPE_HOME))

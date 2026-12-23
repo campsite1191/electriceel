@@ -16,7 +16,6 @@ import com.campsite1191.cove.util.coroutines.Coroutines.cacheIn
 import com.campsite1191.cove.util.helpers.FileHelpers
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
-import java.util.Collections
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
@@ -250,7 +249,7 @@ class AiSListManager @Inject constructor(
             val handles = if (lookupKey != null) mHandlesByAuthor[lookupKey] else null
             // A collaboration's card has the names of all its channels and the channel of the uploader
             val isCollaboration = handles != null && handles.size > 1
-            val author = if (isCollaboration) null else video.getAuthor()
+            val author = if (isCollaboration) null else video.displayAuthor()
 
             val channel = Video()
             channel.channelId = if (!isCollaboration && video.channelId != null) video.channelId else handles?.get(channelHandle)
@@ -326,12 +325,12 @@ class AiSListManager @Inject constructor(
 
         val channelHandle = video.channelHandle
         val cardHandles: Map<String, String> = if (channelHandle != null) {
-            Collections.singletonMap(channelHandle, video.channelId).asHandles()
+            mapOf(channelHandle to video.channelId).asHandles()
         } else {
             NO_HANDLES
         }
         // Not looked up yet, the name might be a collaboration's: only the lookup finds its other channels
-        val mayBeCollaboration = handles == null && CollaborationManager.isCandidate(video.getAuthor())
+        val mayBeCollaboration = handles == null && CollaborationManager.isCandidate(video.displayAuthor())
 
         if ((cardHandles.isNotEmpty() && !mayBeCollaboration) || video.videoId == null) {
             return flowOf(cardHandles)
@@ -583,7 +582,7 @@ class AiSListManager @Inject constructor(
             return null
         }
 
-        val uploader = Collections.singletonMap(handle, channel.channelId)
+        val uploader = mapOf(handle to channel.channelId)
 
         if (author.startsWith(CHANNEL_ID_KEY_PREFIX) || CollaborationManager.isSameName(author, channel.title)) {
             return uploader
@@ -747,7 +746,7 @@ class AiSListManager @Inject constructor(
             }
         }
 
-        return if (result.isEmpty()) NO_HANDLES else Collections.unmodifiableMap(result)
+        return if (result.isEmpty()) NO_HANDLES else result.toMap()
     }
 
     fun getBlocklistSize(): Int {
@@ -884,7 +883,7 @@ class AiSListManager @Inject constructor(
          * The key of the handle cache: the channel name or, when a card has no name, the channel id
          */
                 fun getLookupKey(video: Video): String? {
-            val author = video.getAuthor()
+            val author = video.displayAuthor()
 
             if (author != null) {
                 return author
@@ -935,7 +934,7 @@ class AiSListManager @Inject constructor(
                 result[handle] = channelId
             }
 
-            return if (result.isEmpty()) null else Collections.unmodifiableMap(result).asHandles()
+            return if (result.isEmpty()) null else result.toMap().asHandles()
         }
 
         private fun isHandle(text: String?): Boolean {

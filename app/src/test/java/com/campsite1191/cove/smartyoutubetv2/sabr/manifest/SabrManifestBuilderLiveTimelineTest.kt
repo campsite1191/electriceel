@@ -5,7 +5,6 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaFormat
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.campsite1191.cove.media.sabr.manifest.SegmentBase.MultiSegmentBase
 import com.campsite1191.cove.media.sabr.manifest.SegmentBase.SegmentTimelineElement
-import java.util.ArrayList
 import java.util.RandomAccess
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

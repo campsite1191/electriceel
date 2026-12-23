@@ -7,10 +7,8 @@ import com.campsite1191.cove.media.mediaserviceinterfaces.oauth.Account
  */
 class TestAccounts private constructor() {
     companion object {
-        @JvmField
         val FIRST: Account = named("First")
 
-        @JvmField
         val SECOND: Account = named("Second")
 
         /**

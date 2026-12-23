@@ -39,7 +39,6 @@ import com.campsite1191.cove.util.ViewUtil
 import com.campsite1191.cove.util.helpers.Helpers
 import com.campsite1191.cove.view.AppDialogView
 import java.lang.ref.WeakReference
-import java.util.ArrayList
 
 @Suppress("DEPRECATION")
 class AppDialogFragment : LeanbackSettingsFragment(), AppDialogView {

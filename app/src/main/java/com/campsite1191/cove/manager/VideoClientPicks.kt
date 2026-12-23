@@ -32,7 +32,6 @@ class VideoClientPicks private constructor() {
         private const val SEPARATOR = '|'
 
         @VisibleForTesting
-        @JvmField
         var sClock: Clock = Clock { System.currentTimeMillis() }
 
         /**

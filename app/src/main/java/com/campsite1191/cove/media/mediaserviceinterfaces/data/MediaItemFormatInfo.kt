@@ -18,7 +18,7 @@ interface MediaItemFormatInfo : FormatInfoProvision {
      * Ones asked of another client (see MediaItemService#getSubtitlesObserve) in place of the client's, which had none: the player
      * opens them as it does the client's own. Null for the client's again.
      */
-    fun setSubtitles(subtitles: List<@JvmSuppressWildcards MediaSubtitle>?)
+    fun setSubtitles(subtitles: List<MediaSubtitle>?)
 
     val hlsManifestUrl: String?
     val dashManifestUrl: String?

@@ -16,7 +16,7 @@ import com.campsite1191.cove.util.ViewUtil
  * presenter binds and unbinds, and they join the same [CardHold] batch as the cards bound with them. Laying out the next
  * item of a grid is a RecyclerView concern, done where the rows are set up (see [ViewUtil.preloadNextItem]).
  */
-open class CustomListRowPresenter @JvmOverloads constructor(
+open class CustomListRowPresenter constructor(
     focusZoomFactor: Int = ViewUtil.FOCUS_ZOOM_FACTOR,
     useFocusDimmer: Boolean = ViewUtil.FOCUS_DIMMER_ENABLED
 ) : ListRowPresenter(focusZoomFactor, useFocusDimmer) {

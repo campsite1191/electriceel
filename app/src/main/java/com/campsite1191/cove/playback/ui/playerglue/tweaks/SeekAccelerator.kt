@@ -52,7 +52,6 @@ internal class SeekAccelerator(private val clock: Clock) {
         /**
          * A key held for more than a minute stops here: a position plus or minus the step never overflows
          */
-        @JvmField
         val MAX_STEP_MS = Long.MAX_VALUE / 2
         private const val NO_STEP = -1L
     }

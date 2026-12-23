@@ -31,8 +31,6 @@ import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.util.helpers.PermissionHelpers
 import dagger.Lazy
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.util.Collections
-import java.util.LinkedHashSet
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Job
@@ -251,7 +249,7 @@ class KeywordFilterSettingsPresenter @Inject constructor(
         val grid: MediaGroup? = if (feedTitles.pageGroups == 1) feedTitles.lastGroup else null
 
         if (grid != null && grid.nextPageKey != null && feedTitles.titles.size < FEED_MIN_VIDEOS && feedTitles.pages < FEED_MAX_PAGES) {
-            loadFeedPage(feed, getContentService().continueGroupObserve(grid).map { Collections.singletonList(it) }, feedTitles)
+            loadFeedPage(feed, getContentService().continueGroupObserve(grid).map { listOf(it) }, feedTitles)
             return
         }
 

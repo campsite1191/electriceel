@@ -2,7 +2,6 @@ package com.campsite1191.cove.media.youtubeapi.app.playerdata
 
 import com.campsite1191.cove.media.googlecommon.common.js.V8Runtime
 import com.campsite1191.cove.util.helpers.Helpers
-import java.util.regex.Pattern
 
 internal object ClientPlaybackNonceExtractor {
     private const val FUNCTION_RANDOM_BYTES: String =
@@ -15,7 +14,7 @@ internal object ClientPlaybackNonceExtractor {
      * Note: [\S\s]* - match any char (including new lines) after getRandomValues<br/>
      * Player url example: <b>https://www.youtube.com/s/player/e49bfb00/tv-player-ias.vflset/tv-player-ias.js</b>
      */
-    private val mClientPlaybackNonceFunctionV1: Pattern = Pattern.compile(";function [$\\w]+\\([\\w]?\\)\\{if\\(window\\.crypto&&window\\.crypto\\.getRandomValues[\\S\\s]*?" +
+    private val mClientPlaybackNonceFunctionV1 = Regex(";function [$\\w]+\\([\\w]?\\)\\{if\\(window\\.crypto&&window\\.crypto\\.getRandomValues[\\S\\s]*?" +
             "function [$\\w]+\\(\\)\\{for\\(var .*[\\w]\\.push\\(\".*\"\\.charAt\\(.*\\)\\);return [\\w]\\.join\\(\"\"\\)\\}")
 
     /**
@@ -25,10 +24,10 @@ internal object ClientPlaybackNonceExtractor {
      * Note: [\S\s]* - match any char (including new lines) after getRandomValues<br/>
      * Player url example: <b>https://www.youtube.com/s/player/e49bfb00/tv-player-ias.vflset/tv-player-ias.js</b>
      */
-    private val mClientPlaybackNonceFunctionV2: Pattern = Pattern.compile("function [$\\w]+\\([\\w]?\\)\\{if\\(window\\.crypto&&window\\.crypto\\.getRandomValues[\\S\\s]*?" +
+    private val mClientPlaybackNonceFunctionV2 = Regex("function [$\\w]+\\([\\w]?\\)\\{if\\(window\\.crypto&&window\\.crypto\\.getRandomValues[\\S\\s]*?" +
             "function [$\\w]+\\([\\w]?\\)\\{.*for\\(\\w+ .*[\\w]\\.push\\(\".*\"\\.charAt\\(.*\\)\\);return [\\w]\\.join\\(\"\"\\)\\}")
-    private val SIGNATURE_CLIENT_PLAYBACK_NONCE_V1: Pattern = Pattern.compile("function [$\\w]+\\(\\)")
-    private val SIGNATURE_CLIENT_PLAYBACK_NONCE_V2: Pattern = Pattern.compile("(function [$\\w]+\\(([\\w])\\)[\\S\\s]*)(function [$\\w]+\\([\\w]\\))([\\S\\s]*)")
+    private val SIGNATURE_CLIENT_PLAYBACK_NONCE_V1 = Regex("function [$\\w]+\\(\\)")
+    private val SIGNATURE_CLIENT_PLAYBACK_NONCE_V2 = Regex("(function [$\\w]+\\(([\\w])\\)[\\S\\s]*)(function [$\\w]+\\([\\w]\\))([\\S\\s]*)")
 
     fun extractClientPlaybackNonceCode(jsCode: String): String? {
         return extractRawClientPlaybackNonceFunction(jsCode)?.let { "${FUNCTION_RANDOM_BYTES}${it}getClientPlaybackNonce();" }
@@ -39,17 +38,17 @@ internal object ClientPlaybackNonceExtractor {
     }
 
     private fun extractRawClientPlaybackNonceFunction(jsCode: String): String? {
-        var matcher = mClientPlaybackNonceFunctionV2.matcher(jsCode)
+        val matchV2 = mClientPlaybackNonceFunctionV2.find(jsCode)
 
-        if (matcher.find()) {
-            return Helpers.replace(matcher.group(), SIGNATURE_CLIENT_PLAYBACK_NONCE_V2,
+        if (matchV2 != null) {
+            return Helpers.replace(matchV2.value, SIGNATURE_CLIENT_PLAYBACK_NONCE_V2,
                 "$1function getCPN($2)$4function getClientPlaybackNonce(){return getCPN(16)}")
         }
 
-        matcher = mClientPlaybackNonceFunctionV1.matcher(jsCode)
+        val matchV1 = mClientPlaybackNonceFunctionV1.find(jsCode)
 
-        if (matcher.find()) {
-            return Helpers.replace(matcher.group(), SIGNATURE_CLIENT_PLAYBACK_NONCE_V1, "function getClientPlaybackNonce()")
+        if (matchV1 != null) {
+            return Helpers.replace(matchV1.value, SIGNATURE_CLIENT_PLAYBACK_NONCE_V1, "function getClientPlaybackNonce()")
         }
 
         return null

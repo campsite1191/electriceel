@@ -3,7 +3,6 @@ package com.campsite1191.cove.ui.modern.browse
 import android.app.Application
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.model.VideoGroup
-import java.util.ArrayList
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -29,8 +28,8 @@ class ShelfListModelTest {
             videos.add(video(videoId))
         }
         val group = VideoGroup.from(videos, null, position)
-        group.setId(id)
-        group.setTitle("g$id")
+        group.id = id
+        group.title = "g$id"
         return group
     }
 
@@ -99,7 +98,7 @@ class ShelfListModelTest {
         model.apply(group(1, -1, "a"))
 
         val replace = group(2, -1, "b")
-        replace.setAction(VideoGroup.ACTION_REPLACE)
+        replace.action = VideoGroup.ACTION_REPLACE
         model.apply(replace)
 
         assertEquals(1, model.size())
@@ -114,7 +113,7 @@ class ShelfListModelTest {
         model.apply(group(2, -1, "b"))
 
         val replace = group(1, 0, "x", "y")
-        replace.setAction(VideoGroup.ACTION_REPLACE)
+        replace.action = VideoGroup.ACTION_REPLACE
         model.apply(replace)
 
         assertEquals(2, model.size())
@@ -129,8 +128,8 @@ class ShelfListModelTest {
         model.apply(first)
 
         val remove = VideoGroup.from(listOf(first.get(0)!!), null, -1)
-        remove.setId(1)
-        remove.setAction(VideoGroup.ACTION_REMOVE)
+        remove.id = 1
+        remove.action = VideoGroup.ACTION_REMOVE
         model.apply(remove)
 
         assertEquals(1, model.get(0).adapter.size())

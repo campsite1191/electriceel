@@ -44,7 +44,6 @@ data class ProxyConfig(
         get() = username.isNotEmpty()
 
     companion object {
-        @JvmField
         val NONE = ProxyConfig()
     }
 }

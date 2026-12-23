@@ -9,7 +9,6 @@ import com.google.zxing.WriterException
 import com.google.zxing.common.BitMatrix
 import com.google.zxing.qrcode.QRCodeWriter
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
-import java.util.Arrays
 import java.util.EnumMap
 
 /**
@@ -64,7 +63,7 @@ class QrCodeEncoder private constructor() {
 
             val offsetPx = (sizePx - moduleCount * modulePx) / 2
             val pixels = IntArray(sizePx * sizePx)
-            Arrays.fill(pixels, Color.WHITE)
+            pixels.fill(Color.WHITE)
 
             for (y in 0 until moduleCount) {
                 for (x in 0 until moduleCount) {
@@ -79,7 +78,7 @@ class QrCodeEncoder private constructor() {
 
         private fun fillModule(pixels: IntArray, sizePx: Int, left: Int, top: Int, modulePx: Int) {
             for (y in top until top + modulePx) {
-                Arrays.fill(pixels, y * sizePx + left, y * sizePx + left + modulePx, Color.BLACK)
+                pixels.fill(Color.BLACK, y * sizePx + left, y * sizePx + left + modulePx)
             }
         }
     }

@@ -323,7 +323,7 @@ class GroupFillerTest {
         mFiller = GroupFiller(StandardTestDispatcher(testScheduler))
         val row = createRow(2)
         val sameIdRow = createRow(2)
-        sameIdRow.setId(row.getId()) // e.g. the suggestions of the next video
+        sameIdRow.id = row.id // e.g. the suggestions of the next video
 
         for (i in 0 until GroupFiller.MAX_PAGES) {
             assertTrue(mFiller.shouldContinue(row, MIN_SIZE))

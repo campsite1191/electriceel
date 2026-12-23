@@ -43,7 +43,6 @@ class SimpleEditDialog private constructor() {
         const val IPV4_CHARACTERS = "0123456789."
 
         @VisibleForTesting
-        @JvmField
         val IPV4_INPUT_TYPE: Int = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
 
         /**

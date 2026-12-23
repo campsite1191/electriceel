@@ -83,7 +83,7 @@ class LiveSegmentPrefetcherTest {
 
         readSegment(prefetcher.createDataSource(), AUDIO, 10)
 
-        assertEquals(Collections.singletonList("140/10"), mUpstream.requests())
+        assertEquals(listOf("140/10"), mUpstream.requests())
     }
 
     @Test
@@ -207,7 +207,7 @@ class LiveSegmentPrefetcherTest {
 
         assertEquals("the player's source and the 3 ahead", 4, mUpstream.listened.size)
         for (listeners in mUpstream.listened) {
-            assertEquals(Collections.singletonList(listener), listeners)
+            assertEquals(listOf(listener), listeners)
         }
     }
 
@@ -271,7 +271,7 @@ class LiveSegmentPrefetcherTest {
     fun anEndedStreamOfUnknownLengthHasNoLastSegment() {
         val formatInfo = proxy(
             MediaItemFormatInfo::class.java,
-            map("getAdaptiveFormats" to Collections.singletonList(liveFormat("140", 1)))
+            map("getAdaptiveFormats" to listOf(liveFormat("140", 1)))
         )
 
         assertEquals(-1, LiveSegmentPrefetcher.getLastSeqNum(formatInfo, 1_000_000))
@@ -293,7 +293,7 @@ class LiveSegmentPrefetcherTest {
             MediaItemFormatInfo::class.java,
             map(
                 "isLive" to true,
-                "getAdaptiveFormats" to Collections.singletonList(liveFormat("140", 1)),
+                "getAdaptiveFormats" to listOf(liveFormat("140", 1)),
                 "getSegmentDurationUs" to 1_000_000
             )
         )
@@ -316,7 +316,7 @@ class LiveSegmentPrefetcherTest {
         val formatInfo = proxy(
             MediaItemFormatInfo::class.java,
             map(
-                "getAdaptiveFormats" to Collections.singletonList(format),
+                "getAdaptiveFormats" to listOf(format),
                 "getMediaDurationMs" to 6_694_000L
             )
         )
@@ -425,7 +425,7 @@ class LiveSegmentPrefetcherTest {
             requestLog.add(request)
         }
 
-        fun count(request: String): Int = Collections.frequency(requests(), request)
+        fun count(request: String): Int = requests().count { it == request }
 
         override fun createDataSource(): DataSource = FakeSource(this)
     }
@@ -477,7 +477,7 @@ class LiveSegmentPrefetcherTest {
         override fun getResponseHeaders(): Map<String, List<String>> {
             val headers = HashMap<String, List<String>>()
             if (upstream.head >= 0) {
-                headers["X-Head-Seqnum"] = Collections.singletonList(upstream.head.toString())
+                headers["X-Head-Seqnum"] = listOf(upstream.head.toString())
             }
             return headers
         }

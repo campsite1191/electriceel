@@ -2,10 +2,8 @@ package com.campsite1191.cove.config.settingssearch
 
 import android.text.TextUtils
 import java.text.Normalizer
-import java.util.Collections
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
-import java.util.regex.Pattern
 import org.apache.commons.text.similarity.DamerauLevenshteinDistance
 import org.apache.commons.text.similarity.SimilarityInput
 
@@ -62,9 +60,9 @@ private fun getTypoLimit(length: Int): Int =
  */
 class SettingsSearch private constructor() {
     companion object {
-        private val MARKS = Pattern.compile("\\p{M}+")
-        private val SPACES = Pattern.compile("\\s+")
-        private val NOT_WORD = Pattern.compile("[^\\p{L}\\p{N}]+")
+        private val MARKS = Regex("\\p{M}+")
+        private val SPACES = Regex("\\s+")
+        private val NOT_WORD = Regex("[^\\p{L}\\p{N}]+")
 
         /**
          * @return at most max: none when no setting has the text
@@ -73,7 +71,7 @@ class SettingsSearch private constructor() {
             val query = normalize(text)
 
             if (query.isEmpty() || entries.isEmpty()) {
-                return Collections.emptyList()
+                return emptyList()
             }
 
             val parsed = Query(query)
@@ -220,9 +218,9 @@ class SettingsSearch private constructor() {
                 return ""
             }
 
-            val result = MARKS.matcher(Normalizer.normalize(text, Normalizer.Form.NFD)).replaceAll("").lowercase(Locale.ROOT)
+            val result = MARKS.replace(Normalizer.normalize(text, Normalizer.Form.NFD), "").lowercase(Locale.ROOT)
 
-            return SPACES.matcher(result).replaceAll(" ").trim()
+            return SPACES.replace(result, " ").trim()
         }
 
         /**
@@ -262,9 +260,9 @@ class SettingsSearch private constructor() {
      * words. Made once per setting, not on each letter typed.
      */
     class Texts(titlesList: List<String>, choicesList: List<String>, pathsList: List<String>) {
-        val titles: List<String> = Collections.unmodifiableList(titlesList)
-        val choices: List<String> = Collections.unmodifiableList(choicesList)
-        val paths: List<String> = Collections.unmodifiableList(pathsList)
+        val titles: List<String> = titlesList.toList()
+        val choices: List<String> = choicesList.toList()
+        val paths: List<String> = pathsList.toList()
         val titleWords: List<String> = SettingsSearch.getWords(titles)
         val choiceWords: List<String> = SettingsSearch.getWords(choices)
         val pathWords: List<String> = SettingsSearch.getWords(paths)
@@ -297,7 +295,7 @@ class SettingsSearch private constructor() {
      */
     private class Query(typed: String) {
         val text: String = typed
-        val words: List<String> = SettingsSearch.getWords(Collections.singletonList(text))
+        val words: List<String> = SettingsSearch.getWords(listOf(text))
         private val mLetters: Array<Letters>
         private val mLimits: IntArray
         private val mNear: MutableList<MutableMap<String, Boolean>> = ArrayList()
@@ -390,7 +388,7 @@ class SettingsSearch private constructor() {
                 mPaired = BooleanArray(length)
             }
 
-            java.util.Arrays.fill(mPaired, 0, length, false)
+            mPaired.fill(false, 0, length)
             var missing = 0
 
             for (i in text.indices) {

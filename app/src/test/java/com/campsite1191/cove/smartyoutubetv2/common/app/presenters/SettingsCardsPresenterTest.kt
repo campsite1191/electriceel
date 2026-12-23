@@ -4,7 +4,6 @@ import android.app.Activity
 import android.content.Context
 import com.campsite1191.cove.model.SettingsItem
 import com.campsite1191.cove.view.SettingsCardsView
-import java.util.ArrayList
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test

@@ -11,9 +11,8 @@ import java.io.UnsupportedEncodingException
 import java.net.URLDecoder
 import java.text.DecimalFormat
 import java.util.Locale
-import java.util.Random
 import java.util.concurrent.TimeUnit
-import java.util.regex.Pattern
+import kotlin.random.Random
 
 object ServiceHelper {
     private const val BULLET_SYMBOL = "\u2022"
@@ -21,7 +20,7 @@ object ServiceHelper {
     private const val TIME_TEXT_DELIM = ":"
 
     // Regex to extract hours, minutes, and seconds
-    private val sIsoDurationPattern = Pattern.compile("PT(?:(\\d+)H)?(?:(\\d+)M)?(?:(\\d+)S)?")
+    private val sIsoDurationPattern = Regex("PT(?:(\\d+)H)?(?:(\\d+)M)?(?:(\\d+)S)?")
 
         fun videoIdToFullUrl(videoId: String?): String? {
         if (videoId == null) {
@@ -267,13 +266,13 @@ object ServiceHelper {
             return null
         }
 
-        val matcher = sIsoDurationPattern.matcher(duration)
+        val match = sIsoDurationPattern.matchEntire(duration)
 
-        if (matcher.matches()) {
+        if (match != null) {
             // Extract hours, minutes, and seconds (default to 0 if null)
-            val hours = matcher.group(1) ?: "0"
-            val minutes = matcher.group(2) ?: "0"
-            val seconds = matcher.group(3) ?: "0"
+            val hours = match.groups[1]?.value ?: "0"
+            val minutes = match.groups[2]?.value ?: "0"
+            val seconds = match.groups[3]?.value ?: "0"
 
             // Parse integers
             val hoursInt = hours.toInt()
@@ -294,7 +293,7 @@ object ServiceHelper {
         fun generateRandomId(length: Int): String {
         val charPool = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
         val randomId = StringBuilder(length)
-        val random = Random()
+        val random = Random.Default
 
         for (i in 0 until length) {
             val index = random.nextInt(charPool.length)

@@ -64,8 +64,6 @@ import com.campsite1191.cove.util.helpers.MessageHelpers
 import java.io.EOFException
 import java.io.IOException
 import java.util.Locale
-import java.util.regex.Matcher
-import java.util.regex.Pattern
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import org.json.JSONArray
@@ -3701,7 +3699,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         val service = YouTubeServiceManager.instance().getMediaItemService()
         val mediaItem = video.mediaItem
         val observable: Flow<MediaItemMetadata> = if (mediaItem != null) service.getMetadataObserve(mediaItem)
-        else service.getMetadataObserve(video.videoId, video.getPlaylistId(), video.playlistIndex, video.playlistParams)
+        else service.getMetadataObserve(video.videoId, video.resolvedPlaylistId(), video.playlistIndex, video.playlistParams)
         mLiveEndMetadataAction = observable.subscribe(
             { metadata -> onMetadata.onMetadata(metadata) },
             { error -> Log.e(TAG, String.format("The live end's metadata: %s", error.message)) }
@@ -5062,16 +5060,16 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
      */
     private fun applyInputSizeRaise(@Nullable errorContent: String?, failure: PlaybackIssue): Boolean {
         val video = getVideo()
-        val matcher: Matcher? = if (errorContent != null) BUFFER_TOO_SMALL.matcher(errorContent) else null
+        val match = if (errorContent != null) BUFFER_TOO_SMALL.find(errorContent) else null
 
-        if (video == null || matcher == null || !matcher.find() || Helpers.equals(video.videoId, mInputSizeVideoId)) {
+        if (video == null || match == null || Helpers.equals(video.videoId, mInputSizeVideoId)) {
             return false
         }
 
         val needed: Long
 
         try {
-            needed = matcher.group(2).toLong()
+            needed = match.groupValues[2].toLong()
         } catch (e: NumberFormatException) {
             return false
         }
@@ -5473,7 +5471,7 @@ open class ErrorFixerController : BasePlayerController(), OnLongBuffering {
         /**
          * "Buffer too small (3145728 < 3567728)": the buffer's size and the sample's (see applyInputSizeRaise)
          */
-        private val BUFFER_TOO_SMALL = Pattern.compile("Buffer too small \\((\\d+) < (\\d+)\\)")
+        private val BUFFER_TOO_SMALL = Regex("Buffer too small \\((\\d+) < (\\d+)\\)")
 
         /**
          * The biggest input buffer asked of a decoder (see applyInputSizeRaise): 16 MB

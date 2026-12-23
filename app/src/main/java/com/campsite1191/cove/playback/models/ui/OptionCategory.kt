@@ -1,7 +1,5 @@
 package com.campsite1191.cove.playback.models.ui
 
-import java.util.Collections
-
 class OptionCategory private constructor(
     val id: Int,
     val type: Int,
@@ -80,16 +78,16 @@ class OptionCategory private constructor(
          * @param isLinkified its addresses and time codes are links (e.g. not in JSON, where a name like OMX.google reads as one)
          */
                 fun longText(title: CharSequence?, item: OptionItem, isLinkified: Boolean): OptionCategory =
-            OptionCategory(-1, TYPE_LONG_TEXT, title, Collections.singletonList(item), null, null, isLinkified, null)
+            OptionCategory(-1, TYPE_LONG_TEXT, title, listOf(item), null, null, isLinkified, null)
 
                 fun chat(title: CharSequence?, item: OptionItem): OptionCategory =
-            OptionCategory(-1, TYPE_CHAT, title, Collections.singletonList(item), null, null, true, null)
+            OptionCategory(-1, TYPE_CHAT, title, listOf(item), null, null, true, null)
 
         /**
          * @param subtitle on its own line under the title (e.g. the number of comments), null for none
          */
                 fun comments(title: CharSequence?, subtitle: CharSequence?, item: OptionItem): OptionCategory =
-            OptionCategory(-1, TYPE_COMMENTS, title, Collections.singletonList(item), null, null, true, subtitle)
+            OptionCategory(-1, TYPE_COMMENTS, title, listOf(item), null, null, true, subtitle)
 
                 fun singleSwitch(item: OptionItem): OptionCategory {
             val items = ArrayList<OptionItem>()
@@ -107,6 +105,6 @@ class OptionCategory private constructor(
             OptionCategory(id, type, title, options, null, null, true, null)
 
                 fun from(id: Int, type: Int, title: CharSequence?, option: OptionItem): OptionCategory =
-            OptionCategory(id, type, title, Collections.singletonList(option), null, null, true, null)
+            OptionCategory(id, type, title, listOf(option), null, null, true, null)
     }
 }

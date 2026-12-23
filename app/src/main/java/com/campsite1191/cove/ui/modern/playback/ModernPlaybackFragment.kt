@@ -612,8 +612,8 @@ class ModernPlaybackFragment : PlaybackFragment() {
             }
 
             val size = rowSizeResIds(group)
-            val row = SuggestionRow(group.getTitle() ?: "", adapter, size[0], size[1])
-            val position = group.getPosition()
+            val row = SuggestionRow(group.title ?: "", adapter, size[0], size[1])
+            val position = group.position
 
             if (position == -1 || position > suggestionRows.size) {
                 suggestionRows.add(row)

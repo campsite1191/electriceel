@@ -7,12 +7,11 @@ import com.campsite1191.cove.media.youtubeapi.common.helpers.AppClient
 import com.campsite1191.cove.media.youtubeapi.innertube.models.PlayerResult
 import com.campsite1191.cove.media.youtubeapi.videoinfo.models.VideoInfo
 import com.campsite1191.cove.util.okhttp.OkHttpManager
-import java.util.regex.Pattern
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.decodeFromString
 
 internal object InitialResponseService {
-    private val YT_INITIAL_PLAYER_RESPONSE_RE: Pattern = Pattern.compile("""ytInitialPlayerResponse\s*=""")
+    private val YT_INITIAL_PLAYER_RESPONSE_RE = Regex("""ytInitialPlayerResponse\s*=""")
 
         fun getVideoInfo(videoId: String, auth: Boolean = false): VideoInfo? {
         val response = getPlayerResponse(videoId, auth) ?: return null

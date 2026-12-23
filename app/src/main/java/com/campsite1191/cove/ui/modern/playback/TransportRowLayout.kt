@@ -10,10 +10,12 @@ import kotlin.math.max
 /**
  * Root of the modern controls row: the title and metadata card spans the row between the row's margins.
  */
-class TransportRowLayout @JvmOverloads constructor(
+class TransportRowLayout(
     context: Context,
-    attrs: AttributeSet? = null,
+    attrs: AttributeSet?,
 ) : FrameLayout(context, attrs) {
+    constructor(context: Context) : this(context, null)
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
 

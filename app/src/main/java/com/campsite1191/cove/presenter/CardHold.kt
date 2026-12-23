@@ -4,9 +4,6 @@ import android.os.Handler
 import android.os.Looper
 import android.view.View
 import com.campsite1191.cove.ui.widgets.complexcardview.ComplexImageCardView
-import java.util.ArrayList
-import java.util.HashMap
-import java.util.HashSet
 
 /**
  * Keeps the cards bound together (the first screen of a grid or of the rows, a row scrolling in) hidden till all their images are in,

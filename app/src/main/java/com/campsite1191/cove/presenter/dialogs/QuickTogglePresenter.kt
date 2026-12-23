@@ -315,25 +315,18 @@ class QuickTogglePresenter @Inject constructor(
     private fun requireContext(): Context = checkNotNull(context) { "No context" }
 
     companion object {
-        @JvmField
         val TOGGLE_OLD_VIDEOS = 0
 
-        @JvmField
         val TOGGLE_SHORTS = 1
 
-        @JvmField
         val TOGGLE_WATCH_LATER = 2
 
-        @JvmField
         val TOGGLE_AI = 3
 
-        @JvmField
         val TOGGLE_STREAMED = 4
 
-        @JvmField
         val TOGGLE_COLLABORATIONS = 5
 
-        @JvmField
         val TOGGLE_WATCHED = 6
 
         // In the order of the panel

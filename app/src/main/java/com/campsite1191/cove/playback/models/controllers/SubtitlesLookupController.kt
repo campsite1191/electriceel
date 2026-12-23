@@ -262,12 +262,8 @@ open class SubtitlesLookupController : BasePlayerController() {
     companion object {
         private val TAG = SubtitlesLookupController::class.java.simpleName
 
-        /**
-         * VideoInfoService#SUBTITLES_CLIENT's name. Read from its Java field: the type of the field (AppClient) is internal to the
-         * media module, so Kotlin outside it can't name it.
-         */
-        private val SUBTITLES_CLIENT_NAME: String =
-            (VideoInfoService::class.java.getField("SUBTITLES_CLIENT").get(null) as Enum<*>).name
+        /** VideoInfoService#SUBTITLES_CLIENT's name */
+        private val SUBTITLES_CLIENT_NAME: String = VideoInfoService.SUBTITLES_CLIENT.name
 
         /**
          * How long the subtitles found serve the loads of the video: their URLs expired 7 h after VISIONOS's answer, the streams 6 h

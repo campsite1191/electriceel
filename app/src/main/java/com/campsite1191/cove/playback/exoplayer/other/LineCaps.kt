@@ -17,7 +17,6 @@ object LineCaps {
     private const val KEY_KEEP_MS = "keep_ms"
     private const val KEY_NETWORK = "network"
 
-    @JvmField
     @VisibleForTesting
     var clock: Clock = Clock { System.currentTimeMillis() }
 
@@ -88,9 +87,9 @@ object LineCaps {
         /**
          * As ExoFormatItem#fromVideoSpec reads it, e.g. "2560,1440,60,vp9"
          */
-        @JvmField val limit: String,
-        @JvmField val leftMs: Long,
-        @JvmField val keepMs: Long
+        val limit: String,
+        val leftMs: Long,
+        val keepMs: Long
     )
 
     fun interface Clock {

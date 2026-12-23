@@ -2,9 +2,6 @@ package com.campsite1191.cove.ui.dialogs.other
 
 import android.content.Context
 import androidx.preference.MultiSelectListPreference
-import java.util.Collections
-import java.util.HashMap
-import java.util.HashSet
 
 /**
  * A checked list with special entries: ones disabled while another entry is checked (e.g. "Everything") or for good,
@@ -111,7 +108,7 @@ class DependentListPreference(context: Context) : MultiSelectListPreference(cont
      * The entries unchecked when this one is checked
      */
     fun getRadio(entryValue: String): Set<String> {
-        return radio[entryValue] ?: Collections.emptySet()
+        return radio[entryValue] ?: emptySet()
     }
 
     fun setSelectAll(entryValue: String, otherEntryValues: Set<String>) {

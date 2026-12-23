@@ -1,7 +1,6 @@
 package com.campsite1191.cove.media.youtubeapi.browse.v1.models.grid
 
 import com.campsite1191.cove.media.youtubeapi.common.models.items.ItemWrapper
-import java.util.Collections
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.SerialDescriptor
@@ -54,7 +53,7 @@ class GridTabContinuation {
         // Generic button when channel has no content
         val emptyChannelButton = mEmptyChannelButton
         if (emptyChannelButton != null) {
-            return Collections.singletonList(emptyChannelButton)
+            return listOf(emptyChannelButton)
         }
 
         return null

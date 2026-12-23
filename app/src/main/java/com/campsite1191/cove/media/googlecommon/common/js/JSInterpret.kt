@@ -1,6 +1,5 @@
 package com.campsite1191.cove.media.googlecommon.common.js
 
-import java.util.regex.Pattern
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -28,8 +27,8 @@ internal object JSInterpret {
      * yt-dlp\yt_dlp\jsinterp.py
      */
     fun extractFunctionCode(jsCode: String, funcName: String): Pair<List<String>, String> {
-        val escapedFuncName = Pattern.quote(funcName)
-        val pattern = Pattern.compile(
+        val escapedFuncName = Regex.escape(funcName)
+        val pattern = Regex(
             """(?xs)
                 (?:
                     function\s+$escapedFuncName|
@@ -40,12 +39,10 @@ internal object JSInterpret {
                 (\{.+\})
             """.trimIndent()
         )
-        val matcher = pattern.matcher(jsCode)
-        if (!matcher.find()) {
-            throw IllegalStateException("Could not find JS function \"$funcName\"")
-        }
-        val args = matcher.group(1)?.split(",")?.map { it.trim() } ?: emptyList()
-        val codeBlock = matcher.group(2) ?: ""
+        val match = pattern.find(jsCode)
+            ?: throw IllegalStateException("Could not find JS function \"$funcName\"")
+        val args = match.groups[1]?.value?.split(",")?.map { it.trim() } ?: emptyList()
+        val codeBlock = match.groups[2]?.value ?: ""
         val (code, _) = separateAtParen(codeBlock)
         return Pair(args, code)
     }
@@ -74,23 +71,20 @@ internal object JSInterpret {
      * yt_dlp.jsinterp.JSInterpreter.extract_object
      */
     fun extractObjectCode(jsCode: String, objName: String): String {
-        val escapedObjName = Pattern.quote(objName)
+        val escapedObjName = Regex.escape(objName)
 
         val funcNameRegex = """(?:[a-zA-Z$0-9]+|"[a-zA-Z$0-9]+"|'[a-zA-Z$}0-9]+')"""
 
-        val objPattern = Pattern.compile("""(?x)
+        val objPattern = Regex("""(?x)
                 (?<![a-zA-Z$0-9.])$escapedObjName\s*=\s*\{\s*
                     (($funcNameRegex\s*:\s*function\s*\(.*?\)\s*\{.*?\}(?:,\s*)?)*)
                 \}\s*;
-                """, Pattern.COMMENTS)
+                """, RegexOption.COMMENTS)
 
-        val objMatcher = objPattern.matcher(jsCode)
+        val objMatch = objPattern.find(jsCode)
+            ?: throw IllegalStateException("Could not find JS function \"$objName\"")
 
-        if (!objMatcher.find()) {
-            throw IllegalStateException("Could not find JS function \"$objName\"")
-        }
-
-        return objMatcher.group()
+        return objMatch.value
     }
 
     /**
@@ -170,13 +164,13 @@ internal object JSInterpret {
         yield(expr.substring(start))
     }
 
-    fun searchJson(startPattern: Pattern, content: String, endPattern: Pattern = Pattern.compile(";"),
-                   containsPattern: Pattern = Pattern.compile("""\{(?s:.+?)\}""")): String? {
-        val jsonRegex = Pattern.compile("""(?:$startPattern)\s*($containsPattern)\s*(?:$endPattern)""")
-        val matcher = jsonRegex.matcher(content)
+    fun searchJson(startPattern: Regex, content: String, endPattern: Regex = Regex(";"),
+                   containsPattern: Regex = Regex("""\{(?s:.+?)\}""")): String? {
+        val jsonRegex = Regex("""(?:${startPattern.pattern})\s*(${containsPattern.pattern})\s*(?:${endPattern.pattern})""")
+        val match = jsonRegex.find(content)
 
-        if (matcher.find() && matcher.groupCount() == 1) {
-            return matcher.group(1)
+        if (match != null && match.groupValues.size == 2) {
+            return match.groups[1]?.value
         }
 
         return null

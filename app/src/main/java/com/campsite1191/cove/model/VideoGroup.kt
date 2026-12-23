@@ -57,17 +57,19 @@ import java.util.ConcurrentModificationException
 import java.util.IdentityHashMap
 
 class VideoGroup {
-    @JvmField
     var id = 0
 
-    @JvmField
     var title: String? = null
 
-    @JvmField
     var position = -1
 
-    @JvmField
     var action = ACTION_APPEND
+        set(value) {
+            field = value
+            if (value == ACTION_PREPEND) {
+                position = 0
+            }
+        }
 
         var isQueue = false
 
@@ -117,24 +119,7 @@ class VideoGroup {
     val videos: List<Video>
         // NOTE: Don't make the collection read only
         // The collection will be filtered inside VideoGroupObjectAdapter
-        get() = Collections.unmodifiableList(mVideos)
-
-    // The title is converted to unique row id.
-    fun getTitle(): String? = title
-
-    fun setTitle(title: String?) {
-        this.title = title
-
-        // if (!TextUtils.isEmpty(title) && (mId == 0 || mId == hashCode())) {
-        //    mId = title.hashCode();
-        // }
-    }
-
-    fun getId(): Int = id
-
-    fun setId(id: Int) {
-        this.id = id
-    }
+        get() = mVideos?.toList() ?: emptyList()
 
     fun getMediaGroup(): MediaGroup? = mMediaGroup
 
@@ -160,26 +145,6 @@ class VideoGroup {
     }
 
     fun isChapters(): Boolean = !isEmpty() && mVideos!![0].isChapter
-
-    /**
-     * Group position in multi-grid fragments<br/>
-     * It isn't used on other types of fragments.
-     */
-    fun getPosition(): Int = position
-
-    fun setPosition(position: Int) {
-        this.position = position
-    }
-
-    fun getAction(): Int = action
-
-    fun setAction(action: Int) {
-        this.action = action
-
-        if (action == ACTION_PREPEND) {
-            position = 0
-        }
-    }
 
     fun getType(): Int = if (mType != -1) mType else if (mMediaGroup != null) mMediaGroup!!.type else if (mSection != null) mSection!!.id else -1
 
@@ -904,8 +869,8 @@ class VideoGroup {
             return false
         }
 
-        return (area != -1 && ChannelGroupFilterEntryPoint.from(context).isHidden(area, video.channelId, video.getAuthor()))
-                || (subscribedArea != -1 && ChannelGroupFilterEntryPoint.from(context).isSubscribedHidden(subscribedArea, video.channelId, video.getAuthor()))
+        return (area != -1 && ChannelGroupFilterEntryPoint.from(context).isHidden(area, video.channelId, video.displayAuthor()))
+                || (subscribedArea != -1 && ChannelGroupFilterEntryPoint.from(context).isSubscribedHidden(subscribedArea, video.channelId, video.displayAuthor()))
     }
 
     /**
@@ -1049,7 +1014,7 @@ class VideoGroup {
             return false
         }
 
-        return OldVideoFilter.isHidden(context, getFilterSectionId(), video.getSecondTitle())
+        return OldVideoFilter.isHidden(context, getFilterSectionId(), video.secondTitle)
     }
 
     /**
@@ -1086,7 +1051,7 @@ class VideoGroup {
             return false
         }
 
-        val author = video.getAuthor() ?: return false
+        val author = video.displayAuthor() ?: return false
 
         if (!CollaborationManager.isCandidate(author)) {
             return false
@@ -1241,14 +1206,14 @@ class VideoGroup {
      * The date on the card says it, or a lookup found it (see StreamedManager)
      */
     private fun isStreamed(video: Video): Boolean =
-        CompactInfo.isStreamed(video.getSecondTitle()) || StreamedManagerEntryPoint.from(GlobalPreferencesEntryPoint.context()).isStreamed(video.videoId)
+        CompactInfo.isStreamed(video.secondTitle) || StreamedManagerEntryPoint.from(GlobalPreferencesEntryPoint.context()).isStreamed(video.videoId)
 
     /**
      * The channel of the video is excluded from the hiding of the filter (see FilterExclusionData): the video is marked instead
      * @param filter one of FilterExclusionData.FILTER_*
      */
     private fun isExcludedChannel(filter: Int, video: Video): Boolean =
-        FilterExclusionDataEntryPoint.from(GlobalPreferencesEntryPoint.context()).isExcluded(filter, video.channelId, video.getAuthor())
+        FilterExclusionDataEntryPoint.from(GlobalPreferencesEntryPoint.context()).isExcluded(filter, video.channelId, video.displayAuthor())
 
     /**
      * Excluded as a whole or by one of its channels: the card only has "X and Y" (see CollaborationManager.getChannelNames)
@@ -1391,7 +1356,7 @@ class VideoGroup {
             return false
         }
 
-        if (type == MediaGroup.TYPE_HOME && getPosition() > 0) {
+        if (type == MediaGroup.TYPE_HOME && position > 0) {
             return false
         }
 
@@ -1456,7 +1421,7 @@ class VideoGroup {
                 fun from(item: Video): VideoGroup = from(item, extractGroupPosition(item))
 
                 fun from(item: Video, groupPosition: Int): VideoGroup =
-            from(ArrayList(Collections.singletonList(item)), null, groupPosition)
+            from(ArrayList(listOf(item)), null, groupPosition)
 
                 fun from(items: List<Video>): VideoGroup = from(items, null)
 
@@ -1468,8 +1433,8 @@ class VideoGroup {
             val topItem = findTopmostItemWithGroup(items)
             val topGroup = topItem?.getGroup()
             if (topGroup != null) {
-                videoGroup.id = topGroup.getId()
-                videoGroup.title = topGroup.getTitle()
+                videoGroup.id = topGroup.id
+                videoGroup.title = topGroup.title
             }
             videoGroup.mVideos = items as MutableList<Video>
             videoGroup.position = groupPosition
@@ -1574,7 +1539,7 @@ class VideoGroup {
             }
 
             if (newGroup.mVideos == null) {
-                Log.e(TAG, "MediaGroup doesn't contain media items. Title: " + newGroup.getTitle())
+                Log.e(TAG, "MediaGroup doesn't contain media items. Title: " + newGroup.title)
                 return baseGroup
             }
 

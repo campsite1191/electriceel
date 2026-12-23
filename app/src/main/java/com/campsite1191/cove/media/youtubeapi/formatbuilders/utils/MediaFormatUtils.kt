@@ -2,7 +2,6 @@ package com.campsite1191.cove.media.youtubeapi.formatbuilders.utils
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaFormat
 import com.campsite1191.cove.util.helpers.Helpers
-import java.util.regex.Pattern
 
 class MediaFormatUtils {
     companion object {
@@ -10,7 +9,7 @@ class MediaFormatUtils {
         const val MIME_WEBM_VIDEO = "video/webm"
         const val MIME_MP4_AUDIO = "audio/mp4"
         const val MIME_MP4_VIDEO = "video/mp4"
-        private val CODECS_PATTERN = Pattern.compile(".*codecs=\\\"(.*)\\\"")
+        private val CODECS_PATTERN = Regex(".*codecs=\\\"(.*)\\\"")
 
                 fun isDash(format: MediaFormat): Boolean {
             val iTag: String? = format.iTag
@@ -67,9 +66,8 @@ class MediaFormatUtils {
 
                 fun extractCodecs(format: MediaFormat): String {
             // input example: video/mp4;+codecs="avc1.640033"
-            val matcher = CODECS_PATTERN.matcher(format.mimeType!!)
-            matcher.find()
-            return matcher.group(1)
+            val match = CODECS_PATTERN.find(format.mimeType!!)
+            return match!!.groupValues[1]
         }
 
                 fun isLiveMedia(format: MediaFormat): Boolean {

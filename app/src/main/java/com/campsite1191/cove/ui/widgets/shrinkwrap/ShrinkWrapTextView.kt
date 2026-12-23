@@ -14,11 +14,14 @@ import kotlin.math.max
  * the Update section, see UpdateChangelog).
  */
 @SuppressLint("AppCompatCustomView")
-class ShrinkWrapTextView @JvmOverloads constructor(
+class ShrinkWrapTextView(
     context: Context,
-    attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0
+    attrs: AttributeSet?,
+    defStyleAttr: Int
 ) : TextView(context, attrs, defStyleAttr) {
+    constructor(context: Context, attrs: AttributeSet?) : this(context, attrs, 0)
+
+    constructor(context: Context) : this(context, null, 0)
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
 

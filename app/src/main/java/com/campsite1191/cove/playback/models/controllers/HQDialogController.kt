@@ -10,7 +10,6 @@ import com.campsite1191.cove.playback.models.ui.OptionItem
 import com.campsite1191.cove.playback.models.ui.UiOptionItem
 import com.campsite1191.cove.presenter.AppDialogPresenter
 import com.campsite1191.cove.util.AppDialogUtil
-import java.util.LinkedHashMap
 
 open class HQDialogController : BasePlayerController() {
     private val mCategories = LinkedHashMap<Int, OptionCategory>()

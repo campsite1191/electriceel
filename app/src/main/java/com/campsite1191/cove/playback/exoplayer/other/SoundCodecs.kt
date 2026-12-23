@@ -13,7 +13,6 @@ import androidx.annotation.VisibleForTesting
 object SoundCodecs {
     private const val PREFS = "sound_codecs"
 
-    @JvmField
     @VisibleForTesting
     val KEEP_MS = 30L * 24 * 60 * 60 * 1_000
 
@@ -22,7 +21,6 @@ object SoundCodecs {
      */
     private const val REWRITE_MS = 24 * 60 * 60 * 1_000L
 
-    @JvmField
     @VisibleForTesting
     var clock: Clock = Clock { System.currentTimeMillis() }
 

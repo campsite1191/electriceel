@@ -183,7 +183,6 @@ class BufferingDetector(callback: OnLongBuffering) {
          * request hung, and the reload after 20 s played in 0.8 s; XJHG3WD3 #1-#3: TLS handshakes to the video's servers hung, 20 s a time.
          */
         @VisibleForTesting
-        @JvmField
         val HUNG_START_MS = 10_000L
         private const val HUNG_START_CHECK_MS = 2_000L
 
@@ -193,7 +192,6 @@ class BufferingDetector(callback: OnLongBuffering) {
          * on a load that came at a quarter of real time, then the long buffering's lowering played 1440p with no stall.
          */
         @VisibleForTesting
-        @JvmField
         val HOPELESS_STALL_MS = 10_000L
 
         /**
@@ -202,7 +200,6 @@ class BufferingDetector(callback: OnLongBuffering) {
          * in 0.22 s. Not its whole 20 s again: PB228QS1's keyframe seek came 9.8 s into a start that never played.
          */
         @VisibleForTesting
-        @JvmField
         val AFTER_FIRST_FRAME_MS = 5_000L
     }
 }

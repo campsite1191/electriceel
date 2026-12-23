@@ -2,7 +2,6 @@ package com.campsite1191.cove.manager
 
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaItem
 import com.campsite1191.cove.model.Video
-import java.util.HashSet
 import javax.inject.Inject
 
 /**

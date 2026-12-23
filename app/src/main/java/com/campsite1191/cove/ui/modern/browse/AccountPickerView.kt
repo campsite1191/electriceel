@@ -29,10 +29,12 @@ import com.campsite1191.cove.util.ViewUtil
 /**
  * Profile picker: one round tile per account, an "add account" tile and the guest button.
  */
-class AccountPickerView @JvmOverloads constructor(
+class AccountPickerView(
     context: Context,
-    attrs: AttributeSet? = null,
+    attrs: AttributeSet?,
 ) : FrameLayout(context, attrs) {
+    constructor(context: Context) : this(context, null)
+
     interface Listener {
         fun onAccountSelected(account: Account?)
         fun onAccountSettings()

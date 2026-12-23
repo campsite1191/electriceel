@@ -1,7 +1,6 @@
 package com.campsite1191.cove.media.sabr
 
 import androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException
-import java.util.ArrayDeque
 
 /**
  * The last requests SABR's media server refused with HTTP 401 or 403 (see DefaultSabrChunkSource#onChunkLoadError): what it asked for
@@ -31,7 +30,6 @@ class SabrRefusedRequest private constructor(
         /**
          * A load of the track failed: kept when its server refused it
          */
-        @JvmName("onLoadError")
                 internal fun onLoadError(error: Throwable?, request: String?, sessionAgeMs: Long) {
             val refusal = findRefusal(error)
 

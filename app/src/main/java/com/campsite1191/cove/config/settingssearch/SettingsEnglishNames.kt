@@ -7,9 +7,6 @@ import android.util.Log
 import com.campsite1191.cove.R
 import com.campsite1191.cove.util.coroutines.Coroutines
 import java.lang.reflect.Modifier
-import java.util.ArrayList
-import java.util.Collections
-import java.util.HashMap
 import java.util.Locale
 
 /**
@@ -47,7 +44,7 @@ internal class SettingsEnglishNames(english: Map<String, List<String>>) {
             }
         }
 
-        return result ?: Collections.emptyList()
+        return result ?: emptyList()
     }
 
     companion object {

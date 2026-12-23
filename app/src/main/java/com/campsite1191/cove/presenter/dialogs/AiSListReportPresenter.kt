@@ -202,7 +202,7 @@ class AiSListReportPresenter @Inject constructor(
      * @return the channel wasn't blocked before
      */
     private fun block(video: Video): Boolean {
-        if (video.getAuthor() == null || blockedChannelManager.isBlocked(video)) {
+        if (video.displayAuthor() == null || blockedChannelManager.isBlocked(video)) {
             return false
         }
 
@@ -247,7 +247,6 @@ class AiSListReportPresenter @Inject constructor(
     companion object {
         private const val TAG = "AiSListReportPresenter"
 
-        @JvmField
         val ANONYMOUS = "Anonymous" // what the AiBlock extension sends without a name
         private const val VIDEO_URL = "https://www.youtube.com/watch?v=%s"
     }

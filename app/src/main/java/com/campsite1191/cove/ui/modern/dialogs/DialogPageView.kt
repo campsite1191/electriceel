@@ -47,10 +47,7 @@ import com.campsite1191.cove.ui.modern.common.sentenceCase
 import com.campsite1191.cove.ui.modern.widgets.OptionRow
 import com.campsite1191.cove.util.helpers.MessageHelpers
 import com.campsite1191.cove.view.AppDialogView
-import java.util.Arrays
 import java.util.Collections
-import java.util.HashMap
-import java.util.function.IntConsumer
 import kotlin.math.max
 import kotlin.math.min
 
@@ -280,7 +277,7 @@ class DialogPageView(
         /**
          * Of the item of a reorder list picked up: moves it a row up (-1) or down (1). Null for the others.
          */
-        var onMove: IntConsumer? = null
+        var onMove: ((Int) -> Unit)? = null
 
         /**
          * A button's work running (see OptionItem#getBusyState, e.g. Check for updates), or a radio choice tentative while it runs
@@ -327,7 +324,7 @@ class DialogPageView(
 
         // The search bar as on every settings screen: in the start column, as wide as its own while it's in use, over the end one
         SearchColumns(
-            this, Arrays.asList(
+            this, listOf(
                 findViewById(R.id.modern_dialog_page_divider), options, preview, text, menuPreview
             )
         )
@@ -558,7 +555,7 @@ class DialogPageView(
         this.isTransparent = isTransparent
         this.isOverlay = isOverlay
         this.id = id
-        val categories = categories ?: Collections.emptyList()
+        val categories = categories ?: emptyList()
         val flat = isExpandable && categories.size == 1
 
         // Same as the side panel: an expandable single button runs at once
@@ -810,7 +807,7 @@ class DialogPageView(
         fitTitle()
         val rows = createRows(page)
         page.isMenus = isMenus(rows)
-        menusAdapter.setRows(if (page.isMenus) rows else Collections.emptyList())
+        menusAdapter.setRows(if (page.isMenus) rows else emptyList())
         menuPreview.visibility = if (page.isMenus) View.VISIBLE else View.GONE
         val swatchList = !page.isMenus && page.list != null && isSwatchList(page.list)
         isSwatchList = swatchList
@@ -821,7 +818,7 @@ class DialogPageView(
         if (!swatchList) {
             endSwatchPreview()
         }
-        optionsAdapter.setRows(if (page.isMenus) Collections.emptyList() else rows)
+        optionsAdapter.setRows(if (page.isMenus) emptyList() else rows)
 
         if (showText(page)) {
             return
@@ -968,7 +965,7 @@ class DialogPageView(
 
         if (first < pages.size && !TextUtils.isEmpty(pages[first].path)) {
             // E.g. "Settings - Player - General" (see SettingsCardsPresenter.getPath): a section each
-            titles.addAll(Arrays.asList(*pages[first].path.toString().split(TITLE_SEPARATOR.toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()))
+            titles.addAll(listOf(*pages[first].path.toString().split(TITLE_SEPARATOR.toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()))
         }
 
         for (i in first until pages.size) {
@@ -1161,7 +1158,7 @@ class DialogPageView(
                         reorderPicked = if (isPicked) null else item
                         onOptionsChanged(onChanged)
                     }
-                    row.onMove = if (isPicked) IntConsumer { step -> moveReordered(category, item, step, onChanged) } else null
+                    row.onMove = if (isPicked) { step: Int -> moveReordered(category, item, step, onChanged) } else null
                 }
                 else -> { // strings, buttons
                     row.onClick = Runnable {
@@ -1218,7 +1215,7 @@ class DialogPageView(
             for (all in options) {
                 val allItems = all.getSelectAll() ?: continue
 
-                if (!Arrays.asList(*allItems).contains(item)) {
+                if (!listOf(*allItems).contains(item)) {
                     continue
                 }
 
@@ -1582,7 +1579,7 @@ class DialogPageView(
             }
 
             if (event.action == KeyEvent.ACTION_DOWN) {
-                row.onMove!!.accept(if (keyCode == KeyEvent.KEYCODE_DPAD_UP) -1 else 1)
+                row.onMove?.invoke(if (keyCode == KeyEvent.KEYCODE_DPAD_UP) -1 else 1)
             }
 
             return true
@@ -1842,7 +1839,7 @@ class DialogPageView(
         }
 
         private fun listPage(list: OptionCategory): Page {
-            return Page(categoryTitle(list), Collections.singletonList(list), list, true, null)
+            return Page(categoryTitle(list), listOf(list), list, true, null)
         }
 
         /**

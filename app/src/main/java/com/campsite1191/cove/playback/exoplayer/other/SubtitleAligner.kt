@@ -5,8 +5,6 @@ import androidx.media3.common.C
 import androidx.media3.common.text.Cue
 import androidx.media3.common.util.Util
 import androidx.media3.extractor.text.Subtitle
-import java.util.Collections
-import java.util.regex.Pattern
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -29,10 +27,10 @@ object SubtitleAligner {
 
     // Sentence ends, also Chinese and Japanese, Armenian's full stop, Arabic's question mark and full stop
     private const val ENDS = ".!?\u2026\u3002\uff01\uff1f\u0589\u061f\u06d4"
-    private val SENTENCE_SPLIT: Pattern =
-        Pattern.compile("(?<=[" + Pattern.quote(ENDS) + "])[\"\u201d\u00bb')\\]]*\\s+")
-    private val WORD: Pattern = Pattern.compile("[\\p{L}\\p{N}]")
-    private val LINE_BREAK: Pattern = Pattern.compile("\\s*\n\\s*")
+    private val SENTENCE_SPLIT =
+        Regex("(?<=[" + Regex.escape(ENDS) + "])[\"\u201d\u00bb')\\]]*\\s+")
+    private val WORD = Regex("[\\p{L}\\p{N}]")
+    private val LINE_BREAK = Regex("\\s*\n\\s*")
 
     // The moment of the line before alone between two rolling cues of automatic captions (10 ms)
     private const val ROLL_GAP_US = 20_000L
@@ -44,7 +42,6 @@ object SubtitleAligner {
     private const val MIN_CUES_PER_UNIT = 4
 
     // A longer group is spread over the first's cues it spans
-    @JvmField
     @VisibleForTesting
     val SPREAD_CHARS = 80
 
@@ -211,7 +208,7 @@ object SubtitleAligner {
             return null
         }
 
-        java.util.Arrays.sort(differences, 0, found)
+        differences.sort(0, found)
         val shiftUs = differences[found / 2]
 
         return if (together(a, b, shiftUs) >= SHIFTED_SHARE * a.size) Shifted(second, -shiftUs) else null
@@ -366,12 +363,11 @@ object SubtitleAligner {
                 start = end + NOTE.length
             }
         } else {
-            val matcher = SENTENCE_SPLIT.matcher(text)
             var start = 0
 
-            while (matcher.find()) {
-                addUnit(result, text, start, matcher.start())
-                start = matcher.end()
+            for (match in SENTENCE_SPLIT.findAll(text)) {
+                addUnit(result, text, start, match.range.first)
+                start = match.range.last + 1
             }
 
             addUnit(result, text, start, text.length)
@@ -393,7 +389,7 @@ object SubtitleAligner {
         }
 
         // Only words: not a note, a space or a dash alone
-        if (end > start && WORD.matcher(text.substring(start, end)).find()) {
+        if (end > start && WORD.containsMatchIn(text.substring(start, end))) {
             units.add(intArrayOf(start, end))
         }
     }
@@ -583,9 +579,9 @@ object SubtitleAligner {
      */
     @VisibleForTesting
     class Segment(
-        @JvmField val startUs: Long,
-        @JvmField val endUs: Long,
-        @JvmField val text: String
+        val startUs: Long,
+        val endUs: Long,
+        val text: String
     )
 
     /**
@@ -614,7 +610,7 @@ object SubtitleAligner {
          * The segment the character is in
          */
         fun segmentAt(index: Int): Int {
-            val found = java.util.Arrays.binarySearch(starts, index)
+            val found = starts.binarySearch(index)
             return if (found >= 0) found else max(0, -found - 2)
         }
     }
@@ -671,9 +667,9 @@ object SubtitleAligner {
             }
 
             return if (text == null) {
-                Collections.emptyList()
+                emptyList()
             } else {
-                Collections.singletonList(Cue.Builder().setText(text.toString()).build())
+                listOf(Cue.Builder().setText(text.toString()).build())
             }
         }
     }

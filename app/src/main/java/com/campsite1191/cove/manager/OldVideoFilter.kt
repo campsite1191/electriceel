@@ -5,7 +5,6 @@ import com.campsite1191.cove.R
 import com.campsite1191.cove.di.OldVideosDataEntryPoint
 import com.campsite1191.cove.media.mediaserviceinterfaces.data.MediaGroup
 import java.util.Locale
-import java.util.regex.Pattern
 
 /**
  * Hides videos older than the period of the Hide content setting (see OldVideosData).<br></br>
@@ -15,9 +14,9 @@ import java.util.regex.Pattern
 class OldVideoFilter {
     companion object {
         // "3 years ago", "Streamed 2 months ago", "1 week ago". YouTube might put a no-break space between the words.
-        private val RELATIVE_DATE = Pattern.compile(
+        private val RELATIVE_DATE = Regex(
             "(\\d{1,4})[\\s\\u00A0]+(second|minute|hour|day|week|month|year)s?[\\s\\u00A0]+ago",
-            Pattern.CASE_INSENSITIVE
+            RegexOption.IGNORE_CASE
         )
         private const val DAYS_IN_WEEK = 7
         private const val DAYS_IN_MONTH = 30
@@ -78,15 +77,11 @@ class OldVideoFilter {
                 return -1
             }
 
-            val matcher = RELATIVE_DATE.matcher(info)
+            val match = RELATIVE_DATE.find(info) ?: return -1
 
-            if (!matcher.find()) {
-                return -1
-            }
+            val count = Integer.parseInt(match.groupValues[1])
 
-            val count = Integer.parseInt(matcher.group(1))
-
-            return when (matcher.group(2).lowercase(Locale.ROOT)) {
+            return when (match.groups[2]!!.value.lowercase(Locale.ROOT)) {
                 "day" -> count
                 "week" -> count * DAYS_IN_WEEK
                 "month" -> count * DAYS_IN_MONTH

@@ -2,7 +2,6 @@ package com.campsite1191.cove.playback.models.ui
 
 import com.campsite1191.cove.model.SettingsPanel
 import com.campsite1191.cove.playback.exoplayer.selector.FormatItem
-import java.util.ArrayList
 
 class UiOptionItem : OptionItem {
     private var mId = 0

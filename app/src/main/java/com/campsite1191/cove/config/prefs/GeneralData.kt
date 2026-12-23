@@ -6,8 +6,6 @@ import com.campsite1191.cove.config.prefs.common.PendingSave
 import com.campsite1191.cove.model.Video
 import com.campsite1191.cove.util.helpers.Helpers
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.util.LinkedHashMap
-import java.util.function.Function
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -302,13 +300,13 @@ class GeneralData @Inject constructor(
      * @param sectionIds the pinned sections whose id changed (see SidebarService.normalizeGroupIds)
      */
     fun normalizeGroupIds(
-        channelGroupId: Function<String, String>,
-        playlistId: Function<String, String>,
+        channelGroupId: (String) -> String?,
+        playlistId: (String) -> String?,
         sectionIds: Map<Int, Int>
     ) {
         var isChanged = false
         val currentLastPlaylistId = lastPlaylistId
-        val newLastPlaylistId = if (currentLastPlaylistId != null) playlistId.apply(currentLastPlaylistId) else null
+        val newLastPlaylistId = if (currentLastPlaylistId != null) playlistId(currentLastPlaylistId) else null
 
         if (newLastPlaylistId != null && newLastPlaylistId != currentLastPlaylistId) {
             lastPlaylistId = newLastPlaylistId
@@ -318,7 +316,7 @@ class GeneralData @Inject constructor(
         // A key that already was the playlist's new id is the newer
         val playlistOrder = LinkedHashMap(this.playlistOrder)
         for ((key, value) in this.playlistOrder) {
-            val newId = if (key != null) playlistId.apply(key) else null
+            val newId = if (key != null) playlistId(key) else null
 
             if (newId != null && newId != key) {
                 playlistOrder.remove(key)
