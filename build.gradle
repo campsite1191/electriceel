@@ -28,8 +28,9 @@ buildscript {
         classpath 'com.google.devtools.ksp:symbol-processing-gradle-plugin:' + kspVersion
         // Protocol buffers code generator (Kotlin), applied in app
         classpath 'com.squareup.wire:wire-gradle-plugin:' + wireVersion
-        // Kotlin linter, applied in app (see .editorconfig)
+        // Kotlin linters, applied in app (see .editorconfig and config/detekt/detekt.yml)
         classpath 'org.jlleitschuh.gradle:ktlint-gradle:' + ktlintGradleVersion
+        classpath 'io.gitlab.arturbosch.detekt:detekt-gradle-plugin:' + detektVersion
 
         // NOTE: Do not place your application dependencies here; they belong
         // in the individual module build.gradle files

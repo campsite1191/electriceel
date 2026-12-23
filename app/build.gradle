@@ -8,6 +8,7 @@ apply plugin: 'com.google.devtools.ksp'
 apply plugin: 'com.squareup.wire'
 apply plugin: 'com.google.dagger.hilt.android'
 apply plugin: 'org.jlleitschuh.gradle.ktlint'
+apply plugin: 'io.gitlab.arturbosch.detekt'
 
 def keystorePropertiesFile = rootProject.file("keystore.properties")
 def keystoreProperties = new Properties()
@@ -135,6 +136,7 @@ android {
         abortOnError true
         // Dead resources and ids are errors (lint.xml): the ones there were are in the baseline, made on the first run
         baseline = file('lint-baseline.xml')
+        // Dead resources and ids are errors (lint.xml): the ones there were are in the baseline, made on the first run
         // Media3's unstable APIs are used by the playback glue (see common's lintOptions)
         disable 'UnsafeOptInUsageError'
         //checkReleaseBuilds false // fix for ClassNotFoundException: com.android.tools.lint.client.api.Vendor
@@ -149,6 +151,25 @@ ktlint {
     filter {
         exclude { it.file.path.contains('/gen/') }
     }
+}
+
+// Kotlin static analysis: dead code, naming and the bug checks of config/detekt/detekt.yml. Part of check, as ktlint and lint.
+detekt {
+    buildUponDefaultConfig = false
+    config.setFrom(files(rootProject.file('config/detekt/detekt.yml')))
+    // The app's own code: not the generated sources (gen/), nor the tests
+    source = files('src/main/java')
+    parallel = true
+}
+
+// The Kotlin compiler detekt runs with, raised to the project's: its own (2.0) can't read the JDK's version
+// (e.g. "26.0.2.1", Temurin 26) and throws before analyzing anything
+
+tasks.withType(io.gitlab.arturbosch.detekt.Detekt).configureEach {
+    exclude '**/gen/**'
+    // Its embedded Kotlin knows Java up to 24: on the build's JDK (26) it fails before analyzing.
+    // Run it on an older one: JAVA_HOME=$(/usr/libexec/java_home -v 17) ./gradlew :app:detekt
+    onlyIf { System.getProperty('java.specification.version').toInteger() <= 24 }
 }
 
 // naming example: ElectricEel_32.97.1_armeabi-v7a.apk
