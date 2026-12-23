@@ -2,7 +2,6 @@ package com.campsite1191.cove.playback.exoplayer.other
 
 import java.util.regex.Pattern
 import kotlin.math.max
-import kotlin.math.min
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -60,14 +59,20 @@ object CensoredWords {
 
                 val startMs = lineStartMs + seg.optLong("tOffsetMs")
                 val next = segs.optJSONObject(j + 1)
-                val endMs = if (next != null) lineStartMs + next.optLong("tOffsetMs") else lineEndMs
+                val nextStartMs = if (next != null) lineStartMs + next.optLong("tOffsetMs") else null
+                // A missing offset reads as 0, so bad timing falls back to the line's end, then to the longest word.
+                val naturalEndMs = when {
+                    nextStartMs != null && nextStartMs > startMs -> nextStartMs
+                    lineEndMs > startMs -> lineEndMs
+                    else -> startMs + MAX_WORD_MS
+                }
+                val rangeStartMs = maxOf(0L, startMs - LEAD_MS)
+                val rangeEndMs = maxOf(rangeStartMs, minOf(naturalEndMs, startMs + MAX_WORD_MS) + TRAIL_MS)
 
-                words.add(
-                    Range(
-                        max(0, startMs - LEAD_MS),
-                        min(max(endMs, startMs), startMs + MAX_WORD_MS) + TRAIL_MS
-                    )
-                )
+                // Timing entirely before the start of the video leaves nothing to mute.
+                if (rangeEndMs > rangeStartMs) {
+                    words.add(Range(rangeStartMs, rangeEndMs))
+                }
             }
         }
 

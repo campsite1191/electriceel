@@ -128,6 +128,32 @@ class CensoredWordsTest {
         assertFalse(range.contains(2000L))
     }
 
+    @Test
+    fun missingLineDurationLastsTheLongestWord() {
+        val event = JSONObject().put("tStartMs", 1000L).put("segs", JSONArray().put(seg(MARKER, 500L)))
+
+        assertRanges(
+            CensoredWords.findRanges(captions(event)),
+            1500L - CensoredWords.LEAD_MS,
+            1500L + CensoredWords.MAX_WORD_MS + CensoredWords.TRAIL_MS
+        )
+    }
+
+    @Test
+    fun nextSegmentWithoutOffsetFallsBackToLineEnd() {
+        val json = captions(line(1000L, 700L, seg(MARKER, 500L), seg(" next", 0L)))
+
+        assertRanges(CensoredWords.findRanges(json), 1500L - CensoredWords.LEAD_MS, 1700L + CensoredWords.TRAIL_MS)
+    }
+
+    @Test
+    fun timingBeforeStartOfVideoIsIgnored() {
+        val seg = JSONObject().put("utf8", MARKER).put("tOffsetMs", -5000L)
+        val json = captions(line(0L, 1000L, seg))
+
+        assertTrue(CensoredWords.findRanges(json).isEmpty())
+    }
+
     private fun assertRanges(ranges: List<Range>, vararg bounds: Long) {
         assertEquals(ranges.toString(), (bounds.size / 2).toLong(), ranges.size.toLong())
 
