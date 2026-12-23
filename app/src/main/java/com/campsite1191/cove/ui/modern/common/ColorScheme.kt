@@ -64,19 +64,6 @@ object ColorScheme {
     }
 
     /**
-     * A screen without a modern layout of its own: the background of the modern look, in the color scheme.
-     */
-    fun applyToClassicScreen(activity: Activity) {
-        applySchemeOverlays(activity, activity.getTheme(), MainUIDataEntryPoint.from(activity).colorScheme.id)
-
-        activity.getTheme().applyStyle(R.style.ThemeOverlay_Modern_ClassicScreen, true)
-
-        activity.withStyledAttributes(null, intArrayOf(android.R.attr.windowBackground)) {
-            activity.getWindow().setBackgroundDrawable(getDrawable(0))
-        }
-    }
-
-    /**
      * The overlays of a color scheme on a theme: its own (see getOverlayResId).
      */
     fun applySchemeOverlays(context: Context, theme: Resources.Theme, colorSchemeId: Int) {
@@ -237,17 +224,19 @@ object ColorScheme {
     /**
      * Icon of the voice search button (see micBackground).
      */
-    fun micTint(context: Context): ColorStateList {
-        val onAccent = if (ColorUtils.calculateLuminance(accent(context)) > 0.45) 0xFF0F0F0F.toInt() else AndroidColor.WHITE
-        return ColorStateList(
-            arrayOf(
-                intArrayOf(android.R.attr.state_activated),
-                intArrayOf(android.R.attr.state_focused),
-                intArrayOf()
-            ),
-            intArrayOf(onAccent, onFocusedPill(context), iconInactive(context))
-        )
-    }
+    fun micTint(context: Context): ColorStateList = ColorStateList(
+        arrayOf(
+            intArrayOf(android.R.attr.state_activated),
+            intArrayOf(android.R.attr.state_focused),
+            intArrayOf()
+        ),
+        intArrayOf(onAccent(context), onFocusedPill(context), iconInactive(context))
+    )
+
+    /**
+     * Content over the accent (the listening mic, a checked word): dark on a light accent, light on a dark one.
+     */
+    fun onAccent(context: Context): Int = if (ColorUtils.calculateLuminance(accent(context)) > 0.45) onFocusedPill(context) else AndroidColor.WHITE
 
     /**
      * Round button that is on or off, of the look of the voice search button.

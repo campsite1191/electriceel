@@ -1,6 +1,7 @@
 package com.campsite1191.cove.browse.ui.keywords
 
 import android.os.Bundle
+import android.widget.FrameLayout
 import com.campsite1191.cove.R
 import com.campsite1191.cove.ui.common.LeanbackActivity
 import com.campsite1191.cove.ui.modern.common.ColorScheme
@@ -10,18 +11,26 @@ import dagger.hilt.android.AndroidEntryPoint
 class KeywordWordsActivity : LeanbackActivity() {
     private var fragment: KeywordWordsFragment? = null
 
-    /**
-     * A classic layout shown in the modern app: its colors, this screen's own look.
-     */
     override fun initTheme() {
-        super.initTheme()
-        ColorScheme.applyToClassicScreen(this)
+        setTheme(R.style.Theme_Modern)
+        ColorScheme.apply(this)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.fragment_keyword_words)
-        fragment = supportFragmentManager.findFragmentById(R.id.keyword_words_fragment) as KeywordWordsFragment?
+
+        val container = FrameLayout(this).apply { id = R.id.browse_container }
+        setContentView(container)
+
+        fragment = supportFragmentManager.findFragmentByTag(FRAGMENT_TAG) as? KeywordWordsFragment
+
+        if (fragment == null) {
+            val created = KeywordWordsFragment()
+            fragment = created
+            supportFragmentManager.beginTransaction()
+                .replace(R.id.browse_container, created, FRAGMENT_TAG)
+                .commitNow()
+        }
     }
 
     override fun onBackPressed() {
@@ -37,5 +46,9 @@ class KeywordWordsActivity : LeanbackActivity() {
         super.finishReally()
 
         fragment?.onFinish()
+    }
+
+    private companion object {
+        private const val FRAGMENT_TAG = "keyword_words"
     }
 }

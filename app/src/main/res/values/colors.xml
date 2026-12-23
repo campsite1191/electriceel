@@ -18,7 +18,6 @@
     <color name="card_selected_background_yellow">#ffaa3f</color>
     <color name="card_selected_background_grey">#343434</color>
     <color name="card_selected_text_black">#000000</color>
-    <color name="card_selected_text_grey">#343434</color>
     <color name="card_default_background">#0096a6</color>
     <color name="card_default_background_dark">#004B53</color>
     <color name="card_default_text">#FFFFFF</color>
@@ -82,9 +81,6 @@
     <color name="lb_speech_orb_not_recording_pulsed">@color/orb_bright_color</color>
     <color name="lb_speech_orb_not_recording_icon">@color/orb_icon_color</color>
 
-    <!-- Keyword filtering: the words of a feed on the whole screen -->
-    <color name="keyword_words_dim_text">#B3FFFFFF</color>
-    <color name="keyword_word_background">#1AFFFFFF</color>
     <!-- A channel's avatar in a side panel row while it loads, on light and dark panels (see ButtonPreference) -->
     <color name="preference_avatar_placeholder">#80808080</color>
     <!-- The key tester's lesser lines (see key_tester.xml) -->

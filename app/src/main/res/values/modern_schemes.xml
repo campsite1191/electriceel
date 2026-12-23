@@ -35,12 +35,6 @@
         <item name="shelfBackground">?attr/Background</item>
     </style>
 
-    <!-- A screen only the classic look has, shown in the modern skin (see ModernSkin): the background of the scheme -->
-    <style name="ThemeOverlay.Modern.ClassicScreen" parent="">
-        <item name="android:windowBackground">?attr/Background</item>
-        <item name="android:colorBackground">?attr/Background</item>
-    </style>
-
     <!-- Teal -->
     <style name="ThemeOverlay.Modern.Scheme.Teal">
         <item name="cardDefaultBackground">@color/card_default_background_dark</item>
