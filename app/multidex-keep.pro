@@ -45,10 +45,6 @@
 -keepclassmembers class com.campsite1191.cove.ui.browse.video.MultipleRowsFragment$ItemViewClickedListener {
     <init>(...);
 }
--keepclassmembers class com.campsite1191.cove.media.youtubeapi.common.helpers.PostDataHelper {
-    <clinit>(...);
-    java.lang.String createQueryTV(java.lang.String);
-}
 -keepclassmembers class androidx.work.impl.utils.ForceStopRunnable {
     <init>(...);
 }
