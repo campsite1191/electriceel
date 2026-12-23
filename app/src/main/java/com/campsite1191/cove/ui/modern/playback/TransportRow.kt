@@ -176,19 +176,9 @@ fun TransportRow(state: TransportState, callbacks: TransportCallbacks) {
     val player = state.player ?: return
 
     LaunchedEffect(state.focusRequest) {
-        android.util.Log.d("EE_DBG", "TransportRow focusRequest=${state.focusRequest}")
         when (state.focusRequest) {
             TransportFocus.PLAY_PAUSE -> state.playPauseRequester.requestFocus()
-
-            TransportFocus.SEEK -> {
-                try {
-                    state.seekRequester.requestFocus()
-                    android.util.Log.d("EE_DBG", "seekRequester.requestFocus returned")
-                } catch (t: Throwable) {
-                    android.util.Log.e("EE_DBG", "seekRequester.requestFocus failed", t)
-                }
-            }
-
+            TransportFocus.SEEK -> state.seekRequester.requestFocus()
             TransportFocus.NONE -> {}
         }
         state.focusRequest = TransportFocus.NONE
@@ -325,10 +315,7 @@ private fun TransportSeekBar(
                 .fillMaxSize()
                 .focusRequester(state.seekRequester)
                 .focusProperties { down = state.playPauseRequester }
-                .onFocusChanged {
-                    focused = it.isFocused
-                    android.util.Log.d("EE_DBG", "seekbar onFocusChanged focused=${it.isFocused}")
-                }
+                .onFocusChanged { focused = it.isFocused }
                 .onKeyEvent { event: KeyEvent ->
                     when (event.key) {
                         Key.DirectionLeft, Key.Minus, Key.MediaRewind -> onSeekKey(event, accelerator, seekIntervalMs, false, callbacks)

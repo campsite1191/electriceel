@@ -48,7 +48,6 @@ class StoryboardManager(private val context: Context) {
     }
 
     fun init(video: Video?, lengthMs: Long) {
-        Log.d("EE_DBG", "SM init video=${video?.videoId} upcoming=${video?.isUpcoming} len=$lengthMs")
         this.lengthMs = lengthMs
         seekPositions = null
         storyboard = null
@@ -69,13 +68,10 @@ class StoryboardManager(private val context: Context) {
 
         formatAction = storyboardObserve.subscribe(
             { storyboard ->
-                Log.d("EE_DBG", "SM storyboard arrived group=${storyboard.groupDurationMS} size=${storyboard.groupSize}")
                 this.storyboard = storyboard
                 initSeekPositions()
-                Log.d("EE_DBG", "SM positions=${seekPositions?.size}")
             },
             { error ->
-                Log.d("EE_DBG", "SM storyboard error ${error.message}")
                 Log.e(TAG, String.format("Error obtaining format info: %s", error.message))
             }
         )
@@ -129,7 +125,6 @@ class StoryboardManager(private val context: Context) {
     }
 
     private fun loadPreview(currentPosition: Long, callback: Callback) {
-        Log.d("EE_DBG", "SM loadPreview pos=$currentPosition sb=${storyboard != null}")
         val storyboard = storyboard
         if (storyboard == null || storyboard.groupDurationMS == 0) {
             return

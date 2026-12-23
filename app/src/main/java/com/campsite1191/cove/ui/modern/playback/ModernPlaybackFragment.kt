@@ -355,10 +355,7 @@ class ModernPlaybackFragment : PlaybackFragment() {
         val transportCompose = transportCompose
 
         if (transportCompose != null && !transportCompose.hasFocus()) {
-            val ok = transportCompose.requestFocus()
-            android.util.Log.d("EE_DBG", "requestTransportFocus focusable=${transportCompose.isFocusable} ok=$ok now=${transportCompose.hasFocus()} find=${view?.findFocus()}")
-        } else {
-            android.util.Log.d("EE_DBG", "requestTransportFocus compose=${transportCompose != null} hasFocus=${transportCompose?.hasFocus()} find=${view?.findFocus()}")
+            transportCompose.requestFocus()
         }
     }
 
@@ -763,7 +760,6 @@ class ModernPlaybackFragment : PlaybackFragment() {
      * (the duration may still be 0 here, the seek bar inits it once it knows it).
      */
     override fun loadStoryboard() {
-        android.util.Log.d("EE_DBG", "loadStoryboard video=${getVideo()?.videoId} dur=${getDurationMs()} preview=${seekPreview != null}")
         seekPreview?.init(getVideo(), getDurationMs())
     }
 
@@ -1055,7 +1051,6 @@ class ModernPlaybackFragment : PlaybackFragment() {
                 val preview = SeekPreviewState(requireContext())
                 seekPreview = preview
                 state.seekPreview = preview
-                android.util.Log.d("EE_DBG", "styleTransport preview init video=${video?.videoId} dur=${getDurationMs()}")
                 preview.init(video, getDurationMs())
                 view.setTransportContent(state, transportCallbacks)
 
