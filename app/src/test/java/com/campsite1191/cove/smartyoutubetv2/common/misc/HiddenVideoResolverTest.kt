@@ -1146,7 +1146,7 @@ class HiddenVideoResolverTest {
         data.setMode(MediaGroup.TYPE_GAMING, SectionFilterData.MODE_SHOW)
     }
 
-    private companion object {
+    companion object {
         /**
          * A search row or a channel page: no sidebar section
          */
